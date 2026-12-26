@@ -1,0 +1,20 @@
+{
+  "north": {
+    "mesh_objects": 49,
+    "triangles": 125544,
+    "materials": 19,
+    "root": "gulou_bld_north_lobby_01",
+    "max_bounds_error_mm": 0.0,
+    "bytes": 8128444,
+    "sha256": "17e3861af62da5cd7723005f7168a62aea435e9a43c7478c8987768922031cd8"
+  },
+  "hall": {
+    "mesh_objects": 704,
+    "triangles": 1394460,
+    "materials": 41,
+    "root": "gulou_bld_chapel_01",
+    "max_bounds_error_mm": 0.000477,
+    "bytes": 60588264,
+    "sha256": "1060d85564126bf29ce3e4697a032fed7fdc5c32401d907c0e31a22f17eefe5e"
+  }
+}

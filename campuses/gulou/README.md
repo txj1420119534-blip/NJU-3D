@@ -1,4 +1,45 @@
-# 鼓楼 · 北大楼与楼前草坪
+# 鼓楼 · 大礼堂、北大楼与楼前草坪
+
+## 大礼堂与北大楼门厅
+
+[首稿图册](../../docs/evidence/court-01/Gulou.pdf) · [依据、检查与交接](notes/court-01.md) · [空间抽测](../../docs/evidence/court-01/inspection.json)
+
+两个独立工程共用米制和 XYZ 东北上轴向。大礼堂以主厅地面中心为原点，东门在 +X，舞台在 −X，室外地面 −0.85 m。北大楼门厅沿用北大楼第三稿坐标，南门朝 −Y。大礼堂到校区原点的平移、方位、地坪高差和 CRS 未配准，暂不直接合并。各部位的图纸依据、试排范围和现场待核项见交接记录。
+
+从仓库根目录运行。首次进入 Cloud 先完成 `bash tools/accept.sh`，已有依赖后无需重新安装。只修改本建筑的脚本，渲染写入新目录。以下脚本使用 Linux 的 Noto CJK 常规字体。缺少宋体时大礼堂略去题字，图册需要宋体和黑体。场景直接重开无须外接字体或贴图。
+
+```bash
+set -eu
+bash tools/storage.sh --list
+s=campuses/gulou/court
+bp=.venv-bpy/bin/python
+py=.venv/bin/python
+mkdir -p build/gulou
+run=$(mktemp -d build/gulou/run-XXXXXX)
+echo "$run"
+for asset in north hall; do
+  "$bp" -I "$s/build.py" "$asset" build "$run"
+done
+"$bp" -I "$s/verify.py" "$run"
+"$bp" -I "$s/build.py" north render "$run" --width 1152 --samples 16
+"$bp" -I "$s/build.py" hall render "$run" --width 1120 --samples 7 --views east court
+"$bp" -I "$s/build.py" hall render "$run" --width 960 --samples 8 --views stalls balcony
+"$bp" -I "$s/build.py" hall render "$run" --width 960 --samples 6 --views gate tiles
+"$bp" -I "$s/build.py" hall render "$run" --width 800 --samples 5 --views foyer lectern
+"$bp" -I "$s/build.py" hall render "$run" --width 704 --samples 3 --views elevation flank west
+for asset in north hall; do
+  "$bp" -I "$s/section.py" "$asset" "$run" --width 1000 --samples 5
+done
+"$py" -I "$s/review.py" "$run"
+"$bp" -I "$s/preview.py" "$run"
+bash tools/storage.sh --list
+```
+
+按任务可单独构建一个工程。快速试样用 `"$bp" -I "$s/build.py" hall draft "$run/draft" --width 480 --samples 2 --views east stalls`，仅从脚本渲染小图。北大楼用 `north` 和 `lobby stairs gallery`。正式 `render` 只读已保存的工程，`section.py` 仅在内存中剖切。已生成的同名文件不会被脚本替换。独立监测耗时和峰值 RSS 时将命令放在 `"$py" -I tools/measure.py "$run" 阶段名` 之后。多个进程共用目录时，按阶段统计的空间增量也会计入其它进程的同期写入。
+
+`verify.py` 需要两个工程，检查米制、相机、几何和 UV 数值、材质、外链、逐级标高和部分通行视线。踏步样点误差须小于 3 mm，测点上方净距须大于 1.96 m，后者仅是本稿几何回归阈值。大礼堂主脊标高回归值 13.727 m，容差 10 mm。上述数值不代表现场精度或建筑合规性。看图时对照 `Gulou.pdf`，重点查看东门中轴、入口山花与青砖转角、侧窗和座席遮挡、楼梯方向与平台衔接。GLB 查看包位于 `preview/`，只作空间预览。参照照片保持在被忽略的本地目录。
+
+## 北大楼图纸与外观基线
 
 [南京大学档案馆《筑言·鼓楼》](https://dawww.nju.edu.cn/info/1201/10711.htm)刊登的图纸和建筑照片是这版模型的主要依据。下列原图均由原网站托管。
 

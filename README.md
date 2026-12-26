@@ -1,10 +1,18 @@
 # NJU-3D
 
-南京大学四校区的可编辑 Blender 外景工程。首个样例为鼓楼北大楼与楼前草坪，包含可复建的 Python 源码、四个固定机位和模型验证脚本。建筑按公开图纸与实景近似重建，景观为示意。其余三个校区当前仅整理了建模参考资料。
+南京大学四校区的可编辑 Blender 建筑与环境工程。首个样例为鼓楼北大楼与楼前草坪，包含可复建的 Python 源码、四个固定机位和模型验证脚本。建筑按公开图纸与实景近似重建，景观为示意。其余三个校区当前仅整理了建模参考资料。
 
 ![北大楼及楼前草坪，Blender Cycles 实际渲染](sample/overview.png)
 
 [Blender 工程](sample/north.blend) · [GLB 模型](sample/north.glb) · [草坪视角](sample/lawn.png) · [南立面](sample/south.png) · [东立面](sample/east.png) · [验证结果](sample/verify.txt)
+
+## 鼓楼大礼堂与北大楼门厅
+
+[室内外与剖切图册](docs/evidence/court-01/Gulou.pdf) · [建模依据与空间核验](campuses/gulou/notes/court-01.md) · [独立构建两个工程](campuses/gulou/README.md#大礼堂与北大楼门厅)
+
+大礼堂第一稿连通东门、池座和西侧舞台，并设两侧楼梯和楼座。北大楼门厅为独立切片，展示一层横廊、双侧折梯和二层平台。两栋建筑的内装含推定内容。
+
+![大礼堂中轴、观众席与西侧舞台](docs/evidence/court-01/stalls.jpg)
 
 ## 鼓楼北大楼外观重建
 
@@ -20,7 +28,7 @@
 
 ## 校区资料
 
-[鼓楼 · 北大楼](campuses/gulou/README.md)　[仙林 · 杜厦图书馆](campuses/xianlin/README.md)　[浦口 · 科学会堂](campuses/pukou/README.md)　[苏州 · 东区教学行政综合体](campuses/suzhou/README.md)
+[鼓楼 · 北大楼与大礼堂](campuses/gulou/README.md)　[仙林 · 杜厦图书馆](campuses/xianlin/README.md)　[浦口 · 科学会堂](campuses/pukou/README.md)　[苏州 · 东区教学行政综合体](campuses/suzhou/README.md)
 
 ## Codex Cloud 快速开始
 
