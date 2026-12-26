@@ -154,11 +154,51 @@ def export_triangles(mesh):
         data.materials.append(mat)
     uv = np.empty((len(mesh.loops),2),dtype='f')
     mesh.uv_layers.active.data.foreach_get('uv',uv.ravel())
+    slots = np.empty(len(triangles),dtype=np.int32)
+    mesh.loop_triangles.foreach_get('material_index',slots)
+    data.polygons.foreach_set('material_index',slots)
     layer = data.uv_layers.new(name='UV0',do_init=False)
     layer.data.foreach_set('uv',uv[loops].ravel())
     data.update()
     data.normals_split_custom_set(triples(mesh.corner_normals,'vector')[loops].tolist())
     return data
+
+
+def plan_measurements(transforms,faces):
+    """Read actual world vertices after reopening, excluding the landscape and trims."""
+
+    def points(suffix):
+        return faces[ASSET+'_'+suffix][0]
+
+    north = points('north_brick')[:,1].max()
+    south = points('south_brick')[:,1].min()
+    tower_s = points('tower_s_brick')
+    tower_y = transforms[ASSET+'_tower'][1,3]
+    roof = np.concatenate([values[0] for name,values in faces.items()
+                           if name.startswith(ASSET+'_hallroof_')])
+    # The outer step and wall share neither a pivot nor a mesh.
+    toe = min(points('tower_s_'+mat)[:,1].min() for mat in ('stone','plinth'))
+    balcony = points('tower_s_sill')
+    lip = balcony[(balcony[:,2]>6.1)&(balcony[:,2]<6.4),1].min()
+    values = dict(north_wall_to_balcony=north-lip, hall_span=np.ptp(points('south_brick')[:,0]), hall_depth=north-south,
+                  tower_width=np.ptp(tower_s[:,0]), tower_y=tower_y,
+                  tower_projection=south-tower_y+np.ptp(tower_s[:,0])/2,
+                  north_wall_to_south_step=north-toe, step_y=toe,
+                  hall_roof_span=np.ptp(roof[:,0]), hall_ridge_z=roof[:,2].max())
+    return {k:round(float(v),6) for k,v in values.items()}
+
+
+def check_dimensions(source):
+    # The precision here checks construction against the adopted model datum,
+    # not the archival drawing's accuracy or agreement with a field survey.
+    target = dict(hall_span=64.565, hall_depth=18.990, tower_width=9.90,
+                  tower_y=-6.585, tower_projection=2.04, north_wall_to_balcony=21.53,
+                  north_wall_to_south_step=24.085, step_y=-14.590,
+                  hall_roof_span=70., hall_ridge_z=18.915)
+    measurements = plan_measurements(source[2],source[3])
+    for name,wanted in target.items():
+        require(abs(measurements[name]-wanted)<.0001,f'{name} out of model tolerance')
+    return measurements
 
 
 def main(folder):
@@ -171,14 +211,17 @@ def main(folder):
     print(stats,flush=True)
     require(stats['nonmanifold_edges']==stats['inconsistent_edges']==0,'Bad solid mesh')
     require(abs(stats['max_m'][2]-32.225)<.0001,'Unexpected finial height')
-    require(stats['images']==9,'Missing texture')
+    channels = {(f'gulou_mat_{key}_01', socket)
+                for key in ('brick','stone','sill','plinth','tile','ridge','slate','wood','panel')
+                for socket in ('Base Color','Normal','Roughness')}
+    require(source[5].keys()==channels,'Unexpected texture set '+str(channels ^ source[5].keys()))
     # Windows are counted as framed units, including the two entrance sidelights.
     expected = dict(south=44,north=54,east=2,west=2,tower_s=10,tower_n=5,tower_e=5,tower_w=5)
     for side,count in expected.items():
         prefix = ASSET+'_'+side+'_sash'
         require(sum(n.startswith(prefix) for n in source[3])==count,side+' window count')
     landscape = bpy.data.collections['Landscape'].objects
-    report = dict(blender=bpy.app.version_string,source=stats,
+    report = dict(blender=bpy.app.version_string,source=stats,model_m=check_dimensions(source),
                   landscape=dict(objects=len(landscape),triangles=sum(len(o.data.loop_triangles)
                                  for o in landscape),exported=False))
     bpy.ops.object.select_all(action='DESELECT')
@@ -188,7 +231,6 @@ def main(folder):
         if o.type=='MESH' and ('roof_' in name or any(f.loop_total>4 for f in o.data.polygons)):
             # Curved roofs and lathed stonework contain n-gons unsupported by
             # the glTF tangent generator. Sashes retain their shared data.
-            require(len(o.data.materials)==1,'Split finishes before freezing geometry')
             o.data = export_triangles(o.data)
     bpy.context.view_layer.update()
     for fmt in ('glb','fbx'):

@@ -1,8 +1,9 @@
 """Local facade coordinates (right, projection towards viewer, height), metres."""
 from math import pi, sin, cos, hypot, atan2
 import bpy
+from mathutils import Vector, geometry
 
-SPAN, DEPTH, TOWER, CY = 64.565, 19.20, 10.485, -6.60
+from dimensions import SPAN, DEPTH, TOWER, CY, ENTRY_RUN, THRESHOLD, BALCONY
 BAYS = (6.68, 9.06, 11.44, 13.82, 16.20, 18.58, 20.96, 23.34, 26.24, 28.24, 30.24)
 WINGS = sorted(x*s for x in BAYS for s in (-1, 1))
 FRAMES = {}
@@ -31,6 +32,36 @@ class Face:
         self.add(mat, [(x+a*w*c/2-b*h*s/2, -y+j*d/2, z+b*h*c/2+a*w*s/2)
                        for b in (-1, 1) for a, j in ((-1,-1),(1,-1),(1,1),(-1,1))], CUBE)
 
+    def relief(self, mat, outline, y, depth, holes=()):
+        """Extrude a CCW x/z profile with clockwise holes, local front toward −Y."""
+        loops = [outline, *holes]
+        pts = [(u, z) for ring in loops for u,z in ring]
+        caps = geometry.tessellate_polygon([[Vector((u,z,0)) for u,z in ring] for ring in loops])
+        n = len(pts)
+        fs = []
+        for a,b,c in caps:
+            fs.extend(((a,b,c),(c+n,b+n,a+n)))
+        start = 0
+        for ring in loops:
+            for k in range(len(ring)):
+                i, j = start+k, start+(k+1)%len(ring)
+                fs.append((j,i,i+n,j+n))
+            start += len(ring)
+        self.add(mat, [(x,d,z) for d in (-y, depth-y) for x,z in pts], fs)
+
+    def bead(self, mat, x, y, z, width, profile):
+        """Extrude a stone moulding along the facade. Profile is (projection, height)."""
+        vs = [(u,-y-offset,z+h) for u in (x-width/2,x+width/2) for offset,h in profile]
+        n = len(profile)
+        fs = [(i, (i+1)%n, (i+1)%n+n, i+n) for i in range(n)]
+        fs.extend((tuple(reversed(range(n))),tuple(range(n,2*n))))
+        self.add(mat,vs,fs)
+
+    def band(self, mat, a, b, y, depth, thickness):
+        x,z = a
+        u,v = b
+        self.box(mat,(x+u)/2,y,(z+v)/2,hypot(u-x,v-z),depth,thickness,atan2(v-z,u-x))
+
     def lathe(self, mat, x, y, z, profile, n=10):
         pts = [(x+r*cos(i*2*pi/n), -y+r*sin(i*2*pi/n), z+h)
                for h, r in profile for i in range(n)]
@@ -56,31 +87,59 @@ class Face:
     def opening(self, x, low, high, w=1.24, columns=3, rows=6, trim=True):
         """A recessed shared double-hung sash. Rough opening is removed separately."""
         h = round(high-low, 4)
-        key = w, h, columns, rows, trim
+        # Use three linked variants for faint differences in reflected sky and
+        # interior shade. The overlapping meeting rail masks the gap between sashes.
+        variant = 0 if low>10 else 1
+        if trim and round(5.7*x)%4 == 0:
+            variant = 0 if low>5 else 2
+        key = w, h, columns, rows, trim, variant
         if key not in FRAMES:
             f = Face('sash',0,0,0)
             for sign in (-1,1):
-                f.box('wood', sign*(w-.088)/2, -.092, h/2, .088,.144,h)
-                f.box('wood', 0, -.090, h/2+sign*(h-.09)/2, w-.176,.14,.09)
-            # Recessed dark glazing with two interlocking stepped timber sashes.
+                # Interior jamb, parting bead and external stop.
+                f.box('wood', sign*(w-.067)/2, -.139, h/2, .067,.170,h)
+                f.box('wood', 0, -.139, h/2+sign*(h-.071)/2, w-.134,.17,.071)
+                f.box('panel',sign*(w-.051)/2,-.056,h/2,.031,.045,h-.021)
+                f.box('wood',sign*(w-.143)/2,-.084,h/2,.019,.085,h-.132)
             for panel in range(2):
-                y = -.116+.042*panel
-                z = h/4 + panel*h/2
-                f.box('glass',0,y-.033,z,w-.16,.025,h/2-.04)
+                y = -.166+.057*panel
+                z = h*(.25 + panel*.5)
+                glass = (('glass_tree','glass_cloud'), ('glass','glass_tree'),
+                         ('glass_tree','glass_tree'))[variant][panel]
+                f.box(glass,0,y-.027,z,w-.164,.018,h/2-.068)
                 for sign in (-1,1):
-                    f.box('wood',sign*(w-.219)/2,y,z,.046,.049,h/2-.08)
-                    f.box('wood',0,y,z+sign*(h/4-.07),w-.175,.064,.058)
+                    f.box('wood',sign*(w-.201)/2,y,z,.039,.052,h/2-.078)
+                    f.box('wood',0,y,z+sign*(h/4-.068),w-.238,.057,.062)
                 for i in range(1,columns):
-                    f.box('wood',(w-.2)*(i/columns-.5),y,z,.024,.042,h/2-.14)
+                    u=(w-.24)*(i/columns-.5)
+                    f.box('wood',u,y,z,.018,.046,h/2-.152)
                 for j in range(1,rows//2):
-                    f.box('wood',0,y,z+(h/2-.12)*(2*j/rows-.5),w-.22,.038,.025)
-            f.box('wood',0,-.038,h/2,w-.16,.083,.104)
+                    v=z+(h/2-.16)*(2*j/rows-.5)
+                    f.box('wood',0,y-.004,v,w-.22,.04,.021)
+            f.box('wood',0,-.102,h/2,w-.152,.112,.099)
+            f.box('panel',0,-.050,h/2+.039,w-.154,.027,.024)
+            f.box('wood',0,-.087,.053,w-.128,.131,.076)
             if trim:
-                f.box('sill',0,.025,-.064,w+.22,.37,.128)
-                f.box('stone',0,.010,-.154,w+.12,.25,.052)
-                f.box('stone',0,.034,h+.104,w+.29,.265,.208)
-                f.box('sill',0,.071,h+.219,w+.37,.245,.041)
-                f.box('sill',0,.089,h+.094,.212,.184,.229)
+                # Brass catches, a thin drip cap on the meeting rail, and a
+                # separate projecting stone nosing with a recessed drip line.
+                for s in (-1,1):
+                    f.box('bronze',s*(w*.5-.182),-.028,h/2-.010,.058,.026,.077)
+                f.box('wood',0,-.037,h/2+.066,w-.156,.055,.017)
+                f.box('stone',0,.166,-.028,w+.245,.066,.066)
+                # Shallow jack arch with tapered voussoirs. The exposed stone
+                # profile is inferred from the elevation, not individually surveyed.
+                f.box('sill',0,-.035,-.051,w+.203,.404,.102)
+                f.box('stone',0,.003,-.134,w+.139,.295,.065)
+                f.box('plinth',0,.065,-.104,w+.158,.19,.025)
+                for edge in (-1,1):
+                    f.box('stone',edge*(w+.055)/2,.012,h-.114,.055,.13,.228)
+                for k in range(-3,4):
+                    x1,x2=(k-.5)*(w+.157)/7,(k+.5)*(w+.157)/7
+                    bottom,top = (h-.012,h+.208) if k==0 else (h,h+.179)
+                    loop = [(x1+.003,bottom),(x2-.003,bottom),
+                            (x2*1.091-.003,top),(x1*1.091+.003,top)]
+                    f.relief('stone' if k else 'sill',loop,.103 if k else .129,.22)
+                f.box('sill',0,.020,h+.203,w+.339,.242,.049)
             mesh = bpy.data.meshes.new('sash_%02d' % len(FRAMES))
             vs, fs, indices = [], [], []
             for i, (mat, (v,fcs)) in enumerate(f.meshes.items()):
@@ -120,43 +179,75 @@ class Face:
 
 def entrance(f, main):
     width, h = (5.46, 4.19) if main else (2.12, 3.45)
-    step = 1.05
-    # Door stile, timber panels, sidelights, and brass handles.
+    step = THRESHOLD
+    top = 3.245 if main else h-.092
     for s in (-1,1):
-        x = s*.502
-        f.box('wood',x, -.19,(step+h)/2,.998,.124,h-step)
-        for z,t in ((1.66,.90),(2.71,.99)):
-            f.box('panel',x,-.116,z,.73,.052,t)
+        x = s*.501
+        # Timber double door. Each recessed field has stepped raised mouldings.
+        f.box('wood',x,-.236,(top+step)/2,.996,.099,top-step)
+        for z,t in ((1.475,.49),(2.466,1.158)):
+            f.box('panel',x,-.178,z,.720,.044,t)
             for a in (-1,1):
-                f.box('wood',x+a*.36,-.081,z,.043,.058,t)
-                f.box('wood',x,-.081,z+a*t/2,.76,.058,.05)
-        f.box('brass',s*.104,-.05,2.23,.065,.105,.41)
-        f.box('wood',s*1.033,-.092,(h+step)/2,.095,.182,h-step)
+                for u,edge,d in ((.358,.042,-.149),(.316,.018,-.159)):
+                    f.box('wood',x+a*u,d,z,edge,.044,t+2*u-.68)
+                    f.box('wood',x,d-.002,z+a*(t/2+u-.36),2*u, .044,edge)
+        f.box('panel',x,-.148,1.812,.898,.059,.091)
+        f.box('bronze',x,-.174,1.125,.953,.028,.100)
+        f.box('wood',s*.995,-.095,(top+step)/2,.135,.240,top-step)
+        for z in (1.348,2.145,2.970):
+            f.box('bronze',s*.915,-.116,z,.092,.041,.133)
+        # Grip and two spacers on a patinated backplate.
+        x=s*.094
+        f.box('bronze',x,-.158,2.116,.099,.071,.476)
+        for h1 in (1.951,2.281):
+            f.box('brass',x,-.092,h1,.063,.116,.054)
+        f.lathe('brass',x,-.039,1.914,[(0,.029),(.043,.032),(.073,.018),
+                                     (.330,.018),(.372,.032),(.404,.026)],12)
         if main:
             f.opening(s*1.856,step,h,1.56,3,6,False)
-            for col in (1.234,2.483):
-                for z,w,d,t in [(1.31,.53,.54,.52),(1.63,.46,.45,.14),(2.71,.326,.37,2.1),
-                                (3.84,.431,.506,.17),(4.051,.509,.54,.25)]:
-                    f.box('stone',s*col,.227,z,w,d,t)
+            for col in (1.235,2.488):
+                for z,w,d,t in [(1.13,.564,.61,.159),(1.346,.487,.537,.273),
+                                (1.56,.505,.569,.161),(1.686,.448,.482,.093),
+                                (2.747,.338,.391,2.033),(3.76,.375,.421,.085),
+                                (3.867,.438,.507,.137),(3.967,.491,.54,.071),
+                                (4.089,.527,.574,.184)]:
+                    f.box('stone',s*col,.211,z,w,d,t)
+                for dx in (-.107,0,.107):
+                    f.box('sill',s*col+dx,.408,2.739,.034,.026,1.924)
     if main:
-        f.box('glass',0,-.097,3.69,1.996,.04,.78)
-        for k in range(-3,4):
-            f.box('wood',k*.29,-.047,3.69,.041,.069,.83)
-        f.box('wood',0,-.078,3.26,2.04,.146,.14)
-    f.box('wood',0,-.048,h-.052,width,.19,.117)
+        # Segmental fanlight, as visible in the south elevation. Radiating
+        # muntin count and moulding sections are reconstructed details.
+        f.box('glass_tree',0,-.216,3.694,2.003,.031,.968)
+        def crown(t,r):
+            return r*sin(t),3.246+r*.944*cos(t)
+        arc = [crown(t*pi/40,.990) for t in range(-20,21)]
+        for k in range(0,40,5):
+            f.band('wood',crown((k-20)*pi/40,.168),arc[k],-.159,.078,.036)
+        for r in (.949,.488):
+            rim = [crown(t*pi/40,r+.024) for t in range(20,-21,-1)]
+            rim.extend(crown(t*pi/40,r-.024) for t in range(-20,21))
+            f.relief('wood',rim,-.084,.104)
+        hub = [crown(t*pi/40,.191) for t in range(20,-21,-1)]
+        f.relief('wood',hub,-.069,.138)
+        for sign in (-1,1):
+            # Opaque spandrel outside the arch.
+            outline=[(sign*x,z) for x,z in [(1.004,3.246),(1.004,h),(.0,h)]+arc[20:]]
+            f.relief('wood',outline if sign>0 else outline[::-1],-.115,.104)
+        f.box('wood',0,-.072,3.247,2.093,.193,.137)
+    f.box('wood',0,-.072,h-.048,width,.172,.111)
     for z,extra,d,t in [(h+.079,.21,.65,.16),(h+.24,.30,.82,.174),(h+.383,.43,.98,.112)]:
         f.box('sill',0,d/2-.13,z,width+extra,d,t)
     sw = 6.32 if main else 3.65
-    run = 2.955 if main else 2.26
+    run = ENTRY_RUN if main else 2.20
     landing = run-7*.265
     f.box('plinth',0,landing/2,step/2,sw,landing,step)
     for j in range(7):
         z = (j+1)*step/7
         y = run-(j+.5)*.265
         f.box('plinth',0,y,z/2,sw,.265,z)
-        f.box('stone',0,y+.012,z-.021,sw+.008,.289,.044)
+        f.box('stone',0,y-.005,z-.021,sw+.008,.275,.044)
         for s in (-1,1):
-            f.box('stone',s*(sw/2-.117),y,z+.109,.238,.266,.223)
+            f.box('stone',s*(sw/2-.117),y,z+.109,.238,.265,.223)
 
 
 def hall():
@@ -186,7 +277,7 @@ def hall():
         f.flush()
     for quarter, s in ((1,1),(3,-1)):
         f = Face('east' if s==1 else 'west',s*SPAN/2,0,quarter)
-        f.wall(DEPTH/2-.5,0,10.45,[(0,2.12,1.05,3.45),(0,1.94,4.73,9.03)])
+        f.wall(DEPTH/2-.5,0,10.45,[(0,2.12,THRESHOLD,3.45),(0,1.94,4.73,9.03)])
         entrance(f,False)
         for a in (-1,1):
             f.opening(a*.485,4.73,9.03,.97,2,10,False)
@@ -200,25 +291,62 @@ def hall():
         f.flush()
 
 
+def date_outlines():
+    """Continuous, hand-drawn serif numerals for the southwest date stone."""
+    one = [(-.042,.071),(-.008,.083),(.016,.099),(.013,.070),(.010,-.076),
+           (.040,-.088),(.042,-.093),(.000,-.090),(-.039,-.096),
+           (-.037,-.091),(-.010,-.079),(-.008,.066),(-.042,.066)]
+    nine = []
+    start = (.056,.038)
+    for u,v,end in [
+            ((.054,.119),(-.060,.113),(-.060,.040)),
+            ((-.060,-.007),(-.011,-.029),(.034,.008)),
+            ((.034,-.050),(.017,-.088),(-.017,-.088)),
+            ((-.038,-.086),(-.046,-.068),(-.029,-.064)),
+            ((.002,-.056),(-.016,-.021),(-.039,-.030)),
+            ((-.079,-.045),(-.052,-.094),(-.018,-.095)),
+            ((.039,-.098),(.059,-.059),(.056,.038))]:
+        for i in range(12):
+            t = i/12
+            nine.append(tuple((1-t)**3*a + 3*(1-t)**2*t*b + 3*(1-t)*t*t*c + t**3*d
+                              for a,b,c,d in zip(start,u,v,end)))
+        start = end
+    counter = [(-.002+.038*cos(i*pi/20),.042+.044*sin(i*pi/20)) for i in range(40)]
+    return one,nine[::-1],counter
+
+
 def cornerstone(f):
-    """Southwest date stone. Hand-drawn strokes independent of installed fonts."""
-    x0,z0 = -SPAN/2+.606, .809
-    f.box('sill', x0,.173,z0,1.195,.088,.432)
-    for i in range(16):
-        f.box('stone', x0+.1+i*.03,.219,z0,.017,.017,.269)
+    """Inset granite inscription with four actual cutouts and two stone counters."""
+    x0,z0 = -SPAN/2+.608, .809
+    x = x0-.274
+    f.box('stone',x0,.159,z0,1.206,.079,.421)
+    f.box('slate',x,.199,z0,.614,.006,.244)
+    # A narrow dressed border and a recessed face cast real shadows in grazing light.
     for s in (-1,1):
-        f.box('stone', x0-.241,.223,z0+s*.142,.611,.023,.014)
-        f.box('stone', x0-.241+s*.303,.224,z0,.014,.023,.298)
-    for i, digit in enumerate('1919'):
-        x=x0-.451+i*.141
-        if digit=='1':
-            parts = [[(-.044,.062),(.006,.098),(.006,-.098)],[(-.037,-.098),(.043,-.098)]]
-        else:
-            parts = [[(.048*cos(t*pi/10),.046+.054*sin(t*pi/10)) for t in range(21)],
-                     [(.048,.045),(.044,-.046),(.019,-.089),(-.016,-.1),(-.042,-.077)]]
-        for line in parts:
-            for (a,b),(c,d) in zip(line,line[1:]):
-                f.box('slate',x+(a+c)/2,.218,z0+(b+d)/2,hypot(c-a,d-b)+.003,.01,.014,atan2(d-b,c-a))
+        f.box('sill',x0,.211,z0+s*.171,1.197,.041,.080)
+        f.box('sill',x+s*.326,.211,z0,.048,.041,.262)
+    f.box('stone',x0+.331,.207,z0,.525,.024,.262)
+    for i in range(17):
+        u=x0+.0815+.0306*i
+        h=.122+.003*cos(1.65*i)
+        # Chisel flutes along the second field; the asymmetry is intentional.
+        section=[(-.014,.215),(.014,.215),(.014,.221),(.006,.228),(-.004,.224),(-.014,.219)]
+        vs=[(u+du,-(v+.002*sin(i)),z0+t*h) for t in (-1,1) for du,v in section]
+        n=len(section)
+        fs=[((i+1)%n,i,i+n,(i+1)%n+n) for i in range(n)]
+        f.add('stone',vs,fs+[tuple(range(n)),tuple(reversed(range(n,2*n)))])
+    outer=[(x+a,z0+b) for a,b in [(-.303,-.134),(.303,-.134),(.303,.134),(-.303,.134)]]
+    one,nine,counter=date_outlines()
+    def at(index,shape):
+        return [(x+(index-1.5)*.145+u,z0+v) for u,v in shape]
+    holes=[at(i,one if i%2==0 else nine) for i in range(4)]
+    f.relief('stone',outer,.222,.019,holes)
+    for i in (1,3):
+        f.relief('stone',at(i,counter),.222,.025)
+    # Half-round torus at the junction between the ashlar base and upper masonry.
+    profile=[(.136,-.069),(.136,.070)]
+    profile.extend((.208+.063*cos(a*pi/16),.069*sin(a*pi/16)) for a in range(8,-9,-1))
+    f.bead('stone',x0,.025,1.088,1.207,profile)
 
 
 def balcony(f, base, ornate=True):
@@ -230,6 +358,9 @@ def balcony(f, base, ornate=True):
         f.box('stone',x,.597,base+.565,.166,.233,1.158)
         f.box('sill',x,.595,base+1.124,.206,.246,.113)
         if ornate:
+            f.bead('stone',x,.0,base,.192,
+                   [(-.03,-.427),(-.03,-.208),(.536,-.208),(.492,-.315),
+                    (.271,-.349),(.191,-.427)])
             f.box('stone',x,.164,base+1.815,.28,.42,3.582)
             for z,w,h in [(.34,.37,.62),(.79,.351,.095),(3.16,.356,.106),(3.381,.433,.204)]:
                 f.box('sill',x,.221,base+z,w,.466,h)
@@ -248,11 +379,11 @@ def tower():
         bottom = (0,0,10.45,0)[side]
         holes = [(0,1.222,12.00,14.39),(0,1.222,17.61,19.97),(0,5.49,21.15,24.48)]
         if side==0:
-            holes += [(0,5.46,1.05,4.19),(0,5.49,6.66,9.144)]
+            holes += [(0,5.46,THRESHOLD,4.19),(0,5.49,6.66,9.144)]
         f.wall(half-(.5 if dx else 0),bottom,24.9,holes)
         for s in (-1,1):
-            f.box('brick',s*(half-.71),.059,(24.65+bottom)/2,1.42,.122,24.65-bottom)
-            f.box('stone',s*(half-1.42),.067,(24.65+bottom)/2,.076,.128,24.65-bottom)
+            f.box('brick',s*(half-.71),.012,(24.65+bottom)/2,1.42,.146,24.65-bottom)
+            f.box('stone',s*(half-1.42),.011,(24.65+bottom)/2,.061,.15,24.65-bottom)
             f.box('sill',s*1.726,.039,20.09,.337,.156,.337)
             f.box('plinth',s*1.726,.137,20.09,.179,.059,.179)
             if bottom==0:
@@ -271,6 +402,13 @@ def tower():
             for s in (-1,1):
                 f.box('stone',s*2.731,.071,7.918,.199,.208,2.558)
             f.box('stone',0,.092,9.271,5.79,.316,.255)
+            # Recess the lower balustrade to the plan's outer projection.
+            # All profile depths here are relative to the south tower face.
+            start = {m:len(v) for m,(v,_) in f.meshes.items()}
             balcony(f,6.268,False)
+            for mat,(verts,_) in f.meshes.items():
+                for k in range(start.get(mat,0),len(verts)):
+                    x,y,z = verts[k]
+                    verts[k] = (x,y*BALCONY/(.854-.046),z)
             f.box('brick',0,.04,5.386,5.263,.155,1.496)
         f.flush()

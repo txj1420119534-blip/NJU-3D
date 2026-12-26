@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import garden
 import roofs
 import walls
+import viewpoints
 
 ASSET = 'gulou_bld_north_01'
 
@@ -18,8 +19,9 @@ ASSET = 'gulou_bld_north_01'
 def finishes(directory):
     for key, hexcode in dict(brick='827e76',stone='c4bdb0',sill='e6decd',plinth='91887e',
                              slate='40414a',tile='646775',ridge='78797f',wood='49352c',
-                             panel='754439',glass='304350',brass='e69338',red='f81521',
-                             ivory='eee1ca').items():
+                             panel='754439',glass='304350',brass='b67834',red='dc071a',
+                             ivory='eee1ca',glass_cloud='6d879b',glass_tree='495861',
+                             bronze='886035').items():
         color = tuple((v/255)**2.2 for v in bytes.fromhex(hexcode))+(1.,)
         mat = bpy.data.materials.new(key)
         mat.diffuse_color = color
@@ -28,22 +30,16 @@ def finishes(directory):
         shader = nodes.get('Principled BSDF')
         shader.inputs['Base Color'].default_value = color
         shader.inputs['Roughness'].default_value = {
-            'tile':.47,'glass':.16,'brass':.39,'red':.32,'wood':.54}.get(key,.82)
-        shader.inputs['Metallic'].default_value = {'glass':.69,'brass':.48,'red':.20}.get(key,0)
-        if key in {'stone','sill','plinth','tile','ridge','slate'}:
-            node = nodes.new('ShaderNodeTexImage')
-            node.location = (-645, 230)
-            im = bpy.data.images.load(str(directory/f'{key}_color.png'))
-            im.pack()
-            im.filepath = '//textures/'+im.name
-            node.image = im
-            links.new(node.outputs[0],shader.inputs['Base Color'])
-        if key=='brick':
+            'tile':.47,'glass':.16,'brass':.39,'red':.32,'wood':.54,
+            'glass_cloud':.14,'glass_tree':.2,'bronze':.35}.get(key,.82)
+        shader.inputs['Metallic'].default_value = {'glass':.69,'brass':.48,'red':.20,
+                                                   'glass_cloud':.58,'glass_tree':.65,'bronze':.63}.get(key,0)
+        if key in {'brick','stone','sill','plinth','tile','ridge','slate','wood','panel'}:
             for i, (suffix, socket) in enumerate([('color','Base Color'), ('rough','Roughness'),
                                                     ('normal','Normal')]):
                 node = nodes.new("ShaderNodeTexImage")
                 node.location = (-795, 350-345*i)
-                im = bpy.data.images.load(str(directory/f'brick_{suffix}.png'))
+                im = bpy.data.images.load(str(directory/f'{key}_{suffix}.png'))
                 if i:
                     im.colorspace_settings.name = 'Non-Color'
                 im.pack()
@@ -73,7 +69,8 @@ def uv0(mesh):
     xy = np.stack((vertices[indices,(axis==0).astype(int)],
                    vertices[indices,np.where(axis==2,1,2)]),axis=-1)
     uv = mesh.uv_layers.new(name='UV0',do_init=False)
-    uv.data.foreach_set('uv',(xy/2.88).ravel())
+    pitch = 5.28 if any(m.name=='brick' for m in mesh.materials) else 2.88
+    uv.data.foreach_set('uv',(xy/pitch).ravel())
     mesh.update()
 
 
@@ -99,7 +96,7 @@ def assemble():
     group('00 | North building')
     root = parent(ASSET)
     root['origin'] = 'Main hall centre at grade. Metres, +X east, +Y local north.'
-    root['revision'] = 'study-01'
+    root['revision'] = 'study-02'
     for name, build, anchor in [('Hall',walls.hall,(0,0,0)),
                                  ('Tower',walls.tower,(0,walls.CY,0)),
                                  ('Roofs',roofs.build,(0,0,0))]:
@@ -240,6 +237,7 @@ def main(out):
     group('Landscape')
     garden.build()
     rig(scene)
+    viewpoints.install()
     bpy.context.view_layer.update()
     bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=True,relative_remap=False)
     print('Model saved',time.perf_counter()-start,flush=True)

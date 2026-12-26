@@ -10,6 +10,8 @@ from math import cos, sin, tau
 import bpy
 from mathutils import Vector, noise
 
+from dimensions import DEPTH, TOWER, CY, SPAN, ENTRY_RUN
+
 
 def finish(name, swatch, mottled=None):
     """sRGB swatches, with optional variation in metres for ground surfaces."""
@@ -101,10 +103,10 @@ def place(name, mesh, point=(0,0,0), angle=0, scale=1):
 
 
 def courtyard(rng):
-    turf = finish('Grass', '77904e', ('405f37', 'b6a861'))
-    curb = finish('Edging', 'c0b9a9')
-    flags = [finish('Paver_%d' % i, shade, ('8f887a', 'ded3c4'))
-             for i, shade in enumerate(('b7af9f','bfb5a5','b0ab9d'))]
+    turf = finish('Grass', '64833e', ('315430', 'a8a459'))
+    curb = finish('Edging', '8f8d82')
+    flags = [finish('Paver_%d' % i, shade, ('77776e', 'cfc9bd'))
+             for i, shade in enumerate(('aaa496','b5afa2','9e998e'))]
     bed = Part()
 
     def panel(slot, west, east, south, north, z):
@@ -127,23 +129,24 @@ def courtyard(rng):
             for x in (x0, x1):
                 panel(1, x-.085, x+.085, y0, y1, z+.002)
 
-    walk(-1.55, 1.55, -138, -11.7, 4, 130)
+    walk(-1.55, 1.55, -138, -14.9, 4, 152)
     for s in (-1,1):
         lo, hi = sorted((1.55*s, 32.6*s))
         walk(lo, hi, -38.8, -36.2, 35, 3)
         walk(lo, hi, -51.5, -49.1, 35, 3)
-        walk(34.1*s-1.5, 34.1*s+1.5, -62, -9.6, 4, 58)
+        walk(34.1*s-1.5, 34.1*s+1.5, -62, -DEPTH/2, 4, 58)
     walk(-35.6,35.6,-16.4,-13.1,78,4,.001)
     walk(-96,96,-66,-62,164,4,.001)
     # The entry apron and service paths sit under the first stone riser.
-    panel(2, -3.35, 3.35, -15.1, -11.6, .005)
+    landing = CY-TOWER/2
+    walk(-3.35,3.35,landing-ENTRY_RUN-.6,landing,8,4,.005)
     for s in (-1,1):
         panel(2, 34*s-1.74, 34*s+1.74, -13.1, 13, -.005)
     place('Court', bed.mesh('Court', [turf, curb, *flags]))
 
     # Patchy meadow along the walk, most visible near the lawn camera.
     blades = Part()
-    for _ in range(6400):
+    for _ in range(14800):
         x = rng.choice((-1, 1))*(1.68+10*rng.random()**3)
         y = rng.uniform(-58, -21)
         if -39 < y < -36 or -51.7 < y < -48.9:
@@ -152,15 +155,15 @@ def courtyard(rng):
             u, v = x+rng.uniform(-.045,.045), y+rng.uniform(-.045,.045)
             blades.add(rng.randrange(3), [(u-.008,v,-.028),(u+.008,v,-.028),
                        (u+rng.uniform(-.055,.055),v+.018,rng.uniform(.02,.09))], [(0,1,2)])
-    mats = [finish('Tuft_%d'%i, shade) for i, shade in enumerate(('99ad52','627636','b3ad63'))]
+    mats = [finish('Tuft_%d'%i, shade) for i, shade in enumerate(('829d46','455f2d','919343'))]
     place('Verge', blades.mesh('Verge', mats))
 
 
 def avenue(rng):
     """Variations from four branching trees, shared as linked mesh instances."""
-    bark = finish('Bark', '5a4737')
+    bark = finish('Bark', '524137', ('2a2119','73644f'))
     palette = [bark] + [finish('Canopy_%d'%i, rgb) for i, rgb in enumerate(
-        ('214734','365b39','477141','607b40','829343','a39849','809950','a26033'))]
+        ('183620','244a30','395c33','577336','7c893e','95803e','748f3d','8b4d29'))]
 
     def hedge():
         # Rows of low shrubs along the front, below the first-course windows.
@@ -231,9 +234,13 @@ def avenue(rng):
     variants = [tree(i) for i in range(4)]
     locations = []
     for s in (-1,1):
-        # Lower crowns preserve the line of sight to the entrance and tower.
-        for x in (10.4,16.6,23.9,30.1):
-            locations.append((s*x, -19+rng.uniform(-.8,.8), rng.uniform(.79,1.06)))
+        # Stagger taller shade trees with a second, lower row seen from the lawn.
+        for x in (8.9,15.5,23.9,30.5):
+            locations.append((s*(x+rng.uniform(-.85,.85)), -19.87+rng.uniform(-1.55,1.55),
+                              rng.uniform(.92,1.26)))
+        for x in (12.,20.4,28.5):
+            locations.append((s*(x+rng.uniform(-1.25,1.25)), -23.4+rng.uniform(-1,1),
+                              rng.uniform(.52,.85)))
         for j in range(10):
             locations.append((s*rng.uniform(41,44), -51+j*8, rng.uniform(1.05,1.63)))
         for j in range(6):
@@ -248,7 +255,7 @@ def avenue(rng):
             locations.append((s*(j*7.75+3), rng.uniform(26,32), rng.uniform(1.32,2.02)))
     for i,(x,y,scale) in enumerate(locations):
         mesh, angle = rng.choice(variants), rng.uniform(0,tau)
-        if 9<x<31 and y<-54:
+        if 6<x<31 and y<-54:
             continue
         place('Tree_%02d'%i, mesh, (x,y,0), angle, scale)
 
@@ -262,112 +269,276 @@ def avenue(rng):
         place('Belt_%02d'%i, shrub,
               (10.8+i*2.57,rng.uniform(-58.6,-57.4),0),rng.uniform(-.2,.2),rng.uniform(1.35,1.84))
 
+    # Shorter crowns against the north bays, visible in the reverse portrait.
+    for i,(x,y,scale,variant) in enumerate([
+            (-7.2,13.6,.64,2), (-4.85,12.4,.52,1), (-1.25,13.8,.51,0),
+            (1.8,12.8,.57,3), (4.5,13.4,.67,2), (7.4,12.9,.63,1)]):
+        place('Sapling_%02d'%i, variants[variant], (x,y,0), rng.uniform(0,tau), scale)
+
+
+def venation():
+    """A shared, generated vein field on the leaf blade's local UVs."""
+    import numpy as np
+    size = 256
+    image = bpy.data.images.new('Garden_leaf_veins', size, size, alpha=False)
+    image.colorspace_settings.name = 'Non-Color'
+    y, x = np.mgrid[:size,:size] / (size-1)
+    x, y = abs(2.4*x-1.2), 1.5-2.4*y
+    rng = np.random.default_rng(1919)
+    field = np.zeros_like(x)
+
+    def vein(x1, y1, x2, y2, thickness):
+        a, b = x2-x1, y2-y1
+        u = np.clip(((x-x1)*a+(y-y1)*b)/(a*a+b*b),0,1)
+        dist = ((x-x1-a*u)**2+(y-y1-b*u)**2)**.5
+        np.maximum(field, np.clip(1.15-dist/(thickness*(1-.81*u)),0,1), out=field)
+
+    vein(0,-.53,0,1.39,.045)
+    vein(0,-.41,1.02,.34,.035)
+    vein(0,-.46,.76,-.44,.028)
+    for i in range(5):
+        vein(0,i*.24-.21,.62-i*.045,i*.18+.2,.019)
+    for i in range(4):
+        vein(.17+i*.20,-.29+i*.15,.54+i*.105,-.49+i*.14,.017)
+    grain = rng.normal(0,.042,x.shape)
+    fine = .026*np.sin(x*98-56*y+np.sin(x*70)) + grain
+    value = np.clip(.36 + .30*field + .075*np.sin(x*8+2*y) + fine
+                    + .06*np.sin(17*x+6*y+np.cos(21*y))*np.cos(17*y-5*x),0,1)
+    data = np.stack([value]*3 + [np.ones_like(x)], axis=-1)
+    image.pixels.foreach_set(data.astype('f').ravel())
+    image.pack()
+    return image
+
+
+def blade_material(name, swatch, veins):
+    """Backlit leaf with a lighter underside and a raised, palmate vein network."""
+    mat = finish(name, swatch)
+    nodes = mat.node_tree.nodes
+    link = mat.node_tree.links.new
+    bs = nodes.get('Principled BSDF')
+    bs.inputs['Roughness'].default_value = .49
+    bs.inputs['Specular IOR Level'].default_value = .23
+
+    def node(kind,x,y):
+        n = nodes.new('ShaderNode'+kind)
+        n.location = (x,y)
+        return n
+
+    image = node('TexImage',-1000,160)
+    image.image = veins
+    shades = node('ValToRGB',-665,165)
+    a,b = shades.color_ramp.elements
+    a.position,b.position = .18,.9
+    rgb = mat.diffuse_color[:3]
+    a.color = tuple(.56*c for c in rgb)+(1.,)
+    b.color = tuple(min(1.,2.33*c+.014) for c in rgb)+(1.,)
+    link(image.outputs['Color'],shades.inputs[0])
+    bump = node('Bump',-565,-155)
+    bump.inputs['Strength'].default_value = .26
+    bump.inputs['Distance'].default_value = .00065
+    link(image.outputs['Color'],bump.inputs['Height'])
+    link(bump.outputs[0],bs.inputs['Normal'])
+    link(shades.outputs[0],bs.inputs['Base Color'])
+    thin = node('BsdfTranslucent',-15,405)
+    link(shades.outputs[0],thin.inputs['Color'])
+    side = node('NewGeometry',-510,433)
+    weight = node('Math',-254,505)
+    weight.operation = 'MULTIPLY_ADD'
+    link(side.outputs['Backfacing'], weight.inputs[0])
+    weight.inputs[1].default_value = .17
+    weight.inputs[2].default_value = .13
+    mix = node('MixShader',328,260)
+    link(weight.outputs[0],mix.inputs[0])
+    link(bs.outputs[0],mix.inputs[1])
+    link(thin.outputs[0],mix.inputs[2])
+    out = nodes.get('Material Output')
+    out.location = (555,260)
+    link(mix.outputs[0],out.inputs['Surface'])
+    return mat
+
 
 def creeper(rng):
-    """Boston ivy. Multi-scale patches with a sparse fringe of climbing shoots."""
-    palette = [finish('Vine', '584229')] + [
-        finish('Ivy_%d'%i, shade) for i, shade in enumerate(
-        ('37492c','556033','637335','828339','a09745','c59a43','9d4227','b54824','722d21'))]
+    """A shading canopy, meandering woody stems and younger trailing growth."""
+    import numpy as np
+    veins = venation()
+    palette = [blade_material('Ivy_%d'%i, shade, veins) for i, shade in enumerate(
+        ('202a15','2d3d1e','3d5025','4b5a25','646b2a','787330','977c39',
+         '913527','a3432b','58271e','394d23','50602b'))]
+    stem = finish('Vine','503727')
+    # Local u across the blade, v hanging down, w in relief off the wall.
+    outline = [(0,-.14,.21), (0,-.52,0), (.37,-.71,-.03), (.73,-.47,.12),
+               (.75,-.22,.06), (1.04,.35,.13), (.61,.26,.02), (.45,.53,.09),
+               (.38,.48,.02), (0,1.31,.22), (-.38,.48,.02), (-.45,.53,.09),
+               (-.61,.26,.02), (-1.04,.35,.13), (-.75,-.22,.06),
+               (-.73,-.47,.12), (-.37,-.71,-.03)]
+    # Single fan per lobed blade, with a ridged central rib.
+    uv = np.array([((u+1.2)/2.4,(1.5-v)/2.4) for u,v,w in outline],dtype='f')
+    n = len(outline)
+    fan = [(0,1+i%(n-1),i) for i in range(1,n)]
 
     def sheet(name, project, left, right, low, high, keep, density, phase):
-        ivy = Part()
+        ivy, vines = Part(), Part()
+        faces = [f[::-1] for f in fan] if name=="Ivy_Return_-1" else fan
 
-        def leaf(x, z, d, size, tint):
-            a = rng.uniform(-.74,.74)
-            tilt = rng.uniform(.12,.74)
-            fold = rng.uniform(.09,.38)
-            co, si = size*cos(a), size*sin(a)
-            def p(u,v,w=0):
-                return project(x+co*u+si*v, z+si*u-co*v, d+size*(w+v*tilt))
-            # The central vein and two pointed side lobes.
-            ivy.add(tint, (p(0,-.75), p(.66,-.51), p(.98,.34), p(.39,.22),
-                           p(.04,1.19,fold), p(-.39,.22), p(-.98,.34), p(-.66,-.51)),
-                    [(0,3,2,1),(0,4,3),(0,5,4),(0,7,6,5)])
+        def leaf(x, z, depth, size, tint, angle, anchor=None):
+            tilt = rng.uniform(.12,.64)
+            skew = rng.uniform(-.38,.38)
+            spread = rng.uniform(.69,1.17)
+            curl = rng.uniform(.32,1.21)
+            co,si = size*cos(angle),size*sin(angle)
+            # Each blade bends individually, with the midrib lifted from the plane.
+            pts = [project(x+co*u*spread+si*v, z+si*u*spread-co*v,
+                           depth+size*(w*curl+v*tilt+skew*u+.18*u*v*sin(13*x+z))) for u,v,w in outline]
+            ivy.add(tint,pts,faces)
+            # Petiole extending from the basal notch into the woody mat.
+            u,v,d = anchor or (x-si*.98,z+co*.98,.003)
+            root = project(u,v,d)
+            width = .0028
+            a = pts[1]
+            b = project(x-si*.52+width,z+co*.52,depth-size*.52*tilt)
+            c = project(u+width,v,d)
+            vines.add(0,[a,b,c,root],[(0,1,2,3)])
 
         def growth(x,z):
-            return (noise.noise((x*.53,z*.34,phase)) +
-                    .55*noise.noise((x*1.87,z*1.08,phase)) +
-                    .32*noise.noise((x*3.64,z*3.11,phase)))
+            return (noise.noise((x*.54,z*.33,phase)) +
+                    .63*noise.noise((x*1.96,z*.87,phase)) +
+                    .39*noise.noise((x*4.1,z*2.52,phase)))
 
         def shade(x,z):
-            heat = noise.noise((x*.39,z*.53,phase+23))
-            heat += .51*noise.noise((x*1.81,z*1.78,phase+12))
-            if heat>.49:
+            heat = (noise.noise((x*.44,z*.41,phase+23)) +
+                    .48*noise.noise((x*1.94,z*1.41,phase+12)))
+            if heat>.58:
                 return rng.choice((6,7,7,8,9))
-            return min(6, max(1, int(3.2+3*heat + rng.uniform(-1.3,1.6))))
+            if heat<-.17:
+                return rng.choice((1,2,10,10,11))
+            return min(6,max(0,int(3.1+3.6*heat+rng.uniform(-1.5,1.65))))
 
-        for _ in range(int((right-left)*(high-low)*density)):
+        # Offset rows with jitter avoid isolated points. Leaf size and stand-off
+        # are correlated with the density of the surrounding vegetation.
+        pitch = density**-.5
+        for row in range(int((high-low)/pitch)):
+            for col in range(int((right-left)/pitch)):
+                x = left+(col+rng.random())*pitch
+                z = low+(row+rng.random())*pitch
+                value = growth(x,z)-keep(x,z)
+                if value < 0:
+                    continue
+                depth = .082+min(.129,.118*value)
+                size = rng.uniform(.058,.119)
+                angle = rng.uniform(-.73,.73) + .29*sin(x*2.3+z*1.26)
+                if rng.random() < .3:
+                    leaf(x,z,depth-.053,size*1.45,rng.choice((0,1,2)),angle-.66)
+                leaf(x,z,depth+rng.uniform(-.048,.065),size,shade(x,z),angle)
+
+        # Woody stems and drooping tendrils with alternating leaf attachments.
+        for _ in range(int((right-left)*(high-low)*.71)):
             x,z = rng.uniform(left,right),rng.uniform(low,high)
-            value = growth(x,z)
-            threshold = keep(x,z)
-            if value < threshold:
-                continue
-            depth = .135+min(.21,.16*(value-threshold))
-            # A dark, broad leaf under the brighter small leaves at the edge.
-            size = rng.uniform(.071,.15)
-            if rng.random()<.24:
-                leaf(x,z,depth-.065,size*1.51,rng.choice((1,1,2,3)))
-            leaf(x,z,depth+rng.uniform(-.036,.085),size,shade(x,z))
-
-        # Sparse shoots continue over bare brick beyond the denser drifts.
-        for _ in range(int((right-left)*7)):
-            x = rng.uniform(left,right)
-            z = rng.uniform(low,high)
             if growth(x,z)<keep(x,z):
                 continue
-            step = rng.choice((-.132,.132))
-            start = Vector(project(x,z,.148))
-            for i in range(rng.randrange(5,19)):
-                x += rng.uniform(-.113,.113)
+            step = rng.choice((-.097,-.115,.104))
+            direction = rng.uniform(-1.37,1.37)
+            drift = rng.uniform(-.065,.065)
+            start = Vector(project(x,z,.005))
+            length = rng.randrange(7,25)
+            for i in range(length):
+                x += drift+.043*sin(i*.7+direction)+rng.uniform(-.061,.061)
                 z += step
                 if not (left<x<right and low<z<high) or keep(x,z)>1:
                     break
-                point = Vector(project(x,z,.148))
-                ivy.rod(start,point,.01,.95,3)
+                width = .012*(1-.72*i/length)
+                depth = .08 + .086*sin(i*.16+direction)**2
+                point = Vector(project(x,z,depth))
+                vines.rod(start,point,width,.89,4)
                 start = point
-                leaf(x+(-1)**i*.045,z,.17,rng.uniform(.065,.115),shade(x,z))
-        place(name, ivy.mesh(name, palette))
+                if rng.random()<.87:
+                    side = 1 if i%2 else -1
+                    a = side*rng.uniform(.45,1.04)
+                    size = rng.uniform(.05,.115)*(1-.31*i/length)
+                    leaf(x+sin(a)*size*.55,z-cos(a)*size*.55,depth+.018,size,shade(x,z),a,(x,z,depth))
+
+        if name == 'Ivy_Balcony':
+            # New shoots descend from the handrail and curl over the lintel.
+            for z0,depth,count in [(22.16,.155,43),(24.53,-.56,38)]:
+                for _ in range(count):
+                    x = rng.uniform(-2.86,2.86)
+                    length = int(rng.uniform(3,10) + 7*(abs(x)/2.86)**2)
+                    start = Vector(project(x,z0,-.98 if z0>23 else .08))
+                    drift = rng.uniform(-.022,.022)
+                    autumn = rng.random()<.34
+                    for i in range(length):
+                        x += drift + rng.uniform(-.043,.043)
+                        z = z0-i*.093
+                        d = depth+.077*sin(x*2+i*.35)
+                        point = Vector(project(x,z,d))
+                        vines.rod(start,point,.008*(1-.7*i/length),.92,4)
+                        start = point
+                        for side in (-1,1):
+                            angle = side*rng.uniform(.5,1.27)
+                            size = rng.uniform(.062,.135)*(1-.43*i/length)
+                            tint = rng.choice((6,7,8,9)) if autumn else shade(x,z)
+                            leaf(x+side*size*.72,z-size*.55,d+.06,size,tint,angle,(x,z,d))
+
+        mesh = ivy.mesh(name,palette)
+        ids = np.empty(len(mesh.loops),dtype=np.int32)
+        mesh.loops.foreach_get('vertex_index',ids)
+        layer = mesh.uv_layers.new(name='Blade',do_init=False)
+        layer.data.foreach_set('uv',uv[ids%n].ravel())
+        mesh.polygons.foreach_set('use_smooth',np.ones(len(mesh.polygons),dtype=bool))
+        mesh.update()
+        place(name,mesh)
+        if vines.f:
+            place(name+'_Stems',vines.mesh(name+'_Stems',[stem]))
 
     def tower(x,z):
         u = abs(x)
-        if z<9.64 and u<2.94:
+        if z<9.53 and u<2.85+.071*sin(z*4.7)+.16*sin(x*3.3+z*2.4):
             return 4
-        if (12<z<14.4 or 17.6<z<20) and u<.7:
+        if (12.28<z<14.22 or 17.79<z<19.78) and u<.42:
             return 4
-        if 21.1<z<24.57 and u<2.77:
+        if 21.35<z<24.31 and u<2.52:
             return 4
-        return -.45 + .095*sin(z*.8+x*.4) + max(0,2.1-z)*.38
+        return -.60 + .11*sin(z*.8+x*.4) + max(0,2.3-z)*.74
 
-    sheet('Ivy_Tower', lambda x,z,d: (x,-11.8425-d,z),
-          -5.49,5.49,.55,24.67,tower,62,3.2)
+    half = TOWER/2
+    south = CY-half
+    sheet('Ivy_Tower', lambda x,z,d: (x,south-d,z),
+          -half-.13,half+.13,.48,24.79,tower,87,3.2)
 
     def side(x,z):
-        # x is longitudinal distance north of the tower centre on each side.
-        if x>-3 and z < 10.7 + 7.55*(1-(6.6-x)/11.2)**1.62:
+        if x+CY > -DEPTH/2 and z < 10.7 + 7.55*(1+(x+CY)/11.2)**1.54:
             return 4
         return tower(x,z)
 
     for s in (-1,1):
-        sheet('Ivy_Return_%d'%s, lambda x,z,d: (s*(5.2425+d),x-6.6,z),
-              -5.50,5.24,.6,24.67,side,42,5.3+s)
+        sheet('Ivy_Return_%d'%s, lambda x,z,d: (s*(half+d),x+CY,z),
+              -half-.13,half,.61,24.79,side,65,5.3+s)
     # Ivy trailing from the upper rail and past the ends of the balcony.
     def railing(x,z):
-        return .19-.18*abs(x) + 1.4*max(0,21.26-z) + 1.7*max(0,z-22.16)
-    sheet('Ivy_Balcony', lambda x,z,d: (x,-12.475-d*.61,z),
-          -2.92,2.92,20.7,22.54,railing,69,22.6)
-    windows = (6.68,9.06,11.44,13.82,16.20,18.58,20.96,23.34,26.24,28.24,30.24)
+        return -.04-.21*abs(x) + 1.18*max(0,21.26-z) + 1.7*max(0,z-22.16)
+    sheet('Ivy_Balcony', lambda x,z,d: (x,south-.62-d*.61,z),
+          -2.92,2.92,20.41,22.86,railing,89,22.6)
+    from walls import BAYS as windows
+
+    def back(x,z):
+        if (1.87<z<4.36 or 6.24<z<8.77) and min(
+                abs(abs(x)-c) for c in (0,2.36,4.72,*windows))<.60:
+            return 4
+        return -.63+max(0,abs(x)-9)*.47 + max(0,4.2-z)*.23
+
+    sheet('Ivy_North',lambda x,z,d: (-x,DEPTH/2+d,z),
+          -11.7,11.7,1.06,10.11,back,75,5.65)
 
     def wing(x,z):
         if x < -30.91 and z < 1.22:
             return 4
-        if (1.77<z<4.5 or 6.11<z<8.97) and min(abs(abs(x)-c) for c in windows)<.69:
+        if (1.93<z<4.38 or 6.21<z<8.74) and min(abs(abs(x)-c) for c in windows)<.56:
             return 4
-        return .15+.21*sin(x*1.63) + max(0,5-z)*.064 - max(0,z-7)*.141
+        return -.31+.13*sin(x*1.52) + max(0,4.5-z)*.18 - max(0,z-7)*.175
 
     for s in (-1,1):
-        left, right = sorted((5.24*s,32.22*s))
-        sheet('Ivy_Wing_%d'%s, lambda x,z,d: (x,-9.6-d,z),
-              left,right,.67,9.83,wing,42,9.7+s)
+        left, right = sorted(((half+.02)*s,(SPAN/2-.06)*s))
+        sheet('Ivy_Wing_%d'%s, lambda x,z,d: (x,-DEPTH/2-d,z),
+              left,right,.58,9.92,wing,72,9.7+s)
 
 
 def build():

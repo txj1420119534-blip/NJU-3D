@@ -3,7 +3,9 @@ import argparse
 from io import BytesIO
 from math import pi
 from pathlib import Path
-from sys import byteorder
+from sys import byteorder, path
+path.insert(0,str(Path(__file__).resolve().parent))
+from dimensions import SPAN, DEPTH, CENTRAL_BAY, TOWER, CY, ENTRY_RUN, BALCONY
 
 import cairo
 from PIL import Image
@@ -11,7 +13,7 @@ from PIL import Image
 # All page coordinates in mm. The three ortho cameras share a 40 m vertical field.
 PT = 72 / 25.4
 SCALE = 1000 / 200
-HALF_WIDTH, HALF_DEPTH, HALF_TOWER = 64.565 / 2, 9.6, 10.485 / 2
+HALF_WIDTH, HALF_DEPTH, HALF_BAY = SPAN / 2, DEPTH / 2, CENTRAL_BAY / 2
 GRADE = 215
 CAMERA_Y, CAMERA_Z = -2, 16
 LEVELS = (0, 4.565, 9.675, 18.915, 25.205, 32.225)
@@ -93,10 +95,10 @@ class Folio:
         self.line(16, 32, 404, 32, weight=0.34)
         self.line(16, 264, 404, 264, weight=0.34)
         self.label(16, 276, "NJU   3D", 5.2, bold=True)
-        self.label(16, 283, "GULOU   /   01", 3, GREY, bold=True)
+        self.label(16, 283, "GULOU   /   02", 3, GREY, bold=True)
         self.line(49, 270, 49, 283, LIGHT)
         self.label(56, 275.5, "资料依据   南京大学档案馆《筑言·鼓楼》", 3.6)
-        self.label(56, 283, "外观重建第一稿，仅供模型复核。未经现场测绘，不作施工依据。", 3.3, GREY)
+        self.label(56, 283, "外观重建第二稿，仅供模型复核。未经现场测绘，不作施工依据。", 3.3, GREY)
         if scaled:
             self.label(218, 275.5, "1 : 200     /     A3 原尺寸打印", 3.6, bold=True)
             self.label(218, 283, "尺寸与标高均以米为单位", 3.3, GREY)
@@ -115,14 +117,14 @@ class Folio:
     def cover(self):
         self.frame(0, "外观重建", "ARCHITECTURAL RECONSTRUCTION")
         self.image("hero", 16, 48, 300, 200)
-        self.label(328, 55, "01     /     模型复核", 4.5, RED, bold=True)
+        self.label(328, 55, "02     /     模型复核", 4.5, RED, bold=True)
         self.label(326, 92, "北大楼", 21, bold=True, serif=True)
         self.label(328, 106, "NORTH   BUILDING", 5, bold=True)
         self.line(328, 120, 404, 120)
         self.label(328, 132, "南京大学鼓楼校区", 4.5)
         self.label(328, 141, "NANJING   UNIVERSITY", 3.4, GREY)
-        for i, heading in enumerate(("南立面", "东立面与塔顶", "屋顶平面", "场景透视")):
-            y = 193 + i * 18
+        for i, heading in enumerate(("南立面", "东立面与塔顶", "屋顶平面", "场景透视", "平面校核")):
+            y = 179 + i * 17
             self.line(328, y-11, 404, y-11, LIGHT)
             self.label(328, y, f"A – {i+1:02}", 3.9, RED, bold=True)
             self.label(350, y, heading, 4.3)
@@ -146,7 +148,7 @@ class Folio:
             self.line(x-1.2, y+1.2, x+1.2, y-1.2, weight=.43)
         self.label(center, y-2, f"{2*half:.3f}", 3.6, align=.5, bold=True)
         if split:
-            t = HALF_TOWER * SCALE
+            t = HALF_BAY * SCALE
             y -= 11
             self.line(a-2, y, b+2, y, GREY)
             xs = (a, center-t, center+t, b)
@@ -169,7 +171,7 @@ class Folio:
             self.label(244, 227, "塔顶南面", 5.2, bold=True, serif=True)
             self.label(404, 227, "局部透视    /    无比例", 3.6, GREY, align=1)
             self.label(244, 238, "南面红星参照实景照片。脊饰细部与材料色泽待现场核对。", 3.6)
-            self.label(16, 255, "主楼进深按模型取值，南侧塔楼与两端台阶另计。", 3.6, GREY)
+            self.label(16, 255, "主体进深 18.990 m，含南面二层阳台 21.530 m，含入口台阶 24.085 m。", 3.6, GREY)
         else:
             self.frame(1, "南立面", "SOUTH ELEVATION", True)
             self.image("south", 3, top, 80*SCALE, 40*SCALE)
@@ -180,7 +182,7 @@ class Folio:
             self.levels(384, (373, 368, 372, 347, 239, 225))
             self.chain(203, HALF_WIDTH, GRADE+2, True)
             self.line(20, GRADE, 378, GRADE, weight=.35)
-            self.label(16, 255, "尺寸线标注主体与塔楼的墙身宽度。标高按档案图纸列示，供复核模型轮廓。", 3.6, GREY)
+            self.label(16, 255, "中段 10.485 m 包含两侧折肩。塔身砖墙按平面估算宽 9.90 m，标高依据档案。", 3.6, GREY)
         self.c.show_page()
 
     def roof(self):
@@ -203,6 +205,78 @@ class Folio:
         self.polygon([(390, 51), (390, 64), (385.7, 67)], RED)
         self.polygon([(390, 51), (390, 64), (394.3, 67)], INK)
         self.label(16, 255, "尺寸按主楼外墙面计算，檐口出挑另计。图上方为局部北向（+Y），与真北的夹角待测。", 3.6, GREY)
+        self.c.show_page()
+
+    def footprints(self):
+        """Overlay the wall datums, balcony lip and stair toe at plotting scale."""
+        self.frame(5, "平面校核", "PLAN   /   CONTROL DIMENSIONS", True)
+        x0,y0 = 198,121
+        teal = "17665e"
+        def x(m):
+            return x0+SCALE*m
+        def y(m):
+            return y0-SCALE*m
+
+        for a,color,dash,name in [(16,RED,(2,1),"第一稿    1b983e4"),
+                                  (87,teal,(),"第二稿    墙面控制线")]:
+            self.line(a,43,a+11,43,color,.56,dash)
+            self.label(a+15,44.5,name,4,color,bold=True)
+        self.label(404,44.5,"南入口向下     /     外墙、阳台及台阶投影，省略线脚和室内",3.6,GREY,align=1)
+        self.line(17,y0,365,y0,LIGHT,.2,(3,1))
+        self.line(x0,69,x0,203,LIGHT,.2,(3,1))
+        for sign in (-1,1):
+            u = x(sign*HALF_WIDTH)
+            self.line(u,56,u,y(HALF_DEPTH)-2,GREY)
+            self.line(u-1.4,60.4,u+1.4,57.6,INK,.43)
+        self.line(x(-HALF_WIDTH)-2,59,x(HALF_WIDTH)+2,59)
+        self.label(x0,57,f"{SPAN:.3f}",4.1,bold=True,align=.5)
+        # V1 controls are frozen from the archived model, including the stair nose.
+        configs = [(19.20,10.485,-6.60,-12.6505,-14.8215,RED,(1.7,1.2)),
+                   (DEPTH,TOWER,CY,CY-TOWER/2-BALCONY,CY-TOWER/2-ENTRY_RUN,teal,())]
+        for depth,width,cy,lip,toe,color,dash in configs:
+            def trace(points):
+                for (u,v),(p,q) in zip(points,points[1:]):
+                    self.line(x(u),y(v),x(p),y(q),color,.4,dash)
+            w,h,r = HALF_WIDTH,depth/2,width/2
+            trace([(-w,h),(w,h),(w,-h),(-w,-h),(-w,h)])
+            trace([(-r,cy+r),(r,cy+r),(r,cy-r),(-r,cy-r),(-r,cy+r)])
+            trace([(-2.9715,cy-r),(-2.9715,lip),(2.9715,lip),(2.9715,cy-r)])
+            trace([(-3.16,cy-r),(-3.16,toe),(3.16,toe),(3.16,cy-r)])
+        self.label(x0+3,y0-3,"O   (0, 0)",3.3,GREY)
+        self.label(x0,y(CY)-1,"塔身",4,teal,bold=True,align=.5)
+        self.label(x0,y(CY)+5,"估宽 9.90",3.3,teal,align=.5)
+        self.label(64,92,"主楼矩形中心为局部原点",4.3,bold=True)
+        self.label(64,101,"＋X 东     /     ＋Y 局部北     /     ＋Z 上",3.45,GREY)
+        self.label(328,103,"N",4.2,bold=True,align=.5)
+        self.polygon([(328,82),(323.5,97),(328,93)],RED)
+        self.polygon([(328,82),(332.5,97),(328,93)],INK)
+        for i,(stop,title) in enumerate([(-HALF_DEPTH,"18.990"),(CY-TOWER/2-BALCONY,"21.530"),
+                                        (CY-TOWER/2-ENTRY_RUN,"24.085")]):
+            u = 370+i*14
+            a,b = y(HALF_DEPTH),y(stop)
+            self.line(359.5,a,u+2,a,GREY,.18)
+            self.line(359.5 if not i else 215,b,u+2,b,GREY,.18)
+            self.line(u,a-2,u,b+2)
+            for v in (a,b):
+                self.line(u-1.2,v+1.2,u+1.2,v-1.2,INK,.44)
+            self.c.save()
+            self.c.translate(u-2,(a+b)/2)
+            self.c.rotate(-pi/2)
+            self.label(0,0,title,4,bold=True,align=.5)
+            self.c.restore()
+        for i,(title,first,second,delta) in enumerate([
+                ("主楼进深","19.200","18.990","−0.210"),
+                ("北墙至二层阳台外缘","22.251","21.530","−0.721"),
+                ("北墙至南阶前缘","24.422","24.085","−0.337")]):
+            u = 16+i*132
+            self.line(u,208,u+120,208,LIGHT,.27)
+            self.label(u,217,title,4.6,bold=True,serif=True)
+            self.label(u,230,first,5.6,RED)
+            self.label(u+28,230,"→",4,GREY)
+            self.label(u+40,230,second,5.6,teal,bold=True)
+            self.label(u+120,230,delta+" m",4,GREY,align=1)
+        self.label(16,246,"进深尺寸链      一层   7.785 + 3.820 + 7.385      /      二层   6.305 + 4.120 + 8.565",3.8,bold=True)
+        self.label(16,255,"塔身按正方形拟合。墙面出挑约 2.04 m，二层阳台再出挑 0.50 m。差值按毫米取整，用于版本对照。",3.6,GREY)
         self.c.show_page()
 
     def views(self):
@@ -235,6 +309,7 @@ def main():
         folio.elevation(east=True)
         folio.roof()
         folio.views()
+        folio.footprints()
         folio.pdf.finish()
         with target.open("xb") as out:
             out.write(data.getbuffer())
