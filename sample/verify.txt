@@ -1,0 +1,10 @@
+Blender 4.3.2 | 4 cameras | metric
+north.blend | 166 objects | 117446 faces | max Z 32.2250 m
+south.png | 1440 x 704 | non-uniform
+east.png | 950 x 864 | non-uniform
+lawn.png | 1440 x 811 | non-uniform
+overview.png | 1440 x 955 | non-uniform
+north.glb | 166 objects | 191092 faces | max Z 32.2250 m
+North Building sample verification passed.
+Blender 4.3.2
+Blender quit

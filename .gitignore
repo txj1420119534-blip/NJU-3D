@@ -1,0 +1,12 @@
+build/
+sample/*
+!sample/north.blend
+!sample/north.glb
+!sample/overview.png
+!sample/lawn.png
+!sample/south.png
+!sample/east.png
+!sample/verify.txt
+*.blend[0-9]*
+__pycache__/
+.DS_Store
