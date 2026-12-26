@@ -84,14 +84,51 @@ class Face:
         bpy.context.collection.objects.link(o)
         return o
 
+    def interior(self, w, h, variant):
+        """Shallow unlit room behind the glass. Interior fit-out is illustrative."""
+        depth = 1.31 if variant in (0,3) else 1.04
+        self.box('interior',0,-depth,h/2,w-.008,.042,h)
+        for s in (-1,1):
+            # Close all returns, including openings in the paired stair windows.
+            self.box('interior',s*(w-.036)/2,-(depth+.209)/2,h/2,.024,depth-.209,h)
+            self.box('interior',0,-(depth+.209)/2,h/2+s*(h-.024)/2,w-.054,depth-.209,.024)
+        if not variant:
+            return
+        self.box('wood',0,-.406,h-.094,w-.045,.054,.042)
+        # Unequal gathers, with a mild twist from pelmet to hem. Extrude the
+        # pleated cross section as closed strips to preserve thin folds in FBX.
+        left,right = ((.14,.22),(.27,.37),(.37,.12),(.48,.46),(.21,.14))[variant-1]
+        for sign, fraction in ((-1,left),(1,right)):
+            folds = max(2,round(w*fraction/.092))
+            n = 4*folds+1
+            verts, faces = [], []
+            for i in range(n):
+                t = i/(n-1)
+                x = sign*(w/2-.044-t*fraction*(w-.089))
+                phase = i*pi/2 + .32*sin(i*.7+variant)
+                for z, drift in ((.102+.012*cos(phase),1),(h-.10,0)):
+                    y = .411+(.027+drift*.006)*sin(phase+.37*drift)
+                    u = x-sign*.023*t*(1-t)*drift
+                    verts.extend(((u,y,z),(u,y+.008,z)))
+            for i in range(n-1):
+                j = i*4
+                for k,l in ((0,1),(1,3),(3,2),(2,0)):
+                    faces.append((j+k,j+l,j+4+l,j+4+k))
+            j = (n-1)*4
+            faces.extend(((0,2,3,1),(j,j+1,j+3,j+2)))
+            if sign>0:
+                faces = [face[::-1] for face in faces]
+            self.add('curtain',verts,faces)
+
     def opening(self, x, low, high, w=1.24, columns=3, rows=6, trim=True):
         """A recessed shared double-hung sash. Rough opening is removed separately."""
         h = round(high-low, 4)
-        # Use three linked variants for faint differences in reflected sky and
-        # interior shade. The overlapping meeting rail masks the gap between sashes.
-        variant = 0 if low>10 else 1
-        if trim and round(5.7*x)%4 == 0:
-            variant = 0 if low>5 else 2
+        # Fixed bay IDs keep the same interior state for every view and season.
+        # No curtains in staircases, foyer or upper tower.
+        variant = 0
+        if self.name in ('north','south'):
+            seed = round(100*x)+round(low*100)*7+int(self.name=='north')*37
+            variant = ((seed*7919) % 997) % 6
         key = w, h, columns, rows, trim, variant
         if key not in FRAMES:
             f = Face('sash',0,0,0)
@@ -105,7 +142,8 @@ class Face:
                 y = -.166+.057*panel
                 z = h*(.25 + panel*.5)
                 glass = (('glass_tree','glass_cloud'), ('glass','glass_tree'),
-                         ('glass_tree','glass_tree'))[variant][panel]
+                         ('glass_tree','glass_tree'), ('glass','glass'),
+                         ('glass','glass_tree'), ('glass_tree','glass_cloud'))[variant][panel]
                 f.box(glass,0,y-.027,z,w-.164,.018,h/2-.068)
                 for sign in (-1,1):
                     f.box('wood',sign*(w-.201)/2,y,z,.039,.052,h/2-.078)
@@ -116,6 +154,7 @@ class Face:
                 for j in range(1,rows//2):
                     v=z+(h/2-.16)*(2*j/rows-.5)
                     f.box('wood',0,y-.004,v,w-.22,.04,.021)
+            f.interior(w,h,variant)
             f.box('wood',0,-.102,h/2,w-.152,.112,.099)
             f.box('panel',0,-.050,h/2+.039,w-.154,.027,.024)
             f.box('wood',0,-.087,.053,w-.128,.131,.076)
@@ -171,7 +210,11 @@ class Face:
         for off, depth, thick, mat in [
             (-.68,.095,.105,'stone'),(-.44,.16,.33,'stone'),(-.27,.255,.084,'sill'),
             (-.19,.31,.09,'plinth'),(-.07,.395,.15,'sill'),(.06,.46,.12,'stone')]:
-            self.box(mat,0,depth/2-.05,height+off,2*(half+depth),depth+.10,thick)
+            # Mitre the horizontal courses. Overlapping end caps at the outer
+            # corner otherwise shadow the exposed faces of both returns.
+            self.add(mat, [(a*(half+v),-v,height+off+b*thick/2)
+                           for b in (-1,1) for a,v in
+                           ((-1,depth),(1,depth),(1,-.10),(-1,-.10))], CUBE)
         count = round(2*half/.365)
         for i in range(count):
             self.box('stone',2*half*((i+.5)/count-.5),.192,height-.455,.166,.166,.232)
@@ -217,6 +260,7 @@ def entrance(f, main):
     if main:
         # Segmental fanlight, as visible in the south elevation. Radiating
         # muntin count and moulding sections are reconstructed details.
+        f.box('interior',0,-.92,3.694,2.075,.046,1.01)
         f.box('glass_tree',0,-.216,3.694,2.003,.031,.968)
         def crown(t,r):
             return r*sin(t),3.246+r*.944*cos(t)
@@ -349,6 +393,19 @@ def cornerstone(f):
     f.bead('stone',x0,.025,1.088,1.207,profile)
 
 
+def pierced_panel(f, x, base):
+    """Two through-cut crests per upper parapet bay, approximated from winter views."""
+    outer = [(x+u,base+z) for u,z in
+             [(-.818,.176),(.818,.176),(.818,.830),(-.818,.830)]]
+    profile = [(-.290,.448),(-.290,.509),(-.252,.533),(-.194,.524),
+               (-.139,.541),(-.077,.596),(-.040,.684),(0,.733)]
+    profile += [(-u,z) for u,z in reversed(profile[:-1])]
+    holes = [[(x+s*.318+u,base+z) for u,z in profile] for s in (-1,1)]
+    f.relief('sill',outer,.684,.147,holes)
+    f.box('stone',x,.687,base+.393,1.311,.033,.044)
+    f.box('sill',x,.674,base+.296,1.451,.057,.136)
+
+
 def balcony(f, base, ornate=True):
     for off,w,d,h in [(-.25,5.52,.57,.17),(-.116,5.823,.79,.11),(-.018,5.943,.854,.092),
                       (.157,5.662,.15,.172),(.793,5.763,.152,.137),(.914,5.832,.214,.109)]:
@@ -365,6 +422,9 @@ def balcony(f, base, ornate=True):
             for z,w,h in [(.34,.37,.62),(.79,.351,.095),(3.16,.356,.106),(3.381,.433,.204)]:
                 f.box('sill',x,.221,base+z,w,.466,h)
     for section in (-1,0,1):
+        if ornate:
+            pierced_panel(f, section*1.83, base)
+            continue
         for i in range(-4,5):
             f.lathe('stone',section*1.83+i*.178,.609,base+.226,
                     [(0,.059),(.068,.059),(.151,.039),(.235,.062),(.323,.065),(.424,.039),(.508,.063)])
@@ -392,7 +452,7 @@ def tower():
         for _,w,a,b in holes[:2]:
             f.opening(0,a,b,w)
         for i in (-1,0,1):
-            f.opening(i*1.83,21.15,24.48,1.83,4,6,False)
+            f.opening(i*1.83,21.15,24.48,1.83,3,6,False)
         balcony(f,21.226)
         f.cornice(half,24.9)
         if side==0:

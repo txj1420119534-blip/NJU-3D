@@ -9,6 +9,7 @@ from mathutils import Vector, Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import garden
+import lamps
 import roofs
 import walls
 import viewpoints
@@ -19,9 +20,9 @@ ASSET = 'gulou_bld_north_01'
 def finishes(directory):
     for key, hexcode in dict(brick='827e76',stone='c4bdb0',sill='e6decd',plinth='91887e',
                              slate='40414a',tile='646775',ridge='78797f',wood='49352c',
-                             panel='754439',glass='304350',brass='b67834',red='dc071a',
-                             ivory='eee1ca',glass_cloud='6d879b',glass_tree='495861',
-                             bronze='886035').items():
+                             panel='754439',glass='2e3b3f',brass='b67834',red='dc071a',
+                             ivory='eee1ca',glass_cloud='56626a',glass_tree='3b4844',
+                             bronze='886035',curtain='b4aea2',interior='4d443d').items():
         color = tuple((v/255)**2.2 for v in bytes.fromhex(hexcode))+(1.,)
         mat = bpy.data.materials.new(key)
         mat.diffuse_color = color
@@ -30,10 +31,17 @@ def finishes(directory):
         shader = nodes.get('Principled BSDF')
         shader.inputs['Base Color'].default_value = color
         shader.inputs['Roughness'].default_value = {
-            'tile':.47,'glass':.16,'brass':.39,'red':.32,'wood':.54,
-            'glass_cloud':.14,'glass_tree':.2,'bronze':.35}.get(key,.82)
-        shader.inputs['Metallic'].default_value = {'glass':.69,'brass':.48,'red':.20,
-                                                   'glass_cloud':.58,'glass_tree':.65,'bronze':.63}.get(key,0)
+            'brass':.39,'red':.32,'bronze':.35,'interior':.88,'curtain':.91}.get(key,.82)
+        shader.inputs['Metallic'].default_value = {'brass':.48,'red':.20,'bronze':.63}.get(key,0)
+        if key.startswith('glass'):
+            # Alpha on each face of a closed pane. Straight transmission keeps the
+            # net and curtain visible even with short paths in the portable rig.
+            shader.inputs['Alpha'].default_value = {
+                'glass':.29,'glass_tree':.35,'glass_cloud':.48}[key]
+            shader.inputs['Metallic'].default_value = .28
+            shader.inputs['Roughness'].default_value = .058
+            shader.inputs['IOR'].default_value = 1.53
+            mat.surface_render_method = 'DITHERED'
         if key in {'brick','stone','sill','plinth','tile','ridge','slate','wood','panel'}:
             for i, (suffix, socket) in enumerate([('color','Base Color'), ('rough','Roughness'),
                                                     ('normal','Normal')]):
@@ -96,7 +104,7 @@ def assemble():
     group('00 | North building')
     root = parent(ASSET)
     root['origin'] = 'Main hall centre at grade. Metres, +X east, +Y local north.'
-    root['revision'] = 'study-02'
+    root['revision'] = 'study-03'
     for name, build, anchor in [('Hall',walls.hall,(0,0,0)),
                                  ('Tower',walls.tower,(0,walls.CY,0)),
                                  ('Roofs',roofs.build,(0,0,0))]:
@@ -160,7 +168,12 @@ def rig(scene):
     path = node('LightPath',-311,336)
     mix = node('MixRGB',-90,258)
     mix.inputs[1].default_value = (.477,.565,.72,1.)
-    links.new(path.outputs['Is Camera Ray'],mix.inputs[0])
+    # Use the same sky for direct camera rays and window reflections.
+    visibility = node('Math',-147,485)
+    visibility.operation = 'MAXIMUM'
+    links.new(path.outputs['Is Camera Ray'],visibility.inputs[0])
+    links.new(path.outputs['Is Glossy Ray'],visibility.inputs[1])
+    links.new(visibility.outputs[0],mix.inputs[0])
     links.new(sky.outputs[0],mix.inputs[2])
     links.new(mix.outputs[0], bg.inputs[0])
     bg.location, nodes.get('World Output').location = (142,258),(398,260)
@@ -236,6 +249,7 @@ def main(out):
     print('Masonry and roof',time.perf_counter()-start,flush=True)
     group('Landscape')
     garden.build()
+    lamps.build()
     rig(scene)
     viewpoints.install()
     bpy.context.view_layer.update()

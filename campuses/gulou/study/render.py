@@ -26,7 +26,7 @@ def main():
     if args.output:
         path = args.output.resolve()
         path.mkdir()
-    viewpoints.install()
+    viewpoints.install(inspection=True)
     scene = bpy.context.scene
     scene.cycles.samples = args.samples
     for view in args.views:
@@ -36,14 +36,19 @@ def main():
             raise FileExistsError(output)
         scene.camera = bpy.data.objects[view]
         sheet = scene.camera.data.type == 'ORTHO'
-        bpy.data.collections['Landscape'].hide_render = sheet or view in ('cornerstone','crest','roundel')
+        bpy.data.collections['Landscape'].hide_render = sheet or view in ('cornerstone','crest','roundel','wing')
         bpy.data.objects['Garden_Court'].hide_render = view in ('tower','archive')
         # The placeholder grove blocks the sight line of the documented north photo.
         for ob in bpy.data.collections['Landscape'].objects:
             if ob.name.startswith('Garden_Tree_') and ob.location.y > 10:
                 ob.hide_render = view == 'reverse'
+            if ob.name=='Garden_Column_1':
+                ob.hide_render = view=='portal'  # leave the door joinery visible
+            # The guessed tree belt beyond the lawn would enclose the photo cameras.
+            if ob.name.startswith(('Garden_Tree_','Garden_Belt_','Garden_Border_')) and ob.location.y < -52:
+                ob.hide_render = view in viewpoints.FIELD
         scene.render.film_transparent = sheet
-        factor = {'south':1.35,'roof':1.35,'tower':.8,'east':.75,'cornerstone':.65}.get(view,1.)
+        factor = {'south':1.35,'roof':1.35,'tower':.8,'east':.75,'cornerstone':.65,'axis':.66}.get(view,1.)
         w = 2*round(args.width*factor/2)
         h = round(w/scene.camera['aspect'])
         scene.render.resolution_x,scene.render.resolution_y = w,h

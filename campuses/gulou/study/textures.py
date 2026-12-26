@@ -46,14 +46,25 @@ def generate(out):
     chip = np.clip(-1.13-pits*.6-dust*.46-grain*.23,0,1)
     mask = np.clip((edge-.0025-.005*chip)*192,0,1)
     coarse = field(32,n)
-    salt = np.clip(.52*coarse+.27*grain+.3*patina+.22*pits-.62,0,.8)
-    water = np.clip(field(128,n,8)*.6+dust*.24+patina*.5,0,1)
-    height = mask*(1.84+.27*depth)+.12*grain+.18*pits+.11*dust-.38*chip
-    grey = (.448+.044*tone*mask+.031*grain+.027*pits+.026*dust+.017*coarse
-            +.023*patina+.16*salt-.047*water-.105*chip+.083*(1-mask))
-    warm = .007+.018*oxide*mask+.011*dust-.009*coarse
-    rgb = np.stack([grey+.88*warm,grey+.006,grey-.013-warm],axis=-1)
-    maps('brick',rgb,height,.79+.08*(1-mask)-.066*grain+.055*dust-.086*water)
+    # Wind-driven rain follows the porous joints. Modulate it across multiple
+    # courses instead of assigning one constant colour per block.
+    stain = field(128,n,8)*.48 + field(512,n,16)*.20 + .32*patina
+    runoff = np.clip(stain+.23*dust+.32*coarse-.03,0,1)
+    damp = np.clip(.45*runoff+.24*patina-.28*coarse+.1*pits,0,.86)
+    salt = np.clip(.5*coarse+.24*grain+.35*patina+.39*pits+.34*runoff-.82,0,.82)
+    flake = np.clip(.42*dust-.38*depth+.24*grain+.32*pits-.68,0,1)
+    soot = np.clip(.63*runoff-.31*tone+.39*coarse+.26*pits-.65,0,1)
+    # Worn corners, clinker speckling and hairline seams on a subset of blocks.
+    crack = np.clip(1.-np.abs((x%1)-.48+.051*dust+.12*coarse+.016*pits)*90,0,1)
+    crack *= np.clip(oxide+.36*dust-.92,0,1)*mask
+    height = (mask*(1.96+.31*depth)+.105*grain+.19*pits+.125*dust-.48*chip
+              -.31*flake-.42*crack+.14*salt)
+    grey = (.439+.042*tone*mask+.030*grain+.025*pits+.024*dust+.019*coarse
+            +.013*patina+.163*salt-.072*runoff-.058*damp-.075*soot-.129*chip
+            +.032*flake-.116*crack+.09*(1-mask))
+    warm = -.006+.014*oxide*mask+.011*dust-.009*coarse+.026*flake
+    rgb = np.stack([grey+.94*warm+.016*damp,grey+.007,grey-.006-warm-.038*damp],axis=-1)
+    maps('brick',rgb,height,.805+.063*(1-mask)-.052*grain+.048*dust-.123*damp+.041*salt)
 
     # Exposed stone, clay and varnished timber. No photographic textures.
     for key,code,rough in [('stone','b7af9f',.79),('sill','d6cdbb',.74),('plinth','807b71',.86),

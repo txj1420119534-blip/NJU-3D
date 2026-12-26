@@ -113,6 +113,13 @@ def snapshot(fmt):
         stats['sashes'] += int('_sash' in name)
         stats['vertices'] += len(m.vertices)
         stats['triangles'] += len(tri)
+    alpha = {}
+    for kind in ('glass','glass_tree','glass_cloud'):
+        name = f'gulou_mat_{kind}_01'
+        mat = bpy.data.materials[name]
+        shader = next(n for n in mat.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+        alpha[kind] = round(shader.inputs['Alpha'].default_value,6)
+    stats['pane_opacity'] = alpha
     textures = texture_maps({mat for v in mats.values() for mat in v},fmt)
     stats.update(images=len(textures),materials=len({mat for v in mats.values() for mat in v}),
                  unique_meshes=len(cache),min_m=np.min(bounds,axis=0).tolist(),
@@ -123,6 +130,7 @@ def snapshot(fmt):
 def compare(source, result):
     stats,graph,transforms,faces,mats,textures = result
     _,ref_graph,ref_transforms,ref_faces,ref_mats,ref_textures = source
+    require(stats['pane_opacity']==source[0]['pane_opacity'],'Pane opacity changed')
     require(graph==ref_graph,'Hierarchy or names changed')
     require(mats==ref_mats,'Material slots changed')
     require(textures.keys()==ref_textures.keys(),'Missing textures')
@@ -180,7 +188,8 @@ def plan_measurements(transforms,faces):
     toe = min(points('tower_s_'+mat)[:,1].min() for mat in ('stone','plinth'))
     balcony = points('tower_s_sill')
     lip = balcony[(balcony[:,2]>6.1)&(balcony[:,2]<6.4),1].min()
-    values = dict(north_wall_to_balcony=north-lip, hall_span=np.ptp(points('south_brick')[:,0]), hall_depth=north-south,
+    corner = roof[np.abs(roof[:,0])>34.8,2].max()
+    values = dict(wing_tip_z=corner, north_wall_to_balcony=north-lip, hall_span=np.ptp(points('south_brick')[:,0]), hall_depth=north-south,
                   tower_width=np.ptp(tower_s[:,0]), tower_y=tower_y,
                   tower_projection=south-tower_y+np.ptp(tower_s[:,0])/2,
                   north_wall_to_south_step=north-toe, step_y=toe,
@@ -191,8 +200,8 @@ def plan_measurements(transforms,faces):
 def check_dimensions(source):
     # The precision here checks construction against the adopted model datum,
     # not the archival drawing's accuracy or agreement with a field survey.
-    target = dict(hall_span=64.565, hall_depth=18.990, tower_width=9.90,
-                  tower_y=-6.585, tower_projection=2.04, north_wall_to_balcony=21.53,
+    target = dict(wing_tip_z=12.02936, hall_span=64.565, hall_depth=18.990, tower_width=10.02,
+                  tower_y=-6.69, tower_projection=2.205, north_wall_to_balcony=21.53,
                   north_wall_to_south_step=24.085, step_y=-14.590,
                   hall_roof_span=70., hall_ridge_z=18.915)
     measurements = plan_measurements(source[2],source[3])
@@ -244,9 +253,11 @@ def main(folder):
             for o in bpy.context.selected_objects:
                 if o.type=='MESH' and o.data.users>1:
                     o.data = o.data.copy()
+            # Keep hard faces across FBX import. Without smoothing groups the
+            # importer merges some roof corner normals before applying custom normals.
             status = bpy.ops.export_scene.fbx(filepath=str(path),use_selection=True,
                         apply_unit_scale=True,axis_forward='-Z',axis_up='Y',
-                        path_mode='COPY',embed_textures=True,bake_anim=False)
+                        mesh_smooth_type='FACE',path_mode='COPY',embed_textures=True,bake_anim=False)
         require('FINISHED' in status,fmt+' export')
     for fmt in ('glb','fbx'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
