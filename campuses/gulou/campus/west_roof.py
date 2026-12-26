@@ -22,12 +22,16 @@ BACK = 3.84
 def east(x,y):
     r = EAVE-x
     lip = .98*max(0,(abs(y)-HIP)/(END-HIP))**2
-    return 10.715+.419*r+.02465*r*r+lip
+    # Compare both archive rooflines at a common gable width. Lower the long
+    # ridges by 0.604 m, restoring 0.203 m of rise above the central bay.
+    u=min(1.,max(0.,(r-6.5)/(EAVE-6.5)))
+    v=min(1.,max(0.,(r-EAVE)/BACK))
+    return 10.715+.419*r+.02465*r*r+lip-.604*u*u*(3-2*u)+.203*v*v*(3-2*v)
 
 
 def west(x,y):
     r = x+13.99
-    return 14.777+.444*r+.03510*r*r+.35*(abs(y)/HIGH)**4*(1.-r/10.15)**2
+    return 14.777+.444*r+(.03510-.401/10.15**2)*r*r+.35*(abs(y)/HIGH)**4*(1.-r/10.15)**2
 
 
 def roofs(palette):
@@ -40,13 +44,16 @@ def roofs(palette):
 
     def curl(p,s):
         # Curling ridge terminations, traced in silhouette, not sculpture scans.
+        central=abs(p.y)<10
+        p=p+Vector((0,-s*(.27 if central else .13),0))
+        extra=.44 if central else .08
         for ratio in (1.,.70):
             off = Vector((0,-s*(1-ratio)*1.52,.35))
-            arc = [p+off+Vector((0,s*.415*ratio*cos(a),.48*ratio*(1+sin(a))))
+            arc = [p+off+Vector((0,s*.415*ratio*cos(a),(.48+.5*extra)*ratio*(1+sin(a))))
                    for a in span(-tau*.25,tau*.538,17)]
             crest.beam(arc,.155*ratio,sides=10)
-        crest.beam([p+UP*.26,p+UP*1.04],.244,.355)
-        tile.beam([p+Vector((0,s*w,1.04)) for w in (-.25,.22)],.136,sides=9)
+        crest.beam([p+UP*.26,p+UP*(1.04+extra)],.244,.355)
+        tile.beam([p+Vector((0,s*w,1.04+extra)) for w in (-.25,.22)],.136,sides=9)
 
     def pitch(sections,project,start,width=.227,steps=20,thick=.32):
         # Rings wind along the eave. The sloping surface is shared between
