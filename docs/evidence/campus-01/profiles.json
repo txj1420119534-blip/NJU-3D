@@ -1,0 +1,48 @@
+{
+  "before_b7301e6": {
+    "source": "https://dawww.nju.edu.cn/info/1201/10651.htm",
+    "units": "model metres conditional on a 56.96 m wall, not survey errors",
+    "samples_per_side": 1001,
+    "west_front": {
+      "drawing_px_per_model_m": 15.2388,
+      "model_px_per_m": 13.0303,
+      "abs_mean_m": 0.5996,
+      "abs_p90_m": 0.6988,
+      "abs_max_m": 5.9146,
+      "peak_delta_m": -0.0331,
+      "eave_width_delta_m": 0.0676
+    },
+    "west_reverse": {
+      "drawing_px_per_model_m": 15.625,
+      "model_px_per_m": 13.0303,
+      "abs_mean_m": 0.4833,
+      "abs_p90_m": 0.5471,
+      "abs_max_m": 5.6649,
+      "peak_delta_m": -0.3013,
+      "eave_width_delta_m": 0.0717
+    }
+  },
+  "after_68688e2": {
+    "source": "https://dawww.nju.edu.cn/info/1201/10651.htm",
+    "units": "model metres conditional on a 56.96 m wall, not survey errors",
+    "samples_per_side": 1001,
+    "west_front": {
+      "drawing_px_per_model_m": 15.2388,
+      "model_px_per_m": 13.0303,
+      "abs_mean_m": 0.1311,
+      "abs_p90_m": 0.1393,
+      "abs_max_m": 2.6233,
+      "peak_delta_m": -0.0331,
+      "eave_width_delta_m": 0.0676
+    },
+    "west_reverse": {
+      "drawing_px_per_model_m": 15.625,
+      "model_px_per_m": 13.0303,
+      "abs_mean_m": 0.1659,
+      "abs_p90_m": 0.2412,
+      "abs_max_m": 4.9951,
+      "peak_delta_m": -0.3013,
+      "eave_width_delta_m": 0.0717
+    }
+  }
+}

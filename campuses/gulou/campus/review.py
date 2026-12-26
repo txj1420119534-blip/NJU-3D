@@ -68,6 +68,85 @@ def save(dest,pages):
                       resolution=144,title='NJU-3D   /   Gulou   /   01',author='NJU-3D')
 
 
+def viewer(dest,entries):
+    """Standalone wipe viewer using only project renders, with a keyboard slider."""
+    from base64 import b64encode
+    from io import BytesIO
+
+    def photo(path):
+        with Image.open(path) as im:
+            rgba=im.convert('RGBA')
+        rgb=Image.new('RGB',rgba.size,PAPER)
+        rgb.paste(rgba,mask=rgba.getchannel('A'))
+        buf=BytesIO()
+        rgb.save(buf,format='JPEG',quality=90,optimize=True)
+        return 'data:image/jpeg;base64,'+b64encode(buf.getvalue()).decode('ascii')
+
+    rows=[]
+    for k,cap,note,version,old,new in entries:
+        rows.append([k,cap,note,version,photo(old),photo(new)])
+    html="""<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>鼓楼 · 同机位对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ea;color:#193a35;font:16px/1.6 system-ui,sans-serif}
+header{background:#183b36;color:#faf5e5;border-bottom:3px solid #bd9456}
+nav,main{width:min(1150px,94%);margin:auto}nav,.bar,.tools{display:flex;gap:12px;align-items:center;justify-content:space-between}
+nav{padding:14px 0;font:600 21px serif}nav small{font:12px system-ui;letter-spacing:.14em;color:#eed39d}
+h1{font-family:serif;font-size:clamp(22px,3vw,34px);margin:.48em 0}select,button{
+font:inherit;color:inherit;background:#fffcf4;padding:.35em .72em;border:1px solid #bbbcaf;border-radius:4px;cursor:pointer}
+select{max-width:100%}button:hover,button:focus-visible{border-color:#964632;color:#964632}
+#stage{position:relative;margin:auto;max-width:100%;user-select:none;--pos:50%;touch-action:pan-y;cursor:ew-resize}
+img{width:100%;display:block;pointer-events:none}#past{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#line{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;background:#fffae8;box-shadow:0 0 5px #0006;transform:translateX(-50%)}
+#line::before{content:"↔";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff9e8;
+border-radius:50%;width:40px;text-align:center;font-size:24px;box-shadow:0 0 8px #0002}
+.tag{position:absolute;top:14px;padding:4px 12px;color:white;background:#102e29de;border-radius:3px;font-size:14px}
+#before{left:14px}#after{right:14px;background:#873c26ea}
+.tools{margin-top:13px}input{min-width:20px;flex:1;accent-color:#9d432b;cursor:ew-resize}
+#note{padding:13px 0;border-top:1px solid #c1c7b9;margin:.8em 0 0}
+footer{color:#536b64;font-size:14px;padding-bottom:20px}
+@media(max-width:740px){nav small{display:none}.bar{display:block}select{width:100%;margin-bottom:12px}
+.tag{padding:2px 6px;font-size:12px}.tools{gap:6px}.tools button{padding:.25em .52em}#line::before{width:30px;font-size:18px}}
+</style>
+<header><nav>南京大学 · 鼓楼校区<small>NJU–3D     /     BLENDER CYCLES</small></nav></header>
+<main>
+<div class="bar"><h1 id="cap" aria-live="polite"></h1><select id="menu" aria-label="选择对照机位"></select></div>
+<div id="stage"><img id="now" alt="本轮实渲"><img id="past" alt="历史版本或试稿">
+<div id="line"></div><div class="tag" id="before"></div><div class="tag" id="after">本轮交付</div></div>
+<div class="tools"><button id="back">上一组</button>
+<input aria-label="旧图占比" id="slider" type="range" min="0" max="100" value="50">
+<button id="next">下一组</button></div>
+<p id="note"></p><footer>拖动图中分隔线或滑杆，可用方向键微调。左右端分别显示完整新图与旧图。西大楼为本轮两次试拍。</footer>
+</main>
+<script>
+const items=__DATA__,id=k=>document.getElementById(k),menu=id('menu'),stage=id('stage'),range=id('slider');
+items.forEach((row,i)=>menu.add(new Option(String(i+1).padStart(2,'0')+'   '+row[3]+' · '+row[1],i)));
+function move(){
+ const x=Number(range.value);stage.style.setProperty('--pos',x+'%');
+ id('before').hidden=x<30;id('after').hidden=x>79;id('line').hidden=x===100||x===0;
+}
+function change(delta){
+ menu.selectedIndex=(menu.selectedIndex+delta+items.length)%items.length;
+ const [key,title,note,label,old,now]=items[menu.selectedIndex];
+ id('now').src=now;id('past').src=old;id('before').textContent=label;
+ id('cap').textContent=title;id('note').textContent=note;
+ stage.style.width='min(100%, '+(key==='portal'?96:102.4)+'vh)';range.value=50;move();
+}
+function drag(e){
+ const r=stage.getBoundingClientRect();
+ range.value=(e.clientX-r.left)/r.width*100;move();
+}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag(e)};
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
+range.oninput=move;menu.onchange=()=>change(0);
+id('back').onclick=()=>change(-1);id('next').onclick=()=>change(1);change(0);
+</script></html>"""
+    with dest.open('x') as stream:
+        stream.write(html.replace('__DATA__',json.dumps(rows,ensure_ascii=False)))
+
+
 def public(new,old,study,court):
     pages=[]
     def sheet(title,kicker,sub=''):
@@ -133,6 +212,7 @@ def public(new,old,study,court):
         s.txt(70,1057,heading,29,RED,serif=True)
         s.txt(70,1123,note,23)
     pages.append(ImageOps.pad(Image.open(new/'north-plans.png').convert('RGB'),(W,H),color=PAPER))
+    entries=[]
     for i in range(0,len(PAIRS),2):
         keys=PAIRS[i:i+2]
         if i==8:
@@ -148,6 +228,7 @@ def public(new,old,study,court):
             else:
                 prev,version=court,'大礼堂首稿'
             before=prev/(k+'.png')
+            entries.append((k,cap,note,version,before,view(k)))
             if Image.open(view(k)).size!=Image.open(before).size:
                 raise ValueError(f'{k}: mismatched pixels')
             meta=json.loads(view(k).with_suffix('.json').read_text())
@@ -162,6 +243,7 @@ def public(new,old,study,court):
             if row==0:
                 s.draw.line((70,641,W-70,641),fill=RULE,width=2)
     save(new/'Gulou.pdf',pages)
+    viewer(new/'compare.html',entries)
 
 
 def private(new,root,dest):

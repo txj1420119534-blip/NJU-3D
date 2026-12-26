@@ -2,6 +2,16 @@
 
 南京大学四校区的可编辑 Blender 建筑与环境工程。首个样例为鼓楼北大楼与楼前草坪，包含可复建的 Python 源码、四个固定机位和模型验证脚本。建筑按公开图纸与实景近似重建，景观为示意。其余三个校区当前仅整理了建模参考资料。
 
+## 鼓楼校区总装
+
+[图册与十组同机位对比](docs/evidence/campus-01/Gulou.pdf) · [离线滑动对比](docs/evidence/campus-01/compare.html) · [交互总图，下载后打开](docs/evidence/campus-01/atlas.html) · [北大楼平剖图](docs/evidence/campus-01/north-plans.png) · [复建命令](campuses/gulou/README.md#校区总装第一稿) · [单体精度和已知差异](campuses/gulou/notes/campus-01.md)
+
+鼓楼首版总装覆盖 43.82 公顷。北大楼南门、门厅和两层横廊已与外景合并，大礼堂更新室内外，西大楼初建。其余 128 栋按地图轮廓概化，保留不同精度层。地图数据来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，摘录和衍生地理数据库采用 [ODbL 1.0](campuses/gulou/campus/DATA.md)。
+
+![鼓楼中央庭院和三座重点建筑](docs/evidence/campus-01/courts.jpg)
+
+## 首版技术样例
+
 ![北大楼及楼前草坪，Blender Cycles 实际渲染](sample/overview.png)
 
 [Blender 工程](sample/north.blend) · [GLB 模型](sample/north.glb) · [草坪视角](sample/lawn.png) · [南立面](sample/south.png) · [东立面](sample/east.png) · [验证结果](sample/verify.txt)

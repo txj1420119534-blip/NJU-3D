@@ -1,4 +1,68 @@
-# 鼓楼 · 大礼堂、北大楼与楼前草坪
+# 鼓楼 · 校区总装与建筑单体
+
+## 校区总装第一稿
+
+[图册与同机位对比](../../docs/evidence/campus-01/Gulou.pdf) · [离线滑动对比](../../docs/evidence/campus-01/compare.html) · [可下载的离线总图](../../docs/evidence/campus-01/atlas.html) · [北大楼平剖图](../../docs/evidence/campus-01/north-plans.png) · [交接、数据来源与精度](notes/campus-01.md)
+
+本版以北大楼为局部原点。三座重点单体各保留本地场景，另以相对链接装入校区。背景层支持校区鸟瞰，远处楼层、树位和路宽多为推定。总图显示地图轮廓，可搜索建筑名、数字编号或地图要素号，下载后用浏览器打开。[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [地图摘录和 ODbL 1.0 许可](campus/DATA.md)。
+
+### 在仓库根目录复建
+
+Cloud 任务按根目录约定先运行 `bash tools/accept.sh`，确认依赖可用。下列脚本不下载资料。GIS 依赖与 Pillow 使用 `.venv`，Blender 4.5 LTS 使用 `.venv-bpy`。图册需要 Linux Noto Sans CJK 与 Noto Serif CJK。三个建筑脚本可独立运行，总装只在三者完成后运行。
+
+```bash
+set -eu
+s=campuses/gulou/campus
+py=.venv/bin/python
+bp=.venv-bpy/bin/python
+bash tools/storage.sh --list
+mkdir -p build/gulou
+run=build/gulou/run-$(date -u +%Y%m%dT%H%M%SZ)-$$
+bash "$s/build.sh" "$run"
+"$bp" -I "$s/assemble.py" "$run/metric.json" "$run" --verify-only
+"$bp" -I "$s/shoot.py" "$run/campus.blend" "$run/draft" courts site --width 640 --samples 2
+```
+
+输出目录须全新。若 build 已接近 5 GiB，请先核对归档。上例的 run 也可以指定为已有 private/gulou 目录内的新归档路径。保留 `campus.blend`、`north.blend`、`west.blend`、`hall.blend` 同级。先打开总装查看相对位置，进入各单体切换摄影机、材质和室内灯光。用 `atlas.html` 浏览地图，`checks.json` 检查单体，`campus.json` 检查总装，`north-plans.png` 看从模型截取的两层平面和纵剖。所有里程和标高均为模型值。
+
+### 复拍与对照
+
+接着使用上面的变量。快速单独试片可直接指定 `--width 480 --samples 2`。同机位对照保留原尺寸，若已有历史 .blend，给 `shoot.py` 加 `--check-old 旧工程路径` 校验镜头、姿态、传感器和移轴。长任务分批拍摄，已有同名输出时另选目录。
+
+```bash
+views="$run/views"
+"$bp" -I "$s/shoot.py" "$run/north.blend" "$views" autumn portal lobby stairs
+"$bp" -I "$s/shoot.py" "$run/north.blend" "$views" threshold passage seminar end_stairs --width 800 --samples 6
+"$bp" -I "$s/shoot.py" "$run/hall.blend" "$views" east gate stalls balcony tiles
+"$bp" -I "$s/shoot.py" "$run/west.blend" "$views" west_hero west_detail west_above --width 1056 --samples 7
+"$bp" -I "$s/shoot.py" "$run/west.blend" "$views" west_front west_reverse --width 860 --samples 4
+"$bp" -I "$s/shoot.py" "$run/west.blend" "$views" west_lobby west_corner --width 808 --samples 6
+"$bp" -I "$s/shoot.py" "$run/campus.blend" "$views" site --width 1474 --samples 5
+"$bp" -I "$s/shoot.py" "$run/campus.blend" "$views" courts --width 1280 --samples 6
+"$bp" -I "$s/shoot.py" "$run/campus.blend" "$views" track south library --width 880 --samples 4
+```
+
+公开图册还需要三组历史图，按下列方案复拍。使用已有同机位原图时，直接将对应目录传给 `review.py`。保留原输出，避免写回历史工作区。若为单提交浅检出，先获取含 [b7301e6](https://github.com/txj1420119534-blip/NJU-3D/tree/b7301e6) 的分支历史。
+
+```bash
+prior="$run/prior"
+mkdir -p "$prior"/{court,study,west}
+"$py" -I campuses/gulou/study/textures.py "$prior/study"
+"$bp" -I campuses/gulou/study/model.py "$prior/study"
+"$bp" -I "$s/shoot.py" "$prior/study/north-study.blend" "$prior/study" autumn portal --check-old "$run/north.blend"
+for a in hall north; do
+  "$bp" -I campuses/gulou/court/build.py "$a" build "$prior/court"
+done
+"$bp" -I "$s/shoot.py" "$prior/court/hall.blend" "$prior/court" east gate stalls balcony tiles --check-old "$run/hall.blend"
+"$bp" -I "$s/shoot.py" "$prior/court/north.blend" "$prior/court" lobby stairs --seed 1919 --check-old "$run/north.blend"
+git archive b7301e6 campuses/gulou/{campus,court,study} | tar -x -C "$prior/west"
+"$bp" -I "$prior/west/$s/west.py" "$prior/west"
+"$bp" -I "$s/shoot.py" "$prior/west/west.blend" "$prior/west" west_front --width 860 --samples 4 --check-old "$run/west.blend"
+"$py" -I "$s/review.py" "$run" "$prior/west" "$prior/study" "$prior/court"
+bash tools/storage.sh --list
+```
+
+`west_profile.py` 仅用于另有档案原图时的轮廓复核。各相机输出带参数、时间和峰值内存的同名 JSON。真实参照对照册另存于本地，严禁随公开图册上传第三方原图。
 
 ## 大礼堂与北大楼门厅
 
