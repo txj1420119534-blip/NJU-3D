@@ -21,11 +21,17 @@
 
 [实渲与复核记录](notes/north-study-01.md) · [A3 图册预览](../../docs/evidence/north-study-01/review.pdf)
 
-第一稿源文件固定于 [1b983e4](https://github.com/txj1420119534-blip/NJU-3D/tree/1b983e4619fe23f6e8d7f70236bb796858d6681b/campuses/gulou/study)，原始机位与图册保留。当前分支默认构建第二稿。
+第一稿源文件固定于 [1b983e4](https://github.com/txj1420119534-blip/NJU-3D/tree/1b983e4619fe23f6e8d7f70236bb796858d6681b/campuses/gulou/study)，原始机位与图册保留。当前分支默认构建第三稿。
 
 ## 外观重建第二稿
 
 [实渲与复核记录](notes/north-study-02.md) · [A3 图册](../../docs/evidence/north-study-02/review.pdf) · [同机位瓦当对照](../../docs/evidence/north-study-02/roundel.jpg)
+
+第二稿固定于 [beedcf7](https://github.com/txj1420119534-blip/NJU-3D/tree/beedcf76a3389cddf7f5d165f3ea71d5d911dce8/campuses/gulou)。在该版本查看两稿对照命令。
+
+## 外观重建第三稿
+
+[精修依据与复核记录](notes/north-study-03.md) · [A3 图册](../../docs/evidence/north-study-03/review.pdf) · [三稿同机位对照](../../docs/evidence/north-study-03/pairs.pdf)
 
 这是独立的可复建外景源资产 `gulou_bld_north_01`。只使用本仓库代码生成模型、贴图和景观，无需网络或档案图原件。执行前按根目录 README 确认 Cloud 环境。出图另需 `/usr/bin/python3` 能导入 pycairo 和 Pillow，系统安装 Noto Sans CJK SC 与 Noto Serif CJK SC。当前 Cloud 已有这些包，其他镜像的系统包不在 uv 锁文件内。
 
@@ -41,7 +47,7 @@ WIDTH=480 SAMPLES=2 bash campuses/gulou/study/build.sh
 - `dimensions.py` 统一墙体、屋面和植被的定位。10.485 m 是含两侧转折的平面分段，2.540 m 是含二层凸部的出挑。塔身净外宽与砖墙出挑另作估算，见本版记录。
 - `walls.py` 控制米制立面、洞口、窗格、假阳台和勒石，`roofs.py` 控制瓦面、山墙、翼角与塔顶。两者均在局部坐标工作。调整塔宽、塔心、控制标高或相机时，同时检查屋面切口、景观避让、图签与配准参数。
 - `textures.py` 在数据环境生成纹理，`model.py` 在 bpy 环境组装、建立 UV0、打包贴图并保存。选择集合 Hall、Tower、Roofs 可分别精修。相同规格的木窗共享网格，单独修改某扇窗前请先转为单用户。人工精修版本另存到授权的持久位置。
-- `garden.py` 生成可整体关闭的 Landscape。正交立面和屋顶平面由 `render.py` 自动隐藏景观，手动切换相机时需自行切换集合和画幅。爬山虎及叶片保留面片拓扑。
+- `garden.py` 与 `lamps.py` 生成可整体关闭的 Landscape。正交立面和屋顶平面由 `render.py` 自动隐藏景观，手动切换相机时需自行切换集合和画幅。爬山虎及叶片保留面片拓扑。
 - `inspect_asset.py` 在新进程中重开源文件，对导出副本固定屋面三角划分及法线。GLB 保留窗实例，FBX 展开共享网格，贴图内嵌。回读检查均在 Blender 内完成。成品缺少引擎用 LOD、碰撞、独立光照 UV 和实机验证。
 
 ### 独立补图与档案对照
@@ -59,30 +65,62 @@ s=campuses/gulou/study
 
 可选对照需将本页上方南、东立面原图按原尺寸放入忽略的 `private/gulou/south.png`（1080×417）和 `private/gulou/east.png`（1012×697）。运行 `.venv/bin/python -I "$s/register.py" "$run" private/gulou`。检查 `registration/report.json` 和本地叠图。地坪至塔顶固定 32.225 m，横纵等比，南面沿塔轴、东面沿主楼山墙中轴对齐。不作非等比拉伸。替换图纸时先重采控制点。原图及叠图仅在本地复核，不能随项目打包。
 
-### 两版同机位对照
+### 三稿同机位对照
 
-先取两稿各自的标准构建目录。若没有第一稿产物，可在当前仓库临时展开历史源码，使用当前已锁定的环境复建。以下命令均从仓库根目录执行，使用新的输出目录。标准两组均为基准宽 1536、10 samples。第一稿照片机位在内存中新增，旧工程不回写。
+从第三稿的标准构建开始。有前两版标准工程时直接指定路径，避免重复构建。没有时，在仓库根目录执行以下 Bash 命令。用当前锁定环境展开历史源码，不切换或写回旧分支。三次标准构建均为基准宽度 1536、10 samples，前两稿只需生成模型和八张标准图。
 
 ```bash
 s=campuses/gulou/study
-run=build/gulou/run-XXXXXX  # 换成第二稿标准构建的目录，基准宽 1536
-git cat-file -e '1b983e4^{commit}' 2>/dev/null || git fetch origin refs/heads/dev/gulou/north-study-01
+run=build/gulou/run-XXXXXX  # 替换为第三稿 build.sh 输出的新目录
+py=.venv/bin/python
+bp=.venv-bpy/bin/python
+bash tools/storage.sh --list
 first=$(mktemp -d build/gulou/run-XXXXXX)
-git archive 1b983e4 "$s" | tar -x -C "$first"
-old="$first/$s"
-.venv/bin/python -I "$old/textures.py" "$first"
-.venv-bpy/bin/python -I "$old/model.py" "$first"
-.venv-bpy/bin/python -I "$old/render.py" "$first" --width 1536 --samples 10
-
-# run 为上方 build.sh 打印的本轮新目录
-views=(archive reverse return roundel crest tendril portal sash)
-.venv-bpy/bin/python -I "$s/render.py" "$first" --output "$first/details" --width 1000 --samples 6 --views "${views[@]}"
-.venv-bpy/bin/python -I "$s/render.py" "$run" --width 1000 --samples 6 --views "${views[@]}"
-.venv-bpy/bin/python -I "$s/viewpoints.py" "$first" "$run"
-.venv/bin/python -I "$s/comparison.py" "$first" "$first/details" "$run"
-.venv-bpy/bin/python -I "$s/photography.py" "$run" --width 1280 --samples 10 --shots night garden masonry
+second=$(mktemp -d build/gulou/run-XXXXXX)
+for i in 01 02; do
+  rev=1b983e4
+  dest=$first
+  if [[ $i == 02 ]]; then rev=beedcf7; dest=$second; fi
+  git cat-file -e "$rev^{commit}" 2>/dev/null || git fetch origin "refs/heads/dev/gulou/north-study-$i"
+  git archive "$rev" "$s" | tar -x -C "$dest"
+  "$py" -I "$dest/$s/textures.py" "$dest"
+  "$bp" -I "$dest/$s/model.py" "$dest"
+  "$bp" -I "$s/render.py" "$dest" --width 1536 --samples 10
+done
 ```
 
-`poses.json` 核对相机矩阵、投影、日光和色彩管理，记录两版模型控制量。`comparison/review.pdf` 汇总 16 组未裁切的同机位对照。北面 `reverse` 隐藏 Y 大于 10 m 的占位大树，塔脊与瓦当关闭景观。独立布光的三张试验图不混入白天对照。
+以下命令假定 `first` 和 `second` 只有标准图。已有第二稿八个细节机位时跳过对其补图的命令，第一稿已有细节目录时将 `$first/details` 换为原路径。补图时给旧场景在内存中加镜头。照片机位和翼角组共四张，另存旧版视图到全新目录。
 
-本地可选实景页需先生成 `night.png`。在 `private/gulou/` 放置档案馆的 [塔楼](https://dawww.nju.edu.cn/__local/B/D6/2D/66E56B29394C2D8EBB2282221D3_47AE3D3A_7B372.png) `tower.png`、[仰视](https://dawww.nju.edu.cn/__local/7/F6/79/F08C9485DE3CB042E8C9DC63024_B886AA44_73780.png) `image04.png`、[勒石](https://dawww.nju.edu.cn/__local/7/4C/59/9D8A545655ECC3B63280F870BEF_5395078A_8547C.png) `image03.png`，以及 [Yumeto 的 2023 年夜景](https://commons.wikimedia.org/wiki/File:20231123_Beidalou,_Gulou_Xiaoqu,_Nanjing_Daxue.jpg) `second/beida.jpg`（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)）。在 comparison.py 命令末尾附加 `--photos private/gulou`，生成 `reference-private/review.pdf`。仅本地核对，原片和含原片的页面不得随代码发布。
+```bash
+views=(archive reverse return roundel crest tendril portal sash)
+"$bp" -I "$s/render.py" "$first" --output "$first/details" --width 1000 --samples 6 --views "${views[@]}"
+"$bp" -I "$s/render.py" "$second" --width 1000 --samples 6 --views "${views[@]}"
+"$bp" -I "$s/render.py" "$run" --width 1000 --samples 6 --views "${views[@]}"
+field=(--width 960 --samples 5 --views wing axis winter autumn)
+"$bp" -I "$s/render.py" "$first" --output "$run/field01" "${field[@]}"
+"$bp" -I "$s/render.py" "$second" --output "$run/field02" "${field[@]}"
+"$bp" -I "$s/render.py" "$run" "${field[@]}"
+"$bp" -I "$s/viewpoints.py" "$first" "$second" "$run"
+compare=("$first" "$first/details" "$second" "$run" "$run/field01" "$run/field02")
+"$py" -I "$s/comparison.py" "${compare[@]}"
+"$bp" -I "$s/photography.py" "$run" --width 1280 --samples 10 --shots dusk garden masonry
+"$bp" -I "$s/photography.py" "$run" --width 768 --samples 9 --shots summer
+"$bp" -I "$s/transfer_views.py" "$run"
+"$py" -I "$s/fit_views.py"
+```
+
+`poses.json` 核对相机矩阵、投影、日光和色彩管理，记录三稿模型控制量。原版第一稿的 `views.json` 只有画幅与采样等字段，镜头从工程读取。新增 12 组均核对逐帧记录。翼角、塔脊、瓦当、勒石和正交视图关闭景观。北面隐藏 Y 大于 10 m 的占位树，三张实景匹配视图隐藏远端遮镜的推定绿带，入口细节机位隐藏一棵树。检查 `comparison/review.pdf` 或轻量版 `comparison/pairs.pdf` 的 20 组未裁切画面。四张独立摄影图单独查看。交换预览在 `exchange-check/` 下，仅含建筑。
+
+#### 可选实景对照
+
+从来源页获取已获准使用的参考，在忽略的 `private/gulou/` 下按表放置。各照片的拍摄条件、许可和偏差见[第三稿记录](notes/north-study-03.md)。`fit_views.py` 只需手工读点数据，使用数据环境中的 SciPy 重算三组相机。将小数位按 `viewpoints.FIELD` 的精度取整。
+
+| 文件 | 来源 |
+|---|---|
+| `tower.png`、`image04.png`、`image03.png` | 南京大学档案馆 [塔顶](https://dawww.nju.edu.cn/__local/B/D6/2D/66E56B29394C2D8EBB2282221D3_47AE3D3A_7B372.png)、[东翼](https://dawww.nju.edu.cn/__local/7/F6/79/F08C9485DE3CB042E8C9DC63024_B886AA44_73780.png)、[勒石](https://dawww.nju.edu.cn/__local/7/4C/59/9D8A545655ECC3B63280F870BEF_5395078A_8547C.png) |
+| `second/beida.jpg` | [北面夜景，Yumeto](https://commons.wikimedia.org/wiki/File:20231123_Beidalou,_Gulou_Xiaoqu,_Nanjing_Daxue.jpg) |
+| `third/g62.jpg` | [冬季西南面，董辰兴](https://commons.wikimedia.org/wiki/File:南京大学北大楼.jpg) |
+| `third/g0.jpg` | [秋季草坪西南角，初音没有来](https://commons.wikimedia.org/wiki/File:2013年10月1日——南京大学北大楼_-_panoramio.jpg) |
+| `third/g4.jpg` | [盛夏中轴，Kevin Dooley](https://commons.wikimedia.org/wiki/File:Nanjing_uni_overgrown.jpg) |
+
+在生成 `summer.png` 后运行 `"$py" -I "$s/comparison.py" "${compare[@]}" --photos private/gulou`。检查 `reference-private/review.pdf` 内七组实景四栏对照和一页夏季遮挡试验。原片、含参考图的页面和叠图仅在本地复核，不随代码或资产包发布。

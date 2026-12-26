@@ -1,0 +1,108 @@
+{
+  "blender": "4.5.16 LTS",
+  "source": {
+    "meshes": 221,
+    "vertices": 440662,
+    "triangles": 818304,
+    "sashes": 127,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_edges": 0,
+    "pane_opacity": {
+      "glass": 0.29,
+      "glass_tree": 0.35,
+      "glass_cloud": 0.48
+    },
+    "images": 27,
+    "materials": 18,
+    "unique_meshes": 112,
+    "min_m": [
+      -34.999996185302734,
+      -14.589999318122864,
+      -0.026000000536441803
+    ],
+    "max_m": [
+      34.999996185302734,
+      11.534345626831055,
+      32.224998474121094
+    ]
+  },
+  "model_m": {
+    "wing_tip_z": 12.029359,
+    "north_wall_to_balcony": 21.530002,
+    "hall_span": 64.565002,
+    "hall_depth": 18.990003,
+    "tower_width": 10.02,
+    "tower_y": -6.69,
+    "tower_projection": 2.205,
+    "north_wall_to_south_step": 24.085002,
+    "step_y": -14.589999,
+    "hall_roof_span": 69.999992,
+    "hall_ridge_z": 18.915001
+  },
+  "landscape": {
+    "objects": 206,
+    "triangles": 11321171,
+    "exported": false
+  },
+  "glb": {
+    "meshes": 221,
+    "vertices": 1810499,
+    "triangles": 818304,
+    "sashes": 127,
+    "pane_opacity": {
+      "glass": 0.29,
+      "glass_tree": 0.35,
+      "glass_cloud": 0.48
+    },
+    "images": 27,
+    "materials": 18,
+    "unique_meshes": 112,
+    "min_m": [
+      -34.999996185302734,
+      -14.589999318122864,
+      -0.026000000536441803
+    ],
+    "max_m": [
+      34.999996185302734,
+      11.534345626831055,
+      32.224998474121094
+    ],
+    "max_coordinate_error_m": 1.5265880790593656e-06,
+    "max_uv_error": 2.384185791015625e-07,
+    "max_normal_deg": 0.23893601179626722,
+    "triangle_materials_match": true,
+    "texture_bytes_match": true
+  },
+  "fbx": {
+    "meshes": 221,
+    "vertices": 440662,
+    "triangles": 818304,
+    "sashes": 127,
+    "pane_opacity": {
+      "glass": 0.29,
+      "glass_tree": 0.35,
+      "glass_cloud": 0.48
+    },
+    "images": 27,
+    "materials": 18,
+    "unique_meshes": 221,
+    "min_m": [
+      -34.999996185302734,
+      -14.589999318122864,
+      -0.02600154631922898
+    ],
+    "max_m": [
+      34.999996185302734,
+      11.53434774523375,
+      32.224999905731025
+    ],
+    "max_coordinate_error_m": 5.218719421051787e-06,
+    "max_uv_error": 0.0,
+    "max_normal_deg": 0.23893601179626722,
+    "triangle_materials_match": true,
+    "texture_bytes_match": true
+  },
+  "elapsed_s": 41.535,
+  "process_peak_mib": 1271.5
+}

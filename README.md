@@ -8,11 +8,15 @@
 
 ## 鼓楼北大楼外观重建
 
-[第二稿实渲与同机位对照](campuses/gulou/notes/north-study-02.md) · [第二稿 A3 图册](docs/evidence/north-study-02/review.pdf) · [16 组同机位预览](docs/evidence/north-study-02/pairs.pdf) · [复建与对比命令](campuses/gulou/README.md#外观重建第二稿)
+[第三稿精修与实景复核](campuses/gulou/notes/north-study-03.md) · [六页 A3 图册](docs/evidence/north-study-03/review.pdf) · [三稿 20 组同机位对照](docs/evidence/north-study-03/pairs.pdf) · [复建与对比命令](campuses/gulou/README.md#外观重建第三稿)
+
+![北大楼第三稿，暮色布光试验](docs/evidence/north-study-03/dusk.jpg)
+
+[第二稿实渲与同机位对照](campuses/gulou/notes/north-study-02.md) · [第二稿 A3 图册](docs/evidence/north-study-02/review.pdf) · [16 组同机位预览](docs/evidence/north-study-02/pairs.pdf)
 
 [第一稿实渲与复核记录](campuses/gulou/notes/north-study-01.md) · [五页 A3 图册预览](docs/evidence/north-study-01/review.pdf)
 
-新工程在 `campuses/gulou/study/`，独立生成建筑、爬山虎与草坪、八个标准视图、八个可选细节视图、图册和带贴图的 GLB / FBX。入口为 `bash campuses/gulou/study/build.sh`。上方的首版样例和 `tools/accept.sh` 继续用于环境回归。
+新工程在 `campuses/gulou/study/`，独立生成建筑、爬山虎与草坪、八个标准视图、十二个可选细节与实景机位、图册和带贴图的 GLB / FBX。入口为 `bash campuses/gulou/study/build.sh`。上方的首版样例和 `tools/accept.sh` 继续用于环境回归。
 
 ## 校区资料
 
@@ -24,7 +28,7 @@
 
 优先使用 Blender 4.5.16 LTS 后台 Python 模块。Cloud 的 Linux x86_64 镜像需有 Bash、Git、uv、FFmpeg（libx264）、ffprobe 和 Python 3.12。首次安装需要从 GitHub Release 取得 uv 管理的 Python 3.11.18，从 PyPI 下载锁定的二进制包。已安装且缓存齐全时可用 `UV_OFFLINE=1`。不需要 Unity、UE5、常驻服务、付费接口或自备密钥。
 
-新任务先看 `git status -sb`、`git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main refs/heads/dev/gulou/north-study-02`。继续精修北大楼时，从 `dev/gulou/north-study-02` 或已验收的更新版本分支。若当前检出只有旧版启动工程，先保留本地成果。空闲且干净的检出可用 `git fetch origin refs/heads/dev/gulou/north-study-02` 后 `git switch -c dev/你的任务名 FETCH_HEAD`。不要为运行检查而重置或覆盖正在开发的分支。
+新任务先看 `git status -sb`、`git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main refs/heads/dev/gulou/north-study-03`。继续精修北大楼时，从 `dev/gulou/north-study-03` 或已验收的更新版本分支。若当前检出只有旧版启动工程，先保留本地成果。空闲且干净的检出可用 `git fetch origin refs/heads/dev/gulou/north-study-03` 后 `git switch -c dev/你的任务名 FETCH_HEAD`。不要为运行检查而重置或覆盖正在开发的分支。
 
 **新任务先验收**　在仓库根目录运行 `bash tools/accept.sh`。它不安装、不切分支，记录本地初始状态，依次做 GIS、320 宽小图构建、降噪与透明探针、交换、源模型审计、贴图测试。日志在本轮 `build/accept-*/`，以 status.txt 中 **North output** 指向的目录查看四图和 JSON。启动记录只能说明该次安装尝试的情况，需与平台实例和发布版本一起核对。
 

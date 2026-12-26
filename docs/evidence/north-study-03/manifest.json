@@ -1,0 +1,161 @@
+{
+  "asset": "gulou_bld_north_01",
+  "revision": "study-03",
+  "units": "m",
+  "build": "Blender 4.5.16 LTS, Cycles CPU, OIDN, seed 1919, AgX Medium High Contrast",
+  "archive": {
+    "name": "NJU-Gulou-North-03.zip",
+    "bytes": 307418059,
+    "sha256": "2445d91ab0ce2607507b647a8da3f29fe533e9cb23b1053e03eccdf9fb9dd5a0"
+  },
+  "files": {
+    "north-study.blend": {
+      "bytes": 141960969,
+      "sha256": "c85222fcd6cb2c071d52cce5db83c4156df82910285b49a5f81863252f71d3a7"
+    },
+    "north-study.pdf": {
+      "bytes": 5922543,
+      "sha256": "41e173790b0e8afec0c80c58ff696b66c1ce4f212ee93db228f7c1b2a2e190fe"
+    },
+    "exchange/north-study.glb": {
+      "bytes": 124326760,
+      "sha256": "75bd1a7f26dd542954e243914e4cb9456b97f33217b29cc911924e96e1de1e1e"
+    },
+    "exchange/north-study.fbx": {
+      "bytes": 59626060,
+      "sha256": "eb559832492d2e2fd14ea805cb7b60fe9aefdfbf005857a43c569d2d90a0db20"
+    },
+    "exchange/report.json": {
+      "bytes": 2430,
+      "sha256": "e389f6c4aeacf747a0270cefb940df4c6b6267b007a93fee9ff833948f5066e0"
+    },
+    "comparison/review.pdf": {
+      "bytes": 11975951,
+      "sha256": "646dc51112607fbc3977b5c7ae5566e675915740ac44c86a40067b2d22ea7471"
+    },
+    "registration/report.json": {
+      "bytes": 4585,
+      "sha256": "cd2e04155c47aae35669772f774c2e3246092eb99cec4beb35b7640b0907a094"
+    },
+    "poses.json": {
+      "bytes": 16204,
+      "sha256": "262ce84d9f6d43f1898b045803dd937ed00893c6521e2c5abce3502846c2bb50"
+    },
+    "render.jsonl": {
+      "bytes": 7887,
+      "sha256": "bde983c427c322aa0d387e9eba0c1429f23dcb21540587ddc1ebfad6806d3358"
+    },
+    "comparison/profiles.png": {
+      "bytes": 231038,
+      "sha256": "1b8d4ca571ccbeb0b93b849effd8226f9bf5eb726bb423c38119559e92d1d5fa"
+    },
+    "renders/archive.png": {
+      "bytes": 1164979,
+      "sha256": "839a43a12535ac63221490f899faac70464a3a2ce97c284a9c5f764807424bbb"
+    },
+    "renders/autumn.png": {
+      "bytes": 1032236,
+      "sha256": "9b69bb9585ffbfc20855e0640ae7978cbc0010459b44084896d58e4f4dc224eb"
+    },
+    "renders/axis.png": {
+      "bytes": 1261416,
+      "sha256": "f2cd2be6e7724e41ff03a990ca1e0564878905e1cca936f80827225971124fd7"
+    },
+    "renders/cornerstone.png": {
+      "bytes": 1039668,
+      "sha256": "d85a7583e959edb7201e8a2a0c03bb32b6870b75c63b4a6a24deeb7be44fcf26"
+    },
+    "renders/crest.png": {
+      "bytes": 1005681,
+      "sha256": "9993331076a8173be5cc4d6703d6652108edfc4d4ed5a779047d481bfe84a30e"
+    },
+    "renders/dusk.png": {
+      "bytes": 1814867,
+      "sha256": "0c37f9d0388a8c14b571c877baf0d9a248bf2823fadbd193f041c5c909bac190"
+    },
+    "renders/east.png": {
+      "bytes": 1218259,
+      "sha256": "c6342a00dad3af93fb94e0f18499cdf1dc20b0d1c34bc8fb59993584b3d8902e"
+    },
+    "renders/garden.png": {
+      "bytes": 2013292,
+      "sha256": "43a390436dd5ad6692df995d4a2035dfbb56cc39f5d69cab0e903fe3c403aba5"
+    },
+    "renders/hero.png": {
+      "bytes": 2696599,
+      "sha256": "2b82f170b1b9d35a66578ebd9f0adc50a304fe49c4de56c4af4af54906a3898c"
+    },
+    "renders/lawn.png": {
+      "bytes": 2359086,
+      "sha256": "30eceeff9b2a84e9e08800d96964b8f5bf0801d4754810832cedcf57fdd1cdc2"
+    },
+    "renders/masonry.png": {
+      "bytes": 1984101,
+      "sha256": "38c56bd2a1c3d43df17786da6fdb2bbab7baf0a9c677fa69deca3ed2771f3821"
+    },
+    "renders/overview.png": {
+      "bytes": 2928571,
+      "sha256": "c0139f6daa7d97c344150f02a746bd653fceafdd5612d7905bd146a7e36fb9c6"
+    },
+    "renders/portal.png": {
+      "bytes": 1415809,
+      "sha256": "946bc80c0f8780937c8af129a01d5392aef29f8a80eed589b8ecd84564472c7d"
+    },
+    "renders/return.png": {
+      "bytes": 1182867,
+      "sha256": "5bf5e50fe3c56fc5e316019a9de304824cc68e35eacaeba992a4189b13e9cd66"
+    },
+    "renders/reverse.png": {
+      "bytes": 1177054,
+      "sha256": "7e4c6994d4999dec66bf3d038a276157476aa77adbb1b34f729ad0086906eed6"
+    },
+    "renders/roof.png": {
+      "bytes": 2226581,
+      "sha256": "889a5025ce4f415310b497970187ac6581ad8cffefd9edfa52c60d4e28539a32"
+    },
+    "renders/roundel.png": {
+      "bytes": 1058139,
+      "sha256": "5a8ccc2dff146acb3242a952370b8ee586a27793aebc20c30db3b01c3f53708e"
+    },
+    "renders/sash.png": {
+      "bytes": 1207607,
+      "sha256": "8c7fee84d15571cb0ae99aede21378b1c4b7604b796a2655b1f9e53e03863c03"
+    },
+    "renders/south.png": {
+      "bytes": 2155304,
+      "sha256": "89e9bbc6d080c92016fd6108b80aa4743ba3565bc752a4f8863301ab92d797cf"
+    },
+    "renders/summer.png": {
+      "bytes": 1899151,
+      "sha256": "2f9203c1549e8c5d09e0e77f4ef3baa616ab91ed5a8af9ad9c0a6bcc9baa2f07"
+    },
+    "renders/tendril.png": {
+      "bytes": 1288785,
+      "sha256": "3ad54d91a67c701346382fc1e2a7f9ef5ccf9cabe4f0795fc333297d532eddc3"
+    },
+    "renders/tower.png": {
+      "bytes": 2673014,
+      "sha256": "6590b2b8e2d2324b1fed485d711141a9597a15392c2805d48517d7d5f1e995d0"
+    },
+    "renders/wing.png": {
+      "bytes": 1116669,
+      "sha256": "54c0df3c7700f9819bb14faaa8ed58b8b4860f2482454e1386a072b0606c3020"
+    },
+    "renders/winter.png": {
+      "bytes": 911137,
+      "sha256": "ab696a02f70b81159aae0e532ec176e7a0e96d55d640958c920ce6942c11fd8a"
+    },
+    "exchange-check/fbx.png": {
+      "bytes": 386540,
+      "sha256": "a81d6c01abbe9f389db871d5213819bf8f80b580cf31acc050bb5b650490dba3"
+    },
+    "exchange-check/glb.png": {
+      "bytes": 386871,
+      "sha256": "ec107e656820156b84e4cdf00fa39d390e6bc515701e20124dacb4d720c6c04e"
+    },
+    "exchange-check/source.png": {
+      "bytes": 387148,
+      "sha256": "5140087cfb8411abedd0005f4eeae4284f37a62c0147b48c2d0d26215f500ded"
+    }
+  }
+}
