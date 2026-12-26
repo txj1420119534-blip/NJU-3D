@@ -1,0 +1,73 @@
+I. Entry before installation (existing instance, controlled output excerpts)
+## dev/cloud-baseline
+29dc43ce7ff3ff31576d9dee616d47c58e69f6aa
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+400000 100000
+34359738368
+overlay          63G  1.8G   59G   3% /
+Swap:             0B          0B          0B
+Python 3.12.14
+Python 3.13.5
+git version 2.56.1
+git-lfs/3.6.1 (GitHub; linux amd64; go 1.24.4)
+uv 0.13.9 (x86_64-unknown-linux-gnu)
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+Blender 4.3.2
+3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]
+3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ] 4.5.16 LTS True True True OPENIMAGEDENOISE
+Exit status
+GIS 0
+check 0
+probe 0
+exchange 0
+osmium 4.4.0
+pyproj 3.8.0
+rasterio 1.5.2
+shapely 2.2.0
+numpy 2.5.5
+scipy 1.18.1
+trimesh 5.2.6
+networkx 3.7
+pillow 13.0.0
+opencv-python-headless 4.14.0.94
+PROJ 9.8.1 GDAL 3.12.2
+Synthetic OSM -> GeoJSON -> UTM 50N: 5234.82 m²; DEM: 7.0 m, PNG mask OK; closed prism: 15704.45 m³
+Blender 4.5.16 LTS | 4 cameras | metric
+north.blend | 166 objects | 117446 faces | max Z 32.2250 m
+south.png | 320 x 156 | non-uniform
+east.png | 211 x 192 | non-uniform
+lawn.png | 320 x 180 | non-uniform
+overview.png | 320 x 212 | non-uniform
+north.glb | 166 objects | 191092 faces | max Z 32.2250 m
+North Building sample verification passed.
+Verified build/gulou/run-Ipr3dP
+{"stage": "generate", "seconds": 5.427, "peak_KiB": 423676, "bytes_added": 13329447, "status": 0}
+{"stage": "verify", "seconds": 2.934, "peak_KiB": 347820, "bytes_added": 0, "status": 0}
+Cycles [('CPU', 'INTEL XEON PLATINUM 8573C')]
+Geometry Nodes -> applied mesh -> USDC -> Cycles OIDN -> RGBA passed
+Exchange checks passed
+18b2acdd80190c71305272debb71d15a4e065b8342fc4abf3348f017386fa485  build/gulou/run-Ipr3dP/north.blend
+7e326d726e6a51cdc2f86fba856e9865d8aecdb6f1585043cd9b323f4ea7323c  build/gulou/run-Ipr3dP/north.glb
+ab1f615e1d2589c285c177773ebb4619c70df5d64db906e2a30ef4abe57cc5fa  build/gulou/run-Ipr3dP/exchange/north.fbx
+II. Manual install in isolated empty caches on same machine (29dc43c)
+Downloading cpython-3.11.18-linux-x86_64-gnu (download) (29.4MiB)
+Installed 9 packages in 63ms
+Known bpy 4.5.16 wheel metadata discrepancy. Checking actual cp311 runtime.
+Installed 19 packages in 66ms
+real	0m25.907s
+{"stage": "generate", "seconds": 4.113, "peak_KiB": 477216, "bytes_added": 13334504, "status": 0}
+{"stage": "verify", "seconds": 1.919, "peak_KiB": 394648, "bytes_added": 0, "status": 0}
+Geometry Nodes -> applied mesh -> USDC -> Cycles OIDN -> RGBA passed
+Exchange checks passed
+III. Simulated missing interpreter in disposable environment
+Installed Python 3.11.18 in 2.48s
+Known bpy 4.5.16 wheel metadata discrepancy. Checking actual cp311 runtime.
+Synthetic OSM -> GeoJSON -> UTM 50N: 5234.82 m²; DEM: 7.0 m, PNG mask OK; closed prism: 15704.45 m³
+IV. Full no-install test after manual draft rehearsal (fff0f5c)
+gis exit=0
+north exit=0
+North output: build/gulou/run-1wKf96
+probe exit=0
+exchange exit=0
+north_audit exit=0
+texture_check exit=0

@@ -12,27 +12,34 @@
 
 ## Codex Cloud 快速开始
 
-[本轮实测、四张图和 5 秒视频](docs/baseline.md) · [坐标与交换规范](docs/assets.md) · [并行开发和交接](docs/workflow.md)
+[第二轮环境验收与真实贴图测试](docs/acceptance.md) · [首轮实测、四张图和 5 秒视频](docs/baseline.md) · [坐标与交换规范](docs/assets.md) · [并行开发和交接](docs/workflow.md)
 
 优先使用 Blender 4.5.16 LTS 后台 Python 模块。Cloud 的 Linux x86_64 镜像需有 Bash、Git、uv、FFmpeg（libx264）、ffprobe 和 Python 3.12。首次安装需要从 GitHub Release 取得 uv 管理的 Python 3.11.18，从 PyPI 下载锁定的二进制包。已安装且缓存齐全时可用 `UV_OFFLINE=1`。不需要 Unity、UE5、常驻服务、付费接口或自备密钥。
 
-新任务先看 `git status -sb`、`git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main refs/heads/dev/cloud-baseline`。在合并至 main 之前选择 `dev/cloud-baseline` 或其后继开发分支。若当前检出只有旧版启动工程，先保留本地成果。空闲且干净的检出可用 `git fetch origin refs/heads/dev/cloud-baseline` 后 `git switch -c dev/你的任务名 FETCH_HEAD`。不要为运行检查而重置或覆盖正在开发的分支。
+新任务先看 `git status -sb`、`git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main refs/heads/dev/round2-acceptance`。在合并至 main 之前选择 `dev/round2-acceptance` 或其后继开发分支。若当前检出只有旧版启动工程，先保留本地成果。空闲且干净的检出可用 `git fetch origin refs/heads/dev/round2-acceptance` 后 `git switch -c dev/你的任务名 FETCH_HEAD`。不要为运行检查而重置或覆盖正在开发的分支。
 
-在仓库根目录运行
+**新任务先验收**　在仓库根目录运行 `bash tools/accept.sh`。它不安装、不切分支，记录本地初始状态，依次做 GIS、320 宽小图构建、降噪与透明探针、交换、源模型审计、贴图测试。日志在本轮 `build/accept-*/`，以 status.txt 中 **North output** 指向的目录查看四图和 JSON。启动记录只能说明该次安装尝试的情况，需与平台实例和发布版本一起核对。
+
+首次检查失败时保留日志。若确为缺少运行环境，使用下列命令并比较两次结果。其他失败请先检查失败阶段，不要覆盖未经确认的本地环境。
 
 ```bash
 bash tools/cloud_setup.sh
-bash tools/check.sh --lts
+bash tools/accept.sh
 ```
+
+日常单独复建北大楼用 `bash tools/check.sh --lts`。
 
 安装脚本校验依赖哈希、实际导入 bpy，并用合成数据跑 GIS 和图像几何测试。后台环境位于 `.venv-bpy`，数据工具位于 `.venv`，不需要 activate。两者专用于本项目，不要混用，也不要向系统 Blender 的 Python 注入包。修改依赖时先修改对应的 `.in`，按锁文件头的命令重建并审查差异。已知 bpy 元数据告警及实测结果见[验证报告](docs/baseline.md)。
 
-检查脚本从源码生成北大楼及四张图，在新进程重开 .blend、解码 PNG、重导入 GLB。运行目录见末行 Verified。LTS 模式记录 `metrics.jsonl`。下列扩展检查按需运行，先把 run 换成本轮的真实路径。每项使用独立的新输出，已有同名结果时停止，重新测试应使用新的构建目录。
+检查脚本从源码生成北大楼及四张图，在新进程重开 .blend、解码 PNG、重导入 GLB。运行目录见末行 Verified。LTS 模式记录 `metrics.jsonl`。下列扩展检查按需运行，先把 run 换成本轮的真实路径。accept.sh 已完成前面列出的六项，若用其输出只需按需追加预览或压力测试。每项使用独立的新输出，已有同名结果时停止，重新测试应使用新的构建目录。
 
 ```bash
 run=build/gulou/run-XXXXXX
 py=.venv-bpy/bin/python
 "$py" -I tools/exchange.py -- "$run"     # 建筑与定向测试件
+"$py" -I tools/north_audit.py -- "$run"  # 仅用于首版资产结构
+"$py" -I tools/texture_check.py -- "$run"  # 独立贴图测试件
+"$py" -I tools/texture_preview.py -- "$run" # 源文件、GLB、FBX 同机位实渲
 "$py" -I tools/probe.py -- "$run"        # 几何节点、USDC、透明和降噪
 "$py" -I tools/scale_check.py -- "$run"  # 复用实例压力测试
 "$py" -I tools/film.py -- "$run" stills  # 四张降噪图

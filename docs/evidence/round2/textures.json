@@ -1,0 +1,129 @@
+{
+  "blender": "4.5.16 LTS",
+  "anchor_m": [
+    2,
+    3,
+    0
+  ],
+  "size_m": [
+    2.4,
+    0.8,
+    1.6
+  ],
+  "source": {
+    "Base Color": {
+      "space": "sRGB",
+      "channel": "RGB",
+      "max_pixel_error": 0.0,
+      "packed": false
+    },
+    "Normal": {
+      "space": "Non-Color",
+      "channel": "RGB",
+      "max_pixel_error": 0.0,
+      "packed": false
+    },
+    "Roughness": {
+      "space": "Non-Color",
+      "channel": "RGB",
+      "max_pixel_error": 0.0,
+      "packed": false
+    }
+  },
+  "formats": {
+    "glb": {
+      "bytes": 13184,
+      "passed": true,
+      "geometry": {
+        "shared_prop_marker_01_lod0": {
+          "triangles": 28,
+          "max_m": 0.0,
+          "max_uv": 5.960464477539063e-08,
+          "max_normal_deg": 0.0
+        },
+        "shared_prop_marker_01_lod1": {
+          "triangles": 12,
+          "max_m": 0.0,
+          "max_uv": 0.0,
+          "max_normal_deg": 0.0
+        },
+        "shared_prop_marker_01_col_01": {
+          "triangles": 12,
+          "max_m": 0.0,
+          "max_uv": 0,
+          "max_normal_deg": 0.0
+        }
+      },
+      "textures": {
+        "Base Color": {
+          "space": "sRGB",
+          "channel": "RGB",
+          "max_pixel_error": 0.0,
+          "packed": true
+        },
+        "Normal": {
+          "space": "Non-Color",
+          "channel": "RGB",
+          "max_pixel_error": 0.0,
+          "packed": true
+        },
+        "Roughness": {
+          "space": "Non-Color",
+          "channel": "G",
+          "max_pixel_error": 0.0,
+          "packed": true
+        }
+      }
+    },
+    "fbx": {
+      "bytes": 30604,
+      "passed": true,
+      "geometry": {
+        "shared_prop_marker_01_lod0": {
+          "triangles": 28,
+          "max_m": 2.384185791015625e-07,
+          "max_uv": 0.0,
+          "max_normal_deg": 5.3752288728984836e-05
+        },
+        "shared_prop_marker_01_lod1": {
+          "triangles": 12,
+          "max_m": 2.384185791015625e-07,
+          "max_uv": 0.0,
+          "max_normal_deg": 1.0050443889333256e-05
+        },
+        "shared_prop_marker_01_col_01": {
+          "triangles": 12,
+          "max_m": 2.384185791015625e-07,
+          "max_uv": 0,
+          "max_normal_deg": 9.334666828389428e-06
+        }
+      },
+      "textures": {
+        "Base Color": {
+          "space": "sRGB",
+          "channel": "RGB",
+          "max_pixel_error": 0.0,
+          "packed": true
+        },
+        "Normal": {
+          "space": "Non-Color",
+          "channel": "RGB",
+          "max_pixel_error": 0.0,
+          "packed": true
+        },
+        "Roughness": {
+          "space": "Non-Color",
+          "channel": "RGB",
+          "max_pixel_error": 0.0,
+          "packed": true
+        }
+      }
+    }
+  },
+  "passed": true,
+  "limitations": [
+    "Only the named meshes and hierarchy survive; implement LOD/collider behavior in each engine.",
+    "FBX labels roughness as shininess. This Blender roundtrip does not verify other importers.",
+    "Normal PNG and corner normals checked; engine tangent basis and rendered shading not tested."
+  ]
+}

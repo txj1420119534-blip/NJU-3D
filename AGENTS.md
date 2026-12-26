@@ -12,4 +12,4 @@
 
 先读 [交接流程](docs/workflow.md) 和 [资产规范](docs/assets.md)，确认分支、基线与负责文件。每个 Cloud 任务已有隔离环境，除非用户明确要求，不创建 worktree。避免多个任务写同一二进制文件或校区总装。只在确认可公开分发时提交素材，排除原始参考、密钥、私人信息和临时产物。
 
-Cloud 首选 `bash tools/cloud_setup.sh` 后 `bash tools/check.sh --lts`。原版 `bash tools/check.sh` 仍可用于兼容性对照。构建前后运行 `bash tools/storage.sh --list`，按 README 核验归档和清理权限。北大楼复验可使用项目技能 [nju-review](.agents/skills/nju-review/SKILL.md)。新校区独立定义控制点、机位、误差和入口。不要为修正环境去放宽模型测试。提交前明确列出已看的图、未测的实景或引擎、资源用量和下一步，按任务独立记录。
+Cloud 新任务先运行 `bash tools/accept.sh`，保留原始状态和首轮日志。确认缺依赖后才用 `bash tools/cloud_setup.sh` 并复验。区分同机沿用、平台安装和手动恢复。日常建模运行 `bash tools/check.sh --lts`。原版 `bash tools/check.sh` 仍可用于兼容性对照。构建前后运行 `bash tools/storage.sh --list`，按 README 核验归档和清理权限。北大楼复验可使用项目技能 [nju-review](.agents/skills/nju-review/SKILL.md)。新校区独立定义控制点、机位、误差和入口。不要为修正环境去放宽模型测试。提交前明确列出已看的图、未测的实景或引擎、资源用量和下一步，按任务独立记录。
