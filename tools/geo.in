@@ -1,0 +1,11 @@
+# CPython 3.12, Linux x86_64. Refresh using the command at the top of geo.lock.
+networkx>=3.4,<4
+numpy>=2.2,<3
+opencv-python-headless>=4.12,<5
+osmium>=4.2,<5
+pillow>=12,<14
+pyproj>=3.7,<4
+rasterio>=1.4,<2
+scipy>=1.16,<2
+shapely>=2.1,<3
+trimesh>=4.9,<6
