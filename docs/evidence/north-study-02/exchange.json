@@ -1,0 +1,92 @@
+{
+  "blender": "4.5.16 LTS",
+  "source": {
+    "meshes": 217,
+    "vertices": 436090,
+    "triangles": 811792,
+    "sashes": 127,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_edges": 0,
+    "images": 27,
+    "materials": 16,
+    "unique_meshes": 100,
+    "min_m": [
+      -34.999996185302734,
+      -14.589999794960022,
+      -0.026000000536441803
+    ],
+    "max_m": [
+      34.999996185302734,
+      11.530147552490234,
+      32.224998474121094
+    ]
+  },
+  "model_m": {
+    "north_wall_to_balcony": 21.530003,
+    "hall_span": 64.565002,
+    "hall_depth": 18.990003,
+    "tower_width": 9.9,
+    "tower_y": -6.585,
+    "tower_projection": 2.04,
+    "north_wall_to_south_step": 24.085003,
+    "step_y": -14.59,
+    "hall_roof_span": 69.999992,
+    "hall_ridge_z": 18.915001
+  },
+  "landscape": {
+    "objects": 151,
+    "triangles": 4981897,
+    "exported": false
+  },
+  "glb": {
+    "meshes": 217,
+    "vertices": 1807363,
+    "triangles": 811792,
+    "sashes": 127,
+    "images": 27,
+    "materials": 16,
+    "unique_meshes": 100,
+    "min_m": [
+      -34.999996185302734,
+      -14.589999794960022,
+      -0.026000000536441803
+    ],
+    "max_m": [
+      34.999996185302734,
+      11.530147552490234,
+      32.224998474121094
+    ],
+    "max_coordinate_error_m": 1.5933452885974475e-06,
+    "max_uv_error": 2.384185791015625e-07,
+    "max_normal_deg": 0.2387371087850933,
+    "triangle_materials_match": true,
+    "texture_bytes_match": true
+  },
+  "fbx": {
+    "meshes": 217,
+    "vertices": 436090,
+    "triangles": 811792,
+    "sashes": 127,
+    "images": 27,
+    "materials": 16,
+    "unique_meshes": 217,
+    "min_m": [
+      -34.999996185302734,
+      -14.589999794960022,
+      -0.026001545916870483
+    ],
+    "max_m": [
+      34.999996185302734,
+      11.530149633268675,
+      32.224999905608044
+    ],
+    "max_coordinate_error_m": 5.265768308504448e-06,
+    "max_uv_error": 0.0,
+    "max_normal_deg": 0.8499862566274589,
+    "triangle_materials_match": true,
+    "texture_bytes_match": true
+  },
+  "elapsed_s": 55.673,
+  "process_peak_mib": 1231.9
+}
