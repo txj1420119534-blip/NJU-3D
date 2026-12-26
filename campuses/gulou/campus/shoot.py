@@ -95,6 +95,7 @@ if __name__=='__main__':
     p.add_argument('--width',type=int,default=0)
     p.add_argument('--samples',type=int,default=0)
     p.add_argument('--check-old',type=Path)
+    p.add_argument('--seed',type=int,help='Override the saved seed for a matched re-shoot')
     p.add_argument('--check-only',action='store_true')
     args=p.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
@@ -106,6 +107,8 @@ if __name__=='__main__':
         scene=bpy.context.scene
     else:
         scene=load(args.project)
+    if args.seed is not None:
+        scene.cycles.seed=args.seed
     if not args.check_only:
         for view in args.views:
             render(scene,args.out.resolve(),view,args.width,args.samples)
