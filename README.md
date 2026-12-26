@@ -10,26 +10,61 @@
 
 [鼓楼 · 北大楼](campuses/gulou/README.md)　[仙林 · 杜厦图书馆](campuses/xianlin/README.md)　[浦口 · 科学会堂](campuses/pukou/README.md)　[苏州 · 东区教学行政综合体](campuses/suzhou/README.md)
 
-## 在 Codex Cloud 跑第一轮
+## Codex Cloud 快速开始
 
-使用已关联本仓库的环境。已有任务先检查工作区改动和当前提交，确认根目录有 `AGENTS.md` 和 `tools/check.sh`。任务若仍处于建仓时的版本，先保留本地工作，再同步 `main`。首次配置可在网页或桌面端选择 Work in → Cloud → Create environment，关联本仓库并填写以下任务。
+[本轮实测、四张图和 5 秒视频](docs/baseline.md) · [坐标与交换规范](docs/assets.md) · [并行开发和交接](docs/workflow.md)
 
-> 读 README.md 和 AGENTS.md。用 bash tools/check.sh 复现鼓楼北大楼，先只验证环境。确认 Blender 版本、Cycles CPU 渲染、四张 PNG、重开 blend 和重新导入 GLB。逐张查看本次构建的预览并贴出概览和草坪视角，说明哪几个几何问题影响辨认。暂不改建筑。把跑通的安装流程记录为可复用环境配置。
+优先使用 Blender 4.5.16 LTS 后台 Python 模块。Cloud 的 Linux x86_64 镜像需有 Bash、Git、uv、FFmpeg（libx264）、ffprobe 和 Python 3.12。首次安装需要从 GitHub Release 取得 uv 管理的 Python 3.11.18，从 PyPI 下载锁定的二进制包。已安装且缓存齐全时可用 `UV_OFFLINE=1`。不需要 Unity、UE5、常驻服务、付费接口或自备密钥。
 
-如果环境没有可用 Blender，Linux x86_64 脚本会尝试从 [Blender 官方下载站](https://download.blender.org/release/Blender4.5/)获取 4.5.16，核对 SHA-256 后安装到用户目录。按需允许 download.blender.org 和实际重定向到的下载域名。如果缺少系统动态库，让设置会话按报错补齐。已有合适版本时，建模与测试可离线运行。环境验证通过后，保存并 Publish 到个人环境，使用新任务复跑。环境设置见 [Codex Cloud 官方文档](https://learn.chatgpt.com/docs/environments/cloud-environments)。
+新任务先看 `git status -sb`、`git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main refs/heads/dev/cloud-baseline`。在合并至 main 之前选择 `dev/cloud-baseline` 或其后继开发分支。若当前检出只有旧版启动工程，先保留本地成果。空闲且干净的检出可用 `git fetch origin refs/heads/dev/cloud-baseline` 后 `git switch -c dev/你的任务名 FETCH_HEAD`。不要为运行检查而重置或覆盖正在开发的分支。
 
-样例用 Blender 4.3.2 的 Linux 版本、Cycles CPU 制作并验证。4.5.16 的自动下载与安装分支尚未实测。请在目标环境单独验证，并尽量统一云端与本地的版本。程序不需额外的 Python 包。检查脚本会生成独立目录，避免旧预览混入。
+在仓库根目录运行
 
-## 常用命令
+```bash
+bash tools/cloud_setup.sh
+bash tools/check.sh --lts
+```
 
-在仓库根目录用 Bash 运行。第一条完成低分辨率构建和验证。第二条可选，按仓库内样图的参数运行。
+安装脚本校验依赖哈希、实际导入 bpy，并用合成数据跑 GIS 和图像几何测试。后台环境位于 `.venv-bpy`，数据工具位于 `.venv`，不需要 activate。两者专用于本项目，不要混用，也不要向系统 Blender 的 Python 注入包。修改依赖时先修改对应的 `.in`，按锁文件头的命令重建并审查差异。已知 bpy 元数据告警及实测结果见[验证报告](docs/baseline.md)。
+
+检查脚本从源码生成北大楼及四张图，在新进程重开 .blend、解码 PNG、重导入 GLB。运行目录见末行 Verified。LTS 模式记录 `metrics.jsonl`。下列扩展检查按需运行，先把 run 换成本轮的真实路径。每项使用独立的新输出，已有同名结果时停止，重新测试应使用新的构建目录。
+
+```bash
+run=build/gulou/run-XXXXXX
+py=.venv-bpy/bin/python
+"$py" -I tools/exchange.py -- "$run"     # 建筑与定向测试件
+"$py" -I tools/probe.py -- "$run"        # 几何节点、USDC、透明和降噪
+"$py" -I tools/scale_check.py -- "$run"  # 复用实例压力测试
+"$py" -I tools/film.py -- "$run" stills  # 四张降噪图
+"$py" -I tools/film.py -- "$run" proof   # 先看 1、60、120 帧
+```
+
+确认三张关键帧后再渲染完整序列。成片为 576×324、24 fps、5 秒。检查编码返回的帧数、时长和实际画面。
+
+```bash
+bash tools/storage.sh --list
+"$py" -I tools/film.py -- "$run" frames
+bash tools/encode.sh "$run"
+```
+
+## 磁盘与清理
+
+`bash tools/storage.sh --list` 只读列出每轮大小。Linux 的 LTS 构建在 build 已达 5 GiB 或所在盘剩余不足 2 GiB 时暂停。这是起跑检查，不能限制运行中增长。长任务先估算帧总量和中间模型，按镜头拆批，算入并行任务。每次交接先查占用，禁止把 .blend 精修原件、第三方参考、凭据放进 build。私有输入用受控存储，工作副本可放忽略的 private/。
+
+1. 每轮记录输出路径、源码版本和验收结论。区分未验收、已归档和可复建的副本。未验收或来源不明的文件一律保留。
+2. 合成后核验成片、帧数与归档哈希，确认远端可取回。优先清理该轮已验收的 frames/，其次为过期的派生格式、渲染日志和可复建副本。用 `du -ah "$run" | sort -h` 逐项核对，检查是否有额外文件、符号链接或正在写入的进程。删除前列出精确路径、大小和恢复依据并取得授权。不要按年龄或通配符递归清空。
+3. 清理后复查空间、Git 状态和保留的交付物。保留 sample、源模型、两个虚拟环境及 uv 的 Python 运行时。用 `uv cache dir` 单独盘点下载缓存，离线重装依赖它。磁盘不够时暂停新构建，不自动删除。
+
+## 本地 Blender 与原始验证入口
+
+原始命令使用 PATH 中的 Blender（本机为 4.3.2），也可用 BLENDER 指定完整路径。原样例不需要额外的 Python 包。第二条为较高采样的可选构建。
 
 ```bash
 bash tools/check.sh
 WIDTH=1440 SAMPLES=48 bash tools/check.sh
 ```
 
-如需指定可执行文件，可设置 BLENDER 为其完整路径。若要固定到 4.5.16，可在未设置 BLENDER 时运行 `bash tools/check.sh --pinned`。只给环境准备软件时用 `bash tools/setup_blender.sh`，它会输出可执行文件路径。每轮结果在终端最后一行打印。Windows 本机也可在仓库根目录用 PowerShell 调用已加入 PATH 的 Blender，使用全新输出目录。
+Linux x86_64 下，未设置 BLENDER 时 `bash tools/check.sh --pinned` 尝试安装带 SHA-256 校验的[独立版 Blender 4.5.16](https://download.blender.org/release/Blender4.5/)。本次 Cloud 无法访问该站。该选项与已验证的 `--lts` 不同，后者直接使用 PyPI 后台模块，没有 GUI。Windows 用户可以在仓库根目录用 PowerShell 调用已加入 PATH 的 Blender。
 
 ```powershell
 $dest = "build/gulou/" + [guid]::NewGuid().ToString("N")

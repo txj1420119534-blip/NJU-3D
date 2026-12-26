@@ -1,0 +1,222 @@
+{
+  "blender": "4.5.16 LTS",
+  "north_source": {
+    "vertices": 118939,
+    "triangles": 191092,
+    "polygons": 117446,
+    "boundary_edges": 28852,
+    "overused_edges": 14,
+    "same_direction_pairs": 0,
+    "min_triangle_m2": 0.00015383590653073043,
+    "objects": 171,
+    "overused_by_mesh": {
+      "Side portal 1 \u00b7 stone": 4,
+      "Side portal 3 \u00b7 stone": 4,
+      "Tower face 0 \u00b7 stone": 4,
+      "Tower roof 1 \u00b7 ridge": 1,
+      "Tower roof 3 \u00b7 ridge": 1
+    },
+    "meshes": 166,
+    "materials": 19,
+    "min_m": [
+      -47.5,
+      -55.5,
+      -1.9900000095367432
+    ],
+    "max_m": [
+      47.5,
+      21.5,
+      32.224998474121094
+    ],
+    "elapsed_s": 1.258,
+    "process_peak_rss_kib": 367144
+  },
+  "export_north.fbx": {
+    "bytes": 3628844,
+    "elapsed_s": 0.834,
+    "process_peak_rss_kib": 384168
+  },
+  "import_north.glb": {
+    "vertices": 400476,
+    "triangles": 191092,
+    "polygons": 191092,
+    "boundary_edges": 28852,
+    "overused_edges": 14,
+    "same_direction_pairs": 0,
+    "min_triangle_m2": 0.00015383590653073043,
+    "objects": 166,
+    "overused_by_mesh": {
+      "Side portal 1 \u00b7 stone": 4,
+      "Side portal 3 \u00b7 stone": 4,
+      "Tower face 0 \u00b7 stone": 4,
+      "Tower roof 1 \u00b7 ridge": 1,
+      "Tower roof 3 \u00b7 ridge": 1
+    },
+    "meshes": 166,
+    "materials": 19,
+    "min_m": [
+      -47.5,
+      -55.5,
+      -1.9900000095367432
+    ],
+    "max_m": [
+      47.5,
+      21.5,
+      32.224998474121094
+    ],
+    "max_corner_normal_degrees": 0.0354716008451644,
+    "max_abs_coordinate_error_m": 0,
+    "elapsed_s": 6.358,
+    "process_peak_rss_kib": 434752
+  },
+  "import_north.fbx": {
+    "vertices": 118939,
+    "triangles": 191092,
+    "polygons": 117446,
+    "boundary_edges": 28852,
+    "overused_edges": 14,
+    "same_direction_pairs": 0,
+    "min_triangle_m2": 0.00015383590653073043,
+    "objects": 166,
+    "overused_by_mesh": {
+      "Side portal 1 \u00b7 stone": 4,
+      "Side portal 3 \u00b7 stone": 4,
+      "Tower face 0 \u00b7 stone": 4,
+      "Tower roof 1 \u00b7 ridge": 1,
+      "Tower roof 3 \u00b7 ridge": 1
+    },
+    "meshes": 166,
+    "materials": 19,
+    "min_m": [
+      -47.5,
+      -55.50000032421214,
+      -1.990003512331164
+    ],
+    "max_m": [
+      47.5,
+      21.499999978820313,
+      32.224999600717524
+    ],
+    "max_corner_normal_degrees": 0.9811949174968986,
+    "max_abs_coordinate_error_m": 9.042097225631096e-06,
+    "elapsed_s": 3.666,
+    "process_peak_rss_kib": 449676
+  },
+  "fixture_source": {
+    "vertices": 24,
+    "triangles": 36,
+    "polygons": 18,
+    "boundary_edges": 0,
+    "overused_edges": 0,
+    "same_direction_pairs": 0,
+    "min_triangle_m2": 0.0625,
+    "objects": 4,
+    "meshes": 3,
+    "materials": 3,
+    "min_m": [
+      3.0,
+      3.5,
+      0.0
+    ],
+    "max_m": [
+      5.0,
+      6.5,
+      2.0
+    ],
+    "elapsed_s": 0.392,
+    "process_peak_rss_kib": 449676
+  },
+  "export_fixture.glb": {
+    "bytes": 5176,
+    "elapsed_s": 0.568,
+    "process_peak_rss_kib": 449676
+  },
+  "export_fixture.gltf": {
+    "bytes": 4038,
+    "elapsed_s": 0.04,
+    "process_peak_rss_kib": 449676
+  },
+  "export_fixture.fbx": {
+    "bytes": 23340,
+    "elapsed_s": 0.053,
+    "process_peak_rss_kib": 449676
+  },
+  "import_fixture.glb": {
+    "vertices": 72,
+    "triangles": 36,
+    "polygons": 36,
+    "boundary_edges": 0,
+    "overused_edges": 0,
+    "same_direction_pairs": 0,
+    "min_triangle_m2": 0.0625,
+    "objects": 4,
+    "meshes": 3,
+    "materials": 3,
+    "min_m": [
+      3.0,
+      3.5,
+      0.0
+    ],
+    "max_m": [
+      5.0,
+      6.5,
+      2.0
+    ],
+    "max_corner_normal_degrees": 0,
+    "max_abs_coordinate_error_m": 0,
+    "elapsed_s": 0.153,
+    "process_peak_rss_kib": 449676
+  },
+  "import_fixture.gltf": {
+    "vertices": 72,
+    "triangles": 36,
+    "polygons": 36,
+    "boundary_edges": 0,
+    "overused_edges": 0,
+    "same_direction_pairs": 0,
+    "min_triangle_m2": 0.0625,
+    "objects": 4,
+    "meshes": 3,
+    "materials": 3,
+    "min_m": [
+      3.0,
+      3.5,
+      0.0
+    ],
+    "max_m": [
+      5.0,
+      6.5,
+      2.0
+    ],
+    "max_corner_normal_degrees": 0,
+    "max_abs_coordinate_error_m": 0,
+    "elapsed_s": 0.26,
+    "process_peak_rss_kib": 449676
+  },
+  "import_fixture.fbx": {
+    "vertices": 24,
+    "triangles": 36,
+    "polygons": 18,
+    "boundary_edges": 0,
+    "overused_edges": 0,
+    "same_direction_pairs": 0,
+    "min_triangle_m2": 0.0625,
+    "objects": 4,
+    "meshes": 3,
+    "materials": 3,
+    "min_m": [
+      3.0,
+      3.4999999185396646,
+      -2.4438100609813773e-07
+    ],
+    "max_m": [
+      5.0,
+      6.500000081460335,
+      1.9999998023115886
+    ],
+    "max_corner_normal_degrees": 0,
+    "max_abs_coordinate_error_m": 2.7914874678458546e-07,
+    "elapsed_s": 0.216,
+    "process_peak_rss_kib": 449676
+  }
+}
