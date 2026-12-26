@@ -194,7 +194,9 @@ def rig(scene):
     camera('east',(100,-2,16),(0,-2,16),40,1,True)
     camera('roof',(0,-2,95),(0,-2,0),80,2,True)
     camera('lawn',(0,-54,1.6),(0,-6,15),21.25,16/9)
-    camera('overview',(64,-167,83),(0,-19.6,6.1),46.25,1.5)
+    # Keep the comparison viewpoint, shift the gate clear of the terrain edge.
+    overview = camera('overview',(64,-167,83),(0,-19.6,6.1),46.25,1.5)
+    overview.data.shift_y = -.036
     camera('tower',(0,-46,19.45),(0,-6.6,24.70),66,1)
     camera('cornerstone',(-32.242,-11.42,.948),(-31.609,-9.76,.884),43,1.5)
     scene.camera = camera('hero',(32,-86,10),(2.1,-4,14.6),36.5,1.5)

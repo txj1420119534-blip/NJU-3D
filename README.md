@@ -6,6 +6,12 @@
 
 [Blender 工程](sample/north.blend) · [GLB 模型](sample/north.glb) · [草坪视角](sample/lawn.png) · [南立面](sample/south.png) · [东立面](sample/east.png) · [验证结果](sample/verify.txt)
 
+## 鼓楼北大楼外观重建
+
+[第一稿实渲与复核记录](campuses/gulou/notes/north-study-01.md) · [五页 A3 图册预览](docs/evidence/north-study-01/review.pdf) · [复建命令](campuses/gulou/README.md#外观重建第一稿)
+
+新工程在 `campuses/gulou/study/`，独立生成建筑、爬山虎与草坪、八个相机视图、图册和带贴图的 GLB / FBX。入口为 `bash campuses/gulou/study/build.sh`。上方的首版样例和 `tools/accept.sh` 继续用于环境回归。
+
 ## 校区资料
 
 [鼓楼 · 北大楼](campuses/gulou/README.md)　[仙林 · 杜厦图书馆](campuses/xianlin/README.md)　[浦口 · 科学会堂](campuses/pukou/README.md)　[苏州 · 东区教学行政综合体](campuses/suzhou/README.md)

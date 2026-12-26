@@ -1,0 +1,80 @@
+{
+  "blender": "4.5.16 LTS",
+  "source": {
+    "meshes": 209,
+    "vertices": 194644,
+    "triangles": 349892,
+    "sashes": 127,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_edges": 0,
+    "images": 9,
+    "materials": 12,
+    "unique_meshes": 90,
+    "min_m": [
+      -34.99288558959961,
+      -14.821499586105347,
+      -0.026000000536441803
+    ],
+    "max_m": [
+      34.99288558959961,
+      11.412713050842285,
+      32.224998474121094
+    ]
+  },
+  "landscape": {
+    "objects": 131,
+    "triangles": 3246999,
+    "exported": false
+  },
+  "glb": {
+    "meshes": 209,
+    "vertices": 740609,
+    "triangles": 349892,
+    "sashes": 127,
+    "images": 9,
+    "materials": 12,
+    "unique_meshes": 90,
+    "min_m": [
+      -34.99288558959961,
+      -14.821499586105347,
+      -0.026000000536441803
+    ],
+    "max_m": [
+      34.99288558959961,
+      11.412713050842285,
+      32.224998474121094
+    ],
+    "max_coordinate_error_m": 1.6137119374093345e-06,
+    "max_uv_error": 2.384185791015625e-07,
+    "max_normal_deg": 0.04143524011615777,
+    "triangle_materials_match": true,
+    "texture_bytes_match": true
+  },
+  "fbx": {
+    "meshes": 209,
+    "vertices": 194644,
+    "triangles": 349892,
+    "sashes": 127,
+    "images": 9,
+    "materials": 12,
+    "unique_meshes": 209,
+    "min_m": [
+      -34.99288558959961,
+      -14.821499568672834,
+      -0.026001562755328177
+    ],
+    "max_m": [
+      34.99288558959961,
+      11.412715157790243,
+      32.2249999108421
+    ],
+    "max_coordinate_error_m": 5.268362064825283e-06,
+    "max_uv_error": 0.0,
+    "max_normal_deg": 0.8289934803791048,
+    "triangle_materials_match": true,
+    "texture_bytes_match": true
+  },
+  "elapsed_s": 10.923,
+  "process_peak_mib": 561.3
+}
