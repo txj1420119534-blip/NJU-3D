@@ -129,3 +129,24 @@ edit="$movie/edit/cut.json"
 ```
 
 单独的 `registration/compare.py MANIFEST.json PRIVATE.html` 把有权使用的本地照片与渲染嵌入私有对照页。清单为对象数组，每项包含 `title`、`source`、`method`、`before`、`after`、`observe`、`limit` 与布尔值 `locked`。文件路径相对清单目录。可附 `url` 给出处。只在机位配准、投影与裁切对应时设为 true，以开放滑动和透明度复核。即使图片比例一致，视点不同也应设为 false。保留对照用到的原始高程和照片尺寸，不在公开分支保存内嵌资料。
+
+## 离线全景与地形剖面
+
+`film/globe/stops.json` 用影片帧号（从 1 起）或总装机位名选站，地标与行走中的观察点共用同一个坐标系。采用经纬球投影向所有方向重新发射光线。正北为 0°，向东为正，接缝朝南。先在低分辨率检查地平线、两极、门槛与身后的遮挡，再输出高清版。沿用上面的 `movie`、`work`、`dest` 和 `out`。只需完成 `prepare`，无需等待影片编码。
+
+```bash
+gp="$x/film/globe"
+g++ -std=c++17 -O3 -march=native -ffast-math -Wall -Wextra -Wno-unused-parameter \
+  -fopenmp -I"$movie/compiler/bin/includes/usr/include" "$gp/sphere.cpp" \
+  -l:libembree4.so.4 -o "$work/sphere"
+"$p" -I "$gp/render.py" "$movie" "$work/look" --engine "$work/sphere" \
+  --assembly "$out" --width 1536 --spp 1 --threads 2
+"$p" -I "$gp/pack.py" "$work/look" "$out/inputs/map/vectors.json" \
+  "$dest/NOTICE.txt" "$dest/Walk.html"
+cp -n "$work/look/stations.json" "$dest/"
+```
+
+- 试拍可在渲染和封装两条命令同时加 `--select 4 9 16` 等。数值是站号，顺序沿用选站表。渲染器保留已校验的站，参数或场景变化时换新目录。正式图集可取宽 6144，采样 6 或 8。封装时可选 `--width 3072` 生成便携版。
+- 按住画面拖动，滚轮缩放，点地图或站名跳转。`Walk.html#9` 直达第 9 站。网页内含图像，体积取决于尺寸和站数。WebGL 2 不可用时改用软件投影。
+- 将 `"walk":"Walk.html","stations":"stations.json"` 和可选的 `"study":"Study.html"` 写入图册清单。在 `groups` 或 `buildings` 对应条目中加入 `"station":9` 便可从建筑打开指定全景。部分站版本必须用相应子集的站表。
+- 图册点“剖面”后依次点取至多 128 个节点。显示的 X、Y 和距离为 UTM 50N 平面校区局部米值，Z 是相对地表。带高程的折线可保存为 CSV。只插值模型 4 m 网格，量化至 0.1 m。模型中地坪、场地找坡和道路约束改变了局部地形，不能据此估计测量精度或单级台阶高度。

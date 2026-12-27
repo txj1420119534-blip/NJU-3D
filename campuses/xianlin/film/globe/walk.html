@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src data: blob:; style-src 'unsafe-inline'">
+<meta name="color-scheme" content="dark">
+<title>仙林校区 · 南京大学三维全景</title>
+<style>
+:root{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;--mint:#bfe4c9;--paper:#f5f4ec;--ink:#1a382f;--space:clamp(20px,4.3vw,78px);--hair:#ffffff4a;--glass:#081e20a8}
+*{box-sizing:border-box}html,body{height:100%;width:100%;margin:0;overflow:hidden;background:#10231f}
+button,input{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;border:1px solid transparent;background:none;user-select:none;white-space:nowrap}
+button:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid #f0af51;outline-offset:3px}
+svg{stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;width:21px;height:21px;flex:none}
+#sun{width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:#13201f;outline-offset:-4px}
+#sun.drag{cursor:grabbing}#sun:focus:not(:focus-visible){outline:none}
+#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0a172566 0%,transparent 21%,transparent 45%,#06141637 61%,#061213de 100%)}
+.ui{transition:opacity .18s}body.hide .ui{visibility:hidden;pointer-events:none;opacity:0}
+header{position:absolute;top:max(env(safe-area-inset-top),clamp(18px,3.75vh,48px));left:var(--space);right:var(--space);display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:12px}
+.mark,.pair,.group,.tools{display:flex;align-items:center;gap:12px}.mark{gap:15px;text-shadow:0 1px 8px #15232266}
+.mark svg{width:38px;height:38px;stroke-width:1.3;filter:drop-shadow(0 1px 2px #0c252033)}
+.mark b{font:600 21px/1.35 "Songti SC","Noto Serif CJK SC",SimSun,serif;letter-spacing:.12em}
+.mark small{display:block;font:500 10px/1.6 system-ui;letter-spacing:.22em;text-transform:uppercase}
+.group{pointer-events:auto;gap:8px}.disc,.pill{color:white;background:var(--glass);backdrop-filter:blur(15px);border-radius:25px;border-color:#ffffff43;height:44px;font-size:14px;transition:background .16s,border-color .16s}
+.disc{width:44px;flex-shrink:0;padding:0}.pill{padding:0 17px}.disc:hover,.pill:hover{background:#152d29e6;border-color:#ffffffba}
+#portrait{position:absolute;right:var(--space);top:calc(50% - 99px);display:grid;gap:7px;justify-items:center}
+#heading{width:57px;height:57px;border-radius:50%;display:block;position:relative;background:var(--glass);border:1px solid var(--hair);margin-bottom:13px;backdrop-filter:blur(9px)}
+#bearing{width:100%;height:100%;position:absolute;inset:0;transform-origin:50% 50%;display:grid;place-content:center;pointer-events:none}
+#bearing svg{width:42px;height:42px}.num{font-variant-numeric:tabular-nums}
+#degrees{position:absolute;top:60px;text-align:center;left:0;right:0;font-size:10px;text-shadow:1px 1px 3px #000}
+#portrait .disc{width:36px;height:36px;background:#0b23239c}
+footer{position:absolute;bottom:max(25px,env(safe-area-inset-bottom));left:var(--space);right:var(--space);display:flex;gap:18px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+.card{max-width:min(54vw,640px);text-shadow:0 1px 7px #00171555;pointer-events:auto}
+.over{display:flex;gap:12px;align-items:center;font-size:13px;letter-spacing:.12em;font-weight:550;color:#e8f6eb}
+.over:before{content:"";width:26px;height:2px;background:currentColor}.over i{width:1px;height:12px;background:var(--hair)}
+#place{font:600 clamp(32px,3.45vw,62px)/1.14 "Songti SC","Noto Serif CJK SC",SimSun,serif;letter-spacing:.04em;margin:13px 0}
+#note{margin:0;font-size:clamp(13px,1.14vw,16px);line-height:1.75;max-width:34em;color:#fffef4}
+#read{display:flex;gap:13px;align-items:center;margin-top:12px;font-size:11px;color:#d5e7df;text-shadow:0 0 4px #030a0b}
+#read button{font-size:12px;padding:0;border-bottom:1px solid #b1e5da80}
+#buttons{pointer-events:auto;display:flex;align-items:center;gap:10px;flex-shrink:0;margin-bottom:5px}
+#advance{color:#102c26;background:var(--paper);border-radius:28px;border:none;height:50px;min-width:175px;padding:0 18px;justify-content:space-between;font-size:15px;font-weight:550}
+#advance:hover{background:#cdecd9}.step{display:flex;align-items:baseline;gap:6px}.step b{font-size:24px}.step span{color:#c6dad6;font-size:13px;margin-right:7px}
+#progress{position:absolute;left:0;right:0;bottom:0;height:3px;display:flex;gap:2px;pointer-events:none}
+#progress i{background:#ffffff54;flex:1}#progress .past{background:#96bfb6}#progress .now{background:#ecce78}
+#loading{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);background:var(--glass);padding:11px 20px;border-radius:30px;font-size:14px;text-align:center;pointer-events:none}
+#hint{position:absolute;bottom:25%;left:50%;transform:translate(-50%,0);padding:10px 16px;background:#142e2e9c;border-radius:22px;pointer-events:none;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:10px}
+#hint[hidden],*[hidden]{display:none!important}
+#again{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));display:none;opacity:.54}
+.hide #again{display:flex}
+dialog{background:var(--paper);color:var(--ink);border:none;padding:0;border-radius:20px;position:fixed;inset:0;width:min(1080px,94vw);height:min(750px,90vh);overflow:hidden;box-shadow:0 20px 80px #00100e4f}
+dialog::backdrop{background:#02101687;backdrop-filter:blur(7px)}
+dialog[open]{display:flex;flex-direction:column}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:19px 26px;border-bottom:1px solid #183d3227;gap:8px;flex-shrink:0}.dhead h2{font:600 23px/1.3 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.06em;margin:0}
+.dhead .disc{color:var(--ink);background:#173b3210;width:37px;height:37px;border:0}
+.dhead .disc:hover{background:#d9e1d8}
+.dhead small{letter-spacing:.08em;font-size:12px;opacity:.67}
+#location{display:grid;grid-template-columns:1.16fr 1fr;flex:1;min-height:0}
+#scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#b4c8bc transparent;padding:0 13px 10px}
+#scroll h3{margin:8px 10px 5px;padding:11px 0;border-bottom:1px solid #c3d4cc;letter-spacing:.09em;font-size:13px;color:#537467}
+#scroll button{width:100%;justify-content:flex-start;gap:14px;padding:9px;border-radius:11px;font-size:15px;text-align:left}
+#scroll button span{font-size:12px;font-variant-numeric:tabular-nums;color:#648376}
+#scroll button:hover{background:#e1e7dd}#scroll button.on{background:#19483b;color:#fff}#scroll button.on span{color:#d5e4d8}
+#scroll img{width:84px;height:50px;border-radius:6px;object-fit:cover}#scroll button svg{margin-left:auto;width:16px}
+#listPanel{display:flex;flex-direction:column;min-height:0}
+#search{width:calc(100% - 42px);margin:15px 21px 3px;border:1px solid #1442333b;border-radius:8px;background:#ffffff8c;color:var(--ink);font-size:15px;padding:10px 12px;outline-offset:1px}
+.plan{background:#e1e6d9;display:grid;grid-template-rows:1fr 27px;min-height:0;position:relative}
+#plan{position:absolute;width:100%;height:calc(100% - 26px);touch-action:none;cursor:pointer}
+.plan small{position:absolute;left:10px;bottom:8px;font-size:10px;color:#446057}
+#info{max-width:660px;height:min(650px,82vh)}
+#info article{padding:14px 32px 30px;overflow-y:auto;line-height:1.8;color:#344e45;font-size:15px}
+#info pre{font:13px/1.6 system-ui;white-space:pre-wrap;overflow-wrap:anywhere}#info summary{cursor:pointer;font-weight:600}
+@media(max-width:800px){
+  #advance{min-width:auto;background:#fff;width:46px;height:46px;padding:12px}
+  #nextName,.over i,#geodata,#screenWide{display:none}
+  .group{gap:6px}.group .pill{padding:0 13px}.group .disc,.group .pill{height:40px}.group .disc{width:40px}
+  .mark{gap:8px}.mark svg{width:30px;height:30px}.mark b{font-size:18px}
+  #scroll img{width:65px;height:42px}.dhead{padding:14px 16px}.dhead h2{font-size:20px}
+}
+@media(max-width:630px){
+  :root{--space:17px}
+  #location{display:flex;flex-direction:column}.plan{flex:none;height:32%}#listPanel{flex:1}
+  #search{padding:7px 10px;margin:11px 19px 2px;font-size:16px}
+  .dhead small{display:none}.dhead .disc{width:32px;height:32px}
+  #scroll button{padding:7px}#scroll h3{margin-top:3px;padding:8px 0}
+  footer{display:block;bottom:max(env(safe-area-inset-bottom),14px)}#buttons{margin-top:14px;gap:8px}
+  #buttons .step{margin-right:auto}.step b{font-size:20px}
+  .card{max-width:100%}#place{font-size:34px;margin:7px 0}#note{font-size:13px;line-height:1.6}
+  #read{position:absolute;bottom:20px;left:31%;margin:0;gap:10px}
+  #portrait{right:12px;top:22%}#heading{width:47px;height:47px}#degrees{top:48px}
+  #hint{bottom:42%;font-size:12px}.mark small{font-size:9px}
+  .group .pill{padding:0 11px;font-size:13px}
+  #shade{background:linear-gradient(#0f222872,transparent 23%,transparent 46%,#061314de)}
+}
+@media(max-width:420px){
+ .group .pill{font-size:0;gap:0}.over{font-size:12px}#read{left:29%}#read span{display:none}#place{font-size:29px}
+}
+@media(max-height:520px){
+  header{top:12px}.mark svg{width:30px}.mark small,#note,#read,#hint,#portrait{display:none!important}
+  footer{display:flex;bottom:10px}.card{max-width:64%}#place{font-size:25px;margin:5px 0}.over{font-size:11px}
+  .plan{display:none}#location{grid-template-columns:1fr}.dhead{padding:7px 20px}
+  #advance{min-width:auto}#nextName{display:none}#buttons{margin:0;gap:4px}.step b{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;display:none" aria-hidden="true"><defs>
+<path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+<path id="back" d="M20 12H4m7-7-7 7 7 7"/>
+<path id="x" d="m6 6 12 12M6 18 18 6"/>
+<path id="eye" d="M2 12Q12 -3 22 12Q12 27 2 12Z M16 12a4 4 0 1 0 -8 0 4 4 0 1 0 8 0"/>
+</defs></svg>
+<canvas id="sun" tabindex="0" aria-label="可拖动全景。方向键转向，减号和加号缩放，方括号切换站点。"></canvas>
+<div id="shade" class="ui"></div>
+<header class="ui">
+<div class="mark">
+<svg viewBox="0 0 42 42" aria-hidden="true"><path d="M3 31q9-3 18 0t18 0M5 35q8-2.5 16 0t16 0M5 27V12l10-5 8 4 7-2 7 4v14M9 26V12m4-2v16m5-15v16m5-14v15m4-16v16m4-16v16m3-14v14"/></svg>
+<div><b>南京大学 · 仙林</b><small>Campus in 360°</small></div></div>
+<div class="group">
+<button class="pill" id="openMap" aria-label="打开全景地图" title="全景地图 M"><svg viewBox="0 0 24 24"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zm7-3v15m6-12v15"/></svg>全景地图</button>
+<button id="screenWide" class="disc" aria-label="全屏" title="全屏 F"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+<button id="quiet" class="disc" aria-label="隐去界面" title="隐去界面 H"><svg viewBox="0 0 24 24"><use href="#eye"/><path d="m3 3 18 18"/></svg></button>
+</div></header>
+<button id="again" class="disc" title="显示界面" aria-label="显示界面"><svg viewBox="0 0 24 24"><use href="#eye"/></svg></button>
+<nav id="portrait" class="ui" aria-label="调整镜头">
+<button id="heading" title="回到初始视角 R" aria-label="回到初始视角">
+<span id="bearing"><svg viewBox="0 0 44 44"><path stroke-width="1.6" d="M19 10V4l6 6V4"/><path d="M22 13l-5 13 5-3 5 3Z" fill="#ffbb81" stroke="#ffbb81"/><path d="M22 36l-4-8 4-2 4 2Z" fill="#eee" stroke="#eee"/></svg></span><span class="num" id="degrees"></span></button>
+<button id="plus" class="disc" title="拉近" aria-label="拉近"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="minus" class="disc" title="拉远" aria-label="拉远"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+</nav>
+<footer class="ui">
+<div class="card">
+<div class="over"><span id="area"></span><i></i><span id="geodata" class="num"></span></div>
+<h1 id="place" aria-live="polite"></h1><p id="note"></p>
+<div id="read"><button id="help">操作与来源</button><span id="status" class="num"></span></div>
+</div>
+<div id="buttons">
+<span class="step num"><b id="current"></b><span id="total"></span></span>
+<button class="disc" id="prev" aria-label="上一站" title="上一站 ["><svg viewBox="0 0 24 24"><use href="#back"/></svg></button>
+<button id="advance" aria-label="下一站" title="下一站 ]"><span id="nextName"></span><svg viewBox="0 0 24 24"><use href="#arrow"/></svg></button>
+</div></footer>
+<div class="ui" id="progress"></div><div id="loading" role="status">正在打开全景</div>
+<div id="hint" class="ui" hidden><svg viewBox="0 0 24 24"><path d="M2 12h20M7 7l-5 5 5 5m10 0 5-5-5-5"/></svg>拖动看四周 · 滚轮或双指缩放</div>
+<dialog id="selector" aria-labelledby="indexTitle">
+<div class="dhead"><h2 id="indexTitle">全景地图</h2><small>选择圆点或站名 · 重叠机位可在列表中逐个查看</small><button id="dismiss" class="disc" aria-label="关闭地图"><svg viewBox="0 0 24 24"><use href="#x"/></svg></button></div>
+<div id="location">
+<div class="plan"><canvas id="plan" role="img" aria-label="校园站位示意图，可使用旁边的站名列表进行同样的选择。"></canvas><small>© OpenStreetMap contributors · ODbL 1.0</small></div>
+<div id="listPanel"><input id="search" type="search" placeholder="搜索站名或片区" aria-label="搜索站名或片区"><div id="scroll"></div></div>
+</div>
+</dialog>
+<dialog id="info" aria-labelledby="intro">
+<div class="dhead"><h2 id="intro">全景漫游</h2><button id="closeInfo" class="disc" aria-label="关闭"><svg viewBox="0 0 24 24"><use href="#x"/></svg></button></div>
+<article>
+<p>每一站都由仙林三维场景向四周发射光线绘制。拖动看四周，双指或滚轮调焦。点罗盘或双击画面回到初始视角。从地图上选站，或直接跳往相邻站点。想在建筑里连续行走，可在便携工程中打开影片或三维场景。</p>
+<p>方向键调整视角，+ 和 − 缩放，[ 和 ] 换站，M 打开地图，R 回正，H 显示或隐去界面，F 进入全屏，Esc 关闭弹窗。地址中的 # 加站号可定位到本站。</p>
+<p id="where"></p>
+<p>方位由项目格网北起顺时针计，位置为局部 X、Y、Z 米制坐标。地图用底图建筑轮廓，造型与高程有局部校正。不同年代的空间信息、合成光照与动态布景共同构成画面。位置不用于现场导航。</p>
+<p>供本项目个人研究。校名、题字及标识权利归相应权利人。请勿将本页作为校方导览对外发布。</p>
+<details><summary>数据、素材与处理说明</summary><pre><!--CREDITS--></pre></details>
+</article>
+</dialog>
+<!--PICTURES-->
+<script id="vertex" type="x-shader/x-vertex">#version 300 es
+void main(){
+    vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+    gl_Position=vec4(2.*p-1.,0.,1.);
+}
+</script>
+<script id="fragment" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform sampler2D sphere;
+uniform vec3 forwardRay;
+uniform vec3 rightRay;
+uniform vec3 upRay;
+uniform vec2 viewport;
+out vec4 pixel;
+const float PI=3.141592653589793;
+void main(){
+    vec2 p=2.*gl_FragCoord.xy-viewport;
+    vec3 ray=forwardRay+rightRay*p.x+upRay*p.y;
+    float horizontal=length(ray.xy);
+    float lon=horizontal<1.e-7 ? 0. : atan(ray.x,ray.y);
+    vec2 uv=vec2(.5+lon/(2.*PI),.5-atan(ray.z,horizontal)/PI);
+    vec2 dx=dFdx(uv),dy=dFdy(uv);
+    // The longitude jump across the south meridian spans zero physical pixels.
+    dx.x-=round(dx.x);
+    dy.x-=round(dy.x);
+    pixel=textureGrad(sphere,uv,dx,dy);
+}
+</script>
+<script>
+'use strict';
+const A=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const D=Math.PI/180,clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n)),wrap=(n,k)=>(n%k+k)%k;
+function plane(yaw,pitch,fov,width,height){
+  const y=yaw*D,p=pitch*D,c=Math.cos(p),s=Math.sin(p);
+  const a=Math.sin(y),b=Math.cos(y),k=Math.tan(fov*D*.5)/Math.max(width,height);
+  return [[a*c,b*c,s],[b*k,-a*k,0],[-a*s*k,-b*s*k,c*k]];
+}
+function gpu(c){
+  const g=c.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
+  if(!g)return null;
+  const p=g.createProgram(), image=g.createTexture();
+  function attach(id,type){
+    const shader=g.createShader(type);
+    g.shaderSource(shader,$(id).textContent);
+    g.compileShader(shader);
+    if(!g.getShaderParameter(shader,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(shader));
+    g.attachShader(p,shader);
+    g.deleteShader(shader);
+  }
+  attach('vertex',g.VERTEX_SHADER);
+  attach('fragment',g.FRAGMENT_SHADER);
+  g.linkProgram(p);
+  if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));
+  g.useProgram(p);
+  const axes=['forwardRay','rightRay','upRay'].map(k=>g.getUniformLocation(p,k));
+  const viewport=g.getUniformLocation(p,'viewport');
+  g.activeTexture(g.TEXTURE0);
+  g.bindTexture(g.TEXTURE_2D,image);
+  g.uniform1i(g.getUniformLocation(p,'sphere'),0);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.REPEAT);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
+  const largest=g.getParameter(g.MAX_TEXTURE_SIZE);
+  return {
+    max:Math.min(largest,innerWidth<800?4096:8192),
+    draw(basis){
+      g.viewport(0,0,c.width,c.height);
+      g.uniform2f(viewport,c.width,c.height);
+      for(let i=0;i<3;i++)g.uniform3fv(axes[i],basis[i]);
+      g.drawArrays(g.TRIANGLES,0,3);
+    },
+    use(img){
+      g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,img);
+      g.generateMipmap(g.TEXTURE_2D);
+      if(g.getError()!==g.NO_ERROR||g.isContextLost())throw new Error('Texture upload failed');
+    }
+  };
+}
+// The software path also exercises the projection without a GL driver.
+function pixels(dest,source,sw,sh,w,h,basis){
+  const [front,right,up]=basis;
+  let out=0;
+  for(let row=0;row<h;row++){
+    let x=front[0]+right[0]*(1-w)+up[0]*(h-1-2*row);
+    let y=front[1]+right[1]*(1-w)+up[1]*(h-1-2*row);
+    const z=front[2]+up[2]*(h-1-2*row);
+    for(let col=0;col<w;col++){
+      const u=(.5+Math.atan2(x,y)/(2*Math.PI))*sw-.5;
+      const v=clamp((.5-Math.atan2(z,Math.sqrt(x*x+y*y))/Math.PI)*sh-.5,0,sh-1);
+      const i=Math.floor(u),j=Math.floor(v);
+      const fx=u-i,fy=v-j;
+      const left=(i+sw)%sw,neighbour=left+1<sw?left+1:0;
+      const a=(j*sw+left)*4,b=(j*sw+neighbour)*4,dy=j+1<sh?sw*4:0;
+      for(let k=0;k<3;k++)dest[out++]=(1-fy)*(source[a+k]*(1-fx)+source[b+k]*fx)+fy*(source[a+k+dy]*(1-fx)+source[b+k+dy]*fx);
+      dest[out++]=255;
+      x+=2*right[0];y+=2*right[1];
+    }
+  }
+}
+function cpu(c){
+  const ctx=c.getContext('2d',{alpha:false});
+  let w,h,source,output;
+  return {
+    max:4096,software:true,
+    use(img){
+      const buffer=document.createElement('canvas');
+      w=buffer.width=img.width;h=buffer.height=img.height;
+      const g=buffer.getContext('2d',{willReadFrequently:true});
+      g.drawImage(img,0,0);
+      source=g.getImageData(0,0,w,h).data;
+      buffer.width=buffer.height=1;
+    },
+    draw(basis){
+      if(!output||output.width!==c.width||output.height!==c.height)
+        output=ctx.createImageData(c.width,c.height);
+      pixels(output.data,source,w,h,c.width,c.height,basis);
+      ctx.putImageData(output,0,0);
+    }
+  };
+}
+const stops=A.stops,N=stops.length;
+const quietMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let canvas=$('sun'),renderer=null;
+let current=-1,pending=-1,request=0,yaw=0,pitch=0,fov=80,owed=false,holding=false;
+let resizeTimer,hintTimer,prepared=false,activePicture=null;
+const gestures=new Map();
+function switchCanvas(){
+  const replacement=canvas.cloneNode(false);
+  canvas.replaceWith(replacement);
+  canvas=replacement;
+  renderer=cpu(canvas);
+  bindCamera();
+  gestures.clear();
+}
+function paint(){
+  owed=false;
+  if(!prepared)return;
+  const scale=Math.min(devicePixelRatio||1,renderer.software?1:2);
+  const limit=renderer.software?(holding?700:1580):4096;
+  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
+  const ratio=Math.min(scale,limit/Math.max(w,h));
+  const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+  renderer.draw(plane(yaw,pitch,fov,width,height));
+  $('bearing').style.transform='rotate('+(-yaw)+'deg)';
+  $('degrees').textContent=wrap(Math.round(yaw),360)+'°';
+  $('status').textContent='视场 '+Math.round(fov)+'° · '+(renderer.software?'兼容模式':activePicture+' px');
+}
+function dirty(){
+  if(!owed){owed=true;requestAnimationFrame(paint)}
+}
+function change(a,b,z){
+  yaw=wrap(yaw+a,360);pitch=clamp(pitch+b,-89.99,89.99);
+  fov=clamp(fov*z,34,110);
+  holding=true;
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{holding=false;if(renderer.software)dirty()},180);
+  $('hint').hidden=true;
+  dirty();
+}
+function home(){
+  if(current===-1)return;
+  const q=stops[current];
+  yaw=q.yaw;pitch=q.pitch;fov=q.fov;
+  dirty();
+}
+const digits=n=>String(n).padStart(2,'0');
+const code=s=>typeof s.source==='number'?'正片机位 · 第 '+s.source+' 帧':'独立机位 · '+s.camera;
+const progress=stops.map(()=>{const v=document.createElement('i');$('progress').append(v);return v});
+function cap(){
+  const s=stops[current],after=stops[wrap(current+1,N)];
+  $('area').textContent=s.district;
+  $('geodata').textContent=code(s);
+  $('place').textContent=s.name;
+  $('note').textContent=s.description;
+  $('current').textContent=digits(current+1);
+  $('total').textContent='/ '+digits(N);
+  $('prev').title='上一站 · '+stops[wrap(current-1,N)].name;
+  $('nextName').textContent=current===N-1?'回到起点':after.name;
+  $('advance').title='下一站 · '+after.name;
+  $('advance').setAttribute('aria-label',$('advance').title);
+  document.title=s.name+' · 仙林三维全景';
+  progress.forEach((v,i)=>v.className=i<current?'past':i===current?'now':'');
+  $('where').textContent='当前站位 '+s.name+'　'+code(s)+'。局部坐标为 '+s.eye.map((x,i)=>'XYZ'[i]+' '+x.toFixed(2)+' m').join('，')+'。';
+}
+function scaled(img,max){
+  if(img.width<=max)return img;
+  const off=document.createElement('canvas');off.width=max;off.height=max/2;
+  const c=off.getContext('2d');c.imageSmoothingQuality='high';
+  c.drawImage(img,0,0,max,max/2);
+  return off;
+}
+async function enter(raw,keep=false){
+  const index=wrap(raw,N),station=stops[index],id=++request;
+  const first=current===-1;
+  pending=index;
+  const signal=$('loading');
+  signal.textContent='正在打开 '+station.name;signal.hidden=false;
+  if(!first)$('hint').hidden=true;
+  try{
+    const im=new Image();
+    im.decoding='async';
+    im.src='data:image/webp;base64,'+$('source'+station.number).textContent;
+    await im.decode();
+    if(id!==request)return;
+    if(im.naturalWidth!==A.width||im.naturalHeight!==A.width/2)throw new Error('Wrong panorama dimensions');
+    try{
+      renderer.use(scaled(im,renderer.max));
+    }catch(error){
+      if(renderer.software)throw error;
+      switchCanvas();
+      renderer.use(scaled(im,renderer.max));
+    }
+    activePicture=Math.min(im.width,renderer.max);
+    im.removeAttribute('src');
+    current=index;
+    pending=-1;
+    prepared=true;
+    if(!keep)home();else dirty();
+    cap();
+    signal.hidden=true;
+    if(first&&!quietMotion){
+      $('hint').hidden=false;
+      hintTimer=setTimeout(()=>{$('hint').hidden=true},4300);
+    }
+    if(location.hash!=='#'+station.number){
+      try{history.replaceState(null,'','#'+station.number)}catch(error){/* Restricted file origins can still turn. */}
+    }
+    if($('selector').open)fillList();
+  }catch(error){
+    if(id!==request)return;
+    signal.textContent='未能显示本站。请将完整 HTML 保存到本机，再用支持 WebP 的浏览器打开。';
+    pending=-1;
+    console.error(error);
+  }
+}
+const step=n=>enter((pending>=0?pending:Math.max(current,0))+n);
+function touchPair(){
+  const [a,b]=[...gestures.values()];
+  return b?Math.max(1,Math.hypot(b[0]-a[0],b[1]-a[1])):1;
+}
+function bindCamera(){
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();
+    if(renderer.software)return;
+    prepared=false;switchCanvas();
+    enter(Math.max(0,current),true);
+  });
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);
+    gestures.set(e.pointerId,[e.clientX,e.clientY]);
+    canvas.classList.add('drag');
+  });
+  canvas.addEventListener('pointermove',e=>{
+    const old=gestures.get(e.pointerId);
+    if(!old)return;
+    const r=touchPair();
+    gestures.set(e.pointerId,[e.clientX,e.clientY]);
+    if(gestures.size===2){change(0,0,r/touchPair());return}
+    if(gestures.size!==1)return;
+    const df=fov/Math.max(innerWidth,innerHeight)*1.14;
+    change((old[0]-e.clientX)*df,(e.clientY-old[1])*df,1);
+  });
+  const finish=e=>{
+    gestures.delete(e.pointerId);
+    if(!gestures.size)canvas.classList.remove('drag');
+  };
+  for(const key of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(key,finish);
+  canvas.addEventListener('dblclick',home);
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    change(0,0,Math.exp(clamp(e.deltaY*(e.deltaMode ? .035 : .001),-.33,.33)));
+  },{passive:false});
+}
+function toggle(){
+  document.body.classList.toggle('hide');$('hint').hidden=true;
+  canvas.focus({preventScroll:true});
+}
+const box=$('selector'),info=$('info'),filter=$('search');
+const rows=$('scroll'),map=$('plan'),mapCtx=map.getContext('2d');
+let hits=[];
+function drawMap(){
+  const w=map.clientWidth,h=map.clientHeight;
+  if(!w||!h)return;
+  const r=Math.min(devicePixelRatio||1,2);
+  map.width=Math.round(w*r);map.height=Math.round(h*r);
+  const g=mapCtx;
+  g.scale(r,r);
+  const k=Math.min((w-30)/1620,(h-22)/2180);
+  const xy=([x,y])=>[w*.5+(x+203)*k,h*.5-(y-315)*k];
+  function lines(rows,fill,stroke,size){
+    for(const rings of rows){
+      g.beginPath();
+      for(const ring of rings){
+        ring.forEach((p,i)=>{const [x,y]=xy(p);if(i)g.lineTo(x,y);else g.moveTo(x,y)});
+        if(fill)g.closePath();
+      }
+      if(fill){g.fillStyle=fill;g.fill('evenodd')}
+      if(stroke){g.strokeStyle=stroke;g.lineWidth=size;g.stroke()}
+    }
+  }
+  lines(A.map.boundary,'#cadbc6','#81a185',1);
+  lines(A.map.green,'#bad3b3',null);
+  lines(A.map.water,'#79b0bc','#659fae',.8);
+  lines(A.map.pitch,'#b6c3ac',null);
+  lines(A.map.track,'#daae97',null);
+  lines(A.map.road,null,'#fffff1',Math.max(.75,6*k));
+  lines(A.map.building,'#8fa299','#718e80',.45);
+  hits=stops.map((s,i)=>({p:xy(s.eye),i}));
+  const j=Math.max(0,current);
+  for(const {p:[x,y],i} of hits){
+    g.beginPath();g.arc(x,y,clamp(k*18,3,5),0,Math.PI*2);
+    g.fillStyle='#1b5548';g.fill();g.strokeStyle='#fffdfa';g.lineWidth=1.25;g.stroke();
+  }
+  const [x,y]=hits[j].p;
+  g.beginPath();g.moveTo(x,y);g.arc(x,y,Math.min(60,h*.24),(yaw-fov*.5-90)*D,(yaw+fov*.5-90)*D);g.closePath();
+  g.fillStyle='#b44b1f4d';g.fill();
+  g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.fillStyle='#cc5222';g.fill();
+  g.strokeStyle='#fffef2';g.lineWidth=2;g.stroke();
+  g.fillStyle='#14392f';g.font='600 12px system-ui';g.textAlign='center';g.fillText('N',w-21,23);
+  g.beginPath();g.moveTo(w-21,28);g.lineTo(w-26,44);g.lineTo(w-21,41);g.lineTo(w-16,44);g.closePath();g.fill();
+  g.textAlign='left';g.fillText('250 m',13,h-18);
+  g.fillRect(13,h-12,250*k,2);
+}
+function select(i){box.close();enter(i)}
+map.addEventListener('click',evt=>{
+  const r=map.getBoundingClientRect();
+  const nearby=hits.map(({p:[x,y],i})=>[Math.hypot(x+r.left-evt.clientX,y+r.top-evt.clientY),i]).sort((x,y)=>x[0]-y[0]);
+  if(nearby.length&&nearby[0][0]<20)select(nearby[0][1]);
+});
+function fillList(){
+  rows.replaceChildren();
+  let district='',total=0;
+  const term=filter.value.trim().toLowerCase();
+  stops.forEach((s,i)=>{
+    if(![s.district,s.name,s.camera,digits(s.number)].join(' ').toLowerCase().includes(term))return;
+    if(s.district!==district){
+      district=s.district;
+      let label=document.createElement('h3');label.textContent=district;
+      rows.append(label);
+    }
+    const btn=document.createElement('button'),n=document.createElement('span'),im=new Image();
+    n.textContent=digits(s.number);im.alt='';im.width=84;im.height=50;im.src=s.thumb;
+    btn.append(n,im,s.name);
+    if(current===i){btn.className='on';btn.setAttribute('aria-current','location')}
+    btn.onclick=()=>select(i);
+    rows.append(btn);total++;
+  });
+  if(!total)rows.append('没有相符站点');
+  rows.scrollTop=0;
+}
+function openMap(){
+  filter.value='';fillList();box.showModal();
+  if(innerWidth<=630)$('dismiss').focus();
+  requestAnimationFrame(()=>{
+    drawMap();
+    rows.querySelector('.on')?.scrollIntoView({block:'center'});
+  });
+}
+filter.oninput=fillList;
+filter.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)rows.querySelector('button')?.click()};
+$('openMap').onclick=openMap;
+$('help').onclick=()=>info.showModal();
+$('dismiss').onclick=()=>box.close();
+$('closeInfo').onclick=()=>info.close();
+$('advance').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+$('heading').onclick=home;
+$('plus').onclick=()=>change(0,0,.83);
+$('minus').onclick=()=>change(0,0,1.21);
+$('again').onclick=toggle;$('quiet').onclick=toggle;
+async function full(){
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch(error){$('screenWide').hidden=true}
+}
+if(!document.fullscreenEnabled)$('screenWide').hidden=true;
+$('screenWide').onclick=full;
+const keys={
+  ArrowUp:()=>change(0,4,1),ArrowDown:()=>change(0,-4,1),
+  ArrowRight:()=>change(6,0,1),ArrowLeft:()=>change(-6,0,1),
+  '+':()=>change(0,0,.9),'=':()=>change(0,0,.9),'-':()=>change(0,0,1.1),
+  '[':()=>step(-1),']':()=>step(1),
+  r:home,m:openMap,h:toggle,f:full,Escape:()=>{if(document.body.classList.contains('hide'))toggle()}
+};
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||box.open||info.open)return;
+  const op=keys[e.key]||keys[e.key.toLowerCase()];
+  if(typeof op==='function'){
+    e.preventDefault();
+    if(!e.repeat||e.key.startsWith('Arrow')||['+','=','-'].includes(e.key))op();
+  }
+});
+addEventListener('resize',()=>{dirty();if(box.open)drawMap()});
+const requested=()=>stops.findIndex(v=>v.number===Number(location.hash.slice(1)));
+addEventListener('hashchange',()=>{const i=requested();if(i>=0&&i!==current)enter(i)});
+try{renderer=gpu(canvas)||cpu(canvas);bindCamera()}catch(error){switchCanvas()}
+const cover=stops.findIndex(v=>v.number===9);
+enter(requested()>=0?requested():Math.max(0,cover));
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@ sys.path[:0]=[str(HERE/'campus')]
 from ground import Site, rect, SOUTH
 import tablets
 
-EXTENT=(-993.,-638.,621.,1418.)
+EXTENT=(-993.,-638.,623.,1418.)
 NAMES={
     'library':'杜厦图书馆','teach1':'公共教学楼一区','teach2':'公共教学楼二区',
     'office':'行政南楼','gym':'方肇周体育馆','jingwen':'敬文学生活动中心',
@@ -102,12 +102,13 @@ def relief(site):
                     segment.append([int(x*2+x0),int(y1-y*2)])
                 if len(segment)>1:
                     lines.append(segment)
-    # One value every eight metres. Store quantised decimetres with a
-    # fixed byte order so file:// needs no additional fetch calls.
-    sample=np.rint(field[::4,::4]*10.)
+    # One terrain sample every four metres, through the far edges as well.
+    # This is a rendering grid, not the resolution of the source DEM.
+    # Quantise in decimetres in a fixed byte order for file://.
+    sample=np.rint(field[::2,::2]*10.)
     if np.abs(sample).max()>32767:
         raise ValueError('Terrain values outside the supported atlas range')
-    s=dict(step=8,rows=sample.shape[0],cols=sample.shape[1],
+    s=dict(step=4,rows=sample.shape[0],cols=sample.shape[1],
            data=base64.b64encode(sample.astype('<i2').tobytes()).decode('ascii'))
     return landcolour(field),lines,s
 
@@ -307,6 +308,8 @@ def scene_data(site,catalogue,photos):
         cue=row.get('reel',entry.get('reel'))
         if cue:
             item['cue']=cue
+        if 'station' in row or 'station' in entry:
+            item['station']=row.get('station',entry.get('station'))
         shapes.append(item)
     out=sorted(shapes,key=lambda a:(not a['feature'],a['zone'],a['name'],a['id']))
     return out
@@ -381,15 +384,28 @@ def main():
               buildings=buildings,images=shots,border=points(site.geo['w89910837'].exterior.coords),
               hill=hill,grid=grid,contours=contours,water=water,roads=roads,paths=walks,
               more='图集为本项目的离线复核资料。建筑模型按照片与底图推断，精度因片区而异。')
-    if set(cfg['picks'])-set(range(len(shots))):
-        raise ValueError('Unresolved gallery index')
+    for indices in [info['picks'],*(item['shots'] for item in buildings)]:
+        if any(type(i) is not int or i<0 or i>=len(shots) for i in indices):
+            raise ValueError('Unknown picture index')
     if not set(info['shortcuts']).issubset({b['id'] for b in buildings}):
         raise ValueError('Unresolved landmark shortcut')
     if len({s['id'] for s in buildings})!=len(buildings):
         raise ValueError('Duplicate building')
-    for b in buildings:
-        if not all(0<=j<len(shots) for j in b['shots']):
-            raise ValueError('Bad photo reference '+b['id'])
+    if cfg.get('walk'):
+        info['walk']=safe(root,cfg['walk'])
+        stations=read(root/safe(root,cfg['stations']))
+        info['stops']=[dict(number=k['number'],name=k['name'],eye=k['eye']) for k in stations]
+        labels={k['number']:k['name'] for k in stations}
+        if len(labels)!=len(stations) or not stations:
+            raise ValueError('Empty or ambiguous station index')
+        for item in buildings:
+            if 'station' in item:
+                n=item['station']
+                if n not in labels:
+                    raise ValueError('Missing panorama for '+item['id'])
+                item['stationName']=labels[n]
+    if cfg.get('study'):
+        info['study']=safe(root,cfg['study'])
     if opt.cut:
         info['tour']=tour_index(*opt.cut)
         tracks=info['tour']['paths']
