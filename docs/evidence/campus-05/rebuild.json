@@ -1,0 +1,157 @@
+{
+  "basis": "11c0b8f",
+  "replay": "04 delivery → 05, second directory on same machine",
+  "blender": "4.5.16 LTS",
+  "identical": {
+    "DATA.md": "ea3d778c1a18efe83c06f92b2137732e40bc85d0e14966d2cfeeba5bafcddd07",
+    "atlas.html": "42812e803aafd2c8d655c1b1c721f183318a4563bd9c54b926fc41e5bbec57b5",
+    "maps.json": "77fd6dadacd0214c91ab7729ba0ecd7fba91e23c07d15c7353ac1c55460c1a05",
+    "gulou.geojson": "d3df9dfcfc6c7a317d8b3c19c3838b71dc207d94a3e9018067e0827ce90c6d73",
+    "campus.json": "02b8ad503bb8fddb68958df0bdd97b6e6f497f7498bd4045904d114a58fe302e",
+    "gate.json": "5e740f9edc94e991f5c0ce34923684d73963f2671b8b7292b44fcdf4398f8e83",
+    "grove.json": "419d23c3178c5da9b52dd6166ae863826a4cfd873ddeb190d54a0c3847d584b6",
+    "course.png": "0d43b2093783a98397764754234e85c43139c2550825df70977fffc96e95fbb4",
+    "route.png": "7ade507e14093b40b00d7da153f0d4dccf4006529bee06c699f3029aa36937dc",
+    "look.json": "f52ec4d7632cd210288aa8fc5ed34b477631623337747b6ff969b9e1cd0738d3",
+    "metric.json": "5f53ad2750706b09e13289120b26114b7d48fa7ff88454ca71e1c57c7af13b21",
+    "poses.txt": "1193e1df3c0a614cceee2cf4b3f9fc263ff48916244802945cfc2139f7457461",
+    "roof.json": "e43852d3621d7160c4578163b5fd1a434885bdf26e9c4a2337ae77b06b21ee04",
+    "shot.json": "c9a57cccefc5dce634dc5f247163ece439ddc3d1e56f8188bf78336dd36a92c2",
+    "vegetation.json": "8e2993cffde1f51c9220e02b6cd93a07f03a1d6dff772990791d2b4c97c2301d",
+    "wind.json": "02a1ee6c79daab25cff90d1fe024dec64f84e380dc2c8a44c9d3d9b6ff797458",
+    "Gulou.html": "2d811a39746466bc9d7baf87d9226cab79c7046805d2fa926cbfa1494ec2e7ae"
+  },
+  "libraries": {
+    "north": {
+      "equal_except_own_file_digest": true,
+      "added_triangles": 18984,
+      "preserved_cameras": 28
+    },
+    "east": {
+      "equal_except_own_file_digest": true,
+      "added_triangles": 2852,
+      "preserved_cameras": 5
+    },
+    "hall": {
+      "equal_except_own_file_digest": true,
+      "added_triangles": 7680,
+      "preserved_cameras": 11
+    },
+    "west": {
+      "equal_except_own_file_digest": true,
+      "added_triangles": 2648,
+      "preserved_cameras": 11
+    },
+    "quads": {
+      "equal_except_own_file_digest": true,
+      "added_triangles": 21100,
+      "preserved_cameras": 30
+    },
+    "museum": {
+      "equal_except_own_file_digest": true,
+      "added_triangles": 1484,
+      "preserved_cameras": 5
+    }
+  },
+  "studio_checked_after_extraction": {
+    "filename": "Gulou-05-Studio.zip",
+    "entries": 30,
+    "sha256": "6f6a397f0482b39a24930993b289c3a0ff9f7d78f577cdef1c4829d2d51d858a",
+    "bytes": 546899940
+  },
+  "replay_export": "c0aa1c0b50ae69f36c9593d25bfeb436f46c791ba25bb7b6705b5da6e0f34419",
+  "master_export": "c0aa1c0b50ae69f36c9593d25bfeb436f46c791ba25bb7b6705b5da6e0f34419",
+  "reopened_export": "c0aa1c0b50ae69f36c9593d25bfeb436f46c791ba25bb7b6705b5da6e0f34419",
+  "reopened_atlas": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+  "independent_cli_test": [
+    {
+      "frame": 1,
+      "samples": 2,
+      "width": 352,
+      "seconds": 303.66,
+      "device": "CPU",
+      "bytes": 353581,
+      "sha256": "60043d53e2fa1925328c0687f08502db3b099758398c40dc46578f75711dd3a0"
+    },
+    {
+      "frame": 6361,
+      "samples": 2,
+      "width": 352,
+      "seconds": 215.26,
+      "device": "CPU",
+      "bytes": 346037,
+      "sha256": "1cc4e2836721a6b51497fb79a3c3f1c19f63474cc882c1b9993b8d30244227a3"
+    },
+    {
+      "frame": 7401,
+      "samples": 2,
+      "width": 352,
+      "seconds": 155.01,
+      "device": "CPU",
+      "bytes": 344042,
+      "sha256": "1fcf487f9c4c0530e0ee966229b89b85fdc6648dcf14457d3f679253c1fdbbe6"
+    },
+    {
+      "frame": 8072,
+      "samples": 2,
+      "width": 352,
+      "seconds": 146.14,
+      "device": "CPU",
+      "bytes": 358800,
+      "sha256": "e4624ad1c61522b0cf641815a8b4804d0ee667304b043eabd8fa4c5a5811f0c8"
+    },
+    {
+      "frame": 8571,
+      "samples": 2,
+      "width": 352,
+      "seconds": 164.52,
+      "device": "CPU",
+      "bytes": 348650,
+      "sha256": "b7d03e1b6e6a177000bc47d777f2f101c9736258d95fb06d0bba2d616428f121"
+    },
+    {
+      "frame": 8905,
+      "samples": 2,
+      "width": 352,
+      "seconds": 209.01,
+      "device": "CPU",
+      "bytes": 355203,
+      "sha256": "9a796557f0b896668351286ee10a89ada5ac85c081e9fe2f9b56672abd5a6356"
+    }
+  ],
+  "verified_current_cache": [
+    "Wind meshes 43",
+    "Loaded 12498969 unique triangles 3994 instances",
+    "Diffuse volume 55476 probes x 64 rays",
+    "frames 8905 path 433.621 m min sampled 0.512 m at frame 8410 warnings 0",
+    "frames 8905 path 433.621 m min sampled 0.512 m at frame 8410 warnings 0",
+    "frames 8905 path 433.621 m min sampled 0.512 m at frame 8410 warnings 0"
+  ],
+  "elapsed": [
+    {
+      "stage": "replay",
+      "seconds": 3019.287,
+      "peak_rss_KiB": 3464708
+    },
+    {
+      "stage": "still-campus",
+      "seconds": 3201.817,
+      "peak_rss_KiB": 15264512
+    },
+    {
+      "stage": "studio-open",
+      "seconds": 55.048,
+      "peak_rss_KiB": 2314784
+    },
+    {
+      "stage": "proof6",
+      "seconds": 172.699,
+      "peak_rss_KiB": 2642056
+    },
+    {
+      "stage": "local",
+      "seconds": 1322.865,
+      "peak_rss_KiB": 18075100
+    }
+  ]
+}
