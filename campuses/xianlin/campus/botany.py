@@ -246,38 +246,68 @@ def crowns(m,rng,kind,tips,hero):
 
 
 def distant(m,rng,kind):
-    """Low-poly overlapping, ragged secondary crowns, never billboard planes."""
+    """Understory seen against the ridge. Fractal branching, not green solids.
+
+    A small tuft under each limb represents the dark interior. Several angled
+    sprays break up its boundary at scales that survive a distant camera.
+    The final cut is different for the rising cedar and the broad crowns.
+    """
     h,r,f,k,palette = TREES[kind]
-    conifer = kind in ('cedar','dawn')
+    pine = kind in ('cedar','dawn')
     cols = ['tuft_'+s for s in palette.split()]
-    m.tube('bark',(0.,0.,-.65),(.17,.083,.732*h),.019*h,.006*h,5)
-    for j in range(9 if not conifer else 12):
-        t = j/(9. if not conifer else 12.)
-        a = j*2.4
-        d = (1.-t**2)*r
-        cp = hub((.314 if conifer else .543)*d,a,(f+.182*(h-f))+(h-f)*.741*t)
-        size = (d*.766 if conifer else r*(.63-.117*t),d*.781 if conifer else r*.654,(h-f)*(.183 if conifer else .278))
-        m.tube('twig',hub(0.,0.,f+.42*t*(h-f)),cp,.081,.024,n=3,caps=False)
-        verts,faces,mats = [],[],[]
-        for row,(z,radius) in enumerate([(-.91,.232),(-.415,.944),(.265,.924),(.97,.16)]):
-            for i in range(7):
-                ang = tau*i/7.+row*.491
-                v = hub(radius*rng.uniform(.59,1.28),ang,z+rng.uniform(-.17,.17))
-                verts.append(cp+size*v)
-                if row:
-                    x = 7*row+i
-                    y = 7*row+(i+1)%7
-                    faces.extend([(x-7,y-7,x),(x,y-7,y)])
-                    index = rng.integers(row-1,row+1)
-                    mats.extend([m.id(cols[index])]*2)
-        for i in range(1,6):
-            faces.extend([(0,i+1,i),(21,21+i,22+i)])
-            mats.extend([m.id(cols[0]),m.id(cols[2])])
-        m.batch(mats,verts,faces,True)
-        # Tangential tips with a broken contour at the edge of the cloud.
-        aa = np.arange(14)*2.3999
-        p = np.column_stack([np.cos(aa),np.sin(aa),rng.uniform(-.71,.71,14)])
-        spray(m,rng,cp+p*size*.812,.735,cols,flat=True,align=aa,width=.503)
+    bend = hub(rng.uniform(.04,.336),rng.uniform(-pi,pi),0.)
+    m.tube('bark',(0.,0.,-.7),bend+[0.,0.,.872*h],.018*h,.004*h,6)
+    count = 22 if pine else 16
+    n = 5
+    for j in range(count):
+        t = (j+rng.random()*.61)/count
+        a = j*2.399963+rng.uniform(-.335,.335)
+        spread = (.76*(1.-t)**.63+.092) if pine else (.78*(1.-t*t)**.38+.19)
+        d = r*spread*rng.uniform(.73,1.09)
+        z = f+(h-f)*(.049+.842*t if pine else .169+.652*t)
+        trunk = bend*(z/h)+[0.,0.,z-(.37 if pine else 1.267)]
+        cp = bend*(z/h)+hub(.571*d,a,z)+rng.normal(0.,.08,3)
+        m.tube('bark',trunk,cp,.074*(1.-.566*t),.018,n=4,caps=False)
+        # Tufts are elongated along the branch. Bottom and cross sections
+        # are irregular to avoid a row of identical polygonal apple shapes.
+        def local(x,y,z):
+            return (hub(x*d*.627,a)+hub(y*(d*.429+.096),a+pi/2.)
+                    +np.array([0.,0.,z*(h-f)*(.069 if pine else .167)+x*(.107 if pine else .365)]))
+        v = [cp+local(-.31,0.,-.72)]
+        fcs,ids = [],[]
+        for layer,(dz,radius) in enumerate([(-.336,1.),(.451,.734)]):
+            for i in range(n):
+                alpha = i*tau/n+.47*layer
+                rr = radius*rng.uniform(.669,1.311)
+                v.append(cp+local(rr*cos(alpha),rr*sin(alpha),dz+rng.uniform(-.185,.186)))
+        v.append(cp+local(-.249,.126,.827))
+        for i in range(n):
+            p,q = 1+i,1+(i+1)%n
+            fcs.extend([(0,q,p),(p,q,p+n),(q,q+n,p+n),(p+n,q+n,len(v)-1)])
+            base = int(rng.integers(2))
+            ids.extend(m.id(cols[col]) for col in [0,base,base,base+1])
+        m.batch(ids,v,fcs,True)
+        # Layered sprays partially conceal the mass of the tuft.
+        points,yaws,elevation = [],[],[]
+        sections = 7 if pine else 9
+        for i in range(sections):
+            u = i*2.399963
+            mid = local(.746*cos(u),.731*sin(u),rng.uniform(-.52,.68))
+            tip = cp+mid
+            y = atan2(mid[1],mid[0])
+            for j2 in range(3):
+                points.append(tip+hub(rng.uniform(-.124,.146),y+pi/2.,rng.uniform(-.16,.154)))
+                yaws.append(y+(j2-1)*.776)
+                elevation.append(rng.uniform(-.637,.167) if pine else rng.uniform(-.293,1.033))
+        length = min(1.1,d*.538+.116)
+        spray(m,rng,points,length,cols,flat=True,width=.322 if pine else .397,
+              align=np.array(yaws),el=np.array(elevation))
+    if pine:
+        # Irregular multi-leader silhouette above the last tier.
+        tip = [bend+hub(.097,(k%5)*tau/5.,h*(.856+.029*(k//5))) for k in range(20)]
+        spray(m,rng,tip,.695,cols,'lance',flat=True,width=.214,
+              el=rng.uniform(.93,1.4,len(tip)))
+
 
 HEDGES = {
     'hedge': '28381c 41582d 60772a 899a37',
@@ -359,31 +389,9 @@ def flower(m,rng,tag):
 
 
 def grass(m,rng,tag):
-    # Non-coplanar bent blade strips, curved seed heads. Lotus plates contain
-    # a radial notch and a stem down through the water to the lakebed.
     if tag.startswith('lotus_'):
-        for k in range(9):
-            cp = hub(rng.uniform(.026,.621),k*2.4,rng.uniform(.018,.048))
-            radius = rng.uniform(.112,.242)
-            raised = k%3==1
-            if raised:
-                cp[2] += rng.uniform(.061,.26)
-            m.tube('leaf_526020',(*cp[:2],-1.105),cp,.008,.004,n=5,caps=False)
-            edges = [cp]
-            for i in range(19):
-                a = i*tau*.952/18.+k
-                edges.append(cp+hub(radius*rng.uniform(.866,1.123),a,
-                                  (.012+.009*cos(5.*a)+.006*sin(3.*a))*(2.3 if raised else 1.)))
-            tag2 = rng.choice(['leaf_456426','leaf_69833b','leaf_879647','leaf_415c2b'])
-            m.poly(tag2,edges,[(0,j,j+1) for j in range(1,19)],True)
-        if tag.endswith('bloom'):
-            for cp in [hub(.2,1.23,.455),hub(.4,3.58,.611)]:
-                m.tube('leaf_67702d',(*cp[:2],-1.051),cp,.01,.005,n=5)
-                m.sphere('petal_fed858',cp+[0,0,.091],(.038,.038,.023),9,5)
-                spray(m,rng,np.broadcast_to(cp,(27,3)),.141,
-                      ['petal_e0638b','petal_fba5be','petal_ffe6ee'],'broad',
-                      align=np.arange(27)*2.4,width=.431,roll=0.,el=np.linspace(.14,1.28,27))
-        return
+        from lotus import lotus
+        return lotus(m,rng,tag)
     reed = tag.startswith('reed_')
     edge = tag.startswith('tufts')
     r = .29 if reed else (.49 if edge else .38)
@@ -446,7 +454,7 @@ def catalogue():
                 if kind=='maple' and k=='mid':
                     tag = 'maple_green'
                 yield tag,kind,k
-    for tag in [*HEDGES,*FLOWERS,'reed_sedge','reed_plume','lotus_green','lotus_bloom',
+    for tag in [*HEDGES,*FLOWERS,'reed_sedge','reed_plume','lotus_green','lotus_bloom','lotus_bloom2','lotus_bud',
                 'grass_shade','grass_sward','tufts_green',*[f'boulder_{i}' for i in range(7)]]:
         yield tag,tag,''
 

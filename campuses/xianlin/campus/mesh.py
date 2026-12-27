@@ -224,6 +224,17 @@ class Mesh:
         if (not np.isfinite(v).all() or t.max() >= len(v) or t.min() < 0 or
                 len(t) != len(mids) or mids.max() >= len(self.mats)):
             raise ValueError('Invalid geometry or face assignment')
+        # GEOS works in double precision. A sliver from a clipped stripe
+        # or a tile skirt can reduce to a line after the final translation
+        # to Blender's float32 coordinates (about 0.12 mm at 1 km).
+        # Test the *stored* positions. No epsilon, weld or hole filling.
+        a, b, c = v[t.T]
+        keep = np.any(np.cross(b-a, c-a) != 0., axis=1)
+        self.collapsed_at_storage = int((~keep).sum())
+        if self.collapsed_at_storage:
+            if not keep.any():
+                raise ValueError('All triangles collapsed at float32 precision')
+            t, mids, soft = t[keep], mids[keep], soft[keep]
         return v, t, mids, soft
 
     def save(self, path, name, group='Site', bevel=0., prototype=False, note=''):
@@ -234,6 +245,8 @@ class Mesh:
         if self.mats:
             v, f, mids, smooth = self.arrays()
             data.update(verts=len(v), triangles=len(f), materials=list(self.mats))
+            if self.collapsed_at_storage:
+                data['collapsed_at_storage'] = self.collapsed_at_storage
             with (path / (name+'.npz')).open('xb') as out:
                 np.savez(out, v=v, f=f, mids=mids, smooth=smooth)
         if self.instances:

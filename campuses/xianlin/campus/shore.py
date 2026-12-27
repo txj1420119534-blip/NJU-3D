@@ -14,7 +14,7 @@ import shapely as sh
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from ground import GULF, RIVER, SOUTH, EAST, WEST, GRID, parser, Site, water_z, read, write, rect
 from mesh import Mesh, vector, xy, lines, polygons, pose
-from groves import samples, hit
+from groves import samples, hit, residential_entry
 from cartography import width, load, CENTRAL, LAKE_FOOT
 from drape import Skin
 
@@ -113,7 +113,10 @@ def rafts(site,rng,plants,avoid):
     x,y = x[keep],y[keep]
     for u,v,h in zip(x,y,water_z(site.grid,x,y)):
         scale = rng.uniform(.75,1.191)
-        plants.instance('lotus_bloom' if rng.random()<.104 else 'lotus_green',
+        t = rng.random()
+        tag = 'lotus_bloom' if t<.061 else ('lotus_bloom2' if t<.137 else
+                                           ('lotus_bud' if t<.191 else 'lotus_green'))
+        plants.instance(tag,
                         u,v,h+.006,rng.random()*tau,scale)
 
 
@@ -170,7 +173,9 @@ def shade(site,data,base,src,rng):
                           rect(WEST,0.,-2.,91.,61.),rect(EAST,0.,0.,64.,67.),
                           sh.box(-303.,-78.,-107.,82.)])
     borrowed = site.geo['w608727860'].buffer(2.1)
-    excluded = sh.union_all([borrowed,rect(SOUTH,0.,159.,37.,247.),
+    overhang = [site.geo[k].buffer(width(site,k)*.5+1.161) for k in site.keys('bridge')]
+    gate = rect((-641.,573.,17.7),-11.,-70.5,29.,12.)
+    excluded = sh.union_all([borrowed,gate,residential_entry(),*overhang,rect(SOUTH,0.,159.,37.,247.),
                        rect(LAKE_FOOT,-4.67,-73.,35.7,18.),rect(CENTRAL,0.,-5.,37.,82.),
                        rect((280.2583,-200.1764,9.88),-2.,-37.,73.,47.)])
     keep &= ~hit(excluded,q)
@@ -232,7 +237,9 @@ def build(site,base,src,dst):
     rng = np.random.default_rng(20260721)
     path_lantern(dst)
     props,plants,lotus = Mesh(),Mesh(),Mesh()
-    spans = sh.union_all([site.geo[k].buffer(width(site,k)*.5+.231) for k in site.keys('bridge')])
+    spans = sh.union_all([site.geo[k].buffer(width(site,k)*.5+1.062) for k in site.keys('bridge')])
+    from promenade import exclude
+    spans = spans.union(exclude())
     reach = pond_edge(site,rng,props,plants,spans)
     rafts(site,rng,lotus,spans.buffer(.361))
     rushes(site,rng,plants,spans)

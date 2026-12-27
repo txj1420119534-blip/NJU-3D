@@ -156,7 +156,7 @@ def paint_network(site, lanes):
         for t in np.linspace(0,1,7):
             zebra.append(rect(SOUTH,u0+t*(u1-u0),y0+t*(y1-y0),w,.43))
     crossing += [(LAKE_FOOT,x,y,90.,w,h) for x,y,w,h in
-                 [(12.17,-86.54,18.41,4.5),(-21.49,-85.8,18.48,4.6),
+                 [(-22.31,-97.79,6.98,4.46),(13.42,-97.32,7.51,4.28),
                   (-118.,-80.03,6.78,3.82),(-36.83,-80.,6.75,4.16),(27.31,-79.86,6.61,4.1)]]
     for k in ('w164252642','w164252644','w164252647'):
         v = sh.get_coordinates(site.geo[k])
@@ -257,11 +257,13 @@ def parking(site,data,skin,transit,paint):
             key_log[key] += 1
     # The aerial shows three ranks of bicycles along the west steps,
     # paired rows on the canal side and an incomplete line of nose-in cars.
-    for y in [-24.81,-28.57,-32.96]:
-        row('DuXia',pose(LAKE_FOOT,-35.3,y),29,.902,True,.79)
-    for y in [-44.37,-47.063]:
-        row('DuXia',pose(LAKE_FOOT,-15.7,y),34,.893,True,.908)
-    row('DuXia',pose(LAKE_FOOT,13.43,-45.89),8,2.853,False,.84)
+    for y in [-19.11,-22.18,-25.29,-28.66]:
+        row('DuXia',pose(LAKE_FOOT,-36.88,y),30,.915,True,.857)
+    for y in [-20.46,-23.46,-26.41]:
+        row('DuXia',pose(LAKE_FOOT,36.26,y),21,.885,True,.89)
+    # The 2021 view includes parked cycles along the west half of this row.
+    # 486971 @ 30s / 190s shows vehicles extending across both halves.
+    row('DuXia',pose(LAKE_FOOT,-4.73,-46.00),20,2.657,False,.951)
     for y in [-29.96,-32.28]:
         for side in (-1,1):
             row('South',pose(SOUTH,side*52.02,y),36,.91,True,.876)
@@ -331,11 +333,11 @@ def city(site,data,props):
                 x0 = 16.33*s
                 a,b = xy(CENTRAL,x0,y+(1.85 if kind=='bin' else 0))
                 props.instance(kind,a,b,site.level['w458031317']+.483,radians(CENTRAL[2]-s*90.))
-        for x in (-47.23,-17.37,14.11,45.57):
+        for x in (-47.23,45.57):
             u,v = xy(LAKE_FOOT,x+(2.53 if kind=='bin' else 0.),-69.47)
             props.instance(kind,u,v,site.point(u,v)+.015,radians(LAKE_FOOT[2])+pi)
     # Photograph of the north bank: white paired poles, sparser on the west.
-    for (x,y,a) in [(-52.,-50.25,0.),(-30.4,-49.68,0.),(23.64,-49.91,0.),(48.54,-49.32,0.)]:
+    for (x,y,a) in [(-52.,-50.25,0.),(-32.94,-50.23,0.),(23.66,-50.14,0.),(48.54,-49.32,0.)]:
         u,v = xy(LAKE_FOOT,x,y)
         props.instance('avenue_lamp',u,v,site.point(u,v)+.032,radians(9.88+a))
         existing.append((u,v))

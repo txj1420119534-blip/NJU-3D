@@ -242,14 +242,20 @@ def south(site, marks, dst, bloom=False):
     checkpoint(site,dst)
     for direction in (-1, 1):
         portal(street,30.81*direction,direction,1.095,True)
-        # Real, separate concrete planters guide vehicles on Xianlin Avenue.
-        for j in range(9):
-            x, y = direction*(17.46-.12*j), -11.6-1.96*j
-            street.tube('ivory', (x, y, -.11), (x, y, .114), .258, .186, 12)
-            street.tube('ivory', (x, y, .11), (x, y, .527), .166, .123, 12)
-            street.tube('ivory', (x, y, .51), (x, y, .662), .146, .47, 18)
-            street.tube('ivory', (x, y, .66), (x, y, .753), .47, .486, 18)
-            flower_patch(bed, rng, x, y, .34, .34, .742, 'ruby_flower' if j%3 else 'silver', 11)
+        # In the low winter view only the lip of one planted bowl reaches
+        # into the lower right. Back-project against both camera estimates.
+        for j in range(8):
+            x,y = direction*(15.57-.263*j),-13.43-1.97*j
+            street.tube('ivory',(x,y,-.514),(x,y,.04),.279,.258,22)
+            street.tube('ivory',(x,y,.04),(x,y,.116),.244,.363,22)
+            street.tube('ivory',(x,y,.114),(x,y,.212),.357,.486,22)
+            street.tube('stone',(x,y,.206),(x,y,.239),.481,.488,22)
+            street.tube('soil',(x,y,.239),(x,y,.243),.448,.448,22)
+            for q in range(62):
+                theta,diam = rng.random()*tau,rng.random()**.5
+                species = rng.choice(['viola','viola_lilac','silver','scarlet','ruby_flower'])
+                bed.instance(species,x+.367*diam*cos(theta),y+.363*diam*sin(theta),.22,
+                             tau*rng.random(),rng.uniform(.51,.723))
     slab.save(dst, 'SouthGranite', 'South', .017)
     names.save(dst, 'NanjingUniversity', 'South', .004, note='Office standard, individually spaced to match the tilted plinths')
     street.save(dst, 'SouthGatehouse', 'South')

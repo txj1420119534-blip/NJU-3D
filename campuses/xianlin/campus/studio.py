@@ -14,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from surfaces import Surfaces, uv_projection
 import light
+import alignment
+import display
 
 
 def read(path):
@@ -90,7 +92,7 @@ def node_instance(name, obj, points, target):
     return scatter
 
 
-def link(source, mapping, collection):
+def link(source, mapping, collection, shift=(0.,0.,0.)):
     """Link named collections only. Keep all pre-existing asset hierarchies editable."""
     with bpy.data.libraries.load(str(source.resolve()), link=True) as (available, external):
         missing = set(mapping)-set(available.collections)
@@ -102,7 +104,7 @@ def link(source, mapping, collection):
         n.instance_type = 'COLLECTION'
         n.instance_collection = item
         n.empty_display_size = .85
-        n.location.z = mapping[item.name]
+        n.location = Vector(shift)+Vector((0., 0., mapping[item.name]))
         collection.objects.link(n)
 
 
@@ -158,11 +160,17 @@ def build(opt):
     views = {}
     if opt.library:
         info = read(opt.library.with_suffix('.json'))
-        link(opt.library, {info['root']: 0.}, group('DuXia'))
-        link(opt.library, {info['lights']: 0.}, group('DuXiaLamps'))
+        shift = tuple(base.get('library_shift_m',(0., 0., 0.)))
+        if any(shift):
+            if shift != alignment.OFFSET:
+                raise ValueError('Library alignment differs from generated terrain')
+            info = alignment.metadata(info)
+        scene['xl_du_offset'] = shift
+        link(opt.library, {info['root']: 0.}, group('DuXia'), shift)
+        link(opt.library, {info['lights']: 0.}, group('DuXiaLamps'), shift)
         night = info.get('dusk_lights')
         if night:
-            link(opt.library, {night: 0.}, group('DuXiaNight'))
+            link(opt.library, {night: 0.}, group('DuXiaNight'), shift)
             scene['xl_library_dusk'] = 'use_'+night
         views.update({'du_'+k: v for k, v in info['cameras'].items()})
         if 'du_dusk' in views:
@@ -221,7 +229,13 @@ def build(opt):
         node_instance('xl_array_'+group_name+'_'+tag, templates[tag], plate, group(group_name))
         summary['points'] += len(plate)
         summary['instance_triangles'] += len(plate)*summary['prototypes'][tag]
+    if opt.show:
+        if tuple(base.get('library_shift_m',())) != alignment.OFFSET:
+            raise ValueError('Rebuild the campus height field before adding the display')
+        display.install(scene, group('LakeDisplay'))
     summary['unresolved'] = missing
+    summary['library_shift_m'] = list(scene.get('xl_du_offset',()))
+    summary['lake_level_m'] = base.get('lake_level_m')
     summary['objects'] = len(bpy.data.objects)
     summary['source_triangles'] = sum(len(mesh.loop_triangles) for mesh in bpy.data.meshes)
     summary['cameras'] = len(views)
@@ -337,6 +351,7 @@ def main():
     p.add_argument('--library', type=Path)
     p.add_argument('--district', type=Path, nargs=2, action='append', default=[])
     p.add_argument('--fast', action='store_true')
+    p.add_argument('--show', action='store_true', help='Include switchable evening lake display')
     p.add_argument('--partial', action='store_true')
     p.add_argument('--garden', action='store_true',help='Use the new refitted Xiangxuehai gallery from inputs')
     build(p.parse_args())

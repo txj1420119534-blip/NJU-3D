@@ -8,6 +8,8 @@ import shapely as sh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cartography import SKY_ASSETS, width, load
+from shoreline import BOARD_Z, WALL_X, WALL_Y, RETURN_X, timber_z
+import promenade
 from ground import Site, parser, PAVED, GULF, RIVER, water_z, write
 from mesh import Mesh, vector, xy, lines, polygons
 
@@ -90,6 +92,14 @@ def bridge(site, key, dst):
             m.bar('lip',l+[0.,0.,.075],r+[0.,0.,.075],.251,.156)
             if not foot:
                 m.bar('granite',l+[0.,0.,.153],r+[0.,0.,.153],.254,.041)
+            if library:
+                # The white library bridges have two broad rails between
+                # square posts (421661 #10). Do not use the open steel bay.
+                for dz in (.416,.805):
+                    m.bar('ivory',l+[0.,0.,dz],r+[0.,0.,dz],.113,.106)
+                m.box('stone',*l,.164,.169,.981)
+                m.box('ivory',l[0],l[1],l[2]+.944,.181,.19,.061,taper=(.73,.73))
+                continue
             for j in range(4):
                 dz = [0.,0.,rail-j*.18]
                 m.bar('alum' if j==0 else 'steel',l+dz,r+dz,.063 if j==0 else .022)
@@ -103,6 +113,8 @@ def bridge(site, key, dst):
             if i==len(base)-1 and i-1 in gates:
                 continue
             x,y,z = l
+            if library and i not in (0,len(base)-1):
+                continue
             mat = 'post' if i%3==0 else 'alum'
             m.box(mat,x,y,z,.104,.114,rail)
             if i in (0,len(base)-1):
@@ -142,14 +154,14 @@ def walk(site, key, dst):
     m = Mesh()
     # Deck piles, caps and joists. The main walk also follows a section of land
     # on the southern edge of the basin.
-    top = .122
+    top = BOARD_Z
     support = spaced(g,2.84)
     pts,n = sample(g,support)
     for i,(p,normal) in enumerate(zip(pts,n)):
         for f in (-.351,.351):
             x,y = p+f*w*normal
-            m.tube('steel',(x,y,-2.44),(x,y,top-.247),.112,.112,n=10)
-            m.tube('concrete',(x,y,-2.51),(x,y,-.769),.189,n=9)
+            m.tube('steel',(x,y,-3.512),(x,y,top-.247),.112,.112,n=10)
+            m.tube('concrete',(x,y,-3.57),(x,y,top-.524),.189,n=9)
         m.bar('steel',(*(p-w*.469*normal),top-.33),(*(p+w*.469*normal),top-.33),.23,.17)
         if i:
             for f in (-.39,0.,.39):
@@ -182,16 +194,36 @@ def walk(site, key, dst):
                 m.tube('steel',(x,y,top),(x,y,top+.004),.011,n=6)
     posts = spaced(g,1.48)
     p,n = sample(g,posts)
+    fork = sh.Point(xy((0.,0.,9.88),*promenade.NORTH[0]))
+    balcony = sh.Point(xy((0.,0.,9.88),*promenade.LOOKOUT[1]))
+    branch = g.project(fork if secondary else balcony)
     for sign in (-1,1):
         line = p+sign*(w/2-.081)*n
         for j,(l,r) in enumerate(zip(line[:-1],line[1:])):
-            if secondary and posts[j+1]>span-1.29:
+            if secondary and (posts[j+1]>span-1.29 or posts[j]<1.682):
+                continue
+            if sign<0 and posts[j+1]>branch-1.3 and posts[j]<branch+1.3:
                 continue
             if not secondary:
                 if posts[j]<join_s+1.31 and posts[j+1]>join_s-1.53 and sign<0:
                     continue
                 if posts[j+1]>span-3.35:
                     continue
+            # The high southern approach is a different build. No vertical
+            # pickets in 486971 #23. A low stone ledge frames its dry edge.
+            if not secondary and posts[j]>span-127.:
+                tangent = vector(r-l)
+                if sign<0:
+                    if posts[j+1]>span-15. or posts[j+1]<span-105.:
+                        continue
+                    m.bar('paint_713f35',(*l,top-.126),(*r,top-.126),.084,.251)
+                    promenade.rail(m,l,r,top,top,1,omit_last=True)
+                else:
+                    if posts[j+1]>span-11.:
+                        continue
+                    m.bar('granite',(*l,top-.032),(*r,top-.032),.442,.379)
+                    m.bar('lip',(*(l+.01*tangent),top+.154),(*(r-.01*tangent),top+.154),.451,.052)
+                continue
             # A face beam of stained timber, galvanised fascia and dark
             # metal balusters. Paired small rings appear just below the
             # handrail and over the low rail in the 2026 winter film.
@@ -219,8 +251,24 @@ def walk(site, key, dst):
                 m.box('steel',*u,top,.097,.116,.038)
                 m.box('dark',*u,top+.905,.075,.087,.034)
                 m.box('alum',*u,top+1.046,.093,.099,.018)
+    if secondary:
+        # The spur to the west runs into the lower walk, sideways.
+        p = np.asarray(m.verts)
+        keep = np.asarray(sh.get_coordinates(g))[:2]
+        r = (p[:,:2]-keep[0])@vector(keep[1]-keep[0])
+        p[r<1.695,2] -= .012
+        m.verts = p.tolist()
+        profile = [top]
+    else:
+        # Bend the structural geometry to the same graded profile as the
+        # terrain. Cap heights, bolts and fixings retain their offsets.
+        p = np.asarray(m.verts)
+        stations = sh.line_locate_point(g,sh.points(p[:,:2]))
+        p[:,2] += np.where(p[:,2]>-3.,timber_z(g,stations)-top,0.)
+        m.verts = p.tolist()
+        profile = [top,float(timber_z(g,g.length))]
     info = m.save(dst,'Shore_'+key,'LakeWalk',note='mapped centreline · timber structure and metal guardrail inferred from 2026 film')
-    return dict(id=key,type='boardwalk',length_m=round(span,3),width_m=w,deck_z=top,
+    return dict(id=key,type='boardwalk',length_m=round(span,3),width_m=w,deck_z_range=profile,
                 planks=len(st)-1,triangles=info['triangles'])
 
 
@@ -272,7 +320,9 @@ def quay(site,dst):
             top = site.height(*p.T)+.064
             for i,(a,b) in enumerate(zip(p[:-1],p[1:])):
                 x,y = xy((0.,0.,-9.88),*((a+b)*.5))
-                if y>52.1 or (x>72.72 and y>-48.):
+                if (y>52.1 or (x>72.72 and y>-48.) or
+                        (RETURN_X-.05<x<WALL_X+.05 and WALL_Y-.04<y<69.1) or
+                        (abs(x-RETURN_X)<.05 and -51.16<y<WALL_Y)):
                     continue
                 aa,bb = a-outward*.022,b-outward*.022
                 u,v = top[i],top[i+1]
@@ -301,6 +351,7 @@ if __name__ == '__main__':
             continue
         method = {'skywalk':raised,'deck':bridge,'boardwalk':walk}[site.items[key]['role']]
         out.append(method(site,key,args.output))
+    promenade.build(site,args.output)
     data = dict(crossings=out,quay_m=quay(site,args.output))
     print('Spans',len(out),'quay',data['quay_m'])
     write(args.base/'crossings.json',data)

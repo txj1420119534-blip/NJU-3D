@@ -97,9 +97,9 @@ def rooms(site):
 
 
 def bank_z(site, x, y):
-    from ground import water_z
+    from ground import water_z, freeboard
     # The highway aprons meeting the first-floor entries stay 29 mm below the slab.
-    return water_z(site.grid, x, y) + np.where((np.asarray(x) > -84) & (np.asarray(y) < 70), .90, .64)
+    return water_z(site.grid, x, y) + freeboard(x,y)
 
 
 def special_greens():
@@ -158,7 +158,10 @@ def campus_plan(site):
     data['isles'] = isles
     paved = [site.geo[k] for k in site.keys('plaza')]
     paved.extend([
-        rect(LAKE_FOOT, 2., -20., 110., 42.1), rect(LAKE_FOOT, 60., 19., 22., 96.),
+        rect(LAKE_FOOT, 2., -20., 110., 42.1), rect(LAKE_FOOT, 59., 14.6, 25.3, 108.),
+        # Keep space around the two shifted entries and the east quay.
+        rect(LAKE_FOOT, -65., 42., 16., 16.1),
+        rect(LAKE_FOOT, -12., 82., 98., 10.),
         rect(LAKE_FOOT, 1., 33., 135., 82.6),
         rect(LAKE_FOOT, -.21, -60.03, 64.1, 13.),
         # Museum forecourt and the Jingwen Student Centre.
@@ -170,6 +173,8 @@ def campus_plan(site):
         rect(LAKE_FOOT, -4.32, -73.76, 57.36, 7.86),
         rect(LAKE_FOOT, -4.93, -89.73, 53.35, 14.21),
         rect(LAKE_FOOT, -36.83, -36.05, 29.51, 25.91),
+        rect(LAKE_FOOT, -4.63, -45.46, 109.13, 8.681),
+        rect(LAKE_FOOT, -4.36, -73.15, 59.72, 8.37),
         rect(EAST, 2.26, 6.69, 34., 3.25),
         rect(WEST, 0., 6.69, 42., 6.3)])
     paved += [zone.buffer(.85) for _, zone in lobbies(site)]

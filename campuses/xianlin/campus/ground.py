@@ -19,6 +19,8 @@ HERE = Path(__file__).resolve().parent
 SURVEY = HERE.parent / 'survey'
 sys.path[:0] = [str(SURVEY),str(HERE)]
 import terrain
+import alignment
+from hydraulics import LEVEL
 
 GULF = 'w608727939'
 RIVER = 'w99814416.2'
@@ -74,11 +76,17 @@ def burn(objects, default=0., dtype='float32'):
 
 
 def water_z(grid, x, y):
-    """Equivalent of survey.terrain.water, vectorized over the six interior basins."""
-    z = -3.15 + 2.2*np.clip((x+310)/226, 0., 1.) - np.where(x < -350,
+    """Lake stage from deck reflections. Keep a continuous reduced canal fall."""
+    z = -3.15 + (LEVEL+3.15)*np.clip((x+310)/226, 0., 1.) - np.where(x < -350,
                                                          .75*np.clip((y-55)/135, 0., 1.), 0.)
     return np.where(y > 750, np.where(x < -500, grid['basins']['w882820204'],
                                      grid['basins']['w882820203']), z)
+
+
+def freeboard(x,y):
+    """Preserve surveyed banks as the centre canal/lake water elevation changes."""
+    x,y = np.asarray(x),np.asarray(y)
+    return np.where((x > -84) & (y < 70), .90, .64) + (-.95-LEVEL)*np.clip((x+310)/226,0.,1.)*np.clip((750-y)/80,0.,1.)
 
 
 def baseline():
@@ -273,8 +281,8 @@ def foundations(site, raw):
             if ring:
                 pad = pad.union(sh.Polygon(ring[0]).buffer(3.45))
             pad = pad.union(sh.Polygon(site.library['deck_outline']).buffer(4.3))
-            pad = pad.union(rect((0., 0., 9.88), 0, 4, 131, 77))
-            pad = pad.union(rect((0., 0., 9.88), 61.6, 25, 12.1, 91))
+            pad = pad.union(rect((*alignment.OFFSET[:2], alignment.YAW), 0, 4, 131, 77))
+            pad = pad.union(rect((*alignment.OFFSET[:2], alignment.YAW), 61.6, 25, 12.1, 91))
             pad = pad.difference(site.geo[GULF].buffer(1.35))
         elif 'r2531861' in group:
             pad = pad.union(site.geo['w672579640'].buffer(5))
@@ -311,7 +319,7 @@ class Site:
         v, ctx = read(vectors), read(SURVEY/'context/vectors.json')
         if v['origin'] != ctx['origin']:
             raise ValueError('Mixed map frames')
-        self.library = read(library)
+        self.library = alignment.metadata(read(library))
         document = read(landmarks)
         self.groups = document['groups']
         self.cuts = [sh.Polygon(p) for p in document.get('cuts', [])]
@@ -323,6 +331,7 @@ class Site:
         self.geo = {k: shape(r['geometry']) for k, r in self.items.items()}
         import shoreline
         shoreline.update(self.geo)
+        alignment.resize_plan(self.geo)
         # Overrides are non-destructive alternatives to the old extents. The
         # student towers use three polygons where the map still shows two uses.
         self.alternatives = {}
@@ -400,7 +409,9 @@ def build(site, dest):
         region[sel] -= drop[sel]
     grade_summit(site,fixed)
     river_controls = (shore != 0) & (fixed < -999)
-    bank0 = np.where((x > -84) & (y < 70), .90, .64)
+    # Keep the plaza level fixed when re-estimating depth. Gentle banks
+    # opposite the library and the low crossing are controlled separately.
+    bank0 = freeboard(x, y)
     # The two short bridges at Jingwen share a facing pair of approach slabs.
     on_quay = (x > -307) & (x < -160) & (y > -79) & (y < -5)
     bank0 = np.where(on_quay, np.maximum(bank0, -1.67-trend), bank0)
@@ -410,10 +421,12 @@ def build(site, dest):
         if site.items[i].get('role') != 'deck':
             continue
         for px, py in site.geo[i].coords:
-            h = float(water_z(site.grid, px, py)) + (.90 if px > -84 else .64)
+            h = float(water_z(site.grid, px, py)) + float(freeboard(px,py))
             r, c = round(py)-GRID[1], round(px)-GRID[0]
             view = fixed[r-3:r+4, c-3:c+4]
             view[view < -999] = h
+    from shoreline import grade_walk
+    grade_walk(site, fixed, burn, GRID)
     pinned = fixed > -999
     # Smooth the *correction* instead of smoothing the building controls themselves.
     # Multiscale diffusion leaves DEM relief in the unbuilt hills.
@@ -452,6 +465,7 @@ def build(site, dest):
     if max(abs(z) for k, z in checks.items() if k not in ('north', 'south', 'west', 'east')) > .002:
         raise ValueError(f'Library threshold displaced: {checks}')
     data = dict(notice=(SURVEY / 'NOTICE.txt').read_text(), datum='model estimates only, metres',
+                library_shift_m=alignment.OFFSET, lake_level_m=LEVEL,
                 bounds=GRID, levels=levels, controls=checks, exterior_water=outside,
                 p99_grade=float(np.percentile(slope, 99)), max_grade=float(slope.max()),
                 bridge_p95_grade=float(np.percentile(slope[street != 0], 95)))

@@ -9,10 +9,11 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import light
+import display
 
 
 def render(args):
-    bpy.ops.wm.open_mainfile(filepath=str(args.blend.resolve()), load_ui=False)
+    bpy.ops.wm.open_mainfile(filepath=str(args.blend.resolve()), load_ui=False, use_scripts=False)
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'
@@ -39,6 +40,10 @@ def render(args):
     unknown = [tag for tag in args.views if tag.casefold() not in index]
     if unknown:
         raise ValueError(f'Unknown camera {unknown}. Choices: {sorted(index.values())}')
+    if args.fountain and not scene.get(display.KEY):
+        raise ValueError('Run studio.py --show to include a lake display')
+    display.on(scene, args.fountain)
+    active = None
     for requested in args.views:
         tag = index[requested.casefold()]
         t = time.monotonic()
@@ -46,8 +51,18 @@ def render(args):
         scene.camera = obj
         ev = args.ev if args.ev is not None else obj.get('ev')
         mood = args.mood or obj.get('mood', 'day')
-        light.select(scene, mood, ev)
-        scene.frame_set(args.frame)
+        # Re-evaluating wind drivers needlessly invalidates the BVH. For a
+        # change of camera alone only the aerial perspective varies.
+        if active != (mood,ev):
+            light.select(scene, mood, ev)
+            active = mood,ev
+        else:
+            depth = light.MOODS[mood][-2]+4.4*max(0.,obj.location.z)
+            scene.world.mist_settings.depth = depth
+            if 'AirDepth' in scene.node_tree.nodes:
+                scene.node_tree.nodes['AirDepth'].inputs[1].default_value = depth
+        if scene.frame_current!=args.frame:
+            scene.frame_set(args.frame)
         aspect = args.aspect or obj.get('aspect', 16/9)
         scene.render.resolution_x = args.width
         scene.render.resolution_y = round(args.width/aspect)
@@ -58,7 +73,7 @@ def render(args):
         bpy.ops.render.render(write_still=True)
         stats = dict(view=tag, eye=list(obj.location), aim=list(obj['aim']), aspect=aspect, lens=obj.data.lens,
                      width=args.width, height=scene.render.resolution_y, mood=mood, ev=scene.view_settings.exposure,
-                     seconds=round(time.monotonic()-t, 3), samples=args.samples, denoise=not args.raw, frame=args.frame)
+                     seconds=round(time.monotonic()-t, 3), samples=args.samples, denoise=not args.raw, frame=args.frame, fountain=args.fountain)
         print('SHOT', stats, flush=True)
         path.with_suffix('.json').write_text(json.dumps(stats, indent=2))
 
@@ -75,7 +90,12 @@ if __name__ == '__main__':
     p.add_argument('--mood', choices=light.MOODS)
     p.add_argument('--ev', type=float)
     p.add_argument('--frame', type=int, default=1)
+    p.add_argument('--fountain', action='store_true', help='Enable the animated evening display')
     p.add_argument('--raw', action='store_true')
     p.add_argument('--bounces', type=int, default=5)
     p.add_argument('--plain', action='store_true')
     render(p.parse_args())
+    # Dispose persistent BVHs and the evaluated shape keys before bpy's
+    # interpreter shutdown handlers. Keep this separate from the render.
+    bpy.context.scene.render.use_persistent_data = False
+    bpy.ops.wm.read_factory_settings(use_empty=True)

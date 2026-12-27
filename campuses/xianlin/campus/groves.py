@@ -26,6 +26,7 @@ from crossings import sample
 from drape import Skin
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'residence'))
 BOTH = ('dawn','camphor','plane','maidenhair','willow')
 GARDEN = ('maple','plum','myrtle')
 AXIS = sh.LineString([xy(SOUTH,-1.,j) for j in (-40.,0.,355.)]+[(-6.,-19.)])
@@ -64,6 +65,11 @@ def hinterland():
     return sh.STRtree(buildings)
 
 
+def residential_entry():
+    from clearance import exclude
+    return exclude()
+
+
 class Orchard:
     def __init__(self,site,base):
         self.site = site
@@ -86,7 +92,19 @@ class Orchard:
         garden = site.geo['w608727860']
         south = next(g for g in site.groups if g['key']=='office')
         forecourt = rect((*south['anchor'],9.88),-2.,-37.,73.,47.)
-        self.always = sh.union_all([self.metro,*wet,*spans,garden.buffer(1.84),forecourt])
+        toolshed = rect((-641.,573.,17.7),-11.,-70.5,29.,12.)
+        astronomy = sh.union_all([
+            site.geo['w188142629'].buffer(6.67),
+            site.geo['w188142630'].buffer(6.71),
+            sh.LineString([(71.61,878.66),(39.81,897.18)]).buffer(7.21),
+            sh.LineString([(14.121,881.34),(16.13,890.6),(27.,896.)]).buffer(10.14),
+            sh.box(-3.,905.,18.,918.8),
+            site.geo['w187494656'].buffer(5.947),
+            sh.LineString([(-208.4,483.7),(-224.52,498.34)]).buffer(6.31)])
+        self.always = sh.union_all([self.metro,*wet,residential_entry(),
+                                   rect(LAKE_FOOT,64.,14.,19.,122.),
+                                   rect(LAKE_FOOT,-4.,-49.8,107.,5.8),*spans,garden.buffer(1.84),forecourt,
+                                   astronomy,toolshed,rect(SOUTH,0.,6.,76.,35.)])
         # Keep the main vista and the dry square free of random infill.
         self.central = sh.union_all([
             rect(SOUTH,0.,152.,77.,326.),
@@ -101,7 +119,9 @@ class Orchard:
         self.lamps = cKDTree(furniture['poles'])
         self.cars = cKDTree(furniture['vehicles'])
         self.visual = self.basin.buffer(164.)
-        self.sides = sh.union_all([AXIS.buffer(73.),PROMENADE.buffer(57.),
+        self.upland = sh.union_all([sh.Point(32.,896.).buffer(107.),
+                                    sh.Point(-224.,498.).buffer(66.31)])
+        self.sides = sh.union_all([AXIS.buffer(73.),PROMENADE.buffer(57.),self.upland,
                                    self.map['water'].buffer(22.),
                                    rect(WEST,0.,0.,57.,92.),rect(EAST,0.,0.,58.,59.)])
         self.cover = np.asarray(Image.open(SURVEY/'context/cover.png'))
@@ -180,15 +200,9 @@ class Orchard:
             # Two short rows of ginkgo north of the classroom crossing.
             self.garden(SOUTH,[(i*16.-.0036*y,y,'maidenhair',r.uniform(.878,.98),'high',4.87)
                                for y in np.arange(153.1,255.,9.6)],'Avenue')
-        # Narrow planters on the south library apron. The plaza-on-podium
-        # includes paired cylinders, a recurring feature of the oblique views.
-        line = []
-        for u,l in [(-49.,15.),(-5.04,53.02),(40.46,18.39)]:
-            n = round(l/5.47)
-            for j in range(n):
-                x = u-l/2+(j+.5)*l/n
-                line.append((x,-50.24,'camphor',r.uniform(.592,.773),'high',3.96))
-        self.garden(LAKE_FOOT,line,'LibraryMall',True)
+        # This is a row of clipped domes, not trees. The 421661 oblique
+        # and 2026 486971 film both show clear sight of the entry stairs.
+        # The actual topiary geometry is placed in forecourt.py.
         for frame in [EAST,WEST]:
             self.garden(frame,[(i*18.61,y,'camphor',r.uniform(.837,1.028),'high',5.72)
                                for y in np.arange(-24.,49.,7.7) for i in [-1,1]],'GateGroves')
@@ -262,6 +276,7 @@ class Orchard:
         cls,proxy = self.environmental(x,y)
         inside = hit(self.basin,q)
         woods = hit(self.map['woodland'],q)
+        peak = hit(self.upland,q)
         corridor = hit(self.sides,q)
         # Restrict to positive tree cover or mapped forest in the wider district.
         tree_class = cls==10
@@ -281,6 +296,8 @@ class Orchard:
                 size = rng.uniform(.626,1.1)*(.91+proxy[i]*.183)
                 name = 'cedar' if u>.788 else ('plane' if u<.32 else 'camphor')
                 lod = 'mid' if corridor[i] or near[i] and rng.random()<.181 else 'far'
+                if peak[i]:
+                    lod = 'high' if rng.random()<.307 else 'mid'
                 self.put(q[i],name,'MountainWood',size,lod,2.62 if name=='cedar' else 3.18)
             else:
                 if u>.82:

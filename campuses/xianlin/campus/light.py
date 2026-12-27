@@ -13,6 +13,8 @@ MOODS = {
              (1., .739, .49), (.63, .617, .54), 3640., .37),
     'dusk': ('qwantani_sunset_puresky', 215.9, 6.2, 250., .255, 1.4,
              (1., .495, .201), (.46, .408, .42), 2710., .67),
+    'blue': ('qwantani_sunset_puresky', 205., 4.4, 262., .119, .107,
+             (.457, .577, .935), (.107, .174, .275), 2150., .87),
 }
 
 
@@ -64,6 +66,8 @@ def build(surfaces, scene, lights):
         lift.inputs['From Max'].default_value = .144 if mood == 'day' else .068
         horizon = (*[c*.965/gain for c in fog], 1.)
         sky = mix(horizon, colour, 160, -124, 'MIX', lift.outputs[0])
+        if mood=='blue':
+            sky = mix(sky, (.271, .523, 1., 1.), 250, -154, 'MULTIPLY', 1.)
         bg = create('Background', 401, 15)
         wire(sky, bg.inputs['Color'])
         bg.inputs['Strength'].default_value = gain
@@ -85,7 +89,7 @@ def select(scene, mood, ev=None):
     scene['xl_mood'] = mood
     if scene.get('xl_library_dusk'):
         obj = bpy.data.objects[scene['xl_library_dusk']]
-        obj.hide_render = obj.hide_viewport = mood != 'dusk'
+        obj.hide_render = obj.hide_viewport = mood not in ('dusk','blue')
     sun = bpy.data.objects['xl_sun']
     sun.animation_data_clear()
     sun.data.energy = power

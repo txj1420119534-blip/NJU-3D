@@ -12,6 +12,7 @@ from ground import Site, parser, read, rect, SOUTH, PAVED
 from cartography import CENTRAL, LAKE_FOOT
 from mesh import Mesh, xy, pose, script, vector
 from gates import flower_patch
+import forecourt
 
 
 def patina(m, x,y,z, s=1.):
@@ -167,21 +168,22 @@ def square(site,marks,dst):
 
 
 def flag_mesh(site,dst):
-    loc = pose(LAKE_FOOT,-4.68,-72.14)
+    loc = pose(LAKE_FOOT,*forecourt.POLE)
     z = site.point(*loc[:2])+.027
     pole = Mesh(loc,z)
     for h,dx,dy,mat in [(0.,7.213,4.86,'granite'),(.145,6.43,4.32,'paving_dark'),(.29,5.82,3.86,'ivory')]:
         pole.box(mat,0.,0.,h-.362,dx,dy,.51)
     pole.box('stone',0.,0.,.431,1.02,1.21,.417)
-    pole.tube('alum',(0.,0.,.831),(0,0,22.01),.177,.068,24)
+    pole.tube('alum',(0.,0.,.831),(0,0,17.61),.177,.068,24)
     pole.tube('steel',(0.,0.,.832),(0,0,2.91),.196,.174,20)
-    pole.sphere('gilt',(0.,0.,22.087),(.129,.129,.123),18,10)
+    pole.sphere('gilt',(0.,0.,17.687),(.129,.129,.123),18,10)
     for y in (-.092,.092):
-        pole.tube('paper',(.11,y,1.191),(.103,y,21.954),.005,n=6)
+        pole.tube('paper',(.11,y,1.191),(.103,y,17.554),.005,n=6)
     for dx in (-2.29,2.29):
         for dy in (-1.33,1.33):
             pole.tube('steel',(dx,dy,.419),(dx,dy,.611),.095,n=10)
             pole.tube('bulb',(dx,dy,.611),(dx,dy,.616),.083,n=10)
+    forecourt.court(pole)
     pole.save(dst,'Flag_Platform','Axis')
     # National flag construction grid (30 x 20). Separate material domains,
     # not decals. Small stars point to the centre of the large star.
@@ -202,9 +204,9 @@ def flag_mesh(site,dst):
         p,tri = tessellate(g,.693)
         u = p[:,0]/30.
         v = p[:,1]/20.
-        x = u*2.716+.135
+        x = u*2.88+.135
         y = (.039+.168*u)*np.sin(u*11.5+v*2.1)+.081*np.sin(u*6.17-v*4.74)*u
-        h = 19.986+1.92*v-.446*u**1.37+.063*np.cos(u*7.35+v*1.476)*u
+        h = 15.586+1.92*v-.446*u**1.37+.063*np.cos(u*7.35+v*1.476)*u
         cloth.batch(mat,np.column_stack([x,y,h]),tri,True)
     cloth.save(dst,'Banner','Axis',note='30 by 20 grid · breeze represented by a shared deformation')
 
@@ -310,9 +312,11 @@ if __name__=='__main__':
     p = parser(__doc__)
     p.add_argument('signs',type=Path)
     p.add_argument('output',type=Path)
+    p.add_argument('--notice',type=Path,help='Optional local 421661 message transcription')
     args = p.parse_args()
     site = Site(args.vectors,args.library,args.landmarks,args.base)
     square(site,None if str(args.signs)=='-' else read(args.signs),args.output)
     from cartography import load
     axis(site,args.output,load(args.base))
     flag_mesh(site,args.output)
+    forecourt.canal(site,args.output,read(args.notice) if args.notice else None)
