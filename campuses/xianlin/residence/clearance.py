@@ -29,6 +29,7 @@ def exclude():
         rect(RES02, -7.65, -18., 7.65, .48),
         rect(RES03, -7.65, -14.15, 7.65, .48),
         rect(FOURTH, -19., -27.5, 42.9, .28),
+        rect(FOURTH, 14., -.3, 32., 18.4),  # upper stair inside the atrium
         rect(HUB, -11.5, -25.25, 9.93, .57),
         rect(SHOPS, -10.9, -19.7, 11.3, .25),
         rect(SQUARE, 2.95, -5.6, 13., 2.47),

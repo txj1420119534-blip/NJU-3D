@@ -1,15 +1,45 @@
-"""Nineteen-storey facade study. University notice confirms storeys, not window pattern."""
-from math import pi
+"""Nineteen-storey tower study. See https://www.nju.edu.cn/info/3401/486971.htm (40 s).
+
+Thirteen upper slab lines seen through a library window suggest about 2.94 m
+pitch with the provisional 28 footprint, studyline camera and assembly offset.
+Round to 3 m. The floor count comes from the university construction notice.
+Only the upper west and south of 28 are seen. Repeat these on 29/30 as a
+typology. Floor heights, finish colours and unseen sides remain estimates.
+"""
 from kit import Batch, distance, rings, edges
 from facade import bay, rail, glazing, entrance, plant_unit
 
-FLOORS=[0]+[4.25+3.15*i for i in range(19)]
+FLOORS=[0]+[4.25+3.00*i for i in range(19)]
+
+# The fifth and eighth bands below the parapet are wine red.
+WINE={14,11}
+VISIBLE_FROM=7
 
 
-def stack(g,seed,spine):
+def ribbons(f,width,west):
+    # The west fascia turns the corner. The south one abuts its inner face.
+    def strip(label,z,height,inner,outer):
+        a,b=(0.,width+outer) if west else (-inner,width)
+        f.box(label,(a+b)/2,-(outer+inner)/2,z,b-a,outer-inner,height)
+
+    finish='ashlar' if west else 'limestone'
+    for k,z in enumerate(FLOORS[VISIBLE_FROM:],VISIBLE_FROM):
+        f.box('porcelain',width/2,-.261,z-.177,width,.946,.303)
+        if west:
+            f.box('porcelain',width+.367,-.367,z-.177,.734,.734,.303)
+        strip('gymred' if k in WINE else finish,z-.232,1.39 if k==19 else .946,.734,.85)
+    strip('pewter',FLOORS[-1]+1.158,.08,.07,.87)
+
+
+def stack(g,seed,spine,seen):
     for k,(z,t) in enumerate(zip(FLOORS,FLOORS[1:])):
         h=t-z
-        if spine:
+        if seen and k>=VISIBLE_FROM:
+            bay(g,0,z,3.66,h,(k*3+seed)%11,'limestone',.844,.164,.082,.39,
+                glass='glass_blue' if k%4 else 'glass_sage',count=3)
+            rail(g,0,-.642,z+.126,3.6,'steel',.968,2)
+            g.box('ashlar',-1.701,-.201,z,.201,1.038,h)
+        elif spine:
             if k%3==0:
                 glazing(g,0,.28,z,3.64,h,'glass_silver',4)
                 g.box('shadow',0,.41,z,3.66,.16,h)
@@ -36,12 +66,17 @@ def residence(kit,row,number):
     for a,b in edges(next(rings(row))):
         f=g.side(a,b)
         w=distance(a,b)
+        west=a[1]-b[1]>36
+        seen=west or b[0]-a[0]>28
+        if seen:
+            ribbons(f,w,west)
         n=round(w/3.57)
         module=w/n
         for i in range(n):
             j=(i+number)%4
             spine=bool(w<13 or (w>36 and i in (4,5,6)))
-            f.repeat(f'sci_res_{j}_{int(spine)}',lambda u:stack(u,j,spine),
+            key=f'sci_res_{j}_{int(spine)}'+('_seen' if seen else '')
+            f.repeat(key,lambda u:stack(u,j,spine,seen),
                      (i+.5)*module,0,scale=module/3.66)
     local=g.turn(*row['anchor'],row['yaw'])
     local.box('ashlar',0,1.,FLOORS[-1],10.1,9.4,3.17)
