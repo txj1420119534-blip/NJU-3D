@@ -43,6 +43,11 @@ def render(args):
     if args.fountain and not scene.get(display.KEY):
         raise ValueError('Run studio.py --show to include a lake display')
     display.on(scene, args.fountain)
+    if args.winter:
+        if args.mood or args.ev is not None or args.fountain:
+            raise ValueError('The overcast check has its own exposure and lighting')
+        import winter
+        winter.season(scene)
     active = None
     for requested in args.views:
         tag = index[requested.casefold()]
@@ -53,7 +58,13 @@ def render(args):
         mood = args.mood or obj.get('mood', 'day')
         # Re-evaluating wind drivers needlessly invalidates the BVH. For a
         # change of camera alone only the aerial perspective varies.
-        if active != (mood,ev):
+        if args.winter:
+            if active is None:
+                light.select(scene,'day')
+                winter.sky(scene)
+                active='overcast'
+            mood='overcast'
+        elif active != (mood,ev):
             light.select(scene, mood, ev)
             active = mood,ev
         else:
@@ -93,6 +104,7 @@ if __name__ == '__main__':
     p.add_argument('--fountain', action='store_true', help='Enable the animated evening display')
     p.add_argument('--raw', action='store_true')
     p.add_argument('--bounces', type=int, default=5)
+    p.add_argument('--winter', action='store_true', help='Use overcast lighting and a late December planting study')
     p.add_argument('--plain', action='store_true')
     render(p.parse_args())
     # Dispose persistent BVHs and the evaluated shape keys before bpy's
