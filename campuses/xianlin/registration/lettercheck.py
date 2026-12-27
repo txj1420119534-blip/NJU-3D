@@ -63,6 +63,12 @@ def compare(folder, mesh, paths, q=None):
             views.append(cv.warpPerspective(photo,h,(821,750)))
             tri=mesh[f'south{i}']
             xy=raster(tri*[stone.SIZE,stone.SIZE/np.hypot(1.,stone.TILT)]+[stone.X[i],stone.BASE[i]])
+            if f'local{i}' in mesh:
+                # Project the actual hollow, with its varying depth, through
+                # the calibrated camera before rectifying the frontal view.
+                space=mesh[f'local{i}'].reshape(-1,3)
+                pixels=entry.project(q[9+j*7:16+j*7],space)
+                xy=cv.perspectiveTransform(pixels.reshape(-1,1,2),h).reshape(-1,3,2)
             mask=np.zeros_like(ref,'u1')
             for t in np.rint(xy).astype('i'):
                 cv.fillConvexPoly(mask,t,1)

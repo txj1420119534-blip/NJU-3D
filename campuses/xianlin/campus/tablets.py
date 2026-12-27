@@ -12,8 +12,11 @@ REAR = .50343
 WALL = -.28334,1.06334
 CAP = 1.53882
 
-SIZE = 1.81378
+# One common scale and four anchors from registration/gilding.py.
+# RAISED names the old plane used to rectify the source image. The lip
+# and bed now both use scene coordinates relative to that datum.
+SIZE = 1.823335
 RAISED = .02113     # displacement in Y from the inclined datum
 DEPTH = .044        # includes concealed overlap with the hammered face
-BASE = (1.39327,1.37393,1.38604,1.38590)
-X = (-.01182,-.01939,.03571,-.04752)
+BASE = (1.400506,1.373316,1.389378,1.389185)
+X = (-.021910,-.028556,.027399,-.050050)

@@ -13,7 +13,7 @@ import tablets
 
 PALETTE = {
     # Architectural coatings and joinery, display-encoded swatches.
-    'leaf_gold': 'ffcf36', 'bush_hammer': '51545a', 'gilt': 'f4b849', 'satin': 'f0daa4', 'inlay': 'e4dcc5', 'brass': 'b99050', 'brass_old': '997141',
+    'leaf_gold': 'ffdf25', 'bush_hammer': '636570', 'gilt': 'f4b849', 'satin': 'f0daa4', 'inlay': 'e4dcc5', 'brass': 'b99050', 'brass_old': '997141',
     'bronze': '685d43', 'verdigris': '5e6850',
     'gate_wall': '838380', 'granite': '989894', 'reveal': '5e5b59', 'joint': '4e5051',
     'stone': 'b9b3a8', 'lip': 'b2afa9', 'ivory': 'd6d2c6', 'slate': '57585b',
@@ -310,9 +310,9 @@ class Surfaces:
                 if tag=='leaf_gold':
                     # Warm gold leaf with microscopic brushing. Can take a
                     # highlight while the sloping stone is in shade.
-                    metal = .734
-                    rough = .346
-                    values['Coat Weight'].default_value = .224
+                    metal = .642
+                    rough = .391
+                    values['Coat Weight'].default_value = .105
         elif tag.startswith('paint_'):
             metal, rough = .26, .26
             values['Coat Weight'].default_value = .55

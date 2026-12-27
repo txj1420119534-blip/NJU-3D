@@ -12,6 +12,7 @@ from ground import Site, SOUTH, WEST, EAST, parser, read, rect
 from mesh import Mesh, pose, xy, script
 from apron import checkpoint
 import tablets as stone
+import chisel
 
 
 def light(m, x, y, z, sign=1):
@@ -123,7 +124,7 @@ def flower_patch(m, rng, x, y, rx, ry, z, colour, amount):
 
 
 
-def rock_face(m,u,x1,x2,front,back,z0,z1,tilt,seed):
+def rock_face(m,u,x1,x2,front,back,z0,z1,tilt,seed,cut):
     """Bush-hammered, sloping tablet face with actual millimetre-scale relief."""
     rng = np.random.default_rng(seed)
     from scipy.ndimage import gaussian_filter
@@ -133,14 +134,19 @@ def rock_face(m,u,x1,x2,front,back,z0,z1,tilt,seed):
     def octave(width):
         n = gaussian_filter(rng.normal(size=(nz,nx)),width)
         return n / max(1.e-9,n.std())
-    u0 = (xx-x1)/.066 + .147*octave(5.)
-    v0 = (zz-z0)/.061 + .128*octave(7.)
-    im = np.cos(tau*u0+.37*octave(1.8))*np.cos(tau*v0+.41*octave(1.6))
+    u0 = (xx-x1)/.067 + .162*octave(5.)
+    v0 = (zz-z0)/.059 + .165*octave(7.) + .064*octave(1.35)
+    # Stagger the individual impacts. Elliptical dimples replace the
+    # two continuous diagonal ridges of a product-of-cosines surface.
+    ru=(u0+np.floor(v0)*.46)%1.-.5
+    rv=v0%1.-.5
+    im=1-(ru+.38*rv)**2/.173-rv**2/.138
+    im=im*(1+.232*octave(2.1))
     wall = np.minimum(np.minimum(xx-x1,x2-xx),np.minimum(zz-z0,z1-zz))
     weight = np.clip((wall-.022)/.017,0.,1.)
-    offset = (.0127*np.maximum(0.,im)**.631+.00243*octave(.584)+.00151*octave(1.18))*weight
-    xx += .0015*rng.normal(size=xx.shape)*weight
-    zz += .0015*rng.normal(size=xx.shape)*weight
+    offset = (.0134*np.maximum(0.,im)**1.37+.00203*octave(.584)+.00153*octave(1.18))*weight
+    xx += np.clip(.0015*rng.normal(size=xx.shape),-.00237,.00237)*weight
+    zz += np.clip(.0015*rng.normal(size=xx.shape),-.00237,.00237)*weight
     yy = front+tilt*zz+np.clip(offset,-.006,.018)
     v = np.column_stack([a.ravel() for a in (xx,yy,zz)])
     strip = np.arange(nx*nz).reshape(nz,nx)
@@ -148,6 +154,8 @@ def rock_face(m,u,x1,x2,front,back,z0,z1,tilt,seed):
     f = np.vstack([np.stack([i,i+1,i+nx],1),np.stack([i+1,i+nx+1,i+nx],1)])
     # Use the same vertices around front and back. Leave no seam along the rim.
     loop = np.r_[strip[0,:-1],strip[:-1,-1],strip[-1,:0:-1],strip[:0:-1,0]]
+    if cut is not None:
+        v,f,loop = chisel.carve(v,f,loop,cut)
     w = np.arange(len(v),len(v)+len(loop))
     rear = v[loop].copy()
     rear[:,1] = back
@@ -157,7 +165,9 @@ def rock_face(m,u,x1,x2,front,back,z0,z1,tilt,seed):
     triangles = np.vstack([f,np.stack([loop,w,j],1),np.stack([j,w,k],1),np.stack([w,lid,k],1)])
     mats = np.full(len(triangles),m.id('stone_838384'),dtype='H')
     mats[:len(f)] = m.id('bush_hammer')
-    m.batch(mats,np.vstack([v,rear,[u,back,z1*.5]]),triangles,np.arange(len(triangles))<len(f))
+    vertices = np.vstack([v,rear,[u,back,z1*.5]])
+    chisel.confirm(vertices,triangles)
+    m.batch(mats,vertices,triangles,np.arange(len(triangles))<len(f))
 
 
 def tablets(site,dst,slab,names,marks):
@@ -183,12 +193,9 @@ def tablets(site,dst,slab,names,marks):
         x1,x2=u-wide*.5,u+wide*.5
         row(last,x1,wall[0])
         row(x1,x2,back+.004)
-        rock_face(rocks,u,x1,x2,front,back,.043,h,tilt,9115+i)
+        cut = None if marks is None else chisel.inlay(names,marks['nju'][i],u+offset,stone.BASE[i])
+        rock_face(rocks,u,x1,x2,front,back,.043,h,tilt,9115+i,cut)
         last = x2
-        z = stone.BASE[i]
-        # Preserve the original drawing's aspect on the *inclined* plane.
-        script(names,marks,'nju',i,(u+offset,front+tilt*z-stone.RAISED,z),stone.SIZE,stone.DEPTH,tilt,
-               mat='leaf_gold',metric=True)
     row(last,17.95,wall[0])
     rocks.save(dst,'FourTablets','South',note='2026 footage · chiselled face, plan scale prior 35.9 m')
 

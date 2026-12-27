@@ -22,6 +22,29 @@ def digest(path):
     return h.hexdigest()
 
 
+def rim_error(actual,source):
+    """Independently recover the boundary edges from each triangulation."""
+    def outer(tri):
+        uv,f=np.unique(tri.reshape(-1,2),axis=0,return_inverse=True)
+        f=f.reshape(-1,3)
+        edges=np.concatenate([f[:,[i,(i+1)%3]] for i in range(3)])
+        u,n=np.unique(np.sort(edges,axis=1),axis=0,return_counts=True)
+        if (n>2).any():
+            raise ValueError('Nonmanifold glyph surface')
+        ids,e=np.unique(u[n==1],return_inverse=True)
+        return uv[ids],e.reshape(-1,2)
+    a,i=outer(actual)
+    b,j=outer(source)
+    if a.shape!=b.shape or i.shape!=j.shape:
+        raise ValueError('Outline vertex or edge count changed')
+    mapped=np.concatenate([np.argmin(((chunk[:,None]-b)**2).sum(-1),axis=1)
+                           for chunk in np.array_split(a,1+len(a)//72)])
+    edges={tuple(row) for row in np.sort(mapped[i],axis=1)}
+    if len(np.unique(mapped))!=len(b) or edges!={tuple(row) for row in j}:
+        raise ValueError('Outline correspondence changed')
+    return np.linalg.norm(a-b[mapped],axis=1)
+
+
 def inscription_check(scene,path,save):
     """Recover the *actual* front triangles of both four-character meshes.
 
@@ -49,8 +72,11 @@ def inscription_check(scene,path,save):
         diff=y-theta*z-stone.FRONT+stone.RAISED if key=='south' else y+.989
         front=np.abs(diff)<.00013
         rear=np.abs(diff-depth*(1.+theta**2))<.00013
+        carved = key=='south' and np.any((diff>.008)&(diff<.043))
+        if carved:
+            front=(diff>.0118)&(diff<.0429)
         if front.sum()!=rear.sum() or not (rear|front).all():
-            raise ValueError(f'{name} is not a constant-depth relief')
+            raise ValueError(f'{name} has an invalid depth profile')
         faces = np.empty((len(mesh.loop_triangles),3),dtype='i')
         mesh.loop_triangles.foreach_get('vertices',faces.ravel())
         shell=faces[front[faces].all(1)]
@@ -68,21 +94,24 @@ def inscription_check(scene,path,save):
             uv=np.stack([x-x0,(z-baseline)*np.hypot(1.,theta)],axis=-1)/h
             triangles=uv[actual]
             source=np.asarray([t for ring in glyph['faces'] for t in ring['triangles']])
-            if len(source)!=len(actual):
-                raise ValueError('Missing face on '+name)
-            delta=triangles-source
-            # Triangulation index order can reverse as normals are fixed.
-            error=np.minimum(np.linalg.norm(delta,axis=2).max(1),
-                             np.linalg.norm(triangles[:,::-1]-source,axis=2).max(1))*h*1000.
+            error=rim_error(triangles,source)*h*1000.
             a,b=(triangles[:,j]-triangles[:,0] for j in (1,2))
             area=(a[:,0]*b[:,1]-a[:,1]*b[:,0])*.5*h*h
             if error.max()>.13 or abs(area.sum())<.01:
                 raise ValueError('Changed letter or misregistered sampling plane '+name)
+            # Check interior coverage as well as the exact boundary edges.
+            u,v=source[:,1]-source[:,0],source[:,2]-source[:,0]
+            expected=np.abs(u[:,0]*v[:,1]-u[:,1]*v[:,0]).sum()*.5*h*h
+            if abs(expected-abs(area.sum()))>.00012 or (area<0).any():
+                raise ValueError('Changed ink area or reversed strokes '+name)
             masks[key+str(i)]=triangles
+            if key=='south':
+                masks['local'+str(i)]=np.stack((x,y,z),axis=-1)[actual]
             data.append(dict(character='南京大學'[i],max_error_mm=round(float(error.max()),6),
                              front_triangles=len(actual),ink_m2=round(float(abs(area.sum())),6),
                              counters=sum(len(q['rings'])-1 for q in glyph['faces'])))
-        summary[key]=dict(object=name,closed=True,characters=data)
+        summary[key]=dict(object=name,closed=True,characters=data,
+                          face_depth_mm=np.round(np.percentile(diff[front],[0,50,100])*1000,4).tolist())
     if save:
         with save.open('xb') as out:
             np.savez_compressed(out,**masks)
