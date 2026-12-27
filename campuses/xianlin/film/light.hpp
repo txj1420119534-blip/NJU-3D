@@ -1,0 +1,205 @@
+// Sky-disc alignment from the input equirectangular panoramas. Two nested
+// irradiance volumes store a diffuse bounce, visibility and the response to
+// nearby emissive surfaces. Direct and mirror rays always use live geometry.
+#pragma once
+#include "stage.hpp"
+
+struct Frame {
+    V eye,front,right,up;
+    float focal,shiftX,shiftY,ev,time,day,bearing,elevation,haze,focus,aperture;
+    u32 flags;
+    u32 cut()const{return flags&65535u;}
+    bool indoor()const{return flags&65536u;}
+    bool actors()const{return flags&131072u;}
+    V direction(float u,float v)const{
+        return unit(front*focal+right*(u+shiftX)+up*(v+shiftY));
+    }
+    bool project(V diff,float invWidth,float &x,float &y)const{
+        float z=dot(diff,front);
+        if(z<=.0003f)return false;
+        x=(focal*dot(diff,right)/z-shiftX)*invWidth;
+        y=(shiftY-focal*dot(diff,up)/z)*invWidth;
+        return true;
+    }
+};
+static_assert(sizeof(Frame)==96);
+struct Reel {
+    vector<Frame> views;
+    vector<u32> ids;
+    vector<Matrix> poses;
+    void load(const std::string &path){
+        Reader file(path,"XLreel01");
+        u32 n=file.count(100000),m=file.count(5000);
+        if(!n||size_t(n)*m>18000000u)throw std::runtime_error("Invalid reel");
+        file.fill(views,n);file.fill(ids,m);
+        file.fill(poses,size_t(n)*m);file.finish();
+    }
+};
+struct Daylight {
+    V sun,solar,air,dome;
+    float gain,depth,disc,electric,sunset,ev;
+    int k;float w;
+    Frame lens;
+    void set(const Frame& frame){
+        lens=frame;
+        k=frame.day>=1.f;w=sat(frame.day-k);
+        float a=sat(frame.day),b=sat(frame.day-1.f);
+        sun=spherical(frame.bearing,frame.elevation);
+        solar=mix(mix(V{1.58f,1.47f,1.30f},V{1.58f,1.23f,.823f},a),V{.651f,.332f,.165f},b);
+        dome=mix(mix(V{.348f,.402f,.502f},V{.336f,.366f,.416f},a),V{.168f,.181f,.25f},b);
+        air=mix(mix(V{.672f,.773f,.847f},V{.692f,.664f,.576f},a),V{.484f,.431f,.436f},b);
+        gain=mix(mix(.921f,.837f,a),.254f,b);
+        depth=(3650.f-581.f*a-612.f*b+1.69f*max(0.f,frame.eye.z))/max(.025f,frame.haze);
+        disc=mix(.0091f,.0136f,a);
+        electric=.34f+1.32f*b;
+        sunset=b;
+        ev=std::exp2(frame.ev+.053f*b);
+    }
+    V sky(const Stage &s,V d,float blur=0.f)const{
+        if(d.z<.001f)return mix(air,V{.089f,.109f,.115f},smooth(-d.z*4.f));
+        V c=s.skies[k].at(d,lens.bearing);
+        if(w>.0001f)c=mix(c,s.skies[k+1].at(d,lens.bearing),w);
+        float ca=1.f-max(dot(sun,d),0.f)+.5f*blur*blur;
+        float disk=sat((.000022f-ca)*97000.f);
+        V shine=solar*(disk*32.f+.0054f/(.00117f+ca));
+        float near=smooth(max(0.f,d.z-.008f)*9.f);
+        return mix(air,mix(c*gain,dome,blur)+shine,near);
+    }
+    V mist(V c,V p,V d,float distance)const{
+        // An exponential column that thins both at camera altitude and on
+        // upward paths. Do not wash out details near the camera.
+        float f=max(0.f,distance-21.f)/depth;
+        f*=(1.f/(1.f+.0012f*max(0.f,p.z)));
+        float t=1.f-std::exp(-f);
+        float glow=power5(max(0.f,dot(d,sun)));
+        return mix(c,air+solar*(glow*.254f),t);
+    }
+};
+
+struct Irradiance {
+    V l0,lx,ly,lz;
+    float enclosure;
+    V sample(V n)const{
+        V f=l0+lx*n.x+ly*n.y+lz*n.z;
+        return clamp(f,.013f,.96f);
+    }
+};
+struct Volume {
+    int w,h,l;
+    V origin,scale;
+    int rays;
+    vector<Irradiance> data;
+    Volume(int x,int y,int z,V p,V dd,int n)
+        :w(x),h(y),l(z),origin(p),scale(dd),rays(n){}
+    // A deterministic spherical sequence keeps the indirect lighting still
+    // between shots and free from frame-to-frame sampling noise.
+    void bake(const Stage &stage,bool fine){
+        double t0=omp_get_wtime();
+        data.resize(w*h*l);
+        V solar=unit({-.51f,-.68f,.611f});
+        #pragma omp parallel for schedule(dynamic,32)
+        for(int idx=0;idx<w*h*l;++idx){
+            int x=idx%w, y=(idx/w)%h, z=idx/(w*h);
+            V pos=origin+scale*V{float(x),float(y),float(z)};
+            float phase=tau*rand01(idx);
+            V l0{},lx{},ly{},lz{};
+            int hits=0;
+            for(int k=0;k<rays;++k){
+                float zz=(float(k)+.5f)*2.f/rays-1.f;
+                float rr=sqrtf(1-zz*zz);
+                float phi=float(k)*2.39996323f+phase;
+                V d={sinf(phi)*rr,cosf(phi)*rr,zz};
+                V p=pos;
+                Ray h;
+                V value={.362f,.439f,.564f};
+                if(d.z<0.f)value=V{.144f,.151f,.137f};
+                float tint=1;
+                for(int pass=0;pass<6;++pass){
+                    if(!stage.trace(h,p,d,fine?51.f:105.f))break;
+                    const Material& mat=stage.material(h);
+                    p+=d*h.distance();
+                    if(mat.kind==Sheet){tint*=.926f;continue;}
+                    if(h.distance()<34.f)hits++;
+                    V n=h.normal();
+                    if(dot(n,d)>0)n=-n;
+                    float sun=max(0.f,dot(n,solar));
+                    if(sun>0&&stage.occluded(p+n*.005f,solar,145.f))sun=0;
+                    V c=mat.texture>=0?V{.208f,.228f,.163f}:clamp(mat.albedo,.018f,.863f);
+                    if(mat.kind==Leaf)c={.081f,.141f,.036f};
+                    if(mat.kind==Glaze)c={.103f,.162f,.188f};
+                    value=c*(V{.263f,.301f,.341f}+V{1.35f,1.14f,.872f}*sun);
+                    if(mat.emission>0)value+=c*min(mat.emission,2.1f);
+                    break;
+                }
+                value*=tint;
+                l0+=value;
+                lx+=value*d.x;
+                ly+=value*d.y;
+                lz+=value*d.z;
+            }
+            float norm=1.f/rays;
+            data[idx]={l0*norm,lx*(1.41f*norm),ly*(1.41f*norm),lz*(1.41f*norm),hits*norm};
+        }
+        fprintf(stderr,"Baked %d x %d x %d probes, %d rays per cell, %.2fs\n",w,h,l,rays,omp_get_wtime()-t0);
+    }
+    bool fetch(V p,V normal,V& result,float &density)const{
+        if(data.empty())return false;
+        V a=p-origin;
+        float u=a.x/scale.x,v=a.y/scale.y,t=a.z/scale.z;
+        if(u<0||v<0||t<0||u>=w-1||v>=h-1||t>=l-1)return false;
+        int x=int(u),y=int(v),z=int(t);
+        float dx=u-x,dy=v-y,dz=t-z;
+        const auto *source=&data[(z*h+y)*w+x];
+        V color{};float occ=0;
+        for(int k=0;k<2;k++)for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+            float a=(k?dz:1-dz)*(j?dy:1-dy)*(i?dx:1-dx);
+            auto &q=source[(k*h+j)*w+i];
+            color+=q.sample(normal)*a;
+            occ+=q.enclosure*a;
+        }
+        result=color;density=occ;
+        return true;
+    }
+};
+struct Global {
+    Volume coarse{96,129,14,{-909,-537,-8},{16,15,8},18};
+    Volume room{72,64,19,{-93,-38,-3.87f},{2.31f,2.31f,1.78f},34};
+    void prepare(Stage& stage,const std::string &path,bool force=false){
+        if(!force&&std::ifstream(path).good()){
+            Reader input(path,"XLgi0001");
+            for(Volume *v:{&coarse,&room}){
+                u32 n=input.count();
+                if(n!=u32(v->w*v->h*v->l))throw std::runtime_error("Stale lighting cache");
+                input.fill(v->data,n);
+            }
+            input.finish();
+            return;
+        }
+        std::ofstream out(path,std::ios::binary);
+        out.exceptions(std::ios::badbit|std::ios::failbit);
+        out.write("XLgi0001",8);
+        for(Volume *v:{&coarse,&room}){
+            v->bake(stage,v==&room);
+            u32 n=v->data.size();
+            out.write((char*)&n,4);out.write((char*)v->data.data(),n*sizeof(Irradiance));
+        }
+    }
+    V indirect(const Daylight &day,V p,V n)const{
+        V fallback=day.dome*mix(.35f,1.f,sat(.56f+.52f*n.z));
+        V diffuse;float density=0;
+        bool inner=room.fetch(p+n*.468f,n,diffuse,density);
+        if(!inner&&!coarse.fetch(p+n*2.82f,n,diffuse,density))return fallback;
+        V colour=diffuse*day.dome*V{2.86f,2.5f,2.04f};
+        if(inner){
+            // Supplemental library task lights. Keep the pattern of the
+            // continuous linear fixtures on the actual model. The contribution
+            // is an approximation tied to the enclosed-probe ratio.
+            float indoors=smooth((density-.688f)*3.26f);
+            float deck=fract((p.z+.23f)/4.43f);
+            float fixture=.275f+.081f*deck+.097f*max(0.f,n.z);
+            colour+=V{1.f,.916f,.772f}*(indoors*fixture*(.84f+day.sunset*.28f));
+            return mix(fallback,colour,.89f);
+        }
+        return mix(fallback,colour,.718f);
+    }
+};

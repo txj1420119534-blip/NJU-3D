@@ -1,0 +1,295 @@
+// CPU transport for rapid motion renders. This is a separate rendering
+// approximation of the editable Blender scene, not a Cycles frame sequence.
+#pragma once
+#include "light.hpp"
+
+struct Sample {
+    V colour;
+    float depth;
+    float reactive;
+};
+inline V perpendicular(V n) {
+    return unit(fabsf(n.z)<.82f?V{-n.y,n.x,0.f}:V{n.z,0.f,-n.x});
+}
+inline V srgb(u8 x,u8 y,u8 z){
+    V c=V{float(x),float(y),float(z)}*(1.f/255.f);
+    return c*c*(c*.306f+white*.68f)+c*.0139f;
+}
+inline float diffuseStone(V q,float footprint){
+    return .827f+.16f*noise(q.x*1.06f,q.z*1.09f+q.y*.97f)
+        +mix(.22f*noise(q.x*144.8f+q.y*161.f,q.z*157.4f),.11f,sat(footprint*35.f));
+}
+inline float plank(V q,float foot){
+    float a=q.x+q.y*.376f,b=q.y+q.z*1.77f;
+    return .734f+.246f*noise(a*1.5f,b*23.f)+.121f*noise(a*7.f,b*89.f)+
+           mix(.132f*noise(a*4.f,b*380.f),.066f,sat(foot*45.f));
+}
+inline V tile(V p,float footprint,V n){
+    float u=abs(n.x)>.71f?p.y:p.x;
+    float v=abs(n.z)>.71f?p.y:p.z;
+    float dx=min(fract(u/.91f),1-fract(u/.91f)),dy=min(fract(v/.605f),1-fract(v/.605f));
+    float joint=min(dx*.91f,dy*.605f);
+    float tone=.884f+noise(floorf(u/.91f)+.42f,floorf(v/.605f)+.18f)*.191f;
+    tone*=1.f-.393f*sat((.008f-joint)/max(.0024f,footprint))*(1.f-sat(footprint*11.f));
+    return white*tone;
+}
+
+struct Surface {
+    V albedo,normal;
+    float rough;
+};
+struct Transport {
+    Stage stage;
+    Daylight sun;
+    Global cache;
+    float footprint=.001f;
+    bool details=true;
+    V wave(V p,float distance,bool canal)const{
+        float time=sun.lens.time;
+        float f=footprint*distance;
+        V n={0,0,1};
+        // Gravity waves keep the dispersion relation and amplitudes of the
+        // Blender rig. The shorter ripples are band-limited normal detail.
+        constexpr std::array<std::array<float,4>,8> waves={{
+            {.0087f,3.84f,.861f,0.f},{.0041f,2.253f,1.924f,1.843f},{.0018f,1.459f,.913f,2.4f},
+            {.0018f,.793f,.874f,.443f},{.00123f,.371f,1.76f,3.57f},{.00081f,.214f,.839f,1.32f},
+            {.00041f,.137f,1.492f,-.9f},{.00028f,.089f,2.78f,1.529f}}};
+        float whorl=noise(.42f*p.x+time*.228f,p.y*.264f)*5.f;
+        float energy=.648f+.29f*noise(p.x*.21f,p.y*.29f+time*.041f);
+        for(const auto &w:waves){
+            float k=tau/w[1],theta=w[2];
+            float x=cosf(theta),y=sinf(theta);
+            float angle=k*(x*p.x+y*p.y)-sqrtf(9.80665f*k*tanhf(1.38f*k))*time+w[3];
+            float weight=1.f-smooth(f*k*.343f);
+            float slope=weight*w[0]*k*cosf(angle+(w[1]<1.f?whorl:0.f));
+            if(canal)slope*=.468f;
+            n.x-=slope*x*energy;n.y-=slope*y*energy;
+        }
+        return unit(n);
+    }
+    Surface finish(const Ray& hit,const Material& mat,V p,V n,float width)const{
+        Surface out{mat.albedo,n,mat.rough};
+        u32 seed=hit.instance;
+        float u=abs(n.x)>.7f?p.y:p.x;
+        float v=abs(n.z)>.7f?p.y:p.z;
+        if(mat.texture>=0&&!hit.proto->uv.empty()){
+            UV uv=hit.texcoord();
+            auto &map=stage.textures[mat.texture];
+            float cone=width/(mat.kind==Skyline?16000.f:2.56f);
+            Texel a=map.at(uv.u,uv.v,cone);
+            out.albedo=srgb(a.r,a.g,a.b)*(mat.kind==Skyline?white:mat.albedo);
+            out.rough=max(.118f,a.rough/255.f);
+            if(mat.scale>0&&width<.382f){
+                // Principal-plane UV projection used by campus/surfaces.py.
+                V t=abs(n.x)>.702f?V{0.f,n.x>0?1.f:-1.f,0.f}:V{1,0,0};
+                V b=unit(cross(n,t));t=cross(b,n);
+                float scale=mat.scale*(1-smooth(width*2.64f))/127.5f;
+                out.normal=unit(n+(t*(a.x-127.5f)+b*(a.y-127.5f))*scale);
+            }
+            if(mat.kind==Meadow||mat.kind==Paver){
+                float stain=.867f+.276f*noise(p.x*.17f,p.y*.23f);
+                out.albedo*=stain;
+            }
+        }
+        if(mat.kind==Masonry||mat.kind==Aggregate){
+            float tone=diffuseStone(p,width);
+            if(mat.kind==Aggregate){
+                float pits=noise(213*p.x+37*p.y,143*p.z);
+                tone*=mix(.467f+.946f*pits,1.f,sat(width*33.f));
+                float rx=noise(231*p.x,202*p.z);
+                float ry=noise(231*p.x,202*p.z+63.77f);
+                out.normal=unit(n+V{rx-.5f,0,ry-.5f}*.363f);
+            }
+            if(p.y<-416.f&&p.y>-437.f&&p.x>50.f&&p.x<91.f){
+                float top=mat.kind==Aggregate?-2.03f:-2.89f;
+                float drip=noise(p.x*5.9f+p.y*.741f,p.z*.44f);
+                float stain=smooth((drip-.483f)*4.072f+(p.z-top)*3.18f);
+                if(p.z<top)tone*=1.f-.349f*stain;
+            }
+            out.albedo*=tone;
+        }
+        if(mat.kind==Timber)out.albedo*=plank(p,width);
+        if(mat.kind==Leaf){
+            float d=rand01(seed*5421u);
+            out.albedo=out.albedo*V{.821f+.342f*d,.882f+.25f*d,.74f+.422f*d};
+            if(width<.062f){
+                float a=noise(p.x*3.23f+p.y*1.81f,p.z*3.3f);
+                out.albedo*=.809f+.38f*a;
+            }
+            out.rough=.664f;
+        }
+        if(mat.kind==Bark&&mat.texture<0)out.albedo*=.67f+.69f*noise(u*63.f,v*5.73f);
+        if(mat.kind==Polished){
+            float a=noise(4.73f*u,9.52f*v);
+            out.albedo=out.albedo*tile(p,width,n)*(.963f+a*.081f);
+        }
+        if(mat.kind==Brick){
+            float z=v/.079f,t=u/.244f+.5f*floorf(z);
+            float mortar=min(min(fract(z),1.f-fract(z))*.079f,min(fract(t),1.f-fract(t))*.244f);
+            float grain=.862f+.276f*lattice(int(floorf(t)),int(floorf(z)));
+            out.albedo=mix(mix(mat.albedo*grain,V{.357f,.306f,.252f},
+                            .694f*sat((.009f-mortar)/max(.0032f,width))),
+                            mat.albedo*.96f+V{.012f,.015f,.011f},smooth(width*12.3f));
+        }
+        if(mat.kind==Glaze||mat.kind==Sheet){
+            float w=mat.kind==Glaze?.017f:.00262f;
+            V twist{noise(u*.32f,v*.4f)-.5f,noise(.62f*u,v*.37f)-.5f,noise(u*.34f,v*.641f)-.5f};
+            out.normal=unit(n+twist*w);
+        }
+        return out;
+    }
+    V sky(V d,float blur=.0f)const{return sun.sky(stage,d,blur);}
+    // Single specular reflection. Resolve glazing in the reflected ray
+    // before evaluating the opaque surface hit behind it.
+    V reflection(V source,V d,float blur,float width)const{
+        Ray h;
+        V p=source;
+        float t=0.f,trans=1.f;
+        for(int pass=0;pass<5;pass++){
+            if(!stage.trace(h,p,d,1347.f,.00184f))
+                return sky(d,blur)*trans;
+            p+=d*h.distance();t+=h.distance();
+            const Material& m=stage.material(h);
+            if(m.kind==Sheet){trans*=.814f;continue;}
+            V n=h.normal();
+            if(dot(n,d)>0)n=-n;
+            V albedo=finish(h,m,p,n,width+t*footprint*1.41f).albedo;
+            V value=albedo*(sun.dome*(.718f+.282f*n.z)+white*(m.emission*sun.electric));
+            float lit=max(0.f,dot(n,sun.sun));
+            if(lit>.031f&&!stage.occluded(p+n*.0034f,sun.sun,460.f)) value+=sun.solar*albedo*lit;
+            if(m.kind==Glaze||m.kind==Pond)value=mix(value,sky(reflect(d,n),.24f),.339f);
+            return sun.mist(value,p,d,t)*trans;
+        }
+        return sun.dome*trans*.42f;
+    }
+    float highlight(V n,V incident,float rough)const{
+        V h=unit(sun.sun-incident);
+        float alpha=sq(max(.114f,rough));
+        float nh=max(dot(n,h),0.f);
+        float k=sq(alpha);
+        float den=1+nh*nh*(k-1);
+        float gloss=k/max(.000001f,den*den);
+        float vh=max(.0f,-dot(incident,n));
+        return min(gloss*.204f/(.29f+.71f*vh),18.1f);
+    }
+    V evaluate(const Ray& h,const Material& mat,V p,V d,V n,V geometric,float len,V key,u32 seq)const{
+        float width=footprint*len;
+        Surface surface=finish(h,mat,p,n,width);
+        n=surface.normal;
+        V alb=surface.albedo;
+        float fg=sat(-dot(d,n));
+        float slope=dot(n,key);
+        float gslope=dot(geometric,key);
+        V origin=p+geometric*.00291f;
+        bool leaf=mat.kind==Leaf;
+        if(leaf&&gslope<0)origin=p-geometric*.00291f;
+        V ambient=cache.indirect(sun,p,n);
+        if(leaf)ambient=mix(ambient,sun.dome,.34f);
+        V direct{};
+        if((slope>.001f&&gslope>.0f)||leaf){
+            bool clear=!stage.occluded(origin,key,950.f);
+            if(clear){
+                float lambert=leaf?(slope>0?.21f+slope*.862f:.123f-.398f*slope):max(0.f,slope);
+                direct=sun.solar*lambert;
+            }
+        }
+        // Small-radius hemisphere visibility. Alternate with colour samples
+        // accumulated by motion reprojection; no screen-space depth blur.
+        if(details&&!leaf&&len<131.f&&(seq&3u)!=3u){
+            float u=rand01(seq+9184),r=sqrtf(u),phi=tau*rand01(seq+541287);
+            V tangent=perpendicular(geometric);
+            V ray=geometric*sqrtf(1.f-u)+tangent*(r*cosf(phi))+cross(geometric,tangent)*(r*sinf(phi));
+            if(stage.occluded(p+geometric*.003f,ray,1.42f))ambient*=.563f;
+        }
+        V result=alb*(ambient+direct);
+        if(mat.emission>0.f){
+            result+=alb*(mat.emission*sun.electric);
+        }
+        if(leaf)return result;
+        V reflected=reflect(d,n);
+        float glint=power5(1.f-fg);
+        float rough=surface.rough;
+        if(mat.kind==Glaze){
+            V image=len<311.f?reflection(origin,reflected,.085f,width):sky(reflected,.183f);
+            return mix(result*.53f+alb*(.097f+.062f*sun.sunset),image,.213f+.714f*glint)
+                 +direct*(.047f*highlight(n,d,.154f));
+        }
+        if(mat.kind==Gold||mat.kind==Alloy||mat.metal>.26f){
+            float metal=sat(mat.metal),strength=.081f+.63f*metal;
+            V shape=(mat.kind==Gold||(rough<.201f&&len<77.f))
+                ?reflection(origin,reflected,rough,width):sky(reflected,max(.32f,rough));
+            V fresnel=mix(white,alb,metal);
+            V extra=shape*strength+direct*highlight(n,d,rough)*(.08f+.66f*metal);
+            result=result*(1.f-metal*.395f)+fresnel*extra;
+            if(mat.kind==Gold)result+=alb*V{.351f,.275f,.113f};
+            return result;
+        }
+        if(mat.kind==Polished&&len<68.f){
+            V image=reflection(origin,reflected,.142f,width);
+            return mix(result,image,.078f+.411f*glint);
+        }
+        if(rough<.644f||mat.kind==Masonry||mat.kind==Paver||mat.kind==Aggregate){
+            float reflection=(.033f+glint*.53f)*sq(1.f-.59f*rough);
+            result+=direct*(.045f*highlight(n,d,max(.258f,rough)));
+            result+=sun.dome*reflection;
+        }
+        return result;
+    }
+    Sample primary(V eye,V d,u32 seed)const{
+        Ray h;
+        V accumulated{},uptake=white,p=eye;
+        float t=0,depth=infinity,reactive=0;
+        float radius=sqrtf(rand01(seed+861u))*sun.disc;
+        float phi=rand01(seed+1148u)*tau;
+        V right=perpendicular(sun.sun);
+        V key=unit(sun.sun+right*(radius*sin(phi))+cross(right,sun.sun)*(radius*cosf(phi)));
+        int panes=0;
+        for(int pass=0;pass<13;++pass){
+            if(!stage.trace(h,p,d,infinity)){
+                return {accumulated+uptake*sky(d),depth,reactive};
+            }
+            p+=d*h.distance();t+=h.distance();
+            const Material& m=stage.material(h);
+            V n=h.normal(),ng=h.plane();
+            if(dot(n,d)>0)n=-n;
+            if(dot(ng,d)>0)ng=-ng;
+            if(pass==0)depth=t;
+            if(h.proto->motion)reactive=max(reactive,.231f);
+            if(h.instance>=stage.refs.size())reactive=.858f;
+            if(m.kind==Pond&&ng.z>.4f){
+                V normal=wave(p,t,p.z<-1.214f);
+                float v=sat(-dot(d,normal));
+                V r=reflect(d,normal);
+                r.z=max(.014f,r.z);
+                V image=reflection(p+V{0,0,.004f},unit(r),.029f,t*footprint);
+                float fresnel=.104f+.863f*power5(1-v);
+                float spec=sq(max(0.f,dot(r,sun.sun)));
+                V back=V{.014f,.053f,.051f}*(.636f+.493f*noise(.083f*p.x,.049f*p.y));
+                back=back*(sun.dome*2.24f+white*.183f);
+                V colour=mix(back,image*V{.867f,.954f,.98f},fresnel)+sun.solar*(powf(spec,638.f)*2.621f);
+                return {accumulated+uptake*sun.mist(colour,p,d,t),depth,.481f};
+            }
+            if(m.kind==Sheet&&pass<12){
+                float fresnel=power5(1.f-sat(-dot(d,n)));
+                if(!panes){
+                    V reflected=reflect(d,n);
+                    float strength=m.transmission>.88f?.065f:.184f;
+                    V reflectionColour=reflection(p+ng*.003f,reflected,.056f,footprint*t);
+                    float r=strength+(.751f-strength)*fresnel;
+                    accumulated+=uptake*reflectionColour*r;
+                    uptake*=1-r;
+                }
+                if(panes%2==0){
+                    float a=std::sqrt(m.transmission);
+                    accumulated+=uptake*m.albedo*sun.dome*((1.f-a)*.753f);
+                    uptake=uptake*V{.979f,.99f,.997f}*a;
+                }
+                ++panes;reactive=max(reactive,.153f);
+                continue;
+            }
+            V c=evaluate(h,m,p,d,n,ng,t,key,seed);
+            return {accumulated+uptake*sun.mist(c,p,d,t),depth,reactive};
+        }
+        return {accumulated,depth,reactive};
+    }
+};
