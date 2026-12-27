@@ -171,7 +171,7 @@ def roof(g,row,z,lab=False):
                 continue
             side=g.side(a,b)
             side.box('steel',length/2,.09,z+.75,length,.44,.09)
-            if j or length<22:
+            if j or length<22 or row['id'] in ('r2534398','r9602132'):
                 continue
             n=round(length/(6.1 if lab else 17.5))
             for k in range(1,n):

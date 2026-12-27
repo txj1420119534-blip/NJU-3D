@@ -8,6 +8,7 @@ from math import pi, hypot
 import numpy as np
 import bpy
 from kit import SWATCHES, lines
+import lab_roofs
 from facade import rail, glazing, light_room
 
 SWATCHES.update(
@@ -147,7 +148,8 @@ def glass_return(g):
             h = end - z
             glazing(f, length * 0.5, 0.109, z, length, h, 'glass_blue', n, False, 'darkmetal')
             f.box('sci_bottle', length / 2, 0.187, z + 0.01, length, 0.022, h - 0.02)
-            f.box('glass_silver', length / 2, 0.071, end - 0.986, length, 0.025, 0.932)
+            f.box('sci_aqua', length / 2, 0.071, end - 0.976, length - 0.024, 0.025, 0.934)
+            f.box('sci_ribbon', length / 2, 0.026, end - 0.121, length - 0.024, 0.024, 0.064)
             for p in (0.0, 0.227, 0.427, 0.658, 0.811):
                 f.box('sci_casement', length * 0.5, 0.057, z + h * p, length, 0.105, 0.066)
         f.box('nickel', length * 0.5, 0.137, top - 0.12, length + 0.04, 0.36, 0.12)
@@ -208,18 +210,11 @@ def end_wall(g, width):
         if w > 1.7:
             for dz in (3.116, 7.104):
                 g.box('brick', x, -1.126, z + dz, w, 0.085, 0.854)
-    for i in range(12):
-        x = 3.4 + 5.89 * i
-        for h, r in ((21.04, 0.51), (22.18, 0.18)):
-            g.rod('steel', (x - 3, 1.31, h), (x + 3.06, 1.31, h), r, 9)
-        g.rod('aluminium', (x, 1.35, 20.55), (x, 1.35, 23.555), 0.597, 11)
-        g.rod('steel', (x, 1.35, 23.55), (x, 1.35, 23.72), 0.785, 11)
-        g.rod('black', (x, 1.35, 23.713), (x, 1.35, 23.746), 0.59, 11)
-        g.rod('aluminium', (x, 1.37, 22.62), (x, 5.198, 22.62), 0.289, 9)
+    lab_roofs.environment(lab_roofs.Deck(g, 20.55))
     glass_return(g)
 
 
-def chemistry_terrace(g, width, named):
+def chemistry_terrace(g, width, named, corner=False):
     """Wings on either side of the blue glazed stair gap."""
     n = round(width / 3.486)
     d = width / n
@@ -243,7 +238,9 @@ def chemistry_terrace(g, width, named):
                     'glass_sage' if k < 2 else 'glass_shadow',
                     2,
                 )
-            g.box('limestone', x, -0.163, e - 0.42, d, 0.906, 0.408)
+            g.box('limestone', x, -0.193, e - 0.498, d, 1.117, 0.495)
+            if k > 0:
+                g.box('nickel', x, -0.787, e - 0.115, d, 0.165, 0.128)
         if j == 0 or j == n - 1 or j % 2 == 0:
             g.box('sandstone', x - 0.32 * d, 0.193, -0.6, 0.485, 1.11, 9.4)
         for k, z in enumerate((8.98, 13.16, 17.34)):
@@ -253,7 +250,9 @@ def chemistry_terrace(g, width, named):
     g.box('ashlar', width / 2, -0.483, 4.51, width, 0.378, 1.367)
     g.box('sandstone', width / 2, -0.117, 21.279, width, 1.697, 0.422)
     g.box('ashlar', width / 2, 0.298, 21.7, width, 0.71, 3.983)
-    g.box('graphite', width / 2, 0.066, 23.409, width, 0.33, 3.141)
+    if corner:
+        return
+    g.box('sci_zinc', width / 2, 0.066, 23.409, width, 0.33, 3.141)
     g.box('nickel', width / 2, 0.077, 26.531, width, 0.418, 0.082)
     for extent in (0, width):
         g.box('ashlar', extent, 1.454, 23.36, 0.139, 3.063, 3.194)
@@ -277,13 +276,7 @@ def chemistry_terrace(g, width, named):
         for x, z in coords:
             for h in (-0.38, 0.22):
                 g.box('steel', x, -0.135, z + h, 0.094, 0.271, 0.087)
-    for j in range(n):
-        x = (j + 0.5) * d
-        g.rod('aluminium', (x, 2.41, 24.1), (x, 2.41, 27.15), 0.81, 10)
-        g.rod('steel', (x, 2.41, 27.12), (x, 2.41, 27.159), 0.865, 10)
-        g.rod('nickel', (x, 2.41, 26.879), (x, 7.84, 26.879), 0.476, 10)
-        g.rod('steel', (x, 7.86, 24.23), (x, 7.86, 26.87), 0.449, 10)
-        g.box('aluminium', x, 3.85, 26.41, d, 0.629, 0.442)
+    lab_roofs.chemistry(lab_roofs.Deck(g, 24.1), not named)
 
 
 def frontage(batch, row, a, b, width):
@@ -296,6 +289,10 @@ def frontage(batch, row, a, b, width):
             if a == v[j] and b == v[j + 1]:
                 chemistry_terrace(batch.side(a, b), width, j == 9)
                 return True
+        if a == v[10] and b == v[11]:
+            # No rear wall visible through the long receding return.
+            chemistry_terrace(batch.side(a, b), width, False, corner=True)
+            return True
         return False
     if a == v[1] and b == v[2]:
         g = batch.side(a, b)

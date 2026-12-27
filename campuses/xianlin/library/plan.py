@@ -169,7 +169,7 @@ def interfaces(basis):
         # the site applies a new library registration.
         for name,eye,aim,lens,aspect in [
             ('glass',(.941,-8.988,6.204),(-.421,-9.072,6.139),36.,17/4),
-            ('shield',(.008,-9.713,6.151),(-.421,-9.612,6.134),86.,845/617),
+            ('shield',(.6944,-9.8746,6.1782),(-.421,-9.612,6.134),223.6,845/617),
         ]:
             out['cameras'][name]=dict(eye=xyz(*eye),aim=xyz(*aim),lens=lens,
                                       sensor=36.,aspect=aspect,mood='day',ev=1.31)

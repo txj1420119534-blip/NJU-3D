@@ -268,7 +268,8 @@ def equipment(frame,key):
                             (25.45,26.03,2.78,1.65),(26.03,26.18,1.65,.17)]:
             f.rod('white',(0,0,z),(0,0,top),r,20,r2/r)
     elif key=='chemistry':
-        for x in (-24.,24.,76.):
+        # Detailed equipment on the two west roofs belongs to lab_roofs.
+        for x in (76.,):
             for y in range(-38,55,7):
                 f=frame.turn(x,y)
                 f.repeat('sci_env_stack',exhaust,0,0,24.1)

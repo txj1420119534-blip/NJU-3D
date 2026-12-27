@@ -56,6 +56,14 @@ def construct(kit,info,rows):
             roof(part,row,heights[-1],key=='chemistry' and i in (0,1))
         ob=part.emit(row['id'])
         ob['osm_id']=row['id']
+        # These bounds apply to the two local meshes before terrain offsets.
+        # A guard rail with an absolute Z added twice used to float at 43–52 m.
+        limits={'r2534398': (33.9,34.1), 'r9602132':(27.63,27.71)}
+        if row['id'] in limits:
+            low,high=limits[row['id']]
+            z=max(p[2]for p in ob.bound_box)
+            if not low <= z <= high:
+                raise ValueError((row['id'],'Invalid height above local origin',z))
     if key in ('life','medicine'):
         entrances.biology(frame,key=='medicine')
     else:
