@@ -63,6 +63,39 @@ def dorm_clearance(mesh, half_depth, truss=True):
     return round(float(clearance),5)
 
 
+def check_wall_bases(ob, key, axes):
+    """Shoot 18 mm above each slab across transverse walls, outside the trim.
+
+    Furniture belongs to a different object, so it cannot mask a floating wall.
+    Probe the room side of each stair enclosure before reaching its lining.
+    """
+    long = key in ('wu','xin')
+    length = 45. if long else 31.56
+    bays = 15 if key=='wu' else 14 if long else 10
+    count = 0
+
+    def solid(x,y,z,sign,half):
+        nonlocal count
+        start = Vector((x+sign*.18,y,z+.018))
+        hit, point, _, _ = ob.ray_cast(start,Vector((-sign,0,0)),distance=.24)
+        if not hit or abs(point.x-(x+sign*half))>.002:
+            raise ValueError(f'{key}: open wall base at {x:.3f}, {y}, {z}')
+        count += 1
+
+    for level in ([-3.,.48,3.96] if long else [.48,3.96]):
+        for centre in axes:
+            for side in (-1,1):
+                solid(centre+side*1.494,-2.5,level,side,.058)
+        if key=='wu':
+            continue  # The converted research floor is open plan.
+        for i in range(1,bays):
+            x = length*(i/bays-.5)
+            solid(x,2.5,level,-1,.068)
+            if min(abs(x-a) for a in axes)>length/bays:
+                solid(x,-2.5,level,-1,.068)
+    return count
+
+
 def check(key):
     turns, width, depth, axes = ASSETS[key]
     big = key in ('sw','se')
@@ -96,6 +129,7 @@ def check(key):
             result['truss_to_tile_min_m'] = dorm_clearance(m,min(width,depth)/2)
         if not big and '_interior_' in ob.name:
             result['guard_to_tile_min_m'] = dorm_clearance(m,min(width,depth)/2,False)
+            result['wall_base_rays'] = check_wall_bases(ob,key,axes)
         if 'envelope' in ob.name:
             span = np.ptp(q,axis=0)
             # The composite includes doors standing open and projecting steps.

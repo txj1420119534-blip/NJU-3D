@@ -356,7 +356,7 @@ def dorm(block):
         for x in stairs:
             dorm_stair(g,x+.434,z)
             for s in (-1,1):
-                g.box('cream',x+1.494*s,-3.26,z+DORM/2,.116,4.52,DORM-.21)
+                g.box('cream',x+1.494*s,-3.26,z+(DORM-.21)/2,.116,4.52,DORM-.21)
                 for k in range(26):
                     g.box('paper',x+1.431*s,-3.26,z+.119*k,.013,4.52,.111)
         for side in (-1,1):
@@ -379,7 +379,7 @@ def dorm(block):
                         office.box('cream',u-.84,side*3.83,z+.617,.74,.49,.129)
                         office.box('wood',u+.78,side*1.62,z+1.02,.76,.53,2.04)
                     if not modern and i<n-1 and not (side<0 and any(abs(u+2*a-x)<.05 for x in stairs)):
-                        g.box('lime',u+a,side*(d+.70)*.5,z+DORM/2,.136,d-1.46,DORM-.21)
+                        g.box('lime',u+a,side*(d+.70)*.5,z+(DORM-.21)/2,.136,d-1.46,DORM-.21)
                 if not i%2:
                     lantern(g,u,0,z+DORM,False)
                 if modern:
