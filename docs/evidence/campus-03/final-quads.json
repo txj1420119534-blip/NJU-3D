@@ -1,0 +1,205 @@
+{
+  "units": "m",
+  "sha256": "dbc35c4ecbc5bb8b96f74e0f08bdcd59b3d97ffa548eec0bf30ba6c40827c06f",
+  "blend_bytes": 25432103,
+  "assets": {
+    "se": {
+      "meshes": 6,
+      "lights": 40,
+      "vertices": 219900,
+      "triangles": 311928,
+      "uv_meshes": 6,
+      "min_area_m2": 6.49280846118927e-05,
+      "circulation_rays": 8,
+      "trim_span_m": [
+        49.95,
+        80.48,
+        12.8
+      ],
+      "materials": 31,
+      "bounds_m": [
+        [
+          -25.3182,
+          -41.347,
+          -0.2
+        ],
+        [
+          25.3182,
+          41.3189,
+          19.2901
+        ]
+      ],
+      "plan_m": [
+        48.0,
+        80.0
+      ]
+    },
+    "sw": {
+      "meshes": 6,
+      "lights": 40,
+      "vertices": 219900,
+      "triangles": 311928,
+      "uv_meshes": 6,
+      "min_area_m2": 6.49280846118927e-05,
+      "circulation_rays": 8,
+      "trim_span_m": [
+        49.95,
+        80.48,
+        12.8
+      ],
+      "materials": 31,
+      "bounds_m": [
+        [
+          -25.3182,
+          -41.3189,
+          -0.2
+        ],
+        [
+          25.3182,
+          41.347,
+          19.2901
+        ]
+      ],
+      "plan_m": [
+        48.0,
+        80.0
+      ]
+    },
+    "jia": {
+      "meshes": 5,
+      "lights": 11,
+      "vertices": 78914,
+      "triangles": 118924,
+      "uv_meshes": 5,
+      "min_area_m2": 5.9989392866555136e-06,
+      "circulation_rays": 16,
+      "trim_span_m": [
+        13.175,
+        32.04,
+        7.64
+      ],
+      "guard_to_tile_min_m": 0.22984,
+      "wall_base_rays": 36,
+      "truss_to_tile_min_m": 0.05754,
+      "materials": 34,
+      "bounds_m": [
+        [
+          -6.955,
+          -16.4388,
+          -0.2
+        ],
+        [
+          6.5989,
+          16.4388,
+          14.05
+        ]
+      ],
+      "plan_m": [
+        11.96,
+        31.56
+      ]
+    },
+    "bing": {
+      "meshes": 5,
+      "lights": 11,
+      "vertices": 78914,
+      "triangles": 118924,
+      "uv_meshes": 5,
+      "min_area_m2": 5.9989474721078295e-06,
+      "circulation_rays": 16,
+      "trim_span_m": [
+        32.04,
+        13.175,
+        7.64
+      ],
+      "guard_to_tile_min_m": 0.22984,
+      "wall_base_rays": 36,
+      "truss_to_tile_min_m": 0.05754,
+      "materials": 34,
+      "bounds_m": [
+        [
+          -16.4388,
+          -6.955,
+          -0.2
+        ],
+        [
+          16.4388,
+          6.5989,
+          14.05
+        ]
+      ],
+      "plan_m": [
+        31.56,
+        11.96
+      ]
+    },
+    "wu": {
+      "meshes": 5,
+      "lights": 14,
+      "vertices": 82824,
+      "triangles": 119276,
+      "uv_meshes": 5,
+      "min_area_m2": 9.35170755838044e-05,
+      "circulation_rays": 24,
+      "trim_span_m": [
+        13.695,
+        45.48,
+        11.12
+      ],
+      "guard_to_tile_min_m": 0.32264,
+      "wall_base_rays": 18,
+      "truss_to_tile_min_m": 0.05074,
+      "materials": 33,
+      "bounds_m": [
+        [
+          -6.8589,
+          -23.1589,
+          -3.68
+        ],
+        [
+          7.215,
+          23.1589,
+          14.05
+        ]
+      ],
+      "plan_m": [
+        12.48,
+        45.0
+      ]
+    },
+    "xin": {
+      "meshes": 5,
+      "lights": 14,
+      "vertices": 120246,
+      "triangles": 181108,
+      "uv_meshes": 5,
+      "min_area_m2": 5.9988351495121606e-06,
+      "circulation_rays": 18,
+      "trim_span_m": [
+        13.695,
+        45.48,
+        11.12
+      ],
+      "guard_to_tile_min_m": 0.32264,
+      "wall_base_rays": 78,
+      "truss_to_tile_min_m": 0.05074,
+      "materials": 34,
+      "bounds_m": [
+        [
+          -6.8589,
+          -23.1589,
+          -3.68
+        ],
+        [
+          7.215,
+          23.1589,
+          14.05
+        ]
+      ],
+      "plan_m": [
+        12.48,
+        45.0
+      ]
+    }
+  }
+}

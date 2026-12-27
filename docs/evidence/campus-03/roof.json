@@ -1,0 +1,74 @@
+{
+  "jia": {
+    "members": 1,
+    "vertices": 24214,
+    "xy_m": [
+      13.226,
+      32.878
+    ]
+  },
+  "bing": {
+    "members": 1,
+    "vertices": 24214,
+    "xy_m": [
+      32.878,
+      13.226
+    ]
+  },
+  "wu": {
+    "members": 1,
+    "vertices": 34240,
+    "xy_m": [
+      13.746,
+      46.318
+    ]
+  },
+  "xin": {
+    "members": 1,
+    "vertices": 34102,
+    "xy_m": [
+      13.746,
+      46.318
+    ]
+  },
+  "sw": {
+    "members": 1,
+    "vertices": 110992,
+    "xy_m": [
+      50.636,
+      82.666
+    ]
+  },
+  "se": {
+    "members": 1,
+    "vertices": 110992,
+    "xy_m": [
+      50.636,
+      82.666
+    ]
+  },
+  "west": {
+    "members": 1,
+    "vertices": 29400,
+    "xy_m": [
+      23.008,
+      53.346
+    ]
+  },
+  "east": {
+    "members": 2,
+    "vertices": 24120,
+    "xy_m": [
+      27.23,
+      52.48
+    ]
+  },
+  "north": {
+    "members": 46,
+    "vertices": 364492,
+    "xy_m": [
+      70.0,
+      24.69
+    ]
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "blender": "4.5.16 LTS",
+  "east": {
+    "units": "m",
+    "building": {
+      "mesh_objects": 48,
+      "mesh_data": 48,
+      "uv_mesh_data": 48,
+      "vertices_unique": 645996,
+      "vertices_instanced": 645996,
+      "triangles_unique": 1055840,
+      "triangles_instanced": 1055840,
+      "materials": 56,
+      "top_z_m": 23.28295
+    },
+    "scene": {
+      "mesh_objects": 182,
+      "mesh_data": 54,
+      "uv_mesh_data": 54,
+      "vertices_unique": 1345524,
+      "vertices_instanced": 12578176,
+      "triangles_unique": 1486220,
+      "triangles_instanced": 8425864,
+      "materials": 67,
+      "top_z_m": 23.28295
+    },
+    "cameras": [
+      "east_aerial",
+      "east_detail",
+      "east_hero",
+      "east_inside",
+      "east_theatre"
+    ],
+    "packed_shader_images": 0,
+    "image_materials": 0,
+    "landscape_without_uv": [],
+    "blend_bytes": 41242308,
+    "sha256": "af29eb9c42e4a8d9ce15c7ee03b935e5934d17d70241a5fac18fa21d150eb302",
+    "measurements": {
+      "wall_rays": [
+        {
+          "axis": "x",
+          "station_m": 4.2,
+          "height_m": 0.448,
+          "target_m": [
+            -12.1775,
+            12.1775
+          ],
+          "hits_m": [
+            -12.17215,
+            12.17177
+          ],
+          "span_m": 24.34392
+        },
+        {
+          "axis": "x",
+          "station_m": 11.3,
+          "height_m": 0.448,
+          "target_m": [
+            -12.1775,
+            5.4775
+          ],
+          "hits_m": [
+            -12.17226,
+            5.47037
+          ],
+          "span_m": 17.64263
+        },
+        {
+          "axis": "y",
+          "station_m": -4.55,
+          "height_m": 0.448,
+          "target_m": [
+            -24.715,
+            24.715
+          ],
+          "hits_m": [
+            -24.71067,
+            24.7067
+          ],
+          "span_m": 49.41737
+        },
+        {
+          "axis": "y",
+          "station_m": 10.62,
+          "height_m": 0.448,
+          "target_m": [
+            -7.495,
+            7.495
+          ],
+          "hits_m": [
+            -7.4963,
+            7.49483
+          ],
+          "span_m": 14.99113
+        }
+      ],
+      "floors": [
+        {
+          "at_m": [
+            -12,
+            0,
+            0.1
+          ],
+          "hit_m": 0.1,
+          "headroom_m": 3.37
+        },
+        {
+          "at_m": [
+            -9,
+            0,
+            0.1
+          ],
+          "hit_m": 0.1,
+          "headroom_m": 3.304
+        },
+        {
+          "at_m": [
+            -5,
+            0,
+            0.1
+          ],
+          "hit_m": 0.1,
+          "headroom_m": 3.304
+        },
+        {
+          "at_m": [
+            -2.65,
+            0,
+            0.1
+          ],
+          "hit_m": 0.108,
+          "headroom_m": 3.177
+        },
+        {
+          "at_m": [
+            -2.65,
+            -9,
+            0.1
+          ],
+          "hit_m": 0.1,
+          "headroom_m": 3.304
+        },
+        {
+          "at_m": [
+            -2.65,
+            9,
+            0.1
+          ],
+          "hit_m": 0.1,
+          "headroom_m": 3.304
+        },
+        {
+          "at_m": [
+            -2.65,
+            9,
+            3.6
+          ],
+          "hit_m": 3.6,
+          "headroom_m": 3.304
+        },
+        {
+          "at_m": [
+            -2.65,
+            9,
+            7.1
+          ],
+          "hit_m": 7.1,
+          "headroom_m": 3.304
+        }
+      ],
+      "min_headroom_m": 3.177
+    }
+  },
+  "museum": {
+    "units": "m",
+    "building": {
+      "mesh_objects": 50,
+      "mesh_data": 50,
+      "uv_mesh_data": 50,
+      "vertices_unique": 655136,
+      "vertices_instanced": 655136,
+      "triangles_unique": 1136968,
+      "triangles_instanced": 1136968,
+      "materials": 63,
+      "top_z_m": 20.39995
+    },
+    "scene": {
+      "mesh_objects": 184,
+      "mesh_data": 56,
+      "uv_mesh_data": 56,
+      "vertices_unique": 1354280,
+      "vertices_instanced": 12586932,
+      "triangles_unique": 1566772,
+      "triangles_instanced": 8506416,
+      "materials": 74,
+      "top_z_m": 21.61906
+    },
+    "cameras": [
+      "museum_detail",
+      "museum_eaves",
+      "museum_gallery",
+      "museum_hero",
+      "museum_inside"
+    ],
+    "packed_shader_images": 0,
+    "image_materials": 0,
+    "landscape_without_uv": [],
+    "blend_bytes": 42283525,
+    "sha256": "1ba0f9f61f59bcf66211ecc6823efbb368909eb08036b57ea55a4bb96187207b",
+    "measurements": {
+      "wall_rays": [
+        {
+          "axis": "x",
+          "station_m": 1.94,
+          "height_m": 1.414,
+          "target_m": [
+            -26.5175,
+            26.5175
+          ],
+          "hits_m": [
+            -26.5585,
+            26.5585
+          ],
+          "span_m": 53.117
+        },
+        {
+          "axis": "y",
+          "station_m": 4.08,
+          "height_m": 1.414,
+          "target_m": [
+            -10.695,
+            10.695
+          ],
+          "hits_m": [
+            -10.69666,
+            10.68988
+          ],
+          "span_m": 21.38654
+        },
+        {
+          "axis": "y",
+          "station_m": 12.07,
+          "height_m": 1.414,
+          "target_m": [
+            -8.355,
+            7.11
+          ],
+          "hits_m": [
+            -8.396,
+            7.151
+          ],
+          "span_m": 15.547
+        },
+        {
+          "axis": "x",
+          "station_m": 9.56,
+          "height_m": 1.414,
+          "target_m": [
+            -8.63,
+            8.63
+          ],
+          "hits_m": [
+            -8.62979,
+            8.62715
+          ],
+          "span_m": 17.25694
+        }
+      ],
+      "floors": [
+        {
+          "at_m": [
+            0,
+            10,
+            0.54
+          ],
+          "hit_m": 0.551,
+          "headroom_m": 3.5295
+        },
+        {
+          "at_m": [
+            0,
+            8,
+            0.54
+          ],
+          "hit_m": 0.551,
+          "headroom_m": 3.321
+        },
+        {
+          "at_m": [
+            0,
+            6,
+            0.54
+          ],
+          "hit_m": 0.551,
+          "headroom_m": 3.452
+        },
+        {
+          "at_m": [
+            0,
+            2,
+            0.54
+          ],
+          "hit_m": 0.551,
+          "headroom_m": 3.452
+        },
+        {
+          "at_m": [
+            0,
+            -2,
+            0.54
+          ],
+          "hit_m": 0.551,
+          "headroom_m": 3.321
+        },
+        {
+          "at_m": [
+            17,
+            0,
+            4.405
+          ],
+          "hit_m": 4.405,
+          "headroom_m": 4.529
+        },
+        {
+          "at_m": [
+            -17,
+            0,
+            4.405
+          ],
+          "hit_m": 4.405,
+          "headroom_m": 4.529
+        }
+      ],
+      "min_headroom_m": 3.321
+    }
+  }
+}
