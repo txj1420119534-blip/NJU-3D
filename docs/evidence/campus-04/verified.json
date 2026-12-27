@@ -1,0 +1,61 @@
+{
+  "edition": "campus-04",
+  "frames": 912,
+  "keys": 6384,
+  "images_verified": 7,
+  "linked": 11,
+  "base_triangles": 9544802,
+  "objects": 1190,
+  "path_m": 393.717583203162,
+  "peak_mps": 31.909589930422857,
+  "z_peak_m": 39.23809990658162,
+  "vertical_rays": {
+    "gate": {
+      "range_m": [
+        1.829,
+        3.9942
+      ],
+      "minimum_frame": 15,
+      "hits": 137,
+      "object_at_minimum": "gulou_gate_hankou_03"
+    },
+    "lawn": {
+      "range_m": [
+        1.582,
+        4.3252
+      ],
+      "minimum_frame": 590,
+      "hits": 166,
+      "object_at_minimum": "gulou_terrain_site_02"
+    },
+    "steps": {
+      "range_m": [
+        1.3586,
+        1.9345
+      ],
+      "minimum_frame": 661,
+      "hits": 56,
+      "object_at_minimum": "gulou_bld_north_portal_04"
+    },
+    "inside": {
+      "range_m": [
+        1.4502,
+        1.5499
+      ],
+      "minimum_frame": 912,
+      "hits": 232,
+      "object_at_minimum": "gulou_bld_north_lobby_floor_joint"
+    }
+  },
+  "tested_files": {
+    "campus.blend": "510d3fa55e83c326aa0915598533230600233e08ec13320b13e13b050df7a840",
+    "east.blend": "af29eb9c42e4a8d9ce15c7ee03b935e5934d17d70241a5fac18fa21d150eb302",
+    "hall.blend": "c1c5cebd83d2a3c7f1ab7189bac7d5c04351434481f0d57956dc802ddc10d893",
+    "museum.blend": "1ba0f9f61f59bcf66211ecc6823efbb368909eb08036b57ea55a4bb96187207b",
+    "north.blend": "eb6978a6b7600d903bf9dc8237c061d989d3e0052ed348c97b8a3c97d2adbc76",
+    "quads.blend": "9208a1978d7c863b9e01dc34ecff120192103471b808eb7394d548515a15026f",
+    "west.blend": "c076c19531d8abe31afaa4add7ac4ced19373f14b31794e2eb4cd508e86deef1",
+    "poses.txt": "f935518f0b70a9eb823c93750bd3f8994ee61dd84b6abedb9e819ddd1753f0da",
+    "metric.json": "b3267a5b9d7816a511391c46c78967a9e30d456f5cf413b3df73e84cff587ad3"
+  }
+}

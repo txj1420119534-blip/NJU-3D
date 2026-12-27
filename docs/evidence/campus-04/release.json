@@ -1,0 +1,226 @@
+{
+  "archive": {
+    "filename": "NJU-Gulou-04.zip",
+    "bytes": 678469991,
+    "entries": 92,
+    "sha256": "2cb1ba5ef45fd1b2da980c5153af147977b77f53e43d6220ab894059985d94ef"
+  },
+  "reopen": "All entries verified after extraction. Reopened the extracted master with Blender 4.5.16 LTS. Identical audit report.",
+  "paired_video": {
+    "sha256": "8160d0361eb71c82dc23e537f0d7461df989ac1f0ef132422741103e81038126",
+    "bytes": 52963163,
+    "frames": 912,
+    "size": [
+      1968,
+      720
+    ],
+    "match": "Time only, 24 fps"
+  },
+  "interface_test": {
+    "widths": [
+      1340,
+      390
+    ],
+    "offline": [
+      "compare",
+      "atlas",
+      "Gulou"
+    ],
+    "coverage": "19 index changes, keyboard slider, vestibule time jump, intrinsic page width, page errors"
+  },
+  "stages": [
+    {
+      "stage": "look1",
+      "seconds": 97.834,
+      "peak_KiB": 4695380,
+      "status": 0
+    },
+    {
+      "stage": "light2",
+      "seconds": 91.742,
+      "peak_KiB": 4734860,
+      "status": 0
+    },
+    {
+      "stage": "assembly",
+      "seconds": 58.011,
+      "peak_KiB": 2405800,
+      "status": 0
+    },
+    {
+      "stage": "basepath",
+      "seconds": 2.655,
+      "peak_KiB": 80168,
+      "status": 0
+    },
+    {
+      "stage": "rising",
+      "seconds": 50.185,
+      "peak_KiB": 2239428,
+      "status": 0
+    },
+    {
+      "stage": "path4",
+      "seconds": 0.775,
+      "peak_KiB": 73664,
+      "status": 0
+    },
+    {
+      "stage": "path-final",
+      "seconds": 4.621,
+      "peak_KiB": 73788,
+      "status": 0
+    },
+    {
+      "stage": "rise4",
+      "seconds": 50.384,
+      "peak_KiB": 2419380,
+      "status": 0
+    },
+    {
+      "stage": "course",
+      "seconds": 2.687,
+      "peak_KiB": 64592,
+      "status": 0
+    },
+    {
+      "stage": "foliage",
+      "seconds": 25.25,
+      "peak_KiB": 1771604,
+      "status": 0
+    },
+    {
+      "stage": "final-assembly",
+      "seconds": 71.704,
+      "peak_KiB": 2421488,
+      "status": 0
+    },
+    {
+      "stage": "gust",
+      "seconds": 15.218,
+      "peak_KiB": 310044,
+      "status": 0
+    },
+    {
+      "stage": "final-trees",
+      "seconds": 34.787,
+      "peak_KiB": 1788476,
+      "status": 0
+    },
+    {
+      "stage": "fitted-export",
+      "seconds": 30.513,
+      "peak_KiB": 1863148,
+      "status": 0
+    },
+    {
+      "stage": "take-north",
+      "seconds": 497.993,
+      "peak_KiB": 3440808,
+      "status": 0
+    },
+    {
+      "stage": "clearance",
+      "seconds": 185.14,
+      "peak_KiB": 1965940,
+      "status": 0
+    },
+    {
+      "stage": "take-hall",
+      "seconds": 363.961,
+      "peak_KiB": 1394116,
+      "status": 0
+    },
+    {
+      "stage": "first-gate",
+      "seconds": 724.85,
+      "peak_KiB": 5743752,
+      "status": 0
+    },
+    {
+      "stage": "take-west",
+      "seconds": 349.944,
+      "peak_KiB": 1534576,
+      "status": 0
+    },
+    {
+      "stage": "check-fresh",
+      "seconds": 57.203,
+      "peak_KiB": 1946244,
+      "status": 0
+    },
+    {
+      "stage": "fourth-campus",
+      "seconds": 1243.385,
+      "peak_KiB": 6477924,
+      "status": 0
+    },
+    {
+      "stage": "plan04",
+      "seconds": 256.782,
+      "peak_KiB": 6349444,
+      "status": 0
+    },
+    {
+      "stage": "repro-motion",
+      "seconds": 440.944,
+      "peak_KiB": 1881616,
+      "status": 0
+    },
+    {
+      "stage": "fourth-north",
+      "seconds": 432.883,
+      "peak_KiB": 3467340,
+      "status": 0
+    },
+    {
+      "stage": "compare",
+      "seconds": 7.279,
+      "peak_KiB": 74832,
+      "status": 0
+    },
+    {
+      "stage": "production",
+      "seconds": 2847.558,
+      "peak_KiB": 1291012,
+      "status": 0
+    },
+    {
+      "stage": "book",
+      "seconds": 19.19,
+      "peak_KiB": 349540,
+      "status": 0
+    },
+    {
+      "stage": "reader",
+      "seconds": 7.709,
+      "peak_KiB": 182308,
+      "status": 0
+    },
+    {
+      "stage": "twin",
+      "seconds": 83.446,
+      "peak_KiB": 401156,
+      "status": 0
+    },
+    {
+      "stage": "release",
+      "seconds": 59.073,
+      "peak_KiB": 294580,
+      "status": 1
+    },
+    {
+      "stage": "release2",
+      "seconds": 52.104,
+      "peak_KiB": 294428,
+      "status": 0
+    },
+    {
+      "stage": "verify-archive",
+      "seconds": 15.33,
+      "peak_KiB": 1938940,
+      "status": 0
+    }
+  ],
+  "notes": "Times overlap, do not sum. Peak RSS for the measured job, not the host. release first imported the previous screen inspector. release2 fixed the import and decoded all frames."
+}

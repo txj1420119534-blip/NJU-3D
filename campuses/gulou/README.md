@@ -1,5 +1,15 @@
 # 鼓楼 · 校区总装与建筑单体
 
+## 鼓楼校区第四稿 · 秋雨初霁
+
+[38 秒漫游](../../docs/evidence/campus-04/Gulou.mp4) · [同步路线与减速播放](../../docs/evidence/campus-04/Gulou.html) · [31 页图册](../../docs/evidence/campus-04/Gulou.pdf) · [19 组四稿同机位对照](../../docs/evidence/campus-04/compare.html) · [建筑总图](../../docs/evidence/campus-04/atlas.html) · [资料、复建与验收](notes/campus-04.md)
+
+从汉口路门穿过林荫道，越过中央庭院，在北大楼门厅仰看彩绘格井。重估校门至北大楼的相对高差约 9.30 米，依据校方资料重绘门厅、石作与灯具，增加雨后反射、微风与树下植被。影片以 Blender 几何逐帧光追预演，另拍 Cycles 静帧。校外楼群和近景树位含推定，草坪台坎、楼梯与墙体尺寸仍需现场核准。
+
+![第四稿汉口路门](../../docs/evidence/campus-04/view-hankou.jpg)
+
+将同名 HTML 与 MP4 下载至同一目录，可离线跳转地点。四稿对照页可单独打开，默认拖动比较第三、四稿。
+
 ## 鼓楼校区第三稿
 
 [38 秒连续漫游](../../docs/evidence/campus-03/Gulou.mp4) · [同步路线](../../docs/evidence/campus-03/Gulou.html) · [36 页图册](../../docs/evidence/campus-03/Gulou.pdf) · [19 组三稿同机位对照](../../docs/evidence/campus-03/compare.html) · [交互总图](../../docs/evidence/campus-03/atlas.html) · [尺寸、资料、复建和验收](notes/campus-03.md)

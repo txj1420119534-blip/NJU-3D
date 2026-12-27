@@ -1,0 +1,62 @@
+{
+  "edition": "04",
+  "linked": {
+    "xin": {
+      "meshes": 5,
+      "base_triangles": 181108
+    },
+    "wu": {
+      "meshes": 5,
+      "base_triangles": 119276
+    },
+    "jia": {
+      "meshes": 5,
+      "base_triangles": 118924
+    },
+    "bing": {
+      "meshes": 5,
+      "base_triangles": 120964
+    },
+    "west": {
+      "meshes": 36,
+      "base_triangles": 1360516
+    },
+    "east": {
+      "meshes": 48,
+      "base_triangles": 1055840
+    },
+    "museum": {
+      "meshes": 50,
+      "base_triangles": 1136968
+    },
+    "se": {
+      "meshes": 6,
+      "base_triangles": 311928
+    },
+    "hall": {
+      "meshes": 715,
+      "base_triangles": 1603746
+    },
+    "north": {
+      "meshes": 309,
+      "base_triangles": 3223604
+    },
+    "sw": {
+      "meshes": 6,
+      "base_triangles": 311928
+    }
+  },
+  "relative_libraries": [
+    "//east.blend",
+    "//hall.blend",
+    "//museum.blend",
+    "//north.blend",
+    "//quads.blend",
+    "//west.blend"
+  ],
+  "frames": 912,
+  "frames_per_second": 24,
+  "lights": 10,
+  "blender": "4.5.16 LTS",
+  "source": "© OpenStreetMap contributors • https://www.openstreetmap.org/copyright • ODbL 1.0"
+}

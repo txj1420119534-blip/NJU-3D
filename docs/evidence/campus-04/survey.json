@@ -1,0 +1,587 @@
+{
+  "surface_only": true,
+  "filter": "03 SRTM + 2017 Gulou terrain map spot bands",
+  "radius_m": [
+    85,
+    110,
+    125
+  ],
+  "sources": {
+    "SRTM": {
+      "sha256": "6d3f48f14c6536dc028c35ba5557a411f2dae6d56b4d20bce7aeb30b54cf04a2",
+      "open_samples": 298,
+      "raw_north_m": 36.0,
+      "filtered_north_m": 27.0
+    },
+    "GLO30": {
+      "sha256": "a630f65dd4c957f56ce2c6d1263156bb625dbf71949cd8f58f272ed43eae465b",
+      "open_samples": 298,
+      "raw_north_m": 24.769,
+      "filtered_north_m": 22.84
+    },
+    "AW3D30": {
+      "sha256": "00108e35e32b58bd8bb4af0aa35bdbb3acc22737dd6e2d4625a3297f67317f66",
+      "open_samples": 325,
+      "raw_north_m": 32.0,
+      "filtered_north_m": 23.0
+    },
+    "NJU": {
+      "source": "https://jjc.nju.edu.cn/4457/list.htm",
+      "document": "规划大纲",
+      "pdf_page": 8,
+      "print_page": 9,
+      "map_px": [
+        3015,
+        3179
+      ],
+      "crop_origin": [
+        1550,
+        720
+      ],
+      "sha256": "6836d3f5072f6cd432967abeff6a327459f05ad5c79cd531d0e870528b94578e",
+      "datum_estimate_m": 25.5,
+      "note": "Hand-read bands, approximate historical map"
+    }
+  },
+  "grade_metrics": {
+    "xin": [
+      -1.4301,
+      -1.0838
+    ],
+    "wu": [
+      -1.4799,
+      -1.0991
+    ],
+    "jia": [
+      -1.7084,
+      -1.5963
+    ],
+    "bing": [
+      -1.8673,
+      -1.4856
+    ],
+    "west": [
+      -0.8455,
+      -1.3892
+    ],
+    "east": [
+      -0.1317,
+      -1.5625
+    ],
+    "museum": [
+      -4.1406,
+      -7.8226
+    ],
+    "se": [
+      -1.7804,
+      -4.7723
+    ],
+    "hall": [
+      -0.7825,
+      -3.098
+    ],
+    "north": [
+      0.0,
+      0.0
+    ],
+    "sw": [
+      -1.3506,
+      -2.8162
+    ]
+  },
+  "slope_percentiles": [
+    50,
+    95,
+    99,
+    100
+  ],
+  "slope_fraction": {
+    "previous": {
+      "land": [
+        0.00504,
+        0.04525,
+        0.0864,
+        0.28187
+      ],
+      "paved_nodes": [
+        0.00955,
+        0.05251,
+        0.09538,
+        0.28187
+      ]
+    },
+    "before_smoothing": {
+      "land": [
+        0.00421,
+        0.07737,
+        0.16291,
+        0.36443
+      ],
+      "paved_nodes": [
+        0.01013,
+        0.10945,
+        0.20177,
+        0.36443
+      ]
+    },
+    "final": {
+      "land": [
+        0.006,
+        0.06408,
+        0.1147,
+        0.28187
+      ],
+      "paved_nodes": [
+        0.01118,
+        0.08,
+        0.13704,
+        0.28187
+      ]
+    }
+  },
+  "fixed_nodes": 7596,
+  "free_nodes": 18048,
+  "field_old_new": [
+    {
+      "88778933": -4.0249,
+      "156050922": -4.0249,
+      "156224648": -4.0249,
+      "187816516": -4.0249,
+      "189100261": -4.0249,
+      "1167577764": -4.0249,
+      "99978652": -9.6749,
+      "99978662": -11.0736,
+      "157652884": -10.7727,
+      "187817182": -6.0
+    },
+    {
+      "88778933": -3.6684,
+      "156050922": -3.6684,
+      "156224648": -3.6684,
+      "187816516": -3.6684,
+      "189100261": -3.6684,
+      "1167577764": -3.6684,
+      "99978652": -9.6738,
+      "99978662": -11.0724,
+      "157652884": -10.7716,
+      "187817182": -5.9989
+    }
+  ],
+  "gates_old_new": [
+    [
+      -3.1018,
+      -5.0797,
+      0.0,
+      -3.3468
+    ],
+    [
+      -2.8006,
+      -9.3022,
+      -0.1058,
+      -3.3457
+    ]
+  ],
+  "comparisons_02_03": {
+    "02": {
+      "GLO30": {
+        "interior_knots": 78,
+        "median_abs_m": 3.6,
+        "p90_abs_m": 5.709,
+        "max_abs_m": 7.021,
+        "median_signed_m": -3.6
+      },
+      "AW3D30": {
+        "interior_knots": 78,
+        "median_abs_m": 7.0,
+        "p90_abs_m": 9.134,
+        "max_abs_m": 11.0,
+        "median_signed_m": -7.0
+      }
+    },
+    "03": {
+      "GLO30": {
+        "interior_knots": 78,
+        "median_abs_m": 1.299,
+        "p90_abs_m": 3.044,
+        "max_abs_m": 3.865,
+        "median_signed_m": -0.273
+      },
+      "AW3D30": {
+        "interior_knots": 78,
+        "median_abs_m": 3.0,
+        "p90_abs_m": 5.094,
+        "max_abs_m": 6.0,
+        "median_signed_m": -3.0
+      }
+    }
+  },
+  "registration": {
+    "px_per_m": 2.8842320452081203,
+    "orientation_rad": 0.01910061030984459,
+    "offset_px": [
+      513.8428100100256,
+      113.30789605822962
+    ],
+    "anchors_error_m": {
+      "north": [
+        0.03,
+        1.49
+      ],
+      "gate": [
+        -1.9,
+        1.12
+      ],
+      "jia": [
+        -0.41,
+        -0.09
+      ],
+      "bing": [
+        0.37,
+        -0.7
+      ],
+      "wu": [
+        -0.56,
+        -1.12
+      ],
+      "east": [
+        1.27,
+        0.62
+      ],
+      "west": [
+        -0.37,
+        -1.01
+      ],
+      "museum": [
+        1.57,
+        -0.32
+      ]
+    },
+    "other_error_m": {
+      "hall": [
+        1.45,
+        -0.36
+      ],
+      "xin": [
+        -2.29,
+        3.03
+      ]
+    },
+    "outer_span_m": {
+      "north": 60.46,
+      "west": 50.75,
+      "wu": 48.17,
+      "xin": 32.21,
+      "east": 48.17,
+      "jia": 31.82,
+      "bing": 31.44
+    }
+  },
+  "route_errors_m": {
+    "fit": {
+      "previous": {
+        "mean": 2.757,
+        "p90": 4.995,
+        "maximum": 6.448
+      },
+      "final": {
+        "mean": 0.486,
+        "p90": 1.12,
+        "maximum": 1.839
+      }
+    },
+    "check": {
+      "previous": {
+        "mean": 3.467,
+        "p90": 4.831,
+        "maximum": 4.994
+      },
+      "final": {
+        "mean": 0.388,
+        "p90": 0.932,
+        "maximum": 1.073
+      }
+    }
+  },
+  "control": {
+    "north": {
+      "xy": [
+        1.344,
+        -13.045
+      ],
+      "target_m": 0.0,
+      "previous_m": -0.006,
+      "final_m": -0.006,
+      "used": true
+    },
+    "north_w": {
+      "xy": [
+        -32.901,
+        -17.514
+      ],
+      "target_m": 0.0,
+      "previous_m": -0.276,
+      "final_m": -0.379,
+      "used": true
+    },
+    "north_e": {
+      "xy": [
+        20.717,
+        -10.594
+      ],
+      "target_m": 0.0,
+      "previous_m": -0.01,
+      "final_m": -0.099,
+      "used": true
+    },
+    "quad_n": {
+      "xy": [
+        2.596,
+        -24.118
+      ],
+      "target_m": -2.0,
+      "previous_m": -0.014,
+      "final_m": -0.161,
+      "used": true
+    },
+    "quad": {
+      "xy": [
+        6.367,
+        -39.998
+      ],
+      "target_m": -2.0,
+      "previous_m": -0.057,
+      "final_m": -1.541,
+      "used": true
+    },
+    "quad_s": {
+      "xy": [
+        11.39,
+        -66.95
+      ],
+      "target_m": -2.5,
+      "previous_m": -0.086,
+      "final_m": -2.899,
+      "used": true
+    },
+    "west": {
+      "xy": [
+        -23.705,
+        -45.08
+      ],
+      "target_m": -2.0,
+      "previous_m": -0.755,
+      "final_m": -1.432,
+      "used": true
+    },
+    "east": {
+      "xy": [
+        37.506,
+        -36.282
+      ],
+      "target_m": -2.5,
+      "previous_m": -0.118,
+      "final_m": -1.592,
+      "used": true
+    },
+    "hall": {
+      "xy": [
+        -19.804,
+        -85.925
+      ],
+      "target_m": -4.0,
+      "previous_m": -0.724,
+      "final_m": -2.808,
+      "used": true
+    },
+    "crossing": {
+      "xy": [
+        12.675,
+        -79.756
+      ],
+      "target_m": -4.0,
+      "previous_m": -0.17,
+      "final_m": -3.425,
+      "used": true
+    },
+    "south_lawn": {
+      "xy": [
+        16.331,
+        -107.775
+      ],
+      "target_m": -5.0,
+      "previous_m": -0.539,
+      "final_m": -4.754,
+      "used": true
+    },
+    "southern_road": {
+      "xy": [
+        20.833,
+        -143.754
+      ],
+      "target_m": -7.5,
+      "previous_m": -1.052,
+      "final_m": -6.634,
+      "used": true
+    },
+    "junction": {
+      "xy": [
+        -54.551,
+        -154.904
+      ],
+      "target_m": -6.5,
+      "previous_m": -1.167,
+      "final_m": -5.388,
+      "used": true
+    },
+    "avenue": {
+      "xy": [
+        -52.964,
+        -201.688
+      ],
+      "target_m": -7.0,
+      "previous_m": -2.043,
+      "final_m": -6.935,
+      "used": true
+    },
+    "museum": {
+      "xy": [
+        -21.439,
+        -254.49
+      ],
+      "target_m": -7.5,
+      "previous_m": -4.237,
+      "final_m": -7.702,
+      "used": true
+    },
+    "approach": {
+      "xy": [
+        -33.506,
+        -312.632
+      ],
+      "target_m": -8.5,
+      "previous_m": -4.575,
+      "final_m": -8.626,
+      "used": true
+    },
+    "gate": {
+      "xy": [
+        -32.256,
+        -341.737
+      ],
+      "target_m": -9.5,
+      "previous_m": -5.086,
+      "final_m": -9.308,
+      "used": true
+    },
+    "street": {
+      "xy": [
+        -29.066,
+        -363.523
+      ],
+      "target_m": -9.5,
+      "previous_m": -5.338,
+      "final_m": -9.518,
+      "used": true
+    },
+    "garden": {
+      "xy": [
+        -83.265,
+        -67.718
+      ],
+      "target_m": -1.5,
+      "previous_m": -1.471,
+      "final_m": -1.358,
+      "used": true
+    },
+    "west_lawn": {
+      "xy": [
+        -85.045,
+        -10.881
+      ],
+      "target_m": -1.0,
+      "previous_m": -1.788,
+      "final_m": -1.333,
+      "used": true
+    },
+    "quad_w": {
+      "xy": [
+        -19.773,
+        -51.247
+      ],
+      "target_m": -2.5,
+      "previous_m": -0.662,
+      "final_m": -1.629,
+      "used": false
+    },
+    "quad_e": {
+      "xy": [
+        29.458,
+        -50.653
+      ],
+      "target_m": -2.5,
+      "previous_m": -0.099,
+      "final_m": -2.165,
+      "used": false
+    },
+    "quad_mid": {
+      "xy": [
+        9.412,
+        -54.157
+      ],
+      "target_m": -2.5,
+      "previous_m": -0.064,
+      "final_m": -2.37,
+      "used": false
+    },
+    "hall_n": {
+      "xy": [
+        -29.791,
+        -89.584
+      ],
+      "target_m": -4.0,
+      "previous_m": -0.826,
+      "final_m": -2.927,
+      "used": false
+    },
+    "south": {
+      "xy": [
+        18.329,
+        -121.608
+      ],
+      "target_m": -5.5,
+      "previous_m": -0.739,
+      "final_m": -5.49,
+      "used": false
+    },
+    "avenue_w": {
+      "xy": [
+        -56.594,
+        -175.056
+      ],
+      "target_m": -6.5,
+      "previous_m": -1.506,
+      "final_m": -6.472,
+      "used": false
+    },
+    "avenue_s": {
+      "xy": [
+        -47.336,
+        -242.154
+      ],
+      "target_m": -7.5,
+      "previous_m": -2.981,
+      "final_m": -7.219,
+      "used": false
+    },
+    "boulevard": {
+      "xy": [
+        -42.775,
+        -281.252
+      ],
+      "target_m": -7.5,
+      "previous_m": -3.885,
+      "final_m": -7.875,
+      "used": false
+    }
+  }
+}

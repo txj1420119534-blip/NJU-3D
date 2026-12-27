@@ -1,0 +1,129 @@
+{
+  "path_sha256": "f935518f0b70a9eb823c93750bd3f8994ee61dd84b6abedb9e819ddd1753f0da",
+  "frames": 912,
+  "meshes": {
+    "gulou_veg_grove4_camphor": {
+      "users": 59,
+      "triangles": 49688,
+      "min_m2": 1.591086038388312e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove4_cedar": {
+      "users": 50,
+      "triangles": 42808,
+      "min_m2": 1.59108003572328e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove4_fallen": {
+      "users": 1,
+      "triangles": 116070,
+      "min_m2": 4.69521401100792e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove4_ginkgo": {
+      "users": 45,
+      "triangles": 71288,
+      "min_m2": 1.5910818547126837e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove4_hedge_box": {
+      "users": 53,
+      "triangles": 12232,
+      "min_m2": 3.161247377647669e-06,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove4_hedge_gold": {
+      "users": 23,
+      "triangles": 12232,
+      "min_m2": 3.161258064210415e-06,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove4_hedge_wine": {
+      "users": 5,
+      "triangles": 12232,
+      "min_m2": 3.1612589737051167e-06,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove4_maple": {
+      "users": 48,
+      "triangles": 92888,
+      "min_m2": 1.591076397744473e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove4_plane": {
+      "users": 50,
+      "triangles": 92888,
+      "min_m2": 1.591060936334543e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove4_privet": {
+      "users": 39,
+      "triangles": 49688,
+      "min_m2": 1.5910931324469857e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove4_turf": {
+      "users": 1,
+      "triangles": 191652,
+      "min_m2": 5.4150204960023984e-05,
+      "uv": [
+        "UV0"
+      ]
+    }
+  },
+  "objects": 374,
+  "clearance": {
+    "static_nearest": {
+      "name": "gulou_veg_grove4_turf",
+      "frame": 577
+    },
+    "static_m": 1.5632688999176025,
+    "wind_lower_m": 1.4919139841985702
+  },
+  "grass": {
+    "1": {
+      "root_m": 0.0,
+      "tip_m": 0.014578449539840221
+    },
+    "24": {
+      "root_m": 0.0,
+      "tip_m": 0.02122086100280285
+    },
+    "127": {
+      "root_m": 0.0,
+      "tip_m": 0.012725765816867352
+    },
+    "382": {
+      "root_m": 0.0,
+      "tip_m": 0.009653717279434204
+    },
+    "896": {
+      "root_m": 0.0,
+      "tip_m": 0.011748801916837692
+    },
+    "912": {
+      "root_m": 0.0,
+      "tip_m": 0.01934056542813778
+    }
+  }
+}

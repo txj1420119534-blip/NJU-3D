@@ -1,0 +1,153 @@
+{
+  "surface": {
+    "paved_faces": 1526,
+    "packed": [
+      "concrete_pavement_diff_2k.jpg",
+      "concrete_pavement_nor_gl_2k.jpg",
+      "concrete_pavement_rough_2k.jpg",
+      "concrete_wall_006_diff_2k.jpg",
+      "concrete_wall_006_nor_gl_2k.jpg",
+      "concrete_wall_006_rough_2k.jpg",
+      "kloppenheim_06_puresky_2k.hdr"
+    ]
+  },
+  "rig": {
+    "fixtures": [
+      [
+        -2.175,
+        -2.105,
+        7.029
+      ],
+      [
+        -0.725,
+        -2.105,
+        7.029
+      ],
+      [
+        0.725,
+        -2.105,
+        7.029
+      ],
+      [
+        2.175,
+        -2.105,
+        7.029
+      ],
+      [
+        -2.7,
+        0.01,
+        5.9325
+      ],
+      [
+        0,
+        0.01,
+        5.9325
+      ],
+      [
+        2.7,
+        0.01,
+        5.9325
+      ],
+      [
+        -7.45,
+        0.01,
+        4.2405
+      ],
+      [
+        7.45,
+        0.01,
+        4.2405
+      ]
+    ],
+    "uncertainty": "4 top, 3 soffit, one per side assumed symmetric"
+  },
+  "horizon": 232,
+  "landscape": {
+    "avenue": [
+      {
+        "tree": 371,
+        "horizontal": 1.46,
+        "vertical": 1.28
+      },
+      {
+        "tree": 849,
+        "horizontal": 1.51,
+        "vertical": 1.22
+      },
+      {
+        "tree": 850,
+        "horizontal": 1.46,
+        "vertical": 1.31
+      },
+      {
+        "tree": 851,
+        "horizontal": 1.62,
+        "vertical": 1.36
+      },
+      {
+        "tree": 852,
+        "horizontal": 1.46,
+        "vertical": 1.39
+      },
+      {
+        "tree": 854,
+        "horizontal": 1.47,
+        "vertical": 1.27
+      },
+      {
+        "tree": 855,
+        "horizontal": 1.38,
+        "vertical": 1.2
+      }
+    ],
+    "crowns": {
+      "camphor": {
+        "instances": 59,
+        "leaves": 10800,
+        "triangles": 49688
+      },
+      "plane": {
+        "instances": 50,
+        "leaves": 10800,
+        "triangles": 92888
+      },
+      "cedar": {
+        "instances": 50,
+        "leaves": 16560,
+        "triangles": 42808
+      },
+      "maple": {
+        "instances": 48,
+        "leaves": 10800,
+        "triangles": 92888
+      },
+      "privet": {
+        "instances": 39,
+        "leaves": 10800,
+        "triangles": 49688
+      },
+      "ginkgo": {
+        "instances": 45,
+        "leaves": 10800,
+        "triangles": 71288
+      }
+    },
+    "hedges": {
+      "replaced": 53,
+      "by_type": {
+        "box": 53,
+        "gold": 23,
+        "wine": 5
+      }
+    },
+    "turf": {
+      "blades": 63884,
+      "triangles": 191652,
+      "gust_keys": 2
+    },
+    "drifts": {
+      "leaves": 11607,
+      "triangles": 116070
+    }
+  }
+}

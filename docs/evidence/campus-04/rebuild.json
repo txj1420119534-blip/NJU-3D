@@ -1,0 +1,204 @@
+{
+  "base_commit": "1dc99b1c10a26e95bb495e79e0cc35d908ee6ad4",
+  "scope": "Same Cloud instance, independent empty output folder, using the archived 03 source libraries and checksum-verified corrected sill. Not a clean OS boot.",
+  "initial_error": "build.sh omitted maps argument to assemble.py. Fixed in 09bfc35. Restarted complete build from 03 in new folder.",
+  "original_build_script": "09bfc35",
+  "stages": [
+    {
+      "stage": "maps",
+      "seconds": 6.969,
+      "peak_KiB": 50536,
+      "bytes_added": 24709681,
+      "status": 0
+    },
+    {
+      "stage": "survey",
+      "seconds": 23.878,
+      "peak_KiB": 132228,
+      "bytes_added": 2399189,
+      "status": 0
+    },
+    {
+      "stage": "base-path",
+      "seconds": 3.215,
+      "peak_KiB": 80160,
+      "bytes_added": 203814,
+      "status": 0
+    },
+    {
+      "stage": "profile",
+      "seconds": 5.151,
+      "peak_KiB": 78576,
+      "bytes_added": 244238,
+      "status": 0
+    },
+    {
+      "stage": "north",
+      "seconds": 79.902,
+      "peak_KiB": 1358604,
+      "bytes_added": 146103107,
+      "status": 0
+    },
+    {
+      "stage": "hall",
+      "seconds": 55.29,
+      "peak_KiB": 1397076,
+      "bytes_added": 146446095,
+      "status": 0
+    },
+    {
+      "stage": "sign",
+      "seconds": 63.985,
+      "peak_KiB": 1419312,
+      "bytes_added": 146440025,
+      "status": 0
+    },
+    {
+      "stage": "base",
+      "seconds": 158.601,
+      "peak_KiB": 2239528,
+      "bytes_added": 27323621,
+      "status": 0
+    },
+    {
+      "stage": "shot",
+      "seconds": 8.289,
+      "peak_KiB": 73828,
+      "bytes_added": 0,
+      "status": 0
+    },
+    {
+      "stage": "assembly",
+      "seconds": 146.05,
+      "peak_KiB": 2442060,
+      "bytes_added": 287558756,
+      "status": 0
+    },
+    {
+      "stage": "planting",
+      "seconds": 32.808,
+      "peak_KiB": 1764680,
+      "bytes_added": 0,
+      "status": 0
+    },
+    {
+      "stage": "match",
+      "seconds": 7.711,
+      "peak_KiB": 58372,
+      "bytes_added": 2612,
+      "status": 0
+    },
+    {
+      "stage": "course",
+      "seconds": 4.929,
+      "peak_KiB": 64564,
+      "bytes_added": 0,
+      "status": 0
+    }
+  ],
+  "elapsed_stage_seconds": 596.778,
+  "peak_process_KiB": 2442060,
+  "outputs_byte_identical": {
+    "metric.json": "b3267a5b9d7816a511391c46c78967a9e30d456f5cf413b3df73e84cff587ad3",
+    "survey.json": "e26fa9288c31d197788ce93d435ac139ce08690c349908a315ee6cd69a42e446",
+    "look.json": "94386243b3d6e93baefbf7febf9bea9f559bf0011102ef8168d0dd16f4a110dc",
+    "campus.json": "f99b606c8f1c736734262c2e95c500c0ea3de100883adcef7b213a3ca0fd9d75",
+    "fit.json": "6e559ebf4b439cd5e2468fcb177b1e0e79543b35a3bc4ff82fe699f4f6eb4d57",
+    "gate.json": "5e740f9edc94e991f5c0ce34923684d73963f2671b8b7292b44fcdf4398f8e83",
+    "grove.json": "419d23c3178c5da9b52dd6166ae863826a4cfd873ddeb190d54a0c3847d584b6",
+    "shot.json": "35bf45cc6f2b1fc1df3bae283ec667a764c2a86140071b533dd25fc66bf306bd",
+    "poses.txt": "f935518f0b70a9eb823c93750bd3f8994ee61dd84b6abedb9e819ddd1753f0da",
+    "vegetation.json": "54c97893c95d4eb7b37719d0bb2cd2ec35369a8eb5a7dad25a721b584a2ff792",
+    "terrain.png": "1b4b0211f0f1ebbeadeacca465d26c96dac2bb0984c375d4e2f3308b31865342",
+    "route.png": "bf1c34a10aefafef14cc6f8e9d265a654576b2755845ada787a8cdf2653ffe3b",
+    "course.png": "8a4b221b3459acdcb325aa1b84a69dd24cc579864479fee5df2066be950c3245",
+    "atlas.html": "42812e803aafd2c8d655c1b1c721f183318a4563bd9c54b926fc41e5bbec57b5",
+    "Gulou.html": "4b209ef8f38786782a0d3c4b4ce0d941df536b9c2ba21283586819b8fbc05fab",
+    "gulou.geojson": "d3df9dfcfc6c7a317d8b3c19c3838b71dc207d94a3e9018067e0827ce90c6d73",
+    "maps.json": "77fd6dadacd0214c91ab7729ba0ecd7fba91e23c07d15c7353ac1c55460c1a05",
+    "Embree geometry": "0e106ca505409f55333a6fdc256e4d76f9ed79b0aafc38add46a217695a186b0",
+    "Motion atlas": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95"
+  },
+  "scope_note": "The .blend files themselves are not expected to have identical hashes. Byte counts from tools/measure.py are work-directory changes during concurrent work, not per-process storage.",
+  "checked": {
+    "edition": "campus-04",
+    "frames": 912,
+    "keys": 6384,
+    "images_verified": 7,
+    "linked": 11,
+    "base_triangles": 9544802,
+    "objects": 1190,
+    "path_m": 393.717583203162,
+    "peak_mps": 31.909589930422857,
+    "z_peak_m": 39.23809990658162,
+    "vertical_rays": {
+      "gate": {
+        "range_m": [
+          1.829,
+          3.9942
+        ],
+        "minimum_frame": 15,
+        "hits": 137,
+        "object_at_minimum": "gulou_gate_hankou_03"
+      },
+      "lawn": {
+        "range_m": [
+          1.582,
+          4.3252
+        ],
+        "minimum_frame": 590,
+        "hits": 166,
+        "object_at_minimum": "gulou_terrain_site_02"
+      },
+      "steps": {
+        "range_m": [
+          1.3586,
+          1.9345
+        ],
+        "minimum_frame": 661,
+        "hits": 56,
+        "object_at_minimum": "gulou_bld_north_portal_04"
+      },
+      "inside": {
+        "range_m": [
+          1.4502,
+          1.5499
+        ],
+        "minimum_frame": 912,
+        "hits": 232,
+        "object_at_minimum": "gulou_bld_north_lobby_floor_joint"
+      }
+    }
+  },
+  "matched_proof_jpg": {
+    "1": "b904498a5b3ae067d90b2cbcdd0b553a32f9a6164fc1a6a4ef2e2bc3e6eaf07f",
+    "49": "0d1427b5214e8c426b860c350e24cedfa825805fa452c44744f6c8344c31827a",
+    "97": "e23f93ffc902de560063c6287264ad369bcc96937f8fe7feb8f5aa6d87c02832",
+    "145": "e944b76231b02164350cad7ce867309eee80289efe6ac6cf2e73e7450ea4ee1c",
+    "193": "13f2e6caa6d907a6cbd91719f59297bee4d9aa21318d1be01d836b1234d443ab",
+    "241": "520e3be536f7169f044c9b7ad242032eeea7c3cd6806ec6c51a8cf2648f15c09",
+    "289": "778166ffd0a71f0abb12e4bba8954c8cdffce4c7a9c483b0d0138a86e00ca17d",
+    "337": "4d91d7bee09050d6f7713e0c8e38e44619d4c4a060a38f76f3bfcb3fac3267ab",
+    "385": "e2d97f539ea05e508e2a447446a6424d7d7a5a949cd4ddab82c3a69d68d0b22c",
+    "433": "be8c70865be033e01b9e0365181f5ebed5f3e226f9f13ded08afc3556cb60e71",
+    "481": "6869811088793d4186ab0a76ad862663bb3a317af0f34beea501e0ac42735d9b",
+    "529": "bc92111e80cbe27b92b173c8e76481513af4d5979a9369f43fd1bf6b069bf926",
+    "577": "c9e432db36b0a8d01e0903fab2f46f653361637ab0302a10d7b306110d38d645",
+    "625": "777c36da30ba737b64d480027332c1e38847be7c47b8c3e4ba6d04c5f090c0ec",
+    "673": "883101e0c160dc7da8433c02e3037432a4b07d62872b5f660d138ce24aafadff",
+    "721": "970ae351b4f049dc850973d41ba9a47f998979ee9af9d51fd7ded18b7cd67ce9",
+    "769": "f74149890545eacc8dbffc2554c8247d03242fb336edddc106d3b5b071d2d2d4",
+    "817": "335b637aec2be6b621153c486a050111e858c1cd1de9212adeaae9405a072390",
+    "865": "d2e734ac7dc71a2d650b3196d5a96208ae2fdeaac488b0debc4d3ee8458cf870"
+  },
+  "proof_size": [
+    576,
+    324
+  ],
+  "wind_times_checked": [
+    0,
+    0.5,
+    1
+  ],
+  "sampled_clearance_m": 0.604
+}
