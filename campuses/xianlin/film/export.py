@@ -163,6 +163,36 @@ def write(mesh, mats, out):
     return nt
 
 
+def area_lights(scene):
+    """Linked day and evening banks in world coordinates, including hidden twilight."""
+    lamps = []
+    active_dusk = scene.get('xl_library_dusk')
+    for root in scene.objects:
+        col = root.instance_collection
+        if not col or root.instance_type!='COLLECTION':
+            continue
+        for obj in col.all_objects:
+            if obj.type!='LIGHT' or obj.data.type!='AREA':
+                continue
+            # A hidden collection may retain an unevaluated identity
+            # matrix_world. All area lamps here are authored on unparented
+            # objects. The local transform is valid even when hidden.
+            if obj.parent or root.parent:
+                raise ValueError('Expected unparented light bank and luminaire')
+            m = root.matrix_basis @ obj.matrix_basis
+            lamp = obj.data
+            night = root.name==active_dusk
+            size = [lamp.size,lamp.size_y if lamp.shape=='RECTANGLE' else lamp.size]
+            x,y = [m.col[i].xyz*(.5*size[i]) for i in range(2)]
+            row = [*m.translation,*x,*y,*lamp.color,lamp.energy,float(night)]
+            if not np.isfinite(row).all() or min(size)<=0:
+                raise ValueError('Invalid area lamp: '+obj.name)
+            lamps.append((obj.name, row))
+    if sum(row[2]==0 for _,row in lamps)>2:
+        raise ValueError('Unexpected lamps at ground level')
+    return lamps
+
+
 def export(folder):
     if sys.byteorder!='little':
         raise RuntimeError('Use the little-endian cache writer')
@@ -187,10 +217,11 @@ def export(folder):
             actors[actor] = i
             continue
         refs.append((i,inst.matrix_world.copy()))
+    lights = area_lights(scene)
     target = folder/'stage.xl'
     print('Mesh prototypes and static references',len(pool),len(refs),flush=True)
     with target.open('xb') as out:
-        out.write(struct.pack('<8sII',b'XLstage1',len(pool),len(refs)))
+        out.write(struct.pack('<8sII',b'XLstage2',len(pool),len(refs)))
         counts = [write(m,mats,out) for m in pool]
         indices = np.asarray([i for i,_ in refs],dtype='<u4')
         transform = np.float32([np.asarray(a)[:3] for _,a in refs])
@@ -202,7 +233,10 @@ def export(folder):
         records = [appearance(m) for m in mats]
         for row,_ in records:
             out.write(struct.pack('<8fii',*row))
-    data = dict(unique_triangles=sum(counts),expanded=sum(counts[i] for i,_ in refs),
+        out.write(struct.pack('<I',len(lights)))
+        for _, values in lights:
+            out.write(struct.pack('<14f',*values))
+    data = dict(area_lights=dict(lights),unique_triangles=sum(counts),expanded=sum(counts[i] for i,_ in refs),
                 prototypes=len(pool),static=len(refs),actors=actors,slots=len(mats),
                 textures=NAMES,materials=[dict(name=n,values=row) for row,n in records],
                 prototype_names=[m.name for m in pool],bytes=target.stat().st_size)
@@ -219,3 +253,4 @@ if __name__=='__main__':
     a.cache.mkdir(parents=True,exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(a.scene.resolve()),load_ui=False,use_scripts=False)
     export(a.cache)
+    bpy.ops.wm.read_factory_settings(use_empty=True)

@@ -2,11 +2,13 @@
 // approximation of the editable Blender scene, not a Cycles frame sequence.
 #pragma once
 #include "light.hpp"
+#include "spray.hpp"
 
 struct Sample {
     V colour;
     float depth;
     float reactive;
+    V normal{};
 };
 inline V perpendicular(V n) {
     return unit(fabsf(n.z)<.82f?V{-n.y,n.x,0.f}:V{n.z,0.f,-n.x});
@@ -41,6 +43,7 @@ struct Surface {
 struct Transport {
     Stage stage;
     Daylight sun;
+    Spray fountain;
     Global cache;
     float footprint=.001f;
     bool details=true;
@@ -87,7 +90,8 @@ struct Transport {
                 out.normal=unit(n+(t*(a.x-127.5f)+b*(a.y-127.5f))*scale);
             }
             if(mat.kind==Meadow||mat.kind==Paver){
-                float stain=.867f+.276f*noise(p.x*.17f,p.y*.23f);
+                float stain=.729f+.494f*noise(p.x*.133f,p.y*.107f);
+                stain*=.807f+.326f*noise(p.x*.73f,p.y*.97f);
                 out.albedo*=stain;
             }
         }
@@ -101,10 +105,11 @@ struct Transport {
                 out.normal=unit(n+V{rx-.5f,0,ry-.5f}*.363f);
             }
             if(p.y<-416.f&&p.y>-437.f&&p.x>50.f&&p.x<91.f){
-                float top=mat.kind==Aggregate?-2.03f:-2.89f;
+                float top=mat.kind==Aggregate||p.z>-2.89f?-2.024f:-2.89f;
                 float drip=noise(p.x*5.9f+p.y*.741f,p.z*.44f);
-                float stain=smooth((drip-.483f)*4.072f+(p.z-top)*3.18f);
-                if(p.z<top)tone*=1.f-.349f*stain;
+                float hair=noise(p.x*18.61f+p.y*5.32f,p.z*.815f);
+                float stain=smooth((drip*.61f+hair*.39f-.364f)*4.26f+(p.z-top)*1.873f);
+                if(p.z<top&&mat.kind!=Aggregate)tone*=1.f-.689f*stain;
             }
             out.albedo*=tone;
         }
@@ -120,8 +125,16 @@ struct Transport {
         }
         if(mat.kind==Bark&&mat.texture<0)out.albedo*=.67f+.69f*noise(u*63.f,v*5.73f);
         if(mat.kind==Polished){
-            float a=noise(4.73f*u,9.52f*v);
-            out.albedo=out.albedo*tile(p,width,n)*(.963f+a*.081f);
+            float cloud=noise(1.2f*u+v*2.118f,2.383f*v);
+            float a=noise(4.73f*u+cloud*.99f,9.52f*v-cloud*.824f);
+            float mist=noise(u*17.3f+cloud*3.71f,v*14.56f-a*2.11f);
+            float light=.925f+.11f*a+.087f*mist;
+            if(abs(n.z)<.82f){
+                float vein=abs(noise(u*2.8f+v*1.73f+cloud*.613f,a*.651f+v*3.1f)-.58f);
+                light*=1.f-.241f*(1.f-smooth(vein*26.f));
+                out.albedo=out.albedo*mix(white,V{.789f,.885f,.85f},1.f-smooth(vein*5.f));
+            }
+            out.albedo=out.albedo*tile(p,width,n)*light;
         }
         if(mat.kind==Brick){
             float z=v/.079f,t=u/.244f+.5f*floorf(z);
@@ -141,7 +154,7 @@ struct Transport {
     V sky(V d,float blur=.0f)const{return sun.sky(stage,d,blur);}
     // Single specular reflection. Resolve glazing in the reflected ray
     // before evaluating the opaque surface hit behind it.
-    V reflection(V source,V d,float blur,float width)const{
+    V reflection(V source,V d,float blur,float width,float *distance=nullptr)const{
         Ray h;
         V p=source;
         float t=0.f,trans=1.f;
@@ -151,10 +164,14 @@ struct Transport {
             p+=d*h.distance();t+=h.distance();
             const Material& m=stage.material(h);
             if(m.kind==Sheet){trans*=.814f;continue;}
+            if(distance)*distance=t;
             V n=h.normal();
             if(dot(n,d)>0)n=-n;
             V albedo=finish(h,m,p,n,width+t*footprint*1.41f).albedo;
-            V value=albedo*(sun.dome*(.718f+.282f*n.z)+white*(m.emission*sun.electric));
+            V fill=sun.dome*(.718f+.282f*n.z);
+            if(t<72.f&&p.z<26.6f&&abs(p.x)<95.f&&p.y>-28.f&&p.y<93.f)
+                fill=cache.indirect(sun,p,n);
+            V value=albedo*(fill+white*(m.emission*sun.electric));
             float lit=max(0.f,dot(n,sun.sun));
             if(lit>.031f&&!stage.occluded(p+n*.0034f,sun.sun,460.f)) value+=sun.solar*albedo*lit;
             if(m.kind==Glaze||m.kind==Pond)value=mix(value,sky(reflect(d,n),.24f),.339f);
@@ -195,15 +212,15 @@ struct Transport {
         }
         // Small-radius hemisphere visibility. Alternate with colour samples
         // accumulated by motion reprojection; no screen-space depth blur.
-        if(details&&!leaf&&len<131.f&&(seq&3u)!=3u){
+        if(details&&!leaf&&len<99.f&&(seq&3u)==0u){
             float u=rand01(seq+9184),r=sqrtf(u),phi=tau*rand01(seq+541287);
             V tangent=perpendicular(geometric);
             V ray=geometric*sqrtf(1.f-u)+tangent*(r*cosf(phi))+cross(geometric,tangent)*(r*sinf(phi));
-            if(stage.occluded(p+geometric*.003f,ray,1.42f))ambient*=.563f;
+            if(stage.occluded(p+geometric*.003f,ray,1.61f))ambient*=.776f;
         }
         V result=alb*(ambient+direct);
         if(mat.emission>0.f){
-            result+=alb*(mat.emission*sun.electric);
+            result+=alb*(mat.emission*sun.electric*(sun.lens.indoor()?1.26f:1.f));
         }
         if(leaf)return result;
         V reflected=reflect(d,n);
@@ -221,7 +238,9 @@ struct Transport {
             V fresnel=mix(white,alb,metal);
             V extra=shape*strength+direct*highlight(n,d,rough)*(.08f+.66f*metal);
             result=result*(1.f-metal*.395f)+fresnel*extra;
-            if(mat.kind==Gold)result+=alb*V{.351f,.275f,.113f};
+            if(mat.kind==Gold){
+                result=result*V{.902f,.775f,.67f}+alb*V{.237f,.135f,.069f};
+            }
             return result;
         }
         if(mat.kind==Polished&&len<68.f){
@@ -236,6 +255,16 @@ struct Transport {
         return result;
     }
     Sample primary(V eye,V d,u32 seed)const{
+        Sample s=surfaces(eye,d,seed);
+        if(fountain.active){
+            float opacity=0.f;
+            s.colour=fountain.integrate(eye,d,s.depth,s.colour,opacity,rand01(seed+751u));
+            s.reactive=max(s.reactive,min(.781f,opacity*2.26f));
+            s.normal*=1.f-opacity;
+        }
+        return s;
+    }
+    Sample surfaces(V eye,V d,u32 seed)const{
         Ray h;
         V accumulated{},uptake=white,p=eye;
         float t=0,depth=infinity,reactive=0;
@@ -257,11 +286,16 @@ struct Transport {
             if(h.proto->motion)reactive=max(reactive,.231f);
             if(h.instance>=stage.refs.size())reactive=.858f;
             if(m.kind==Pond&&ng.z>.4f){
-                V normal=wave(p,t,p.z<-1.214f);
+                V normal=wave(p,t,p.x<46.f||p.z<-2.062f);
+                if(fountain.active)normal=fountain.disturb(p,normal,sun.lens.time);
                 float v=sat(-dot(d,normal));
                 V r=reflect(d,normal);
                 r.z=max(.014f,r.z);
-                V image=reflection(p+V{0,0,.004f},unit(r),.029f,t*footprint);
+                float limit=infinity,opacity=0;
+                V origin=p+V{0,0,.004f};
+                V image=reflection(origin,unit(r),.029f,t*footprint,&limit);
+                if(fountain.active)
+                    image=fountain.integrate(origin,unit(r),limit,image,opacity,rand01(seed+10913u));
                 float fresnel=.104f+.863f*power5(1-v);
                 float spec=sq(max(0.f,dot(r,sun.sun)));
                 V back=V{.014f,.053f,.051f}*(.636f+.493f*noise(.083f*p.x,.049f*p.y));
@@ -288,7 +322,11 @@ struct Transport {
                 continue;
             }
             V c=evaluate(h,m,p,d,n,ng,t,key,seed);
-            return {accumulated+uptake*sun.mist(c,p,d,t),depth,reactive};
+            V weight=ng;
+            if(m.kind==Leaf)weight*=.35f;
+            else if(panes)weight*=.128f;
+            else if(m.emission>0.f)weight={};
+            return {accumulated+uptake*sun.mist(c,p,d,t),depth,reactive,weight};
         }
         return {accumulated,depth,reactive};
     }

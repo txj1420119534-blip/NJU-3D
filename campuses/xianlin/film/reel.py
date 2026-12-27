@@ -13,6 +13,7 @@ PRESETS = {
     'day': (0.,144.,48.,.31),
     'gold': (1.,243.,19.2,.37),
     'dusk': (2.,250.,6.2,.67),
+    'blue': (3.,262.,4.4,.87),
 }
 
 
@@ -43,9 +44,10 @@ def encode(frame,index):
         raise ValueError('Invalid shot index')
     flags |= 65536 if frame.get('indoor') else 0
     flags |= 131072 if frame.get('actors') else 0
+    flags |= 262144 if frame.get('fountain') else 0
     row=[*eye,*d,*r,*v,frame['lens']/36.,x,y,frame.get('ev',ev),frame.get('t',index/24.),
          frame.get('day',sky),az,el,frame.get('haze',1.),frame.get('focus',20.),frame.get('aperture',0.)]
-    if not np.isfinite(row).all() or not .0<row[12]<60. or not 0<=row[17]<=2:
+    if not np.isfinite(row).all() or not .0<row[12]<60. or not 0<=row[17]<=3:
         raise ValueError(f'Invalid view {index}')
     return struct.pack('<23fI',*row,flags)
 

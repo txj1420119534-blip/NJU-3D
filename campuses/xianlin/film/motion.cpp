@@ -3,8 +3,8 @@
 
 int main(int argc,char** argv){
     try{
-        if(argc!=13){
-            fprintf(stderr,"Usage: motion STAGE MAPS LOOK GI REEL W H BEGIN END STRIDE SPP TEMPORAL\n");
+        if(argc!=13&&argc!=14){
+            fprintf(stderr,"Usage: motion STAGE MAPS LOOK GI REEL W H BEGIN END STRIDE SPP TEMPORAL [PLUME]\n");
             return 2;
         }
         Reel r;r.load(argv[5]);
@@ -18,6 +18,7 @@ int main(int argc,char** argv){
         output.setup(argv[3],w,h);
         Transport transport;
         transport.stage.load(argv[1],argv[2]);
+        if(argc==14)transport.fountain.load(argv[13]);
         std::string gi=argv[4];
         if(gi!="-")transport.cache.prepare(transport.stage,gi);
         double begin=omp_get_wtime();

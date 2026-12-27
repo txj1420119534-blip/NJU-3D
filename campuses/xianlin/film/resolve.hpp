@@ -2,6 +2,7 @@
 // with the previous camera's depth. Do not blend across edits or hide cuts.
 #pragma once
 #include "surface.hpp"
+#include "lens.hpp"
 
 struct Display {
     int size;
@@ -37,6 +38,7 @@ inline float radical(int k,int base){
 struct History {V colour;float depth,confidence;};
 struct Result {
     Display look;
+    Glare glare;
     vector<Sample> raw;
     vector<History> prev,current;
     vector<u8> rgb;
@@ -48,6 +50,7 @@ struct Result {
         if(w<24||h<24||w>8192||h>8192)throw std::runtime_error("Unexpected image size");
         raw.resize(w*h);current.resize(w*h);prev.resize(w*h);rgb.resize(w*h*3);
         look.load(path);
+        glare.setup(w,h);
     }
     History resolve(int x,int y,const Frame& f,V d,float jitterX,float jitterY)const{
         int idx=y*w+x;
@@ -92,9 +95,53 @@ struct Result {
         out.confidence=min(15.f,1.f+confidence);
         return out;
     }
+    // Contact light from neighbouring visible geometry. All offsets are
+    // unprojected in metres. A nearby parallel wall has no self-occlusion
+    // even at grazing angles. Use a rotating 18-tap spiral and a conservative
+    // radial cap so a far object cannot cast a screen-space contact shadow.
+    float contact(const Frame& f,int x,int y,int frame)const{
+        const auto &s=raw[y*w+x];
+        float z=s.depth;
+        if(z>1060.f||dot(s.normal,s.normal)<.001f)return 1.f;
+        float scale=1.f/(w*f.focal);
+        float u=(x+.5f-w*.5f+f.shiftX*w)*scale;
+        float v=(h*.5f-y-.5f+f.shiftY*w)*scale;
+        V view=f.front+f.right*u+f.up*v;
+        float centre=z/std::sqrt(dot(view,view));
+        float pixel=scale*centre;
+        float r0=min(max(.373f,centre*.097f),2.1f+centre*.012f);
+        float radius=min(51.f,r0/pixel);
+        if(radius<1.4f)return 1.f;
+        float offset=fract(.754877666f*x+.56984029f*y+.156394f*(frame&7));
+        float a=tau*offset;
+        float dx=cosf(a),dy=sinf(a);
+        float sum=0;
+        const int count=18;
+        float bias=.023f;
+        for(int k=0;k<count;k++){
+            float dist=1.2f+sq((k+.55f)/count)*radius;
+            int ii=std::lrintf(dx*dist),jj=std::lrintf(dy*dist);
+            float tx=-.737368878f*dx-.67549029f*dy;
+            dy=.67549029f*dx-.737368878f*dy;
+            dx=tx;
+            int ix=x+ii,iy=y-jj;
+            if(ix<0||ix>=w||iy<0||iy>=h)continue;
+            float depth=raw[iy*w+ix].depth;
+            if(abs(depth-z)>r0)continue;
+            float du=ii*scale,dv=jj*scale;
+            float after=depth/std::sqrt(1.f+sq(u+du)+sq(v+dv));
+            V diff=view*(after-centre)+(f.right*du+f.up*dv)*after;
+            float r=std::sqrt(max(.00001f,dot(diff,diff)));
+            float amount=max(.0f,dot(s.normal,diff)/r-bias-.14f*pixel/r);
+            sum+=amount*sq(sat(1.f-r/r0));
+        }
+        return 1.f-min(.416f,sum*(1.84f/count));
+    }
     bool render(Transport& transport,const Frame& f,int index,int spp,bool temporal){
         bool accumulate=temporal&&valid&&back.cut()==f.cut();
         float pixel=1.f/w;
+        float threshold=mix(.743f,.184f,smooth(f.day-1.7f));
+        float flare=.061f+.042f*sat(f.day-1.f)+.057f*sat(f.day-2.f);
         float jitterX=0.f,jitterY=0.f;
         if(temporal){
             int k=index%32+1;
@@ -102,12 +149,13 @@ struct Result {
         }
         transport.footprint=pixel/f.focal;
         transport.sun.set(f);
+        transport.fountain.animate(f.show(),f.time);
         transport.stage.wind=.5f+.274f*sinf(1.36f*f.time)+.116f*sinf(2.07f*f.time+.345f)+.1f*sin(.476f*f.time);
         int workers=omp_get_max_threads();
         #pragma omp parallel for schedule(dynamic,2) num_threads(workers)
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){
             int i=y*w+x;
-            V total{};
+            V total{},nearest{};
             float depth=infinity,reactive=0,weight=0;
             for(int pass=0;pass<spp;++pass){
                 float u=x+.5f-w*.5f,v=y+.5f-h*.5f;
@@ -125,6 +173,7 @@ struct Result {
                     eye+=offset;
                 }
                 auto s=transport.primary(eye,d,seed);
+                if(s.depth<depth)nearest=s.normal;
                 depth=min(depth,s.depth);reactive=max(reactive,s.reactive);
                 // Cap only isolated hot samples. Resolve linear radiance
                 // for native multisampling, display values for history.
@@ -133,8 +182,15 @@ struct Result {
             }
             float radius=(sq(x+.5f-w*.5f)+sq(y+.5f-h*.5f))*pixel*pixel;
             float vignette=1.f-.205f*radius;
-            V display=look.apply(total*(transport.sun.ev*vignette/weight));
-            raw[i]={display,depth,reactive};
+            V display=total*(transport.sun.ev*vignette/weight);
+            raw[i]={display,depth,reactive,nearest};
+        }
+        glare.build(raw,w,h,threshold);
+        #pragma omp parallel for schedule(static)
+        for(int y=0;y<h;++y)for(int x=0;x<w;++x){
+            auto &s=raw[y*w+x];
+            s.colour=look.apply(glare.add(s.colour,x,y,flare,threshold));
+            s.colour*=contact(f,x,y,temporal?index:0);
         }
         #pragma omp parallel for schedule(static)
         for(int y=0;y<h;++y)for(int x=0;x<w;++x){

@@ -117,6 +117,11 @@ struct Material {
     Kind kind;
     int texture;
 };
+struct Luminaire {
+    V p,x,y,tint;
+    float watts,night;
+};
+static_assert(sizeof(Luminaire)==14*sizeof(float));
 struct UV {float u,v;};
 struct Texel {u8 r,g,b,x,y,z,rough,pad;};
 struct Triangle {u32 a,b,c;};
@@ -204,6 +209,7 @@ struct Stage {
     vector<Instance> refs,mobile;
     vector<RTCGeometry> moving;
     vector<Material> palette;
+    vector<Luminaire> lights;
     vector<Mipmap> textures;
     Panorama skies[3];
     float wind=.5f;
@@ -259,7 +265,7 @@ struct Stage {
         std::string cfg="threads="+std::to_string(omp_get_max_threads());
         dev=rtcNewDevice(cfg.c_str());
         if(!dev)throw std::runtime_error("Embree device unavailable");
-        Reader in(path,"XLstage1");
+        Reader in(path,"XLstage2");
         pool.resize(in.count());refs.resize(in.count());
         for(auto &m:pool)geometry(in,m);
         vector<u32> indices;
@@ -270,6 +276,7 @@ struct Stage {
             place(scene,i,refs[i]);
         }
         in.fill(palette,in.count(8192));
+        in.fill(lights,in.count(16384));
         in.finish();
         for(const auto& m:pool){
             for(u32 v:m.slots)if((v&0x7fffffffu)>=palette.size())throw std::runtime_error("Missing material slot");

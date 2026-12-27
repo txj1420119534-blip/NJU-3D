@@ -3,6 +3,7 @@
 // nearby emissive surfaces. Direct and mirror rays always use live geometry.
 #pragma once
 #include "stage.hpp"
+#include "fixtures.hpp"
 
 struct Frame {
     V eye,front,right,up;
@@ -10,6 +11,7 @@ struct Frame {
     u32 flags;
     u32 cut()const{return flags&65535u;}
     bool indoor()const{return flags&65536u;}
+    bool show()const{return flags&262144u;}
     bool actors()const{return flags&131072u;}
     V direction(float u,float v)const{
         return unit(front*focal+right*(u+shiftX)+up*(v+shiftY));
@@ -37,7 +39,7 @@ struct Reel {
 };
 struct Daylight {
     V sun,solar,air,dome;
-    float gain,depth,disc,electric,sunset,ev;
+    float gain,depth,disc,electric,sunset,ev,twilight;
     int k;float w;
     Frame lens;
     void set(const Frame& frame){
@@ -49,9 +51,14 @@ struct Daylight {
         dome=mix(mix(V{.348f,.402f,.502f},V{.336f,.366f,.416f},a),V{.168f,.181f,.25f},b);
         air=mix(mix(V{.672f,.773f,.847f},V{.692f,.664f,.576f},a),V{.484f,.431f,.436f},b);
         gain=mix(mix(.921f,.837f,a),.254f,b);
-        depth=(3650.f-581.f*a-612.f*b+1.69f*max(0.f,frame.eye.z))/max(.025f,frame.haze);
+        twilight=sat(frame.day-2.f);
+        air=mix(air,V{.096f,.151f,.27f},twilight);
+        dome=mix(dome,V{.021f,.039f,.089f},twilight);
+        solar=mix(solar,V{.043f,.064f,.109f},twilight);
+        gain=mix(gain,.128f,twilight);
+        depth=(3780.f-515.f*a-568.f*b+5.28f*max(0.f,frame.eye.z))/max(.025f,frame.haze);
         disc=mix(.0091f,.0136f,a);
-        electric=.34f+1.32f*b;
+        electric=.55f+1.07f*b+.23f*twilight;
         sunset=b;
         ev=std::exp2(frame.ev+.053f*b);
     }
@@ -59,9 +66,10 @@ struct Daylight {
         if(d.z<.001f)return mix(air,V{.089f,.109f,.115f},smooth(-d.z*4.f));
         V c=s.skies[k].at(d,lens.bearing);
         if(w>.0001f)c=mix(c,s.skies[k+1].at(d,lens.bearing),w);
+        c=c*mix(white,V{.242f,.482f,1.f},twilight);
         float ca=1.f-max(dot(sun,d),0.f)+.5f*blur*blur;
-        float disk=sat((.000022f-ca)*97000.f);
-        V shine=solar*(disk*32.f+.0054f/(.00117f+ca));
+        float disk=sat((.000014f-ca)*181000.f)*(1.f-smooth(1.31f*twilight));
+        V shine=solar*(disk*38.f+.0033f/(.000391f+ca));
         float near=smooth(max(0.f,d.z-.008f)*9.f);
         return mix(air,mix(c*gain,dome,blur)+shine,near);
     }
@@ -70,7 +78,7 @@ struct Daylight {
         // upward paths. Do not wash out details near the camera.
         float f=max(0.f,distance-21.f)/depth;
         f*=(1.f/(1.f+.0012f*max(0.f,p.z)));
-        float t=1.f-std::exp(-f);
+        float t=1.f-std::exp(-f*std::sqrt(max(f,.00001f))*1.46f);
         float glow=power5(max(0.f,dot(d,sun)));
         return mix(c,air+solar*(glow*.254f),t);
     }
@@ -162,27 +170,31 @@ struct Volume {
     }
 };
 struct Global {
-    Volume coarse{96,129,14,{-909,-537,-8},{16,15,8},18};
-    Volume room{72,64,19,{-93,-38,-3.87f},{2.31f,2.31f,1.78f},34};
+    LightField lamps;
+    Volume coarse{96,129,14,{-909,-537,-8},{16,15,8},28};
+    Volume room{76,66,21,{-94,-38,-3.87f},{2.25f,2.25f,1.66f},66};
     void prepare(Stage& stage,const std::string &path,bool force=false){
         if(!force&&std::ifstream(path).good()){
-            Reader input(path,"XLgi0001");
+            Reader input(path,"XLgi0002");
             for(Volume *v:{&coarse,&room}){
                 u32 n=input.count();
                 if(n!=u32(v->w*v->h*v->l))throw std::runtime_error("Stale lighting cache");
                 input.fill(v->data,n);
             }
+            input.fill(lamps.grid,LightField::size);
             input.finish();
             return;
         }
         std::ofstream out(path,std::ios::binary);
         out.exceptions(std::ios::badbit|std::ios::failbit);
-        out.write("XLgi0001",8);
+        out.write("XLgi0002",8);
         for(Volume *v:{&coarse,&room}){
             v->bake(stage,v==&room);
             u32 n=v->data.size();
             out.write((char*)&n,4);out.write((char*)v->data.data(),n*sizeof(Irradiance));
         }
+        lamps.bake(stage);
+        out.write((char*)lamps.grid.data(),LightField::size*sizeof(LightField::Pair));
     }
     V indirect(const Daylight &day,V p,V n)const{
         V fallback=day.dome*mix(.35f,1.f,sat(.56f+.52f*n.z));
@@ -191,14 +203,13 @@ struct Global {
         if(!inner&&!coarse.fetch(p+n*2.82f,n,diffuse,density))return fallback;
         V colour=diffuse*day.dome*V{2.86f,2.5f,2.04f};
         if(inner){
-            // Supplemental library task lights. Keep the pattern of the
-            // continuous linear fixtures on the actual model. The contribution
-            // is an approximation tied to the enclosed-probe ratio.
-            float indoors=smooth((density-.688f)*3.26f);
-            float deck=fract((p.z+.23f)/4.43f);
-            float fixture=.275f+.081f*deck+.097f*max(0.f,n.z);
-            colour+=V{1.f,.916f,.772f}*(indoors*fixture*(.84f+day.sunset*.28f));
-            return mix(fallback,colour,.89f);
+            float indoors=smooth((density-.65f)*3.22f);
+            float deck=fract((p.z+.18f)/4.5f);
+            float bounce=.081f+.032f*deck+.018f*max(0.f,n.z);
+            V fill=V{1.f,.94f,.851f}*(indoors*bounce*(.72f+day.sunset*.33f));
+            float local=1.f-.264f*indoors;
+            V irradiance=lamps.sample(p,n,day.sunset*day.sunset*.81f);
+            return mix(fallback,colour,.917f)*local+fill+irradiance*1.314f;
         }
         return mix(fallback,colour,.718f);
     }
