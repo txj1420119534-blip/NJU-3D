@@ -10,3 +10,9 @@ The organisations in charge of the Copernicus programme by law or by delegation 
 
 This work has no official endorsement from the provider, licensor or Copernicus programme. Subsequent users must retain the attribution and disclaimer, avoid implying endorsement and pass on these obligations when distributing or communicating the data. The relative terrain is an adaptation of the public COP-DEM-GLO-30-F dataset.
 https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf
+
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium
+
+Zanaga, D., Van De Kerchove, R., Daems, D., De Keersmaecker, W., Brockmann, C., Kirches, G., Wevers, J., Cartus, O., Santoro, M., Fritz, S., Lesiv, M., Herold, M., Tsendbazar, N.E., Xu, P., Ramoino, F., Arino, O., 2022. ESA WorldCover 10 m 2021 v200. https://doi.org/10.5281/zenodo.7254221
+https://esa-worldcover.org/en/data-access · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+Changes to the WorldCover class map: 16 km crop, nearest reprojection to UTM zone 50N, local palette, distant terrain colour and vegetation scatter estimates. This layer is separate from the OSM database.
