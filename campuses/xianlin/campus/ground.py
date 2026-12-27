@@ -194,6 +194,50 @@ def lobbies(site):
     return zones
 
 
+# Metres relative to the DX entry, not an altitude above sea level. The
+# summit fit from the 2026 northern obliques is higher than the uncorrected
+# DSM samples. Keep one site control for structure, cameras, road and pads.
+OBSERVATORY = 'w188142630'
+TERRACE = 74.0
+
+
+def summit_profile(site, raw, x, y):
+    """Return volume lost at a sharply crowned hill by coarse DEM filtering.
+
+    Use broad falloff before cutting the actual terrace. This keeps the
+    neighbouring ridges independent and avoids a step around the hillside.
+    """
+    dx, dy = x-37., y-891.
+    d = np.sqrt(.94*dx**2+dy**2)
+    extra = TERRACE-scalar(raw, 47., 889.)
+    return raw + extra*blend((185.-d)/152.)
+
+
+def grade_summit(site, fixed):
+    """Continuous rise from Xuanji Rd to the last flat apron.
+
+    Control distances are measured along the mapped centreline. Slopes are
+    design targets guided by the terrain, not a survey of the carriageway.
+    """
+    from scipy.interpolate import PchipInterpolator
+    from scipy.spatial import cKDTree
+    road, loop = (site.geo[k] for k in ('w609088107','w188142627'))
+    line = sh.LineString([*road.coords,*list(loop.coords)[1:]])
+    a = road.length
+    heights = PchipInterpolator(
+        [-226.,-180.,-129.,-81.,-23.,0.,26.,61.,88.,112.,136.,158.,169.,loop.length],
+        [38.72,41.84,48.24,55.45,61.55,63.88,66.31,69.24,70.85,72.27,73.23,
+         TERRACE-.157,TERRACE,TERRACE])
+    s = np.linspace(a-226.,line.length,1670)
+    q = sh.get_coordinates(sh.line_interpolate_point(line,s))
+    zone = np.s_[786-GRID[1]:1086-GRID[1],-124-GRID[0]:155-GRID[0]]
+    z = fixed[zone]
+    iy,ix = np.indices(z.shape)
+    d,j = cKDTree(q).query(np.stack([ix-124.,iy+786.],axis=-1))
+    free = (z<-999)&(d<=2.38)
+    z[free] = heights(s[j[free]]-a)-PAVED
+
+
 def foundations(site, raw):
     """Merge connected footprints, joined teaching bridges and linked stands."""
     ids = sorted(k for k in site.core if site.kind[k] in {'building', 'stadium', 'pitch', 'track'})
@@ -206,7 +250,7 @@ def foundations(site, raw):
     pairs.extend((ids[i], ids[j]) for i, j in zip(a, b) if i < j)
     reserved = {
         DX: 0., 'w194504452': -4.43, 'w99814435': -1.48, 'r2531860': -1.41,
-        'w99814426': 1.07, 'w188142630': 60.0, 'w187494656': 30.65,
+        'w99814426': 1.07, OBSERVATORY: TERRACE, 'w187494656': 30.65,
         'w99661837': -3.49, 'w609155597': -.12,
         'r8461730': 3.36, 'r2531870': -3.10, 'w187964910': -3.18,
         'r2524611': -1.85, 'r2524612': -1.35}
@@ -323,6 +367,7 @@ def build(site, dest):
     dest.mkdir(parents=True, exist_ok=False)
     z = baseline()
     x, y = extent()
+    z = summit_profile(site, z, x, y)
     levels, pads = foundations(site, z)
     lake = sh.union_all([site.geo[k] for k in site.keys('water')])
     outside = {}
@@ -341,7 +386,7 @@ def build(site, dest):
     # A single platform would bury the rear storey visible in the architect's
     # photos (projects 92/93). Keep the public entrance on the indicated level.
     for key, center, direction, change, setback, width in [
-            ('w188142630', (43.12,892.95), (-.887,.462), 4.13, .28, 18.6),
+            ('w188142630', (43.12,892.95), (-.887,.462), 3.14, .28, 18.6),
             ('w187494656', (-225.1,495.9), (.407,.913), 3.49, 0., 11.3)]:
         a,b = center
         fy,fx = round(b)-GRID[1], round(a)-GRID[0]
@@ -351,6 +396,7 @@ def build(site, dest):
         drop = change*blend((rel-setback)/width)
         sel = np.abs(region-(levels[key]-PAVED))<.003
         region[sel] -= drop[sel]
+    grade_summit(site,fixed)
     river_controls = (shore != 0) & (fixed < -999)
     bank0 = np.where((x > -84) & (y < 70), .90, .64)
     # The two short bridges at Jingwen share a facing pair of approach slabs.

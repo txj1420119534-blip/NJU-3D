@@ -123,6 +123,9 @@ def campus_plan(site):
         if i in STAIR_ASSETS:
             continue
         geom, tags = site.geo[i], site.tags[i]
+        if i=='w448907824':
+            # Final 24.65 m is a raised link, built with the weather station.
+            geom = sh.LineString(list(geom.coords)[:2])
         hw, w = tags.get('highway', 'residential'), width(site, i)
         if hw in ('steps', 'footway', 'cycleway', 'pedestrian', 'path'):
             surface = 'path' if hw not in ('steps', 'path') else 'stone_path'
@@ -225,7 +228,8 @@ def campus_plan(site):
     data['paved'] = unite([data[k] for k in
         ('main','minor','parking_lot','quad','foot','trail','side','bank','field','lakeside')])
     data['canopy_block'] = unite([volumes.buffer(3.4), data['paved'].buffer(.43), water.buffer(.58),
-                                   deck.buffer(1.15), isles, data['cuts'].buffer(1.84)])
+                                   deck.buffer(1.15), isles, site.geo['w448907824'].buffer(3.826),
+                                   data['cuts'].buffer(1.84)])
     available = core.union(data['wood_scope']).difference(reserved)
     data['understory'] = clean(available)
     data['woodland'] = clean(data['wood_scope'].difference(reserved))

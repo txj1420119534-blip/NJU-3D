@@ -59,7 +59,7 @@ def geodesic(m, centre, radius, cut, freq, relief=False):
                     path.append(u+(v-u)*(cut-u[2])/(v[2]-u[2]))
             if len(path)<3:
                 return
-            values = ['stone_adafaf','stone_a2a5a5','stone_adafaf','stone_a8abab','stone_989c9e'] if not relief else ['post','ice','alum']
+            values = ['paint_afbbbd','paint_a3afb0','alum','paint_acb9b9','paint_9facaf'] if not relief else ['post','ice','alum']
             tone = rng.choice(values)
             if not relief:
                 m.poly(tone,path)
@@ -84,7 +84,7 @@ def optical(m, x, y, z):
     dome = Mesh((x,y,13.1),z)
     def sph(t, h, r):
         return (r*sin(t),r*cos(t)*cos(h),r*cos(t)*sin(h))
-    r = 3.44
+    r = 3.33
     for lo,hi,R,mat in [(0.,.52,r,'ivory'),(.52,1.95,r+.156,'post'),(1.95,pi,r,'ivory')]:
         t0 = np.linspace(-pi/2,pi/2,49)
         h0 = np.linspace(lo,hi,25)
@@ -108,85 +108,175 @@ def optical(m, x, y, z):
     m.merge(dome)
 
 
+def panel_dome(m, centre, r, cut, bays, shutter=False):
+    """Pale segmented metal covers in the latest views. One service panel
+    is modelled on the north-east cover. Do not confuse the south slit
+    enclosure or the older faceted covers with these."""
+    x,y,z = centre
+    a = np.arcsin((cut-z)/r)
+    phi = np.linspace(a,pi/2,25)
+    def vertex(t,h,off=0.):
+        radius = (r+off)*cos(h)
+        return x+radius*cos(t),y+radius*sin(t),z+(r+off)*sin(h)
+    for i in range(bays):
+        t0,t1 = i*tau/bays,(i+1)*tau/bays
+        colour = ('paint_f4f4ec','paint_e9eae7','paint_ebefed','paint_f4f4ec')[i%4]
+        for j,(p,q) in enumerate(zip(phi,phi[1:])):
+            m.poly(colour,[vertex(t0,p),vertex(t1,p),vertex(t1,q)]+
+                   ([vertex(t0,q)] if j<23 else []),smooth=True)
+            if j<23:
+                m.tube('alum',vertex(t0,p,.008),vertex(t0,q,.008),.014,n=5,caps=False)
+            if j in (0,5,14):
+                m.tube('alum',vertex(t0,p,.014),vertex(t1,p,.014),.024,n=6,caps=False)
+    m.tube('post',(x,y,z+r-.015),(x,y,z+r+.022),.183,n=24)
+    if shutter:
+        p,q = 1.071,1.59
+        for t in (p,q):
+            for t0,t1 in zip(phi[:17],phi[1:18]):
+                m.bar('alum',vertex(t,t0,.054),vertex(t,t1,.054),.094,.09)
+        for j in (1,5,15):
+            m.bar('steel',vertex(p,phi[j],.054),vertex(q,phi[j],.054),.069,.092)
+
+
+def receiving_dish(m):
+    base = Mesh((42.43,910.92,156.),8.29)
+    base.tube('steel',(0.,0.,0.),(0.,0.,2.01),.107,n=12)
+    for sign in (-1.,1.):
+        base.bar('alum',(0.,0.,1.29),(sign*.61,.23,.167),.126)
+    # A small offset feed and its three struts on the north gallery.
+    axis = vector([0.,-.651,.773])
+    origin = np.array([0.,0.,1.926])
+    def pt(t,r):
+        return origin+[r*cos(t),r*axis[2]*sin(t),-r*axis[1]*sin(t)]+axis*(.387*r*r)
+    for i in range(32):
+        a,b = i*tau/32,(i+1)*tau/32
+        base.poly('ivory',[pt(a,0.),pt(a,.21),pt(b,.21)],smooth=True)
+        for j in range(1,5):
+            u,v = .21*j,.21*(j+1)
+            base.poly('ivory',[pt(a,u),pt(a,v),pt(b,v),pt(b,u)],smooth=True)
+        base.tube('alum',pt(a,1.05),pt(b,1.05),.027,n=5)
+    for t in (0.,pi,pi*1.5):
+        base.bar('alum',pt(t,.956),origin+axis*1.12,.035)
+    base.tube('alum',origin+axis*.96,origin+axis*1.215,.127,.073,n=12)
+    m.merge(base)
+
+
+def west_room(m):
+    # The southwest dome has its own slim column. The covered link and
+    # smooth replacement shell are absent from the early architect's images.
+    x,y = 14.11,881.34
+    m.tube('cement',(x,y,-9.87),(x,y,.143),2.46,n=44)
+    m.tube('stone_817772',(x,y,-.741),(x,y,2.16),5.91,n=80)
+    m.tube('alum',(x,y,2.16),(x,y,2.41),6.09,n=90)
+    m.tube('flint',(x,y,2.41),(x,y,3.19),5.608,n=88)
+    m.tube('alum',(x,y,3.19),(x,y,3.34),6.014,n=90)
+    panel_dome(m,(x,y,4.33),6.03,3.26,60)
+    # Windows on the slender, roofed access bridge. Its ends overlap
+    # the circular service room and the main plate.
+    g,w = wall_frame((15.963,886.34),(25.12,893.33))
+    g.box('slate',.5*w,0.,-.41,w,2.983,.371)
+    g.box('dark',.5*w,0.,2.857,w,3.024,.275)
+    g.box('alum',.5*w,0.,3.124,w+.155,3.251,.126)
+    for sign in (-1.,1.):
+        y = sign*1.428
+        g.box('glass_soft',.5*w,y,-.042,w,.024,2.924)
+        for z in (.214,.873,2.789):
+            g.box('steel',.5*w,y,z,w,.122,.059)
+        for x in np.linspace(.061,w-.061,11):
+            g.box('alum',x,y,-.164,.069,.131,3.212)
+    m.merge(g)
+
+
 def skyway(site,dst):
-    # The southeast edge and entrance face the mapped terrace. The exposed
-    # lower storey is on the newly cut northwest ground profile, not at the entry.
+    # Three-centre fit from the calibrated north obliques. All ordinates
+    # here are local to one estimated and adjustable platform.
     m = Mesh(z=site.level['w188142630'])
-    centres = np.float64([(33.85,888.8),(42.59,906.25),(23.44,905.97)])
+    centres = np.float64([(33.02,889.14),(42.71,907.34),(22.16,907.18)])
     tri = sh.Polygon(centres)
-    deck = tri.buffer(6.36,quad_segs=24)
-    inner = tri.buffer(4.01,quad_segs=20)
-    for z in [-3.58,.92,5.13,9.31]:
-        m.horizontal('cement', deck, z-.06, z-.41)
-        m.horizontal('alum',deck.difference(deck.buffer(-.13)),z,z-.36)
-        m.horizontal('slate',deck.buffer(-.13), z,z-.07)
-        if z < 0:
-            continue
-        rail = deck.buffer(-.278).exterior
-        if z<9:
-            step = rect((43.53,893.84,63.39),0.,-1.,19.77 if z<5 else 12.06,6.27)
+    deck = tri.buffer(6.11,quad_segs=24)
+    floors = (-2.49,.92,4.56,8.29)
+    for z in floors:
+        m.horizontal('cement',deck,z-.06,z-.367)
+        m.horizontal('stone_d1cbbc',deck.difference(deck.buffer(-.148)),z,z-.291)
+        m.horizontal('slate',deck.buffer(-.148),z,z-.07)
+        rail = deck.buffer(-.31).exterior
+        if z<8:
+            step = rect((43.53,894.46,61.97),0.,-1.33,19.85 if z<3 else 12.33,5.99)
             rail = rail.difference(step)
+        if z<1.:
+            rail = rail.difference(rect((24.63,892.87,37.38),0.,0.,8.5,3.66))
         for portion in lines(rail):
-            railing(m,sh.get_coordinates(portion),z,1.31)
-    m.horizontal('frame',tri.buffer(1.45),9.28,-4.1)
+            railing(m,sh.get_coordinates(portion),z,1.186,5)
+    m.horizontal('frame',tri.buffer(1.45),8.264,-6.97)
     for j, (x,y) in enumerate(centres):
-        b = 12.67 if not j else 11.47
-        m.tube('flint',(x,y,-7.97),(x,y,b),4.,n=48)
-        for z in np.arange(-3.4,b,.47):
-            m.tube('joint',(x,y,z),(x,y,z+.024),4.018,n=44,caps=False)
-        for z in [-3.58,.92,5.13,9.31]:
-            if j and z==9.31:
-                continue
+        b = (10.81,11.19,11.24)[j]
+        radius = (3.87,3.73,3.77)[j]
+        m.tube('stone_817974',(x,y,-7.97),(x,y,b),radius,n=84)
+        for z in np.arange(-3.4,b,.473):
+            m.tube('joint',(x,y,z),(x,y,z+.018),radius+.008,n=84,caps=False)
+        for z in floors:
             for k in range(13):
                 t = k*tau/13.+.34
-                g = Mesh((x+4*cos(t),y+4*sin(t),degrees(t)+90))
-                g.box('room',0.,0.,z+.28,.61,.11,2.32)
-                g.box('glass_soft',0.,-.066,z+.36,.445,.042,2.13)
-                g.box('steel',0.,-.094,z+1.9,.52,.042,.042)
+                g = Mesh((x+radius*cos(t),y+radius*sin(t),degrees(t)+90))
+                g.box('room',0.,0.,z+.382,.507,.11,1.784)
+                g.box('glass_soft',0.,-.066,z+.469,.334,.042,1.598)
+                g.box('steel',0.,-.094,z+1.671,.456,.042,.044)
+                for side in (-1.,1.):
+                    g.box('alum',side*.192,-.103,z+.425,.042,.047,1.718)
                 m.merge(g)
-        m.tube('alum',(x,y,b),(x,y,b+.45),4.16,n=62)
+        m.tube('alum',(x,y,b-.317),(x,y,b+.084),radius+.116,n=82)
         if j==0:
-            m.tube('ivory',(x,y,b+.45),(x,y,b+1.12),3.47,n=44)
-            optical(m,x,y,b+1.10)
+            m.tube('ivory',(x,y,b),(x,y,12.055),3.312,n=88)
+            optical(m,x,y,12.02)
+        elif j==1:
+            panel_dome(m,(x,y,13.73),4.28,11.19,48,True)
         else:
-            geodesic(m,(x,y,b+2.12),4.42,b+.415,7)
+            geodesic(m,(x,y,13.67),4.08,11.24,6)
     for j in range(3):
         p,q = centres[j],centres[(j+1)%3]
         g,w = wall_frame(p,q)
-        length = w - 7.7
-        for z in [-3.58,.92,5.13]:
-            projection = 5.79 if (z>.9 and not j) or (z==.92 and j==2) else 3.67
-            frame = Mesh((w/2, -projection,0.))
+        length = w-7.672
+        for z,z1 in zip(floors,floors[1:]):
+            height = z1-z-.29
+            project = 5.75 if (z>.9 and not j) or (z==.92 and j==2) else 3.67
+            frame = Mesh((w/2,-project,0.))
             frame.box('plaster',0.,2.13,z+.013,length+2.71,3.77,.12)
-            frame.box('frame',0.,.919,z+3.61,length+.063,1.98,.396)
-            frame.box('glass_soft',0.,.121,z+.068,length,.071,3.69)
-            frame.box('blind',0.,1.87,z+.21,length,.097,3.51)
+            frame.box('frame',0.,.919,z+height-.172,length+.063,1.98,.254)
+            frame.box('blind',0.,1.87,z+.21,length,.097,height-.254)
             cols = 15 if j==0 else 13
             for i in range(cols+1):
                 u = length*(i/cols-.5)
-                frame.box('steel',u,0.,z,.192 if i%4==0 else .063,.313,3.991)
-                if i<cols:
-                    x = u+length/cols*.5
-                    if z>4 or j!=0:
-                        frame.box('frame',x,-.01,z+3.03,length/cols,.112,.069)
-                        frame.box('slate',x,.022,z,length/cols,.09,.96)
-                    elif i not in (5,6,7,8,9):
-                        frame.box('glass_soft',x,.05,z+.24,length/cols*.95,.07,3.18)
-                    else:
-                        frame.box('steel',x,.032,z+3.06,length/cols,.15,.087)
-                        frame.tube('alum',(x-.26,-.15,z+.79),(x-.26,-.15,z+1.55),.024)
+                frame.box('alum',u,0.,z,.186 if i%4==0 else .063,.27,height+.053)
+                if i==cols:
+                    continue
+                x = u+length/cols*.5
+                door = j==0 and z==.92 and 5<=i<=9
+                frame.box('crystal' if door else 'glass_soft',x,.049,z+.146,length/cols-.037,.052,height-.219)
+                frame.box('frame',x,-.01,z+height*.783,length/cols,.112,.069)
+                if door:
+                    for h in (.76,1.682):
+                        frame.box('alum',x-.26,-.076,z+h,.036,.179,.038)
+                    frame.tube('alum',(x-.26,-.15,z+.748),(x-.26,-.15,z+1.718),.021)
+                elif z>4 or j!=0:
+                    frame.box('slate',x,-.034,z,length/cols,.09,.486)
             for sign in (-1,1):
                 x = sign*(length/2+.37)
-                frame.box('flint',x,1.88,z,.67,4.04,3.98)
-                frame.box('steel',x,-.086,z,.7,.18,3.98)
+                frame.box('flint',x,1.88,z,.67,4.04,height+.05)
+                frame.box('steel',x,-.086,z,.7,.18,height+.05)
             g.merge(frame)
-        g.box('steel',w/2,-.66,9.31,length+2.84,3.43,1.97)
+        g.box('steel',w/2,-.66,8.29,length+2.84,3.43,2.41)
+        if j==1:
+            curtain(g,(3.661,-2.803),(w-3.661,-2.803),8.335,10.86,.87,'glass_soft')
+            g.box('alum',w/2,-.738,10.831,length+.513,4.573,.141)
+            g.box('frame',w/2,-.695,10.97,length+.392,4.476,.186)
+            for u in np.arange(3.838,w-3.82,.716):
+                g.bar('alum',(u,-5.522,9.254),(u,-2.808,9.254),.042)
         if j==0:
             for k in range(6):
                 g.box('treads',w/2,-9.677+k*.574,-1.,10.84,.583,1+(k+1)*.153)
             g.box('paving_light',w/2,-6.24,.026,10.84,1.77,.89)
-            for s in [-1,1]:
-                x = w/2+s*6.9
+            for side in [-1,1]:
+                x = w/2+side*6.9
                 g.box('flint',x,-7.21,-.48,2.91,2.4,1.4)
                 for y in [-6.,-8.23]:
                     railing(g,np.array([(x-1.41,y),(x+1.41,y)]),.92,1.26)
@@ -197,46 +287,109 @@ def skyway(site,dst):
                     g.tube('alum',(u,-13.97+5.87*t,.92*t),(u,-13.97+5.87*t,1.16+.9*t),.035)
             g.bar('paving',(w/2+6.76,-13.97,-.1),(w/2+6.76,-8.1,.82),2.32,.21)
         m.merge(g)
-    x, y = 14.07, 883.07
-    m.tube('cement',(x,y,-8.1),(x,y,-.67),2.16,n=28)
-    m.tube('joint',(x,y,-.71),(x,y,1.97),5.78,n=50)
-    m.tube('alum',(x,y,1.97),(x,y,2.21),5.98,n=58)
-    geodesic(m,(x,y,2.22),5.74,2.192,6,True)
-    m.horizontal('slate',site.geo['w448907853'],.917,.57)
-    for a,b in [(0,1),(3,4)]:
-        pts = sh.get_coordinates(site.geo['w448907853'])
-        railing(m,pts[[a,b]],.917,1.22)
-    result = m.save(dst,'ZuoDijiang_Observatory','Meiling',note='ADINJU 92 · front terrace and lower northwest level')
+    west_room(m)
+    receiving_dish(m)
+    result = m.save(dst,'ZuoDijiang_Observatory','Meiling',
+                    note='ADINJU 92, re-fit from three university 2026 views · relative terrace')
     print('Observatory',result['triangles'])
 
 
 def weather(site, dst):
-    m = Mesh((-224.52,498.34,46.51),site.level['w187494656'])
-    # L-shaped off-white walls, two suspended boxes and a raised corner void.
-    m.box('granite',0.,-.28,-4.72,14.38,9.66,9.58)
-    m.box('plaster',.384,4.82,3.06,17.46,6.412,5.24)
-    m.box('steel',.384,4.82,8.3,17.6,6.51,.168)
-    m.box('panel',5.61,.21,-3.98,7.55,16.04,7.07)
-    m.box('plaster',-6.26,.27,-3.6,3.44,16.06,6.83)
-    m.box('joint',1.13,-3.41,3.15,16.32,4.62,4.16)
-    m.box('post',-5.15,-7.62,.13,9.77,2.94,7.36)
-    m.box('post',-5.15,-7.12,-4.57,8.35,3.18,4.86)
-    curtain(m,(-9.81,6.),(-9.81,-7.3),-1.88,2.69,1.11,'glass_soft')
-    m.box('concrete',-9.51,-1.78,-2.13,3.19,6.56,1.04)
-    m.box('granite',-8.66,1.49,2.72,4.62,11.43,5.83)
-    curtain(m,(-.34,-5.97),(8.92,-5.97),3.3,6.87,1.065,'glass')
-    curtain(m,(9.51,-6.73),(9.51,4.56),.32,3.23,1.32,'glass_soft')
-    curtain(m,(6.58,8.22),(-2.69,8.22),3.15,7.74,1.46)
-    for x in (.28,7.81,9.41):
-        m.box('ivory',x,-6.67,2.83,.93,3.33,4.91)
-    m.box('ivory',4.97,-7.21,7.41,10.64,1.95,1.48)
-    m.box('alum',4.97,-7.21,8.89,10.71,2.017,.08)
-    for x in np.arange(-9.81,-.3,.585):
-        m.box('concrete',x,-9.104,.14,.022,.018,7.11)
-    m.box('slate',-1.19,-9.107,1.07,.61,.23,5.26)
-    for x in (-8.07,-6.7,-4.16):
-        m.box('glass_dark',x,-8.742,-3.33,.58,.347,2.82)
-    m.save(dst,'Chunpu_Weather','Meiling',note='ADINJU 93 · envelope and slope study')
+    """Recessed courtyard and four turned roof plates, following the
+    December 2026 vertical view. Facade reveals follow ADINJU 93."""
+    frame = (-224.52,498.34,46.51)
+    z = site.level['w187494656']
+    m = Mesh(frame,z)
+    m.box('granite',-.08,-.31,-4.91,14.97,10.41,8.54)
+    m.box('joint',.46,-1.1,3.61,13.31,8.17,.11)
+    # South-west split-level wing and the narrow vertical lights.
+    m.box('post',-6.99,-6.38,.087,7.11,4.914,6.955)
+    m.box('slate',-6.99,-6.38,-4.68,6.824,4.86,4.783)
+    for x in np.arange(-10.36,-3.44,.43):
+        m.box('concrete',x,-8.851,.14,.019,.024,6.93)
+    m.box('glass_dark',-6.089,-8.849,1.072,.634,.081,4.206)
+    for x in (-9.25,-7.02,-5.52):
+        m.box('glass_dark',x,-8.883,-3.36,.58,.16,2.898)
+    m.box('cement',-8.712,-1.807,-3.985,3.304,7.86,2.29)
+    m.box('flint',-9.797,-1.628,-2.104,1.67,5.27,.494)
+    curtain(m,(-10.29,1.858),(-10.29,-4.12),-1.513,2.849,.98,'glass_soft')
+    m.box('post',-8.677,-1.15,2.88,3.363,7.27,4.16)
+    for y in (-3.88,-.08):
+        m.box('glass',-10.39,y,3.412,.132,.782,2.881)
+    # The other two elevations have recessed glazing, shadowed slab ends
+    # and slender white supports. Retain an open corner under the canopy.
+    m.box('stone_625d56',6.167,2.04,-5.153,4.38,10.736,8.47)
+    curtain(m,(8.385,-3.55),(8.385,8.32),-.118,3.695,1.27,'glass_soft')
+    m.box('granite',-3.773,4.295,-3.69,10.676,4.28,7.21)
+    curtain(m,(.981,6.494),(-8.765,6.494),-.21,3.421,1.501,'glass')
+    m.box('stone_47474a',6.332,-4.257,3.022,8.811,2.45,4.837)
+    curtain(m,(2.366,-5.533),(9.864,-5.533),3.246,7.171,1.121,'glass')
+    m.box('panel',7.335,-6.38,2.774,6.41,4.195,.441)
+    for x in (1.99,8.067,10.491):
+        m.box('ivory',x,-6.078,2.934,.764,2.624,4.976)
+    m.box('ivory',6.316,-6.742,7.061,9.312,1.203,.847)
+    wings = [(-4.3,4.0,11.8,4.9,'grate'),(6.0,4.1,4.8,8.9,'grate'),
+             (6.3,-4.8,9.3,4.9,'dark'),(-2.7,-5.,4.9,9.3,'glazing')]
+    for k,(x,y,dx,dy,roof) in enumerate(wings):
+        if k!=2:
+            m.box('panel',x,y,3.561,dx-.291,dy-.302,4.259)
+        if k==0:
+            curtain(m,(1.483,6.442),(-9.891,6.442),3.654,7.68,1.364,'glass_soft')
+            curtain(m,(-4.802,1.546),(1.511,1.546),3.653,7.781,.927,'glass')
+        if k==1:
+            curtain(m,(8.384,-.296),(8.384,8.478),3.71,7.714,1.236,'glass')
+        if k==3:
+            curtain(m,(-.279,-9.506),(-.279,-.536),3.867,7.616,1.212,'glass_soft')
+        m.box('alum',x,y,7.812,dx,dy,.264)
+        m.box('glass_dark' if roof=='glazing' else 'stone_574a4b',
+              x,y,8.077,dx-.341,dy-.31,.092)
+        for side in (-1.,1.):
+            m.box('post',x+side*(dx/2-.071),y,8.055,.137,dy,.325)
+            m.box('post',x,y+side*(dy/2-.07),8.051,dx-.271,.142,.331)
+        if roof=='grate':
+            for u in np.arange(-dx*.5+.263,dx*.5-.126,.241):
+                m.box('alum',x+u,y,8.164,.042,dy-.29,.134)
+            for v in np.arange(-dy*.5+.172,dy*.5-.19,.156):
+                m.box('ivory',x,y+v,8.267,dx-.261,.067,.043)
+        elif roof=='glazing':
+            for u in np.linspace(-dx*.5+.228,dx*.5-.228,6):
+                m.box('alum',x+u,y,8.156,.054,dy-.39,.061)
+            for v in np.linspace(-dy*.5+.145,dy*.5-.149,5):
+                m.box('steel',x,y+v,8.167,dx-.271,.045,.053)
+            for i in (-2.,0.,2.):
+                m.box('white',x+i*.423,y+2.646,8.189,.412,.942,.113)
+        else:
+            for u in np.arange(-dx*.5+.242,dx*.5-.181,.479):
+                m.box('steel',x+u,y,8.151,.047,dy-.331,.056)
+    for x,y,w,d in [(2.614,4.311,2.146,3.495),(5.267,-1.26,3.064,2.25)]:
+        m.box('glass_green',x,y,3.611,w,d,3.883)
+        m.box('crystal',x,y,7.494,w,d,.058)
+        for u in np.linspace(-w/2,w/2,4):
+            m.box('alum',x+u,y,7.551,.076,d,.074)
+        for v in np.linspace(-d/2,d/2,4):
+            m.box('steel',x,y+v,7.544,w,.081,.073)
+    # The mapped path's last straight run aligns with the raised link.
+    # Height and the access ramp are inferred, not an accessibility survey.
+    approach = np.asarray(site.geo['w448907824'].coords)
+    entry = approach[-2]
+    h = site.point(*entry)+.044
+    link,w = wall_frame(entry,approach[-1])
+    h1 = z+3.642
+    for sign in (-1.,1.):
+        v = sign*.934
+        link.bar('post',(0.,v,h-.251),(w,v,h1-.251),.123,.629)
+        for u in np.linspace(0.,w,22):
+            t0 = h+(h1-h)*u/w
+            link.box('steel',u,v,t0-.141,.053,.051,1.323)
+        for level in (.294,.558,.783,1.156):
+            link.bar('alum',(0.,v,h+level),(w,v,h1+level),.061)
+    link.bar('dark',(0.,0.,h-.142),(w,0.,h1-.142),1.828,.292)
+    for i in range(101):
+        u = i*w/101
+        link.box('slate',u,0.,h+(h1-h)*u/w,.021,1.731,.037)
+    link.box('plaster',w+.54,0.,h1-.384,1.48,2.181,.394)
+    link.save(dst,'Chunpu_Link','Bridges',note='mapped 24.65 m segment, rise interpreted from site')
+    m.save(dst,'Chunpu_Weather','Meiling',note='ADINJU 93 · four wings from a vertical view, low court')
 
 
 def pavilion(site,dst):
