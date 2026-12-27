@@ -32,7 +32,9 @@ def take(folder,maps,key,subset):
     if key!='campus':
         setlight.light(scene,maps)
         autumn(scene)
-    shots=json.loads((HERE.parents[2]/'docs/evidence/campus-04/manifest.json').read_text())['views']
+    evidence=HERE.parents[2]/'docs/evidence'
+    shots=json.loads((evidence/'campus-03/manifest.json').read_text())['views']
+    shots.update(json.loads((evidence/'campus-04/manifest.json').read_text())['views'])
     names=GROUPS[key].split()
     if key=='west':names.remove('west_gallery')
     if key=='campus':names=['tower','hankou','doorway','across','grass']+names+['lanterns']
