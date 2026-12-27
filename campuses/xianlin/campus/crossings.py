@@ -342,11 +342,12 @@ def quay(site,dst):
 if __name__ == '__main__':
     p = parser(__doc__)
     p.add_argument('output',type=Path)
+    p.add_argument('--classroom',action='store_true',help='Use the detailed western ramp from the teaching group')
     args = p.parse_args()
     site = Site(args.vectors,args.library,args.landmarks,args.base)
     out = []
     for key in site.keys('bridge'):
-        if key in SKY_ASSETS:
+        if key in SKY_ASSETS or (args.classroom and key=='w1518303612'):
             out.append(dict(id=key,type='linked teaching bridge',length_m=round(site.geo[key].length,3)))
             continue
         method = {'skywalk':raised,'deck':bridge,'boardwalk':walk}[site.items[key]['role']]

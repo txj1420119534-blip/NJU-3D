@@ -27,6 +27,8 @@ from drape import Skin
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'residence'))
+sys.path.insert(0,str(HERE.parent/'east'))
+from avoidance import conference_ring
 BOTH = ('dawn','camphor','plane','maidenhair','willow')
 GARDEN = ('maple','plum','myrtle')
 AXIS = sh.LineString([xy(SOUTH,-1.,j) for j in (-40.,0.,355.)]+[(-6.,-19.)])
@@ -102,6 +104,7 @@ class Orchard:
             site.geo['w187494656'].buffer(5.947),
             sh.LineString([(-208.4,483.7),(-224.52,498.34)]).buffer(6.31)])
         self.always = sh.union_all([self.metro,*wet,residential_entry(),
+                                   sh.Polygon(conference_ring()).buffer(3.),
                                    rect(LAKE_FOOT,64.,14.,19.,122.),
                                    rect(LAKE_FOOT,-4.,-49.8,107.,5.8),*spans,garden.buffer(1.84),forecourt,
                                    astronomy,toolshed,rect(SOUTH,0.,6.,76.,35.)])
