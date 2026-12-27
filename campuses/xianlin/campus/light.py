@@ -147,12 +147,24 @@ def compositor(scene):
     grow = node('DilateErode',-127,377)
     grow.mode = 'DISTANCE'
     grow.inputs['Size'].default_value = 2
-    wire(sky_mask.outputs[0],grow.inputs[0])
+    far = node('Math',-499,540)
+    far.operation = 'GREATER_THAN'
+    wire(scale.outputs[0],far.inputs[0])
+    far.inputs[1].default_value = .935
+    horizon = node('Math',-303,511)
+    horizon.operation = 'MULTIPLY'
+    wire(sky_mask.outputs[0],horizon.inputs[0])
+    wire(far.outputs[0],horizon.inputs[1])
+    wire(horizon.outputs[0],grow.inputs[0])
     blur = node('Blur',47,313)
     blur.filter_type = 'GAUSS'
     blur.inputs['Size'].default_value = (3.,3.)
     wire(grow.outputs[0],blur.inputs[0])
-    wire(blur.outputs[0],mul.inputs[1])
+    coverage = node('Math',224,357)
+    coverage.operation = 'MAXIMUM'
+    wire(sky_mask.outputs[0],coverage.inputs[0])
+    wire(blur.outputs[0],coverage.inputs[1])
+    wire(coverage.outputs[0],mul.inputs[1])
     mix = node('MixRGB', 92, -13)
     mix.name = 'Air'
     wire(mul.outputs[0], mix.inputs[0])

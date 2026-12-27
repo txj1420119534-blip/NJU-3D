@@ -201,10 +201,10 @@ def pansies(bed, rng):
             if y>-1.713 and min(abs(x-(i-1.5)*6.525) for i in range(4))<1.317:
                 continue
             bed.instance('viola' if rng.random()>.237 else 'viola_lilac',
-                         x+rng.uniform(-.054,.054),y+rng.uniform(-.052,.052),.161,
+                         x+rng.uniform(-.054,.054),y+rng.uniform(-.052,.052),.107,
                          rng.random()*tau,rng.uniform(.79,1.13))
     for x in [-9.786,-3.262,3.262,9.786]:
-        bed.box('steel',x,-4.526,.143,.395,.341,.075)
+        bed.box('steel',x,-4.526,.105,.395,.341,.113)
         bed.box('dark',x,-4.471,.217,.549,.163,.248,lean=(0.,-.169))
         bed.box('frame',x,-4.378,.232,.496,.02,.21,lean=(0.,-.144))
         for i in range(2):

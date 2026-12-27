@@ -209,37 +209,102 @@ def flag_mesh(site,dst):
     cloth.save(dst,'Banner','Axis',note='30 by 20 grid · breeze represented by a shared deformation')
 
 
-def axis(site,dst):
-    rng = random.Random(352)
+def axis(site,dst,layers):
+    """Two diagonal gardens and an arrival lawn with repeated plane trees.
+
+    The asymmetric path and the gap at the classroom crossing are held out of
+    each planting mass. The electronic strip is unlit (message varies by day).
+    """
+    rng = np.random.default_rng(352)
+    seed = random.Random(124)
     m = Mesh()
+    turf = layers['lawns']
+    sh.prepare(turf)
     def surface(x,y):
         return site.height(x,y)+.012
-    # Alternating diagonal planting strokes and axial swales visible in the
-    # aerial. Low beds stay inside the two median greens on either side.
-    for key in ('w188116870','w188116871'):
-        green = site.geo[key].buffer(-1.81)
-        right = key.endswith('1')
-        path = site.geo['w118862436' if right else 'w188134096'] if right or 'w188134096' in site.geo else sh.Polygon()
-        if path.is_empty or not path.intersects(green):
-            choices=[site.geo[i] for i in site.keys('road') if site.tags[i].get('highway')=='path' and site.geo[i].intersects(green)]
-            path = sh.union_all(choices)
-        green = green.difference(path.buffer(1.11))
-        for i in range(8 if right else 5):
-            y = (155.42 if right else 76.86)+i*(13.52 if right else 10.56)
-            c = pose(SOUTH,-.62,y,(-1 if i%2 else 1)*12.8)
-            shape = rect(c,0.,0.,42.,1.963+i%2*1.44).intersection(green)
-            if shape.area < .1:
-                continue
-            m.horizontal('soil',shape,surface,step=1.2)
-            for j in range(51):
-                xx = (j-25)*.701
-                for t in (-1,0,1):
-                    u,v = xy(c,xx,t*.638)
-                    if shape.contains(sh.Point(u,v)):
-                        m.instance('low_ruby' if (i%3)!=1 else 'low_green',u,v,site.point(u,v)+.025,
-                                   rng.random()*tau,(.85,.91,rng.uniform(.51,.68)))
-    m.save(dst,'Median_Strokes','AxisGardens')
 
+    def fill(mask,kind,pitch,height,span=1.):
+        x0,y0,x1,y1 = mask.bounds
+        x,y = np.meshgrid(np.arange(x0,x1,pitch),np.arange(y0,y1,pitch*.971))
+        x[1::2] += pitch*.51
+        x += rng.uniform(-.056,.056,x.shape)
+        y += rng.uniform(-.057,.057,y.shape)
+        k = sh.contains_xy(mask,x,y)&sh.contains_xy(turf,x,y)
+        for u,v,z in zip(x[k],y[k],surface(x[k],y[k])):
+            m.instance(kind,u,v,z,rng.random()*tau,(span,span*.995,height*rng.uniform(.855,1.123)))
+
+    for i,key in enumerate(('w188116870','w188116871')):
+        zmin,zmax = ((73.11,124.64),(152.23,258.153))[i]
+        green = site.geo[key].buffer(-.41)
+        centre = -.65 if i else -.87
+        path = site.geo[('w188134098','w118862436')[i]]
+        green = green.difference(path.buffer(1.273))
+        inner = rect(SOUTH,centre,(zmin+zmax)/2,25.746,zmax-zmin)
+        bed = green.intersection(inner)
+        m.horizontal('soil',bed,surface,step=1.2)
+        # Two superposed values of line width produce the stripes of red
+        # loropetalum and green privet. Leave the perimeter clear for trunks.
+        for j in range(11 if i else 5):
+            y = zmin+5.9+j*(9.374 if i else 10.17)
+            c = pose(SOUTH,centre,y,(-1 if j%2 else 1)*(14.13 if i else 10.96))
+            shape = rect(c,0.,0.,37.,2.16+(j%3)*.44).intersection(bed)
+            if shape.area<.1:
+                continue
+            fill(shape,'low_ruby' if (j%4)!=0 else 'shrub_gloss',.618,
+                 .88 if j%4 else .435,.972)
+        fill(bed,'low_green',.649,.527,.876)
+        for j in (1,-1):
+            for x in [10.89*j+centre,14.43*j+centre]:
+                for y in np.arange(zmin+1.151,zmax-1.,6.51):
+                    u,v = xy(SOUTH,x+rng.uniform(-.5,.5),y)
+                    if sh.contains_xy(green,u,v) and sh.contains_xy(turf,u,v):
+                        m.instance('shrub_gloss' if rng.random()>.34 else 'shrub',
+                                   u,v,site.point(u,v),rng.uniform(0,tau),
+                                   (rng.uniform(1.27,2.15),rng.uniform(1.23,1.89),rng.uniform(.94,1.82)))
+            # Low, continuous side hedges partially screen the kerb.
+            edge = rect(SOUTH,centre+j*16.71,(zmin+zmax)/2,.973,zmax-zmin)
+            fill(green.intersection(edge),'hedge',.616,.739,.83)
+    # The street-level display, retaining stone and planted crescents
+    # project to y 63.4 +/- 0.5 in the independently calibrated gate frame.
+    z = site.point(*xy(SOUTH,-.17,64.21))
+    terrace = Mesh(SOUTH,z)
+    terrace.box('gate_wall',-.13,64.692,-.256,29.76,.692,1.054)
+    terrace.box('stone',-.13,64.692,.79,29.95,.761,.051)
+    terrace.box('frame',-.16,64.172,.186,14.873,.45,1.121)
+    terrace.box('rub_382124',-.16,63.928,.257,14.64,.057,.977)
+    for i in range(6):
+        terrace.box('dark',-.16+(i-2.5)*2.337,64.19,-.23,.094,.19,.59)
+    for s in [-1,1]:
+        for u in np.arange(8.15,14.3,.51):
+            terrace.instance('hedge',s*u,64.13,.0,rng.uniform(0,tau),(1.01,1.03,1.12))
+        for j in range(6):
+            x = s*(7.611+.62*j)
+            y = 56.538+j*.551
+            u,v = xy(SOUTH,x,y)
+            h = site.point(u,v)
+            m.instance('shrub_red',u,v,h,rng.random()*tau,(1.46,1.07,.43))
+            flower_patch(m,seed,u,v,.51,.413,h+.378,'marigold' if j%3==0 else 'scarlet',8)
+        for x in [11.1,15.52]:
+            for y in [56.,61.15]:
+                u,v = xy(SOUTH,s*x,y)
+                m.horizontal('soil',sh.Point(u,v).buffer(1.113,quad_segs=12),surface,step=.51)
+        u,v = xy(SOUTH,s*16.51,51.73)
+        m.instance('mall_lamp',u,v,site.point(u,v))
+    # Four additional canopy gutters read from the matching aerial. Banner
+    # fields remain detachable, without imprinting a particular year's slogan.
+    for s in [-1,1]:
+        for y in [50.,129.,149.,265.]:
+            for x in (28.7,36.4):
+                u,v = xy(SOUTH,x*s,y)
+                if sh.contains_xy(layers['main'],u,v):
+                    continue
+                for i in range(3):
+                    u,v = xy(SOUTH,x*s,y+i*.923)
+                    h = site.point(u,v)
+                    m.tube('concrete',(u,v,h-.09),(u,v,h+.496),.214,.195,n=10)
+                    m.sphere('granite',(u,v,h+.447),(.21,.21,.13),n=10,m=5)
+    terrace.save(dst,'Median_LED','AxisGardens',note='Display dark · content and season vary')
+    m.save(dst,'Median_Strokes','AxisGardens')
 
 if __name__=='__main__':
     p = parser(__doc__)
@@ -248,5 +313,6 @@ if __name__=='__main__':
     args = p.parse_args()
     site = Site(args.vectors,args.library,args.landmarks,args.base)
     square(site,None if str(args.signs)=='-' else read(args.signs),args.output)
-    axis(site,args.output)
+    from cartography import load
+    axis(site,args.output,load(args.base))
     flag_mesh(site,args.output)

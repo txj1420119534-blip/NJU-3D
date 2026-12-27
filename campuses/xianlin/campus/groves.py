@@ -80,7 +80,10 @@ class Orchard:
         self.metro = sh.union_all(track).buffer(9.3)
         wet = [site.geo[k].buffer(1.5) for k in site.keys('stream',where='all')]
         spans = [site.geo[k].buffer(.5*width(site,k)+1.5) for k in site.keys('bridge',where='all')]
-        self.always = sh.union_all([self.metro,*wet,*spans])
+        garden = site.geo['w608727860']
+        south = next(g for g in site.groups if g['key']=='office')
+        forecourt = rect((*south['anchor'],9.88),-2.,-37.,73.,47.)
+        self.always = sh.union_all([self.metro,*wet,*spans,garden.buffer(1.84),forecourt])
         # Keep the main vista and the dry square free of random infill.
         self.central = sh.union_all([
             rect(SOUTH,0.,152.,77.,326.),
@@ -144,7 +147,7 @@ class Orchard:
         self.exclusions['fixed row clearance'] += int(sum(~ok))
         for pt,row,go in zip(p,items,ok):
             if go:
-                self.put(pt,*[row[2],group,*row[3:]])
+                self.put(pt,row[2],group,*row[3:])
 
     def avenues(self):
         # Two flanking, regularly spaced lines. Do not plant through the
@@ -152,7 +155,7 @@ class Orchard:
         r = self.rng
         for i in [-1,1]:
             line = []
-            for k,y in enumerate(np.arange(-2.2,331.,7.28)):
+            for y in np.arange(-2.2,331.,7.28):
                 line.append((i*31.34-.0052*y+r.normal(0.,.156),y+r.normal(0.,.201),
                              'plane' if y>62. else 'camphor',r.uniform(.908,1.097),'high',4.31))
                 if y>22.:
@@ -164,6 +167,12 @@ class Orchard:
                 for y in (-7.51,1.29,10.48,17.9):
                     line.append((i*x,y,'plane' if y>3. else 'camphor',r.uniform(.88,1.19),'high',4.36))
             self.garden(SOUTH,line,'Avenue')
+            # Inner flanking rows from the registered winter footage. Close
+            # to the LED panel is the only doublet inside the carriageways.
+            self.garden(SOUTH,[(i*x,y,'plane',r.uniform(.915,1.108),'high',3.8)
+                               for x in [11.1,15.52] for y in (56.,61.15)],'Avenue')
+            self.garden(SOUTH,[(i*15.4-.55,y,'plane',r.uniform(.908,1.167),'high',4.26)
+                               for y in np.arange(69.38,127.,8.45)],'Avenue')
             # The inside strip by the paths is lawn with alternating hedges.
             # Two short rows of ginkgo north of the classroom crossing.
             self.garden(SOUTH,[(i*16.-.0036*y,y,'maidenhair',r.uniform(.878,.98),'high',4.87)

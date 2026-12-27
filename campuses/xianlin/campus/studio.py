@@ -171,7 +171,7 @@ def build(opt):
         data = read(index)
         mapping = {item['collection']: levels[item['key']] for item in data['groups']}
         absolute = data.get('absolute', [])
-        if 'xl_science_environment' in mapping:
+        if 'xl_science_environment' in mapping and not opt.garden:
             absolute = [*absolute, 'xl_science_gallery']
         mapping.update({name: 0. for name in absolute})
         link(path, mapping, group(index.stem.capitalize()))
@@ -204,6 +204,8 @@ def build(opt):
                     group(meta['group']).objects.link(obj)
                     if name == 'Banner':
                         flag(obj)
+                    if name in ('Water_w608727939','Water_w99814416_2'):
+                        waves(obj, name.endswith('939'))
                     summary['direct_triangles'] += meta['triangles']
             if 'points' in meta:
                 with np.load(fn.with_suffix('.points.npz'), allow_pickle=False) as a:
@@ -256,6 +258,31 @@ def build(opt):
     summary['libraries'] = [lib.filepath for lib in bpy.data.libraries]
     out.with_suffix('.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     print({k: v for k, v in summary.items() if k != 'prototypes'})
+
+
+def waves(obj,lake):
+    """Dispersive gravity waves on the upper mesh only. The separate bed stays fixed."""
+    obj.shape_key_add(name='Water level')
+    vertices = obj.data.vertices
+    co = np.empty((len(vertices),3),dtype='f')
+    vertices.foreach_get('co',co.ravel())
+    top = len(co)//2
+    if not np.allclose(co[:top,:2],co[top:,:2]):
+        raise ValueError('Lake is expected above a matching static bed')
+    # Amplitude [m], wavelength [m], propagation direction [rad] and
+    # initial phase. omega² = g k tanh(k h), h = 1.38 m, t = frame/24.
+    modes = [(.0087,3.84,.861,0.),(.0041,2.253,1.924,1.843),(.0018,1.459,.913,2.4)]
+    for j,(amp,length,angle,phase) in enumerate(modes if lake else modes[:1]):
+        k = math.tau/length
+        speed = math.sqrt(9.80665*k*math.tanh(1.38*k))/24.
+        arg = k*(co[:top,0]*math.cos(angle)+co[:top,1]*math.sin(angle))+phase
+        for basis,weight,sign in [(np.sin,'cos',1.),(np.cos,'sin',-1.)]:
+            key = obj.shape_key_add(name=f'Swell {j+1} {weight}')
+            key.slider_min = -1.
+            v = co.copy()
+            v[:top,2] += amp * basis(arg)*sign * (1. if lake else .48)
+            key.data.foreach_set('co',v.ravel())
+            key.driver_add('value').driver.expression=f'{weight}(frame*{speed})'
 
 
 def flag(obj):
@@ -311,6 +338,7 @@ def main():
     p.add_argument('--district', type=Path, nargs=2, action='append', default=[])
     p.add_argument('--fast', action='store_true')
     p.add_argument('--partial', action='store_true')
+    p.add_argument('--garden', action='store_true',help='Use the new refitted Xiangxuehai gallery from inputs')
     build(p.parse_args())
 
 

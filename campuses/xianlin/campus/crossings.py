@@ -192,17 +192,34 @@ def walk(site, key, dst):
                     continue
                 if posts[j+1]>span-3.35:
                     continue
-            m.bar('teak_old',(*l,top+.048),(*r,top+.048),.124,.114)
-            for mat,h,wid in [('teak',1.04,.113),('steel',.81,.043),('steel',.5,.022),('steel',.198,.043)]:
-                m.bar(mat,(*l,top+h),(*r,top+h),wid)
-            for f in np.arange(.1,.92,.1):
+            # A face beam of stained timber, galvanised fascia and dark
+            # metal balusters. Paired small rings appear just below the
+            # handrail and over the low rail in the 2026 winter film.
+            tangent = vector(r-l)
+            side = sign * np.array([-tangent[1], tangent[0]])
+            beam = side*.061
+            m.bar('paint_713f35',(*(l+beam),top-.157),(*(r+beam),top-.157),.092,.274)
+            m.bar('steel',(*(l+beam),top-.032),(*(r+beam),top-.032),.118,.034)
+            for mat,h,wid,deep in [('steel',1.024,.091,.062),('frame',.927,.023,.032),
+                                  ('frame',.171,.024,.031),('alum',.061,.069,.041)]:
+                m.bar(mat,(*l,top+h),(*r,top+h),wid,deep)
+            for f in np.arange(1,10)*.1:
                 u = l+(r-l)*f
-                m.bar('steel',(*u,top+.2),(*u,top+.833),.014)
-            if j%5==0:
-                m.box('bulb',*l,top+.74,.098,.104,.147)
-            m.box('teak_old',*l,top-.23,.106,.118,1.284)
-            m.box('alum',*l,top+1.06,.114,.131,.036)
-    info = m.save(dst,'Shore_'+key,'LakeWalk',note='mapped centreline · interpreted timber structure')
+                m.bar('frame',(*u,top+.175),(*u,top+.943),.013)
+                if int(round(10*f))%2:
+                    for z0 in [.116,.965]:
+                        # Annular steel scrolls, modelled as short hexagonal tubes.
+                        centre = np.array([*u,top+z0])
+                        points = [centre + np.array([*(tangent*.036*cos(t)),.039*sin(t)])
+                                  for t in np.linspace(0,2*pi,9)]
+                        for v0,v1 in zip(points,points[1:]):
+                            m.bar('dark',v0,v1,.009)
+            for u in (l,r) if j+2==len(line) else (l,):
+                m.box('frame',*u,top-.212,.061,.074,1.249)
+                m.box('steel',*u,top,.097,.116,.038)
+                m.box('dark',*u,top+.905,.075,.087,.034)
+                m.box('alum',*u,top+1.046,.093,.099,.018)
+    info = m.save(dst,'Shore_'+key,'LakeWalk',note='mapped centreline · timber structure and metal guardrail inferred from 2026 film')
     return dict(id=key,type='boardwalk',length_m=round(span,3),width_m=w,deck_z=top,
                 planks=len(st)-1,triangles=info['triangles'])
 

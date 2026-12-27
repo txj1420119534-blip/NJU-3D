@@ -107,6 +107,11 @@ def land(site, data, dst, mask=None):
                 if not len(faces):
                     continue
                 elev = site.height(*uv.T) + h
+                if key in ('island','island_kerb'):
+                    # In the low-angle south footage the kerb is a single
+                    # narrow course. Keep 9 cm upstand above the carriageway.
+                    local = (uv-[71.03,-429.55]) @ np.array([[.9852,-.17159],[.17159,.9852]])
+                    elev -= np.where((abs(local[:,0])<18.3)&(abs(local[:,1]-5.2)<16.4),.063,0.)
                 skin(m, mat, uv, faces, elev, smooth, .78 if key in ('woodland','lawns','rural') else .34)
             info = m.save(dst, 'Ground_%+05d_%+05d' % (x, y), 'Ground' if core else 'District')
             triangles += info.get('triangles', 0)
@@ -124,6 +129,10 @@ def lakes(site, data, dst, mask=None):
             continue
         m = Mesh()
         step = 3.35 if inner else 11.
+        if k=='w608727939':
+            step = .297  # 4 to 13 samples per geometric wavelength
+        elif k=='w99814416.2':
+            step = .643
         v, f = tessellate(poly, step)
         if not len(f):
             continue

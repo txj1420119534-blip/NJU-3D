@@ -249,6 +249,142 @@ def museum(site, marks, dst):
     print('gallery plate area m2',round(slabs,1),'triangles',data['triangles'])
 
 
+def parcel_pavilion(site,dst):
+    """Caigentan service point. VR note 19 shows a glazed, seamed lower
+    pavilion under a larger sloping canopy. Only its envelope is mapped."""
+    key = PARCEL[0]
+    pp = np.asarray(site.geo[key].exterior.coords)[:-1]
+    frame,w = wall_frame(*pp[:2])
+    frame.z0 = site.level[key]
+    a = np.deg2rad(frame.frame[2])
+    uv = (pp-pp[0]) @ np.array([[cos(a),-sin(a)],[sin(a),cos(a)]])
+    footprint = sh.Polygon(uv)
+    m = frame
+    m.horizontal('granite',footprint.buffer(.214,join_style='mitre'),.126,-2.41)
+    # A flight of steps returns to the upper quay.
+    for j in range(7):
+        m.box('treads',w+1.94,.397+j*.362,-1.107,3.48,.367,.24+j*.157)
+    for x in (w+.151,w+3.74):
+        m.box('quay',x,1.56,-2.368,.227,3.834,2.758)
+        m.bar('alum',(x,.26,-.077),(x,2.78,1.02),.055)
+        for y in (.23,2.89):
+            m.tube('steel',(x,y,-.49),(x,y,.17+.372*y),.022)
+    # Continuous full-height shelving can be seen behind the glass.
+    rng = np.random.default_rng(51)
+    for j in range(7):
+        for h in range(5):
+            x0 = 1.88 + j*2.97
+            z0 = .287 + h*.391
+            m.box('steel',x0,1.46,z0,2.762,.697,.048)
+            for i in range(6):
+                x = x0+.436*(i-2.5)+rng.uniform(-.036,.036)
+                m.box(rng.choice(['ochre','paint_a78563','paper','bleached','mint','sky']),
+                      x,1.387,z0+.024,rng.uniform(.17,.382),rng.uniform(.197,.423),rng.uniform(.188,.33))
+                if h==4 and i in (0,5):
+                    m.box('alum',x0+1.34*(-1 if i==0 else 1),1.29,.114,.06,.061,2.255)
+    for j in range(13):
+        x = j*w/12
+        m.box('alum',x,.008,.072,.101,.134,3.263)
+        if j<12:
+            x += w/24
+            m.box('screen',x,.044,.131,w/12-.066,.034,3.026)
+            m.box('steel',x,-.034,.168,w/12,.066,.043)
+            m.box('alum',x,-.071,1.553,w/12,.064,.041)
+            m.box('frame',x,.013,2.954,w/12,.071,.043)
+            if j%2==0:
+                m.box('mint',x,-.09,.908,.892,.032,.614)
+    # Symmetric, ribbed blue-grey metal roof. Each standing seam gets a
+    # separate specular edge. A narrow return fills the gable ends.
+    for i in (-1,1):
+        rear = 5.168+i*5.974
+        p,q = (5.168,4.913),(rear,3.383)
+        m.bar('paint_506471',(w/2,*p),(w/2,*q),w+1.534,.149)
+        m.box('alum',w/2,rear,3.244,w+1.605,.221,.221)
+        for x in np.linspace(-.735,w+.735,59):
+            m.bar('paint_7795a6',(x,5.168,5.022),(x,rear,3.458),.064,.075)
+    m.box('steel',w/2,5.168,4.958,w+1.63,.27,.112)
+    for sign,x in [(-1,.19),(1,w-.385)]:
+        m.patch('glass_green',[(x,y,z) for y,z in [(0.,3.286),(10.37,3.286),(5.168,4.814)][::sign]])
+        for iy in range(6):
+            m.box('steel',x,iy*2.,.112,.113,.124,3.25)
+            if iy<5 and iy!=3:
+                m.box('screen',x,iy*2.+1.,.117,.047,1.93,3.184)
+        m.box('alum',x,5.,3.21,.145,10.06,.127)
+    # Taller, asymmetric canopy behind the first range.
+    tail = footprint.intersection(sh.box(-1.,9.76,30.,27.))
+    apron = tail.buffer(.935,join_style='mitre')
+    def roofline(t):
+        return lambda u,v: 5.37-.082*(v-9.76)+t
+    m.horizontal('slate',apron,roofline(.21),roofline(-.102))
+    m.horizontal('alum',apron.buffer(.163).difference(apron.buffer(-.161)),roofline(.275),roofline(-.155))
+    for x in (2.57,8.325,14.08,19.83,23.515):
+        for y in (11.,18.,23.176):
+            m.tube('steel',(x,y,.088),(x,y,5.37-.082*(y-9.76)),.114,n=12)
+    for j in range(18):
+        x = 2.514+j*1.144
+        m.box('charcoal',x,22.11,.121,1.12,1.09,2.588)
+        for k in range(6):
+            m.box('ochre' if j%7==1 else 'paper',x,21.541,.266+k*.392,1.101,.055,.369)
+    return m.save(dst,'Caigentan_'+key,'Services',note='VR lakeside glazing and metal roof · interpreted service equipment')
+
+
+def heart_garden(site,dst):
+    """The white letters and red heart appear in the Dec 2026 snow film.
+    Their relative widths are fitted by hand. The foundation and shrubs are
+    estimated from this and the older, quite different NJU VR note 15."""
+    from mesh import border, side_faces, flat, xy
+    row = next(g for g in site.groups if g['key']=='office')
+    f = (*row['anchor'],row['yaw'])
+    m = Mesh(f)
+    x0,y0 = -12.35,-26.81
+    z0 = site.point(*xy(f,x0,y0))+.132
+    m.box('granite',x0,y0,z0-.316,6.87,.846,.316)
+    m.box('paint_f5f2e8',x0,y0,z0-.092,6.92,.869,.114)
+    def letter(poly,mat='paint_f7f5ef'):
+        uv,t = flat(poly)
+        v = np.column_stack([x0+uv[:,0],np.full(len(uv),y0-.125),z0+.021+uv[:,1]])
+        m.batch(mat,np.vstack([v,v+[0.,.238,0.]]),
+                np.vstack([t,t[:,::-1]+len(v),side_faces(border(t),len(v))]))
+    letter(sh.union_all([sh.box(-2.587,0.,-2.053,.126),sh.box(-2.587,.941,-2.053,1.067),
+                         sh.box(-2.418,.056,-2.214,1.03)]))
+    # Two broad lobes and a cropped tip.
+    half = np.array([(0.,1.217),(.123,1.407),(.297,1.468),(.461,1.468),
+                     (.672,1.468),(.893,1.237),(.893,1.013),
+                     (.893,.695),(.658,.355),(.208,0.)])
+    curve = []
+    for j in (0,3,6):
+        for u in np.linspace(0.,1.,17):
+            v = 1.-u
+            curve.append(np.array([v**3,3*u*v*v,3*u*u*v,u**3])@half[j:j+4])
+    rhs = np.asarray(curve)
+    letter(sh.Polygon(np.vstack([rhs,rhs[::-1]*[-1.,1.]])+[-.936,0.]), 'paint_d41133')
+    letter(sh.Polygon([(.156,0.),(.156,1.058),(.388,1.058),(.824,.374),(.824,1.058),
+                       (1.018,1.058),(1.018,0.),(.786,0.),(.351,.697),(.351,0.)]))
+    def curve_stem(x,y,r):
+        p = np.linspace(np.pi,2*np.pi,27)
+        path = [(x-r,1.04),*(np.column_stack([x+r*np.cos(p),y+r*np.sin(p)]))]
+        path.append((x+r,1.04))
+        return path
+    letter(sh.LineString([(1.114,.108),(1.362,.108),(1.45,.137),(1.493,.217),(1.493,1.058)]).buffer(.109,cap_style='flat'))
+    letter(sh.LineString(curve_stem(2.175,.413,.301)).buffer(.109,cap_style='flat'))
+    rng = np.random.default_rng(12)
+    for sign in (-1.,1.):
+        for x in np.arange(6.93,33.,.436):
+            a,b = -1.37+sign*x,-21.08
+            z = site.point(*xy(f,a,b))
+            m.instance('hedge',a,b,z,rng.random()*6.28,(1.474,1.884,rng.uniform(1.482,1.625)))
+        a,b = -1.37+sign*5.534,-17.511
+        z = site.point(*xy(f,a,b))
+        m.tube('trunk',(a,b,z-.17),(a,b,z+1.632),.176,.113)
+        m.sphere('leaf_485728',(a,b,z+2.044),(1.63,1.63,1.48),18,9)
+        for alpha in np.arange(0.,6.28,.3488):
+            for h in (.52,1.09,1.52,1.88,2.29,2.62):
+                r = 1.415*sin(h)+rng.uniform(-.06,.08)
+                m.instance('hedge',a+r*cos(alpha),b+r*sin(alpha),z+1.722+1.29*cos(h),
+                           alpha+rng.uniform(0,.16),1.327)
+    m.save(dst,'Heart_South','GardenCourt',note='2026 seasonal lawn sculpture · hand cut Latin contours')
+
+
 def station(site,key,dst):
     m = Mesh(z=site.level[key])
     fp = site.geo[key]
@@ -299,5 +435,7 @@ if __name__=='__main__':
     args = p.parse_args()
     site = Site(args.vectors,args.library,args.landmarks,args.base)
     museum(site,None if str(args.signs)=='-' else read(args.signs),args.output)
-    for key in (*PARCEL,STOP):
+    parcel_pavilion(site,args.output)
+    heart_garden(site,args.output)
+    for key in (*PARCEL[1:],STOP):
         station(site,key,args.output)
