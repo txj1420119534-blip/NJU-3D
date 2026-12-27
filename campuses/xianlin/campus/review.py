@@ -119,7 +119,7 @@ def animated_spray(scene):
         scene.frame_set(1)
 
 
-def describe_blend(filename, portable, required, glyphs=None, save=None):
+def describe_blend(filename, portable, required, glyphs=None, save=None, action_files=()):
     bpy.ops.wm.open_mainfile(filepath=str(filename),load_ui=False,use_scripts=False)
     scene = bpy.context.scene
     errors,warnings = [],[]
@@ -223,6 +223,9 @@ def describe_blend(filename, portable, required, glyphs=None, save=None):
         errors.append('Animation keys are inert')
     summary['wave_keys']=keys
     summary['fountain']=animated_spray(scene)
+    if action_files:
+        import actions
+        summary['motion']=actions.confirm(scene,action_files)
     if glyphs:
         summary['inscriptions']=inscription_check(scene,glyphs,save)
     scene.frame_set(1)
@@ -276,11 +279,12 @@ def main():
     p.add_argument('--portable',type=Path)
     p.add_argument('--glyphs',type=Path,help='Optional local epigraphy.json for the two inscription meshes')
     p.add_argument('--save-triangles',type=Path,help='Optional private output of reprojected glyph triangles')
+    p.add_argument('--actions',type=Path,action='append',default=[])
     p.add_argument('--views',nargs='+',default=[])
     o=p.parse_args()
     if o.result.exists():
         raise FileExistsError(o.result)
-    info = describe_blend(o.blend.resolve(),o.portable.resolve() if o.portable else None,o.views,o.glyphs,o.save_triangles)
+    info = describe_blend(o.blend.resolve(),o.portable.resolve() if o.portable else None,o.views,o.glyphs,o.save_triangles,o.actions)
     with o.result.open('x',encoding='utf8') as f:
         json.dump(info,f,indent=1,ensure_ascii=False,allow_nan=False)
     print({k:info[k] for k in ('evaluated','source','images','view_count','errors')},flush=True)

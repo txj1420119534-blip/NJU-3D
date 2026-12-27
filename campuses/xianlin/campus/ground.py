@@ -319,7 +319,7 @@ class Site:
         v, ctx = read(vectors), read(SURVEY/'context/vectors.json')
         if v['origin'] != ctx['origin']:
             raise ValueError('Mixed map frames')
-        self.library = alignment.metadata(read(library))
+        self.library = alignment.metadata(read(library)) if library is not None else None
         document = read(landmarks)
         self.groups = document['groups']
         self.cuts = [sh.Polygon(p) for p in document.get('cuts', [])]

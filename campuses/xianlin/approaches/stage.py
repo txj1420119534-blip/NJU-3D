@@ -175,7 +175,7 @@ def points_local(points,rotation):
 
 if __name__=='__main__':
     vectors,index,groups,base,dest=map(Path,sys.argv[1:])
-    site=ground.Site(vectors,index,index,base)
+    site=ground.Site(vectors,None,index,base)
     data=ground.read(groups)
     if ground.read(index)!=data['index']:
         raise ValueError('Mixed approach manifests')

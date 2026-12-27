@@ -531,7 +531,7 @@ def cab(m, red, cream):
     m.box('black', 11.381, 0, .569, .028, .216, .155)
 
 
-def metro(m, kind):
+def metro(m, kind, *, trucks=True):
     driver = kind == 'end'
     cream = 'paint_e1dfdb'
     red = 'paint_b5242a'
@@ -539,8 +539,9 @@ def metro(m, kind):
     length = front-rear
     centre = (front+rear)/2
     m.box('frame', centre, 0, .892, length, 2.806, .244)
-    for x in (-7.916, 7.916):
-        bogie(m, x)
+    if trucks:
+        for x in (-7.916, 7.916):
+            bogie(m, x)
     for j in range(7):
         x = -5.367+j*1.789
         m.box('steel' if j%3 else 'dark', x, 0, .304, 1.728, 2.254, .611)

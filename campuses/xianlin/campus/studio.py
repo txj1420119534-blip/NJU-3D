@@ -229,6 +229,9 @@ def build(opt):
         node_instance('xl_array_'+group_name+'_'+tag, templates[tag], plate, group(group_name))
         summary['points'] += len(plate)
         summary['instance_triangles'] += len(plate)*summary['prototypes'][tag]
+    if opt.actions:
+        import actions
+        summary['moving_objects']=actions.install(scene,group('Motion'),templates,opt.actions)
     if opt.show:
         if tuple(base.get('library_shift_m',())) != alignment.OFFSET:
             raise ValueError('Rebuild the campus height field before adding the display')
@@ -347,6 +350,7 @@ def main():
     p.add_argument('inputs', type=Path, nargs='+')
     p.add_argument('--views', action='append', default=[], type=Path)
     p.add_argument('--camera')
+    p.add_argument('--actions', action='append', default=[], type=Path)
     p.add_argument('--mood', choices=light.MOODS)
     p.add_argument('--library', type=Path)
     p.add_argument('--district', type=Path, nargs=2, action='append', default=[])
