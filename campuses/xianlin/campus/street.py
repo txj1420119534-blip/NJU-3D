@@ -110,7 +110,7 @@ def paint_network(site, lanes):
         for p in sh.get_parts(gi.intersection(gj)):
             if p.geom_type=='Point':
                 junctions.append(p.buffer(max(wi,wj)*.70+1.81))
-    exclusion = sh.union_all([*junctions,rect(SOUTH,0.,-2.,65.,51.),rect(WEST,0.,0.,36.,28.),
+    exclusion = sh.union_all([*junctions,rect(SOUTH,0.,-2.,65.,62.),rect(WEST,0.,0.,36.,28.),
                               rect(EAST,0.,0.,25.,22.),rect(LAKE_FOOT,-4.6,-86.,57.,25.)])
     sh.prepare(exclusion)
     for k,w,g in routes:
@@ -147,8 +147,14 @@ def paint_network(site, lanes):
     # Pedestrian routes with explicit photographic evidence. Project the
     # individual stripes, including their gaps and the near-side stop marks.
     for x in (-23.09,22.98):
-        for y in (29.93,71.45,128.03,149.68,202.51,264.77,286.11,336.83):
+        for y in (71.45,128.03,149.68,202.51,264.77,286.11,336.83):
             crossing.append((SOUTH,x-.005*(y-161),y,0.,7.92,3.74))
+    # 4K aerial 003. The broad stripes are staggered across each diagonal
+    # crossing. In plan each stripe remains parallel to Sanjiang Road.
+    for u0,u1,y0,y1,w in [(-34.84,-38.56,20.69,25.73,6.953),
+                          (35.15,39.35,21.28,26.75,6.817)]:
+        for t in np.linspace(0,1,7):
+            zebra.append(rect(SOUTH,u0+t*(u1-u0),y0+t*(y1-y0),w,.43))
     crossing += [(LAKE_FOOT,x,y,90.,w,h) for x,y,w,h in
                  [(12.17,-86.54,18.41,4.5),(-21.49,-85.8,18.48,4.6),
                   (-118.,-80.03,6.78,3.82),(-36.83,-80.,6.75,4.16),(27.31,-79.86,6.61,4.1)]]
@@ -283,7 +289,7 @@ def parking(site,data,skin,transit,paint):
 def city(site,data,props):
     block = sh.union_all([data['buildings'].buffer(1.04),data['all_water'].buffer(1.54),
                           data['road'].buffer(.18),data['parking_lot'],data['sport'].buffer(.89),
-                          data['cuts'].buffer(.8),data['isles'].buffer(1.5),rect(SOUTH,0,0,153.,39.),rect(WEST,0,0,46.,31.),
+                          data['cuts'].buffer(.8),data['isles'].buffer(1.5),rect(SOUTH,0,0,153.,60.),rect(WEST,0,0,46.,31.),
                           rect(EAST,0,0,49.,31.),rect(LAKE_FOOT,-4.,-4.,162.,118.)])
     sh.prepare(block)
     existing = []

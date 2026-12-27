@@ -17,7 +17,7 @@ from shapely.geometry import shape
 
 HERE = Path(__file__).resolve().parent
 SURVEY = HERE.parent / 'survey'
-sys.path.insert(0, str(SURVEY))
+sys.path[:0] = [str(SURVEY),str(HERE)]
 import terrain
 
 GULF = 'w608727939'
@@ -321,6 +321,8 @@ class Site:
         self.kind = {k: r['kind'] for k, r in self.items.items()}
         self.tags = {k: r['tags'] for k, r in self.items.items()}
         self.geo = {k: shape(r['geometry']) for k, r in self.items.items()}
+        import shoreline
+        shoreline.update(self.geo)
         # Overrides are non-destructive alternatives to the old extents. The
         # student towers use three polygons where the map still shows two uses.
         self.alternatives = {}

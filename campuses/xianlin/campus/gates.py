@@ -10,6 +10,7 @@ import shapely as sh
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ground import Site, SOUTH, WEST, EAST, parser, read, rect
 from mesh import Mesh, pose, xy, script
+from apron import checkpoint
 
 
 def light(m, x, y, z, sign=1):
@@ -238,13 +239,9 @@ def south(site, marks, dst, bloom=False):
             bed.tube('dark', (x, -1.94, .157), (x, -1.94, .33), .024)
             bed.box('steel', x, -1.945, .296, .207, .103, .092)
             bed.box('bulb', x, -1.936, .382, .179, .073, .016)
+    checkpoint(site,dst)
     for direction in (-1, 1):
-        portal(street, 30.81*direction, direction, 1., True)
-        wickets(street, direction*28.39, -.01, 4)
-        light(street, 31.35*direction, -9., .04, -direction)
-        for j in range(2):
-            entrance(street, (20.1+3.89*j)*direction, 1.1, (j > 0) == (direction > 0),
-                     3.84, direction < 0)
+        portal(street,30.81*direction,direction,1.095,True)
         # Real, separate concrete planters guide vehicles on Xianlin Avenue.
         for j in range(9):
             x, y = direction*(17.46-.12*j), -11.6-1.96*j

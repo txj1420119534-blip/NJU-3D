@@ -335,18 +335,27 @@ class Surfaces:
                 wire(space,stretch.inputs[0])
                 wire((3.72,3.48,.294),stretch.inputs[1])
                 drip = noise(1.036,5.,-822,715,stretch.outputs[0])
-                finish = variation(finish,drip,.377,355,733)
+                finish = variation(finish,drip,.255,355,733)
                 # Rain leaves an uneven dark band and narrow runs immediately
                 # below each coping. The wall and tablet are authored in ENU.
                 z = put('SeparateXYZ',-1114,944)
                 wire(space,z.inputs[0])
                 cap = -4.43+(1.541 if tag=='gate_wall' else 2.40)
                 below = op('SUBTRACT',cap,z.outputs['Z'],-884,915)
-                grime = op('SUBTRACT',drip,.487,-562,891)
-                band = op('SUBTRACT',op('MULTIPLY',grime,5.73,-283,944),below,-84,885)
-                weight = op('MINIMUM',.841,op('MAXIMUM',.0,
-                            op('MULTIPLY',band,5.31,204,1031),114,1219),436,934)
-                finish = tint(finish,(.119,.139,.125,1.),751,654,fac=weight)
+                # Uneven, fragmented rivulets with a smooth falloff. Clip the
+                # response on parapets ABOVE the measured coping as well.
+                hair = noise(4.79,4.,-876,1290,stretch.outputs[0])
+                tone = noise(19.7,4.4,-876,1632)
+                profile = op('ADD',op('MULTIPLY',drip,.615,-610,981),
+                             op('MULTIPLY',hair,.385,-612,1157),-402,1013)
+                grime = op('SUBTRACT',profile,.447,-210,1040)
+                fade = op('MULTIPLY',op('ABSOLUTE',below,0.,-556,753),.189,-281,836)
+                mask = op('SUBTRACT',grime,fade,17,896)
+                ring = op('MINIMUM',.66,op('MAXIMUM',.0,
+                          op('MULTIPLY',mask,5.23,211,1025),412,1156),612,966)
+                weight = op('MULTIPLY',ring,op('ADD',tone,.33,-126,1518),811,915)
+                finish = tint(finish,(.123,.133,.112,1.),1042,636,fac=weight)
+                rough = op('SUBTRACT',.61,op('MULTIPLY',weight,.242,895,1198),1270,558)
         elif is_leaf:
             rough = .69
             # Instanced crowns vary in exposure and pigment, preserving mass colour.

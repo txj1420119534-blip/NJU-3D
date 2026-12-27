@@ -140,6 +140,7 @@ def campus_plan(site):
     # leisure=common. Add both carriageways and the apron visible in the aerial.
     road['avenue'].extend([rect(SOUTH, 0, -23., 59.72, 75.6),
                            rect(SOUTH, 0, 12.5, 59.72, 25.2),
+                           rect(SOUTH, 0., 24.12, 91.1, 7.67),
                            rect(SOUTH, 0, 38., 43.12, 25.1),
                            # Through junction by the flag. Two diverging mapped
                            # carriageways leave a false grass island at centre.
@@ -148,7 +149,7 @@ def campus_plan(site):
                            rect(WEST, .1, 4.6, 23., 9.12),
                            rect(EAST, 0, -.55, 15.26, 11.54)])
     for sign in (-1, 1):
-        road['path'] += [rect(SOUTH, sign*28.23, -2.05, 4.92, 19.1),
+        road['path'] += [round_rect(SOUTH, sign*29.03, 3.61, 6.12, 28.91, .58),
                          rect(EAST, sign*9.76, .62, 5.21, 14.49)]
     # Faculty, sports and administrative courtyards. Parking markings follow
     # these areas only, never crossing roads, doors or bridge decking.
@@ -208,6 +209,21 @@ def campus_plan(site):
     take('island_kerb', islands.buffer(.158, quad_segs=4))
     service = unite(road['drive'])
     major = unite(road['avenue'])
+    # GateDec 003 shows pedestrian wickets and a separate exit, in addition
+    # to both traffic lanes. Keep the original OSM centrelines unmodified.
+    for sign in (-1,1):
+        walk = sh.Polygon([xy(SOUTH, sign*x,y) for x,y in (
+            (25.97,-9.22),(25.84,1.28),(25.96,12.83),(26.33,15.84),
+            (26.85,17.17),(28.04,18.32),(30.01,19.09),(33.11,19.26),
+            (32.97,2.81),(32.96,-9.22))])
+        major = major.difference(walk)
+        # Round the kerbs at the two sides of Sanjiang Road.
+        flare = sh.Polygon([xy(SOUTH, sign*x,y) for x,y in (
+            (25.53,14.74),(26.5,15.07),(27.31,16.89),(28.35,18.04),
+            (30.29,18.97),(32.61,19.61),(34.29,20.36),(34.47,24.29),
+            (29.71,28.71),(26.41,31.08),(24.06,31.88))])
+        major = major.union(flare)
+        road['path'].append(walk)
     data['intersection'] = clean(major.intersection(service))
     # Keep the library entry free of the obsolete OSM staircase polygon.
     major = major.difference(data['landing'])

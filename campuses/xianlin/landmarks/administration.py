@@ -1,41 +1,79 @@
 """Administration south tower and seasonally ivy-clad frontage."""
 from random import Random
 from math import cos, sin, tau
-from kit import plates, lines
+from kit import plates, lines, SWATCHES
 from courts import fronts, axis
 from facade import bay, entrance, glazing, coping, services, GLASS
 
 
-def vine(b, seed, horizontal):
-    # Folded five-lobed leaves on branching shoots. Repeated as narrow
-    # strips beside the windows, with smaller horizontal strips at lintels.
+# Vines are a summer state. The December movie shows the same walls bare.
+def leaf(b, rnd, p, radius, spin, index):
+    """Lobed blade folded along the midrib with small upward-pointing ears."""
+    x,y,z = p
+    colours = ('vine_dark', 'vine_deep', 'vine_shade', 'vine_olive',
+               'vine_leaf', 'vine_sun', 'vine_lime', 'vine_young')
+    s = sin(spin)
+    c = cos(spin)
+    # The tip falls away from the stem and rolls a little around the midrib.
+    twist = rnd.uniform(-.44,.44)
+    fall = rnd.uniform(.143,.731)
+    scale = rnd.uniform(.76,1.12)
+    verts = [(x,y-.314*radius,z)]
+    for u,v in [(0.,.54),(-.479,.867),(-.825,.49),(-.781,.04),(-1.04,-.371),
+                (-.474,-.368),(-.333,-.785),(0.,-1.36),(.365,-.732),
+                (.453,-.385),(.994,-.372),(.744,.06),(.834,.478),(.453,.812)]:
+        u *= scale
+        t = twist*u+fall*v-.146*(1-abs(u))+.048*rnd.random()
+        verts.append((x+radius*(u*c-v*s), y+radius*t, z+radius*(v*c+u*s)))
+    b.add(colours[index],verts,[(0,i,i%14+1) for i in range(1,15)])
+
+
+def vine(b,seed,horizontal):
     rnd = Random(4217+seed)
-    shades = ('vine_olive', 'vine_dark', 'vine_young', 'vine_olive', 'vine_leaf', 'vine_lime')
-    w, h = (1.43, 1.19) if horizontal else (1.19, 4.05)
-    for branch in range(5):
-        y = -.059-.033*rnd.random()
-        x0 = w*(branch-2)*.198
-        prev = (x0, y, -.06)
-        for j in range(7):
-            x1 = x0+rnd.uniform(-.23, .23)
-            dest = (x1, y, h*(j+1)/7)
-            b.rod('vein', prev, dest, .018, 4)
-            prev = dest
-            for _ in range(2 if horizontal else 6):
-                z = h*(j+rnd.random())/7
-                a = x1+rnd.uniform(-.136, .136)
-                d = y-rnd.uniform(.023, .146)
-                ang = rnd.uniform(-.54, .54)
-                size = rnd.uniform(.096, .187)
-                def p(x, depth, rise):
-                    return (a+(x*cos(ang)-rise*sin(ang))*size,
-                            d+depth*size, z+(rise*cos(ang)+x*sin(ang))*size)
-                v = [p(0, -.44, 0), p(0, 0, .91), p(-.94, 0, .63), p(-.84, .06, -.26),
-                     p(0, -.06, -1.23), p(.78, .1, -.19), p(.94, 0, .67)]
-                b.add(rnd.choice(shades), v, [(0, i, i%6+1) for i in range(1, 7)])
+    w,h = (1.36,1.19) if horizontal else (1.19,4.05)
+    n = 6 if horizontal else 5
+    levels = 6 if horizontal else 19
+    tone = rnd.uniform(-.72,.76)
+    for branch in range(n):
+        # A woody stalk following a wandering path. Most leaves lie close
+        # to it, with individual hanging tendrils near the sides and the soffit.
+        x0 = w*((branch+.5)/n-.5)
+        y0 = -.06-.02*rnd.random()
+        phase = rnd.uniform(0,tau)
+        a = (x0,y0,-.042)
+        offset = rnd.uniform(-.097,.065)
+        for j in range(levels):
+            wave = sin(.584*j+phase)
+            x = x0+.096*wave+rnd.uniform(-.065,.065)
+            q = (x,y0+.042*cos(j*.447+phase),h*(j+1)/levels+offset)
+            b.rod('vein',a,q,.011,4,taper=.91)
+            if rnd.random()>.072:
+                for k in range(4):
+                    t = (k+rnd.random())*.25
+                    dx = (-1 if k%2 else 1)*rnd.uniform(.04,.168)
+                    spread = rnd.uniform(.038,.171)
+                    p = (x*t+a[0]*(1-t)+dx, a[1]-spread, q[2]*t+a[2]*(1-t)+rnd.uniform(-.064,.064))
+                    c = 2.38+wave*.83+tone+spread*6.74+rnd.uniform(-1.9,1.72)
+                    leaf(b,rnd,p,rnd.uniform(.049,.103),dx*4.91+rnd.uniform(-.46,.46),
+                         max(0,min(7,round(c))))
+            a = q
+        if horizontal or branch in (0,n-1):
+            # Irregular bunches bend out over the deep window reveals.
+            x,y,z = x0,y0-.096,rnd.uniform(.029,.273) if horizontal else rnd.uniform(1.1,4.)
+            p = (x,y,z)
+            for j in range(rnd.randint(3,10)):
+                x += .042*cos(j*.56+phase)
+                y -= rnd.uniform(.001,.015)
+                z -= rnd.uniform(.055,.101)
+                b.rod('vein',p,(x,y,z),.009,4,taper=.81)
+                p = (x,y,z)
+                leaf(b,rnd,(x+.042*(-1)**j,y-.027,z),.091-.004*j,(-1)**j*.586,rnd.randint(1,6))
 
 
 def office(g, row):
+    SWATCHES.update(vine_shade='314719', vine_sun='718130', vine_deep='294322',
+                    vine_dark='26331b', vine_olive='455a25', vine_leaf='5f7525',
+                    vine_lime='808c35', vine_young='a2aa40')
     plates(g, row, [0, 4.06, 8.12, 12.18])
     coping(g, row, 12.18, .76, 'ashlar')
     services(g, row, 12.18, 0, False)
@@ -62,12 +100,19 @@ def office(g, row):
                         .405 if front else .57, .15 if k < 2 else .26, .14 if k < 2 else .27,
                         .58, frame='steel', count=1 if front else 2)
                 if front:
-                    f.box('vine_dark', j*gap+.08, -.079, z, gap*.44, .176, 4.06)
-                    f.box('vine_olive', x, -.078, z+3.44, gap, .144, 1.15 if k < 2 else 1.59)
+                    f.box('vine_dark', j*gap+.08, -.041, z, gap*.432, .108, 4.06)
+                    f.box('vine_shade', x, -.051, z+3.44, gap, .106, 1.15 if k < 2 else 1.28)
                     f.repeat('ivy_strip_'+str(code), lambda b: vine(b, code, False),
                              j*gap+.09, -.158, z, gap*.391)
-                    f.repeat('ivy_band_'+str(code), lambda b: vine(b, code+21, True),
-                             x, -.18, z+3.28, gap*.452)
+                    for seg in (-1,1):
+                        variant = (code+seg)%7
+                        band = f.repeat('ivy_band_'+str(variant), lambda b: vine(b, variant+21, True),
+                                        x+seg*.216*gap, -.153, z+3.291, gap*.344)
+                        if k==2:
+                            band.scale.z = 1.191+.027*(code%3)
+                    if k==2 and j%3:
+                        f.repeat('ivy_band_'+str(code),lambda b:vine(b,code+21,True),
+                                 x,-.16,z+3.625,gap*.39)
         if front:
             f.box('vine_dark', w-.38, -.021, 0, .73, .17, 12.19)
             for k in range(3):
@@ -91,6 +136,17 @@ def tower(f, w):
         center.box('ashlar', w*side*.479, 2.29, 0, .77, 5.82, 24.65)
         lines(center, w*side*.367, -.57, 0, w*.243, 4.03, 2, 4)
         center.box('ashlar', w*side*.479, 6.73, 12.18, .71, 3.79, 12.23)
+    # VR: climbing strands reach the fourth and fifth storey on the tower.
+    for side in (-1,1):
+        for j in range(2):
+            x = side*w*(.262+.185*j)
+            for k in range(4+j):
+                code = (j+2*k+side)%7
+                tip = center.repeat('ivy_strip_'+str(code),lambda b:vine(b,code,False),
+                                    x,-1.039 if j==0 else -.93,4.06*k,.73 if j else .53)
+                if k==3+j:
+                    tip.scale.z = .46+.108*code
+                    tip.scale.x *= .69
     center.box('slate', 0, 3.85, 24.45, w+.16, 9.97, .32)
     center.box('basalt', 0, 3.85, 24.76, w+.81, 10.61, .63)
     center.box('steel', 0, 3.85, 25.4, w+1.09, 10.96, .11)
