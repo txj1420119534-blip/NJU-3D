@@ -113,17 +113,26 @@ def formation(survey,times,line):
     return names,parts,matrices,report
 
 
-def build(stage,folder):
+def build(stage,folder,film=False,marks=None):
+    if marks and not film:
+        raise ValueError('Train lettering requires the film rolling stock')
+    if film:
+        from transit import insignia as detailed
+
     folder.mkdir(exist_ok=False,parents=True)
     meshes=folder/'models'
     survey=np.array(stage['samples'])
     for form in ['end','power','car','bogie']:
         p=Mesh()
         if form=='bogie':
-            bogie(p,0.)
+            (detailed.bogie if film else bogie)(p,0.)
+        elif film:
+            detailed.metro(p,form,trucks=False,marks=marks)
         else:
             metro(p,form,trucks=False)
         p.save(meshes,'EMU_'+form,'Rail',prototype=True,note='Original 6A study · separate bogie pivots')
+    if film:
+        detailed.station(stage,marks=marks).save(meshes,'EMU_station_signs','Rail')
     # Extend the 124 m central platform for the outer door positions.
     p=Mesh((*stage['anchor'],np.degrees(stage['yaw'])),stage['station_z'])
     for a in [-1,1]:
@@ -161,5 +170,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('stage',type=Path)
     p.add_argument('dest',type=Path)
+    p.add_argument('--film',action='store_true')
+    p.add_argument('--marks',type=Path)
     opt=p.parse_args()
-    build(json.loads(opt.stage.read_text())['rail'],opt.dest)
+    build(json.loads(opt.stage.read_text())['rail'],opt.dest,opt.film,opt.marks)
