@@ -261,9 +261,23 @@ class Surfaces:
             values['IOR'].default_value = 1.51
             values['Coat Weight'].default_value = .55
             values['Coat Roughness'].default_value = .10
-            transmission = dict(crystal=.84, ice=.2, glass_green=.27, glass_soft=.18).get(tag, .13)
-            values['Transmission Weight'].default_value = transmission
-            if tag != 'crystal':
+            if tag == 'crystal':
+                # Thin glazing often has only one surface (a sloping curtain
+                # or a balustrade). Trace straight through for indirect and
+                # shadow rays. A Fresnel lobe catches low-angle reflections
+                # without treating the entire room as a volume of glass.
+                metal, rough, finish = 1., .038, (.864, .897, .917, 1.)
+                clear = put('BsdfTransparent', 516, -462)
+                clear.inputs[0].default_value = (.919, .957, .949, 1.)
+                fresnel = put('LayerWeight', 105, -493)
+                fresnel.inputs[0].default_value = .48
+                mix = put('MixShader', 851, -105)
+                wire(fresnel.outputs['Fresnel'], mix.inputs[0])
+                wire(clear.outputs[0], mix.inputs[1])
+                wire(light, mix.inputs[2])
+                light = mix.outputs[0]
+            else:
+                values['Transmission Weight'].default_value = dict(ice=.2, glass_green=.27, glass_soft=.18).get(tag, .13)
                 bump(noise(.21, 2.), .115, .021)
         elif tag in HARD:
             gold = tag in ('gilt', 'satin', 'brass', 'brass_old')
