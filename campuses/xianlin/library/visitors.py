@@ -37,7 +37,8 @@ def palette():
     finish('iron','242527',.27,.65,.05,74.)
     finish('linoleum','c7ad88',.218,.03,.134,44.)
     finish('notice','734776',.62,.02)
-    finish('entryblue','29638e',.41,.04)
+    finish('entryblue','2d577a',.409,.041)
+    finish('purplefoil','5a295c',.392,.054)
 
 
 def caption(family, text, key, loc, width, height, colour='sumi', mat=FORWARD, section=VESTIBULE):
@@ -45,7 +46,42 @@ def caption(family, text, key, loc, width, height, colour='sumi', mat=FORWARD, s
         label(mat,loc,text,height,'visit_'+key,colour,family,width=width,section=section)
 
 
-def airlock(family):
+def film_title(path,point):
+    """The 15 s keyframe only resolves ~13 px per character.
+
+    Separate, closed solids. Set the mesh origin on the print to avoid
+    loss of precision in the tiny white counters of the shield.
+    """
+    from model import instance
+    plate=json.loads(path.read_text())
+    if (plate['source']!='https://www.nju.edu.cn/images/footer_logo.svg' or
+        plate['sha256']!='9ab63be7c3bf697498a2ba422a5b52ba3d11123f2fa7a1e1c7b3f24e170fd684' or
+        plate['title']!='南京大学杜厦图书馆' or len(plate['letters'])!=9):
+        raise ValueError('Unverified lettering on the vestibule')
+    def press(g,key,shapes,colour,centre,pitch,w,h):
+        for k,p in enumerate(shapes):
+            i=len(g.v)
+            for part in p['parts']:
+                g.patch(colour,part,.00007,.00049)
+            g.v[i:]=[(t,(k-(len(shapes)-1)*.5)*pitch+u*w,v*h) for u,v,t in g.v[i:]]
+        from mathutils import Vector
+        mesh=g.finish(key)
+        ob=instance(VESTIBULE,key,mesh,Vector(point)+Vector((0.,*centre)))
+        is_text=key=='guide_type_visit_inner'
+        mesh['private_reference']=plate['typeface']+' · '+SOURCE+' t=15' if is_text else plate['source']
+        mesh['sample_sha256']=plate['font_sha256'] if is_text else plate['sha256']
+        mesh['usage']='Internal visual study. Do not redistribute.'
+        return ob
+    ob=press(Batch(),'guide_type_visit_inner',plate['letters'],'entryblue',
+             (.12212,1.33911),.125745,.05361,.05727)
+    ob['transcription']=plate['title']
+    ob['typeface']=plate['typeface']
+    ob['font_source_sha256']=plate['font_sha256']
+    press(Batch(),'vestibule_shield',[plate['crest']],'purplefoil',
+          (-.4746,1.33796),0.,plate['crest']['aspect']*.04583,.04583)
+
+
+def airlock(family,glass):
     g=Batch()
     left,front,right,back,h=VEST
     z=SILL
@@ -70,8 +106,8 @@ def airlock(family):
             if title:
                 # Shared printed film spans the central joint. Frosted
                 # band on the hall side, pulls on the other face.
-                g.box('acid',x-.023,y,z+1.346,.002,span,.106)
-                g.box('red',x-.023,y,z+1.282,.002,span,.018)
+                g.box('acid',x-.023,y,z+1.3399,.002,span,.099)
+                g.box('red',x-.023,y,z+1.2711,.002,span,.0201)
                 v=y0-.395+side*.092
                 a,b=x-.046,x-.129
             else:
@@ -82,11 +118,13 @@ def airlock(family):
             for t in (.974,1.524):
                 tube(g,'mirrorstrip',(a,v,z+t),(b,v,z+t),.017,10)
             tube(g,'mirrorstrip',(b,v,z+.916),(b,v,z+1.599),.019,12)
-        if title and family:
+        if title and glass:
+            film_title(glass,(x-.022,y0,z))
+        elif title and family:
             # 24 px between the nine centres at 1600×900. Keep square
             # glyphs and adjust tracking rather than stretching the type.
-            label(RIGHT,(x-.02115,y0+.121,z+1.347),'南京大学杜厦图书馆',
-                  .057,'visit_inner','entryblue',family,width=1.065,
+            label(RIGHT,(x-.02115,y0+.12212,z+1.33911),'南京大学杜厦图书馆',
+                  .05727,'visit_inner','entryblue',family,width=1.05957,
                   section=VESTIBULE,tracking=1.737)
     for x in (left+.173,right-.538):
         g.box('anode',x,y0,z+h-.122,.534,back-front,.184)
@@ -309,7 +347,8 @@ def build(ink):
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'landmarks'))
     family=bpy.data.fonts.load(str(font)) if font.is_file() else None
     south_entry(family)
-    airlock(family)
+    glass=ink.with_name('glass.json') if ink else None
+    airlock(family,glass if glass and glass.is_file() else None)
     backdrop(ink)
     west_wall()
     reception()

@@ -43,6 +43,8 @@ bash "$x/build.sh" "$out" --maps "$maps" --private "$owner"
 | 输入 | 用途及出处 |
 | --- | --- |
 | `inscriptions.json` | [题字转换](campus/epigraphy.py)读取校方横排矢量与本地匾额资料。采用带孔笔画，几何在南、西门按米重建。南门刻面由 [chisel.py](campus/chisel.py) 生成。 |
+| `faculty.json`（选用） | [化学楼、环境学院](science/README.md)三处题字。使用 [faculty.py](inscription/faculty.py) 处理已获准的全景局部。 |
+| `glass.json`（选用） | 由 [glass.py](library/glass.py) 生成杜厦入口玻璃上的盾徽和中文简体印字。与 scroll.json 同目录，并在 credits.txt 记录授权范围。 |
 | `scroll.json` 与 `credits.txt` | [杜厦图书馆](library/README.md)的题壁及出处登记。将 scroll.py 生成的 ink.json 命名为 scroll.json。 |
 | `six.json` 与 `shaw/{outlines.json,credits.txt}` | [六处建筑名](inscription/README.md)的 trace/outlines.json 在此改名为 six.json。另由 [shaw.py](inscription/shaw.py) 双视角校正邵逸夫楼。 |
 | `jingwen/l4_r_09_06.jpg` 等六张 | [敬文中心](east/README.md)同一立方面的第 9 至 11 行、第 6 至 7 列。 |
