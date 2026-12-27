@@ -1,0 +1,69 @@
+{
+  "kloppenheim_06_puresky_2k.hdr": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_06_puresky_2k.hdr",
+    "sha256": "99451201586489ef3288c97bfac2a2ac232a5491c51a1faf0ec8ea39f3ccd533",
+    "source": "https://polyhaven.com/a/kloppenheim_06_puresky",
+    "authors": [
+      "Greg Zaal",
+      "Jarod Guest"
+    ],
+    "license": "CC0-1.0"
+  },
+  "concrete_pavement_diff_2k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_pavement/concrete_pavement_diff_2k.jpg",
+    "sha256": "e5a1cecfe7765cc0b24a6ab0abf492bd21c9e7af64e97fc46ef6021d0645fbd3",
+    "source": "https://polyhaven.com/a/concrete_pavement",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "license": "CC0-1.0"
+  },
+  "concrete_pavement_nor_gl_2k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_pavement/concrete_pavement_nor_gl_2k.jpg",
+    "sha256": "72def937e418ccc9d7736c9b1f51ae22a127fa2a53a54f4d1fe4d3cf828b781c",
+    "source": "https://polyhaven.com/a/concrete_pavement",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "license": "CC0-1.0"
+  },
+  "concrete_pavement_rough_2k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_pavement/concrete_pavement_rough_2k.jpg",
+    "sha256": "e97b7d190dcda5a842813502505bf3d1b2348b4cad57b1d51d1bcc694a92d137",
+    "source": "https://polyhaven.com/a/concrete_pavement",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "license": "CC0-1.0"
+  },
+  "concrete_wall_006_diff_2k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_006/concrete_wall_006_diff_2k.jpg",
+    "sha256": "daee26f5b5dae37e3fb2947c64f4045fd4e6d3b89884eb0d878ba6414746e8e8",
+    "source": "https://polyhaven.com/a/concrete_wall_006",
+    "authors": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "license": "CC0-1.0"
+  },
+  "concrete_wall_006_nor_gl_2k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_006/concrete_wall_006_nor_gl_2k.jpg",
+    "sha256": "22bd9c17a6dfe3441f671cba1b40e2329767c79b6472004d1633aeac368d5210",
+    "source": "https://polyhaven.com/a/concrete_wall_006",
+    "authors": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "license": "CC0-1.0"
+  },
+  "concrete_wall_006_rough_2k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_006/concrete_wall_006_rough_2k.jpg",
+    "sha256": "4c463e871c50def9252c38a81e06624ff2fcd8c9ffcdd54534524efacba286ed",
+    "source": "https://polyhaven.com/a/concrete_wall_006",
+    "authors": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "license": "CC0-1.0"
+  }
+}
