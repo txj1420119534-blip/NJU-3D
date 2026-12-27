@@ -110,11 +110,11 @@ def wind(rng, dest, control):
             t = seconds(9)
             a = env(t, 3, 3)
             w, water, jets, street = [control(key, j+t) for key in ('outside','water','jets','street')]
-            out = noise(rng, len(t), 50, 245)*(.0027 + .003*w + .005*street)
-            out += noise(rng, len(t), 190, 640) * (.0007 + .0035*w + .0074*jets)
+            out = noise(rng, len(t), 50, 245)*(.0021 + .0026*w + .0041*street)
+            out += noise(rng, len(t), 190, 640) * (.0007 + .0031*w + .0047*jets)
             gust = .72 + .18*np.sin(1.71*t + j*1.71) + .24*np.cos(3.8*t+j*3.8+chan)
-            out += noise(rng, len(t), 1600, 7700) * (.00027 + .0026*w + .004*water + .0083*jets) * gust
-            out += noise(rng, len(t), 800, 2000) * water * (.004+.0027*np.cos(4.5*t+.6*chan))
+            out += noise(rng, len(t), 1600, 7700) * (.00021 + .0022*w + .0032*water + .0042*jets) * gust
+            out += noise(rng, len(t), 800, 2000) * water * (.003+.0019*np.cos(4.5*t+.6*chan))
             i, k = max(0,-j*HZ), min(len(t), len(dest)-j*HZ)
             dest[j*HZ+i:j*HZ+k, chan] += (out*a)[i:k]
 
@@ -123,7 +123,7 @@ def far_birds(rng, dest, control):
     j = 3.7
     while j < len(dest)/HZ:
         pan = rng.uniform(-.92,.92)
-        weight = control('outside', j)*(1-control('night',j))*rng.uniform(.0035, .0125)
+        weight = control('outside', j)*(1-control('night',j))*rng.uniform(.0033, .0109)
         if weight > .002:
             root = rng.uniform(1470, 3020)
             pattern = rng.choice((0,1,2))
@@ -155,8 +155,8 @@ def train(rng, dest, when, velocity, lateral, level):
 def ambience(rng, dest, control):
     wind(rng, dest, control)
     far_birds(rng, dest, control)
-    train(rng, dest, 4., 18, 24, .031)
-    train(rng, dest, 11.3, -16., 10, .046)
+    train(rng, dest, 4., 18, 24, .026)
+    train(rng, dest, 11.3, -16., 10, .036)
 
 
 def score(rng, dest, control):
