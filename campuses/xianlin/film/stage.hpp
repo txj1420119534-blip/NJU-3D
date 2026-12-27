@@ -319,9 +319,14 @@ struct Stage {
         rtcIntersect1(scene,&x);
         bool hitActor=false;
         if(acting){
-            float end=x.ray.tfar;
-            rtcIntersect1(actors,&x);
-            hitActor=x.ray.tfar<end;
+            // A coplanar hit must not switch the instance table at equal depth.
+            RTCRayHit y=x;
+            y.hit.geomID=RTC_INVALID_GEOMETRY_ID;
+            rtcIntersect1(actors,&y);
+            if(y.hit.geomID!=RTC_INVALID_GEOMETRY_ID&&y.ray.tfar<x.ray.tfar){
+                x=y;
+                hitActor=true;
+            }
         }
         if(x.hit.geomID==RTC_INVALID_GEOMETRY_ID)return false;
         u32 id=x.hit.instID[0];
