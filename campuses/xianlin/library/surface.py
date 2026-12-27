@@ -26,7 +26,7 @@ def finish(key,hexcode,rough=.47,metal=0.,var=0.,grain=1.6,glaze=0.,lamp=0.):
     bs.inputs['Metallic'].default_value = metal
     if var:
         source = node('TexCoord',-1490,-70).outputs['Object']
-        if key in ('oak','walnut','lightwood','ash','copper','vein','honey'):
+        if key in ('oak','walnut','lightwood','ash','copper','vein','honey','latte'):
             mul = node('VectorMath',-1280,-70)
             mul.operation = 'MULTIPLY'
             mul.inputs[1].default_value = (.21,1.,8.)

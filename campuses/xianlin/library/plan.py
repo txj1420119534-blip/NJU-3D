@@ -84,7 +84,7 @@ def sw(z):
     return curve((x,-18.9),(66,(x+8.2,-15.2),(-13.45,-9.2),(-11.,0.)))
 
 
-def plate(z, deck):
+def plate(z, deck, film=False):
     import shapely as sh
     w = sw(z)
     wings = [sh.Polygon([(-69,78.8),*A]),
@@ -100,7 +100,11 @@ def plate(z, deck):
         p = p.union(sh.box(-18.4,-10.5,8.,0.1))
     if deck in (2,3,4):
         p = p.union(sh.box(-11.2,-4,5.75,.2))
-    if deck==2:
+    if deck==2 and film:
+        # Align the two-storey lending hall with the column grid of both plans.
+        # The outside ground envelope and second floor are unchanged.
+        p = p.difference(sh.box(3.61,8.8,43.95,30.4))
+    elif deck==2:
         p = p.difference(sh.box(-9.39,.04,42.0,9.98)).difference(sh.box(3.64,8.75,42,21.86))
     if deck>3:
         p = p.difference(sh.box(52.4,10.,63,34.))
@@ -156,11 +160,14 @@ def interfaces(basis):
         out["cameras"]["gates"]=dict(eye=xyz(-4.68,-7.98,6.28),aim=xyz(-5.81,-1.19,5.74),lens=26.,sensor=36)
         out["cameras"]["folios"]=dict(eye=xyz(-40.38,46.9,10.59),aim=xyz(-38.72,51.9,10.45),lens=33.,sensor=36)
         out["cameras"]["circulation"]=dict(eye=xyz(17.26,11.88,6.34),aim=xyz(23.6,15.10,6.08),lens=34.,sensor=36)
+    if basis.get('film'):
+        from observation import feature_cameras
+        out['cameras'].update(feature_cameras())
     out['photo_checks']=basis['fit']
     return out
 
 
-def dump(old, target, dense=False):
+def dump(old, target, dense=False, film=False):
     import shapely as sh
     data = json.loads(old.read_text())
     if data['crs']!='EPSG:32650' or data['marks'][0]!=[0.,0.] or data['levels']!=[4.75,9.3,18.3]:
@@ -180,10 +187,10 @@ def dump(old, target, dense=False):
         if abs(sum(q.area for q in triangles.geoms)-p.area)>.00001:
             raise ValueError('Triangulation')
         return dict(points=list(pts),loops=loops,faces=faces,area=p.area)
-    plates = [plate(z,i) for i,z in enumerate(LEVEL)]
+    plates = [plate(z,i,film) for i,z in enumerate(LEVEL)]
     from layout import lot
     from calibrate import fit
-    furniture = [lot(i,p) for i,p in enumerate(plates[:-1])]
+    furniture = [lot(i,p,film) for i,p in enumerate(plates[:-1])]
     print([len(k) for k in furniture])
     court = max((sh.Polygon(ring) for ring in plates[1].interiors),key=lambda p:p.area)
     for x,y,r,key in BEDS:
@@ -197,7 +204,7 @@ def dump(old, target, dense=False):
     print(metrics)
     with target.open('x') as f:
         json.dump(dict(meta={k:data[k] for k in ('attribution','license','crs','source_sha256','temporary_xy_origin')},
-                       metrics=metrics,fit=fit(dense),dense=dense,court=patch(sh.orient_polygons(court)),furniture=furniture,slabs=[patch(p) for p in plates]),f,indent=1)
+                       metrics=metrics,fit=fit(dense,film),dense=dense,**(dict(film=True) if film else {}),court=patch(sh.orient_polygons(court)),furniture=furniture,slabs=[patch(p) for p in plates]),f,indent=1)
 
 
 if __name__=='__main__':
@@ -207,5 +214,6 @@ if __name__=='__main__':
     parser.add_argument('src',type=Path)
     parser.add_argument('target',type=Path)
     parser.add_argument('--dense',action='store_true')
+    parser.add_argument('--film',action='store_true')
     opts=parser.parse_args()
-    dump(opts.src,opts.target,opts.dense)
+    dump(opts.src,opts.target,opts.dense or opts.film,opts.film)

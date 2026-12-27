@@ -1,7 +1,7 @@
 """Continuous left-hand approach. Per-frame projected coordinates for a 36 mm sensor."""
 from math import cos, sin, pi, radians, sqrt, atan, degrees
 import json
-from plan import xyz
+from plan import AZ, xyz
 
 FPS=24
 DURATION=53
@@ -37,12 +37,13 @@ def frame(i):
                 lens=round(lens,6))
 
 
-def validate(folder):
+def validate(folder,frames=None,name='walk'):
     import bpy
     from mathutils import Vector
     scene=bpy.context.scene
     deps=bpy.context.evaluated_depsgraph_get()
-    frames=[frame(i) for i in range(DURATION*FPS)]
+    if frames is None:
+        frames=[frame(i) for i in range(DURATION*FPS)]
     checks=0
     collisions=[]
     worst=0
@@ -52,6 +53,17 @@ def validate(folder):
         v=b-a
         checks+=1
         return scene.ray_cast(deps,a,v.normalized(),distance=v.length)
+    floor = []
+    if name == 'service':
+        for fr in frames[::4]+[frames[-1]]:
+            eye = Vector(fr['eye'])
+            if eye.y*cos(AZ)-eye.x*sin(AZ) < -37.25:
+                # The external approach belongs to the assembled campus.
+                continue
+            hit,p,n,idx,obj,_ = ray(eye,eye+Vector((0.,0.,-1.95)))
+            if not hit or abs(eye.z-p.z-1.649) > .225:
+                raise ValueError(('Unsupported route',fr['frame'],obj and obj.name,eye.z-p.z))
+            floor.append(eye.z-p.z)
     # Central and shoulder-width headroom at fixed stations, plus the full
     # continuous camera path and its near plane.
     for i in range(1,len(frames)):
@@ -77,7 +89,9 @@ def validate(folder):
     lenses = [q['lens'] for q in frames]
     report=dict(frames=len(frames),rays=checks,min_speed_m_s=min(steps),max_speed_m_s=max(steps),
                 max_turn_deg_s=worst,horizontal_fov_deg=[degrees(2*atan(18/f)) for f in (max(lenses),min(lenses))])
+    if floor:
+        report.update(support_rays=len(floor),eye_above_floor_m=[min(floor),max(floor)])
     print('Walk',report,flush=True)
-    with (folder/'walk.json').open('x') as f:
-        json.dump(dict(fps=FPS,sensor_mm=36,seconds=DURATION,aspect=[16,9],up=[0,0,1],frames=frames),f)
+    with (folder/(name+'.json')).open('x') as f:
+        json.dump(dict(fps=FPS,sensor_mm=36,seconds=len(frames)//FPS,aspect=[16,9],up=[0,0,1],frames=frames),f)
     return report

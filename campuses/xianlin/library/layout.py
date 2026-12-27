@@ -4,7 +4,7 @@ import shapely as sh
 from plan import STAIRS, WELLS, ROUTE, LEVEL, suites
 
 
-def lot(i,slab):
+def lot(i,slab,film=False):
     reserved = []
     if i==0:
         reserved.extend([sh.box(-52.,6.6,-23.6,28.5),sh.box(-20,-19,7.,12.)])
@@ -12,6 +12,12 @@ def lot(i,slab):
         reserved.append(sh.box(-11,-12,42.75,22.52))
     if i==2:
         reserved.append(sh.box(-12,-7,43.,23.1))
+    if i==1 and film:
+        reserved.extend([sh.box(3.,5.05,44.63,31.05),sh.box(-59.2,-3.88,-35.22,18.46),
+                         sh.box(34.23,33.36,53.48,68.1), sh.box(24.66,-15.,51.6,8.21),
+                         sh.box(-25.65,-9.92,-15.66,1.24)])
+    if i==2 and film:
+        reserved.extend([sh.box(2.,5.02,44.8,31.35), sh.box(-41.36,45.2,-31.03,57.79)])
     if i==4:
         reserved.extend(sh.box(*k).buffer(.42) for k in WELLS[:2])
     reserved.extend(sh.box(x-.65,y-2.6,x+8.,y+6.71) for x,y in STAIRS)
@@ -81,4 +87,14 @@ def lot(i,slab):
                 if -41<x<-39.3 and i==2:
                     continue
                 fit('stack'+str((2*n+j+3*i)%5),x,y,.656,3.895,0,.11)
+    if film and i==2:
+        from observation import KX,KY,PITCH,WIDTH
+        for j in range(6):
+            x=KX+j*PITCH
+            if not slab.contains(sh.box(x-WIDTH/2,KY,x+WIDTH/2,KY+3.852)):
+                raise ValueError(('Case extent',x))
+            furniture.append(('folio'+str(j%3),x,KY+1.926,0.))
+            furniture.append(('folio'+str((j+2)%3),x,KY+5.891,0.))
+        for j,y in enumerate((51.6,55.65)):
+            furniture.append(('stack'+str(j),-40.826,y,0.))
     return furniture

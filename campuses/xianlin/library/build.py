@@ -18,7 +18,7 @@ import surface
 import skin
 
 
-def lamps():
+def lamps(film=False):
     c = collection('XL_Library_Lamps')
     def lamp(k,t,at,energy,colour,direction=(0,0,-1),size=3,span=None):
         data = bpy.data.lights.new('xl_dx_'+k,t)
@@ -37,7 +37,7 @@ def lamps():
             data.size_y = span or size
             data.specular_factor = .3
     lamp('sun','SUN',(10,-20,40),3.3,(1.,.898,.765),(-.66,.49,-.87),.14)
-    for x in (-4.2,6.4,17.,27.6,38.2):
+    for x in (() if film else (-4.2,6.4,17.,27.6,38.2)):
         lamp('ceiling','AREA',(x,9.,13.05),953,(1.,.90,.777),size=8.,span=14.)
     lamp('atrium','AREA',(-4.5,-5.7,15.4),770,(.93,.965,1.),size=13.,span=6.)
     lamp('portico','AREA',(-4.72,-8.88,8.79),275,(.80,.93,1.),size=7.,span=2.1)
@@ -152,12 +152,25 @@ def verify(target,basis,started):
         out['photo_checks'][name]['roundtrip_px']=max(errs)
     s.render.resolution_x,s.render.resolution_y=active
     out['walk']=validate(target.parent)
+    if basis.get('film'):
+        from service import take
+        out['service']=validate(target.parent,list(take()),'service')
     out.update(basis['meta'])
     out.update(basis['metrics'])
     out.update(templates=len(bpy.data.meshes),objects=len(root.all_objects),vertices=verts,
                triangles=tris,expanded_triangles=expanded,materials=len(bpy.data.materials))
     dep = bpy.context.evaluated_depsgraph_get()
     out.update(stairs(s,dep))
+    if basis.get('film'):
+        from lakeside import check_scene
+        out['east_check']=check_scene(s,dep)
+        out['light_counts']={}
+        for name in ('XL_Library_Lamps','XL_Library_Dusk'):
+            sources=bpy.data.collections[name].all_objects
+            if not all(ob.type=='LIGHT' and ob.data.type=='AREA' for ob in sources):
+                raise ValueError(('Unexpected lamp in interior group',name))
+            out['light_counts'][name]=len(sources)
+        out['transcriptions']=[ob['transcription'] for ob in root.all_objects if 'transcription' in ob]
     out['camera_clearance_m']={}
     for cam in bpy.data.collections['XL_Library_Views'].objects:
         direction=cam.rotation_euler.to_matrix()@Vector((0,0,-1))
@@ -165,6 +178,25 @@ def verify(target,basis,started):
         if hit and (p-cam.location).length<.6:
             raise ValueError(('Obstructed',cam.name))
         out['camera_clearance_m'][cam.name]=(p-cam.location).length if hit else None
+    if basis.get('film'):
+        # A single axial ray once passed along a narrow aperture while the
+        # photograph was almost entirely behind an entrance cheek wall.
+        from observation import INTERIORS
+        out['near_obstructions'] = {}
+        for name in INTERIORS:
+            cam=s.objects['xl_dx_'+name]
+            s.render.resolution_x,s.render.resolution_y=basis['fit'][name]['size']
+            corners=cam.data.view_frame(scene=s)
+            mid=sum(corners,Vector())/4
+            rays=[mid+(q-mid)*.7 for q in corners]+[mid+(q-mid)*.35 for q in corners]+[mid]
+            close=0
+            for q in rays:
+                hit,*_=s.ray_cast(dep,cam.location,(cam.matrix_world.to_3x3()@q).normalized(),distance=.95)
+                close+=int(hit)
+            out['near_obstructions'][name]=close
+            if close>=8 or (name=='archive' and close):
+                raise ValueError(('Close obstruction',name,close))
+        s.render.resolution_x,s.render.resolution_y=active
     paths = out['paths_at_floor']
     for key,points in paths.items():
         for i,(a,b) in enumerate(zip(points,points[1:])):
@@ -200,25 +232,39 @@ def build(path,folder):
         g = Batch()
         g.patch(('carpet','tile','carpet','carpet','carpet','roof')[i],p,z-.353,z)
         g.finish(f'deck_{i+1}','Du Xia | Slabs')
-    skin.stone()
+    film = basis.get("film", False)
+    skin.stone(film)
     skin.walls()
     skin.roof()
-    skin.portal()
+    skin.portal(film)
     import rooms
     import court
     court.build(basis['court'])
-    rooms.build(basis['furniture'])
-    lamps()
+    rooms.build(basis['furniture'],film)
+    lamps(film)
     if basis.get('dense'):
         import detailing
-        detailing.build()
+        detailing.build(film)
+    if film:
+        import lending
+        lending.build()
+        import approach
+        approach.build()
+        import periodicals
+        periodicals.build()
+        import reference
+        reference.build()
+        import commons
+        commons.build()
+        import exhibit
+        exhibit.build()
     cameras(s,basis)
     s.render.engine = 'CYCLES'
     s.cycles.samples = 16
     s.cycles.use_denoising = True
     s.cycles.transparent_max_bounces=14
     s.render.threads_mode = 'FIXED'
-    s.render.threads = 2
+    s.render.threads = 1 if film else 2
     s.view_settings.look = 'AgX - Medium High Contrast'
     s.render.image_settings.file_format = 'PNG'
     s.render.resolution_percentage = 100

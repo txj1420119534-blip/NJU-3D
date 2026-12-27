@@ -208,15 +208,16 @@ def veil():
     g.finish('veil_fittings',HARDWARE)
 
 
-def conductor():
+def conductor(film=False):
     g=Batch()
     rng=Random(9224)
     # Service desk. Backlit toe recess, brass desk numbers, document readers,
     # work trays, casters and brushed posts under the red chairs.
     z=4.80
-    g.box('shade',26.4,13.627,z+.063,26.28,.036,.126)
-    g.box('diffuser',26.4,13.607,z+.105,26.24,.017,.009)
-    for i in range(8):
+    if not film:
+        g.box('shade',26.4,13.627,z+.063,26.28,.036,.126)
+        g.box('diffuser',26.4,13.607,z+.105,26.24,.017,.009)
+    for i in range(0 if film else 8):
         x=15.4+i*3.12
         a=x+.458
         g.box('shade',a,13.943,z+1.025,.209,.245,.079)
@@ -259,7 +260,7 @@ def conductor():
         for sign in (-1,1):
             g.line('led',(x,-3.813,z+.949),(x+sign*.048,-3.813,z+.891),.012,.019)
             g.box('anodized',x+sign*.097,-3.413,z+.94,.017,.484,.129)
-    for j in range(16):
+    for j in range(0 if film else 16):
         a=-6.98+j*2.85
         # Alternating diffusers, narrow returns and dark ceiling reveal joints.
         for y in ((1.72,6.27) if a<4 else (1.72,6.27,10.82,15.37)):
@@ -291,7 +292,7 @@ def seating():
     del TEMPLATES['sofa']
 
 
-def reading():
+def old_guide():
     g=Batch()
     # The small shelving guide and perforations come from the 2009 H–K aisle photograph.
     x,y,z=-38.61,48.889,9.3
@@ -320,6 +321,11 @@ def reading():
         for j in range(5):
             g.box('silver',sx,49.67,9.697+j*.311,.569,.007,.018)
     g.finish('stack_guide',FABRIC)
+
+
+def reading(film=False):
+    if not film:
+        old_guide()
     # Interchangeable reading-table hardware. Do not repeat this on every desk.
     for computer in (True,False):
         g=Batch()
@@ -363,10 +369,10 @@ def reading():
             extra.rotation_euler=ob.rotation_euler
 
 
-def build():
+def build(film=False):
     finishes()
     evening()
     veil()
-    conductor()
+    conductor(film)
     seating()
-    reading()
+    reading(film)

@@ -47,11 +47,17 @@ SOURCES['dusk'] = dict(
     check=dict(plaque=(*HOLD,894,349),entry=(-4.75,-10.48,4.8,472,601)))
 
 
-def fit(dense=False):
+from observation import INTERIORS
+SOURCES.update(INTERIORS)
+
+
+def fit(dense=False,film=False):
     import numpy as np
     from scipy.optimize import least_squares
     result = {}
     for key,ref in SOURCES.items():
+        if key in INTERIORS and not film:
+            continue
         if key=='dusk' and not dense:
             continue
         width,height = ref['size']
@@ -67,6 +73,9 @@ def fit(dense=False):
             uv=offset@np.stack([right,up]).T/(offset@forward)[:,None]*lens*width/36
             return uv@np.array([[cos(roll),-sin(roll)],[-sin(roll),-cos(roll)]])+[width/2-sx*width,height/2+sy*width]
         def res(q):
+            if key in INTERIORS:
+                return np.r_[(pixels(q)[:n]-pts[:n,3:]).ravel(),
+                             (q-ref['guess'])*ref['weights']]
             if key=='dusk':
                 # Constrain local northing to the water side of the present map.
                 # With free translation the foreground contains several metres of land.
@@ -76,7 +85,7 @@ def fit(dense=False):
             h = 0 if key=='air' else 9
             return np.r_[(pixels(q)[:n]-pts[:n,3:]).ravel(),(q[2]-ref['guess'][2])*h,
                          (q[6]-ref['guess'][6])*1.3]
-        model = least_squares(res,ref['guess'],loss='soft_l1',f_scale=2.)
+        model = least_squares(res,ref['guess'],loss='soft_l1',f_scale=8. if key in INTERIORS else 2.)
         if not model.success:
             raise RuntimeError('Photo fit '+key)
         x,y,z,yaw,pitch,roll,lens=model.x[:7]

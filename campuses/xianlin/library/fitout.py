@@ -56,11 +56,11 @@ def partitions():
         g.finish(f'rooms_f{i+1}',f'Du Xia | {i+1}F')
 
 
-def hall():
+def hall(film=False):
     g=Batch()
     z=4.8
     # Upper-floor strip lighting, bulkhead grilles and mullion fixings.
-    for x in (-6.1,-.6,4.9,10.4,15.9,21.4,26.9,32.4,37.9):
+    for x in (() if film else (-6.1,-.6,4.9,10.4,15.9,21.4,26.9,32.4,37.9)):
         for k in range(-2,3):
             g.box('charcoal',x+k*.193,.209,9.18,.089,.049,.089)
         g.box('silver',x,.204,9.463,.103,.06,.209)
@@ -95,6 +95,9 @@ def hall():
     for x in (-7.9,-1.54):
         g.box('silver',x,-10.908,z+2.841,.242,.046,.122)
         g.box('light',x,-10.921,z+2.84,.204,.026,.083)
+    if film:
+        g.finish('hall_trim','Du Xia | Service')
+        return
     # Lobby stamp vitrines, stack of folios and low sloped inventory plinths.
     for x in (10.45,38.5):
         for y in ((1.92,3.97,8.79) if x<20 else (1.92,3.97,6.08)):

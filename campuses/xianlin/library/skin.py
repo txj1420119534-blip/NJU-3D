@@ -73,7 +73,7 @@ def wall(g,origin,angle,left,right,low,high,doors=(),seed=0,step=2.55,flare=0):
     pier(last,right,0,.5,low-.03,high-.26,True)
 
 
-def stone():
+def stone(film=False):
     for i,(z,w) in enumerate(zip(LEVEL,LEVEL[1:])):
         g = Batch()
         def run(pt,angle,start,end,**kw):
@@ -83,7 +83,10 @@ def stone():
         run((-69,0),-pi/2,-34.85,18.9)
         run((0,78.8),pi,-12.85,69)
         run((0,78.8),pi,-62.8,-31.5)
-        if i<3:
+        if film:
+            from lakeside import fascia
+            fascia(g,i)
+        elif i<3:
             run((62.8,0),pi/2,-18.9,78.8,doors=EAST)
         else:
             run((62.8,0),pi/2,-18.9,10.,doors=EAST)
@@ -251,7 +254,7 @@ def roof():
     g.finish('plant_and_skylights','Du Xia | Roof')
 
 
-def portal():
+def portal(film=False):
     g = Batch()
     # Battered metal frame and projecting two-storey glass entrance.
     def cor(z):
@@ -270,17 +273,22 @@ def portal():
     for f in (0,1):
         x = (-9.4,3.75)[f]
         g.line('foil',(x,-4.,16.83),(x,6.,16.83),.56,.38)
-    for j in range(19):
-        f=j/18
-        if 6<=j<=11:
+    panels = 18
+    for j in range(panels+1):
+        f=j/panels
+        if 1/3<=f<2/3:
             q=7.55
         else:
             q=4.8
         a,b=point(q,f),point(15.8,f)
-        if j!=18:
-            g.curtain('window',a,point(q,f+1/18),b,point(15.8,f+1/18),q,15.8,.035)
-        if j==12:q=7.55
-        g.curtain('foil',a,(a[0]+.085,a[1]),b,(b[0]+.085,b[1]),q,15.8,.15)
+        if j!=panels:
+            g.curtain('window',a,point(q,f+1/panels),b,point(15.8,f+1/panels),q,15.8,.035)
+        if f==2/3:
+            q=7.55
+            if film:
+                a=point(q,f)
+        gauge = (.038 if j%2 else .058) if film else .085
+        g.curtain('foil',a,(a[0]+gauge,a[1]),b,(b[0]+gauge,b[1]),q,15.8,.15)
     for z in (7.55,9.78,12.07,14.43,15.21):
         a,b=point(z,0),point(z,1)
         g.line('foil',(*a,z),(*b,z),.17,.089)
@@ -317,6 +325,8 @@ def portal():
             riser(y,.555,top,('paving','cap','paving')[j%3])
         if i<2:
             riser(end,1.55,top,'paving')
+        if film:
+            continue
         rail(stair,(-18.3,start,i*4.75/3),(-18.3,end,(i+1)*4.75/3))
         if i<2:
             rail(stair,(-18.3,end,top),(-18.3,end+1.55,top))
@@ -330,7 +340,8 @@ def portal():
         stair.box('sill',(left+right)/2,y+.045,top-.077,right-left,.092,.048)
     stair.box('limestone',-1.02,-13.96,4.51,34.66,7.08,.48)
     stair.box('limestone',10.,-10.14,4.53,10.48,5.65,.43)
-    stair.line('cap',(-18.67,-37.2,.17),(-18.67,-17.5,4.95),.52,.68)
+    if not film:
+        stair.line('cap',(-18.67,-37.2,.17),(-18.67,-17.5,4.95),.52,.68)
     for sign in (-1,1):
         stair.line('cap',(sign*15.-2.87,-17.5,4.92),(sign*16.-2.87,-10.45,4.92),.48,.38)
     # Gallery below approach, solid rear returns and a recessed lower door.
