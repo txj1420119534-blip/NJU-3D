@@ -70,7 +70,7 @@ def encode(a, job, folder):
     part = folder / ('partial-'+name)
     render = [str(a.engine.resolve()), str(a.stage), str(a.maps), str(a.grade), str(a.light), str(a.movie),
               str(a.width), str(a.height), str(job['render_from']), str(job['stop']),
-              '1', str(a.spp), str(int(a.temporal))]
+              '1', str(job.get('spp', a.spp)), str(int(a.temporal))]
     if a.plume:
         render.append(str(a.plume))
     # Convert full-range AgX display RGB to limited-range BT.709 once.
@@ -120,6 +120,27 @@ def ranges(cuts, chunk, overlap):
                        render_from=max(first, start-overlap))
 
 
+def extra_samples(jobs, manifest, options, rate, base):
+    """Increase spatial sampling for the finest patterns, at clip boundaries.
+
+    A duration covers complete chunks starting before that offset. Keeping it
+    in the job plan guarantees that a changed selection cannot reuse footage.
+    """
+    by_name = {c['name']: c for c in manifest['cuts']}
+    for item in options:
+        name, sep, seconds = item.partition('=')
+        if name not in by_name:
+            raise ValueError('Unknown shot '+name)
+        cut = by_name[name]
+        start = cut['start'] - 1
+        end = start + round(float(seconds)*rate) if sep else cut['end']
+        if not start < end <= cut['end']:
+            raise ValueError('Invalid shot duration '+item)
+        for job in jobs:
+            if start <= job['start'] < end:
+                job['spp'] = base*2
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ('stage','maps','grade','light','movie','manifest','work'):
@@ -132,12 +153,15 @@ def main():
                               overlap=16, fps=24).items():
         p.add_argument('--'+name, type=int, default=default)
     p.add_argument('--temporal', action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument('--double', nargs='+', default=[], metavar='SHOT[=SECONDS]',
+                   help='Use twice the samples on selected shots or on their first chunks')
     p.add_argument('--select', type=int, nargs='+', help='Only render these zero-based job indices')
     a = p.parse_args()
     if a.chunk<=0 or a.spp<=0 or a.width%2 or a.height%2 or min(a.threads,a.width,a.height)<=0 or a.overlap<0:
         p.error('Invalid render parameters')
     manifest = json.loads(a.manifest.read_text())
     jobs = list(ranges(manifest['cuts'],a.chunk,a.overlap if a.temporal else 0))
+    extra_samples(jobs, manifest, a.double, a.fps, a.spp)
     total = jobs[-1]['stop']
     if not a.work.exists():
         a.work.mkdir(parents=True)
