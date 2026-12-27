@@ -1,6 +1,6 @@
 // Bake the linked Blender rectangle banks once per scene. A low-order
 // directional field keeps the soft task lights stable along a camera move.
-// One grid for the library, separate switches for day and twilight lamps.
+// Shared implementation for the two interiors and the day and twilight lamps.
 #pragma once
 #include "stage.hpp"
 
@@ -16,10 +16,10 @@ struct LightField {
         Part warm,late;
         V sample(V n,float dusk)const{return warm.sample(n)+late.sample(n)*dusk;}
     };
-    static constexpr V from={-91,-32,-1.515f};
-    static constexpr V spacing={1.325f,1.325f,.944f};
-    static constexpr int W=119,H=103,L=30;
-    static constexpr int size=W*H*L;
+    V from,spacing;
+    int W,H,L,size;
+    LightField(int w,int h,int l,V p,V dd)
+        :from(p),spacing(dd),W(w),H(h),L(l),size(w*h*l){}
     vector<Pair> grid;
     static V direct(const Stage &stage,V p,V point,const Luminaire& lamp,V normal,float area){
         V s=point-p;
@@ -47,12 +47,18 @@ struct LightField {
     void bake(const Stage& stage){
         double start=omp_get_wtime();
         grid.assign(size,{});
+        vector<Luminaire> active;
+        for(auto& lamp:stage.lights){
+            V q=lamp.p-from;
+            if(q.x<-26||q.y<-26||q.x>W*spacing.x+26||q.y>H*spacing.y+26)continue;
+            active.push_back(lamp);
+        }
         #pragma omp parallel for schedule(dynamic,24)
         for(int index=0;index<size;index++){
             int i=index%W,j=(index/W)%H,k=index/(W*H);
             V p=from+spacing*V{float(i),float(j),float(k)};
             Pair value{};
-            for(auto &lamp:stage.lights){
+            for(const auto &lamp:active){
                 V v=lamp.p-p;
                 float r2=dot(v,v);
                 if(r2>26.f*26.f)continue;
@@ -73,7 +79,7 @@ struct LightField {
             }
             grid[index]=value;
         }
-        fprintf(stderr,"Task and dusk lighting: %zu actual area lamps, %.2fs\n",stage.lights.size(),omp_get_wtime()-start);
+        fprintf(stderr,"Task and dusk lighting: %zu actual area lamps, %.2fs\n",active.size(),omp_get_wtime()-start);
     }
     V sample(V point,V n,float dusk)const{
         if(grid.empty())return {};

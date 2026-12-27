@@ -1,4 +1,4 @@
-// Sky-disc alignment from the input equirectangular panoramas. Two nested
+// Sky-disc alignment from the input equirectangular panoramas. Overlapping
 // irradiance volumes store a diffuse bounce, visibility and the response to
 // nearby emissive surfaces. Direct and mirror rays always use live geometry.
 #pragma once
@@ -170,36 +170,42 @@ struct Volume {
     }
 };
 struct Global {
-    LightField lamps;
+    LightField lamps{119,103,30,{-91,-32,-1.515f},{1.325f,1.325f,.944f}};
+    LightField task{65,81,15,{-134,-179,2.68f},{.91f,.91f,.649f}};
+    Volume campus{52,61,16,{-140,-189,-3.75f},{1.37f,1.31f,1.346f},62};
     Volume coarse{96,129,14,{-909,-537,-8},{16,15,8},28};
     Volume room{76,66,21,{-94,-38,-3.87f},{2.25f,2.25f,1.66f},66};
     void prepare(Stage& stage,const std::string &path,bool force=false){
         if(!force&&std::ifstream(path).good()){
-            Reader input(path,"XLgi0002");
-            for(Volume *v:{&coarse,&room}){
+            Reader input(path,"XLgi0003");
+            for(Volume *v:{&coarse,&room,&campus}){
                 u32 n=input.count();
                 if(n!=u32(v->w*v->h*v->l))throw std::runtime_error("Stale lighting cache");
                 input.fill(v->data,n);
             }
-            input.fill(lamps.grid,LightField::size);
+            for(auto* lights:{&lamps,&task})input.fill(lights->grid,lights->size);
             input.finish();
             return;
         }
         std::ofstream out(path,std::ios::binary);
         out.exceptions(std::ios::badbit|std::ios::failbit);
-        out.write("XLgi0002",8);
-        for(Volume *v:{&coarse,&room}){
-            v->bake(stage,v==&room);
+        out.write("XLgi0003",8);
+        for(Volume *v:{&coarse,&room,&campus}){
+            v->bake(stage,v!=&coarse);
             u32 n=v->data.size();
             out.write((char*)&n,4);out.write((char*)v->data.data(),n*sizeof(Irradiance));
         }
-        lamps.bake(stage);
-        out.write((char*)lamps.grid.data(),LightField::size*sizeof(LightField::Pair));
+        for(auto* lights:{&lamps,&task}){
+            lights->bake(stage);
+            out.write((char*)lights->grid.data(),lights->size*sizeof(LightField::Pair));
+        }
     }
     V indirect(const Daylight &day,V p,V n)const{
         V fallback=day.dome*mix(.35f,1.f,sat(.56f+.52f*n.z));
         V diffuse;float density=0;
         bool inner=room.fetch(p+n*.468f,n,diffuse,density);
+        bool lecture=!inner&&campus.fetch(p+n*.31f,n,diffuse,density);
+        if(lecture)inner=true;
         if(!inner&&!coarse.fetch(p+n*2.82f,n,diffuse,density))return fallback;
         V colour=diffuse*day.dome*V{2.86f,2.5f,2.04f};
         if(inner){
@@ -208,8 +214,10 @@ struct Global {
             float bounce=.062f+.027f*deck+.019f*max(0.f,n.z);
             V fill=V{1.f,.94f,.851f}*(indoors*bounce*(.72f+day.sunset*.33f));
             float local=1.f-.328f*indoors;
-            V irradiance=lamps.sample(p,n,day.sunset*day.sunset*.81f);
-            return mix(fallback,colour,.917f)*local+fill+irradiance*1.172f;
+            V irradiance=(lecture?task:lamps).sample(p,n,day.sunset*day.sunset*.81f);
+            V result=mix(fallback,colour,.917f)*local+fill+irradiance*1.172f;
+            if(lecture)result=result*mix(white,V{1.f,.958f,.889f},indoors);
+            return result;
         }
         return mix(fallback,colour,.718f);
     }

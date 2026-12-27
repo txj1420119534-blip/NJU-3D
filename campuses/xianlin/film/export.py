@@ -51,6 +51,20 @@ def appearance(mat):
         elif name.startswith('glass') or name in ('pv','lagoon'):
             mode = GLAZE
             rough,metal = .087,.23
+        elif name=='lamp_course':
+            mode,emission = EMITTER,3.87
+        elif name in ('course_bronze','course_return','class_rail','class_steel','foyer_silver'):
+            mode,metal,rough = ALLOY,.644,.355
+        elif name in ('class_tile','foyer_cement'):
+            mode,rough = POLISHED,.33
+        elif name in ('course_red','course_reveal','course_clay','course_grout'):
+            mode = BRICK
+        elif name.startswith('course_') or name=='class_stone':
+            mode = MASON
+        elif name in ('class_birch','class_maple','class_oak','class_veneer','foyer_walnut'):
+            mode,rough = TIMBER,.481
+        elif name in ('class_screen','class_whiteboard'):
+            mode,rough = POLISHED,.291
         elif name in ('strip','light','lamp','lamp_hid','diffuser','lamp_white','led','room_light'):
             mode,emission = EMITTER,3.26 if dx else 1.43
             if name in ('lamp_hid','lamp_white'):
@@ -193,6 +207,46 @@ def area_lights(scene):
     return lamps
 
 
+def course_lamps(pool,refs):
+    """Sample ceiling diffuser bottoms. Preserve position and rectangle area.
+
+    The Cycles scene uses the real, emissive down-facing mesh. Convert just
+    those faces into equivalent rectangular sources for the irradiance grid.
+    No phantom light through floors or duplicate sun lamps in the cache.
+    """
+    from mathutils import Vector
+    fixtures={}
+    for mesh,i in pool.items():
+        slots={j for j,m in enumerate(mesh.materials) if m and m.name=='xl_mat_hero_lamp_course_01'}
+        if not slots:
+            continue
+        fixtures[i]=[]
+        for face in mesh.polygons:
+            if face.material_index not in slots or face.normal.z>-.99:
+                continue
+            if len(face.vertices)!=4:
+                raise ValueError('Expected a rectangular ceiling diffuser')
+            fixtures[i].append([mesh.vertices[j].co.copy() for j in face.vertices])
+    count=0
+    for i,m in refs:
+        if i not in fixtures:
+            continue
+        for quad in fixtures[i]:
+            a,b,c,d=(m@v for v in quad)
+            x=(b-a)*.5
+            y=(d-a)*.5
+            if x.cross(y).z<0.:
+                x,y=y,x
+            area=x.cross(y).z*4.
+            if area<.001 or abs(x.dot(y))>.0001:
+                raise ValueError('Bad classroom light plane')
+            # Calibrated against the lecture interior. Keep lamp area in
+            # the energy estimate so the corridor strips can be much longer.
+            centre=(a+c)*.5+Vector((0.,0.,-.011))
+            yield ('Course_%03d'%count,[*centre,*x,*y,1.,.874,.705,138.*area,0.])
+            count+=1
+
+
 def export(folder):
     if sys.byteorder!='little':
         raise RuntimeError('Use the little-endian cache writer')
@@ -218,6 +272,7 @@ def export(folder):
             continue
         refs.append((i,inst.matrix_world.copy()))
     lights = area_lights(scene)
+    lights.extend(course_lamps(pool,refs))
     target = folder/'stage.xl'
     print('Mesh prototypes and static references',len(pool),len(refs),flush=True)
     with target.open('xb') as out:
