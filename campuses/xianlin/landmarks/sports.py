@@ -64,6 +64,8 @@ def hall(g, row):
                 f.box('enamel', i*gap+(j+.5)*gap/12, -.044, 4.64, .067, .121, 5.74)
         f.box('gymred', w/2, .14, 4.51, w, .5, .28)
     # Standing seams and a shallow folded ridge. Roof follows the tall red hall.
+    if g.kit.film:
+        center = center.turn(0, 0, pi/2)
     for sign in (-1, 1):
         strip = center.turn(0, 0, pi if sign < 0 else 0)
         strip.slope('porcelain', 0, 16.1, 22.12, 64.35, 32.2, -.71, .076)
@@ -141,7 +143,10 @@ def north_wing(g, row):
 
 
 def gym(g, rows):
-    hall(g, rows[0])
+    if g.kit.film:
+        g.kit.film.gym_section(g, hall, rows[0])
+    else:
+        hall(g, rows[0])
     platform = rows[1]
     plates(g, platform, (0, 4.59))
     for a, b in edges(simplify(next(rings(platform)))):
@@ -160,7 +165,10 @@ def gym(g, rows):
         if w > 8:
             f.box('steel', w/2, -.06, 4.4, w, .45, .164)
             rail(f, w/2, .08, 4.59, w, 'aluminium', 1.03, 3)
-    north_wing(g, rows[2])
+    if g.kit.film:
+        g.kit.film.gym_section(g, north_wing, rows[2], annex=True)
+    else:
+        north_wing(g, rows[2])
     p = g.turn(*rows[0]['anchor'], rows[0]['yaw'])
     vestibule = p.turn(41.82, -30.9, pi/2)
     vestibule.box('steel', 8.62, 4.28, 9.17, 17.96, 9.31, .26)

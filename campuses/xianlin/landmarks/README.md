@@ -36,3 +36,24 @@ d=$(mktemp -d private/xianlin/landmarks-XXXXXX)
 | 星云楼、南大国际会议中心 | 对照[2010 方案](http://www.adinju.com/projectpost.php?id=212)、[2017 竣工照](http://www.adinju.com/projectpost.php?id=436)、[西阶](https://vr.nju.edu.cn/static/krpano/image/notes/4.jpg)、[街景](https://vr.nju.edu.cn/static/krpano/image/notes/13.jpg)、[校美术馆](https://museum.nju.edu.cn/)和 2025 年校图。采用竣工照中的退台、配对红窗和交错红 L 形窗套。[校图原件](https://zcc.nju.edu.cn/DFS//file/2025/10/31/20251031135649554qnxxha.jpg)显示西侧星云楼与东侧 U 形客房楼。美术馆位于星云楼内，两个旧 OSM 面作为联合基座，不额外重复建馆。 |
 
 仍缺原始竣工 CAD、标高实测和统一拍摄年份。设计院公布面积为工程口径，底图面积为平面投影。层高、上部外轮廓、机电布置和室内尺度均需后续复测。照片只作观察依据。未构建完整室内交通与无障碍路线。
+
+## 可选精修版
+
+原入口默认保留首版。精修版在新的文件夹中使用 `--film`。两版集合名、南门局部坐标和底图索引相同。总装只链接其中一版，切换前重新装配。以下命令中的 `s` 与 `VECTORS` 同上。
+
+```sh
+d=$(mktemp -d private/xianlin/landmarks-film-XXXXXX)
+.venv/bin/python -I "$s/prepare.py" "$VECTORS" "$d/plates.json" "$d/landmarks.json"
+.venv-bpy/bin/python -I "$s/build.py" "$d/plates.json" "$d/landmarks.blend" --film
+.venv-bpy/bin/python -I "$s/check.py" "$d/landmarks.blend" "$d/landmarks.json" "$d/validation.json"
+.venv/bin/python -I "$s/windows.py" "$d/landmarks.blend" "$d/windows.json"
+.venv-bpy/bin/python -I "$s/review.py" "$d/landmarks.blend" "$d/landmarks.json" "$d/views" 464 4 gym gym_roof gym_entry teach1 classes dorm_roof wing
+```
+
+如需授权范围内的六牌副本，按[题字流程](../inscription/README.md)把 `$d/landmarks.blend` 与人文库一起传给 `stamp.py`，输出到另一新目录。保留生成的 `credits.txt`。重开核验时一并换用新目录的 `landmarks.json`。通用字库不需要原图。
+
+- [多视角校核](../registration/README.md)支持方肇周体育馆红色檐缘距场地约 20 m。精修版从 22.77 m 调至 20.10 m，另有 81 mm 金属压顶。主屋盖基面 18.70 m，北附楼压顶 11.05 m。保留东平台、底层出入口与 10.35 m 以下的主体空间。主脊换向，增补低区遮阳百叶和分座。航拍角点相对底图向南偏移约 3 m，尚无法区分悬挑、投影与测量误差，暂保留原足迹。
+- 对照 [2021 年航拍 03](https://commons.wikimedia.org/wiki/File:南大仙林校区航拍20211219_03.jpg)、[05](https://commons.wikimedia.org/wiki/File:南大仙林校区航拍20211219_05.jpg)、[10](https://commons.wikimedia.org/wiki/File:南大仙林校区航拍20211219_10.jpg) 与设计院公教楼实照，调整公教楼石材转角、窗台、机组、课桌和室内遮阳。1 至 5 幢长翼试排 25 开间，内翼 22 开间，沿街端部设置灰色窗带与红白梯间。南北公寓分组共用阳台、折叠织物、晾衣杆和设备。屋面风化、排气管、落水管、室内陈设和晾晒位置为可复现的视觉推断。
+- 经敬文学生活动中心背景公寓同机位小样排查，原有两层透明混合在远景 4 采样时产生密集暗点。单独旁路透明项后暗点消失。精修版的镀膜玻璃在相机距离 22–76 m 平滑降低透明权重，远处保留反射与色调。该优化服务于 Blender 漫游及低采样预览。近景材质仍可能有采样噪声，导出时需另设目标引擎的玻璃材质与远景替代方案。
+- `windows.py` 为选用的玻璃共面排查，调用 Blender 子进程从保存库读取实例，在报告旁生成临时数据并自动回收。逐集合检查 `Batch.box` 的竖直矩形，先过滤局部面积不大于 0.06 ㎡ 的小面，再对世界面积大于 0.15 ㎡ 的玻璃面筛查平行重叠。两端距离小于 0.81 mm、重叠大于 0.018 ㎡ 且宽高均超过约 3 cm 才计为冲突。精修字牌副本检查 45 组、2192028 个矩形及其中 65292 个玻璃面，未检出此类冲突。该项不覆盖斜面、跨组相交或一般体积碰撞。
+- 复开精修通用字版为 4532 物体、217 独立网格、98 材质、2218952 独立三角形。六牌版教学体育库为 2226368 独立三角形，展开 13098384 三角形。未检测到退化三角形，刻意保留单面藤叶边界。

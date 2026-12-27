@@ -15,6 +15,8 @@ def axis(f, yaw):
 
 
 def teaching_bay(g, code):
+    if g.kit.film:
+        return g.kit.film.classroom(g, code)
     # A pair of recessed brick window cells held in a grey stone grid.
     for k in range(3):
         z = 4.1*k
@@ -60,10 +62,12 @@ def passage(g, start, width, height, base=0):
 
 def teach(g, row, code, first):
     floors = (0, 4.2, 8.4, 12.5, 16.6, 20.7)
-    plates(g, row, floors)
+    plates(g, row, floors, roof='deck' if g.kit.film else 'ash')
     street_stair(g, first)
     coping(g, row, floors[-1], .89, 'graphite')
     services(g, row, floors[-1], 2)
+    if g.kit.film:
+        g.kit.film.roof(g, row, floors[-1], teaching=True)
     for f, w, outside in fronts(g, row):
         if not outside:
             gallery(f, w, floors)
@@ -72,7 +76,7 @@ def teach(g, row, code, first):
         if w < 15:
             f.box('graphite', w/2, .22, 0, w, .44, floors[-1])
             continue
-        margin = 7.25 if side == 3 else .98
+        margin = 7.25 if side == 3 or (g.kit.film and side == 1) else .98
         # Width of the street-side access well is about 7.9 m in both zones.
         south_open = (13.49 if first else 16.29) if side == 0 else None
         bays = max(1, round((w-2*margin)/7.12))
@@ -182,6 +186,8 @@ def stair_bridge(g, start, end, rise):
 def residential_stack(g, variant, style, floors):
     # One shared 3.65 m prototype per combination. Open balcony, rail and room
     # are separate solids. The surrounding wall has an actual 300 mm reveal.
+    if g.kit.film and style in ('balcony', 'gallery', 'market'):
+        return g.kit.film.rooms(g, variant, style, floors)
     width = 3.65
     h = 3.38
     for j in range(floors):
@@ -226,12 +232,18 @@ def dorm(g, row, key):
     floors = int(row['tags'].get('building:levels', 6))
     heights = [3.38*i for i in range(floors+1)]
     z = heights[-1]
-    plates(g, row, heights)
+    plates(g, row, heights, roof='deck' if g.kit.film else 'ash')
     for f, w, outside in fronts(g, row):
         side = axis(f, row['yaw'])
         street = (side == 1 and number in (1, 3, 5)) or (side == 3 and number in (2, 4, 9))
+        if g.kit.film and number <= 5 and side in (1, 3) and w < 14 and not street:
+            g.kit.film.end_wall(f, w, z)
+            continue
         if w < 3.15:
             f.box('graphite', w/2, .18, 0, w, .36, z)
+            continue
+        if g.kit.film and number <= 5 and side == 0 and w > 68:
+            g.kit.film.southern_wing(f, w, number, floors, row)
             continue
         n = max(1, round(w/3.65))
         span = w/n
@@ -257,6 +269,10 @@ def dorm(g, row, key):
                 f.box('steel', x, -1.41, 2.56, 3.65, 1.98, .142)
                 f.box('glass_shop', x, -1.38, 2.705, 3.52, 1.87, .04)
     coping(g, row, z, .7, 'graphite')
+    if g.kit.film:
+        g.kit.film.roof(g, row, z, number)
+        if number <= 5:
+            return
     services(g, row, z, number)
     if number < 6:
         f = g.turn(*row['anchor'], row['yaw'])

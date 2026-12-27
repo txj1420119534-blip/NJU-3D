@@ -18,7 +18,7 @@ import departments
 import conference
 
 
-def build(data, dest, keys):
+def build(data, dest, keys, *, detailed=False):
     if dest.exists():
         raise FileExistsError(dest)
     started = time.monotonic()
@@ -30,6 +30,10 @@ def build(data, dest, keys):
     scene['attribution'] = data['index']['attribution']
     scene['source_sha256'] = data['index']['source_sha256']
     kit = Kit(data)
+    if detailed:
+        import film
+        kit.film = film
+        scene['xl_edition'] = 'Film 02'
     for info in data['index']['groups']:
         key = info['key']
         if keys and key not in keys:
@@ -95,4 +99,7 @@ def build(data, dest, keys):
 
 if __name__ == '__main__':
     src, name, *subset = sys.argv[1:]
-    build(json.loads(Path(src).read_text()), Path(name), subset)
+    detailed = '--film' in subset
+    if detailed:
+        subset.remove('--film')
+    build(json.loads(Path(src).read_text()), Path(name), subset, detailed=detailed)

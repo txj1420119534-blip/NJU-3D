@@ -328,6 +328,7 @@ class Kit:
         self.font = None
         self.collection = None
         self.key = None
+        self.film = None
 
     def begin(self, info):
         self.key = info['key']
@@ -341,6 +342,8 @@ class Kit:
     def surface(self, tag):
         if tag not in self.materials:
             self.materials[tag] = material(tag)
+            if self.film:
+                self.film.finish(self.materials[tag], tag)
         return self.materials[tag]
 
     def link(self, name, mesh):

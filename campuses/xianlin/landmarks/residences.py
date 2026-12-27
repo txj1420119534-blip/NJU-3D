@@ -74,15 +74,19 @@ def tower_stack(f, code):
         f.box('steel', -.88, .116, z+.43, .45, .06, .39)
         bay(f, .58, z, 2.24, h, k, 'ashlar', .85, .074, .12, .25,
             recess=1.09, count=2, room=k%2 == 1)
-        if k%5 == 3:
+        if f.kit.film:
+            f.kit.film.laundry(f, k, .62, .39, z+.27, 1.84)
+        elif k%5 == 3:
             f.box(('cloth', 'ivory', 'blind')[j%3], .46, .36, z+1.25, .75, .085, .89)
 
 
 def tower(g, row, number):
     heights = [0]+[4.16+j*3.18 for j in range(18)]
     h = heights[-1]
-    plates(g, row, heights)
+    plates(g, row, heights, roof='deck' if g.kit.film else 'ash')
     coping(g, row, h, 1.34, 'brick')
+    if g.kit.film:
+        g.kit.film.roof(g, row, h, number)
     for i, (f, w, _) in enumerate(fronts(g, row)):
         side = axis(f, row['yaw'])
         if w < 24.32:
@@ -144,7 +148,9 @@ def yard_stack(f, code, count):
         bay(f, .73, z, 2.76, 3.39, k, 'ashlar', .88, .09, .12, .24,
             recess=1.18, room=True)
         rail(f, .78, .14, z+.56, 2.63, 'steel', 1.09, 3)
-        if k%5 in (0, 1):
+        if f.kit.film:
+            f.kit.film.laundry(f, k+2, .68, .421, z+.4, 2.53)
+        elif k%5 in (0, 1):
             f.box(('ivory', 'blue', 'cloth')[k%3], .28, .54, z+1.12, .78, .08, .87)
         if k%3 in (0, 1):
             f.box('porcelain', 1.49, .75, z+.62, .74, .45, .57)
@@ -155,8 +161,10 @@ def courtyard(g, row, number):
     floors = 5 if number == 25 else 6
     heights = [0]+[4.06+3.39*i for i in range(floors)]
     z = heights[-1]
-    plates(g, row, heights)
+    plates(g, row, heights, roof='deck' if g.kit.film else 'ash')
     coping(g, row, z, .96, 'basalt')
+    if g.kit.film:
+        g.kit.film.roof(g, row, z, number)
     services(g, row, z, number)
     for rank, (f, w, outside) in enumerate(fronts(g, row)):
         side = axis(f, row['yaw'])
