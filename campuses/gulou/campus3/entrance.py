@@ -64,11 +64,10 @@ def build(raw):
         for j in range(7):
             box('zinc',side*4.248,3.84+j*.82,2,.04,.048,1.72)
     # Conform the apron to the surveyed trend without flattening the road behind.
-    import grove
-    sample=grove.floor(raw)
+    ground=bpy.data.objects['gulou_terrain_site_02']
     def slab(u,v,dz=.012):
-        pt,tag=sample(*at(origin,u,v))
-        if pt is None:
+        hit,pt,*_=ground.ray_cast((*at(origin,u,v),80),(0,0,-1))
+        if not hit:
             raise ValueError((u,v))
         return u,v,pt.z-level+dz
     for i in range(-12,12):

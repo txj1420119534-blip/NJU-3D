@@ -1,0 +1,27 @@
+{
+  "sha256": "c46a65176cb348a22000c884f5811066b7629d80499f9537b836e2128bb924db",
+  "libraries": [
+    "//east.blend",
+    "//hall.blend",
+    "//museum.blend",
+    "//north.blend",
+    "//sill/quads.blend",
+    "//west.blend"
+  ],
+  "linked_triangles": {
+    "xin": 181108,
+    "wu": 119276,
+    "jia": 118924,
+    "bing": 120964,
+    "west": 1360516,
+    "east": 1055840,
+    "museum": 1136968,
+    "se": 311928,
+    "hall": 1603746,
+    "north": 3190296,
+    "sw": 311928
+  },
+  "total_base_triangles": 9511494,
+  "windows": 50,
+  "coplanar_pairs": 0
+}

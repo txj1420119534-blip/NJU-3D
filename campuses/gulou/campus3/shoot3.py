@@ -23,10 +23,20 @@ def take(folder,key,subset):
     scene.render.threads_mode='FIXED'
     scene.render.threads=3
     shots=json.loads((HERE.parents[2]/'docs/evidence/campus-02/manifest.json').read_text())['views']
-    extra={'hankou':(1170,7),'grass':(1152,7),'doorway':(928,6),'across':(968,5)}
+    extra={'hankou':(1170,7),'grass':(1152,7),'doorway':(928,6),'across':(968,5),'tower':(1280,8)}
     names=GROUPS[key].split()
-    if key=='campus': names=['hankou','grass']+names+['doorway','across']
+    if key=='campus': names=['hankou','grass']+names+['doorway','across','tower']
     for k in subset or names:
+        if k=='tower':
+            # Retain 'grass' as a separate tight shot. Allow sky above the tower.
+            c=scene.objects['grass'].copy()
+            c.data=c.data.copy()
+            c.name='tower'
+            scene.collection.objects.link(c)
+            c.data.lens=27.5
+            c.data.shift_y=.018
+            c['aspect']=1.59
+            bpy.context.view_layer.update()
         if k in extra:
             shoot.render(scene,dest,k,*extra[k])
             continue

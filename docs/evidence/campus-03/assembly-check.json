@@ -1,0 +1,35 @@
+{
+  "operation": "assemble3.py FRESH_COPY --verify-only",
+  "result": "Verified 11 assets / 69 floor probes / 912 camera poses",
+  "exit_code": 0,
+  "checks": {
+    "relative_blend_links": 6,
+    "floor_ray_count": 69,
+    "pose_count": 912,
+    "camera_frames_sampled": [
+      1,
+      79,
+      209,
+      418,
+      640,
+      682,
+      743,
+      835,
+      912
+    ]
+  },
+  "original_input_sha256": {
+    "campus.blend": "824ac16c7ecc7a706757895db1808074f76621b929a59ec3e6da5e28f7b86ec5",
+    "north.blend": "e6231f0c908092b209ec219e2771beb3a043658fc10d60050d72328041dd2c9e",
+    "hall.blend": "c1c5cebd83d2a3c7f1ab7189bac7d5c04351434481f0d57956dc802ddc10d893",
+    "west.blend": "c076c19531d8abe31afaa4add7ac4ced19373f14b31794e2eb4cd508e86deef1",
+    "east.blend": "af29eb9c42e4a8d9ce15c7ee03b935e5934d17d70241a5fac18fa21d150eb302",
+    "museum.blend": "1ba0f9f61f59bcf66211ecc6823efbb368909eb08036b57ea55a4bb96187207b",
+    "shot.json": "ce0a488559089f67e9b0449bbf255cbd9bc091d34014448ce8f0dbe2df7307c9",
+    "metric.json": "795f5eafa7a7d77735d99aba5787ce9635cf9ef1c0c364fd4d455ca81a198d0d",
+    "poses.txt": "bb8ad56c998edc808075307266c36a707fed22bf9459a5491412936ee3bb6fa7"
+  },
+  "candidate_input_sha256": {
+    "quads.blend": "9208a1978d7c863b9e01dc34ecff120192103471b808eb7394d548515a15026f"
+  }
+}

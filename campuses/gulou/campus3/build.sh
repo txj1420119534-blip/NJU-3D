@@ -27,5 +27,8 @@ done
 stage west-bays "$bp" -I "$s/craft_bays.py" "$dest/west.blend" "$dest/west-bays.json"
 stage west-plot "$py" -I "$s/craft_bays.py" "$dest/west-bays.json" "$dest/west-bays.png"
 stage roofs "$bp" -I "$s/survey_roofs.py" "$dest" "$dest/roof.json"
+stage quad-check "$bp" -I "$s/../campus2/quad_check.py" "$dest/quads.blend" "$dest/final-quads.json"
+stage east-check "$bp" -I "$s/../campus2/east_check.py" "$dest" "$dest/final-east.json"
 stage assembly "$bp" -I "$s/assemble3.py" "$dest"
+stage journey "$py" -I "$s/journey.py" "$dest" "$dest"
 echo "Open $dest/campus.blend together with its six relative libraries."

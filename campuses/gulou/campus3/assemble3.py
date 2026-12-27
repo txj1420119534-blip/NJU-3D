@@ -17,6 +17,15 @@ def put(folder,key,data):
         json.dump(data,f,ensure_ascii=False,indent=2,allow_nan=False)
         f.write('\n')
 
+def channels(obj):
+    # The object and Camera can share one Action. Legacy action.fcurves sees
+    # only the first slot, so it returns the object curves for the lens too.
+    ad=obj.animation_data
+    for layer in ad.action.layers:
+        for strip in layer.strips:
+            bag=strip.channelbag(ad.action_slot)
+            if bag:yield from bag.fcurves
+
 def animate(scene,shot):
     data=bpy.data.cameras.new('Hankou to North')
     data.sensor_fit='HORIZONTAL'
@@ -39,7 +48,7 @@ def animate(scene,shot):
         ob.keyframe_insert('rotation_euler',frame=j)
         data.keyframe_insert('lens',frame=j)
     for obj in (ob,data):
-        for fc in obj.animation_data.action.fcurves:
+        for fc in channels(obj):
             for point in fc.keyframe_points:
                 point.interpolation='LINEAR'
     for sec,tag in [(0,'01 汉口路  |  Hankou Road'),(3.25,'02 校门  |  Entrance'),
@@ -99,6 +108,24 @@ def run(out,verify=False,cache=None):
     rows=shot['poses']
     if scene.frame_end!=len(rows) or scene.render.fps!=shot['fps'] or scene.camera.name!='Gulou_03_Travel':
         raise ValueError('Timeline')
+    # Check all scalar keys without evaluating the whole campus 912 times.
+    cam=scene.camera
+    curves=[*channels(cam),*channels(cam.data)]
+    def entry(row):
+        x,y,z,yaw,pitch,lens=row
+        return {'location':(x,y,z),'rotation_euler':(pi/2+radians(pitch),0,radians(yaw)),'lens':(lens,)}
+    expected=[entry(row) for row in rows]
+    expected_keys={(name,i) for name,values in expected[0].items() for i in range(len(values))}
+    if {(fc.data_path,fc.array_index) for fc in curves}!=expected_keys or len(curves)!=7:
+        raise ValueError('Incomplete or duplicate camera curves')
+    for fc in curves:
+        if len(fc.keyframe_points)!=len(expected):
+            raise ValueError('Missing camera keys')
+        for idx,p in enumerate(fc.keyframe_points,1):
+            target=expected[idx-1][fc.data_path][fc.array_index]
+            if (fc.data_path!='lens' and p.interpolation!='LINEAR') or p.co.x!=idx or abs(p.co.y-target)>2e-5:
+                raise ValueError(('Key drift',idx,fc.data_path,fc.array_index))
+    print('Verified',len(curves)*len(rows),'camera key values',flush=True)
     for i in (0,78,208,417,639,681,742,834,len(rows)-1):
         scene.frame_set(i+1)
         x,y,z,r,p,l=rows[i]

@@ -1,0 +1,436 @@
+{
+  "asset": "gulou_bld_bing_envelope_01",
+  "preview": false,
+  "source_sha256": "dbc35c4ecbc5bb8b96f74e0f08bdcd59b3d97ffa548eec0bf30ba6c40827c06f",
+  "before": {
+    "windows": 50,
+    "intruding_caps": 20,
+    "coplanar_pairs": 100,
+    "horizontal_overlap_m2": 26.22,
+    "vertices": 8200,
+    "triangles": 12300,
+    "rays": [
+      {
+        "pixel": [
+          133,
+          347
+        ],
+        "position_m": [
+          76.037704,
+          3.522314,
+          1.34
+        ],
+        "material": "gulou_mat_west_stone_01",
+        "distance_m": 2.195149
+      },
+      {
+        "pixel": [
+          146,
+          324
+        ],
+        "position_m": [
+          76.052704,
+          3.867475,
+          1.34
+        ],
+        "material": "gulou_mat_west_lime_01",
+        "distance_m": 2.524785
+      },
+      {
+        "pixel": [
+          133,
+          385
+        ],
+        "position_m": [
+          76.08284,
+          3.103692,
+          1.34
+        ],
+        "material": "gulou_mat_west_stone_01",
+        "distance_m": 1.794577
+      },
+      {
+        "pixel": [
+          133,
+          373
+        ],
+        "position_m": [
+          76.070602,
+          3.217244,
+          1.34
+        ],
+        "material": "gulou_mat_west_lime_01",
+        "distance_m": 1.902358
+      }
+    ]
+  },
+  "unchanged_cameras": [
+    "bing_above",
+    "bing_attic",
+    "bing_hero",
+    "bing_inside",
+    "bing_room",
+    "jia_above",
+    "jia_attic",
+    "jia_hero",
+    "jia_inside",
+    "jia_room",
+    "se_above",
+    "se_attic",
+    "se_hero",
+    "se_inside",
+    "se_lecture",
+    "sw_above",
+    "sw_attic",
+    "sw_hero",
+    "sw_inside",
+    "sw_lecture",
+    "wu_above",
+    "wu_attic",
+    "wu_hero",
+    "wu_inside",
+    "wu_room",
+    "xin_above",
+    "xin_attic",
+    "xin_hero",
+    "xin_inside",
+    "xin_room"
+  ],
+  "infill_blocks": 170,
+  "sha256": "9208a1978d7c863b9e01dc34ecff120192103471b808eb7394d548515a15026f",
+  "size_bytes": 25417027,
+  "after": {
+    "windows": 50,
+    "intruding_caps": 0,
+    "coplanar_pairs": 0,
+    "horizontal_overlap_m2": 0.0,
+    "vertices": 9560,
+    "triangles": 14340,
+    "rays": [
+      {
+        "pixel": [
+          133,
+          347
+        ],
+        "position_m": [
+          76.037704,
+          3.522314,
+          1.34
+        ],
+        "material": "gulou_mat_west_stone_01",
+        "distance_m": 2.195149
+      },
+      {
+        "pixel": [
+          146,
+          324
+        ],
+        "position_m": [
+          76.052704,
+          3.867475,
+          1.34
+        ],
+        "material": "gulou_mat_west_stone_01",
+        "distance_m": 2.524786
+      },
+      {
+        "pixel": [
+          133,
+          385
+        ],
+        "position_m": [
+          76.08284,
+          3.103692,
+          1.34
+        ],
+        "material": "gulou_mat_west_stone_01",
+        "distance_m": 1.794577
+      },
+      {
+        "pixel": [
+          133,
+          373
+        ],
+        "position_m": [
+          76.070602,
+          3.217244,
+          1.34
+        ],
+        "material": "gulou_mat_west_stone_01",
+        "distance_m": 1.902358
+      }
+    ]
+  },
+  "assets": {
+    "se": {
+      "meshes": 6,
+      "lights": 40,
+      "vertices": 219900,
+      "triangles": 311928,
+      "uv_meshes": 6,
+      "min_area_m2": 6.49280846118927e-05,
+      "circulation_rays": 8,
+      "trim_span_m": [
+        49.95,
+        80.48,
+        12.8
+      ],
+      "materials": 31,
+      "bounds_m": [
+        [
+          -25.3182,
+          -41.347,
+          -0.2
+        ],
+        [
+          25.3182,
+          41.3189,
+          19.2901
+        ]
+      ],
+      "plan_m": [
+        48.0,
+        80.0
+      ]
+    },
+    "sw": {
+      "meshes": 6,
+      "lights": 40,
+      "vertices": 219900,
+      "triangles": 311928,
+      "uv_meshes": 6,
+      "min_area_m2": 6.49280846118927e-05,
+      "circulation_rays": 8,
+      "trim_span_m": [
+        49.95,
+        80.48,
+        12.8
+      ],
+      "materials": 31,
+      "bounds_m": [
+        [
+          -25.3182,
+          -41.3189,
+          -0.2
+        ],
+        [
+          25.3182,
+          41.347,
+          19.2901
+        ]
+      ],
+      "plan_m": [
+        48.0,
+        80.0
+      ]
+    },
+    "jia": {
+      "meshes": 5,
+      "lights": 11,
+      "vertices": 78914,
+      "triangles": 118924,
+      "uv_meshes": 5,
+      "min_area_m2": 5.9989392866555136e-06,
+      "circulation_rays": 16,
+      "trim_span_m": [
+        13.175,
+        32.04,
+        7.64
+      ],
+      "guard_to_tile_min_m": 0.22984,
+      "wall_base_rays": 36,
+      "truss_to_tile_min_m": 0.05754,
+      "materials": 34,
+      "bounds_m": [
+        [
+          -6.955,
+          -16.4388,
+          -0.2
+        ],
+        [
+          6.5989,
+          16.4388,
+          14.05
+        ]
+      ],
+      "plan_m": [
+        11.96,
+        31.56
+      ]
+    },
+    "bing": {
+      "meshes": 5,
+      "lights": 11,
+      "vertices": 80274,
+      "triangles": 120964,
+      "uv_meshes": 5,
+      "min_area_m2": 5.9989474721078295e-06,
+      "circulation_rays": 16,
+      "trim_span_m": [
+        32.04,
+        13.175,
+        7.64
+      ],
+      "guard_to_tile_min_m": 0.22984,
+      "wall_base_rays": 36,
+      "truss_to_tile_min_m": 0.05754,
+      "materials": 34,
+      "bounds_m": [
+        [
+          -16.4388,
+          -6.955,
+          -0.2
+        ],
+        [
+          16.4388,
+          6.5989,
+          14.05
+        ]
+      ],
+      "plan_m": [
+        31.56,
+        11.96
+      ]
+    },
+    "wu": {
+      "meshes": 5,
+      "lights": 14,
+      "vertices": 82824,
+      "triangles": 119276,
+      "uv_meshes": 5,
+      "min_area_m2": 9.35170755838044e-05,
+      "circulation_rays": 24,
+      "trim_span_m": [
+        13.695,
+        45.48,
+        11.12
+      ],
+      "guard_to_tile_min_m": 0.32264,
+      "wall_base_rays": 18,
+      "truss_to_tile_min_m": 0.05074,
+      "materials": 33,
+      "bounds_m": [
+        [
+          -6.8589,
+          -23.1589,
+          -3.68
+        ],
+        [
+          7.215,
+          23.1589,
+          14.05
+        ]
+      ],
+      "plan_m": [
+        12.48,
+        45.0
+      ]
+    },
+    "xin": {
+      "meshes": 5,
+      "lights": 14,
+      "vertices": 120246,
+      "triangles": 181108,
+      "uv_meshes": 5,
+      "min_area_m2": 5.9988351495121606e-06,
+      "circulation_rays": 18,
+      "trim_span_m": [
+        13.695,
+        45.48,
+        11.12
+      ],
+      "guard_to_tile_min_m": 0.32264,
+      "wall_base_rays": 78,
+      "truss_to_tile_min_m": 0.05074,
+      "materials": 34,
+      "bounds_m": [
+        [
+          -6.8589,
+          -23.1589,
+          -3.68
+        ],
+        [
+          7.215,
+          23.1589,
+          14.05
+        ]
+      ],
+      "plan_m": [
+        12.48,
+        45.0
+      ]
+    }
+  },
+  "image_before": {
+    "sha256": "7a27a4f847c077f697f6a3cba13a01df75a995f5185f1ef9dd526af571cc08de",
+    "size": [
+      800,
+      500
+    ],
+    "roi_at_800x500": [
+      118,
+      305,
+      163,
+      415
+    ],
+    "near_black_rgb_under_8": 1545,
+    "samples_rgb": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "image_after": {
+    "sha256": "f83de414c78429bb341ef9f58a07ffca5a2f6e1bb4a6ecff6ab8b3fe914236cc",
+    "size": [
+      800,
+      500
+    ],
+    "roi_at_800x500": [
+      118,
+      305,
+      163,
+      415
+    ],
+    "near_black_rgb_under_8": 0,
+    "samples_rgb": [
+      [
+        200,
+        194,
+        187
+      ],
+      [
+        199,
+        193,
+        185
+      ],
+      [
+        203,
+        197,
+        191
+      ],
+      [
+        208,
+        202,
+        197
+      ]
+    ]
+  }
+}
