@@ -1,0 +1,357 @@
+"""Plant the connected campus, not a different forest for each camera.
+
+Fixed avenues are read as rows from reference views. Water, door clearances,
+sport, public circulation, rail and service space take priority. A 2018 winter
+CHM and 2021 WorldCover help break up the *density* of the surrounding forest.
+None of the points constitute a tree inventory.
+"""
+from collections import Counter, defaultdict
+import json
+from math import cos, floor, pi, sin, tau
+from pathlib import Path
+import sys
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
+import shapely as sh
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from ground import GRID, SURVEY, SOUTH, WEST, EAST, Site, dem, terrain, parser, rect, read, write
+from mesh import Mesh, lines, polygons, xy, pose
+from botany import TREES
+from cartography import load, width, LAKE_FOOT, CENTRAL
+from crossings import sample
+from drape import Skin
+
+HERE = Path(__file__).resolve().parent
+BOTH = ('dawn','camphor','plane','maidenhair','willow')
+GARDEN = ('maple','plum','myrtle')
+AXIS = sh.LineString([xy(SOUTH,-1.,j) for j in (-40.,0.,355.)]+[(-6.,-19.)])
+PROMENADE = sh.LineString([(75.,-117.),(104.,-91.),(147.,-8.),(133.,78.),(62.,128.),
+                            (-58.,94.),(-118.,17.),(-171.,-51.),(-331.,22.)])
+
+
+def names(kind,lod,alt):
+    if kind=='maple' and lod=='mid':
+        return 'maple_green'
+    return f'tree_{kind}_{lod}'+('2' if alt and kind in BOTH else '')
+
+
+def samples(gap, bounds, rng, noise=.4):
+    x0,y0,x1,y1 = bounds
+    y,x = np.mgrid[y0:y1:gap*.866,x0:x1:gap]
+    x[1::2] += gap*.5
+    cloud = np.column_stack([x.ravel(),y.ravel()])
+    cloud += rng.uniform(-gap*noise,gap*noise,cloud.shape)
+    return cloud
+
+
+def hit(g,pts):
+    if not sh.is_prepared(g):
+        sh.prepare(g)
+    return sh.contains_xy(g,pts[:,0],pts[:,1])
+
+
+def hinterland():
+    # Build a bbox tree instead of buffer-unioning the distant city.
+    buildings = []
+    for row in read(HERE.parent/'skyline'/'far.json')['items']:
+        rr = row['rings']
+        if rr:
+            buildings.append(sh.Polygon(rr[0],rr[1:]))
+    return sh.STRtree(buildings)
+
+
+class Orchard:
+    def __init__(self,site,base):
+        self.site = site
+        self.map = load(base)
+        self.rng = np.random.default_rng(19021888)
+        self.basin = site.geo['w89910837']
+        self.district = sh.box(*GRID)
+        self.trees = []
+        self.groups = defaultdict(list)
+        self.used = defaultdict(list)
+        self.exclusions = Counter()
+        self.city = hinterland()
+        track = [site.geo[k] for k in site.keys('rail',where='context')]
+        self.metro = sh.union_all(track).buffer(9.3)
+        wet = [site.geo[k].buffer(1.5) for k in site.keys('stream',where='all')]
+        spans = [site.geo[k].buffer(.5*width(site,k)+1.5) for k in site.keys('bridge',where='all')]
+        self.always = sh.union_all([self.metro,*wet,*spans])
+        # Keep the main vista and the dry square free of random infill.
+        self.central = sh.union_all([
+            rect(SOUTH,0.,152.,77.,326.),
+            rect(LAKE_FOOT,-4.75,-75.,119.,30.),
+            rect(CENTRAL,0.,.6,55.,77.),
+            rect(LAKE_FOOT,0.,-31.,103.,63.),
+            rect(WEST,1.,-2.,31.,43.),
+            rect(EAST,1.,-2.,23.,27.),
+        ])
+        self.barrier = self.map['canopy_block']
+        furniture = read(base/'street.json')
+        self.lamps = cKDTree(furniture['poles'])
+        self.cars = cKDTree(furniture['vehicles'])
+        self.visual = self.basin.buffer(164.)
+        self.sides = sh.union_all([AXIS.buffer(73.),PROMENADE.buffer(57.),
+                                   self.map['water'].buffer(22.),
+                                   rect(WEST,0.,0.,57.,92.),rect(EAST,0.,0.,58.,59.)])
+        self.cover = np.asarray(Image.open(SURVEY/'context/cover.png'))
+        self.winter = ndi.gaussian_filter(np.array(Image.open(SURVEY/'context/canopy.png'),dtype='f'),1.52)
+        self.levels = Counter()
+        for q in (self.basin,self.central,self.barrier,self.always,self.sides,self.visual):
+            sh.prepare(q)
+
+    def environmental(self,x,y):
+        cls = self.cover[np.clip(np.floor((8000.-y)/10.).astype(int),0,1599),
+                         np.clip(np.floor((x+8000.)/10.).astype(int),0,1599)]
+        k = ndi.map_coordinates(self.winter,[(2380.-y)*.5-.5,(x+2200.)*.5-.5],
+                                order=1,mode='constant',cval=0.)
+        return cls, np.clip(k*.135,0.,1.)
+
+    def available(self,v,margin=3.,override=False):
+        if not len(v):
+            return np.array([],dtype=bool)
+        ok = ~hit(self.always,v)
+        ok &= self.cars.query(v)[0]>2.2
+        ok &= self.lamps.query(v)[0]>1.69
+        if not override:
+            ok &= ~hit(self.barrier,v)
+        ids,_ = self.city.query(sh.points(v),predicate='dwithin',distance=margin)
+        ok[ids] = False
+        return ok
+
+    def put(self,p,kind,group,scale,det,dmin):
+        x,y = p
+        a,b = floor(x/6.),floor(y/6.)
+        for k in range(a-1,a+2):
+            for j in range(b-1,b+2):
+                for u,v,r in self.used[k,j]:
+                    if (u-x)**2+(v-y)**2 < (.5*(r+dmin))**2:
+                        self.exclusions['spacing'] += 1
+                        return
+        self.used[a,b].append((x,y,dmin))
+        self.trees.append((x,y,kind,group,scale,det))
+        self.groups[group].append((x,y))
+
+    def garden(self,frame,items,group='Arboretum',override=False):
+        if not items:
+            return
+        p = np.array([xy(frame,x,y) for x,y,*_ in items])
+        ok = self.available(p,override=override)
+        self.exclusions['fixed row clearance'] += int(sum(~ok))
+        for pt,row,go in zip(p,items,ok):
+            if go:
+                self.put(pt,*[row[2],group,*row[3:]])
+
+    def avenues(self):
+        # Two flanking, regularly spaced lines. Do not plant through the
+        # pedestrian crossings: gaps at the two transversal streets are real.
+        r = self.rng
+        for i in [-1,1]:
+            line = []
+            for k,y in enumerate(np.arange(-2.2,331.,7.28)):
+                line.append((i*31.34-.0052*y+r.normal(0.,.156),y+r.normal(0.,.201),
+                             'plane' if y>62. else 'camphor',r.uniform(.908,1.097),'high',4.31))
+                if y>22.:
+                    line.append((i*37.24-.0052*y,y+2.94,'camphor' if y<100. else 'maidenhair',
+                                 r.uniform(.812,1.041),'high' if y<130. else 'mid',3.44))
+            # South gate shoulders behind the road islands. Keep the name
+            # stones unoccluded and leave a gap at each wicket.
+            for x in (38.21,44.95,51.22):
+                for y in (-7.51,1.29,10.48,17.9):
+                    line.append((i*x,y,'plane' if y>3. else 'camphor',r.uniform(.88,1.19),'high',4.36))
+            self.garden(SOUTH,line,'Avenue')
+            # The inside strip by the paths is lawn with alternating hedges.
+            # Two short rows of ginkgo north of the classroom crossing.
+            self.garden(SOUTH,[(i*16.-.0036*y,y,'maidenhair',r.uniform(.878,.98),'high',4.87)
+                               for y in np.arange(153.1,255.,9.6)],'Avenue')
+        # Narrow planters on the south library apron. The plaza-on-podium
+        # includes paired cylinders, a recurring feature of the oblique views.
+        line = []
+        for u,l in [(-49.,15.),(-5.04,53.02),(40.46,18.39)]:
+            n = round(l/5.47)
+            for j in range(n):
+                x = u-l/2+(j+.5)*l/n
+                line.append((x,-50.24,'camphor',r.uniform(.592,.773),'high',3.96))
+        self.garden(LAKE_FOOT,line,'LibraryMall',True)
+        for frame in [EAST,WEST]:
+            self.garden(frame,[(i*18.61,y,'camphor',r.uniform(.837,1.028),'high',5.72)
+                               for y in np.arange(-24.,49.,7.7) for i in [-1,1]],'GateGroves')
+
+    def waterside(self):
+        rng = self.rng
+        all_pts = []
+        for poly in polygons(self.map['water']):
+            outer = sh.orient_polygons(poly).exterior
+            d = np.arange(3.,outer.length-1.,6.423)
+            if len(d)==0:
+                continue
+            pts,n = sample(outer,d)
+            for shift in (2.76,6.11):
+                q = pts-n*rng.normal(shift,.475,(len(pts),1))
+                all_pts.extend(q)
+        q = np.asarray(all_pts)
+        ok = self.available(q) & (~hit(self.central,q))
+        x,y = q.T
+        for pt in q[ok]:
+            x,y = pt
+            a = sin(.05*x+.055*y)+.152*cos(.169*y)+.233*rng.normal()
+            if x>65. or (x>-195. and y<66.):
+                name = 'willow' if a>.21 else ('dawn' if a<-.427 else 'camphor')
+                z,det = rng.uniform(.773,1.057),'high'
+            else:
+                name = 'willow' if a>.518 else ('camphor' if a<-.21 else 'dawn')
+                z,det = rng.uniform(.683,.985),'mid'
+            self.put(pt,name,'WaterGardens',z,det,5.1 if name!='dawn' else 3.71)
+        # Thicker gallery of trees behind the eastern shore.
+        rows = [(x+i*5.48,y+2.39*i,'dawn' if j%5!=4 else 'willow',
+                 rng.uniform(.69,.97),'high',3.87)
+                for j,y in enumerate(np.arange(-61.,114.,5.46)) for i in [0,1]
+                for x in [132.-(y+6)*.102+3.46*sin(y*.072)]]
+        self.garden((0.,0.,0.),rows,'WaterGardens')
+
+    def kerbs(self):
+        rng = self.rng
+        candidates = []
+        for k in self.site.keys('road',where='all'):
+            g,t = self.site.geo[k],self.site.tags[k]
+            if g.geom_type!='LineString' or g.length<24.:
+                continue
+            hw = t.get('highway','')
+            if hw not in ('primary','secondary','tertiary','residential','living_street','service','trunk'):
+                continue
+            d = width(self.site,k)*.5+(1.54 if hw in ('service','living_street') else 2.671)
+            for side in [-1,1]:
+                p,n = sample(g,np.arange(5.74+(side>0)*2.01,g.length-1.,rng.uniform(6.342,8.471)))
+                q = p+n*side*(d+rng.normal(0.,.194,(len(p),1)))
+                candidates.extend(q)
+        q = np.asarray(candidates)
+        ok = self.available(q)&~hit(self.central,q)&hit(self.district,q)
+        ok &= hit(self.visual,q)|(self.environmental(*q.T)[0]!=50)|(rng.random(len(q))<.574)
+        for pt,hero,near in zip(q[ok],hit(self.sides,q[ok]),hit(self.visual,q[ok])):
+            x,y = pt
+            chunk = np.sin((x+1.73*y)*.0272)
+            kind = 'plane' if chunk<-.48 else ('maidenhair' if chunk>.62 else 'camphor')
+            scale = rng.uniform(.803,1.032)
+            self.put(pt,kind,'Boulevard',scale,
+                     'high' if hero else ('mid' if near else 'far'),4.53)
+
+    def infill(self):
+        rng = self.rng
+        # Density is modulated at two independent scales. The old CHM cannot
+        # veto new planting and is intentionally downweighted in the built area.
+        q = samples(5.34,GRID,rng)
+        ok = hit(self.district,q)&self.available(q)&~hit(self.central,q)
+        q = q[ok]
+        x,y = q.T
+        cls,proxy = self.environmental(x,y)
+        inside = hit(self.basin,q)
+        woods = hit(self.map['woodland'],q)
+        corridor = hit(self.sides,q)
+        # Restrict to positive tree cover or mapped forest in the wider district.
+        tree_class = cls==10
+        f = (np.sin(.053*x+.037*y)+np.sin(.029*x-.069*y)+np.cos(.041*x)+
+             np.sin(.12*x+.156*y)*.59)*.219
+        density = np.where(inside,.189+.196*f,0.)+.163*tree_class
+        density = np.where(woods,.794+f*.331,density)
+        density += proxy*np.where(woods,.156,.311)
+        density[~inside & ~woods & ~tree_class & (proxy<.24)] = 0.
+        density[(cls==80)&~inside&~woods] = 0.
+        density[inside & ~woods & corridor] *= .813
+        good = rng.random(len(q))<density
+        near = hit(self.visual,q)
+        for i in rng.permutation(np.flatnonzero(good)):
+            u = .142*rng.normal()+.32*np.sin(x[i]*.02+y[i]*.031)+.28*np.cos(y[i]*.037)+.49
+            if not inside[i] or woods[i]:
+                size = rng.uniform(.626,1.1)*(.91+proxy[i]*.183)
+                name = 'cedar' if u>.788 else ('plane' if u<.32 else 'camphor')
+                lod = 'mid' if corridor[i] or near[i] and rng.random()<.181 else 'far'
+                self.put(q[i],name,'MountainWood',size,lod,2.62 if name=='cedar' else 3.18)
+            else:
+                if u>.82:
+                    name = 'camphor'
+                elif u>.64:
+                    name = 'maidenhair'
+                elif u>.28:
+                    name = 'plane'
+                elif u>.13:
+                    name = 'maple'
+                else:
+                    name = 'myrtle' if rng.random()>.32 else 'plum'
+                size = rng.uniform(.764,1.123)
+                self.put(q[i],name,'Courtyards',size,'high' if corridor[i] else 'mid',4.12)
+
+    def far_field(self):
+        # Low-poly ridgelines inside a 2.9 km radius. Additional terrain runs
+        # out to 8 km using the same colour atlas to hide the LOD transition.
+        rng = self.rng
+        q = samples(12.4,(-2900.,-2900.,2900.,2900.),rng,.361)
+        q = q[(np.linalg.norm(q,axis=1)<2900.) & ~hit(self.district.buffer(2.),q)]
+        cls,proxy = self.environmental(*q.T)
+        mask = (cls==10)|(proxy>.42)
+        q = q[mask]
+        ok = np.ones(len(q),bool)
+        ix,_ = self.city.query(sh.points(q),predicate='dwithin',distance=5.)
+        ok[ix] = False
+        for x,y in q[ok]:
+            name = 'cedar' if sin(x*.012-y*.017)+rng.normal(0.,.3)>.587 else 'camphor'
+            self.trees.append((x,y,name,'Ridgeline',rng.uniform(1.234,1.632),'far'))
+
+    def output(self,folder,skin,base):
+        rng = self.rng
+        q = np.array([row[:2]for row in self.trees])
+        interior = hit(self.district,q)
+        x,y = q.T
+        z = np.zeros(len(x))
+        z[interior] = skin.height(x[interior],y[interior])
+        outside = ~interior
+        horizon = terrain.load(SURVEY/'context/horizon.json')
+        z[outside] = dem(horizon,x[outside],y[outside])-1.87
+        batches = defaultdict(Mesh)
+        counts = Counter()
+        details = []
+        for row,pt,level in zip(self.trees,q,z):
+            x,y,kind,group,scale,lod = row
+            if not np.isfinite(level):
+                self.exclusions['hardscape or missed terrain'] += 1
+                continue
+            name = names(kind,lod,rng.random()<.5)
+            counts[group] += 1
+            self.levels[lod] += 1
+            target = batches[group]
+            dims = (scale*rng.uniform(.861,1.163),scale*rng.uniform(.873,1.157),scale*rng.uniform(.94,1.053))
+            target.instance(name,x,y,level-.043,rng.uniform(-pi,pi),dims,
+                            tilt=rng.normal(0.,.029),pitch=rng.normal(0.,.033))
+            if group!='Ridgeline':
+                details.append([round(float(x),3),round(float(y),3),round(float(level),3),name,group])
+        for group,batch in batches.items():
+            batch.save(folder,'Grove_'+group,group,note='Procedural tree stand · not an inventory')
+        data = dict(groups=counts,lod=self.levels,skipped=self.exclusions)
+        print(data)
+        write(base/'groves.json',data)
+        return details
+
+
+def grow(opt):
+    site = Site(opt.vectors,opt.library,opt.landmarks,opt.base)
+    orchard = Orchard(site,opt.base)
+    orchard.avenues()
+    orchard.waterside()
+    orchard.kerbs()
+    orchard.infill()
+    orchard.far_field()
+    skin = Skin(opt.surface,{'grass','rural','woods','lawn'})
+    details = orchard.output(opt.output,skin,opt.base)
+    with (opt.base/'stems.jsonl').open('x')as out:
+        for row in details:
+            out.write(json.dumps(row,separators=(',',':'))+'\n')
+
+
+if __name__=='__main__':
+    p = parser(__doc__)
+    p.add_argument('surface',type=Path)
+    p.add_argument('output',type=Path)
+    grow(p.parse_args())

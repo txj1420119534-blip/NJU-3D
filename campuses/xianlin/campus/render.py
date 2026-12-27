@@ -34,7 +34,13 @@ def render(args):
     scene.render.image_settings.file_format = 'PNG'
     scene.render.image_settings.color_mode = 'RGB'
     args.folder.mkdir(parents=True, exist_ok=True)
-    for tag in args.views:
+    index = {o.name[8:].casefold():o.name[8:] for o in scene.objects
+             if o.type=='CAMERA' and o.name.startswith('xl_view_')}
+    unknown = [tag for tag in args.views if tag.casefold() not in index]
+    if unknown:
+        raise ValueError(f'Unknown camera {unknown}. Choices: {sorted(index.values())}')
+    for requested in args.views:
+        tag = index[requested.casefold()]
         t = time.monotonic()
         obj = bpy.data.objects['xl_view_'+tag]
         scene.camera = obj

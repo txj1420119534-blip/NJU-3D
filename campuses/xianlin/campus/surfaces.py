@@ -12,9 +12,9 @@ from cache import MANIFEST
 
 PALETTE = {
     # Architectural coatings and joinery, display-encoded swatches.
-    'gilt': 'f4b849', 'satin': 'f0daa4', 'inlay': 'e4dcc5', 'brass': 'b99050', 'brass_old': '997141',
+    'leaf_gold': 'ffd044', 'bush_hammer': '767782', 'gilt': 'f4b849', 'satin': 'f0daa4', 'inlay': 'e4dcc5', 'brass': 'b99050', 'brass_old': '997141',
     'bronze': '685d43', 'verdigris': '5e6850',
-    'gate_wall': '918f8a', 'granite': '989894', 'reveal': '5e5b59', 'joint': '4e5051',
+    'gate_wall': '919091', 'granite': '989894', 'reveal': '5e5b59', 'joint': '4e5051',
     'stone': 'b9b3a8', 'lip': 'b2afa9', 'ivory': 'd6d2c6', 'slate': '57585b',
     'concrete': 'afa799', 'cement': '88847e', 'flint': '6b6b67', 'charcoal': '343837',
     'steel': '5c6467', 'alum': 'adb3b4', 'dark': '292b2e', 'frame': '333e40', 'post': 'dededb',
@@ -77,7 +77,7 @@ TILES = {
 }
 
 GLASS = {'glass', 'glass_dark', 'glass_soft', 'glass_green', 'ice', 'screen', 'aquamarine', 'crystal'}
-HARD = {'steel', 'alum', 'frame', 'brass', 'post', 'brass_old', 'gilt', 'satin', 'inlay', 'dark'}
+HARD = {'steel', 'alum', 'frame', 'brass', 'post', 'brass_old', 'gilt', 'satin', 'leaf_gold', 'inlay', 'dark'}
 MASONRY = {'granite', 'gate_wall', 'stone', 'concrete', 'quay', 'rock', 'rock_brown',
            'flint', 'slate', 'border', 'treads', 'stairs', 'ivory', 'rock_cool', 'cement',
            'clay', 'terracotta', 'plaster', 'shale', 'panel', 'lip', 'silt', 'maroon'}
@@ -298,7 +298,7 @@ class Surfaces:
             finish = variation(finish,noise(97.,4.6,-928,-107),.36,105,233)
             bump(noise(144.,3.,-955,-467),.27,.0017)
         elif tag in HARD:
-            gold = tag in ('gilt', 'satin', 'brass', 'brass_old')
+            gold = tag in ('leaf_gold','gilt', 'satin', 'brass', 'brass_old')
             metal = .89 if gold else .55
             rough = .25 if gold else .43
             if gold:
@@ -306,17 +306,36 @@ class Surfaces:
                 values['Coat Weight'].default_value = .32
                 values['Coat Roughness'].default_value = .161
                 bump(noise(114, 2., y=-413), .132, .00086)
+                if tag=='leaf_gold':
+                    # Warm gold leaf with microscopic brushing. Can take a
+                    # highlight while the sloping stone is in shade.
+                    metal = .81
+                    rough = .346
+                    values['Coat Weight'].default_value = .224
         elif tag.startswith('paint_'):
             metal, rough = .26, .26
             values['Coat Weight'].default_value = .55
             values['Coat Roughness'].default_value = .14
-        elif tag in MASONRY:
+        elif tag=='bush_hammer':
+            finish = variation(finish,noise(.67,3.,-1080,331),.291,-190,381)
+            finish = variation(finish,noise(283.,2.,-820,18),.891,81,175)
+            # Silica inclusions are finer than the physical hammer marks.
+            bump(noise(471.,1.67,-821,-414),.57,.0034)
+            rough = .723
+        elif tag in MASONRY or tag.startswith('stone_'):
             granite = tag in ('granite', 'gate_wall', 'quay')
             grain = noise(179 if granite else 36., 2.6, -891, -16)
             finish = variation(finish, grain, .55 if granite else .22, -297, 145)
             finish = variation(finish, noise(.91, 5., -895, 418), .17, 245, 339)
             bump(grain, .31, .0028 if granite else .009)
             rough = .56 if granite else .78
+            if tag=='gate_wall' or tag.startswith('stone_83'):
+                stretch = put('VectorMath',-1070,659)
+                stretch.operation = 'MULTIPLY'
+                wire(space,stretch.inputs[0])
+                wire((3.72,3.48,.294),stretch.inputs[1])
+                drip = noise(1.036,5.,-822,715,stretch.outputs[0])
+                finish = variation(finish,drip,.323,355,733)
         elif is_leaf:
             rough = .69
             # Instanced crowns vary in exposure and pigment, preserving mass colour.

@@ -283,7 +283,7 @@ def parking(site,data,skin,transit,paint):
 def city(site,data,props):
     block = sh.union_all([data['buildings'].buffer(1.04),data['all_water'].buffer(1.54),
                           data['road'].buffer(.18),data['parking_lot'],data['sport'].buffer(.89),
-                          data['cuts'].buffer(.8),rect(SOUTH,0,0,153.,39.),rect(WEST,0,0,46.,31.),
+                          data['cuts'].buffer(.8),data['isles'].buffer(1.5),rect(SOUTH,0,0,153.,39.),rect(WEST,0,0,46.,31.),
                           rect(EAST,0,0,49.,31.),rect(LAKE_FOOT,-4.,-4.,162.,118.)])
     sh.prepare(block)
     existing = []

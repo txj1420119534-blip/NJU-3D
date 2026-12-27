@@ -120,43 +120,124 @@ def flower_patch(m, rng, x, y, rx, ry, z, colour, amount):
                    rng.uniform(-pi, pi), rng.uniform(.72, 1.27))
 
 
-def south(site, marks, dst):
+
+def rock_face(m,u,x1,x2,front,back,z0,z1,tilt,seed):
+    """Bush-hammered, sloping tablet face with actual millimetre-scale relief."""
+    rng = np.random.default_rng(seed)
+    from scipy.ndimage import gaussian_filter
+    nx,nz = 224,212
+    xx,zz = np.meshgrid(np.linspace(x1,x2,nx),np.linspace(z0,z1,nz))
+    # Rough pits waver across successive passes of the hammer.
+    def octave(width):
+        n = gaussian_filter(rng.normal(size=(nz,nx)),width)
+        return n / max(1.e-9,n.std())
+    u0 = (xx-x1)/.078 + .066*octave(5.)
+    v0 = (zz-z0)/.069 + .09*octave(7.)
+    im = np.cos(tau*u0+.37*octave(1.8))*np.cos(tau*v0+.41*octave(1.6))
+    wall = np.minimum(np.minimum(xx-x1,x2-xx),np.minimum(zz-z0,z1-zz))
+    weight = np.clip((wall-.022)/.017,0.,1.)
+    offset = (.0117*np.maximum(0.,im)**.631+.0019*octave(.584)+.0011*octave(1.18))*weight
+    xx += .0015*rng.normal(size=xx.shape)*weight
+    zz += .0015*rng.normal(size=xx.shape)*weight
+    yy = front+tilt*zz+np.clip(offset,-.006,.018)
+    v = np.column_stack([a.ravel() for a in (xx,yy,zz)])
+    strip = np.arange(nx*nz).reshape(nz,nx)
+    i = strip[:-1,:-1].ravel()
+    f = np.vstack([np.stack([i,i+1,i+nx],1),np.stack([i+1,i+nx+1,i+nx],1)])
+    # Use the same vertices around front and back. Leave no seam along the rim.
+    loop = np.r_[strip[0,:-1],strip[:-1,-1],strip[-1,:0:-1],strip[:0:-1,0]]
+    w = np.arange(len(v),len(v)+len(loop))
+    rear = v[loop].copy()
+    rear[:,1] = back
+    j = np.roll(loop,-1)
+    k = np.roll(w,-1)
+    lid = np.full_like(w,len(v)+len(loop))
+    triangles = np.vstack([f,np.stack([loop,w,j],1),np.stack([j,w,k],1),np.stack([w,lid,k],1)])
+    mats = np.full(len(triangles),m.id('stone_838384'),dtype='H')
+    mats[:len(f)] = m.id('bush_hammer')
+    m.batch(mats,np.vstack([v,rear,[u,back,z1*.5]]),triangles,np.arange(len(triangles))<len(f))
+
+
+def tablets(site,dst,slab,names,marks):
+    # 2026-12-21 NJU reference. Width of the entire wall is the scale prior.
+    # registration/entry.py supplies the tilt, pitches, eye positions and shifts.
+    pitch,wide,h,tilt = 6.525,2.494,2.40,.26
+    front, back = -1.571,.52
+    rocks = Mesh(SOUTH,site.level['gate_south'])
+    wall = -.264,1.044
+    cap = 1.541
+    def row(a,b,near):
+        w = b-a
+        if w<=.002:
+            return
+        n = max(1,round(w/2.6))
+        for j in range(n):
+            x = a+(j+.5)*w/n
+            slab.box('gate_wall',x,(near+wall[1])*.5,-.158,w/n-.009,wall[1]-near,cap+.12)
+            slab.box('stone_858488',x,(near+wall[1])*.5,cap-.039,w/n-.008,wall[1]-near,.039)
+    last = -17.95
+    for i,offset in enumerate([-.004,-.021,.027,-.04]):
+        u = (i-1.5)*pitch
+        x1,x2=u-wide*.5,u+wide*.5
+        row(last,x1,wall[0])
+        row(x1,x2,back+.004)
+        rock_face(rocks,u,x1,x2,front,back,.043,h,tilt,9115+i)
+        last = x2
+        z = 1.386
+        # Preserve the original drawing's aspect on the *inclined* plane.
+        script(names,marks,'nju',i,(u+offset,front+tilt*z-.032,z),1.806,.044,tilt,
+               mat='leaf_gold',metric=True)
+    row(last,17.95,wall[0])
+    rocks.save(dst,'FourTablets','South',note='2026 footage · chiselled face, plan scale prior 35.9 m')
+
+
+def pansies(bed, rng):
+    # Purple mass planting recorded behind the four black floodlights.
+    # The surrounding lawn remains open in this planting scheme.
+    for j in range(17):
+        y = -3.92+.215*j
+        xmax=11.82+3.658*(1.-min(1.,((y+.39)/3.68)**2))**.5
+        for x in np.arange(-xmax,xmax,.231):
+            if y>-1.713 and min(abs(x-(i-1.5)*6.525) for i in range(4))<1.317:
+                continue
+            bed.instance('viola' if rng.random()>.237 else 'viola_lilac',
+                         x+rng.uniform(-.054,.054),y+rng.uniform(-.052,.052),.161,
+                         rng.random()*tau,rng.uniform(.79,1.13))
+    for x in [-9.786,-3.262,3.262,9.786]:
+        bed.box('steel',x,-4.526,.143,.395,.341,.075)
+        bed.box('dark',x,-4.471,.217,.549,.163,.248,lean=(0.,-.169))
+        bed.box('frame',x,-4.378,.232,.496,.02,.21,lean=(0.,-.144))
+        for i in range(2):
+            for j in range(8):
+                bed.box('bulb',x-.195+.056*j,-4.384-.057*i,.276+.087*i,.041,.031,.037)
+        for s in [-1,1]:
+            bed.tube('dark',(x+.252*s,-4.571,.181),(x+.252*s,-4.54,.339),.022,n=8)
+
+
+def south(site, marks, dst, bloom=False):
     z = site.level['gate_south']
     slab, names, street, bed = [Mesh(SOUTH, z) for _ in range(4)]
     rng = random.Random(1902)
-    # Aerial 20211219_01: 35.9 m grass island, pitches 6.5 m. The verticals
-    # on the tilted stone faces visibly converge in the street-level capture.
-    for i in range(15):
-        slab.box('gate_wall', (i-7)*2.392, .39, -.19, 2.383, 1.12, 1.624)
-        slab.box('granite', (i-7)*2.392, .39, 1.433, 2.383, 1.123, .039)
-    for i in range(4):
-        u, h = (i-1.5)*6.51, 2.475
-        tilt = .212
-        front, back = -1.61, 1.19
-        verts = [(u+a*1.281, b, t)
-                 for t in (.04, h) for a, b in [(-1, front+tilt*t), (1, front+tilt*t),
-                                                  (1, back), (-1, back)]]
-        slab.poly('granite', verts, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4),
-                                     (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
-        y0 = front+tilt*1.395
-        # Clearance and studs keep lettering separate from the stone even in close-up.
-        script(names, marks, 'nju', i, (u, y0-.079, 1.395), 1.918, .086, tilt)
-    # Beds are on the raised lawn. The real reference uses massed flowers,
-    # low red-green hedging, two sweeps and a small band of groundcover.
-    for i in range(77):
-        u = (i-38)*.431
-        bed.instance(('hedge_copper' if abs(u)<5.8 else 'hedge_ruby'), u,
-                     -1.06-.75*cos(u*.24), .125, rng.random()*tau, (.79, .86, .71+rng.random()*.19))
-    for i, (x, y, a, b, name) in enumerate([
-        (-10.2,-2.48,4.35,1.15,'scarlet'), (10.2,-2.48,4.35,1.15,'scarlet'),
-        (0,-3.19,6.1,1.31,'silver'), (-3.8,-7.93,3.6,.93,'scarlet'),
-        (3.8,-7.93,3.6,.93,'scarlet'), (0,-6.8,3.13,.59,'silver'),
-        (15.6,-6.9,1.55,.94,'marigold'), (-15.6,-6.9,1.55,.94,'marigold')]):
-        flower_patch(bed, rng, x, y, a, b, .16, name, int(a*b*24))
-    for x in np.arange(-14.5, 14.55, 2.9):
-        bed.tube('dark', (x, -1.94, .157), (x, -1.94, .33), .024)
-        bed.box('steel', x, -1.945, .296, .207, .103, .092)
-        bed.box('bulb', x, -1.936, .382, .179, .073, .016)
+    tablets(site,dst,slab,names,marks)
+    if not bloom:
+        pansies(bed,rng)
+    else:
+        # Beds are on the raised lawn. The real reference uses massed flowers,
+        # low red-green hedging, two sweeps and a small band of groundcover.
+        for i in range(77):
+            u = (i-38)*.431
+            bed.instance(('hedge_copper' if abs(u)<5.8 else 'hedge_ruby'), u,
+                         -1.06-.75*cos(u*.24), .125, rng.random()*tau, (.79, .86, .71+rng.random()*.19))
+        for i, (x, y, a, b, name) in enumerate([
+            (-10.2,-2.48,4.35,1.15,'scarlet'), (10.2,-2.48,4.35,1.15,'scarlet'),
+            (0,-3.19,6.1,1.31,'silver'), (-3.8,-7.93,3.6,.93,'scarlet'),
+            (3.8,-7.93,3.6,.93,'scarlet'), (0,-6.8,3.13,.59,'silver'),
+            (15.6,-6.9,1.55,.94,'marigold'), (-15.6,-6.9,1.55,.94,'marigold')]):
+            flower_patch(bed, rng, x, y, a, b, .16, name, int(a*b*24))
+        for x in np.arange(-14.5, 14.55, 2.9):
+            bed.tube('dark', (x, -1.94, .157), (x, -1.94, .33), .024)
+            bed.box('steel', x, -1.945, .296, .207, .103, .092)
+            bed.box('bulb', x, -1.936, .382, .179, .073, .016)
     for direction in (-1, 1):
         portal(street, 30.81*direction, direction, 1., True)
         wickets(street, direction*28.39, -.01, 4)
@@ -265,10 +346,11 @@ def build():
     p = parser(__doc__)
     p.add_argument('signs', type=Path)
     p.add_argument('output', type=Path)
+    p.add_argument('--bloom',action='store_true',help='Red and white seasonal garden from the older view')
     args = p.parse_args()
     site = Site(args.vectors, args.library, args.landmarks, args.base)
     marks = None if str(args.signs)=='-' else read(args.signs)
-    south(site, marks, args.output)
+    south(site, marks, args.output, args.bloom)
     west(site, marks, args.output)
     minor(site, args.output)
     if marks is not None:

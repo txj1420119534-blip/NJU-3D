@@ -16,3 +16,10 @@ https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernic
 Zanaga, D., Van De Kerchove, R., Daems, D., De Keersmaecker, W., Brockmann, C., Kirches, G., Wevers, J., Cartus, O., Santoro, M., Fritz, S., Lesiv, M., Herold, M., Tsendbazar, N.E., Xu, P., Ramoino, F., Arino, O., 2022. ESA WorldCover 10 m 2021 v200. https://doi.org/10.5281/zenodo.7254221
 https://esa-worldcover.org/en/data-access · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
 Changes to the WorldCover class map: 16 km crop, nearest reprojection to UTM zone 50N, local palette, distant terrain colour and vegetation scatter estimates. This layer is separate from the OSM database.
+
+High Resolution Canopy Height Maps · WRI and Meta, CC BY 4.0
+https://registry.opendata.aws/dataforgood-fb-forests/ · https://creativecommons.org/licenses/by/4.0/
+Tolan et al. (2024), Very high resolution canopy height maps from RGB imagery using self-supervised vision transformer and convolutional decoder trained on aerial lidar. https://doi.org/10.1016/j.rse.2023.113888
+https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/132103223.tif
+https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/metadata/132103223.geojson
+Modified: a separate 4.1 km CHM window, EPSG:32650, nearest neighbour and 2 m local maximum. The input imagery was acquired on 2018-12-18. The external mask reads zero over the entire window, despite nonzero CHM cells and visible variation. The coarse cloud layer reads zero too. Given ambiguous mask semantics and winter leaf loss, use only as a weak visual cue for clustering, never to infer missing trees, species or measured heights. No endorsement is implied.

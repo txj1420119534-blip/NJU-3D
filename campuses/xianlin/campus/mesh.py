@@ -260,7 +260,7 @@ def side_faces(edges, n):
     return np.vstack([np.column_stack([b, a, a+n]), np.column_stack([a+n, b+n, b])])
 
 
-def script(mesh, data, mark, index, anchor, height, depth, slope=0., mat='gilt'):
+def script(mesh, data, mark, index, anchor, height, depth, slope=0., mat='gilt', *, metric=False):
     """Triangulated face and closed sides, baseline in local X. Slope = dY/dZ."""
     if data is None:  # A public unlettered build never fabricates the original calligraphy.
         return
@@ -269,7 +269,7 @@ def script(mesh, data, mark, index, anchor, height, depth, slope=0., mat='gilt')
     for shape in glyph['faces']:
         points = np.array(shape['triangles'])
         uv, f = indices(points)
-        h = height*uv[:, 1]
+        h = height*uv[:, 1] / (hypot(slope,1.) if metric else 1.)
         face = np.column_stack((x+height*uv[:, 0], y+h*slope, z+h))
         rear = face + [0., depth, -slope*depth]
         n = len(face)

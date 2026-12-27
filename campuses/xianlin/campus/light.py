@@ -142,7 +142,17 @@ def compositor(scene):
     mul = node('Math', -142, 45)
     mul.operation = 'MULTIPLY'
     wire(haze.outputs[0], mul.inputs[0])
-    wire(sky_mask.outputs[0], mul.inputs[1])
+    # Expand only the horizon matte. Denoising mixes the last mountain
+    # pixel with the sky, whereas the unfiltered Z pass makes a hard edge.
+    grow = node('DilateErode',-127,377)
+    grow.mode = 'DISTANCE'
+    grow.inputs['Size'].default_value = 2
+    wire(sky_mask.outputs[0],grow.inputs[0])
+    blur = node('Blur',47,313)
+    blur.filter_type = 'GAUSS'
+    blur.inputs['Size'].default_value = (3.,3.)
+    wire(grow.outputs[0],blur.inputs[0])
+    wire(blur.outputs[0],mul.inputs[1])
     mix = node('MixRGB', 92, -13)
     mix.name = 'Air'
     wire(mul.outputs[0], mix.inputs[0])
