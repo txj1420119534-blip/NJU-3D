@@ -1,0 +1,31 @@
+{
+  "crs": "EPSG:32650",
+  "layers": [
+    4.75,
+    9.3,
+    18.3
+  ],
+  "study_landscape": true,
+  "mesh_volume_m3": {
+    "xl_site_paper_01": 79996.16795642457,
+    "xl_water_lizhao_01": 11445.168536578034,
+    "xl_mass_duxia_1": 48721.407161583345,
+    "xl_ref_level_1": 2141.598182630393,
+    "xl_mass_duxia_2": 46579.80897895293,
+    "xl_ref_level_2": 2141.598182630385,
+    "xl_mass_duxia_3": 94230.41194324821,
+    "xl_ref_level_3": 2141.5879706847604,
+    "xl_ref_south_xy": 8.660137362945669,
+    "xl_ref_south_xy_pin": 15.349576458038047,
+    "xl_ref_lake_xy": 8.660095570608974,
+    "xl_ref_lake_xy_pin": 15.349570363231571,
+    "xl_ref_10m_0": 1.2200012388825585,
+    "xl_ref_10m_1": 1.220001238882562,
+    "xl_ref_10m_2": 1.220001238882562,
+    "xl_ref_10m_3": 1.2200012388825585,
+    "xl_ref_10m_4": 1.220001238882562
+  },
+  "closest_m": 8.041031864371751,
+  "source_sha256": "9b64fe067b155796f9b29814ed9c0198745dd2bf5741cf1165699d94ccf15da1",
+  "attribution": "© OpenStreetMap contributors · https://www.openstreetmap.org/copyright · ODbL 1.0"
+}
