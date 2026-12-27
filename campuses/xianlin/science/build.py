@@ -7,12 +7,13 @@ import time
 import bpy
 
 HERE=Path(__file__).resolve().parent
-sys.path[:0]=[str(HERE),str(HERE.parent/'landmarks')]
+sys.path[:0]=[str(HERE),str(HERE.parent/'landmarks'),str(HERE.parent/'garden')]
 from kit import Batch, Kit
 from facades import FLOORS, fronts, roof
 import entrances
 from residence import residence
 from garden import pond
+from red_block import auditorium
 
 
 def construct(kit,info,rows):
@@ -25,6 +26,11 @@ def construct(kit,info,rows):
     frame=g.turn(*info['anchor'],info['yaw'])
     for i,row in enumerate(rows):
         part=Batch(kit)
+        if row['id']=='w609088088':
+            auditorium(part,row)
+            ob=part.emit(row['id'])
+            ob['osm_id']=row['id']
+            continue
         heights=FLOORS[key]
         terrace=False
         if key=='engineering' and i in (1,2):
@@ -34,8 +40,6 @@ def construct(kit,info,rows):
             heights=heights[2:]
         elif key=='atmosphere' and i in (0,4):
             heights=heights[:-1]
-        elif key=='chemistry' and i==6:
-            heights=heights[:5]
         elif key=='chemistry' and i in (2,3,4,5,9):
             heights=heights[2:-1]
         for j,z in enumerate(heights):
