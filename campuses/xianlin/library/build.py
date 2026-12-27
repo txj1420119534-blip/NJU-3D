@@ -155,6 +155,13 @@ def verify(target,basis,started):
     if basis.get('film'):
         from service import take
         out['service']=validate(target.parent,list(take()),'service')
+    if basis.get('visitors'):
+        ink = [m for m in bpy.data.meshes if 'private_reference' in m]
+        out['visitor_edition']=dict(
+            paper='private relief' if ink else 'plain',
+            references=[m['private_reference'] for m in ink],
+            sha256=[m['sample_sha256'] for m in ink],
+            caveat='Aisle location and north bridge storey provisional.')
     out.update(basis['meta'])
     out.update(basis['metrics'])
     out.update(templates=len(bpy.data.meshes),objects=len(root.all_objects),vertices=verts,
@@ -183,7 +190,8 @@ def verify(target,basis,started):
         # photograph was almost entirely behind an entrance cheek wall.
         from observation import INTERIORS
         out['near_obstructions'] = {}
-        for name in INTERIORS:
+        from visitor_control import VISITORS
+        for name in (*INTERIORS,*(k for k in VISITORS if k in basis['fit'])):
             cam=s.objects['xl_dx_'+name]
             s.render.resolution_x,s.render.resolution_y=basis['fit'][name]['size']
             corners=cam.data.view_frame(scene=s)
@@ -216,7 +224,7 @@ def verify(target,basis,started):
     print(out['seconds'],out['peak_mib'])
 
 
-def build(path,folder):
+def build(path,folder,ink=None):
     started = time.perf_counter()
     folder.mkdir(exist_ok=False,parents=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -234,20 +242,25 @@ def build(path,folder):
         g.finish(f'deck_{i+1}','Du Xia | Slabs')
     film = basis.get("film", False)
     skin.stone(film)
-    skin.walls()
+    visitors = basis.get("visitors",False)
+    if ink and not visitors:
+        raise ValueError('Private ink requires a --visitors plan')
+    skin.walls(visitors)
     skin.roof()
-    skin.portal(film)
+    if visitors:
+        surface.finish('portico_glass','629095',.091,.41,.031,8.,glaze=.747)
+    skin.portal(film,visitors)
     import rooms
     import court
     court.build(basis['court'])
-    rooms.build(basis['furniture'],film)
+    rooms.build(basis['furniture'],film,visitors)
     lamps(film)
     if basis.get('dense'):
         import detailing
-        detailing.build(film)
+        detailing.build(film,visitors)
     if film:
         import lending
-        lending.build()
+        lending.build(visitors)
         import approach
         approach.build()
         import periodicals
@@ -258,6 +271,14 @@ def build(path,folder):
         commons.build()
         import exhibit
         exhibit.build()
+    if visitors:
+        import visitors as spaces
+        spaces.build(ink)
+        if ink:
+            source=ink.with_name('credits.txt')
+            if not source.is_file():
+                raise ValueError('Supply the internal-use notice supplied by scroll.py')
+            (folder/'credits.txt').write_text(source.read_text())
     cameras(s,basis)
     s.render.engine = 'CYCLES'
     s.cycles.samples = 16
@@ -274,4 +295,10 @@ def build(path,folder):
 
 
 if __name__=='__main__':
-    build(Path(sys.argv[1]),Path(sys.argv[2]).resolve())
+    import argparse
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('plan',type=Path)
+    cli.add_argument('target',type=Path)
+    cli.add_argument('--ink',type=Path,help='Optional private ink.json from scroll.py')
+    opt=cli.parse_args()
+    build(opt.plan,opt.target.resolve(),opt.ink)

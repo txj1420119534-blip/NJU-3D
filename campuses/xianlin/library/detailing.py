@@ -208,7 +208,7 @@ def veil():
     g.finish('veil_fittings',HARDWARE)
 
 
-def conductor(film=False):
+def conductor(film=False,visitors=False):
     g=Batch()
     rng=Random(9224)
     # Service desk. Backlit toe recess, brass desk numbers, document readers,
@@ -268,6 +268,8 @@ def conductor(film=False):
             g.box('shade',a,y,13.267,.957,.381,.023)
             for k in range(6):
                 g.box('silver',a,y+.061*(k-2.5),13.247,.973,.032,.018)
+    if visitors:
+        g.v=[(x,y+3,z) for x,y,z in g.v]
     g.finish('service_items',LOBBY)
 
 
@@ -369,10 +371,10 @@ def reading(film=False):
             extra.rotation_euler=ob.rotation_euler
 
 
-def build(film=False):
+def build(film=False,visitors=False):
     finishes()
     evening()
     veil()
-    conductor(film)
+    conductor(film,visitors)
     seating()
     reading(film)

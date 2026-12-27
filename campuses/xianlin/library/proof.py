@@ -24,6 +24,12 @@ PIN = {
 }
 
 
+VISITS = {'scroll': ('南入口与两层通高题壁',15),
+          'studyline': ('北连廊自习窗',40),
+          'seminar': ('研 B404 和 B405',55),
+          'mahogany': ('木质书墙与低柜',185)}
+
+
 def obtain(cache, key, fetch):
     _, file, digest = PIN[key]
     base = ('http://www.adinju.com/upload/201509/' if key=='dusk-dusk'
@@ -52,8 +58,23 @@ def compare(args,key):
     a,b=[Image.open(f).convert('RGB') for f in files]
     if a.size!=b.size or a.width!=old['width']:
         raise ValueError('Mismatched frames')
-    path,url=obtain(args.photos,key,args.fetch)
-    photo=Image.open(path)
+    if key in VISITS:
+        import scroll
+        import cv2
+        import numpy as np
+        title,second=VISITS[key]
+        row=scroll.RANGES[second]
+        url=scroll.PAGE+'#t='+str(second)
+        digest=row[2]
+        if args.fetch:
+            args.photos.mkdir(parents=True,exist_ok=True)
+        frame=scroll.decode(scroll.source(args.photos,scroll.MOOV,args.fetch),
+                            scroll.source(args.photos,row,args.fetch))
+        photo=Image.fromarray(np.ascontiguousarray(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)))
+    else:
+        path,url=obtain(args.photos,key,args.fetch)
+        title,_,digest=PIN[key]
+        photo=Image.open(path)
     if abs(a.width/a.height-photo.width/photo.height)>.01:
         raise ValueError(('Aspect ratio',key))
     w,h=a.size
@@ -64,9 +85,13 @@ def compare(args,key):
     def font(size,bold=False):
         style='Bold' if bold else 'Regular'
         return ImageFont.truetype(str(font_root/f'NotoSansCJK-{style}.ttc'),size)
-    pen.text((20,9),'杜厦图书馆  /  '+PIN[key][0],font=font(25,True),fill='#162d30')
+    pen.text((20,9),'杜厦图书馆  /  '+title,font=font(25,True),fill='#162d30')
     credit='南京大学建筑规划设计研究院' if key=='dusk-dusk' else '南京大学图书馆 · 2009'
-    for j,(im,title) in enumerate(((a,'增密版  /  ready2'),(b,'实景复核版  /  ready3'),(photo,credit))):
+    labels=['增密版  /  ready2','实景复核版  /  ready3']
+    if key in VISITS:
+        labels=['实景复核版  /  ready3','入馆版  /  ready4']
+        credit=f'南京大学实拍  /  {second} s'
+    for j,(im,title) in enumerate(((a,labels[0]),(b,labels[1]),(photo,credit))):
         x=20+(w+20)*j
         pen.text((x,55),title,font=font(18),fill='#3e5b65')
         out.paste(im,(x,92))
@@ -75,10 +100,12 @@ def compare(args,key):
              font=font(16),fill='#354e52')
     pen.text((20,h+131),url,font=font(13),fill='#465560')
     out.save(args.dest/(key+'.jpg'),quality=95,subsampling=0)
-    return dict(source=url,sha256=PIN[key][2],before_seconds=old['seconds'],after=new)
+    return dict(source=url,sha256=digest,before_seconds=old['seconds'],after=new)
 
 
 def main():
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('before','after','photos','dest'):
         p.add_argument(name,type=Path)

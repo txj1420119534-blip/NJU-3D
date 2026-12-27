@@ -60,7 +60,7 @@ def polish():
     finish('announcement', '2a608f', .32, .12, .09, 15., lamp=.51)
 
 
-def shell():
+def shell(visitors=False):
     g = Batch()
     for x in COLS:
         for y in ROWS:
@@ -100,6 +100,8 @@ def shell():
     g.finish('lending_columns',HALL)
     for x,y in ((34.51,9.89),(35.92,9.79),(35.16,9.86),(35.2,24.89),
                 (25.7,26.91),(12.48,29.19),(41.49,26.86),(-8.6,-7.),(2.53,2.3)):
+        if visitors and x<0:
+            x,y=-13.56,-7.82
         ob = place(HALL,'palm',x,y,Z, x*.88)
         if y<10 and x>30:
             ob.scale = (.53,.53,.62)
@@ -291,23 +293,25 @@ def ceiling():
     g.finish('lending_ceiling',SERVICES)
 
 
-def admissions():
+def admissions(visitors=False):
     g = Batch()
     for x in (-8.38,-7.218,-6.095,-3.405,-2.26,-1.12,.026):
         g.box('charcoal',x,-3.11,Z+.442,.223,1.31,.88)
         g.box('silver',x,-3.11,Z+.946,.25,1.42,.13)
         g.box('led',x,-3.614,Z+1.024,.166,.22,.025)
+    if visitors:
+        g.v=[(x,y+3,z) for x,y,z in g.v]
     g.finish('lending_admissions', HALL)
 
 
-def build():
+def build(visitors=False):
     import stacks
     finish('shadowline','24252a',.49,.21)
     polish()
-    shell()
+    shell(visitors)
     chair_mesh()
     counter()
     gallery()
     ceiling()
-    admissions()
+    admissions(visitors)
     stacks.guide()

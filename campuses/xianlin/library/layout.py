@@ -4,7 +4,7 @@ import shapely as sh
 from plan import STAIRS, WELLS, ROUTE, LEVEL, suites
 
 
-def lot(i,slab,film=False):
+def lot(i,slab,film=False,visitors=False):
     reserved = []
     if i==0:
         reserved.extend([sh.box(-52.,6.6,-23.6,28.5),sh.box(-20,-19,7.,12.)])
@@ -18,6 +18,13 @@ def lot(i,slab,film=False):
                          sh.box(-25.65,-9.92,-15.66,1.24)])
     if i==2 and film:
         reserved.extend([sh.box(2.,5.02,44.8,31.35), sh.box(-41.36,45.2,-31.03,57.79)])
+    if visitors and i in (1,2,3):
+        reserved.append(sh.box(-69.,-18.95,-57.12,-3.74))
+    if visitors and i==2:
+        reserved.append(sh.box(4.981,58.25,32.929,68.57))
+    if visitors and i==3:
+        reserved.extend([sh.box(-57.2,-18.94,-30.,-11.49),
+                         sh.box(-51.41,46.7,-11.72,67.96)])
     if i==4:
         reserved.extend(sh.box(*k).buffer(.42) for k in WELLS[:2])
     reserved.extend(sh.box(x-.65,y-2.6,x+8.,y+6.71) for x,y in STAIRS)

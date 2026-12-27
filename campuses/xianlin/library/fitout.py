@@ -4,7 +4,7 @@ from model import Batch, place
 from plan import suites, LEVEL
 
 
-def partitions():
+def partitions(visitors=False):
     for i,z in enumerate(LEVEL[:-1]):
         h=LEVEL[i+1]-z-.39
         g=Batch()
@@ -12,6 +12,9 @@ def partitions():
         ends={(round(x+w,4),round(y,4)) for x,y,w,t in cells}
         tops={(round(x,4),round(y+t,4)) for x,y,w,t in cells}
         for j,(x,y,w,t) in enumerate(cells):
+            if visitors and i in (1,2,3) and y<25:
+                # SW research rooms have their own, cross-corridor layout.
+                continue
             side=x< -63
             # One side is a glazed screen with a genuine door opening.
             if side or (round(x,4),round(y,4)) not in tops:
@@ -56,7 +59,7 @@ def partitions():
         g.finish(f'rooms_f{i+1}',f'Du Xia | {i+1}F')
 
 
-def hall(film=False):
+def hall(film=False,visitors=False):
     g=Batch()
     z=4.8
     # Upper-floor strip lighting, bulkhead grilles and mullion fixings.
@@ -65,7 +68,7 @@ def hall(film=False):
             g.box('charcoal',x+k*.193,.209,9.18,.089,.049,.089)
         g.box('silver',x,.204,9.463,.103,.06,.209)
     # Black inlaid flooring and the pair of glazed admissions gates.
-    for y in (-8.64,-6.05,-3.46,-.87):
+    for y in (() if visitors else (-8.64,-6.05,-3.46,-.87)):
         g.box('sill',-4.55,y,z+.004,13.91,.018,.008)
     for x in (-8.38,-7.218,-6.095,-3.405,-2.26,-1.12,.026):
         g.box('screen',x,-3.659,z+.843,.182,.234,.459)
@@ -78,14 +81,16 @@ def hall(film=False):
     for x in (-7.805,-6.657,-2.84,-1.69,-.54):
         g.box('clear',x,-3.18,z+.69,.87,.035,.494)
         g.box('cover',x,-3.204,z+.79,.84,.012,.026)
-    for x in (-6.9,-2.6):
+    if visitors:
+        g.v=[(x,y+3,z) for x,y,z in g.v]
+    for x in (() if visitors else (-6.9,-2.6)):
         g.box('charcoal',x,-3.64,8.81,1.97,.32,.08)
         g.box('strip',x,-3.64,8.758,1.68,.168,.028)
-    for x in (-11.,-8.,-5.,-2.,1.,4.):
+    for x in (() if visitors else (-11.,-8.,-5.,-2.,1.,4.)):
         g.box('white',x,-1.97,8.865,2.977,3.931,.086)
         g.box('strip',x,-1.93,8.819,.132,2.386,.026)
     # Cloakroom, book-returns kiosk and freestanding reading room directories.
-    for x in (-11.68,-10.21,1.65):
+    for x in ((3.91,) if visitors else (-11.68,-10.21,1.65)):
         g.box('white',x,-4.618,z+.643,1.04,.69,1.283)
         g.box('charcoal',x,-4.614,z+1.477,1.034,.676,.389)
         g.box('led',x,-4.958,z+1.471,.729,.012,.297)

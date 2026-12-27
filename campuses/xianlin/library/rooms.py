@@ -255,7 +255,7 @@ def lecture():
             place('Du Xia | 1F','armchair',x,9.41+i*1.344,0.)
 
 
-def build(layout,film=False):
+def build(layout,film=False,visitors=False):
     if film:
         from stacks import prototype
         prototype()
@@ -267,6 +267,6 @@ def build(layout,film=False):
         gallery()
     lecture()
     import fitout
-    fitout.partitions()
-    fitout.hall(film)
+    fitout.partitions(visitors)
+    fitout.hall(film,visitors)
     fitout.ledges()

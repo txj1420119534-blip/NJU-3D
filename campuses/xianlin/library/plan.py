@@ -84,14 +84,18 @@ def sw(z):
     return curve((x,-18.9),(66,(x+8.2,-15.2),(-13.45,-9.2),(-11.,0.)))
 
 
-def plate(z, deck, film=False):
+def plate(z, deck, film=False, visitors=False):
     import shapely as sh
     w = sw(z)
     wings = [sh.Polygon([(-69,78.8),*A]),
              sh.Polygon([(-69,-18.9),*w,(-9.4,10),*reversed(B[:-1])]),
              sh.Polygon([*CS,(62.8,78.8),*reversed(C),(7.85,0)])]
-    p = sh.union_all(wings + [sh.box(*q) for q in (
-        (WEST[0],30,WEST[1],53),(4,NORTH[0],29,NORTH[1]),(-12,0,10,10))])
+    links=[(WEST[0],30,WEST[1],53),(4,NORTH[0],29,NORTH[1])]
+    # The 5F plan and the simultaneous view of both roof ends show open
+    # sky over the southern link. Keep its lower roof on deck 4.
+    if not visitors or deck!=5:
+        links.append((-12,0,10,10))
+    p = sh.union_all(wings + [sh.box(*q) for q in links])
     if deck==0:
         p = p.union(sh.box(-16,-20,1.1,0.05)).union(sh.box(-21.5,-14.87,9.,1.))
         # No slab across the open ground-level route beneath the west bridge.
@@ -99,7 +103,7 @@ def plate(z, deck, film=False):
     if deck==1:
         p = p.union(sh.box(-18.4,-10.5,8.,0.1))
     if deck in (2,3,4):
-        p = p.union(sh.box(-11.2,-4,5.75,.2))
+        p = p.union(sh.box(-11.2,-.275 if visitors and deck==2 else -4,5.75,.2))
     if deck==2 and film:
         # Align the two-storey lending hall with the column grid of both plans.
         # The outside ground envelope and second floor are unchanged.
@@ -162,12 +166,15 @@ def interfaces(basis):
         out["cameras"]["circulation"]=dict(eye=xyz(17.26,11.88,6.34),aim=xyz(23.6,15.10,6.08),lens=34.,sensor=36)
     if basis.get('film'):
         from observation import feature_cameras
-        out['cameras'].update(feature_cameras())
+        extra=feature_cameras()
+        if basis['fit'].keys() & extra.keys():
+            raise ValueError('Photo controls duplicate another camera')
+        out['cameras'].update(extra)
     out['photo_checks']=basis['fit']
     return out
 
 
-def dump(old, target, dense=False, film=False):
+def dump(old, target, dense=False, film=False, visitors=False):
     import shapely as sh
     data = json.loads(old.read_text())
     if data['crs']!='EPSG:32650' or data['marks'][0]!=[0.,0.] or data['levels']!=[4.75,9.3,18.3]:
@@ -187,10 +194,10 @@ def dump(old, target, dense=False, film=False):
         if abs(sum(q.area for q in triangles.geoms)-p.area)>.00001:
             raise ValueError('Triangulation')
         return dict(points=list(pts),loops=loops,faces=faces,area=p.area)
-    plates = [plate(z,i,film) for i,z in enumerate(LEVEL)]
+    plates = [plate(z,i,film,visitors) for i,z in enumerate(LEVEL)]
     from layout import lot
     from calibrate import fit
-    furniture = [lot(i,p,film) for i,p in enumerate(plates[:-1])]
+    furniture = [lot(i,p,film,visitors) for i,p in enumerate(plates[:-1])]
     print([len(k) for k in furniture])
     court = max((sh.Polygon(ring) for ring in plates[1].interiors),key=lambda p:p.area)
     for x,y,r,key in BEDS:
@@ -204,7 +211,9 @@ def dump(old, target, dense=False, film=False):
     print(metrics)
     with target.open('x') as f:
         json.dump(dict(meta={k:data[k] for k in ('attribution','license','crs','source_sha256','temporary_xy_origin')},
-                       metrics=metrics,fit=fit(dense,film),dense=dense,**(dict(film=True) if film else {}),court=patch(sh.orient_polygons(court)),furniture=furniture,slabs=[patch(p) for p in plates]),f,indent=1)
+                       metrics=metrics,fit=fit(dense,film,visitors),dense=dense,
+                       **(dict(film=True) if film else {}),**(dict(visitors=True) if visitors else {}),
+                       court=patch(sh.orient_polygons(court)),furniture=furniture,slabs=[patch(p) for p in plates]),f,indent=1)
 
 
 if __name__=='__main__':
@@ -215,5 +224,6 @@ if __name__=='__main__':
     parser.add_argument('target',type=Path)
     parser.add_argument('--dense',action='store_true')
     parser.add_argument('--film',action='store_true')
+    parser.add_argument('--visitors',action='store_true',help='Further register the vestibule and public reading spaces')
     opts=parser.parse_args()
-    dump(opts.src,opts.target,opts.dense or opts.film,opts.film)
+    dump(opts.src,opts.target,opts.dense or opts.film or opts.visitors,opts.film or opts.visitors,opts.visitors)

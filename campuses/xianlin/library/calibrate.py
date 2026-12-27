@@ -48,14 +48,18 @@ SOURCES['dusk'] = dict(
 
 
 from observation import INTERIORS
+from visitor_control import VISITORS
 SOURCES.update(INTERIORS)
+SOURCES.update(VISITORS)
 
 
-def fit(dense=False,film=False):
+def fit(dense=False,film=False,visitors=False):
     import numpy as np
     from scipy.optimize import least_squares
     result = {}
     for key,ref in SOURCES.items():
+        if key in VISITORS and not visitors:
+            continue
         if key in INTERIORS and not film:
             continue
         if key=='dusk' and not dense:
@@ -73,7 +77,7 @@ def fit(dense=False,film=False):
             uv=offset@np.stack([right,up]).T/(offset@forward)[:,None]*lens*width/36
             return uv@np.array([[cos(roll),-sin(roll)],[-sin(roll),-cos(roll)]])+[width/2-sx*width,height/2+sy*width]
         def res(q):
-            if key in INTERIORS:
+            if key in INTERIORS or key in VISITORS:
                 return np.r_[(pixels(q)[:n]-pts[:n,3:]).ravel(),
                              (q-ref['guess'])*ref['weights']]
             if key=='dusk':
@@ -85,7 +89,7 @@ def fit(dense=False,film=False):
             h = 0 if key=='air' else 9
             return np.r_[(pixels(q)[:n]-pts[:n,3:]).ravel(),(q[2]-ref['guess'][2])*h,
                          (q[6]-ref['guess'][6])*1.3]
-        model = least_squares(res,ref['guess'],loss='soft_l1',f_scale=8. if key in INTERIORS else 2.)
+        model = least_squares(res,ref['guess'],loss='soft_l1',f_scale=8. if key in INTERIORS or key in VISITORS else 2.)
         if not model.success:
             raise RuntimeError('Photo fit '+key)
         x,y,z,yaw,pitch,roll,lens=model.x[:7]

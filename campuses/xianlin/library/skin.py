@@ -152,10 +152,15 @@ def ribbon(g,path,base,top,d=1,screen=False,glass='window',skip=None,slash=False
         sweep(base+.18,base+.245,'silver',.43,-.17)
 
 
-def walls():
+def walls(visitors=False):
     for i,(z,t) in enumerate(zip(LEVEL,LEVEL[1:])):
         g = Batch()
-        ribbon(g,None,z,t,screen=True,slash=True,skip=(lambda x,y:-22.24<x<-15.65) if not i else None)
+        skip=(lambda x,y:-22.24<x<-15.65) if not i else None
+        if visitors and i in (1,2):
+            # The inner bay is enclosed by the freestanding portal. Its
+            # sunscreen would otherwise penetrate the new vestibule ceiling.
+            skip=lambda x,y: y > -10.43
+        ribbon(g,None,z,t,screen=True,slash=True,skip=skip)
         ribbon(g,CS,z,t,screen=True)
         # Bridge faces are intentionally left open in the inward-facing skin.
         def west(x,y):
@@ -174,9 +179,15 @@ def walls():
                 ribbon(g,linear((x,35.),(x,45.5 if x==WEST[1] else 47.),8),z,t,glass='clear')
             for y in NORTH:
                 lo,hi = (6.8,17.86) if y<60 else (10.4,23.95)
-                ribbon(g,linear((lo,y),(hi,y),8),z,t,glass='clear')
+                if not (visitors and i==2 and y==NORTH[1]):
+                    ribbon(g,linear((lo,y),(hi,y),8),z,t,glass='clear')
         # Inner glass wall of the southern bridge.
-        if i:
+        if visitors and i==4:
+            for p,q in (((-11.,0.),(-9.4,10.)),((3.75,10.),(7.85,0.))):
+                ribbon(g,linear(p,q,7),z,t,screen=True,glass='window')
+                band(g,[p,q],'cap',23.34,23.9,.36)
+                band(g,[p,q],'silver',23.895,23.966,.6)
+        elif i:
             ribbon(g,linear((-9.4,10.),(3.75,10.),9),z,t,glass='clear')
         else:
             for lo,hi in ((-9.4,-6.35),(-3.15,3.75)):
@@ -189,7 +200,7 @@ def walls():
         if i==3:
             g.box('ashlar',-2.7,-4,(z+t)*.5,17.,.38,t-z)
             g.box('sill',-2.7,-4,18.57,17.,.44,.54)
-        if i==4:
+        if i==4 and not visitors:
             ribbon(g,linear((-11.,0.),(7.85,0.),12),z,t,glass='window')
         g.finish(f'glass_f{i+1}',GLASS)
 
@@ -254,7 +265,7 @@ def roof():
     g.finish('plant_and_skylights','Du Xia | Roof')
 
 
-def portal(film=False):
+def portal(film=False, visitors=False):
     g = Batch()
     # Battered metal frame and projecting two-storey glass entrance.
     def cor(z):
@@ -282,7 +293,7 @@ def portal(film=False):
             q=4.8
         a,b=point(q,f),point(15.8,f)
         if j!=panels:
-            g.curtain('window',a,point(q,f+1/panels),b,point(15.8,f+1/panels),q,15.8,.035)
+            g.curtain('portico_glass' if visitors else 'window',a,point(q,f+1/panels),b,point(15.8,f+1/panels),q,15.8,.035)
         if f==2/3:
             q=7.55
             if film:
@@ -315,7 +326,10 @@ def portal(film=False):
         x=-18.35
         u=side(y)
         stair.box(mat,(x+u)/2,y+t/2,z/2-.045,u-x,t,z+.09)
-        stair.box('sill',(x+u)/2,y+.025,z+.004,u-x,.043,.01)
+        if visitors:
+            stair.box('sill',(x+u)/2,y+.028,z+.004,u-x,.052,.009)
+        else:
+            stair.box('sill',(x+u)/2,y+.025,z+.004,u-x,.043,.01)
         for j in range(1,6):
             stair.box('sill',x+(u-x)*j/6,y+t/2,z-.005,.018,t,.012)
     for i,(start,end) in enumerate(seg):

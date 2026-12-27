@@ -63,6 +63,7 @@ def run(args):
     camera.data.clip_start = .04
     camera.data.clip_end = 2200
     evening = bpy.data.collections.get('XL_Library_Dusk')
+    active_mood = None
     for item in args.shots:
         mood, key = item.split(':') if ':' in item else ('day', item)
         if evening:
@@ -85,7 +86,9 @@ def run(args):
         camera.data.shift_x = v.get('shift_x',0.)
         camera.data.shift_y = v.get('shift_y',0.)
         scene.render.resolution_y = round(args.width*size[1]/size[0])
-        light.select(scene, mood, args.ev)
+        if mood!=active_mood:
+            light.select(scene, mood, args.ev)
+            active_mood=mood
         image = args.out / (item.replace(':','-')+'.png')
         if image.exists():
             raise FileExistsError(image)
