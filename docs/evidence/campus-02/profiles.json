@@ -1,0 +1,45 @@
+{
+  "source": "https://dawww.nju.edu.cn/info/1201/10651.htm",
+  "definition": "Orthographic top silhouette over the same 51 m x-domain, assumed wall length 51 m in both drawings.",
+  "stations": 1001,
+  "west_front": {
+    "campus_01": {
+      "drawing_px_per_model_m": 17.0196,
+      "model_px_per_m": 13.0303,
+      "abs_mean_m": 2.8813,
+      "abs_p90_m": 6.8472,
+      "abs_max_m": 8.3543,
+      "peak_delta_m": 2.5315,
+      "eave_width_delta_m": 6.316
+    },
+    "campus_02": {
+      "drawing_px_per_model_m": 17.0196,
+      "model_px_per_m": 13.0303,
+      "abs_mean_m": 0.1195,
+      "abs_p90_m": 0.1176,
+      "abs_max_m": 3.1953,
+      "peak_delta_m": -0.0011,
+      "eave_width_delta_m": 0.023
+    }
+  },
+  "west_reverse": {
+    "campus_01": {
+      "drawing_px_per_model_m": 17.451,
+      "model_px_per_m": 13.0303,
+      "abs_mean_m": 2.7212,
+      "abs_p90_m": 6.7366,
+      "abs_max_m": 8.2305,
+      "peak_delta_m": 2.2914,
+      "eave_width_delta_m": 6.3197
+    },
+    "campus_02": {
+      "drawing_px_per_model_m": 17.451,
+      "model_px_per_m": 13.0303,
+      "abs_mean_m": 0.1412,
+      "abs_p90_m": 0.2146,
+      "abs_max_m": 3.3626,
+      "peak_delta_m": -0.2412,
+      "eave_width_delta_m": 0.0267
+    }
+  }
+}

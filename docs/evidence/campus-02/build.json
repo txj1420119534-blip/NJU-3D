@@ -1,0 +1,91 @@
+{
+  "steps": [
+    {
+      "stage": "survey",
+      "seconds": 10.496,
+      "peak_KiB": 181272,
+      "bytes_added": 2096865,
+      "status": 0
+    },
+    {
+      "stage": "relief",
+      "seconds": 7.026,
+      "peak_KiB": 262048,
+      "bytes_added": 366752,
+      "status": 0
+    },
+    {
+      "stage": "north",
+      "seconds": 83.907,
+      "peak_KiB": 1707600,
+      "bytes_added": 145745482,
+      "status": 0
+    },
+    {
+      "stage": "hall",
+      "seconds": 23.128,
+      "peak_KiB": 645852,
+      "bytes_added": 38287653,
+      "status": 0
+    },
+    {
+      "stage": "west",
+      "seconds": 13.926,
+      "peak_KiB": 611624,
+      "bytes_added": 48338314,
+      "status": 0
+    },
+    {
+      "stage": "west-check",
+      "seconds": 3.674,
+      "peak_KiB": 640948,
+      "bytes_added": 2462,
+      "status": 0
+    },
+    {
+      "stage": "east",
+      "seconds": 10.434,
+      "peak_KiB": 505800,
+      "bytes_added": 41150560,
+      "status": 0
+    },
+    {
+      "stage": "museum",
+      "seconds": 10.209,
+      "peak_KiB": 505416,
+      "bytes_added": 42209134,
+      "status": 0
+    },
+    {
+      "stage": "quads",
+      "seconds": 5.682,
+      "peak_KiB": 327864,
+      "bytes_added": 14443664,
+      "status": 0
+    },
+    {
+      "stage": "collection-check",
+      "seconds": 2.229,
+      "peak_KiB": 362716,
+      "bytes_added": 3783,
+      "status": 0
+    },
+    {
+      "stage": "eastern-check",
+      "seconds": 5.407,
+      "peak_KiB": 582168,
+      "bytes_added": 6797,
+      "status": 0
+    },
+    {
+      "stage": "assembly",
+      "seconds": 24.15,
+      "peak_KiB": 2041632,
+      "bytes_added": 10535616,
+      "status": 0
+    }
+  ],
+  "sum_seconds": 200.268,
+  "source": "Independent build via build.sh without a previous-project argument. Excludes rendering. Concurrent CPU workload.",
+  "checks": "All five building QA reports plus master matched, excluding SHA-256 and file sizes. Matched bytewise: terrain.png, atlas.html and metric.json."
+}

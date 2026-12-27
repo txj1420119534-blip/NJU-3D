@@ -2,6 +2,14 @@
 
 南京大学四校区的可编辑 Blender 建筑与环境工程。首个样例为鼓楼北大楼与楼前草坪，包含可复建的 Python 源码、四个固定机位和模型验证脚本。建筑按公开图纸与实景近似重建，景观为示意。其余三个校区当前仅整理了建模参考资料。
 
+## 鼓楼校区第二稿
+
+[渲染图册](docs/evidence/campus-02/Gulou.pdf) · [19 组同机位滑动对照](docs/evidence/campus-02/compare.html) · [交互总图](docs/evidence/campus-02/atlas.html) · [地形与标高](docs/evidence/campus-02/terrain.png) · [空间依据、已知差异与重建方法](campuses/gulou/notes/campus-02.md)
+
+第二稿在 43.82 公顷校区内组合 11 栋室内外研究模型和 120 栋背景建筑。西大楼墙长暂取 51 米。东大楼、校史博物馆以档案图纸约束主要尺寸，东南楼与辛壬楼仍含类比推定。相对地形来自公开高程数据和模型入口约束，未经现场水准测量。两个 HTML 文件下载后可离线查看。
+
+![西大楼东门晨光试渲](docs/evidence/campus-02/west_morning.jpg)
+
 ## 鼓楼校区总装
 
 [图册与十组同机位对比](docs/evidence/campus-01/Gulou.pdf) · [离线滑动对比](docs/evidence/campus-01/compare.html) · [交互总图，下载后打开](docs/evidence/campus-01/atlas.html) · [北大楼平剖图](docs/evidence/campus-01/north-plans.png) · [复建命令](campuses/gulou/README.md#校区总装第一稿) · [单体精度和已知差异](campuses/gulou/notes/campus-01.md)

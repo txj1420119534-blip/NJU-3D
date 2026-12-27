@@ -1,0 +1,1076 @@
+{
+  "north": {
+    "units": "m",
+    "building": {
+      "mesh_objects": 287,
+      "mesh_data": 270,
+      "uv_mesh_data": 270,
+      "vertices_unique": 574856,
+      "vertices_instanced": 580296,
+      "triangles_unique": 1064092,
+      "triangles_instanced": 1072252,
+      "materials": 38,
+      "top_z_m": 32.225
+    },
+    "scene": {
+      "mesh_objects": 506,
+      "mesh_data": 296,
+      "uv_mesh_data": 277,
+      "vertices_unique": 4357149,
+      "vertices_instanced": 19116461,
+      "triangles_unique": 4040947,
+      "triangles_instanced": 13209147,
+      "materials": 71,
+      "top_z_m": 32.225
+    },
+    "cameras": [
+      "archive",
+      "autumn",
+      "axis",
+      "cornerstone",
+      "corridor",
+      "crest",
+      "east",
+      "end_stairs",
+      "gallery",
+      "hero",
+      "lawn",
+      "lobby",
+      "outward",
+      "overview",
+      "passage",
+      "portal",
+      "return",
+      "reverse",
+      "roof",
+      "roundel",
+      "sash",
+      "seminar",
+      "south",
+      "stairs",
+      "tendril",
+      "threshold",
+      "tower",
+      "winter"
+    ],
+    "packed_shader_images": 28,
+    "image_materials": 21,
+    "landscape_without_uv": [
+      "Garden_Conifer_0",
+      "Garden_Conifer_1",
+      "Garden_Court",
+      "Garden_Crown_0",
+      "Garden_Crown_1",
+      "Garden_Crown_2",
+      "Garden_Crown_3",
+      "Garden_Crown_4",
+      "Garden_Crown_5",
+      "Garden_Ivy_Balcony_Stems",
+      "Garden_Ivy_North_Stems",
+      "Garden_Ivy_Return_-1_Stems",
+      "Garden_Ivy_Return_1_Stems",
+      "Garden_Ivy_Tower_Stems",
+      "Garden_Ivy_Wing_-1_Stems",
+      "Garden_Ivy_Wing_1_Stems",
+      "Garden_LowShrub",
+      "Garden_Standard",
+      "Garden_Verge"
+    ],
+    "blend_bytes": 145739170,
+    "sha256": "2017a08b17e3eaae529afc330e886be0c2d18699c3f5e96fabe9f31dcd93ad90",
+    "measurements": {
+      "entry_clear_rays": 12,
+      "seminar_clear_rays": 3,
+      "corridor_clear_rays": 2,
+      "porch_m": [
+        0.1531,
+        0.3053,
+        0.4574,
+        0.6096,
+        0.7617,
+        0.9139,
+        1.066
+      ],
+      "threshold_m": [
+        1.065,
+        1.065,
+        1.065,
+        1.065,
+        1.065,
+        1.065
+      ],
+      "staircase_m": {
+        "west": [
+          1.24,
+          1.415,
+          1.59,
+          1.765,
+          1.94,
+          2.115,
+          2.29,
+          2.465,
+          2.64,
+          2.815,
+          2.99,
+          3.165,
+          3.34,
+          3.515,
+          3.69,
+          3.865,
+          4.04,
+          4.215,
+          4.39,
+          4.565
+        ],
+        "east": [
+          1.24,
+          1.415,
+          1.59,
+          1.765,
+          1.94,
+          2.115,
+          2.29,
+          2.465,
+          2.64,
+          2.815,
+          2.99,
+          3.165,
+          3.34,
+          3.515,
+          3.69,
+          3.865,
+          4.04,
+          4.215,
+          4.39,
+          4.565
+        ],
+        "side_west": [
+          1.2415,
+          1.4165,
+          1.5915,
+          1.7665,
+          1.9415,
+          2.1165,
+          2.2915,
+          2.4665,
+          2.6415,
+          2.8165,
+          2.9915,
+          3.1665,
+          3.3415,
+          3.5165,
+          3.6915,
+          3.8665,
+          4.0415,
+          4.2165,
+          4.3915,
+          4.5665
+        ],
+        "side_east": [
+          1.2415,
+          1.4165,
+          1.5915,
+          1.7665,
+          1.9415,
+          2.1165,
+          2.2915,
+          2.4665,
+          2.6415,
+          2.8165,
+          2.9915,
+          3.1665,
+          3.3415,
+          3.5165,
+          3.6915,
+          3.8665,
+          4.0415,
+          4.2165,
+          4.3915,
+          4.5665
+        ]
+      },
+      "cameras": [
+        "lobby",
+        "stairs",
+        "gallery",
+        "threshold",
+        "outward",
+        "passage",
+        "corridor",
+        "end_stairs",
+        "seminar"
+      ],
+      "units": "m",
+      "headroom_m": {
+        "west": [
+          3.113,
+          2.938,
+          2.763,
+          2.432,
+          7.735,
+          7.56,
+          7.385,
+          7.21,
+          7.035,
+          6.86,
+          6.685,
+          6.51,
+          6.335,
+          6.16,
+          5.985,
+          5.81,
+          5.3865,
+          5.46,
+          5.285,
+          5.11
+        ],
+        "side_west": [
+          8.4335,
+          8.2585,
+          8.0835,
+          7.9085,
+          7.7335,
+          7.5585,
+          7.3835,
+          7.2085,
+          7.0335,
+          6.8585,
+          6.6835,
+          6.5085,
+          6.3335,
+          6.1585,
+          5.9835,
+          5.8085,
+          5.6335,
+          5.4585,
+          5.2835,
+          5.1085
+        ],
+        "east": [
+          3.113,
+          2.938,
+          2.763,
+          2.432,
+          7.735,
+          7.56,
+          7.385,
+          7.21,
+          7.035,
+          6.86,
+          6.685,
+          6.51,
+          6.335,
+          6.16,
+          5.985,
+          5.81,
+          5.3865,
+          5.46,
+          5.285,
+          5.11
+        ],
+        "side_east": [
+          8.4335,
+          8.2585,
+          8.0835,
+          7.9085,
+          7.7335,
+          7.5585,
+          7.3835,
+          7.2085,
+          7.0335,
+          6.8585,
+          6.6835,
+          6.5085,
+          6.3335,
+          6.1585,
+          5.9835,
+          5.8085,
+          5.6335,
+          5.4585,
+          5.2835,
+          5.1085
+        ]
+      },
+      "min_headroom_m": {
+        "west": 2.432,
+        "side_west": 5.1085,
+        "east": 2.432,
+        "side_east": 5.1085
+      }
+    }
+  },
+  "hall": {
+    "units": "m",
+    "building": {
+      "mesh_objects": 714,
+      "mesh_data": 49,
+      "uv_mesh_data": 49,
+      "vertices_unique": 571704,
+      "vertices_instanced": 912184,
+      "triangles_unique": 975066,
+      "triangles_instanced": 1600166,
+      "materials": 53,
+      "top_z_m": 13.727
+    },
+    "scene": {
+      "mesh_objects": 836,
+      "mesh_data": 59,
+      "uv_mesh_data": 59,
+      "vertices_unique": 1273592,
+      "vertices_instanced": 9518488,
+      "triangles_unique": 1443694,
+      "triangles_instanced": 6983550,
+      "materials": 70,
+      "top_z_m": 25.66289
+    },
+    "cameras": [
+      "balcony",
+      "court",
+      "east",
+      "elevation",
+      "flank",
+      "foyer",
+      "gate",
+      "lectern",
+      "stalls",
+      "tiles",
+      "west"
+    ],
+    "packed_shader_images": 1,
+    "image_materials": 1,
+    "landscape_without_uv": [],
+    "blend_bytes": 38283782,
+    "sha256": "c8d8b6802b9011bf4025b78b26510f420b7eaabfc3975ba6a19278f07d83c37d",
+    "measurements": {
+      "roof_z_m": 13.727,
+      "seat_instances": 666,
+      "front_steps": {
+        "z_m": [
+          -0.7098,
+          -0.5682,
+          -0.4265,
+          -0.2848,
+          -0.1432,
+          -0.0015
+        ],
+        "min_headroom_m": 3.433
+      },
+      "south": {
+        "z_m": [
+          0.1729,
+          0.3458,
+          0.5188,
+          0.6917,
+          0.8646,
+          1.0375,
+          1.2104,
+          1.3833,
+          1.5562,
+          1.7292,
+          1.9021,
+          2.075,
+          2.2479,
+          2.4208,
+          2.5938,
+          2.7667,
+          2.9396,
+          3.1125,
+          3.2854,
+          3.4583,
+          3.6312,
+          3.8042,
+          3.9771,
+          4.15
+        ],
+        "min_headroom_m": 2.933
+      },
+      "north": {
+        "z_m": [
+          0.1729,
+          0.3458,
+          0.5188,
+          0.6917,
+          0.8646,
+          1.0375,
+          1.2104,
+          1.3833,
+          1.5562,
+          1.7292,
+          1.9021,
+          2.075,
+          2.2479,
+          2.4208,
+          2.5938,
+          2.7667,
+          2.9396,
+          3.1125,
+          3.2854,
+          3.4583,
+          3.6312,
+          3.8042,
+          3.9771,
+          4.15
+        ],
+        "min_headroom_m": 2.933
+      },
+      "east_axis": "Clear to stage at z=1.63. Sampled aisle at y=+/-0.47.",
+      "inscription_meshes": 2
+    }
+  },
+  "west": {
+    "units": "m",
+    "building": {
+      "mesh_objects": 35,
+      "mesh_data": 35,
+      "uv_mesh_data": 35,
+      "vertices_unique": 848588,
+      "vertices_instanced": 848588,
+      "triangles_unique": 1356940,
+      "triangles_instanced": 1356940,
+      "materials": 42,
+      "top_z_m": 21.92239
+    },
+    "scene": {
+      "mesh_objects": 210,
+      "mesh_data": 46,
+      "uv_mesh_data": 46,
+      "vertices_unique": 1618256,
+      "vertices_instanced": 11872946,
+      "triangles_unique": 1820852,
+      "triangles_instanced": 8176180,
+      "materials": 59,
+      "top_z_m": 21.92239
+    },
+    "cameras": [
+      "west_above",
+      "west_corner",
+      "west_detail",
+      "west_detail_fit",
+      "west_front",
+      "west_gallery",
+      "west_hero",
+      "west_hero_fit",
+      "west_lobby",
+      "west_oculus",
+      "west_reverse"
+    ],
+    "packed_shader_images": 0,
+    "image_materials": 0,
+    "landscape_without_uv": [],
+    "dimensions": {
+      "length_m": 51.0,
+      "depth_m": 18.158,
+      "return_m": 2.3817,
+      "return_width_m": 15.454,
+      "rear_grade_m": -1.4236,
+      "front_floor_m": 1.386,
+      "eave_span_m": 53.621,
+      "peak_m": 21.9224
+    },
+    "area_inference": {
+      "plan_image_px": [
+        1054,
+        426
+      ],
+      "outline_px": 290964,
+      "ray_count": 42804,
+      "attic_slab_m": 9.382,
+      "three_outlines_m": 56.931,
+      "four_outlines_m": 49.303,
+      "sensitivity": {
+        "above_1.2m": {
+          "attic_fraction": 0.852,
+          "length_m": 50.242
+        },
+        "half_band": {
+          "attic_fraction": 0.7615,
+          "length_m": 50.842
+        },
+        "above_2.1m": {
+          "attic_fraction": 0.6708,
+          "length_m": 51.466
+        }
+      }
+    },
+    "grade_delta_m": [
+      1.44,
+      1.433
+    ],
+    "eave_inference": {
+      "service": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "source": "Vantor Vivid Advanced WV02, 2025-06-16. Metadata layer 9",
+      "source_resolution_m": 0.5,
+      "source_accuracy_m": 8.47,
+      "z": 19,
+      "ground_m_per_px": 0.25305,
+      "estimated_native_span_px": [
+        206,
+        215
+      ],
+      "wall_to_eave_ratio": 0.95385,
+      "approximate_wall_m": [
+        49.7,
+        51.9
+      ]
+    },
+    "access": {
+      "treads_m": [
+        0.2495,
+        0.3916,
+        0.5336,
+        0.6757,
+        0.8178,
+        0.9598,
+        1.1019,
+        1.244,
+        1.386
+      ],
+      "min_headroom_m": 3.791,
+      "entry_clear_rays": 3,
+      "jamb_width_m": 1.6117,
+      "head_height_m": 2.5536,
+      "corridor_clear_rays_48m": 3,
+      "room_clear_rays": 6
+    }
+  },
+  "quads": {
+    "units": "m",
+    "sha256": "648392b5518e7a1fe38f49db78504d6a1ba2f56726ff6392992eb69f6a957426",
+    "blend_bytes": 14444039,
+    "assets": {
+      "se": {
+        "meshes": 5,
+        "lights": 40,
+        "vertices": 206468,
+        "triangles": 290672,
+        "uv_meshes": 5,
+        "min_area_m2": 0.00043198466300964355,
+        "circulation_rays": 8,
+        "trim_span_m": [
+          49.95,
+          80.48,
+          12.8
+        ],
+        "materials": 24,
+        "bounds_m": [
+          [
+            -25.3182,
+            -41.347,
+            -0.2
+          ],
+          [
+            25.3182,
+            41.3189,
+            19.2901
+          ]
+        ],
+        "plan_m": [
+          48.0,
+          80.0
+        ]
+      },
+      "sw": {
+        "meshes": 5,
+        "lights": 40,
+        "vertices": 206468,
+        "triangles": 290672,
+        "uv_meshes": 5,
+        "min_area_m2": 0.00043198466300964355,
+        "circulation_rays": 8,
+        "trim_span_m": [
+          49.95,
+          80.48,
+          12.8
+        ],
+        "materials": 24,
+        "bounds_m": [
+          [
+            -25.3182,
+            -41.3189,
+            -0.2
+          ],
+          [
+            25.3182,
+            41.347,
+            19.2901
+          ]
+        ],
+        "plan_m": [
+          48.0,
+          80.0
+        ]
+      },
+      "jia": {
+        "meshes": 4,
+        "lights": 11,
+        "vertices": 44334,
+        "triangles": 62652,
+        "uv_meshes": 4,
+        "min_area_m2": 0.0007999986410140991,
+        "circulation_rays": 16,
+        "trim_span_m": [
+          13.175,
+          32.04,
+          7.64
+        ],
+        "guard_to_tile_min_m": 0.22984,
+        "wall_base_rays": 36,
+        "truss_to_tile_min_m": 0.05754,
+        "materials": 23,
+        "bounds_m": [
+          [
+            -6.955,
+            -16.4388,
+            -0.2
+          ],
+          [
+            6.5989,
+            16.4388,
+            14.05
+          ]
+        ],
+        "plan_m": [
+          11.96,
+          31.56
+        ]
+      },
+      "bing": {
+        "meshes": 4,
+        "lights": 11,
+        "vertices": 44334,
+        "triangles": 62652,
+        "uv_meshes": 4,
+        "min_area_m2": 0.0007999986410140991,
+        "circulation_rays": 16,
+        "trim_span_m": [
+          32.04,
+          13.175,
+          7.64
+        ],
+        "guard_to_tile_min_m": 0.22984,
+        "wall_base_rays": 36,
+        "truss_to_tile_min_m": 0.05754,
+        "materials": 23,
+        "bounds_m": [
+          [
+            -16.4388,
+            -6.955,
+            -0.2
+          ],
+          [
+            16.4388,
+            6.5989,
+            14.05
+          ]
+        ],
+        "plan_m": [
+          31.56,
+          11.96
+        ]
+      },
+      "wu": {
+        "meshes": 4,
+        "lights": 14,
+        "vertices": 79264,
+        "triangles": 113484,
+        "uv_meshes": 4,
+        "min_area_m2": 0.0007999986410140991,
+        "circulation_rays": 24,
+        "trim_span_m": [
+          13.695,
+          45.48,
+          11.12
+        ],
+        "guard_to_tile_min_m": 0.32264,
+        "wall_base_rays": 18,
+        "truss_to_tile_min_m": 0.05074,
+        "materials": 25,
+        "bounds_m": [
+          [
+            -6.8589,
+            -23.1589,
+            -3.68
+          ],
+          [
+            7.215,
+            23.1589,
+            14.05
+          ]
+        ],
+        "plan_m": [
+          12.48,
+          45.0
+        ]
+      },
+      "xin": {
+        "meshes": 4,
+        "lights": 14,
+        "vertices": 71774,
+        "triangles": 102236,
+        "uv_meshes": 4,
+        "min_area_m2": 0.0007999986410140991,
+        "circulation_rays": 18,
+        "trim_span_m": [
+          13.695,
+          45.48,
+          11.12
+        ],
+        "guard_to_tile_min_m": 0.32264,
+        "wall_base_rays": 78,
+        "truss_to_tile_min_m": 0.05074,
+        "materials": 23,
+        "bounds_m": [
+          [
+            -6.8589,
+            -23.1589,
+            -3.68
+          ],
+          [
+            7.215,
+            23.1589,
+            14.05
+          ]
+        ],
+        "plan_m": [
+          12.48,
+          45.0
+        ]
+      }
+    }
+  },
+  "east": {
+    "units": "m",
+    "building": {
+      "mesh_objects": 47,
+      "mesh_data": 47,
+      "uv_mesh_data": 47,
+      "vertices_unique": 644520,
+      "vertices_instanced": 644520,
+      "triangles_unique": 1053568,
+      "triangles_instanced": 1053568,
+      "materials": 48,
+      "top_z_m": 23.28295
+    },
+    "scene": {
+      "mesh_objects": 181,
+      "mesh_data": 53,
+      "uv_mesh_data": 53,
+      "vertices_unique": 1344048,
+      "vertices_instanced": 12576700,
+      "triangles_unique": 1483948,
+      "triangles_instanced": 8423592,
+      "materials": 59,
+      "top_z_m": 23.28295
+    },
+    "cameras": [
+      "east_aerial",
+      "east_detail",
+      "east_hero",
+      "east_inside",
+      "east_theatre"
+    ],
+    "packed_shader_images": 0,
+    "image_materials": 0,
+    "landscape_without_uv": [],
+    "blend_bytes": 41146886,
+    "sha256": "ccb3dc855b5034d9f921cf752e22a1f3075233b693496417f0d82daa499188b7",
+    "measurements": {
+      "wall_rays": [
+        {
+          "axis": "x",
+          "station_m": 4.2,
+          "height_m": 0.448,
+          "target_m": [
+            -12.1775,
+            12.1775
+          ],
+          "hits_m": [
+            -12.17215,
+            12.17177
+          ],
+          "span_m": 24.34392
+        },
+        {
+          "axis": "x",
+          "station_m": 11.3,
+          "height_m": 0.448,
+          "target_m": [
+            -12.1775,
+            5.4775
+          ],
+          "hits_m": [
+            -12.17226,
+            5.47037
+          ],
+          "span_m": 17.64263
+        },
+        {
+          "axis": "y",
+          "station_m": -4.55,
+          "height_m": 0.448,
+          "target_m": [
+            -24.715,
+            24.715
+          ],
+          "hits_m": [
+            -24.71067,
+            24.7067
+          ],
+          "span_m": 49.41737
+        },
+        {
+          "axis": "y",
+          "station_m": 10.62,
+          "height_m": 0.448,
+          "target_m": [
+            -7.495,
+            7.495
+          ],
+          "hits_m": [
+            -7.4963,
+            7.49483
+          ],
+          "span_m": 14.99113
+        }
+      ],
+      "floors": [
+        {
+          "at_m": [
+            -12,
+            0,
+            0.1
+          ],
+          "hit_m": 0.1,
+          "headroom_m": 3.37
+        },
+        {
+          "at_m": [
+            -9,
+            0,
+            0.1
+          ],
+          "hit_m": 0.1,
+          "headroom_m": 3.304
+        },
+        {
+          "at_m": [
+            -5,
+            0,
+            0.1
+          ],
+          "hit_m": 0.1,
+          "headroom_m": 3.304
+        },
+        {
+          "at_m": [
+            -2.65,
+            0,
+            0.1
+          ],
+          "hit_m": 0.108,
+          "headroom_m": 3.177
+        },
+        {
+          "at_m": [
+            -2.65,
+            -9,
+            0.1
+          ],
+          "hit_m": 0.1,
+          "headroom_m": 3.304
+        },
+        {
+          "at_m": [
+            -2.65,
+            9,
+            0.1
+          ],
+          "hit_m": 0.1,
+          "headroom_m": 3.304
+        },
+        {
+          "at_m": [
+            -2.65,
+            9,
+            3.6
+          ],
+          "hit_m": 3.6,
+          "headroom_m": 3.304
+        },
+        {
+          "at_m": [
+            -2.65,
+            9,
+            7.1
+          ],
+          "hit_m": 7.1,
+          "headroom_m": 3.304
+        }
+      ],
+      "min_headroom_m": 3.177
+    }
+  },
+  "museum": {
+    "units": "m",
+    "building": {
+      "mesh_objects": 49,
+      "mesh_data": 49,
+      "uv_mesh_data": 49,
+      "vertices_unique": 654304,
+      "vertices_instanced": 654304,
+      "triangles_unique": 1135720,
+      "triangles_instanced": 1135720,
+      "materials": 57,
+      "top_z_m": 20.39995
+    },
+    "scene": {
+      "mesh_objects": 183,
+      "mesh_data": 55,
+      "uv_mesh_data": 55,
+      "vertices_unique": 1353448,
+      "vertices_instanced": 12586100,
+      "triangles_unique": 1565524,
+      "triangles_instanced": 8505168,
+      "materials": 68,
+      "top_z_m": 21.61906
+    },
+    "cameras": [
+      "museum_detail",
+      "museum_eaves",
+      "museum_gallery",
+      "museum_hero",
+      "museum_inside"
+    ],
+    "packed_shader_images": 0,
+    "image_materials": 0,
+    "landscape_without_uv": [],
+    "blend_bytes": 42201610,
+    "sha256": "56f1d92c4bcbf4952676a51aa8e4c25a4336b0ca8ea6d988cc938775d0bbfa30",
+    "measurements": {
+      "wall_rays": [
+        {
+          "axis": "x",
+          "station_m": 1.94,
+          "height_m": 1.414,
+          "target_m": [
+            -26.5175,
+            26.5175
+          ],
+          "hits_m": [
+            -26.5585,
+            26.5585
+          ],
+          "span_m": 53.117
+        },
+        {
+          "axis": "y",
+          "station_m": 4.08,
+          "height_m": 1.414,
+          "target_m": [
+            -10.695,
+            10.695
+          ],
+          "hits_m": [
+            -10.69666,
+            10.68988
+          ],
+          "span_m": 21.38654
+        },
+        {
+          "axis": "y",
+          "station_m": 12.07,
+          "height_m": 1.414,
+          "target_m": [
+            -8.355,
+            7.11
+          ],
+          "hits_m": [
+            -8.396,
+            7.151
+          ],
+          "span_m": 15.547
+        },
+        {
+          "axis": "x",
+          "station_m": 9.56,
+          "height_m": 1.414,
+          "target_m": [
+            -8.63,
+            8.63
+          ],
+          "hits_m": [
+            -8.62979,
+            8.62715
+          ],
+          "span_m": 17.25694
+        }
+      ],
+      "floors": [
+        {
+          "at_m": [
+            0,
+            10,
+            0.54
+          ],
+          "hit_m": 0.551,
+          "headroom_m": 3.5295
+        },
+        {
+          "at_m": [
+            0,
+            8,
+            0.54
+          ],
+          "hit_m": 0.551,
+          "headroom_m": 3.321
+        },
+        {
+          "at_m": [
+            0,
+            6,
+            0.54
+          ],
+          "hit_m": 0.551,
+          "headroom_m": 3.452
+        },
+        {
+          "at_m": [
+            0,
+            2,
+            0.54
+          ],
+          "hit_m": 0.551,
+          "headroom_m": 3.452
+        },
+        {
+          "at_m": [
+            0,
+            -2,
+            0.54
+          ],
+          "hit_m": 0.551,
+          "headroom_m": 3.321
+        },
+        {
+          "at_m": [
+            17,
+            0,
+            4.405
+          ],
+          "hit_m": 4.405,
+          "headroom_m": 4.529
+        },
+        {
+          "at_m": [
+            -17,
+            0,
+            4.405
+          ],
+          "hit_m": 4.405,
+          "headroom_m": 4.529
+        }
+      ],
+      "min_headroom_m": 3.321
+    }
+  }
+}

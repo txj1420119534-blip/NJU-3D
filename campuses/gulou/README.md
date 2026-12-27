@@ -1,5 +1,22 @@
 # 鼓楼 · 校区总装与建筑单体
 
+## 鼓楼校区第二稿
+
+[渲染图册](../../docs/evidence/campus-02/Gulou.pdf) · [19 组同机位滑动对照](../../docs/evidence/campus-02/compare.html) · [交互总图](../../docs/evidence/campus-02/atlas.html) · [地形与标高](../../docs/evidence/campus-02/terrain.png) · [空间依据、已知差异与重建方法](notes/campus-02.md)
+
+第二稿在 43.82 公顷校区内组合 11 栋室内外研究模型和 120 栋背景建筑。西大楼墙长暂取 51 米。东大楼、校史博物馆以档案图纸约束主要尺寸，东南楼与辛壬楼仍含类比推定。相对地形来自公开高程数据和模型入口约束，未经现场水准测量。两个 HTML 文件下载后可离线查看。
+
+![西大楼东门晨光试渲](../../docs/evidence/campus-02/west_morning.jpg)
+
+在仓库根目录执行下列命令。新目录将生成总装及六个同级外链库。用 Blender 4.5 LTS 打开 campus.blend，保留其余文件的相对位置。各组单体可以独立修改源脚本，统一重建总装。
+
+```bash
+bash tools/accept.sh
+mkdir -p private/gulou
+job=$(mktemp -d private/gulou/campus02-XXXXXX)
+bash campuses/gulou/campus2/build.sh "$job/delivery"
+```
+
 ## 校区总装第一稿
 
 [图册与同机位对比](../../docs/evidence/campus-01/Gulou.pdf) · [离线滑动对比](../../docs/evidence/campus-01/compare.html) · [可下载的离线总图](../../docs/evidence/campus-01/atlas.html) · [北大楼平剖图](../../docs/evidence/campus-01/north-plans.png) · [交接、数据来源与精度](notes/campus-01.md)
