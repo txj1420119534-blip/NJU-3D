@@ -43,7 +43,8 @@ def lobby(g, width, key):
     rise = 1.14 if pan else 1.54 if not kun else .99
     run = 2.39 if pan else 3.15 if not kun else 1.91
     height = 8.82
-    front = -5.7 if pan else -3.43
+    calibrated = pan and g.kit.film
+    front = -5.02 if calibrated else -5.7 if pan else -3.43
     reveal = -3.04 if pan else -1.29
     doors = width-3.13 if pan else 7.93
     # Street stair and stone portal. The ground floor extends into the lobby.
@@ -64,7 +65,7 @@ def lobby(g, width, key):
             n = max(6, round(wing/.26))
             for i in range(n):
                 g.box('steel', x+((i+.5)/n-.5)*wing, -.22, rise, .091, .33, height-rise-.35)
-    head = 7.82 if pan else 6.49 if not kun else 7.71
+    head = 7.05 if calibrated else 7.82 if pan else 6.49 if not kun else 7.71
     lintel_h = 1.52 if pan else 1.78
     tw = doors+2.65
     for side in (-1, 1):
@@ -73,8 +74,9 @@ def lobby(g, width, key):
     rectangle(g, 'rhyolite' if pan else 'ashlar', 0, front-.014, head,
               tw, abs(front)+1.83, lintel_h, round(tw/.96), 2)
     if pan:
-        g.box('slate', 0, front/2, head+lintel_h, tw-1.87, abs(front)-.85, .68)
-        rectangle(g, 'ashlar', 0, front-1.08, head+lintel_h+.68, tw+1.43, abs(front)+2.7, .88, 18, 1)
+        spacer, lid = (.225, .715) if calibrated else (.68, .88)
+        g.box('slate', 0, front/2, head+lintel_h, tw-1.87, abs(front)-.85, spacer)
+        rectangle(g, 'ashlar', 0, front-1.08, head+lintel_h+spacer, tw+1.43, abs(front)+2.7, lid, 18, 1)
         g.letters(SIGN[key][1], 0, front-.08, head+.78, .91, 'white', 1.58)
     if pan:
         for i in range(4):
@@ -92,7 +94,11 @@ def lobby(g, width, key):
         g.box('aluminium', 0, reveal-.12, h, doors, .28, .09)
     for i in range(5):
         g.box('lamp_white', (i-2)*doors*.18, front+1.17, head-.095, .18, .18, .092)
-    g.box('warmroom', 0, 4.47, rise, doors, .12, head-rise)
+    if calibrated:
+        import yifu
+        yifu.pan_lobby(g, doors, front, reveal, rise, head)
+    else:
+        g.box('warmroom', 0, 4.47, rise, doors, .12, head-rise)
     for k in range(4):
         g.box('lamp', (k-1.5)*doors*.208, .91, 4.12, 1.71, .29, .12)
         g.box('lamp', (k-1.5)*doors*.208, 2.71, head-.42, 1.71, .29, .12)
@@ -170,6 +176,10 @@ def university(g, row, key):
         lab_style = 'pan' if key == 'pan' else 'zhu'
         if principal:
             n, margin, pos, size = WEST[key]
+            if key == 'pan' and g.kit.film:
+                # University panorama 2-04 left, 22 openings + 10 portal marks.
+                # Four bays give 7.4 px RMS, the former five give 22.1 at 1280 px.
+                pos, size = 4, 4
             if key == 'kunshan':
                 margin = 3.61
         else:
@@ -188,8 +198,12 @@ def university(g, row, key):
             x = margin+(j+.5)*span
             # Three upper recessed storeys under the parapet.
             code = (j+3*k)%6
-            f.repeat(f'lab_{lab_style}_{code}', lambda b: lab(b, lab_style, code, 3),
-                     x, -.018, H[2], span/4)
+            if key == 'pan' and g.kit.film and outside and side in (0, 3) and w > 10:
+                import yifu
+                yifu.pan(f, side, w, n, j, code, x, span, H[2], pos <= j < pos+size)
+            else:
+                f.repeat(f'lab_{lab_style}_{code}', lambda b: lab(b, lab_style, code, 3),
+                         x, -.018, H[2], span/4)
             if pos <= j < pos+size:
                 continue
             if not outside:

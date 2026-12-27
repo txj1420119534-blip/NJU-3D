@@ -286,6 +286,9 @@ def dorm(g, row, key):
 
 
 def local_block(g, row, family, index):
+    if family == 'south' and g.kit.film:
+        import yifu
+        return yifu.build(g, row)
     n = int(row['tags'].get('building:levels', 1))
     h = 3.96
     z = n*h
