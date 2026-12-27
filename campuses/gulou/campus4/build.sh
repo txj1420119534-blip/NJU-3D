@@ -55,7 +55,7 @@ cp "$site/museum.blend" "$s/maps.json" "$work/fitted"/north.{blend,json} "$dest/
 cp "$work/threshold/north.json" "$dest/threshold.json"
 cp campuses/gulou/campus/{gulou.geojson,DATA.md} "$dest/"
 stage shot "$py" -I "$s/optics.py" path "$site" "$dest"
-stage assembly "$bp" -I "$s/assemble.py" "$site" "$dest" "$work/final.geo"
+stage assembly "$bp" -I "$s/assemble.py" "$site" "$dest" "$work/maps" "$work/final.geo"
 stage planting "$bp" -I "$s/grove4_check.py" "$dest" "$dest/vegetation.json"
 stage match "$py" -I "$s/north_match.py" "$work/match"
 cp "$work/match/fit.json" "$dest/"
