@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>鼓楼 · 同一个镜头里的五次重建</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4ed;color:#123530;font:16px/1.6 system-ui,sans-serif}
+header{background:#133632;color:#fff3d9}nav,main{max-width:1460px;width:93%;margin:auto}
+nav,.row,.tabs,.bar,.buttons{display:flex;align-items:center;gap:.55em;flex-wrap:wrap}nav,.row{justify-content:space-between}
+nav{padding:.86em 0;letter-spacing:.1em}nav b{font:600 20px serif;letter-spacing:.05em}
+small,.page{font:12px/1.5 system-ui;letter-spacing:.15em}.page{color:#a04d35;font-weight:bold}
+h1{font:600 clamp(24px,3vw,40px) serif;margin:.5em 0}select,button{background:#fffcf5;color:inherit;border:1px solid #bdbcae;padding:.42em .85em;font:inherit;border-radius:5px;max-width:100%;cursor:pointer}
+button[aria-pressed=true]{background:#1f5147;color:white;border-color:transparent}button:hover{border-color:#9c4028}
+#stage{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:1em auto 0;user-select:none}
+img{display:block;width:100%;pointer-events:none}figure{margin:0;background:#e7e3d8;position:relative;border-radius:4px;overflow:hidden}
+figcaption{position:absolute;left:12px;top:12px;font-size:13px;background:#173934df;color:white;padding:.18em .64em;border-radius:3px}
+@media(min-width:851px){#stage:not(.pair) figure:last-of-type{grid-column:1/-1;width:68%;margin:auto}}
+figure:last-of-type figcaption{background:#90371ee6}
+#stage.pair{display:block;max-width:106vh;cursor:ew-resize;touch-action:pan-y}
+#stage.pair .past{position:absolute;inset:0;z-index:1;clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#stage.pair .current figcaption{left:auto;right:12px}
+#line{position:absolute;top:0;left:var(--pos);bottom:0;width:2px;background:#fffae0;pointer-events:none;z-index:2}
+#line:before{content:'↔';position:absolute;border-radius:2em;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;text-align:center;line-height:40px;background:#fffaee;box-shadow:0 1px 12px #17393456}
+.bar{padding-top:10px;width:min(100%,106vh);margin:auto}input{flex:1;accent-color:#8c402e;min-width:80px}
+p{margin:.75em 0}.label{color:#8c402e;font-weight:600;margin:.8em 0 .2em}
+footer{border-top:1px solid #bfc6be;padding:16px 0;color:#4d635f;font-size:13px;margin:1em 0;line-height:1.8}
+[hidden]{display:none!important}
+@media(max-width:850px){#stage{grid-template-columns:1fr}.row{gap:0}nav small{display:none}select{width:100%}button{font-size:14px}.buttons{margin:8px 0}.page{margin-top:12px}h1{font-size:24px}.tabs{gap:.4em}}
+</style>
+<header><nav><b>南京大学　/　鼓楼校区</b><small>NJU–3D　·　CAMERA STUDIES　/　01 — 05</small></nav></header>
+<main>
+<div class="row"><div><div class="page" id="idx"></div><h1 id="title"></h1></div>
+<div class="buttons"><select id="select" aria-label="选择镜头"></select><button id="prev">← 上一组</button><button id="next">下一组 →</button></div></div>
+<div class="tabs" id="modes"><button>五稿并排</button><button>01 / 05</button><button>02 / 05</button><button>03 / 05</button><button>04 / 05</button></div>
+<div id="stage"><figure><img alt="第一稿"><figcaption>01　第一稿</figcaption></figure><figure><img alt="第二稿"><figcaption>02　第二稿</figcaption></figure><figure><img alt="第三稿"><figcaption>03　第三稿</figcaption></figure><figure><img alt="第四稿"><figcaption>04　第四稿</figcaption></figure><figure><img alt="第五稿"><figcaption>05　第五稿</figcaption></figure><div id="line" hidden></div></div>
+<div class="bar" id="bar" hidden><span id="left"></span><input id="range" type="range" aria-label="左图占比" value="50"><span id="right"></span></div>
+<div class="label" id="meta"></div><p id="caption" aria-live="polite"></p>
+<footer>相机、镜头、画幅、采样和随机种子逐组校验。光照与布景随版本变化。选择两个版本后拖动图中分隔线。图像为 Cycles 实渲，数据以项目报告为准。<br>
+地图数据 © OpenStreetMap contributors　·　openstreetmap.org/copyright　·　ODbL 1.0　　 SRTM data courtesy of the U.S. Geological Survey.</footer>
+</main>
+<script>
+'use strict';
+const rows=__ROWS__;
+const el=id=>document.getElementById(id);
+const stage=el('stage'), range=el('range'), menu=el('select');
+const photos=[...stage.querySelectorAll('figure')], tabs=[...el('modes').querySelectorAll('button')];
+const choices=[[0,1,2,3,4],[0,4],[1,4],[2,4],[3,4]];
+function slide(){
+ const x=Number(range.value);
+ stage.style.setProperty('--pos',x+'%');
+ el('line').hidden=stage.className!== 'pair'||!x||x===100;
+}
+function mode(i){
+ const v=choices[i];
+ tabs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+ stage.className=i?'pair':'';
+ el('bar').hidden=!i;
+ el('left').textContent='0'+(1+v[0]);el('right').textContent='0'+(1+v[1]);
+ photos.forEach((p,k)=>{
+  p.className=!i?'':v[0]===k?'past':'current';
+  p.hidden=!v.includes(k);
+ });
+ slide();
+}
+rows.forEach((r,k)=>menu.add(new Option(('0'+(k+1)).slice(-2)+'　'+r[0],k)));
+tabs.forEach((b,i)=>b.onclick=()=>mode(i));
+function change(delta){
+ menu.selectedIndex=(menu.selectedIndex+delta+rows.length)%rows.length;
+ let i=menu.selectedIndex,r=rows[i];
+ el('title').textContent=r[0];el('caption').textContent=r[1];el('meta').textContent=r[2];
+ el('idx').textContent='同机位　 /　 '+String(i+1).padStart(2,'0')+'　OF　'+rows.length;
+ photos.forEach((p,k)=>p.querySelector('img').src=r[k+3]);
+ range.value=50;slide();
+}
+function drag(e){let r=stage.getBoundingClientRect();range.value=100*(e.clientX-r.x)/r.width;slide()}
+range.oninput=slide;
+stage.onpointerdown=e=>{if(stage.className){stage.setPointerCapture(e.pointerId);drag(e)}};
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
+el('prev').onclick=()=>change(-1);el('next').onclick=()=>change(1);menu.onchange=()=>change(0);
+change(0);mode(4);
+</script></html>

@@ -19,11 +19,22 @@ def export(dest):
     bpy.context.view_layer.update()
     dg=bpy.context.evaluated_depsgraph_get()
     pool={}
+    shared={}
     instances=[]
     for inst in dg.object_instances:
         obj=inst.object
         if obj.type!='MESH' or obj.hide_render or not inst.show_self: continue
         mesh=obj.data
+        # Blender makes 741 separate evaluated meshes for 39 animated tree
+        # and shrub prototypes. The motion renderer applies its own wind to
+        # the rest pose, so preserve sharing across save/reopen at frame 1.
+        src=obj.original
+        if src.data.name.startswith(('gulou_veg_grove5_tree_','gulou_veg_grove5_hedge_')):
+            if src.modifiers or (src.data.shape_keys and
+                    any(abs(key.value)>1e-7 for key in src.data.shape_keys.key_blocks[1:])):
+                raise ValueError('Expected unmodified rest pose at frame 1: '+src.name)
+            # Retain evaluated materials. Original IDs would duplicate shared slots.
+            mesh=shared.setdefault(src.data,mesh)
         if not mesh.polygons: continue
         m=inst.matrix_world.copy()
         i=pool.setdefault(mesh,len(pool))
@@ -76,4 +87,5 @@ if __name__=='__main__':
     ap.add_argument('dest',type=Path)
     args=ap.parse_args()
     bpy.ops.wm.open_mainfile(filepath=str(args.blend.resolve()),load_ui=False,use_scripts=False)
+    bpy.context.scene.frame_set(1)
     export(args.dest)
