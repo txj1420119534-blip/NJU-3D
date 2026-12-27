@@ -1,0 +1,142 @@
+"""Three editable HDR skies with analytic disc, matching bearings and aerial perspective."""
+from math import cos, sin, pi, radians
+import bpy
+from mathutils import Vector
+from surfaces import shader_nodes
+
+
+# Sun bearing clockwise from grid north. Empirical photographic settings, not a weather record.
+MOODS = {
+    'day': ('kloofendal_48d_partly_cloudy_puresky', 214.1, 48., 144., .83, 4.4,
+            (1., .895, .764), (.52, .65, .74), 4050., .31),
+    'gold': ('qwantani_late_afternoon_puresky', 216., 19.2, 243., .72, 4.08,
+             (1., .739, .49), (.63, .617, .54), 3640., .37),
+    'dusk': ('qwantani_sunset_puresky', 215.9, 6.2, 250., .255, 1.4,
+             (1., .495, .201), (.46, .408, .42), 2710., .67),
+}
+
+
+def build(surfaces, scene, lights):
+    scene.view_settings.view_transform = 'AgX'
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    scene.render.fps = 24
+    scene.render.fps_base = 1.
+    scene.unit_settings.system = 'METRIC'
+    scene.unit_settings.length_unit = 'METERS'
+    scene.frame_start = 1
+    scene.frame_end = 4320
+    for mood, (k, az, altitude, bearing, gain, watts, tint, fog, depth, exposure) in MOODS.items():
+        world = bpy.data.worlds.new('xl_sky_'+mood)
+        world.use_nodes = True
+        world.use_fake_user = True
+        world.mist_settings.start = 25.
+        world.mist_settings.falloff = 'LINEAR'
+        world.mist_settings.depth = depth
+        create, wire, op, mix = shader_nodes(world)
+        direction = create('TexCoord', -1150, 0)
+        spin = create('VectorRotate', -865, 50, rotation_type='Z_AXIS')
+        wire(direction.outputs['Generated'], spin.inputs['Vector'])
+        rotation = spin.inputs['Angle']
+        offset = radians(180.-az-(90.-bearing))
+        rotation.default_value = offset
+        rotation.keyframe_insert('default_value', frame=1)
+        rotation.default_value = offset+radians(3.5)
+        rotation.keyframe_insert('default_value', frame=scene.frame_end)
+        env = create('TexEnvironment', -571, 70)
+        env.image = surfaces.image(k+'_2k.hdr')
+        wire(spin.outputs[0], env.inputs['Vector'])
+        # Clip the captured solar spike in every transport path. The analytic
+        # disc is the only direct lamp. Restore the spike on camera rays only.
+        cap = create('VectorMath', -277, 140, operation='MINIMUM')
+        wire(env.outputs['Color'], cap.inputs[0])
+        cap.inputs[1].default_value = (5.5, 5.25, 5.)
+        rays = create('LightPath', -335, -195)
+        colour = mix(cap.outputs[0], env.outputs[0], -17, 24, 'MIX', rays.outputs['Is Camera Ray'])
+        # Sky-only HDRs can contain an arbitrary low horizon strip. Bring
+        # low-altitude rays toward the same colour as the far terrain haze.
+        axes = create('SeparateXYZ', -849, -314)
+        wire(direction.outputs['Generated'], axes.inputs[0])
+        lift = create('MapRange', -583, -455, interpolation_type='SMOOTHERSTEP')
+        wire(axes.outputs['Z'], lift.inputs[0])
+        lift.inputs['From Min'].default_value = .006
+        lift.inputs['From Max'].default_value = .144 if mood == 'day' else .068
+        horizon = (*[c*.965/gain for c in fog], 1.)
+        sky = mix(horizon, colour, 160, -124, 'MIX', lift.outputs[0])
+        bg = create('Background', 401, 15)
+        wire(sky, bg.inputs['Color'])
+        bg.inputs['Strength'].default_value = gain
+        out = create('OutputWorld', 643, 15)
+        wire(bg.outputs[0], out.inputs[0])
+    data = bpy.data.lights.new('xl_sun', 'SUN')
+    sun = bpy.data.objects.new(data.name, data)
+    lights.objects.link(sun)
+    sun.location = (0., 0., 480.)
+    data.angle = radians(.79)
+    compositor(scene)
+    select(scene, 'day')
+
+
+def select(scene, mood, ev=None):
+    k, az, height, bearing, gain, power, colour, fog, depth, expo = MOODS[mood]
+    scene.world = bpy.data.worlds['xl_sky_'+mood]
+    scene.view_settings.exposure = expo if ev is None else ev
+    scene['xl_mood'] = mood
+    if scene.get('xl_library_dusk'):
+        obj = bpy.data.objects[scene['xl_library_dusk']]
+        obj.hide_render = obj.hide_viewport = mood != 'dusk'
+    sun = bpy.data.objects['xl_sun']
+    sun.animation_data_clear()
+    sun.data.energy = power
+    sun.data.color = colour
+    for frame, yaw in ((1, bearing), (scene.frame_end, bearing+3.5)):
+        a, h = radians(90-yaw), radians(height)
+        ray = Vector((cos(h)*cos(a), cos(h)*sin(a), sin(h)))
+        sun.rotation_euler = ray.to_track_quat('Z', 'Y').to_euler()
+        sun.keyframe_insert('rotation_euler', frame=frame)
+    scene.node_tree.nodes['Air'].inputs[2].default_value = (*fog, 1.)
+    # Less air mass lies above a high oblique camera than along a ground ray.
+    height_agl = max(0., scene.camera.location.z if scene.camera else 0.)
+    scene.world.mist_settings.depth = depth + 4.40*height_agl
+    scene.frame_set(scene.frame_current)
+
+
+def compositor(scene):
+    scene.use_nodes = True
+    scene.view_layers[0].use_pass_mist = True
+    scene.view_layers[0].use_pass_z = True
+    tree = scene.node_tree
+    tree.nodes.clear()
+
+    def node(kind, x, y):
+        n = tree.nodes.new('CompositorNode'+kind)
+        n.location = x, y
+        return n
+
+    wire = tree.links.new
+    user = node('RLayers', -720, -140)
+    sky_mask = node('Math', -375, 143)
+    sky_mask.operation = 'LESS_THAN'
+    wire(user.outputs['Depth'], sky_mask.inputs[0])
+    sky_mask.inputs[1].default_value = 16000.
+    haze = node('Math', -397, -61)
+    haze.operation = 'POWER'
+    wire(user.outputs['Mist'], haze.inputs[0])
+    haze.inputs[1].default_value = 1.38
+    mul = node('Math', -142, 45)
+    mul.operation = 'MULTIPLY'
+    wire(haze.outputs[0], mul.inputs[0])
+    wire(sky_mask.outputs[0], mul.inputs[1])
+    mix = node('MixRGB', 92, -13)
+    mix.name = 'Air'
+    wire(mul.outputs[0], mix.inputs[0])
+    wire(user.outputs['Image'], mix.inputs[1])
+    glow = node('Glare', 347, -63)
+    glow.glare_type = 'FOG_GLOW'
+    glow.quality = 'HIGH'
+    glow.inputs['Threshold'].default_value = 2.45
+    glow.inputs['Strength'].default_value = .088
+    glow.inputs['Size'].default_value = .44
+    wire(mix.outputs[0], glow.inputs[0])
+    wire(glow.outputs[0], node('Composite', 603, -119).inputs[0])
