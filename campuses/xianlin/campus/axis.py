@@ -270,7 +270,7 @@ def axis(site,dst,layers):
     # project to y 63.4 +/- 0.5 in the independently calibrated gate frame.
     z = site.point(*xy(SOUTH,-.17,64.21))
     terrace = Mesh(SOUTH,z)
-    terrace.box('gate_wall',-.13,64.692,-.256,29.76,.692,1.054)
+    terrace.box('stone_858582',-.13,64.692,-.256,29.76,.692,1.054)
     terrace.box('stone',-.13,64.692,.79,29.95,.761,.051)
     terrace.box('frame',-.16,64.172,.186,14.873,.45,1.121)
     terrace.box('rub_382124',-.16,63.928,.257,14.64,.057,.977)

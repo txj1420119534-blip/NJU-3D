@@ -48,6 +48,8 @@ bash "$x/build.sh" "$out" --maps "$maps" --private "$owner"
 | `jingwen/l4_r_09_06.jpg` 等六张 | [敬文中心](east/README.md)同一立方面的第 9 至 11 行、第 6 至 7 列。 |
 | `garden.json`、`notice.json`、`metro/flank.json` | [香雪海园](garden/README.md)的本地题刻轮廓、广场当期文字与[车侧标识](transit/INSIGNIA.md)。 |
 
+制作西门双柱版本时，先在新目录按 [epigraphy.py](campus/epigraphy.py) 的来源表备好经许可的校名和题字材料，再执行 `"$p" -I "$x/campus/epigraphy.py" "$letters"`。用该目录新出的 `inscriptions.json` 配置一份新的 `owner`。早期单排柱的输入使用近似剪切，不能替代门楣平面的透视校正。重开后用 [内外双机位](registration/README.md#西门两面与柱列) 分别检查 `West2011` 和 `West2013`。
+
 用内部缓存做校名复核时，输入两张校方 3840 × 2160 视频帧和一张正面 4864 × 4864 校方全景立方图。后者要含完整中带的原始四级瓦片，低级别补片或黑色缺块会破坏测量。不要把对比图本身当作输入。
 
 ```bash

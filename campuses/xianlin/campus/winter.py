@@ -47,7 +47,7 @@ def sky(scene):
     gain=math_node(tree,'ADD',pattern,.564,-461,-219)
     k=math_node(tree,'MULTIPLY',profile,gain,-62,11)
     ray=node(tree,'LightPath',-251,-341)
-    haze=math_node(tree,'MULTIPLY',ray.outputs['Is Camera Ray'],1.071,0,-204)
+    haze=math_node(tree,'MULTIPLY',ray.outputs['Is Camera Ray'],1.437,0,-204)
     field=math_node(tree,'ADD',k,haze,171,19)
     dome=node(tree,'Background',363,16)
     wire(field,dome.inputs['Strength'])
@@ -61,9 +61,9 @@ def sky(scene):
     sun.angle=.435
     scene.node_tree.nodes['Air'].inputs[2].default_value=(.668,.704,.84,1.)
     if 'AirDepth' in scene.node_tree.nodes:
-        scene.node_tree.nodes['AirDepth'].inputs[1].default_value=361.
+        scene.node_tree.nodes['AirDepth'].inputs[1].default_value=247.
     scene.view_settings.look='AgX - Medium Low Contrast'
-    scene.view_settings.exposure=.355
+    scene.view_settings.exposure=1.063
 
 
 def tint(tree,shader,colour,strength,mode='MIX'):
@@ -87,7 +87,7 @@ def deciduous(tree):
     x,y=out.location
     out.location.x+=530
     geom=node(tree,'NewGeometry',x,y-405)
-    cut=math_node(tree,'LESS_THAN',geom.outputs['Random Per Island'],.834,x+218,y-341)
+    cut=math_node(tree,'LESS_THAN',geom.outputs['Random Per Island'],.728,x+218,y-341)
     gone=node(tree,'BsdfTransparent',x,y-196)
     drop=node(tree,'MixShader',x+262,y)
     tree.links.new(cut,drop.inputs[0])
@@ -96,7 +96,43 @@ def deciduous(tree):
     tree.links.new(drop.outputs[0],out.inputs[0])
 
 
+def winter_beds(scene):
+    """Reuse the positions on all sixteen planters. Change only this render.
+
+    The older red flowerbed lives in a different collection. Its foreground
+    baskets and the source nursery should keep the original colours.
+    """
+    import numpy as np
+    swaps = {'scarlet':'viola', 'silver':'viola_lilac', 'ruby_flower':'viola'}
+    planted = 0
+    for name in ('viola', 'viola_lilac', *swaps):
+        ob = scene.objects.get('xl_array_South_'+name)
+        if not ob:
+            continue
+        mesh = ob.data
+        pos = np.empty((len(mesh.vertices),3),dtype='f')
+        mesh.vertices.foreach_get('co',pos.ravel())
+        pots = pos[:,1] < -439.
+        if name in swaps:
+            if not pots.all():  # Early versions also had this species at ground level.
+                continue
+            tree = ob.modifiers['Point instances'].node_group
+            info = next(n for n in tree.nodes if n.bl_idname=='GeometryNodeObjectInfo')
+            info.inputs['Object'].default_value = bpy.data.objects['xl_'+swaps[name]]
+        if not pots.any():
+            continue
+        scale = mesh.attributes['scale_xyz'].data
+        sizes = np.empty_like(pos)
+        scale.foreach_get('vector',sizes.ravel())
+        sizes[pots] *= [1.17, 1.17, 1.23]
+        scale.foreach_set('vector',sizes.ravel())
+        mesh.update()
+        planted += int(pots.sum())
+    return planted
+
+
 def season(scene):
+    print("Potted pansies",winter_beds(scene),flush=True)
     # Choose by prototype so evergreen camphor and cedar retain their leaves.
     shed=set()
     keep=set()
@@ -114,15 +150,15 @@ def season(scene):
         tag=mat.name[7:]
         if tag.startswith('leaf_') and tag!='leaf_gold':
             if mat.name in shed and mat.name not in keep:
-                tint(tree,b,(.237,.146,.078),.584)
+                tint(tree,b,(.334,.133,.057),.653)
                 deciduous(tree)
             else:
                 tint(tree,b,(.784,.464,.496),.589,'MULTIPLY')
         if tag in ('lawn','grass','dry','woods','field','turf','turf_alt') or tag.startswith('tuft_'):
-            tint(tree,b,(2.14,1.17,.582),.83,'MULTIPLY')
+            tint(tree,b,(2.16,1.47,.62),.86,'MULTIPLY')
         if tag in ('avenue','asphalt','gate_wall','border','bush_hammer','plaza','stone_path'):
             road=tag in ('avenue','asphalt')
-            tint(tree,b,(.528,.541,.54) if road else (.821,.84,.91),.83,'MULTIPLY')
+            tint(tree,b,(.528,.541,.54) if road else (.96,.94,.99),.78,'MULTIPLY')
             b.inputs['Coat Weight'].default_value=.791 if road else .178
             b.inputs['Coat Roughness'].default_value=.222 if road else .354
     scene.cycles.transparent_max_bounces=24

@@ -202,9 +202,20 @@ def west(image):
                          [(41, 39), (48, 37), (43, 47)]]:
                 cv2.fillPoly(mask, [np.int32(ring)*4], 0)
         obj = mask_geometry(mask, 75)
-        # Recover the oblique baseline before setting the characters.
-        scale = 1.0 + .039*i
-        out.append(sh.transform(obj, lambda xy: xy @ [[1.23, .165], [-.04, 1]] * scale))
+        # Back-project the four-times sampled mask to the near face of the
+        # historical letters. Negative mask Y is the sign convention in
+        # mask_geometry(). The fitted plane is checked by registration/west.py.
+        H = np.array([[.00793958683057, -.00021155164251, -10.66178757993],
+                      [-.00062512736964, -.00638229611841, 11.69231427801],
+                      [-.00019633488479, .00005569962583, 1.]])
+
+        def upright(points):
+            pixels = points * [.25, -.25] + [x+800-.375, y+320-.375]
+            lift = np.column_stack((pixels, np.ones(len(points)))) @ H.T
+            return lift[:, :2] / lift[:, 2:]
+
+        out.append(sh.transform(obj, upright))
+
     return out
 
 

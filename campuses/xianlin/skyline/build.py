@@ -279,7 +279,7 @@ def roof(m,row,rng,end,frame,w,d):
             if poly.boundary.distance(sh.Point(x,y))<3.64 or not sh.contains_xy(poly,x,y):
                 continue
             t=Mesh((x,y,frame[2]),end-.46)
-            t.box('panel' if j%3 else 'gate_wall',0.,0.,0.,4.23,3.97,2.23)
+            t.box('panel' if j%3 else 'stone_858582',0.,0.,0.,4.23,3.97,2.23)
             for side in (-1,1):
                 pts=[(-2.35,2.37*side,2.15),(2.35,2.37*side,2.15),(2.35,0.,3.21),(-2.35,0,3.21)]
                 t.patch('frame',pts[::-1] if side>0 else pts)

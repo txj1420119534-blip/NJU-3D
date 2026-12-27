@@ -183,7 +183,7 @@ class Orchard:
             line = []
             for y in np.arange(-2.2,331.,7.28):
                 line.append((i*31.34-.0052*y+r.normal(0.,.156),y+r.normal(0.,.201),
-                             'plane' if y>62. else 'camphor',r.uniform(.908,1.097),'high',4.31))
+                             'plane' if y>28. else 'camphor',r.uniform(.908,1.097),'high',4.31))
                 if y>22.:
                     line.append((i*37.24-.0052*y,y+2.94,'camphor' if y<100. else 'maidenhair',
                                  r.uniform(.812,1.041),'high' if y<130. else 'mid',3.44))
@@ -191,7 +191,12 @@ class Orchard:
             # stones unoccluded and leave a gap at each wicket.
             for x in (38.21,44.95,51.22):
                 for y in (-7.51,1.29,10.48,17.9):
-                    line.append((i*x,y,'plane' if y>3. else 'camphor',r.uniform(.88,1.19),'high',4.36))
+                    # Retain the dark evergreen silhouette at the left of
+                    # the close shot. The species and heights are estimates.
+                    conifer = i == -1 and x == 44.95 and y == 17.9
+                    species = 'cedar' if conifer else ('plane' if y>3. else 'camphor')
+                    scale = r.uniform(.88,1.19)*(1.18 if conifer else 1.)
+                    line.append((i*x,y,species,scale,'high',4.36))
             self.garden(SOUTH,line,'Avenue')
             # Inner flanking rows from the registered winter footage. Close
             # to the LED panel is the only doublet inside the carriageways.
@@ -355,6 +360,16 @@ class Orchard:
             self.levels[lod] += 1
             target = batches[group]
             dims = (scale*rng.uniform(.861,1.163),scale*rng.uniform(.873,1.157),scale*rng.uniform(.94,1.053))
+            if group=='Avenue':
+                # Match the first three canopy bays against the two registered
+                # views from 490641. Do not move a trunk, kerb or parking bay.
+                a = np.deg2rad(SOUTH[2])
+                u = (x-SOUTH[0])*np.cos(a)+(y-SOUTH[1])*np.sin(a)
+                v = (y-SOUTH[1])*np.cos(a)-(x-SOUTH[0])*np.sin(a)
+                if 29.<abs(u)<32.3 and 30.<v<60.:
+                    dims = dims[0], dims[1], dims[2]*1.173
+                if 36.<abs(u)<38. and 30.<v<60.:
+                    dims = dims[0], dims[1], dims[2]*1.18
             target.instance(name,x,y,level-.043,rng.uniform(-pi,pi),dims,
                             tilt=rng.normal(0.,.029),pitch=rng.normal(0.,.033))
             if group!='Ridgeline':

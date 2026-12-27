@@ -324,13 +324,13 @@ class Surfaces:
             bump(noise(471.,1.67,-821,-414),.57,.0034)
             rough = .723
         elif tag in MASONRY or tag.startswith('stone_'):
-            granite = tag in ('granite', 'gate_wall', 'quay')
+            granite = tag in ('granite', 'gate_wall', 'quay', 'stone_78746e', 'stone_706d66', 'stone_858582')
             grain = noise(179 if granite else 36., 2.6, -891, -16)
             finish = variation(finish, grain, .55 if granite else .22, -297, 145)
             finish = variation(finish, noise(.91, 5., -895, 418), .17, 245, 339)
             bump(grain, .31, .0028 if granite else .009)
             rough = .56 if granite else .78
-            if tag=='gate_wall' or tag.startswith('stone_83'):
+            if tag in ('gate_wall', 'stone_838384'):
                 stretch = put('VectorMath',-1070,659)
                 stretch.operation = 'MULTIPLY'
                 wire(space,stretch.inputs[0])

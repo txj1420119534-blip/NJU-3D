@@ -46,18 +46,38 @@ def rim_error(actual,source):
 
 
 def inscription_check(scene,path,save):
-    """Recover the *actual* front triangles of both four-character meshes.
+    """Recover the *actual* front triangles of the three entrance inscriptions.
 
     Compare in glyph coordinates, allowing for the inclined stone face. The
     error here measures preservation of a traced contour under meshing and
     serialization. It says nothing about how the stone was surveyed.
     """
-    ref = json.loads(path.read_text(encoding='utf8'))['nju']
+    import portico
+
+    marks = json.loads(path.read_text(encoding='utf8'))
     summary = {}
     masks = {}
-    for key,name,h,theta,origin,yaw,depth,offset in [
-            ('south','xl_NanjingUniversity',stone.SIZE,stone.TILT,(71.03,-429.55,-4.43),9.88,stone.DEPTH,stone.X),
-            ('west','xl_WestNJU',1.305,0.,(-823.3,384.7,-4.06),-69.8,.079,(0.,)*4)]:
+    south = [(stone.X[i] + (i-1.5)*stone.PITCH, stone.BASE[i]) for i in range(4)]
+    revised = 'xl_WestFlutes' in scene.objects
+    # Keep the previous four-pier assembly readable in the same inspector.
+    rows = [('south', 'xl_NanjingUniversity', stone.SIZE, stone.TILT, stone.DEPTH,
+             south, stone.FRONT-stone.RAISED, 'nju', '南京大學')]
+    if revised:
+        rows.extend([
+            ('west','xl_WestNJU', portico.SIZE, 0., portico.DEPTH,
+             portico.OUTER, portico.FRONT, 'nju', '南京大學'),
+            ('central','xl_CentralUniversity', portico.REVERSE_SIZE, 0., portico.RETURN,
+             portico.INNER, portico.REVERSE, 'west', '學大央中立國')])
+    else:
+        rows.append(('west','xl_WestNJU',1.305,0.,.079,
+                     [((i-1.5)*1.98,8.89) for i in range(4)],-.989,'nju','南京大學'))
+
+    for key,name,h,theta,depth,anchors,face,source_key,text in rows:
+        ref = marks[source_key]
+        if len(ref)!=len(text):
+            raise ValueError('Wrong character count '+name)
+        origin,yaw = ((71.03,-429.55,-4.43),9.88) if key=='south' else ((-823.3,384.7,-4.06),-69.8)
+
         obj=scene.objects[name]
         mesh=obj.data
         points=np.empty((len(mesh.vertices),3),dtype='f')
@@ -67,9 +87,11 @@ def inscription_check(scene,path,save):
         a=np.radians(yaw)
         x,y,z=points.T
         x,y=x*np.cos(a)+y*np.sin(a),-x*np.sin(a)+y*np.cos(a)
-        if key=='west':
+        if key!='south':
             x,y=x-.56,y+5.42
-        diff=y-theta*z-stone.FRONT+stone.RAISED if key=='south' else y+.989
+            if key=='central':
+                x,y=-x,-y
+        diff=y-theta*z-face
         front=np.abs(diff)<.00013
         rear=np.abs(diff-depth*(1.+theta**2))<.00013
         carved = key=='south' and np.any((diff>.008)&(diff<.043))
@@ -85,12 +107,13 @@ def inscription_check(scene,path,save):
         _,count=np.unique(np.sort(e,axis=1),axis=0,return_counts=True)
         if np.any(count!=2):
             raise ValueError('Open or multiply shared relief edge in '+name)
-        pitch=stone.PITCH if key=='south' else 1.98
+        # Disjoint partitions also catch unexpected detached front fragments.
+        centres = np.asarray(anchors)[:,0]
+        slots = np.searchsorted((centres[1:]+centres[:-1])*.5, x[shell].mean(1))
         data=[]
         for i,glyph in enumerate(ref):
-            baseline=stone.BASE[i] if key=='south' else 8.89
-            x0=(i-1.5)*pitch+offset[i]
-            actual=shell[np.abs(x[shell].mean(1)-x0)<pitch*.5]
+            x0,baseline=anchors[i]
+            actual=shell[slots==i]
             uv=np.stack([x-x0,(z-baseline)*np.hypot(1.,theta)],axis=-1)/h
             triangles=uv[actual]
             source=np.asarray([t for ring in glyph['faces'] for t in ring['triangles']])
@@ -105,9 +128,17 @@ def inscription_check(scene,path,save):
             if abs(expected-abs(area.sum()))>.00012 or (area<0).any():
                 raise ValueError('Changed ink area or reversed strokes '+name)
             masks[key+str(i)]=triangles
-            if key=='south':
-                masks['local'+str(i)]=np.stack((x,y,z),axis=-1)[actual]
-            data.append(dict(character='南京大學'[i],max_error_mm=round(float(error.max()),6),
+            prefix='local' if key=='south' else key+'_xyz'
+            masks[prefix+str(i)]=np.stack((x,y,z),axis=-1)[actual]
+            if key=='west':
+                # Only the outward-facing sign has an independent source shape.
+                # Clip the extruded return at the stone, using the read-back mesh.
+                local=np.stack((x,y,z),axis=-1)
+                local[:,1]=np.minimum(local[:,1],-portico.BEAM[1]/2 if revised else -.92)
+                sides=faces[(~front[faces].all(1))&(~rear[faces].all(1))]
+                masks['west_returns'+str(i)]=local[sides[np.searchsorted(
+                    (centres[1:]+centres[:-1])*.5, x[sides].mean(1))==i]]
+            data.append(dict(character=text[i],max_error_mm=round(float(error.max()),6),
                              front_triangles=len(actual),ink_m2=round(float(abs(area.sum())),6),
                              counters=sum(len(q['rings'])-1 for q in glyph['faces'])))
         summary[key]=dict(object=name,closed=True,characters=data,
@@ -306,7 +337,7 @@ def main():
     p.add_argument('blend',type=Path)
     p.add_argument('result',type=Path)
     p.add_argument('--portable',type=Path)
-    p.add_argument('--glyphs',type=Path,help='Optional local epigraphy.json for the two inscription meshes')
+    p.add_argument('--glyphs',type=Path,help='Optional local epigraphy.json for the entrance inscriptions')
     p.add_argument('--save-triangles',type=Path,help='Optional private output of reprojected glyph triangles')
     p.add_argument('--actions',type=Path,action='append',default=[])
     p.add_argument('--views',nargs='+',default=[])

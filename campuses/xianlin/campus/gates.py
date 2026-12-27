@@ -78,11 +78,11 @@ def portal(m, x0, sign, scale, south=False):
     length = 51.1 if south else 23.5
     x = lambda u: x0+sign*u
     h = 5.32*scale
-    m.box('gate_wall', x(length*.5), .36, -.63, length, 1.18, h+.14)
-    m.box('gate_wall', x(length*.5+.74), -1.06, -.63, length-1.56, .78, h-.53)
-    m.box('gate_wall', x(length*.5+1.12), -1.96, -.63, length-2.25, .53, h-1.08)
+    m.box('stone_858582', x(length*.5), .36, -.63, length, 1.18, h+.14)
+    m.box('stone_858582', x(length*.5+.74), -1.06, -.63, length-1.56, .78, h-.53)
+    m.box('stone_858582', x(length*.5+1.12), -1.96, -.63, length-2.25, .53, h-1.08)
     m.box('joint', x(length*.5+1.12), -1.935, h-1.718, length-2.18, .593, .059)
-    m.box('gate_wall', x(length*.5+1.12), -1.935, h-1.659, length-2.18, .608, .104)
+    m.box('stone_858582', x(length*.5+1.12), -1.935, h-1.659, length-2.18, .608, .104)
     for i in range(2, int(length)):
         m.box('reveal', x(i+.48), -2.228, 0, .014, .012, h-1.65)
     for layer in (.78, 1.58, 2.38, 3.18):
@@ -253,7 +253,7 @@ def south(site, marks, dst, bloom=False):
         # In the low winter view only the lip of one planted bowl reaches
         # into the lower right. Back-project against both camera estimates.
         for j in range(8):
-            x,y = direction*(15.57-.263*j),-13.43-1.97*j
+            x,y = direction*(15.186-.218*j),-13.687-1.94*j
             street.tube('ivory',(x,y,-.514),(x,y,.04),.279,.258,22)
             street.tube('ivory',(x,y,.04),(x,y,.116),.244,.363,22)
             street.tube('ivory',(x,y,.114),(x,y,.212),.357,.486,22)
@@ -274,36 +274,12 @@ def west(site, marks, dst):
     z = site.level['gate_west']
     # The old gate stands on a grass island in front of the actual barriers.
     arch = pose(WEST, .56, -5.42)
-    m, a = Mesh(arch, z), Mesh(arch, z)
-    for i, x in enumerate((-7.05, -3.64, 3.64, 7.05)):
-        m.box('gate_wall', x, 0, -.42, 1.31, 1.69, 2.49)
-        m.box('granite', x, 0, 2.062, 1.33, 1.72, .144)
-        m.box('granite', x, 0, 2.18, 1.16, 1.55, 5.59)
-        for k in range(7):
-            for side in (-1, 1):
-                m.box('joint', x+(k-3)*.153, side*.779, 2.214, .025, .027, 5.46)
-        m.box('stone', x, 0, 7.594, 1.27, 1.67, .116)
-        m.box('lip', x, 0, 7.702, 1.39, 1.78, .147)
-        m.box('granite', x, 0, 7.817, 1.47, 1.86, .176)
-        script(a, marks, 'nju', i, ((i-1.5)*1.98, -.989, 8.89), 1.305, .079)
-    for y in [-.73, .73]:
-        m.box('granite', 0, y, 7.965, 15.78, .38, 1.884)
-    for side in (-1, 1):
-        m.box('gate_wall', side*7.742, 0, 7.96, .297, 1.56, 1.89)
-    m.box('gate_wall', 0, 0, 7.883, 15.88, 1.861, .161)
-    for h, w, d, t, key in [(9.779, 16.11, 2.03, .124, 'joint'), (9.895, 16.36, 2.212, .176, 'granite'),
-                             (10.046, 16.53, 2.365, .137, 'slate'), (10.179, 16.75, 2.52, .13, 'granite')]:
-        m.box(key, 0, 0, h, w, d, t)
-    m.save(dst, 'WestLintel', 'West', .016)
-    a.save(dst, 'WestNJU', 'West', .003)
-    inner = Mesh(pose(arch, angle=180), z)
-    for i in range(6):
-        script(inner, marks, 'west', i, ((i-2.5)*1.395, -.988, 8.885), .936, .071)
-    inner.save(dst, 'CentralUniversity', 'West', .0025)
+    import portico
+    portico.build(arch, z, marks, dst)
     side = Mesh(WEST, z)
     for direction in (-1, 1):
         u = direction*15.
-        side.box('gate_wall', u, 3.91, -.6, 5.72, 2.23, 5.23)
+        side.box('stone_858582', u, 3.91, -.6, 5.72, 2.23, 5.23)
         side.box('lip', u, 3.91, 4.606, 5.83, 2.34, .171)
         side.box('ice', u-2.65*direction, 3.75, -.23, .765, 2.91, 4.551)
         for j in range(4):
@@ -311,7 +287,7 @@ def west(site, marks, dst):
             side.box('granite', x, 1.22-.91*j, -.48, 3.16, .62, 3.39)
             side.instance('hedge', x, .419-.91*j, .006, 0, (5.2, 2.04, 1.44))
         entrance(side, direction*8.1, 5.93, direction>0, 4.42, direction<0)
-    side.box('gate_wall', 0, 4.93, -.05, 5.86, .95, 1.83)
+    side.box('stone_858582', 0, 4.93, -.05, 5.86, .95, 1.83)
     side.save(dst, 'WestBoundary', 'West', .008)
 
 
@@ -326,7 +302,7 @@ def minor(site, dst):
     m.box('granite', 0, .23, -.19, 5.43, .83, 1.52)
     m.box('granite', 0, -5.61, -.2, .919, .671, 3.1)
     m.box('steel', 0, -5.61, 2.83, .955, .731, .13)
-    m.box('gate_wall', -1.86, 3.84, -.16, 1.38, 1.68, 1.1)
+    m.box('stone_858582', -1.86, 3.84, -.16, 1.38, 1.68, 1.1)
     m.box('glass', -1.86, 3.84, .91, 1.34, 1.65, 1.44)
     m.box('steel', -1.86, 3.84, 2.34, 1.56, 1.85, .147)
     m.save(dst, 'EastPortals', 'East', .005)
@@ -334,7 +310,7 @@ def minor(site, dst):
         x, y = site.geo[k].coords[0]
         b = Mesh((x, y, heading), site.point(x, y))
         for d in (-1, 1):
-            b.box('gate_wall', d*5., .2, -.64, .94, 1.46, 3.01)
+            b.box('stone_858582', d*5., .2, -.64, .94, 1.46, 3.01)
             b.box('granite', d*5., .2, 2.32, 1.07, 1.56, .164)
             entrance(b, d*1.89, .1, d>0, 3.65)
         b.save(dst, 'Approach_'+k, 'North', note='Access point only. Architectural form provisional.')
