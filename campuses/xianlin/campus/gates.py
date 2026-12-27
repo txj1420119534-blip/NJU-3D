@@ -272,23 +272,50 @@ def south(site, marks, dst, bloom=False):
 
 def west(site, marks, dst):
     z = site.level['gate_west']
-    # The old gate stands on a grass island in front of the actual barriers.
-    arch = pose(WEST, .56, -5.42)
+    # Modern gatehouse behind the historic inscription. The arch itself
+    # anchors this frame. Widths estimated from the xl-5-07 aerial.
     import portico
-    portico.build(arch, z, marks, dst)
+    portico.build(WEST, z, marks, dst)
     side = Mesh(WEST, z)
-    for direction in (-1, 1):
-        u = direction*15.
-        side.box('stone_858582', u, 3.91, -.6, 5.72, 2.23, 5.23)
-        side.box('lip', u, 3.91, 4.606, 5.83, 2.34, .171)
-        side.box('ice', u-2.65*direction, 3.75, -.23, .765, 2.91, 4.551)
+    for sign in (-1, 1):
+        u = sign*15.15
+        side.box('stone_858582', u, 18.34, -.62, 7.18, 2.8, 4.83)
+        side.box('lip', u, 18.34, 4.195, 7.27, 2.89, .129)
+        side.box('reveal', u, 18.34, 4.321, 6.29, 1.9, .01)
+        side.box('ice', u-3.35*sign, 18.39, -.25, .94, 3.17, 4.14)
+        for col in range(6):
+            side.box('stone_858582', u+(col-2.5)*1.19, 16.86, .04, 1.179, .17, 3.98)
         for j in range(4):
-            x = direction*(19.12+j*3.41)
-            side.box('granite', x, 1.22-.91*j, -.48, 3.16, .62, 3.39)
-            side.instance('hedge', x, .419-.91*j, .006, 0, (5.2, 2.04, 1.44))
-        entrance(side, direction*8.1, 5.93, direction>0, 4.42, direction<0)
-    side.box('stone_858582', 0, 4.93, -.05, 5.86, .95, 1.83)
-    side.save(dst, 'WestBoundary', 'West', .008)
+            x = sign*(20.34+j*3.18)
+            y = 15.93-1.04*j
+            side.box('granite', x, y, -.55, 2.95, .62, 3.43)
+            side.box('lip', x, y, 2.876, 3.01, .68, .079)
+            side.box('stone_bc945e', x, y-.327, 1.01, .62, .049, .62)
+            side.instance('hedge', x, y-1.16, .006, 0, (4.9, 2.03, 1.43))
+        entrance(side, sign*4.61, 16.84, sign>0, 4.25, sign<0)
+        wickets(side, sign*8.91, 18.3, 4)
+        # Edge protection around the planting and painted lane arrows.
+        for j in range(9):
+            side.box('paint', sign*11.31, j*.98+4.9, -.03, .055, .055, .905)
+        for h in (.22, .8):
+            side.box('paint', sign*11.31, 8.82, h, .05, 7.92, .047)
+        direction=sign
+        x=sign*9.
+        side.box('paint', x,-1.51,.005,.183,2.51,.009)
+        for j in (-1,1):
+            side.bar('paint', (x+j*.398,-1.51+.74*direction,.009),
+                     (x,-1.51+1.54*direction,.009),.168,.01)
+    # Rear sign, two guard booths and one central transition to the median.
+    side.box('stone_858582', .19, 11.45, -.15, 5.71, 1.08, 2.31)
+    side.box('lip', .19, 11.45, 2.15, 5.8, 1.16, .076)
+    for x in (-1.42,1.54):
+        side.box('frame', x, 16.91, -.16, 1.56, 2.16, 1.17)
+        side.box('glass', x, 16.91, .991, 1.53, 2.14, 1.38)
+        side.box('navy', x, 16.91, 2.34, 1.72, 2.34, .17)
+        for i in (-.74,.74):
+            for j in (-1.04,1.04):
+                side.box('alum',x+i,16.91+j,1.,.061,.061,1.39)
+    side.save(dst, 'WestBoundary', 'West', .008, note='Adjacent guard buildings from xl-5-07. Booth interiors assumed.')
 
 
 def minor(site, dst):

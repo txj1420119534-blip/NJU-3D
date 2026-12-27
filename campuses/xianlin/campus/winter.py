@@ -59,11 +59,11 @@ def sky(scene):
     sun.energy=.218
     sun.color=(.978,.969,1.)
     sun.angle=.435
-    scene.node_tree.nodes['Air'].inputs[2].default_value=(.668,.704,.84,1.)
+    scene.node_tree.nodes['Air'].inputs[2].default_value=(1.009,1.087,1.241,1.)
     if 'AirDepth' in scene.node_tree.nodes:
-        scene.node_tree.nodes['AirDepth'].inputs[1].default_value=247.
-    scene.view_settings.look='AgX - Medium Low Contrast'
-    scene.view_settings.exposure=1.063
+        scene.node_tree.nodes['AirDepth'].inputs[1].default_value=896.
+    scene.view_settings.look='AgX - Medium High Contrast'
+    scene.view_settings.exposure=1.211
 
 
 def tint(tree,shader,colour,strength,mode='MIX'):
@@ -77,6 +77,39 @@ def tint(tree,shader,colour,strength,mode='MIX'):
     blend.inputs[0].default_value=strength
     blend.inputs[2].default_value=(*colour,1.)
     tree.links.new(blend.outputs[0],socket)
+
+
+def rain_film(tree,b):
+    """Pooled water between the rougher patches of the two carriageways.
+
+    Preserve the asphalt normal and microfacet texture. Coat with an
+    independent shallow, broken layer animated only by the reflected scene.
+    """
+    geo=node(tree,'NewGeometry',-1320,1290)
+    def puddles(x,y,scale,detail):
+        n=node(tree,'TexNoise',x,y)
+        tree.links.new(geo.outputs['Position'],n.inputs['Vector'])
+        n.inputs['Scale'].default_value=scale
+        n.inputs['Detail'].default_value=detail
+        n.inputs['Roughness'].default_value=.623
+        return n.outputs['Fac']
+    slow=puddles(-983,1236,.42,5.1)
+    grit=puddles(-983,1696,9.1,3.6)
+    base=math_node(tree,'SUBTRACT',slow,.371,-701,1255)
+    patch=math_node(tree,'MULTIPLY',base,6.2,-512,1234)
+    patch.node.use_clamp=True
+    grain=math_node(tree,'MULTIPLY',grit,.082,-673,1612)
+    rim=math_node(tree,'SUBTRACT',.31,math_node(tree,'MULTIPLY',patch,.298,-319,1190),-125,1291)
+    rough=math_node(tree,'ADD',rim,grain,38,1393)
+    weight=math_node(tree,'ADD',.279,math_node(tree,'MULTIPLY',patch,.698,-215,1737),29,1765)
+    b.inputs['Coat IOR'].default_value=1.333
+    tree.links.new(rough,b.inputs['Coat Roughness'])
+    tree.links.new(weight,b.inputs['Coat Weight'])
+    wave=node(tree,'Bump',224,1572)
+    wave.inputs['Strength'].default_value=.44
+    wave.inputs['Distance'].default_value=.0089
+    tree.links.new(grit,wave.inputs['Height'])
+    tree.links.new(wave.outputs['Normal'],b.inputs['Coat Normal'])
 
 
 def deciduous(tree):
@@ -104,6 +137,7 @@ def winter_beds(scene):
     """
     import numpy as np
     swaps = {'scarlet':'viola', 'silver':'viola_lilac', 'ruby_flower':'viola'}
+    rng = np.random.default_rng(490641)
     planted = 0
     for name in ('viola', 'viola_lilac', *swaps):
         ob = scene.objects.get('xl_array_South_'+name)
@@ -119,16 +153,48 @@ def winter_beds(scene):
             tree = ob.modifiers['Point instances'].node_group
             info = next(n for n in tree.nodes if n.bl_idname=='GeometryNodeObjectInfo')
             info.inputs['Object'].default_value = bpy.data.objects['xl_'+swaps[name]]
-        if not pots.any():
-            continue
         scale = mesh.attributes['scale_xyz'].data
         sizes = np.empty_like(pos)
         scale.foreach_get('vector',sizes.ravel())
-        sizes[pots] *= [1.17, 1.17, 1.23]
+        sizes[pots] *= [1.19, 1.19, 1.31]
+        if (~pots).any():
+            # The first two ground rows dwindle into the lawn. Vary heights
+            # by local clump, with individual spread at the exposed edge.
+            x,y,_ = pos[~pots].T - np.array([[71.03],[-429.55],[0.]])
+            a = np.deg2rad(9.88)
+            u,v = x*np.cos(a)+y*np.sin(a), y*np.cos(a)-x*np.sin(a)
+            fringe = np.clip((-v-3.33)*1.77,0.,1.)
+            growth = np.sin(u*2.743+v*3.13) + .52*np.sin(u*4.116-v*6.2)
+            sizes[~pots,2] *= (1.02+.102*growth-fringe*.417)*rng.uniform(.87,1.13,len(x))
+            sizes[~pots,:2] *= rng.uniform(.858,1.03,(len(x),1))
+            pos[~pots,1] += rng.normal(0.,1.,len(x))*(.018+.07*fringe)
+            mesh.vertices.foreach_set('co',pos.ravel())
         scale.foreach_set('vector',sizes.ravel())
         mesh.update()
         planted += int(pots.sum())
     return planted
+
+
+def weathering(tree,b):
+    """Irregular dark wet patches and dry ridges on the low kerb."""
+    coords=node(tree,'NewGeometry',-1667,1816)
+    def texture(f,y):
+        n=node(tree,'TexNoise',-1475,y)
+        tree.links.new(coords.outputs['Position'],n.inputs[0])
+        n.inputs['Scale'].default_value=f
+        n.inputs['Detail'].default_value=5.
+        n.inputs['Roughness'].default_value=.684
+        return n.outputs['Fac']
+    damp=math_node(tree,'ADD',texture(2.7,1989),texture(26.7,1563),-1106,1851)
+    edge=math_node(tree,'SUBTRACT',damp,.892,-934,1819)
+    shade=math_node(tree,'MULTIPLY',edge,6.04,-763,1782)
+    shade.node.use_clamp=True
+    mix=node(tree,'MixRGB',-296,1742)
+    mix.blend_type='MULTIPLY'
+    tree.links.new(shade,mix.inputs[0])
+    tree.links.new(b.inputs['Base Color'].links[0].from_socket,mix.inputs[1])
+    mix.inputs[2].default_value=(.137,.103,.092,1.)
+    tree.links.new(mix.outputs[0],b.inputs['Base Color'])
 
 
 def season(scene):
@@ -153,13 +219,18 @@ def season(scene):
                 tint(tree,b,(.334,.133,.057),.653)
                 deciduous(tree)
             else:
-                tint(tree,b,(.784,.464,.496),.589,'MULTIPLY')
+                tint(tree,b,(.73,.93,.69),.66,'MULTIPLY')
         if tag in ('lawn','grass','dry','woods','field','turf','turf_alt') or tag.startswith('tuft_'):
-            tint(tree,b,(2.16,1.47,.62),.86,'MULTIPLY')
+            tint(tree,b,(2.79,1.786,.664),.931,'MULTIPLY')
         if tag in ('avenue','asphalt','gate_wall','border','bush_hammer','plaza','stone_path'):
             road=tag in ('avenue','asphalt')
-            tint(tree,b,(.528,.541,.54) if road else (.96,.94,.99),.78,'MULTIPLY')
-            b.inputs['Coat Weight'].default_value=.791 if road else .178
-            b.inputs['Coat Roughness'].default_value=.222 if road else .354
+            tint(tree,b,(.114,.147,.191) if road else (.96,.94,.99),.866,'MULTIPLY')
+            if road:
+                rain_film(tree,b)
+            else:
+                if tag=='border':
+                    weathering(tree,b)
+                b.inputs['Coat Weight'].default_value=.24
+                b.inputs['Coat Roughness'].default_value=.314
     scene.cycles.transparent_max_bounces=24
     print('Winter: deciduous materials',len(shed-keep),'retained',len(keep),flush=True)

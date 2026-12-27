@@ -111,7 +111,9 @@ poster=()
 rail=(--film)
 jw=(--survey)
 garden=()
+faculty=()
 if [[ -n $owner ]]; then
+    if [[ -s $owner/faculty.json ]]; then faculty=(--faculty "$owner/faculty.json"); fi
     signs=$owner/inscriptions.json
     inks=(--ink "$owner/scroll.json")
     poster=(--notice "$owner/notice.json")
@@ -144,9 +146,8 @@ buildings(){
     for part in science upland approaches;do
         "${py[@]}" "$x/$part/selection.py" "$v" "$b/$part/groups.json" "$b/$part/$part.json"
     done
-    for part in science upland;do
-        "${bl[@]}" "$x/$part/build.py" "$b/$part/groups.json" "$b/$part/$part.blend"
-    done
+    "${bl[@]}" "$x/science/build.py" "$b/science/groups.json" "$b/science/science.blend" "${faculty[@]}"
+    "${bl[@]}" "$x/upland/build.py" "$b/upland/groups.json" "$b/upland/upland.blend"
     parts=()
     for part in "${districts[@]}"; do parts+=("$b/$part/$part.json");done
     "${py[@]}" "$s/index.py" "$v" "$b/groups.json" "${parts[@]}"

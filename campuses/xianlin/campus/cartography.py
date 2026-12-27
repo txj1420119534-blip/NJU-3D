@@ -104,8 +104,8 @@ def bank_z(site, x, y):
 
 def special_greens():
     island = round_rect(SOUTH, 0., 5.18, 35.9, 32.17, 1.85)
-    west = round_rect(WEST, .56, -5.07, 16.35, 5.28, .41)
-    west_mid = round_rect(WEST, .17, 10.74, 4.51, 12.06, 1.1)
+    west = round_rect(WEST, 0., -.83, 13.17, 10.72, .46)
+    west_mid = round_rect(WEST, .07, 36.02, 4.42, 15.36, .88)
     east = round_rect(EAST, 0., 1.69, 5.39, 14.76, 1.28)
     return unite([island, west, west_mid, east])
 
@@ -145,8 +145,8 @@ def campus_plan(site):
                            # Through junction by the flag. Two diverging mapped
                            # carriageways leave a false grass island at centre.
                            rect(LAKE_FOOT, -4.71, -86.3, 37.44, 16.91),
-                           rect(WEST, .1, -1., 24., 18.2),
-                           rect(WEST, .1, 4.6, 23., 9.12),
+                           rect(WEST, .1, 4., 25., 26.),
+                           rect(WEST, .1, 20.8, 22.7, 17.51),
                            rect(EAST, 0, -.55, 15.26, 11.54)])
     for sign in (-1, 1):
         road['path'] += [round_rect(SOUTH, sign*29.03, 3.61, 6.12, 28.91, .58),
@@ -176,7 +176,7 @@ def campus_plan(site):
         rect(LAKE_FOOT, -4.63, -45.46, 109.13, 8.681),
         rect(LAKE_FOOT, -4.36, -73.15, 59.72, 8.37),
         rect(EAST, 2.26, 6.69, 34., 3.25),
-        rect(WEST, 0., 6.69, 42., 6.3)])
+        rect(WEST, 0., 15.69, 48., 12.13)])
     paved += [zone.buffer(.85) for _, zone in lobbies(site)]
     data['plaza_scope'] = unite(paved)
     data['library_deck'] = sh.Polygon(site.library['deck_outline'])

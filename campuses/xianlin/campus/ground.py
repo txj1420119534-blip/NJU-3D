@@ -21,12 +21,12 @@ sys.path[:0] = [str(SURVEY),str(HERE)]
 import terrain
 import alignment
 from hydraulics import LEVEL
+from portico import SITE as WEST
 
 GULF = 'w608727939'
 RIVER = 'w99814416.2'
 DX = 'r14737621'
 SOUTH = (71.03, -429.55, 9.88)
-WEST = (-823.3, 384.7, -69.8)
 EAST = (386.15, 11.8, 107.0)
 GRID = (-1370, -1000, 970, 1820)
 PAVED = .029
@@ -298,7 +298,7 @@ def foundations(site, raw):
         pads.append((pad, h-PAVED))
     # Keep a true, flat entrance plane under the monument, doorways and wheel tracks.
     plazas = [('south', SOUTH, 0, 1., 166., 31., -4.43),
-              ('west', WEST, 0, 0, 36, 22, -4.06),
+              ('west', WEST, 0, 7.5, 56, 35, -4.06),
               ('east', EAST, 0, 0, 34, 22, 1.11)]
     for key, pose, x, y, w, d, h in plazas:
         pads.append((rect(pose, x, y, w, d), h-PAVED))

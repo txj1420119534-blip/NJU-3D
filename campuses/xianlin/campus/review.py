@@ -59,6 +59,9 @@ def inscription_check(scene,path,save):
     masks = {}
     south = [(stone.X[i] + (i-1.5)*stone.PITCH, stone.BASE[i]) for i in range(4)]
     revised = 'xl_WestFlutes' in scene.objects
+    registered = revised and scene.objects['xl_WestLintel'].get('source_notes','').startswith(portico.SOURCE)
+    unit = portico.SCALE if registered else 1.
+    masks['west_scale'] = np.array(unit)
     # Keep the previous four-pier assembly readable in the same inspector.
     rows = [('south', 'xl_NanjingUniversity', stone.SIZE, stone.TILT, stone.DEPTH,
              south, stone.FRONT-stone.RAISED, 'nju', '南京大學')]
@@ -78,6 +81,10 @@ def inscription_check(scene,path,save):
             raise ValueError('Wrong character count '+name)
         origin,yaw = ((71.03,-429.55,-4.43),9.88) if key=='south' else ((-823.3,384.7,-4.06),-69.8)
 
+        if registered and key!='south':
+            origin,yaw=(*portico.SITE[:2],-4.06),portico.SITE[2]
+            h,depth,face=h*unit,depth*unit,face*unit
+            anchors=np.asarray(anchors)*unit
         obj=scene.objects[name]
         mesh=obj.data
         points=np.empty((len(mesh.vertices),3),dtype='f')
@@ -88,7 +95,8 @@ def inscription_check(scene,path,save):
         x,y,z=points.T
         x,y=x*np.cos(a)+y*np.sin(a),-x*np.sin(a)+y*np.cos(a)
         if key!='south':
-            x,y=x-.56,y+5.42
+            if not registered:
+                x,y=x-.56,y+5.42
             if key=='central':
                 x,y=-x,-y
         diff=y-theta*z-face
@@ -134,7 +142,7 @@ def inscription_check(scene,path,save):
                 # Only the outward-facing sign has an independent source shape.
                 # Clip the extruded return at the stone, using the read-back mesh.
                 local=np.stack((x,y,z),axis=-1)
-                local[:,1]=np.minimum(local[:,1],-portico.BEAM[1]/2 if revised else -.92)
+                local[:,1]=np.minimum(local[:,1],-portico.BEAM[1]*unit/2 if revised else -.92)
                 sides=faces[(~front[faces].all(1))&(~rear[faces].all(1))]
                 masks['west_returns'+str(i)]=local[sides[np.searchsorted(
                     (centres[1:]+centres[:-1])*.5, x[sides].mean(1))==i]]

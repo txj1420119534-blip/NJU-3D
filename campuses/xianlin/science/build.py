@@ -1,6 +1,7 @@
 """Build seven Xianlin campus groups plus an absolute-height shoreline gallery."""
 from pathlib import Path
 import json
+import argparse
 import sys
 import time
 
@@ -94,5 +95,13 @@ def main(data,path):
 
 
 if __name__=='__main__':
-    src,dest=map(Path,sys.argv[1:])
-    main(json.loads(src.read_text(encoding='utf8')),dest)
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('groups',type=Path)
+    parser.add_argument('blend',type=Path)
+    parser.add_argument('--faculty',type=Path)
+    args=parser.parse_args()
+    data=json.loads(args.groups.read_text(encoding='utf8'))
+    if args.faculty:
+        sys.path.insert(0,str(HERE.parent/'inscription'))
+        data['faculty']=json.loads(args.faculty.read_text(encoding='utf8'))
+    main(data,args.blend)

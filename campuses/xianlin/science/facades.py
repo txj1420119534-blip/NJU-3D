@@ -1,5 +1,6 @@
 """Science campus facades. One linked vertical bay per style and occupancy preset."""
 from math import pi
+import lab_fronts
 from kit import distance, edges, rings, simplify, lines
 from facade import bay, glazing, light_room, rail, sill, plant_unit
 
@@ -140,6 +141,8 @@ def fronts(g,row,frame,key,idx,heights):
             if key=='environment' and idx==2:
                 continue
             if key=='chemistry' and idx in (7,8):
+                continue
+            if not j and lab_fronts.frontage(g,row,a,b,length):
                 continue
             style=describe(key,idx,length,(x,y),nx,ny,j)
             # The principal entrance bays have their own templates.

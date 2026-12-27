@@ -201,7 +201,7 @@ class Mesh:
         for k, rows in obj.instances.items():
             self.instances[k].extend(rows)
 
-    def arrays(self):
+    def arrays(self, *, unit=1.):
         parts = list(self.batches)
         if self.faces:
             parts.append((np.array(self.verts, dtype='f'), np.array(self.faces, dtype='i'),
@@ -209,6 +209,10 @@ class Mesh:
         if not parts:
             raise ValueError('Empty mesh')
         v = np.concatenate([p[0] for p in parts])
+        if unit != 1.:
+            if self.instances or not (0. < unit < float('inf')):
+                raise ValueError('Local unit must be positive and applies to mesh geometry only')
+            v *= unit
         n = 0
         faces = []
         for p, f, _, _ in parts:
@@ -237,13 +241,13 @@ class Mesh:
             t, mids, soft = t[keep], mids[keep], soft[keep]
         return v, t, mids, soft
 
-    def save(self, path, name, group='Site', bevel=0., prototype=False, note=''):
+    def save(self, path, name, group='Site', bevel=0., prototype=False, note='', *, unit=1.):
         """The interchange is internal. The .blend files are the editable artefacts."""
         path = Path(path)
         path.mkdir(parents=True, exist_ok=True)
         data = {'name': name, 'group': group, 'bevel': bevel, 'prototype': prototype, 'note': note}
         if self.mats:
-            v, f, mids, smooth = self.arrays()
+            v, f, mids, smooth = self.arrays(unit=unit)
             data.update(verts=len(v), triangles=len(f), materials=list(self.mats))
             if self.collapsed_at_storage:
                 data['collapsed_at_storage'] = self.collapsed_at_storage

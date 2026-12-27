@@ -1,7 +1,7 @@
 """The two faces of Xianlin's western gateway. See registration/west.py.
 
-The frame and the old coping span are working assumptions, not an absolute
-survey. The two shanks per plinth are visible from opposite sides of the gate.
+Apply the precinct scale once, before world translation. The local
+ratios still use a span of 16.75 units to preserve the two photographs. The two shanks per plinth are visible from opposite sides of the gate.
 The first row is the outward view, the second reads from the right in situ.
 """
 
@@ -9,8 +9,13 @@ from math import cos, pi, radians, sin
 
 import numpy as np
 
-# Local coordinates of each face. A short part of each return is embedded
-# in the lintel. The exposed 40 / 63 mm are image-based design parameters.
+# registration/precinct.py, fitted to two further public panoramas.
+# Site is the centre of the arch. Scale and floor level are provisional.
+SITE = (-819.439, 385.803, -71.652)
+SCALE = 0.756606
+SOURCE = 'xl-5-14 + xl-5-07'
+# A short part of each return is embedded in the lintel. The exposed
+# 40 / 63 local millimetres become about 30 / 48 mm on site.
 FRONT, DEPTH = -1.328, 0.052
 REVERSE, RETURN = -1.351, 0.074
 OUTER = ((-2.963, 9.534), (-1.136, 9.536), (0.765, 9.534), (2.720, 9.527))
@@ -120,7 +125,13 @@ def beam(m):
         w, d, z = outline(a)
         w1, d1, z1 = outline(b)
         m.box('granite', 0, 0, z, w, d, z1 - z, taper=(w1 / w, d1 / d))
-    m.box('granite', 0, 0, 11.078, 16.75, 3.382, TOP - 11.078)
+    # Inner slot and narrow curb visible from xl-5-07.
+    m.box('reveal', 0, 0, 11.078, 16.75, 3.382, 0.002)
+    for sign in (-1, 1):
+        m.box('granite', 0, sign * 1.35, 11.078, 16.75, 0.682, TOP - 11.078)
+        m.box('granite', sign * 7.85, 0, 11.078, 1.05, 2.018, TOP - 11.078)
+        for x in np.linspace(-6.8, 6.8, 14):
+            m.box('steel', x, sign * 0.982, 11.08, 0.089, 0.051, 0.086)
 
 
 def build(arch, z, marks, dst):
@@ -140,8 +151,22 @@ def build(arch, z, marks, dst):
             m.box('granite', x, y, SHOULDER + 0.02, 1.011, 0.969, 0.088, taper=(1.123, 1.141))
             m.box('granite', x, y, SHOULDER + 0.107, 1.205, 1.186, 0.098)
     beam(m)
-    m.save(dst, 'WestLintel', 'West', 0.006, note='Two-view fit, 16.75 m overall width assumed')
-    stems.save(dst, 'WestFlutes', 'West', 0.002, note='Eight shafts. Flute profile and depth estimated')
+    m.save(
+        dst,
+        'WestLintel',
+        'West',
+        0.005,
+        unit=SCALE,
+        note=f'{SOURCE} · scale from two laboratory fronts, not a survey',
+    )
+    stems.save(
+        dst,
+        'WestFlutes',
+        'West',
+        0.0015,
+        unit=SCALE,
+        note='Eight shafts. Flute profile and depth estimated',
+    )
     for name, key, anchors, size, az in [
         ('WestNJU', 'nju', OUTER, SIZE, 0),
         ('CentralUniversity', 'west', INNER, REVERSE_SIZE, 180),
@@ -150,4 +175,4 @@ def build(arch, z, marks, dst):
         face, thickness = (REVERSE, RETURN) if az else (FRONT, DEPTH)
         for i, (x, h) in enumerate(anchors):
             script(title, marks, key, i, (x, face, h), size, thickness)
-        title.save(dst, name, 'West', 0.0025)
+        title.save(dst, name, 'West', 0.0019, unit=SCALE)

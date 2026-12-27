@@ -1,7 +1,7 @@
 """Bidirectional check of the Xianlin west gate using the older front and back views.
 
-All observations are geometric image coordinates. We retain the provisional
-16.75 m overall coping width. Coordinates in each view face its own inscription.
+All observations use geometric image coordinates. The solver's 16.75-unit
+span is a gauge. Apply the precinct scale for metric dimensions and world cameras.
 """
 
 import numpy as np
@@ -12,6 +12,9 @@ import json
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from entry import camera
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'campus'))
+import portico
 
 # Corners at foot and cap of each plinth: rear left, near left, near right.
 # Front photo coordinates at 50% width minus the contact-sheet left inset.
@@ -274,16 +277,15 @@ def anchors(q, i):
 def views(q):
     from math import cos, sin, radians
 
-    a = radians(-69.8)
-    centre3d = np.array(
-        [-823.3 + 0.56 * cos(a) + 5.42 * sin(a), 384.7 + 0.56 * sin(a) - 5.42 * cos(a), -4.06]
-    )
+    a = radians(portico.SITE[2])
+    centre3d = np.array([*portico.SITE[:2], -4.06])
     out = {}
     for i, tag in enumerate(['West2011', 'West2013']):
         t = a + (np.pi if i == 0 else 0)
         c, s = cos(t), sin(t)
         basis = np.array([[c, s, 0.0], [-s, c, 0.0], [0.0, 0.0, 1.0]])
         pos, f, r = camera(q[14 + 7 * i : 21 + 7 * i])
+        pos *= portico.SCALE
         eye = pos @ basis + centre3d
         aim = eye + np.linalg.norm(pos) * r[2] @ basis
         out[tag] = dict(
@@ -293,6 +295,7 @@ def views(q):
             aspect=centre[i, 0] / centre[i, 1],
             roll_rad=q[20 + 7 * i],
             mood='day',
+            ev=0.83,
         )
     return out
 
@@ -327,7 +330,8 @@ def check_relief(q, i, image, triangles):
     t, b = ((420, 651), (199, 531))[i]
     rows = []
     for index, (left, r, char) in enumerate(zip(crops, crops[1:], labels)):
-        xyz = triangles[prefix + str(index)]
+        scale = float(triangles['west_scale']) if 'west_scale' in triangles else 1.0
+        xyz = triangles[prefix + str(index)] / scale
         pixels = project(q, i, xyz.reshape(-1, 3)) * (1 + i)
         mesh = np.zeros(((b - t) * 4, (r - left) * 4), 'u1')
         for tri in np.rint((pixels - [left, t]) * 4).astype('i').reshape(-1, 3, 2):
@@ -336,7 +340,7 @@ def check_relief(q, i, image, triangles):
         if i:
             # Only the outward-facing inscription uses a separate vector source.
             # The rear contours already include foreshortened edges in the photo.
-            sides = triangles['west_returns' + str(index)]
+            sides = triangles['west_returns' + str(index)] / scale
             returns = project(q, i, sides.reshape(-1, 3)) * (1 + i)
             for tri in np.rint((returns - [left, t]) * 4).astype('i').reshape(-1, 3, 2):
                 cv2.fillConvexPoly(mesh, tri, 255)
@@ -380,7 +384,10 @@ if __name__ == '__main__':
         name_centre_estimates_xz=[anchors(q, i).tolist() for i in range(2)],
         old_face_inverse_homography=transform(q).tolist(),
         reference_size=[[2576, 1932], [1632, 918]],
-        full_width_prior=16.75,
+        gauge=16.75,
+        metres_per_unit=portico.SCALE,
+        span_m=16.75 * portico.SCALE,
+        dimensions_m=(q[:14] * portico.SCALE).tolist(),
     )
     if a.relief:
         geometry, *photos = a.relief

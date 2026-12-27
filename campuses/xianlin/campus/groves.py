@@ -114,7 +114,7 @@ class Orchard:
             rect(LAKE_FOOT,-4.75,-75.,119.,30.),
             rect(CENTRAL,0.,.6,55.,77.),
             rect(LAKE_FOOT,0.,-31.,103.,63.),
-            rect(WEST,1.,-2.,31.,43.),
+            rect(WEST,1.,6.,38.,53.),
             rect(EAST,1.,-2.,23.,27.),
         ])
         self.barrier = self.map['canopy_block']
@@ -193,7 +193,7 @@ class Orchard:
                 for y in (-7.51,1.29,10.48,17.9):
                     # Retain the dark evergreen silhouette at the left of
                     # the close shot. The species and heights are estimates.
-                    conifer = i == -1 and x == 44.95 and y == 17.9
+                    conifer = i == -1 and (x,y) in ((38.21,10.48),(44.95,17.9))
                     species = 'cedar' if conifer else ('plane' if y>3. else 'camphor')
                     scale = r.uniform(.88,1.19)*(1.18 if conifer else 1.)
                     line.append((i*x,y,species,scale,'high',4.36))
@@ -366,6 +366,10 @@ class Orchard:
                 a = np.deg2rad(SOUTH[2])
                 u = (x-SOUTH[0])*np.cos(a)+(y-SOUTH[1])*np.sin(a)
                 v = (y-SOUTH[1])*np.cos(a)-(x-SOUTH[0])*np.sin(a)
+                if kind=='cedar' and abs(u+38.21)<.1 and abs(v-10.48)<.1:
+                    # At the measured depth of the nearest row a ~14.5 m
+                    # crown reaches the dark silhouette in frame 490641/1.
+                    dims = 1.23,1.45,1.274
                 if 29.<abs(u)<32.3 and 30.<v<60.:
                     dims = dims[0], dims[1], dims[2]*1.173
                 if 36.<abs(u)<38. and 30.<v<60.:

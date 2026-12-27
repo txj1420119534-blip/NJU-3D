@@ -38,7 +38,9 @@ def environment(g):
     for x in range(-15,16,3):
         f.box('steel',x,.12,21.27,.068,.13,1.94)
     f.box('steel',0,.32,22.08,31.05,.12,.11)
-    f.letters('环境学院',0,-.18,22.59,1.96,'oxide',2.26)
+    from lab_fronts import inscription
+    inscription(f,'environment_roof','环境学院',
+                [(x,22.59)for x in (-6.57,-2.24,2.18,6.7)],1.96,-.18,'oxide',.167,.96)
     for x in (-33.,24.):
         width=26 if x<0 else 15
         a=g.turn(x,-35.8)
