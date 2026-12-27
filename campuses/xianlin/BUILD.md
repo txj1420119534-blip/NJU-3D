@@ -1,0 +1,127 @@
+# 仙林校区构建与复核
+
+## 复建顺序
+
+沿用仓库的两个锁定环境。新任务按 [AGENTS.md](../../AGENTS.md) 先保留初始状态并运行 `bash tools/accept.sh`。该脚本核查公共工具链，仙林另跑本页的全校流程。依赖确有缺失时按 [README](../../README.md) 执行 `bash tools/cloud_setup.sh`。这次在 Debian 13 x86-64 的 Blender 4.5.16 后台 Python 3.11 与 GIS Python 3.12 中验证。需要 `fonts-noto-cjk`。从仓库根运行。
+
+```bash
+set -euo pipefail
+x=campuses/xianlin
+p=.venv/bin/python
+b=.venv-bpy/bin/python
+mkdir -p build
+work=$(mktemp -d build/xianlin-XXXXXX)
+echo "$work"
+out="$work/site"
+maps="$work/cc0"
+bash "$x/build.sh" "$out" --maps "$maps" --fetch
+"$b" -I "$x/campus/render.py" "$out/campus/Xianlin.blend" "$work/test" \
+  All Axis L23H Teach_lecture du_studyline -w 720 -s 4 --frame 266
+```
+
+- 已有本地[素材清单](campus/maps.json)对应缓存时将 `maps` 指向它并省略 `--fetch`。下载只涉及清单里的 CC0 材质与照明，按哈希复核。地形与矢量已经冻结。缺失或哈希变化时先复核来源。保留原缓存。
+- 公开版可以独立建模。校方题字、书法、特定实景铭牌与列车标志有独立权利。公开构建留白或用可分发字体简化转写。请勿拿空白校名石作书法验收。内部版按下文另建目录。
+- 产物依次为 `inputs/`、`buildings/`、`landscape/` 和 `campus/`。每个目录含 `output.log`。默认到整校重开复核。可用 `--through inputs` 等只做某几步，或 `--through render` 追加两组测试图。
+- 中断后将 `work`、`out`、`maps` 设回原路径。用相同输入在原命令末尾加 `--resume`。建模代码或数据有变化则改用新工作目录。完成的步骤带 `.ok`，未完成目录会保留在带中断时间的旁路目录。增量整理前先核对磁盘余量。
+- 模型在 `$out/campus/Xianlin.blend`，相对引用六个子库。不要移动单个主文件。看 `$out/campus/audit.json` 的错误、警告、缺 UV、外链、动画与相机探测，再打开图片逐张检查。正射与离地高度的推断条件参考[测绘](survey/README.md)和[摄影配准](registration/README.md)。
+- 分工时先分别运行相应楼宇的独立构建。地坪、总装和路径共用一次坐标修正。不要在单体套用第二次 `campus/alignment.py`。地标、树木、摄影或交通改动之后要重新扫掠受影响的走廊。
+
+## 题字与内部复核
+
+已有可用授权缓存时，在全新私有目录运行。所有原图、曲线、衍生网格、贴题字的工程和相关片段均留在受控工作区。公开代码不包含校方字库或这份缓存。
+
+```bash
+umask 077
+mkdir -p private/xianlin
+work=$(mktemp -d private/xianlin/check-XXXXXX)
+out="$work/site"
+bash "$x/build.sh" "$out" --maps "$maps" --private "$owner"
+```
+
+`owner` 指向下列文件组成的本地输入目录。它与整校构建目录分开，构建脚本不会补抓照片。用 `--private` 时会检查所需的输入。若只做某一块，按相应的单体说明生成即可。
+
+| 输入 | 用途及出处 |
+| --- | --- |
+| `inscriptions.json` | [题字转换](campus/epigraphy.py)读取校方横排矢量与本地匾额资料。采用带孔笔画，几何在南、西门按米重建。南门刻面由 [chisel.py](campus/chisel.py) 生成。 |
+| `scroll.json` 与 `credits.txt` | [杜厦图书馆](library/README.md)的题壁及出处登记。将 scroll.py 生成的 ink.json 命名为 scroll.json。 |
+| `six.json` 与 `shaw/{outlines.json,credits.txt}` | [六处建筑名](inscription/README.md)的 trace/outlines.json 在此改名为 six.json。另由 [shaw.py](inscription/shaw.py) 双视角校正邵逸夫楼。 |
+| `jingwen/l4_r_09_06.jpg` 等六张 | [敬文中心](east/README.md)同一立方面的第 9 至 11 行、第 6 至 7 列。 |
+| `garden.json`、`notice.json`、`metro/flank.json` | [香雪海园](garden/README.md)的本地题刻轮廓、广场当期文字与[车侧标识](transit/INSIGNIA.md)。 |
+
+用内部缓存做校名复核时，输入两张校方 3840 × 2160 视频帧和一张正面 4864 × 4864 校方全景立方图。后者要含完整中带的原始四级瓦片，低级别补片或黑色缺块会破坏测量。不要把对比图本身当作输入。
+
+```bash
+reg="$x/registration"
+"$p" -I "$reg/lettercheck.py" "$out/campus/gilding.npz" "$work/angled" "$oblique" "$high"
+"$p" -I "$reg/entry_vr.py" "$work/frontal" --image "$cube" --triangles "$out/campus/gilding.npz"
+"$b" -I "$x/campus/annual.py" "$out/campus/Xianlin.blend" "$work/earlier.png"
+```
+
+这里区分两种误差。网格回读对比经三角化的输入笔画，可发现字腔丢失、反转与刻面脱离。实景叠合还包含机位、估计尺寸、石面倾角及曝光误差。正视图只用石材角点定姿，字形对比单独报告。旧全景中红白花境与冬季紫花、灯具互斥，分别复核。以 `render.py --winter` 拍 `Inscription` 和 `GateDec` 可同时查看落叶、阴天和潮湿地表。
+
+## 漫游与分段续算
+
+[影片脚本](film/tour.sh)读取上述完整输出。使用 C++17、OpenMP、FFmpeg、libx264、Embree 4。若系统没有头文件，[compiler.sh](film/compiler.sh) 在匹配的 Debian 13 amd64 运行库上只将校验过的头文件包解压到工作目录。编译包含 `-march=native`，迁移处理器后重新编译并新建片段目录。
+
+```bash
+movie="$work/film"
+tool="$x/film/tour.sh"
+bash "$tool" prepare "$movie" "$out" "$maps"
+args=(--width 1920 --height 1080 --spp 1 --chunk 96 --threads 4 --overlap 9 --crf 17
+      --double JinDaWalk Inscription Gold2 AxisToLibrary=72 du_fins Gym Gym2025 Teach_S1 Teach_S3 du_mahogany Afterglow)
+bash "$tool" render "$movie" "${args[@]}" --select 0
+# 目视核准试片及分辨率后，在同一路径完整输出
+bash "$tool" render "$movie" "${args[@]}"
+bash "$tool" sound "$movie"
+bash "$tool" finish "$movie" "$work/Xianlin.mp4"
+```
+
+`prepare` 检查静态场景、灯光、演员、全片镜头碰撞与行人落脚，见 `edit/bounds.json`、`edit/footing.json` 和 `edit/chapters/`。未完成的准备步骤可用 `prepare ... --resume`。此后不要在原地替换场景文件、贴图缓存或程序。片段会核对输入指纹、编码参数及完成片段的哈希，重新执行同一条完整 `render` 命令可以续算。场景或采样方案变化时新建工程目录。声音和最终合成在新目录或新文件名下各运行一次。影片使用同一模型求值后导出的 CPU 光追场景，照明探针、时间采样、反射和水雾算法与 Cycles 有差异。剪辑中的步行、升降及航拍速度不同。
+
+## 带时间线的便携工程
+
+```bash
+dest="$work/edition/Xianlin-01"
+edit="$movie/edit/cut.json"
+"$b" -I "$x/campus/portable.py" "$out/campus/Xianlin.blend" "$dest" \
+  --edit "$edit" --annual --foreground --camera Inscription
+"$b" -I "$x/campus/review.py" "$dest/Xianlin.blend" "$work/portable.json" \
+  --portable "$dest" --views SouthVR Inscription L23H Teach_lecture Gym2025 du_scroll
+"$b" -I "$x/campus/playback.py" "$dest/Xianlin.blend" "$edit" "$work/led.json" \
+  --image "$work/water.png" --frame 10325
+```
+
+第二个场景 `NJU · Xianlin / Journey` 以一帧为起点，单位为米，时间 24 fps。它与主场景共用建筑和动作。相机、日照、天空、曝光和水舞可见性独立。近拍选项仅影响交付工程和用它另拍的图。若要用说明文本，传入 `--memo FILE.txt`。请把 `Libraries` 与主文件一并复制。发布前把相应地图、材质、署名与处理说明写入 `NOTICE.txt` 并人工核对每项素材的分发权。
+
+可选 ZIP 校验命令如下。输出目录只放已复核材料。脚本会写入内部清单、再次核对所有成员，拒绝外链和未列文件类型。许可审核仍由制作人负责。
+
+```bash
+"$p" -I "$x/archive.py" "$work/Xianlin-01.zip" --create "$dest"
+"$p" -I "$x/archive.py" "$work/Xianlin-01.zip"
+```
+
+## 本地目录与相片复核
+
+`atlas.py` 生成可离线打开的单个 `index.html`。影片、主文件、说明和画廊保留在同一交付树。画廊采用 `campus/render.py` 的同名 PNG 与 JSON，相机位置来自渲染记录，地图路线逐帧读取剪辑表。先将素材按下面的相对路径放好，另存选择清单 `catalogue.json`。最小示例只选一张图。
+
+```json
+{
+  "model":"Xianlin.blend",
+  "film":"Xianlin.mp4",
+  "images":[{"file":"Gallery/L23H.png","title":"藜照湖岸","note":"岸线复核"}],
+  "groups":{"library":{"shots":[0],"reel":["AxisToLibrary",2200]}},
+  "places":[["藜照湖",[98,30]]],
+  "picks":[0],
+  "shortcuts":["r14737621"]
+}
+```
+
+`shots` 与 `picks` 是从零开始的图像序号，`reel` 为镜头名和镜头内从零开始的帧偏移。建筑分组键见 `buildings/groups.json`。可用可选字段 `buildings` 按底图 ID 写入名称、说明或手选镜头。没有手选镜头时根据机位和目标点推荐附近画面，不能据此判断建筑是否可见。图册显示的是底图面内代表点和工作地表，台阶高度以场景几何为准。
+
+```bash
+"$p" -I "$x/atlas.py" "$out/inputs/map/vectors.json" "$out/buildings/library/library.json" \
+  "$out/buildings/groups.json" "$out/landscape/grid" "$work/catalogue.json" "$dest" \
+  --cut "$edit" "$movie/edit/chapters/chapters.json"
+```
+
+单独的 `registration/compare.py MANIFEST.json PRIVATE.html` 把有权使用的本地照片与渲染嵌入私有对照页。清单为对象数组，每项包含 `title`、`source`、`method`、`before`、`after`、`observe`、`limit` 与布尔值 `locked`。文件路径相对清单目录。可附 `url` 给出处。只在机位配准、投影与裁切对应时设为 true，以开放滑动和透明度复核。即使图片比例一致，视点不同也应设为 false。保留对照用到的原始高程和照片尺寸，不在公开分支保存内嵌资料。

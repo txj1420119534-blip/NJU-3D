@@ -139,6 +139,13 @@ def make(a):
     bpy.ops.wm.open_mainfile(filepath=str(a.base.resolve()),load_ui=False,use_scripts=False)
     primary=bpy.context.scene
     data=isolate(primary,root)
+    if a.foreground:
+        import foreground
+        data['closer_grass']=foreground.install(primary)
+    if a.annual:
+        import annual
+        summer,normal=annual.plant(primary,apply=False)
+        data['entrance_beds']=dict(standard=normal.name,alternate=summer.name)
     if a.edit:
         edit=json.loads(a.edit.read_text())
         timeline.install(primary,edit)
@@ -154,6 +161,11 @@ def make(a):
     bpy.ops.wm.save_as_mainfile(filepath=str(main),compress=True,relative_remap=False)
     bpy.ops.wm.open_mainfile(filepath=str(main),load_ui=False,use_scripts=False)
     identify(root)
+    if a.annual:
+        for key,hidden in (('standard',False),('alternate',True)):
+            collection=bpy.data.collections[data['entrance_beds'][key]]
+            if collection.hide_render!=hidden or collection.hide_viewport!=hidden or not collection.objects:
+                raise ValueError('Incorrect visibility for planting layer '+key)
     if a.edit:
         data['timeline']=timeline.audit(bpy.data.scenes[timeline.TITLE],edit)
     data['main']=dict(file=main.name,bytes=main.stat().st_size,sha256=sha(main))
@@ -168,7 +180,11 @@ if __name__=='__main__':
     cli.add_argument('folder',type=Path)
     cli.add_argument('--edit',type=Path)
     cli.add_argument('--memo',type=Path)
+    cli.add_argument('--annual',action='store_true',
+                     help='Also include a hidden annual planting variant for the historic panorama')
     cli.add_argument('--camera')
+    cli.add_argument('--foreground',action='store_true',
+                     help='Refine south gate grass, material weathering and close focusing')
     args=cli.parse_args()
     try:
         make(args)
