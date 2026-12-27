@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="864" viewBox="0 0 1440 864">
+<rect width="1440" height="864" fill="#f6f5ef"/>
+<g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<rect x="56" y="161" width="790" height="555" fill="white"/>
+<rect x="868" y="161" width="516" height="555" fill="white"/>
+<text x="56" y="56" fill="#07716e" text-anchor="start" font-size="20" font-weight="700">NJU  /  仙林校区      01    空间校核</text>
+<text x="54" y="118" fill="#152f38" text-anchor="start" font-size="43" font-weight="700">杜厦图书馆    一层图与校园图的六点配准</text>
+<text x="1384" y="111" fill="#506471" text-anchor="end" font-size="21" font-weight="400">未定米制比例  ·  未校准真北</text>
+<text x="86" y="207" fill="#152f38" text-anchor="start" font-size="23" font-weight="700">点位叠合</text>
+<text x="816" y="207" fill="#506471" text-anchor="end" font-size="18" font-weight="400">图像 Y 轴向下</text>
+<line x1="216.91760577384247" y1="302.15227426920364" x2="655.7519639953682" y2="243.0226248406226" stroke="#9eb3b7" stroke-width="2" stroke-dasharray="8 5"/>
+<line x1="655.7519639953682" y1="243.0226248406226" x2="699.7147884523151" y2="569.2954514615909" stroke="#9eb3b7" stroke-width="2" stroke-dasharray="8 5"/>
+<line x1="699.7147884523151" y1="569.2954514615909" x2="260.8804302307902" y2="628.4251008901729" stroke="#9eb3b7" stroke-width="2" stroke-dasharray="8 5"/>
+<line x1="260.8804302307902" y1="628.4251008901729" x2="238.58449859046215" y2="462.9544622699991" stroke="#9eb3b7" stroke-width="2" stroke-dasharray="8 5"/>
+<line x1="216.91760577384247" y1="302.15227426920364" x2="230.96613950332775" y2="406.41433810197793" stroke="#9eb3b7" stroke-width="2" stroke-dasharray="8 5"/>
+<line x1="216.0" y1="303.45" x2="216.91760577384247" y2="302.15227426920364" stroke="#07716e" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="216.0" cy="303.45" r="8" fill="white" stroke="#07716e" stroke-width="3"/>
+<circle cx="216.91760577384247" cy="302.15227426920364" r="4" fill="#152f38"/>
+<text x="170.0" y="291.45" fill="#07716e" text-anchor="start" font-size="19" font-weight="700">P1</text>
+<line x1="656.7" y1="243.0" x2="655.7519639953682" y2="243.0226248406226" stroke="#07716e" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="656.7" cy="243.0" r="8" fill="white" stroke="#07716e" stroke-width="3"/>
+<circle cx="655.7519639953682" cy="243.0226248406226" r="4" fill="#152f38"/>
+<text x="671.7" y="237.0" fill="#07716e" text-anchor="start" font-size="19" font-weight="700">P2</text>
+<line x1="260.85" y1="627.15" x2="260.8804302307902" y2="628.4251008901729" stroke="#07716e" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="260.85" cy="627.15" r="8" fill="white" stroke="#07716e" stroke-width="3"/>
+<circle cx="260.8804302307902" cy="628.4251008901729" r="4" fill="#152f38"/>
+<text x="214.85000000000002" y="642.15" fill="#07716e" text-anchor="start" font-size="19" font-weight="700">P3</text>
+<line x1="701.55" y1="566.7" x2="699.7147884523151" y2="569.2954514615909" stroke="#b54c24" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="701.55" cy="566.7" r="8" fill="white" stroke="#b54c24" stroke-width="3"/>
+<circle cx="699.7147884523151" cy="569.2954514615909" r="4" fill="#152f38"/>
+<text x="716.55" y="576.7" fill="#b54c24" text-anchor="start" font-size="19" font-weight="700">P4</text>
+<line x1="227.7" y1="393.15" x2="230.96613950332775" y2="406.41433810197793" stroke="#b54c24" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="227.7" cy="393.15" r="8" fill="white" stroke="#b54c24" stroke-width="3"/>
+<circle cx="230.96613950332775" cy="406.41433810197793" r="4" fill="#152f38"/>
+<text x="173.7" y="401.15" fill="#b54c24" text-anchor="start" font-size="19" font-weight="700">P5</text>
+<line x1="237.45" y1="449.7" x2="238.58449859046215" y2="462.9544622699991" stroke="#b54c24" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="237.45" cy="449.7" r="8" fill="white" stroke="#b54c24" stroke-width="3"/>
+<circle cx="238.58449859046215" cy="462.9544622699991" r="4" fill="#152f38"/>
+<text x="183.45" y="457.7" fill="#b54c24" text-anchor="start" font-size="19" font-weight="700">P6</text>
+<text x="456" y="420" fill="#152f38" text-anchor="middle" font-size="34" font-weight="700">逆时针旋转 7.67°</text>
+<text x="456" y="468" fill="#506471" text-anchor="middle" font-size="20" font-weight="400">一层图 100 px 约合校园图 26.84 px</text>
+<line x1="377" y1="532" x2="533" y2="532" stroke="#152f38" stroke-width="2" stroke-dasharray="none"/>
+<line x1="377" y1="527" x2="377" y2="537" stroke="#152f38" stroke-width="2" stroke-dasharray="none"/>
+<line x1="533" y1="527" x2="533" y2="537" stroke="#152f38" stroke-width="2" stroke-dasharray="none"/>
+<text x="455" y="566" fill="#506471" text-anchor="middle" font-size="17" font-weight="400">校园图 80 px</text>
+<text x="89" y="684" fill="#506471" text-anchor="start" font-size="18" font-weight="400">空心圈为校园图读数，实心点为一层图投影。虚线仅连接外侧测点。</text>
+<text x="896" y="207" fill="#152f38" text-anchor="start" font-size="23" font-weight="700">两图偏差</text>
+<text x="1353" y="207" fill="#506471" text-anchor="end" font-size="18" font-weight="400">单位为校园图像素</text>
+<text x="896" y="266" fill="#07716e" text-anchor="start" font-size="19" font-weight="700">P1</text>
+<text x="944" y="266" fill="#152f38" text-anchor="start" font-size="18" font-weight="400">西北角</text>
+<line x1="1086" y1="259" x2="1266" y2="259" stroke="#e9edec" stroke-width="9" stroke-dasharray="none"/>
+<line x1="1086" y1="259" x2="1104.7463984335564" y2="259" stroke="#07716e" stroke-width="9" stroke-dasharray="none"/>
+<text x="1353" y="266" fill="#152f38" text-anchor="end" font-size="21" font-weight="700">0.82</text>
+<text x="896" y="320" fill="#07716e" text-anchor="start" font-size="19" font-weight="700">P2</text>
+<text x="944" y="320" fill="#152f38" text-anchor="start" font-size="18" font-weight="400">东北角</text>
+<line x1="1086" y1="313" x2="1266" y2="313" stroke="#e9edec" stroke-width="9" stroke-dasharray="none"/>
+<line x1="1086" y1="313" x2="1097.1851469451378" y2="313" stroke="#07716e" stroke-width="9" stroke-dasharray="none"/>
+<text x="1353" y="320" fill="#152f38" text-anchor="end" font-size="21" font-weight="700">0.49</text>
+<text x="896" y="374" fill="#07716e" text-anchor="start" font-size="19" font-weight="700">P3</text>
+<text x="944" y="374" fill="#152f38" text-anchor="start" font-size="18" font-weight="400">西南角</text>
+<line x1="1086" y1="367" x2="1266" y2="367" stroke="#e9edec" stroke-width="9" stroke-dasharray="none"/>
+<line x1="1086" y1="367" x2="1101.043933729078" y2="367" stroke="#07716e" stroke-width="9" stroke-dasharray="none"/>
+<text x="1353" y="374" fill="#152f38" text-anchor="end" font-size="21" font-weight="700">0.65</text>
+<text x="896" y="428" fill="#b54c24" text-anchor="start" font-size="19" font-weight="700">P4</text>
+<text x="944" y="428" fill="#152f38" text-anchor="start" font-size="18" font-weight="400">东南角</text>
+<line x1="1086" y1="421" x2="1266" y2="421" stroke="#e9edec" stroke-width="9" stroke-dasharray="none"/>
+<line x1="1086" y1="421" x2="1123.4927968670954" y2="421" stroke="#b54c24" stroke-width="9" stroke-dasharray="none"/>
+<text x="1353" y="428" fill="#152f38" text-anchor="end" font-size="21" font-weight="700">1.63</text>
+<text x="896" y="482" fill="#b54c24" text-anchor="start" font-size="19" font-weight="700">P5</text>
+<text x="944" y="482" fill="#152f38" text-anchor="start" font-size="18" font-weight="400">西侧北翼转角</text>
+<line x1="1086" y1="475" x2="1266" y2="475" stroke="#e9edec" stroke-width="9" stroke-dasharray="none"/>
+<line x1="1086" y1="475" x2="1247.1243090757944" y2="475" stroke="#b54c24" stroke-width="9" stroke-dasharray="none"/>
+<text x="1353" y="482" fill="#152f38" text-anchor="end" font-size="21" font-weight="700">7.01</text>
+<text x="896" y="536" fill="#b54c24" text-anchor="start" font-size="19" font-weight="700">P6</text>
+<text x="944" y="536" fill="#152f38" text-anchor="start" font-size="18" font-weight="400">西侧南翼转角</text>
+<line x1="1086" y1="529" x2="1266" y2="529" stroke="#e9edec" stroke-width="9" stroke-dasharray="none"/>
+<line x1="1086" y1="529" x2="1242.906314184073" y2="529" stroke="#b54c24" stroke-width="9" stroke-dasharray="none"/>
+<text x="1353" y="536" fill="#152f38" text-anchor="end" font-size="21" font-weight="700">6.82</text>
+<line x1="894" y1="567" x2="1353" y2="567" stroke="#e1e6e4" stroke-width="2" stroke-dasharray="none"/>
+<text x="895" y="608" fill="#07716e" text-anchor="start" font-size="18" font-weight="700">控制点均方根差</text>
+<text x="895" y="667" fill="#152f38" text-anchor="start" font-size="35" font-weight="700">0.67 px</text>
+<text x="1130" y="608" fill="#b54c24" text-anchor="start" font-size="18" font-weight="700">保留点均方根差</text>
+<text x="1130" y="667" fill="#152f38" text-anchor="start" font-size="35" font-weight="700">5.72 px</text>
+<text x="56" y="776" fill="#152f38" text-anchor="start" font-size="24" font-weight="700">西侧两处转角的偏差明显大于东南角。优先复核入口连廊与屋顶投影的差别。</text>
+<text x="56" y="820" fill="#506471" text-anchor="start" font-size="18" font-weight="400">手读来源    南京大学基本建设处《仙林校区平面图》    /    南京大学图书馆《仙林馆》一层平面图</text>
+</g></svg>
