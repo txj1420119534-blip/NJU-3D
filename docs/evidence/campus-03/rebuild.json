@@ -1,0 +1,240 @@
+{
+  "input": "Campus 02 retained delivery",
+  "command": "bash campuses/gulou/campus3/build.sh NEW OLD",
+  "note": "Same Cloud instance. Outputs in a fresh directory. Blend streams differ. Jobs shared CPU with active rendering.",
+  "repeated_exports_from_same_photography_master_sha256": "18a8f47e60c3a797d1c41c48fc120a6121092f0873c7936458ff23538e9bcd39",
+  "matched_sha256": {
+    "metric.json": "795f5eafa7a7d77735d99aba5787ce9635cf9ef1c0c364fd4d455ca81a198d0d",
+    "survey.json": "246dfc4e395fc2a5527143c24ba3e064715f829e3a3ce3c03e32f805c85bfe1e",
+    "gate.json": "002ef9999daa194231c56046d6e0a98235e1321954f8d6a5897171298721e255",
+    "grove.json": "d630bfe03ef1f5793254bc0b04b7a766bcb515e7ead75ba868d0a73828cdcf3c",
+    "roof.json": "9925b3110bafaa7f354e49568c04de9a74fa60c842b56f63265e2cb90c771c32",
+    "poses.txt": "bb8ad56c998edc808075307266c36a707fed22bf9459a5491412936ee3bb6fa7",
+    "shot.json": "ce0a488559089f67e9b0449bbf255cbd9bc091d34014448ce8f0dbe2df7307c9",
+    "course.png": "e7bf3d88d4aaca7a565269d94db4bfd4d488552458c8f0c7a591eb9da4ce20a6",
+    "Gulou.html": "b98f2b2dbc4e8ccf3c5c6b74b4cd2b36d33eee09e276243f0fcf21fb70efcd43",
+    "atlas.html": "013c4a8824b33858d1361b66dbe7e20a196aaa04d0a4e539429770c46630ae57",
+    "west-bays.json": "decbf16db1db92d098a40d72d79ec41757efd7bffaee9df3e41e281fbebe4e4d",
+    "west-bays.png": "4efb28a86d2d71dca9cee19d5042a062288ef75a30160b9f02a2382d8590004e",
+    "terrain.png": "5a38d425e188b3b16de4c8ad55a07daa7c4730f95445da48f4fbcbed090ac575"
+  },
+  "matched_structure": {
+    "campus.json": {
+      "omit": [
+        "campus_bytes"
+      ],
+      "matching_fields": [
+        "attribution",
+        "epsg",
+        "origin",
+        "area_m2",
+        "features",
+        "source_buildings",
+        "bodies",
+        "alignments",
+        "overlap_m2",
+        "trees",
+        "roads",
+        "road_m",
+        "plazas",
+        "plaza_m2",
+        "paved_building_overlap_m2",
+        "water_paving_overlap_m2",
+        "sports_parking_overlap_m2",
+        "sports",
+        "lamps",
+        "gates",
+        "terrain",
+        "buildings_in_context",
+        "linked",
+        "blender",
+        "relative_libraries",
+        "floor_axis_m",
+        "frames",
+        "fps",
+        "edition"
+      ]
+    },
+    "east-craft.json": {
+      "omit": [
+        "sha256"
+      ],
+      "matching_fields": [
+        "units",
+        "unchanged_cameras",
+        "garden",
+        "finishes",
+        "additions"
+      ]
+    },
+    "hall-craft.json": {
+      "omit": [
+        "sha256"
+      ],
+      "matching_fields": [
+        "units",
+        "unchanged_cameras",
+        "garden",
+        "finishes",
+        "additions"
+      ]
+    },
+    "museum-craft.json": {
+      "omit": [
+        "sha256"
+      ],
+      "matching_fields": [
+        "units",
+        "unchanged_cameras",
+        "garden",
+        "finishes",
+        "additions"
+      ]
+    },
+    "north-craft.json": {
+      "omit": [
+        "sha256"
+      ],
+      "matching_fields": [
+        "units",
+        "unchanged_cameras",
+        "garden",
+        "finishes",
+        "additions"
+      ]
+    },
+    "quads-craft.json": {
+      "omit": [
+        "sha256"
+      ],
+      "matching_fields": [
+        "units",
+        "unchanged_cameras",
+        "garden",
+        "finishes",
+        "additions"
+      ]
+    },
+    "west-craft.json": {
+      "omit": [
+        "sha256"
+      ],
+      "matching_fields": [
+        "units",
+        "unchanged_cameras",
+        "garden",
+        "finishes",
+        "additions"
+      ]
+    }
+  },
+  "stage_results": [
+    {
+      "stage": "survey",
+      "seconds": 31.296,
+      "peak_KiB": 198408,
+      "bytes_added": 2498189,
+      "status": 0
+    },
+    {
+      "stage": "path",
+      "seconds": 10.396,
+      "peak_KiB": 79592,
+      "bytes_added": 203891,
+      "status": 0
+    },
+    {
+      "stage": "lib-north",
+      "seconds": 72.077,
+      "peak_KiB": 1349140,
+      "bytes_added": 145916564,
+      "status": 0
+    },
+    {
+      "stage": "lib-hall",
+      "seconds": 41.196,
+      "peak_KiB": 521708,
+      "bytes_added": 38406935,
+      "status": 0
+    },
+    {
+      "stage": "lib-west",
+      "seconds": 31.622,
+      "peak_KiB": 476336,
+      "bytes_added": 48566416,
+      "status": 0
+    },
+    {
+      "stage": "lib-east",
+      "seconds": 29.085,
+      "peak_KiB": 431408,
+      "bytes_added": 41248167,
+      "status": 0
+    },
+    {
+      "stage": "lib-museum",
+      "seconds": 23.558,
+      "peak_KiB": 455264,
+      "bytes_added": 42279205,
+      "status": 0
+    },
+    {
+      "stage": "lib-quads",
+      "seconds": 36.109,
+      "peak_KiB": 424612,
+      "bytes_added": 25429658,
+      "status": 0
+    },
+    {
+      "stage": "west-bays",
+      "seconds": 25.504,
+      "peak_KiB": 359308,
+      "bytes_added": 3341,
+      "status": 0
+    },
+    {
+      "stage": "west-plot",
+      "seconds": 2.631,
+      "peak_KiB": 49264,
+      "bytes_added": 125096,
+      "status": 0
+    },
+    {
+      "stage": "roofs",
+      "seconds": 30.373,
+      "peak_KiB": 509836,
+      "bytes_added": 940,
+      "status": 0
+    },
+    {
+      "stage": "quad-check",
+      "seconds": 25.558,
+      "peak_KiB": 404688,
+      "bytes_added": 3784,
+      "status": 0
+    },
+    {
+      "stage": "east-check",
+      "seconds": 33.082,
+      "peak_KiB": 595056,
+      "bytes_added": 6797,
+      "status": 0
+    },
+    {
+      "stage": "assembly",
+      "seconds": 171.664,
+      "peak_KiB": 2261148,
+      "bytes_added": 27348227,
+      "status": 0
+    },
+    {
+      "stage": "journey",
+      "seconds": 4.32,
+      "peak_KiB": 64180,
+      "bytes_added": 1702365,
+      "status": 0
+    }
+  ],
+  "total_stage_s": 568.471,
+  "largest_stage_peak_KiB": 2261148
+}

@@ -1,5 +1,23 @@
 # 鼓楼 · 校区总装与建筑单体
 
+## 鼓楼校区第三稿
+
+[38 秒连续漫游](../../docs/evidence/campus-03/Gulou.mp4) · [同步路线](../../docs/evidence/campus-03/Gulou.html) · [36 页图册](../../docs/evidence/campus-03/Gulou.pdf) · [19 组三稿同机位对照](../../docs/evidence/campus-03/compare.html) · [交互总图](../../docs/evidence/campus-03/atlas.html) · [尺寸、资料、复建和验收](notes/campus-03.md)
+
+镜头从汉口路门穿过林荫道，升至树梢上方，再沿中央庭院和北大楼石阶进入门厅。路线播放器与 MP4 下载到同一目录即可离线观看。影片使用 Blender 场景和 Embree 逐帧预演，另有 Cycles 室内外静帧。十一栋建筑和地形仍含推定，现场控制点及辛壬楼的长度、进深是优先复核项。
+
+![中央庭院与北大楼门厅的三稿 Cycles 对照](../../docs/evidence/campus-03/versions.jpg)
+
+
+在仓库根目录执行。新建的总装和六库保持同级。已有二稿交付目录时可在末行追加其路径，跳过上一版重建。打开 campus.blend，切换到活动相机查看 1–912 帧。校正窗台后使用 campus-fixed.blend。
+
+```bash
+bash tools/accept.sh
+mkdir -p private/gulou
+job=$(mktemp -d private/gulou/campus03-XXXXXX)
+bash campuses/gulou/campus3/build.sh "$job/delivery"
+```
+
 ## 鼓楼校区第二稿
 
 [渲染图册](../../docs/evidence/campus-02/Gulou.pdf) · [19 组同机位滑动对照](../../docs/evidence/campus-02/compare.html) · [交互总图](../../docs/evidence/campus-02/atlas.html) · [地形与标高](../../docs/evidence/campus-02/terrain.png) · [空间依据、已知差异与重建方法](notes/campus-02.md)

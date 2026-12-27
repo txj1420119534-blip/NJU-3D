@@ -1,0 +1,218 @@
+{
+  "dev_branch": "dev/gulou/campus-03",
+  "base": "8da0bea3f02279703c885f8926424d1253afdf04",
+  "public": {
+    "Gulou.pdf": {
+      "bytes": 13445794,
+      "sha256": "a6e6ffbe751c33e261f0fcb276a6b2f1cd3847a95ed7f26a2723a7441a948610"
+    },
+    "Gulou.mp4": {
+      "bytes": 18038542,
+      "sha256": "bb96bd0ce94f5970bbe044d839884edbc00ba6e446d59d76e767faf1d7d1c570"
+    },
+    "Gulou.html": {
+      "bytes": 708803,
+      "sha256": "b98f2b2dbc4e8ccf3c5c6b74b4cd2b36d33eee09e276243f0fcf21fb70efcd43"
+    },
+    "atlas.html": {
+      "bytes": 221459,
+      "sha256": "013c4a8824b33858d1361b66dbe7e20a196aaa04d0a4e539429770c46630ae57"
+    },
+    "compare.html": {
+      "bytes": 7550580,
+      "sha256": "8faba8d72c8c593f0311a175527b86e96798c7c212d1c5eb6e01e0c76b6025ac"
+    },
+    "matched.json": {
+      "bytes": 22186,
+      "sha256": "d7638c1b7fc630817399f27bfb29feb0b291e8e875c2e8c30e7d141a1ca52288"
+    },
+    "manifest.json": {
+      "bytes": 59688,
+      "sha256": "c7b44371d0939afdad5b637fa024c7917a0761f914ae31b0360bbf9b33b63054"
+    },
+    "master.json": {
+      "bytes": 556,
+      "sha256": "9f368f8e1592318882825eb8233b1d83ec6b4661682e7a3b746eb4f64f69ac3c"
+    },
+    "rebuild.json": {
+      "bytes": 5724,
+      "sha256": "5093679a06a56c6448b9f483f25cc2bd80f85340ac29fbccfd5942abb8ca4074"
+    }
+  },
+  "note": "Concurrent tasks share CPU. travel failed on the FFmpeg command, then travel2 succeeded. repro-proof used a legacy Blender animation API. slot-check passed after reading each Action slot.",
+  "stages": [
+    {
+      "stage": "lib-north",
+      "seconds": 17.678,
+      "peak_KiB": 1311096,
+      "status": 0
+    },
+    {
+      "stage": "lib-hall",
+      "seconds": 18.402,
+      "peak_KiB": 523516,
+      "status": 0
+    },
+    {
+      "stage": "survey",
+      "seconds": 7.846,
+      "peak_KiB": 198528,
+      "status": 0
+    },
+    {
+      "stage": "lib-west",
+      "seconds": 17.888,
+      "peak_KiB": 475652,
+      "status": 0
+    },
+    {
+      "stage": "lib-east",
+      "seconds": 5.957,
+      "peak_KiB": 431444,
+      "status": 0
+    },
+    {
+      "stage": "lib-museum",
+      "seconds": 20.84,
+      "peak_KiB": 457152,
+      "status": 0
+    },
+    {
+      "stage": "lib-quads",
+      "seconds": 17.273,
+      "peak_KiB": 418492,
+      "status": 0
+    },
+    {
+      "stage": "take-east",
+      "seconds": 212.146,
+      "peak_KiB": 1152556,
+      "status": 0
+    },
+    {
+      "stage": "assembly",
+      "seconds": 196.376,
+      "peak_KiB": 2200376,
+      "status": 0
+    },
+    {
+      "stage": "take-hall",
+      "seconds": 334.375,
+      "peak_KiB": 1335672,
+      "status": 0
+    },
+    {
+      "stage": "travel",
+      "seconds": 25.05,
+      "peak_KiB": 984692,
+      "status": 234
+    },
+    {
+      "stage": "take-museum",
+      "seconds": 209.856,
+      "peak_KiB": 1146040,
+      "status": 0
+    },
+    {
+      "stage": "take-quads",
+      "seconds": 750.943,
+      "peak_KiB": 1063496,
+      "status": 0
+    },
+    {
+      "stage": "fit-west",
+      "seconds": 68.906,
+      "peak_KiB": 1140324,
+      "status": 0
+    },
+    {
+      "stage": "rain-test",
+      "seconds": 262.133,
+      "peak_KiB": 4404660,
+      "status": 0
+    },
+    {
+      "stage": "take-north",
+      "seconds": 729.917,
+      "peak_KiB": 3264956,
+      "status": 0
+    },
+    {
+      "stage": "repro-proof",
+      "seconds": 126.583,
+      "peak_KiB": 1754920,
+      "status": 1
+    },
+    {
+      "stage": "slot-check",
+      "seconds": 172.341,
+      "peak_KiB": 2004732,
+      "status": 0
+    },
+    {
+      "stage": "editing-master",
+      "seconds": 69.111,
+      "peak_KiB": 2211876,
+      "status": 0
+    },
+    {
+      "stage": "take-west",
+      "seconds": 425.465,
+      "peak_KiB": 1451128,
+      "status": 0
+    },
+    {
+      "stage": "rain",
+      "seconds": 509.839,
+      "peak_KiB": 5041932,
+      "status": 0
+    },
+    {
+      "stage": "tower",
+      "seconds": 274.061,
+      "peak_KiB": 5112772,
+      "status": 0
+    },
+    {
+      "stage": "west-walk",
+      "seconds": 57.135,
+      "peak_KiB": 1107924,
+      "status": 0
+    },
+    {
+      "stage": "take-campus",
+      "seconds": 1566.895,
+      "peak_KiB": 5953428,
+      "status": 0
+    },
+    {
+      "stage": "travel2",
+      "seconds": 1631.321,
+      "peak_KiB": 985580,
+      "status": 0
+    },
+    {
+      "stage": "screen",
+      "seconds": 31.624,
+      "peak_KiB": 115200,
+      "status": 0
+    },
+    {
+      "stage": "final-verify",
+      "seconds": 10.067,
+      "peak_KiB": 1677584,
+      "status": 0
+    },
+    {
+      "stage": "master-verify",
+      "seconds": 6.58,
+      "peak_KiB": 1516180,
+      "status": 0
+    }
+  ],
+  "offline_package": {
+    "bytes": 574370072,
+    "sha256": "3bc5199f7f2d14de97a7459bdb2502af21caa7068d10cb4035e539d5b976a462",
+    "members": 146
+  }
+}
