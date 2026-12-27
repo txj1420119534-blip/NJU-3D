@@ -37,14 +37,14 @@ const path=poses.filter((_,i)=>i%8===0).map(p=>p[0]+','+p[1]);
 for(let name of ['line','under']) id(name).setAttribute('d','M'+path.join(' L'));
 const buttons=places.map(([t,name])=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{movie.currentTime=t;redraw(t)};id('marks').append(b);return b});
 function redraw(t){
-  let i=Math.min(poses.length-1,Math.floor(t*24+.000001));
+  let i=Math.min(poses.length-1,Math.floor(t*24+.0001));
   let [x,y,z,angle,dist,lens]=poses[i];
   id('eye').setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
   id('passed').setAttribute('d','M'+path.slice(0,(i>>3)+1).concat([x+','+y]).join(' L'));
   id('distance').textContent='行程 '+dist.toFixed(1)+' m';
   id('level').textContent='相机 Z '+z.toFixed(2)+' m';
   id('lens').textContent='焦距 '+lens.toFixed(1)+' mm';
-  let k=places.filter(q=>q[0]<=t).length-1;
+  let k=places.filter(q=>Math.round(q[0]*24)<=i).length-1;
   id('segment').textContent=places[k][1];
   buttons.forEach((b,j)=>b.classList.toggle('active',j===k));
 }

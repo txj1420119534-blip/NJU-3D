@@ -1,5 +1,13 @@
 # 鼓楼 · 校区总装与建筑单体
 
+## 鼓楼校区第五稿 · 梧桐深处
+
+[6 分 11 秒步行漫游](../../docs/evidence/campus-05/Gulou.mp4) · [路线播放器](../../docs/evidence/campus-05/Gulou.html) · [五稿对照](../../docs/evidence/campus-05/compare.html) · [38 页图册](../../docs/evidence/campus-05/Gulou.pdf) · [资料、复建与验收](notes/campus-05.md) · [本机 Cycles 渲染](campus5/STUDIO.md)
+
+从汉口路校门穿过林带，沿中央庭院的两段台阶步入北大楼。第五稿补回草坪北端台地，修订十一栋建筑的石作、门窗、墙裙与屋脊，加入树冠风动和间接光。下载同名 HTML 与 MP4 可沿地图跳转 13 个地点。仓库提供全程 432p 预览。独立对照页保留 19 个固定机位，支持在五稿间切换。实景测量和本机高采样终渲尚待完成。
+
+![第五稿校门、草坪和南门与第四稿同机位对照](../../docs/evidence/campus-05/terrace.jpg)
+
 ## 鼓楼校区第四稿 · 秋雨初霁
 
 [38 秒漫游](../../docs/evidence/campus-04/Gulou.mp4) · [同步路线与减速播放](../../docs/evidence/campus-04/Gulou.html) · [31 页图册](../../docs/evidence/campus-04/Gulou.pdf) · [19 组四稿同机位对照](../../docs/evidence/campus-04/compare.html) · [建筑总图](../../docs/evidence/campus-04/atlas.html) · [资料、复建与验收](notes/campus-04.md)

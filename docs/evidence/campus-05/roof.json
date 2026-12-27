@@ -1,0 +1,32 @@
+{
+  "archive_plinth_px": {
+    "photo_approx": 155,
+    "prior": 154.42215979099274,
+    "current": 173.99641692638397
+  },
+  "autumn_scroll_px": {
+    "photo_approx": 135,
+    "prior": 101.71301178415774,
+    "current": 115.9154843873797
+  },
+  "neighbouring_vertices": [
+    {
+      "side": "w",
+      "n": 78,
+      "mean_dx_m": -0.36500000953674316
+    },
+    {
+      "side": "e",
+      "n": 78,
+      "mean_dx_m": 0.36500000953674316
+    }
+  ],
+  "max_change_m": [
+    0.36500000953674316,
+    0.0,
+    0.0
+  ],
+  "unchanged_star_tip_m": 0.0,
+  "tested_vertices": 165552,
+  "shifted_over_1mm": 10554
+}

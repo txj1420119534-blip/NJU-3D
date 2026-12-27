@@ -1,6 +1,20 @@
 # NJU-3D
 
-南京大学四校区的可编辑 Blender 建筑与环境工程。首个样例为鼓楼北大楼与楼前草坪，包含可复建的 Python 源码、四个固定机位和模型验证脚本。建筑按公开图纸与实景近似重建，景观为示意。其余三个校区当前仅整理了建模参考资料。
+南京大学四校区的可编辑 Blender 建筑与环境工程。首个样例为鼓楼北大楼与楼前草坪，包含可复建的 Python 源码、四个固定机位和模型验证脚本。建筑按公开图纸与实景近似重建，景观为示意。鼓楼已完成第五轮摄影预演，仙林已建立杜厦图书馆与藜照湖的尺度模型，浦口与苏州暂为资料阶段。
+
+## 鼓楼校区第五稿 · 梧桐深处
+
+[6 分 11 秒步行漫游](docs/evidence/campus-05/Gulou.mp4) · [路线播放器](docs/evidence/campus-05/Gulou.html) · [五稿对照](docs/evidence/campus-05/compare.html) · [38 页图册](docs/evidence/campus-05/Gulou.pdf) · [资料、复建与验收](campuses/gulou/notes/campus-05.md) · [本机 Cycles 渲染](campuses/gulou/campus5/STUDIO.md)
+
+从汉口路校门穿过林带，沿中央庭院的两段台阶步入北大楼。第五稿补回草坪北端台地，修订十一栋建筑的石作、门窗、墙裙与屋脊，加入树冠风动和间接光。下载同名 HTML 与 MP4 可沿地图跳转 13 个地点。仓库提供全程 432p 预览。独立对照页保留 19 个固定机位，支持在五稿间切换。实景测量和本机高采样终渲尚待完成。
+
+![第五稿校门、草坪和南门与第四稿同机位对照](docs/evidence/campus-05/terrace.jpg)
+
+## 仙林校区 · 杜厦图书馆与藜照湖
+
+[像素配准与 Blender 复建](campuses/xianlin/du_xia_01/README.md) · [米制参考与数据许可](campuses/xianlin/du_xia_01/metric/README.md) · [临湖尺度图](docs/evidence/xianlin-01/study.jpg)
+
+利用校区图、一层平面、楼层标高和 OSM 岸线，先核对入口、内院与临水关系。体块截到五层参考高程。屋顶、南阶和水位尚待校准。
 
 ## 鼓楼校区第四稿 · 秋雨初霁
 

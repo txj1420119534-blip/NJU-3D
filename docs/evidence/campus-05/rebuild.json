@@ -19,7 +19,7 @@
     "shot.json": "c9a57cccefc5dce634dc5f247163ece439ddc3d1e56f8188bf78336dd36a92c2",
     "vegetation.json": "8e2993cffde1f51c9220e02b6cd93a07f03a1d6dff772990791d2b4c97c2301d",
     "wind.json": "02a1ee6c79daab25cff90d1fe024dec64f84e380dc2c8a44c9d3d9b6ff797458",
-    "Gulou.html": "2d811a39746466bc9d7baf87d9226cab79c7046805d2fa926cbfa1494ec2e7ae"
+    "Gulou.html": "ba883a668d96a582cb312571298e103f3aa596bf7dd4de5d33ef40c6800490f0"
   },
   "libraries": {
     "north": {
@@ -152,6 +152,16 @@
       "stage": "local",
       "seconds": 1322.865,
       "peak_rss_KiB": 18075100
+    },
+    {
+      "stage": "screen",
+      "seconds": 837.25,
+      "peak_rss_KiB": 657720
+    },
+    {
+      "stage": "release",
+      "seconds": 25.06,
+      "peak_rss_KiB": 706812
     }
   ]
 }

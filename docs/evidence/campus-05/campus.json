@@ -1,0 +1,72 @@
+{
+  "edition": "05",
+  "linked": {
+    "xin": {
+      "meshes": 6,
+      "base_triangles": 184732
+    },
+    "wu": {
+      "meshes": 6,
+      "base_triangles": 123272
+    },
+    "jia": {
+      "meshes": 6,
+      "base_triangles": 121588
+    },
+    "bing": {
+      "meshes": 6,
+      "base_triangles": 123628
+    },
+    "west": {
+      "meshes": 37,
+      "base_triangles": 1363164
+    },
+    "east": {
+      "meshes": 49,
+      "base_triangles": 1058692
+    },
+    "museum": {
+      "meshes": 51,
+      "base_triangles": 1138452
+    },
+    "se": {
+      "meshes": 7,
+      "base_triangles": 316004
+    },
+    "hall": {
+      "meshes": 716,
+      "base_triangles": 1611426
+    },
+    "north": {
+      "meshes": 310,
+      "base_triangles": 3242588
+    },
+    "sw": {
+      "meshes": 7,
+      "base_triangles": 316004
+    }
+  },
+  "relative_libraries": [
+    "//east.blend",
+    "//hall.blend",
+    "//museum.blend",
+    "//north.blend",
+    "//quads.blend",
+    "//west.blend"
+  ],
+  "packed": [
+    "concrete_pavement_diff_2k.jpg",
+    "concrete_pavement_nor_gl_2k.jpg",
+    "concrete_pavement_rough_2k.jpg",
+    "concrete_wall_006_diff_2k.jpg",
+    "concrete_wall_006_nor_gl_2k.jpg",
+    "concrete_wall_006_rough_2k.jpg",
+    "kloppenheim_06_puresky_2k.hdr"
+  ],
+  "frames": 8905,
+  "checked_keys": 62335,
+  "frames_per_second": 24,
+  "lights": 10,
+  "blender": "4.5.16 LTS",
+  "source": "© OpenStreetMap contributors • https://www.openstreetmap.org/copyright • ODbL 1.0"
+}

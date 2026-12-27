@@ -1,0 +1,69 @@
+{
+  "blender_only": {
+    "filename": "Gulou-05-Studio.zip",
+    "entries": 30,
+    "sha256": "6f6a397f0482b39a24930993b289c3a0ff9f7d78f577cdef1c4829d2d51d858a",
+    "bytes": 546899940
+  },
+  "full": {
+    "filename": "NJU-Gulou-05.zip",
+    "bytes": 2238889051,
+    "entries": 136,
+    "sha256": "91d0af1f099a6b36105777587745673acfd9a52a1ff4f2e86af1073a95530aad"
+  },
+  "xianlin": {
+    "filename": "Xianlin-DuXia-01.zip",
+    "sha256": "2c6ae9544ec73d3fd892dc67cbf3f5ab41be728f28a43ae754207c3009b614f7",
+    "bytes": 2554355,
+    "entries": 19
+  },
+  "embedded_player": {
+    "sha256": "fbac1499354f8d079ed851e3fe749f5540c88480344d7d7a231c348638cd5410",
+    "bytes": 59336119
+  },
+  "private_data_included": false,
+  "stage_metrics": [
+    {
+      "stage": "studio-open",
+      "seconds": 55.048,
+      "peak_KiB": 2314784,
+      "status": 0
+    },
+    {
+      "stage": "master",
+      "seconds": 8976.338,
+      "peak_KiB": 1372692,
+      "status": 1
+    },
+    {
+      "stage": "master2",
+      "seconds": 151.493,
+      "peak_KiB": 77108,
+      "status": 0
+    },
+    {
+      "stage": "screen",
+      "seconds": 837.25,
+      "peak_KiB": 657720,
+      "status": 0
+    },
+    {
+      "stage": "revision",
+      "seconds": 20.46,
+      "peak_KiB": 706576,
+      "status": 0
+    },
+    {
+      "stage": "pack",
+      "seconds": 20.596,
+      "peak_KiB": 11944,
+      "status": 0
+    },
+    {
+      "stage": "reopen",
+      "seconds": 13.177,
+      "peak_KiB": 2327360,
+      "status": 0
+    }
+  ]
+}

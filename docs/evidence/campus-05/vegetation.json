@@ -1,0 +1,362 @@
+{
+  "path_sha256": "1193e1df3c0a614cceee2cf4b3f9fc263ff48916244802945cfc2139f7457461",
+  "frames": 8905,
+  "tested_objects": 2646,
+  "latest_objects": 980,
+  "meshes": {
+    "gulou_veg_grove5_fallen": {
+      "users": 1,
+      "triangles": 25578,
+      "min_m2": 2.9308232114999555e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_hedge_azalea": {
+      "users": 72,
+      "triangles": 2940,
+      "min_m2": 1.1458539120212663e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_hedge_glossy": {
+      "users": 151,
+      "triangles": 2940,
+      "min_m2": 1.1458535482233856e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_hedge_maple": {
+      "users": 57,
+      "triangles": 5100,
+      "min_m2": 1.1458500011940487e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_hedge_yew": {
+      "users": 6,
+      "triangles": 4260,
+      "min_m2": 1.1458515473350417e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_mondo": {
+      "users": 238,
+      "triangles": 855,
+      "min_m2": 0.0003477735153865069,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_00_garden_0": {
+      "users": 20,
+      "triangles": 6460,
+      "min_m2": 0.00021472408843692392,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_00_garden_1": {
+      "users": 13,
+      "triangles": 6460,
+      "min_m2": 0.00021455234673339874,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_01_garden_0": {
+      "users": 16,
+      "triangles": 6460,
+      "min_m2": 0.0002145056932931766,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_01_garden_1": {
+      "users": 12,
+      "triangles": 6460,
+      "min_m2": 0.0002134914684575051,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_02_garden_0": {
+      "users": 13,
+      "triangles": 6460,
+      "min_m2": 0.00020854585454799235,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_02_garden_1": {
+      "users": 12,
+      "triangles": 6460,
+      "min_m2": 0.00021004611335229129,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_03_garden_0": {
+      "users": 11,
+      "triangles": 6460,
+      "min_m2": 0.000205102376639843,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_03_garden_1": {
+      "users": 14,
+      "triangles": 6460,
+      "min_m2": 0.0002131695655407384,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_04_garden_0": {
+      "users": 9,
+      "triangles": 6460,
+      "min_m2": 0.00020685428171418607,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_04_garden_1": {
+      "users": 15,
+      "triangles": 6460,
+      "min_m2": 0.00020785661763511598,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_05_garden_0": {
+      "users": 15,
+      "triangles": 6460,
+      "min_m2": 0.00021291863231454045,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_05_garden_1": {
+      "users": 14,
+      "triangles": 6460,
+      "min_m2": 0.0002153939858544618,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_camphor_avenue_0": {
+      "users": 4,
+      "triangles": 49688,
+      "min_m2": 1.9737364709726535e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_camphor_avenue_1": {
+      "users": 2,
+      "triangles": 49688,
+      "min_m2": 1.818286909838207e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_camphor_garden_0": {
+      "users": 28,
+      "triangles": 49688,
+      "min_m2": 1.4958814062993042e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_camphor_garden_1": {
+      "users": 25,
+      "triangles": 49688,
+      "min_m2": 1.4057157386559993e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_cedar_avenue_0": {
+      "users": 1,
+      "triangles": 42808,
+      "min_m2": 1.6287714970530942e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_cedar_avenue_1": {
+      "users": 3,
+      "triangles": 42808,
+      "min_m2": 1.564205922477413e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_cedar_garden_0": {
+      "users": 19,
+      "triangles": 42808,
+      "min_m2": 1.3253686120151542e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_cedar_garden_1": {
+      "users": 27,
+      "triangles": 42808,
+      "min_m2": 1.3243498869996984e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_ginkgo_avenue_0": {
+      "users": 2,
+      "triangles": 71288,
+      "min_m2": 1.930780490511097e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_ginkgo_avenue_1": {
+      "users": 5,
+      "triangles": 71288,
+      "min_m2": 1.753780998114962e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_ginkgo_garden_0": {
+      "users": 21,
+      "triangles": 71288,
+      "min_m2": 1.4609510799346026e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_ginkgo_garden_1": {
+      "users": 17,
+      "triangles": 71288,
+      "min_m2": 1.4840434232610278e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_maple_avenue_0": {
+      "users": 6,
+      "triangles": 92888,
+      "min_m2": 1.8165799701819196e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_maple_avenue_1": {
+      "users": 2,
+      "triangles": 92888,
+      "min_m2": 1.8486201952327974e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_maple_garden_0": {
+      "users": 21,
+      "triangles": 92888,
+      "min_m2": 1.4890341844875365e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_maple_garden_1": {
+      "users": 19,
+      "triangles": 92888,
+      "min_m2": 1.4660620763606858e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_plane_avenue_0": {
+      "users": 2,
+      "triangles": 92888,
+      "min_m2": 1.9927218090742826e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_plane_avenue_1": {
+      "users": 2,
+      "triangles": 92888,
+      "min_m2": 1.85022199730156e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_plane_garden_0": {
+      "users": 25,
+      "triangles": 92888,
+      "min_m2": 1.4284416465670802e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_plane_garden_1": {
+      "users": 21,
+      "triangles": 92888,
+      "min_m2": 1.4045676834939513e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_privet_avenue_1": {
+      "users": 5,
+      "triangles": 49688,
+      "min_m2": 1.8474327589501627e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_privet_garden_0": {
+      "users": 19,
+      "triangles": 49688,
+      "min_m2": 1.4206802006810904e-05,
+      "uv": [
+        "UV0"
+      ]
+    },
+    "gulou_veg_grove5_tree_privet_garden_1": {
+      "users": 15,
+      "triangles": 49688,
+      "min_m2": 1.4332757018564735e-05,
+      "uv": [
+        "UV0"
+      ]
+    }
+  },
+  "wind": {
+    "1": {
+      "tree_shrub_max_m": 0.0,
+      "grass_tip_max_m": 0.014578449539840221
+    },
+    "1380": {
+      "tree_shrub_max_m": 0.07049497216939926,
+      "grass_tip_max_m": 0.009605872444808483
+    },
+    "4561": {
+      "tree_shrub_max_m": 0.07210403680801392,
+      "grass_tip_max_m": 0.009875870309770107
+    },
+    "8905": {
+      "tree_shrub_max_m": 0.06682230532169342,
+      "grass_tip_max_m": 0.009755590930581093
+    }
+  },
+  "clearance": {
+    "static_nearest": {
+      "name": "gulou_veg_tree_1824",
+      "frame": 4816
+    },
+    "static_m": 1.0308125019073486,
+    "wind_lower_m": 0.8876985306104496
+  }
+}

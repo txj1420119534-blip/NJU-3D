@@ -1,0 +1,200 @@
+{
+  "terrace": {
+    "ground": {
+      "vertices": 26731,
+      "triangles": 52601,
+      "fixed_rim_edges": 865,
+      "area_m2": 436159.87,
+      "p95_edge_grade": 0.06593,
+      "max_edge_grade": 1.40924
+    },
+    "planting": {
+      "instances": {
+        "gulou_veg_canopy_014": -0.04652,
+        "gulou_veg_canopy_015": 0.00018,
+        "gulou_veg_canopy_016": 0.01915,
+        "gulou_veg_hedge_018": -1.48266,
+        "gulou_veg_hedge_019": -1.44113,
+        "gulou_veg_hedge_020": -1.3598,
+        "gulou_veg_hedge_021": -1.15984,
+        "gulou_veg_hedge_022": -0.91335,
+        "gulou_veg_hedge_023": -0.65588,
+        "gulou_veg_hedge_024": -0.41655,
+        "gulou_veg_hedge_025": -0.27243,
+        "gulou_veg_hedge_026": -0.10453,
+        "gulou_veg_hedge_027": -0.01385,
+        "gulou_veg_canopy_045": -0.07516,
+        "gulou_veg_canopy_046": 0.00764,
+        "gulou_veg_canopy_047": 0.00188,
+        "gulou_veg_hedge_049": -1.49725,
+        "gulou_veg_hedge_050": -1.45546,
+        "gulou_veg_hedge_051": -1.35524,
+        "gulou_veg_hedge_052": -1.18056,
+        "gulou_veg_hedge_053": -0.93533,
+        "gulou_veg_hedge_054": -0.65501,
+        "gulou_veg_hedge_055": -0.40555,
+        "gulou_veg_hedge_056": -0.20811,
+        "gulou_veg_hedge_057": -0.09023,
+        "gulou_veg_hedge_058": -0.00468,
+        "gulou_veg_tree_0073": -0.39436,
+        "gulou_veg_tree_0807": 0.02322,
+        "gulou_veg_tree_0808": -0.69694,
+        "gulou_veg_tree_0809": -0.00138
+      },
+      "adjusted_vertices": {
+        "gulou_veg_verges_03": 100882,
+        "gulou_veg_grove4_turf": 113611,
+        "gulou_veg_grove4_fallen": 109172,
+        "gulou_lamps_02": 88
+      }
+    },
+    "stairs": {
+      "name": "gulou_terrace_steps_05",
+      "wall": "gulou_terrace_wall_05",
+      "rise_m": 0.177,
+      "run_m": 0.3500000000000001,
+      "u_span": [
+        -3.3,
+        0.5
+      ],
+      "v_span": [
+        -23.8,
+        -21.0
+      ],
+      "risers": 8,
+      "probes": 24,
+      "heights_m": [
+        -1.463,
+        -1.286,
+        -1.109,
+        -0.932,
+        -0.755,
+        -0.578,
+        -0.401,
+        -0.224
+      ]
+    },
+    "quad_n": {
+      "xy": [
+        2.596,
+        -24.118
+      ],
+      "target_m": -2,
+      "previous_m": -0.16095733642578125,
+      "final_m": -1.6747894287109375,
+      "residual_m": 0.3252105712890625
+    },
+    "front_apron_m": [
+      -0.0059967041015625,
+      -0.00600433349609375,
+      -0.0059967041015625
+    ]
+  },
+  "landscape": {
+    "crowns": {
+      "instances": {
+        "garden": 257,
+        "precinct": 164,
+        "avenue": 34
+      },
+      "prototypes": 35,
+      "near_buildings": {
+        "north": 35,
+        "sw": 39,
+        "se": 49,
+        "east": 20,
+        "museum": 24,
+        "wu": 11,
+        "xin": 19,
+        "hall": 18,
+        "west": 14,
+        "jia": 11,
+        "bing": 10
+      },
+      "unique_triangles": 1624824
+    },
+    "understory": {
+      "by_type": {
+        "yew": 6,
+        "glossy": 151,
+        "mondo": 238,
+        "maple": 57,
+        "azalea": 72
+      },
+      "near_buildings": {
+        "north": 44,
+        "sw": 58,
+        "se": 54,
+        "east": 36,
+        "museum": 39,
+        "wu": 17,
+        "xin": 30,
+        "hall": 34,
+        "west": 22,
+        "bing": 19,
+        "jia": 20
+      },
+      "stair": [
+        {
+          "name": "gulou_veg_05_yew_000",
+          "u": -4.359888680348781,
+          "v": -24.739991653092726,
+          "z": -1.7169036865234375,
+          "size": 0.89
+        },
+        {
+          "name": "gulou_veg_05_yew_001",
+          "u": 1.4201049829801509,
+          "v": -24.73996676223993,
+          "z": -1.7169189453125,
+          "size": 0.86
+        },
+        {
+          "name": "gulou_veg_05_yew_002",
+          "u": -5.849887735867215,
+          "v": -24.579998245002418,
+          "z": -1.7038116455078125,
+          "size": 0.98
+        },
+        {
+          "name": "gulou_veg_05_yew_003",
+          "u": 2.88010269334759,
+          "v": -24.57996065034067,
+          "z": -1.703826904296875,
+          "size": 0.97
+        },
+        {
+          "name": "gulou_veg_05_yew_004",
+          "u": -4.26988253477159,
+          "v": -26.18998967586958,
+          "z": -1.824066162109375,
+          "size": 0.74
+        },
+        {
+          "name": "gulou_veg_05_yew_005",
+          "u": 1.5201111175942428,
+          "v": -26.189964741953027,
+          "z": -1.8240814208984375,
+          "size": 0.77
+        }
+      ],
+      "unique_triangles": 16095
+    },
+    "drift": {
+      "leaves": 5234,
+      "by_surface": {
+        "walk": 673,
+        "green": 2790,
+        "rim": 244,
+        "asphalt": 1086,
+        "lawn": 441
+      },
+      "triangles": 25578
+    },
+    "wind": {
+      "grove5_tree_": 1,
+      "grove5_hedge_": 3,
+      "other_new": 0
+    }
+  }
+}
