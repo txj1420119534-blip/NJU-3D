@@ -99,12 +99,17 @@ def select(scene, mood, ev=None):
     # Less air mass lies above a high oblique camera than along a ground ray.
     height_agl = max(0., scene.camera.location.z if scene.camera else 0.)
     scene.world.mist_settings.depth = depth + 4.40*height_agl
+    if 'AirDepth' in scene.node_tree.nodes:
+        scene.node_tree.nodes['AirDepth'].inputs[1].default_value = depth + 4.4*height_agl
     scene.frame_set(scene.frame_current)
 
 
 def compositor(scene):
     scene.use_nodes = True
-    scene.view_layers[0].use_pass_mist = True
+    # Sample the first physical surface, even at a transparent pane. Stochastic
+    # mist averages can mix the bright sky with the interior wall at low spp.
+    scene.view_layers[0].use_pass_mist = False
+    scene.view_layers[0].pass_alpha_threshold = .0
     scene.view_layers[0].use_pass_z = True
     tree = scene.node_tree
     tree.nodes.clear()
@@ -120,9 +125,19 @@ def compositor(scene):
     sky_mask.operation = 'LESS_THAN'
     wire(user.outputs['Depth'], sky_mask.inputs[0])
     sky_mask.inputs[1].default_value = 16000.
-    haze = node('Math', -397, -61)
+    start = node('Math', -548, -270)
+    start.operation = 'SUBTRACT'
+    wire(user.outputs['Depth'], start.inputs[0])
+    start.inputs[1].default_value = 25.
+    scale = node('Math', -335, -241)
+    scale.name = 'AirDepth'
+    scale.operation = 'DIVIDE'
+    wire(start.outputs[0], scale.inputs[0])
+    scale.inputs[1].default_value = 4050.
+    scale.use_clamp = True
+    haze = node('Math', -167, -191)
     haze.operation = 'POWER'
-    wire(user.outputs['Mist'], haze.inputs[0])
+    wire(scale.outputs[0], haze.inputs[0])
     haze.inputs[1].default_value = 1.38
     mul = node('Math', -142, 45)
     mul.operation = 'MULTIPLY'

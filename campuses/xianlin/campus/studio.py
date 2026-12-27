@@ -202,6 +202,8 @@ def build(opt):
                         wind(obj, name)
                 else:
                     group(meta['group']).objects.link(obj)
+                    if name == 'Banner':
+                        flag(obj)
                     summary['direct_triangles'] += meta['triangles']
             if 'points' in meta:
                 with np.load(fn.with_suffix('.points.npz'), allow_pickle=False) as a:
@@ -254,6 +256,28 @@ def build(opt):
     summary['libraries'] = [lib.filepath for lib in bpy.data.libraries]
     out.with_suffix('.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     print({k: v for k, v in summary.items() if k != 'prototypes'})
+
+
+def flag(obj):
+    """Propagate two travelling waves from the fixed hoist across the stars too."""
+    obj.shape_key_add(name='Hoisted')
+    pos = np.empty((len(obj.data.vertices),3), dtype='f')
+    obj.data.vertices.foreach_get('co', pos.ravel())
+    azimuth = math.radians(9.88+18.21)
+    left = np.array([-math.sin(azimuth), math.cos(azimuth), 0.])
+    radial = pos @ np.array([left[1],-left[0],0.])
+    u = (radial-radial.min())/np.ptp(radial)
+    v = pos[:,2]-pos[:,2].max()
+    # Quadrature pairs allow the motion to play in Blender without a handler.
+    for wave, (speed, freq, amp, rise) in enumerate(((.178,9.1,.134,1.6),(.31,15.,.063,-2.9))):
+        for trig, envelope, sign in ((np.sin,'cos',1),(np.cos,'sin',-1)):
+            shift = u*amp*trig(u*freq+v*rise)
+            delta = shift[:,None]*left[None,:]
+            delta[:,2] += u*amp*.294*trig(u*freq+v*rise+1.16)
+            key = obj.shape_key_add(name=f'Wave {wave+1} {envelope}')
+            key.data.foreach_set('co', (pos+delta).astype('f').ravel())
+            key.slider_min = -1.
+            key.driver_add('value').driver.expression = f'{sign}*{envelope}(frame*{speed})'
 
 
 def wind(obj, tag):

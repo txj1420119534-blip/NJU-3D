@@ -27,7 +27,11 @@ GEOMETRY = {
     'w187478937': 6.1, 'w187478938': 6.1, 'w448869972': 7.38, 'w448965352': 7.38,
     'w164252643': 6.78, 'w1518652371': 2.66, 'w1518652372': 2.74,
     'w608727924': 5.67, 'w118862433': 8.24, 'w608727892': 7.55,
-    'w164252644': 4.71, 'w164252642': 4.59, 'w164252647': 3.59,
+    # 2021 oblique sections: the eastern bridge has almost twice the
+    # clear width of its western neighbours. Carry widths into the aprons.
+    'w164252644': 11.10, 'w164252642': 5.80, 'w164252647': 5.90,
+    'w164252646': 10.82, 'w448869950': 10.81,
+    'w448870001': 7.50, 'w188116865': 7.90, 'w448869988': 7.76,
     'w187478927': 6.1, 'w187478932': 6.1, 'w187478936': 6.1, 'w672579636': 6.1,
     'w448870055': 5.1, 'w920885703': 5.1,
 }
@@ -46,7 +50,7 @@ def width(site, key):
     if old in GEOMETRY:
         return GEOMETRY[old]
     if hw in ('residential', 'living_street'):
-        return {'中大路': 7.65, '金大路': 7.65, '三江路': 7.4,
+        return {'中大路': 7.92, '金大路': 7.92, '三江路': 7.4,
                 '南雍大道': 6.86, '远东大道': 7.38}.get(title, TYPES[hw])
     if hw in ('primary', 'secondary', 'tertiary') and tag.get('lanes', '').isdigit():
         return float(tag['lanes'])*3.42+.58
@@ -131,8 +135,12 @@ def campus_plan(site):
         road[surface].append(band)
     # The terminal grass island projects south beyond the part classified as
     # leisure=common. Add both carriageways and the apron visible in the aerial.
-    road['avenue'].extend([rect(SOUTH, 0, -23., 52., 75.6),
-                           rect(SOUTH, 0, 12.5, 52., 25.2),
+    road['avenue'].extend([rect(SOUTH, 0, -23., 59.72, 75.6),
+                           rect(SOUTH, 0, 12.5, 59.72, 25.2),
+                           rect(SOUTH, 0, 38., 43.12, 25.1),
+                           # Through junction by the flag. Two diverging mapped
+                           # carriageways leave a false grass island at centre.
+                           rect(LAKE_FOOT, -4.71, -86.3, 37.44, 16.91),
                            rect(WEST, .1, -1., 24., 18.2),
                            rect(WEST, .1, 4.6, 23., 9.12),
                            rect(EAST, 0, -.55, 15.26, 11.54)])
@@ -155,6 +163,9 @@ def campus_plan(site):
         sh.Polygon([(-304.,-1.),(-268.,-45.),(-245.,-57.),(-182.,-73.),(-145.,-68.),
                     (-99.,-47.),(-123.,-12.),(-133.,24.),(-199.,68.),(-268.,39.)]),
         rect(SOUTH, 0., 42., 37.2, 20.1),
+        rect(LAKE_FOOT, -4.32, -73.76, 57.36, 7.86),
+        rect(LAKE_FOOT, -4.93, -89.73, 53.35, 14.21),
+        rect(LAKE_FOOT, -36.83, -36.05, 29.51, 25.91),
         rect(EAST, 2.26, 6.69, 34., 3.25),
         rect(WEST, 0., 6.69, 42., 6.3)])
     paved += [zone.buffer(.85) for _, zone in lobbies(site)]
@@ -171,8 +182,8 @@ def campus_plan(site):
                  or site.tags[k].get('landuse') == 'forest']
     data['wood_scope'] = unite(extwoods)
     # Hand-aligned rectangular and curved planting strips flanking the forecourt.
-    arrival = unite([round_rect(LAKE_FOOT, u, -46.29, 11.24, 3.12, .94)
-                     for u in [-50., -35., -18.62, 16.9, 44.]])
+    arrival = unite([round_rect(LAKE_FOOT, u, -50.25, length, 1.91, .29)
+                     for u,length in [(-49.,15.), (-5.04,53.02),(40.46,18.39)]])
     central_beds = unite([site.geo[k] for k in ('w458031318','w458031319')])
     apron = unite([volumes.buffer(1.92), data['plaza_scope']])
     deck = unite([site.geo[k].buffer(width(site, k)*.5, cap_style='flat')

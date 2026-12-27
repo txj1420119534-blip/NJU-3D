@@ -13,6 +13,7 @@ from cache import MANIFEST
 PALETTE = {
     # Architectural coatings and joinery, display-encoded swatches.
     'gilt': 'f4b849', 'satin': 'f0daa4', 'inlay': 'e4dcc5', 'brass': 'b99050', 'brass_old': '997141',
+    'bronze': '685d43', 'verdigris': '5e6850',
     'gate_wall': '918f8a', 'granite': '989894', 'reveal': '5e5b59', 'joint': '4e5051',
     'stone': 'b9b3a8', 'lip': 'b2afa9', 'ivory': 'd6d2c6', 'slate': '57585b',
     'concrete': 'afa799', 'cement': '88847e', 'flint': '6b6b67', 'charcoal': '343837',
@@ -28,7 +29,8 @@ PALETTE = {
     # Ground, urban furniture and running surfaces.
     'asphalt': '494a4b', 'avenue': '454646', 'path': 'b2aca1', 'treads': 'b1aca1',
     'paving': 'b6ada2', 'paving_dark': '868480', 'paving_light': 'c9bfb3', 'border': 'afaaa1',
-    'plaza': 'b5b0a5', 'stone_path': '9f8c79', 'cobbles': '938572', 'gravel': '706956',
+    'plaza': 'b5b0a5', 'stone_path': '9f8c79', 'cobbles': '938572', 'gravel': '706956', 'pebble': '7e765b',
+    'teak': '94704a', 'teak_cool': '866f5e', 'teak_old': '706454', 'rock_moss': '6c6b54',
     'court': '477661', 'court_dark': '436357', 'court_blue': '547e8d', 'court_red': 'ae604f',
     'track': '9e4a3d', 'track_dark': '8c473b', 'turf': '54704a', 'turf_alt': '4e6843',
     'chalk': 'e7e4d6', 'yellow': 'd4ab51', 'sand': 'c6ad8c', 'mesh': '2e5d52',
@@ -46,6 +48,15 @@ PALETTE = {
 
 # File roles, approximate reflectance correction and normal amplitude.
 TILES = {
+    'teak': ('oak_veneer_02', (.54, .41, .32), .29),
+    'teak_cool': ('rough_wood', (.62, .72, .79), .34),
+    'teak_old': ('rough_wood', (.43, .52, .61), .51),
+    'rock_moss': ('rock_pitted_mossy', (.87, .84, .67), .71),
+    'rock': ('rock_08', (.95, .91, .83), .39),
+    'rock_brown': ('rock_08', (.86, .64, .39), .57),
+    'rock_cool': ('rock_08', (.71, .74, .86), .61),
+    'pebble': ('river_small_rocks', (.86, .90, .77), .48),
+    'gravel': ('gravel_ground_01', (.82, .78, .71), .58),
     'asphalt': ('clean_asphalt', (1.11, 1.13, 1.15), .42),
     'avenue': ('clean_asphalt', (.99, 1.01, 1.025), .26),
     'path': ('rectangular_paving', (1.13, 1.36, 1.50), .65),
@@ -279,6 +290,13 @@ class Surfaces:
             else:
                 values['Transmission Weight'].default_value = dict(ice=.2, glass_green=.27, glass_soft=.18).get(tag, .13)
                 bump(noise(.21, 2.), .115, .021)
+        elif tag in ('bronze','verdigris'):
+            metal = .816 if tag == 'bronze' else .553
+            rough = .405
+            patina = noise(5.4,4.,-823,130)
+            finish = tint(finish,(.031,.082,.066,1.),-362,224,'MIX',patina)
+            finish = variation(finish,noise(97.,4.6,-928,-107),.36,105,233)
+            bump(noise(144.,3.,-955,-467),.27,.0017)
         elif tag in HARD:
             gold = tag in ('gilt', 'satin', 'brass', 'brass_old')
             metal = .89 if gold else .55
