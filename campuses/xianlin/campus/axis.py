@@ -292,19 +292,23 @@ def axis(site,dst,layers):
                 m.horizontal('soil',sh.Point(u,v).buffer(1.113,quad_segs=12),surface,step=.51)
         u,v = xy(SOUTH,s*16.51,51.73)
         m.instance('mall_lamp',u,v,site.point(u,v))
-    # Four additional canopy gutters read from the matching aerial. Banner
-    # fields remain detachable, without imprinting a particular year's slogan.
-    for s in [-1,1]:
-        for y in [50.,129.,149.,265.]:
-            for x in (28.7,36.4):
-                u,v = xy(SOUTH,x*s,y)
-                if sh.contains_xy(layers['main'],u,v):
-                    continue
-                for i in range(3):
-                    u,v = xy(SOUTH,x*s,y+i*.923)
-                    h = site.point(u,v)
-                    m.tube('concrete',(u,v,h-.09),(u,v,h+.496),.214,.195,n=10)
-                    m.sphere('granite',(u,v,h+.447),(.21,.21,.13),n=10,m=5)
+    # Three stone bollards per position. Keep the west row outside the
+    # drift of the red-brick path. Leave room for the parking bays, tree
+    # collars and existing lights. All coordinates use the entrance frame.
+    guards = [
+        (-28.9,50.5), (-37.,49.), (-28.7,129.), (-37.4,129.),
+        (-28.7,149.), (-37.4,149.), (-28.7,265.), (-36.4,265.),
+        (28.7,50.), (36.4,49.), (28.7,130.5), (36.4,129.),
+        (28.7,150.), (36.4,149.), (28.7,265.), (36.4,265.)
+    ]
+    for x,y in guards:
+        for i in range(3):
+            u,v = xy(SOUTH,x,y+i*.923)
+            if sh.contains_xy(layers['main'],u,v):
+                raise ValueError('Stone post in lane')
+            h = site.point(u,v)
+            m.tube('concrete',(u,v,h-.09),(u,v,h+.496),.214,.195,n=10)
+            m.sphere('granite',(u,v,h+.447),(.21,.21,.13),n=10,m=5)
     terrace.save(dst,'Median_LED','AxisGardens',note='Display dark · content and season vary')
     m.save(dst,'Median_Strokes','AxisGardens')
 
