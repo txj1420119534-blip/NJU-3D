@@ -49,7 +49,7 @@ struct Daylight {
         sun=spherical(frame.bearing,frame.elevation);
         solar=mix(mix(V{1.58f,1.47f,1.30f},V{1.58f,1.23f,.823f},a),V{.651f,.332f,.165f},b);
         dome=mix(mix(V{.348f,.402f,.502f},V{.336f,.366f,.416f},a),V{.168f,.181f,.25f},b);
-        air=mix(mix(V{.672f,.773f,.847f},V{.692f,.664f,.576f},a),V{.484f,.431f,.436f},b);
+        air=mix(mix(V{.61f,.738f,.809f},V{.641f,.607f,.537f},a),V{.484f,.431f,.436f},b);
         gain=mix(mix(.921f,.837f,a),.254f,b);
         twilight=sat(frame.day-2.f);
         air=mix(air,V{.096f,.151f,.27f},twilight);
@@ -205,11 +205,11 @@ struct Global {
         if(inner){
             float indoors=smooth((density-.65f)*3.22f);
             float deck=fract((p.z+.18f)/4.5f);
-            float bounce=.081f+.032f*deck+.018f*max(0.f,n.z);
+            float bounce=.062f+.027f*deck+.019f*max(0.f,n.z);
             V fill=V{1.f,.94f,.851f}*(indoors*bounce*(.72f+day.sunset*.33f));
-            float local=1.f-.264f*indoors;
+            float local=1.f-.328f*indoors;
             V irradiance=lamps.sample(p,n,day.sunset*day.sunset*.81f);
-            return mix(fallback,colour,.917f)*local+fill+irradiance*1.314f;
+            return mix(fallback,colour,.917f)*local+fill+irradiance*1.172f;
         }
         return mix(fallback,colour,.718f);
     }

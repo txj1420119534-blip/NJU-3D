@@ -13,7 +13,7 @@ int main(int argc,char **argv){
         for(size_t k=0;k<reel.views.size();++k){
             const auto&f=reel.views[k];
             if(!reel.ids.empty())stage.move(reel.ids,&reel.poses[reel.ids.size()*k],f.actors());
-            stage.wind=.5f+.274f*sinf(1.36f*f.time)+.116f*sinf(2.07f*f.time+.345f)+.1f*sinf(.476f*f.time);
+            stage.breeze(f.time);
             Ray hit;
             auto distance=[&](V dir,float limit,int& id){
                 if(!stage.trace(hit,f.eye,dir,limit,.00025f))return limit;

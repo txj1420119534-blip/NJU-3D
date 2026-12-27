@@ -150,7 +150,7 @@ struct Result {
         transport.footprint=pixel/f.focal;
         transport.sun.set(f);
         transport.fountain.animate(f.show(),f.time);
-        transport.stage.wind=.5f+.274f*sinf(1.36f*f.time)+.116f*sinf(2.07f*f.time+.345f)+.1f*sin(.476f*f.time);
+        transport.stage.breeze(f.time);
         int workers=omp_get_max_threads();
         #pragma omp parallel for schedule(dynamic,2) num_threads(workers)
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){

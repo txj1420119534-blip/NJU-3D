@@ -212,11 +212,12 @@ struct Transport {
         }
         // Small-radius hemisphere visibility. Alternate with colour samples
         // accumulated by motion reprojection; no screen-space depth blur.
-        if(details&&!leaf&&len<99.f&&(seq&3u)==0u){
+        if(details&&!leaf&&len<146.f&&(sun.lens.indoor()||(seq&1u)==0u)){
             float u=rand01(seq+9184),r=sqrtf(u),phi=tau*rand01(seq+541287);
             V tangent=perpendicular(geometric);
             V ray=geometric*sqrtf(1.f-u)+tangent*(r*cosf(phi))+cross(geometric,tangent)*(r*sinf(phi));
-            if(stage.occluded(p+geometric*.003f,ray,1.61f))ambient*=.776f;
+            if(stage.occluded(p+geometric*.003f,ray,sun.lens.indoor()?1.91f:2.23f))
+                ambient*=sun.lens.indoor()?.706f:.672f;
         }
         V result=alb*(ambient+direct);
         if(mat.emission>0.f){
@@ -239,7 +240,13 @@ struct Transport {
             V extra=shape*strength+direct*highlight(n,d,rough)*(.08f+.66f*metal);
             result=result*(1.f-metal*.395f)+fresnel*extra;
             if(mat.kind==Gold){
-                result=result*V{.902f,.775f,.67f}+alb*V{.237f,.135f,.069f};
+                // Coloured conductor. Keep the changing reflection and
+                // mask sky highlights on the shaded ceiling of a stroke.
+                result=result*V{.955f,.941f,.413f}+alb*V{.116f,.094f,.055f};
+                if(p.y<-414.f&&p.y>-437.f&&p.x>52.f&&p.x<94.f){
+                    float rim=smooth((n.z+.38f)*1.91f);
+                    result=result*mix(V{.62f,.397f,.201f},V{1.071f,1.04f,1.f},rim);
+                }
             }
             return result;
         }

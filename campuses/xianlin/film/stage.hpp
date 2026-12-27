@@ -182,7 +182,7 @@ struct Ray {
     V normal()const{
         auto &h=raw.hit;
         V n{h.Ng_x,h.Ng_y,h.Ng_z};
-        if(slot&0x80000000u){
+        if((slot&0x80000000u)&&proto->motion!=4){
             auto face=proto->tri[h.primID];
             auto &q=proto->normal;
             V a=q[face.a].unpack(),b=q[face.b].unpack(),c=q[face.c].unpack();
@@ -212,7 +212,8 @@ struct Stage {
     vector<Luminaire> lights;
     vector<Mipmap> textures;
     Panorama skies[3];
-    float wind=.5f;
+    float wind=0.f;
+    void breeze(float time){wind=fract(time/5.9f);}
     bool acting=false;
     size_t unique_count=0;
     ~Stage(){
@@ -230,17 +231,48 @@ struct Stage {
         unique_count+=nt;
         m.motion=flags&255;
         RTCGeometry g=rtcNewGeometry(dev,RTC_GEOMETRY_TYPE_TRIANGLE);
-        if(m.motion)rtcSetGeometryTimeStepCount(g,2);
+        // The flag travels downwind from an anchored edge, including the
+        // stars. All keys repeat over a wind interval. Tree motion falls to
+        // zero at the roots, with a second oscillation at branch tips.
+        int samples=m.motion==4?65:(m.motion?5:1);
+        if(m.motion)rtcSetGeometryTimeStepCount(g,samples);
         V* base=(V*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,12,nv);
         in.read(base,nv*12);
         if(m.motion){
-            V* end=(V*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,1,RTC_FORMAT_FLOAT3,12,nv);
-            for(u32 j=0;j<nv;++j){
-                V p=base[j];
-                float h=m.motion==1?sq(sat(p.z/8.f))*.153f:m.motion==3?sq(sat(p.z/1.053f))*.029f:
-                          m.motion==4?.137f:sq(sat(p.z/.88f))*.071f;
-                V d=V{1.f+.28f*sinf(p.z*2.67f+p.y*1.7f),.514f*sinf(2.03f*p.x+p.z),.169f*cosf(p.y*2.23f-3.f*p.x)}*h;
-                end[j]=p+d; base[j]=p-d;
+            float angle=28.09f*pi/180;
+            V along{cosf(angle),sinf(angle),0},left{-along.y,along.x,0};
+            float low=infinity,high=-infinity,top=-infinity;
+            if(m.motion==4)for(u32 j=0;j<nv;++j){
+                float x=dot(base[j],along);
+                low=min(low,x);high=max(high,x);top=max(top,base[j].z);
+            }
+            for(int k=1;k<samples;++k){
+                V* key=(V*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,k,RTC_FORMAT_FLOAT3,12,nv);
+                float phase=tau*(k%(samples-1))/(samples-1);
+                for(u32 j=0;j<nv;++j){
+                    V p=base[j],d{};
+                    if(m.motion==4){
+                        float u=sat((dot(p,along)-low)/max(.0001f,high-low)),v=p.z-top;
+                        for(int mode=0;mode<2;++mode){
+                            float h=u*(mode?.063f:.134f);
+                            float theta=mode?(15.f*u-2.9f*v-.31f):(9.1f*u+1.6f*v-.178f);
+                            float da=theta-(mode?7:4)*phase;
+                            d+=left*(h*(sinf(da)-sinf(theta)));
+                            d.z+=.294f*h*(sinf(da+1.16f)-sinf(theta+1.16f));
+                        }
+                    }else{
+                        float h=m.motion==1?sq(sat(p.z/8.f))*.153f:
+                                m.motion==3?sq(sat(p.z/1.053f))*.029f:sq(sat(p.z/.88f))*.071f;
+                        float seed=1.743f*(nv%17u)+p.z*.251f;
+                        float q=sinf(phase+seed)-sinf(seed);
+                        float s=cosf(phase+.51f*seed)-cosf(.51f*seed);
+                        float flutter=cosf(phase*2.f)-1.f;
+                        d=V{(.71f+.25f*sinf(p.z*2.67f+p.y*1.7f))*q,
+                             .41f*s+.19f*flutter*sinf(2.03f*p.x+p.z),
+                             .119f*q*cosf(p.y*2.23f-3.f*p.x)}*h;
+                    }
+                    key[j]=p+d;
+                }
             }
         }
         m.tri=(Triangle*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,12,nt);

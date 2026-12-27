@@ -74,7 +74,7 @@ struct Spray {
             float v=sat((i/pitch+lower.y)/39.f)*(count-1);
             int j=int(v);
             V led=mix(colour(j),colour(min(j+1,count-1)),fract(v));
-            lanterns[i]=mix(led,V{.617f,.042f,1.f},.527f);
+            lanterns[i]=mix(led,V{.573f,.049f,1.f},.21f);
         }
         for(int i=0;i<count;++i)for(int k=0;k<strands;++k){
             int id=(i*strands+k)*steps;
@@ -83,12 +83,12 @@ struct Spray {
             for(int j=1;j<steps;++j){
                 V p=point(id+j);
                 float d=length(p-prev),frac=float(j)/(steps-1);
-                float r=(.059f+.094f*sq(frac))*(k?.921f:1.f);
+                float r=(.052f+.066f*sq(frac))*(k?.921f:1.f);
                 // Approximate constant flux between emission and the crest.
                 // A pulse moving down the line fragments on descent.
                 int m=max(1,int(ceilf(d/.033f)));
                 float flicker=noise(frac*41.f-7.f*seconds,float(seed%53u));
-                float density=(k?.137f:1.04f)*(.71f+.46f*flicker)*
+                float density=(k?.106f:.957f)*(.71f+.46f*flicker)*
                               (.0127f+d)*sq(.061f/r)/(.034f*m);
                 float torn=mix(1.f,.061f+3.5f*sq(flicker),smooth(1.84f*frac-.44f));
                 for(int v=0;v<m;++v){
@@ -99,7 +99,7 @@ struct Spray {
                     // Entrained mist fans out after the apex.
                     V swirl={.048f+.14f*sinf(.7f*p.z+seconds*1.04f+i*.36f),
                              .14f*sinf(.7f*p.y-seconds*.78f+frac*2.3f),-.141f};
-                    deposit(p+swirl,.224f+.254f*frac,.081f*density);
+                    deposit(p+swirl,.19f+.201f*frac,.0381f*density);
                 }
                 if(frac>.285f){
                     // Off-axis droplets travel with a delayed pressure packet.
@@ -168,8 +168,8 @@ struct Spray {
                 // Broad fall-off and warm reflection from the illuminated
                 // base. Dense droplets show a nearly white specular core.
                 float z=pt.z/pitch;
-                V col=mix(lanterns[iy],V{.889f,.817f,1.f},.163f*sat(sigma*.672f));
-                float glow=.191f+.642f/(.77f+z*.638f);
+                V col=mix(lanterns[iy],V{.889f,.817f,1.f},.49f*sat(sigma*.77f));
+                float glow=.125f+.782f/(.77f+z*.819f);
                 radiance+=col*(at*transmission*glow);
                 transmission*=1.f-at;
             }
