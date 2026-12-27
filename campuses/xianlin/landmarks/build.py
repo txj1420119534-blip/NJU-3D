@@ -18,7 +18,8 @@ import departments
 import conference
 
 
-def build(data, dest, keys, *, detailed=False, gym_survey=False, classroom=False, conference_survey=False):
+def build(data, dest, keys, *, detailed=False, gym_survey=False, classroom=False,
+          conference_survey=False, dorm_survey=False):
     if gym_survey and not detailed:
         raise ValueError("--gym-survey requires --film")
     if classroom:
@@ -31,6 +32,10 @@ def build(data, dest, keys, *, detailed=False, gym_survey=False, classroom=False
             raise ValueError("--conference requires --film")
         sys.path.insert(0, str(HERE.parent / 'east' / 'museum'))
         import xingyun
+    if dorm_survey:
+        if not detailed:
+            raise ValueError("--dorm-survey requires --film")
+        import dorm_north
     if dest.exists():
         raise FileExistsError(dest)
     started = time.monotonic()
@@ -59,6 +64,9 @@ def build(data, dest, keys, *, detailed=False, gym_survey=False, classroom=False
             else:
                 conference.complex_building(g, rows)
             g.emit(key)
+        elif key == 'res26_27' and dorm_survey:
+            dorm_north.build(g, rows)
+            scene['xl_dorm_north'] = 'Survey 01'
         elif key == 'gym':
             sports.gym(g, rows, surveyed=gym_survey)
             if gym_survey:
@@ -132,6 +140,9 @@ if __name__ == '__main__':
     conference_survey = '--conference' in subset
     if conference_survey:
         subset.remove('--conference')
+    dorm_survey = '--dorm-survey' in subset
+    if dorm_survey:
+        subset.remove('--dorm-survey')
     build(json.loads(Path(src).read_text()), Path(name), subset,
-          detailed=detailed, gym_survey=gym_survey, classroom=classroom,
+          detailed=detailed, gym_survey=gym_survey, classroom=classroom, dorm_survey=dorm_survey,
           conference_survey=conference_survey)
