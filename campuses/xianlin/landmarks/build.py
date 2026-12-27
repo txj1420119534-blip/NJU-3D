@@ -18,9 +18,19 @@ import departments
 import conference
 
 
-def build(data, dest, keys, *, detailed=False, gym_survey=False):
+def build(data, dest, keys, *, detailed=False, gym_survey=False, classroom=False, conference_survey=False):
     if gym_survey and not detailed:
         raise ValueError("--gym-survey requires --film")
+    if classroom:
+        if not detailed:
+            raise ValueError("--classroom requires --film")
+        sys.path.insert(0, str(HERE.parent / 'teaching'))
+        import lecture_halls
+    if conference_survey:
+        if not detailed:
+            raise ValueError("--conference requires --film")
+        sys.path.insert(0, str(HERE.parent / 'east' / 'museum'))
+        import xingyun
     if dest.exists():
         raise FileExistsError(dest)
     started = time.monotonic()
@@ -43,7 +53,11 @@ def build(data, dest, keys, *, detailed=False, gym_survey=False):
         rows = [data['buildings'][i] for i in info['ids']]
         g = kit.begin(info)
         if key == 'conference':
-            conference.complex_building(g, rows)
+            if conference_survey:
+                xingyun.build(g, rows)
+                scene['xl_conference'] = 'Survey 01'
+            else:
+                conference.complex_building(g, rows)
             g.emit(key)
         elif key == 'gym':
             sports.gym(g, rows, surveyed=gym_survey)
@@ -75,7 +89,10 @@ def build(data, dest, keys, *, detailed=False, gym_survey=False):
                 elif key.startswith('dining'):
                     residences.dining(g, row, key)
                 elif key.startswith('teach'):
-                    if j == 0:
+                    if classroom:
+                        lecture_halls.build(g, row, j, info)
+                        scene['xl_classroom'] = 'Study 01'
+                    elif j == 0:
                         courts.teach(g, row, j, key == 'teach1')
                     else:
                         courts.local_block(g, row, 'court', j)
@@ -109,4 +126,12 @@ if __name__ == '__main__':
     gym_survey = '--gym-survey' in subset
     if gym_survey:
         subset.remove('--gym-survey')
-    build(json.loads(Path(src).read_text()), Path(name), subset, detailed=detailed, gym_survey=gym_survey)
+    classroom = '--classroom' in subset
+    if classroom:
+        subset.remove('--classroom')
+    conference_survey = '--conference' in subset
+    if conference_survey:
+        subset.remove('--conference')
+    build(json.loads(Path(src).read_text()), Path(name), subset,
+          detailed=detailed, gym_survey=gym_survey, classroom=classroom,
+          conference_survey=conference_survey)
