@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1010" viewBox="0 0 1620 1010">
+<rect width="1620" height="1010" fill="#f6f5ef"/>
+<g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<rect x="56" y="165" width="904" height="640" fill="white"/>
+<rect x="980" y="165" width="584" height="640" fill="white"/>
+<text x="52" y="55" fill="#08716b" text-anchor="start" font-size="21" font-weight="700">NJU  /  仙林校区     02    图像与地图</text>
+<text x="52" y="122" fill="#163741" text-anchor="start" font-size="44" font-weight="700">杜厦图书馆    米制轮廓与西侧入口偏差</text>
+<text x="1564" y="115" fill="#4f666e" text-anchor="end" font-size="22" font-weight="400">OpenStreetMap    /    UTM 50N    /    估测</text>
+<text x="88" y="209" fill="#163741" text-anchor="start" font-size="25" font-weight="700">地图点位与图纸投影</text>
+<text x="936" y="207" fill="#4f666e" text-anchor="end" font-size="19" font-weight="400">向上为投影北</text>
+<path d="M172.2,331.75 188.37,428.37 225.86,439.66 233.11,475.42 198.33,479.64 228.73,665.2 337.91,650.06 362.99,641.81 387.31,622.8 406.01,594.36 417.61,569.03 455.2,560.93 482.26,555.27 510.89,576.29 539.97,587.15 576.83,596.63 629.12,596.3 683.66,588.13 665.02,487.92 656.51,442.57 650.37,409.84 621.09,253.59 515.63,272.26 495.3,312.73 449.78,321.93 452.69,282.97 172.2,331.75Z M479.16,350.11 462.02,400.67 455.03,444.49 452.82,489.38 461.87,524.53 417.53,532.52 404.26,498.06 378.67,478.18 342.42,468.07 269.11,469.98 264.42,444.94 313.07,441.66 359.23,434.84 392.67,422.27 413.45,406.96 432.84,382.06 443.19,356.75 479.16,350.11Z" fill-rule="evenodd" fill="#dfedeb" stroke="#08716b" stroke-width="2.4"/>
+<path d="M662.71,281.01 674.08,351.82 722.79,655.35 660.03,674.47 664.09,704.16 667.6,745.39 908.87,702.07 911.15,643.28 924.91,574.37 926.65,547.36 915.76,524.32 897.76,499.33 876.59,471.04 852.6,429.09 839.72,392.62 832.55,372.41 836.66,326.91 829.44,293.07 815.67,265.73 802.22,250.46 771.59,252.87 712.02,266.68 662.71,281.01Z" fill-rule="evenodd" fill="#d5eaf1" stroke="#538eaa" stroke-width="2.4"/>
+<text x="772" y="420" fill="#315e73" text-anchor="middle" font-size="20" font-weight="700">藜照湖</text>
+<text x="323" y="591" fill="#08716b" text-anchor="middle" font-size="23" font-weight="700">杜厦图书馆</text>
+<text x="349" y="349" fill="#08716b" text-anchor="middle" font-size="21" font-weight="700">北侧两端约 131 m</text>
+<text x="109" y="460" fill="#4f666e" text-anchor="middle" font-size="17" font-weight="400">西侧</text>
+<circle cx="172.2" cy="331.75" r="7" stroke="#163741" fill="white" stroke-width="2"/>
+<path d="M172.2,331.75L171.76,331.28" stroke="#c15a23" stroke-width="1.6"/>
+<circle cx="171.76" cy="331.28" r="4" stroke="#c15a23" fill="#c15a23" stroke-width="0"/>
+<rect x="167.87" y="329.65" width="6" height="6" fill="#08716b"/>
+<text x="137.2" y="324.75" fill="#163741" text-anchor="start" font-size="20" font-weight="700">P1</text>
+<circle cx="621.09" cy="253.59" r="7" stroke="#163741" fill="white" stroke-width="2"/>
+<path d="M621.09,253.59L621.02,253.97" stroke="#c15a23" stroke-width="1.6"/>
+<circle cx="621.02" cy="253.97" r="4" stroke="#c15a23" fill="#c15a23" stroke-width="0"/>
+<rect x="618.98" y="250.91" width="6" height="6" fill="#08716b"/>
+<text x="590.09" y="240.59" fill="#163741" text-anchor="start" font-size="20" font-weight="700">P2</text>
+<circle cx="228.73" cy="665.2" r="7" stroke="#163741" fill="white" stroke-width="2"/>
+<path d="M228.73,665.2L229.24,665.3" stroke="#c15a23" stroke-width="1.6"/>
+<circle cx="229.24" cy="665.3" r="4" stroke="#c15a23" fill="#c15a23" stroke-width="0"/>
+<rect x="226.17" y="660.98" width="6" height="6" fill="#08716b"/>
+<text x="190.73" y="673.2" fill="#163741" text-anchor="start" font-size="20" font-weight="700">P3</text>
+<circle cx="683.66" cy="588.13" r="7" stroke="#163741" fill="white" stroke-width="2"/>
+<path d="M683.66,588.13L678.5,587.99" stroke="#c15a23" stroke-width="1.6"/>
+<circle cx="678.5" cy="587.99" r="4" stroke="#c15a23" fill="#c15a23" stroke-width="0"/>
+<rect x="677.28" y="582.24" width="6" height="6" fill="#08716b"/>
+<text x="654.66" y="618.13" fill="#163741" text-anchor="start" font-size="20" font-weight="700">P4</text>
+<circle cx="188.37" cy="428.37" r="7" stroke="#163741" fill="white" stroke-width="2"/>
+<path d="M188.37,428.37L190.13,438.01" stroke="#c15a23" stroke-width="1.6"/>
+<circle cx="190.13" cy="438.01" r="4" stroke="#c15a23" fill="#c15a23" stroke-width="0"/>
+<rect x="183.27" y="421.49" width="6" height="6" fill="#08716b"/>
+<text x="146.37" y="423.37" fill="#163741" text-anchor="start" font-size="20" font-weight="700">P5</text>
+<circle cx="198.33" cy="479.64" r="7" stroke="#163741" fill="white" stroke-width="2"/>
+<path d="M198.33,479.64L200.09,495.9" stroke="#c15a23" stroke-width="1.6"/>
+<circle cx="200.09" cy="495.9" r="4" stroke="#c15a23" fill="#c15a23" stroke-width="0"/>
+<rect x="195.43" y="479.3" width="6" height="6" fill="#08716b"/>
+<text x="155.33" y="491.64" fill="#163741" text-anchor="start" font-size="20" font-weight="700">P6</text>
+<path d="M455.2,552.93l8,8 -8,8 -8,-8Z" fill="#163741" stroke="white" stroke-width="1.6"/>
+<path d="M656.51,434.57l8,8 -8,8 -8,-8Z" fill="#163741" stroke="white" stroke-width="1.6"/>
+<text x="475" y="624" fill="#4f666e" text-anchor="middle" font-size="17" font-weight="400">南侧入口点</text>
+<text x="575" y="451" fill="#4f666e" text-anchor="middle" font-size="17" font-weight="400">临湖入口点</text>
+<path d="M683.66,588.13L711.29,583.69" stroke="#c15a23" stroke-width="3"/>
+<path d="M697.4749999999999,585.9100000000001L736,563" stroke="#c15a23" stroke-width="1"/>
+<text x="751" y="561" fill="#c15a23" text-anchor="start" font-size="16" font-weight="700">最短</text>
+<text x="751" y="585" fill="#c15a23" text-anchor="start" font-size="19" font-weight="700">8.04 m</text>
+<path d="M113,720L287.0,720" stroke="#163741" stroke-width="3"/>
+<path d="M113.0,714L113.0,726" stroke="#163741" stroke-width="2"/>
+<path d="M200.0,714L200.0,726" stroke="#163741" stroke-width="2"/>
+<path d="M287.0,714L287.0,726" stroke="#163741" stroke-width="2"/>
+<text x="198" y="708" fill="#4f666e" text-anchor="middle" font-size="18" font-weight="400">50 m</text>
+<circle cx="104" cy="769" r="7" stroke="#163741" fill="white" stroke-width="2"/>
+<text x="123" y="776" fill="#163741" text-anchor="start" font-size="17" font-weight="400">OSM 原点位</text>
+<circle cx="293" cy="769" r="5" stroke="#c15a23" fill="#c15a23" stroke-width="0"/>
+<text x="310" y="776" fill="#163741" text-anchor="start" font-size="17" font-weight="400">一层图投影</text>
+<rect x="467" y="766" width="6" height="6" fill="#08716b"/>
+<text x="488" y="776" fill="#163741" text-anchor="start" font-size="17" font-weight="400">校园图投影</text>
+<text x="1011" y="209" fill="#163741" text-anchor="start" font-size="24" font-weight="700">到 OSM 节点的距离</text>
+<text x="1533" y="209" fill="#4f666e" text-anchor="end" font-size="19" font-weight="400">单位 m</text>
+<text x="1012" y="263" fill="#4f666e" text-anchor="start" font-size="19" font-weight="700">点号</text>
+<text x="1137" y="263" fill="#4f666e" text-anchor="start" font-size="19" font-weight="700">类别</text>
+<text x="1345" y="263" fill="#c15a23" text-anchor="end" font-size="19" font-weight="700">一层图</text>
+<text x="1514" y="263" fill="#08716b" text-anchor="end" font-size="19" font-weight="700">校园图</text>
+<text x="1012" y="308" fill="#163741" text-anchor="start" font-size="21" font-weight="700">P1</text>
+<text x="1137" y="308" fill="#4f666e" text-anchor="start" font-size="19" font-weight="400">控制</text>
+<text x="1345" y="308" fill="#163741" text-anchor="end" font-size="21" font-weight="400">0.18</text>
+<text x="1514" y="308" fill="#163741" text-anchor="end" font-size="21" font-weight="400">0.46</text>
+<text x="1012" y="353" fill="#163741" text-anchor="start" font-size="21" font-weight="700">P2</text>
+<text x="1137" y="353" fill="#4f666e" text-anchor="start" font-size="19" font-weight="400">控制</text>
+<text x="1345" y="353" fill="#163741" text-anchor="end" font-size="21" font-weight="400">0.11</text>
+<text x="1514" y="353" fill="#163741" text-anchor="end" font-size="21" font-weight="400">0.27</text>
+<text x="1012" y="398" fill="#163741" text-anchor="start" font-size="21" font-weight="700">P3</text>
+<text x="1137" y="398" fill="#4f666e" text-anchor="start" font-size="19" font-weight="400">控制</text>
+<text x="1345" y="398" fill="#163741" text-anchor="end" font-size="21" font-weight="400">0.15</text>
+<text x="1514" y="398" fill="#163741" text-anchor="end" font-size="21" font-weight="400">0.37</text>
+<path d="M1012,413L1533,413" stroke="#aabebd" stroke-width="1"/>
+<text x="1012" y="443" fill="#163741" text-anchor="start" font-size="21" font-weight="700">P4</text>
+<text x="1137" y="443" fill="#4f666e" text-anchor="start" font-size="19" font-weight="400">保留</text>
+<text x="1345" y="443" fill="#163741" text-anchor="end" font-size="21" font-weight="700">1.48</text>
+<text x="1514" y="443" fill="#163741" text-anchor="end" font-size="21" font-weight="700">1.28</text>
+<text x="1012" y="488" fill="#163741" text-anchor="start" font-size="21" font-weight="700">P5</text>
+<text x="1137" y="488" fill="#4f666e" text-anchor="start" font-size="19" font-weight="400">保留</text>
+<text x="1345" y="488" fill="#163741" text-anchor="end" font-size="21" font-weight="700">2.82</text>
+<text x="1514" y="488" fill="#163741" text-anchor="end" font-size="21" font-weight="700">1.27</text>
+<text x="1012" y="533" fill="#163741" text-anchor="start" font-size="21" font-weight="700">P6</text>
+<text x="1137" y="533" fill="#4f666e" text-anchor="start" font-size="19" font-weight="400">保留</text>
+<text x="1345" y="533" fill="#163741" text-anchor="end" font-size="21" font-weight="700">4.70</text>
+<text x="1514" y="533" fill="#163741" text-anchor="end" font-size="21" font-weight="700">0.77</text>
+<path d="M1011,555L1532,555" stroke="#aabebd" stroke-width="1"/>
+<text x="1012" y="599" fill="#4f666e" text-anchor="start" font-size="20" font-weight="700">控制点均方根差</text>
+<text x="1345" y="599" fill="#c15a23" text-anchor="end" font-size="24" font-weight="700">0.15</text>
+<text x="1514" y="599" fill="#08716b" text-anchor="end" font-size="24" font-weight="700">0.38</text>
+<text x="1012" y="644" fill="#4f666e" text-anchor="start" font-size="20" font-weight="700">保留点均方根差</text>
+<text x="1345" y="644" fill="#c15a23" text-anchor="end" font-size="24" font-weight="700">3.28</text>
+<text x="1514" y="644" fill="#08716b" text-anchor="end" font-size="24" font-weight="700">1.13</text>
+<text x="1012" y="711" fill="#163741" text-anchor="start" font-size="22" font-weight="700">西侧转角需核查一层与上部投影。</text>
+<text x="1012" y="756" fill="#4f666e" text-anchor="start" font-size="20" font-weight="400">地图入口标记不能确定主入口门槛。</text>
+<text x="55" y="861" fill="#163741" text-anchor="start" font-size="25" font-weight="700">地图外框约 133 × 98 m。临湖间距与图面残差均待现场测量核对。</text>
+<text x="56" y="910" fill="#4f666e" text-anchor="start" font-size="18" font-weight="400">© OpenStreetMap contributors   ·   www.openstreetmap.org/copyright   ·   ODbL 1.0   ·   relation 14737621   /   way 608727939</text>
+<text x="56" y="953" fill="#4f666e" text-anchor="start" font-size="18" font-weight="400">控制点手读来源    南京大学基本建设处《仙林校区平面图》    /    南京大学图书馆《仙林馆》一层平面图</text>
+</g></svg>

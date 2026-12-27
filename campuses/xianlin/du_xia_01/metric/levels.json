@@ -1,0 +1,56 @@
+{
+  "2": {
+    "page": "https://lib.nju.edu.cn/gytsg/gzbj/xlg.htm",
+    "url": "https://lib.nju.edu.cn/__local/A/03/04/A51BE7851446EA7DC06201BFC13_8CEFE4B0_9F991.jpg?e=.jpg",
+    "sha256": "1bd375cfcfdc6f3a932498c4549f0d87591ed014cc73cee3335b71045cdab62e",
+    "arrow_left_px": [
+      [
+        506,
+        620
+      ]
+    ],
+    "note": "二层南入口平台，只有一处清晰标记",
+    "reading": "4.750",
+    "reading_confidence": "较低，五像素高的单一标注，末两位需大图核验"
+  },
+  "3": {
+    "page": "https://lib.nju.edu.cn/gytsg/gzbj/xlg.htm",
+    "url": "https://lib.nju.edu.cn/__local/5/E3/3B/B646021F8FABF2C0433BFE29BAE_88E60CBB_C42EE.jpg?e=.jpg",
+    "sha256": "155296f5573ad1f82d787de857bb6f2f18c5556860d48e0dee2774043e01312a",
+    "arrow_left_px": [
+      [
+        408,
+        571
+      ],
+      [
+        380,
+        137
+      ],
+      [
+        782,
+        553
+      ]
+    ],
+    "note": "三层 B 区最清晰，A、C 区字迹局部相叠",
+    "reading": "9.300",
+    "reading_confidence": "中等，B 区最清晰，另有两处近似读数"
+  },
+  "5": {
+    "page": "https://lib.nju.edu.cn/gytsg/gzbj/xlg.htm",
+    "url": "https://lib.nju.edu.cn/__local/F/53/9E/51EA614AEDCE21A00F2B7C3FBBB_61AC058B_C5E1F.jpg?e=.jpg",
+    "sha256": "48424e2a8b7fbd77d1e17e24a2ef0eed0caf43523298a4552e65b5d2aba23897",
+    "arrow_left_px": [
+      [
+        184,
+        198
+      ],
+      [
+        179,
+        565
+      ]
+    ],
+    "note": "五层 A、B 区相互印证",
+    "reading": "18.300",
+    "reading_confidence": "中等，A 区最清晰，B 区也有近似读数"
+  }
+}
