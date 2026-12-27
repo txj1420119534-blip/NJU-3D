@@ -4,7 +4,7 @@ set -euo pipefail
 mkdir -p "$1"
 cache=$(realpath "$1")
 s=$(dirname "$0")
-for name in motion bake sweep;do test ! -e "$cache/$name";done
+for name in motion bake sweep survey;do test ! -e "$cache/$name";done
 include=/usr/include
 if [[ ! -f "$include/embree4/rtcore.h" ]]; then
     dpkg-query -W -f='${Version}' libembree4-4 | grep -Fx '4.3.3+dfsg-1'
@@ -15,6 +15,6 @@ if [[ ! -f "$include/embree4/rtcore.h" ]]; then
     dpkg-deb -x "$cache/headers.deb" "$cache/includes"
     include="$cache/includes/usr/include"
 fi
-for name in motion bake sweep;do
+for name in motion bake sweep survey;do
     g++ -std=c++17 -O3 -march=native -ffast-math -Wall -Wextra -Wno-unused-parameter -fopenmp -I"$include" "$s/$name.cpp" -l:libembree4.so.4 -o "$cache/$name"
 done
