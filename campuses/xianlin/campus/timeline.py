@@ -21,6 +21,8 @@ import actions
 import reel
 import light
 import display
+import alignment
+import hydraulics
 
 
 TITLE='NJU · Xianlin / Journey'
@@ -53,6 +55,26 @@ def switch(ob,mask):
 
 def day_index(f):
     return float(f.get('day',reel.PRESETS[f.get('mood','day')][0]))
+
+
+def lamp_track(ob,frames,spray):
+    """Keep the LED phase with the jets even beyond the still scene's range.
+
+    The original data has keys up to the short still-scene horizon. A
+    journey may reach the lake much later. Give each copy its own colour
+    action, evaluating the same absolute time as the trajectory cache.
+    """
+    visible=np.flatnonzero(spray)
+    if not len(visible):
+        return
+    if not ob.name.startswith('xl_lake_led_'):
+        raise ValueError('Unknown display light '+ob.name)
+    led=int(ob.name.split('.')[0].rsplit('_',1)[1])
+    outlet=list(hydraulics.emitters(alignment.OFFSET))[led]
+    colours=np.array([hydraulics.colour(outlet,frames[i].get('t',i/24.)) for i in visible])
+    ob.data=ob.data.copy()
+    ob.data.animation_data_clear()
+    actions.animate(ob.data,'XL · Water light %02d'%led,visible+1,[('color',colours)])
 
 
 def sun_track(scene,group,frames,idx):
@@ -213,6 +235,8 @@ def install(source,d):
             for ob in item.objects:
                 clone=ob.copy()
                 group.objects.link(clone)
+                if clone.type=='LIGHT':
+                    lamp_track(clone,frames,spray)
                 switch(clone,spray)
             continue
         special=[o for o in item.objects if o.name in ('xl_sun',night) or o.type=='CAMERA']

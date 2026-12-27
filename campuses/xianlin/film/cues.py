@@ -15,7 +15,9 @@ def controls(edit):
         c=edit['cuts'][f['cut']]
         name=c['name']
         t=j/fps
-        local=(j+1-c['start'])/fps
+        # Excerpts may begin halfway along the axis or late in the sunset.
+        # Keep the original environmental transition and score the new edit.
+        local=f.get('source_shot_seconds',(j+1-c['start'])/fps)
         intro=name.startswith('Rail') or name=='Metro'
         water=name in ('Bridge','LotusBank','Afterglow','XianlinNight','du_fins') or name.startswith('XXH_')
         jet=bool(f.get('fountain'))
