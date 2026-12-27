@@ -29,7 +29,10 @@ def run(lib,site,out,width,samples,names):
     sep = tree.nodes.new('ShaderNodeSeparateXYZ')
     col = tree.nodes.new('ShaderNodeValToRGB')
     tree.links.new(tex.outputs['Normal'],sep.inputs[0])
-    tree.links.new(sep.outputs['Z'],col.inputs[0])
+    gradient=tree.nodes.new('ShaderNodeMath')
+    gradient.operation='ABSOLUTE'
+    tree.links.new(sep.outputs['Z'],gradient.inputs[0])
+    tree.links.new(gradient.outputs[0],col.inputs[0])
     for e,t,rgb in zip(col.color_ramp.elements,(.06,.91),((1.,1.15,1.45),(.27,.52,1.12))):
         e.position = t
         e.color = (*rgb,1)
@@ -43,7 +46,22 @@ def run(lib,site,out,width,samples,names):
     s.render.threads_mode='FIXED'
     s.render.threads=1
     s.render.resolution_x=width
+    evening=bpy.data.collections.get('XL_Library_Dusk')
+    sun=bpy.data.objects['xl_dx_sun'].data
+    bg=tree.nodes['Background']
     for key in names:
+        dusk=key=='dusk'
+        if evening:
+            if dusk and evening.name not in s.collection.children:
+                s.collection.children.link(evening)
+            if not dusk and evening.name in s.collection.children:
+                s.collection.children.unlink(evening)
+        for el,rgb in zip(col.color_ramp.elements,
+                          ((1.3,1.18,1.23),(.22,.36,.86)) if dusk else ((1.,1.15,1.45),(.27,.52,1.12))):
+            el.color=(*rgb,1)
+        col.color_ramp.elements[1].position=.48 if dusk else .91
+        sun.energy=.118 if dusk else 3.3
+        bg.inputs[1].default_value=.204 if dusk else .77
         if key.startswith('@'):
             fr=json.loads((lib.parent/'walk.json').read_text())['frames'][int(key[1:])-1]
             from mathutils import Vector
@@ -57,8 +75,8 @@ def run(lib,site,out,width,samples,names):
             if s.camera.type != 'CAMERA':
                 raise ValueError('Expected a camera '+key)
         s.render.resolution_y=round(width*(9/16 if key.startswith('@') else .75 if key in ('south','front','air') else 2/3))
-        interior=key in ('books','counter','return','canyon','aisle','loft','desk','overlook','reading','upper')
-        s.view_settings.exposure=-.34 if interior else -.13
+        interior=key in ('books','counter','return','canyon','aisle','loft','desk','overlook','reading','upper','gates','folios','circulation')
+        s.view_settings.exposure=1.32 if dusk else -.34 if interior else -.13
         s.render.filepath=str(out/(key+'.png'))
         start=time.perf_counter()
         bpy.ops.render.render(write_still=True)

@@ -1,4 +1,4 @@
-"""Three camera estimates. Coordinates below are measurements on photo derivatives.
+"""Three base camera estimates plus an optional shifted dusk view. Coordinates below are measurements on photo derivatives.
 Fit on the roofline and stone massing, reserve door / plaque / stair edges for review.
 """
 from math import cos,sin,radians,tan
@@ -35,34 +35,57 @@ SOURCES = {
 }
 
 
-def fit():
+SOURCES['dusk'] = dict(
+    size=[1500,999],url='http://www.adinju.com/projectpost.php?id=90',
+    guess=[109.,-61.15,1.1,-.90,0.,0.,24.,0.,.11],
+    controls=[(62.8,-18.9,23.95,1061,213),(62.8,10,23.95,1236,348),
+              (62.8,34,23.95,1315,411),(62.8,78.8,23.95,1411,486),
+              (62.8,-18.9,18.3,1061,322),(62.8,-18.9,13.8,1061,407),
+              (62.8,-18.9,9.3,1061,490),(62.8,-18.9,4.8,1061,577),
+              (-69,-18.9,23.95,171,486),(-34.4,-18.9,23.95,278,452),
+              (-18.6,-10.69,16.4,401,515),(8.6,-10.69,16.4,551,489)],
+    check=dict(plaque=(*HOLD,894,349),entry=(-4.75,-10.48,4.8,472,601)))
+
+
+def fit(dense=False):
     import numpy as np
     from scipy.optimize import least_squares
     result = {}
     for key,ref in SOURCES.items():
+        if key=='dusk' and not dense:
+            continue
         width,height = ref['size']
         pts = np.array(ref['controls']+list(ref['check'].values()))
         n = len(ref['controls'])
         def pixels(q):
-            x,y,z,yaw,pitch,roll,lens=q
+            x,y,z,yaw,pitch,roll,lens=q[:7]
+            sx,sy=q[7:] if key=='dusk' else (0.,0.)
             right = np.array([cos(yaw),-sin(yaw),0.])
             forward = np.array([sin(yaw)*cos(pitch),cos(yaw)*cos(pitch),sin(pitch)])
             up = np.cross(right,forward)
             offset = pts[:,:3]-[x,y,z]
             uv=offset@np.stack([right,up]).T/(offset@forward)[:,None]*lens*width/36
-            return uv@np.array([[cos(roll),-sin(roll)],[-sin(roll),-cos(roll)]])+[width/2,height/2]
+            return uv@np.array([[cos(roll),-sin(roll)],[-sin(roll),-cos(roll)]])+[width/2-sx*width,height/2+sy*width]
         def res(q):
+            if key=='dusk':
+                # Constrain local northing to the water side of the present map.
+                # With free translation the foreground contains several metres of land.
+                weights=[0,120.,9.,0,220.,230.,.32,48.,0]
+                errors=pixels(q)-pts[:,3:]
+                return np.r_[errors[:10].ravel(),errors[10:12].ravel()*.68,(q-ref['guess'])*weights]
             h = 0 if key=='air' else 9
             return np.r_[(pixels(q)[:n]-pts[:n,3:]).ravel(),(q[2]-ref['guess'][2])*h,
                          (q[6]-ref['guess'][6])*1.3]
         model = least_squares(res,ref['guess'],loss='soft_l1',f_scale=2.)
         if not model.success:
             raise RuntimeError('Photo fit '+key)
-        x,y,z,yaw,pitch,roll,lens=model.x
+        x,y,z,yaw,pitch,roll,lens=model.x[:7]
         uv=pixels(model.x)
         errors=uv-pts[:,3:]
         result[key]=dict(eye=[x,y,z],aim=[x+100*sin(yaw),y+100*cos(yaw),z+100*tan(pitch)],
                          roll=roll,lens=lens,size=ref['size'],url=ref['url'],
                          predicted=uv.round(4).tolist(),control_rms_px=float(np.sqrt((errors[:n]**2).sum()/n)),
                          reserved_px=dict(zip(ref['check'],errors[n:].round(3).tolist())))
+        if key=='dusk':
+            result[key].update(shift_x=float(model.x[7]),shift_y=float(model.x[8]))
     return result

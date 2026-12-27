@@ -149,11 +149,18 @@ def interfaces(basis):
     for k,v in basis['fit'].items():
         out['cameras'][k]=dict(eye=xyz(*v['eye']),aim=xyz(*v['aim']),sensor=36,
                                roll_rad=v['roll'],lens=v['lens'],size=v['size'])
+        if 'shift_x' in v:
+            out['cameras'][k].update(shift_x=v['shift_x'],shift_y=v['shift_y'])
+    if basis.get('dense'):
+        out['dusk_lights']='XL_Library_Dusk'
+        out["cameras"]["gates"]=dict(eye=xyz(-4.68,-7.98,6.28),aim=xyz(-5.81,-1.19,5.74),lens=26.,sensor=36)
+        out["cameras"]["folios"]=dict(eye=xyz(-40.38,46.9,10.59),aim=xyz(-38.72,51.9,10.45),lens=33.,sensor=36)
+        out["cameras"]["circulation"]=dict(eye=xyz(17.26,11.88,6.34),aim=xyz(23.6,15.10,6.08),lens=34.,sensor=36)
     out['photo_checks']=basis['fit']
     return out
 
 
-def dump(old, target):
+def dump(old, target, dense=False):
     import shapely as sh
     data = json.loads(old.read_text())
     if data['crs']!='EPSG:32650' or data['marks'][0]!=[0.,0.] or data['levels']!=[4.75,9.3,18.3]:
@@ -190,9 +197,15 @@ def dump(old, target):
     print(metrics)
     with target.open('x') as f:
         json.dump(dict(meta={k:data[k] for k in ('attribution','license','crs','source_sha256','temporary_xy_origin')},
-                       metrics=metrics,fit=fit(),court=patch(sh.orient_polygons(court)),furniture=furniture,slabs=[patch(p) for p in plates]),f,indent=1)
+                       metrics=metrics,fit=fit(dense),dense=dense,court=patch(sh.orient_polygons(court)),furniture=furniture,slabs=[patch(p) for p in plates]),f,indent=1)
 
 
 if __name__=='__main__':
     sys.path.insert(0,str(Path(__file__).resolve().parent))
-    dump(*map(Path,sys.argv[1:]))
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('src',type=Path)
+    parser.add_argument('target',type=Path)
+    parser.add_argument('--dense',action='store_true')
+    opts=parser.parse_args()
+    dump(opts.src,opts.target,opts.dense)

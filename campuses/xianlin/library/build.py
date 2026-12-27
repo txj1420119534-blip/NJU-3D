@@ -66,6 +66,8 @@ def cameras(s,basis):
         q = (Vector(b)-cam.location).to_track_quat('-Z','Y').to_matrix()
         cam.rotation_euler = (q@Matrix.Rotation(-v.get('roll_rad',0.),3,'Z')).to_euler()
         data.lens = lens
+        data.shift_x = v.get('shift_x',0.)
+        data.shift_y = v.get('shift_y',0.)
         data.clip_end = 1800
         data.clip_start = .055
         if key=='south':
@@ -207,6 +209,9 @@ def build(path,folder):
     court.build(basis['court'])
     rooms.build(basis['furniture'])
     lamps()
+    if basis.get('dense'):
+        import detailing
+        detailing.build()
     cameras(s,basis)
     s.render.engine = 'CYCLES'
     s.cycles.samples = 16
