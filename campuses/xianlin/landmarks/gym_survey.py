@@ -81,6 +81,13 @@ def vestibule(g, ring):
         for z in (7.114,8.161):
             side.box('darkmetal', w/2, .018, z, w, .108, .064)
         if j == 1:
+            # The blue portal occupies four of the east glass bays. The
+            # opaque frames sit forward of the original glass and header.
+            for k in (2,6):
+                side.box('gym_frame', k*span, -.059, 4.644, .141, .076, 2.455)
+            side.box('gym_frame', 4*span, -.067, 7.031, 4*span+.14, .077, .137)
+            for k in (0,1,6,7,8,9,10,11,12,13,14):
+                side.box('glass_silver', (k+.5)*span, .046, 5.754, span-.076, .006, .114)
             side.box('graphite', 4.*span, .332, 7.116, 4.*span+.16, .816, .195)
             side.box('brushed', 4.*span, .03, 4.645, 4.*span+.14, .082, .048)
         for i in range(1, panes, 4):
@@ -100,6 +107,46 @@ def parapet(f, w):
     f.box('glass_silver', w/2, .101, 4.677, w-.052, .016, .912)
 
 
+def number(face, digit, x, z):
+    """Large numeral with a compact two-character suffix, not three equal ems."""
+    # 门 and 号 are about half the numeral height in 1, 3 and 7. The east
+    # turn of the podium (2) remains inferred. The annex is later relevelled.
+    height = {1:.505, 2:.428, 3:.427, 7:.504}[digit]
+    wide = {1:.272, 2:.305, 3:.364, 7:.334}[digit]
+    half = .247
+    colour = {1:'brushed', 2:'brushed', 3:'gymred', 7:'steel'}[digit]
+    if digit == 3:
+        face.box('white', x, -.051, z-.141, .993, .056, .282)
+        face.box('white', x-.298, -.046, z-.24, .411, .055, .48)
+    ob = face.letters(f'{digit}号门', x, -.099 if digit == 3 else -.043, z,
+                      .36, colour)
+    # Each glyph occupies a separate interval at this one font size. Re-space
+    # signed solids before the common contour cleanup and UV0 pass.
+    cells = [[], [], []]
+    for vertex in ob.data.vertices:
+        cells[0 if vertex.co.x < -.29 else 1 if vertex.co.x < .128 else 2].append(vertex)
+    for glyph, center, width, cap in zip(cells, (-.298, .076, .374),
+                                        (wide, half, half*.92), (height, half, half)):
+        if not glyph:
+            raise ValueError('Review Noto CJK numeral metrics')
+        for i, span, offset in ((0, width, center), (1, cap, 0.)):
+            low, high = min(v.co[i] for v in glyph), max(v.co[i] for v in glyph)
+            for v in glyph:
+                v.co[i] = (v.co[i]-(high+low)/2)*span/(high-low)+offset
+    ob.data.update()
+
+
+def podium_windows(side):
+    # Six framed recesses along the platform face, estimated on
+    # xl-3-03 left. Small glazing and rims stay outside the opaque wall.
+    for x, z in ((-.10,3.12),(2.86,.72),(4.7,1.86),(8.29,1.82),
+                 (9.5,1.25),(11.37,2.39)):
+        for side_sign in (-1, 1):
+            side.box('steel', x+.274*side_sign, -.073, z-.289, .05, .111, .578)
+            side.box('steel', x, -.073, z+.265*side_sign-.024, .496, .111, .048)
+        side.box('glass_sage', x, -.096, z-.234, .488, .026, .47)
+
+
 def stair(f, w, run):
     """Two flights with a clear landing and two intermediate handrail lines."""
     clear, left = 11.46, .43
@@ -111,12 +158,15 @@ def stair(f, w, run):
     for start, span in ((0., left), (left+clear, right)):
         f.box('shadow', start+span/2, run/2, -.39, span, run, 4.98)
         f.box('slate', start+span/2, run/2, 4.59, span, run, .057)
-    outer = f.turn(w, 0, pi/2)
-    outer.letters('1号门', 1.55, -.09, 3.795, .36, 'brushed')
-    for i in range(3):
-        outer.box('steel', 3.3+3.31*i, -.045, 2.86, .421, .093, .57)
-        outer.box('glass_sage', 3.3+3.31*i, -.11, 2.923, .331, .028, .44)
+    outer = f.turn(w-right+.158, 0, pi/2)
+    # The wall signed "1" faces the approach, not the closed seam between
+    # stair and platform. The 2010 and VR views put the numeral about 1.1 m
+    # short of the right edge of the cheek. See registration/gym_views.py.
+    number(f, 1, w-1.091, 3.674)
     parapet(outer, run)
+    parapet(f.turn(w-right+.158, 0), right-.158)
+    for level in (.57,1.26,1.95,2.64,3.33,4.02):
+        f.box('slate', w-.5*right, -.011, level, right-.014, .018, .017)
     center = left+clear/2
     for part in (0,1):
         base = 17.*riser*part
@@ -150,6 +200,7 @@ def podium(g, ring):
     upper = g.side(ring[0], ring[1])
     run = 12.62
     stair(upper.turn(0, -run), distance(*ring[:2]), run)
+    podium_windows(g.side(ring[2], ring[3]))
     for j,(a,b) in enumerate(edges(ring)):
         if j in (0,1,3,4,5,6):
             continue
@@ -160,14 +211,44 @@ def podium(g, ring):
             for start,end in ((0,x-1.67),(x+1.67,w)):
                 side.box('shadow', (start+end)/2, .21, -.39, end-start, .42, 4.751)
             entrance(side, x, 0., 3.34, 4.21, 'slate', False)
-            side.letters('3号门' if j == 7 else '2号门', x, -.086, 3.88,
-                         .316, 'brushed')
+            number(side, 3 if j == 7 else 2, x, 3.914)
         else:
             side.box('shadow', w/2, .211, -.39, w, .42, 4.751)
         for h in (.57,1.26,1.95,2.64,3.33,4.02):
             side.box('slate', w/2, -.011, h, w, .018, .017)
         if j in (2,7):
             parapet(side, w)
+
+
+def annex_return(f, w):
+    """Recess beside the red hall, facing the raised square.
+
+    The 2025 published view shows an opening about six metres wide on
+    this face. The opening type and the back wall remain provisional.
+    Dimensions here precede the rescaling in film.gym_section.
+    """
+    scale = (12.22+.47+.082)/11.05
+    floor, head, roof = 4.59*scale, 8.96*scale, 12.22
+    left, end = .23, 6.
+    if w <= end:
+        raise ValueError('Unexpected north wing return')
+    f.box('shadow', w/2, .63, 0., w, .45, floor)
+    for x1, x2 in ((0.,left),(end,w)):
+        f.box('ashlar', (x1+x2)/2, .21, floor, x2-x1, .42, roof-floor)
+    middle, span = (left+end)/2, end-left
+    f.box('ashlar', middle, .21, head, span, .42, roof-head)
+    f.box('graphite', middle, -.023, head-.057, span+.13, .12, .181)
+    f.box('graphite', middle, 1.185, head-.076, span, 2.21, .081)
+    for x in (left+.038, end-.038):
+        f.box('graphite', x, 1.186, floor, .076, 2.352, head-floor)
+    f.box('basalt', middle, 1.04, floor-.011, span-.155, 2.57, .12)
+    for i in range(2):
+        f.box('zinc', middle, -.147+.265*i, floor+.033, span-.155, .26, .136+.137*i)
+    glazing(f, middle, 2.28, floor+.321, span-.145, head-floor-.417, 'glass_shadow', 6)
+    f.box('darkroom', middle, 2.52, floor+.229, span, .15, head-floor)
+    for z in (5.13,6.385,7.644,8.91,10.14):
+        x = end if z < 9. else 0.
+        f.box('mortar', (x+w)/2, -.012, z*scale, w-x, .024, .017)
 
 
 def annex_entry(f, w):
@@ -229,7 +310,7 @@ def annex_entry(f, w):
     for k in (-1,1):
         f.box('nickel', x+span*.542*k,-.036,3.02,.66,.082,.62)
         f.box('brass', x+span*.542*k,-.079,3.145,.53,.04,.076)
-    f.letters('7号门', x, -.095, 5.613, .447, 'steel')
+    number(f, 7, x-.205, 5.624)
     # Eight tall slot windows. The spacing beyond the north window clears
     # the adjacent return and its metalwork.
     edge = right
@@ -270,7 +351,7 @@ def inner_skin(red, w, d):
 
 
 def build(g, rows, hall, wing):
-    SWATCHES.update(gym_mint='98d46a', bronzed_shadow='bf9382', glass_gym='597769')
+    SWATCHES.update(gym_frame='21516b', gym_mint='98d46a', bronzed_shadow='bf9382', glass_gym='597769')
     source,platform,annex,_ = rows
     p = g.turn(*source['anchor'], source['yaw'])
     red = p.turn(-2.185, -2.124, .01714)

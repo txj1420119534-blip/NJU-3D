@@ -70,7 +70,8 @@ def prototype():
         g.finish('folio'+str(variant))
 
 
-def label(orientation, origin, text, height, key, colour, font, *, width=None, left=False, section=SECTION):
+def label(orientation, origin, text, height, key, colour, font, *, width=None, left=False,
+          section=SECTION, tracking=1.):
     """Temporary Noto type, scaled after contour cleanup to preserve small type."""
     from lettering import contour_mesh
     from model import metric_uv
@@ -78,6 +79,7 @@ def label(orientation, origin, text, height, key, colour, font, *, width=None, l
     curve.font, curve.body = font, text
     curve.align_x = curve.align_y = 'CENTER'
     curve.resolution_u = 2
+    curve.space_character = tracking
     curve.size = 2.81
     curve.extrude = .018
     source = bpy.data.objects.new('Temporary catalogue type', curve)

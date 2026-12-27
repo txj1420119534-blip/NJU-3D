@@ -133,8 +133,8 @@ def north_wing(g, row):
                 f.repeat('ventilator', plant_unit, 14.87+6.4*j, 14.3, 12.22)
             f.letters('7', x, -.075, 4.92, .33, 'white')
         elif row.get('surveyed') and distance(p, row['vertices'][1]) < .3:
-            f.box('ashlar', w/2, .21, 5.11, w, .42, 7.11)
-            f.box('shadow', w/2, .63, 0., w, .45, 5.11)
+            from gym_survey import annex_return
+            annex_return(f, w)
         elif w < 5:
             f.box('ashlar', w/2, .22, 0, w, .44, 12.22)
         else:

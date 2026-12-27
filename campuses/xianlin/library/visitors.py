@@ -57,19 +57,37 @@ def airlock(family):
             g.box('anode',x-.154,y,z+h/2,.322,w,h)
             g.box('iron',x-.016,y,z+.036,.288,w+.008,.068)
         g.box('anode',x-.154,y0,z+h-.104,.319,back-front-.497,.208)
+        title = x == right
         for y in (front+.253,back-.267,y0):
-            g.box('iron',x-.043,y,z+1.281,.067,.022,2.562)
+            # The central stile sits behind the lettering in the 15 s
+            # observation. Only the east return is visible close up.
+            inset = .0795 if title and y == y0 else .043
+            g.box('iron',x-inset,y,z+1.281,.067,.022,2.562)
         for side in (-1,1):
-            y=y0+side*.516
-            g.box('pinesmoke',x-.035,y,z+1.286,.022,.989,2.552)
-            g.box('acid',x-.021,y,z+1.374,.002,.986,.106)
-            g.box('red',x-.019,y,z+1.31,.002,.986,.018)
-            v=y0+side*.092
+            y=y0+side*(.505375 if title else .516)
+            span=1.01025 if title else .989
+            g.box('pinesmoke',x-.035,y,z+1.286,.022,span,2.552)
+            if title:
+                # Shared printed film spans the central joint. Frosted
+                # band on the hall side, pulls on the other face.
+                g.box('acid',x-.023,y,z+1.346,.002,span,.106)
+                g.box('red',x-.023,y,z+1.282,.002,span,.018)
+                v=y0-.395+side*.092
+                a,b=x-.046,x-.129
+            else:
+                g.box('acid',x-.021,y,z+1.374,.002,.986,.106)
+                g.box('red',x-.019,y,z+1.31,.002,.986,.018)
+                v=y0+side*.092
+                a,b=x-.016,x+.067
             for t in (.974,1.524):
-                tube(g,'mirrorstrip',(x-.016,v,z+t),(x+.067,v,z+t),.017,10)
-            tube(g,'mirrorstrip',(x+.067,v,z+.916),(x+.067,v,z+1.599),.019,12)
-        if x==right:
-            caption(family,'南京大学杜厦图书馆','inner',(x-.017,y0,z+1.375),1.41,.062,'entryblue',RIGHT)
+                tube(g,'mirrorstrip',(a,v,z+t),(b,v,z+t),.017,10)
+            tube(g,'mirrorstrip',(b,v,z+.916),(b,v,z+1.599),.019,12)
+        if title and family:
+            # 24 px between the nine centres at 1600×900. Keep square
+            # glyphs and adjust tracking rather than stretching the type.
+            label(RIGHT,(x-.02115,y0+.121,z+1.347),'南京大学杜厦图书馆',
+                  .057,'visit_inner','entryblue',family,width=1.065,
+                  section=VESTIBULE,tracking=1.737)
     for x in (left+.173,right-.538):
         g.box('anode',x,y0,z+h-.122,.534,back-front,.184)
     g.box('anode',x0-.154,back-.09,z+h-.143,right-left-.322,.296,.286)
