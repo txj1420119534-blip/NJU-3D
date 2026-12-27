@@ -164,6 +164,18 @@ struct Result {
                 if(spp>1){
                     a=(pass+.5f)/spp-.5f;
                     b=radical(pass,2)-.5f+.5f/spp;
+                    // Rotate the two diagonal strata over time. Keeping
+                    // identical positions causes railings to sparkle and
+                    // whole families of fine window joints to disappear.
+                    if(temporal&&spp==2){
+                        float x0=radical(index%32+1,3)*.5f;
+                        float y0=radical(index%32+1,5)*.5f;
+                        a=(pass?-1.f:1.f)*x0;
+                        b=(pass?-1.f:1.f)*(index%2?-y0:y0);
+                    }else if(temporal){
+                        a=fract(a+jitterX+.5f)-.5f;
+                        b=fract(b+jitterY+.5f)-.5f;
+                    }
                 }
                 V d=f.direction((u+a)*pixel,-(v+b)*pixel),eye=f.eye;
                 if(f.aperture>0.f){
@@ -185,6 +197,7 @@ struct Result {
             V display=total*(transport.sun.ev*vignette/weight);
             raw[i]={display,depth,reactive,nearest};
         }
+        if(spp==2){jitterX=jitterY=0.f;}
         glare.build(raw,w,h,threshold);
         #pragma omp parallel for schedule(static)
         for(int y=0;y<h;++y)for(int x=0;x<w;++x){
