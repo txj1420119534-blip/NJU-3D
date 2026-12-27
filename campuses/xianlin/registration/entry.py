@@ -101,11 +101,41 @@ def joint():
                          loss='soft_l1').x
 
 
+# A second pass measures the gold masks after rectification with joint().
+# Multiresolution 27/12/5.2 px blurred silhouettes at 331px/m. These
+# estimated width/height pairs are observations; they are NOT applied
+# independently to the letters. One common scale is fitted in the plane.
+sampled = [
+    [(.04098,1.38451,1.86726,1.73362),(-.00796,1.37025,1.88664,1.70617),
+     (.03862,1.38431,1.83952,1.72488),(-.02524,1.38347,1.86792,1.74012)],
+    [(-.01443,1.42435,1.88066,1.76561),(-.01169,1.38013,1.88784,1.69553),
+     (.04582,1.39333,1.91511,1.73685),(-.07125,1.40357,1.95139,1.73182)]]
+
+
+def surface_fit():
+    u=joint()
+    obs=[marks(u,r,.032,j) for j,r in enumerate(sampled)]
+    def errors(q):
+        v=q[:23]
+        w,stem,dx,h=q[23:27]
+        xcorr,zcorr=q[27:31],q[31:35]
+        params=[(dx+di,h+dz,w,w/np.hypot(1.,v[3])) for di,dz in zip(xcorr,zcorr)]
+        err=residual(v)
+        for j in range(2):
+            diff=marks(v,params,stem,j)-obs[j]
+            wt=np.repeat(2.4*np.array([.572,.648,.821,1.048]) if j==0 else np.full(4,1.42),5)
+            err=np.r_[err,(diff/wt[:,None]).ravel()]
+        return np.r_[err,xcorr/.047,zcorr/.017,(w-1.806)/.038,(stem-.035)/.009,dx/.057,(h-1.387)/.049]
+    return least_squares(errors,np.r_[u,[0.]*4],
+                         x_scale=np.r_[scale,.097,.036,.032,.074,[.041]*4,[.021]*4],
+                         loss='soft_l1').x
+
+
 def views(frame,z):
     """Preserve real camera height and the straight-line pinhole approximation."""
     theta = np.deg2rad(frame[2])
     basis = np.array([[cos(theta),sin(theta),0.],[-sin(theta),cos(theta),0.],[0.,0.,1.]])
-    q = joint()
+    q = surface_fit()
     out = {}
     for tag,i in [('Inscription',9),('GateDec',16)]:
         centre,f,rotation=camera(q[i:i+7])
@@ -117,7 +147,7 @@ def views(frame,z):
 
 
 if __name__=='__main__':
-    q=joint()
+    q=surface_fit()
     err=np.linalg.norm(residual(q[:23],False,False).reshape(-1,2),axis=1)
     print('Shape (m, slope):',q[:9].round(5))
     print('Sign scale, relief, shift, centre Z, corrections:',q[23:].round(5))

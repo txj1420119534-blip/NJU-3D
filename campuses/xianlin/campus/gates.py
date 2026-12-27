@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ground import Site, SOUTH, WEST, EAST, parser, read, rect
 from mesh import Mesh, pose, xy, script
 from apron import checkpoint
+import tablets as stone
 
 
 def light(m, x, y, z, sign=1):
@@ -162,11 +163,11 @@ def rock_face(m,u,x1,x2,front,back,z0,z1,tilt,seed):
 def tablets(site,dst,slab,names,marks):
     # 2026-12-21 NJU reference. Width of the entire wall is the scale prior.
     # registration/entry.py supplies the tilt, pitches, eye positions and shifts.
-    pitch,wide,h,tilt = 6.525,2.494,2.40,.26
-    front, back = -1.571,.52
+    pitch,wide,h,tilt = stone.PITCH,stone.WIDTH,stone.HIGH,stone.TILT
+    front, back = stone.FRONT,stone.REAR
     rocks = Mesh(SOUTH,site.level['gate_south'])
-    wall = -.264,1.044
-    cap = 1.541
+    wall = stone.WALL
+    cap = stone.CAP
     def row(a,b,near):
         w = b-a
         if w<=.002:
@@ -177,16 +178,16 @@ def tablets(site,dst,slab,names,marks):
             slab.box('gate_wall',x,(near+wall[1])*.5,-.158,w/n-.009,wall[1]-near,cap+.12)
             slab.box('stone_858488',x,(near+wall[1])*.5,cap-.039,w/n-.008,wall[1]-near,.039)
     last = -17.95
-    for i,offset in enumerate([-.004,-.021,.027,-.04]):
+    for i,offset in enumerate(stone.X):
         u = (i-1.5)*pitch
         x1,x2=u-wide*.5,u+wide*.5
         row(last,x1,wall[0])
         row(x1,x2,back+.004)
         rock_face(rocks,u,x1,x2,front,back,.043,h,tilt,9115+i)
         last = x2
-        z = 1.386
+        z = stone.BASE[i]
         # Preserve the original drawing's aspect on the *inclined* plane.
-        script(names,marks,'nju',i,(u+offset,front+tilt*z-.032,z),1.806,.044,tilt,
+        script(names,marks,'nju',i,(u+offset,front+tilt*z-stone.RAISED,z),stone.SIZE,stone.DEPTH,tilt,
                mat='leaf_gold',metric=True)
     row(last,17.95,wall[0])
     rocks.save(dst,'FourTablets','South',note='2026 footage · chiselled face, plan scale prior 35.9 m')
@@ -199,7 +200,7 @@ def pansies(bed, rng):
         y = -3.92+.215*j
         xmax=11.82+3.658*(1.-min(1.,((y+.39)/3.68)**2))**.5
         for x in np.arange(-xmax,xmax,.231):
-            if y>-1.713 and min(abs(x-(i-1.5)*6.525) for i in range(4))<1.317:
+            if y>-1.713 and min(abs(x-(i-1.5)*stone.PITCH) for i in range(4))<1.317:
                 continue
             bed.instance('viola' if rng.random()>.237 else 'viola_lilac',
                          x+rng.uniform(-.054,.054),y+rng.uniform(-.052,.052),.136,

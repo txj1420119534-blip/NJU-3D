@@ -49,8 +49,8 @@ def surface(emitters,t):
     # Flow broadens just as the stream breaks up into droplets. Accent the
     # illuminated low-pressure haze where filaments meet the pool.
     u = np.arange(STEPS+1)[None,:]/STEPS
-    width = np.where(k%STREAMS==0,.026,.0113)[:,None]
-    radius = width*(.74+2.37*u**1.36+.52*np.sin(pi*u)+.119*np.cos(43.*u+k[:,None]+tau*9*t/flow.PERIOD))
+    width = np.where(k%STREAMS==0,.018,.0067)[:,None]
+    radius = width*(.74+1.23*u**1.41+.52*np.sin(pi*u)+.119*np.cos(43.*u+k[:,None]+tau*9*t/flow.PERIOD))
     v = pts[:,:,None,:]+wrap*radius[:,:,None,None]
     return np.ascontiguousarray(v,dtype='f').reshape((-1,3))
 
@@ -88,8 +88,8 @@ def jet_mesh(emitters,group):
     pale = (indices%STREAMS)>0
     groups = np.resize(np.repeat([0,0,0,1,1,2,2,2,1],STREAMS),len(emitters)*STREAMS)
     for i,tint in enumerate([(0.561,.058,.81),(.315,.095,1.),(.152,.101,.813)]):
-        mesh.materials.append(beam('xl_plume_'+str(i),tint,1.41,.726))
-    mesh.materials.append(beam('xl_spray',(.51,.167,1.),1.274,.38))
+        mesh.materials.append(beam('xl_plume_'+str(i),tint,.799,.565))
+    mesh.materials.append(beam('xl_spray',(.51,.167,1.),.638,.233))
     mesh.polygons.foreach_set('material_index',np.asarray(np.where(pale,3,groups[indices]),'i'))
     mesh.polygons.foreach_set('use_smooth',np.ones(len(faces),'?'))
     obj = bpy.data.objects.new(LINK,mesh)

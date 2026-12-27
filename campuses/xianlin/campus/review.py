@@ -10,6 +10,9 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import tablets as stone
+
 
 def digest(path):
     h=hashlib.sha256()
@@ -30,7 +33,7 @@ def inscription_check(scene,path,save):
     summary = {}
     masks = {}
     for key,name,h,theta,origin,yaw,depth,offset in [
-            ('south','xl_NanjingUniversity',1.806,.26,(71.03,-429.55,-4.43),9.88,.044,(-.004,-.021,.027,-.04)),
+            ('south','xl_NanjingUniversity',stone.SIZE,stone.TILT,(71.03,-429.55,-4.43),9.88,stone.DEPTH,stone.X),
             ('west','xl_WestNJU',1.305,0.,(-823.3,384.7,-4.06),-69.8,.079,(0.,)*4)]:
         obj=scene.objects[name]
         mesh=obj.data
@@ -43,7 +46,7 @@ def inscription_check(scene,path,save):
         x,y=x*np.cos(a)+y*np.sin(a),-x*np.sin(a)+y*np.cos(a)
         if key=='west':
             x,y=x-.56,y+5.42
-        diff=y-theta*z+1.603 if key=='south' else y+.989
+        diff=y-theta*z-stone.FRONT+stone.RAISED if key=='south' else y+.989
         front=np.abs(diff)<.00013
         rear=np.abs(diff-depth*(1.+theta**2))<.00013
         if front.sum()!=rear.sum() or not (rear|front).all():
@@ -56,10 +59,10 @@ def inscription_check(scene,path,save):
         _,count=np.unique(np.sort(e,axis=1),axis=0,return_counts=True)
         if np.any(count!=2):
             raise ValueError('Open or multiply shared relief edge in '+name)
-        pitch=6.525 if key=='south' else 1.98
-        baseline=1.386 if key=='south' else 8.89
+        pitch=stone.PITCH if key=='south' else 1.98
         data=[]
         for i,glyph in enumerate(ref):
+            baseline=stone.BASE[i] if key=='south' else 8.89
             x0=(i-1.5)*pitch+offset[i]
             actual=shell[np.abs(x[shell].mean(1)-x0)<pitch*.5]
             uv=np.stack([x-x0,(z-baseline)*np.hypot(1.,theta)],axis=-1)/h

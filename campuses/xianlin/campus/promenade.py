@@ -233,7 +233,7 @@ def south_garden(site,dst):
     """Low leaves at the shallow toe, with an overhanging tree to the south."""
     rng=np.random.default_rng(2607)
     g=Mesh(AXIS)
-    for j in range(825):
+    for j in range(638):
         v=rng.uniform(0.,tau)
         r=np.sqrt(rng.random())
         u=102.71+12.31*r*cos(v)
@@ -241,12 +241,18 @@ def south_garden(site,dst):
         bias=.273*sin(.591*u-.421*y)+.471*cos(1.241*y)
         if (u>106.7 and y> -59.41) or bias+rng.normal(0.,.24)<-.163:
             continue
-        tag='reed_plume' if rng.random()<.22 else 'reed_sedge'
+        tag='reed_plume' if rng.random()<.082 else 'reed_sedge'
+        # 486971 #23: most tips project just above the handrail. A cattail
+        # seed head can reach 1.89 m even at unit scale. Keep ca. 1.2 m of
+        # growth above the water, in clusters of varying height.
+        height=rng.uniform(1.026,1.573)+.161*bias
+        if tag=='reed_plume':
+            height*=.541
         g.instance(tag,u,y,LEVEL-.032,rng.random()*tau,
-                   (1.088,1.011,rng.uniform(1.571,2.39)))
-    for u,y in [(106.84,-68.96),(115.7,-69.02)]:
+                   (.892,.871,height))
+    for u,y in [(104.76,-67.84),(116.46,-69.42)]:
         h=site.point(*xy(AXIS,u,y))-.071
-        g.instance('tree_camphor_high2',u,y,h,rng.random()*tau,(1.28,1.132,1.26))
+        g.instance('tree_camphor_high2',u,y,h,rng.random()*tau,(1.412,1.564,1.075))
     for u,y in [(122.1,-64.79),(125.528,-57.9),(133.12,-40.91)]:
         light(g,u,y,site.point(*xy(AXIS,u,y))-.046)
     g.save(dst,'Reed_Sill','Wetlands')

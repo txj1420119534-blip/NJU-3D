@@ -114,4 +114,11 @@ def grade_walk(site,fixed,burn,grid):
     along = (east>105.)&(north> -54.)&(north<55.)&(dist<7.98)&~margin
     rock = sh.distance(lake.boundary,p)<1.83
     land[along&rock] = np.maximum(-1.701,low)[along&rock]
+    # In shot 023 the lake is visible through, not only over, the four
+    # rails along this low boardwalk. The default quay would rise almost
+    # a metre above the boards. Keep the library bridge abutment intact.
+    apron = (east>52.5)&(east<122.)&(north< -57.7)&(north> -67.)&(dist<6.9)
+    taper = np.clip(np.minimum(east-52.5,122.-east)*.31,0.,1.)
+    shore = apron&rock&~margin
+    land[shore] = (low*taper+np.maximum(land,-.06)*(1.-taper))[shore]
     fixed[y-ymin,x-xmin] = land
