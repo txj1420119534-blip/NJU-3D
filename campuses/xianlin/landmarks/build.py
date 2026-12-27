@@ -18,7 +18,9 @@ import departments
 import conference
 
 
-def build(data, dest, keys, *, detailed=False):
+def build(data, dest, keys, *, detailed=False, gym_survey=False):
+    if gym_survey and not detailed:
+        raise ValueError("--gym-survey requires --film")
     if dest.exists():
         raise FileExistsError(dest)
     started = time.monotonic()
@@ -44,7 +46,9 @@ def build(data, dest, keys, *, detailed=False):
             conference.complex_building(g, rows)
             g.emit(key)
         elif key == 'gym':
-            sports.gym(g, rows)
+            sports.gym(g, rows, surveyed=gym_survey)
+            if gym_survey:
+                scene["xl_gym"] = "Survey 01"
             g.emit(key)
         elif key in ('weihua', 'track2'):
             sports.stands(g, info)
@@ -102,4 +106,7 @@ if __name__ == '__main__':
     detailed = '--film' in subset
     if detailed:
         subset.remove('--film')
-    build(json.loads(Path(src).read_text()), Path(name), subset, detailed=detailed)
+    gym_survey = '--gym-survey' in subset
+    if gym_survey:
+        subset.remove('--gym-survey')
+    build(json.loads(Path(src).read_text()), Path(name), subset, detailed=detailed, gym_survey=gym_survey)

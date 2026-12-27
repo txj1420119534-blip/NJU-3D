@@ -36,7 +36,7 @@ def hall(g, row):
     center = g.turn(*row['anchor'], row['yaw'])
     court(center)
     g.slab('slate', row, -1.45, 0)
-    g.slab('aluminium', row, 21.06, 21.35)
+    g.slab('burgundy' if row.get('surveyed') else 'aluminium', row, 21.06, 21.35)
     coping(g, row, 21.35, 1.42, 'gymred')
     for p, q in edges(simplify(next(rings(row)), .67)):
         f = g.side(p, q)
@@ -49,7 +49,10 @@ def hall(g, row):
         for z in (10.38, 15.19, 22.59):
             f.box('enamel', w/2, -.074, z, w+.04, .18, .088)
         if k == 1:
-            f.letters('方肇周体育馆', 5.9, -.17, 21.14, 1.21, 'limestone', 1.18)
+            if row.get('surveyed'):
+                f.letters('方肇周体育馆', 5.21, -.21, 21.15, 1.245, 'limestone', 1.18)
+            else:
+                f.letters('方肇周体育馆', 5.9, -.17, 21.14, 1.21, 'limestone', 1.18)
         count = max(1, round(w/5.56))
         gap = w/count
         for i in range(count):
@@ -84,13 +87,17 @@ def hall(g, row):
 
 
 def north_wing(g, row):
-    plates(g, row, (0, 6.05, 12.22))
+    plates(g, row, (0, 12.22) if row.get('surveyed') else (0, 6.05, 12.22))
     coping(g, row, 12.22, .47)
-    # The long eastern facade contains entrance 7. Preserve its OSM position.
+    # The long eastern facade contains entrance 7. Locate its face from the map point.
     for p, q in edges(simplify(next(rings(row)), .95)):
         f, w = g.side(p, q), distance(p, q)
         door, d = f.local(-342.4, -103.1)
         if abs(d) < 1.4 and 12 < door < w-16:
+            if row.get('surveyed'):
+                from gym_survey import annex_entry
+                annex_entry(f, w)
+                continue
             x = door+.16
             left = x-4.77
             for j in range(2):
@@ -125,6 +132,9 @@ def north_wing(g, row):
             for j in range(4):
                 f.repeat('ventilator', plant_unit, 14.87+6.4*j, 14.3, 12.22)
             f.letters('7', x, -.075, 4.92, .33, 'white')
+        elif row.get('surveyed') and distance(p, row['vertices'][1]) < .3:
+            f.box('ashlar', w/2, .21, 5.11, w, .42, 7.11)
+            f.box('shadow', w/2, .63, 0., w, .45, 5.11)
         elif w < 5:
             f.box('ashlar', w/2, .22, 0, w, .44, 12.22)
         else:
@@ -137,12 +147,16 @@ def north_wing(g, row):
                     if i == 0 and abs(xx-ex) < w/n*.5 and abs(ey) < .88:
                         entrance(f, xx, 0, w/n, 6.11, 'ashlar', False)
                     else:
-                        bay(f, xx, i*6.11, w/n, 6.11, i+j, 'ashlar', .65, .44, .27, count=4)
+                        bay(f, xx, i*6.11, w/n, 6.11, i+j, 'ashlar', .65, .44, .27, count=4,
+                            room=not row.get('surveyed') or 0 < j < n-1)
         f.box('aluminium', w/2, -.06, 12.16, w, .16, .103)
     services(g, row, 12.22, 1, False)
 
 
-def gym(g, rows):
+def gym(g, rows, *, surveyed=False):
+    if surveyed:
+        import gym_survey
+        return gym_survey.build(g, rows, hall, north_wing)
     if g.kit.film:
         g.kit.film.gym_section(g, hall, rows[0])
     else:
