@@ -14,10 +14,10 @@ def digest(path):
     with path.open('rb')as f:
         return hashlib.file_digest(f,'sha256').hexdigest()
 
-def inspect(video,output):
+def inspect(video,output,size=(1920,1080)):
     info=json.loads(sp.check_output(['ffprobe','-v','error','-show_streams','-of','json',video]))
     v,a=info['streams']
-    if (v['width'],v['height'],v['codec_name'],v['avg_frame_rate'],a['codec_name'],a['channels'])!=(1920,1080,'h264','24/1','aac',2):
+    if (v['width'],v['height'],v['codec_name'],v['avg_frame_rate'],a['codec_name'],a['channels'])!=(*size,'h264','24/1','aac',2):
         raise ValueError('Unexpected format')
     pts=json.loads(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_frames','-show_entries','frame=pts_time','-of','json',video]))
     times=np.array([float(frame['pts_time'])for frame in pts['frames']])
@@ -36,7 +36,7 @@ def inspect(video,output):
     sp.run(['ffmpeg','-v','error','-xerror','-threads','2','-i',video,'-vf',select,'-fps_mode','passthrough','-q:v','2','-threads','2',contact/'%03d.jpg'],check=True)
     for i,f in enumerate(FRAMES,1):
         (contact/('%03d.jpg'%i)).rename(contact/('frame-%04d.jpg'%f))
-    qa=dict(frames=len(times),fps=24,duration_s=38,size=[1920,1080],stereo_peak=float(abs(snd).max()),
+    qa=dict(frames=len(times),fps=24,duration_s=38,size=list(size),stereo_peak=float(abs(snd).max()),
             frame_mean_y_range=[min(lum),max(lum)],zero_small_deltas=(np.where(diff==0)[0]+2).tolist(),
             frame_abs_delta_p50_p95_max=np.percentile(diff,[50,95,100]).tolist(),
             top_changes_to_frames=(np.argsort(diff)[::-1][:10]+2).tolist(),checked_frames=FRAMES,

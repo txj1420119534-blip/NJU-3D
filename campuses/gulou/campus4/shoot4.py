@@ -19,6 +19,11 @@ def take(folder,maps,key,subset):
     if key=='west':names.remove('west_gallery')
     if key=='campus':names=['tower','hankou','doorway','across','grass']+names+['lanterns']
     for k in subset or names:
+        if key=='campus':
+            # A context ring far beyond the site is visible at eye level.
+            # Exclude it from the inventory plan, keep camera and map unchanged.
+            back=next(o for o in scene.objects if o.name.startswith('Gulou 04 | distant skyline'))
+            back.hide_render=k=='site'
         if k=='lanterns':
             setlight.twilight(scene)
             shoot.render(scene,dest,k,1248,12)
