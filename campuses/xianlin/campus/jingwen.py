@@ -429,5 +429,15 @@ def build(site, dst):
 if __name__ == '__main__':
     p = parser(__doc__)
     p.add_argument('output',type=Path)
+    p.add_argument('--survey',action='store_true',help='Use the aerial and panorama variant in east/')
+    p.add_argument('--plaque',type=Path,help='Optional local study tiles for --survey, see east/README.md')
     args = p.parse_args()
-    build(Site(args.vectors,args.library,args.landmarks,args.base),args.output)
+    if args.plaque and not args.survey:
+        p.error('--plaque requires --survey')
+    site = Site(args.vectors,args.library,args.landmarks,args.base)
+    if args.survey:
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'east'))
+        import jingwen_survey
+        jingwen_survey.build(site,args.output,args.plaque)
+    else:
+        build(site,args.output)
