@@ -131,12 +131,12 @@ def rock_face(m,u,x1,x2,front,back,z0,z1,tilt,seed):
     def octave(width):
         n = gaussian_filter(rng.normal(size=(nz,nx)),width)
         return n / max(1.e-9,n.std())
-    u0 = (xx-x1)/.078 + .066*octave(5.)
-    v0 = (zz-z0)/.069 + .09*octave(7.)
+    u0 = (xx-x1)/.066 + .147*octave(5.)
+    v0 = (zz-z0)/.061 + .128*octave(7.)
     im = np.cos(tau*u0+.37*octave(1.8))*np.cos(tau*v0+.41*octave(1.6))
     wall = np.minimum(np.minimum(xx-x1,x2-xx),np.minimum(zz-z0,z1-zz))
     weight = np.clip((wall-.022)/.017,0.,1.)
-    offset = (.0117*np.maximum(0.,im)**.631+.0019*octave(.584)+.0011*octave(1.18))*weight
+    offset = (.0127*np.maximum(0.,im)**.631+.00243*octave(.584)+.00151*octave(1.18))*weight
     xx += .0015*rng.normal(size=xx.shape)*weight
     zz += .0015*rng.normal(size=xx.shape)*weight
     yy = front+tilt*zz+np.clip(offset,-.006,.018)
@@ -201,8 +201,8 @@ def pansies(bed, rng):
             if y>-1.713 and min(abs(x-(i-1.5)*6.525) for i in range(4))<1.317:
                 continue
             bed.instance('viola' if rng.random()>.237 else 'viola_lilac',
-                         x+rng.uniform(-.054,.054),y+rng.uniform(-.052,.052),.107,
-                         rng.random()*tau,rng.uniform(.79,1.13))
+                         x+rng.uniform(-.054,.054),y+rng.uniform(-.052,.052),.136,
+                         rng.random()*tau,(1.089,1.019,rng.uniform(1.015,1.353)+.24*(y+3.92)/3.61))
     for x in [-9.786,-3.262,3.262,9.786]:
         bed.box('steel',x,-4.526,.105,.395,.341,.113)
         bed.box('dark',x,-4.471,.217,.549,.163,.248,lean=(0.,-.169))

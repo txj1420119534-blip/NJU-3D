@@ -12,9 +12,9 @@ from cache import MANIFEST
 
 PALETTE = {
     # Architectural coatings and joinery, display-encoded swatches.
-    'leaf_gold': 'ffd044', 'bush_hammer': '767782', 'gilt': 'f4b849', 'satin': 'f0daa4', 'inlay': 'e4dcc5', 'brass': 'b99050', 'brass_old': '997141',
+    'leaf_gold': 'ffcf36', 'bush_hammer': '51545a', 'gilt': 'f4b849', 'satin': 'f0daa4', 'inlay': 'e4dcc5', 'brass': 'b99050', 'brass_old': '997141',
     'bronze': '685d43', 'verdigris': '5e6850',
-    'gate_wall': '919091', 'granite': '989894', 'reveal': '5e5b59', 'joint': '4e5051',
+    'gate_wall': '838380', 'granite': '989894', 'reveal': '5e5b59', 'joint': '4e5051',
     'stone': 'b9b3a8', 'lip': 'b2afa9', 'ivory': 'd6d2c6', 'slate': '57585b',
     'concrete': 'afa799', 'cement': '88847e', 'flint': '6b6b67', 'charcoal': '343837',
     'steel': '5c6467', 'alum': 'adb3b4', 'dark': '292b2e', 'frame': '333e40', 'post': 'dededb',
@@ -309,7 +309,7 @@ class Surfaces:
                 if tag=='leaf_gold':
                     # Warm gold leaf with microscopic brushing. Can take a
                     # highlight while the sloping stone is in shade.
-                    metal = .81
+                    metal = .734
                     rough = .346
                     values['Coat Weight'].default_value = .224
         elif tag.startswith('paint_'):
@@ -335,7 +335,18 @@ class Surfaces:
                 wire(space,stretch.inputs[0])
                 wire((3.72,3.48,.294),stretch.inputs[1])
                 drip = noise(1.036,5.,-822,715,stretch.outputs[0])
-                finish = variation(finish,drip,.323,355,733)
+                finish = variation(finish,drip,.377,355,733)
+                # Rain leaves an uneven dark band and narrow runs immediately
+                # below each coping. The wall and tablet are authored in ENU.
+                z = put('SeparateXYZ',-1114,944)
+                wire(space,z.inputs[0])
+                cap = -4.43+(1.541 if tag=='gate_wall' else 2.40)
+                below = op('SUBTRACT',cap,z.outputs['Z'],-884,915)
+                grime = op('SUBTRACT',drip,.487,-562,891)
+                band = op('SUBTRACT',op('MULTIPLY',grime,5.73,-283,944),below,-84,885)
+                weight = op('MINIMUM',.841,op('MAXIMUM',.0,
+                            op('MULTIPLY',band,5.31,204,1031),114,1219),436,934)
+                finish = tint(finish,(.119,.139,.125,1.),751,654,fac=weight)
         elif is_leaf:
             rough = .69
             # Instanced crowns vary in exposure and pigment, preserving mass colour.

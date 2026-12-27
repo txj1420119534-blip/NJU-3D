@@ -296,7 +296,7 @@ FLOWERS = {
     'marigold': 'e26e06 f69d0f ffb704 f6db49',
     'ruby_flower': '922345 d8213a ff4457 f68b95',
     'lake_flower': '80384c e45a86 ff9bbb ffdcea',
-    'viola': '43257a 463c91 674db2 8c7fdf',
+    'viola': '4e289e 5f4ac4 755bd4 8770f4',
     'viola_lilac': '442460 674db2 916fd6 b0a3ed',
     'iris': '45346f 7266a4 9891d8 c2c2eb',
 }
@@ -336,11 +336,11 @@ def flower(m,rng,tag):
         # Low, five-petal flowers. Five heads share a single leafy stool.
         loc = rng.normal(0.,.051,(96,3))
         loc[:,2] += .089
-        spray(m,rng,loc,.094,blades,'broad',flat=True)
+        spray(m,rng,loc,.081,blades,'broad',flat=True)
         for i in range(9):
-            root = hub(.053+.069*rng.random(),i*2.39996,rng.uniform(.144,.201))
+            root = hub(.053+.069*rng.random(),i*2.39996,rng.uniform(.187,.235))
             m.tube('leaf_47582d',root*.328,root,.0016,.0013,n=3,caps=False)
-            spray(m,rng,np.tile(root,(5,1)),.042,pal,'broad',roll=.138,el=rng.uniform(.05,.581,5),
+            spray(m,rng,np.tile(root,(5,1)),.057,pal,'broad',roll=.138,el=rng.uniform(.05,.581,5),
                   width=.52,align=i+np.arange(5)*tau/5.)
             m.sphere('petal_efcc60',root+[0.,0.,.007],(.006,.006,.006),5,3)
         return

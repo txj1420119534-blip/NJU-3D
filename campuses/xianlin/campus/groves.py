@@ -80,6 +80,9 @@ class Orchard:
         self.metro = sh.union_all(track).buffer(9.3)
         wet = [site.geo[k].buffer(1.5) for k in site.keys('stream',where='all')]
         spans = [site.geo[k].buffer(.5*width(site,k)+1.5) for k in site.keys('bridge',where='all')]
+        # Willows have long hanging shoots. Keep the whole low canopy
+        # outside the two boardwalks, not only the trunk centreline.
+        spans.extend(site.geo[k].buffer(6.35) for k in ('w1518652371','w1518652372'))
         garden = site.geo['w608727860']
         south = next(g for g in site.groups if g['key']=='office')
         forecourt = rect((*south['anchor'],9.88),-2.,-37.,73.,47.)

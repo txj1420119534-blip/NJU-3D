@@ -287,7 +287,7 @@ def parcel_pavilion(site,dst):
         m.box('alum',x,.008,.072,.101,.134,3.263)
         if j<12:
             x += w/24
-            m.box('screen',x,.044,.131,w/12-.066,.034,3.026)
+            m.box('crystal',x,.044,.131,w/12-.066,.034,3.026)
             m.box('steel',x,-.034,.168,w/12,.066,.043)
             m.box('alum',x,-.071,1.553,w/12,.064,.041)
             m.box('frame',x,.013,2.954,w/12,.071,.043)
@@ -308,7 +308,7 @@ def parcel_pavilion(site,dst):
         for iy in range(6):
             m.box('steel',x,iy*2.,.112,.113,.124,3.25)
             if iy<5 and iy!=3:
-                m.box('screen',x,iy*2.+1.,.117,.047,1.93,3.184)
+                m.box('crystal',x,iy*2.+1.,.117,.047,1.93,3.184)
         m.box('alum',x,5.,3.21,.145,10.06,.127)
     # Taller, asymmetric canopy behind the first range.
     tail = footprint.intersection(sh.box(-1.,9.76,30.,27.))
@@ -334,16 +334,21 @@ def heart_garden(site,dst):
     estimated from this and the older, quite different NJU VR note 15."""
     from mesh import border, side_faces, flat, xy
     row = next(g for g in site.groups if g['key']=='office')
-    f = (*row['anchor'],row['yaw'])
+    # The whole parcel's bounding box runs five degrees off the wall.
+    # Follow the long front edge of the southern range instead.
+    f = (*row['anchor'],9.88)
     m = Mesh(f)
-    x0,y0 = -12.35,-26.81
+    x0,y0 = -27.814,-34.916
     z0 = site.point(*xy(f,x0,y0))+.132
-    m.box('granite',x0,y0,z0-.316,6.87,.846,.316)
-    m.box('paint_f5f2e8',x0,y0,z0-.092,6.92,.869,.114)
+    sign_angle = -10.92
+    m.box('granite',x0,y0,z0-.316,6.87,.846,.316,sign_angle)
+    m.box('paint_f5f2e8',x0,y0,z0-.092,6.92,.869,.114,sign_angle)
     def letter(poly,mat='paint_f7f5ef'):
         uv,t = flat(poly)
-        v = np.column_stack([x0+uv[:,0],np.full(len(uv),y0-.125),z0+.021+uv[:,1]])
-        m.batch(mat,np.vstack([v,v+[0.,.238,0.]]),
+        angle = np.deg2rad(sign_angle)
+        normal = np.array([-sin(angle),cos(angle),0.])
+        v = np.column_stack([x0+uv[:,0]*cos(angle),y0+uv[:,0]*sin(angle),z0+.021+uv[:,1]])-.125*normal
+        m.batch(mat,np.vstack([v,v+.238*normal]),
                 np.vstack([t,t[:,::-1]+len(v),side_faces(border(t),len(v))]))
     letter(sh.union_all([sh.box(-2.587,0.,-2.053,.126),sh.box(-2.587,.941,-2.053,1.067),
                          sh.box(-2.418,.056,-2.214,1.03)]))
@@ -370,10 +375,10 @@ def heart_garden(site,dst):
     rng = np.random.default_rng(12)
     for sign in (-1.,1.):
         for x in np.arange(6.93,33.,.436):
-            a,b = -1.37+sign*x,-21.08
+            a,b = -1.37+sign*x,-21.95
             z = site.point(*xy(f,a,b))
             m.instance('hedge',a,b,z,rng.random()*6.28,(1.474,1.884,rng.uniform(1.482,1.625)))
-        a,b = -1.37+sign*5.534,-17.511
+        a,b = -1.37+sign*5.534,-15.341
         z = site.point(*xy(f,a,b))
         m.tube('trunk',(a,b,z-.17),(a,b,z+1.632),.176,.113)
         m.sphere('leaf_485728',(a,b,z+2.044),(1.63,1.63,1.48),18,9)

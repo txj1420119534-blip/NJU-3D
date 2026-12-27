@@ -211,12 +211,20 @@ def shade(site,data,base,src,rng):
             out.instance('tufts_green',x,y,z[j],rng.random()*tau,rng.uniform(.92,1.65))
     # An eye-height shot at the entrance sees the cut edges of the short turf.
     uv = samples(.531,(50.,-445.,90.,-406.),rng)
-    take = hit(data['isles'],uv)
+    take = hit(data['isles'].buffer(-.352),uv)
     uv = uv[take]
     h = skin.height(*uv.T)
     for (x,y),z0 in zip(uv,h):
         if np.isfinite(z0):
-            out.instance('tufts_green',x,y,z0,rng.random()*tau,rng.uniform(.661,1.016))
+            r = rng.uniform(.601,.806)
+            out.instance('tufts_green',x,y,z0,rng.random()*tau,(r,r,r*.473))
+    frame = (280.2583,-200.1764,9.88)
+    uv = samples(.56,(244.,-247.,326.,-211.),rng)
+    uv = uv[hit(ground.buffer(-.206).intersection(rect(frame,-2.,-31.,74.,17.)),uv)]
+    h = skin.height(*uv.T)
+    for (x,y),z0 in zip(uv,h):
+        if np.isfinite(z0):
+            out.instance('tufts_green',x,y,z0,rng.random()*tau,(.71,.75,rng.uniform(.24,.49)))
     return out
 
 
