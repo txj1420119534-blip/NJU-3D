@@ -245,3 +245,5 @@ done
 ```bash
 .venv/bin/python -I campuses/xianlin/library/glass.py "$authorised_svg" "$owner/glass.json"
 ```
+
+总装用 `du_glass` 看整行，`du_shield` 看盾徽与首字。两机位写入单体的相机表，随整座馆的定位修订一起变换。单体内名称分别为 `xl_dx_glass` 和 `xl_dx_shield`。在无外部输入的版本中，第二机位只供核对起笔位置。

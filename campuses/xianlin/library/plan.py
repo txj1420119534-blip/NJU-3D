@@ -164,6 +164,15 @@ def interfaces(basis):
         out["cameras"]["gates"]=dict(eye=xyz(-4.68,-7.98,6.28),aim=xyz(-5.81,-1.19,5.74),lens=26.,sensor=36)
         out["cameras"]["folios"]=dict(eye=xyz(-40.38,46.9,10.59),aim=xyz(-38.72,51.9,10.45),lens=33.,sensor=36)
         out["cameras"]["circulation"]=dict(eye=xyz(17.26,11.88,6.34),aim=xyz(23.6,15.10,6.08),lens=34.,sensor=36)
+    if basis.get('visitors'):
+        # Preserve the optical centres relative to the building whenever
+        # the site applies a new library registration.
+        for name,eye,aim,lens,aspect in [
+            ('glass',(.941,-8.988,6.204),(-.421,-9.072,6.139),36.,17/4),
+            ('shield',(.008,-9.713,6.151),(-.421,-9.612,6.134),86.,845/617),
+        ]:
+            out['cameras'][name]=dict(eye=xyz(*eye),aim=xyz(*aim),lens=lens,
+                                      sensor=36.,aspect=aspect,mood='day',ev=1.31)
     if basis.get('film'):
         from observation import feature_cameras
         extra=feature_cameras()
