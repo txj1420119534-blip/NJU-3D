@@ -175,7 +175,7 @@ def stitch(pattern, pad):
     return q
 
 
-def convert(dest, row, base, grit, pad):
+def convert(dest, row, base, grit, pad, *, roughness=None):
     def store(key, arr):
         img = np.rint(np.clip(arr, 0, 1) * 255).astype('u1')
         if not np.isfinite(arr).all() or img.shape != (edge, edge, 3):
@@ -196,7 +196,12 @@ def convert(dest, row, base, grit, pad):
     # Slight unresolved roughness variation correlated with the same
     # microtexture. Red is 1.0 (no baked occlusion), G roughness, B metal.
     micro = grain - np.mean(grain)
-    rough = (row['rough'] + 0.28 * micro).clip(0.035, 1.0)
+    if roughness is None:
+        rough = (row['rough'] + 0.28 * micro).clip(0.035, 1.0)
+    else:
+        # A measured scalar pass takes priority, e.g. rain beneath a coping.
+        rough = stitch(roughness, pad).clip(0.0, 1.0)
+        row['rough'] = float(rough.mean())
     store('mr', np.stack([np.ones_like(rough), rough, np.full_like(rough, row['metal'])], axis=-1))
     # Preserve the physical bump scale with glTF normalTexture.scale.
     # Encode a larger slope so that gently textured stone is not rounded flat.

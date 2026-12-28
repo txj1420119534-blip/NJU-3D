@@ -16,6 +16,10 @@ TYPES = ('.blend','.txt','.md','.html','.csv','.pdf','.json','.png','.jpg','.web
 DIGEST = 'SHA256SUMS.txt'
 LIBRARY_FILES = {'DuXia.glb','Library.md','NOTICE.txt','Rooms.html','Floors.pdf',
                  'measurements.json','source.json','readback.json','validator.json','Preview.jpg'}
+GATES = {
+    'South': {'Stone1','Stone2','Stone3','Stone4','Row','Lip'},
+    'West': {'Portal','University','Central'},
+}
 GEO = {'Xianlin.gpkg','Ground.tif','Xianlin.qgz'}
 GIS_FILES = GEO | {'NOTICE.txt','GIS.md','check.json','Preview.png'}
 RASTER = {'Campus.tif','Heights.tif'}
@@ -44,7 +48,7 @@ def validate(name):
         raise ValueError('Invalid character '+name)
     if any(p.lower() in {'refs','reference','private','temp','tmp','__pycache__','build','cache','ref','inbox','frames'} for p in path.parts):
         raise ValueError('Reference, raw or temporary directory in release '+name)
-    if path.suffix.lower() not in TYPES and path.name not in (GEO|RASTER) and path.name!='DuXia.glb':
+    if path.suffix.lower() not in TYPES and path.name not in (GEO|RASTER) and path.name not in {'DuXia.glb','South.glb','West.glb'}:
         raise ValueError('Unexpected extension '+name)
 
 
@@ -109,6 +113,54 @@ def verify_library(root,ledger):
         raise ValueError('Attach the SHA-256 of the actual validation input to validator.json')
 
 
+def verify_gates(root,ledger):
+    """Bind the two meshes to their original bake, import and lighting tests."""
+    names={'NOTICE.txt','Gates.md'}
+    def read(name):
+        return json.loads((root/name).read_text('utf-8'))
+    for key,plates in GATES.items():
+        names.update(key+t for t in ('.glb','.json','-validator.json','-readback.json'))
+        directory='Plates/'
+        names.add(directory+key+'.json')
+        digest=ledger[key+'.glb']
+        source=read(key+'.json')
+        report=read(key+'-readback.json')
+        validator=read(key+'-validator.json')
+        evidence=read(directory+key+'.json')
+        if not all(file['sha256']==digest for file in (source,report,validator,evidence)):
+            raise ValueError('Gate GLB differs from the checked asset')
+        binary=report['binary']
+        if not (validator['issues']['numErrors']==validator['issues']['numWarnings']==0
+                and validator['info']['totalTriangleCount']==source['total']==binary['triangles']
+                and validator['info']['materialCount']==len(source['materials'])==binary['materials']
+                and binary['texture_hashes']==binary['images']==15):
+            raise ValueError('Recheck the gate textures, topology and glTF container')
+        rows=report['checked']
+        if {'xl_'+k for k in source['source']}!=set(rows) or set(rows)!={
+                'xl_'+k for k in source['meshes']}:
+            raise ValueError('Mismatch between source and imported components')
+        if key=='South':
+            face=rows['xl_FourTablets']
+            if face['area_min']<=0 or not 0<face['continuous_corners']<=face['corners']:
+                raise ValueError('Review the incision unwrap')
+        for part,mesh in source['meshes'].items():
+            row=rows['xl_'+part]
+            if not (row['corners']==3*mesh['faces']==3*source['source'][part]['faces']
+                    and 0<=row['normal']<0.001 and 0<=row['analytic']<0.001
+                    and 0<=row['assembly_mm']<0.01
+                    and 0<=row['uv']<0.00002 and 0<=mesh['normal_max']<0.001):
+                raise ValueError('Review gate round trip '+part)
+        if set(evidence['shots'])!=plates:
+            raise ValueError('Expect all nine gate detail views across both locations')
+        for shot,row in evidence['shots'].items():
+            path=directory+shot+'.png'
+            names.add(path)
+            if ledger[path]!=row['sha256']:
+                raise ValueError('Stale shot '+path)
+    if names!=set(ledger):
+        raise ValueError('Unexpected gate archive contents '+str(sorted(names^set(ledger))))
+
+
 def verify_ortho(root,ledger):
     if set(ledger)!=ORTHO_FILES:
         raise ValueError('Expected the model mosaic, profiles, inventory and notices')
@@ -128,7 +180,7 @@ def verify_ortho(root,ledger):
         raise ValueError('Missing orthophoto, footprint data or registration')
 
 
-def create(root,target,*,gis=False,library=False,ortho=False):
+def create(root,target,*,gis=False,library=False,ortho=False,gates=False):
     if target.is_relative_to(root):
         raise ValueError('Archive must be outside the input folder')
     if target.exists() or (root/DIGEST).exists():
@@ -154,10 +206,12 @@ def create(root,target,*,gis=False,library=False,ortho=False):
         verify_ortho(root,ledger)
     elif any(p.name in RASTER for p in files):
         raise ValueError('Use --ortho with a separate orthophoto directory')
+    elif gates:
+        verify_gates(root,ledger)
     elif library:
         verify_library(root,ledger)
     elif any(p.suffix=='.glb' for p in files):
-        raise ValueError('Use --library for a separate reviewed Du Xia asset')
+        raise ValueError('Use --library or --gates for a reviewed GLB set')
     elif gis:
         if set(ledger)!=GIS_FILES:
             raise ValueError('Expected only the reviewed GIS files: '+str(sorted(GIS_FILES)))
@@ -183,15 +237,16 @@ if __name__=='__main__':
     p.add_argument('archive',type=Path)
     kind=p.add_mutually_exclusive_group()
     kind.add_argument('--library',action='store_true',help='Pack a verified five-storey GLB and its drawings')
+    kind.add_argument('--gates',action='store_true',help='Verify both gate GLBs and nine Cycles studies')
     kind.add_argument('--ortho',action='store_true',help='Pack the separate model mosaic and height readings')
     kind.add_argument('--gis',action='store_true',help='Pack just the seven files of the reviewed QGIS dataset')
     p.add_argument('--create',type=Path)
     p.add_argument('--extract',type=Path)
     q=p.parse_args()
     target=q.archive.resolve()
-    if (q.gis or q.library or q.ortho) and not q.create:
-        p.error('--gis, --library and --ortho require --create')
+    if (q.gis or q.library or q.ortho or q.gates) and not q.create:
+        p.error('--gis, --library, --gates and --ortho require --create')
     if q.create:
-        create(q.create.resolve(),target,gis=q.gis,library=q.library,ortho=q.ortho)
+        create(q.create.resolve(),target,gis=q.gis,library=q.library,ortho=q.ortho,gates=q.gates)
     n=inspect_zip(target,q.extract)
     print(json.dumps(dict(archive=target.name,files=n,bytes=target.stat().st_size,sha256=file_hash(target))))
