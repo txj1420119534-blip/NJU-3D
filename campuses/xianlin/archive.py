@@ -14,8 +14,12 @@ import json
 
 TYPES = ('.blend','.txt','.md','.html','.csv','.pdf','.json','.png','.jpg','.webp','.mp4','.srt','.vtt')
 DIGEST = 'SHA256SUMS.txt'
+LIBRARY_FILES = {'DuXia.glb','Library.md','NOTICE.txt','Rooms.html','Floors.pdf',
+                 'measurements.json','source.json','readback.json','validator.json','Preview.jpg'}
 GEO = {'Xianlin.gpkg','Ground.tif','Xianlin.qgz'}
 GIS_FILES = GEO | {'NOTICE.txt','GIS.md','check.json','Preview.png'}
+RASTER = {'Campus.tif','Heights.tif'}
+ORTHO_FILES = RASTER | {'NOTICE.txt','Ortho.md','Nadir.json','Gaps.json','Inventory.json','View.jpg'}
 
 
 def update(stream,dst=None):
@@ -40,7 +44,7 @@ def validate(name):
         raise ValueError('Invalid character '+name)
     if any(p.lower() in {'refs','reference','private','temp','tmp','__pycache__','build','cache','ref','inbox','frames'} for p in path.parts):
         raise ValueError('Reference, raw or temporary directory in release '+name)
-    if path.suffix.lower() not in TYPES and path.name not in GEO:
+    if path.suffix.lower() not in TYPES and path.name not in (GEO|RASTER) and path.name!='DuXia.glb':
         raise ValueError('Unexpected extension '+name)
 
 
@@ -76,7 +80,51 @@ def inspect_zip(result,folder=None):
     return len(expected)
 
 
-def create(root,target,*,gis=False):
+def verify_library(root,ledger):
+    """Do not silently combine a newer asset with obsolete reference planes."""
+    if set(ledger)!=LIBRARY_FILES:
+        raise ValueError('Unexpected set of Du Xia handoff files '+str(sorted(set(ledger)^LIBRARY_FILES)))
+    digest=ledger['DuXia.glb']
+    def read(name):
+        return json.loads((root/name).read_text('utf-8'))
+    report=read('readback.json')
+    source=read('source.json')
+    diagram=read('measurements.json')
+    if not (digest==source['sha256']==report['sha256']==diagram['glb_sha256']):
+        raise ValueError('GLB differs from reports or floor plans')
+    if sorted(f['floor'] for f in diagram['floors'])!=[1,2,3,4,5]:
+        raise ValueError('Incomplete library floors')
+    if ('"sha256":"'+digest+'"').encode() not in (root/'Rooms.html').read_bytes():
+        raise ValueError('Expected the drawing page bound to this GLB')
+    validator=read('validator.json')
+    if (validator['issues']['numErrors'] or validator['issues']['numWarnings']
+        or validator['info']['totalTriangleCount']!=source['unique']
+        or validator['info']['materialCount']!=report['binary']['counts']['materials']):
+        raise ValueError('Expected a clean Khronos verdict for this asset')
+    if validator.get('sha256')!=digest:
+        raise ValueError('Attach the SHA-256 of the actual validation input to validator.json')
+
+
+def verify_ortho(root,ledger):
+    if set(ledger)!=ORTHO_FILES:
+        raise ValueError('Expected the model mosaic, profiles, inventory and notices')
+    def read(name):
+        return json.loads((root/name).read_text('utf-8'))
+    survey=read('Nadir.json')
+    gaps=read('Gaps.json')
+    checks=read('Inventory.json')
+    if any(ledger[k]!=survey['sha256'][k] for k in RASTER|{'Gaps.json'}):
+        raise ValueError('Ortho files changed since readback')
+    if (checks['sha256']['Heights.tif']!=ledger['Heights.tif'] or
+        any(checks[k]!=survey[k] for k in ('bounds','ppm','vertical','source'))):
+        raise ValueError('Inventory does not cover these readings')
+    if not (len(gaps['rows'])==gaps['count']==survey['void_px']):
+        raise ValueError('Gap accounting mismatch')
+    if not (survey['crs']=='EPSG:32650' and survey['spp']>0 and checks['working_footprints']):
+        raise ValueError('Missing orthophoto, footprint data or registration')
+
+
+def create(root,target,*,gis=False,library=False,ortho=False):
     if target.is_relative_to(root):
         raise ValueError('Archive must be outside the input folder')
     if target.exists() or (root/DIGEST).exists():
@@ -98,7 +146,15 @@ def create(root,target,*,gis=False):
             files.append(p)
     if len(set(n.casefold() for n in ledger))!=len(ledger):
         raise ValueError('Case collision')
-    if gis:
+    if ortho:
+        verify_ortho(root,ledger)
+    elif any(p.name in RASTER for p in files):
+        raise ValueError('Use --ortho with a separate orthophoto directory')
+    elif library:
+        verify_library(root,ledger)
+    elif any(p.suffix=='.glb' for p in files):
+        raise ValueError('Use --library for a separate reviewed Du Xia asset')
+    elif gis:
         if set(ledger)!=GIS_FILES:
             raise ValueError('Expected only the reviewed GIS files: '+str(sorted(GIS_FILES)))
     elif any(p.name in GEO for p in files):
@@ -121,14 +177,17 @@ def create(root,target,*,gis=False):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('archive',type=Path)
-    p.add_argument('--gis',action='store_true',help='Pack just the seven files of the reviewed QGIS dataset')
+    kind=p.add_mutually_exclusive_group()
+    kind.add_argument('--library',action='store_true',help='Pack a verified five-storey GLB and its drawings')
+    kind.add_argument('--ortho',action='store_true',help='Pack the separate model mosaic and height readings')
+    kind.add_argument('--gis',action='store_true',help='Pack just the seven files of the reviewed QGIS dataset')
     p.add_argument('--create',type=Path)
     p.add_argument('--extract',type=Path)
     q=p.parse_args()
     target=q.archive.resolve()
-    if q.gis and not q.create:
-        p.error('--gis requires --create')
+    if (q.gis or q.library or q.ortho) and not q.create:
+        p.error('--gis, --library and --ortho require --create')
     if q.create:
-        create(q.create.resolve(),target,gis=q.gis)
+        create(q.create.resolve(),target,gis=q.gis,library=q.library,ortho=q.ortho)
     n=inspect_zip(target,q.extract)
     print(json.dumps(dict(archive=target.name,files=n,bytes=target.stat().st_size,sha256=file_hash(target))))

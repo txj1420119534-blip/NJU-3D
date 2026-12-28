@@ -236,8 +236,12 @@ def status(key):
         return '校方资料'
     return '底图推演'
 
-def revision(site,group):
+def revision(site,group,key):
     """Separate source polygons from registered design contours."""
+    if key=='w1584012239':
+        sys.path.insert(0,str(HERE/'east'))
+        from terrace import footprint
+        return polygon(footprint()),'扇形外阶范围'
     if group=='library':
         shell,*holes=site.library['2f_all_rings']
         return polygon(sh.Polygon(shell,holes)),'二层外墙与天井'
@@ -293,6 +297,10 @@ def scene_data(site,catalogue,photos):
         zone=row.get('zone',entry.get('zone',district(group,*centre)))
         details=row.get('level',entry.get('level',status(group)))
         note=row.get('note') or entry.get('note') or HIGHLIGHTS.get(group)
+        if k=='w1584012239':
+            note=('底图沿用主楼的十层标签。2021 年斜航片可见塔前向河岸展开的台阶。'
+                  '此处按室外台阶建模，梯口高差仍需现场测量。')
+            name='敬文学生活动中心 · 塔前台阶范围'
         src=site.items[k].get('date','')
         if not note:
             note='按校园底图构建空间关系，部分体量、用途与内部布局有待实景核查。'
@@ -305,7 +313,7 @@ def scene_data(site,catalogue,photos):
                   feature=row.get('feature',False),level=details,
                   label=row.get('label',title or ''),note=note,shots=shots,
                   more='坐标为底图面内代表点。来源记录日期 '+src+'。片区镜头可能包含邻近建筑。')
-        layer=revision(site,group)
+        layer=revision(site,group,k)
         if layer:
             item['revision'],title=layer
             item['more']+=' 深青线为模型的'+title+'。'
@@ -404,6 +412,12 @@ def main():
         raise ValueError('Unresolved landmark shortcut')
     if len({s['id'] for s in buildings})!=len(buildings):
         raise ValueError('Duplicate building')
+    if (root/'Nadir').exists():
+        sys.path.insert(0,str(HERE/'survey'/'overhead'))
+        import tiles
+        info['nadir']=tiles.verify(root,read(opt.vectors)['origin'])
+        if 'profiles' in info['nadir'] and set(info['nadir']['profiles'])!={b['id'] for b in buildings}:
+            raise ValueError('Roof profiles refer to a different map')
     if cfg.get('walk'):
         info['walk']=safe(root,cfg['walk'])
         stations=read(root/safe(root,cfg['stations']))

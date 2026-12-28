@@ -80,3 +80,5 @@ QT_QPA_PLATFORM=offscreen /usr/bin/python3 -I "$x/survey/qgis_project.py" \
 ```
 
 请核对地形坡向、地标文字、校界、模型轮廓与底图的差异。字库与排版引擎变化可能导致标签位置不同。空间书签可以分别复核南门、杜厦、体育馆、生活区、西门和天文台。QGIS 提供空间工作底图，A2 剖面和 Blender 工程用于看实际切线与实体遮挡。
+
+若需核对树冠、屋面和底图的相对位置，可继续生成[模型正射图和四波段高度记录](overhead/README.md)。
