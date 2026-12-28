@@ -45,6 +45,27 @@ def rim_error(actual,source):
     return np.linalg.norm(a-b[mapped],axis=1)
 
 
+def west_panel(scene, mounted):
+    """Recover the outward stone face from the joint between the two courses."""
+    import portico
+
+    lintel = scene.objects['xl_WestLintel']
+    points = np.empty((len(lintel.data.vertices), 3), dtype='f')
+    lintel.data.vertices.foreach_get('co', points.ravel())
+    mat = np.array(lintel.matrix_world)
+    origin = (*portico.SITE[:2], -4.06)
+    x, y, z = (points @ mat[:3, :3].T + mat[:3, 3] - origin).T
+    yaw = np.radians(portico.SITE[2])
+    normal = y * np.cos(yaw) - x * np.sin(yaw)
+    # Stay below the cornice and above the pillars. Both project farther
+    # toward the observer than the individual ashlar panels.
+    joint = abs(z / portico.SCALE - portico.SPRING - .996) < .01
+    face = (-portico.BEAM[1] / 2 + (portico.MOVEMENT[1] if mounted else 0.)) * portico.SCALE
+    if not joint.any() or abs(float(normal[joint].min()) - face) > .00013:
+        raise ValueError('West lettering and lintel no longer share a mounting plane')
+    return face
+
+
 def inscription_check(scene,path,save):
     """Recover the *actual* front triangles of the three entrance inscriptions.
 
@@ -66,9 +87,14 @@ def inscription_check(scene,path,save):
     rows = [('south', 'xl_NanjingUniversity', stone.SIZE, stone.TILT, stone.DEPTH,
              south, stone.FRONT-stone.RAISED, 'nju', '南京大學')]
     if revised:
+        mounted = scene.objects['xl_WestNJU'].get('source_notes','')==portico.REGISTRATION
+        facing = portico.OUTER if mounted else portico.OUTER_2013
+        surface = portico.FRONT if mounted else portico.FRONT_2013
+        backing = west_panel(scene, mounted) if registered else -portico.BEAM[1]/2
+        masks['west_movement'] = np.array(portico.MOVEMENT if mounted else (0.,0.,0.))
         rows.extend([
             ('west','xl_WestNJU', portico.SIZE, 0., portico.DEPTH,
-             portico.OUTER, portico.FRONT, 'nju', '南京大學'),
+             facing, surface, 'nju', '南京大學'),
             ('central','xl_CentralUniversity', portico.REVERSE_SIZE, 0., portico.RETURN,
              portico.INNER, portico.REVERSE, 'west', '學大央中立國')])
     else:
@@ -142,7 +168,10 @@ def inscription_check(scene,path,save):
                 # Only the outward-facing sign has an independent source shape.
                 # Clip the extruded return at the stone, using the read-back mesh.
                 local=np.stack((x,y,z),axis=-1)
-                local[:,1]=np.minimum(local[:,1],-portico.BEAM[1]*unit/2 if revised else -.92)
+                plane = backing if revised else -.92
+                if not face < plane < face + depth:
+                    raise ValueError('The stone does not intersect the gold returns')
+                local[:,1]=np.minimum(local[:,1],plane)
                 sides=faces[(~front[faces].all(1))&(~rear[faces].all(1))]
                 masks['west_returns'+str(i)]=local[sides[np.searchsorted(
                     (centres[1:]+centres[:-1])*.5, x[sides].mean(1))==i]]

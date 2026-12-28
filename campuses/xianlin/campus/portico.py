@@ -16,9 +16,16 @@ SCALE = 0.756606
 SOURCE = 'xl-5-14 + xl-5-07'
 # A short part of each return is embedded in the lintel. The exposed
 # 40 / 63 local millimetres become about 30 / 48 mm on site.
-FRONT, DEPTH = -1.328, 0.052
+FRONT_2013, DEPTH = -1.328, 0.052
 REVERSE, RETURN = -1.351, 0.074
-OUTER = ((-2.963, 9.534), (-1.136, 9.536), (0.765, 9.534), (2.720, 9.527))
+OUTER_2013 = ((-2.963, 9.534), (-1.136, 9.536), (0.765, 9.534), (2.720, 9.527))
+# registration/relief.py uses the same rigid motion for all four letters.
+# Move the granite panel with the raised type so the returns remain seated.
+# The front and reverse faces have separate evidence, keep the reverse fixed.
+REGISTRATION = 'West relief / 2013 + xl-5-14'
+MOVEMENT = (0.12225, 0.05281, 0.02441)
+FRONT = FRONT_2013 + MOVEMENT[1]
+OUTER = tuple((x + MOVEMENT[0], z + MOVEMENT[2]) for x, z in OUTER_2013)
 INNER = (
     (-3.27427, 9.57720),
     (-2.01651, 9.57272),
@@ -89,8 +96,9 @@ def fluted(stem, x, y):
 
 def beam(m):
     width, depth = BEAM
+    inset = MOVEMENT[1]
     # Inset 4 mm joints, also visible on the returns. Leave the underside solid.
-    m.box('reveal', 0, 0, SPRING + 0.003, width - 0.026, depth - 0.026, 1.992)
+    m.box('reveal', 0, inset / 2, SPRING + 0.003, width - 0.026, depth - inset - 0.026, 1.992)
     m.box('stone', 0, 0, SPRING - 0.003, width - 0.022, depth - 0.022, 0.029)
     for sign in (-1, 1):
         for j in range(10):
@@ -98,7 +106,7 @@ def beam(m):
                 m.box(
                     'granite',
                     (j - 4.5) * width / 10,
-                    sign * (depth / 2 - 0.016),
+                    sign * (depth / 2 - 0.016) + (inset if sign < 0 else 0),
                     SPRING + 0.998 * row,
                     width / 10 - 0.004,
                     0.032,
@@ -106,7 +114,8 @@ def beam(m):
                 )
         for row in range(2):
             m.box(
-                'granite', sign * (width / 2 - 0.016), 0, SPRING + 0.998 * row, 0.032, depth - 0.07, 0.994
+                'granite', sign * (width / 2 - 0.016), inset / 2, SPRING + 0.998 * row,
+                0.032, depth - inset - 0.07, 0.994
             )
     for x in PLINTHS:
         # A very shallow fascia break at each pier line.
@@ -175,4 +184,4 @@ def build(arch, z, marks, dst):
         face, thickness = (REVERSE, RETURN) if az else (FRONT, DEPTH)
         for i, (x, h) in enumerate(anchors):
             script(title, marks, key, i, (x, face, h), size, thickness)
-        title.save(dst, name, 'West', 0.0019, unit=SCALE)
+        title.save(dst, name, 'West', 0.0019, unit=SCALE, note='' if az else REGISTRATION)
