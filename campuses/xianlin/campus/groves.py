@@ -337,6 +337,37 @@ class Orchard:
             name = 'cedar' if sin(x*.012-y*.017)+rng.normal(0.,.3)>.587 else 'camphor'
             self.trees.append((x,y,name,'Ridgeline',rng.uniform(1.234,1.632),'far'))
 
+    def forecourt_trees(self):
+        """Crown groups bordering the lawns in the L5 view.
+
+        Back-project the 486971 aerial at 30 s to a canopy ~8.6 m above
+        the model. Keep the two access lanes, stairs and centre open.
+        Candidate stems are estimates snapped to plantable surfaces, not
+        individually identified trees. Plant last to keep all other seeds.
+        """
+        pts = np.array([
+            (-53.06, -53.02), (-80.87, -56.8), (-94.91, -58.69), (-66.56, -82.99),
+            (-49.82, -77.05), (-43.88, -73.54), (-37.13, -74.62), (-30.11, -75.7),
+            (-48.47, -82.72), (-41.72, -80.02), (-32.81, -80.83), (-43.88, -94.06),
+            (-37.13, -92.98), (-28.22, -91.9), (-21.74, -90.28), (-111.65, -86.23),
+            (-101.39, -88.66), (-107.87, -121.87), (-111.11, -128.89),
+            (-90.05, -121.06), (-89.24, -132.13), (-86.81, -125.92), (-77.9, -117.01),
+            (-70.34, -124.03), (-65.48, -118.9), (-62.78, -127.0), (-70.61, -134.56),
+            (-81.95, -140.23), (-53.33, -116.2), (-47.93, -126.19), (-42.26, -117.28),
+            (-45.77, -135.1), (-35.24, -138.34), (-39.83, -110.8), (-31.46, -115.12),
+            (-24.44, -107.56), (-18.77, -104.59), (61.96, -63.82), (64.39, -76.51),
+            (53.59, -78.13), (65.2, -94.06), (71.14, -94.06),
+        ])
+        keep = self.available(pts, margin=3.75)
+        species = ('camphor', 'plane', 'camphor', 'maidenhair', 'plane')
+        for j, point in enumerate(pts):
+            if not keep[j]:
+                continue
+            tall = point[0] < -35.
+            size = (.994 if tall else .837) + .129 * sin(j*1.92+.63)
+            self.put(point, species[j % len(species)], 'ForecourtGroves', size,
+                     'high' if j < 13 or j >= 37 else 'mid', 4.62)
+
     def output(self,folder,skin,base):
         rng = self.rng
         q = np.array([row[:2]for row in self.trees])
@@ -394,6 +425,7 @@ def grow(opt):
     orchard.kerbs()
     orchard.infill()
     orchard.far_field()
+    orchard.forecourt_trees()
     skin = Skin(opt.surface,{'grass','rural','woods','lawn'})
     details = orchard.output(opt.output,skin,opt.base)
     with (opt.base/'stems.jsonl').open('x')as out:
