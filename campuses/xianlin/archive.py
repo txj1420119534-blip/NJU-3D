@@ -92,6 +92,10 @@ def verify_library(root,ledger):
     diagram=read('measurements.json')
     if not (digest==source['sha256']==report['sha256']==diagram['glb_sha256']):
         raise ValueError('GLB differs from reports or floor plans')
+    if not (report['corners']==source['unique']*3
+            and 0<source.get('source_corners',0)==report.get('source_corners')<=report['corners']
+            and 0<=report.get('source_normal_error',1)<.001 and 0<=report['normal_error']<.001):
+        raise ValueError('Require a corner normal comparison against the unsplit Blender library')
     if sorted(f['floor'] for f in diagram['floors'])!=[1,2,3,4,5]:
         raise ValueError('Incomplete library floors')
     if ('"sha256":"'+digest+'"').encode() not in (root/'Rooms.html').read_bytes():

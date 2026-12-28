@@ -68,6 +68,20 @@ def test(a):
         for o in col.all_objects:
             if o.parent is None:
                 o.location += Vector(OFFSET)
+    # The east title is a separate assembly component, not part of the
+    # permanent interior library. Include it in both sides of a local test.
+    if not a.glb and a.sign:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from handoff import plaque
+
+        title = plaque(a.assembly / 'landscape/gates/DuXiaInscription.npz', s.collection)
+        title.location += Vector(OFFSET)
+    title = s.objects.get('XL_DuXia_Title')
+    if a.sign and title is None:
+        raise ValueError('Requested an inscription but the GLB does not have one')
+    if sum(o.type == 'MESH' for o in s.objects) != card['objects'] + int(title is not None):
+        raise ValueError('Unexpected number of scene meshes')
+    title_faces = len(title.data.polygons) if title else 0
     s.world = dst.worlds[0]
     tex = s.world.node_tree.nodes.new('ShaderNodeTexSky')
     tex.sky_type = 'NISHITA'
@@ -128,6 +142,7 @@ def test(a):
         stats = dict(
             view=key,
             format=edition,
+            title_faces=title_faces,
             asset=sha,
             camera=[list(v) for v in cam.matrix_world],
             lens=cam.data.lens,
@@ -149,6 +164,11 @@ if __name__ == '__main__':
     cli.add_argument('dest', type=Path)
     cli.add_argument('shots', nargs='+')
     cli.add_argument('--glb', type=Path)
+    cli.add_argument(
+        '--sign',
+        action='store_true',
+        help='Local studio only. Include the east title in Blender or require it in the GLB.',
+    )
     cli.add_argument('--width', type=int, default=960)
     cli.add_argument('--samples', type=int, default=8)
     cli.add_argument('--threads', type=int, default=2)

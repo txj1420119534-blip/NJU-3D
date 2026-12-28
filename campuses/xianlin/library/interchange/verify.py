@@ -178,20 +178,19 @@ def payload(path, chart, meta):
     )
 
 
-def faces(mesh, material_index):
+def faces(mesh, material_index, reference=None):
     """Canonicalise each ordered triangle up to cyclic rotation, never reversal."""
     must(len(mesh.uv_layers) == 1, 'UV channel count', mesh.name)
-    idx = get(mesh.loops, 'vertex_index', 1, 'i')
-    must(
-        len(idx) == len(mesh.polygons) * 3 and np.all(get(mesh.polygons, 'loop_total', 1, 'i') == 3),
-        'Expected triangles',
-        mesh.name,
-    )
-    pos = get(mesh.vertices, 'co', 3)[idx].reshape(-1, 3, 3)
-    n = get(mesh.corner_normals, 'vector', 3).reshape(-1, 3, 3)
-    uv = get(mesh.uv_layers[0].data, 'uv', 2).reshape(-1, 3, 2)
+    if reference is None:
+        must(np.all(get(mesh.polygons, 'loop_total', 1, 'i') == 3), 'Expected triangles', mesh.name)
+    idx = get(mesh.loop_triangles, 'vertices', 3, 'i')
+    loops = get(mesh.loop_triangles, 'loops', 3, 'i')
+    parents = get(mesh.loop_triangles, 'polygon_index', 1, 'i')
+    pos = get(mesh.vertices, 'co', 3)[idx]
+    n = (get(mesh.corner_normals, 'vector', 3) if reference is None else reference)[loops]
+    uv = get(mesh.uv_layers[0].data, 'uv', 2)[loops]
     lut = np.array([material_index[k.name] for k in mesh.materials], dtype='i')
-    mat = lut[get(mesh.polygons, 'material_index', 1, 'i')]
+    mat = lut[get(mesh.polygons, 'material_index', 1, 'i')][parents]
     first = np.lexsort((pos[:, :, 2], pos[:, :, 1], pos[:, :, 0]))[:, 0]
     j = (first[:, None] + [0, 1, 2]) % 3
     seq = np.arange(len(j))[:, None]
@@ -216,15 +215,43 @@ def verify(a):
     path = a.export / 'DuXia.glb'
     meta = json.loads((a.export / 'source.json').read_text())
     must(digest(path) == meta['sha256'], 'Content hash')
+    must(
+        meta.get('source_corners')
+        and meta.get('source_loops')
+        and meta.get('source_normal_error', 1) < 0.001,
+        'Re-export with the original polygon normals before validating the GLB',
+    )
     chart = json.loads((a.maps / 'swatches.json').read_text())['materials']
     binary = payload(path, chart, meta)
     print('Container', binary, flush=True)
-    objects, summary = prepare(a.assembly, a.maps, meta['sign'])
-    for key in ('source', 'materials', 'sections', 'objects', 'meshes', 'unique', 'expanded', 'offset'):
+    normals = {}
+    objects, summary = prepare(a.assembly, a.maps, meta['sign'], reference=normals)
+    for key in (
+        'source',
+        'materials',
+        'sections',
+        'objects',
+        'meshes',
+        'unique',
+        'expanded',
+        'offset',
+        'source_corners',
+        'source_loops',
+    ):
         must(meta[key] == summary[key], 'Source mismatch', key)
     index = {name: i for i, name in enumerate(summary['materials'])}
     reference = group(objects)
-    src = {m.name: faces(m, index) for m in {ob.data for ob in objects}}
+    # Compare imported corners with the original polygons, not just the
+    # triangulated export. Only the optional sign already consists of triangles.
+    must(sum(len(n) for n in normals.values()) == meta['source_loops'], 'Missing original normals')
+    src = {}
+    for m in {ob.data for ob in objects}:
+        ref = normals.pop(m.name, None)
+        if ref is None:
+            must(meta['sign'] and m.name == NAME + '_Title', 'Missing reference normals', m.name)
+            must(not get(m.polygons, 'use_smooth', 1, '?').any(), 'Smooth lettering')
+        src[m.name] = faces(m, index, ref)
+    must(not normals, 'Unused original normals')
     del objects
     bpy.ops.wm.read_factory_settings(use_empty=True)
     result = bpy.ops.import_scene.gltf(
@@ -298,6 +325,8 @@ def verify(a):
         local_error_m=peak[0],
         uv_error=peak[1],
         normal_error=peak[2],
+        source_corners=meta['source_corners'],
+        source_normal_error=summary['source_normal_error'],
         matrix_error=tx_error,
         box_transform_error_mm=world_error * 1000,
         transformed_local_box_envelope_m=np.stack((lo, hi)).tolist(),

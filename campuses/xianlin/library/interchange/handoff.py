@@ -18,6 +18,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / 'campus')]
 from dye import digest
+import tangents
 from alignment import OFFSET
 
 NAME = 'XL_DuXia'
@@ -30,40 +31,61 @@ def get(seq, key, n=1, t='f'):
     return arr if n == 1 else arr.reshape(-1, n)
 
 
-def create_mesh(name, points, faces, uv, slots, mids):
+def create_mesh(name, points, faces, uv, slots, mids, sizes=None):
     # Keep Blender's original loop tessellation even for concave profiles.
     m = bpy.data.meshes.new(name)
     for mat in slots:
         m.materials.append(mat)
-    n = len(faces)
+    n = len(mids)
+    if sizes is None:
+        sizes = np.full(n, 3, dtype='i')
+    offsets = np.cumsum(sizes, dtype='i') - sizes
+    if not np.isin(sizes, [3, 4]).all() or sizes.sum() != faces.size:
+        raise ValueError('Expected triangles or quads for tangent generation')
     m.vertices.add(len(points))
-    m.loops.add(n * 3)
+    m.loops.add(int(sizes.sum()))
     m.polygons.add(n)
     m.vertices.foreach_set('co', np.ascontiguousarray(points, dtype='f').ravel())
     m.loops.foreach_set('vertex_index', np.ascontiguousarray(faces, dtype='i').ravel())
-    m.polygons.foreach_set('loop_start', np.arange(0, 3 * n, 3, dtype='i'))
+    m.polygons.foreach_set('loop_start', offsets)
     m.polygons.foreach_set('material_index', np.ascontiguousarray(mids, dtype='i').ravel())
     m.update(calc_edges=True)
+    # The low-level polygons.add() path otherwise shades every face smooth
+    # in 4.5, including shelves, mullions, metal letters and box corners.
+    m.shade_flat()
     attr = m.uv_layers.new(name='UV0', do_init=False)
     attr.data.foreach_set('uv', np.ascontiguousarray(uv, dtype='f').ravel())
-    if len(m.loop_triangles) != len(faces) or m.validate(verbose=False, clean_customdata=False):
-        raise ValueError('Invalid source triangles ' + name)
+    if len(m.loop_triangles) != int(sizes.sum()) - 2 * n or m.validate(
+        verbose=False, clean_customdata=False
+    ):
+        raise ValueError('Invalid source surface ' + name)
     return m
 
 
-def split_mesh(mesh, chart):
+def split_mesh(mesh, chart, reference=None):
     if mesh.shape_keys or len(mesh.uv_layers) != 1 or np.any(get(mesh.polygons, 'use_smooth', 1, '?')):
         raise ValueError('New topology or smoothing in ' + mesh.name)
     pts = get(mesh.vertices, 'co', 3)
-    indices = get(mesh.loop_triangles, 'vertices', 3, 'i')
-    loops = get(mesh.loop_triangles, 'loops', 3, 'i')
-    polys = get(mesh.loop_triangles, 'polygon_index', 1, 'i')
+    # Let MikkTSpace see the original quads. Splitting very long, thin
+    # thresholds before tangent generation can leave one zero tangent.
+    # Only n-gons need to be split, using the source tessellation.
+    sizes = get(mesh.polygons, 'loop_total', 1, 'i')
+    keep = sizes <= 4
+    triangles = get(mesh.loop_triangles, 'loops', 3, 'i')
+    parents = get(mesh.loop_triangles, 'polygon_index', 1, 'i')
+    split = ~keep[parents]
+    loops = np.concatenate((np.flatnonzero(np.repeat(keep, sizes)), triangles[split].ravel()))
+    faces = np.concatenate((np.flatnonzero(keep), parents[split]))
+    lengths = np.concatenate((sizes[keep], np.full(split.sum(), 3, dtype='i')))
+    indices = get(mesh.loops, 'vertex_index', 1, 'i')[loops]
+    source_normals = get(mesh.corner_normals, 'vector', 3)[loops]
     slots = list(mesh.materials)
-    mat = get(mesh.polygons, 'material_index', 1, 'i')[polys]
-    uv = get(mesh.uv_layers[0].data, 'uv', 2)[loops]
+    mat = get(mesh.polygons, 'material_index', 1, 'i')
+    ids = np.repeat(mat, sizes)
     periods = np.array([chart[m.name]['period'] for m in slots], 'f')
     converted = np.array([0.5 if chart[m.name]['maps'] else 0.0 for m in slots], 'f')
-    uv = uv / periods[mat, None, :] + converted[mat, None, None]
+    fitted = get(mesh.uv_layers[0].data, 'uv', 2) / periods[ids] + converted[ids, None]
+    uv = fitted[triangles]
     # In the unlikely event of a degenerate projection, reject the asset.
     # Do not silently substitute a flat normal or (0,0) for that triangle.
     v = uv[:, 1] - uv[:, 0]
@@ -73,7 +95,24 @@ def split_mesh(mesh, chart):
         raise ValueError(('Degenerate UV mapping', mesh.name, int((np.abs(det) < 1e-13).sum())))
     name = mesh.name
     mesh.name = 'source_' + name[:54]
-    return create_mesh(name, pts, indices, uv, slots, mat)
+    result = create_mesh(name, pts, indices, fitted[loops], slots, mat[faces], lengths)
+
+    # Thin non-planar profiles can differ by several degrees when the
+    # loop triangle rather than the unsplit polygon determines its normal.
+    def discrepancy():
+        return float(np.max(np.abs(get(result.corner_normals, 'vector', 3) - source_normals)))
+
+    error = discrepancy()
+    if error > 0.0004:
+        result.normals_split_custom_set(source_normals)
+        result.update()
+        error = discrepancy()
+    if not error < 0.001 or np.any(get(result.polygons, 'use_smooth', 1, '?')):
+        raise ValueError(('Source corner normal changed', name, error))
+    result['source_normal_error'] = error
+    if reference is not None:
+        reference[name] = source_normals
+    return result
 
 
 def plaque(path, group):
@@ -84,6 +123,8 @@ def plaque(path, group):
         points = asset['v']
         faces = asset['f']
         mids = asset['mids']
+        if np.any(asset['smooth']):
+            raise ValueError('Review smoothing on the inscription')
     # The plate has already been positioned by the campus constructor.
     # It is mapped back before joining siblings on the original frame.
     points = (points - np.asarray(OFFSET)).astype('f')
@@ -167,7 +208,7 @@ def material(m, row, folder):
         g.links.new(separate.outputs['Blue'], p.inputs['Metallic'])
 
 
-def prepare(assembly, folder, with_sign):
+def prepare(assembly, folder, with_sign, reference=None):
     source = assembly / 'buildings/library/library.blend'
     meta = json.loads((folder / 'swatches.json').read_text())
     if meta['source'] != digest(source):
@@ -188,7 +229,7 @@ def prepare(assembly, folder, with_sign):
     elements = {m for a in original for m in a.materials}
     if any(m.name not in chart for m in elements):
         raise ValueError('Missing library finish')
-    layouts = {m: split_mesh(m, chart) for m in sorted(original, key=lambda m: m.name)}
+    layouts = {m: split_mesh(m, chart, reference) for m in sorted(original, key=lambda m: m.name)}
     for ob in objects:
         ob.data = layouts[ob.data]
     for m in sorted(elements, key=lambda m: m.name):
@@ -230,6 +271,10 @@ def prepare(assembly, folder, with_sign):
     meshes = Counter(ob.data for ob in objects)
     report = dict(
         root=NAME,
+        source_normal_error=max(m['source_normal_error'] for m in layouts.values()),
+        source_corners=sum(len(m.loop_triangles) * 3 for m in layouts.values()),
+        source_loops=sum(len(m.loops) for m in layouts.values()),
+        custom_normals=sum(m.has_custom_normals for m in layouts.values()),
         source=meta['source'],
         seconds_start=time.monotonic(),
         sign=with_sign,
@@ -239,8 +284,8 @@ def prepare(assembly, folder, with_sign):
         objects=len(objects),
         sections=len(sections),
         version=bpy.app.version_string,
-        unique=sum(len(g.polygons) for g in meshes),
-        expanded=sum(len(g.polygons) * count for g, count in meshes.items()),
+        unique=sum(len(g.loop_triangles) for g in meshes),
+        expanded=sum(len(g.loop_triangles) * count for g, count in meshes.items()),
     )
     return objects, report
 
@@ -250,10 +295,11 @@ def export(a):
     a.dest.mkdir(exist_ok=False)
     objects, report = prepare(a.assembly, a.maps, a.sign)
     dest = a.dest / 'DuXia.glb'
+    staging = a.dest / 'intermediate.glb'
     print('Preparing', report['meshes'], 'meshes for', len(objects), 'objects', flush=True)
     report['setup_seconds'] = report.pop('seconds_start') - start
     status = bpy.ops.export_scene.gltf(
-        filepath=str(dest.resolve()),
+        filepath=str(staging.resolve()),
         export_format='GLB',
         use_selection=True,
         export_yup=True,
@@ -271,6 +317,8 @@ def export(a):
     )
     if status != {'FINISHED'}:
         raise ValueError(status)
+    report['tangent_derivatives'] = tangents.complete(staging)
+    staging.rename(dest)
     report.update(sha256=digest(dest), bytes=dest.stat().st_size, seconds=time.monotonic() - start)
     with (a.dest / 'source.json').open('x') as o:
         json.dump(report, o, ensure_ascii=False, allow_nan=False, indent=1)
