@@ -156,7 +156,7 @@ class Writer:
             dict(mesh=model, group=kind, name=name, n=len(world), bounds=a.round(4).tolist())
         )
 
-    def final(self, file, frame):
+    def final(self, file, frame, public=False):
         require(self.error < 0.0001, 'Basis conversion failed')
         branches = [self.node('XL_' + k, children=v) for k, v in self.groups.items()]
         root = self.node('Xianlin', children=branches)
@@ -166,10 +166,18 @@ class Writer:
             doubleSided=True,
         )
         credit = 'NJU-3D. Base geometry © OpenStreetMap contributors, ODbL. See NOTICE.txt. Internal study.'
+        if public:
+            credit = (
+                'NJU-3D. Base geometry © OpenStreetMap contributors, ODbL 1.0. '
+                'Source acknowledgements and data terms: '
+                'https://github.com/txj1420119534-blip/NJU-3D/blob/dev/xianlin/campus-01/campuses/xianlin/survey/NOTICE.txt'
+            )
         asset = dict(generator='NJU-3D / Xianlin architectural model', version='2.0', copyright=credit)
         meta = dict(
             metres=True, east='+X', up='+Y', north='-Z', snapshot_frame=frame, usage='Exterior scale study'
         )
+        if public:
+            meta['public_campus'] = True
         payload = dict(
             asset=asset,
             extras=meta,
@@ -201,6 +209,12 @@ def make(args):
     if args.dest.exists() or log.exists():
         raise FileExistsError(args.dest)
     args.dest.parent.mkdir(exist_ok=True, parents=True)
+    public = args.require_public is not None
+    if public:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from open_build import check_public
+
+        check_public(args.movie, args.require_public)
     head, parts = stage(args.movie, args.frame)
     palette, kinds = colours(args.movie, head)
     print('Read', len(parts), 'templates in', round(time.monotonic() - t, 2), flush=True)
@@ -247,7 +261,7 @@ def make(args):
             print(p['index'], round(len(W.data) / 2**20, 1), 'MiB', flush=True)
     for (kind, (x, y)), g in sorted(cells.items()):
         W.add(kind, 'XL_{}_{:+d}_{:+d}'.format(kind, x, y), *join(g), UNIT)
-    W.final(args.dest, args.frame)
+    W.final(args.dest, args.frame, public)
     report = dict(
         stats=dict(W.stats),
         placements=W.places,
@@ -260,6 +274,8 @@ def make(args):
         bytes=args.dest.stat().st_size,
         seconds=time.monotonic() - t,
     )
+    if public:
+        report['public_campus'] = True
     log.write_text(json.dumps(report, ensure_ascii=False, indent=1, allow_nan=False) + '\n')
     print('Saved', args.dest, report['bytes'], round(report['seconds'], 1), report['total'])
 
@@ -269,4 +285,10 @@ if __name__ == '__main__':
     parser.add_argument('movie', type=Path)
     parser.add_argument('dest', type=Path)
     parser.add_argument('--frame', type=int, default=580)
+    parser.add_argument(
+        '--require-public',
+        type=Path,
+        metavar='BUILD',
+        help='Check the separate unsigned build before export',
+    )
     make(parser.parse_args())

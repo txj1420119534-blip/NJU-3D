@@ -358,12 +358,45 @@ function ranges(box){
  const [a,b]=box.bounds.map(invt);
  return {mid:mul(add(a,b),.5),r:Math.hypot(...sub(a,b))*.5}
 }
-function modelParts(buffer){
+function directory(buffer){
  const view=new DataView(buffer), u=i=>view.getUint32(i,true);
  if(u(0)!==0x46546c67||u(4)!==2||u(8)!==buffer.byteLength||u(16)!==0x4e4f534a)throw Error('沙盘文件头异常');
  const g=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,u(12))));
  const start=u(12)+28;
  if(u(start-4)!==0x004e4942||start+u(start-8)!==buffer.byteLength)throw Error('模型数据不完整');
+ return {g,start}
+}
+// Invert webpack.predict_lanes in place. Decode the integer bit patterns
+// before hashing the complete GLB. This also keeps downloaded models verbatim.
+function restoreModel(data){
+ const {g,start}=directory(data),raw=new Uint8Array(data),view=new DataView(data);
+ let last=start;
+ for(const a of g.accessors){
+  const v=g.bufferViews[a.bufferView],o=start+(v.byteOffset||0),len=v.byteLength,n=a.count;
+  const d=a.type==='VEC3'&&a.componentType===5126?3:a.type==='SCALAR'&&[5123,5125].includes(a.componentType)?1:
+             a.type==='VEC4'&&a.componentType===5121?4:0;
+  const width=a.componentType===5123?2:d===4?1:4;
+  if(!d||!Number.isSafeInteger(n)||n<1||o<last||len!==width*d*n||o+len>raw.length||
+     v.buffer||v.byteStride||a.byteOffset||a.sparse)throw Error('三维数据布局不正确');
+  last=o+len;
+  if(width===1)continue;
+  const lanes=raw.slice(o,o+len);
+  for(let c=0;c<d;c++){
+   const plane=c*width*n;
+   let prev=0;
+   for(let i=0,cursor=o+c*width;i<n;i++,cursor+=width*d){
+    let code=lanes[plane+i]|(lanes[plane+n+i]<<8);
+    if(width===4)code|=(lanes[plane+2*n+i]<<16)|(lanes[plane+3*n+i]<<24);
+    prev=(prev+((code>>>1)^-(code&1)))|0;
+    if(width===4)view.setUint32(cursor,prev,true);
+    else view.setUint16(cursor,prev,true)
+   }
+  }
+ }
+ return data
+}
+function modelParts(buffer){
+ const {g,start}=directory(buffer);
  const matrices=g.meshes.map(()=>[]);
  for(const node of g.nodes)if(node.mesh!=null)matrices[node.mesh].push(node.matrix||identity);
  function attribute(i){
@@ -971,13 +1004,16 @@ async function ready(){
  }
  if(!window.DecompressionStream)throw Error('需要支持离线解压的浏览器，请用近期 Chrome、Firefox、Edge 或 Safari。');
  const stream=new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'));
- buffer=await new Response(stream).arrayBuffer();
- if(buffer.byteLength!==A.bytes){buffer=null;throw Error('模型数据不完整，请重新下载。')}
+ const candidate=await new Response(stream).arrayBuffer();
+ if(candidate.byteLength!==A.bytes)throw Error('模型数据不完整，请重新下载。');
+ $('bar').value=59;await promiseFrame();
+ restoreModel(candidate);
  if(crypto.subtle){
-  const b=await crypto.subtle.digest('SHA-256',buffer);
+  const b=await crypto.subtle.digest('SHA-256',candidate);
   const checksum=Array.from(new Uint8Array(b)).map(d=>d.toString(16).padStart(2,'0')).join('');
   if(checksum!==A.sha256){buffer=null;throw Error('模型校验失败，请重新下载。')}
  }
+ buffer=candidate;
  $('bar').value=72;$('state').textContent='正在准备三维视图和日照。';
  $('figures').textContent='导出的 GLB 包含 '+A.tri.toLocaleString('zh')+' 个独立三角面，使用顶点色和实例，动画取第 '+A.frame+' 帧。请保留数据署名并限于内部研究。';
  await promiseFrame();

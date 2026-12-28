@@ -9,6 +9,9 @@ import gzip
 import html
 import json
 import hashlib
+import struct
+
+import numpy as np
 
 
 def locations(assembly):
@@ -88,12 +91,71 @@ def outdoor(stations):
     return points
 
 
+def predict_lanes(model, public=False):
+    """Reversibly filter the display GLB before gzip. No coordinate quantisation.
+
+    The campus writer emits one tightly packed view per accessor. Differences
+    between *bits* of adjacent floats preserve signed zero and all mantissa
+    bits. Small signed deltas are zigzagged and corresponding byte lanes are
+    brought together. Keep raw colours, the directory and alignment padding.
+    """
+    magic, version, length, size, kind = struct.unpack_from('<4sIII4s', model)
+    if (magic, version, length, kind) != (b'glTF', 2, len(model), b'JSON'):
+        raise ValueError('Expected a display GLB')
+    table = json.loads(model[20 : 20 + size])
+    if public != bool(table['extras'].get('public_campus')):
+        raise ValueError('Mismatched display editions')
+    base = 28 + size
+    if struct.unpack_from('<I4s', model, base - 8) != (len(model) - base, b'BIN\x00'):
+        raise ValueError('Expected one buffer')
+    out = bytearray(model)
+    cursor = base
+    allowed = {
+        ('VEC3', 5126): (3, 4),
+        ('VEC4', 5121): (4, 1),
+        ('SCALAR', 5123): (1, 2),
+        ('SCALAR', 5125): (1, 4),
+    }
+    for a in table['accessors']:
+        v = table['bufferViews'][a['bufferView']]
+        components, width = allowed[(a['type'], a['componentType'])]
+        start = base + v.get('byteOffset', 0)
+        n = a['count']
+        end = start + n * components * width
+        if (
+            n < 1
+            or start < cursor
+            or end > len(model)
+            or end - start != v['byteLength']
+            or v['buffer']
+            or 'byteStride' in v
+            or 'sparse' in a
+            or a.get('byteOffset', 0)
+        ):
+            raise ValueError('Display buffer layout changed')
+        cursor = end
+        if width == 1:
+            continue
+        signed = np.frombuffer(model, dtype='<i' + str(width), count=n * components, offset=start).reshape(
+            n, components
+        )
+        delta = np.diff(signed, axis=0, prepend=np.zeros_like(signed[:1]))
+        codes = (delta << 1) ^ (delta >> (8 * width - 1))
+        lanes = codes.astype(signed.dtype, copy=False).view('u1')
+        out[start:end] = lanes.T.tobytes()
+    return out
+
+
 def compile_page(args):
     model = args.glb.read_bytes()
     card = json.loads(args.glb.with_suffix('.json').read_text())
     if hashlib.sha256(model).hexdigest() != card['sha256']:
         raise ValueError('Mismatched scene')
     template = Path(__file__).with_name('screen.html').read_text()
+    public = bool(card.get('public_campus'))
+    if public:
+        template = template.replace('校园外观研究 · 内部复核', '校园外观研究 · 公开模型')
+        template = template.replace('请保留数据署名并限于内部研究。', '复用前请查看资料与许可。')
     pack = dict(
         stations=locations(args.assembly),
         bounds=[dict(n=a['n'], group=a['group'], bounds=a['bounds']) for a in card['placements']],
@@ -127,7 +189,7 @@ def compile_page(args):
     if args.locations:
         with args.locations.open('x', encoding='utf8') as file:
             json.dump(pack['stations'], file, ensure_ascii=False, allow_nan=False, indent=2)
-    archive = gzip.compress(model, compresslevel=4, mtime=0)
+    archive = gzip.compress(predict_lanes(model, public), compresslevel=6, mtime=0)
     with args.dest.open('xb') as f:
         f.write(prefix.encode())
         f.write(base64.b64encode(archive))
