@@ -387,10 +387,24 @@ class Orchard:
                 self.exclusions['hardscape or missed terrain'] += 1
                 continue
             name = names(kind,lod,rng.random()<.5)
+            dims = (scale*rng.uniform(.861,1.163),scale*rng.uniform(.873,1.157),scale*rng.uniform(.94,1.053))
+            if group=='GateGroves':
+                # Correct an automatic row on the hard forecourt north
+                # of West Gate. Both 2013 and xl-5-14 show unobstructed
+                # paving up to the first return of the perimeter wall.
+                # Consume this stem's pose draws to preserve all later trees.
+                a = np.deg2rad(WEST[2])
+                dx,dy = x-WEST[0],y-WEST[1]
+                u,v = dx*np.cos(a)+dy*np.sin(a),dy*np.cos(a)-dx*np.sin(a)
+                if -20.<u<-17. and -12.<v<10.:
+                    rng.uniform(-pi,pi)
+                    rng.normal(0.,.029)
+                    rng.normal(0.,.033)
+                    self.exclusions['west gate paved return'] += 1
+                    continue
             counts[group] += 1
             self.levels[lod] += 1
             target = batches[group]
-            dims = (scale*rng.uniform(.861,1.163),scale*rng.uniform(.873,1.157),scale*rng.uniform(.94,1.053))
             if group=='Avenue':
                 # Match the first three canopy bays against the two registered
                 # views from 490641. Do not move a trunk, kerb or parking bay.
