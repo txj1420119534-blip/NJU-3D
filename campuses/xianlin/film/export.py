@@ -18,7 +18,7 @@ import bpy
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'campus'))
-from surfaces import TILES, HARD, GLASS, WATER
+from surfaces import TILES, HARD, WATER
 from cache import MANIFEST
 
 NAMES = [name for name,data in MANIFEST.items() if any('_diff_' in k for k in data['files'])]
@@ -44,7 +44,33 @@ def appearance(mat):
     emission = transmission = strength = 0.
     mode,tex = MATTE,-1
     if not site:
-        if name in ('clear','window','frost','mist'):
+        if name.startswith('sishan_') or original.startswith('xl_arc_'):
+            # The revised entrance libraries provide their own finishes.
+            # Keep these distinct from unrelated similarly named campus slots.
+            detail = (name.removeprefix('sishan_') if name.startswith('sishan_') else
+                      original.removeprefix('xl_arc_'))
+            shader = next((n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'),None)
+            if shader:
+                rough = shader.inputs['Roughness'].default_value
+                metal = shader.inputs['Metallic'].default_value
+                emission = shader.inputs['Emission Strength'].default_value
+            if detail in ('case','pane','lobby','frost'):
+                mode,rough,metal = SHEET,.052,.08
+                transmission = dict(case=.827,pane=.613,lobby=.72,frost=.42)[detail]
+            elif detail in ('lamp','tube','glow'):
+                mode,emission = EMITTER,min(4.73,emission)
+            elif detail in ('nickel','chrome','zinc','mullion','iron','tie','wire'):
+                mode = ALLOY
+            elif detail in ('kiln','warm'):
+                mode = BRICK
+            elif detail in ('shade','pleat','linen'):
+                mode = CURTAIN
+            elif detail in ('bark','bench','door'):
+                mode = TIMBER
+            elif detail in ('quartz','quartz2','marble','step','tile','tile2','tile3','granite',
+                            'granite2','granite3','apron','riser','riser2','riser3','wall','render'):
+                mode = MASON
+        elif name in ('clear','window','frost','mist'):
             mode = SHEET
             transmission = dict(clear=.96,window=.66,frost=.46,mist=.43)[name]
             metal,rough = .02,.052
@@ -153,6 +179,26 @@ def array(owner, field, n, dtype):
     return data
 
 
+def smooth_normals(mesh, smooth):
+    normal = array(mesh.vertices, 'normal', 3 * len(mesh.vertices), '<f4').reshape(-1, 3)
+    if mesh.name not in ('xl_FourTablets', 'xl_NanjingUniversity') or not mesh.has_custom_normals:
+        return normal
+    # At a cut edge the stone front or gold leaf shares positions with
+    # flat side faces. The generic vertex normal mixes both sides. Use
+    # the evaluated smooth loops, after the actual bevel modifiers. This
+    # cache stores one normal per vertex and flat faces use their cross
+    # product, so a vertex may belong to only one distinct smooth fan.
+    n = len(mesh.loop_triangles)
+    corners = array(mesh.loop_triangles, 'loops', 3 * n, '<i4').reshape(-1, 3)[smooth].ravel()
+    vertices = array(mesh.loop_triangles, 'vertices', 3 * n, '<i4').reshape(-1, 3)[smooth].ravel()
+    limit = array(mesh.corner_normals, 'vector', 3 * len(mesh.loops), '<f4').reshape(-1, 3)[corners]
+    normal[vertices] = limit
+    if not np.array_equal(normal[vertices], limit) or not np.isfinite(limit).all():
+        raise ValueError('Split gate normal requires separate cache vertices: ' + mesh.name)
+    print('Gate shading', mesh.name, len(corners), 'smooth corners', flush=True)
+    return normal
+
+
 def write(mesh, mats, out):
     nv,nt = len(mesh.vertices),len(mesh.loop_triangles)
     slots = np.array([mats.setdefault(k,len(mats)) for k in mesh.materials] or
@@ -169,7 +215,7 @@ def write(mesh, mats, out):
     tag[smooth] |= 1<<31
     tag.tofile(out)
     if shading:
-        normal = array(mesh.vertices,'normal',3*nv,'<f4')
+        normal = smooth_normals(mesh, smooth)
         np.rint(np.clip(normal,-1.,1.)*32766).astype('<i2').tofile(out)
     if tile:
         uv = array(layer.data,'uv',len(mesh.loops)*2,'<f4').reshape(-1,2)
@@ -304,8 +350,24 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('scene',type=Path)
     parser.add_argument('cache',type=Path)
+    parser.add_argument('--portable',action='store_true',
+                        help='Verify the master and mounted libraries against libraries.json')
     a = parser.parse_args()
+    if a.portable:
+        from edition import inspect
+        master=a.scene.resolve(strict=True)
+        manifest,_=inspect(master.parent)
+        if master.name != manifest['main']['file']:
+            parser.error('Use the portable campus master')
     a.cache.mkdir(parents=True,exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(a.scene.resolve()),load_ui=False,use_scripts=False)
+    if a.portable:
+        if bpy.context.scene.name != 'NJU · Xianlin / 01':
+            parser.error('Open the campus scene, not a playback scene')
+        linked = {Path(bpy.path.abspath(lib.filepath)).resolve() for lib in bpy.data.libraries
+                  if lib.filepath.startswith('//') and not lib.is_missing}
+        files = {master.parent/'Libraries'/f for f in manifest['links']}
+        if linked != files or len(bpy.data.libraries) != len(files):
+            parser.error('Check relative paths and the district libraries')
     export(a.cache)
     bpy.ops.wm.read_factory_settings(use_empty=True)

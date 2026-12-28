@@ -12,11 +12,13 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THRE
 usage(){
     cat <<'HELP'
 Usage from the repository root
-  bash campuses/xianlin/film/tour.sh prepare FILM BUILD MAPS [--resume]
+  bash campuses/xianlin/film/tour.sh prepare FILM BUILD MAPS [--portable DIRECTORY] [--resume]
   bash campuses/xianlin/film/tour.sh render FILM [encode.py options, e.g. --width 1280 --height 720 --spp 1 --select 0]
   bash campuses/xianlin/film/tour.sh sound FILM
   bash campuses/xianlin/film/tour.sh finish FILM NEW.mp4
 BUILD is a finished directory produced by campuses/xianlin/build.sh.
+The optional portable edition replaces the source geometry while retaining
+the camera stations, paths and actors from that exact BUILD.
 Use a new FILM directory. Once the work folder is created, repeat render
 with identical settings to verify and resume the picture. Removing the
 optional --select flag completes all segments. Use sound and finish once.
@@ -41,7 +43,9 @@ resources(){
     "${bl[@]}" "$src/grade.py" "$tex/look.xl"
 }
 scene(){
-    "${bl[@]}" "$src/export.py" "$base" "$stage"
+    local verify=()
+    if [[ -n $edition ]];then verify+=(--portable);fi
+    "${bl[@]}" "$src/export.py" "$base" "$stage" "${verify[@]}"
     "$bin/bake" "$stage/stage.xl" "$tex/layers.xl" "$stage/fill.xl"
 }
 route(){
@@ -65,6 +69,9 @@ stamp(){
         "$x"/{people/support,campus/actions,campus/hydraulics,campus/alignment}.py \
         "$src"/{*.cpp,*.hpp,compiler.sh,cinema.py,director.py,reel.py,export.py,titles.json,chapters.py,check.py,maps.py,grade.py,plume.py}
     find "$b/buildings" "$d/approaches" -name '*.blend' -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
+    if [[ -n $edition ]];then
+        sha256sum "$edition/libraries.json" "$edition"/Libraries/*.blend "$x/campus/edition.py"
+    fi
     printf '%s\n' "$maps"
 }
 part(){
@@ -87,12 +94,22 @@ part(){
 }
 
 if [[ $command == prepare ]];then
+    if [[ $# -lt 2 ]];then usage;exit 2;fi
     b=$(realpath -e -- "$1")
     d=$b/landscape
     maps=$(realpath -e -- "$2")
     base=$b/campus/Xianlin.blend
+    shift 2
+    edition=
+    if [[ ${1:-} == --portable ]];then
+        if [[ $# -lt 2 ]];then usage;exit 2;fi
+        edition=$(realpath -e -- "$2")
+        base=$edition/Xianlin.blend
+        shift 2
+    fi
+    if [[ $# != 0 && ( $# != 1 || ${1:-} != --resume ) ]];then usage;exit 2;fi
     [[ -s $b/campus.ok && -s $base ]] || { echo "Finish the campus build first" >&2;exit 2; }
-    if [[ ${3:-} == --resume ]];then
+    if [[ ${1:-} == --resume ]];then
         stamp | cmp - "$film/source.txt"
     else
         mkdir -p "$(dirname "$film")"
