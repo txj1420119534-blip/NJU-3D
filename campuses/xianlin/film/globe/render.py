@@ -233,8 +233,9 @@ def trace(args):
     dim = (args.width, args.width // 2)
     size = 3 * dim[0] * dim[1]
     env = dict(os.environ, OMP_NUM_THREADS=str(args.threads))
-    # At most two diagnostic lines per stop. One line is consumed before
-    # the next image. A failed render must not create a completed receipt.
+    # Streetlights are indexed lazily at the first low-light stop, which may
+    # follow several daylight stops or start a resumed run. Only that exact
+    # diagnostic can precede a receipt. Never skip an unexpected line.
     with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env) as proc:
         try:
             first = proc.stderr.readline().decode()
@@ -244,6 +245,9 @@ def trace(args):
             for number in jobs:
                 raw = proc.stdout.read(size)
                 line = proc.stderr.readline().decode().strip()
+                if re.fullmatch(r'Outdoor lamps: [0-9]+ heads in [0-9]+ x [0-9]+ bins', line):
+                    print(line, flush=True)
+                    line = proc.stderr.readline().decode().strip()
                 match = re.fullmatch(r'nearest ([\d.]+) nadir ([\d.]+) index (\d+) seconds ([\d.]+)', line)
                 if len(raw) != size or not match or int(match[3]) != number - 1:
                     raise RuntimeError(f'Failed at {number} ' + line)
