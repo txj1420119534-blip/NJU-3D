@@ -43,6 +43,8 @@ def render(args):
     if args.fountain and not scene.get(display.KEY):
         raise ValueError('Run studio.py --show to include a lake display')
     display.on(scene, args.fountain)
+    if args.plaza_sun and (args.entry_sun is not None or args.winter or args.mood or args.fountain):
+        raise ValueError('--plaza-sun is a separate daylight treatment')
     if args.winter:
         if args.mood or args.ev is not None or args.fountain:
             raise ValueError('The overcast check has its own exposure and lighting')
@@ -62,7 +64,14 @@ def render(args):
         mood = args.mood or obj.get('mood', 'day')
         # Re-evaluating wind drivers needlessly invalidates the BVH. For a
         # change of camera alone only the aerial perspective varies.
-        if args.entry_sun is not None:
+        if args.plaza_sun:
+            mood='plaza'
+            if beam is None:
+                beam=light.plaza(scene,args.ev)
+            depth=light.MOODS['day'][-2]+4.4*max(0.,obj.location.z)
+            scene.world.mist_settings.depth=depth
+            scene.node_tree.nodes['AirDepth'].inputs[1].default_value=depth
+        elif args.entry_sun is not None:
             mood='day'
             if beam is None:
                 light.select(scene,mood)
@@ -96,7 +105,7 @@ def render(args):
                      width=args.width, height=scene.render.resolution_y, mood=mood, ev=scene.view_settings.exposure,
                      seconds=round(time.monotonic()-t, 3), samples=args.samples, denoise=not args.raw, frame=args.frame, fountain=args.fountain)
         if beam is not None:
-            stats['entry_sun']=beam
+            stats['plaza_sun' if args.plaza_sun else 'entry_sun']=beam
         print('SHOT', stats, flush=True)
         path.with_suffix('.json').write_text(json.dumps(stats, indent=2))
 
@@ -119,6 +128,7 @@ if __name__ == '__main__':
     p.add_argument('--winter', action='store_true', help='Use overcast lighting and a late December planting study')
     p.add_argument('--entry-sun', type=float, metavar='GRID_DEG',
                    help='Apply the observed foyer shadow profile at this grid azimuth, e.g. 135.5')
+    p.add_argument('--plaza-sun', action='store_true', help='Clear afternoon from L10 east board shadow')
     p.add_argument('--plain', action='store_true')
     render(p.parse_args())
     # Dispose persistent BVHs and the evaluated shape keys before bpy's

@@ -6,6 +6,8 @@ scene, calibration and current planting are untouched. Run inside bpy.
 
 from pathlib import Path
 import argparse
+import json
+import time
 import random
 from collections import defaultdict
 from math import sin,cos,pi,tau
@@ -186,11 +188,24 @@ def test(a):
     sc.cycles.use_denoising=True
     sc.render.image_settings.file_format='PNG'
     sc.render.image_settings.color_mode='RGB'
-    if a.dest.exists():
-        raise FileExistsError(a.dest)
+    receipt=a.dest.with_suffix('.json')
+    if a.dest.exists() or receipt.exists():
+        raise FileExistsError('Choose a new image and camera record')
+    if a.dest.suffix.lower()!='.png':
+        raise ValueError('Use .png for the study image')
     sc.render.filepath=str(a.dest.resolve())
     print('Annual display',len(sc.objects))
+    start=time.monotonic()
     bpy.ops.render.render(write_still=True)
+    camera=sc.camera
+    stats=dict(view='SouthVR',eye=list(camera.location),aim=list(camera['aim']),
+               aspect=camera['aspect'],lens=camera.data.lens,width=sc.render.resolution_x,
+               height=sc.render.resolution_y,mood='historic',ev=sc.view_settings.exposure,
+               seconds=round(time.monotonic()-start,3),samples=a.samples,denoise=True,
+               frame=sc.frame_current,fountain=False)
+    with receipt.open('x',encoding='utf8') as f:
+        json.dump(stats,f,indent=2)
+
 
 
 if __name__=='__main__':

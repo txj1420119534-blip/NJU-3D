@@ -230,3 +230,60 @@ def align_entrance(scene, bearing):
             trans.inputs['Color'].default_value = (.917, .965, .982, 1.)
     return dict(grid_azimuth_deg=bearing, elevation_deg=degrees(height),
                 gain=1.28, lamp_fraction=.094, strip_emission=.08)
+
+
+def plaza(scene,ev):
+    """Test a clear afternoon on the L10 forecourt. Only for a fresh stills batch.
+
+    Bearing and elevation come from registration/plaza.py. The air, thin-pane
+    absorption and daylight lamp intensities are photographic approximations.
+    """
+    select(scene,'day',.413 if ev is None else ev)
+    bearing,height=211.675821,42.718129
+    az,alt=radians(bearing),radians(height)
+    sun=bpy.data.objects['xl_sun']
+    sun.animation_data_clear()
+    direction=Vector((sin(az)*cos(alt),cos(az)*cos(alt),sin(alt)))
+    sun.rotation_euler=direction.to_track_quat('Z','Y').to_euler()
+    sun.data.angle=radians(.534)
+    sun.data.color=(1.,.919,.776)
+    sun.data.energy=6.48
+    world=bpy.data.worlds.new('xl_sky_plaza')
+    world.use_nodes=True
+    world.mist_settings.depth=scene.world.mist_settings.depth
+    tree=world.node_tree
+    sky=tree.nodes.new('ShaderNodeTexSky')
+    sky.sky_type='NISHITA'
+    sky.sun_disc=False  # the Sun above supplies direct irradiance
+    sky.sun_elevation=alt
+    sky.sun_rotation=az
+    sky.dust_density=.278
+    sky.ozone_density=1.2
+    sky.altitude=50.
+    tone=tree.nodes.new('ShaderNodeVectorMath')
+    tone.operation='MULTIPLY'
+    tone.inputs[1].default_value=(.279,.679,1.264)
+    tree.links.new(sky.outputs[0],tone.inputs[0])
+    bg=next(n for n in tree.nodes if n.type=='BACKGROUND')
+    bg.inputs['Strength'].default_value=.093
+    tree.links.new(tone.outputs[0],bg.inputs['Color'])
+    scene.world=world
+    scene.node_tree.nodes['Air'].inputs[2].default_value=(.48,.622,.741,1.)
+    scene.view_settings.look='AgX - High Contrast'
+
+    lamps={o.data for o in bpy.data.objects if o.type=='LIGHT' and o.name.startswith('xl_dx_')
+           and o.data.type=='AREA'}
+    for lamp in lamps:
+        lamp.energy*=.105
+    # Very clear windows in the public bridge and cooler glass recessed
+    # behind the aluminium fins do not transmit the same spectrum.
+    for tag,c in [('clear',(.812,.903,.906)),('pinesmoke',(.829,.915,.942)),
+                  ('window',(.881,.94,.961)),('slit',(.943,.977,.98))]:
+        m=bpy.data.materials['xianlin_mat_duxia_'+tag+'_01']
+        glass=next(n for n in m.node_tree.nodes if n.type=='BSDF_TRANSPARENT')
+        glass.inputs['Color'].default_value=(*c,1.)
+    for tag in ('light','strip'):
+        m=bpy.data.materials['xianlin_mat_duxia_'+tag+'_01']
+        mat=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+        mat.inputs['Emission Strength'].default_value*=.19
+    return dict(grid_azimuth_deg=bearing,elevation_deg=height,source='L10 east board')
