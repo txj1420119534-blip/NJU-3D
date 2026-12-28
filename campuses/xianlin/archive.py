@@ -157,6 +157,11 @@ def verify_gates(root,ledger):
             names.add(path)
             if ledger[path]!=row['sha256']:
                 raise ValueError('Stale shot '+path)
+    if 'Gates.html' in ledger:
+        names.add('Gates.html')
+        page=(root/'Gates.html').read_text('utf-8')
+        if not all(ledger[key+'.glb'] in page for key in GATES) or 'type="application/octet-stream"' in page:
+            raise ValueError('Use the companion page generated for these two gate models')
     if names!=set(ledger):
         raise ValueError('Unexpected gate archive contents '+str(sorted(names^set(ledger))))
 

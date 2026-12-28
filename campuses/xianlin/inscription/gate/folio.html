@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>校门题名 · 仙林 01</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:light;--bg:#f2efe7;--ink:#232727;--dim:#56544d;--rule:#d5d0c4;--gold:#875024;--paper:#fffdf7;--serif:"Songti SC",STSong,"Noto Serif CJK SC",serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "PingFang SC","Noto Sans CJK SC",sans-serif}
+body,main,header,aside,nav,footer{display:flex}
+body{height:100vh;height:100dvh;flex-direction:column;overflow:hidden}
+button,.load,input{font:inherit;letter-spacing:inherit;cursor:pointer}
+button,.load{border:1px solid var(--rule);color:inherit;background:none;padding:8px 12px;border-radius:4px}
+button:hover,.load:hover{background:#e0dacd}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #d48139;outline-offset:-3px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+[hidden]{display:none!important}
+header,footer{padding:0 24px;align-items:center;gap:16px;flex:0 0 auto;height:72px}
+header{border-bottom:1px solid var(--rule)}footer{height:46px;border-top:1px solid var(--rule);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+h1,strong,h2{font-family:var(--serif);font-weight:600;margin:0}
+h1{font-size:23px;letter-spacing:3px}h2{font-size:24px;letter-spacing:1px}p{margin:0}
+.kicker{line-height:1.15;color:var(--gold);letter-spacing:1.2px;font-weight:600;font-size:11px}
+nav{margin:auto;gap:6px;align-items:center}
+nav button{min-width:98px;background:var(--paper)}
+.subtle{border:none;padding:6px 2px;color:var(--dim);border-bottom:1px solid var(--rule)}
+main{flex:1;min-height:0}aside{flex:0 0 302px;border-left:1px solid var(--rule);padding:24px 22px;gap:20px;flex-direction:column;overflow:auto}
+section{display:grid;gap:10px}section+section{border-top:1px solid var(--rule);padding-top:16px}
+#stage{flex:1;position:relative;background:radial-gradient(circle at 52% 43%,#f9f6eb 10%,#d4cec1 99%);min-width:0;min-height:0;overflow:hidden;isolation:isolate}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#stage .scale,#stage .over{position:absolute;pointer-events:none}
+.scale{left:22px;bottom:21px;text-align:center;font-size:12px;letter-spacing:.5px;line-height:1.5;background:#fffdf2ed;border-radius:2px;padding:1px 9px 7px}
+#tick{width:80px;height:6px;border:1px solid;border-top:none}
+.over{right:24px;bottom:24px;display:flex;gap:4px}
+.over button{pointer-events:auto;background:var(--paper);padding:7px 11px}
+.over button:hover{background:#ddd6c9}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#cards button{padding:6px 0;font:600 22px/1.45 var(--serif)}#cards button.small{grid-column:span 2;font:inherit}
+#cards button span{font:11px/1 sans-serif;vertical-align:middle;display:inline-block;margin-inline-end:4px;color:var(--gold)}
+#cards button[aria-pressed=true] span{color:#e2cd9b}
+#info,.blurb,.note{color:var(--dim);font-size:13px}
+#info{min-height:40px}
+.rules{display:grid;gap:3px}
+label:not(.load),.row{display:flex;justify-content:space-between;align-items:center}
+output{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:0;min-height:26px;accent-color:var(--gold)}
+.row{gap:5px}.row button{flex:1;padding-inline:4px}
+#message{position:absolute;inset:0;display:grid;place-items:center;background:#f1ebdff4;z-index:1;overflow:auto}
+.message-box{max-width:460px;display:grid;gap:16px;padding:24px}.message-box .load{background:var(--ink);color:var(--paper);justify-self:start}
+#problem{color:#913915}
+#status{margin-left:auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+dialog{background:var(--paper);color:var(--ink);padding:20px;max-width:min(620px,92vw);border:none;border-radius:6px}
+dialog::backdrop{background:#1b150ab0}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;height:50vh;overflow:auto}
+@media(max-width:980px){aside{flex-basis:260px;padding:18px 16px;gap:10px}header{padding:0 13px;gap:8px}
+nav{gap:2px}nav button{padding-inline:6px;min-width:74px}.extra{display:none}}
+@media(max-width:735px),(max-height:500px){
+ header{display:grid;grid-template-columns:auto 1fr auto auto;height:auto;padding:7px 12px;row-gap:6px}header .kicker{font-size:10px}
+ h1{font-size:18px;letter-spacing:2px}h2{font-size:18px}nav{grid-row:2;grid-column:1/-1;margin:0;gap:6px}
+ nav button{flex:1;padding:6px;font-size:13px}header .subtle,.load{padding:4px 9px;font-size:13px}
+ footer{height:29px;padding:0 10px;font-size:11px;gap:6px}
+ main{flex-direction:column}aside{flex-basis:34%;max-height:238px;display:grid;grid-template-columns:1.1fr 1fr;border-left:none;border-top:1px solid var(--rule);gap:12px;padding:9px 11px}
+ section{align-content:start;gap:6px;min-width:0}section+section{border-top:none;padding-top:0}
+ aside .blurb,aside .note,#toolkit{grid-column:1/-1}#toolkit{border-top:1px solid var(--rule);padding:8px 0}
+ .over{right:10px;bottom:10px}.scale{left:10px;bottom:10px;font-size:10px;padding:1px 6px 5px}
+ #cards{gap:3px}#cards button,#cards button.small{font-size:18px;padding:4px 0}#cards button.small{font-size:13px}
+ #cards button span{display:none}#info{font-size:12px}#stage{min-height:125px}
+}
+@media(max-height:500px) and (min-width:610px){
+ header{display:flex;height:42px}header .kicker,footer{display:none}nav{margin:auto;max-width:360px}
+ main{flex-direction:row}aside{display:flex;max-height:none;flex-basis:225px}
+}
+@media(max-width:355px){header .kicker{display:none}header{grid-template-columns:1fr auto auto}aside{grid-template-columns:1fr}.scale{display:none}}
+</style>
+</head>
+<body>
+<header>
+<span class="kicker">仙林<br>01</span><h1>校门题名</h1>
+<nav aria-label="门区与方向">
+<button data-band="south">南门石刻</button>
+<button data-band="front">西门外侧</button>
+<button data-band="back">西门内侧</button>
+</nav>
+<button class="load" id="load">选取 GLB</button><input id="files" type="file" accept=".glb" multiple hidden>
+<button id="credit" class="subtle">说明</button>
+</header>
+<main>
+<div id="stage">
+<canvas tabindex="0" aria-label="立体题名，拖动转向，滚轮缩放，方向键控制角度，按 0 复位"></canvas>
+<div class="scale" hidden><div id="bartext"></div><div id="tick"></div></div>
+<div class="over"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="home">复位</button></div>
+<div id="message">
+<div class="message-box"><div class="kicker" id="tagline">仙林　/　南门与西门</div>
+<h2 id="msg">准备题名模型</h2>
+<p id="sub">正在核对模型与材质。</p>
+<button id="pick" class="load" hidden>打开本地模型</button><p id="problem" hidden role="alert"></p>
+</div>
+</div>
+</div>
+<aside>
+<section>
+<div class="kicker" id="subtitle"></div>
+<h2 id="title"></h2>
+<div id="cards"></div>
+<div id="info"></div>
+</section>
+<section>
+<div class="rules"><label for="yaw">侧看角度 <output id="ryaw"></output></label>
+<input type="range" id="yaw" min="-86" max="86" step="1" value="0"></div>
+<div class="rules"><label for="light">侧光方向 <output id="rlight"></output></label>
+<input type="range" id="light" min="-82" max="82" step="1" value="-42"></div>
+<div class="rules"><label for="lift">沿法线移开 <output id="rlift"></output></label>
+<input type="range" id="lift" min="0" max="200" step="1" value="0"></div>
+</section>
+<section id="toolkit">
+<div class="row"><button data-mode="body" aria-pressed="true">装配</button><button data-mode="gold">仅金字</button><button data-mode="base">仅石材</button></div>
+<p class="blurb" id="note"></p>
+<p class="note">拖动旋转，滚轮或双指缩放。按住 Shift 拖动可平移。正交尺标在旋转后表示投影长度。</p>
+</section>
+</aside>
+</main>
+<footer><span>建模研究 · 内部复核</span><span class="extra">/　局部尺寸取自模型，含埋入部分</span><span id="status" role="status"></span></footer>
+<dialog><h2>校门题名</h2><p>画面使用本地 GLB 的实际网格、法线、切线与 PBR 贴图，浏览器内光照用于读形。标牌轮廓和安装位置根据不同年份的照片估算。校名、题字及相关权利归各自权利人，限于获准的研究范围。光照与分解展示不写回文件。</p>
+<pre><!--LICENCE--></pre>
+<form method="dialog"><button>返回</button></form></dialog>
+<!--BLOB-->
+<script>
+'use strict';
+const META=/*META*/null;
+/*PROGRAM*/
+</script>
+</body>
+</html>
