@@ -80,7 +80,7 @@ struct Sphere {
     }
     void render(Transport& t,const Frame& f,int spp){
         t.footprint=rad;
-        t.sun.set(f);
+        t.light(f);
         t.fountain.animate(f.show(),f.time);
         t.stage.breeze(f.time);
         #pragma omp parallel for schedule(dynamic,1)

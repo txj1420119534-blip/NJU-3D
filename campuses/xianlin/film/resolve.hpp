@@ -148,7 +148,7 @@ struct Result {
             jitterX=radical(k,2)-.499f;jitterY=radical(k,3)-.498f;
         }
         transport.footprint=pixel/f.focal;
-        transport.sun.set(f);
+        transport.light(f);
         transport.fountain.animate(f.show(),f.time);
         transport.stage.breeze(f.time);
         int workers=omp_get_max_threads();

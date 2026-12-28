@@ -71,7 +71,36 @@ struct Daylight {
         float disk=sat((.000014f-ca)*181000.f)*(1.f-smooth(1.31f*twilight));
         V shine=solar*(disk*38.f+.0033f/(.000391f+ca));
         float near=smooth(max(0.f,d.z-.008f)*9.f);
-        return mix(air,mix(c*gain,dome,blur)+shine,near);
+        V source=mix(c*gain,dome,blur);
+        V colour=mix(air,source+shine,near);
+        if(twilight>.27f){
+            // Preserve the HDR sky in the upper hemisphere. Extend the
+            // horizon blend past the dark sun strip at the edge of the map.
+            float height=max(0.f,d.z-.003f);
+            float warm=.173f+.641f*power5(sat(dot(sun,d)));
+            V horizon=mix(air,V{.355f,.158f,.101f},warm);
+            V high=mix(dome,V{.043f,.074f,.158f},smooth((.61f-height)*2.f));
+            V gradient=mix(horizon,high,1.f-std::exp(-5.86f*height));
+            // Soft, advected layers remain attached to sky directions across
+            // different cameras. Avoid aliasing near the horizon or in reflections.
+            float spread=smooth(height*21.f)*(1.f-smooth(blur*7.f));
+            if(spread>0.f){
+                float scale=1.f/(height+.069f);
+                float x=d.x*scale+.00098f*lens.time;
+                float y=d.y*scale-.00055f*lens.time;
+                float a=noise(x*.59f,y*.45f);
+                float b=noise(x*1.87f+29.f,y*1.56f-114.f);
+                float c=noise(x*4.28f,y*3.1f+a);
+                float stratus=smooth(3.41f*(.57f*a+.29f*b+.14f*c-.442f));
+                V cloud=mix(V{.123f,.114f,.195f},V{.301f,.169f,.146f},warm);
+                gradient=mix(gradient,cloud,spread*stratus*.46f);
+            }
+            float t=smooth(height*3.86f);
+            V late=mix(gradient,source,.14f*near+.5f*t)+shine*near;
+            float blend=smooth((twilight-.27f)*1.413f)*smooth(height*48.f);
+            colour=mix(colour,late,blend);
+        }
+        return colour;
     }
     V mist(V c,V p,V d,float distance)const{
         // An exponential column that thins both at camera altitude and on
@@ -215,7 +244,10 @@ struct Global {
             V fill=V{1.f,.94f,.851f}*(indoors*bounce*(.72f+day.sunset*.33f));
             float local=1.f-.328f*indoors;
             V irradiance=(lecture?task:lamps).sample(p,n,day.sunset*day.sunset*.81f);
-            V result=mix(fallback,colour,.917f)*local+fill+irradiance*1.172f;
+            // A dusk boost to the existing interior area lights, before tone mapping.
+            float late=day.lens.indoor()?0.f:day.twilight;
+            V reading=mix(white,V{2.9f,2.25f,1.636f},late);
+            V result=mix(fallback,colour,.917f)*local+fill+irradiance*reading*1.172f;
             if(lecture)result=result*mix(white,V{1.f,.958f,.889f},indoors);
             return result;
         }

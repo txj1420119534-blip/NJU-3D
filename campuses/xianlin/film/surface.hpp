@@ -2,6 +2,7 @@
 // approximation of the editable Blender scene, not a Cycles frame sequence.
 #pragma once
 #include "light.hpp"
+#include "streetlights.hpp"
 #include "spray.hpp"
 
 struct Sample {
@@ -43,6 +44,11 @@ struct Surface {
 struct Transport {
     Stage stage;
     Daylight sun;
+    StreetLights lanterns;
+    void light(const Frame &f){
+        sun.set(f);
+        if(sun.twilight>.0f)lanterns.setup(stage);
+    }
     Spray fountain;
     Global cache;
     float footprint=.001f;
@@ -219,6 +225,9 @@ struct Transport {
             if(stage.occluded(p+geometric*.003f,ray,sun.lens.indoor()?1.91f:2.23f))
                 ambient*=sun.lens.indoor()?.706f:.672f;
         }
+        if(sun.twilight>.0f&&!sun.lens.indoor()){
+            ambient+=lanterns.cast(stage,origin,n)*sun.twilight;
+        }
         V result=alb*(ambient+direct);
         if(mat.emission>0.f){
             result+=alb*(mat.emission*sun.electric*(sun.lens.indoor()?1.26f:1.f));
@@ -228,6 +237,8 @@ struct Transport {
         float glint=power5(1.f-fg);
         float rough=surface.rough;
         if(mat.kind==Glaze){
+            if(sun.twilight>.0f&&!sun.lens.indoor()&&h.instance<stage.refs.size())
+                result+=lanterns.occupancy(h,p,geometric,len)*(1.96f*sun.twilight);
             V image=len<311.f?reflection(origin,reflected,.085f,width):sky(reflected,.183f);
             return mix(result*.53f+alb*(.097f+.062f*sun.sunset),image,.213f+.714f*glint)
                  +direct*(.047f*highlight(n,d,.154f));

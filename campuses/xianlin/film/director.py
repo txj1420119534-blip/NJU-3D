@@ -100,10 +100,15 @@ class Director:
             f.update(cut=cut,frame=i+1,t=i/FPS)
             self.frames.append(f)
 
-    def shot(self,name,seconds,dolly=(0,0,0),pan=(0,0,0),zoom=1.,label=None,**kwargs):
+    def shot(self,name,seconds,dolly=(0,0,0),pan=(0,0,0),zoom=1.,label=None,*,prime=None,eye_lift=0.,aim_lift=0.,**kwargs):
         # Dolly coordinates are camera right, forward, and vertical in metres.
         src=self.views[name]
+        # Keep the dolly rails in the original survey frame when changing
+        # the mount height, the composition, or the lens of a moving shot.
         d,r,u=reel.axes(src)
+        lens=src['lens'] if prime is None else prime
+        if not np.isfinite([lens,eye_lift,aim_lift]).all() or lens<=0:
+            raise ValueError('Invalid camera correction for '+name)
         def offset(v):
             return v[0]*r+v[1]*d+np.array([0.,0.,v[2]])
         rows=[]
@@ -112,7 +117,9 @@ class Director:
             f=(.32*t+.68*smooth(t))-.5
             pos=(np.array(src['eye'])+f*offset(dolly)).tolist()
             aim=(np.array(src['aim'])+f*offset(pan)).tolist()
-            rows.append(dict(src,eye=pos,aim=aim,lens=src['lens']*zoom**f))
+            pos[2]+=eye_lift
+            aim[2]+=aim_lift
+            rows.append(dict(src,eye=pos,aim=aim,lens=lens*zoom**f))
         self.put(label or name,rows,**kwargs)
 
     def approach(self,service):

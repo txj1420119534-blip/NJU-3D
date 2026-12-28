@@ -8,11 +8,10 @@ import argparse
 from pathlib import Path
 import sys
 
-import numpy as np
 
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE),str(HERE.parent/'campus')]
-from director import Director, FPS, smooth, axis, reel, alignment, track
+from director import Director, FPS, smooth, axis, reel, alignment
 
 
 def arrival(d,service):
@@ -64,7 +63,9 @@ def neighbourhood(d):
         d.shot('GymVR',5,(3.1,6.32,1.14),(3.6,0.,-4.2),1.13)
     d.shot('JingwenRise',6,(7.86,4.55,2.),(-.29,0.,-.96),.97)
     d.shot('MuseumDetail',4,(.84,1.32,-.16),(-1.11,.9,.79),1.047,ev=.671)
-    d.shot('OfficeWide',5,(-3.55,3.62,-.58),(-.84,0.,-.42),1.121,mood='gold')
+    # At 30 mm the closing position clipped the top of the tower.
+    d.shot('OfficeWide',5,(-3.55,3.62,-.58),(-.84,0.,-.42),1.121,
+           prime=26.2,aim_lift=1.37,mood='gold')
     d.shot('Xingyun2025',5,(-3.1,2.74,.24),(3.3,.51,.28),1.02)
     # Move north of the intervening parapet. The registered south
     # frame is kept as a still for comparison with the reference.
@@ -79,7 +80,10 @@ def neighbourhood(d):
     d.shot('North_24',6,(-32.,-17.,4.78),(-3.,0.,2.),.973,mood='gold',haze=.714)
     d.shot('Humanities',5,(-34.,46.,-8.),(8.,0.,4.),1.071,mood='gold')
     d.shot('XXH_Air',6,(12.,7.,-2.),(-1.,0.,0.),1.,mood='gold',ev=.762)
-    d.shot('XXH_Quay',5,(-1.43,1.56,.02),(-.58,0.,0.),1.038,mood='gold',ev=.912)
+    # Lower the camera below the eaves so the right-to-left tablet fits
+    # between the round tile ends and the top of the glazed doors.
+    d.shot('XXH_Quay',5,(-1.43,1.56,.02),(-.58,0.,0.),1.038,
+           prime=56.8,eye_lift=-2.4,aim_lift=.22,mood='gold',ev=.912)
     d.shot('XXH_Reed',6,(.014,2.31,.03),(.06,0.,.11),.972,mood='gold',ev=1.112)
     d.shot('XXH_Channel',4,(-.83,.52,.02),(-.22,0.,.12),1.046,mood='gold',ev=.954)
 
@@ -102,7 +106,7 @@ def shore(d):
     d.shot('LakeBlue',11,(-2.71,-2.66,.33),(-1.,0.,-.42),.942,
            label='FountainShore',fountain=True,ev=1.294)
     d.shot('L5',9,(22.,-46.,21.),(-.7,0.,3.5),.973,label='XianlinNight',
-           day=2.66,bearing=262.,elevation=4.4,ev=1.485,haze=.715)
+           day=3.,bearing=262.,elevation=4.4,ev=1.52,haze=.9)
 
 
 def tour(views,library,lecture):
