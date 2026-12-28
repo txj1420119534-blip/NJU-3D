@@ -47,7 +47,7 @@ bash "$x/build.sh" "$out" --maps "$maps" --private "$owner"
 | `glass.json`（选用） | 由 [glass.py](library/glass.py) 生成杜厦入口玻璃上的盾徽和中文简体印字。与 scroll.json 同目录，并在 credits.txt 记录授权范围。 |
 | `scroll.json` 与 `credits.txt` | [杜厦图书馆](library/README.md)的题壁及出处登记。将 scroll.py 生成的 ink.json 命名为 scroll.json。 |
 | `six.json` 与 `shaw/{outlines.json,credits.txt}` | [六处建筑名](inscription/README.md)的 trace/outlines.json 在此改名为 six.json。另由 [shaw.py](inscription/shaw.py) 双视角校正邵逸夫楼。 |
-| `jingwen/l4_r_09_06.jpg` 等六张 | [敬文中心](east/README.md)同一立方面的第 9 至 11 行、第 6 至 7 列。 |
+| `jingwen/relief.json` 或 `jingwen/l4_r_09_06.jpg` 等六张 | [敬文中心](east/README.md#保留已核准的八字轮廓)仅需八个字的局部轮廓。也可从同一立方面第 9 至 11 行、第 6 至 7 列重建。两个版本不能在同一目录。 |
 | `garden.json`、`notice.json`、`metro/flank.json` | [香雪海园](garden/README.md)的本地题刻轮廓、广场当期文字与[车侧标识](transit/INSIGNIA.md)。 |
 
 制作西门双柱版本时，先在新目录按 [epigraphy.py](campus/epigraphy.py) 的来源表备好经许可的校名和题字材料，再执行 `"$p" -I "$x/campus/epigraphy.py" "$letters"`。用该目录新出的 `inscriptions.json` 配置一份新的 `owner`。早期单排柱的输入使用近似剪切，不能替代门楣平面的透视校正。重开后用 [内外双机位](registration/README.md#西门两面与柱列) 分别检查 `West2011` 和 `West2013`。

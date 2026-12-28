@@ -49,8 +49,18 @@ else
 fi
 if [[ -n $owner ]]; then
     umask 077
+    plaque=(jingwen/l4_r_{09,10,11}_0{6,7}.jpg)
+    if [[ -e $owner/jingwen/relief.json ]]; then
+        for photo in "${plaque[@]}"; do
+            if [[ -e $owner/$photo ]]; then
+                echo 'Keep the Jingwen contours separate from the original tiles' >&2
+                exit 2
+            fi
+        done
+        plaque=(jingwen/relief.json)
+    fi
     for name in inscriptions.json scroll.json credits.txt notice.json six.json garden.json \
-        shaw/outlines.json shaw/credits.txt metro/flank.json jingwen/l4_r_{09,10,11}_0{6,7}.jpg;do
+        shaw/outlines.json shaw/credits.txt metro/flank.json "${plaque[@]}"; do
         if [[ ! -s $owner/$name ]];then
             echo "Missing authorised input: $name" >&2
             exit 2

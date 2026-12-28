@@ -1,16 +1,21 @@
 """Eight raised characters at the east end of Jingwen's concert hall.
 
 Public builds use Noto Sans CJK SC. The optional private input consists of
-unmodified university study tiles. No download, image or outline is bundled.
+verified university study tiles or the eight digitised outlines derived from
+them. No download, image or outline is bundled.
 See README.md for the source, name of each tile and private-use limits.
 """
 from pathlib import Path
 import hashlib
+import json
+import sys
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import shapely as sh
 
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'campus'))
 from epigraphy import mask_geometry
 from mesh import Mesh
 
@@ -23,6 +28,39 @@ TILES = {
     'l4_r_11_06.jpg': 'c8eb7a2882bcc29b878d9468e42a1f4eaa980479ced1141c59d543cd1d9b8ae9',
     'l4_r_11_07.jpg': '6e7838f443e71fcfbfb40b33e5f81244524307f1827be2fc3d30aa69c2d2c000',
 }
+
+
+# Digest of the eight polygons, including holes and orientation in the tile plane.
+# Use the same studied contours when the photographs cannot travel with the model.
+OUTLINE_DIGEST = '15b0d6167c8de053efb9278cbf1c0e87e8f8c09531b99bc42a3a476a8dccc3ef'
+
+
+def cached(folder):
+    path = Path(folder)/'relief.json'
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 100_000:
+        raise ValueError('Expected a local relief.json')
+    if any((folder/name).exists() for name in TILES):
+        raise ValueError('Use either the six original tiles or relief.json in a separate directory')
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != OUTLINE_DIGEST:
+        raise ValueError('Unexpected Jingwen contour version. Check source tiles and segmentation.')
+    return [sh.geometry.shape(g) for g in json.loads(data)]
+
+
+def record(source, output):
+    cv2.setNumThreads(1)
+    if (source/'relief.json').exists():
+        raise ValueError('Supply original tiles in a separate directory')
+    originals = list(shapes(source))
+    payload = json.dumps([sh.geometry.mapping(p) for p in originals], sort_keys=True,
+                         separators=(',', ':'), allow_nan=False).encode()
+    if hashlib.sha256(payload).hexdigest() != OUTLINE_DIGEST:
+        raise ValueError('Recheck segmentation and dependency versions before reusing this title')
+    output.mkdir(mode=0o700)
+    with (output/'relief.json').open('xb') as stream:
+        stream.write(payload)
+    if [obj.wkb for obj in originals] != [obj.wkb for obj in cached(output)]:
+        raise ValueError('Polygon readback changed rings or order')
 
 
 def study_masks(folder):
@@ -61,6 +99,8 @@ def shapes(folder):
             img = Image.new('L', (256,256))
             ImageDraw.Draw(img).text((128,128), letter, font=font, anchor='mm', fill=255)
             yield mask_geometry(np.asarray(img)>127, 16.)
+    elif (Path(folder)/'relief.json').exists():
+        yield from cached(Path(folder))
     else:
         for mask in study_masks(folder):
             large = cv2.resize(mask, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
@@ -88,3 +128,13 @@ def relief(m, width, folder):
     v[:,1] *= -1
     sides = np.any(v[f,1] > -.139, axis=1)
     m.batch(np.where(sides,m.id('steel'),m.id('inlay')),v,f,smooth)
+
+
+if __name__ == '__main__':
+    import argparse
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('tiles', type=Path, help='Directory with six local study tiles')
+    cli.add_argument('output', type=Path, help='New private directory for the plaque polygons')
+    args = cli.parse_args()
+    record(args.tiles, args.output)
+    print('Verified', len(TITLE), 'outlines', OUTLINE_DIGEST)
