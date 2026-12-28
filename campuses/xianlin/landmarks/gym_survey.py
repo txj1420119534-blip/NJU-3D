@@ -350,7 +350,7 @@ def inner_skin(red, w, d):
         red.box('fan',w+6.181,y,10.79,.044,1.186,.43)
 
 
-def build(g, rows, hall, wing):
+def build(g, rows, hall, wing, *, west_court=False):
     SWATCHES.update(gym_frame='21516b', gym_mint='98d46a', bronzed_shadow='bf9382', glass_gym='597769')
     source,platform,annex,_ = rows
     p = g.turn(*source['anchor'], source['yaw'])
@@ -360,7 +360,7 @@ def build(g, rows, hall, wing):
     w,d = 32.58,32.50
     red_ring = [red.at(-w,-d), red.at(w,-d), red.at(w,d), red.at(-w,d)]
     box = plate(red_ring, source)
-    box.update(anchor=red.at(0,0), yaw=red.a)
+    box.update(anchor=red.at(0,0), yaw=red.a, west_court=west_court)
     g.kit.film.gym_section(g, hall, box)
     inner_skin(red, w, d)
     # Make both interfaces meet this smaller, turned square. The far corners

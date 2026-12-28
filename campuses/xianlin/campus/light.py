@@ -1,5 +1,5 @@
 """Three editable HDR skies with analytic disc, matching bearings and aerial perspective."""
-from math import cos, sin, pi, radians
+from math import cos, sin, radians
 import bpy
 from mathutils import Vector
 from surfaces import shader_nodes
@@ -125,6 +125,10 @@ def compositor(scene):
 
     wire = tree.links.new
     user = node('RLayers', -720, -140)
+    # Blender initializes this socket with the active window's scene, which
+    # can be a different scene while we are assembling a second view.
+    user.scene = scene
+    user.layer = scene.view_layers[0].name
     sky_mask = node('Math', -375, 143)
     sky_mask.operation = 'LESS_THAN'
     wire(user.outputs['Depth'], sky_mask.inputs[0])
@@ -232,7 +236,7 @@ def align_entrance(scene, bearing):
                 gain=1.28, lamp_fraction=.094, strip_emission=.08)
 
 
-def plaza(scene,ev):
+def plaza(scene,ev,*,clock=None):
     """Test a clear afternoon on the L10 forecourt. Only for a fresh stills batch.
 
     Bearing and elevation come from registration/plaza.py. The air, thin-pane
@@ -240,6 +244,8 @@ def plaza(scene,ev):
     """
     select(scene,'day',.413 if ev is None else ev)
     bearing,height=211.675821,42.718129
+    if clock:
+        bearing,height=clock['bearing'],clock['elevation']
     az,alt=radians(bearing),radians(height)
     sun=bpy.data.objects['xl_sun']
     sun.animation_data_clear()
@@ -248,6 +254,12 @@ def plaza(scene,ev):
     sun.data.angle=radians(.534)
     sun.data.color=(1.,.919,.776)
     sun.data.energy=6.48
+    if clock:
+        # Attenuate and warm the sun near the horizon. This models a clear
+        # study sky and is intentionally separate from the L10 exposure fit.
+        low = max(0., 1.-height/28.)
+        sun.data.energy *= 1.-.67*low*low
+        sun.data.color=(1.,.919-.35*low,.776-.583*low)
     world=bpy.data.worlds.new('xl_sky_plaza')
     world.use_nodes=True
     world.mist_settings.depth=scene.world.mist_settings.depth
@@ -286,4 +298,52 @@ def plaza(scene,ev):
         m=bpy.data.materials['xianlin_mat_duxia_'+tag+'_01']
         mat=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         mat.inputs['Emission Strength'].default_value*=.19
+    if clock:
+        return dict(grid_azimuth_deg=bearing,elevation_deg=height,true_azimuth_deg=clock['true_az'],
+                    source=clock['local'],shadow_1m=clock['shadow_m'],gain=sun.data.energy)
     return dict(grid_azimuth_deg=bearing,elevation_deg=height,source='L10 east board')
+
+
+def check_direction(clock):
+    # Inspect evaluated geometry after the scene's timeline has been sampled.
+    view=bpy.context.evaluated_depsgraph_get()
+    sun=bpy.data.objects['xl_sun'].evaluated_get(view)
+    actual=(sun.matrix_world.to_3x3() @ Vector((0.,0.,1.))).normalized()
+    az,el=radians(clock['bearing']),radians(clock['elevation'])
+    goal=Vector((sin(az)*cos(el),cos(az)*cos(el),sin(el)))
+    if (actual-goal).length>1.e-5:
+        raise ValueError('Sun direction overwritten by scene animation')
+
+
+def lantern(scene, ev=None):
+    """An evening portrait at the open teaching staircase. Not a time-of-day measurement."""
+    exposure = .93 if ev is None else ev
+    select(scene, 'dusk', exposure)
+    azimuth, altitude = 149., 10.8
+    # The warmer source grazing the east facade and cooler sky are independent.
+    # Keep the sky grade on visible rays only, leaving irradiance and glazing intact.
+    world = scene.world.copy()
+    world.use_fake_user = False
+    scene.world = world
+    graph = world.node_tree
+    graph.animation_data_clear()
+    spin = next(n for n in graph.nodes if n.type == 'VECTOR_ROTATE')
+    spin.inputs['Angle'].default_value = radians(90.-MOODS['dusk'][1]+azimuth)
+    sky = next(n for n in graph.nodes if n.type == 'BACKGROUND')
+    sky.inputs['Strength'].default_value = .504
+    source = sky.inputs['Color'].links[0].from_socket
+    rays = next(n for n in graph.nodes if n.type == 'LIGHT_PATH')
+    tint = graph.nodes.new('ShaderNodeMixRGB')
+    tint.blend_type = 'MULTIPLY'
+    tint.inputs[2].default_value = (.571, .669, .871, 1.)
+    graph.links.new(rays.outputs['Is Camera Ray'], tint.inputs[0])
+    graph.links.new(source, tint.inputs[1])
+    graph.links.new(tint.outputs[0], sky.inputs['Color'])
+    sun = bpy.data.objects['xl_sun']
+    sun.animation_data_clear()
+    a, h = radians(azimuth), radians(altitude)
+    sun.rotation_euler = Vector((cos(h)*sin(a),cos(h)*cos(a),sin(h))).to_track_quat('Z','Y').to_euler()
+    sun.data.color = (1., .62, .412)
+    sun.data.energy = 2.85
+    sun.data.angle = radians(3.45)
+    return dict(azimuth_grid=azimuth, elevation=altitude, radius_deg=1.725, ev=exposure)

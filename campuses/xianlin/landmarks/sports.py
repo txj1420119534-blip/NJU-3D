@@ -1,6 +1,6 @@
 """Fang Zhaozhou gym, Wei Hua grandstand and the second fitness precinct."""
 from math import cos, sin, pi, tau
-from kit import CUBE, lines, rings, edges, simplify, unit, plates, distance
+from kit import CUBE, lines, rings, edges, simplify, plates, distance
 from facade import bay, glazing, entrance, rail, coping, stair, services, plant_unit
 
 
@@ -57,7 +57,11 @@ def hall(g, row):
         gap = w/count
         for i in range(count):
             x = (i+.5)*gap
-            if i in (count//4, 3*count//4):
+            # Photo 10 shows a continuous red screen at the south base.
+            # The single legible west access and canopy belong to the separate
+            # courtyard layer. Keep the original variant available for comparison.
+            screened = row.get('west_court') and k in (0, 3)
+            if not screened and i in (count//4, 3*count//4):
                 entrance(f, x, 0, gap, 4.59, 'shadow', k == 3)
             else:
                 bay(f, x, 0, gap, 4.59, i, 'shadow', .81, .12, .16, room=False, count=4)

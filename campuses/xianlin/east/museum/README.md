@@ -62,3 +62,7 @@ done
 立面照片用前列控制点拟合焦距、姿态与主点，采用软约束。全景左面用 8448 方形画布，裁去左 3072、上 4096，取 4096 × 2048 后缩放至 1152 × 576，工作焦距 1188 px。其余点不进对应相机求解，个别点也参与构件尺寸判断。近景宜先看 WestStep、HotelEast。室内布置、格栅模数、幕墙反射色和后勤一侧属外观推演。相机移交的像素级数值误差不代表实物复原精度。
 
 2021 航片和稀疏读点署名西安兵马俑，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 使用，处理包括缩放、取点、三角交会和坐标换算。底图及衍生地理数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ，[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)，见 [survey](../../survey/)。院校及设计院图片仅供观察，源码和公开测量输出均不含图片、EXIF、展品、扫描图纸或题字描摹。
+
+## 进馆近景修订
+
+[西侧石铺地、两层入口和冬展](court/README.md)继续使用前述控制框架。注意区别照片的刊发日期与场内横幅的展览日期。独立场景可切换 2022 至 2023 年的布展与平时的空场，整校装配仅放置常设部分。

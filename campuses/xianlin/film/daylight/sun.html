@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>仙林 · 一日光影</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:dark;--base:#11201e;--paper:#f7f4e8;--note:#bbcbc3;--gold:#f0be75;
+ --line:#43504a;--serif:"Noto Serif CJK SC",Songti SC,"STSong","SimSun",serif;
+ font:15px/1.65 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif
+}
+body{margin:0;background:var(--base);color:var(--paper)}
+main{max-width:1736px;margin:0 auto;padding:clamp(18px,3vw,62px)}
+button,select,input{touch-action:manipulation;font:inherit;color:inherit;accent-color:var(--gold)}
+button,select{cursor:pointer;border:none;background:transparent;letter-spacing:.015em;padding:6px 9px;line-height:1.5}
+button{border-radius:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button[aria-pressed=true],button:hover{color:var(--gold)}
+button:disabled{color:#7a8880;cursor:default}
+header,nav,.dates,.inline,.control,.read,.captions,.hint,.split,.clock{display:flex;align-items:center}
+header,.captions,.read,.clock,.split{justify-content:space-between}
+header{gap:14px 48px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}
+small,.tag,.hint,.caption{color:var(--note);font-size:13px}
+.tag{letter-spacing:.13em}
+header .tag{color:var(--gold);letter-spacing:.18em}
+h1,h2,p{margin:0}
+h1{font:500 clamp(23px,2.4vw,38px)/1.52 var(--serif);letter-spacing:.1em}
+h1 i{display:inline-block;margin:0 17px;width:1px;height:.76em;background:var(--line)}
+nav{flex-wrap:wrap;gap:8px 19px}
+nav button{position:relative;border-bottom:2px solid transparent;border-radius:0;padding:9px 0}
+nav button[aria-pressed=true]{border-color:var(--gold)}
+nav span{font:16px Georgia,serif;color:var(--note);margin-right:.52em}
+nav button[aria-pressed=true] span{color:inherit}
+article{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:clamp(24px,3.2vw,65px);margin:28px 0 16px}
+section,aside{min-width:0}
+#stage{position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden;background:#1b2b27;line-height:0}
+#stage img{position:absolute;inset:0;width:100%;height:100%;user-select:none;pointer-events:none}
+#second{clip-path:inset(0 0 0 var(--seam,50%))}
+#splitter{position:absolute;top:0;bottom:0;left:var(--seam,50%);pointer-events:none;border-left:2px solid var(--paper);filter:drop-shadow(0 0 3px #152a2390)}
+#splitter:before{content:"‹　›";position:absolute;transform:translate(-53%,-50%);top:50%;text-align:center;width:44px;line-height:44px;border-radius:50%;background:var(--paper);color:var(--base);font-size:18px}
+#knife{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#stage:has(#knife:focus-visible){outline:2px solid var(--gold);outline-offset:4px}
+.pane{position:absolute;bottom:12px;left:12px;color:#fff;background:#0a191bdb;padding:7px 11px;font-size:13px;line-height:1.4}
+#right{left:auto;right:12px}
+.captions{font-size:13px;color:var(--note);gap:6px 14px;flex-wrap:wrap;padding:12px 0}
+.captions b{color:var(--paper);font-weight:500}
+.control{gap:9px;border-block:1px solid var(--line);padding:8px 0;margin:6px 0 16px}
+.round{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;padding:0}
+.round svg{width:23px;height:23px}
+.round:hover{background:#293d37}
+#play{background:var(--gold);color:var(--base);border-radius:50%}
+#slider{margin:0;cursor:pointer;flex:1;min-width:12px}
+#local{font:21px Georgia,serif;letter-spacing:.05em;font-variant-numeric:tabular-nums}
+h2{font:500 23px/1.5 var(--serif);margin-bottom:7px}
+p{color:var(--note);font-size:14px}
+.split{margin:10px 0;gap:9px;flex-wrap:wrap}
+select{background:var(--base);border-bottom:1px solid var(--line);padding:6px 0;border-radius:0;max-width:100%}
+#pair{border:1px solid var(--line);padding:7px 15px}
+#pair[aria-pressed=true]{border-color:var(--gold)}
+#limits{font-size:13px;margin-top:9px;color:var(--gold)}
+.dates{align-items:stretch;justify-content:space-between;gap:9px}
+.dates button{flex:1;border:1px solid var(--line);padding:8px 0}
+.dates button[aria-pressed=true]{border-color:var(--gold);background:#28362b}
+.dates b{display:block;font:20px var(--serif);margin-bottom:1px}
+.dates small{font:14px Georgia,serif;letter-spacing:.08em;color:inherit}
+.clock{margin-top:18px;align-items:flex-end}
+#time{font:clamp(44px,4.3vw,64px)/.96 Georgia,serif;letter-spacing:.01em;color:var(--gold)}
+.clock small{text-align:right}
+#arc{width:min(100%,295px);margin:5px auto;display:block;max-height:30vh;min-height:204px;cursor:crosshair;touch-action:manipulation}
+#dial{overflow:hidden}
+.read{border-top:1px solid var(--line);padding:6px 0 7px;color:var(--note);gap:8px}
+output{font:22px/1.5 Georgia,serif;font-variant-numeric:tabular-nums;color:var(--paper)}
+.read:last-child{border-bottom:1px solid var(--line)}
+.hint{gap:10px;margin:9px 0}
+.hint i{width:24px;height:2px;background:var(--gold)}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
+summary{color:var(--note);cursor:pointer;font-size:14px}
+details p{margin-top:8px;max-width:82ch}
+pre{max-height:55vh;font:13px/1.8 monospace;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;color:var(--note)}
+code{color:var(--gold);overflow-wrap:anywhere;user-select:all}
+[hidden]{display:none!important}
+@media(max-width:1170px){article{grid-template-columns:minmax(0,1fr) 267px;gap:22px}
+#arc{max-height:230px;min-height:166px}.clock{margin-top:13px}.dates b{font-size:18px}.tag{font-size:12px}}
+@media(max-width:880px){
+ main{padding:21px 18px}
+ header{gap:6px;padding-bottom:10px}
+ h1{letter-spacing:.04em}
+ article{display:flex;flex-direction:column;margin-top:16px;gap:15px}
+ section{display:contents}
+ #stage{order:1}
+ .captions{order:2;padding:0}
+ .control{order:3;margin:0}
+ aside{display:contents}
+ .dates{order:4}
+ .caption{order:5}
+ #dial{order:6;display:grid;grid-template-columns:44% minmax(0,1fr);column-gap:20px;align-items:center}
+ #arc{max-height:none;min-height:0;grid-row:1/4}
+ .clock{margin-top:0}
+ #time{font-size:40px}
+ .read{padding:4px 0;font-size:14px}.read output{font-size:20px}
+ #description{order:7}
+ nav{width:100%;justify-content:space-between;gap:4px 10px}
+ nav button{padding:7px 0;font-size:14px}
+ nav span{font-size:13px}
+}
+@media(max-width:530px){
+ main{padding:18px 14px 23px}
+ nav span{display:none}
+ h1{font-size:24px}h1 i{margin:0 12px}
+ nav button{font-size:13px}
+ .captions{font-size:12px;gap:2px 8px}
+ #time{font-size:35px}.clock small{font-size:11px}.clock{margin-bottom:6px}
+ .control{gap:4px}.round{width:31px;height:34px;flex-basis:31px}
+ .control #play{height:31px}
+ #local{font-size:17px;margin-left:3px}
+ .split{margin:0}
+ #dial{grid-template-columns:1fr 1fr;gap:9px}
+ .read{font-size:12px}.read output{font-size:16px}
+ .hint{display:none}
+ .dates b{font-size:16px}.dates small{font-size:13px}
+ .pane{font-size:11px;bottom:7px;left:7px;padding:4px 6px}
+ #right{right:7px}
+}
+@media(max-width:374px){
+ nav{gap:6px}nav button{font-size:12px}
+ #dial{grid-template-columns:42% minmax(0,1fr)}
+ #time{font-size:28px}.clock small{font-size:10px}
+ .read{font-size:11px}.read output{font-size:15px}
+ #mate{font-size:13px}.dates button{padding:7px 0}
+}
+</style>
+</head>
+<body><main>
+<header><div><div class="tag">NJU-3D　 /　仙林　01</div><h1>南京大学<i></i>一日光影</h1></div>
+<nav id="tabs" aria-label="摄影机位"></nav></header>
+<article>
+<section>
+<div id="stage">
+<img id="primary" alt="" draggable="false"><img id="second" hidden alt="" draggable="false">
+<span id="left" hidden class="pane"></span><span id="right" hidden class="pane"></span>
+<span id="splitter" hidden></span><input id="knife" aria-label="两张图的分界线" hidden type="range" value="50" min="0" max="100">
+</div>
+<div class="captions"><b id="place"></b><span id="lens"></span></div>
+<div class="control">
+<button id="play" title="播放或暂停" class="round" aria-label="播放日照变化"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4 20 12 7 20z"/></svg></button>
+<button id="prev" title="上一时刻" class="round" aria-label="上一时刻"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m14 5-7 7 7 7"/></svg></button>
+<input type="range" id="slider" aria-label="北京时间" min="0" step="1">
+<button id="next" title="下一时刻" class="round" aria-label="下一时刻"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m10 5 7 7-7 7"/></svg></button>
+<span id="local"></span></div>
+<div class="caption">
+<div class="split"><button id="pair" aria-pressed="false">同刻对照</button><label id="with" hidden>右图　<select id="mate" aria-label="右侧日期"></select></label></div>
+<p id="limits" hidden></p>
+</div>
+<div id="description"><h2 id="heading"></h2><p id="describe"></p></div>
+</section>
+<aside><div class="dates" id="dates" aria-label="日期"></div>
+<div id="dial">
+<div class="clock"><span id="time"></span><small>北京时间<br>2026 年</small></div>
+<svg id="arc" role="img" viewBox="0 0 320 320" aria-label="太阳在格网天空中的位置轨迹，外圆为地平线"></svg>
+<div id="readings">
+<div class="read"><span>方位角 · 格网北</span><output id="az"></output></div>
+<div class="read"><span>太阳高度角</span><output id="alt"></output></div>
+<div class="read"><span>一米杆影长</span><output id="shadow"></output></div>
+</div>
+<div class="hint"><i></i><span>太阳轨迹　 /　点按圆图选择时刻</span></div>
+</div>
+</aside></article>
+<details><summary>光向、拍摄时间与计算边界</summary>
+<p id="mode"></p>
+<p>太阳圆心位置用北京时间、仙林原点经纬度和格网收敛角计算。图中上方为格网北，角度顺时针增加。外圈为地平线，内圈为 30° 和 60°，中心为天顶。虚线朝向杆影。影长按竖直一米杆和无遮挡水平地面计算。</p>
+<p>同刻对照显示两天的共同采样时段。数据和天球图对应左侧日期。相机位置、场地、树叶和水面形状固定，太阳光向与天空色调随时间变化，省略移动演员。光照、反射、天气、相对高程与远处遮挡均为模拟。不可代替日照分析、建筑测量和现场气象。</p>
+<p id="coords"></p><p>当前帧参数　<code id="value"></code></p>
+</details>
+<details><summary>资料来源与使用条件</summary><pre id="notice"></pre></details>
+<p class="hint">NJU-3D　/　个人建模研究　 ·　地图数据 © OpenStreetMap 贡献者　ODbL 1.0</p>
+</main>
+<script type="application/json" id="light">%%LIGHT%%</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('light').textContent);
+$('light').remove();
+const names={
+ Inscription:['校名石','金字的亮边落在哪一侧','视线从东南投向四块斜面。看“學”字上缘和石面刻槽，再看后方围墙接住的树影。'],
+ L10:['二源广场','门厅前的影子','站在广场南侧，沿入口看两翼。留意两块红色牌面、台阶、伸檐与立面玻璃上的光带。'],
+ L23H:['藜照湖','水与玻璃各映出一层天色','从临水平台看弧形外墙。明暗条带随竖梃的投影转动，水面的倒影延伸到岸线。'],
+ Gym2025:['方肇周体育馆','大屋檐下的明暗交界','东立面朝向日出。对照上午与下午的入口阴影，再看红色竖向构件和馆名的受光。']
+};
+const points=Object.keys(data.cameras);
+const seasons=['春分','夏至','冬至'];
+const days=data.dates;
+const hash=location.hash.slice(1).split('/');
+const minuteText=n=>String(Math.trunc(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const label=d=>days[d].date.slice(5).replace('-','.');
+const cameraIndex=points.indexOf(hash[0]);
+let camera=points[Math.max(0,cameraIndex)];
+let day=Math.max(0,days.findIndex(d=>d.date===hash[1]));
+let minute=Number.isFinite(Number(hash[2]))?Number(hash[2]):840;
+let compare=false,other=day===2?1:2,track=[],clock=0,index=0;
+const clicker=(group,text,action)=>{
+ const b=document.createElement('button');
+ b.innerHTML=text;
+ b.addEventListener('click',()=>{pauseTime();action();reselect()});
+ $(group).append(b);return b
+};
+const tabs=points.map((id,i)=>clicker('tabs','<span>0'+(i+1)+'</span>'+names[id][0],()=>{camera=id}));
+const dates=days.map((d,i)=>clicker('dates','<b>'+seasons[i]+'</b><small>'+label(i)+'</small>',()=>{
+ if(i===other)other=day;
+ day=i
+}));
+$('mode').textContent='固定镜头 · '+data.width+' × '+data.height+'　 /　每像素 '+data.spp+
+ ' 次光线采样。'+(data.proof?'当前仅含 8、12、16 时的校样。':'每 '+data.interval+' 分钟独立渲染，保留几何高度角不低于 3° 的时刻。')+
+ ' 沿用相机的横向视场，统一采用 16∶9。未计大气折射。';
+$('notice').textContent=data.credit;
+const path=(r,place=0)=>{
+ let a=r.bearing*Math.PI/180;
+ const d=place||125*(90-r.elevation)/90;
+ return [160+Math.sin(a)*d,160-Math.cos(a)*d]
+};
+const arc=$('arc');
+function dial(current){
+ const rad=[125,125*2/3,125/3];
+ let lines='<g fill="none" stroke="#43534e" stroke-width="1.1"><path d="M35 160h250M160 35v250"/>';
+ for(const r of rad)lines+='<circle cx="160" cy="160" r="'+r+'"/>';
+ lines+='</g><g fill="#bdd1c8" font-size="15" text-anchor="middle">';
+ for(const [x,y,text] of [[160,23,'北'],[302,165,'东'],[160,306,'南'],[18,165,'西']]){
+  lines+='<text x="'+x+'" y="'+y+'">'+text+'</text>'
+ }
+ lines+='</g>';
+ const colour='#fac77e';
+ const point=r=>path(r).map(n=>n.toFixed(3)).join(',');
+ for(const j of (compare?[other,day]:[day])){
+  const marks=days[j].marks;
+  lines+='<polyline fill="none" stroke="'+(j===day?colour:'#9bbfaf')+'" stroke-width="'+(j===day?'2.2':'1.4')+'" points="'+
+      marks.map(point).join(' ')+'"/>';
+  for(const m of marks){
+   const [x,y]=path(m);
+   const focus=m.minute===minute,selected=j===day;
+   if(selected&&focus){
+    const [sx,sy]=path(m,-125);
+    lines+='<path d="M'+x+' '+y+' 160 160" stroke="#e6bf7a" stroke-width="1.2"/>';
+    lines+='<path d="M160 160 '+sx+' '+sy+'" stroke="#9aaca5" stroke-width="1.5" stroke-dasharray="3 5"/>';
+    lines+='<circle cx="'+x+'" cy="'+y+'" r="14" fill="#f5bb641d" stroke="#cfad78" stroke-width="1"/>';
+   }
+   if(focus||(m.minute%60===0&&selected))lines+='<circle cx="'+x+'" cy="'+y+'" r="'+
+     (focus?(selected?7:5):2.4)+'" fill="'+(selected?colour:'#b9e3ce')+'"/>'
+  }
+ }
+ arc.innerHTML=lines+'<circle cx="160" cy="160" r="2.5" fill="#ede8db"/>';
+ arc.setAttribute('aria-label',seasons[day]+minuteText(minute)+'，格网方位 '+current.bearing.toFixed(2)+'°，高度 '+current.elevation.toFixed(2)+'°')
+}
+function showTime(nextIndex){
+ index=nextIndex;
+ const row=track[index];
+ minute=row.minute;
+ const t=minuteText(minute),lens=data.cameras[camera],title=names[camera][0];
+ $('slider').value=index;
+ $('slider').setAttribute('aria-valuetext',t);
+ $('prev').disabled=index===0;
+ $('next').disabled=index===track.length-1;
+ $('local').textContent=$('time').textContent=t;
+ $('az').textContent=row.bearing.toFixed(2)+'°';
+ $('alt').textContent=row.elevation.toFixed(2)+'°';
+ $('shadow').textContent=row.shadow_m.toFixed(2)+' m';
+ const put=(id,d)=>{
+  const file=[camera,days[d].date,minute].join('/');
+  $(id).src='data:image/webp;base64,'+data.images[file];
+  $(id).alt=title+' · '+days[d].date+'　'+t
+ };
+ put('primary',day);
+ if(compare)put('second',other);
+ $('place').textContent=title+'　/　'+camera;
+ $('lens').textContent=lens.lens.toFixed(1)+' mm　 ·　'+label(day)+'　'+t;
+ $('value').textContent=days[day].date+'T'+t+'+08:00　/　真北方位 '+row.true_az.toFixed(3)+
+  '°　/　格网方位 '+row.bearing.toFixed(3)+'°　/　高度角 '+row.elevation.toFixed(3)+'°';
+ if(compare){
+  const q=days[other].marks.find(m=>m.minute===minute);
+  $('limits').textContent='拖动分界线。右侧'+seasons[other]+'的高度角为 '+q.elevation.toFixed(1)+'°，一米杆影长\u00a0'+q.shadow_m.toFixed(2)+'\u00a0m。'
+ }
+ dial(row)
+}
+function reselect(){
+ if(other===day)other=day===2?1:2;
+ const cam=data.cameras[camera];
+ const labels=names[camera];
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(camera===points[i])));
+ dates.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===day)));
+ $('mate').replaceChildren();
+ days.forEach((d,i)=>{if(i!==day)$('mate').add(new Option(seasons[i]+'　'+label(i),i))});
+ $('mate').value=other;
+ $('pair').textContent=compare?'关闭对照':'同刻对照';
+ $('pair').setAttribute('aria-pressed',String(compare));
+ ['with','limits','left','right','second','splitter','knife'].forEach(k=>{$(k).hidden=!compare});
+ if(!compare)$('second').removeAttribute('src');
+ $('left').textContent=seasons[day]+'　'+label(day);
+ $('right').textContent=seasons[other]+'　'+label(other);
+ $('heading').textContent=labels[1];
+ $('describe').textContent=labels[2];
+ $('coords').textContent='基点 '+data.lon.toFixed(7)+'° E，'+data.lat.toFixed(7)+'° N。真北方位减 '+
+    data.grid.toFixed(5)+'° 为格网方位。相机局部坐标为 ('+cam.eye.map(v=>v.toFixed(3)).join(', ')+') m。';
+ track=days[day].marks.filter(m=>!compare||days[other].marks.some(x=>x.minute===m.minute));
+ $('slider').max=track.length-1;
+ const chosen=track.reduce((b,v,i)=>Math.abs(track[b].minute-minute)<=Math.abs(v.minute-minute)?b:i,0);
+ showTime(chosen);
+}
+arc.onclick=e=>{
+ pauseTime();
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(arc.getScreenCTM().inverse());
+ const dist=m=>{const [x,y]=path(m);return Math.hypot(x-p.x,y-p.y)};
+ showTime(track.reduce((b,v,i)=>dist(track[b])<=dist(v)?b:i,0))
+};
+$('pair').onclick=()=>{pauseTime();compare=!compare;reselect()};
+$('mate').onchange=()=>{pauseTime();other=Number($('mate').value);reselect()};
+$('knife').oninput=()=>{$('stage').style.setProperty('--seam',$('knife').value+'%')};
+$('slider').oninput=()=>{pauseTime();showTime(Number($('slider').value))};
+function move(inc){pauseTime();showTime(Math.min(track.length-1,Math.max(0,index+inc)))}
+$('prev').onclick=()=>move(-1);
+$('next').onclick=()=>move(1);
+function icon(){
+ $('play').setAttribute('aria-label',clock?'暂停日照变化':'播放日照变化');
+ $('play').querySelector('path').setAttribute('d',clock?'M6 5h4v14H6zm8 0h4v14h-4z':'M7 4 20 12 7 20z')
+}
+function pauseTime(){clearInterval(clock);clock=0;icon()}
+$('play').onclick=()=>{
+ if(clock){pauseTime();return}
+ if(index>=track.length-1)showTime(0);
+ clock=setInterval(()=>{
+   if(index+1<track.length)showTime(index+1);
+   if(index===track.length-1)pauseTime()
+ },520);
+ icon()
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTime()});
+document.addEventListener('keydown',e=>{
+ if(e.target.closest('input,select,button,summary')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();move(e.key==='ArrowLeft'?-1:1)
+ }else if(e.key===' '){e.preventDefault();$('play').click()}
+});
+reselect();
+</script></body></html>

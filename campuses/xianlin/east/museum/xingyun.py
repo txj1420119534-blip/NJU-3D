@@ -380,8 +380,11 @@ def podium(f):
             if edge > 48 and j in (12, 13, 14):
                 entrance(a, x, .035, u, RISE-1.145, 'ruby', False)
             else:
+                # Two south-facing display interiors would project through
+                # the glass at the perpendicular, recessed museum entrance.
+                room = not (edge == 5.58 and j < 2)
                 bay(a, x, .034, u, RISE-1.144, j, 'claret', .78, .01, .12,
-                    .52, 'ruby', .27, True, 'glass_shadow', 2)
+                    .52, 'ruby', .27, room, 'glass_shadow', 2)
             a.box('red_jamb', x, .083, 3.74, u, .17, .528)
             for m in range(3):
                 a.box('claret', x, -.018, 3.8+.16*m, u, .055, .081)
