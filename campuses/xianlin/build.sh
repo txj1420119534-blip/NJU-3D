@@ -131,6 +131,7 @@ inputs(){
 buildings(){
     mkdir "$b"/{landmarks,science,approaches,upland}
     "${bl[@]}" "$x/library/build.py" "$a/library-plan.json" "$b/library" "${inks[@]}"
+    "${py[@]}" "$x/library/case_fit.py" "$b/library/library.json" > "$b/library/cases.json"
     "${bl[@]}" "$x/library/sweep.py" "$b/library" "$b/library/sweep.json"
     "${py[@]}" "$x/landmarks/prepare.py" "$v" "$b/plates.json" "$b/landmarks/landmarks.json"
     "${bl[@]}" "$x/landmarks/build.py" "$b/plates.json" "$b/landmarks/landmarks.blend" --film --gym-survey --classroom --conference --dorm-survey

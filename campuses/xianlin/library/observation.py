@@ -1,6 +1,8 @@
 """Local control points measured on the 2009 NJU Library interior photographs."""
 from math import pi
 
+import cases
+
 # Upper floor library bay. The elevation is the third-floor datum plus the
 # adopted case height. Positions are a local reconstruction, not survey data.
 KX = -38.60
@@ -77,7 +79,7 @@ INTERIORS = {
                   (26.7,17.3,4.8,921,488), (35.2,8.8,4.8,617,295),
                   (35.2,8.8,8.35,621,191), (35.2,8.8,9.83,627,135),
                   (43.3,8.8,8.35,400,167), (43.3,9.,4.8,414,271)],
-        check=dict(column_soffit=(26.7,8.8,8.35,935,216), rear_case=(30.82,9.96,6.095,761,282),
+        check=dict(column_soffit=(26.7,8.8,8.35,935,216), rear_case=(*cases.centres()[4],cases.FLOOR+cases.HEIGHT,761,282),
                    desk_end=(39.38,8.52,5.73,523,269))),
     'lending': dict(
         size=[1000,750], url=BASE+'P9020226.JPG',

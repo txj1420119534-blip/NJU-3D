@@ -214,6 +214,18 @@ def verify(target,basis,started):
                 hit,p,n,index,ob,_ = s.ray_cast(dep,a+shift,(b-a).normalized(),distance=(b-a).length)
                 if hit:
                     checks.append((key,i,dz,ob.name,tuple(p)))
+    if basis.get('visitors'):
+        # Test across the passage, including plinth, glass and shoulder
+        # heights. The centreline alone could pass a projecting glass lid.
+        rays = 0
+        for dy in (-.56, -.28, 0., .28, .56):
+            for h in (.057, .52, .91, 1.09, 1.65, 2.03):
+                a,b = (Vector(xyz(x, 6.96+dy, 4.8+h)) for x in (19., 38.))
+                hit,p,_,_,ob,_ = s.ray_cast(dep,a,(b-a).normalized(),distance=(b-a).length)
+                rays += 1
+                if hit:
+                    checks.append(('case aisle',dy,h,ob.name,tuple(p)))
+        out['case_aisle'] = dict(width_checked_m=1.12, length_m=19., rays=rays)
     print('path conflicts',checks,flush=True)
     if checks:
         raise ValueError(checks)

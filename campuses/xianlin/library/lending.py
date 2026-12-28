@@ -21,7 +21,7 @@ Z = 4.8
 
 def polish():
     for key, rough, metal, coat in (
-            ('tile', .081, .13, .22), ('black', .086, .17, .30), ('vein', .154, .01, .16),
+            ('tile', .054, .13, .22), ('black', .086, .17, .30), ('vein', .154, .01, .16),
             ('carpet', .37, .10, .04), ('clear', .069, .44, .1)):
         material = MATERIALS[key]
         material.roughness, material.metallic = rough, metal
@@ -84,19 +84,9 @@ def shell(visitors=False):
         x = .26+i*1.65
         for j in range(3):
             g.box('sill', x,2.11+j*2.29,Z+.001,.01,2.29,.002)
-    # Display vitrines flanking the open hall, away from the 8 m through-route.
-    for y in (9.96,25.64):
-        for x in (28.32,30.82,33.32):
-            g.box('console',x,y,Z+.452,1.05,1.05,.904)
-            g.box('clear',x,y,Z+1.099,1.036,1.036,.392)
-            for sign in (-1,1):
-                g.box('shade',x+.527*sign,y,Z+.452,.014,.61,.631)
-                g.box('silver',x,y+.519*sign,Z+1.288,1.041,.011,.011)
-                g.box('silver',x+.519*sign,y,Z+1.288,.011,1.041,.011)
-            for j in range(3):
-                u=x+.298*(j-1)
-                g.box(('paper','flax','cover')[j],u,y-.067,5.523+.204,.24,.392,.045,-.073)
-                g.box('slip',u,y+.282,5.718,.213,.084,.019,-.043)
+    # The two rows were resected after fitting this room's column grid.
+    import cases
+    cases.make(g)
     g.finish('lending_columns',HALL)
     for x,y in ((34.51,9.89),(35.92,9.79),(35.16,9.86),(35.2,24.89),
                 (25.7,26.91),(12.48,29.19),(41.49,26.86),(-8.6,-7.),(2.53,2.3)):

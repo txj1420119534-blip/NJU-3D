@@ -114,13 +114,26 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python -I "$d/roof_check.py" "$job/roof.json"
 
 | 原图与相机 | 工作尺寸 | 点数 | RMS | 保留点评估 |
 |---|---:|---:|---:|---|
-| [mezzanine](https://lib.nju.edu.cn/images/xianlin/DSCF0795.JPG) | 1000×750 | 8 | 6.89 | 展柜 +1.32、+5.18，廊缘柱 +25.46、−8.05 |
+| [mezzanine](https://lib.nju.edu.cn/images/xianlin/DSCF0795.JPG) | 1000×750 | 8 | 6.89 | 展柜 −1.99、−6.40（原 +1.32、+5.18），廊缘柱 +25.46、−8.05 |
 | [lending](https://lib.nju.edu.cn/images/xianlin/P9020226.JPG) | 1000×750 | 13 | 9.87 | 内转角 +0.90、+1.08，台端 −12.07、−32.12 |
 | [commons](https://lib.nju.edu.cn/images/xianlin/DSCF0787.JPG) | 1000×750 | 14 | 10.86 | 桌屏上沿 +16.52、−3.50 |
 | [journals](https://lib.nju.edu.cn/images/xianlin/DSC_9224.JPG) | 1000×669 | 12 | 1.78 | 第五列刊架左上 +1.97、+1.23，坐垫 −8.07、−3.96 |
 | [reference](https://lib.nju.edu.cn/images/xianlin/DSC_9214.JPG) | 1000×669 | 9 | 5.79 | 椅背 −1.67、+0.64，远柱 +30.88、+6.67 |
 | [stack_k](https://lib.nju.edu.cn/images/xianlin/DSC_8006.JPG) | 1000×669 | 12 | 2.08 | 第四列书架顶部 +7.94、−1.55，导览牌 −1.80、+3.38 |
 | [archive](https://lib.nju.edu.cn/images/xianlin/DSC_9222.JPG) | 1000×669 | 6 | 9.27 | 标题左上 +0.30、−0.14，右下 +2.31、+2.34 |
+
+### 大厅展柜及净空
+
+按 2009 年 4,000 × 3,000 的中庭照片，固定上表 mezzanine 的机位和梁柱。[展柜求解](case_fit.py)使用两排顶缘的 18 个角点和柜脚 5 个角点，在 1,000 × 750 工作图上拟合。两排各三个，分别估计排首、进深位置和间距，两排共享外形。初估外廓约 0.947 × 0.939 × 1.211 米，中心距 2.356 和 2.357 米。底柜的宽和深各取玻璃外廓的 96%。玻璃拼缝、内衬、书和小标签由[几何脚本](cases.py)补形。
+
+| 不参与展柜求解的点 | 原版偏差中位数 | 修订版偏差中位数 |
+| --- | ---: | ---: |
+| 后排中柜的 4 个玻璃顶角 | 12.42 px | 0.87 px |
+| 其他 8 个柜脚 | 18.73 px | 1.47 px |
+
+上表旧读数「展柜」在书架和反光之间，手读点 (761, 282) 与玻璃顶角推导的中心并不重合，纵向差值略有上升，故两项都保留。所有检查共用一张照片和同一机位，不能据此推断现场的毫米级精度。总装构建将结果写入 `buildings/library/cases.json`。也可以用 `.venv/bin/python -I campuses/xianlin/library/case_fit.py "$work/buildings/library/library.json"` 复算。
+
+把这组柜子放回场景后，南入口检查线在局部 Y = 8 米处曾两次击中柜体。仅将检查线中段改为 Y = 6.96 米，保留入口、服务台和两条正式相机轨迹。重开工程后在局部 X = 19 至 38 米之间，以 5 个横向位置和离地 0.057、0.52、0.91、1.09、1.65、2.03 米的 6 档高度检查 1.12 米宽通道。30 条线均未命中，结果见 `library.json` 的 `case_aisle`。
 
 ### 轨迹与复验
 
