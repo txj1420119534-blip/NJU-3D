@@ -52,3 +52,31 @@ src=campuses/xianlin/survey
 .venv/bin/python -I "$src/levels.py" "$raw/E118.tif" "$run/trend"
 .venv/bin/python -I "$src/context/ridges.py" "$raw/E118.tif" "$raw/E119.tif" "$run/ridges.json"
 ```
+
+## 复核模型的 QGIS 工程
+
+先按[仙林构建说明](../BUILD.md)生成 `out`，需要摄影图层时另生成 `movie` 和全景目录。坐标、各层含义、铺装预留和标高限制见 [GIS.md](GIS.md)。地形及模型数据采用[随附许可与署名](NOTICE.txt)。
+
+导出需 GIS 虚拟环境和 GDAL 的 `ogr2ogr`、`ogrinfo`、`gdal_contour`。已测 GDAL 3.10.3。可选的制图阶段使用与 QGIS 配套的系统 Python，已测 PyQGIS 3.40.6。不要把这些绑定装进 Blender。下面示例在仓库根目录运行，变量沿用构建说明。省略 `--cut` 可跳过摄影线和起点，省略 `--stations` 可跳过全景站。
+
+```bash
+gis="$work/geo"
+"$p" -I "$x/survey/gis.py" "$out" "$gis" \
+  --cut "$movie/edit/cut.json" --stations "$dest/stations.json"
+QT_QPA_PLATFORM=offscreen /usr/bin/python3 -I "$x/survey/qgis_project.py" \
+  "$gis" --preview "$gis/Preview.png"
+```
+
+生成器逐点回读 GeoPackage（含高程），重读栅格所有像元并复核像元中心，独立检查图层名、投影和要素数。GeoPackage 与 GeoTIFF 可以单独使用。另建干净目录发布时，排除 QGIS 生成的辅助文件，再从归档切换位置重开，检查相对路径。
+
+```bash
+pkg="$work/Xianlin-01-GIS"
+mkdir "$pkg"
+cp "$gis"/{Ground.tif,Xianlin.gpkg,Xianlin.qgz,check.json,Preview.png,NOTICE.txt} \
+  "$x/survey/GIS.md" "$pkg/"
+"$p" -I "$x/archive.py" "$pkg.zip" --gis --create "$pkg" --extract "$work/moved"
+QT_QPA_PLATFORM=offscreen /usr/bin/python3 -I "$x/survey/qgis_project.py" \
+  "$work/moved/Xianlin-01-GIS" --check --preview "$work/reopened.png"
+```
+
+请核对地形坡向、地标文字、校界、模型轮廓与底图的差异。字库与排版引擎变化可能导致标签位置不同。空间书签可以分别复核南门、杜厦、体育馆、生活区、西门和天文台。QGIS 提供空间工作底图，A2 剖面和 Blender 工程用于看实际切线与实体遮挡。

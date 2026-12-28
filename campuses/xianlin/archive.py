@@ -14,6 +14,8 @@ import json
 
 TYPES = ('.blend','.txt','.md','.html','.csv','.pdf','.json','.png','.jpg','.webp','.mp4','.srt','.vtt')
 DIGEST = 'SHA256SUMS.txt'
+GEO = {'Xianlin.gpkg','Ground.tif','Xianlin.qgz'}
+GIS_FILES = GEO | {'NOTICE.txt','GIS.md','check.json','Preview.png'}
 
 
 def update(stream,dst=None):
@@ -38,7 +40,7 @@ def validate(name):
         raise ValueError('Invalid character '+name)
     if any(p.lower() in {'refs','reference','private','temp','tmp','__pycache__','build','cache','ref','inbox','frames'} for p in path.parts):
         raise ValueError('Reference, raw or temporary directory in release '+name)
-    if path.suffix.lower() not in TYPES:
+    if path.suffix.lower() not in TYPES and path.name not in GEO:
         raise ValueError('Unexpected extension '+name)
 
 
@@ -74,7 +76,7 @@ def inspect_zip(result,folder=None):
     return len(expected)
 
 
-def create(root,target):
+def create(root,target,*,gis=False):
     if target.is_relative_to(root):
         raise ValueError('Archive must be outside the input folder')
     if target.exists() or (root/DIGEST).exists():
@@ -96,7 +98,12 @@ def create(root,target):
             files.append(p)
     if len(set(n.casefold() for n in ledger))!=len(ledger):
         raise ValueError('Case collision')
-    if not any(p.suffix=='.blend' for p in files) or not any(p.name=='NOTICE.txt' for p in files):
+    if gis:
+        if set(ledger)!=GIS_FILES:
+            raise ValueError('Expected only the reviewed GIS files: '+str(sorted(GIS_FILES)))
+    elif any(p.name in GEO for p in files):
+        raise ValueError('Use --gis with a separate spatial dataset directory')
+    elif not any(p.suffix=='.blend' for p in files) or not any(p.name=='NOTICE.txt' for p in files):
         raise ValueError('Missing scene or attribution')
     if disk_usage(target.parent).free<size*1.012+1.2*(1<<30):
         raise RuntimeError('Insufficient headroom for archive')
@@ -106,7 +113,7 @@ def create(root,target):
             fh.write(h+'  '+n+'\n')
     with zipfile.ZipFile(target,'x',allowZip64=True) as z:
         for p in [*files,sums]:
-            method=zipfile.ZIP_DEFLATED if p.suffix in ('.html','.txt','.json','.csv','.md') else zipfile.ZIP_STORED
+            method=zipfile.ZIP_DEFLATED if p.suffix in ('.html','.txt','.json','.csv','.md','.gpkg') else zipfile.ZIP_STORED
             z.write(p,p.relative_to(root.parent).as_posix(),compress_type=method)
     return size
 
@@ -114,11 +121,14 @@ def create(root,target):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('archive',type=Path)
+    p.add_argument('--gis',action='store_true',help='Pack just the seven files of the reviewed QGIS dataset')
     p.add_argument('--create',type=Path)
     p.add_argument('--extract',type=Path)
     q=p.parse_args()
     target=q.archive.resolve()
+    if q.gis and not q.create:
+        p.error('--gis requires --create')
     if q.create:
-        create(q.create.resolve(),target)
+        create(q.create.resolve(),target,gis=q.gis)
     n=inspect_zip(target,q.extract)
     print(json.dumps(dict(archive=target.name,files=n,bytes=target.stat().st_size,sha256=file_hash(target))))
