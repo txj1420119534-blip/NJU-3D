@@ -51,7 +51,7 @@ TOWER = 19.76
 PAD = 1.70
 
 
-def lantern(g):
+def lantern(g, *, signs=True):
     # Open the undercroft at y=73.2 and leave the first flight at y=82
     # outside the side access. Two window walls meet in a steel post.
     for x0, x1 in ((25.10, 28.51), (28.51, 38.22)):
@@ -92,9 +92,10 @@ def lantern(g):
         for z in (10.844, 15.667):
             for j in range(5):
                 face.box('lamp_white', (j + 0.5) * width / 5, 0.582, z, 0.264, 0.477, 0.067)
-    f = g.turn(26.44, 81.247, pi)
-    for j, glyph in enumerate('思善堂'):
-        f.letters(glyph, 0.0, 0.0, 18.317 - j * 1.366, 1.069, 'course_bronze')
+    if signs:
+        f = g.turn(26.44, 81.247, pi)
+        for j, glyph in enumerate('思善堂'):
+            f.letters(glyph, 0.0, 0.0, 18.317 - j * 1.366, 1.069, 'course_bronze')
     g.box('course_warm', 37.111, 78.932, PAD, 2.218, 4.575, 4.334)
     g.box('course_warm', 37.111, 78.932, -0.26, 2.217, 4.575, 1.96)
     g.box('course_warm', 29.31, 77.03, 1.70, 1.58, 0.712, 4.334)
@@ -154,22 +155,34 @@ def apron(f):
             reach - 82.76,
             PAD / 10,
         )
+    connections(f, PAD)
+
+
+def connections(f, pad, *, guards=((84.75, 3.98), (99.35, 12.14))):
     for sign in (-1, 1):
         x = 18.37 + sign * 1.646
         base = f.turn(x, 82.76, pi)
-        rise(base, 0.0, PAD, 2.78, 6.61, 2.10, 14)
+        rise(base, 0.0, pad, 2.78, 6.61, 3.80 - pad, 14)
         base.box('course_stone', 0.0, 9.624, 3.411, 3.301, 6.028, 0.389)
         base.box('course_warm', sign * 1.148, 7.148, -0.317, 0.541, 0.539, 3.733)
-    for y, w in ((84.75, 3.98), (99.35, 12.14)):
-        rail(f.turn(11.276, y, pi / 2), w / 2, 0.0, PAD, w, 'steel', 1.01, 5)
+    for y, w in guards:
+        rail(f.turn(11.276, y, pi / 2), w / 2, 0.0, pad, w, 'steel', 1.01, 5)
     # Eastern approach w1518303612; deck bridges the north/south footway.
     from teaching_stairs import slope
 
     g = f.turn(11.29, 90.446, pi / 2 - 0.0171)
-    slope(g, 'ashlar', 0.0, 0.0, 6.267, 11.78, PAD, 2.1, 0.292)
+    slope(g, 'ashlar', 0.0, 0.0, 6.267, 11.78, pad, 3.80 - pad, 0.292)
     for s in (-1, 1):
         x = s * 3.111
-        slope(g, 'course_warm', x, 0.0, 0.211, 11.78, PAD + 0.60, 2.1, 0.911)
-        g.rod('steel', (x, 0.0, PAD + 0.88), (x, 11.78, 4.68), 0.054, 8)
+        slope(g, 'course_warm', x, 0.0, 0.211, 11.78, pad + 0.60, 3.80 - pad, 0.911)
+        g.rod('steel', (x, 0.0, pad + 0.88), (x, 11.78, 4.68), 0.054, 8)
         for k in range(12):
-            g.box('steel', x, 0.981 * (k + 0.5), PAD + 0.60 + 0.175 * (k + 0.5), 0.041, 0.041, 0.279)
+            g.box(
+                'steel',
+                x,
+                0.981 * (k + 0.5),
+                pad + 0.60 + (3.8 - pad) * (k + 0.5) / 12,
+                0.041,
+                0.041,
+                0.279,
+            )

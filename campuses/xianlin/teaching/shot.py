@@ -67,6 +67,7 @@ def run(args):
     scene, camera = prepare(args)
     data = json.loads(args.controls.read_text())
     args.dest.mkdir(exist_ok=False, parents=True)
+    disc = bpy.data.objects['xl_sun'].data.angle
     for item in args.shots:
         mood, key = item.split(':') if ':' in item else ('day', item)
         if key.startswith('@'):
@@ -77,7 +78,12 @@ def run(args):
         else:
             view = data['cameras'][key]
         configure(camera, scene, view, args.width)
-        light.select(scene, mood, args.ev)
+        # Restore the campus default sun disc if switching from the evening portrait.
+        bpy.data.objects['xl_sun'].data.angle = disc
+        if mood == 'lantern':
+            light.lantern(scene, args.ev)
+        else:
+            light.select(scene, mood, args.ev)
         fn = args.dest / (item.replace(':', '-') + '.png')
         if '/' in item or '\\' in item or fn.exists():
             raise FileExistsError(fn)

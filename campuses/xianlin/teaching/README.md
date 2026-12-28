@@ -69,3 +69,7 @@ b=.venv-bpy/bin/python
 若从已带体育馆与同一批铭牌的上一版直接比较，同时加入[星云楼精修](../east/museum/README.md)，新命令改为 `build.py … --film --gym-survey --classroom --conference`，两端用同一批铭牌的相同工序。对应 `guard.py PRIOR.blend CURRENT.blend DELTA.json --conference` 要求变化恰好只有 xl_hero_teach1、xl_hero_teach2 和 xl_hero_conference。单验教学时不传该比较开关。
 
 本次两个教学组独立回读有 1,043 个物体，45 个网格数据块，94,900 个独立顶点，146,764 个独立三角形，实例展开为 527,232 个三角形。两个组内的 3,070 个大玻璃面未发现共面冲突。走廊与教室路径的支撑距离为 1.430–1.616 m，峰值相机速度 1.283 m/s，转向峰值 18.431°/s。摄影模型复核最大差值约 0.0016 px。
+
+## 东北转角
+
+[思善堂](lantern/README.md)在楼群基线上替换转角塔身。设计院照片和跨三面的全景给出不同机高的近景复核，支持门洞转弯、北侧与东侧外阶和竖排题名检查。整校装配与淮安楼共用一次工程派生。
