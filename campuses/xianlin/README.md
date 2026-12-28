@@ -24,8 +24,8 @@ bash campuses/xianlin/build.sh "$work/site" --maps "$work/cc0" --fetch --through
 
 | 范围 | 工作入口 | 目前的区分 |
 | --- | --- | --- |
-| 校区测绘与地形 | [测图](survey/README.md)、[多视角定姿](registration/README.md)、[北区控制](registration/north/README.md)、[远景](skyline/README.md) | 底图含 160 个建筑轮廓、453 段道路与步行线、22 座桥、4 处隧道及 6 处水面。建筑轮廓、模型组和实物栋数须分别统计。 |
-| 杜厦图书馆 | [五层与馆内走查](library/README.md)、[单体平面研究](du_xia_01/metric/README.md) | 重点复核弧形幕墙、台阶、平台、两内院及风斗。书架、研修室、连廊和阅览家具用于视线验证，缺少完整的室内施工图。 |
+| 校区测绘与地形 | [测图](survey/README.md)、[正射图与高度核查](survey/overhead/README.md)、[多视角定姿](registration/README.md)、[北区控制](registration/north/README.md)、[远景](skyline/README.md) | 底图含 160 个建筑轮廓、453 段道路与步行线、22 座桥、4 处隧道及 6 处水面。建筑轮廓、模型组和实物栋数须分别统计。 |
+| 杜厦图书馆 | [五层与馆内走查](library/README.md)、[单体 GLB 与五张切片](library/interchange/README.md)、[单体平面研究](du_xia_01/metric/README.md) | 重点复核弧形幕墙、台阶、平台、两内院及风斗。书架、研修室、连廊和阅览家具用于视线验证，缺少完整的室内施工图。 |
 | 标志建筑及日常空间 | [南门一带](approaches/README.md)、[学院与西门](science/README.md)、[公教楼](teaching/README.md)、[运动场馆](sport/README.md)、[生活区](residence/README.md)、[人文建筑](humanities/README.md)、[敬文和星云楼](east/README.md)、[美术馆](east/museum/README.md)、[山地建筑](upland/README.md) | 77 个建筑组关联 144 个底图编号，其余另行识别或保留轮廓体量。细节集中在可见立面、重点室内及沿线接点。 |
 | 自然环境与运动 | [藜照湖水岸](campus/hydraulics.py)、[香雪海园](garden/README.md)、[林荫道路](avenue/README.md)、[行人](people/README.md)、[列车](transit/README.md)、[摄影机](film/director.py) | 同一时间轴驱动行人、车辆、列车、波面与喷泉。花期、树位、灯色、车次和喷泉时序含艺术安排。 |
 

@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>杜厦图书馆 · 楼层与三维视点</title>
+<style>
+:root{--ink:#143e35;--shade:#53695e;--paper:#f8f6ed;--warm:#a94927;--key:#154d42;--rule:#cdd5c8;--serif:'Songti SC','Source Han Serif CN','Noto Serif CJK SC',serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,'PingFang SC','Microsoft Yahei',sans-serif}
+button,select,input{font:inherit;color:inherit;accent-color:var(--key)}
+button,select{background:transparent;border:1px solid #afc0b2;border-radius:4px;cursor:pointer;min-height:37px;padding:6px 11px}
+button:hover,button:focus-visible{background:#dbe9dc;border-color:#558b78}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #cc773c;outline-offset:2px}
+button[aria-pressed=true],button.cta{background:var(--key);color:#fefdf3;border-color:var(--key)}
+button.cta:hover{background:#0f372f}
+a{color:var(--key);text-underline-offset:4px}
+[hidden]{display:none!important}
+header{height:74px;background:#153e36;color:#fffaf0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:15px}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:1.36}
+h1{font-size:24px;letter-spacing:.06em;margin:0;display:flex;gap:22px;align-items:center}
+small{font:600 11px/1.5 ui-monospace,'Cascadia Code',monospace;letter-spacing:.1em}
+h1 small{color:#c2dfcc;padding-top:4px}
+header nav{display:flex;gap:8px;align-items:center}
+header button{min-height:34px;padding:6px 12px;border-color:#638076;font-size:14px}
+header button:hover{background:#33655a}
+header button[aria-pressed=true]{background:#faf8ed;border-color:#faf8ed;color:var(--ink)}
+header a{color:#e5eee7;text-decoration:none;margin:0 14px 0 5px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30vw,435px);height:calc(100dvh - 74px);min-height:495px}
+article{position:relative;overflow:hidden;background:#fcfbf5}
+aside{overflow:auto;scrollbar-width:thin;border-left:1px solid var(--rule);padding:24px clamp(18px,2.4vw,38px) 22px}
+#stage,#world{position:absolute;inset:0;touch-action:none;overflow:hidden;user-select:none;cursor:grab;width:100%;height:100%;display:block}
+#stage:active,#world:active{cursor:grabbing}
+#paper{position:absolute;transform-origin:0 0}
+#map{width:100%;height:100%;display:block;pointer-events:none}
+#pins{position:absolute;inset:0}
+#pins button{position:absolute;transform:translate(-50%,-50%);border:none;padding:0;display:grid;place-items:center;width:32px;height:32px;min-height:0;background:transparent;font-size:12px;isolation:isolate}
+#pins button b,.row b{border-radius:50%;background:var(--warm);color:white;width:23px;height:23px;display:grid;place-items:center;font-size:12px;line-height:1;border:1.4px solid white;flex-shrink:0}
+#pins button b{box-shadow:0 1px 5px #253d3444}
+#pins button[aria-pressed=true] b,#pins button:hover b{width:28px;height:28px;color:#fbf9e6;background:var(--ink)}
+#pins button i{position:absolute;inset:0;z-index:-1}
+#pins button i:before{content:'';position:absolute;top:-1px;left:10px;border:6px solid transparent;border-bottom:10px solid var(--warm);transform:translateY(-6px)}
+#pins button[aria-pressed=true] i:before{border-bottom-color:var(--ink)}
+#badge,#caption,#pad,#worldtools,#streetHint,#expand{position:absolute;display:flex;align-items:center;gap:7px;z-index:4}
+#badge,#caption,#streetHint{background:#faf9efed;border:1px solid #d1d9cc;border-radius:5px;padding:6px 10px;font-size:13px;pointer-events:none}
+#badge{top:19px;left:21px;font-weight:600;letter-spacing:.02em}
+#caption{bottom:19px;left:21px;gap:14px;background:#fcfbf5eb;border:none}
+#streetHint{bottom:19px;left:21px}
+#scale{height:5px;display:block;background:linear-gradient(to right,var(--ink) 0 50%,transparent 50% 100%);border:1px solid var(--ink)}
+#pad{right:20px;bottom:17px}
+#expand{right:20px;top:17px}
+#pad button,#worldtools button,#expand{background:#fcfbf5ee;box-shadow:0 1px 3px #203e3011;font-size:14px}
+#pad button:hover,#worldtools button:hover,#expand:hover{background:#dce7d9}
+#pad button{font-size:18px;padding:0;width:40px;min-height:38px}
+#pad #reset{font-size:13px;width:53px}
+#worldtools{bottom:17px;right:20px}
+#wind{position:absolute;top:66px;right:27px;font:600 13px ui-monospace,monospace;pointer-events:none;color:#154e41;transform:rotate(9.88deg);text-align:center}
+#wind:after{content:'';display:block;width:15px;height:22px;margin-top:2px;background:var(--key);clip-path:polygon(50% 0,100% 100%,50% 70%,0 100%)}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#tabs button{font-weight:600;min-height:39px}
+#floorTag{display:block;color:var(--warm);margin:24px 0 6px}
+h2{font-size:clamp(22px,2vw,30px);margin:0 0 17px}
+h3{font-size:15px;margin:20px 0 10px}
+.data{display:grid;grid-template-columns:1fr 1fr 1.13fr;gap:6px;border-block:1px solid var(--rule);padding:14px 0}
+.data span{font-size:12px;color:var(--shade)}
+.data strong{display:block;font-family:var(--serif);font-size:clamp(17px,1.6vw,21px);font-weight:600;color:var(--ink);line-height:1.4;margin-bottom:3px}
+#choices{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;align-items:center;gap:9px;text-align:left;border-color:transparent;width:100%;min-height:41px;padding:5px 7px;font-size:14px}
+.row[aria-pressed=true]{background:#dfe9df;color:var(--ink);border-color:transparent}
+.row[aria-pressed=true] b{background:var(--ink)}
+.row small{margin-left:auto;color:var(--shade);font-size:11px;letter-spacing:0;font-weight:500}
+p{margin:9px 0;color:var(--shade);font-size:14px;line-height:1.76}
+#openView{width:100%;margin:9px 0 2px;font-weight:500}
+#details{margin:19px 0;border-top:1px solid var(--rule);padding-top:15px}
+#details summary{cursor:pointer;font-weight:600}
+#details div,#lights div{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:12px 0}
+#details div button{flex:1;font-size:14px}
+#chooser{display:flex;gap:9px;align-items:center;margin-bottom:8px}
+#pose{width:100%;min-width:0}
+#lights input{min-width:0;width:53%}
+footer{color:var(--shade);font-size:12px;border-top:1px solid var(--rule);padding-top:14px;line-height:1.9}
+footer div{display:flex;gap:15px;margin-top:5px;flex-wrap:wrap}
+#progress{position:absolute;inset:0;z-index:8;display:grid;place-content:center;text-align:center;background:#f8f6edee;font-weight:600}
+dialog{width:min(425px,92vw);border:1px solid var(--rule);border-radius:8px;padding:25px;color:var(--ink);background:#fcfbf5}
+dialog::backdrop{background:#0c282588}
+dialog h2{font-size:23px}
+dialog .cta{width:100%;margin:8px 0 13px}
+#dropzone{display:block;border:1.5px dashed #a0b5a9;border-radius:6px;padding:18px;margin:20px 0;text-align:center;background:#e7eee4;cursor:pointer}
+#dropzone b{display:block;font-size:18px;margin-bottom:4px}
+#dropzone span{font-size:13px;color:var(--shade)}
+#close{float:right;font-size:14px}
+#quality{width:100%;margin:5px 0 12px}
+#msg{color:#942c1c}
+body.large header,body.large aside{display:none}
+body.large main{display:block;height:100dvh;min-height:0}
+body.large article{height:100%}
+@media(max-width:1040px){
+ #streetHint{max-width:50%;font-size:12px}
+ .row{padding:6px 3px;gap:7px}
+}
+@media(max-width:840px){
+ header{height:60px;padding:0 14px;gap:8px}h1{font-size:20px}h1 small,header a{display:none}
+ header nav{gap:4px}header button{font-size:13px;padding:5px 9px}
+ main{display:flex;flex-direction:column;height:auto;min-height:0}
+ article{height:clamp(350px,54dvh,650px);border-bottom:1px solid var(--rule)}
+ aside{border:none;overflow:visible;padding:17px 5vw 25px}
+ .data strong{font-size:21px}
+ #badge{top:10px;left:10px;font-size:12px;padding:4px 7px}
+ #expand{right:10px;top:9px;font-size:12px;min-height:31px;padding:4px 8px}
+ #caption{left:6px;bottom:11px;gap:6px;padding:3px 6px;font-size:12px}
+ #pad,#worldtools{right:9px;bottom:9px;gap:4px}
+ #pad button{width:34px;min-height:34px}
+ #pad #reset{width:43px}
+ #streetHint{left:7px;bottom:9px;padding:4px 7px;font-size:11px;max-width:41%}
+ #worldtools button{font-size:12px;padding:5px 7px;min-height:34px}
+ #wind{top:49px;right:14px;font-size:11px}
+ #wind:after{width:11px;height:16px}
+ #floorTag{margin:16px 0 2px}h2{margin:0 0 12px}.data{padding:9px 0}
+}
+@media(max-width:370px){
+ h1{font-size:17px}header nav button{font-size:12px;padding:4px 7px}
+ .data strong{font-size:18px}.row small{font-size:10px}#worldtools button{padding:4px 6px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>杜厦图书馆 <small>仙林　/　建筑 01</small></h1>
+<nav aria-label="查阅方式"><a href="Floors.pdf" target="_blank" rel="noopener">A3 图纸 ↗</a><button id="two" aria-pressed="true">楼层图</button><button id="three" aria-pressed="false">看三维</button></nav>
+</header>
+<main>
+<article aria-label="图形视窗">
+<div id="stage" tabindex="0" aria-label="滚轮缩放，拖动平移，选择圆点查看相机"><div id="paper"><img id="map" alt="模型水平切片" draggable="false"><div id="pins"></div></div></div>
+<canvas id="world" hidden tabindex="0" aria-label="拖动环视，滚轮缩放，方向键改变视线"></canvas>
+<div id="badge"></div><button id="expand">放大视窗</button>
+<div id="wind">N</div>
+<div id="caption"><i id="scale"></i><span id="ruler">20 m</span><span>格网北</span></div>
+<div id="pad"><button id="out" aria-label="缩小">−</button><button id="reset">复位</button><button id="in" aria-label="放大">+</button></div>
+<div id="streetHint" hidden>拖动环视 · 滚轮缩放</div>
+<div id="worldtools" hidden><button id="back">上一景</button><button id="home">复位</button><button id="next">下一景</button></div>
+<div id="progress" hidden role="status"></div>
+</article>
+<aside>
+<div id="tabs" role="group" aria-label="层数"></div>
+<small id="floorTag"></small><h2 id="room"></h2>
+<div class="data"><span><strong id="z"></strong>楼面 m</span><span><strong id="slice"></strong>剖切 m</span><span><strong id="area"></strong>楼板 m²</span></div>
+<section id="lights" hidden>
+<h3>三维检查</h3>
+<select aria-label="相机" id="pose"></select>
+<div><button id="cut">剖开本层</button><button id="all">全馆</button><button id="dusk">夕照</button></div>
+<div><label for="ev">曝光</label><input id="ev" type="range" min="-1.5" max="1.5" value="0" step="0.1"><output id="evv">0 EV</output></div>
+<p id="resolution"></p>
+</section>
+<h3 id="chooseTitle"></h3>
+<div id="choices"></div>
+<button id="openView" class="cta"></button>
+<p id="annotation"></p>
+<details id="details">
+<summary>读图与模型信息</summary>
+<p>切面在本层板面上方 1.30 米。投影由同版 GLB 逐层截取。墨绿表示切到的实体，米色为地面，棕色为木作。箭头表示相机的朝向，格网北向右偏 9.88°。</p>
+<p id="facts"></p>
+<p>三维视窗使用本机显卡，材质和灯光按实时预览处理。平面图支持拖动、缩放和双指操作。三维按机位观察或围绕全馆旋转，不进行碰撞模拟。楼层的三维剖切仅移除切面上方的部分，封口以二维图纸为准。</p>
+<p>楼面面积按模型轮廓计算。房间、楼梯、陈设与光照均含推演。请勿用于施工、疏散或现场导航。</p>
+</details>
+<footer>© OpenStreetMap 贡献者 · ODbL 1.0<br>平面依据南京大学图书馆楼层示意。仅供内部复核。
+<div><a href="Floors.pdf" target="_blank" rel="noopener">五层图纸 ↗</a><a href="NOTICE.txt" target="_blank" rel="noopener">来源与许可 ↗</a></div>
+</footer>
+</aside>
+</main>
+<dialog id="loadbox">
+<button id="close">返回</button><h2>打开三维模型</h2>
+<p>从解压后的文件夹选择 <b>DuXia.glb</b>。图册会在本机校验版本并读取材质，文件不会上传。</p>
+<div role="button" tabindex="0" id="dropzone"><b>选择或拖入 DuXia.glb</b><span id="fileInfo"></span></div>
+<input type="file" id="file" accept=".glb,model/gltf-binary" hidden>
+<label for="quality">选择画面、贴图与阴影精度</label>
+<select id="quality">
+<option value="0">轻量 · 适合小屏或共享显存</option>
+<option value="1">标准 · 贴图最高 512</option>
+<option value="2">精细 · 贴图最高 1024</option>
+</select>
+<p>一次载入即可切换全部视点。若设备图形资源不足，可以直接看平面图，或在本地三维软件中打开 GLB。</p>
+<p id="msg" role="alert"></p>
+</dialog>
+<script>
+'use strict';
+const A=/*DATA*/null;
+/*CODE*/
+const $=k=>document.getElementById(k),show=(k,b)=>$(k).hidden=!b,text=(k,v)=>$(k).textContent=v;
+const set=(e,b)=>e.setAttribute('aria-pressed',String(b));
+const make=(type,s='')=>{const o=document.createElement(type);o.textContent=s;return o};
+const sign=v=>(v>=0?'+':'')+v.toFixed(2);
+const paper=$('paper'),stage=$('stage'),canvas=$('world');
+const poseList=new Map(A.cameras.map(c=>[c.id,c]));
+let floor,selected=0,three=false,render=null,active=false,busy=false,light=0,exposure=0,upper=42,pose=null,request=0;
+let magnify=1,base=1,ox=0,oy=0,scene='all',touch=false;
+const area=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1});
+const allPoses=['all','section',...poseList.keys()];
+function dimensions(){
+ const [,,w,h]=A.range;
+ const small=stage.clientWidth<550;
+ const s=Math.min((stage.clientWidth-(small?6:34))/w,(stage.clientHeight-(small?79:105))/h);
+ base=s;
+ const u=magnify*base;
+ ox=limit(ox,-Math.max(0,(w*u-stage.clientWidth)/2+22),Math.max(0,(w*u-stage.clientWidth)/2+22));
+ oy=limit(oy,-Math.max(0,(h*u-stage.clientHeight)/2+53),Math.max(0,(h*u-stage.clientHeight)/2+53));
+ Object.assign(paper.style,{width:w*u+'px',height:h*u+'px',left:((stage.clientWidth-w*u)*.5+ox)+'px',top:((stage.clientHeight-h*u)*.5+oy)+'px'});
+ const unit=[20,10,5,2,1].find(i=>i*u<Math.min(123,stage.clientWidth*.26))||1;
+ $('scale').style.width=unit*u+'px';text('ruler',unit+' m');
+ $('out').disabled=magnify<=1;$('in').disabled=magnify>=9;
+}
+function zoom(by,x=0,y=0){
+ const factor=limit(magnify*by,1,9)/magnify;
+ ox=x+(ox-x)*factor;oy=y+(oy-y)*factor;magnify*=factor;
+ if(magnify<1.001){magnify=1;ox=oy=0}
+ dimensions();
+}
+function reset(){magnify=1;ox=oy=0;dimensions()}
+function annotation(){
+ const current=floor.stops[selected];
+ const title=current.key?'看三维 · '+current.title:'剖开五层';
+ text('openView',three?'返回楼层图':title);
+ for(const p of ['pins','choices']){
+   [...$(p).children].forEach((el,i)=>set(el,i===selected));
+ }
+ text('annotation',floor.notes.join(''));
+ if(!three)text('badge',floor.floor+'F　'+current.title);
+}
+function selectStation(i,inspect=false){
+ selected=i;annotation();
+ if(three||inspect)enter(floor.stops[i].key||'section');
+}
+function go(n,index=0){
+ const row=A.pages[n-1];
+ if(!row||index>=row.stops.length)return;
+ floor=row;selected=index;
+ [...$('tabs').children].forEach((t,i)=>set(t,n===i+1));
+ $('map').src=floor.img;
+ $('map').alt=n+'F '+floor.label+' · 水平剖切图';
+ text('floorTag','DU XIA　/　0'+n);text('room',floor.label);text('z',sign(floor.z));
+ text('area',area.format(floor.area));text('slice',sign(floor.z+A.cut));
+ text('chooseTitle',floor.stops[0].key?'相机位置':'梯井中心 · 建筑轴线坐标');
+ $('pins').replaceChildren();$('choices').replaceChildren();
+ floor.stops.forEach((p,i)=>{
+   const pin=make('button'),b=make('button');
+   const title=(i+1)+'　'+p.title;
+   pin.title=title;pin.setAttribute('aria-label',title);pin.append(make('b',i+1));
+   if(p.key){
+     const point=make('i');point.style.transform='rotate('+p.angle+'deg)';pin.append(point);
+   }
+   pin.onclick=()=>selectStation(i);
+   pin.ondblclick=()=>selectStation(i,true);
+   pin.style.left=(100*p.s)+'%';pin.style.top=(100*p.t)+'%';$('pins').append(pin);
+   b.className='row';
+   b.append(make('b',i+1),make('span',p.title),make('small',p.key||p.x.toFixed(2)+' / '+p.y.toFixed(2)));
+   b.onclick=()=>selectStation(i);$('choices').append(b);
+ });
+ annotation();if(!three)reset();
+}
+for(const p of A.pages){
+ const btn=make('button',p.floor+'F');
+ btn.onclick=()=>{go(p.floor);if(three)choose('section')};
+ $('tabs').append(btn);
+}
+for(const id of allPoses){
+ const title=id==='all'?'全馆 · 旋转观察':id==='section'?'本层 · 水平剖切':poseList.get(id).title;
+ $('pose').add(new Option(title,id));
+}
+function draw(){
+ if(!three||!render||!pose||request)return;
+ request=requestAnimationFrame(()=>{
+  request=0;if(!three)return;
+  try{
+   const {calls,submitted,w,h}=render(pose,upper,light,exposure,touch);
+   text('resolution',w+' × '+h+' · '+(submitted/10000).toFixed(1)+' 万三角面 · '+calls+' 次绘制');
+  }catch(e){failure(e)}
+ });
+}
+function forward(){
+ return [Math.cos(pose.pitch)*Math.sin(pose.yaw),Math.sin(pose.pitch),-Math.cos(pose.pitch)*Math.cos(pose.yaw)];
+}
+function updateCamera(){
+ if(pose.orbit)pose.eye=diff(focus,scale(forward(),pose.radius));
+ draw();
+}
+function choose(id){
+ const c=poseList.get(id);
+ scene=id;$('pose').value=id;
+ let eye=c?toGL(c.eye):id==='section'?[10,159,19]:[74,79,139];
+ let aim=c?toGL(c.aim):focus;
+ const v=unit(diff(aim,eye));
+ const tall=canvas.clientWidth/Math.max(1,canvas.clientHeight);
+ pose={eye,yaw:Math.atan2(v[0],-v[2]),pitch:Math.asin(v[1]),zoom:c?2*c.lens/c.sensor:Math.min(1.64,1.57/tall),
+       roll:c?c.roll:0,offset:c?c.shift:[0,-Math.min(.046,.038/tall)],orbit:!c,radius:len(diff(aim,eye))};
+ upper=id==='section'?floor.z+A.cut:42;
+ if(c){
+   for(const f of A.pages){
+     const i=f.stops.findIndex(p=>p.key===id);
+     if(i>=0){go(f.floor,i);break}
+   }
+ }
+ text('badge',c?c.title:id==='section'?floor.floor+'F　剖切 '+sign(upper)+' m':'全馆外观');
+ text('streetHint',c?'拖动环视 · 滚轮缩放':'拖动旋转 · 滚轮靠近');
+ updateCamera();
+}
+const change=(i)=>choose(allPoses[(allPoses.indexOf(scene)+i+allPoses.length)%allPoses.length]);
+function display(enabled){
+ three=enabled;set($('three'),three);set($('two'),!three);
+ for(const id of ['stage','pad','caption','wind'])show(id,!three);
+ for(const id of ['world','worldtools','streetHint','lights'])show(id,three);
+ annotation();
+ if(!enabled)dimensions();
+}
+function failure(err){
+ display(false);
+ busy=false;show('progress',false);text('msg',String(err.message||err));
+ if(!$('loadbox').open)$('loadbox').showModal();
+}
+function enter(id){
+ if(busy)return;
+ scene=id;
+ if(!render){
+   text('msg','');$('loadbox').showModal();return;
+ }
+ display(true);
+ choose(scene);
+ canvas.focus({preventScroll:true});
+ if(innerWidth<=840)$('badge').closest('article').scrollIntoView({block:'nearest'});
+}
+function leave(){
+ display(false);touch=false;annotation();reset();
+}
+function progress(s){text('progress',s)}
+async function load(file){
+ if(busy||!file||render)return;
+ busy=true;$('loadbox').close();show('progress',true);
+ progress('正在核对文件与版本');
+ try{
+  const buf=await inspectBytes(file,progress);
+  render=await buildRenderer(canvas,buf,Number($('quality').value),progress);
+  busy=false;show('progress',false);enter(scene);
+ }catch(e){failure(e)}
+}
+canvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();render=null;failure(Error('本机图形资源不足。请刷新页面后选择轻量模式，或直接查看图纸。'));
+});
+$('file').onchange=e=>{const v=e.target.files[0];e.target.value='';load(v)};
+$('dropzone').onclick=()=>$('file').click();
+$('dropzone').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('file').click()}};
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
+$('quality').value=(innerWidth<850||navigator.deviceMemory<6)?'0':'1';
+$('openView').onclick=()=>three?leave():enter(floor.stops[selected].key||'section');
+$('two').onclick=leave;
+$('three').onclick=()=>{if(!three)enter('all')};
+$('close').onclick=()=>$('loadbox').close();
+$('pose').onchange=e=>choose(e.target.value);
+$('all').onclick=()=>choose('all');$('cut').onclick=()=>choose('section');
+$('home').onclick=()=>choose(scene);
+$('next').onclick=()=>change(1);$('back').onclick=()=>change(-1);
+$('dusk').onclick=()=>{light=1-light;set($('dusk'),light);draw()};
+$('ev').oninput=e=>{exposure=Number(e.target.value);text('evv',exposure.toFixed(1)+' EV');draw()};
+$('in').onclick=()=>zoom(1.5);$('out').onclick=()=>zoom(1/1.5);$('reset').onclick=reset;
+function expand(){
+ const b=document.body.classList.toggle('large');text('expand',b?'退出放大':'放大视窗');
+ window.scrollTo(0,0);requestAnimationFrame(()=>three?draw():dimensions());
+}
+$('expand').onclick=expand;
+function rotate(x,y){
+ const k=pose.orbit?1:-1;
+ pose.yaw+=k*x*.006;pose.pitch=limit(pose.pitch+k*y*.006,-1.553,1.553);
+ updateCamera();
+}
+function zoom3(factor){
+ if(pose.orbit)pose.radius=limit(pose.radius/factor,39,384);
+ else pose.zoom=limit(pose.zoom*factor,.51,6.);
+ updateCamera();
+}
+function pointer(node){
+ const touches=new Map();
+ let last=null;
+ function state(){
+   const a=[...touches.values()];
+   if(!a.length)return null;
+   const x=a.reduce((v,p)=>v+p.x,0)/a.length;
+   const y=a.reduce((v,p)=>v+p.y,0)/a.length;
+   return {x,y,d:a.length>1?Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y):0};
+ }
+ function point(e){touches.set(e.pointerId,{x:e.clientX,y:e.clientY})}
+ node.addEventListener('wheel',e=>{
+   if(!three&&!e.ctrlKey&&innerWidth<780&&!document.body.classList.contains('large'))return;
+   e.preventDefault();const factor=Math.exp(-limit(e.deltaY,-180,180)*.0019),rect=node.getBoundingClientRect();
+   if(three)zoom3(factor);else zoom(factor,e.clientX-rect.x-rect.width/2,e.clientY-rect.y-rect.height/2);
+ },{passive:false});
+ node.onpointerdown=e=>{
+   if(e.target.closest('button')||!e.isPrimary&&e.pointerType==='mouse')return;
+   node.setPointerCapture(e.pointerId);point(e);last=state();
+ };
+ node.onpointermove=e=>{
+   if(!touches.has(e.pointerId))return;
+   point(e);const s=state();const dx=s.x-last.x,dy=s.y-last.y;
+   if(three){
+     touch=true;
+     if(last.d>3&&s.d>3)zoom3(s.d/last.d);else rotate(dx,dy);
+   }else{
+     ox+=dx;oy+=dy;
+     const rect=node.getBoundingClientRect();
+     if(last.d>3&&s.d>3)zoom(s.d/last.d,s.x-rect.x-rect.width/2,s.y-rect.y-rect.height/2);else dimensions();
+   }
+   last=s;
+ };
+ node.onlostpointercapture=e=>{
+   touches.delete(e.pointerId);last=state();
+   if(three&&!touches.size){touch=false;draw()}
+ };
+}
+pointer(stage);pointer(canvas);
+document.addEventListener('keydown',e=>{
+ if($('loadbox').open||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='Escape'&&document.body.classList.contains('large')){expand();return}
+ if(['INPUT','SELECT','BUTTON','SUMMARY'].includes(document.activeElement.tagName))return;
+ const moves={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowDown:[0,24],ArrowUp:[0,-24]};
+ if(e.key in moves){
+  const [x,y]=moves[e.key];e.preventDefault();
+  if(three)rotate(x,y);else{ox-=x;oy-=y;dimensions()}
+ }
+ if(e.key==='+'||e.key==='-'){const f=e.key==='+'?1.18:1/1.18;if(three)zoom3(f);else zoom(f)}
+ if(e.key>='1'&&e.key<='5'&&e.key.length===1){go(Number(e.key));if(three)choose('section')}
+});
+new ResizeObserver(()=>three?draw():dimensions()).observe(document.querySelector('article'));
+text('facts',A.instances.toLocaleString('zh-CN')+' 个构件实例，'+A.faces.toLocaleString('zh-CN')+' 个展开三角面，'+A.images+' 张贴图。宽度与标高为模型值。');
+text('fileInfo',(A.file_bytes/1048576).toFixed(1)+' MiB　·　SHA-256　'+A.sha256.slice(0,10));
+function land(){
+ const key=location.hash.slice(1);
+ for(const f of A.pages){
+   const j=f.stops.findIndex(p=>p.key===key);
+   if(j>=0){go(f.floor,j);if(three)choose(key);return}
+ }
+ go(/^[1-5]$/.test(key)?Number(key):2);
+ if(three)choose('section');
+}
+window.addEventListener('hashchange',land);
+land();
+</script>
+</body>
+</html>
