@@ -23,7 +23,7 @@
 | 校区 | 入口与首轮验收 |
 |---|---|
 | [鼓楼](../campuses/gulou/README.md) | 已有北大楼 `bash tools/check.sh`。复核 +32.225 米、四个机位、重开与交换。该高度仅适用于此样例 |
-| [仙林](../campuses/xianlin/README.md) | 待建。先核对杜厦图书馆入口、水岸、倒影和站位 |
+| [仙林](../campuses/xianlin/README.md) | [整校构建](../campuses/xianlin/BUILD.md)、杜厦与湖岸、校门题名及摄影路线。保留地点编号、投影原点和历次机位 |
 | [浦口](../campuses/pukou/README.md) | 待建。先确定年份，再核对科学会堂与中轴雕塑的相对位置 |
 | [苏州](../campuses/suzhou/README.md) | 待建。优先校对教学行政综合体剖面、庭院和屋顶步行高差 |
 
