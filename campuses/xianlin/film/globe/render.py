@@ -115,6 +115,18 @@ def select_frames(source, view_file, itinerary, assembly=None):
                 else:
                     if shot.get('frame') != position:
                         raise ValueError('Movie frame numbering changed')
+                # A nearby branch can cover the back half of a sphere even
+                # when the planar photograph has an unobstructed view. Keep
+                # the calibrated camera and the film intact. Offsets refer
+                # only to the named panorama, in the campus grid.
+                if 'offset_m' in options:
+                    delta = np.asarray(options.pop('offset_m'), dtype=float)
+                    if not named or delta.shape != (3,) or not np.isfinite(delta).all():
+                        raise ValueError('A three-axis offset requires a named view')
+                    shot['eye'] = (np.asarray(shot['eye']) + delta).tolist()
+                    aim = np.subtract(shot['aim'], shot['eye'])
+                    if np.linalg.norm(aim[:2]) < 0.01:
+                        raise ValueError('The shifted view needs a horizontal direction')
                 shot['aperture'] = 0.0
                 vector = np.subtract(shot['aim'], shot['eye'])
                 yaw = math.degrees(math.atan2(vector[0], vector[1]))
