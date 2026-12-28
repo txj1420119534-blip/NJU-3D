@@ -55,6 +55,10 @@ figure{margin:0}
 .metric b{font:600 clamp(17px,1.6vw,23px) ui-monospace,monospace;display:block;letter-spacing:-.05em;white-space:nowrap}
 .metric small,.small{font-size:12px;color:var(--muted)}
 #gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#gtBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:22px 0 11px}
+#gtBar>*{margin:0}
+#gt{font-size:19px}
+#albums{margin-left:auto;max-width:12.8em;width:auto;min-width:0;font-size:13px}
 .thumb{display:block;padding:0;text-align:left;border:0;overflow:hidden}
 .thumb img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--line);border-radius:4px}
 .thumb:first-child{grid-column:1/-1}
@@ -64,6 +68,8 @@ figure{margin:0}
 #related button{font-size:13px}
 #more{padding:20px 0;margin-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 dialog{background:var(--paper);color:var(--pine);border:none;max-height:94dvh;max-width:min(94vw,1440px);border-radius:8px;padding:14px}
+#photoStudy{display:inline-block;color:#164739;font-weight:600;padding:4px 0 9px;text-underline-offset:3px}
+#photoStudy[hidden]{display:none}
 dialog::backdrop{background:#071e1cce}
 dialog img{display:block;max-width:calc(94vw - 28px);max-height:74dvh;object-fit:contain;margin:0 auto}
 .bar{display:flex;align-items:center;gap:8px;padding-top:12px}
@@ -112,12 +118,17 @@ main.playing .compass{right:10px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media(max-width:355px){header b{font-size:15px}header a,header button{font-size:11px;padding:5px}.legend{gap:6px}.tools button{padding:5px}}
 @media(max-width:1350px) and (min-width:1121px){.legend{bottom:54px}}
-#editions{display:flex;gap:1.2em;font-size:14px;flex-wrap:wrap}
+#editions{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;font-size:14px}
 #editions a{color:var(--jade);margin:0 0 12px}
 #related a{font-size:13px;align-self:center;padding:4px 7px}
 #related .panorama{border:1px solid var(--moss);border-radius:5px;text-decoration:none}
 #related .panorama:hover{text-decoration:underline}
-main.playing #measure{display:none}
+main.playing #measure,main.measuring .legend{display:none}
+@media(max-width:460px){
+  main.measuring .status{font-size:10px;padding:4px 5px}
+  main.measuring .zoom{bottom:48px}
+}
+@media(max-width:348px){main.measuring .status{display:none}}
 #profilePanel{border-bottom:1px solid var(--line);margin-bottom:17px}
 #profilePanel .bar:first-child{padding-top:0}
 #profilePanel button{padding:.35em .75em;font-size:13px}
@@ -147,6 +158,10 @@ main.playing #measure{display:none}
 <aside>
 <section id="player" hidden aria-label="同步漫游">
   <video id="walk" playsinline controls preload="none"></video>
+  <div id="chooseMovie" hidden>
+    <p class="small" id="fileHint" role="status">请将 Xianlin.mp4 放到 index.html 旁边，或从本机选择正片。文件仅供本地播放。</p>
+    <button id="browseMovie" class="solid">选择正片</button><input type="file" id="localMovie" accept=".mp4,video/mp4" hidden>
+  </div>
   <div class="bar">
     <button id="prevCut" aria-label="上个章节">←</button>
     <select id="cuts" aria-label="跳至影片章节"></select>
@@ -174,19 +189,19 @@ main.playing #measure{display:none}
   <div class="bar"><button id="undo">撤销</button><button id="clear">清空</button><span class="spacer"></span><button id="saveProfile">保存 CSV</button></div>
   <p class="small">模型地表每 4 米取样，剖面已纵向放大。高程使用校区相对基准，不含建筑、树冠和桥面。</p>
 </section>
-<nav id="editions" aria-label="关联图册"><a target="_blank" rel="noopener" id="walkLink" hidden>环看校园 ↗</a><a target="_blank" rel="noopener" id="studyLink" hidden>实景比对 ↗</a></nav>
+<nav id="editions" aria-label="关联图册"><a target="_blank" rel="noopener" id="miniatureLink" hidden>三维沙盘 ↗</a><a target="_blank" rel="noopener" id="drawingLink" hidden>总图与剖面 ↗</a><a target="_blank" rel="noopener" id="walkLink" hidden>环看校园 ↗</a><a target="_blank" rel="noopener" id="studyLink" hidden>实景比对 ↗</a><a target="_blank" rel="noopener" id="stoneLink" hidden>校名石 ↗</a><a target="_blank" rel="noopener" id="guideLink" hidden>工程指南 ↗</a></nav>
 <form id="find"><input type="search" id="query" autocomplete="off" placeholder="搜索建筑、片区或 OSM 编号" aria-label="搜索"><button type="submit" class="solid">定位</button></form>
 <select id="list" aria-label="建筑目录"></select>
 <section id="feature" aria-live="polite"><div id="kicker" class="overline"></div><h1 id="title"></h1>
 <p id="caption"></p><div id="metrics"></div><div id="related"></div></section>
-<h2 id="gt">镜头选录</h2>
+<div id="gtBar"><h2 id="gt">镜头选录</h2><select aria-label="选择相册" id="albums"></select></div>
 <div id="gallery"></div>
 <div id="more"></div>
 </div>
 <footer>底图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · ODbL 1.0 <br>项目独立制作，供三维重建复核。<a href="NOTICE.txt">完整数据署名</a></footer>
 </aside>
 </main>
-<dialog id="photo"><a href="" target="_blank" rel="noopener" id="original" title="打开原图"><img id="full" alt=""></a><div class="bar"><b id="photoName"></b><span class="spacer"></span><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button><button id="close">关闭</button></div><div id="photoInfo" class="small"></div></dialog>
+<dialog id="photo"><a href="" target="_blank" rel="noopener" id="original" title="打开原图"><img id="full" alt=""></a><div class="bar"><b id="photoName"></b><span class="spacer"></span><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button><button id="close">关闭</button></div><a id="photoStudy" target="_blank" rel="noopener" hidden>看对应实景 ↗</a><div id="photoInfo" class="small"></div></dialog>
 <dialog id="notes"><h1>读图说明</h1>
 <p>拖拽平移，滚轮、双击或加减号缩放。点击建筑查看底图轮廓、近景和资料等级。绿色圆点为镜头位置，箭头表示光轴的水平朝向。相册中可用左右键翻页。点击“看影片”，可跟随镜头或在章节菜单中选取一段路线。</p>
 <p>坐标使用 UTM 50N，东为 X 正向，北为 Y 正向。原点沿用空间研究的图书馆旧入口锚点。等高距 5 米。地表读数按 4 米网格插值，为模型相对高程，无法反映单级台阶与室内地面。选择杜厦图书馆、南门、28 至 30 幢可查看新旧平面的相对位置，其中深青描边为局部建模结果。</p>
@@ -253,7 +268,12 @@ function paint(){
   if(chosen&&chosen.revision){
     shape(chosen.revision,'#126b6426','#075454',2.2)
   }
-  const boxes=[[0,0,Math.min(309,w),64],[w-60,0,w,63],[w-53,h-170,w,h],[0,h-(innerWidth<1120?78:47),w,h]];
+  const compact=measuring||playing&&innerWidth<=830;
+  const boxes=[[0,0,Math.min(309,w),innerWidth<=830?46:64],[w-60,0,w,69],
+    [w-53,h-170,w,h],[0,h-(compact?39:innerWidth<1351?88:51),w,h]];
+  if(measuring){
+    for(const p of waypoints){const [x,y]=XY(p);boxes.push([x-12,y-12,x+12,y+12])}
+  }
   pins.length=0;
   if(flags.shots){
     for(let i=0;i<images.length;i++){
@@ -272,7 +292,7 @@ function paint(){
     let label=(pos,name,tint,size,bold)=>{
       const [x,y]=XY(pos);if(x<0||x>w||y<0||y>h||!name)return;
       g.font=(bold?'bold ':'')+size+'px system-ui';g.textAlign='center';g.textBaseline='middle';
-      const d=g.measureText(name).width/2+4,u=size*.6+1;
+      const d=g.measureText(name).width/2+5,u=size*.6+2;
       for(const [tx,ty] of [[x,y],[x,y-17],[x,y+17],[x+d+8,y],[x-d-8,y]]){
         if(tx-d<0||tx+d>w||ty-u<0||ty+u>h||boxes.some(([l,t,r,b])=>l<tx+d&&r>tx-d&&t<ty+u&&b>ty-u))continue;
         boxes.push([tx-d,ty-u,tx+d,ty+u]);g.strokeStyle='#f9f8f0f0';g.lineWidth=3.7;
@@ -281,19 +301,37 @@ function paint(){
     };
     if(chosen)label(chosen.center,chosen.name,'#873600',16,true);
     for(const [name,pt] of A.places)label(pt,name,'#214e58',14,true);
-    for(const b of scene)if(b!==chosen&&b.feature)label(b.center,b.label,'#153e3b',13,true);
+    let quota=Math.max(5,Math.round(w*h/12250));
+    for(const b of scene)if(b!==chosen&&b.feature&&quota>0){
+      const old=boxes.length;
+      label(b.center,b.label,'#153e3b',w<420?12:13,true);
+      if(boxes.length!==old)--quota
+    }
     if(zoom>2.1)for(const b of scene)if(b!==chosen&&!b.feature)label(b.center,b.label,'#3b4e41',12,false)
   }
   beam();drawProfile();
-  const metres=[2,5,10,20,50,100,200,500,1000].filter(s=>s*k<=95).at(-1)||1;
-  const x=14,y=h-19;
+  const metres=[2,5,10,20,50,100,200,500,1000].filter(s=>s*k<=(compact&&w<=425?66:95)).at(-1)||1;
+  const y=h-19;
   g.save();g.lineWidth=1.85;g.strokeStyle='#163d3a';g.fillStyle='#163d3a';
-  g.translate(w>1120?21:14,w>1120?-40:playing&&innerWidth<=830?-21:-72);
+  g.translate(w>1120?21:14,compact?-1:w>1120?-40:-72);
   g.beginPath();g.moveTo(0,y-4);g.lineTo(0,y);g.lineTo(metres*k,y);g.lineTo(metres*k,y-4);g.stroke();
   g.font='600 12px monospace';g.textAlign='left';g.textBaseline='bottom';
   g.strokeStyle='#f9f8f0';g.lineWidth=3;g.strokeText(metres+' m',0,y-5);g.fillText(metres+' m',0,y-5);
   g.restore()
 }
+const everyPhoto=images.map((_,i)=>i);
+const books=new Map();
+for(const [i,v] of images.entries()){
+  if(!v.album)continue;
+  if(!books.has(v.album))books.set(v.album,[]);
+  books.get(v.album).push(i)
+}
+const albums=$('albums');
+const albumMenu=[[],everyPhoto,...books.values()];
+albums.add(new Option('选录','0'));
+albums.add(new Option('全部 · '+images.length,'1'));
+for(const [name,group] of books)albums.add(new Option(name+' · '+group.length,albums.options.length));
+albums.onchange=()=>showPhotos(albumMenu[albums.selectedIndex]);
 function showPhotos(ids){
   lightbox=ids;
   let stage=$('gallery');stage.replaceChildren();
@@ -308,6 +346,9 @@ function openPhoto(i,ids){
   const v=images[ids[slide]];
   $('original').href=v.file;$('full').src=v.file;$('full').alt=v.title;$('photoName').textContent=v.title;
   $('photoInfo').textContent=(slide+1)+' / '+ids.length+' · '+v.note;
+  const at=$('photoStudy');
+  at.hidden=!v.observation;
+  if(v.observation)at.href=A.study+'#'+v.observation;else at.removeAttribute('href');
   $('prev').disabled=$('next').disabled=ids.length<2;
   if(!$('photo').open)$('photo').showModal()
 }
@@ -327,7 +368,10 @@ function select(b=undefined,focus=false){
   const items=b?[[Math.round(b.area)+' m²','底图投影'],[b.center[0].toFixed(1),'X / m'],[b.center[1].toFixed(1),'Y / m']]:A.stats;
   $('metrics').replaceChildren(...items.map(([n,txt])=>{let m=el('div','','metric');m.append(el('b',n),el('small',txt));return m}));
   let ids=b?b.shots:A.picks;
-  $('gt').textContent=b?'所在片区与邻近镜头':'镜头选录';
+  $('gt').textContent='实渲相册';
+  albumMenu[0]=ids;
+  albums.options[0].textContent=(b?'片区及邻近':'镜头选录')+' · '+ids.length;
+  albums.selectedIndex=0;albums.hidden=ids.length===images.length&&!books.size;
   $('related').replaceChildren();
   if(b){
     if(focus){
@@ -345,6 +389,11 @@ function select(b=undefined,focus=false){
       const pano=el('a','全景 · '+b.stationName+' ↗','panorama');
       pano.target='_blank';pano.rel='noopener';pano.href=A.walk+'#'+b.station;
       $('related').append(pano)
+    }
+    if(A.miniature&&b.miniature){
+      const model=el('a','沙盘定位 ↗','panorama');
+      model.target='_blank';model.rel='noopener';model.href=A.miniature+'#'+b.miniature;
+      $('related').append(model)
     }
     $('related').append(link);
     locate(...b.center)
@@ -481,7 +530,7 @@ $('profile').onkeydown=e=>{
   e.preventDefault();const i=Math.max(0,trace.indexOf(highlight));
   showStation(e.key==='End'?trace.length-1:e.key==='Home'?0:i+(e.key==='ArrowRight'?1:-1))
 };
-for(const name of ['study','walk'])if(A[name]){
+for(const name of ['study','walk','miniature','drawing','stone','guide'])if(A[name]){
   const a=$(name+'Link');a.href=A[name];a.hidden=false;
   if(name==='walk')a.textContent=A.stops.length+' 站全景 ↗'
 }
@@ -569,15 +618,16 @@ function beam(){
   g.beginPath();g.arc(0,0,6,0,Math.PI*2);g.moveTo(1,4.2);g.lineTo(14,0);g.lineTo(1,-4.2);
   g.fillStyle='#b43f10';g.strokeStyle='#fff9ea';g.lineWidth=2.1;g.stroke();g.fill();g.restore()
 }
+let requestedTime=0,objectURL='';
 function seekFrame(index,play=false){
   index=Math.min(tour.count-1,Math.max(0,Math.round(index)||0));
   if(!play)walk.pause();
   // Seek slightly into the target frame to avoid rounding toward the previous PTS.
-  walk.currentTime=(index+.2)/tour.fps;followCamera(true);tick()
+  requestedTime=(index+.2)/tour.fps;walk.currentTime=requestedTime;followCamera(true);tick()
 }
 function seek(index){
   const ch=names[Math.min(Math.max(index,0),names.length-1)];
-  walk.currentTime=ch.seconds+.001;followCamera(true);tick()
+  requestedTime=ch.seconds+.001;walk.currentTime=requestedTime;followCamera(true);tick()
 }
 function enterFilm(e){
   if(!tour||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;
@@ -588,7 +638,7 @@ function enterFilm(e){
   playing=true;root.classList.add('playing');player.hidden=false;
   film.textContent='图册';document.querySelector('aside').scrollTop=0;
   if(!walk.getAttribute('src'))walk.src=A.film;
-  walk.play().catch(()=>{});tick()
+  if(!walk.error)walk.play().catch(()=>{});tick()
 }
 function leaveFilm(){
   if(!playing)return;
@@ -615,8 +665,29 @@ if(tour){
   $('nextCut').onclick=()=>seek(at+1);
   $('follow').onclick=()=>{followCamera(!auto);tick()};
   $('movieFile').href=A.film;
-  walk.onplay=()=>{tick();step()};walk.onloadedmetadata=walk.onpause=walk.onseeked=walk.onended=tick;
-  walk.onerror=()=>{$('filmHint').textContent='本机未能直接播放，请使用下方链接在本地视频播放器中打开 MP4。'};
+  if(A.companion)$('chooseMovie').hidden=false;
+  walk.onplay=()=>{tick();step()};walk.onpause=walk.onseeked=walk.onended=tick;
+  walk.onloadedmetadata=()=>{
+    if(Math.abs(walk.duration-tour.count/tour.fps)>.12){
+      walk.pause();
+      $('fileHint').textContent='片长与镜头表不一致，请选择时长 '+timecode(tour.count/tour.fps)+' 的正片。';
+      $('chooseMovie').hidden=false;return
+    }
+    $('chooseMovie').hidden=true;$('movieFile').href=walk.src;$('movieFile').hidden=false;
+    if(requestedTime>0)walk.currentTime=requestedTime;
+    tick()
+  };
+  $('browseMovie').onclick=()=>$('localMovie').click();
+  $('localMovie').onchange=e=>{
+    const file=e.target.files[0];if(!file)return;
+    if(objectURL)URL.revokeObjectURL(objectURL);
+    objectURL=URL.createObjectURL(file);
+    walk.src=objectURL;walk.load();e.target.value='';
+  };
+  walk.onerror=()=>{
+    $('chooseMovie').hidden=false;$('movieFile').hidden=true;
+    $('fileHint').textContent='未能自动打开正片。请将 Xianlin.mp4 放到 index.html 旁边并重新打开图册，或在下面选择本地文件。'
+  };
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('photo').open&&!$('notes').open&&!document.fullscreenElement)leaveFilm()})
 }
 const hill=new Image();hill.onload=invalidate;if(A.hill)hill.src=A.hill;

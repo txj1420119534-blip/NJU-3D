@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<html lang="zh-CN" data-observations="/*COUNT*/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
 <title>南大 · 仙林的观察点</title>
 <style>
 *{box-sizing:border-box}
@@ -117,7 +117,12 @@ function visit(index){
     const link=document.createElement('a');link.href=v.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=v.source+' ↗';
     $('origin').append(link)
   }else $('origin').textContent=v.source;
-  layout(preferred)
+  layout(preferred);
+  // A link to one frame should also work in a standalone local file.
+  // Sandboxed or opaque origins can refuse history updates.
+  if(location.hash!=='#'+(selected+1)){
+    try{history.replaceState(null,'','#'+(selected+1))}catch{}
+  }
 }
 items.forEach((item,i)=>$('jump').add(new Option(ordinal(i)+'  '+item.title,String(i))));
 for(const m of modes)$(m).onclick=()=>{preferred=m;layout(m)};
@@ -137,6 +142,11 @@ document.addEventListener('keydown',e=>{
   if(e.target===document.getElementById('range')||e.target===document.getElementById('jump'))return;
   if(e.key==='ArrowLeft')visit(selected-1);if(e.key==='ArrowRight')visit(selected+1)
 });
-visit(0)
+function fromIndex(){
+  const id=Number(location.hash.slice(1));
+  visit(Number.isSafeInteger(id)&&id>=1&&id<=items.length?id-1:0)
+}
+addEventListener('hashchange',fromIndex);
+fromIndex()
 </script>
 </body></html>

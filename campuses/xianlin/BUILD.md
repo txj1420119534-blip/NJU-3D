@@ -131,6 +131,27 @@ edit="$movie/edit/cut.json"
 
 单独的 `registration/compare.py MANIFEST.json PRIVATE.html` 把有权使用的本地照片与渲染嵌入私有对照页。清单为对象数组，每项包含 `title`、`source`、`method`、`before`、`after`、`observe`、`limit` 与布尔值 `locked`。文件路径相对清单目录。可附 `url` 给出处。只在机位配准、投影与裁切对应时设为 true，以开放滑动和透明度复核。即使图片比例一致，视点不同也应设为 false。保留对照用到的原始高程和照片尺寸，不在公开分支保存内嵌资料。
 
+### 仙林 01 的分区相册
+
+[相册清单](album.csv)按浏览顺序列出 74 个画面，包括不同天气的复拍。主图、缩略图和实景分别保存，源图不受缩略图压缩影响。以下例子用完整工程的六个试拍结果中的两张演示小规模验收。目标目录中应已有上文的便携场景与 `NOTICE.txt`。在完整图册中，先放好要链接的全景、沙盘、图纸和说明，再生成索引。
+
+```bash
+mkdir "$dest/Gallery"
+for view in Inscription RailAbove
+do
+  cp -n "$out/render/day/$view".{png,json} "$dest/Gallery/"
+done
+"$p" -I "$x/album.py" "$dest" "$work/select.json" --partial
+"$p" -I "$x/atlas.py" "$out/inputs/map/vectors.json" "$out/buildings/library/library.json" \
+  "$out/buildings/groups.json" "$out/landscape/grid" "$work/select.json" "$dest" \
+  --cut "$edit" "$movie/edit/chapters/chapters.json"
+```
+
+- `Gallery` 中的文件名按清单的 `key` 列填写，需有同名的 PNG 和相机 JSON。`Inscription_cool` 是冬季阴天的 `Inscription`，`L10_diffuse` 是常规光的 `L10`。去掉 `--partial` 会要求完整的 74 对文件。程序核对机位名、尺寸和方向，并创建 WebP 略图。生成器不会覆盖先前图册或已变化的略图。
+- 这个预设用独立正片。也可在自定义清单中加入 `"companion":true` 和 `"film":"Xianlin.mp4"`。生成图册时应指定 `--cut`，正片稍后与网页放在一起，或在网页内选择文件。定位依赖同一版剪辑表，短片不能代替原片。可选的 `Guide.html` 和 `Stone.html` 分别对应清单里的 `guide` 和 `stone`。
+- 仅在私有交付树中使用 `--study`，并先放入与清单 `study` 列一一对应的 30 组 `Study.html`。每组从 1 开始，支持 `Study.html#5` 直接定位。自定义清单在每张图上指定 `album` 与 `observation` 即可。图册检查引用是否越界，实际配对和题字还需目视复核。
+- 对照页生成器提供 `--max-edge 1920`，只为页面内嵌的展示图缩放并移除相机元数据。原始尺寸和实景配准数据仍以本地资料为准。保持图册、展示副本、原资料各自的许可与署名。
+
 ## 离线全景与地形剖面
 
 `film/globe/stops.json` 用影片帧号（从 1 起）或总装机位名选站，地标与行走中的观察点共用同一个坐标系。采用经纬球投影向所有方向重新发射光线。正北为 0°，向东为正，接缝朝南。先在低分辨率检查地平线、两极、门槛与身后的遮挡，再输出高清版。沿用上面的 `movie`、`work`、`dest` 和 `out`。只需完成 `prepare`，无需等待影片编码。

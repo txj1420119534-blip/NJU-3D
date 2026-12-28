@@ -151,6 +151,12 @@ def pictures(root,photos):
         image=dict(file=photo,title=item['title'],eye=meta['eye'],aim=meta['aim'],
                    note=item.get('note','')+f" · {meta['width']} × {meta['height']} · Cycles · {meta['view']}",
                    pin=item.get('pin',True))
+        if 'observation' in item:
+            image['observation']=item['observation']
+        if item.get('album'):
+            if not isinstance(item['album'],str) or len(item['album'])>24:
+                raise ValueError('Choose a short album name')
+            image['album']=item['album']
         if 'thumb' in item:
             image['thumb']=safe(root,item['thumb'])
         out.append(image)
@@ -294,7 +300,7 @@ def scene_data(site,catalogue,photos):
             shots=row.get('shots',entry.get('shots'))
         else:
             shots=closest(centre,photos)
-        item=dict(id=k,osm=osm(k),center=centre.round(3).tolist(),
+        item=dict(id=k,group=group,osm=osm(k),center=centre.round(3).tolist(),
                   poly=polygon(g),area=round(g.area,2),zone=zone,name=name,
                   feature=row.get('feature',False),level=details,
                   label=row.get('label',title or ''),note=note,shots=shots,
@@ -371,7 +377,13 @@ def main():
     cfg=read(opt.catalogue)
     root=opt.dest
     model=safe(root,cfg['model'])
-    film=safe(root,cfg['film'])
+    companion=cfg.get('companion',False)
+    if companion:
+        if cfg['film']!='Xianlin.mp4' or not opt.cut:
+            raise ValueError('A companion movie requires Xianlin.mp4 and --cut')
+        film=cfg['film']
+    else:
+        film=safe(root,cfg['film'])
     safe(root,'NOTICE.txt')
     site=Site(opt.vectors,opt.library,opt.groups,opt.grid)
     shots=pictures(root,cfg['images'])
@@ -384,6 +396,7 @@ def main():
               buildings=buildings,images=shots,border=points(site.geo['w89910837'].exterior.coords),
               hill=hill,grid=grid,contours=contours,water=water,roads=roads,paths=walks,
               more='图集为本项目的离线复核资料。建筑模型按照片与底图推断，精度因片区而异。')
+    info['companion']=bool(companion)
     for indices in [info['picks'],*(item['shots'] for item in buildings)]:
         if any(type(i) is not int or i<0 or i>=len(shots) for i in indices):
             raise ValueError('Unknown picture index')
@@ -404,8 +417,33 @@ def main():
                 if n not in labels:
                     raise ValueError('Missing panorama for '+item['id'])
                 item['stationName']=labels[n]
-    if cfg.get('study'):
-        info['study']=safe(root,cfg['study'])
+    if cfg.get('miniature'):
+        info['miniature']=safe(root,cfg['miniature'])
+        links=read(root/safe(root,cfg['locations']))
+        targets={entry['id'] for entry in links}
+        if len(targets)!=len(links) or not all(re.fullmatch(r'[a-zA-Z0-9_-]+',a) for a in targets):
+            raise ValueError('Invalid 3D locations')
+        fixed=dict(gate='name',library='du',jingwen='jw',museum='museum',observatory='look',
+                   weather='weather',chunpu='chunpu',parcel='parcel')
+        for b in buildings:
+            group=b['group']
+            if not group:
+                continue
+            tag=fixed.get(group,'g-'+group)
+            if tag not in targets:
+                raise ValueError('Unknown 3D location '+tag)
+            b['miniature']=tag
+    for edition in ('drawing','study','stone','guide'):
+        if cfg.get(edition):
+            info[edition]=safe(root,cfg[edition])
+    if any('observation' in shot for shot in shots):
+        if not info.get('study'):
+            raise ValueError('Gallery observations need a private comparison book')
+        with (root/info['study']).open('rb') as book:
+            tag=re.search(rb'data-observations="([0-9]+)"',book.read(512))
+        if not tag or not all(type(n) is int and 1<=n<=int(tag[1])
+                              for n in (s['observation'] for s in shots if 'observation' in s)):
+            raise ValueError('Expected an existing, one-based comparison number')
     if opt.cut:
         info['tour']=tour_index(*opt.cut)
         tracks=info['tour']['paths']

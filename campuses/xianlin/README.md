@@ -13,7 +13,7 @@
 ```bash
 mkdir -p build
 work=$(mktemp -d build/xianlin-XXXXXX)
-bash campuses/xianlin/build.sh "$work/site" --maps "$work/cc0" --fetch
+bash campuses/xianlin/build.sh "$work/site" --maps "$work/cc0" --fetch --through render
 ```
 
 - 打开 `site/campus/Xianlin.blend` 时保留相邻目录。需跨机复制时先按[便携工程步骤](BUILD.md#带时间线的便携工程)打包主文件和六个链接库。
