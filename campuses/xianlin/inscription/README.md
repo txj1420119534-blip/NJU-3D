@@ -1,4 +1,4 @@
-# 仙林六处题字的可选私有副本
+# 仙林九处题字的可选私有副本
 
 常规人文、教学及体育建筑库用文字转写。此处按实景复核 6 处共 41 个汉字，保留原 `humanities.blend` 和 `landmarks.blend`。总装时可选链接同名副本，集合名、位姿、落地与引用规则不变。同一场景只链接一版。
 
@@ -45,6 +45,38 @@ d=$(mktemp -d "$p/inscription/check-XXXXXX")
 立方面按 90° 视场和直立墙面假设，通过等高中心线两端距水平线的比值估算两端深度比，修正局部透视。远离水平线、整面同平面、字迹无遮挡才适用。体育馆全景中红色百叶穿过笔画，换用近正对原图作四点校正。每字原始高度约 30–110 px，插值、平滑和限面不能恢复丢失的细笔或判断原题者。学、肇等密笔仍有粘连风险。墙体材质及牌面原有金属色保留。
 
 扩充时先给 `pins.py` 增加有权使用的瓦片编号和 SHA-256，再在 `prepare.py` 声明实物文字、对应对象、校准框和分割参数。不同分辨率要同步换算立方面半宽。提取复用 `campus/epigraphy.py` 的带孔掩膜及约束三角剖分。输入为独占网格的 `xl_<key>_sign`，本地 XY 排字，Z 为厚度。重开后若轮廓交并比低于 0.91 或未优于旧转写，应回到原图重新核准遮挡、几何方向及取框。`--keep-width` 仅供固定宽度排查，强拉横向比例时可能无法通过该核验。
+
+## 追加三处题字
+
+[档案馆原图](https://dawww.nju.edu.cn/images/default/26ad370b5eaf47bda12553c5deb5d7b.jpg)中，近门处为「南京大學档案馆」，檐上另有「淮安楼」。两排分属两个平面，各自按四点整饰。思善堂从[校方全景](https://vr.nju.edu.cn/) xl-3-05 核准。竖排第一个字跨越前面和顶面接缝，按像素中心向两个立方面投射后再消除透视。邻近的「思源楼」细节不足，维持转写。
+
+从带时间线的[便携工程](../BUILD.md#带时间线的便携工程)分出新副本。下例假设旧版放在 `$p/source/Xianlin-01`。有本地输入包时可从其中取 `mounted.json`，省去照片处理。全景瓦片文件名、三张照片的摘要及按像素的校正步骤见 [letterpress.py](letterpress.py)。`--brush` 是可选的手工校订，按原图修补被高光切断的笔画，分开檐边的粘连。原始照片与修改标记都留本地。跳过校订得到的轮廓不同。
+
+```bash
+s=campuses/xianlin/inscription
+p=private/xianlin/01
+a=$(mktemp -d "$p/letters-XXXXXX")
+base="$p/source/Xianlin-01"
+new="$a/mounted/Xianlin-01"
+.venv/bin/python -I "$s/letterpress.py" "$p/door-photos" "$a/traces" \
+  --brush "$p/Additional/brush.json"
+.venv-bpy/bin/python -I "$s/mount.py" "$base" "$a/traces/mounted.json" "$new" "$a/log"
+.venv/bin/python -I "$s/review.py" "$a/traces" "$a/log" "$a/scores"
+.venv-bpy/bin/python -I "$s/door.py" "$base" "$new" "$a/log/audit.json" "$a/renders" \
+  --edge 1400 --samples 9
+```
+
+`mount.py` 替换两库的五个网格，保留建模编号及旧 `label`，另记 `plate_text`。新增 13 字连同旧六牌共 54 字。重开前后核对其余 507 份网格和 6,241 个非目标对象。五网格由 4,208 增至 8,324 三角面，含檐上支杆。下表以照片校订掩膜为基准，对齐后比较字面轮廓，数值只说明转几何的保真度。
+
+| 部位 | 原转写 IoU | 重开 IoU |
+| --- | ---: | ---: |
+| 门内横额 | 0.109 | 0.974 |
+| 女儿墙前楼名 | 0.260 | 0.986 |
+| 思 | 0.192 | 0.977 |
+| 善 | 0.272 | 0.975 |
+| 堂 | 0.309 | 0.972 |
+
+字面阶段只按原结构安放。之后再根据门洞和檐口的尺寸等比缩放，校准门廊和台阶。比较时先看原挂点两稿，再看整栋楼重建。单次派生只移交主文件、六个库、摘要和使用说明，早期相册不会自动变成新版。
 
 ## 资料与发布边界
 

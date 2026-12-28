@@ -54,10 +54,11 @@ def bounds(mesh):
     return (lo+hi)/2, hi-lo
 
 
-def extrude(mesh, geom, width_factor):
+def extrude(mesh, geom, width_factor, height_factor=1.):
     """Build closed islands from CCW cap triangles, using each free edge once."""
     centre, extent = bounds(mesh)
     extent[0] *= width_factor
+    extent[1] *= height_factor
     vertices, faces = [], []
     for part in geom['faces']:
         ends, index, tris = set(), {}, []
