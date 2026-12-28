@@ -144,7 +144,7 @@ def resolve(scene, table, root):
     print('Places by file', dict(sorted(owners.items())), flush=True)
 
 
-def produce(campus, table, output, verify):
+def produce(campus, table, output, verify, scouts=(), walks=()):
     root = campus.resolve(strict=True)
     if output.exists():
         raise FileExistsError(output)
@@ -170,11 +170,15 @@ def produce(campus, table, output, verify):
     output.mkdir(parents=True)
     save(locations, output / 'Places.csv')
     save(cameras, output / 'Views.csv')
-    if verify:
+    if verify or scouts or walks:
         project_test(scene, read(output / 'Views.csv'))
         views.register()
         try:
             tests(scene, output)
+            if scouts:
+                verify_scouts(scene, scouts)
+            if walks:
+                verify_walks(scene, walks)
         finally:
             views.unregister()
 
@@ -239,6 +243,132 @@ def verify_viewports(context, scene):
             raise ValueError('Timeline exposed for editing')
 
 
+def verify_scouts(scene, files):
+    """Compare miniature pinhole rays with Blender's evaluated camera.
+
+    A camera file uses the WebGL canvas resolution. Do not reuse the fixed
+    camera CSV or its sampling grid, in particular for vertical frames.
+    """
+    from bpy_extras.object_utils import world_to_camera_view
+    from math import radians, tan, hypot
+    import json
+
+    worst = 0.0
+    count = 0
+    for path in files:
+        previous = scene.camera
+        if bpy.ops.xianlin.import_frame(filepath=str(path.resolve(strict=True))) != {'FINISHED'}:
+            raise ValueError('Could not import camera')
+        bpy.context.view_layer.update()
+        cam = scene.camera
+        if not cam or cam == previous or not cam.name.startswith('XL_Scout'):
+            raise ValueError('Expected one independent camera')
+        source = json.loads(path.read_text(encoding='utf-8-sig'))
+        w, h = source['pixels']
+        r = scene.render
+        if (r.resolution_x, r.resolution_y, r.resolution_percentage) != (w, h, 100):
+            raise ValueError('Camera resolution changed')
+        if (
+            cam['source_glb'] != source['model']
+            or (Vector(cam['sun_direction']) - Vector(source['sun'])).length > 1e-5
+        ):
+            raise ValueError('Camera provenance changed')
+        slope = tan(radians(source['fov_y_deg']) / 2)
+        near, far = source['near_m'], source['far_m']
+        for x in (-0.96, 0.0, 0.96):
+            for y in (-0.96, 0.0, 0.96):
+                for distance in (max(6.0, near * 1.15), max(120.0, near * 1.7), far * 0.89):
+                    p = Vector(
+                        tuple(
+                            source['eye'][k]
+                            + distance
+                            * (
+                                source['front'][k]
+                                + slope * (x * w / h * source['right'][k] + y * source['up'][k])
+                            )
+                            for k in range(3)
+                        )
+                    )
+                    q = world_to_camera_view(scene, cam, p)
+                    error = hypot(w * (q.x - (1 + x) * 0.5), h * (q.y - (1 + y) * 0.5))
+                    if not error < 0.05 or not abs(distance - q.z) < 0.01:
+                        raise ValueError(('Scout projection changed', path.name, error, q.z))
+                    worst = max(worst, error)
+                    count += 1
+    print('Checked', len(files), 'scouts,', count, 'rays, max radial error px', round(worst, 8), flush=True)
+
+
+def verify_walks(scene, files):
+    """Check native keyframes and evaluated endpoint poses in the open assembly."""
+    import json
+    import math
+    import numpy as np
+
+    fps = scene.render.fps / scene.render.fps_base
+    max_d = max_spin = max_xy = max_z = 0.0
+    frames = 0
+    for path in files:
+        previous = scene.camera
+        if bpy.ops.xianlin.import_walk(filepath=str(path.resolve(strict=True)), speed=1.42) != {'FINISHED'}:
+            raise ValueError('Could not import route')
+        cam = scene.camera
+        source = json.loads(path.read_text(encoding='utf-8-sig'))
+        w, h = source['pixels']
+        r = scene.render
+        if (
+            not cam
+            or cam == previous
+            or not cam.name.startswith('XL_Walk')
+            or cam['source_glb'] != source['model']
+        ):
+            raise ValueError('Expected one independent animated camera')
+        if (r.resolution_x, r.resolution_y, r.resolution_percentage) != (w, h, 100) or abs(
+            18.0 / cam.data.lens - math.tan(math.radians(source['fov_y_deg'] / 2)) * w / h
+        ) > 1e-5:
+            raise ValueError('Walk lens or image dimensions changed')
+        n = scene.frame_end
+        frames += n
+        pairs = {}
+        for fc in cam.animation_data.action.fcurves:
+            keys = fc.keyframe_points
+            buf = np.empty(n * 2, dtype='f')
+            keys.foreach_get('co', buf)
+            if not np.array_equal(buf[::2], np.arange(1, n + 1)) or keys[0].interpolation != 'LINEAR':
+                raise ValueError('Incomplete camera motion')
+            pairs[fc.data_path, fc.array_index] = buf[1::2].astype(float)
+        x, y, z = [pairs['location', i] for i in (0, 1, 2)]
+        dx, dy = np.diff(x), np.diff(y)
+        ds = np.hypot(dx, dy)
+        max_d = max(max_d, ds.max() * fps)
+        max_spin = max(max_spin, np.abs(np.diff(pairs['rotation_euler', 2])).max() * fps * 180 / math.pi)
+        last = cam['last_moving_frame']
+        src = np.array(source['floor'])
+        arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(src[:, :2], axis=0), axis=1))]
+        accel = min(0.68, arc[-1] / float(cam['speed_mps']))
+        duration = arc[-1] / float(cam['speed_mps']) + accel
+        travel = np.linspace(0, duration, last)
+        climb = np.where(travel < accel, 0.5 * travel**2 / accel, travel - 0.5 * accel)
+        finish = arc[-1] - 0.5 * (duration - travel) ** 2 / accel * float(cam['speed_mps'])
+        query = np.where(travel > duration - accel, finish, climb * float(cam['speed_mps']))
+        plan = np.column_stack([np.interp(query, arc, c) for c in src.T])
+        max_xy = max(max_xy, np.hypot(plan[:, 0] - x[:last], plan[:, 1] - y[:last]).max())
+        max_z = max(max_z, np.abs(plan[:, 2] + 1.64 - z[:last]).max())
+        for frame, entry in ((1, src[0]), (n, src[-1])):
+            scene.frame_set(frame)
+            pose = cam.matrix_world
+            if (pose.translation - Vector(entry) - Vector((0, 0, 1.64))).length > 0.0003:
+                raise ValueError('Unexpected endpoint coordinates')
+        if source['target'] is not None:
+            az, tilt = map(math.radians, source['target'])
+            goal = Vector((math.sin(az) * math.cos(tilt), math.cos(az) * math.cos(tilt), -math.sin(tilt)))
+            if (pose.to_3x3() @ Vector((0, 0, -1)) - goal).length > 0.00001:
+                raise ValueError('Unexpected final camera direction')
+    values = dict(steps=frames, xy_mm=max_xy * 1000, z_m=max_z, peak_mps=max_d, peak_deg_sec=max_spin)
+    print('Checked', len(files), 'walks', {k: round(float(v), 7) for k, v in values.items()}, flush=True)
+    if not (max_d < 1.44 and max_spin < 95 and max_xy < 0.0003 and max_z < 0.0501):
+        raise ValueError('Walk drifted from ground plan or animation limits')
+
+
 def tests(scene, output):
     manager = bpy.context.window_manager
     n, m = views.populate(manager, scene, output)
@@ -256,4 +386,10 @@ if __name__ == '__main__':
     for name in ('campus', 'table', 'output'):
         p.add_argument(name, type=Path)
     p.add_argument('--verify', action='store_true')
+    p.add_argument(
+        '--scouts', type=Path, nargs='+', help='Also verify the camera JSON files saved from the miniature'
+    )
+    p.add_argument(
+        '--walks', type=Path, nargs='+', help='Also verify native camera animations from the miniature'
+    )
     produce(**vars(p.parse_args(args)))
