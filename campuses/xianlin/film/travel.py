@@ -8,6 +8,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 SELECTION=[
     ('RailAbove',1,4),
@@ -36,6 +37,22 @@ SELECTION=[
     ('FountainHigh',2.5,4),
     ('FountainShore',2,5),
     ('XianlinNight',4.5,4.5)
+]
+
+
+CHAPTERS = [
+    ('RailAbove', '南京大学仙林校区 · 轨道与街道'),
+    ('JinDaWalk', '金大路 · 南门题名石'),
+    ('AxisToLibrary', '沿中轴进入杜厦图书馆'),
+    ('du_scroll', '题壁、书架与临湖幕墙'),
+    ('Teach_S1', '公共教学楼 · 从楼梯到教室'),
+    ('Athletics', '田径场与方肇周体育馆'),
+    ('JingwenRise', '敬文中心与星云楼'),
+    ('Life_Cheng', '诚园与天文台'),
+    ('XXH_Quay', '香雪海与藜照湖'),
+    ('Afterglow', '湖边候暮'),
+    ('FountainHigh', '水舞与灯光'),
+    ('XianlinNight', '夜归仙林'),
 ]
 
 
@@ -82,7 +99,10 @@ def main():
     p.add_argument('--list',type=Path,help='JSON list of name, start, length rows')
     p.add_argument('--width',type=int,help='Optional smaller delivery width')
     p.add_argument('--crf',type=int,default=15)
+    p.add_argument('--chapters', action='store_true', help='Write place names for the default selection')
     a=p.parse_args()
+    if a.chapters and a.list:
+        p.error('For a custom edit, pass its own chapter list to chapters.py')
     edit=json.loads(a.edit.read_text())
     spec=json.loads(a.list.read_text()) if a.list else SELECTION
     stream=check_edit(a.movie,edit)
@@ -108,6 +128,10 @@ def main():
          '-threads','3','-movflags','+faststart',str(path)]
     subprocess.run(cmd,check=True)
     check_edit(path,short)
+    if a.chapters:
+        sys.path.insert(0,str(Path(__file__).resolve().parent))
+        import chapters
+        chapters.generate(short,CHAPTERS,dest/'chapters',comment='仙林选段 · 三维重建研究影像')
     print('Finished',len(short['frames'])/fps,'seconds with',len(blocks),'cuts')
 
 

@@ -16,6 +16,7 @@ Usage from the repository root
   bash campuses/xianlin/film/tour.sh render FILM [encode.py options, e.g. --width 1280 --height 720 --spp 1 --select 0]
   bash campuses/xianlin/film/tour.sh sound FILM
   bash campuses/xianlin/film/tour.sh finish FILM NEW.mp4
+  bash campuses/xianlin/film/tour.sh digest FILM COMPLETED.mp4 NEW_DIRECTORY
 BUILD is a finished directory produced by campuses/xianlin/build.sh.
 The optional portable edition replaces the source geometry while retaining
 the camera stations, paths and actors from that exact BUILD.
@@ -33,6 +34,15 @@ tex=$film/resources
 stage=$film/scene/cache
 edit=$film/edit
 track=$film/sound
+
+mixdown(){
+    local cut=$1 dir=$2
+    mkdir "$dir"
+    "${py[@]}" "$src/cues.py" "$cut" "$dir/cues.csv"
+    "${py[@]}" "$src/score.py" "$dir/cues.csv" "$dir/score.wav"
+    "${py[@]}" "$src/listen.py" "$cut" "$dir/score.wav" "$dir/steps.wav"
+    "${py[@]}" "$src/normalize.py" "$dir/steps.wav" "$dir/master.wav"
+}
 
 compile(){
     bash "$src/compiler.sh" "$bin"
@@ -130,11 +140,16 @@ case $command in
             --plume "$tex/spray.xl" --dest "$film/show.mp4" "$@"
         ;;
     sound)
-        mkdir "$track"
-        "${py[@]}" "$src/cues.py" "$edit/cut.json" "$track/cues.csv"
-        "${py[@]}" "$src/score.py" "$track/cues.csv" "$track/score.wav"
-        "${py[@]}" "$src/listen.py" "$edit/cut.json" "$track/score.wav" "$track/steps.wav"
-        "${py[@]}" "$src/normalize.py" "$track/steps.wav" "$track/master.wav"
+        mixdown "$edit/cut.json" "$track"
+        ;;
+    digest)
+        [[ $# -eq 2 ]] || { usage; exit 2; }
+        clip=$2
+        "${py[@]}" "$src/travel.py" "$1" "$edit/cut.json" "$clip" --width 1280 --crf 17 --chapters
+        mixdown "$clip/digest.json" "$clip/sound"
+        "${py[@]}" "$src/chronicle.py" "$clip/digest.mp4" "$clip/digest.json" "$clip/sound/master.wav" \
+            "$clip/Xianlin-104.mp4" --chapters "$clip/chapters"
+        "${py[@]}" "$src/screen.py" "$clip/Xianlin-104.mp4" "$clip/digest.json" "$clip/playback"
         ;;
     finish)
         "${py[@]}" "$src/chronicle.py" "$film/show.mp4" "$edit/cut.json" "$track/master.wav" "$1" --chapters "$edit/chapters"

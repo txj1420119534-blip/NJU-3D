@@ -12,14 +12,28 @@ def mark(ms,separator):
     return f'{hours:02d}:{minutes:02d}:{seconds:02d}{separator}{sub:03d}'
 
 
-def generate(edit,names,folder):
+def attributed(comment):
+    """Carry the terrain and map credits even when a film leaves its folder."""
+    source=Path(__file__).resolve().parents[1]/'survey/NOTICE.txt'
+    lines=source.read_text(encoding='utf8').splitlines()
+    text=' · '.join([comment,*(s.strip() for s in lines if s.strip())])
+    for special in ('\\', '=', chr(59), '#'):
+        text=text.replace(special,'\\'+special)
+    return text
+
+
+def generate(edit,names,folder,comment='三维重建研究影像'):
     fps=edit['fps']
     total=edit['cuts'][-1]['end']
-    at={c['name']:c['start']-1 for c in edit['cuts']}
+    # The short film can revisit a shot. Chapter offsets refer to its
+    # first excerpt, including when validating the end of the shot.
+    at={}
+    for c in edit['cuts']:
+        at.setdefault(c['name'],c)
     def cue(key):
         name,_,seconds=key.partition('+')
-        frame=at[name]+int(round(float(seconds or '0')*fps))
-        c=next(c for c in edit['cuts'] if c['name']==name)
+        c=at[name]
+        frame=c['start']-1+int(round(float(seconds or '0')*fps))
         if not (c['start']-1<=frame<c['end']):
             raise ValueError('Chapter offset beyond source clip '+key)
         return frame
@@ -29,7 +43,7 @@ def generate(edit,names,folder):
         raise ValueError('Expected ordered chapter names starting at the first shot')
     srt=[]
     web=['WEBVTT\n']
-    meta=[';FFMETADATA1','title=仙林 · 校园漫游','artist=NJU-3D','comment=三维重建研究影像']
+    meta=[';FFMETADATA1','title=仙林 · 校园漫游','artist=NJU-3D','comment='+attributed(comment)]
     for i,(start,end,title) in enumerate(zip(times,times[1:]+[total],titles)):
         if any(char in title for char in '\r\n=;#\\'):
             raise ValueError('Unsupported chapter text')
