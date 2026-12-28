@@ -124,12 +124,43 @@ body.large article{height:100%}
  h1{font-size:17px}header nav button{font-size:12px;padding:4px 7px}
  .data strong{font-size:18px}.row small{font-size:10px}#worldtools button{padding:4px 6px}
 }
+#trip{background:#edf0e6;padding:13px 14px;margin:8px 0 18px;border-left:3px solid var(--key)}
+#trip label{font-size:13px;font-weight:600}
+#goal{width:100%;margin:5px 0 10px;background:#fcfbf5}
+#trip div{display:flex;gap:8px}
+#trip button{flex:1;font-size:14px;padding:5px}
+#trip small{font:12px/1.6 system-ui,sans-serif;letter-spacing:0;color:var(--shade)}
+#report{font-size:13px;margin:7px 0 2px;font-weight:500}
+#pedestrian{position:absolute;inset:0;pointer-events:none;--gap:18px}
+#pedestrian button{background:#faf9f0ef;pointer-events:auto;box-shadow:0 1px 4px #142b1d29}
+#pedestrian button:active,#directions button[aria-pressed="true"]{background:#154d42;color:#fff}
+#radar{position:absolute;bottom:var(--gap);right:var(--gap);width:min(26%,169px);aspect-ratio:1;background:var(--paper);
+ border:3px solid var(--paper);border-radius:50%;box-shadow:0 3px 10px #142b1d42;opacity:.94}
+#directions{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;position:absolute;bottom:var(--gap);left:var(--gap)}
+#directions button{font:600 21px/1 system-ui;width:43px;height:40px;user-select:none;touch-action:none;padding:0}
+#directions button:first-child{grid-column:2}
+#directions button:nth-child(2){grid-column:1}
+#brake,#stopWalk{position:absolute;top:calc(var(--gap) + 44px);font-size:13px}
+#brake{left:var(--gap)}
+#stopWalk{right:var(--gap)}
+@media(max-width:840px),(max-height:530px){
+ #pedestrian{--gap:10px}
+ #directions button{width:37px;height:37px}
+ #brake,#stopWalk{padding:5px 7px;min-height:30px;top:calc(var(--gap) + 38px);font-size:12px}
+ #trip{margin:10px 0;padding:10px 12px}
+ #radar{width:min(32%,122px)}
+}
+@media(max-width:440px){
+ header{gap:4px;padding:0 10px}
+ h1{letter-spacing:.01em;font-size:17px}
+ header nav button{padding:4px 7px;font-size:12px}
+}
 </style>
 </head>
 <body>
 <header>
 <h1>杜厦图书馆 <small>仙林　/　建筑 01</small></h1>
-<nav aria-label="查阅方式"><a href="Floors.pdf" target="_blank" rel="noopener">A3 图纸 ↗</a><button id="two" aria-pressed="true">楼层图</button><button id="three" aria-pressed="false">看三维</button></nav>
+<nav aria-label="查阅方式"><a href="Floors.pdf" target="_blank" rel="noopener">A3 图纸 ↗</a><button id="two" aria-pressed="true">楼层图</button><button id="three" aria-pressed="false">看三维</button><button id="walk" hidden aria-pressed="false">步行</button></nav>
 </header>
 <main>
 <article aria-label="图形视窗">
@@ -141,11 +172,29 @@ body.large article{height:100%}
 <div id="pad"><button id="out" aria-label="缩小">−</button><button id="reset">复位</button><button id="in" aria-label="放大">+</button></div>
 <div id="streetHint" hidden>拖动环视 · 滚轮缩放</div>
 <div id="worldtools" hidden><button id="back">上一景</button><button id="home">复位</button><button id="next">下一景</button></div>
+<div id="pedestrian" hidden>
+  <canvas id="radar" width="360" height="360" role="img" aria-label="当前位置与朝向，图上方为楼宇局部北"></canvas>
+  <div id="directions" aria-label="步行方向">
+    <button data-key="w" aria-label="前进">↑</button>
+    <button data-key="a" aria-label="左移">←</button>
+    <button data-key="s" aria-label="后退">↓</button>
+    <button data-key="d" aria-label="右移">→</button>
+  </div>
+  <button id="brake" hidden>暂停带路</button>
+  <button id="stopWalk">退出步行</button>
+</div>
 <div id="progress" hidden role="status"></div>
 </article>
 <aside>
 <div id="tabs" role="group" aria-label="层数"></div>
 <small id="floorTag"></small><h2 id="room"></h2>
+<section id="trip" hidden>
+  <label for="goal">选个目的地</label>
+  <select id="goal"></select>
+  <div><button id="follow" class="cta">带我走过去</button><button id="jumpTo">直接定位</button></div>
+  <p id="report" role="status"></p>
+  <small>WASD 或屏幕方向键移动，拖动环视。Shift 加速，空格暂停。楼梯换层，带路中可随时接手。</small>
+</section>
 <div class="data"><span><strong id="z"></strong>楼面 m</span><span><strong id="slice"></strong>剖切 m</span><span><strong id="area"></strong>楼板 m²</span></div>
 <section id="lights" hidden>
 <h3>三维检查</h3>
@@ -162,7 +211,8 @@ body.large article{height:100%}
 <summary>读图与模型信息</summary>
 <p>切面在本层板面上方 1.30 米。投影由同版 GLB 逐层截取。墨绿表示切到的实体，米色为地面，棕色为木作。箭头表示相机的朝向，格网北向右偏 9.88°。</p>
 <p id="facts"></p>
-<p>三维视窗使用本机显卡，材质和灯光按实时预览处理。平面图支持拖动、缩放和双指操作。三维按机位观察或围绕全馆旋转，不进行碰撞模拟。楼层的三维剖切仅移除切面上方的部分，封口以二维图纸为准。</p>
+<p>三维视窗使用本机显卡，材质和灯光按实时预览处理。平面图支持拖动、缩放和双指操作。三维可按机位观察或围绕全馆旋转。楼层的三维剖切仅移除切面上方的部分，封口以二维图纸为准。</p>
+<p id="onFootNotes" hidden>步行取自本次导出的三维模型。近地的矮障碍可能直接跨过。台阶与桌椅周围保留一定间隙。小地图与图纸同向，楼梯和中庭按近层显示，不能用来判断现实通行条件。</p>
 <p>楼面面积按模型轮廓计算。房间、楼梯、陈设与光照均含推演。请勿用于施工、疏散或现场导航。</p>
 </details>
 <footer>© OpenStreetMap 贡献者 · ODbL 1.0<br>平面依据南京大学图书馆楼层示意。仅供内部复核。
@@ -188,6 +238,7 @@ body.large article{height:100%}
 'use strict';
 const A=/*DATA*/null;
 /*CODE*/
+/*GRID*/
 const $=k=>document.getElementById(k),show=(k,b)=>$(k).hidden=!b,text=(k,v)=>$(k).textContent=v;
 const set=(e,b)=>e.setAttribute('aria-pressed',String(b));
 const make=(type,s='')=>{const o=document.createElement(type);o.textContent=s;return o};
@@ -198,6 +249,7 @@ let floor,selected=0,three=false,render=null,active=false,busy=false,light=0,exp
 let magnify=1,base=1,ox=0,oy=0,scene='all',touch=false;
 const area=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1});
 const allPoses=['all','section',...poseList.keys()];
+let pedestrian=null;
 function dimensions(){
  const [,,w,h]=A.range;
  const small=stage.clientWidth<550;
@@ -272,8 +324,9 @@ function draw(){
  if(!three||!render||!pose||request)return;
  request=requestAnimationFrame(()=>{
   request=0;if(!three)return;
+  pedestrian?.locate();
   try{
-   const {calls,submitted,w,h}=render(pose,upper,light,exposure,touch);
+   const {calls,submitted,w,h}=render(pose,upper,light,exposure,touch||pedestrian?.moving());
    text('resolution',w+' × '+h+' · '+(submitted/10000).toFixed(1)+' 万三角面 · '+calls+' 次绘制');
   }catch(e){failure(e)}
  });
@@ -286,6 +339,8 @@ function updateCamera(){
  draw();
 }
 function choose(id){
+ if(id==='walk'&&pedestrian){pedestrian.open();return}
+ pedestrian?.close();
  const c=poseList.get(id);
  scene=id;$('pose').value=id;
  let eye=c?toGL(c.eye):id==='section'?[10,159,19]:[74,79,139];
@@ -307,6 +362,7 @@ function choose(id){
 }
 const change=(i)=>choose(allPoses[(allPoses.indexOf(scene)+i+allPoses.length)%allPoses.length]);
 function display(enabled){
+ if(!enabled)pedestrian?.close();
  three=enabled;set($('three'),three);set($('two'),!three);
  for(const id of ['stage','pad','caption','wind'])show(id,!three);
  for(const id of ['world','worldtools','streetHint','lights'])show(id,three);
@@ -354,7 +410,7 @@ document.addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.file
 $('quality').value=(innerWidth<850||navigator.deviceMemory<6)?'0':'1';
 $('openView').onclick=()=>three?leave():enter(floor.stops[selected].key||'section');
 $('two').onclick=leave;
-$('three').onclick=()=>{if(!three)enter('all')};
+$('three').onclick=()=>{if(!three||pedestrian?.active())enter('all')};
 $('close').onclick=()=>$('loadbox').close();
 $('pose').onchange=e=>choose(e.target.value);
 $('all').onclick=()=>choose('all');$('cut').onclick=()=>choose('section');
@@ -369,6 +425,7 @@ function expand(){
 }
 $('expand').onclick=expand;
 function rotate(x,y){
+ pedestrian?.look();
  const k=pose.orbit?1:-1;
  pose.yaw+=k*x*.006;pose.pitch=limit(pose.pitch+k*y*.006,-1.553,1.553);
  updateCamera();
@@ -421,6 +478,7 @@ document.addEventListener('keydown',e=>{
  if($('loadbox').open||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.key==='Escape'&&document.body.classList.contains('large')){expand();return}
  if(['INPUT','SELECT','BUTTON','SUMMARY'].includes(document.activeElement.tagName))return;
+ if(pedestrian?.key(e))return;
  const moves={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowDown:[0,24],ArrowUp:[0,-24]};
  if(e.key in moves){
   const [x,y]=moves[e.key];e.preventDefault();
@@ -432,6 +490,7 @@ document.addEventListener('keydown',e=>{
 new ResizeObserver(()=>three?draw():dimensions()).observe(document.querySelector('article'));
 text('facts',A.instances.toLocaleString('zh-CN')+' 个构件实例，'+A.faces.toLocaleString('zh-CN')+' 个展开三角面，'+A.images+' 张贴图。宽度与标高为模型值。');
 text('fileInfo',(A.file_bytes/1048576).toFixed(1)+' MiB　·　SHA-256　'+A.sha256.slice(0,10));
+/*TOUR*/
 function land(){
  const key=location.hash.slice(1);
  for(const f of A.pages){

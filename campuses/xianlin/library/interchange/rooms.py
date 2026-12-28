@@ -124,9 +124,16 @@ def assemble(a):
         cut=plates['cut_above_floor'],
         angle=plates['azimuth_deg'],
     )
+    if a.walk:
+        import footways
+
+        data['walk'] = footways.generate(a.glb, check, plates)
+        print('Reachable cells', data['walk']['reach'], data['walk']['sha256'], flush=True)
     text = (HERE / 'rooms.html').read_text()
     for key, body in [
         ('/*CODE*/', (HERE / 'webgl.js').read_text()),
+        ('/*GRID*/', (HERE / 'aisles.js').read_text() if a.walk else ''),
+        ('/*TOUR*/', (HERE / 'walk.js').read_text() if a.walk else ''),
         (
             '/*DATA*/null',
             json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':')).replace(
@@ -155,4 +162,7 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     for key in ('assembly', 'glb', 'verified', 'plates', 'dest'):
         cli.add_argument(key, type=Path)
+    cli.add_argument(
+        '--walk', action='store_true', help='Add the five-storey clearance grid and camera controls'
+    )
     assemble(cli.parse_args())

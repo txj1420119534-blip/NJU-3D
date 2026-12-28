@@ -107,7 +107,7 @@ def local(node):
     return tx
 
 
-def triangles(path, meta):
+def triangles(path, meta, *, names=False):
     data = np.memmap(path, dtype=np.uint8, mode='r')
     magic, version, size, js, tag = struct.unpack_from('<4s3I4s', data)
     if (magic, version, size, tag) != (b'glTF', 2, len(data), b'JSON'):
@@ -131,7 +131,9 @@ def triangles(path, meta):
         for p in entry['primitives']:
             vertices = read(p['attributes']['POSITION'])
             faces = read(p['indices']).reshape(-1, 3)
-            pieces.append((vertices, faces, 1 + p['material']))
+            ink = 1 + p['material']
+            label = (entry['name'], g['materials'][ink - 1]['name']) if names else ink
+            pieces.append((vertices, faces, label))
         meshes.append(pieces)
 
     def group(k):
