@@ -154,3 +154,42 @@ cp -n "$work/look/stations.json" "$dest/"
 全景现有 72 个站。插入室内与校园各站后站号有变化，旧版 52 站的收藏请按地点名称重新定位。首次取景检查优先看第 17 站的书架间距、第 35 站的内厅柱列、第 44、45 站西门内外文字的阅读方向、第 48 站的化学楼和第 71 站的淳朴亭。第 44 站改由校方全景的地面站向门楣看，保留了另拍的 West2013 照片机位。
 
 站表最后一项允许给具名机位设置 `offset_m`，三项依次为东、北、上方向的米数。只移动这个全景的观察点，保持原来的瞄准点。西门上空和淳朴亭两站用此法避开近枝。全景图完整记录视点背后，需检查一周及两极。影片帧站直接复用对应的相机和运动状态，禁止对其设置偏移。改变站表时重建全景和图册的站点索引。
+
+## 立体沙盘与 A2 图纸
+
+二者均从通过 `tour.sh prepare` 的同一整校场景生成，不依赖成片。沿用上文的 `out`、`movie`、`work` 和 `dest`。生成过程使用新的输出目录。请核对所用场景版本和署名，含专用题字的浏览文件仍应留在私有空间。
+
+### 浏览器沙盘
+
+```bash
+mini="$x/film/miniature"
+glb="$work/Campus.glb"
+"$p" -I "$mini/glb.py" "$movie" "$glb" --frame 580
+"$b" -I "$mini/readback.py" "$glb" "$work/readback.json"
+"$p" -I "$mini/webpack.py" "$glb" "$out" "$dest/NOTICE.txt" "$dest/Campus.html" \
+  --locations "$dest/Locations.json"
+```
+
+- [几何选取](film/miniature/form.py)保留校区定位和建筑层次，去除大量微小附件和室内陈设。以原树种的边界、局部原点和变换生成简化树冠，疏化远山树木。南门、西门等题字单独保留笔画、孔洞与侧壁。
+- GLB 采用 glTF 2.0，米制。Blender 的 (X, Y, Z) 映射至 (X, Z, −Y)。共用对象用节点复用，少量含剪切或反射的实例烘焙到世界空间。几何快照只取指定的一帧，水面、玻璃和立面用不透明顶点色 `COLOR_0` 近似。没有借用整校的贴图、透明度和动画，不能替代独立的 PBR 资产或碰撞体。
+- 同目录的 `Campus.json` 保存尺寸、节点和颜色核对依据。回读检查清空的 Blender 场景中的分组边界、世界变换、实例数、每一面角的位置和颜色。组边界上限为 1.5 mm，包含远山的浮点误差。此处只验证格式和坐标转换。
+- 在支持 WebGL 2 和 DecompressionStream 的浏览器中打开 `Campus.html`。直接双击文件即可，不需要服务。左键旋转、按 Shift 拖动平移，双击投向当前目标高度的平面。截图可打开白模、俯视和相对高程剖切。日期与真太阳时控制光源，季节植被不随之更改。讲解或传递模型时可在页面上导出内嵌的 GLB。
+- 将 `"miniature":"Campus.html","locations":"Locations.json"` 写入图册配置，图册验证每个建筑组能跳转到有效的三维视点。用户可把沙盘单独保存。无 WebGL 2 的设备请使用图册或全景。
+
+### 纸面校核
+
+```bash
+sheets="$work/sheets"
+"$p" -I "$x/survey/section.py" "$out" "$movie" "$sheets"
+for title in map sections
+do
+  inkscape "$sheets/$title.svg" --export-filename="$sheets/$title.pdf"
+done
+pdfunite "$sheets/map.pdf" "$sheets/sections.pdf" "$dest/Plan.pdf"
+pdfinfo "$dest/Plan.pdf"
+pdffonts "$dest/Plan.pdf"
+```
+
+矢量图输出需 Inkscape、Poppler 工具、DejaVu 与 Noto CJK 字体。请用原大 A2 打印，关闭适应纸面。总图 1∶4000，200 m 方格应为 50 mm。看图时将四条长剖面的水平和竖直比例分开读，A 至 C 的竖向放大 4 倍，D 放大 2 倍，E、F 为杜厦 1∶450 等比例切片。图册配置可加入 `"drawing":"Plan.pdf"`。
+
+[剖面脚本](survey/section.py)先把平面与逐个实例的三角形相交，再按成图尺度简化。剔除移动物体、草丛、近景题字和远方街区。棕色虚线为粗格网地形趋势，绿色地表按总装后的工作地面绘制。交线数量、剖面端点、地形范围和最大整平变化保存在 `measurements.json`。这些剖面用于检查模型，现场标高需要实测。两图均应附带 [数据许可](survey/NOTICE.txt)。

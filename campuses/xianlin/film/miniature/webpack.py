@@ -1,0 +1,115 @@
+"""Embed a checked display model in a single offline page. No user-supplied scripts or remote fetches."""
+
+import argparse
+from pathlib import Path
+import base64
+import gzip
+import html
+import json
+import hashlib
+
+
+def locations(assembly):
+    featured = [
+        ('all', '仙林校区', None, (-172, 247, 14), 2425.0, 11.0, 66.0),
+        ('main', '南门与二源广场', '南门', (35, -261, 7), 456.0, 10.0, 36.0),
+        ('name', '南门 · 四块题名石', '校名', (71.22, -430.35, -3.12), 25.6, -9.88, 10.0),
+        ('du', '杜厦图书馆', '杜厦', (-9, 19, 9), 205.0, 23.0, 31.0),
+        ('lake', '藜照湖与东岸', '藜照湖', (56, 11, 4), 224.0, -54.0, 31.0),
+        ('wx', '西门与理科组团', '西门', (-743, 410, 7), 272.0, 69.0, 28.0),
+        ('class', '公共教学楼群', '教学楼', (-75, -218, 7), 258.0, -23.0, 41.0),
+        ('hall', '方肇周体育馆和田径场', '体育馆', (-296, -191, 6), 467.0, -28.0, 42.0),
+        ('camp', '生活区与食堂', '生活区', (-463, 49, 6), 445.0, -57.0, 41.0),
+        ('look', '左涤江天文台', '天文台', (29, 898, 74), 169.0, -22.0, 29.0),
+        ('lotus', '香雪海与亭廊', '香雪海', (-641, 578, 1), 132.0, -28.0, 43.0),
+        ('xing', '星云楼与美术馆', None, (239, 66, 10), 197.0, -29.0, 27.0),
+        ('jw', '敬文学生活动中心', None, (-216, -33, 18), 236.0, 25.0, 32.0),
+        ('museum', '沈小平楼', None, (-179, 70, 8), 127.0, 19.0, 34.0),
+        ('chunpu', '淳朴亭', None, (-414.69, 515.6, 13.12), 48.0, -19.0, 38.0),
+        ('parcel', '菜根潭旁楼宇', None, (-314, 45, 3), 132.0, 12.0, 30.0),
+        ('weather', '大气观测平台', None, (-224, 499, 36), 115.0, -19.0, 26.0),
+        ('lg', '北部教学与院系', None, (15, 533, 19), 508.0, -34.0, 45.0),
+        ('entry', '仙林大道与地铁', None, (35, -560, 7), 387.0, 29.0, 33.0),
+    ]
+    out = [
+        dict(id=i, name=n, short=s, centre=c, distance=d, azimuth=a, tilt=t)
+        for i, n, s, c, d, a, t in featured
+    ]
+    groups = json.loads((assembly / 'buildings/groups.json').read_text())['groups']
+    levels = json.loads((assembly / 'landscape/grid/pads.json').read_text())['levels']
+    for group in groups:
+        base = {levels[i] for i in group['level_ids'] if i in levels}
+        if not base:
+            continue
+        key = group['key']
+        wide = key in (
+            'environment',
+            'chemistry',
+            'life',
+            'engineering',
+            'conference',
+            'track2',
+            'sports2',
+            'experiment',
+            'res26_27',
+            'pool',
+            'dorm28',
+        )
+        north = key.startswith('res') or key == 'dorm28'
+        target = [*map(float, group['anchor']), min(base) + (14 if north else 8)]
+        out.append(
+            dict(
+                id='g-' + key,
+                name=group['name'],
+                centre=target,
+                distance=309.0 if wide else (196.0 if north else 159.0),
+                azimuth=33.0,
+                tilt=36.0,
+            )
+        )
+    return out
+
+
+def compile_page(args):
+    model = args.glb.read_bytes()
+    card = json.loads(args.glb.with_suffix('.json').read_text())
+    if hashlib.sha256(model).hexdigest() != card['sha256']:
+        raise ValueError('Mismatched scene')
+    template = Path(__file__).with_name('screen.html').read_text()
+    pack = dict(
+        stations=locations(args.assembly),
+        bounds=[dict(n=a['n'], group=a['group'], bounds=a['bounds']) for a in card['placements']],
+        bytes=len(model),
+        sha256=card['sha256'],
+        frame=card['frame'],
+        tri=card['total']['faces'],
+    )
+    encoded = json.dumps(pack, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace(
+        '<', '\\u003c'
+    )
+    if not all(template.count(m) == 1 for m in ('/*SCENE*/null', '<!--NOTICE-->', '<!--EMBED-->')):
+        raise ValueError('Template markers')
+    prefix, suffix = template.split('<!--EMBED-->')
+    prefix = prefix.replace('<!--NOTICE-->', html.escape(args.notice.read_text()))
+    suffix = suffix.replace('/*SCENE*/null', encoded)
+    if '<!--NOTICE-->' in suffix or '/*SCENE*/null' in prefix:
+        raise ValueError('Template order changed')
+    if args.locations:
+        with args.locations.open('x', encoding='utf8') as file:
+            json.dump(pack['stations'], file, ensure_ascii=False, allow_nan=False, indent=2)
+    archive = gzip.compress(model, compresslevel=4, mtime=0)
+    with args.dest.open('xb') as f:
+        f.write(prefix.encode())
+        f.write(base64.b64encode(archive))
+        f.write(suffix.encode())
+    print(args.dest, args.dest.stat().st_size, len(archive), len(pack['stations']))
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('glb', type=Path)
+    p.add_argument('assembly', type=Path)
+    p.add_argument('notice', type=Path)
+    p.add_argument('dest', type=Path)
+    p.add_argument('--locations', type=Path, help='Write the same locations for optional atlas links')
+    compile_page(p.parse_args())
