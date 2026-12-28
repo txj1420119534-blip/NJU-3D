@@ -19,7 +19,7 @@ from kit import CUBE, uv0
 # identity of the original object even where the observed lettering differs.
 SIGNS = {
     'humanities.blend': {
-        'archive': ('xl_archive_sign', '南京大学档案馆', '南京大學档案馆'),
+        'archive': ('xl_archive_sign', '南京大学档案馆', '南京大学档案馆'),
         'eaves': ('xl_archive_sign.001', '淮安楼', '淮安楼'),
     },
     'landmarks.blend': {

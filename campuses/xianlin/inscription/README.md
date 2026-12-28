@@ -48,7 +48,7 @@ d=$(mktemp -d "$p/inscription/check-XXXXXX")
 
 ## 追加三处题字
 
-[档案馆原图](https://dawww.nju.edu.cn/images/default/26ad370b5eaf47bda12553c5deb5d7b.jpg)中，近门处为「南京大學档案馆」，檐上另有「淮安楼」。两排分属两个平面，各自按四点整饰。思善堂从[校方全景](https://vr.nju.edu.cn/) xl-3-05 核准。竖排第一个字跨越前面和顶面接缝，按像素中心向两个立方面投射后再消除透视。邻近的「思源楼」细节不足，维持转写。
+[档案馆原图](https://dawww.nju.edu.cn/images/default/26ad370b5eaf47bda12553c5deb5d7b.jpg)中，近门处为「南京大学档案馆」，檐上另有「淮安楼」。近门处「学」上部的三笔与南门题名石不同，同一校名在不同载体上分别取样。两排分属两个平面，各自按四点整饰。思善堂从[校方全景](https://vr.nju.edu.cn/) xl-3-05 核准。竖排第一个字跨越前面和顶面接缝，按像素中心向两个立方面投射后再消除透视。邻近的「思源楼」细节不足，维持转写。
 
 从带时间线的[便携工程](../BUILD.md#带时间线的便携工程)分出新副本。下例假设旧版放在 `$p/source/Xianlin-01`。有本地输入包时可从其中取 `mounted.json`，省去照片处理。全景瓦片文件名、三张照片的摘要及按像素的校正步骤见 [letterpress.py](letterpress.py)。`--brush` 是可选的手工校订，按原图修补被高光切断的笔画，分开檐边的粘连。原始照片与修改标记都留本地。跳过校订得到的轮廓不同。
 
@@ -81,3 +81,20 @@ new="$a/mounted/Xianlin-01"
 ## 资料与发布边界
 
 [南大仙林体育馆](https://commons.wikimedia.org/wiki/File:南大仙林体育馆.jpg)由 KrUDSO4 拍摄，原图及其裁切、透视校正和照片衍生部分按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 处理。请随私有副本附上 `ready/credits.txt`。校方全景仅限有权使用的内部核对。照片许可不自动授予题字、标志或其他独立作品的使用权。原图、衍生字形、掩膜、轮廓、场景及对照图限私有工作区，未经许可不入公共 Git 或公开发行。正常环境验收不依赖这些资料。
+
+## 导出九组题名
+
+[楼牌工具](metal/relief.py)读两个已挂字并完成门廊修订的库以及同批次的地坪表。输入须依次完成六组初始轮廓、三处新增题名、[淮安楼和思善堂](../humanities/records/README.md)的整校装配。导出目录不能已存在。单独使用三个脚本时，先设 `PORTABLE` 为工程文件夹、`PADS` 为同一版 `landscape/grid/pads.json`、`job` 为本次试验目录。
+
+```bash
+set -eu
+tools=campuses/xianlin/inscription/metal
+.venv-bpy/bin/python -I "$tools/relief.py" "$PORTABLE/Libraries" "$PADS" "$job/reliefs"
+.venv-bpy/bin/python -I "$tools/imported.py" "$job/reliefs" --campus "$PORTABLE/Xianlin.blend"
+.venv/bin/python -I "$tools/gallery.py" "$job/reliefs" "$job/Letters.html"
+```
+
+- `Reliefs.glb` 以杜厦工程所在的整校局部坐标系定位，Blender 的 (x, y, z) 对应 glTF 的 (x, z, −y)。每座建筑的地坪补偿只加一次。每个题名同时输出一个居中的独立 GLB。原点在字面中心正后 18 mm，右、上、外分别为 +X、+Y、+Z，单位为米。思善堂保持三个网格同一父节点。淮安楼背架计入总包围盒，字面尺寸只量最前端。
+- `imported.py` 在空场景逐件导入，检查摘要、父子关系、每个三角角点的位置、法线、主 UV、基色、金属度、粗糙度。指定 `--campus` 时另从主文件读取集合挂位，逐角点与场景内的真实变换交叉核对。保留输入库的主着色器参数，程序化外观和照明不随模型输出。输入字面需要统一的 36 mm 推定深度。校准面宽和高度不等于现场实测值。验证限于格式和 Blender。
+- 如需完整校样页，在最后一条命令后加 `--scores "$six_masks" "$three_masks" --cycles "$six_renders" "$three_renders"`，四个参数依次对应两次 `review.py` 输出、`plates.py` 与 `door.py` 输出。轮廓都在同高配准下比较。上墙成对图保留早期挂点以分离观察笔形，三维文件采用后续按门廊、转角校准的尺寸。支持旋转、切换掠射光方向、查看前后版本和下载。无 WebGL 2 时显示从正面三角形提取的有孔轮廓。全册与 `Stone.html` 同目录放置，后者用于南门石刻。
+- 页面、GLB 和 JSON 含题字轮廓及定位信息，需和整校声明一起保管。GLB 的版权字段保留体育馆照片出处和改编许可。不要在公开仓库、公共展览或品牌素材中使用未获授权的内容。

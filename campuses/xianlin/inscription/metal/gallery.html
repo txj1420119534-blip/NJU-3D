@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>字在仙林 · 建筑题名校样</title>
+<style>
+:root{--page:#f6f4ec;--ink:#182d2a;--soft:#536561;--rule:#d2d7cc;--gold:#986331;--ocean:#173c38;--serif:"Songti SC","Noto Serif CJK SC","SimSun",serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--page);font:15px/1.65 system-ui,"Noto Sans CJK SC",sans-serif}button,a{color:inherit;font:inherit;cursor:pointer}button{background:none;border:0;padding:0}a{text-underline-offset:.3em}body>header,main,footer{width:min(1510px,92vw);margin:auto}
+h1,h2{font-family:var(--serif);margin:0}h1{font-size:26px;letter-spacing:.14em;line-height:1.25}h2{font-weight:500;font-size:clamp(24px,2.55vw,43px);letter-spacing:.07em;line-height:1.33}
+header,.spread,nav button,aside,.strip{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:23px 0;border-bottom:1px solid var(--ink)}header div{display:flex;align-items:center;gap:20px}header a{font-size:14px}small,.small,.num{font:12px/1.6 ui-monospace,monospace;letter-spacing:.09em}small{color:var(--soft)}.pen{height:33px;width:33px;fill:none;stroke:currentColor;stroke-width:1.3}
+main{display:grid;grid-template-columns:240px 1fr;gap:3vw;margin-top:32px}article,nav{min-width:0}nav small{display:block;margin-bottom:14px}nav button{width:100%;padding:14px 5px;border-top:1px solid var(--rule);justify-content:start;text-align:left;gap:12px;font-size:15px}nav button:last-child{border-bottom:1px solid var(--rule)}nav button:hover{color:var(--gold)}nav button[aria-current=true]{color:var(--page);background:var(--ocean);padding-left:12px}.num{opacity:.75}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #bd8c41;outline-offset:2px}
+.tags{display:flex;gap:18px;flex-wrap:wrap}.tags button{color:var(--soft);font-size:14px;white-space:nowrap;border-bottom:2px solid transparent;padding:7px 1px}.tags button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.caption{color:var(--soft);margin:10px 0 0;max-width:67em;font-size:14px}.over{margin:0 0 6px;color:var(--gold)}.spread{margin-bottom:18px;flex-wrap:wrap;gap:8px}#stage,#pair,#compare{position:relative;background:#17272b;color:#e8ddc5;overflow:hidden}
+#stage{background:radial-gradient(ellipse at 29% 31%,#334947 0%,#142828 71%,#0c1e20 112%);height:clamp(345px,46vh,650px);isolation:isolate;contain:layout paint}
+#stage::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(90deg,#fbebc70a 1px,transparent 1px),linear-gradient(#fbebc70a 1px,transparent 1px);background-size:32px 32px;background-position:50% 50%}
+#stage .ruler{position:absolute;top:17px;left:21px;pointer-events:none;color:#e2ddc9}.corners{position:absolute;inset:19% 5%;pointer-events:none;display:grid;grid-template-columns:1fr 1fr;align-content:space-between}.corners i{height:9px;width:9px;border-color:#f2eddb73;border-style:solid;border-width:1px 0 0 1px}.corners i:nth-child(2n){justify-self:end;transform:rotate(90deg)}.corners i:nth-child(3){transform:rotate(-90deg)}.corners i:last-child{transform:rotate(180deg)}
+#glass,#fallback{position:absolute;top:0;left:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#glass:active{cursor:grabbing}#fallback{pointer-events:none;filter:drop-shadow(2px 4px 3px #0007)}#glass{filter:drop-shadow(2px 4px 2.8px #07171391)}
+#topActions,#bottom{position:absolute;display:flex;align-items:center;gap:10px}#topActions{top:12px;right:14px}#bottom{bottom:12px;left:20px;right:20px;justify-content:space-between;font-size:12px;color:#d5dbce}#stage button{height:34px;min-width:34px;background:#102324b8;border:1px solid #e3e3ca5e;padding:0 9px;font-size:13px}#stage button:hover{border-color:#e6dabe}#degree{display:inline-block;min-width:6em;text-align:right}
+input{accent-color:#caa971;cursor:pointer}.scrub{display:flex;align-items:center;gap:7px}#light{width:clamp(67px,10vw,150px)}
+#compare{padding:26px 5%;background:#1d2530}.photo{display:grid;grid-template-columns:42px 1fr;gap:16px;margin:auto;max-width:100%}.photo img{width:100%;height:auto;display:block}.photo div{display:grid;grid-template-rows:repeat(3,1fr);align-items:center;font-size:12px}.three .photo{grid-template-columns:34px 1fr;max-width:203px}.three{display:flex;gap:3%}.three .photo span{writing-mode:vertical-rl}
+#pair{width:min(100%,var(--max));margin:auto;aspect-ratio:var(--ratio);--pos:50%}#pair img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}#prev{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}#split{position:absolute;cursor:ew-resize;inset:0;width:100%;height:100%;margin:0;opacity:.001;touch-action:pan-y}#pair:focus-within{outline:3px solid #bd8c41}#divider{position:absolute;left:var(--pos);height:100%;top:0;width:2px;background:white;pointer-events:none}#divider::after{content:"↔";position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);text-align:center;width:36px;line-height:36px;color:#142828;background:#fff;border-radius:50%}
+#pair span{position:absolute;top:13px;left:12px;padding:3px 12px;background:#102524ce;font-size:13px;color:white}#pair span+span{left:auto;right:12px}
+aside{border-top:1px solid var(--rule);margin-top:23px;align-items:start;flex-wrap:wrap;padding-top:15px}aside b{display:block;font:normal 19px/1.9 ui-monospace,monospace;letter-spacing:0}aside small{letter-spacing:0}#pull{background:var(--ocean);color:white;padding:12px 17px;font-size:14px;align-self:center}#pull:hover{background:#335c56}.strip{padding:17px 0;margin-top:16px;flex-wrap:wrap;border-top:1px solid var(--rule);font-size:13px;color:var(--soft)}.strip button{text-decoration:underline;text-underline-offset:.32em;color:var(--ink)}footer{padding:15px 0 33px;color:var(--soft);font-size:13px}details p{overflow-wrap:anywhere;max-width:80em;white-space:pre-line}summary{cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:1060px){main{grid-template-columns:1fr;gap:20px;margin-top:17px}nav>small{display:none}#shelf{display:flex;overflow:auto;gap:4px;padding:3px;scrollbar-width:thin}nav button{white-space:nowrap;width:auto;flex-shrink:0;border:0!important;padding:9px 12px}.tags{gap:13px}.spread{margin-bottom:12px}}
+@media(max-width:680px){body>header,main,footer{width:93vw}header{padding:16px 0;gap:6px}header small{display:none}header div{gap:8px}h1{font-size:21px}header a{font-size:12px}.pen{width:27px;height:27px}main{gap:13px;margin-top:7px}nav button{font-size:14px;gap:6px}h2{font-size:24px}#stage{height:clamp(302px,43vh,490px)}#topActions{gap:5px;right:9px;top:9px}#stage button{height:32px;min-width:32px;padding:0 7px}#stage .ruler{top:16px;left:10px;font-size:10px}#degree{min-width:0}#help{display:none}#bottom{left:10px;right:10px}.caption{font-size:13px}.photo{grid-template-columns:28px 1fr;gap:6px}.photo div{font-size:11px}#compare{padding:12px 3%}.three .photo{grid-template-columns:16px 1fr;gap:3px}.strip{gap:9px}#pull{margin-top:0}aside{gap:12px;margin-top:14px}aside b{font-size:16px}#pair span{font-size:11px;top:4px;padding:2px 8px}}
+</style>
+<header>
+<div><svg viewBox="0 0 36 36" class="pen" aria-hidden="true"><path d="M3 3H33V33H3Z M3 18H33M18 3V33M3 3L33 33M3 33L33 3" opacity=".46"/><path d="M12 5L13 10L9 14L11 16L16 11L20 12L25 8L29 10L19 19L21 26L17 30L15 20L10 25L7 22L12 18" stroke-width="1.9"/></svg>
+<h1>字在仙林</h1><small>南京大学　/　建筑题名校样</small></div>
+<a href="Stone.html">看南门「南京大學」↗</a>
+</header>
+<main>
+<nav aria-label="选择题名"><small id="number"></small><div id="shelf"></div></nav>
+<article>
+<div class="small over" id="over"></div>
+<div class="spread"><h2 id="title"></h2>
+<div class="tags"><button data-mode="stage">立体字样</button><button data-mode="compare">实景校形</button><button data-mode="pair">上墙对照</button></div></div>
+<div id="stage">
+<div class="corners"><i></i><i></i><i></i><i></i></div>
+<svg id="fallback" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="字面轮廓" hidden><path fill="#e1cf9d" fill-rule="nonzero" id="stroke"/></svg>
+<canvas id="glass" tabindex="0" aria-label="题字三维模型。用方向键旋转，正负键放缩，零键复位。"></canvas>
+<div class="ruler small" id="ruler"></div>
+<div id="topActions"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="flat">正视</button><button id="reset">复位</button></div>
+<div id="bottom"><label class="scrub" id="illuminate">掠光<input type="range" min="-150" max="150" id="light" aria-label="掠光角度"></label><span id="help">拖动旋转 · 按住 Shift 平移 · 双击复位</span><span id="degree" class="small"></span></div>
+</div>
+<div id="compare" hidden></div>
+<div id="pair" hidden>
+<img id="curr" alt="重绘后"><img id="prev" alt="原字库转写"><span>字库转写</span><span>实景拟合</span>
+<div id="divider"></div><input id="split" aria-label="拖动比较重绘前后" type="range" min="0" max="100" value="50" step=".1">
+</div>
+<p id="caption" class="caption"></p>
+<aside><div><small>字面宽 × 高　/　米</small><b id="size"></b></div>
+<div><small>三角面</small><b id="tris"></b></div>
+<div id="metric"><small>轮廓交并比</small><b id="ratio"></b></div>
+<button id="pull">下载这一组 GLB ↓</button></aside>
+<div class="strip"><span id="coord"></span><button id="all">下载整校挂位 GLB ↓</button></div>
+</article>
+</main>
+<footer><details id="more"><summary>标定方法、坐标和资料授权</summary>
+<p>三维网格直接来自整校建筑库。字面以实景轮廓为依据，厚度统一按 36 毫米推定。淮安楼保留了顶板上的支架。照片中的亮部溢出和笔画粘连仍会影响字形。字面的轮廓交并比是同一组校正照片中掩膜与模型投影的重合程度。三字竖排按三个单字的比值取算术平均。</p>
+<p>单组 GLB 以字面中心向后 18 毫米为原点，右、上、外分别为 +X、+Y、+Z。整校 GLB 按仙林局部坐标放置，右手系，+Y 朝上，+Z 指向网格南。页面挂点为 Blender 米制 XYZ，Z 为相对高度。浏览灯光用于观察几何，导出文件仅保留基色、金属度、粗糙度、法线和 UV0。</p>
+<p>资料只用于获准的私人研究。参考校方全景、档案馆照片和 KrUDSO4 的体育馆照片。照片的授权范围不涵盖独立书法和标识。请勿把校样用作字库或对外发行的品牌素材。</p>
+<p id="credit"></p></details></footer>
+<script>
+'use strict';
+const packet=/*packet*/null;
+const $=s=>document.getElementById(s), rows=packet.plates, buttons=Array.from(document.querySelectorAll('[data-mode]'));
+const where={archive:'淮安楼  /  门廊内侧',eaves:'淮安楼  /  檐上',hall:'公共教学一区  /  东北角',society:'人文北区  /  社会学院',south:'教学区  /  左涤江楼',gym:'西区  /  比赛馆',pan:'潘忠来楼  /  学院名',zhu:'朱共山楼  /  学院名',kunshan:'昆山楼  /  学院名'};
+const clip=(v,a,b)=>Math.max(a,Math.min(v,b));
+const num=i=>String(i).padStart(2,'0');
+const bytes=name=>Uint8Array.from(atob(packet.files[name]),ch=>ch.charCodeAt(0));
+const pull=name=>{
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([bytes(name)],{type:'model/gltf-binary'}));
+ a.href=url; a.download=name+'.glb';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+const canvas=$('glass');
+let gl,program,meshes=[],active,mode='stage',yaw=0,pitch=0,zoom=1,tx=0,ty=0,pointer=null,raf=0;
+const vs=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 P;
+layout(location=1) in vec3 N;
+out vec3 v,n,w;
+uniform vec2 angle,scale,delta;
+uniform float range;
+void main(){
+  vec2 a=cos(angle), b=sin(angle);
+  mat3 R=mat3(a.x,0.,-b.x,0.,1.,0.,b.x,0.,a.x);
+  R=mat3(1.,0.,0.,0.,a.y,b.y,0.,-b.y,a.y)*R;
+  w=P;v=R*P;n=R*N;
+  gl_Position=vec4(v.xy*scale+delta,-v.z/range,1.);
+}`;
+const fs=`#version 300 es
+precision highp float;
+in vec3 v,n,w;
+out vec4 frag;
+uniform vec4 paint;
+uniform vec3 lamp;
+uniform float rough,span;
+float bar(float x,float d){return exp(-x*x/d);}
+float satin(vec2 p) {vec3 k=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); k+=dot(k,k.yzx+33.33); return fract((k.x+k.y)*k.z);}
+void main(){
+ vec3 N=normalize(n);
+ vec3 V=normalize(vec3(-v.xy/span,1.26));
+ vec3 R=reflect(-V,N);
+ float h=dot(R,lamp);
+ float cut=dot(R,normalize(vec3(.32,.61,.46)));
+ float key=max(0.,dot(N,lamp)),facing=max(dot(V,N),.0);
+ vec3 cold=vec3(.60,.82,.98),gold=vec3(1.,.871,.63);
+ vec3 c=paint.rgb;
+ float a=.009+rough*rough*.61;
+ float brush=satin(floor(w.xy*vec2(56.,765.)))-.5;
+ float grit=satin(floor((w.xy+w.z)*685.))-.5;
+ vec3 shine=vec3(.24)+gold*(.27+.62*bar(R.y-.28,a)) + cold*(.32+.77*bar(R.y+.41,.09));
+ shine+=gold*2.71*bar(h-1.,a*.38);
+ shine+=cold*.65*bar(cut-.39,.002+a*.09);
+ shine*=1.+brush*.065+grit*.055;
+ vec3 f=mix(vec3(.045),c,paint.a);
+ vec3 spec=f+(vec3(1.)-f)*pow(1.-facing,5.);
+ vec3 diffuse=c*(1.-paint.a)*(.54+key*.75+.16*N.y+.07*grit);
+ vec3 rgb=diffuse+shine*spec*(.67+key*.81);
+ rgb*=.78+.22*smoothstep(-.015,.018,w.z);
+ rgb=rgb/(.864+rgb*.29);
+ frag=vec4(pow(max(vec3(0.),rgb),vec3(1./2.2)),1.);
+}`;
+function shader(type,src){
+ const h=gl.createShader(type);gl.shaderSource(h,src);gl.compileShader(h);
+ if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));return h;
+}
+function start(){
+ gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true});
+ if(!gl)return;
+ program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+ gl.clearColor(0,0,0,0);
+}
+const loc=name=>gl.getUniformLocation(program,name);
+function prepare(){
+ $('stroke').setAttribute('d',active.path);
+ $('fallback').toggleAttribute('hidden',Boolean(gl));
+ $('illuminate').hidden=!gl; $('flat').hidden=!gl;
+ if(!gl)return;
+ for(const ob of meshes){gl.deleteVertexArray(ob.vao);for(const b of ob.buffers)gl.deleteBuffer(b);}
+ meshes=[];
+ const u=bytes(active.id),size=new DataView(u.buffer).getUint32(12,true);
+ const doc=JSON.parse(new TextDecoder().decode(u.subarray(20,20+size)));
+ for(const mesh of doc.meshes){
+  const prim=mesh.primitives[0],mat=doc.materials[prim.material].pbrMetallicRoughness;
+  const vao=gl.createVertexArray(),buffers=[]; gl.bindVertexArray(vao);
+  const attributes=prim.attributes;
+  for(const [idx,name] of ['POSITION','NORMAL'].entries()){
+   const a=doc.accessors[attributes[name]],view=doc.bufferViews[a.bufferView];
+   const buffer=gl.createBuffer();buffers.push(buffer);
+   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+   gl.bufferData(gl.ARRAY_BUFFER,u.subarray(28+size+view.byteOffset,28+size+view.byteOffset+view.byteLength),gl.STATIC_DRAW);
+   gl.vertexAttribPointer(idx,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(idx);
+  }
+  meshes.push({vao,buffers,count:doc.accessors[attributes.POSITION].count,mat});
+ }
+ gl.bindVertexArray(null);
+}
+function paint(){
+ raf=0;
+ if(mode!=='stage'||!active||!canvas.clientWidth)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ const r=Math.min(devicePixelRatio||1,2,3400/w,2600/h);
+ const cx=Math.round(w*r),cy=Math.round(h*r);
+ if(canvas.width!==cx||canvas.height!==cy){canvas.width=cx;canvas.height=cy;}
+ const [W,H,D]=active.extent_m, span=Math.max(W,H);
+ const pixels=Math.min(.851*w/W,.643*h/H)*zoom;
+ const xoff=2*tx/w,yoff=-2*ty/h;
+ if(!gl){
+  $('fallback').setAttribute('viewBox',[(-w/2-tx)/pixels,(-h/2-ty)/pixels,w/pixels,h/pixels].join(' '));
+  $('degree').textContent='正投影　'+zoom.toFixed(1)+'×';
+  $('help').textContent='二维轮廓 · 拖动平移';
+  return;
+ }
+ gl.viewport(0,0,cx,cy);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.uniform2f(loc('angle'),yaw,pitch);gl.uniform2f(loc('scale'),2*pixels/w,2*pixels/h);
+ gl.uniform2f(loc('delta'),xoff,yoff);gl.uniform1f(loc('range'),Math.hypot(W,H,D));
+ gl.uniform1f(loc('span'),span);
+ const a=Number($('light').value)*Math.PI/180;
+ gl.uniform3f(loc('lamp'),.92*Math.sin(a),.391918,.92*Math.cos(a));
+ for(const {vao,count,mat} of meshes){
+  gl.bindVertexArray(vao);
+  gl.uniform4f(loc('paint'),...mat.baseColorFactor.slice(0,3),mat.metallicFactor);
+  gl.uniform1f(loc('rough'),mat.roughnessFactor);
+  gl.drawArrays(gl.TRIANGLES,0,count);
+ }
+ $('degree').textContent=Math.round(yaw*180/Math.PI)+'°  '+Math.round(pitch*180/Math.PI)+'°   '+zoom.toFixed(1)+'×';
+}
+function update(){if(!raf)raf=requestAnimationFrame(paint);}
+function reset(face=false){
+ yaw=face?0:-.205; pitch=face?0:.155; zoom=1; tx=ty=0;
+ $('light').value=-11;update();
+}
+function magnify(factor,px=0,py=0){
+ const prev=zoom;
+ zoom=clip(zoom*factor,1,16);
+ tx=zoom===1?0:px+(tx-px)*zoom/prev;
+ ty=zoom===1?0:py+(ty-py)*zoom/prev;
+ update();
+}
+function view(next){
+ mode=next;
+ for(const b of buttons){const m=b.dataset.mode;$(m).hidden=m!==mode;b.setAttribute('aria-pressed',String(m===mode));}
+ if(mode==='stage'){
+  const side=active.id==='eaves'?' 檐上的三处支架可转至背面查看。':active.id==='hall'?' 三个独立网格共享竖向挂点。':'';
+  $('caption').textContent=(gl?'从整校库读取的实际字面和侧壁。拖动改变视角，放大后按住 Shift 拖动查看细节。':'此设备以顶面轮廓显示字样。仍可下载立体模型。')+(gl?side:'');
+  update();
+ }else if(mode==='compare'){
+  $('caption').textContent='每列从上至下为校正实景、原字库转写、重绘模型正面。以相同字高对齐。轮廓交并比只衡量对所用照片掩膜的贴合度。';
+ }else{
+  $('caption').textContent='左右拖动查看同机位 Cycles 渲染。保留校字时的挂点，隔离笔形和字距的变化。'+(['eaves','archive','hall'].includes(active.id)?'下载的模型采用门廊与转角进一步校准后的尺寸。':'');
+ }
+}
+function choose(index){
+ active=rows[index];
+ const {id,title,control,pair}=active;
+ $('title').textContent=title;
+ $('over').textContent=num(index+1)+'　/　'+where[id];
+ $('ruler').textContent='XL · '+num(index+1)+'　36 mm';
+ $('size').textContent=active.cap_m.map(v=>v.toFixed(3)).join(' × ');
+ $('tris').textContent=active.triangles.toLocaleString('en-US');
+ $('coord').textContent='整校挂点　'+active.mounting_m.map(v=>v.toFixed(3)).join(' ,　')+' m';
+ for(const [k,b] of Array.from($('shelf').children).entries()){
+  b.setAttribute('aria-current',String(k===index));
+  if(k===index&&$('shelf').scrollWidth>$('shelf').clientWidth)$('shelf').scrollLeft=b.offsetLeft-$('shelf').offsetLeft-14;
+ }
+ buttons[1].hidden=!control;buttons[2].hidden=!pair;
+ $('metric').hidden=!control;
+ if(control){
+  const sums=['original_iou','reopened_iou'].map(name=>control.reduce((s,r)=>s+r[name],0)/control.length);
+  $('ratio').textContent=sums.map(v=>(100*v).toFixed(1)+'%').join(' → ');
+  $('compare').replaceChildren();
+  $('compare').classList.toggle('three',control.length>1);
+  for(const [j,c] of control.entries()){
+   const el=document.createElement('div');el.className='photo';
+   el.innerHTML='<div><span>实景</span><span>旧稿</span><span>现稿</span></div>';
+   const img=document.createElement('img'); img.alt=(control.length>1?title[j]:title)+'同高校样';img.src=c.photo;el.append(img);$('compare').append(el);
+  }
+ }
+ if(pair){
+  const box=$('pair');
+  $('split').value=50;box.style.setProperty('--pos','50%');
+  $('curr').onload=()=>{
+    const ratio=$('curr').naturalWidth/$('curr').naturalHeight;
+    box.style.setProperty('--ratio',ratio);box.style.setProperty('--max',64*ratio+'vh');
+  };
+  $('prev').src=pair[0];$('curr').src=pair[1];
+ }
+ prepare(); reset();view(mode);
+}
+$('split').oninput=e=>$('pair').style.setProperty('--pos',e.target.value+'%');
+$('light').oninput=update;
+$('all').onclick=()=>pull('Reliefs'); $('pull').onclick=()=>pull(active.id);
+$('minus').onclick=()=>magnify(2/3);$('plus').onclick=()=>magnify(1.5);
+$('flat').onclick=()=>reset(true); $('reset').onclick=()=>reset();
+canvas.ondblclick=()=>reset();
+canvas.onpointerdown=e=>{
+ if(!e.isPrimary)return;
+ canvas.setPointerCapture(e.pointerId);
+ pointer=[e.clientX,e.clientY,e.shiftKey||!gl||(e.pointerType==='touch'&&zoom>1)];
+};
+canvas.onpointermove=e=>{
+ if(!pointer||!e.isPrimary)return;
+ const [x,y,pan]=pointer;
+ if(pan){tx+=e.clientX-x;ty+=e.clientY-y;}
+ else{yaw+=.008*(e.clientX-x);pitch=clip(pitch+.008*(e.clientY-y),-1.55,1.55);}
+ pointer=[e.clientX,e.clientY,pan]; update();
+};
+canvas.onpointercancel=canvas.onlostpointercapture=()=>{pointer=null;};
+canvas.onwheel=e=>{
+ if(document.activeElement!==canvas||e.ctrlKey)return;
+ e.preventDefault();magnify(Math.exp(clip(-e.deltaY*.0019,-.4,.4)),e.offsetX-canvas.clientWidth/2,e.offsetY-canvas.clientHeight/2);
+};
+canvas.onkeydown=e=>{
+ const commands={ArrowRight:()=>yaw+=.1,ArrowLeft:()=>yaw-=.1,ArrowUp:()=>pitch-=.1,ArrowDown:()=>pitch+=.1,
+ '0':()=>reset(),'+':()=>magnify(1.5),'=':()=>magnify(1.5),'-':()=>magnify(2/3)};
+ if(commands[e.key]){e.preventDefault();commands[e.key]();update();}
+};
+canvas.addEventListener('webglcontextlost',evt=>{evt.preventDefault();gl=null;meshes=[];prepare();view(mode);});
+canvas.addEventListener('webglcontextrestored',()=>{start();prepare();view(mode);});
+new ResizeObserver(update).observe($('stage'));
+for(const b of buttons)b.onclick=()=>view(b.dataset.mode);
+$('number').textContent=num(rows.length)+' 组　/　'+rows.reduce((n,a)=>n+[...a.title].length,0)+' 字';
+$('credit').textContent=packet.credit+'\n\n'+packet.terrain;
+for(const [i,row] of rows.entries()){
+ const b=document.createElement('button'), span=document.createElement('span');
+ span.textContent=num(i+1);span.className='num';b.append(span,document.createTextNode(row.title));
+ b.onclick=()=>{if(location.hash.slice(1)!==row.id)location.hash=row.id;else choose(i);};
+ $('shelf').append(b);
+}
+function resolve(){choose(Math.max(0,rows.findIndex(t=>t.id===location.hash.slice(1))));}
+window.onhashchange=resolve;
+start();resolve();
+</script>
+</html>

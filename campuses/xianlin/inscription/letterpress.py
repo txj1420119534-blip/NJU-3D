@@ -209,7 +209,7 @@ def main():
                 raise OSError('Cannot save proof')
         print(key, label, len(shape['faces']), round(shape['width'] / shape['height'], 3))
 
-    write('room', 'archive', '南京大學档案馆', 0, 454)
+    write('room', 'archive', '南京大学档案馆', 0, 454)
     write('top', 'eaves', '淮安楼', 0, 330)
     for key, text, y0, y1 in [
         ('thought', '思', 0, 315),
