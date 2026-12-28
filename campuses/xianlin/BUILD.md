@@ -167,8 +167,9 @@ mini="$x/film/miniature"
 glb="$work/Campus.glb"
 "$p" -I "$mini/glb.py" "$movie" "$glb" --frame 580
 "$b" -I "$mini/readback.py" "$glb" "$work/readback.json"
+"$p" -I "$mini/trails.py" "$glb" "$out" "$work/walk.gz"
 "$p" -I "$mini/webpack.py" "$glb" "$out" "$dest/NOTICE.txt" "$dest/Campus.html" \
-  --locations "$dest/Locations.json"
+  --locations "$dest/Locations.json" --field "$work/walk.gz"
 ```
 
 - [几何选取](film/miniature/form.py)保留校区定位和建筑层次，去除大量微小附件和室内陈设。以原树种的边界、局部原点和变换生成简化树冠，疏化远山树木。南门、西门等题字单独保留笔画、孔洞与侧壁。
@@ -176,6 +177,16 @@ glb="$work/Campus.glb"
 - 同目录的 `Campus.json` 保存尺寸、节点和颜色核对依据。回读检查清空的 Blender 场景中的分组边界、世界变换、实例数、每一面角的位置和颜色。组边界上限为 1.5 mm，包含远山的浮点误差。此处只验证格式和坐标转换。
 - 在支持 WebGL 2 和 DecompressionStream 的浏览器中打开 `Campus.html`。直接双击文件即可，不需要服务。左键旋转、按 Shift 拖动平移，双击投向当前目标高度的平面。截图可打开白模、俯视和相对高程剖切。日期与真太阳时控制光源，季节植被不随之更改。讲解或传递模型时可在页面上导出内嵌的 GLB。
 - 将 `"miniature":"Campus.html","locations":"Locations.json"` 写入图册配置，图册验证每个建筑组能跳转到有效的三维视点。用户可把沙盘单独保存。无 WebGL 2 的设备请使用图册或全景。
+
+### 从沙盘走到地面
+
+[室外视点表](film/miniature/outside.csv)列出 96 个起点。朝向从格网北顺时针计，俯视取正。每站都以当前版本的地面字段重新找落脚点。调整楼宇和树位后需要再看起始画面，防止相机贴墙或正对近树。竖屏从更远处看校名石。
+
+先选地点，点“步行”。拖动或用方向键环视，WASD 或按住屏幕的方向按钮移动。平速 1.42 m/s，按住 Shift 为 3.26 m/s。切到其他地点后仍在室外。视点在地面上方 1.64 m。步行时关闭剖切，退出后可继续分层检查。若仅需俯瞰，省略 `trails.py` 及 `--field`。
+
+[地面计算](film/miniature/trails.py)需 C++17、NumPy、栅格工具和可加载动态库的临时目录。先用一个有斜面、水面、低槛、薄墙和雨篷的小场景检查单位及判交，再从 GLB 实例重新投影地形和指定桥面。全图步长 0.4 m。碰撞检测覆盖整个网格单元，四周另留 0.195 m 余量，竖向检查离地 0.30 至 2.02 m。两相邻单元高差超过 0.262 m 时，两侧均弃用。
+
+只保留与主轴连通的户外地面。对角移动不能直接穿过封闭的墙角。高度按厘米取整，压缩后逐点反算检查。更换 GLB 或总装后必须联动重算。图上一个平面坐标只有一个支承高度，桥下、地下和室内不在步行范围内。小附件、绿篱、临时设施等与精细版存在差别。这个功能用于试镜，不能用于现场导航或判断无障碍通行。
 
 ### 纸面校核
 

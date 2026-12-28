@@ -1,6 +1,8 @@
 """Embed a checked display model in a single offline page. No user-supplied scripts or remote fetches."""
 
 import argparse
+import csv
+import math
 from pathlib import Path
 import base64
 import gzip
@@ -70,6 +72,22 @@ def locations(assembly):
     return out
 
 
+def outdoor(stations):
+    points = {}
+    with Path(__file__).with_name('outside.csv').open(newline='', encoding='utf8') as src:
+        rows = csv.reader(src)
+        if next(rows) != ['id', 'x_m', 'y_m', 'azimuth_deg', 'pitch_down_deg']:
+            raise ValueError('Outdoor coordinates changed')
+        for key, *numbers in rows:
+            x, y, a, b = map(float, numbers)
+            if key in points or not all(math.isfinite(t) for t in (x, y, a, b)) or not -75 <= b <= 78:
+                raise ValueError('Duplicate or invalid approach ' + key)
+            points[key] = [x, y, a, b]
+    if set(points) != {row['id'] for row in stations}:
+        raise ValueError('Every station needs one selected ground view')
+    return points
+
+
 def compile_page(args):
     model = args.glb.read_bytes()
     card = json.loads(args.glb.with_suffix('.json').read_text())
@@ -84,6 +102,18 @@ def compile_page(args):
         frame=card['frame'],
         tri=card['total']['faces'],
     )
+    if args.field:
+        trail = json.loads(args.field.with_suffix('.json').read_text())
+        data = args.field.read_bytes()
+        if trail['glb'] != card['sha256'] or trail['file'] != hashlib.sha256(data).hexdigest():
+            raise ValueError('Walking field does not match this miniature')
+        if trail['encoding'] != 'row-delta-i16-cm':
+            raise ValueError('Unexpected walking grid encoding')
+        if len(gzip.decompress(data)) != 2 * trail['w'] * trail['h']:
+            raise ValueError('Walking field shape')
+        pack['ground'] = {k: trail[k] for k in ('x', 'y', 'pitch', 'w', 'h', 'void')}
+        pack['ground']['starts'] = outdoor(pack['stations'])
+        pack['ground']['samples'] = base64.b64encode(data).decode('ascii')
     encoded = json.dumps(pack, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace(
         '<', '\\u003c'
     )
@@ -112,4 +142,5 @@ if __name__ == '__main__':
     p.add_argument('notice', type=Path)
     p.add_argument('dest', type=Path)
     p.add_argument('--locations', type=Path, help='Write the same locations for optional atlas links')
+    p.add_argument('--field', type=Path, help='Optional camera support grid from trails.py')
     compile_page(p.parse_args())

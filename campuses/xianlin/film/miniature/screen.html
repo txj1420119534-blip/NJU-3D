@@ -97,6 +97,33 @@ progress{appearance:auto;accent-color:#f6bf74;width:200px}
  #messages{bottom:15px;left:75%;max-width:39vw}
 }
 @media(max-width:372px){#hide{display:none}header button{font-size:11px}header strong{font-size:16px}#credit button{display:none}}
+#stride{display:none;position:fixed;z-index:5;bottom:94px;left:22px;padding:6px;gap:3px;grid-template-columns:repeat(3,44px);touch-action:none}
+.onfoot:not(.quiet) #stride{display:grid}
+#stride button{font:600 21px/1 system-ui;padding:8px 4px;min-height:41px;user-select:none;touch-action:none}
+#stride button:first-child{grid-area:1/2}
+#stride button:nth-child(2){grid-area:2/1}
+#stride button:nth-child(3){grid-area:2/2}
+#stride button:last-child{grid-area:2/3}
+#stride .held{background:#163e35;color:#faf8ed}
+.onfoot #places,.onfoot #modelKind,.onfoot #pan,.onfoot #plan,.onfoot #orbit,.onfoot #plus,.onfoot #minus,#foot[hidden]{display:none}
+.onfoot #slice,.onfoot #cut,.onfoot label[for=slice]{display:none}
+@media(min-width:651px) and (max-width:920px) and (min-height:546px){
+ .onfoot #where{bottom:207px}
+}
+.onfoot #messages{pointer-events:none;max-width:min(330px,80vw);bottom:153px}
+@media(max-width:650px),(max-height:545px){
+ #stride{left:10px;bottom:136px;grid-template-columns:repeat(3,39px);gap:2px}
+ #stride button{min-height:39px}
+ .onfoot #messages{bottom:auto;top:138px;max-width:58vw;font-size:12px}
+}
+@media(max-height:545px) and (min-width:575px){
+ #stride{left:auto;right:10px;bottom:31px}
+ .onfoot #messages{top:96px}
+}
+@media(max-height:452px) and (max-width:574px){
+ .onfoot #clock,.onfoot #messages{display:none}
+ #stride{bottom:38px}
+}
 </style>
 </head>
 <body>
@@ -117,11 +144,16 @@ progress{appearance:auto;accent-color:#f6bf74;width:200px}
 </button>
 <div class="slab overlay" id="controller">
 <button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button>
+<button id="foot" aria-pressed="false" title="在此处附近步行" hidden>步行</button>
 <button id="plan" aria-pressed="false">俯视</button>
 <button id="trees" aria-pressed="true">植被</button>
 <button id="clay" aria-pressed="false">白模</button>
 <button id="pan" aria-pressed="false">平移</button>
 <button id="orbit" aria-pressed="false">环绕</button>
+</div>
+<div class="slab overlay" id="stride" role="group" aria-label="按住来移动">
+<button aria-label="前进" data-step="w">↑</button><button aria-label="左移" data-step="a">←</button>
+<button aria-label="后退" data-step="s">↓</button><button aria-label="右移" data-step="d">→</button>
 </div>
 <section id="clock" class="slab overlay">
   <label for="season">每月十五日</label><input type="range" id="season" min="1" max="12" step="1" value="5"><output class="digits" id="month" for="season"></output>
@@ -137,6 +169,7 @@ progress{appearance:auto;accent-color:#f6bf74;width:200px}
 <p>这座数字沙盘用校区工程的三维几何生成，以米为单位。它保留建筑的相对位置、两侧校园入口、道路水面和地形，便于从空中核对空间。灌木和树冠已简化，玻璃以不透明色块表现。近处书架、室内设施、小构件与电动车等有取舍。场地分层在屏幕上作深度偏移，避免跑道穿过草坪。缩小时省略部分小面。导出的 GLB 保留沙盘的原始尺寸与高程，完整细节请看 Blender 工程和球形全景。</p>
 <p>左键或单指拖动旋转，两指可缩放和平移。右键、按 Shift 或开启平移也能移动。双击将目标移至当前中心高度所在的水平面。按方向键旋转，WASD 平移，加减号缩放，Home 复位，H 隐藏或显示工具。</p>
 <p>以北纬 32.116°、格网北和真北相差约 1.04° 推算每月 15 日的太阳位置。滑块显示当地真太阳时，与钟表时间有差别。月份只改变日照，未切换季节植被。阴影与材质为实时显示效果。截面按全校统一高程裁切，切口不封闭。杜厦入口附近为 0 米，北部山地的地坪会更高。建筑高度、岸线、植被与日影仍待现场核验。</p>
+<p id="footNote" hidden>选一个地点，再按「步行」到附近的室外视点。WASD 或按住屏幕方向键走动，方向键转头，拖动环视，Shift 快行，Esc 回到沙盘。默认步速 1.42 米/秒，视高 1.64 米。可在步行时切换地点。地形、路面与桥来自静态沙盘，避障使用 0.4 米格网。部分窄巷、楼梯、桥头及多层通道可能断开。请勿据此在现实中通行。室内请看全景和影片。</p>
 <p id="figures"></p>
 <details id="source"><summary>资料与许可</summary><pre><!--NOTICE--></pre></details>
 <form method="dialog"><button class="action">返回沙盘</button></form>
@@ -341,13 +374,49 @@ function modelParts(buffer){
   const group=A.bounds[i];
   if(!group||matrices[i].length!==group.n)throw Error('场景索引不一致');
   const family=group.group==='water'?1:['trees','bushes'].includes(group.group)?2:['terrain','horizon'].includes(group.group)?3:0;
-  return {name,...ranges(group),family,ink:group.group==='inscriptions',matrices:new Float32Array(matrices[i].flat()),instances:matrices[i].length,
+  return {name,...ranges(group),local:g.accessors[p.attributes.POSITION],family,ink:group.group==='inscriptions',matrices:new Float32Array(matrices[i].flat()),instances:matrices[i].length,
           xyz:attribute(p.attributes.POSITION),color:attribute(p.attributes.COLOR_0),f:attribute(p.indices)}
  })
 }
 // One stable index order per screen mesh. Leave the GLB untouched. A small
 // triangle budget while dragging helps handhelds. Preserve every terrain and
 // water triangle, and every stroke at the inscription viewpoints.
+// One campus-wide instanced tree prototype can surround the entire view.
+// Test each placement against the actual camera and shadow frusta before
+// packing the surviving transforms. Non-uniform scale is common on trees.
+function groupsFor(model,buffer){
+ if(model.instances<5)return null;
+ const count=model.instances;
+ const box=model.local,mid=mul(add(box.min,box.max),.5),size=mul(sub(box.max,box.min),.5);
+ const bounds=new Float32Array(4*count),original=model.matrices;
+ for(let i=0;i<count;i++){
+  let r2=0;
+  for(let a=0;a<3;a++){
+   const j=16*i+a,x=original[j],y=original[j+4],z=original[j+8];
+   bounds[i*4+a]=original[j+12]+x*mid[0]+y*mid[1]+z*mid[2];
+   const s=Math.abs(x)*size[0]+Math.abs(y)*size[1]+Math.abs(z)*size[2];
+   r2+=s*s
+  }
+  bounds[i*4+3]=Math.sqrt(r2)+.025
+ }
+ return {count,original,bounds,buffer,work:new Float32Array(original.length)}
+}
+function visible(g,group,planes,limit){
+ const {count,original,bounds,buffer,work}=group;
+ let pos=0;
+ instances: for(let i=0;i<count;i++){
+   const j=4*i,x=bounds[j],y=bounds[j+1],z=bounds[j+2],r=bounds[j+3];
+   if(y-r>limit)continue;
+   for(const p of planes)if(p[0]*x+p[1]*y+p[2]*z+p[3]<-r)continue instances;
+   for(let k=i*16;k<(i+1)*16;++k)work[pos++]=original[k]
+ }
+ if(pos){
+   g.bindBuffer(g.ARRAY_BUFFER,buffer);
+   g.bufferSubData(g.ARRAY_BUFFER,0,work,0,pos)
+ }
+ return pos/16
+}
+
 function byArea(m){
  const plain=()=>({data:m.f.data,levels:[m.f.size]});
  // A line on a track consists of many small adjacent marks. Individual
@@ -420,9 +489,9 @@ async function makeGL(buffer){
  g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);
  if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('设备不支持阴影帧缓冲区');
  g.bindFramebuffer(g.FRAMEBUFFER,null);
- function fill(a,target=g.ARRAY_BUFFER){
+ function fill(a,target=g.ARRAY_BUFFER,usage=g.STATIC_DRAW){
    const b=g.createBuffer();
-   g.bindBuffer(target,b);g.bufferData(target,a,g.STATIC_DRAW)
+   g.bindBuffer(target,b);g.bufferData(target,a,usage);return b
  }
  function attrib(index,count,kind,norm=false,stride=0,offset=0){
    g.enableVertexAttribArray(index);
@@ -433,13 +502,14 @@ async function makeGL(buffer){
    const vao=g.createVertexArray();g.bindVertexArray(vao);
    fill(m.xyz.data);attrib(0,3,g.FLOAT);
    fill(m.color.data);attrib(1,4,g.UNSIGNED_BYTE,true);
-   fill(m.matrices);
+   const buffer=fill(m.matrices,g.ARRAY_BUFFER,m.instances>=5?g.DYNAMIC_DRAW:g.STATIC_DRAW);
+   const partition=groupsFor(m,buffer);
    for(let i=0;i<4;i++){attrib(i+2,4,g.FLOAT,false,64,16*i);g.vertexAttribDivisor(i+2,1)}
    const lod=byArea(m);fill(lod.data,g.ELEMENT_ARRAY_BUFFER);
    g.bindVertexArray(null);
    const {mid,r,family,instances}=m;
    const pitchLevel=/_athletics_(weihua|second)$/.test(m.name)?A.bounds[index].bounds[0][2]+.097:2000;
-   rows.push({mid,r,family,ink:m.ink,pitchLevel,vao,instances,levels:lod.levels,type:m.f.type});
+   rows.push({mid,r,family,partition,ink:m.ink,pitchLevel,vao,instances,levels:lod.levels,type:m.f.type});
    if(index%150===0){
     $('bar').value=74+24*index/parts.length;
     $('state').textContent='正在载入地形和建筑 · '+Math.round(index*100/parts.length)+'%';
@@ -478,13 +548,15 @@ async function makeGL(buffer){
        const range=Math.hypot(...sub(item.mid,eye))-item.r;
        const count=detail(item,range,factor);
        if(!count)continue;
+       const drawsHere=item.partition?visible(g,item.partition,planes,cut):item.instances;
+       if(!drawsHere)continue;
        if(isColour&&item.family!==family){family=item.family;g.uniform1i(u('family'),family)}
        if(level!==item.pitchLevel){
           level=item.pitchLevel;g.uniform1f(u('pitchLevel'),level)
        }
        g.bindVertexArray(item.vao);
-       g.drawElementsInstanced(g.TRIANGLES,count,item.type,0,item.instances);
-       if(isColour){draws++;tri+=count*item.instances/3}
+       g.drawElementsInstanced(g.TRIANGLES,count,item.type,0,drawsHere);
+       if(isColour){draws++;tri+=count*drawsHere/3}
      }
      g.bindVertexArray(null)
    };
@@ -515,11 +587,185 @@ let draw=null,frameId=0,motion=null,active=null,spinTime=null;
 let buffer=null,lastMove=0;
 const held=new Map();
 const limited=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Ground coordinates are the same metres used by the plan and Blender.
+// The grid was computed from this exact static GLB. It is not a campus
+// navigation dataset. Ward off tunnelling even after a delayed frame.
+let ground=null,walking=false,returnView=null,walkStamp=0,metres=0;
+const intent=new Set(),heldKeys=new Set();
+const field=A.ground;
+function say(msg){
+  $('messages').textContent=msg;$('messages').hidden=false;
+  clearTimeout(say.timer);say.timer=setTimeout(()=>$('messages').hidden=true,3100)
+}
+async function unroll(){
+  if(ground)return;
+  const stream=new Blob([Uint8Array.from(atob(field.samples),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const bytes=await new Response(stream).arrayBuffer(), n=field.w*field.h;
+  if(bytes.byteLength!==2*n)throw Error('地面数据长度异常');
+  const ints=new Int16Array(bytes);
+  if(new Uint8Array(new Uint16Array([1]).buffer)[0]!==1){
+    const b=new DataView(bytes);
+    for(let i=0;i<n;i++)ints[i]=b.getInt16(2*i,true)
+  }
+  for(let j=0;j<n;j+=field.w){
+    for(let k=j+1;k<j+field.w;k++)ints[k]+=ints[k-1]
+    if(j%(field.w*700)===0)await promiseFrame()
+  }
+  field.samples='';ground=ints
+}
+function cell(i,j){
+  if(i<0||i>=field.w||j<0||j>=field.h)return null;
+  const raw=ground[i+j*field.w];
+  return raw===field.void?null:.01*raw
+}
+function footing(x,y){
+  const u=(x-field.x)/field.pitch,v=(y-field.y)/field.pitch;
+  const i=Math.round(u),j=Math.round(v),centre=cell(i,j);
+  if(centre==null)return null;
+  // Interpolate without borrowing heights from rejected cells.
+  const col=Math.floor(u),row=Math.floor(v);
+  let sum=0,total=0;
+  for(let b=row;b<=row+1;b++)for(let a=col;a<=col+1;a++){
+    const z=cell(a,b);
+    if(z===null||Math.abs(z-centre)>.32)continue;
+    const w=(1-Math.abs(a-u))*(1-Math.abs(b-v));
+    sum+=w*z;total+=w
+  }
+  return total>0?sum/total:centre
+}
+function nearest(x,y){
+  const i=Math.round((x-field.x)/field.pitch),j=Math.round((y-field.y)/field.pitch);
+  // Expand one square ring at a time and stop only once the next ring
+  // cannot contain a closer cell. Prefer a little free space around spawn.
+  let closest=Infinity,best;
+  function candidate(a,b){
+    const z=cell(a,b);if(z==null)return;
+    const east=field.x+a*field.pitch,north=field.y+b*field.pitch;
+    let cost=(east-x)**2+(north-y)**2;
+    if(cost>=closest)return;
+    if([cell(a-1,b),cell(a+1,b),cell(a,b-1),cell(a,b+1)].includes(null))cost+=2;
+    if(cost<closest){closest=cost;best={x:east,y:north,z:z+1.64}}
+  }
+  const radius=Math.ceil(158/field.pitch);
+  for(let n=0;n<=radius&&Math.max(0,n-1)*field.pitch<=Math.sqrt(closest);n++){
+    for(let dx=-n;dx<=n;dx++){candidate(i+dx,j+n);if(n)candidate(i+dx,j-n)}
+    for(let dy=1-n;dy<n;dy++){candidate(i-n,j+dy);candidate(i+n,j+dy)}
+  }
+  return best
+}
+// The outdoor station is paired with its aerial view. For a portrait
+// display stand farther back to frame all four stones. The support grid
+// still determines which cell at the requested spot is accessible.
+function arrivalAt(p){
+  const portrait=(p.id==='name'||p.id==='all')&&innerWidth<.95*innerHeight;
+  const preset=portrait?[77.4,-463.,-10.4,-.75]:field.starts[p.id];
+  if(preset){
+    const [x,y,azimuth,tilt]=preset;
+    const start=nearest(x,y);
+    if(start&&Math.hypot(start.x-x,start.y-y)<10)return {...start,azimuth,tilt}
+  }
+  const [x,y]=p.centre,ang=p.azimuth*tau,r=clamp(.37*p.distance,18,76);
+  const start=nearest(x-r*Math.sin(ang),y-r*Math.cos(ang))||nearest(x,y);
+  if(start)return {...start,azimuth:Math.atan2(x-start.x,y-start.y)/tau,tilt:-6}
+}
+function release(){
+  intent.clear();heldKeys.clear();walkStamp=0;
+  for(const b of $('stride').children)b.classList.remove('held')
+}
+function land(p){
+  const near=arrivalAt(p);
+  if(!near){say('附近没有连通的室外地面。');return false}
+  Object.assign(state,near);metres=0;release();request();return true
+}
+function leave(){
+  if(!walking)return;
+  release();walking=false;
+  document.body.classList.remove('onfoot');
+  $('foot').setAttribute('aria-pressed','false');$('foot').textContent='步行';
+  $('slice').disabled=false;
+  if(metres<.1&&returnView.id===active)Object.assign(state,returnView.pose);
+  else Object.assign(state,{tilt:36,distance:88});
+  request()
+}
+async function enter(){
+  if(walking){leave();return}
+  if(!field||!draw||$('foot').disabled)return;
+  $('foot').disabled=true;$('foot').textContent='准备';
+  try{
+    await unroll();
+    stop();set('pan',false);$('slice').value=122;setCut();
+    const {x,y,z,azimuth,tilt,distance}=state;
+    returnView={pose:{x,y,z,azimuth,tilt,distance},id:active};
+    if(!land(points.find(p=>p.id===active)))return;
+    walking=true;
+    document.body.classList.add('onfoot');
+    $('foot').setAttribute('aria-pressed','true');
+    $('slice').disabled=true;
+    C.focus({preventScroll:true});
+    say('室外视高 1.64 m · 按住方向按钮或 WASD 移动，拖动环视。')
+  }catch(e){say('未能载入地面数据，请重新打开完整沙盘。');console.error(e)}
+  finally{$('foot').disabled=false;$('foot').textContent=walking?'退出':'步行'}
+}
+function advance(dx,dy){
+  if(!walking)return 0;
+  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(.22*field.pitch)));
+  let walked=0;
+  function move(a,b){
+    const z=footing(state.x+a,state.y+b);
+    if(z===null||Math.abs(z+1.64-state.z)>.28)return false;
+    state.x+=a;state.y+=b;state.z=z+1.64;
+    walked+=Math.hypot(a,b);
+    return true
+  }
+  for(let k=0;k<steps;k++){
+    const x=dx/steps,y=dy/steps;
+    const i=Math.round((state.x-field.x)/field.pitch),j=Math.round((state.y-field.y)/field.pitch);
+    const a=Math.round((state.x+x-field.x)/field.pitch),b=Math.round((state.y+y-field.y)/field.pitch);
+    if((i===a||j===b||cell(a,j)!=null&&cell(i,b)!=null)&&move(x,y))continue;
+    if(Math.abs(x)>1e-8&&move(x,0))continue;
+    if(Math.abs(y)>1e-8&&move(0,y))continue;
+    break
+  }
+  metres+=walked;return walked
+}
+function tread(now){
+  const held=k=>Number(heldKeys.has(k)||intent.has(k));
+  const x=held('d')-held('a'),y=held('w')-held('s'),len=Math.hypot(x,y);
+  const da=held('arrowright')-held('arrowleft'),dt=held('arrowdown')-held('arrowup');
+  if(!len&&!da&&!dt){walkStamp=0;return false}
+  const t=walkStamp?clamp((now-walkStamp)*.001,0,.16):1/60;
+  walkStamp=now;
+  state.azimuth=wrap(state.azimuth+t*da*65);state.tilt=clamp(state.tilt+t*dt*44,-75,78);
+  if(len){
+    const yaw=state.azimuth*tau,d=t*(held('shift')?3.26:1.42)/len;
+    advance((x*Math.cos(yaw)+y*Math.sin(yaw))*d,(y*Math.cos(yaw)-x*Math.sin(yaw))*d)
+  }
+  return true
+}
+$('foot').hidden=!field;$('footNote').hidden=!field;$('foot').onclick=enter;
+for(const b of $('stride').children){
+ const k=b.dataset.step;
+ b.onpointerdown=e=>{
+   if(!walking)return;
+   e.preventDefault();b.setPointerCapture(e.pointerId);
+   b.classList.add('held');intent.add(k);request()
+ };
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{
+   b.classList.remove('held');intent.delete(k);request()
+ }
+}
+document.addEventListener('keyup',e=>{if(heldKeys.delete(e.key.toLowerCase()))request()});
+addEventListener('blur',release);document.addEventListener('visibilitychange',release);
+
 function wrap(x){return ((x%360)+360)%360}
 function view(){
  const a=tau*state.azimuth,t=tau*state.tilt;
  const front=[Math.sin(a)*Math.cos(t),-Math.sin(t),-Math.cos(a)*Math.cos(t)];
  const centre=invt([state.x,state.y,state.z]);
+ if(walking){
+   const eye=centre,focus=add(eye,mul(front,9.8));
+   return {centre:focus,front,fov:C.width/C.height<.8?79:63,aspect:C.width/C.height,eye,radius:3.,hour:state.hour,month:state.month,trees:state.trees,clay:state.clay,cut:state.cut}
+ }
  const fov=innerWidth<650?51:43;
  return {centre,front,fov,aspect:C.width/C.height,eye:sub(centre,mul(front,state.distance)),radius:state.distance,hour:state.hour,month:state.month,trees:state.trees,clay:state.clay,cut:state.cut}
 }
@@ -536,7 +782,8 @@ function paint(now){
   if(spinTime!=null)state.azimuth=wrap(state.azimuth+Math.min(120,now-spinTime)*.004);
   spinTime=now
  }
- const drag=!!(held.size||motion||state.orbit||now<lastMove);
+ const moving=walking&&tread(now);
+ const drag=!!(moving||held.size||motion||state.orbit||now<lastMove);
  const scale=Math.min(devicePixelRatio||1,drag?1:1.9,Math.sqrt((drag?1130000:3560000)/(C.clientWidth*C.clientHeight)));
  const w=Math.max(1,Math.round(C.clientWidth*scale)),h=Math.max(1,Math.round(C.clientHeight*scale));
  if(C.width!==w||C.height!==h){C.width=w;C.height=h}
@@ -547,7 +794,8 @@ function paint(now){
  $('arrow').style.transform='rotate('+(-state.azimuth)+'deg)';
  $('where').textContent='X '+state.x.toFixed(1)+'   Y '+state.y.toFixed(1)+'   Z '+state.z.toFixed(1)+' m   ·   俯角 '+state.tilt.toFixed(0)+'°';
  $('plan').setAttribute('aria-pressed',String(state.tilt>89));
- if(state.orbit||motion)request()
+ if(walking)$('where').textContent='室外 · 视高 1.64 m　已走 '+metres.toFixed(1)+' m　Z '+state.z.toFixed(2)+' m';
+ if(state.orbit||motion||moving)request()
 }
 function request(){if(!frameId)frameId=requestAnimationFrame(paint)}
 function redraw(){
@@ -563,8 +811,10 @@ function stop(){motion=null;if(state.orbit)set('orbit',false)}
 function choose(i,move=true){
  stop();
  const p=points[clamp(i,0,points.length-1)];
+ if(walking&&!land(p)){landmark.value=active;return}
  active=p.id;landmark.value=active;
  for(const b of $('places').children)b.setAttribute('aria-pressed',String(b.dataset.id===active));
+ if(walking){C.focus({preventScroll:true});return}
  let [x,y,z]=p.centre;
  let distance=p.distance*Math.max(1,Math.min(1.94,1.24*innerHeight/innerWidth));
  if(p.id==='name'){
@@ -598,13 +848,15 @@ function setTime(){
  redraw()
 }
 function zoom(factor){
+ if(walking)return;
  stop();state.distance=clamp(state.distance*factor,4.1,5200);redraw()
 }
 function rotate(da,dt){
  stop();state.azimuth=wrap(state.azimuth+da);
- state.tilt=clamp(state.tilt+dt,7,89.96);redraw()
+ state.tilt=clamp(state.tilt+dt,walking?-75:7,walking?78:89.96);redraw()
 }
 function pan(dx,dy){
+ if(walking)return;
  stop();
  const a=state.azimuth*tau;
  const span=2*Math.tan(view().fov*tau/2)*state.distance/Math.max(1,C.clientHeight);
@@ -614,6 +866,7 @@ function pan(dx,dy){
  redraw()
 }
 function focus(e){
+ if(walking)return;
  const box=C.getBoundingClientRect();
  const dx=(e.clientX-box.left)/box.width*2-1,dy=1-(e.clientY-box.top)/box.height*2;
  const {eye,front,fov,aspect}=view(), k=Math.tan(fov*tau*.5);
@@ -624,6 +877,7 @@ function focus(e){
  state.x=clamp(p[0],-1030,746);state.y=clamp(-p[2],-718,1427);zoom(.64)
 }
 function showInfo(c){
+ release();
  $('source').open=c;
  $('about').showModal();
  if(c)$('source').scrollIntoView({block:'start'})
@@ -653,6 +907,7 @@ C.onpointermove=e=>{
  if(!held.has(e.pointerId))return;
  const [x,y]=held.get(e.pointerId),dx=e.clientX-x,dy=e.clientY-y;
  held.set(e.pointerId,[e.clientX,e.clientY]);
+ if(walking){rotate(-dx*.163,dy*.159);return}
  if(held.size>1){
     const entry=Array.from(held.keys()).find(id=>id!==e.pointerId);
     const [u,v]=held.get(entry);
@@ -669,8 +924,11 @@ C.onpointerup=C.onpointercancel=C.onlostpointercapture=e=>{
 C.addEventListener('webglcontextlost',e=>{e.preventDefault();showError(Error('图形设备中断，请在本机重新打开沙盘或另存模型。'))});
 document.addEventListener('keydown',e=>{
  if(!draw||$('about').open||e.metaKey||e.ctrlKey||e.altKey)return;
- if(e.key==='Escape'){quiet(false);stop();return}
+ if(e.key==='Escape'){quiet(false);stop();leave();return}
  if(['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(walking&&['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase())){
+  e.preventDefault();heldKeys.add(e.key.toLowerCase());request();return
+ }
  switch(e.key.toLowerCase()){
   case 'a':pan(-48,0);break;case'd':pan(48,0);break;
   case 'w':pan(0,-48);break;case's':pan(0,48);break;
