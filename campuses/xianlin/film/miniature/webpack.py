@@ -146,19 +146,106 @@ def predict_lanes(model, public=False):
     return out
 
 
+def routes(template, args, pack, trail):
+    route = json.loads(args.paths.read_bytes())
+    if route['version'] != 1 or route['glb'] != pack['sha256'] or route['walking'] != trail['file']:
+        raise ValueError('Routes must use this exact camera grid and model')
+    layers = args.assembly / 'landscape/grid/layers.json'
+    if route['layers'] != hashlib.sha256(layers.read_bytes()).hexdigest():
+        raise ValueError('Landscape layers have changed')
+    n = trail['w'] * trail['h']
+    raw = gzip.decompress(base64.b64decode(route['costs'], validate=True))
+    if len(raw) != n:
+        raise ValueError('Invalid route cost array size')
+    weights = np.frombuffer(raw, dtype='u1')
+    heights = np.frombuffer(gzip.decompress(args.field.read_bytes()), dtype='<i2').copy()
+    rows = heights.reshape(trail['h'], trail['w'])
+    np.cumsum(rows, axis=1, dtype=np.int16, out=rows)
+    if not np.array_equal(heights == trail['void'], weights == 0) or weights.max() > 120:
+        raise ValueError('Routes changed the connected area')
+    pixels = base64.b64decode(route['pixels'], validate=True)
+    if not pixels.startswith(b'\x89PNG\r\n\x1a\n'):
+        raise ValueError('Invalid map image')
+    pack['paths'] = {k: route[k] for k in ('costs', 'pixels')}
+
+    folder = Path(__file__).with_name('guide')
+    interface = ''
+    if args.inside:
+        room = json.loads(args.inside.read_bytes())
+        data = base64.b64decode(room['rows'], validate=True)
+        if (
+            room['glb'] != route['glb']
+            or room['walk'] != route['walking']
+            or room['sha256'] != hashlib.sha256(data).hexdigest()
+            or room['gate']['delta_mm'] > 8
+            or room['checks']['treads'] != 30
+            or len(room['checks']['flights']) != 16
+            or len(room['stops']) != 17
+        ):
+            raise ValueError('Update the Du Xia floor and entrance check')
+        pack['inside'] = room
+        shared = folder.parents[2] / 'library/interchange/aisles.js'
+        interface = (
+            shared.read_text(encoding='utf8')
+            + '\n'
+            + (folder / 'inside.js').read_text(encoding='utf8')
+            + '\n'
+        )
+        interface += 'rooms = libraryWalk(A.inside);\n'
+    worker = (folder / 'routing.js').read_text(encoding='utf-8')
+    markup = (folder / 'guide.html').read_text(encoding='utf-8')
+    parts = {
+        '/*ROUTE_UI*/': interface + (folder / 'nav.js').read_text(encoding='utf-8'),
+        '/*ROUTE_STYLE*/': (folder / 'guide.css').read_text(encoding='utf-8'),
+        '<!--ROUTE_MAP-->': markup + '<script id="solver" type="text/plain">' + worker + '</script>',
+    }
+    for key, part in parts.items():
+        if template.count(key) != 1:
+            raise ValueError('Missing guide template slot')
+        template = template.replace(key, part)
+    return template
+
+
 def compile_page(args):
     model = args.glb.read_bytes()
     card = json.loads(args.glb.with_suffix('.json').read_text())
     if hashlib.sha256(model).hexdigest() != card['sha256']:
         raise ValueError('Mismatched scene')
     template = Path(__file__).with_name('screen.html').read_text()
+    for marker, name in [
+        ('/*LAKE*/', 'lake.js'),
+        ('/*GROVE*/', 'grove.js'),
+        ('/*WEATHER*/', 'weather.js'),
+        ('<!--ATMOSPHERE-->', 'weather.html'),
+    ]:
+        if template.count(marker) != 1:
+            raise ValueError('Weather template marker')
+        template = template.replace(marker, Path(__file__).with_name(name).read_text(encoding='utf8'))
     public = bool(card.get('public_campus'))
     if public:
+        # Reject restricted names in either the geometry or its index.
+        # Omit the unused private lettering LOD rule in the public viewer
+        # so a recipient can audit both HTML and GLB with the same check.
+        banned = (
+            'private_ink',
+            'xl_NanjingUniversity',
+            'xl_WestNJU',
+            'xl_CentralUniversity',
+            'xl_DuXiaInscription',
+            'xl_relief_',
+        )
+        directory_end = 20 + int.from_bytes(model[12:16], 'little')
+        names = model[20:directory_end].decode('utf-8')
+        labels = [p['name'] for p in card['placements']]
+        if any(k in names or any(k in n for n in labels) for k in banned):
+            raise ValueError('Private inscription in public miniature')
+        template = template.replace('_private_ink|', '')
         template = template.replace('校园外观研究 · 内部复核', '校园外观研究 · 公开模型')
         template = template.replace('请保留数据署名并限于内部研究。', '复用前请查看资料与许可。')
     pack = dict(
         stations=locations(args.assembly),
         bounds=[dict(n=a['n'], group=a['group'], bounds=a['bounds']) for a in card['placements']],
+        panes=card.get('panes'),
         bytes=len(model),
         sha256=card['sha256'],
         frame=card['frame'],
@@ -176,6 +263,12 @@ def compile_page(args):
         pack['ground'] = {k: trail[k] for k in ('x', 'y', 'pitch', 'w', 'h', 'void')}
         pack['ground']['starts'] = outdoor(pack['stations'])
         pack['ground']['samples'] = base64.b64encode(data).decode('ascii')
+    if args.inside and not args.paths:
+        raise ValueError('Indoor connections require the outdoor planner')
+    if args.paths:
+        if not args.field:
+            raise ValueError('Routes require --field')
+        template = routes(template, args, pack, trail)
     encoded = json.dumps(pack, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace(
         '<', '\\u003c'
     )
@@ -205,4 +298,6 @@ if __name__ == '__main__':
     p.add_argument('dest', type=Path)
     p.add_argument('--locations', type=Path, help='Write the same locations for optional atlas links')
     p.add_argument('--field', type=Path, help='Optional camera support grid from trails.py')
+    p.add_argument('--inside', type=Path, help='Optional library connection from guide/library.py')
+    p.add_argument('--paths', type=Path, help='Optional walking map from guide/paths.py')
     compile_page(p.parse_args())

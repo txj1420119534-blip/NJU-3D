@@ -1,7 +1,7 @@
 """Optional on-foot view for our compact campus. Bake a camera clearance grid.
 
-Only the GLB made by glb.py and its own manifest are supported. This camera
-model deliberately excludes interiors, multilayer junctions and steep steps.
+Only the GLB made by glb.py and its own manifest are supported. The outdoor
+walk covers terrain, bridge decks and the gym terrace with its east stair.
 Do not use the result as navigation or accessibility data for the real site.
 """
 
@@ -148,6 +148,91 @@ def transformed(vertices, index, t):
         yield np.ascontiguousarray(triangles)
 
 
+def east_steps(a):
+    """Find the two runs, their landing and platform in the surveyed sports hall.
+
+    Distinguish the seven platform triangles from the horizontal tops of
+    walls, canopies and railings. Stay off all other roofs. A changed mesh
+    that no longer matches the registration needs a new walkability review.
+    """
+    xy = a[:, :, :2].astype(float)
+    z = a[:, :, 2]
+    area = np.linalg.det(xy[:, 1:] - xy[:, :1]) / 2
+    base = -3.60
+    rise = 4.59 / 34
+    run = 12.62
+    landing = 1.65
+    going = (run - landing) / 34
+    levels = np.rint((z[:, 0] - base) / rise).astype(int)
+    flat = np.max(np.abs(z - (base + levels[:, None] * rise)), axis=1) < 0.0002
+    lengths = np.linalg.norm(xy - np.roll(xy, 1, axis=1), axis=2)
+    risers = (
+        flat
+        & (levels >= 1)
+        & (levels <= 34)
+        & (area > 0)
+        & (np.abs(lengths.max(1) - 11.465) < 0.002)
+        & (np.abs(lengths.min(1) - going - 0.019) < 0.002)
+    )
+    indices = np.flatnonzero(risers)
+    if not len(indices):
+        return None  # The simpler, unregistered hall has no verified access.
+    if not np.array_equal(np.sort(levels[indices]), np.repeat(np.arange(1, 35), 2)):
+        raise ValueError('Verify the 34 gym treads')
+    steps = xy[indices[np.argsort(levels[indices])]].reshape(34, 6, 2).mean(axis=1)
+    axis = steps[-1] - steps[0]
+    axis /= np.linalg.norm(axis)
+    offsets = (np.arange(34) + 0.5) * going - 0.013 + (np.arange(34) >= 17) * landing
+    origin = steps[0] - offsets[0] * axis
+    if np.max(np.abs(steps - origin - offsets[:, None] * axis)) > 0.002:
+        raise ValueError('Check the gym landing and tread spacing')
+    across = np.array([axis[1], -axis[0]])
+    top = xy[flat & (levels == 34) & (area > 13.5)]
+    platform = sh.union_all(sh.polygons(top))
+    if (
+        len(top) != 7
+        or platform.geom_type != 'Polygon'
+        or not 1285 < platform.area < 1289
+        or platform.boundary.distance(sh.Point(origin + axis * run)) > 0.002
+    ):
+        raise ValueError('Confirm the gym platform')
+
+    def boundary(s, t):
+        return origin + s * axis + t * across
+
+    half = 11.46 / 2
+    # Keep full cells inside the footprint at drop-offs. Extend only the
+    # bottom edge slightly to mate to the actual pavement. Wall and rail
+    # clearance still use the unmodified triangles, including every riser.
+    apron = sh.Polygon(
+        [
+            boundary(j, k)
+            for j, k in ((-1.35, -half), (-1.35, half), (run + 0.04, half), (run + 0.04, -half))
+        ]
+    )
+    mask = platform.union(apron).buffer(-0.29)
+    west, south, east, north = mask.bounds
+    yy, xx = np.mgrid[
+        int((south - Y0) / STEP) : int((north - Y0) / STEP) + 2,
+        int((west - X0) / STEP) : int((east - X0) / STEP) + 2,
+    ]
+    X, Y = X0 + STEP * xx, Y0 + STEP * yy
+    t = (X - origin[0]) * axis[0] + (Y - origin[1]) * axis[1]
+    u = (X - origin[0]) * across[0] + (Y - origin[1]) * across[1]
+    on_stair = (np.abs(u) <= half) & (t >= -0.0225) & (t < run)
+    # At the foot the map polygon includes a 24 cm exterior building
+    # buffer and all raster cells it touches. Keep terrain under that
+    # narrow strip. Never extend a stair height out onto the ground.
+    entry = (np.abs(u) <= half) & (t >= -1.0) & (t < -0.0225)
+    keep = sh.contains_xy(mask, X, Y) & (on_stair | entry | sh.contains_xy(platform, X, Y))
+    # A 40 cm cell can straddle two nosings. Pass the camera support
+    # through each modelled tread centre instead of skipping a full rise.
+    guide = np.r_[0.0, offsets[:17], 17 * going, 17 * going + landing, offsets[17:], run]
+    heights = np.r_[0.0, np.arange(1, 18), 17, 17, np.arange(18, 35), 34]
+    level = np.where(on_stair, np.interp(t, guide, heights), 34)
+    return yy[keep], xx[keep], base + rise * level[keep], entry[keep]
+
+
 def project(fn, shapes, grid):
     floor = np.full((H, W), -500.0, dtype='f')
     flags = np.zeros_like(floor, dtype='u1')
@@ -175,6 +260,19 @@ def project(fn, shapes, grid):
             b = bridges[key]
             ends = np.atleast_1d(b.get('deck_z', b.get('deck_z_range')))
             draw(mesh, 1, min(ends) - 0.054, max(ends) + b.get('rise_m', 0.0) + 0.054)
+    # Terrain clearance at ground level would treat the stair as a wall.
+    # Put only verified deck and tread cells at their constructed height.
+    for group, name, *mesh in shapes:
+        if name == 'xl_hero_mesh_gym':
+            step = east_steps(np.concatenate(list(transformed(*mesh))))
+            if step is not None:
+                y, x, z, at_grade = step
+                if np.any(flags[y, x] & 3):
+                    raise ValueError('Gym overlaps water or bridge')
+                if np.max(np.abs(floor[y[at_grade], x[at_grade]] + 3.60)) > 0.1:
+                    raise ValueError('Check the east stair pavement')
+                floor[y, x] = np.where(at_grade, floor[y, x], z)
+                flags[y, x] |= 8
     # The full body and the whole cell must be clear, even for an
     # infinitesimally thin vertical face between two neighbouring samples.
     for mesh in shapes:
@@ -208,7 +306,8 @@ def flood(floor, flags, grid):
     deck = (flags & 1) != 0
     mask = footprint(grid)
     wet = (mask == 2) | ((flags & 2) != 0)
-    passable = (floor > -50.0) & ((flags & 4) == 0) & (mask != 1) & (mask != 3) & (~wet | deck)
+    podium = (flags & 8) != 0
+    passable = (floor > -50.0) & ((flags & 4) == 0) & ((mask != 1) | podium) & (mask != 3) & (~wet | deck)
     # Reject both sides of discontinuities instead of bridging retaining
     # walls, roof edges, or separate levels with a height interpolation.
     valid = passable.copy()
@@ -225,6 +324,8 @@ def flood(floor, flags, grid):
         raise ValueError('No walkable surface')
     largest = 1 + sizes[1:].argmax()
     report = dict(
+        gym_support=int(np.count_nonzero(podium)),
+        gym_connected=int(np.count_nonzero(podium & (components == largest))),
         components=count,
         passable=int(valid.sum()),
         connected=int(sizes[largest]),
@@ -236,8 +337,12 @@ def flood(floor, flags, grid):
     at_lane = inside[round((-405 - Y0) / STEP), round((32.2 - X0) / STEP)]
     if not at_lane or sizes[largest] * STEP**2 < 800000 or report['deck_connected'] < 3000:
         raise ValueError('The central walks or bridges lost outside access')
-    if np.any(inside & (wet & ~deck)) or np.any(inside & (mask == 1)):
+    if np.any(inside & (wet & ~deck)) or np.any(inside & (mask == 1) & ~podium):
         raise ValueError('Invalid walking surface')
+    if report['gym_support'] and (
+        report['gym_connected'] < 6200 or np.count_nonzero(inside & podium & (floor > 0.98)) < 5600
+    ):
+        raise ValueError('Check gym stair and upper terrace access')
     raster = np.where(inside, np.rint(floor * 100.0), VOID).astype('<i2')
     return raster, report
 

@@ -1,0 +1,41 @@
+<dialog id="routeSheet" aria-labelledby="routeTitle">
+  <section>
+    <div class="routeTop">
+      <div><span class="digits">XIANLIN　 /　 WALK</span><h2 id="routeTitle">校园漫步</h2></div>
+      <button id="insideGo" title="沿南阶进入杜厦图书馆，前往二层总服务台" hidden>进杜厦</button>
+      <button id="dismiss">返回</button>
+    </div>
+    <div class="endpoints">
+      <label><span>起</span><select id="origin" aria-label="选择起点"></select></label>
+      <label><span>终</span><select id="destination" aria-label="选择终点"></select></label>
+      <button id="reverse" aria-label="交换起点和终点" title="交换起点和终点">⇅</button>
+    </div>
+    <div id="routeMap">
+      <canvas id="chart" aria-label="模拟步行图。点选地面可设为终点，拖动平移，滚轮缩放。"></canvas>
+      <select id="storey" aria-label="步行图楼层" title="在各层可走范围内选点" hidden>
+        <option value="-1">室外地图</option>
+      </select>
+      <div><button id="whole">全校</button><button id="fitWalk">路线</button>
+        <button id="closer" aria-label="放大步行图">＋</button><button id="away" aria-label="缩小步行图">−</button>
+      </div>
+    </div>
+    <div id="routeStatus" role="status">正在读取步行图…</div>
+    <div id="descent">
+      <figure id="profile" hidden>
+        <figcaption>地面相对高程 <span id="spanHeight"></span></figcaption>
+        <svg viewBox="0 0 100 38" preserveAspectRatio="none" aria-hidden="true">
+          <path id="fillSlope" fill="#d7e3d3"></path>
+          <path id="outline" fill="none" stroke="#236552" stroke-width="1.7" vector-effect="non-scaling-stroke"></path>
+          <line id="vertical" y1="2" y2="38" stroke="#ae592d" stroke-width="1.5" vector-effect="non-scaling-stroke"></line>
+        </svg>
+        <input id="chainage" type="range" min="0" max="100" step="1" aria-label="查看路径上的相对高程">
+        <output id="spotHeight" for="chainage"></output>
+      </figure>
+      <p>点地图改终点，拖动高程滑块查看途中楼层。<br>仅供沙盘试镜，实地通行请以校内指示为准。</p>
+    </div>
+    <div class="departures">
+      <button id="saveRoute" title="下载路线与沿途地面高程，供 Blender 生成漫步相机" disabled>保存路线</button>
+      <button class="action" id="depart" disabled>开始步行</button>
+    </div>
+  </section>
+</dialog>

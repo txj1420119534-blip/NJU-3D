@@ -51,23 +51,9 @@ def kind_of(name):
         return 'inscriptions'
     if name.startswith(('xl_car', 'xl_avenue', 'xl_mall', 'xl_EMU', 'xl_Banner')):
         return 'street'
-    if name.startswith('xianlin_bld_duxia_01_'):
-        if any(
-            '_' + t in name
-            for t in (
-                'stack',
-                'seminar',
-                'chair',
-                'fixed_lights',
-                'private_ink',
-                'window_desk',
-                'shelf',
-                'luminaire',
-                'terminal',
-                'catalogue',
-            )
-        ):
-            return 'interior'
+    if name.startswith(('xianlin_bld_duxia_01_', 'xl_dx_guide')):
+        # The Du Xia walk enters this collection from the campus. Desks,
+        # book stacks and signs are both visual cues and physical obstacles.
         return 'library'
     if name.startswith('xl_Xiangxuehai'):
         return 'garden'
@@ -75,7 +61,7 @@ def kind_of(name):
         return 'shore'
     if name.startswith(('xl_hero_mesh_res_', 'xl_hero_mesh_tower')):
         return 'flats'
-    if name.startswith(('xl_dx_guide', 'xl_hero_mesh_ivy')):
+    if name.startswith('xl_hero_mesh_ivy'):
         return 'interior'
     if name.startswith(('xl_hero', 'mesh_xl_')):
         return 'facades'
@@ -204,6 +190,36 @@ def fuse(v, f, d):
     return v[take], lookup[f].astype('i')
 
 
+def complete(key):
+    """These assemblies depend on small faces even at ordinary street distances."""
+    if key.startswith('mesh_xl_') and '_sign' in key:
+        return True
+    return key.startswith(
+        (
+            # Captions and letters must keep counters and stems as well as the
+            # large strokes. These names are also used by the unsigned build.
+            'xl_hero_letters_',
+            'xl_hero_pan_vertical_',
+            'xl_hero_shaw_letter_',
+            'xl_EMU_station_signs',
+            'xl_cycle_bay_sign',
+            'xl_Median_Strokes',
+            # In particular, a face-area threshold would remove the pavilion's
+            # stone bases and leave holes between its rafters.
+            'xl_Chunpu_',
+            'xl_WestFlutes',
+            'xl_WestBoundary',
+            'xl_SouthGatehouse',
+            'xl_SouthPedestrian',
+            'xl_SouthGranite',
+            # Keep whole actors in the chosen instant. No partial wheels or limbs.
+            'xl_Walker',
+            'xl_ShuttleRun',
+            'xl_SaloonRun',
+        )
+    )
+
+
 def reduce(p, kind, palette, types):
     key = p['name']
     if kind in ('trees', 'bushes'):
@@ -212,6 +228,11 @@ def reduce(p, kind, palette, types):
     if kind == 'inscriptions':
         # Preserve all strokes, inner counters and engraved returns. Even a
         # 5 mm cluster on these outlines can collapse opposite bevels.
+        return v, f, palette[ids]
+    if kind == 'library':
+        # Keep each prototype once, with identical triangles in the
+        # interactive, GLB and support-grid copies. A per-face cutoff would
+        # remove the tree canopy, cabinet sides, calligraphy and stair rails.
         return v, f, palette[ids]
     if kind == 'water':
         v, f = fuse(v, f, 0.81)
@@ -222,12 +243,11 @@ def reduce(p, kind, palette, types):
     area = 0.5 * np.sqrt((norm * norm).sum(1))
     mode = types[ids]
     h = {
-        'library': 0.071,
-        'flats': 0.51,
-        'facades': 0.233,
+        'flats': 0.39,
+        'facades': 0.155,
         'landmarks': 0.131,
-        'shore': 0.054,
-        'garden': 0.039,
+        'shore': 0.012,
+        'garden': 0.009,
         'water': 0.0,
         'inscriptions': 0.0,
         'street': 0.089,
@@ -249,6 +269,29 @@ def reduce(p, kind, palette, types):
         h = 0.019
     if '_glass_f' in key or '_ashlar_f' in key:
         h = 0.041
+    if not p['moving']:
+        if key.startswith(('xl_hero_mesh_conference', 'xl_hero_mesh_gym', 'mesh_xl_')):
+            h = min(h, 0.052)
+        if key.endswith('_portal') or key.startswith(
+            (
+                'xl_Life_',
+                'xl_Parcel_',
+                'xl_Shen_Xiaoping',
+                'xl_ZuoDijiang',
+                'xl_XingyunApproach',
+                'xl_Median_',
+                'xl_Views_From_The_Water',
+                'xl_LibraryKerbside',
+                'xl_GateRoadworks',
+                'xl_FlagCourt',
+                'xl_Banner',
+            )
+        ):
+            h = min(h, 0.005)
+    if key.startswith(('xl_car_', 'xl_EMU_')):
+        h = min(h, 0.012)
+    if complete(key):
+        h = 0.0
     # Preserve small glazing panels and shadows under overhangs. Very small
     # unconnected trim vanishes at 1:2000. This is display geometry only.
     keep = (
@@ -257,6 +300,11 @@ def reduce(p, kind, palette, types):
         | ((mode == 5) & (area > 1.1e-5))
         | ((mode == 4) & (area > 1e-5))
     )
+    if key == 'xl_hero_mesh_gym':
+        # A 1.65 m horizontal handrail on the east landing has smaller
+        # triangles than its sloping neighbours. Dropping those segments
+        # also opened a path between lanes in the ground clearance test.
+        keep |= area >= 0.00016
     if key.startswith('xl_athletics_'):
         # Keep thin pitch lines and the many horizontal pieces of curved
         # running lanes. A global area threshold erased the entire markings.

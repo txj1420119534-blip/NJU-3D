@@ -96,6 +96,7 @@ progress{appearance:auto;accent-color:#f6bf74;width:200px}
  #controller{flex-direction:row;right:10px;top:80px}
  #messages{bottom:15px;left:75%;max-width:39vw}
 }
+@media(max-width:500px){#scout{display:none}}
 @media(max-width:372px){#hide{display:none}header button{font-size:11px}header strong{font-size:16px}#credit button{display:none}}
 #stride{display:none;position:fixed;z-index:5;bottom:94px;left:22px;padding:6px;gap:3px;grid-template-columns:repeat(3,44px);touch-action:none}
 .onfoot:not(.quiet) #stride{display:grid}
@@ -124,15 +125,31 @@ progress{appearance:auto;accent-color:#f6bf74;width:200px}
  .onfoot #clock,.onfoot #messages{display:none}
  #stride{bottom:38px}
 }
+/*ROUTE_STYLE*/
+@media(min-height:546px) and (max-height:626px){
+ #controller{top:87px;gap:0;padding:4px}
+ #controller button{padding:4px .42em}
+}
+@media(max-height:545px) and (min-width:575px) and (max-width:708px){
+ #controller{max-width:calc(100vw - 233px);flex-wrap:wrap;justify-content:flex-end}
+}
+@media(max-height:529px) and (max-width:574px){
+ #controller{max-height:calc(100dvh - 211px);overflow-y:auto}
+}
 </style>
 </head>
 <body>
 <canvas id="scene" tabindex="0" aria-label="仙林校区立体模型。拖动旋转，按 Shift 拖动平移。键盘上下左右转向，WASD 移动。"></canvas>
 <header class="slab overlay"><div><em>NJU · XIANLIN</em><strong>仙林沙盘</strong></div>
-<button id="home">全校</button><button id="save">导出 GLB</button><button id="help">读图</button><button id="hide">净屏</button>
+<button id="home">全校</button><button id="scout" title="为 Blender 下载当前相机的 JSON 文件">保存机位</button><button id="save">导出 GLB</button><button id="help">读图</button><button id="hide">净屏</button>
 </header>
 <aside class="slab locator overlay">
 <select id="landmark" aria-label="定位地标或建筑组团"></select>
+<button id="navigate" hidden>规划漫步</button>
+<div id="journey" hidden>
+ <span id="remaining"></span><progress value="0" max="1" aria-label="步行进度"></progress>
+ <button id="pause">暂停</button><button id="pace" aria-label="更改步行速度">1×</button><button id="endWalk">结束</button>
+</div>
 <div id="places"></div>
 <div id="modelKind">拖动旋转 · 滚轮缩放<br>按 Shift 拖动平移 · 双击定位</div>
 </aside>
@@ -147,6 +164,7 @@ progress{appearance:auto;accent-color:#f6bf74;width:200px}
 <button id="foot" aria-pressed="false" title="在此处附近步行" hidden>步行</button>
 <button id="plan" aria-pressed="false">俯视</button>
 <button id="trees" aria-pressed="true">植被</button>
+<button id="mist" aria-pressed="false" title="低处缩短视距，在雾中观察近景">晨雾</button>
 <button id="clay" aria-pressed="false">白模</button>
 <button id="pan" aria-pressed="false">平移</button>
 <button id="orbit" aria-pressed="false">环绕</button>
@@ -157,20 +175,23 @@ progress{appearance:auto;accent-color:#f6bf74;width:200px}
 </div>
 <section id="clock" class="slab overlay">
   <label for="season">每月十五日</label><input type="range" id="season" min="1" max="12" step="1" value="5"><output class="digits" id="month" for="season"></output>
-  <label for="sun">当地太阳时</label><input type="range" id="sun" min="6" max="18" step=".08333333333333333" value="15.5"><output class="digits" id="dial" for="sun"></output>
+  <label for="sun">当地太阳时</label><input type="range" id="sun" min="5" max="19.75" step=".08333333333333333" value="15.5"><output class="digits" id="dial" for="sun"></output>
   <label for="slice">相对高程截面</label><input type="range" id="slice" min="-4" max="122" value="122" step=".5"><output class="digits" id="cut" for="slice"></output>
 </section>
 <div id="where" class="slab overlay"></div>
 <div id="credit" class="overlay">© OpenStreetMap 贡献者 · ODbL 1.0　校园外观研究 · 内部复核<button id="note">资料与许可</button></div>
 <div id="messages" role="status" hidden></div>
 <button id="restore" class="slab" hidden>显示工具</button>
+<!--ROUTE_MAP-->
 <dialog id="about">
 <h2>南京大学 · 仙林校区</h2>
-<p>这座数字沙盘用校区工程的三维几何生成，以米为单位。它保留建筑的相对位置、两侧校园入口、道路水面和地形，便于从空中核对空间。灌木和树冠已简化，玻璃以不透明色块表现。近处书架、室内设施、小构件与电动车等有取舍。场地分层在屏幕上作深度偏移，避免跑道穿过草坪。缩小时省略部分小面。导出的 GLB 保留沙盘的原始尺寸与高程，完整细节请看 Blender 工程和球形全景。</p>
+<p>这座数字沙盘用校区工程的三维几何生成，以米为单位。它保留建筑的相对位置、两侧校园入口、道路水面和地形，便于从空中核对空间。近处树冠显示细枝和叶片，远处使用简化体块。近处可透过杜厦幕墙、连廊和风斗玻璃观察两侧空间，保留最近一层玻璃的反光，远处玻璃简化为天空反光。藜照湖在近处绘制倒影。杜厦保留家具与楼梯，其他室内设施、小构件与电动车等有取舍。场地分层在屏幕上作深度偏移，避免跑道穿过草坪。缩小时省略部分小面。导出的 GLB 保留沙盘的原始尺寸与高程，完整细节请看 Blender 工程和球形全景。</p>
 <p>左键或单指拖动旋转，两指可缩放和平移。右键、按 Shift 或开启平移也能移动。双击将目标移至当前中心高度所在的水平面。按方向键旋转，WASD 平移，加减号缩放，Home 复位，H 隐藏或显示工具。</p>
 <p>以北纬 32.116°、格网北和真北相差约 1.04° 推算每月 15 日的太阳位置。滑块显示当地真太阳时，与钟表时间有差别。月份只改变日照，未切换季节植被。阴影与材质为实时显示效果。截面按全校统一高程裁切，切口不封闭。杜厦入口附近为 0 米，北部山地的地坪会更高。建筑高度、岸线、植被与日影仍待现场核验。</p>
 <p id="footNote" hidden>选一个地点，再按「步行」到附近的室外视点。WASD 或按住屏幕方向键走动，方向键转头，拖动环视，Shift 快行，Esc 回到沙盘。默认步速 1.42 米/秒，视高 1.64 米。可在步行时切换地点。地形、路面与桥来自静态沙盘，避障使用 0.4 米格网。部分窄巷、楼梯、桥头及多层通道可能断开。请勿据此在现实中通行。室内请看全景和影片。</p>
+<p>用月份和当地太阳时控制日照。低角度阳光过渡到蓝调时，路灯和部分窗户会亮起。选择「晨雾」可缩短近地面的视距。日照、水波、窗光和雾气均为示意。</p>
 <p id="figures"></p>
+<p><button type="button" id="capture">保存机位</button> 下载当前构图的 JSON。打开仙林主工程，在 Blender 的「仙林」面板导入即可得到一台独立相机。文件保留画幅、镜头、位置、朝向和太阳方向。也可以在「规划漫步」中保存整段路线，回到 Blender 生成可编辑的步行相机。截面、天气、植被开关与实时着色只在沙盘显示。</p>
 <details id="source"><summary>资料与许可</summary><pre><!--NOTICE--></pre></details>
 <form method="dialog"><button class="action">返回沙盘</button></form>
 </dialog>
@@ -178,11 +199,15 @@ progress{appearance:auto;accent-color:#f6bf74;width:200px}
 <progress id="bar" max="100"></progress>
 <p id="state">正在解开离线模型。浏览时无需联网。</p>
 <button id="fallback" class="action" hidden>保存三维模型</button></div>
+<!--ATMOSPHERE-->
 <script id="geometry" type="x-shader/x-vertex">#version 300 es
 precision highp float;
 layout(location=0) in vec3 position;
 layout(location=1) in vec4 tint;
 layout(location=2) in mat4 M;
+layout(location=6) in vec4 sprig;
+uniform vec3 plantEye;
+out vec3 leaf;
 uniform mat4 vp;
 uniform float pitchLevel;
 out vec3 point;
@@ -191,6 +216,23 @@ void main(){
  vec4 w = M*vec4(position,1.);
  point=w.xyz;
  rgb=tint.rgb;
+ leaf=vec3(0.);
+ // In near prototypes use three spare components of the affine transform
+ // for leaf colour. The original downloaded model always uses w = 1.
+ if(sprig.w>2.9){
+    w.w=1.;
+    if(sprig.w>3.5){
+       rgb*=vec3(M[0].w,M[1].w,M[2].w);
+       leaf=sprig.xyz;
+    }
+ }else if(sprig.w>1.9){
+    float reach=sprig.w>2.25?28.:223.;
+    if(distance(plantEye,sprig.xyz)<reach){
+       gl_Position=vec4(2.,2.,2.,1.);return;
+    }
+    // Negative here marks a faceted crown in the distant stand.
+    if(rgb.g>rgb.r&&rgb.g>rgb.b)leaf.z=-1.;
+ }
  gl_Position=vp*w;
  // At standoff distances, give the painted field, alternating turf and
  // running track stable depth ordering. Do not move world-space points.
@@ -204,9 +246,12 @@ void main(){
 <script id="cast" type="x-shader/x-fragment">#version 300 es
 precision highp float;
 in vec3 point;
+in vec3 leaf;
+uniform sampler2D leaflet;
 uniform float slice;
 void main(){
  if(point.y>slice)discard;
+ if(leaf.z>.01&&texture(leaflet,leaf.xy).r<.38)discard;
 }
 </script>
 <script id="shade" type="x-shader/x-fragment">#version 300 es
@@ -216,6 +261,10 @@ uniform mat4 lamp;
 uniform vec3 dir;
 uniform vec3 eye;
 uniform vec3 centre;
+uniform highp sampler2D depthView;
+uniform vec4 probeLens;
+uniform vec4 pixelMetric;
+uniform vec3 rayX,rayY,rayAxis;
 uniform vec3 zenith;
 uniform float slice;
 uniform float footprint;
@@ -224,8 +273,22 @@ uniform float shadowScale;
 uniform sampler2DShadow shadows;
 uniform int family;
 uniform bool clay;
+uniform bool fixture;
+uniform bool tablet;
+uniform bool vitreous;
+uniform vec3 uplight[4],axis;
+uniform sampler2D illumination;
+uniform sampler2D reflectionTex;
+uniform sampler2D treetops;
+uniform vec4 reflection;
+uniform vec4 rect;
+uniform float lit;
+uniform float airLimit;
+uniform vec3 edgeColour;
 in vec3 point;
 in vec3 rgb;
+in vec3 leaf;
+uniform sampler2D leaflet;
 out vec4 outPixel;
 
 // One shadow map, sized around the campus interval in the current view.
@@ -251,6 +314,46 @@ float shade(vec3 q,vec3 normal){
  }
  return mix(darker/9.,1.,fade);
 }
+// Keep the noise in world metres. Fade the paving joints as their
+// projected width falls below a pixel, even at very shallow angles.
+vec2 grain(vec2 p){
+ return texture(leaflet,fract(p/384.)).ba-.5;
+}
+float joint(vec2 p){
+ vec2 cell=abs(fract(p+.5)-.5),grad=max(fwidth(p),vec2(.0035));
+ vec2 line=1.-smoothstep(grad*.12,grad*.87,cell);
+ return max(line.x*clamp(.018/grad.x,0.,1.),line.y*clamp(.024/grad.y,0.,1.));
+}
+// View-space short range obscurance. Reconstruct each sampled point on
+// its own ray from a nearest-neighbour depth texel. In particular, looking
+// up an open atrium must not smear a far floor over the near handrail.
+float contact(vec3 q,vec3 normal){
+ float d=dot(q-eye,rayAxis);
+ if(d<.05||d>55.||probeLens.x<=0.)return 1.;
+ vec2 uv=gl_FragCoord.xy*pixelMetric.xy;
+ vec2 size=vec2(textureSize(depthView,0));
+ float phi=6.283185*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ vec2 rot=vec2(cos(phi),sin(phi));
+ float attenuation=0.;
+ vec2 circle=min(1.46/d,.51)*probeLens.zw;
+ float epsilon=.003+.0008*d;
+ for(int i=0;i<16;i++){
+   float s=(float(i)+.77)/16.;
+   vec2 pos=uv+rot*circle*s*(.33+.67*s);
+   rot=mat2(-.737369,.67549,-.67549,-.737369)*rot;
+   vec2 slot=floor(pos*size);
+   if(any(lessThan(slot,vec2(0)))||any(greaterThanEqual(slot,size)))continue;
+   float t=texelFetch(depthView,ivec2(slot),0).r;
+   float distanceZ=probeLens.x/(1.-t*probeLens.y);
+   vec2 xy=((slot+.5)/size-.5)*pixelMetric.zw;
+   vec3 offset=(rayAxis+xy.x*rayX+xy.y*rayY)*distanceZ-(q-eye);
+   float rr=dot(offset,offset);
+   float nl=max(0.,(dot(offset,normal)-epsilon)*inversesqrt(.000006+rr)-.075);
+   attenuation+=nl*max(0.,1.-.41*rr);
+ }
+ float obscured=min(.63,attenuation*.146);
+ return 1.-obscured*(1.-smoothstep(22.,55.,d));
+}
 vec3 skyRef(vec3 ray) {
  vec3 blue=vec3(.226,.479,.691);
  return mix(zenith*1.19,blue,smoothstep(-.102,.39,ray.y));
@@ -259,12 +362,29 @@ void main(){
  vec3 q=point;
  vec3 n=normalize(cross(dFdx(point),dFdy(point)));
  if(q.y>slice)discard;
+ if(reflection.z<0.&&(q.y<reflection.w+.019||family==1))discard;
  bool tree=family==2;
  bool wet=family==1&&rgb.g>rgb.r*1.86;
  bool gold=rgb.r>.8&&rgb.b<.11&&rgb.g>.3;
- bool glazing=rgb.b>rgb.r*1.32&&rgb.g>rgb.r*1.12&&rgb.b>.105&&rgb.b>.924*rgb.g&&!tree&&family==0;
+ bool glazing=vitreous||rgb.b>rgb.r*1.32&&rgb.g>rgb.r*1.12&&rgb.b>.105&&rgb.b>.924*rgb.g&&!tree&&family==0;
  vec3 albedo=rgb;
- if(tree)albedo*=vec3(.689,.826,.694);
+ bool foliage=leaf.z>.01;
+ float speck=0.;
+ if(tree){
+   albedo*=vec3(.5,.657,.637);
+   if(leaf.z<-.5){
+     vec2 mottling=grain(vec2(q.x+.33*q.z,q.y+.87*q.z)*1.72);
+     albedo*=vec3(.844,.897,.849)*(.91+.76*mottling.x);
+     n=normalize(n+vec3(mottling,.56*mottling.x)*.74);
+   }
+   if(foliage){
+     vec2 tex=texture(leaflet,leaf.xy).rg;
+     if(tex.r<.38||distance(eye,q)<.72)discard;
+     speck=tex.g/max(.04,tex.r);
+     albedo*=leaf.z*(.535+1.465*speck);
+     n=normalize(n+vec3((leaf.x-.5)*.71,.52+speck*.33,(leaf.y-.5)*.71));
+   }
+ }
  vec3 vi=eye-point;
  float range=length(vi);
  vec3 v=vi/range;
@@ -273,8 +393,53 @@ void main(){
    n=normalize(n+.039*vec3(wave.x,0.,wave.y));
    albedo*=.76;
  }
+ if(range<235.&&!clay){
+    float weight=1.-smoothstep(142.,235.,range);
+    vec2 p=mat2(.9848,.17365,-.17365,.9848)*q.xz;
+    if(!wet&&!tree&&n.y>.66){
+      vec2 fine=grain(p*61.);
+      vec2 dapple=grain(p*2.7);
+      bool lawn=rgb.g>1.21*rgb.r&&rgb.g>1.6*rgb.b;
+      if(lawn){
+        vec2 meadow=grain(p*.34);
+        float variation=.38*fine.x+.27*dapple.x+.41*meadow.y+.097*sin(dot(p,vec2(1.968,.13)));
+        vec3 moss=vec3(.704,.826,.782)*(1.+variation)+vec3(.14,.011,.047)*dapple.y;
+        albedo*=mix(vec3(1.),moss,weight);
+      }else if(family==3){
+        float joints=rgb.r>.193&&rgb.r<.61?joint(p*vec2(1.2,2.)):.0;
+        float variation=.24*fine.x+.094*dapple.y+.105*grain(p*.45).y-.288*joints;
+        albedo*=1.+weight*(variation-.085);
+      }
+    }else if(tree&&!foliage&&rgb.r>rgb.g&&rgb.r<.17){
+      float bark=grain(vec2((q.x+q.z)*58.,q.y*5.3)).x;
+      albedo*=1.+weight*(.76*bark+.194*grain(q.xy*26.).y);
+    }else if(glazing){
+      // Break up reflections with a stable architectural bay pattern.
+      vec2 grid=vec2(abs(n.x)>.6?p.y:p.x,q.y);
+      vec2 bay=floor(grid*vec2(.38,.242));
+      float dark=grain(bay+.5).y;
+      albedo*=mix(vec3(1.),vec3(.611,.715,.741)*(.96+.724*dark),weight);
+    }else if(family==0&&!gold&&!tree&&!fixture&&abs(n.y)<.51){
+      vec2 grid=vec2(abs(n.x)>.6?p.y:p.x,q.y);
+      bool red=rgb.r>1.46*rgb.g&&rgb.r>.21;
+      float fine=.154*grain(grid*42.).x+.096*grain(grid*.657).x;
+      albedo*=1.+weight*(fine-.073);
+      if(red){
+        vec2 brick=grid*vec2(4.,13.);
+        brick.x+=.5*mod(floor(brick.y),2.);
+        albedo*=1.+weight*.31*joint(brick);
+      }
+    }
+ }
  if(clay&&family==0&&!gold)albedo=mix(vec3(.698,.654,.562),rgb,.117);
  float ao=clamp(.716+.197*n.y,.381,.98);
+ if(probeLens.x>0.&&!vitreous&&!wet&&!foliage)ao*=contact(q,n);
+ float roots=1.;
+ if(n.y>.34&&!wet&&!tree&&!clay){
+   vec2 field=texture(treetops,(q.xz+vec2(1055.,1424.))/vec2(1792.,2048.)).rg;
+   float rise=field.y*116./max(.01,field.x)-16.-q.y;
+   roots=1.-.61*field.x*(1.-smoothstep(.39,2.85,abs(rise)));
+ }
  float f=shade(q,n)*smoothstep(-.029,.114,dir.y);
  float dusk=(1.-smoothstep(.033,.58,dir.y));
  vec3 direct=mix(vec3(1.06,.956,.797),vec3(1.34,.641,.312),dusk);
@@ -285,24 +450,82 @@ void main(){
  vec3 c=albedo*(fill*ao + direct*f*(nl+.047)*1.17+vec3(.174,.153,.119)*(1.-n.y)*.46);
  if(glazing||wet||gold){
    float F=.039+.73*pow(1.-clamp(dot(n,v),0.,1.),3.);
-   float w=gold?.074:wet?.18:.205;
+   float w=gold?.015:wet?.18:.205;
    vec3 sky=skyRef(reflect(-v,n));
+   if(gold)sky*=vec3(1.,.375,.06);
    c=mix(c,sky*mix(.357,.93,f),w+F*.39);
  }
  if(tree){
-   c+=direct*albedo*(.162+.341*max(dot(-dir,n),0.))*f;
+   float ambient=foliage?.168+.157*speck:.068;
+   c+=direct*albedo*(ambient+.522*max(dot(-dir,n),0.))*f;
  }else{
-   float energy=gold?.634:wet?.387:glazing?.184:.017;
+   float energy=gold?.258:wet?.387:glazing?.184:.017;
    c+=direct*f*spec*energy*(.42+.58*nl);
  }
+ if(gold)c*=vec3(.964,.617,.225)*(.72+.36*clamp(dot(v,n),0.,1.));
+ c*=roots;
  c*=mix(vec3(.317,.417,.624),vec3(1.),smoothstep(-.076,.047,dir.y));
+ // The display model uses one soft pool directly under each lamp. The
+ // high-detail film instead evaluates rays to the two arms separately.
+ if(lit>.0){
+   vec2 pool=texture(illumination,(q.xz-rect.xy)/rect.zw).rg;
+   float h=pool.y*110./max(.004,pool.x)-10.-q.y;
+   float street=pool.x*smoothstep(.1,2.8,h)*(1.-smoothstep(11.,17.,h));
+   float upright=.27+.73*max(n.y,0.);
+   c+=.88*albedo*vec3(1.,.658,.31)*lit*street*upright;
+   if(tablet&&axis.y>.0){
+     for(int i=0;i<4;i++){
+       vec3 beam=q-uplight[i];
+       float t=dot(axis,beam),d=length(beam);
+       float pool=smoothstep(.871,.988,t/max(.04,d));
+       float strength=pool*max(.0,dot(n,-beam/max(.04,d)))*14.6/(2.+d*d);
+       c+=albedo*vec3(1.,.872,.582)*lit*strength;
+     }
+   }
+   if(fixture&&gold)c+=vec3(2.5,1.21,.39)*lit;
+   if(glazing&&!clay&&abs(n.y)<.26){
+     vec2 bay=vec2(floor((q.x*.91+q.z*.66)*.163),floor((q.y-1.)*.246));
+     float room=fract(sin(dot(bay,vec2(42.48,517.52)))*714.3);
+     c+=vec3(.554,.328,.135)*smoothstep(.695,.845,room)*lit;
+   }
+ }
  // A steep look-down ray spends little of its path in the near-ground haze.
  float air=1.-exp(-.000067*max(0.,range-.92*radius));
  float cloud=smoothstep(1350.,4580.,range-.93*radius);
  c=mix(c,zenith,clamp((air+cloud)*(1.-.88*smoothstep(.24,.82,v.y)),0.,1.));
  c*=1.053+.21*dusk;
  c=(c*(1.54*c+.195))/(c*(1.68*c+.512)+.066);
- outPixel=vec4(pow(max(c,vec3(0.)),vec3(.477)),1.);
+ vec3 rgbOut=pow(max(c,vec3(0.)),vec3(.477));
+ if(wet&&reflection.z>0.&&abs(q.y-reflection.w)<.05){
+   // The reflected eye looks upward, so texture Y runs in reverse.
+   vec2 uv=gl_FragCoord.xy*reflection.xy;
+   uv.y=1.-uv.y;
+   float a=q.x*.63+q.z*.87;
+   float b=q.z*.47-q.x*.61;
+   float t=sin(3.8*a+sin(3.*b))+.59*sin(6.7*a+.5*b)+.81*sin(2.51*b+cos(1.48*a));
+   float l=sin(1.3*b+.51*cos(2.4*a))+.45*sin(4.3*a+3.53*b);
+   vec2 ripple=vec2(.0029*l,.0074*t);
+   vec3 reflectionRGB=texture(reflectionTex,uv+ripple).rgb;
+   reflectionRGB+=texture(reflectionTex,uv+ripple*.71+vec2(.0017,0.)).rgb;
+   reflectionRGB+=texture(reflectionTex,uv+ripple*1.21-vec2(.0017,0.)).rgb;
+   float grazing=1.-clamp(abs(v.y),0.,1.);
+   float refl=.234+.60*pow(grazing,3.);
+   float taper=1.-smoothstep(112.,217.,range);
+   vec3 body=rgbOut*vec3(.62,.796,.86)*(.95+.044*t);
+   vec3 surface=mix(body,reflectionRGB*vec3(.276,.304,.316),refl);
+   rgbOut=mix(rgbOut,surface,taper);
+ }
+ float fade=smoothstep(.145*airLimit,airLimit*.93,range);
+ rgbOut=mix(rgbOut,edgeColour,fade);
+ float opacity=1.;
+ if(vitreous){
+   float grazing=1.-clamp(dot(n,v),0.,1.);
+   // A nearby pane transmits the real book stacks or courtyard behind
+   // it. Keep a little more reflection for the dark vision panels.
+   float tint=rgb.r<.097?.735:.837;
+   opacity-=tint*(1.-.92*pow(grazing,3.2))*(1.-smoothstep(36.,92.,range));
+ }
+ outPixel=vec4(rgbOut,opacity);
 }
 </script>
 <script type="application/octet-stream" id="model"><!--EMBED--></script>
@@ -407,7 +630,7 @@ function modelParts(buffer){
   const group=A.bounds[i];
   if(!group||matrices[i].length!==group.n)throw Error('场景索引不一致');
   const family=group.group==='water'?1:['trees','bushes'].includes(group.group)?2:['terrain','horizon'].includes(group.group)?3:0;
-  return {name,...ranges(group),local:g.accessors[p.attributes.POSITION],family,ink:group.group==='inscriptions',matrices:new Float32Array(matrices[i].flat()),instances:matrices[i].length,
+  return {name,library:group.group==='library',...ranges(group),local:g.accessors[p.attributes.POSITION],family,lamp:/_xl_(mall|canal|bank|avenue)_lamp$/.test(name),ink:group.group==='inscriptions'||/_private_ink|_xl_dx_guide|_xl_hero_(letters_|pan_vertical_|shaw_letter_)|_sign(?:\.|$)|_xl_(Chunpu_Pavilion|Median_Strokes)$/.test(name),matrices:new Float32Array(matrices[i].flat()),instances:matrices[i].length,
           xyz:attribute(p.attributes.POSITION),color:attribute(p.attributes.COLOR_0),f:attribute(p.indices)}
  })
 }
@@ -418,7 +641,7 @@ function modelParts(buffer){
 // Test each placement against the actual camera and shadow frusta before
 // packing the surviving transforms. Non-uniform scale is common on trees.
 function groupsFor(model,buffer){
- if(model.instances<5)return null;
+ if(model.instances<5&&!model.reach)return null;
  const count=model.instances;
  const box=model.local,mid=mul(add(box.min,box.max),.5),size=mul(sub(box.max,box.min),.5);
  const bounds=new Float32Array(4*count),original=model.matrices;
@@ -432,12 +655,18 @@ function groupsFor(model,buffer){
   }
   bounds[i*4+3]=Math.sqrt(r2)+.025
  }
- return {count,original,bounds,buffer,work:new Float32Array(original.length)}
+ return {count,original,bounds,buffer,minimum:model.minimum||0,work:new Float32Array(original.length)}
 }
-function visible(g,group,planes,limit){
+function visible(g,group,planes,limit,reach,eye){
  const {count,original,bounds,buffer,work}=group;
  let pos=0;
  instances: for(let i=0;i<count;i++){
+   if(reach){
+     const k=i*16;
+     const u=original[k+12]-eye[0],v=original[k+13]-eye[1],s=original[k+14]-eye[2];
+     const d2=u*u+v*v+s*s;
+     if(d2>=reach*reach||d2<group.minimum*group.minimum)continue;
+   }
    const j=4*i,x=bounds[j],y=bounds[j+1],z=bounds[j+2],r=bounds[j+3];
    if(y-r>limit)continue;
    for(const p of planes)if(p[0]*x+p[1]*y+p[2]*z+p[3]<-r)continue instances;
@@ -450,6 +679,32 @@ function visible(g,group,planes,limit){
  return pos/16
 }
 
+// Keep a separate index range for original Du Xia vision panels. The
+// packed sidecar checks for palette collisions in this collection. Leave
+// vertex buffers, dimensions and GLB download byte-for-byte unchanged.
+function indexRanges(m,codes){
+ if(!m.library||!codes.size)return {...byArea(m),windows:0,offset:0};
+ const Index=m.f.type===5125?Uint32Array:Uint16Array;
+ const source=new Index(m.f.data.buffer,m.f.data.byteOffset,m.f.size);
+ const colour=m.color.data;
+ const out=new Index(source.length);
+ let at=0,end=source.length;
+ for(let i=0;i<source.length;i+=3){
+   const j=4*source[i],key=colour[j]*65536+colour[j+1]*256+colour[j+2];
+   const pane=codes.has(key);
+   if(pane)end-=3;
+   const k=pane?end:at;
+   out[k]=source[i];out[k+1]=source[i+1];out[k+2]=source[i+2];
+   if(!pane)at+=3
+ }
+ if(at!==end)throw Error('幕墙分组失败');
+ if(end===source.length)return {...byArea(m),windows:0,offset:0};
+ const offset=end*Index.BYTES_PER_ELEMENT;
+ const f={...m.f,data:new Uint8Array(out.buffer,0,offset),size:end};
+ const part=byArea({...m,f}),data=new Uint8Array(out.buffer);
+ data.set(new Uint8Array(part.data.buffer,part.data.byteOffset,part.data.byteLength));
+ return {data,levels:part.levels,windows:source.length-end,offset}
+}
 function byArea(m){
  const plain=()=>({data:m.f.data,levels:[m.f.size]});
  // A line on a track consists of many small adjacent marks. Individual
@@ -485,6 +740,9 @@ function detail(item,range,scale){
  const index=area>=3?0:area>=.375?1:area>=.046875?2:area>=.00586?3:area>=.00073?4:5;
  return item.levels[index]
 }
+/*GROVE*/
+/*LAKE*/
+/*WEATHER*/
 async function makeGL(buffer){
  const g=C.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:false,preferLowPowerToHighPerformance:false,powerPreference:'high-performance'});
  if(!g)throw Error('当前设备未启用 WebGL 2。可保存模型到本地，用 Blender 导入。');
@@ -495,9 +753,9 @@ async function makeGL(buffer){
   if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));
   return sh
  }
- function link(frag){
+ function link(frag,vert='geometry'){
   const program=g.createProgram(), locations=new Map();
-  for(const sh of [compile('geometry',g.VERTEX_SHADER),compile(frag,g.FRAGMENT_SHADER)]){
+  for(const sh of [compile(vert,g.VERTEX_SHADER),compile(frag,g.FRAGMENT_SHADER)]){
    g.attachShader(program,sh);g.deleteShader(sh)
   }
   g.linkProgram(program);
@@ -531,69 +789,128 @@ async function makeGL(buffer){
    g.vertexAttribPointer(index,count,kind,norm,stride,offset)
  }
  const rows=[],parts=modelParts(buffer);
+ const visionCodes=new Set(A.panes?.codes||[]);
+ const sky=prepareSky(g,link,parts);
+ grove(g,parts);leaflet(g);
+ const lake=lakeMirror(g);
  for(const [index,m]of parts.entries()){
    const vao=g.createVertexArray();g.bindVertexArray(vao);
    fill(m.xyz.data);attrib(0,3,g.FLOAT);
    fill(m.color.data);attrib(1,4,g.UNSIGNED_BYTE,true);
+   if(m.sprig){fill(m.sprig);attrib(6,4,g.FLOAT)}
    const buffer=fill(m.matrices,g.ARRAY_BUFFER,m.instances>=5?g.DYNAMIC_DRAW:g.STATIC_DRAW);
    const partition=groupsFor(m,buffer);
    for(let i=0;i<4;i++){attrib(i+2,4,g.FLOAT,false,64,16*i);g.vertexAttribDivisor(i+2,1)}
-   const lod=byArea(m);fill(lod.data,g.ELEMENT_ARRAY_BUFFER);
+   const lod=indexRanges(m,visionCodes);fill(lod.data,g.ELEMENT_ARRAY_BUFFER);
    g.bindVertexArray(null);
    const {mid,r,family,instances}=m;
    const pitchLevel=/_athletics_(weihua|second)$/.test(m.name)?A.bounds[index].bounds[0][2]+.097:2000;
-   rows.push({mid,r,family,partition,ink:m.ink,pitchLevel,vao,instances,levels:lod.levels,type:m.f.type});
+   rows.push({mid,r,family,partition,windows:lod.windows,offset:lod.offset,reach:m.reach,ink:m.ink,lamp:m.lamp,tablet:/_xl_(FourTablets|NanjingUniversity)$/.test(m.name),pitchLevel,vao,instances,levels:lod.levels,type:m.f.type});
    if(index%150===0){
     $('bar').value=74+24*index/parts.length;
     $('state').textContent='正在载入地形和建筑 · '+Math.round(index*100/parts.length)+'%';
     await promiseFrame()
    }
  }
+ const panes=rows.filter(q=>q.windows>0);
+ const nPanes=panes.reduce((sum,q)=>sum+q.instances*q.windows,0)/3;
+ if(nPanes!==(A.panes?.triangles||0))throw Error('幕墙索引与场景版本不一致');
+ C.dataset.glass=nPanes;
  if(g.getError()!==g.NO_ERROR)throw Error('显存不足，请在另一台设备上查看。');
  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);
- let lastShadow=null;
+ // Keep hardware MSAA for edges. Use a dedicated camera depth pass
+ // for contacts only in settled near views. The shadow map is independent.
+ const nearby=g.createFramebuffer(),zView=g.createTexture();
+ const pixels=Math.min(texels,innerWidth<780?1024:1536);
+ g.activeTexture(g.TEXTURE5);
+ g.bindTexture(g.TEXTURE_2D,zView);
+ g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,pixels,pixels);
+ for(const k of [g.TEXTURE_MAG_FILTER,g.TEXTURE_MIN_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.NEAREST);
+ g.bindFramebuffer(g.FRAMEBUFFER,nearby);
+ g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,zView,0);
+ g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);
+ const hasContacts=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE;
+ g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE0);
+ let lastShadow=null,heldShadow=null,depthKey=null;
  function draw({centre,eye,front,aspect,fov,hour,month,radius,trees,clay,cut},drag){
    const dir=sunshine(hour,month);
-   const camera=look(eye,front,up,fov,aspect,Math.max(.12,radius*.021,(eye[1]-126)*.796),Math.max(4980,radius*5.5));
+   const mist=state.mist;
+   const far=Math.max(4980,radius*5.5);
+   const range=mist?Math.min(163+radius*2.42,far):far;
+   const tones=sky.environment(dir,mist);
+   const camera=look(eye,front,up,fov,aspect,nearClip(eye,radius),range);
    const half=Math.max(30,radius*(.789+.212*aspect));
-   const light=sunproj(centre,dir,half,texels);
-   const before=JSON.stringify([light,cut,trees,C.height,drag]);
+   // Keep the shadow grid fixed through small translations while walking.
+   // The shadow transform is shared by both passes until the next update.
+   const steady=drag&&walking;
+   const key=JSON.stringify([dir,half,cut,trees,C.height,drag,mist]);
+   // The shadow footprint can stay pinned for small pedestrian moves.
+   const keep=steady&&heldShadow?.key===key&&Math.hypot(...sub(heldShadow.middle,centre))<5.8;
+   const light=keep?heldShadow.light:sunproj(centre,dir,half,texels);
+   if(!keep)heldShadow=steady?{middle:centre,light,key}:null;
+   const before=JSON.stringify([light,key]);
    let draws=0,tri=0;
-   const pass=(state,m)=>{
+   const mirrored=lake.sees(eye,camera,cut);
+   const contact=hasContacts&&!drag&&radius<72;
+   const d0=nearClip(eye,radius),d1=96;
+   const lens=2*Math.tan(fov*tau*.5);
+   const right=norm(cross(front,up));
+   const glazing=!clay&&panes.length&&Math.hypot(eye[0]+9,eye[2]+27)<204&&eye[1]<125;
+   const pass=(state,m,viewEye=eye,pane=false)=>{
      g.useProgram(state.program);
      const u=state.uniform;
      g.uniformMatrix4fv(u('vp'),false,transpose(m));
      g.uniform1f(u('slice'),cut);
+     g.uniform3fv(u('plantEye'),eye);
+     g.uniform1i(u('leaflet'),2);
      const isColour=state===shade;
+     const image=eye!==viewEye;
      if(isColour){
+        g.uniform1i(u('vitreous'),pane?1:0);
         g.uniformMatrix4fv(u('lamp'),false,transpose(light));
-        g.uniform3fv(u('dir'),dir);g.uniform3fv(u('eye'),eye);
+        g.uniform3fv(u('dir'),dir);g.uniform3fv(u('eye'),viewEye);
+        g.uniform1i(u('reflectionTex'),image||!mirrored?1:3);
+        g.uniform1i(u('treetops'),4);
+        g.uniform1i(u('depthView'),5);
+        g.uniform4f(u('probeLens'),contact&&!image?d0:0,1-d0/d1,1/(aspect*lens),1/lens);
+        g.uniform4f(u('pixelMetric'),1/C.width,1/C.height,lens*aspect,lens);
+        g.uniform3fv(u('rayX'),right);g.uniform3fv(u('rayY'),cross(right,front));g.uniform3fv(u('rayAxis'),front);
+        g.uniform4f(u('reflection'),1/C.width,1/C.height,image?-1:mirrored?1:0,lake.h);
         g.uniform3f(u('zenith'),.735,.814,.811);
         g.uniform1f(u('shadowScale'),Math.max(296.,half*1.7));
         g.uniform1f(u('radius'),radius);g.uniform1f(u('footprint'),2*half/texels);
+        sky.setup(u,tones,mist?range:90000.);
         g.uniform1i(u('shadows'),0);g.uniform1i(u('clay'),clay?1:0)
      }
      const planes=clipPlanes(m);
      const factor=(drag?.93:.386)*2*Math.tan(fov*tau*.5)/C.height;
-     let family=-1,level=null;
-     for(const item of rows){
+     let family=-1,level=null,fixture=null,tablet=null;
+     for(const item of pane?panes:rows){
        if(!trees&&item.family===2||!considered(item,planes))continue;
+       if(image&&(item.family===1||item.mid[1]+item.r<lake.h))continue;
        const range=Math.hypot(...sub(item.mid,eye))-item.r;
-       const count=detail(item,range,factor);
-       if(!count)continue;
-       const drawsHere=item.partition?visible(g,item.partition,planes,cut):item.instances;
+       const count=pane?item.windows:detail(item,range,image?factor*2.2:factor);
+       const solid=!pane&&item.windows&&(image||!glazing);
+       if(!count&&!solid)continue;
+       const drawsHere=item.partition?visible(g,item.partition,planes,cut,item.reach,eye):item.instances;
        if(!drawsHere)continue;
        if(isColour&&item.family!==family){family=item.family;g.uniform1i(u('family'),family)}
+       if(isColour&&tablet!==item.tablet){tablet=item.tablet;g.uniform1i(u('tablet'),tablet?1:0)}
+       if(isColour&&fixture!==item.lamp){fixture=item.lamp;g.uniform1i(u('fixture'),fixture?1:0)}
        if(level!==item.pitchLevel){
           level=item.pitchLevel;g.uniform1f(u('pitchLevel'),level)
        }
        g.bindVertexArray(item.vao);
-       g.drawElementsInstanced(g.TRIANGLES,count,item.type,0,drawsHere);
-       if(isColour){draws++;tri+=count*drawsHere/3}
+       if(count)g.drawElementsInstanced(g.TRIANGLES,count,item.type,pane?item.offset:0,drawsHere);
+       if(solid)g.drawElementsInstanced(g.TRIANGLES,item.windows,item.type,item.offset,drawsHere);
+       if(isColour&&!image){
+          draws+=Number(!!count)+Number(!!solid);
+          tri+=(count+(solid?item.windows:0))*drawsHere/3
+       }
      }
      g.bindVertexArray(null)
    };
-   if(lastShadow!==before){
+   if(lastShadow!==before&&dir[1]>-.03){
      g.bindTexture(g.TEXTURE_2D,null);
      g.bindFramebuffer(g.FRAMEBUFFER,fb);
      g.viewport(0,0,texels,texels);g.clear(g.DEPTH_BUFFER_BIT);
@@ -601,14 +918,46 @@ async function makeGL(buffer){
      g.bindFramebuffer(g.FRAMEBUFFER,null);
      g.bindTexture(g.TEXTURE_2D,map)
    }
+   if(contact){
+     const probe=look(eye,front,up,fov,aspect,d0,d1);
+     const hash=JSON.stringify([probe,cut,trees,C.height]);
+     if(hash!==depthKey){
+       g.activeTexture(g.TEXTURE5);g.bindTexture(g.TEXTURE_2D,null);
+       g.bindFramebuffer(g.FRAMEBUFFER,nearby);
+       g.viewport(0,0,pixels,pixels);g.clear(g.DEPTH_BUFFER_BIT);
+       pass(depth,probe);
+       g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindTexture(g.TEXTURE_2D,zView);
+       g.activeTexture(g.TEXTURE0);depthKey=hash
+     }
+   }
+   if(mirrored){
+     const virtual=[eye[0],2*lake.h-eye[1],eye[2]];
+     const gaze=[front[0],-front[1],front[2]];
+     const distance=Math.min(436,range);
+     const opposite=look(virtual,gaze,up,fov,aspect,.12,distance);
+     lake.begin();pass(shade,opposite,virtual);
+     sky.paint(tones,dir,gaze,aspect,fov,hour,mist,opposite,virtual,cut,distance);
+     lake.end()
+   }
+   C.dataset.reflection=mirrored?'on':'off';
    g.viewport(0,0,C.width,C.height);g.clearColor(.855,.901,.898,1.);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
    pass(shade,camera);
-   if(g.isContextLost()||g.getError()!==g.NO_ERROR)throw Error('显示设备中断，请重新打开沙盘或另存模型。');
+   sky.paint(tones,dir,front,aspect,fov,hour,mist,camera,eye,cut,range);
+   if(glazing){
+     // Write only the nearest glass depth. This prevents the front/back
+     // of one solid pane and distant layers from tinting the same view
+     // several times. The roof, frames, films and people stay opaque.
+     g.colorMask(false,false,false,false);pass(depth,camera,eye,true);
+     g.colorMask(true,true,true,true);
+     g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
+     pass(shade,camera,eye,true);g.disable(g.BLEND)
+   }
+   if(g.isContextLost()||(!drag&&g.getError()!==g.NO_ERROR))throw Error('显示设备中断，请重新打开沙盘或另存模型。');
    return {draws,tri}
  }
  return draw
 }
-let state={x:-54,y:2,z:5,distance:740,azimuth:16,tilt:45,hour:15.5,month:5,cut:20000,clay:false,trees:true,pan:false,orbit:false};
+let state={x:-54,y:2,z:5,distance:740,azimuth:16,tilt:45,hour:15.5,month:5,cut:20000,clay:false,mist:false,trees:true,pan:false,orbit:false};
 const points=A.stations;
 const landmark=$('landmark');
 for(const p of points)landmark.add(new Option(p.name,p.id));
@@ -626,6 +975,7 @@ const limited=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let ground=null,walking=false,returnView=null,walkStamp=0,metres=0;
 const intent=new Set(),heldKeys=new Set();
 const field=A.ground;
+let guide=null,rooms=null;
 function say(msg){
   $('messages').textContent=msg;$('messages').hidden=false;
   clearTimeout(say.timer);say.timer=setTimeout(()=>$('messages').hidden=true,3100)
@@ -708,11 +1058,12 @@ function release(){
 function land(p){
   const near=arrivalAt(p);
   if(!near){say('附近没有连通的室外地面。');return false}
-  Object.assign(state,near);metres=0;release();request();return true
+  guide?.cancel();
+  rooms?.set(null);Object.assign(state,near);metres=0;release();request();return true
 }
 function leave(){
   if(!walking)return;
-  release();walking=false;
+  guide?.cancel();rooms?.set(null);release();walking=false;
   document.body.classList.remove('onfoot');
   $('foot').setAttribute('aria-pressed','false');$('foot').textContent='步行';
   $('slice').disabled=false;
@@ -720,33 +1071,39 @@ function leave(){
   else Object.assign(state,{tilt:36,distance:88});
   request()
 }
+function firstPerson(){
+  stop();set('pan',false);$('slice').value=122;setCut();
+  const {x,y,z,azimuth,tilt,distance}=state;
+  returnView={pose:{x,y,z,azimuth,tilt,distance},id:active};
+  walking=true;document.body.classList.add('onfoot');
+  $('foot').setAttribute('aria-pressed','true');$('foot').textContent='退出';
+  $('slice').disabled=true;C.focus({preventScroll:true})
+}
 async function enter(){
   if(walking){leave();return}
   if(!field||!draw||$('foot').disabled)return;
   $('foot').disabled=true;$('foot').textContent='准备';
   try{
     await unroll();
-    stop();set('pan',false);$('slice').value=122;setCut();
-    const {x,y,z,azimuth,tilt,distance}=state;
-    returnView={pose:{x,y,z,azimuth,tilt,distance},id:active};
-    if(!land(points.find(p=>p.id===active)))return;
-    walking=true;
-    document.body.classList.add('onfoot');
-    $('foot').setAttribute('aria-pressed','true');
-    $('slice').disabled=true;
-    C.focus({preventScroll:true});
-    say('室外视高 1.64 m · 按住方向按钮或 WASD 移动，拖动环视。')
+    const p=points.find(p=>p.id===active);
+    if(!arrivalAt(p)){say('附近没有连通的室外地面。');return}
+    firstPerson();land(p);
+    say('步行视高 1.64 m · 按住方向按钮或 WASD 移动，拖动环视。')
   }catch(e){say('未能载入地面数据，请重新打开完整沙盘。');console.error(e)}
   finally{$('foot').disabled=false;$('foot').textContent=walking?'退出':'步行'}
 }
-function advance(dx,dy){
+function advance(dx,dy,leg){
   if(!walking)return 0;
   const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(.22*field.pitch)));
   let walked=0;
   function move(a,b){
-    const z=footing(state.x+a,state.y+b);
+    const x=state.x+a,y=state.y+b;
+    const room=rooms?.next(x,y,state.z-1.64,leg);
+    if(room===false)return false;
+    const z=room?rooms.ground(room):footing(x,y);
     if(z===null||Math.abs(z+1.64-state.z)>.28)return false;
-    state.x+=a;state.y+=b;state.z=z+1.64;
+    rooms?.set(room);
+    state.x=x;state.y=y;state.z=z+1.64;
     walked+=Math.hypot(a,b);
     return true
   }
@@ -754,7 +1111,8 @@ function advance(dx,dy){
     const x=dx/steps,y=dy/steps;
     const i=Math.round((state.x-field.x)/field.pitch),j=Math.round((state.y-field.y)/field.pitch);
     const a=Math.round((state.x+x-field.x)/field.pitch),b=Math.round((state.y+y-field.y)/field.pitch);
-    if((i===a||j===b||cell(a,j)!=null&&cell(i,b)!=null)&&move(x,y))continue;
+    // Indoor moves traverse every 10 cm cell and check diagonal corners in trace().
+    if((rooms?.current||leg||i===a||j===b||cell(a,j)!=null&&cell(i,b)!=null)&&move(x,y))continue;
     if(Math.abs(x)>1e-8&&move(x,0))continue;
     if(Math.abs(y)>1e-8&&move(0,y))continue;
     break
@@ -765,7 +1123,9 @@ function tread(now){
   const held=k=>Number(heldKeys.has(k)||intent.has(k));
   const x=held('d')-held('a'),y=held('w')-held('s'),len=Math.hypot(x,y);
   const da=held('arrowright')-held('arrowleft'),dt=held('arrowdown')-held('arrowup');
-  if(!len&&!da&&!dt){walkStamp=0;return false}
+  if(!len&&!da&&!dt){walkStamp=0;return guide?.travel(now)??false}
+  if(len)guide?.cancel();
+  else guide?.pause();
   const t=walkStamp?clamp((now-walkStamp)*.001,0,.16):1/60;
   walkStamp=now;
   state.azimuth=wrap(state.azimuth+t*da*65);state.tilt=clamp(state.tilt+t*dt*44,-75,78);
@@ -791,13 +1151,15 @@ document.addEventListener('keyup',e=>{if(heldKeys.delete(e.key.toLowerCase()))re
 addEventListener('blur',release);document.addEventListener('visibilitychange',release);
 
 function wrap(x){return ((x%360)+360)%360}
+function nearClip(eye,radius){return Math.max(.12,radius*.021,(eye[1]-126)*.796)}
 function view(){
  const a=tau*state.azimuth,t=tau*state.tilt;
  const front=[Math.sin(a)*Math.cos(t),-Math.sin(t),-Math.cos(a)*Math.cos(t)];
- const centre=invt([state.x,state.y,state.z]);
+ const z=walking&&rooms?.current?rooms.steady()+1.64:state.z;
+ const centre=invt([state.x,state.y,z]);
  if(walking){
    const eye=centre,focus=add(eye,mul(front,9.8));
-   return {centre:focus,front,fov:C.width/C.height<.8?79:63,aspect:C.width/C.height,eye,radius:3.,hour:state.hour,month:state.month,trees:state.trees,clay:state.clay,cut:state.cut}
+   return {centre:focus,front,fov:C.width/C.height<.8?79:63+Math.min(7,Math.max(0,-state.tilt-20)),aspect:C.width/C.height,eye,radius:3.,hour:state.hour,month:state.month,trees:state.trees,clay:state.clay,cut:state.cut}
  }
  const fov=innerWidth<650?51:43;
  return {centre,front,fov,aspect:C.width/C.height,eye:sub(centre,mul(front,state.distance)),radius:state.distance,hour:state.hour,month:state.month,trees:state.trees,clay:state.clay,cut:state.cut}
@@ -827,7 +1189,10 @@ function paint(now){
  $('arrow').style.transform='rotate('+(-state.azimuth)+'deg)';
  $('where').textContent='X '+state.x.toFixed(1)+'   Y '+state.y.toFixed(1)+'   Z '+state.z.toFixed(1)+' m   ·   俯角 '+state.tilt.toFixed(0)+'°';
  $('plan').setAttribute('aria-pressed',String(state.tilt>89));
- if(walking)$('where').textContent='室外 · 视高 1.64 m　已走 '+metres.toFixed(1)+' m　Z '+state.z.toFixed(2)+' m';
+ if(walking){
+   const district=rooms?.current?'杜厦 '+rooms.describe(state.z-1.64):'室外';
+   $('where').textContent=district+' · 视高 1.64 m　已走 '+metres.toFixed(1)+' m　Z '+state.z.toFixed(2)+' m'
+ }
  if(state.orbit||motion||moving)request()
 }
 function request(){if(!frameId)frameId=requestAnimationFrame(paint)}
@@ -841,12 +1206,15 @@ function set(key,yes){
  request()
 }
 function stop(){motion=null;if(state.orbit)set('orbit',false)}
+function mark(id){
+ active=id;landmark.value=id;
+ for(const b of $('places').children)b.setAttribute('aria-pressed',String(b.dataset.id===active))
+}
 function choose(i,move=true){
  stop();
  const p=points[clamp(i,0,points.length-1)];
  if(walking&&!land(p)){landmark.value=active;return}
- active=p.id;landmark.value=active;
- for(const b of $('places').children)b.setAttribute('aria-pressed',String(b.dataset.id===active));
+ mark(p.id);
  if(walking){C.focus({preventScroll:true});return}
  let [x,y,z]=p.centre;
  let distance=p.distance*Math.max(1,Math.min(1.94,1.24*innerHeight/innerWidth));
@@ -885,6 +1253,7 @@ function zoom(factor){
  stop();state.distance=clamp(state.distance*factor,4.1,5200);redraw()
 }
 function rotate(da,dt){
+ guide?.look();
  stop();state.azimuth=wrap(state.azimuth+da);
  state.tilt=clamp(state.tilt+dt,walking?-75:7,walking?78:89.96);redraw()
 }
@@ -910,6 +1279,7 @@ function focus(e){
  state.x=clamp(p[0],-1030,746);state.y=clamp(-p[2],-718,1427);zoom(.64)
 }
 function showInfo(c){
+ guide?.pause();
  release();
  $('source').open=c;
  $('about').showModal();
@@ -928,7 +1298,7 @@ $('plan').onclick=()=>{
  state.savedTilt=state.tilt;rotate(-state.azimuth,90)
 };
 $('plus').onclick=()=>zoom(.74);$('minus').onclick=()=>zoom(1/.74);
-for(const key of ['trees','clay','pan','orbit'])$(key).onclick=()=>{if(key==='orbit')motion=null;set(key,!state[key])};
+for(const key of ['trees','mist','clay','pan','orbit'])$(key).onclick=()=>{if(key==='orbit')motion=null;set(key,!state[key])};
 landmark.onchange=()=>choose(landmark.selectedIndex);
 C.oncontextmenu=e=>e.preventDefault();C.ondblclick=focus;
 C.onwheel=e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-215,215)*.0016))};
@@ -956,7 +1326,8 @@ C.onpointerup=C.onpointercancel=C.onlostpointercapture=e=>{
 };
 C.addEventListener('webglcontextlost',e=>{e.preventDefault();showError(Error('图形设备中断，请在本机重新打开沙盘或另存模型。'))});
 document.addEventListener('keydown',e=>{
- if(!draw||$('about').open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(!draw||$('about').open||$('routeSheet')?.open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key===' '&&e.target===C&&guide?.toggle()){e.preventDefault();return}
  if(e.key==='Escape'){quiet(false);stop();leave();return}
  if(['INPUT','SELECT'].includes(e.target.tagName))return;
  if(walking&&['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase())){
@@ -974,6 +1345,30 @@ document.addEventListener('keydown',e=>{
  }e.preventDefault()
 });
 addEventListener('resize',redraw);
+// The WebGL viewer uses +Y up, -Z north. Keep a right-handed matrix
+// in Blender metres, independently of the miniature's display materials.
+function downloadJSON(record,filename){
+ const link=document.createElement('a');
+ const uri=URL.createObjectURL(new Blob([JSON.stringify(record)+'\n'],{type:'application/json'}));
+ link.href=uri;link.download=filename;link.click();
+ setTimeout(()=>URL.revokeObjectURL(uri),30000)
+}
+function saveCamera(){
+ if(!draw)return;
+ guide?.pause();stop();release();
+ const {eye,front,aspect,fov,hour,month,radius}=view(),right=norm(cross(front,up));
+ const local=([x,y,z])=>[x,-z,y];
+ const record={
+    format:'NJU-3D/Xianlin/Camera-1',coordinates:'EPSG:32650/n1985941955/ENU-m',
+    model:A.sha256,frame:A.frame,pixels:[C.width,C.height],
+    eye:local(eye),front:local(front),right:local(right),up:local(cross(right,front)),
+    fov_y_deg:fov,lens_mm:18/(aspect*Math.tan(fov*tau*.5)),
+    near_m:nearClip(eye,radius),far_m:Math.max(4980,radius*5.5),
+    month,solar_hour:hour,sun:local(sunshine(hour,month))
+ };
+ downloadJSON(record,'Xianlin-'+(active||'view')+(walking?'-walk':'')+'.json')
+}
+$('scout').onclick=$('capture').onclick=saveCamera;
 function saveModel(){
  if(!buffer)return;
  const link=document.createElement('a');
@@ -1023,6 +1418,7 @@ async function ready(){
  choose(index<0?0:index,false);lastMove=0;
  $('loading').hidden=true;request()
 }
+/*ROUTE_UI*/
 ready().catch(showError);
 </script>
 </body></html>

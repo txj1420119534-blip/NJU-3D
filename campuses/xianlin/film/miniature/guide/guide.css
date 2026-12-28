@@ -1,0 +1,97 @@
+#navigate{font-size:14px;border:1px solid #abc0ac;background:#e5eddd;font-weight:600;padding:.39em .65em;text-align:left}
+#navigate::after{content:'↗';float:right;color:#32634b}
+#journey{line-height:1.48;font-size:13px;gap:4px}
+#journey:not([hidden]){display:grid;grid-template-columns:auto auto auto}
+#journey button,#routeSheet button:not(.action){background:#fffef8;border:1px solid var(--line)}
+#journey button{padding:5px 6px}
+#journey button:first-of-type{color:white;background:var(--ink)}
+#remaining,#journey progress{grid-column:1/-1;max-width:210px}
+#remaining{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#journey progress{accent-color:var(--hot);height:8px;width:100%}
+#routeSheet{padding:0;width:min(1044px,94vw);max-width:none;max-height:94dvh;overscroll-behavior:contain;box-shadow:0 12px 32px #00180744}
+#routeSheet section{display:grid;padding:22px;grid-template-columns:minmax(0,1fr) min(32vw,317px);gap:16px 24px;grid-template-rows:auto auto auto 1fr auto;min-height:min(77dvh,730px)}
+#routeSheet button:hover{border-color:var(--ink)}
+.routeTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.routeTop .digits{color:var(--sc);font-size:11px}
+.routeTop h2{letter-spacing:.12em;margin:4px 0 0;font-size:28px}
+.endpoints{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:11px;align-items:center}
+.endpoints label{display:flex;align-items:center;gap:8px;grid-column:1;min-width:0}
+.endpoints select{min-width:0;flex:1;padding:.6em .2em;font-size:14px;background:#fffef8;border:1px solid var(--line);border-radius:4px}
+.endpoints span{color:white;border-radius:50%;font-size:12px;padding:3px 6px;background:var(--ink)}
+.endpoints label+label span{background:var(--hot)}
+#reverse{grid-column:2;grid-row:1/3;font-size:20px;padding:.3em .5em}
+#routeMap{grid-column:1;grid-row:1/6;position:relative;overflow:hidden;background:#e9eadc;border-radius:6px}
+#chart{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#storey{position:absolute;right:10px;top:10px;border:1px solid var(--line);border-radius:5px;padding:6px;font-size:13px;background:#fffdf4f7;color:var(--ink);font-weight:600;max-width:46%}
+#routeMap div{display:flex;position:absolute;gap:4px;bottom:12px;right:12px;font-size:13px;box-shadow:var(--thin)}
+#routeStatus{min-height:2.9em;line-height:1.45;font-size:16px;font-weight:600;border-top:1px solid var(--line);padding-top:15px;font-variant-numeric:tabular-nums}
+#routeSheet p{font-size:13px;margin:0;line-height:1.86;color:var(--sc)}
+.departures{display:grid;grid-template-columns:2fr 3fr;gap:8px}
+.departures button{white-space:nowrap;padding-inline:5px}
+#depart{padding:.7em}
+@media(max-width:754px),(max-height:480px) and (max-width:900px){
+ #routeSheet section{padding:13px;display:flex;flex-direction:column;gap:10px}
+ .routeTop .digits{display:none}
+ .routeTop h2{font-size:21px}
+ .endpoints{gap:6px 9px}
+ .endpoints select{padding:.4em .25em}
+ #routeSheet p{font-size:12px;line-height:1.6}
+ #routeMap{height:clamp(206px,calc(92dvh - 374px),528px);flex:none}
+ #routeMap div{right:7px;bottom:7px}
+ #routeStatus{font-size:14px;min-height:1.4em;padding:0;border:0}
+ #depart{padding:.53em}
+ #navigate{font-size:13px}
+}
+@media(max-width:650px),(max-height:545px){
+ .locator{gap:6px}
+ .onfoot #messages{top:auto;bottom:232px;max-width:min(320px,90vw);left:50%;width:max-content}
+ #journey,#journey button{font-size:12px}
+ #journey button{padding:.27em .45em}
+}
+@media(max-height:545px){
+ .onfoot .locator{max-height:calc(100dvh - 206px);overflow-y:auto}
+ .onfoot #messages{display:none}
+}
+#profile{margin:0 0 12px;color:var(--ink);font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums}
+#profile figcaption{display:flex;justify-content:space-between;gap:5px;font-weight:600}
+#spanHeight{font-weight:400;white-space:nowrap}
+#profile svg{display:block;width:100%;height:clamp(50px,9dvh,118px);border-bottom:1px solid var(--line)}
+#chainage{margin:3px 0;width:100%;display:block}
+#spotHeight{display:block;text-align:center;color:var(--sc)}
+#routeSheet section{grid-template-rows:auto auto auto 1fr auto}
+@media(max-width:754px),(max-height:480px) and (max-width:900px){
+ #routeMap{height:clamp(198px,calc(92dvh - 469px),523px)}
+ #profile{margin:0 0 4px}
+ #profile svg{height:41px}
+ #spotHeight{font-size:11px}
+ #chainage{height:13px}
+}
+@media(max-height:734px) and (max-width:754px),(max-height:550px){
+ #profile svg,#chainage,#spotHeight{display:none}
+ #profile{margin:0 0 4px}
+ #routeMap{height:clamp(194px,calc(92dvh - 385px),478px)}
+}
+@media(min-width:755px) and (min-height:481px){
+ #routeMap{height:auto}
+}
+/* Keep the route and the departure action together on a wide, short screen. */
+@media(min-width:558px) and (max-height:558px){
+ #routeSheet section{display:grid;grid-template-columns:minmax(0,1fr) clamp(215px,37vw,302px);gap:7px 14px;padding:10px;min-height:min(93dvh,478px)}
+ #routeSheet p,.routeTop .digits{display:none}
+ .routeTop h2{font-size:19px;margin:0}
+ .endpoints{gap:4px 7px}
+ .endpoints select{padding:.31em .16em;font-size:13px}
+ #routeMap{height:auto;min-height:216px}
+ #routeStatus{min-height:1.45em;padding-top:4px;font-size:13px}
+ #depart{padding:.41em}
+ #profile{margin:0}
+ #profile figcaption{font-size:11px}
+ #profile svg,#chainage,#spotHeight{display:none}
+}
+@media(min-width:558px) and (min-height:377px) and (max-height:558px){
+ #profile svg{display:block;height:clamp(27px,calc(85dvh - 288px),69px)}
+ #chainage,#spotHeight{display:block;font-size:11px}
+}
+
+#routeSheet #insideGo{margin-left:auto;color:#fffdf8;background:#1b5548;font-size:13px;padding:.5em .7em;white-space:nowrap}
+@media(max-width:380px){.routeTop .digits{display:none}.routeTop h2{font-size:20px}#insideGo{padding:.42em .55em}}

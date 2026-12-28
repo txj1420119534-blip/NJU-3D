@@ -203,6 +203,34 @@ class Writer:
             fp.write(self.data)
 
 
+def window_table(header, palette, parts):
+    """Identify Du Xia vision glazing by source material, never by hue.
+
+    This tiny sidecar index is keyed by the *exact* sRGB-independent bytes
+    written by packed(). Check for collisions in that same group before using
+    its colours as keys. Frosted films and lettering stay on the opaque pass.
+    """
+    names = {'xianlin_mat_duxia_' + k + '_01' for k in ('window', 'clear', 'pinesmoke', 'portico_glass')}
+    ids = {i for i, row in enumerate(header['materials']) if row['name'] in names}
+    rgb = np.rint(255.0 * np.clip(palette, 0, 1)).astype('u4')
+    keys = (rgb[:, 0] << 16) | (rgb[:, 1] << 8) | rgb[:, 2]
+    glass, solid = set(), set()
+    triangles = 0
+    for p in parts:
+        if kind_of(p['name']) != 'library' or not len(p['tx']):
+            continue
+        labels, counts = np.unique(p['ids'], return_counts=True)
+        for j, count in zip(labels.tolist(), counts.tolist()):
+            code = int(keys[j])
+            if j in ids:
+                glass.add(code)
+                triangles += count * len(p['tx'])
+            else:
+                solid.add(code)
+    require(not (glass & solid), 'Ambiguous window colours in Du Xia')
+    return dict(codes=sorted(glass), triangles=triangles)
+
+
 def make(args):
     t = time.monotonic()
     log = args.dest.with_suffix('.json')
@@ -263,6 +291,7 @@ def make(args):
         W.add(kind, 'XL_{}_{:+d}_{:+d}'.format(kind, x, y), *join(g), UNIT)
     W.final(args.dest, args.frame, public)
     report = dict(
+        panes=window_table(head, palette, parts),
         stats=dict(W.stats),
         placements=W.places,
         rejected_prototypes=rejected,
