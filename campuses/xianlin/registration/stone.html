@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>校名石 · 南京大学仙林校区南门</title>
+<style>
+:root{--ink:#212923;--quiet:#60665d;--line:#ccc9ba;--paper:#f5f3ea;--red:#933728;--text:system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;padding:0 clamp(14px,4.8vw,88px) 28px;font:15px/1.65 var(--text);color:var(--ink);background:var(--paper);max-width:1490px}
+button,input{font:inherit;color:inherit;accent-color:var(--red)}
+button{background:none;border:1px solid var(--line);cursor:pointer;border-radius:3px;padding:7px 14px}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid #e98c1f;outline-offset:2px}
+a{color:var(--red);text-underline-offset:3px}
+h1,h2,p,figure,dl,dd{margin:0}
+header{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:21px 0 16px;border-bottom:1px solid var(--ink)}
+h1{font:600 clamp(24px,2.5vw,35px)/1.24 var(--serif);letter-spacing:.13em}
+.place{font-size:12px;letter-spacing:.12em;color:var(--quiet)}
+.modes{display:flex;align-items:center;gap:4px}
+.modes button{border-color:transparent;font-size:14px;white-space:nowrap}
+.modes [aria-pressed=true]{background:var(--ink);color:#fffdf1}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(318px,36%);align-items:start;gap:clamp(20px,4.3vw,76px);padding:22px 0 12px}
+figure{min-width:0}
+#plate{background:#222826;position:relative;aspect-ratio:2.48/2.265;width:100%;max-height:75vh;display:grid;place-items:center;isolation:isolate;overflow:hidden}
+#plane{position:relative;max-height:100%;max-width:100%;height:100%;aspect-ratio:2.48/2.265;touch-action:none;user-select:none;cursor:crosshair}
+#panel,#reference,#diff,#surface{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#reference,#diff{object-fit:contain}
+#panel{z-index:4}
+#count{position:absolute;top:13px;left:14px;font:12px ui-monospace,monospace;letter-spacing:.15em;color:#fcf5e4;mix-blend-mode:difference}
+#guide{display:flex;align-items:center;gap:8px;margin-top:11px;font-size:13px}
+#guide label{white-space:nowrap;color:var(--quiet)}
+#position{width:0;flex:1;min-width:0}
+#out{font-variant-numeric:tabular-nums;min-width:69px;text-align:right}
+aside{min-width:0}
+#letters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:18px}
+#letters button{display:grid;place-items:center;min-width:0;padding:7px 0 6px}
+#letters canvas{display:block;width:100%;height:auto;max-width:109px}
+#letters [aria-pressed=true]{background:var(--red);border-color:var(--red)}
+h2{font:600 22px/1.5 var(--serif);letter-spacing:.04em}
+.small{font-size:13px;color:var(--quiet)}
+#details{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:11px}
+dt{font-size:12px;letter-spacing:.08em;color:var(--quiet)}
+dd{font:500 clamp(15px,1.43vw,20px)/1.55 var(--text);font-variant-numeric:tabular-nums}
+dd small{font-size:12px;color:var(--quiet)}
+#section{display:block;width:100%;height:116px;overflow:visible}
+#section text{font-family:var(--text);font-size:12px;fill:var(--quiet)}
+#height,#lamp{width:100%;margin:6px 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;margin-top:11px;font-variant-numeric:tabular-nums}
+#depth{margin-top:8px}
+#depth .row{position:relative}
+#depth .row :nth-child(2){position:absolute;left:33.333%;transform:translateX(-50%)}
+#legend{display:flex;flex-wrap:wrap;gap:5px 15px;margin-top:15px;font-size:13px}
+#legend span:before{display:inline-block;width:11px;height:11px;margin-right:6px;content:"";background:var(--swatch);border-radius:1px;box-shadow:0 0 0 1px #0002 inset}
+#bar{height:7px;border-radius:1px;display:flex;background:#eee;margin:7px 0 12px}
+#bar>*{height:100%}
+#angle{margin:12px 0 4px;justify-content:space-between;gap:4px}
+#angle button{flex:1;border-color:var(--line);padding:6px 2px}
+#angle [aria-pressed=true]{background:var(--red)}
+#result{font:500 39px/1.2 Georgia,serif;color:var(--red)}
+#annotation{margin-top:10px}
+#tints{height:7px;background:linear-gradient(to right,#e9ad58,#eee7d7 33.33%,#189296)}
+#origin{padding:15px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(20px,5vw,74px)}
+#origin b{font-size:14px;display:block;margin-bottom:3px}
+footer{display:flex;flex-wrap:wrap;gap:4px 21px;padding:10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--quiet)}
+footer span{margin-left:auto}
+@media(max-width:860px){
+ body{padding:0 4vw 22px}main{gap:20px;grid-template-columns:minmax(0,1fr) minmax(288px,40%)}
+ #letters{margin-bottom:12px}header{gap:10px} .modes button{padding:6px 9px}
+}
+@media(max-width:725px){
+ header{padding:10px 0;flex-wrap:wrap}
+ .modes button{font-size:13px}
+ .place{font-size:11px}h1{font-size:23px}
+ #tabs{flex:1;justify-content:flex-end}
+ main{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+ aside,figure{width:100%}
+ #letters{gap:5px;margin-bottom:8px}
+ #letters button{padding:4px 0}
+ #letters canvas{max-width:68px}
+ #origin{grid-template-columns:1fr;gap:12px}
+ footer span{width:100%;margin:0}
+ #count{font-size:10px;top:10px;left:10px}
+ #out{min-width:57px}
+ #plate{max-height:none}
+}
+@media(max-width:409px){
+ #tabs{flex-basis:100%}
+ #tabs button{flex:1}
+ header{gap:7px}
+ h1{display:inline-block;font-size:20px}
+ .place{margin-right:8px}
+}
+</style>
+<header>
+<div><span class="place">仙林校区 · 南门</span><h1>校名石</h1></div>
+<nav class="modes" id="tabs" aria-label="查看方式">
+<button data-action="0" aria-pressed="true">掠光</button>
+<button data-action="1" aria-pressed="false">刻面深度</button>
+<button data-action="2" aria-pressed="false">实景叠合</button>
+</nav>
+</header>
+<main>
+<figure>
+  <div id="plate">
+    <div id="plane">
+      <canvas id="surface" role="img" aria-label="刻面检查图"></canvas>
+      <img id="reference" hidden alt="原照片局部">
+      <img id="diff" hidden alt="实景金色与模型投影的重合区域">
+      <canvas id="panel"></canvas>
+    </div>
+    <span id="count"></span>
+  </div>
+  <div id="guide"><label id="posLabel" for="position">水平照明方向</label><input id="position" type="range"><output id="out" for="position"></output></div>
+</figure>
+<aside>
+  <div id="letters" role="group" aria-label="选择题字"></div>
+  <h2 id="title"></h2>
+  <div id="tag" class="small"></div>
+  <section id="details">
+    <div id="dimensions">
+      <dl id="measures"></dl>
+      <div id="depth">
+        <div class="row"><span>凸出 9 mm</span><span>基面</span><span>凹入 18 mm</span></div>
+        <div id="tints"></div>
+      </div>
+      <div class="row"><label for="height">水平切线距石底</label><output id="heights" for="height"></output></div>
+      <input id="height" type="range" min="120" max="2385">
+      <svg id="section" role="img" aria-label="沿横线剖切金面，正值表示凹入基层"></svg>
+      <div id="readout" class="small" aria-live="polite"></div>
+      <p id="hint" class="small"></p>
+    </div>
+    <div id="matches" hidden>
+      <div class="modes" id="angle" role="group" aria-label="实景来源">
+        <button data-shot="0">冬季斜视</button>
+        <button data-shot="1">冬季俯视</button>
+        <button data-shot="2">全景正视</button>
+      </div>
+      <div class="row"><span>轮廓交并比</span><output id="result"></output></div>
+      <div id="bar"></div>
+      <div id="legend"><span style="--swatch:#efdfb7">重叠</span><span style="--swatch:#3cc2c2">实景多出</span><span style="--swatch:#ef774c">模型多出</span></div>
+      <p id="annotation" class="small"></p>
+      <dl id="maskStats"></dl>
+    </div>
+  </section>
+</aside>
+</main>
+<section id="origin">
+<div><b>四块斜面石</b><p id="sizes" class="small"></p></div>
+<div><b>读图方法</b><p id="notes" class="small"></p></div>
+</section>
+<footer>
+  <a href="https://ndbgs.nju.edu.cn/zlxz/bsbz/20231012/i251602.html" rel="noreferrer" target="_blank">南京大学标识</a>
+  <a href="https://www.nju.edu.cn/info/3401/490641.htm" rel="noreferrer" target="_blank">《仙林初雪，岁暮清欢》</a>
+  <a href="https://vr.nju.edu.cn/" rel="noreferrer" target="_blank">校方全景</a>
+  <span>建模研究用 · 题字、标识与影像权利归原权利人</span>
+</footer>
+<noscript>本页需要浏览器启用 JavaScript 才能读取离线的三角面与实景局部。</noscript>
+<script>
+'use strict';
+const pack=/*STONES*/null;
+const $=key=>document.getElementById(key),elements=k=>[...$(k).querySelectorAll('button')];
+const width=pack.xmax-pack.xmin,height=pack.zmax-pack.zmin;
+const W=1120,H=Math.round(W*height/width),pi=Math.PI;
+const clay=$('surface'),paper=$('panel'),canvas=clay.getContext('2d',{alpha:false}),lines=paper.getContext('2d');
+const colour=new Uint8ClampedArray(W*H*4);
+clay.width=W;clay.height=H;
+const glyphs=pack.glyphs,cache=new Map();
+let id=0,mode=0,angle=2,lamp=315,split=51,level=1370,interval=0,frame=0,inspect=null;
+const fmt=(x,n=0)=>x.toFixed(n);
+const clipped=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+function text(key,value){$(key).textContent=value}
+function buttonMark(key,i){
+ elements(key).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+}
+function rows(key,items){
+ const panel=$(key);panel.replaceChildren();
+ for(const [title,value,unit] of items){
+  const a=document.createElement('div'),b=document.createElement('dt'),c=document.createElement('dd'),d=document.createElement('small');
+  b.textContent=title;d.textContent=' '+unit;
+  c.append(String(value),d);a.append(b,c);panel.append(a)
+ }
+}
+function unpack(item){
+ const raw=atob(item.surface),geo=new Float32Array(raw.length/2);
+ if(geo.length!==item.triangles*9)throw Error('笔画数据不完整');
+ for(let j=0;j<geo.length;j++){
+  const n=raw.charCodeAt(2*j)+256*raw.charCodeAt(2*j+1);
+  geo[j]=j%3===2?(n-24000)*.001:n*.05
+ }
+ return geo
+}
+function sample(item){
+ // Store distance as mm, measured into the inclined face. Interpolate
+ // the three vertex values at each sample, independent of the Sun control.
+ const geo=unpack(item),z=new Float32Array(W*H).fill(NaN);
+ const scale=W/(width*1000),ys=H/(height*1000);
+ for(let j=0;j<geo.length;j+=9){
+  const x=geo[j]*scale,y=geo[j+1]*ys,d=geo[j+2];
+  const b=geo[j+3]*scale,c=geo[j+4]*ys,e=geo[j+5];
+  const u=geo[j+6]*scale,v=geo[j+7]*ys,f=geo[j+8];
+  const a0=b-x,a1=c-y,b0=u-x,b1=v-y,det=a0*b1-a1*b0;
+  if(Math.abs(det)<1e-9)continue;
+  const x0=Math.floor(Math.min(x,b,u)),x1=Math.ceil(Math.max(x,b,u));
+  const y0=Math.floor(Math.min(y,c,v)),y1=Math.ceil(Math.max(y,c,v));
+  for(let iy=y0;iy<y1;iy++){
+   for(let ix=x0;ix<x1;ix++){
+    const U=((ix+.5-x)*b1-(iy+.5-y)*b0)/det,V=(a0*(iy+.5-y)-a1*(ix+.5-x))/det;
+    if(U<-.000001||V<-.000001||U+V>1.000001)continue;
+    z[ix+iy*W]=d+(e-d)*U+(f-d)*V
+   }
+  }
+ }
+ const pts=[],vec=[];
+ const at=(i,centre)=>Number.isFinite(z[i])?z[i]:centre;
+ for(let j=0;j<z.length;j++){
+  const v=z[j];if(!Number.isFinite(v))continue;
+  const dx=(at(j+1,v)-at(j-1,v))*.5*scale,dy=(at(j+W,v)-at(j-W,v))*.5*ys;
+  const h=1/Math.hypot(dx,dy,1);
+  pts.push(j);vec.push(dx*h,dy*h,h)
+ }
+ return {geo,z,pixels:new Uint32Array(pts),normals:new Float32Array(vec)}
+}
+function prepare(index){
+ if(!cache.has(index))cache.set(index,sample(glyphs[index]));
+ return cache.get(index)
+}
+function miniatures(){
+ for(let k=0;k<4;k++){
+   const g=prepare(k),c=elements('letters')[k].firstChild;
+   const ctx=c.getContext('2d'),sel=k===id;
+   const small=ctx.createImageData(c.width,c.height);
+   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+     const p=(x+c.width*y)*4;
+     let sum=0;
+     for(let a=0;a<4;a++)for(let b=0;b<4;b++)if(Number.isFinite(g.z[(x*4+a)+(y*4+b)*W]))sum++;
+     if(sum){
+       small.data[p]=sel?255:33;small.data[p+1]=sel?250:41;small.data[p+2]=sel?223:35;small.data[p+3]=Math.round(255*sum/16)
+     }
+   }
+   ctx.putImageData(small,0,0)
+ }
+}
+function paint(){
+ frame=0;
+ if(mode===2)return;
+ const {z,pixels,normals}=prepare(id),a=lamp*pi/180;
+ const sx=Math.sin(a)*.882,sy=-Math.cos(a)*.882,sz=.471;
+ const hx=sx*.583,hy=sy*.583,hz=.858;
+ for(let j=0;j<colour.length;j+=4){
+  colour[j]=mode?54:38;colour[j+1]=mode?63:44;colour[j+2]=mode?65:43;colour[j+3]=255
+ }
+ for(let i=0;i<pixels.length;i++){
+  const p=pixels[i],d=z[p],j=p*4;
+  if(mode===1){
+   const t=clipped(d/18,-.5,1),q=Math.max(0,t),r=Math.max(0,-2*t);
+   colour[j]=238-214*q-5*r;colour[j+1]=231-85*q-58*r;colour[j+2]=215-65*q-127*r
+   if(interval){
+    const bin=Math.floor(d/interval);
+    if((Number.isFinite(z[p+1])&&Math.floor(z[p+1]/interval)!==bin)||
+       (Number.isFinite(z[p+W])&&Math.floor(z[p+W]/interval)!==bin)){
+      colour[j]=38;colour[j+1]=52;colour[j+2]=52
+    }
+   }
+  }else{
+   const u=normals[i*3],v=normals[3*i+1],w=normals[3*i+2];
+   const diffuse=clipped(sx*u+sy*v+sz*w,0,1);
+   const spec=clipped(hx*u+hy*v+hz*w,0,1)**22;
+   const base=.30+diffuse*.75+(.17-.004*d)*w;
+   colour[j]=224*base+137*spec;colour[j+1]=178*base+142*spec;colour[j+2]=89*base+142*spec
+  }
+ }
+ canvas.putImageData(new ImageData(colour,W,H),0,0)
+}
+function askPaint(){if(!frame)frame=requestAnimationFrame(paint)}
+function lineData(){
+ const geo=prepare(id).geo,y=pack.zmax*1000-level+.00001,parts=[];
+ for(let i=0;i<geo.length;i+=9){
+  const edges=[];
+  for(let n=0;n<9;n+=3){
+   const j=i+n,k=i+(n+3)%9;
+   if((geo[j+1]<y)===(geo[k+1]<y))continue;
+   const f=(y-geo[j+1])/(geo[k+1]-geo[j+1]);
+   edges.push([geo[j]+(geo[k]-geo[j])*f,geo[j+2]+(geo[k+2]-geo[j+2])*f])
+  }
+  if(edges.length===2)parts.push(edges.sort((a,b)=>a[0]-b[0]))
+ }
+ return parts.sort((a,b)=>a[0][0]-b[0][0])
+}
+function section(){
+ const parts=lineData();
+ const svg=$('section'),h=116,w=Math.max(260,svg.clientWidth),s=(w-49)/(width*1000),yc=47,fac=2.8;
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ let r='';
+ for(let row of [-9,0,18]){
+   let y=yc+row*fac;
+   r+='<path d="M0 '+y+'H'+(w-48)+'" fill="none" stroke="'+(row?'#cbcabc':'#959488')+'" stroke-dasharray="4,3"/>';
+   r+='<text x="'+(w-1)+'" y="'+(y+4)+'" text-anchor="end">'+(row<0?'凸 9':row===0?'0':'凹 18')+'</text>'
+ }
+ let max=-100,strokes=0,end=-1,sum=0,path='';
+ for(let [[x,a],[y,b]] of parts){
+   path+='M'+x*s+' '+(yc+fac*a)+'L'+y*s+' '+(yc+fac*b);
+   if(x>end+.05)strokes++;
+   end=y;max=Math.max(max,a,b);sum+=y-x
+ }
+ if(path)r+='<path fill="none" stroke="#963721" stroke-width="1.7" stroke-linecap="round" d="'+path+'"/>';
+ svg.innerHTML=r;
+ text('readout',parts.length?'横切 '+strokes+' 段 · 投影宽度合计 '+fmt(sum,1)+' mm · 最深 '+fmt(max,1)+' mm':'切线没有经过金面');
+ if(parts.length&&max<0)text('readout','横切 '+strokes+' 段 · 投影宽度合计 '+fmt(sum,1)+' mm · 该切线上的金面均凸出基面');
+ text('heights',level+' mm');
+ text('hint','单位为毫米，剖面法向放大约 '+Math.round(fac/s)+' 倍。拖动字面上的横线，也可以用上方滑块选取切线。')
+}
+function mark(){
+ const {width:w,height:h}=$('plane').getBoundingClientRect();
+ const ratio=Math.min(2.5,window.devicePixelRatio||1);
+ paper.width=Math.round(w*ratio);paper.height=Math.round(h*ratio);
+ lines.setTransform(ratio,0,0,ratio,0,0);lines.lineWidth=1.2;
+ const y=(pack.zmax-level*.001)/height*h;
+ if(mode===2){
+  const x=w*split/100;
+  $('diff').style.clipPath='inset(0 0 0 '+split+'%)';
+  lines.strokeStyle='#fffbe0';lines.lineWidth=2;
+  lines.beginPath();lines.moveTo(x,0);lines.lineTo(x,h);lines.stroke();
+  lines.beginPath();lines.arc(x,h*.5,13,0,2*pi);lines.fillStyle='#fffbe0';lines.fill();
+  lines.strokeStyle='#2e312c';lines.lineWidth=1.6;lines.beginPath();
+  for(let a of [-1,1]){lines.moveTo(x+3*a,h*.5-4);lines.lineTo(x+7*a,h*.5);lines.lineTo(x+3*a,h*.5+4)}
+  lines.stroke();
+ }else{
+  lines.strokeStyle='rgba(238,238,224,.69)';lines.beginPath();lines.moveTo(0,y);lines.lineTo(w,y);lines.stroke();
+  lines.fillStyle='#fffbe3';
+  for(let a of [0,w]){
+    const dx=a===0?1:-1;
+    lines.beginPath();lines.moveTo(a,y+7);lines.lineTo(a,y-7);lines.lineTo(a+10*dx,y);lines.fill()
+  }
+  lines.font='12px system-ui';lines.textAlign='left';
+  if(mode===0){
+    const x=w-27,py=27,t=lamp*pi/180,ux=Math.sin(t),uy=-Math.cos(t);
+    lines.beginPath();lines.arc(x,py,13,0,2*pi);lines.stroke();
+    lines.beginPath();lines.arc(x+13*ux,py+13*uy,3.6,0,2*pi);lines.fill()
+  }
+  const b=.25*w/width;
+  lines.fillRect(15,h-17,b,1.5);lines.fillRect(15,h-20,1,5);lines.fillRect(15+b,h-20,1,5);
+  lines.fillText('250 mm',15,h-25)
+ }
+}
+function resize(){
+ const outer=$('plate'),box=$('plane');
+ const ar=mode===2&&angle===2?286/217:width/height;
+ const w=Math.min(outer.clientWidth,outer.clientHeight*ar);
+ box.style.width=w+'px';box.style.height=(w/ar)+'px';
+ mark();if(mode!==2)section()
+}
+function slider(){
+ const e=$('position');
+ const [title,max,min,value,unit]=mode===0?['水平照明方向',360,0,lamp,'°']:mode===1?['等深线间隔',9,0,interval,' mm']:['实景 / 轮廓',100,0,split,'%'];
+ e.min=min;e.max=max;e.value=value;text('posLabel',title);text('out',mode===1&&!interval?'关闭':value+unit)
+}
+function explain(){
+ const item=pack.views[angle][id],n=item.counts,union=n[1]+n[2]+n[3];
+ const a=$('reference'),b=$('diff');
+ a.src='data:image/jpeg;base64,'+item.photo;b.src='data:image/png;base64,'+item.mask;
+ a.alt=glyphs[id].name+'字实景局部';
+ buttonMark('angle',angle);
+ text('result',fmt(item.iou*100,1)+'%');
+ text('annotation',angle===2?'正面全景只用石材角点定姿，未用笔画修正机位。旧全景中部分笔画过曝，边缘与花坛颜色有干扰。':'校方冬季短片第 '+(angle===0?'0':'2.4')+' 秒，已按斜面校正透视。这个视角参与了题字位置拟合。高光、阴影和局部遮挡也会改变颜色分割。');
+ const parent=$('bar');parent.replaceChildren();
+ for(let [ix,tint] of [[3,'#e0c688'],[1,'#3cc2c2'],[2,'#ef774c']]){
+   const v=document.createElement('span');v.style.width=100*n[ix]/union+'%';v.style.background=tint;parent.append(v)
+ }
+ rows('maskStats',[['重叠像素',n[3],'px'],['并集像素',union,'px'],['仅见于实景',n[1],'px'],['仅见于模型',n[2],'px']]);
+ text('notes','横拖分隔线，左侧为照片，右侧为叠合。交并比为两者重叠的像素数除以并集像素数。不同照片采样和投影不同，不直接按像素数量相互比较。')
+}
+function update(){
+ const g=glyphs[id],study=mode===2;
+ text('title','「'+g.name+'」字');text('count','0'+(id+1)+' / 04');
+ text('tag',study?'透视投影 · 实景金色与模型笔画':'金面三角形 '+g.triangles.toLocaleString('zh-CN')+' 个 · 重新打开 Blender 后提取');
+ $('details').hidden=false;
+ $('dimensions').hidden=study;$('matches').hidden=!study;
+ $('depth').hidden=mode!==1;
+ $('reference').hidden=$('diff').hidden=!study;clay.hidden=study;
+ buttonMark('letters',id);buttonMark('tabs',mode);
+ if(study)explain();
+ else{
+   $('height').value=level;
+   rows('measures',[['字面水平宽度',g.width,'mm'],['垂直高度',g.height,'mm'],['最大凹入',g.high,'mm'],['表面展开面积',g.area,'m²']]);
+   text('notes',mode===0?'拖动照明滑块移动光源。字面明暗根据金面三角网格的坡度近似计算，便于查看笔画边缘和留白。本页只显示单字和周围的检查范围。':'正值表示金面凹入理想斜面，负值表示凸出。边沿向外最多 '+fmt(-g.low,2)+' mm。水平轴和竖直轴采用正立面投影，石面的粗糙起伏不计入基面。');
+   askPaint()
+ }
+ slider();resize()
+}
+function choose(k){
+ id=(k+4)%4;
+ const slices=new Uint16Array(2266);
+ for(let j of prepare(id).pixels)slices[Math.round((Math.floor(j/W)+.5)*2265/H)]++;
+ let best=1120;
+ for(let q=215;q<2050;q++)if(slices[q]>slices[best])best=q;
+ level=2385-best;
+ miniatures();update()
+}
+for(let i=0;i<glyphs.length;i++){
+ const btn=document.createElement('button'),c=document.createElement('canvas');c.width=W/4;c.height=Math.floor(H/4);
+ btn.append(c);btn.setAttribute('aria-label','查看'+glyphs[i].name+'字');btn.onclick=()=>choose(i);$('letters').append(btn)
+}
+elements('tabs').forEach((b,i)=>b.onclick=()=>{mode=i;update()});
+elements('angle').forEach((b,i)=>b.onclick=()=>{angle=i;update()});
+$('height').oninput=e=>{level=Number(e.target.value);slider();section();mark()};
+$('position').oninput=e=>{
+ const v=Number(e.target.value);
+ if(mode===0){lamp=v;askPaint()}
+ if(mode===1){interval=v;askPaint()}
+ if(mode===2)split=v;
+ slider();mark()
+};
+function pointer(e){
+ const {left,top,width:w,height:h}=$('plane').getBoundingClientRect();
+ if(mode===2)split=clipped(Math.round((e.clientX-left)*100/w),0,100);
+ else{
+  level=clipped(Math.round(1000*(pack.zmax-(e.clientY-top)*height/h)),120,2385);
+  $('height').value=level;section()
+ }
+ slider();mark()
+}
+$('plane').onpointerdown=e=>{if(!e.isPrimary)return;inspect=e.pointerId;$('plane').setPointerCapture(inspect);pointer(e)};
+$('plane').onpointermove=e=>{if(inspect===e.pointerId)pointer(e)};
+$('plane').onlostpointercapture=()=>{inspect=null};
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();choose(id+(e.key==='ArrowLeft'?-1:1))}
+});
+text('sizes','四字沿用同一份校名横排轮廓与统一比例，字距按石位分别校准。单石宽约 '+fmt(pack.tablet,3)+' m，中心间距约 '+fmt(pack.pitch,3)+' m，正面相对竖直倾斜 '+fmt(pack.incline,1)+'°。数值均为模型值。刻槽形状与深度依据阴影推断，仍待现场实测。');
+const start=Number(location.hash.slice(1));
+choose(Number.isInteger(start)&&start>=1&&start<=4?start-1:0);
+new ResizeObserver(resize).observe($('plate'));
+addEventListener('resize',resize);
+</script>
+</html>

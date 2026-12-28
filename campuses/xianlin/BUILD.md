@@ -58,6 +58,7 @@ bash "$x/build.sh" "$out" --maps "$maps" --private "$owner"
 reg="$x/registration"
 "$p" -I "$reg/lettercheck.py" "$out/campus/gilding.npz" "$work/angled" "$oblique" "$high"
 "$p" -I "$reg/entry_vr.py" "$work/frontal" --image "$cube" --triangles "$out/campus/gilding.npz"
+"$p" -I "$reg/stone.py" "$out/campus/gilding.npz" "$work/Stone.html" "$oblique" "$high" "$cube"
 "$b" -I "$x/campus/annual.py" "$out/campus/Xianlin.blend" "$work/earlier.png"
 ```
 
