@@ -146,3 +146,25 @@ job=$(mktemp -d build/xl-west-XXXXXX)
 ```
 
 使用 [review.py](../campus/review.py) 以两排花岗岩面板的中缝校验实际挂字面。早期试算仍按旧石面裁切，导致金字侧壁被压平。请从对应工程重新导出三角形，不能混用旧掩膜或改变单字形状追分。模型回读的轮廓误差反映几何序列化精度，物理安装位置仍是图像估计。
+
+## 杜厦入口的日光与斜影
+
+[校方短片](https://www.nju.edu.cn/info/3401/486971.htm)第 15 秒的光斑横跨入口题壁、边框和木饰面。[shadow.py](shadow.py) 用 `scroll` 机位将原始 1920 × 1080 的五个分界点反投到墙和裱框。假定上界由局部 Y = −9.7125 m、高出大厅地面 8.3345 m 的水平边控制，按深度与高度拟合出 0.84573 的斜率，得到垂直于幕墙的剖面角 40.22°。留一重拟合的斜率从 0.8396 到 0.8473。五点处高差残差为 +74、+26、+37、+37、−118 mm。这些量受机位、影边和构造假定共同约束。
+
+对每一个候选太阳方向，[mullions.py](mullions.py) 在重开的图书馆中筛选出 137,826 个遮挡三角面，从题壁网格采样点发射 60 m 长的射线。含透明着色节点的网格视作透光。格网方位从 111° 到 180.5°，步长 0.5°。先找大部分方向都有光线经过的区域，再用木材亮度和软化后的窗格阴影做相关性检查。木面内区在 135.5° 得到最高相关系数 0.282，换算太阳高度约 34.84°。相关性较弱，带明暗交界的全木面则偏向 141°。分区各有差别，木饰面上部最高分在 136°，下部在 120.5°，纸面为 114.5°。不同材质的亮度、室内补光及画面外的遮挡均可改变判断。不能从本解推算摄影日期。
+
+```bash
+x=campuses/xianlin
+lib="$out/buildings/library"
+.venv/bin/python -I "$x/registration/shadow.py" "$lib/library.json"
+
+# 可选。在有使用权的环境内提供原尺寸影帧，数据留在私有工作目录。
+.venv-bpy/bin/python -I "$x/registration/mullions.py" "$lib" "$job/screen.npz"
+.venv/bin/python -I "$x/registration/shadow.py" "$lib/library.json" --screen "$job/screen.npz" "$frame15"
+
+# 只改变这一批日间渲染。无需研究用原图。
+.venv-bpy/bin/python -I "$x/campus/render.py" "$out/campus/Xianlin.blend" "$job/foyer" \
+  du_scroll du_glass du_shield -w 1712 -s 15 --frame 483 --entry-sun 135.5
+```
+
+此参数只接受杜厦的日间机位。可在 110° 至 185° 内换用其他方位。渲染工具根据剖面角计算太阳高度，设置天光、玻璃透射、灯带亮度和补光强度。开启前确认正在独立进程中运行，结果另存图像和参数记录，总装和连续镜头不写回。

@@ -105,6 +105,11 @@ def study(args):
             np.concatenate([data[key + str(i)] for key in ('west_xyz', 'west_returns')]) / scale
             for i in range(4)
         ]
+        for i in range(4):
+            side = data['west_returns' + str(i)][:, :, 1]
+            face = data['west_xyz' + str(i)][:, :, 1]
+            if abs(float(side.min() - face.min())) > 0.00013 or np.ptp(side) < 0.001:
+                raise ValueError('Stale stone clipping plane. Re-extract triangles with campus/review.py')
     meshes = [m - offset for m in measured]
     before = evaluate(meshes, cameras, windows)
     errors = np.array([[q['offset_px'] for q in row['by_glyph']] for row in before.values()])

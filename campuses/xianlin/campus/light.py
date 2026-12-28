@@ -181,3 +181,52 @@ def compositor(scene):
     glow.inputs['Size'].default_value = .44
     wire(mix.outputs[0], glow.inputs[0])
     wire(glow.outputs[0], node('Composite', 603, -119).inputs[0])
+
+
+def align_entrance(scene, bearing):
+    """Fixed profile angle on the foyer wall, with a selectable solar azimuth.
+
+    Only use with the temporary render scene. The authored camera track
+    and linked source files are never written back by the preview tool.
+    """
+    if not 110. <= bearing <= 185.:
+        raise ValueError('Choose a southeast or southern bearing from 110 to 185 degrees')
+    # Back-project the upper edge of the illuminated patch on the double
+    # height wall. registration/shadow.py fits this ratio in plan space.
+    from math import atan, degrees
+
+    height = atan(.8457289488 * cos(radians(bearing + 9.88 - 180.)))
+    a = radians(90. - bearing)
+    sun = bpy.data.objects['xl_sun']
+    sun.animation_data_clear()
+    sun.rotation_euler = Vector((cos(height) * cos(a), cos(height) * sin(a), sin(height))).to_track_quat('Z', 'Y').to_euler()
+    sun.data.energy = 7.25
+    scene.view_settings.look = 'AgX - High Contrast'
+    sun.data.angle = radians(.534)
+    sun.data.color = (1., .812, .706)
+    tree = scene.world.node_tree
+    tree.animation_data_clear()
+    rotation = next(n for n in tree.nodes if n.type=='VECTOR_ROTATE')
+    rotation.inputs['Angle'].default_value = radians(90. - MOODS['day'][1] + bearing)
+    bg = next(n for n in tree.nodes if n.type=='BACKGROUND')
+    bg.inputs['Strength'].default_value = 1.28
+    # Keep the practical lamps visible but reduce their diffuse fill.
+    # A fresh file is opened for every rendering batch.
+    lamps = [o for o in bpy.data.objects if o.type=='LIGHT' and o.name.startswith('xl_dx_')
+             and o.data.type=='AREA']
+    if not lamps:
+        raise ValueError('Library fill lights are absent')
+    for data in {o.data for o in lamps}:
+        data.energy *= .094
+
+    # In the source frame the far reading room appears dim.
+    # Tint the two inner glazing surfaces very slightly toward green.
+    for mat in bpy.data.materials:
+        if mat.name=='xianlin_mat_duxia_strip_01':
+            bs = next(n for n in mat.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+            bs.inputs['Emission Strength'].default_value = .08
+        if mat.name=='xianlin_mat_duxia_pinesmoke_01':
+            trans = next(n for n in mat.node_tree.nodes if n.type=='BSDF_TRANSPARENT')
+            trans.inputs['Color'].default_value = (.917, .965, .982, 1.)
+    return dict(grid_azimuth_deg=bearing, elevation_deg=degrees(height),
+                gain=1.28, lamp_fraction=.094, strip_emission=.08)

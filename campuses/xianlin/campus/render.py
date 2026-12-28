@@ -48,7 +48,11 @@ def render(args):
             raise ValueError('The overcast check has its own exposure and lighting')
         import winter
         winter.season(scene)
+    if args.entry_sun is not None and (args.winter or args.fountain or args.mood not in (None,'day')
+                                      or any(not v.casefold().startswith('du_') for v in args.views)):
+        raise ValueError('--entry-sun applies to daylight Du Xia views only')
     active = None
+    beam = None
     for requested in args.views:
         tag = index[requested.casefold()]
         t = time.monotonic()
@@ -58,7 +62,13 @@ def render(args):
         mood = args.mood or obj.get('mood', 'day')
         # Re-evaluating wind drivers needlessly invalidates the BVH. For a
         # change of camera alone only the aerial perspective varies.
-        if args.winter:
+        if args.entry_sun is not None:
+            mood='day'
+            if beam is None:
+                light.select(scene,mood)
+                beam=light.align_entrance(scene,args.entry_sun)
+            scene.view_settings.exposure = .633 if args.ev is None else args.ev
+        elif args.winter:
             if active is None:
                 light.select(scene,'day')
                 winter.sky(scene)
@@ -85,6 +95,8 @@ def render(args):
         stats = dict(view=tag, eye=list(obj.location), aim=list(obj['aim']), aspect=aspect, lens=obj.data.lens,
                      width=args.width, height=scene.render.resolution_y, mood=mood, ev=scene.view_settings.exposure,
                      seconds=round(time.monotonic()-t, 3), samples=args.samples, denoise=not args.raw, frame=args.frame, fountain=args.fountain)
+        if beam is not None:
+            stats['entry_sun']=beam
         print('SHOT', stats, flush=True)
         path.with_suffix('.json').write_text(json.dumps(stats, indent=2))
 
@@ -105,6 +117,8 @@ if __name__ == '__main__':
     p.add_argument('--raw', action='store_true')
     p.add_argument('--bounces', type=int, default=5)
     p.add_argument('--winter', action='store_true', help='Use overcast lighting and a late December planting study')
+    p.add_argument('--entry-sun', type=float, metavar='GRID_DEG',
+                   help='Apply the observed foyer shadow profile at this grid azimuth, e.g. 135.5')
     p.add_argument('--plain', action='store_true')
     render(p.parse_args())
     # Dispose persistent BVHs and the evaluated shape keys before bpy's
