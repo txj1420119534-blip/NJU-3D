@@ -18,7 +18,9 @@ def campus_geometry(path, rows):
     """Read the building instances from the actual campus without evaluating the entire tree canopy."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     refs = {}
-    for key, (_, group, lib, _) in ENTRIES.items():
+    for row in rows:
+        key = row['id']
+        _, group, lib, _ = ENTRIES[key]
         prefix = 'xl_hum_' if lib == 'humanities' else 'xl_hero_'
         refs[key] = 'use_' + prefix + group
     with bpy.data.libraries.load(str(path.resolve()), link=False) as (source, target):

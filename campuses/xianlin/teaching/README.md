@@ -59,7 +59,7 @@ b=.venv-bpy/bin/python
 
 ## 内装和字样依据
 
-- [校方全景 3-05、3-06](https://vr.nju.edu.cn/) 显示北楼东向“思源楼”、双跑平台和南侧过街天桥。[教务通知](https://jw.nju.edu.cn/00/2b/c26263a852011/page.htm) 与 [早年命名报道](https://www.nju.edu.cn/info/3181/7681.htm) 对楼名、南北和分区的对应有出入。延续底图一区、二区组织，外墙按可辨实景排“思源楼”“思善堂”，北侧横书“教学楼”来自 P27 旧照，现状待查。三个字样均以 Noto Serif CJK Bold 重排，未复制专有书法。
+- [校方全景 3-05、3-06](https://vr.nju.edu.cn/) 显示北楼东向“思源楼”、双跑平台和南侧过街天桥。[教务通知](https://jw.nju.edu.cn/00/2b/c26263a852011/page.htm) 与 [早年命名报道](https://www.nju.edu.cn/info/3181/7681.htm) 对楼名、南北和分区的对应有出入。延续底图一区、二区组织，外墙按可辨实景排“思源楼”“思善堂”，北侧横书“教学楼”来自 P27 旧照，现状待查。无额外输入时，三个字样以 Noto Serif CJK Bold 重排。本地研究版分别校核[思善堂](lantern/README.md)与另两组壁字。
 - [校方两座朗读亭和教学楼中庭照片](https://www.nju.edu.cn/info/3341/340131.htm) 给出白色圆角隔音舱、透明门、弧角吊顶、球灯、木台、花箱及遮阳伞。参考 [考试巡视中的庭院](https://www.nju.edu.cn/info/1055/391351.htm) 和 [教室门口](https://www.nju.edu.cn/info/1055/490491.htm) 处理铺地、墙面终端和条栅吊顶。考试的三个考点不一定是同一栋。
 - [仙林教学楼教师教学竞赛](https://www.nju.edu.cn/info/1055/426201.htm)、[往届比赛](https://www.nju.edu.cn/info/3181/90741.htm)、[仙Ⅱ-311 听课](https://www.nju.edu.cn/info/3181/19521.htm) 提供投影白板、录播设备、移动讲台、窗帘和教室类型。[智慧教室改造](https://www.nju.edu.cn/info/1055/459451.htm) 仅作课桌材料参考。当前模型的 56 座、三层北侧房间位置、隔音舱及中庭休息区落位属于推测，不冠以实际房号或认定为特定教室。未取得可公开使用的竣工平面图。照片只用于目视和量测。
 
@@ -73,3 +73,40 @@ b=.venv-bpy/bin/python
 ## 东北转角
 
 [思善堂](lantern/README.md)在楼群基线上替换转角塔身。设计院照片和跨三面的全景给出不同机高的近景复核，支持门洞转弯、北侧与东侧外阶和竖排题名检查。整校装配与淮安楼共用一次工程派生。
+
+## 公教二区的两面字牌
+
+两块牌都刻有“楼”字，笔法不同。北侧“教学楼”参考 [KrUDSO4 拍摄的 2010 年旧照](https://commons.wikimedia.org/wiki/File:南大仙林教学楼.jpg)，东侧“思源楼”参考[校方全景](https://vr.nju.edu.cn/)的 xl-3-05 右面。用各自的照片恢复字间距、笔锋、转折粗细与内孔。保留四个分离的金属网格，深度均暂取 36 mm。北侧横书宽约 7.450 m、高 1.185 m。东侧三字各宽约 0.900、0.877 和 1.015 m。这些尺寸按模型的窗格和梁顶推得。横书是否保留至今需要近照。
+
+- 北侧 3648 × 2736 画面拟合用 7 点，重投影均方根误差 5.18 px，另 4 点为 10.84 px。东侧全景面按 2560 × 2560 计算，用 20 个窗角拟合，均方根误差 3.32 px。没有把右端墙角放进拟合。
+- 同一个东面解在东北角的残差为 (+90.80, +16.32) px。反投到立面向右和向上分别约 −3.52、−0.35 m。局部空白墙段和窗格外推不一致。只在读字处使用该墙角基准，保留墙宽、挂载、窗列和所有其他立面。下一次先补齐侧面开间和翼端进深。
+- 两幅实景按各自金属正面校正，每字读取 1.6 m 见方，按 400 × 400 网格记录。放大不会恢复笔锋的原始分辨率。逐笔记录中心及可变半径，再沿法线微调，以每字局部灰度中位数上方 12、18、24 级分别比较掩膜。旧字先居中并匹配新外框，尽量排除字宽和落位的影响。中档阈值下六字平均交并比从 0.316 升到 0.626。新字在三个阈值下的均值依次为 0.620、0.626、0.588。这是选用原照的拟合度。反光、阴影、暗笔与泛白的影响尤其大，不能直接和其他题名的拓印得分排序。
+
+### 复建与换版
+
+只在有权使用资料的本地工作区执行。北面旧照及由其衍生的透视校正、轮廓与相应立体部分沿用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)，注明上列出处和修改。东侧全景与转写另受资料权利限制。不要将输入或输出放进公共仓库。
+
+从已经完成原来九处换字的便携工程继续，设 `PORTABLE` 为旧版文件夹，`PADS` 为对应的 `landscape/grid/pads.json`。先在另一目录准备 `draft.json`，其中 `glyphs` 为依次排列的六个 `[文字, 笔画数组]`。每笔平铺 `u,v,半径` 三元组，原点为左上，单位为工作像素。命令假设有 p27.jpg、全景的两个原始瓦片和手写草稿。若已取得便携包的 `Teaching/Ink.json`，可将该文件传给 outline.py，略过读取影像和调整笔迹。此时也可略过基于原照的 proof.py。
+
+```bash
+set -euo pipefail
+s=campuses/xianlin/teaching/plaques
+p=.venv/bin/python
+b=.venv-bpy/bin/python
+mkdir -p private/xianlin
+out=$(mktemp -d private/xianlin/plate-XXXXXX)
+"$p" -I "$s/sign_planes.py" "$P27" "$VR_TILES" "$out/planes"
+"$p" -I "$s/adjust.py" "$DRAFT" "$out/planes" "$out/Ink.json"
+"$p" -I "$s/outline.py" "$out/Ink.json" "$out/pattern.json"
+"$b" -I "$s/install.py" -- "$PORTABLE" "$out/pattern.json" "$out/edition" "$out/read"
+"$p" -I "$s/proof.py" "$out/planes" "$out/read" "$out/proof"
+"$b" -I "$s/sight.py" -- "$PORTABLE" "$out/edition" "$out/read" "$out/mount" --size 1680 --samples 20
+m=campuses/xianlin/inscription/metal
+"$b" -I "$m/relief.py" "$out/edition/Libraries" "$PADS" "$out/exchange" --teaching
+"$b" -I "$m/imported.py" "$out/exchange" --campus "$out/edition/Xianlin.blend"
+"$p" -I "$m/gallery.py" "$out/exchange" "$out/Letters.html" --teaching "$out/proof" "$out/mount"
+```
+
+要对照之前的字牌，再给 gallery.py 添加原有的 `--scores` 和 `--cycles` 两组参数。便携包的新版主文件与十一组查看器配套。先前导出的电影、实时沙盘、全景及公开样片可能仍显示转写字。原件哈希、笔迹文件摘要、另 436 个网格与 6,170 个对象的回读比对保留在换版记录中。集体 GLB 和十一份单组 GLB 均用 Blender 重新导入，并逐个用 Khronos glTF Validator 校核。共 15 个网格，33,328 个三角形，整组挂载回读最大偏差约 0.0144 mm。未在目标引擎中验证。
+
+要查看同机位的早期植被推演，使用 `campus/render.py` 的 Teach_P27 相机和 `--teaching-2010`，旧照对应区域仅按分段距离调整树冠和树高，树根保留。该项不重建每株树的历史树龄。

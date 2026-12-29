@@ -9,6 +9,10 @@ import struct
 import bpy
 import numpy as np
 
+TEACHING = {
+    'teaching': ('教学楼', 'teach2', 'landmarks', [3]),
+    'siyuan': ('思源楼', 'teach2', 'landmarks', [0, 1, 2]),
+}
 ENTRIES = {
     'archive': ('南京大学档案馆', 'archive', 'humanities', [0]),
     'eaves': ('淮安楼', 'archive', 'humanities', [1]),
@@ -19,7 +23,13 @@ ENTRIES = {
     'pan': ('电子科学与工程学院', 'pan', 'landmarks', [0]),
     'zhu': ('地球科学与工程学院', 'zhu', 'landmarks', [0]),
     'kunshan': ('地理与海洋科学学院', 'kunshan', 'landmarks', [0]),
+    **TEACHING,
 }
+CLASSROOM_CREDIT = (
+    'Teaching Building, KrUDSO4, 2010, rectified, redrawn and extruded. '
+    'https://commons.wikimedia.org/wiki/File:南大仙林教学楼.jpg '
+    'Photo and its derivatives CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/ . '
+)
 CREDIT = (
     'Private architectural study. No clearance for reproducing lettering or branding. '
     'References https://vr.nju.edu.cn/ and https://dawww.nju.edu.cn/ . '
@@ -37,11 +47,15 @@ def names(key):
     return ['xl_' + group + '_sign' + (f'.{p:03d}' if p else '') for p in parts]
 
 
-def read(src):
+def read(src, keys=None):
+    if keys is None:
+        keys = ENTRIES.keys() - TEACHING.keys()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     obs = {}
     for lib in ('humanities', 'landmarks'):
-        todo = [n for k, (_, _, owner, _) in ENTRIES.items() if owner == lib for n in names(k)]
+        todo = [
+            n for k, (_, _, owner, _) in ENTRIES.items() if k in keys and owner == lib for n in names(k)
+        ]
         with bpy.data.libraries.load(str(src / (lib + '.blend')), link=False) as (assets, loaded):
             if set(todo).difference(assets.objects):
                 raise ValueError('Missing sign in ' + lib)
@@ -76,7 +90,9 @@ def plate(key, obs, levels):
     label, group, _, _ = ENTRIES[key]
     letters = [obs[n] for n in names(key)]
     got = ''.join(''.join((o.get('plate_text') or o['label']).split()) for o in letters)
-    if got != label or any(not o.get('plate_text') for o in letters if key in ('archive', 'hall', 'eaves')):
+    if got != label or any(
+        not o.get('plate_text') for o in letters if key in ('archive', 'hall', 'eaves', *TEACHING)
+    ):
         raise ValueError(('Expected revised lettering', label, got))
     shift = np.array([0.0, 0.0, levels[group]])
     anchor = np.array(letters[0].matrix_world)[:3, :3]
@@ -135,9 +151,13 @@ def plate(key, obs, levels):
     return info, matrix, result
 
 
+def credits(rows):
+    return CREDIT + (CLASSROOM_CREDIT if any(row[0]['id'] == 'teaching' for row in rows) else '')
+
+
 def encode(rows, target, campus):
     doc = dict(
-        asset=dict(version='2.0', generator='NJU-3D Xianlin / Relief', copyright=CREDIT),
+        asset=dict(version='2.0', generator='NJU-3D Xianlin / Relief', copyright=credits(rows)),
         scene=0,
         scenes=[dict(nodes=[])],
         nodes=[],
@@ -190,16 +210,20 @@ def main():
     cli.add_argument('libraries', type=Path)
     cli.add_argument('pads', type=Path)
     cli.add_argument('dest', type=Path)
+    cli.add_argument(
+        '--teaching', action='store_true', help='Include the two re-inscribed public teaching signs'
+    )
     args = cli.parse_args()
     pads = json.loads(args.pads.read_text())
-    obs = read(args.libraries.resolve())
-    rows = [plate(k, obs, pads['levels']) for k in ENTRIES]
+    keys = [k for k in ENTRIES if args.teaching or k not in TEACHING]
+    obs = read(args.libraries.resolve(), keys)
+    rows = [plate(k, obs, pads['levels']) for k in keys]
     args.dest.mkdir(exist_ok=False, parents=True)
     files = {'Reliefs': encode(rows, args.dest / 'Reliefs.glb', True)}
     for row in rows:
         key = row[0]['id']
         files[key] = encode([row], args.dest / (key + '.glb'), False)
-    doc = dict(plates=[r[0] for r in rows], sha256=files, credit=CREDIT, terrain=pads['notice'])
+    doc = dict(plates=[r[0] for r in rows], sha256=files, credit=credits(rows), terrain=pads['notice'])
     (args.dest / 'reliefs.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
     print(len(rows), 'groups', len(obs), 'meshes', sum(r[0]['triangles'] for r in rows), 'triangles')
 

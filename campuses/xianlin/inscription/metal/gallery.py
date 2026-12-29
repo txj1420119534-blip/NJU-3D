@@ -75,11 +75,37 @@ def checks(folder, key):
     return out
 
 
-def pair(folder, key, extra):
+def classroom(folder, key):
+    doc = read(folder / 'score.json')
+    ids = range(3) if key == 'teaching' else range(3, 6)
+    result = []
+    for i in ids:
+        row = doc['measures'][i]
+        current = next(item for item in row['tests'] if item['threshold'] == 18)
+        if not current['metal'] > current['normalized_type'] or row['letter'] != '教学楼思源楼'[i]:
+            raise ValueError('Check the six reconstructed teaching glyphs')
+        result.append(
+            dict(
+                photo=image(folder / f'{i}.png'),
+                original_iou=current['normalized_type'],
+                reopened_iou=current['metal'],
+            )
+        )
+    return result
+
+
+def pair(folder, key, extra, *, teaching=False):
     a, b, src = ('before', 'after', 'manifest.json') if extra else ('old', 'new', 'stations.json')
-    manifest = read(folder / src)
-    p, q = manifest[a][key], manifest[b][key]
-    checkpoints = ('eye', 'sun', 'size', 'lens') if extra else ('camera', 'sun', 'size', 'lens')
+    if teaching:
+        a, b = 'before', 'after'
+        manifest = read(folder / 'mount.json')
+        key = 'north' if key == 'teaching' else 'east'
+        p, q = [manifest[v]['views'][key] for v in (a, b)]
+        checkpoints = ('camera', 'sun', 'frame', 'lens')
+    else:
+        manifest = read(folder / src)
+        p, q = manifest[a][key], manifest[b][key]
+        checkpoints = ('eye', 'sun', 'size', 'lens') if extra else ('camera', 'sun', 'size', 'lens')
     if any(p[c] != q[c] for c in checkpoints) or p['sha256'] == q['sha256']:
         raise ValueError(('Views do not match', key))
 
@@ -107,6 +133,13 @@ def compose(args):
     for plate in catalog['plates']:
         key = plate['id']
         plate['path'] = edge(raw[key])
+        if key in ('teaching', 'siyuan'):
+            if args.teaching:
+                plate['control'] = classroom(args.teaching[0], key)
+                plate['pair'] = pair(args.teaching[1], key, False, teaching=True)
+            elif args.scores or args.cycles:
+                raise ValueError('Provide matching --teaching comparison and render directories')
+            continue
         extra = key in ('archive', 'eaves', 'hall')
         if args.scores:
             plate['control'] = checks(args.scores[int(extra)], key)
@@ -126,4 +159,5 @@ if __name__ == '__main__':
     cli.add_argument('page', type=Path)
     cli.add_argument('--scores', nargs=2, type=Path, metavar=('SIX', 'THREE'))
     cli.add_argument('--cycles', nargs=2, type=Path, metavar=('SIX', 'THREE'))
+    cli.add_argument('--teaching', nargs=2, type=Path, metavar=('PROOF', 'MOUNT'))
     compose(cli.parse_args())

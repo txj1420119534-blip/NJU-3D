@@ -68,7 +68,7 @@ aside{border-top:1px solid var(--rule);margin-top:23px;align-items:start;flex-wr
 'use strict';
 const packet=/*packet*/null;
 const $=s=>document.getElementById(s), rows=packet.plates, buttons=Array.from(document.querySelectorAll('[data-mode]'));
-const where={archive:'淮安楼  /  门廊内侧',eaves:'淮安楼  /  檐上',hall:'公共教学一区  /  东北角',society:'人文北区  /  社会学院',south:'教学区  /  左涤江楼',gym:'西区  /  比赛馆',pan:'潘忠来楼  /  学院名',zhu:'朱共山楼  /  学院名',kunshan:'昆山楼  /  学院名'};
+const where={teaching:'公共教学二区  /  北侧旧照',siyuan:'公共教学二区  /  东立面',archive:'淮安楼  /  门廊内侧',eaves:'淮安楼  /  檐上',hall:'公共教学一区  /  东北角',society:'人文北区  /  社会学院',south:'教学区  /  左涤江楼',gym:'西区  /  比赛馆',pan:'潘忠来楼  /  学院名',zhu:'朱共山楼  /  学院名',kunshan:'昆山楼  /  学院名'};
 const clip=(v,a,b)=>Math.max(a,Math.min(v,b));
 const num=i=>String(i).padStart(2,'0');
 const bytes=name=>Uint8Array.from(atob(packet.files[name]),ch=>ch.charCodeAt(0));
@@ -211,13 +211,13 @@ function view(next){
  mode=next;
  for(const b of buttons){const m=b.dataset.mode;$(m).hidden=m!==mode;b.setAttribute('aria-pressed',String(m===mode));}
  if(mode==='stage'){
-  const side=active.id==='eaves'?' 檐上的三处支架可转至背面查看。':active.id==='hall'?' 三个独立网格共享竖向挂点。':'';
+  const side=active.id==='eaves'?' 檐上的三处支架可转至背面查看。':['hall','siyuan'].includes(active.id)?' 三个独立网格共享竖向挂点。':'';
   $('caption').textContent=(gl?'从整校库读取的实际字面和侧壁。拖动改变视角，放大后按住 Shift 拖动查看细节。':'此设备以顶面轮廓显示字样。仍可下载立体模型。')+(gl?side:'');
   update();
  }else if(mode==='compare'){
-  $('caption').textContent='每列从上至下为校正实景、原字库转写、重绘模型正面。以相同字高对齐。轮廓交并比只衡量对所用照片掩膜的贴合度。';
+  $('caption').textContent=['teaching','siyuan'].includes(active.id)?'每列为校正实景、同框旧字和重新勾写的字面。交并比按照片灰度高于局部中位数 18 级的亮部计算，不能与高分辨率拓印直接比较。':'每列从上至下为校正实景、原字库转写、重绘模型正面。以相同字高对齐。轮廓交并比只衡量对所用照片掩膜的贴合度。';
  }else{
-  $('caption').textContent='左右拖动查看同机位 Cycles 渲染。保留校字时的挂点，隔离笔形和字距的变化。'+(['eaves','archive','hall'].includes(active.id)?'下载的模型采用门廊与转角进一步校准后的尺寸。':'');
+  $('caption').textContent=['teaching','siyuan'].includes(active.id)?'左右拖动查看同机位 Cycles 侧光校样。旧稿在左，现稿在右。手书的笔形、字距与墙上位置一起调整。':'左右拖动查看同机位 Cycles 渲染。保留校字时的挂点，隔离笔形和字距的变化。'+(['eaves','archive','hall'].includes(active.id)?'下载的模型采用门廊与转角进一步校准后的尺寸。':'');
  }
 }
 function choose(index){
