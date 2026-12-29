@@ -90,6 +90,9 @@ def tests(cameras,walk=None,parts=()):
     if 'forum_link' in keys:
         from conferencewalk import cases as conference_cases
         cases.extend(conference_cases(track,keys))
+    if 'east_garden_bridge' in keys and 'link_forum_w' in keys:
+        from gardenwalk import cases as garden_cases
+        cases.extend(garden_cases(track,keys))
     if 'mountain_screen' in keys:
         from westroom import cases as westroom_cases
         cases.extend(westroom_cases(track))

@@ -96,14 +96,15 @@ class Network:
         if hill:grade=.136
         lw=width*.5
         curb_z=.009 if mountain or redway else .083 if vehicle else .035
-        if key=='forum_e':
+        if key in ('forum_e','forum_w'):
             # The old sketched footpath crossed the east_loop traffic
             # lane twice. Keep that sampling mask but build the walk
             # between the field of doors and the existing inner kerb.
             from civic import xyz
             from tech_frame import CENTER
             from conference_floor import EAST_PATH
-            way=[xyz(CENTER,x,y,0)[:2] for x,y in EAST_PATH]
+            from garden_frame import APPROACH
+            way=[xyz(CENTER,x,y,0)[:2] for x,y in (EAST_PATH if key=='forum_e' else APPROACH)]
             controls=way[1:-1]
             path,d,A,N=station_points(way,1.926,controls)
             grade=.046-GRADE

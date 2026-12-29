@@ -5,6 +5,8 @@ from geometry import mapxy,wing
 
 
 def shots(s,t,net):
+    import garden_frame
+    garden_frame.views(s)
     def point(u,v,z):return (*mapxy(u,v),z)
     views=[
         ('All','全校鸟瞰',(751,1742,1050),(748,686,3),26.6),

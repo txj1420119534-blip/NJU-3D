@@ -70,7 +70,8 @@ def mezzanine(m):
         if margin==LOBBY and v-y>1.063:
             m.box('opal',LOBBY+4.473,ymid,UP-.579,3.412,.129,.082)
         if not j%4 and not START-1.<ymid<LAND+1.:
-            m.box('alabaster',LOBBY+.893,ymid,UP*.5,.907,1.224,UP)
+            pier=-107.369 if abs(ymid+110.671)<2.832 else ymid
+            m.box('alabaster',LOBBY+.893,pier,UP*.5,.907,1.224,UP)
     for mid in (FIRST,BACK):
         for i in (-1,1):
             y=mid+2.38*i

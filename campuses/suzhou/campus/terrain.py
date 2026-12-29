@@ -121,6 +121,7 @@ class Terrain:
         return float(max(GRADE,h))
 
     def terrain(self,s):
+        from gardens import cut
         m=s.part('08_land','ground','校园地面 | 场坪与地下开口')
         domain=sh.box(-4500,-4500,4500,4500)
         cuts=[sh.Polygon([wing(*q) for q in s.meta['well']]),
@@ -130,6 +131,7 @@ class Terrain:
             cuts.append(footprint())
         for lift in s.meta.get('lifts',[]):
             cuts.append(sh.Polygon(rect(*lift['xy'],2.36,2.68,lift['angle'])))
+        cuts.extend(cut(side) for side in ('west','east'))
         field=domain.difference(sh.union_all([*cuts,self.all_water]))
         fill(m,'moss',field,GRADE)
         p=s.part('08_land','zhuangli','庄里山 | 双峰与山腰洼地',tags=(58,))
@@ -185,13 +187,13 @@ class Terrain:
                     p.box('slate',x1-x+1.73,y1-y,h-z+.226,.69,.42,.922)
                     park.put('tree',x1,y1,h-.02,conf=(3*j)%6,k=.9,mode=1)
                 s.avoid(p,rect(0,0,67.48,34.6))
-        for key,u,v,id in [('east_garden',1308,870,54),('west_garden',1224,892,55),('violet',595,597,56)]:
-            p=s.site('10_places',key,{54:'东园',55:'西园',56:'紫园'}[id],u,v,tags=(id,))
-            p.circlewall('step',0,0,11.,9.,1.49,GRADE-.06,.018,n=34)
-            p.cylinder('moss',0,0,GRADE-.035,.009,6.5,31)
-            for i in range(8):
-                t=i*pi/4
-                park.local(p,'tree',7.64*cos(t),6.44*sin(t),-.063,
-                           t,k=.61,conf=6 if id==56 else (i%4),mode=1)
-            for i in range(3):park.local(p,'bench',-4.+4*i,0,.012,0)
-            s.avoid(p,ring(0,0,11.1,9.7,20))
+        import gardens
+        gardens.build(s,park)
+        p=s.site('10_places','violet','紫园',595,597,tags=(56,))
+        p.circlewall('step',0,0,11.,9.,1.49,GRADE-.06,.018,n=34)
+        p.cylinder('moss',0,0,GRADE-.035,.009,6.5,31)
+        for i in range(8):
+            t=i*pi/4
+            park.local(p,'tree',7.64*cos(t),6.44*sin(t),-.063,t,k=.61,conf=6,mode=1)
+        for i in range(3):park.local(p,'bench',-4.+4*i,0,.012,0)
+        s.avoid(p,ring(0,0,11.1,9.7,20))

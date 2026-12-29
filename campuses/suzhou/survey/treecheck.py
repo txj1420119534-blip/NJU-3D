@@ -97,7 +97,8 @@ def scan(meta,read):
     hits={}
     for part in meta['parts']:
         name=part['key']
-        if category(part['group'],name)!='bld' or name.endswith('_seat'):continue
+        pavilion=name.startswith(('west_garden_','east_garden_')) and name.endswith(('house','gallery'))
+        if (category(part['group'],name)!='bld' and not pavilion) or name.endswith('_seat'):continue
         v,f,ma,poses=read(part)
         # Ignore foliage leaves, plants and trees authored in a building part.
         mask=np.array([row[3]!='leaf' for row in meta['materials']])[ma]
