@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>转身看鼓楼 · 南京大学</title>
+<style>
+:root{--rice:#fff8e9;--leaf:#102821;--cedar:#1c4237;--chalk:#f2e6ca;--line:#fcf9ec54;--amber:#edbc7d;--pad:clamp(18px,3.2vw,54px);color:var(--rice);font:15px/1.65 system-ui,-apple-system,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{position:fixed;margin:0;inset:0;background:#101d19;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;background:none;color:inherit;cursor:pointer;border:0;padding:0;touch-action:manipulation}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+button:disabled{opacity:.5;cursor:wait}
+button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:inherit;text-underline-offset:3px}
+.mono,small{font:500 12px/1.15 "SFMono-Regular",Consolas,"Liberation Mono",monospace;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.serif,h1,h2{font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;font-weight:500}
+#sky,#shade,#film{position:absolute;inset:0;width:100%;height:100%}
+#sky{touch-action:none;cursor:grab;outline:none;background:#0b1916}
+#sky:active{cursor:grabbing}
+#shade{background:linear-gradient(to bottom,#03151294,transparent 21%,transparent 55%,#03100e42 74%,#041411e8 100%);pointer-events:none}
+#film{display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding:max(env(safe-area-inset-top),clamp(20px,4.1vh,55px)) max(var(--pad),env(safe-area-inset-right)) max(env(safe-area-inset-bottom),clamp(16px,3.4vh,54px)) max(var(--pad),env(safe-area-inset-left));text-shadow:0 2px 12px #0009}
+#film button,nav,dialog{pointer-events:auto}
+#film,#shade,#unhide{transition:opacity .22s}
+.quiet #film,.quiet #shade,#unhide{opacity:0;pointer-events:none}
+.quiet #film button,.quiet #film nav{pointer-events:none}
+.quiet #unhide{opacity:.66;pointer-events:auto}
+#unhide{position:absolute;right:var(--pad);bottom:max(env(safe-area-inset-bottom),22px)}
+header,.bar,.tools,.row,.head,.foot,.decks,.key,.station,.compass{display:flex;align-items:center}
+header,.bar,.head,.foot{justify-content:space-between}
+.brand{letter-spacing:.15em;font-size:14px}
+.brand svg{width:49px;height:40px;stroke:var(--chalk);fill:none;stroke-width:1.25;stroke-linejoin:round}
+.brand small{display:block;color:var(--amber);font-size:10px;font-weight:600;letter-spacing:.22em;margin-top:3px}
+.head{gap:18px}
+.head .line{width:1px;height:32px;background:var(--line)}
+.tools{gap:10px}
+.round,.mapbtn,.compass{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;background:#0c211de6;border-radius:50%;border:1px solid #fffaeb59;transition:background .2s}
+.round:hover,.mapbtn:hover,.compass:hover{background:#245240}
+.round:active,.mapbtn:active,.compass:active{background:#36624e}
+.mapbtn{padding:0 17px 0 14px;gap:9px;border-radius:26px}
+.mapbtn svg{height:19px;width:19px}
+.compass{position:absolute;right:var(--pad);top:44%;transform:translateY(-25%);height:78px;width:78px;flex-direction:column;background:#0d201ca8}
+.compass svg{width:39px;height:39px;stroke-width:1.15}
+.compass small{font-size:11px;letter-spacing:.01em;padding-top:2px}
+#pointer{transform-origin:20px 20px}
+#compass text{fill:currentColor;stroke:none;font-family:serif;font-size:9px}
+#intro,#notice{position:absolute;top:18%;left:50%;transform:translate(-50%,-4px);pointer-events:none;font-size:14px;background:#0a201bd9;color:#fff7e6;border-radius:24px;padding:8px 19px;white-space:nowrap}
+#intro[hidden],#notice[hidden],#list[hidden],#unhide[hidden]{display:none}
+#notice{top:40%}
+.bar{align-items:flex-end;gap:12px}
+.key{gap:10px;color:var(--chalk)}
+.key b{color:var(--amber);font-size:18px;font-weight:500}
+.key span{line-height:22px}
+.key i{width:30px;height:1px;background:var(--line);margin:0 4px}
+#title{margin:9px 0 5px;font-size:clamp(31px,3.2vw,52px);line-height:1.24;letter-spacing:.075em;display:inline-block}
+#remark{margin:3px 0 0;font-size:14px;line-height:1.6;max-width:40em;letter-spacing:.03em;color:#fff7e8}
+.row{gap:9px}
+#lens{width:48px;text-align:center}
+#reset{margin-left:10px}
+.decks{gap:18px;margin-top:23px}
+nav{display:flex;align-items:center;gap:9px;flex:1;overflow-x:auto;scrollbar-width:none;padding:4px 2px;scroll-snap-type:x proximity;overscroll-behavior:contain}
+nav::-webkit-scrollbar{display:none}
+.station{position:relative;border:1px solid transparent;min-width:100px;flex:1;border-radius:5px;overflow:hidden;background:#0e231f;scroll-snap-align:center;opacity:.79;align-self:stretch}
+.station img{width:100%;height:clamp(54px,8vh,88px);object-fit:cover;display:block}
+.station span{position:absolute;left:0;bottom:0;right:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:500;padding:14px 8px 5px;background:linear-gradient(transparent,#061810fa)}
+.station[aria-current=true],.station:hover{opacity:1;border-color:var(--amber)}
+.station[aria-current=true]:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--amber);border-radius:4px}
+.foot{margin-top:14px;color:#f3f3e7cf;font-size:11px}
+.foot .mono{font-size:11px;letter-spacing:.04em}
+#rights{pointer-events:auto}
+dialog{padding:0;border:1px solid #d8c39d73;color:var(--rice);background:#0f2923;border-radius:16px;width:min(880px,94vw);max-height:91dvh;overflow:auto;box-shadow:0 12px 80px #06130ed9}
+dialog::backdrop{background:#001610a8;backdrop-filter:blur(7px)}
+dialog .head{padding:19px 26px;border-bottom:1px solid var(--line)}
+h2{font-size:25px;letter-spacing:.08em;margin:0}
+#guide{width:min(576px,92vw)}
+#guide article{padding:6px 28px 18px;max-width:39em;font-size:14px;line-height:1.87}
+#guide strong{color:#fed298}
+#guide small{color:#dddccf;font-size:12px;line-height:1.6;letter-spacing:0}
+#guide p{margin:17px 0}
+#mapbox{display:grid;grid-template-columns:1.45fr 1fr;align-items:start}
+#drawing{width:100%;height:auto;display:block}
+#plate{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line);padding:14px}
+#plate p{font-size:12px;margin:4px 0;color:var(--chalk)}
+#places{padding:12px 17px 18px;display:grid;gap:2px}
+#places button{display:flex;align-items:center;border:1px solid transparent;border-radius:7px;gap:15px;padding:8px 14px;text-align:left}
+#places button small{color:var(--amber)}
+#places button:hover,#places button[aria-current=true]{background:#fff4cb15;border-color:#ffca8057}
+#mapdialog .foot{border-top:1px solid var(--line);padding:11px 22px;margin:0;font-size:12px}
+#drawing g[role=button]{cursor:pointer;outline:none}
+#drawing g[role=button]:is(:focus,:hover) circle{stroke:#fff;stroke-width:3}
+@media (max-width:820px){
+    :root{--pad:18px}
+    .head{gap:12px}.brand svg{width:38px}.brand small{letter-spacing:.15em;font-size:9px}.brand{font-size:13px}
+    .tools,.row{gap:6px}.tool-label,#lens,#fs,.foot .mono,.wideonly{display:none}.mapbtn{padding:0;min-width:42px}.round{width:42px;min-width:42px}
+    .compass{width:63px;height:63px;top:35%}.compass svg{width:29px;height:29px}.compass small{font-size:10px}
+    #intro{font-size:13px}.decks{gap:8px;margin-top:14px}
+    .foot{margin-top:8px;font-size:10px}.station{min-width:98px}.station img{height:55px}
+    #remark{font-size:13px}#reset{margin:0}
+    #mapbox{grid-template-columns:1fr 1fr}
+    #mapdialog .head{padding:14px 18px}#places{padding:10px}#places button{padding:7px 9px;gap:9px;font-size:14px}
+}
+@media (max-width:620px){
+    .line,.brand svg{display:none}
+    #panel{position:relative}#panel .bar{display:block}
+    #remark{min-height:3.2em;max-width:96%}#title{font-size:30px;margin-top:10px}
+    #panel .row{position:absolute;right:0;top:17px}
+    #panel .row button{width:36px;min-width:36px;height:38px}
+    .step{display:none}.station{min-width:108px}.decks{gap:0}
+    #mapbox{grid-template-columns:1fr}#plate{border-right:0;border-bottom:1px solid var(--line);padding:12px}#drawing{height:36dvh}#places{grid-template-columns:1fr 1fr}
+    #places button{font-size:13px;gap:6px;padding:9px 5px}
+    #guide article{padding:3px 19px 11px;font-size:13px}#guide .head{padding:14px 18px}h2{font-size:21px}
+    .key{font-size:11px}#mapdialog .foot{font-size:10px}
+}
+@media (max-width:420px){#title{font-size:26px;letter-spacing:.03em}#remark{font-size:12px}}
+@media (max-width:359px){#title{font-size:22px}.tools{gap:4px}.tools button{width:37px;min-width:37px;height:38px}#panel .row{top:6px}}
+@media (max-height:580px) and (orientation:landscape){
+    :root{--pad:20px}.compass{width:54px;height:54px;top:43%}.compass svg{height:26px;width:26px}
+    #film{padding-top:12px;padding-bottom:11px}#remark,.foot .mono,.decks,#intro{display:none}#title{margin:4px 0 0;font-size:26px}
+    .foot{margin-top:4px}.head{gap:11px}.row{gap:5px}#lens{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" tabindex="0" aria-label="鼓楼校园三维环景，按方向键转动，按加减号缩放。"></canvas>
+<div id="shade"></div>
+<svg width="0" height="0" aria-hidden="true" style="display:none">
+<symbol id="prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="reset-icon" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 9m0-5v5h5"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.7"/></symbol>
+</svg>
+<section id="film" aria-label="环景与控制">
+<header>
+<div class="head brand">
+<svg viewBox="0 0 52 42" aria-hidden="true"><path d="M1 31h50M4 30v-8m44 8v8M1 22l13-2m24 0 13 2M12 10q14 4 28 0l-3 4H15Zm4 5v15m20 0V15M19 11l7-7 7 7M19 16h14v13H19zM23 29v-7l3-2 3 2v7M9 35h34M15 39h22"/><path d="M26 1v4M8 25v3m36-3v3"/></svg>
+<span class="line"></span>
+<div>南京大学 · 鼓楼校区<small>NJU 3D　/　GULOU VI</small></div>
+</div>
+<div class="tools">
+<button id="openmap" class="mapbtn" aria-label="机位图" title="机位图 M"><svg viewBox="0 0 24 24"><path d="M2.7 6l6-3 6.6 3 6-3v15l-6 3-6.6-3-6 3ZM8.7 3v15m6.6-12v15"/></svg><span class="tool-label">机位图</span></button>
+<button id="openhelp" class="round" aria-label="使用说明" title="使用说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 11.2h2.2V17m-2 0h4M12.2 7v.3"/></svg></button>
+<button id="hide" class="round" aria-label="隐藏界面" title="隐藏界面 H"><svg viewBox="0 0 24 24"><use href="#eye"/><path d="M3 3l18 18" stroke-width="2"/></svg></button>
+<button id="fs" class="round" title="全屏 F" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</div>
+</header>
+<button class="compass" id="compass" aria-label="转向格网北" title="转向格网北 N">
+<svg viewBox="0 0 40 40" aria-hidden="true"><g id="pointer">
+<path fill="#fdc37a" stroke="none" d="M20 9l5 13-5-2-5 2Z"/><path d="M20 31l-5-9 5-2 5 2Z"/><path d="M2 20h5m26 0h5"/><text x="20" y="8" text-anchor="middle">N</text></g></svg><small id="heading">000°</small></button>
+<div id="panel">
+<div class="bar"><section aria-live="polite">
+<div class="key mono"><b id="num"></b><span id="of"></span><i></i><span id="tc"></span></div>
+<h1 id="title"></h1><p id="remark"></p>
+</section>
+<div class="row">
+<button class="round" id="minus" aria-label="拉远" title="拉远"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+<span class="mono" id="lens" title="垂直视角"></span>
+<button class="round" id="plus" aria-label="拉近" title="拉近"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+<button class="round" id="reset" aria-label="回到初始方向" title="复位 R"><svg viewBox="0 0 24 24"><use href="#reset-icon"/></svg></button>
+</div></div>
+<div class="decks">
+<button class="round step" id="before" aria-label="上一个机位" title="上一个机位 ["><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button>
+<nav id="list" aria-label="选择机位"></nav>
+<button class="round step" id="after" aria-label="下一个机位" title="下一个机位 ]"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button>
+</div>
+<div class="foot"><span id="rights">© OpenStreetMap contributors　·　ODbL 1.0　·　建筑细部含推定</span><span class="mono" id="status"></span></div>
+</div>
+</section>
+<button id="unhide" class="round" hidden aria-label="显示界面"><svg viewBox="0 0 24 24"><use href="#eye"/></svg></button>
+<div id="intro" hidden>拖动看四周　·　滚轮或双指缩放</div>
+<div id="notice" role="status">正在载入环景</div>
+<dialog id="guide" aria-labelledby="helptitle">
+<div class="head"><h2 id="helptitle">转身看鼓楼</h2><button class="round close" aria-label="关闭说明">✕</button></div>
+<article>
+<p>每个机位与《梧桐深处》共用一个摄影中心和时刻。六台虚拟相机分别向四周、天空和地面曝光。转身时视点不动，换机位时直接跳转。</p>
+<p><strong>看向四周　</strong>按住画面拖动或按方向键。用滚轮、双指或加减号缩放。按 R 恢复开场取景方向，按 N 朝北。罗盘以格网北为 0°，向东顺时针读数。</p>
+<p><strong>选择地点　</strong>用底部小图、方括号键或机位图切换。底部时间读数为分、秒、帧，每秒 24 帧。地点按游览顺序排列。</p>
+<p><strong>沉浸观看　</strong>轻点画面或按 H 隐藏和显示界面。按 M 查看机位图。支持全屏的浏览器可按 F。</p>
+<p>三维复原第六稿，建筑、室内、人物和植被含推定。坐标采用米制校园格网。照片仅供建模与取景参考，环景均由三维场景重新渲染。</p>
+<small>底图与衍生数据来自 © OpenStreetMap contributors<br>https://www.openstreetmap.org/copyright　·　ODbL 1.0<br><span id="source"></span></small>
+</article>
+</dialog>
+<dialog id="mapdialog" aria-labelledby="maptitle">
+<div class="head"><h2 id="maptitle">站在校园里</h2><button class="round close" aria-label="关闭机位图">✕</button></div>
+<div id="mapbox">
+<div id="plate"><svg viewBox="0 0 540 572" id="drawing" aria-label="鼓楼校区机位图"></svg>
+<p>点选编号可切换机位。细线指向摄影中心，金色指针表示当前朝向。</p></div>
+<section id="places" aria-label="地点清单"></section>
+</div>
+<div class="foot">© OpenStreetMap contributors　·　ODbL 1.0</div>
+</dialog>
+<script id="data" type="application/json">__PANORAMA__</script>
+<script>
+'use strict';
+__ENGINE__
+</script>
+</body>
+</html>
