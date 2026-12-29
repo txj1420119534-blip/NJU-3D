@@ -21,6 +21,7 @@ import plaza
 import yu
 import dining
 import residence
+import xiping
 
 
 def pose(key,camera,back=False,width=640):
@@ -96,6 +97,12 @@ def east_views(prefix,camera,faces,frame=yu):
 
 
 SECTIONS={
+    "southwest":((1600,1600),east_views("2-16",xiping.STREET,("ff","ll","rr","bb"),dining)),
+    "westentry":((1632,1632),east_views("2-20",residence.WINTER,("dd",),dining)),
+    "xiping":((1744,1744),east_views("2-20",residence.WINTER,("ff",),dining)),
+    "westyard":((1200,1200),east_views("2-06",dining.AIR,("bb","ll"),dining)+
+                           east_views("2-17",dining.HILL,("ff","rr"),dining)),
+    "westroad":((1024,1024),east_views("2-03",dining.EYE,("rr","bb"),dining)),
     "terraces":((1056,1056),east_views("3-04",residence.DRONE,("ll","rr","dd","ff","bb"),dining)),
     "rounddoors":((1280,1280),east_views("3-02",residence.GRADE,("ff","bb","ll","rr"),dining)),
     "avenuewest":((1088,1088),east_views("2-20",residence.WINTER,("ff","dd"),dining)),

@@ -46,6 +46,14 @@ WINDOWS={
     "east_hill":(61,133,-142,-66),
     "south_gate":(-26,25,-411,-376),
 }
+WEST={
+    "xiping":(-744,-680,-269,-191),
+    "shed":(-747,-724,-251,-222),
+    "drying":(-748,-679,-313,-279),
+    "green":(-748,-676,-193,-131),
+    "south2":(-673,-637,-435,-391),
+    "baseball":(-751,-681,-396,-342),
+}
 
 
 def url(scene,band):
@@ -112,7 +120,7 @@ def read_band(item,band,folder,retrieve):
     return a.astype(float)
 
 
-def measure(item,source,retrieve):
+def measure(item,source,retrieve,windows=WINDOWS):
     if item["offset_applied"] is not True:raise ValueError("BOA offset needs review")
     red,nir,rgb,scl=(read_band(item,k,source,retrieve) for k in BANDS)
     # Earth Search records earthsearch:boa_offset_applied=true in the selected
@@ -129,7 +137,7 @@ def measure(item,source,retrieve):
     x,y=avenue(east,north)
     ndvi=(nir-red)/np.maximum(1,nir+red)
     values={}
-    for key,(a,b,c,d) in WINDOWS.items():
+    for key,(a,b,c,d) in windows.items():
         def mask(u,v):
             return valid&(x>=a+u)&(x<b+u)&(y>=c+v)&(y<d+v)
         def point(where):
@@ -149,13 +157,13 @@ def measure(item,source,retrieve):
                 clear_fraction=round(float(valid.mean()),4),windows=values)
 
 
-def table(rows,path):
+def table(rows,path,windows=WINDOWS):
     """Preserve masked observations as blank cells, never substitute zero."""
     with path.open("x",newline="",encoding="utf8") as out:
         w=csv.writer(out,lineterminator="\n")
         w.writerow(["utc","window","n","red_dn","red_dn_lo","red_dn_hi","r_minus_b","ndvi","ndvi_lo","ndvi_hi"])
         for r in rows:
-            for k in WINDOWS:
+            for k in windows:
                 v=r["windows"].get(k)
                 values=[0]+[""]*7 if not v else [v["n"],v["red_dn"],*v["red_dn_shift"],
                     v["red_minus_blue"],v["ndvi"],*v["ndvi_shift"]]
@@ -168,13 +176,16 @@ if __name__=="__main__":
     parser.add_argument("out",type=Path)
     parser.add_argument("--csv",type=Path,help="Also write an offline summary")
     parser.add_argument("--retrieve",action="store_true",help="Fetch missing COG windows from open S3")
+    parser.add_argument("--west",action="store_true",help="Separate Xiping from the open ground to its south")
     opt=parser.parse_args()
     if opt.retrieve:opt.source.mkdir(exist_ok=True,parents=True)
-    rows=[measure(item,opt.source,opt.retrieve) for item in SERIES["items"]]
+    windows=WEST if opt.west else WINDOWS
+    rows=[measure(item,opt.source,opt.retrieve,windows) for item in SERIES["items"]]
     with opt.out.open("x",encoding="utf8") as f:
-        json.dump(dict(credit=SERIES["credit"],windows_m=WINDOWS,scenes=rows),f,indent=2,ensure_ascii=False)
-    if opt.csv:table(rows,opt.csv)
+        json.dump(dict(credit=SERIES["credit"],windows_m=windows,scenes=rows),f,indent=2,ensure_ascii=False)
+    if opt.csv:table(rows,opt.csv,windows)
+    name="baseball" if opt.west else "gym"
     for row in rows:
-        gym=row["windows"].get("gym",{})
-        print(row["id"],row["clear_fraction"],"gym",gym.get("n"),
-              gym.get("red_dn"),gym.get("red_minus_blue"),gym.get("red_dn_shift"))
+        area=row["windows"].get(name,{})
+        print(row["id"],row["clear_fraction"],name,area.get("n"),
+              area.get("red_dn"),area.get("red_minus_blue"),area.get("red_dn_shift"))
