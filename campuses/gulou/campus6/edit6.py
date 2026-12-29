@@ -66,14 +66,16 @@ def gather(negative,cut,count):
     return selection,edit,total
 
 
-def timeline(selection,total,work):
-    markers=[(t['first'],CHAPTERS[t['name']]) for f,d in selection
-             if (t:=d['source']['shot'])['name'] in CHAPTERS]
+def timeline(selection,total,work,*,chapters=CHAPTERS,title='梧桐深处 · 南京大学鼓楼校区',
+             introduction='三维场景与原创合成声音。建筑细节与内装含推定。'):
+    markers=[(t['first'],chapters[t['name']]) for f,d in selection
+             if (t:=d['source']['shot'])['name'] in chapters]
+    if not markers or markers[0][0]!=0:raise ValueError('No opening chapter')
     markers.append((total,'片尾'))
     with (work/'chapters.ffmeta').open('x',encoding='utf8') as f:
         f.write(';FFMETADATA1\n')
-        f.write('title=梧桐深处 · 南京大学鼓楼校区\nalbum=NJU-3D    /    Gulou VI\n')
-        f.write('comment=三维场景与原创合成声音。建筑细节与内装含推定。 '+CREDITS+'\n')
+        f.write('title='+title+'\nalbum=NJU-3D    /    Gulou VI\n')
+        f.write('comment='+introduction+' '+CREDITS+'\n')
         for i,(start,title) in enumerate(markers):
             stop=markers[i+1][0] if i+1<len(markers) else total+CARD
             f.write(f'[CHAPTER]\nTIMEBASE=1/24\nSTART={start}\nEND={stop}\ntitle={title}\n')
@@ -86,8 +88,8 @@ def timeline(selection,total,work):
     return markers
 
 
-def project(opt,selection,edit,total,work):
-    markers=timeline(selection,total,work)
+def project(opt,selection,edit,total,work,**headings):
+    markers=timeline(selection,total,work,**headings)
     sound=rd(opt.score.with_suffix('.json'))
     if (sound['hash']!=digest(opt.score) or sound['edit']!=edit['hash']
             or sound['stream']['duration_ts']!=2000*(total+CARD)):

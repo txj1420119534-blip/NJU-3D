@@ -4,6 +4,13 @@
 // integration; every edit flushes it.
 #pragma once
 namespace Negative6 {
+// The optional evening camera supplies its own surface and light evaluation.
+// Time integration, coverage, depth rejection and shutter stay identical.
+#ifdef NJU_EVENING
+using ActiveCamera=Eventide::Frame;
+#else
+using ActiveCamera=Frame6;
+#endif
 struct NegativeTap{
     V value,normal;
     float depth;
@@ -19,7 +26,7 @@ struct Motion6{
     float priorWind=.5f;
     Motion6(int w,int h):w(w),h(h),raw(w*h),light(w*h),next(w*h),
                             hdr(w*h),velocity(w*h),motion(w*h){}
-    void develop(const Frame6& camera,const Lens& before,int index,int phase,int passes,bool write){
+    void develop(const ActiveCamera& camera,const Lens& before,int index,int phase,int passes,bool write){
         const auto& gate=camera.camera;
         // Scrambled R2 angular sequence. No shutter, wind or jitter reset
         // at storage chunk boundaries. All film time comes from the path.
@@ -172,7 +179,7 @@ void motion6(const vector<Gate6>& sequence,int first,int count,int w,int h,int w
         }
         // At a new clip settle the shutter at the first camera, without
         // changing its time or duplicating a single frame into the output.
-        Frame6 lens(g,w,h);
+        ActiveCamera lens(g,w,h);
         if(splice&&warm){
             for(int j=2;j>0;j--)film.develop(lens,lens.lens,f,127-j,passes,false);
         }
