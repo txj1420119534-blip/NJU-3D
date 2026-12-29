@@ -14,6 +14,7 @@ sys.path[:0]=[str(HERE),str(HERE.parent/"survey")]
 from align import write_cases
 from forecourt import PHOTO,VANTAGE
 from aster import LAWN,DRONE,AVENUE,EAST,X,Y,Z,COLLAR
+import vault
 
 
 def pose(key,camera,back=False,width=640):
@@ -27,7 +28,31 @@ def pose(key,camera,back=False,width=640):
     return (key,key,eye,aim,lens),signed*radians(r)
 
 
+def down(key,camera):
+    from math import atan2
+    import numpy as np
+    from gym_site import axes
+    eye,forward,right,up=axes(camera)
+    axis=-up
+    base=np.cross(axis,[0.,0.,1.])
+    if np.linalg.norm(base)<.001:raise ValueError("nadir needs a different up vector")
+    base/=np.linalg.norm(base)
+    vertical=np.cross(base,axis)
+    r=atan2(float(right@vertical),float(right@base))
+    np.testing.assert_allclose(vertical*cos(r)-base*sin(r),forward,atol=1e-7)
+    return (key,key,tuple(eye),tuple(eye+axis*50.),18.),r
+
+
+def toward(key,camera,height,lens):
+    x,south,z,*angles=vault.campus(camera)
+    return ((key,key,(x,-south,z),(vault.X,vault.Y,vault.Z+height),lens),0.)
+
+
 SECTIONS={
+    "gymfront":((640,640),[pose("3-03_f",vault.campus(vault.EYE))]),
+    "gymroof":((1024,1024),[pose("3_f",vault.campus(vault.AIR)),down("3_d",vault.AIR)]),
+    "rink":((1280,720),[toward("3-03",vault.EYE,10.5,40.),
+                        toward("3",vault.AIR,13.,48.)]),
     "hall":((640,640),[pose("1-18_f",VANTAGE),pose("1-18_b",VANTAGE,True)]),
     "terrace":((1280,720),[pose("NJU421611",PHOTO,width=1280)]),
     "star":((640,640),[pose("1-03_f",LAWN),pose("1-03_b",LAWN,True)]),
