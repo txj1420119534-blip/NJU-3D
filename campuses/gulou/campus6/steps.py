@@ -81,33 +81,60 @@ def entrance(g,t):
         e.box('limestone',x+i*2.824,5.77,T+.673,.387,7.486,.118)
     g.box('concrete',0,27.461,T-1.685,17.493,12.884,3.179)
     g.box('weather',0,27.461,T-.058,17.588,12.944,.116)
-    for j in range(8):
-        t.box('granite',-7.801+j*2.224,27.461,T+.005,.018,12.91,.013)
-    for j in range(6):
-        t.box('granite',0,21.921+2.222*j,T+.006,17.587,.019,.011)
+    for j in range(19):
+        t.box('granite',-8.342+j*.924,27.461,T+.003,.013,12.91,.009)
+    for j in range(14):
+        t.box('granite',0,21.473+.923*j,T+.004,17.587,.014,.01)
     # W69 shows an inset skylight in the middle of this upper paved square.
     for edge in edges(g,rectangle(7.971,7.972,0,27.814)):
         edge.box('graybrick',edge.length*.5,.018,T+.316,8.063,.282,.651)
         edge.box('limestone',edge.length*.5,.018,T+.674,8.208,.361,.115)
-    t.frustum('sky_glass',0,27.814,T+.503,7.811,7.81,T+.87,4.023,4.024)
-    for i in range(-3,4):
-        t.box('zinc',i*.615,27.814,T+.889,.064,4.132,.084)
-        t.box('zinc',0,27.814+i*.615,T+.889,4.115,.061,.085)
+    t.frustum('sky_glass',0,27.814,T+.136,7.811,7.81,T+.596,4.023,4.024)
+    for i in range(-2,3):
+        t.box('zinc',i*.991,27.814,T+.599,.036,4.013,.033)
+        t.box('zinc',0,27.814+i*.991,T+.601,4.012,.034,.035)
     for u in (-1,1):
         for v in (-1,1):
-            t.rod('steel',(3.86*u,27.814+3.86*v,T+.511),(1.939*u,27.814+1.939*v,T+.912),.063)
-    # Continue the steps until the north surface catches the flight.
-    for j in range(1,10):
-        z=T-j*.158
-        v=33.935+.371*(j-.5)
-        g.box('concrete',0,v,z-.822,7.046,.373,1.533)
-        t.box('lightstone',0,v+.019,z-.036,7.086,.387,.072)
+            t.rod('steel',(3.86*u,27.814+3.86*v,T+.156),(1.939*u,27.814+1.939*v,T+.633),.031)
+    # VR21: the parapet faces the stone memorial. Descend at the two ends.
+    g.box('graybrick',0,33.783,T+.342,8.329,.279,.749)
+    t.box('granite',0,33.783,T+.738,8.373,.314,.082)
     for side in (-1,1):
+        count=8 if side<0 else 9
+        rise=.165
+        mid=5.918*side
+        for j in range(1,count+1):
+            z=T-j*rise
+            v=33.935+.371*(j-.5)
+            g.box('concrete',mid,v,z-.866,3.47,.373,1.625)
+            t.box('granite',mid,v+.017,z-.036,3.483,.395,.072)
+            t.box('limestone',mid,v+.183,z-.003,3.457,.016,.019)
+        for s in (-1,1):
+            edge_x=mid+s*1.868
+            y0=33.87
+            y1=33.935+.371*count+.112
+            h0=T+.717
+            h1=h0-(count+.67)*rise
+            for a,b,k in [(-2.987,0.,'graybrick'),(-.007,.066,'granite')]:
+                g.add(k,[(edge_x+d,y,z+h) for h in (a,b) for y,z in ((y0,h0),(y1,h1)) for d in (-.144,.144)],
+                      [(0,2,3,1),(4,5,7,6),(0,1,5,4),(1,3,7,5),(3,2,6,7),(2,0,4,6)])
         u=8.316*side
-        g.box('graybrick',u,27.424,T+.224,.673,12.872,.663)
-        g.box('limestone',u,27.424,T+.608,.741,12.927,.119)
-        g.box('brick',5.86*side,33.61,T+.294,4.599,.293,.599)
-        g.box('granite',5.86*side,33.61,T+.617,4.641,.356,.077)
+        g.box('graybrick',u,27.424,T+.329,.323,12.872,.779)
+        g.box('granite',u,27.424,T+.749,.371,12.927,.064)
+        g.box('graybrick',8.031*side,33.762,T+.348,.784,.308,.749)
+        t.box('granite',8.041*side,33.723,T+.742,.846,.343,.081)
+        g.box('graybrick',5.437*side,21.168,T+.306,5.65,.314,.741)
+        t.box('granite',5.437*side,21.168,T+.716,5.696,.335,.079)
+    # High sidelight and four wheeled bins visible behind the skylight.
+    for side in (-1,1):
+        door(e,x+side*2.219,.217,T,1.348,2.223,'steel')
+    for j in range(4):
+        x0=-2.374+.482*j
+        g.frustum('jade',x0,14.34,T+.068,.392,.464,T+.893,.472,.542)
+        t.box('jade',x0,14.34,T+.913,.482,.564,.084)
+        t.box('porcelain',x0,14.613,T+.598,.298,.012,.182)
+        for s in (-1,1):
+            t.rod('rubber',(x0+s*.175,14.159,T+.078),(x0+s*.213,14.159,T+.078),.078,n=9)
 
 
 def teaching(g,t):

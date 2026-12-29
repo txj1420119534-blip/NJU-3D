@@ -119,12 +119,22 @@ def foyer_grid(raw,base):
     for name,v,rel,width,w in [('front_step',-13.654,-1.557,5.90,68.),
                                ('forecourt',-15.533,-1.625,5.73,12.),
                                ('road',-18.756,-6.459,7.48,6.),
-                               ('north_step',37.348,.887,3.49,38.),
+                               ('north_step',37.335,.891,3.49,14.),
                                ('back_walk',39.652,.924,3.94,7.)]:
         for u in np.linspace(-width,width,7):
             code.append((name,u,v,rel,w))
             data.append([u,v])
+    # VR21 shows a high centre parapet and separate stairs on its two ends.
+    # The western stair is one tread shorter on the cross-slope.
+    for side,v,rel in [(-1,36.977,1.016),(1,37.348,.869)]:
+        for u in np.linspace(-1.555,1.555,6):
+            n='west_exit' if side<0 else 'east_exit'
+            dx=5.918*side+u
+            code.append((n,dx,v,rel,58.))
+            data.append([dx,v])
     xy=np.array(data)@rotation+[x,y]
+    if not np.allclose(xy[:7].mean(axis=0),np.array([0,-13.654])@rotation+house['frame'][:2]):
+        raise ValueError('Grid lost foyer alignment')
     W=base.sample(xy,True)[0]
     C=base.sample(np.repeat([[x,y]],len(xy),axis=0),True)[0]
     # Avoid a two-stage datum: the edition 05 ground lies 6 mm below the slab.

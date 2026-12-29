@@ -54,7 +54,11 @@ def material(k, hexcolour, prefix='gulou06'):
     if k == 'lampglass':
         p.inputs['Emission Color'].default_value = (*rgb, 1)
         p.inputs['Emission Strength'].default_value = 2.55
-    if not glazing and (k.endswith('brick') or k in ('plaster','white','concrete','bark',
+    patinated=k.startswith(('patina','cast_bronze','wall_course','ashlar','aged_stone','limestone_old','wet_granite','blue_stone'))
+    if k in ('patina','cast_bronze','tonggu','patina_edge'):
+        p.inputs['Metallic'].default_value=.42
+        p.inputs['Roughness'].default_value=.52
+    if not glazing and (patinated or k.endswith('brick') or k in ('plaster','white','concrete','bark',
             'slate','weather','basalt','granite','lightstone','limestone','wood','shutter','taupe','walnut','oak','satin','coffee')):
         def node(typ,x,y):
             n = nodes.new('ShaderNode'+typ)
@@ -63,10 +67,13 @@ def material(k, hexcolour, prefix='gulou06'):
         uv = node('TexCoord',-1100,80)
         noise = node('TexNoise',-800,90)
         link(uv.outputs['Object'],noise.inputs['Vector'])
-        noise.inputs['Scale'].default_value = 2.7
+        noise.inputs['Scale'].default_value = 7.85 if patinated else 2.7
         noise.inputs['Detail'].default_value = 5.4
         ramp = node('ValToRGB',-540,160)
-        for el,pos,s in zip(ramp.color_ramp.elements,(.27,.73),(.70,1.19)):
+        bounds=(.529,1.316) if patinated else (.70,1.19)
+        if k in ('wet_granite','ashlar','limestone_old','blue_stone'):
+            bounds=(.79,1.105)
+        for el,pos,s in zip(ramp.color_ramp.elements,(.27,.73),bounds):
             el.position = pos
             el.color = (*[min(1,s*c) for c in rgb],1)
         link(noise.outputs['Fac'],ramp.inputs[0])
@@ -87,7 +94,7 @@ def material(k, hexcolour, prefix='gulou06'):
             link(ramp.outputs[0],p.inputs['Base Color'])
             link(noise.outputs['Fac'],bump.inputs['Height'])
         bump.inputs['Strength'].default_value = .38
-        bump.inputs['Distance'].default_value = .012
+        bump.inputs['Distance'].default_value = .007 if patinated else .012
         link(bump.outputs[0],p.inputs['Normal'])
     return m
 
@@ -237,7 +244,7 @@ def mesh_check(mesh):
     return len(areas)
 
 
-def letters(edge,text,start,h,out,size,pitch,k='gold',vertical=False):
+def letters(edge,text,start,h,out,size,pitch,k='gold',vertical=False,stretch=1.):
     """Typeset and freeze fresh lettering. No font or picture required on reopen."""
     font = Path('/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc')
     if not font.is_file():
@@ -259,7 +266,7 @@ def letters(edge,text,start,h,out,size,pitch,k='gold',vertical=False):
         a = (i-.5*(len(text)-1))*pitch
         u,v = (start,h-a) if vertical else (start+a,h)
         scale = size/max(np.ptp(x),np.ptp(y))
-        xx = (x-(max(x)+min(x))*.5)*scale+u
+        xx = (x-(max(x)+min(x))*.5)*(scale*stretch)+u
         zz = (y-(max(y)+min(y))*.5)*scale+v
         verts = [edge.pos(s,out+d,t) for s,d,t in zip(xx,z*scale,zz)]
         faces = [tuple(t.vertices) for t in mesh.loop_triangles if t.area*scale**2>5.e-10]

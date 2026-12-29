@@ -166,6 +166,8 @@ def preview(scene,report,sun,spec,palette,folder,w,samples):
     aim(scene,matrix@Vector(eye),matrix@Vector(look),lens,bool(extras))
     floor=Batch()
     level=-1.428 if key=='lecture' and eye[1]<-9. else -.009
+    if key=='lecture' and eye[1]>16:
+        level=.905
     floor.box('concrete',0,0,level-.24,340,340,.48)
     stage=floor.build('Temporary inspection ground',palette,scene.collection)
     stage.matrix_world=matrix

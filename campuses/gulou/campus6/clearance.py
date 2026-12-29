@@ -31,9 +31,11 @@ def routes():
     ext=[(0,-13.377+.341*j,F-1.5+.15*j) for j in range(10)]
     ground=[(0,-10.,F),(0,-2.,F),(0,4.57,F)]
     stairs=[(0,4.914+.359*j,F+.16*(j+1)) for j in range(15)]
-    upper=[(0,10.31,F+2.4),(0,20.38,F+2.4),(-5.71,22.824,F+2.4),(-5.71,32.141,F+2.4),(0,33.26,F+2.4)]
-    north=[(0,33.935+.371*(j-.5),F+2.4-.158*j) for j in range(1,10)]
-    yield '88778622','south to north',ext+list(line(ground))+stairs+list(line(upper))+north,.293
+    for sign,n,tag in [(-1,8,'west'),(1,9,'east')]:
+        x=5.918*sign
+        upper=[(0,10.31,F+2.4),(0,21.974,F+2.4),(x,22.823,F+2.4),(x,33.773,F+2.4)]
+        north=[(x,33.935+.371*(j-.5),F+2.4-.165*j) for j in range(1,n+1)]
+        yield '88778622','south to north '+tag,ext+list(line(ground))+stairs+list(line(upper))+north,.293
     yield '88778622','to classroom',list(line([(0,3.33,F),(-2.95,3.17,F),(-3.611,4.646,F),(-5.393,4.88,F),(-6.188,4.876,F),(-7.351,4.487,F)])),.229
     steps=[(7.537+.301*j,-.08,1.07*(7-j)/7) for j in range(6,-1,-1)]
     inside=[(7.29,-.08,1.07),(4.82,-.08,1.07),(3.09,-.06,1.07),
