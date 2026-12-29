@@ -169,3 +169,34 @@ def panorama_eye(scene, camera):
     optics.dof.focus_distance = aim.length
     bpy.context.view_layer.update()
     return dict(station=tag, offset_m=list(offset['offset_m']), fov=fov)
+
+
+def classroom(scene, source, ev):
+    """Use the 2010 roof equipment and cycle stand only for the P27 reconstruction."""
+    from math import cos, sin, radians
+    from mathutils import Vector
+    import winter
+    import studio
+
+    measurement = studio.read(source / 'study.json')
+    mount = scene.objects['use_xl_hero_teach2']
+    if abs(mount.location.z - measurement['base']) > 2e-4 or 'xl_P27Roof' in scene.objects:
+        raise ValueError('Check the ground offset and open a fresh campus')
+    group = bpy.data.collections.new('XL_Classrooms_2010')
+    scene.collection.children.link(group)
+    triangles, bikes = studio.install_layers(source, ['P27Roof', 'P27Bicycles'], group, 'xl_P27_')
+    if bikes != measurement['rack']['bikes']:
+        raise ValueError('Period rack does not match the model')
+    winter.sky(scene, camera_glow=4.08)
+    altitude, azimuth = map(radians, (48.0, 246.0))
+    sun = bpy.data.objects['xl_sun']
+    sun.animation_data_clear()
+    ray = Vector((cos(altitude) * sin(azimuth), cos(altitude) * cos(azimuth), sin(altitude)))
+    sun.rotation_euler = ray.to_track_quat('Z', 'Y').to_euler()
+    sun.data.energy = 3.25
+    sun.data.angle = radians(31.0)
+    sun.data.color = (1.0, 0.971, 0.919)
+    scene.view_settings.exposure = -0.41 if ev is None else ev
+    scene.node_tree.nodes['AirDepth'].inputs[1].default_value = 2400.0
+    scene.node_tree.nodes['Air'].inputs[2].default_value = (0.762, 0.839, 0.948, 1.0)
+    return dict(reflectors=len(measurement['reflectors']), bikes=bikes, direct_triangles=triangles)

@@ -238,3 +238,155 @@ def sedge(scene):
     )
     studio.wind(plants, 'reed_sedge')
     return foreground.substitute(cloud, keep, 'xl_rail_green', plants)
+
+
+def new_growth(scene):
+    """A shorter hedge and a lighter planting season at the rail, on this take only."""
+    report = {}
+    hedge = 'shrub_gold'
+    for tag, count in (
+        (hedge, 535),
+        ('lotus_green', 1556),
+        ('lotus_bloom', 123),
+        ('lotus_bloom2', 147),
+        ('lotus_bud', 99),
+    ):
+        group = 'Understorey' if tag == hedge else 'Lotus'
+        data = scene.objects[f'xl_array_{group}_{tag}'].data
+
+        def read(prop, key):
+            a = np.empty(3 * len(data.vertices), 'f')
+            prop.foreach_get(key, a)
+            return a.reshape(-1, 3)
+
+        pos = read(data.vertices, 'co')
+        if len(pos) != count:
+            raise ValueError('Review the plant locations along Lizhao Lake')
+        scales = data.attributes['scale_xyz'].data
+        before = read(scales, 'vector')
+        after = before.copy()
+        if tag == hedge:
+            # Without clipping, one coarse leaf less than 3 m from this
+            # viewpoint covers 1,337 pixels in the 1,008-pixel-wide test.
+            keep = np.linalg.norm(pos[:, :2] - [126.0, -50.0], axis=1) < 5.0
+            after[keep, 2] = np.minimum(after[keep, 2], 1.05)
+        else:
+            keep = pos[:, 1] < 57.0
+            factor = 0.181 + 0.068 * np.cos(pos[keep, 0] * 1.814) if tag == 'lotus_green' else 0.074
+            after[keep] *= np.asarray(factor).reshape(-1, 1)
+        scales.foreach_set('vector', after.ravel())
+        data.update()
+        if not (
+            np.array_equal(pos, read(data.vertices, 'co')) and np.array_equal(after, read(scales, 'vector'))
+        ):
+            raise ValueError('Unexpected change in planting')
+        report[tag] = int(np.any(before != after, axis=1).sum())
+    return report
+
+
+def quay(scene, folder, pose):
+    """Install the camera-specific shoreline study after setting the sun."""
+    report = json.loads((folder / 'quay.json').read_text(encoding='utf8'))
+    raw = json.loads(pose.read_text(encoding='utf8'))
+    if report['view'] != 'L23R' or raw['camera'] != report['camera']:
+        raise ValueError('Rebuild the parapet and quayside details for this lens')
+    points, pixels = np.array(report['centres']), np.array(report['pixels'])
+    if points.shape != (5, 3) or pixels.shape != (5, 2):
+        raise ValueError('Expect three fork centres and two roof positions')
+    bpy.context.view_layer.update()
+    uv = np.array([world_to_camera_view(scene, scene.camera, Vector(p)) for p in points])
+    err = float(np.max(np.abs(uv[:, :2] * [1600.0, -900.0] + [0.0, 900.0] - pixels)))
+    if not (err < 0.004 and np.all(uv[:, 2] > 0)):
+        raise ValueError('Check the L23R alignment')
+    group = bpy.data.collections.new('Quayside detail')
+    scene.collection.children.link(group)
+    triangles, instances = studio.install_layers(folder, ['LakePosts'], group, 'quay_')
+    if instances or triangles != 2504:
+        raise ValueError('Check the post layer')
+    plants = new_growth(scene)
+    plants['crowns'] = crowns(scene)
+    inlay = wall_light(scene)
+
+    # Photometric study of a single early, clear view. The shot time and
+    # colour of the water were not recorded by the camera operator.
+    sky = scene.world.node_tree
+    bg = next(n for n in sky.nodes if n.type == 'BACKGROUND')
+    bg.inputs['Strength'].default_value = 0.116
+    tone = bg.inputs['Color'].links[0].from_node
+    tone.inputs[1].default_value = (0.218, 0.671, 1.14)
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    sun = bpy.data.objects['xl_sun'].data
+    sun.color = (1.0, 0.812, 0.731)
+    for mat, rgb in [
+        ('xl_mat_water', (0.049, 0.084, 0.015)),
+        ('xianlin_mat_duxia_fin_01', (0.861, 0.655, 0.547)),
+    ]:
+        tree = bpy.data.materials[mat].node_tree
+        shader = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        if shader.inputs['Base Color'].is_linked:
+            raise ValueError('Check the water and louvre shaders')
+        shader.inputs['Base Color'].default_value = (*rgb, 1.0)
+        if mat == 'xl_mat_water':
+            shader.inputs['Transmission Weight'].default_value = 0.105
+            shader.inputs['Coat Weight'].default_value = 0.194
+        else:
+            shader.inputs['Metallic'].default_value = 0.234
+            shader.inputs['Roughness'].default_value = 0.326
+    stone = bpy.data.materials['xianlin_mat_duxia_sill_01'].node_tree
+    ramp = next(n.color_ramp for n in stone.nodes if n.type == 'VALTORGB')
+    for element in ramp.elements:
+        element.color = (*[min(1.0, value * 2.48) for value in element.color[:3]], 1.0)
+    return dict(
+        triangles=triangles,
+        inlay=inlay,
+        plants=plants,
+        pose_max_px=err,
+        ends_px=report['terminal_residual_px'],
+    )
+
+
+def wall_light(scene):
+    """Isolate the five stainless characters from any other use of the campus inlay."""
+    plaque = scene.objects.get('xl_DuXiaInscription')
+    if plaque is None:
+        return 0
+    for i, src in enumerate(plaque.data.materials):
+        if src.name != 'xl_mat_inlay':
+            continue
+        mat = src.copy()
+        mat.name = 'xl_quay_brushed'
+        bs = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        for name, value in [
+            ('Base Color', (0.368, 0.372, 0.376, 1.0)),
+            ('Metallic', 0.656),
+            ('Roughness', 0.39),
+            ('Emission Strength', 0.0),
+        ]:
+            socket = bs.inputs[name]
+            for link in list(socket.links):
+                mat.node_tree.links.remove(link)
+            socket.default_value = value
+        plaque.data.materials[i] = mat
+        return sum(int(p.material_index == i) for p in plaque.data.polygons)
+    return 0
+
+
+def crowns(scene):
+    """Widen the lower crown row, keeping the feet in their individual tree pits."""
+    count = 0
+    for tag in ('camphor_high2', 'camphor_high', 'plane_high', 'maidenhair_high2'):
+        data = scene.objects['xl_array_WaterGardens_tree_' + tag].data
+        for v, s in zip(data.vertices, data.attributes['scale_xyz'].data, strict=True):
+            x, y, z = v.co
+            if not 43 < x < 87 or not -41 < y < 63 or abs(z) > 0.125:
+                continue
+            if y < -21:
+                ratios = (1.31, 1.36, 1.087)
+            elif s.vector[2] < 0.74:
+                ratios = (1.17, 1.22, 1.02)
+            else:
+                ratios = (1.105, 1.13, 0.994)
+            s.vector = [a * b for a, b in zip(s.vector, ratios)]
+            count += 1
+        data.update()
+    return count

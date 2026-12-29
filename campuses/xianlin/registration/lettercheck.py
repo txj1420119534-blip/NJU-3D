@@ -89,6 +89,19 @@ if __name__=='__main__':
     cli.add_argument('triangles',type=Path)
     cli.add_argument('folder',type=Path)
     cli.add_argument('frames',nargs=2,type=Path)
+    cli.add_argument('--gate-frame',type=Path,help='Test the alternate camera pair from gate_depth.py')
     args=cli.parse_args()
+    q=None
+    if args.gate_frame:
+        poses=json.loads(args.gate_frame.read_text(encoding='utf8'))
+        if poses['schema']!='XL-gate-depth-1' or poses['image']!=[3840,2160]:
+            raise ValueError('Need the two gate views at the native resolution')
+        q=entry.surface_fit()
+        for start,key in ((9,'Inscription'),(16,'GateDec')):
+            row=poses['views'][key]
+            initial=q[start:start+7]
+            if not np.allclose(initial,row['before']['parameters'],rtol=1e-6,atol=1e-6):
+                raise ValueError('Recalibrate the base view for '+key)
+            initial[:]=row['after']['parameters']
     with np.load(args.triangles,allow_pickle=False) as data:
-        compare(args.folder,data,args.frames)
+        compare(args.folder,data,args.frames,q)

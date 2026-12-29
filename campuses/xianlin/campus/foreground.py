@@ -123,3 +123,58 @@ def install(scene):
                     pin.default_value=ratio
     scene['xl_gate_close']=count
     return count
+
+
+def restore_selection(scene, *, verify=False):
+    """Recover an old west-steps fork's missing gate attribute, with exact row identity.
+
+    The original cloud is parked in the scene. Never replay a spatial
+    approximation, or overwrite an edited stand or an existing selection.
+    """
+    import venue
+
+    original = scene.objects['xl_array_Understorey_tufts_green']
+    current = venue.active(scene, original)
+    key = 'close_grass'
+    if current == original or not current.matrix_world.is_identity or not original.matrix_world.is_identity:
+        raise ValueError('Restore only a filtered Xingyun approach in campus coordinates')
+    tree = 'Point instances'
+    first = original.modifiers[tree].node_group
+    last = current.modifiers[tree].node_group
+    old = original.data.attributes[key]
+    if (
+        current.library or current.data.library or current.data.users != 1
+        or old.data_type != 'BOOLEAN' or old.domain != 'POINT'
+        or sum(n.bl_idname == 'GeometryNodeInstanceOnPoints' for n in first.nodes) != 2
+    ):
+        raise ValueError('Inspect the original foreground graph')
+    pts = venue.plate(original)
+    keep = np.empty(len(pts), bool)
+    old.data.foreach_get('value', keep)
+    rows = {x.tobytes(): i for i, x in enumerate(pts)}
+    poses = venue.plate(current)
+    # Duplicate inputs are ambiguous. Refuse even a valid subset in that case.
+    indices = np.array([rows.get(x.tobytes(), -1) for x in poses], dtype=int)
+    if (
+        len(rows) != len(pts) or not len(indices) or indices.min() < 0
+        or np.any(np.diff(indices) <= 0) or not np.array_equal(pts[indices], poses)
+        or keep[indices].sum() != keep.sum() or not 900 < keep.sum() < 2400
+    ):
+        raise ValueError('Check turf transforms and the gate selection before migrating')
+    if key not in current.data.attributes:
+        if (
+            verify or len(current.modifiers) != 1
+            or last.users != 1 or sum(n.bl_idname == 'GeometryNodeInstanceOnPoints' for n in last.nodes) != 1
+            or len(last.nodes) != 6 or last.animation_data
+        ):
+            raise ValueError('Inspect an unexpected foreground graph before migrating')
+        new = current.data.attributes.new(key, 'BOOLEAN', 'POINT')
+        new.data.foreach_set('value', keep[indices])
+        current.modifiers[tree].node_group = first
+        current.data.update()
+    new = current.data.attributes[key]
+    live = np.empty(len(indices), bool)
+    new.data.foreach_get('value', live)
+    if not np.array_equal(keep[indices], live) or current.modifiers[tree].node_group != first:
+        raise ValueError('A gate threshold or the instancer has changed')
+    return dict(near=int(live.sum()), active=len(live), parked=len(keep))

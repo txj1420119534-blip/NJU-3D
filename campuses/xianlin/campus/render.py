@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -23,15 +24,53 @@ def sun_at(value):
     return dict(local=value+'+08:00', **row)
 
 
+def read_series(paths, folder, reader):
+    """Read all cameras before loading the campus. Reuse one daylight setup and BVH."""
+    series = {}
+    names = set()
+    if not 1 <= len(paths) <= 256:
+        raise ValueError('Choose 1 to 256 camera files')
+    sky = None
+    for path in paths:
+        name = path.stem
+        if (path.suffix.lower() != '.json' or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,95}', name)
+                or name.casefold() in names):
+            raise ValueError('Choose distinct portable camera filenames')
+        for ext in ('.png', '.json'):
+            out = folder / (name + ext)
+            if out.exists() or out.is_symlink():
+                raise FileExistsError(out)
+        shot = reader(path)
+        state = (shot['model'], shot['month'], shot['hour'], tuple(shot['sun']))
+        if sky is not None and state != sky:
+            raise ValueError('A scout series needs one model and one solar setting')
+        sky = state
+        names.add(name.casefold())
+        series[name] = shot
+    return series
+
+
 def render(args):
     if args.air_depth is not None and not 100. <= args.air_depth <= 100000.:
         raise ValueError('Use 100–100000 metres for the AirDepth composite')
     if args.uplights is not None:
         args.december=True
+    if args.gate_frame:
+        if (not args.december or args.aspect is not None or
+                any(v not in ('Inscription','GateDec') for v in args.views)):
+            raise ValueError('Use --gate-frame with --december or --uplights for Inscription and GateDec')
+    if args.teaching_set:
+        args.teaching_2010=True
     if args.december:
         if args.air_depth or args.plain or any(v.casefold() not in ('inscription','gold2','gatedec') for v in args.views):
             raise ValueError('The December study uses the full composite and gate views only')
         args.winter = True
+    basin_note = None
+    if args.first_square is not None:
+        if (args.views != ['du_front'] or args.mood or args.entry_sun is not None or args.plaza_sun
+                or args.sun_time or args.fountain or args.winter or args.tree_radius is not None
+                or args.aspect is not None or args.plain or args.teaching_2010):
+            raise ValueError('Use --first-square with the unshifted du_front view alone')
     lake_note = None
     if args.lake_room:
         if (args.mood or args.plaza_sun or args.winter or args.sun_time or args.entry_sun is not None
@@ -65,16 +104,25 @@ def render(args):
             raise ValueError('Use --terrace alone with the Gym2025 view')
     winter_note = None
     clock = shot = scout = None
-    if args.scout is not None:
+    series = {}
+    if args.scout is not None or args.scout_set:
         if args.views != ['Scout'] or args.aspect is not None:
             raise ValueError('--scout uses the single view Scout at its recorded aspect')
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'edit'))
         import xianlin_views
-        shot = xianlin_views.read_frame(args.scout)
+        if args.scout_set:
+            if args.station or args.tree_radius is not None:
+                raise ValueError('A scout series cannot replace local trees or shift the camera')
+            series = read_series(args.scout_set, args.folder, xianlin_views.read_frame)
+            shot = next(iter(series.values()))
+        else:
+            shot = xianlin_views.read_frame(args.scout)
         # Reconstruct the miniature's incident direction in grid axes. At
         # the horizon the daylight model fails, so use the evening preset.
         if not (args.mood or args.sun_time or args.plaza_sun or args.winter or args.fountain):
             clock = shot['clock']
+    if args.quay is not None and (not args.boardwalk or not args.sun_time):
+        raise ValueError('Use --quay with a registered --boardwalk and a daylight --sun-time')
     if args.boardwalk is not None:
         if (args.views != ['L23R'] or args.aspect is not None or args.mood or args.winter or args.lantern
                 or args.entry_sun is not None or args.fountain or args.tree_radius is not None):
@@ -83,6 +131,11 @@ def render(args):
             args.plaza_sun = True
     if args.frame is None:
         args.frame = 580 if shot else 1
+    if args.distant is not None or args.clouds:
+        if any(v.casefold() not in ('all', 'axis', 'l5', 'l25') for v in args.views):
+            raise ValueError('Use distant context or high shadows for All, Axis, L5 or L25')
+        if args.clouds and (args.winter or args.fountain or args.mood not in (None, 'day')):
+            raise ValueError('Use cloud shadows with daylight')
     if args.sun_time is not None:
         if args.plaza_sun or args.winter or args.mood or args.entry_sun is not None or args.fountain:
             raise ValueError('--sun-time sets the sky and cannot be mixed with other lighting presets')
@@ -108,11 +161,22 @@ def render(args):
     scene.render.use_compositing = not args.plain
     scene.render.image_settings.file_format = 'PNG'
     scene.render.image_settings.color_mode = 'RGB'
+    aerial = {}
+    if args.distant is not None or args.clouds:
+        import overlook
+        if args.distant is not None:
+            aerial.update(overlook.streets(scene, args.distant))
+        if args.clouds:
+            aerial['clouds'] = overlook.clouds(scene)
     args.folder.mkdir(parents=True, exist_ok=True)
     index = {o.name[8:].casefold():o.name[8:] for o in scene.objects
              if o.type=='CAMERA' and o.name.startswith('xl_view_')}
+    cameras = {}
     if shot:
-        scout = xianlin_views.import_frame(scene, shot)
+        if series:
+            cameras = {key:xianlin_views.import_frame(scene, value) for key,value in series.items()}
+        else:
+            scout = xianlin_views.import_frame(scene, shot)
         index['scout'] = 'Scout'
     shore = None
     if args.boardwalk is not None:
@@ -125,6 +189,10 @@ def render(args):
     unknown = [tag for tag in args.views if tag.casefold() not in index]
     if unknown:
         raise ValueError(f'Unknown camera {unknown}. Choices: {sorted(index.values())}')
+    depth_cameras={}
+    if args.gate_frame:
+        import sightline
+        depth_cameras=sightline.resection(scene,args.gate_frame)
     raised=None
     if args.station:
         if (len(args.views)!=1 or args.aspect is not None or args.scout or args.winter or
@@ -161,10 +229,16 @@ def render(args):
         raise ValueError('--entry-sun applies to daylight Du Xia views only')
     active = None
     beam = None
-    for requested in args.views:
-        tag = index[requested.casefold()]
+    for requested in series or args.views:
+        if series:
+            tag = requested
+            shot, scout = series[tag], cameras[tag]
+        else:
+            tag = index[requested.casefold()]
         t = time.monotonic()
         obj = scout or bpy.data.objects['xl_view_'+tag]
+        if tag in depth_cameras:
+            obj=depth_cameras[tag][0]
         scene.camera = obj
         ev = args.ev if args.ev is not None else obj.get('ev')
         mood = args.mood or obj.get('mood', 'day')
@@ -174,6 +248,8 @@ def render(args):
             mood='plaza' if clock is None else 'solar'
             if beam is None:
                 beam=light.plaza(scene,args.ev,clock=clock)
+            if args.quay is not None:
+                shore['quay']=lake_frame.quay(scene,args.quay,args.boardwalk)
             depth=light.MOODS['day'][-2]+4.4*max(0.,obj.location.z)
             scene.world.mist_settings.depth=depth
             scene.node_tree.nodes['AirDepth'].inputs[1].default_value=depth
@@ -183,6 +259,11 @@ def render(args):
                 light.select(scene,mood)
                 beam=light.align_entrance(scene,args.entry_sun)
             scene.view_settings.exposure = .633 if args.ev is None else args.ev
+        elif args.first_square is not None:
+            import early
+            light.select(scene,'day')
+            basin_note=early.install(scene,args.first_square,args.ev)
+            mood='overcast'
         elif args.lake_room:
             if lake_note is None:
                 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'garden'))
@@ -192,6 +273,10 @@ def render(args):
                 if args.ev is not None:
                     scene.view_settings.exposure=args.ev
             lake_lacquer.focus(obj)
+            mood='overcast'
+        elif args.teaching_set:
+            light.select(scene,'day')
+            trees['period']=canopy.classroom(scene,args.teaching_set,args.ev)
             mood='overcast'
         elif args.teaching_2010:
             import winter
@@ -265,8 +350,12 @@ def render(args):
             stats['air_depth_m'] = node.inputs[1].default_value
             if abs(stats['air_depth_m']-args.air_depth) > .01:
                 raise ValueError('Air depth changed by scene evaluation')
+        if aerial:
+            stats['overlook'] = aerial
         if shore is not None:
             stats['boardwalk']=shore
+        if basin_note is not None:
+            stats['early_square']=basin_note
         if lake_note is not None:
             stats['lake_room']=lake_note
             stats['focus_m']=obj.data.dof.focus_distance if obj.data.dof.use_dof else None
@@ -283,9 +372,11 @@ def render(args):
         if shot:
             stats['scout'] = dict(model=shot['model'], pixels=shot['pixels'], month=shot['month'],
                                   solar_hour=shot['hour'], direction=list(shot['sun']),
-                                  follows_sun=clock is shot['clock'] and clock is not None)
+                                  follows_sun=clock == shot['clock'] and clock is not None)
         if terrace_note:
             stats['terrace']=terrace_note
+        if tag in depth_cameras:
+            stats['gate_frame']=depth_cameras[tag][1]
         if winter_note:
             stats['december']=winter_note
         if beam is not None:
@@ -309,12 +400,17 @@ if __name__ == '__main__':
     p.add_argument('--mood', choices=light.MOODS)
     p.add_argument('--ev', type=float)
     p.add_argument('--frame', type=int, help='Defaults to 1, or 580 for a miniature camera')
-    p.add_argument('--scout', type=Path, metavar='CAMERA.json',
-                   help='Render the Scout view saved from the Xianlin miniature')
+    cameras = p.add_mutually_exclusive_group()
+    cameras.add_argument('--scout', type=Path, metavar='CAMERA.json',
+                         help='Render the Scout view saved from the Xianlin miniature')
+    cameras.add_argument('--scout-set', type=Path, nargs='+', metavar='CAMERA.json',
+                         help='Render a set of Scouts with one sky. Filenames identify the views.')
     p.add_argument('--fountain', action='store_true', help='Enable the animated evening display')
     p.add_argument('--raw', action='store_true')
     p.add_argument('--bounces', type=int, default=5)
     p.add_argument('--winter', action='store_true', help='Use overcast lighting and a late December planting study')
+    p.add_argument('--teaching-set', type=Path, metavar='FOLDER',
+                   help='Attach the P27 study from teaching/roofline.py, including early planting')
     p.add_argument('--teaching-2010', action='store_true', help='Early planting and overcast light for Teach_P27')
     p.add_argument('--tree-radius',type=float,metavar='METRES',
                    help='Swap distant tree proxies near one outdoor camera for individual leaves')
@@ -327,10 +423,16 @@ if __name__ == '__main__':
     variant.add_argument('--station',action='store_true',
                           help='Use the opening view and offset from an exterior panorama station')
     variant.add_argument('--lake-room', action='store_true', help='The lake room under overcast light')
+    variant.add_argument('--first-square',type=Path,metavar='FOLDER',
+                         help='Winter 2011 approach from registration/basin.py, for du_front only')
+    p.add_argument('--quay',type=Path,metavar='FOLDER',
+                   help='Optional seasonal quay study from registration/quay.py, for L23R only')
     variant.add_argument('--boardwalk', type=Path, metavar='POSE',
                           help='L23R composition from registration/boardwalk.py with local reed and tree study')
     variant.add_argument('--art-entry',type=Path,help='WestStep sunset from the graded court directory')
     variant.add_argument('--installation',type=Path,help='Historical prints for the Xingyun2025 study only')
+    p.add_argument('--gate-frame',type=Path,metavar='DEPTH.json',
+                   help='New survey cameras from registration/gate_depth.py for the December study')
     p.add_argument('--uplights',type=Path,metavar='FOLDER',
                    help='Winter gate, with the registered uplights and near planter from overhang.py')
     p.add_argument('--december', action='store_true',
@@ -340,6 +442,9 @@ if __name__ == '__main__':
     p.add_argument('--plaza-sun', action='store_true', help='Clear afternoon from L10 east board shadow')
     p.add_argument('--air-depth', type=float, metavar='METRES',
                    help='Override the aerial perspective scale, including altitude compensation')
+    p.add_argument('--distant', type=Path, metavar='FOLDER',
+                   help='Distant ground cover prepared by skyline/horizon_map.py')
+    p.add_argument('--clouds', action='store_true', help='Estimate moving cloud shadows for elevated views')
     p.add_argument('--sun-time', metavar='YYYY-MM-DDTHH:MM',
                    help='Set grid north solar direction from a Beijing clock reading, e.g. 2026-06-21T14:00')
     p.add_argument('--plain', action='store_true')

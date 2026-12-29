@@ -25,7 +25,7 @@ def math_node(tree,kind,a,b,x,y):
     return n.outputs[0]
 
 
-def sky(scene):
+def sky(scene, *, camera_glow=1.437):
     sky=bpy.data.worlds.new('xl_sky_overcast')
     sky.use_nodes=True
     tree=sky.node_tree
@@ -47,7 +47,7 @@ def sky(scene):
     gain=math_node(tree,'ADD',pattern,.564,-461,-219)
     k=math_node(tree,'MULTIPLY',profile,gain,-62,11)
     ray=node(tree,'LightPath',-251,-341)
-    haze=math_node(tree,'MULTIPLY',ray.outputs['Is Camera Ray'],1.437,0,-204)
+    haze=math_node(tree,'MULTIPLY',ray.outputs['Is Camera Ray'],camera_glow,0,-204)
     field=math_node(tree,'ADD',k,haze,171,19)
     dome=node(tree,'Background',363,16)
     wire(field,dome.inputs['Strength'])

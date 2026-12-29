@@ -23,3 +23,21 @@ d=$(mktemp -d build/xl-city-XXXXXX)
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。矢量及其改编按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，集成地形时保留 [Copernicus WorldDEM-30 署名及免责说明](../survey/NOTICE.txt)。未采用外部照片贴图。
 
 `far.json` 包含 2026-12-27 取用的来源 URL、原始 XML 的 SHA-256、局部投影、单要素编辑日及有限建筑字段。常规构建离线读取该文件。若有对应原件，按来源顺序命名为 `se.osm`、`nw.osm`、`ne.osm`、`sw.osm`，可用 `.venv/bin/python -I "$a/extract.py" "$private_dir" "$d/far.json"` 重提取。在线数据会变，重采请复核差异并更新日期。带编辑者信息的 XML 仅私下保留。
+
+## 远景道路与云影
+
+高机位下，校外建筑之间的公路和河道会影响对校内地形的判断。可以在同一套总装上给 `All`、`Axis`、`L5`、`L25` 加上校外着色和云影。两个选项独立，只影响这次渲染。
+
+```bash
+x=campuses/xianlin
+mkdir -p build
+scene=$(mktemp -d build/distant-XXXXXX)
+.venv/bin/python -I "$x/skyline/horizon_map.py" "$scene/roads"
+.venv-bpy/bin/python -I "$x/campus/render.py" "$PORTABLE/Xianlin.blend" \
+  "$scene/try" All Axis -w 1576 -s 8 --frame 540 --distant "$scene/roads" \
+  --clouds --sun-time 2026-09-19T09:30 --ev .26 --air-depth 27300
+```
+
+- `streets.json` 取自上述四个 OSM 窗口，许可相同。收录 746 段道路、475 段路径、80 段桥上线路、24 段轨道和部分地表覆盖。分类计数按裁切后的要素计算。缺失的路宽按类别估算。需要重提取时给第一条 Python 命令加 `--restore "$private_dir" --plan "$scene/streets.json"`，比较两份 JSON 的摘要后再使用。原件和编辑者信息留在本地。
+- 栅格范围在校区坐标中为西南 (−2680, −1712) 至东北 (2440, 3408)，每格 1 米，向外边缘渐淡。生成器在缓冲道路之后留空校界 `w89910837` 及其外扩 1.5 米，另用接触即计入的规则验证边界。当前底图共 1,455,560 个校内或接界像元，新增色层命中 0 个。可见色层只在远区地表材质中混合，不会拓展步行网格、改变地形或把桥梁自动改为立体模型。离开采集范围时仍可能看到简化街区和道路中断。
+- `--clouds` 在相对高程 2060 米处模拟方向光的遮挡。图样每秒向东移动 4.75 米、向北移动 1.85 米。颜色、风速和云量是美术参数，太阳位置按北京时间另算。比较岸线和屋顶平面时可关闭云影。

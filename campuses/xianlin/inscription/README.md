@@ -50,7 +50,7 @@ d=$(mktemp -d "$p/inscription/check-XXXXXX")
 
 ## 追加三处题字
 
-[档案馆原图](https://dawww.nju.edu.cn/images/default/26ad370b5eaf47bda12553c5deb5d7b.jpg)中，近门处为「南京大学档案馆」，檐上另有「淮安楼」。近门处「学」上部的三笔与南门题名石不同，同一校名在不同载体上分别取样。两排分属两个平面，各自按四点整饰。思善堂从[校方全景](https://vr.nju.edu.cn/) xl-3-05 核准。竖排第一个字跨越前面和顶面接缝，按像素中心向两个立方面投射后再消除透视。邻近的「思源楼」细节不足，维持转写。
+[档案馆原图](https://dawww.nju.edu.cn/images/default/26ad370b5eaf47bda12553c5deb5d7b.jpg)中，近门处为「南京大学档案馆」，檐上另有「淮安楼」。近门处「学」上部的三笔与南门题名石不同，同一校名在不同载体上分别取样。两排分属两个平面，各自按四点整饰。思善堂从[校方全景](https://vr.nju.edu.cn/) xl-3-05 核准。竖排第一个字跨越前面和顶面接缝，按像素中心向两个立方面投射后再消除透视。这一批次的「思源楼」仍用转写。后续根据东面全景的窗角重新定位，独立重建了[「思源楼」竖题](../teaching/README.md#公教二区的两面字牌)。
 
 从带时间线的[便携工程](../BUILD.md#带时间线的便携工程)分出新副本。下例假设旧版放在 `$p/source/Xianlin-01`。有本地输入包时可从其中取 `mounted.json`，省去照片处理。全景瓦片文件名、三张照片的摘要及按像素的校正步骤见 [letterpress.py](letterpress.py)。`--brush` 是可选的手工校订，按原图修补被高光切断的笔画，分开檐边的粘连。原始照片与修改标记都留本地。跳过校订得到的轮廓不同。
 
@@ -104,3 +104,33 @@ tools=campuses/xianlin/inscription/metal
 ## 两座校门
 
 [南门石刻与西门题名](gate/README.md)采用独立的几何和 PBR 交换流程。含原门区的题字装配可另行制作南门基座、斜面石与嵌字，西门石构、柱面与双向题名。九张局部试片从交换件导入后重拍。精修前先确认所见面和原文，校门所用的“學”、南墙横额所用的“学”以及西门内侧自右向左的次序分别保留。
+
+## 同一处题名，从近景退到地面
+
+[步行沙盘](../BUILD.md#在建筑原位看题字)的带字版共 21 处。选一处后可直接用前后箭头。保持相同月份和太阳时，先在环绕状态逐个保存机位，再进入步行状态逐个保存地面机位。完整复核包的 `Cameras/Inscriptions` 里已按下表的文件名整理。同一个模型导出的机位可以在 [Blender 里复拍](../edit/README.md)。
+
+| 文件名 | 用途 |
+| --- | --- |
+| `sign-ink-stone4.json` | 南门“學”字近景。其余近景也以 `sign-ink-` 开头 |
+| `sign-street-ink-stone4.json` | 同字的地面视点。其余地面视点也以 `sign-street-ink-` 开头 |
+| `Locations.json` | 沙盘里以 `ink-` 开头的 21 项按原顺序编排。公教横书与竖题单列 |
+
+在仓库根目录设置 `PORTABLE` 指向已解压的本地整校工程。下面命令使用两个新目录输出 42 张渲染和机位参数，最后合为离线阅读页。若要复拍自己的机位，把 JSON 按同样的文件名放入新的机位目录。单张复拍用 `--scout` 即可。
+
+```bash
+set -euo pipefail
+x=campuses/xianlin
+b=.venv-bpy/bin/python
+p=.venv/bin/python
+cams="$PORTABLE/Cameras/Inscriptions"
+mkdir -p private/xianlin
+w=$(mktemp -d private/xianlin/visits-XXXXXX)
+"$b" -I "$x/campus/render.py" "$PORTABLE/Xianlin.blend" "$w/near" Scout \
+  --frame 580 -w 1930 -s 18 --scout-set "$cams"/sign-ink-*.json
+"$b" -I "$x/campus/render.py" "$PORTABLE/Xianlin.blend" "$w/street" Scout \
+  --frame 580 -w 1544 -s 14 --scout-set "$cams"/sign-street-ink-*.json
+"$p" -I "$x/inscription/visits.py" "$PORTABLE/Locations.json" "$cams" \
+  "$w/near" "$w/street" "$PORTABLE/NOTICE.txt" "$w/Ink.html"
+```
+
+编页前逐个对应原机位、渲染记录和 PNG，检查模型标识、站位、画幅、镜头、光向和帧号。地面与近景视点间距至少 20 厘米。页面中的图片是 WebP 阅读副本，原始像素和脚本记录留在两组输出目录。左右键换地点，上下键换视点，点击大图再点笔画检查局部。“保存机位”可取回拍摄位置。不要把受限题字、影像或相应的离线页添加到公开构建。
