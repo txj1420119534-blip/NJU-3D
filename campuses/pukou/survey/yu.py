@@ -71,8 +71,10 @@ class Flight(NamedTuple):
         return self.start-t,self.last+t,self.bottom,self.top
 
 
-LANE=-2.085
-ROAD_END=96.28
+LANE=-2.11
+# Overlap the rotated avenue edge by at least 0.30 m. Its east face
+# passes through x = 11.255 in campus coordinates, not in this frame.
+ROAD_END=95.344
 PAD=CARPET+COVER
 LAWN=PAD-.426
 FRONT=Flight("front",135.388,.365,2,CARPET,COVER/2,MIDDLE-6.014,MIDDLE+6.014)
