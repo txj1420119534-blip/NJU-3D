@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'">
+<title>鼓楼校区 · 同一机位</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#f5eee0;--dull:#a4b2ad;--dim:#172625;--rule:#35433e;--paper:#0b1716;--tone:#f1c184;--screen:min(100vw - 80px, 1540px, (100svh - 305px)*2.37037)}
+body{margin:0;min-height:100svh;font:15px/1.6 system-ui,"Noto Sans CJK SC",sans-serif;background:var(--paper);color:var(--ink)}
+body,button,a{touch-action:manipulation}
+button,select,a{font:inherit;color:inherit}
+button,select{padding:0 14px;background:none;border:1px solid var(--rule);border-radius:3px;cursor:pointer;min-height:38px}
+select{color:var(--ink);background:var(--paper);max-width:20em}
+button:hover,select:hover{background:var(--dim)}
+button.chosen{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:not(:disabled):focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--tone);outline-offset:3px}
+button:disabled{opacity:.53;cursor:default}
+a{color:#c7d9d1;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:#69887b}
+a:hover{color:var(--tone)}
+mono,.mono{font:13px/1.42 "SFMono-Regular",Consolas,"Liberation Mono",monospace;letter-spacing:.035em;font-variant-numeric:tabular-nums}
+.top,.row,.band,.controls,.badge{display:flex;align-items:center;gap:12px}
+header{padding:15px clamp(14px,3.8vw,76px);overflow:hidden;border-bottom:1px solid var(--rule)}
+header .top{justify-content:space-between;margin:auto;max-width:1610px}
+.badge{gap:16px}
+.badge b{letter-spacing:.14em;font-weight:500}
+.badge small{font-size:12px;color:var(--dull)}
+.badge hr{height:24px;width:1px;border:0;background:var(--rule)}
+.badge svg{color:var(--tone);width:60px;flex:none}
+.badge .mono{color:var(--tone);letter-spacing:.08em;font-size:12px}
+header .row{gap:8px;font-size:14px}
+main{width:max(var(--screen),min(850px,100% - 56px));margin:0 auto}
+.band{margin:17px 0 15px;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.band .row{gap:18px}
+h1{font:600 clamp(23px,2.1vw,32px)/1.4 "Songti SC","Noto Serif CJK SC",serif;margin:0;letter-spacing:.075em}
+#folio{color:var(--tone);font-size:15px;letter-spacing:.08em}
+.controls{gap:7px;font-size:14px}
+.controls .nav{font-size:20px;padding:0;width:40px}
+#stage{position:relative;isolation:isolate;aspect-ratio:64/27;overflow:hidden;touch-action:none;background:#1a2420;cursor:ew-resize;user-select:none;-webkit-user-select:none;--split:50%;--move:none}
+picture{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+picture img{display:block;width:100%;height:100%;transform:var(--move);transform-origin:0 0}
+#prevView{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#grip{position:absolute;inset:0 auto 0 var(--split);width:2px;transform:translateX(-50%);background:#f9f5e9;box-shadow:0 0 5px #0007;cursor:ew-resize}
+#grip:before{content:'';position:absolute;inset:0 -21px}
+#grip:after{content:'‹　›';white-space:nowrap;font:24px/44px Georgia,serif;text-align:center;color:#fdf5de;position:absolute;top:50%;left:50%;width:44px;transform:translate(-50%,-50%);border:1.5px solid;border-radius:50%;background:#0e1d1ac4;box-shadow:0 3px 10px #0004}
+#grip:focus-visible:after{outline:3px solid var(--tone)}
+.mark{position:absolute;top:14px;left:14px;color:#fff5de;background:#081611cd;padding:5px 11px;border:1px solid #fff3;font:13px/1.4 system-ui;letter-spacing:.13em;border-radius:2px}
+#newMark{left:auto;right:14px}
+#stage[data-mode="V"]{--split:100%;cursor:default}
+#stage[data-mode="VI"]{--split:0%;cursor:default}
+#stage.zooming{cursor:grab}
+#stage.moving{cursor:grabbing}
+#stage:not([data-mode="both"]) #grip,#stage[data-mode="V"] #newMark,#stage[data-mode="VI"] #oldMark{display:none}
+#stage.busy picture{opacity:.35}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--dull);font-size:13px;padding:10px 0 12px}
+#bar .row{gap:5px}
+#bar button{min-height:32px;padding:0 10px;font-size:14px}
+#ratio{width:62px;color:var(--ink);text-align:center;font-size:12px}
+#meta{color:var(--dull);display:flex;flex-wrap:wrap;gap:6px 18px}
+#meta .mono{color:#d6dfd1;letter-spacing:0;font-size:13px}
+#caption{margin:0;max-width:50em;font-size:16px;line-height:1.7}
+.notes{border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr minmax(min(33%,490px),auto);gap:20px;padding:13px 0 10px}
+#sources{display:flex;gap:6px 15px;align-content:start;flex-wrap:wrap;justify-content:end;font-size:13px;max-width:380px}
+#sources span{color:var(--dull)}
+.lane{display:flex;gap:8px;overscroll-behavior-inline:contain;overflow-x:auto;scrollbar-color:var(--rule) transparent;padding:6px 0 13px;scroll-snap-type:x proximity}
+.lane button{position:relative;flex:0 0 clamp(144px,14%,207px);padding:0;overflow:hidden;border:2px solid transparent;opacity:.76;scroll-snap-align:start;border-radius:1px;text-align:start;background:var(--dim)}
+.lane img{display:block;width:100%;aspect-ratio:64/27;object-fit:cover}
+.lane span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;padding:5px 8px}
+.lane button[aria-current=true]{border-color:var(--tone);opacity:1;color:var(--tone)}
+.lane button:hover{opacity:1}
+.lane button:focus-visible{outline-offset:-4px}
+footer{margin:6px 0 30px;line-height:1.75;color:var(--dull);font-size:13px}
+footer p{margin:7px 0 0}
+summary{cursor:pointer;color:#e0d5c3}
+dialog{max-width:min(460px,95%);color:var(--ink);background:var(--dim);border:1px solid #719082;padding:23px 27px}
+dialog::backdrop{background:#000a}
+dialog p{margin:12px 0 22px}
+dialog h2{margin:0;font:600 21px "Noto Serif CJK SC",serif}
+dialog button{float:right;color:var(--tone)}
+[hidden]{display:none!important}
+@media(max-width:950px){.hint{display:none}.notes{display:block}#sources{justify-content:start;max-width:100%;margin-top:8px}.badge small,.badge hr{display:none}#meta{gap:1px 10px}.controls{gap:5px}}
+@media(max-width:730px){
+ main{width:100%}header{padding:10px 14px}.badge{gap:8px}.badge svg{width:46px}.badge .mono,.badge b span{display:none}header .row{gap:5px}header button,header select{max-width:43vw;font-size:13px;padding:0 9px}
+ .band{display:grid;margin:13px 14px 10px;gap:10px}.band .row{gap:13px}.controls{width:100%;display:flex}.controls button{flex:auto;min-height:40px;padding:0 12px}.controls button.nav{flex:0 0 43px}
+ #bar{gap:4px;padding:7px 14px 9px;flex-wrap:wrap}#meta{gap:2px 10px;flex:1;min-width:172px}#meta .mono{font-size:11px}#ratio{width:47px}
+ #bar button{min-height:36px;min-width:36px;padding:0 7px}#bar .row{gap:3px}
+ .mark{top:8px;left:8px;padding:3px 7px;font-size:11px}#newMark{right:8px}
+ .notes{padding:12px 14px 5px}.lane{padding:8px 14px 11px;scroll-padding-left:14px}.lane button{flex-basis:129px}footer{margin:6px 14px 26px}#caption{font-size:15px}
+ #grip:after{width:36px;font-size:19px;line-height:36px}
+}
+@media(max-height:550px) and (orientation:landscape){header,.notes,.lane,footer{display:none}main{width:min(100%,(100svh - 105px)*2.37037)}.band{display:flex;margin:5px 2px;gap:4px}h1{font-size:20px}.band .row{gap:6px}#folio{font-size:12px}.controls{width:auto}.controls button{min-height:34px;font-size:13px;padding:0 10px}#bar{padding:4px 2px}#bar button{min-height:34px}.hint{display:none}}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="badge">
+<svg viewBox="0 0 86 49" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true"><path d="M1 46h84M5 46V29l8-6 9 6v17m-8-23 15-3m-7 11 8-2m-8 8h8M31 46V20l5-3V11l7-7 7 7v6l5 3v26M26 20h34M29 25h28M32 12l11-8 11 8H32M39 46V35a4 4 0 1 1 8 0v11M64 46V29l9-6 8 6v17m-8-23-16-3m7 11-9-2m9 8h-9M10 39v-7m5 7v-7m55 7v-7m5 7v-7M43 4V0"/></svg>
+<b><span>鼓楼校区 · </span>同一机位</b><hr><small class="mono">NJU &nbsp; / &nbsp; 05 + 06</small>
+</div>
+<div class="row"><select id="catalog" aria-label="选取机位"></select><button id="about">操作</button></div>
+</div></header>
+<main>
+<section class="band">
+<div class="row" aria-live="polite"><div id="folio" class="mono"></div><h1 id="place"></h1></div>
+<div class="controls" aria-label="对照方式">
+<button id="back" class="nav" aria-label="上一处">←</button>
+<button data-for="V">五稿</button><button data-for="both">滑动对照</button><button data-for="VI">六稿</button>
+<button id="next" class="nav" aria-label="下一处">→</button>
+</div>
+</section>
+<div id="stage" data-mode="both" aria-label="双版本同机位渲染">
+<picture><img id="after" draggable="false" alt="第六稿"></picture>
+<picture id="prevView"><img id="before" draggable="false" alt="第五稿"></picture>
+<div id="grip" tabindex="0" role="slider" aria-label="五稿显示比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+<span class="mark" id="oldMark">五稿</span><span class="mark" id="newMark">六稿</span>
+</div>
+<div id="bar">
+<div id="meta"></div><div class="hint">移动分界线看两稿差别，双击放大</div>
+<div class="row"><button id="less" aria-label="缩小">−</button><span id="ratio" class="mono">100%</span><button id="more" aria-label="放大">＋</button><button id="fit">复位</button></div>
+</div>
+<div class="notes"><p id="caption"></p><aside id="sources" aria-label="核对资料"></aside></div>
+<nav class="lane" id="strip" aria-label="机位索引"></nav>
+<footer>
+<details><summary>关于复拍与资料</summary>
+<p id="measure"></p><p id="point"></p>
+<p>画面为同角度的三维复拍。第五稿保留其当时的墙体和地坪，在第六稿的取景位置可能被遮挡。画面的变化还包括相对高程、几何遮光与材质改动。两侧均未加入移动的骑车人、空中落叶、放映画面和电影调色。</p>
+<p>点选资料链接会联网。VR 编号是校方导览中鼓楼全景的索引，进入后按地名查找。历史记录、实景照片与模型各有年代和精度差异。题字采用通用字体近似，室内布置含推定。</p>
+</details>
+<p>地图与衍生资料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a></p>
+</footer>
+</main>
+<dialog id="guide"><h2>在两次曝光之间</h2><p>拖动竖线查看同一位置。放大后，拖动画面平移，两侧始终对齐。双击、滚轮或双指捏合可改变放大倍数。</p>
+<p>左右方向键换地点，数字 1、2、3 切换五稿、对照、六稿。选中竖线后，用左右键微调。按 0 复位。</p><form method="dialog"><button>继续观看</button></form></dialog>
+<noscript>需要启用 JavaScript 才能对照机位。</noscript>
+<script>
+'use strict';
+const DATA=/*REPORT*/;
+const $=id=>document.getElementById(id);
+const shots=DATA.plates;
+const label=(n,len=2)=>String(n).padStart(len,'0');
+const bound=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
+const stage=$('stage'),grip=$('grip'),catalog=$('catalog'),rail=$('strip');
+let current=-1,job=0,zoom=1,offset=[0,0],ratio=.5,drag='',last=null;
+const fingers=new Map();
+function split(t){
+    ratio=bound(t,0,1);
+    stage.style.setProperty('--ratio',ratio*100+'%');
+    if(stage.dataset.mode==='both')stage.style.setProperty('--split',ratio*100+'%');
+    const pct=Math.round(ratio*100);
+    grip.setAttribute('aria-valuenow',pct);
+    grip.setAttribute('aria-valuetext','五稿 '+pct+'%，六稿 '+(100-pct)+'%');
+    $('oldMark').hidden=stage.dataset.mode==='both'&&stage.clientWidth*ratio<110;
+    $('newMark').hidden=stage.dataset.mode==='both'&&stage.clientWidth*(1-ratio)<110;
+}
+function mode(next){
+    stage.dataset.mode=next;
+    stage.style.removeProperty('--split');
+    for(const bt of document.querySelectorAll('[data-for]')){
+        const on=bt.dataset.for===next;
+        bt.setAttribute('aria-pressed',String(on));
+        bt.classList.toggle('chosen',on);
+    }
+    split(ratio);
+}
+function transform(){
+    offset=offset.map(t=>bound(t,1-zoom,0));
+    stage.style.setProperty('--move','translate('+offset[0]*100+'%,'+offset[1]*100+'%) scale('+zoom+')');
+    stage.classList.toggle('zooming',zoom>1);
+    $('ratio').textContent=Math.round(100*zoom)+'%';
+    $('less').disabled=zoom<=1;
+    $('more').disabled=zoom>=5;
+}
+function scaleAt(z,point=[.5,.5]){
+    const value=bound(z,1,5);
+    offset=point.map((x,i)=>x-(x-offset[i])*value/zoom);
+    zoom=value;
+    transform();
+}
+function reset(){
+    scaleAt(1);
+    split(.5);
+    mode('both');
+}
+function rowMeta(values){
+    const parts=values.map(value=>{
+        const node=document.createElement('span');
+        node.textContent=value;
+        node.className='mono';
+        return node;
+    });
+    $('meta').replaceChildren(...parts);
+}
+function present(index){
+    const t=shots[index];
+    const [x,y,z,yaw,pitch,mm]=t.view;
+    $('folio').textContent=label(index+1)+' / '+label(shots.length);
+    $('place').textContent=t.place;
+    document.title=t.place+' · 同一机位';
+    const time=label(Math.floor(t.frame/1440))+':'+label(Math.floor(t.frame/24)%60)+' + '+label(t.frame%24);
+    rowMeta(['F'+label(t.frame,4),time,Number(mm.toFixed(2))+' mm']);
+    $('caption').textContent=t.look;
+    $('point').textContent='镜头坐标以北大楼为原点，分别向东、向北和向上为正。当前点为 ('+
+        [x,y,z].map(a=>a.toFixed(2)).join(', ')+') m，水平角 '+yaw.toFixed(2)+'°（从格网北向西为正），俯仰 '+pitch.toFixed(2)+'°。';
+    $('sources').replaceChildren();
+    const intro=document.createElement('span');
+    intro.textContent='资料';
+    $('sources').append(intro);
+    for(const [title,link,hint] of t.sources){
+        const a=document.createElement('a');
+        a.textContent=title;
+        a.href=link;
+        a.title=hint;
+        a.target='_blank';
+        a.rel='noopener noreferrer';
+        $('sources').append(a);
+    }
+    for(const b of rail.children)b.setAttribute('aria-current',String(+b.dataset.index===index));
+    const active=rail.children[index];
+    rail.scrollLeft=active.offsetLeft-rail.offsetLeft+.5*(active.offsetWidth-rail.clientWidth);
+    catalog.selectedIndex=index;
+}
+async function choose(index,write=true){
+    index=(index+shots.length)%shots.length;
+    const id=++job;
+    current=index;
+    stage.classList.add('busy');
+    const row=shots[index];
+    if(write&&location.hash!=='#'+row.name)location.hash=row.name;
+    try{
+        const [before,after]=await Promise.all([row.V,row.VI].map(async version=>{
+            const img=new Image();
+            img.src=version.src;
+            await img.decode();
+            if(img.naturalWidth!==DATA.width||img.naturalHeight!==DATA.height)throw Error('图像尺寸异常');
+            return img;
+        }));
+        if(job!==id)return;
+        $('before').src=before.src;
+        $('after').src=after.src;
+        $('before').alt=row.place+' 第五稿';
+        $('after').alt=row.place+' 第六稿';
+        scaleAt(1);
+        split(.5);
+        present(index);
+        stage.dataset.name=row.name;
+        stage.classList.remove('busy');
+        stage.setAttribute('aria-label',row.place+'，双版本同机位渲染');
+    }catch(error){
+        if(job!==id)return;
+        $('caption').textContent='画面读取失败。请检查是否下载了完整的 HTML 文件。';
+        stage.dataset.error=String(error);
+    }
+}
+function address(){
+    let index=shots.findIndex(v=>v.name===location.hash.slice(1));
+    if(index<0)index=0;
+    if(index!==current)choose(index,false);
+}
+for(const [n,t] of shots.entries()){
+    catalog.add(new Option(label(n+1)+'  '+t.place,t.name));
+    const b=document.createElement('button');
+    const img=document.createElement('img');
+    const name=document.createElement('span');
+    name.textContent=label(n+1)+'　'+t.place;
+    img.alt='';img.src=t.thumb;
+    b.append(img,name);
+    b.dataset.index=n;
+    b.onclick=()=>choose(n);
+    rail.append(b);
+}
+catalog.onchange=()=>choose(catalog.selectedIndex);
+for(const b of document.querySelectorAll('[data-for]'))b.onclick=()=>mode(b.dataset.for);
+$('back').onclick=()=>choose(current-1);
+$('next').onclick=()=>choose(current+1);
+$('fit').onclick=reset;
+$('less').onclick=()=>scaleAt(zoom/1.4);
+$('more').onclick=()=>scaleAt(zoom*1.4);
+$('about').onclick=()=>$('guide').showModal();
+$('measure').textContent='两稿在同一渲染程序中使用同一张机位表、太阳和材质图集，分别计算几何遮挡与间接光。每侧 '+
+    DATA.width+' × '+DATA.height+' 像素，每像素 '+DATA.passes+' 次采样。帧号对应正片 24 帧每秒的时间轴。';
+function xy(e){
+    const b=stage.getBoundingClientRect();
+    return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height];
+}
+function gesture(){
+    const [p,q]=[...fingers.values()];
+    if(!q)return {at:p,delta:0};
+    return {at:[(p[0]+q[0])/2,(p[1]+q[1])/2],delta:Math.hypot(
+        (p[0]-q[0])*stage.clientWidth,(p[1]-q[1])*stage.clientHeight)};
+}
+stage.addEventListener('pointerdown',e=>{
+    if(e.button!==0||fingers.size>=2)return;
+    const p=xy(e);
+    fingers.set(e.pointerId,p);
+    stage.setPointerCapture(e.pointerId);
+    last=gesture();
+    drag=fingers.size===2?'pinch':stage.dataset.mode==='both'&&(zoom===1||Math.abs(p[0]-ratio)*stage.clientWidth<25)?'slide':'pan';
+    if(drag==='slide')split(p[0]);
+    stage.classList.toggle('moving',zoom>1&&drag==='pan');
+});
+stage.addEventListener('pointermove',e=>{
+    if(!fingers.has(e.pointerId))return;
+    fingers.set(e.pointerId,xy(e));
+    const now=gesture();
+    if(drag==='slide')split(now.at[0]);
+    else{
+        if(now.delta>6&&last.delta>6)scaleAt(zoom*now.delta/last.delta,last.at);
+        offset=offset.map((v,i)=>v+now.at[i]-last.at[i]);
+        transform();
+    }
+    last=now;
+});
+function release(e){
+    fingers.delete(e.pointerId);
+    if(fingers.size){drag='pan';last=gesture()}
+    else{drag='';last=null;stage.classList.remove('moving')}
+}
+for(const type of ['pointercancel','pointerup','lostpointercapture'])stage.addEventListener(type,release);
+stage.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    scaleAt(zoom*Math.exp(-e.deltaY*(e.deltaMode?.075:.0015)),xy(e));
+},{passive:false});
+stage.ondblclick=e=>scaleAt(zoom>1?1:2.35,xy(e));
+window.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||$('guide').open||e.target===catalog)return;
+    const d=({ArrowLeft:-1,ArrowRight:1})[e.key];
+    if(d&&e.target===grip)split(ratio+(e.shiftKey?.1:.025)*d);
+    else if(e.target===grip&&e.key==='Home')split(0);
+    else if(e.target===grip&&e.key==='End')split(1);
+    else if(d)choose(current+d);
+    else if(['1','2','3'].includes(e.key))mode(['V','both','VI'][Number(e.key)-1]);
+    else if(e.key==='0')reset();
+    else if(e.key==='+'||e.key==='=')scaleAt(zoom*1.4);
+    else if(e.key==='-')scaleAt(zoom/1.4);
+    else return;
+    e.preventDefault();
+});
+window.addEventListener('hashchange',address);
+window.addEventListener('resize',()=>split(ratio));
+reset();
+address();
+</script>
+</body></html>
