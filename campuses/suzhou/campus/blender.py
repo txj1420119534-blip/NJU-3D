@@ -42,6 +42,12 @@ def shade(params):
         glass.inputs['Color'].default_value=(.89,.961,.989,1.)
         mix=node("MixShader",410,372);mix.inputs[0].default_value=.76
         body.inputs['Metallic'].default_value=.64
+        if key=="clerestory":
+            # A clear overhead pane, each of its two interfaces transmits
+            # approximately 95 percent. No floor texture for the sun bands.
+            mix.inputs[0].default_value=.954
+            glass.inputs['Color'].default_value=(.988,.995,1.,1.)
+            body.inputs['Metallic'].default_value=.27
         if key=='perforated':
             # Coordinates in the architectural mesh, before placement.
             # A 38 mm pitch at close range, open area at longer distances.
@@ -295,6 +301,12 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None,land=None):
         wenzheng_light(area_rig(scene,anchor,"93_wenzheng",root))
     if number in (None,11):
         yuanhe_light(area_rig(scene,anchor,"94_yuanhe",root))
+    if number in (None,21,35):
+        from tech_frame import CENTER
+        if number in (None,21):
+            science_light(area_rig(scene,anchor,"87_innovation",root,CENTER))
+        if number in (None,35):
+            conference_light(area_rig(scene,anchor,"88_forum",root,CENTER))
     if number not in (None,8):return
     from ridge import height
     dusk=area_rig(scene,anchor,"98_road_dusk",root)
@@ -564,6 +576,33 @@ def yuanhe_light(area):
     area('中央广场.屏幕',-40.47,157.87,8.82,7.96,4.84,376.,(-29.,158.,1.18),True)
 
 
+def science_light(area):
+    for i,x in enumerate((89.209,97.417)):
+        for j in range(6):
+            area(f'科创餐厅.{i+1}.{j+1}',x,-24.3+9.72*j,5.37,6.421,8.871,633.)
+    for j in range(5):
+        y=-22.731+11.376*j
+        area(f'西侧水厅.{j+1}',-89.287,y,6.759,10.871,9.615,812.,sky=True)
+    for j,x in enumerate((-53.,-17.,17.,53.)):
+        area(f'科创架空层.{j+1}',x,0.,5.553,24.993,5.041,846.,sky=True)
+
+
+def conference_light(area):
+    from conference_rooms import HALL,LINE
+    for i in range(5):
+        for j in (-1,1):
+            area(f'多功能厅.{i+1}.{j}',109.712+9.147*i,HALL+6.207*j,9.02,7.635,10.211,173.,sky=True)
+    for j in (-1,1):
+        a=HALL+4.*j
+        area(f'多功能厅.台口.{j}',144.474,a,8.637,5.418,5.289,165.,(150.03,a,4.256),True)
+    for j in range(7):
+        area(f'交流中心.会谈区.{j+1}',104.046+j*8.184,LINE,5.212,6.545,6.24,714.)
+    for j in range(6):
+        area(f'交流中心.贯通厅.{j+1}',86.947,-182.12+15.126*j,10.371,9.312,12.672,1284.)
+    for j,y in enumerate((-173.189,-156.343,-132.871,-107.438)):
+        area(f'交流中心.夹层下.{j+1}',77.935,y,4.651,5.38,9.437,613.)
+
+
 def camera(collection,key,info):
     cam=bpy.data.cameras.new(key)
     cam.clip_start=.068;cam.clip_end=11000
@@ -666,7 +705,7 @@ def compile_file(data,streams,file,args,asset=None):
     else:
         if '06_sport' in groups and any(p['key']=='lane_canopy' for p in data['parts']):
             field_lights(sc,anchor,parents['06_sport'])
-        for g in ('01_nanyong','02_library','03_central','04_science'):
+        for g in ('01_nanyong','02_library','03_central','04_science','11_innovation'):
             if g not in groups:continue
             for n in sorted({t for p in data['parts'] if p['group']==g for t in p['tags']}):
                 land=data['meta'] if '08_land' in groups and 'lawn_terraces' in data['meta'] else None

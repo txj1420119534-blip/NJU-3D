@@ -49,4 +49,22 @@ def cases(track,keys):
              (w,LAND+1.414,u),(w,BACK,u),(94.114,BACK,u)],True)
         stop('rail',(AX,FIRST),(AX,FIRST+4.371),u,(AX,FIRST+2.38))
         stop('desk',(82.,-170.39),(77.546,-170.39),FLOOR,(79.137,-170.39))
+    if 'forum_stage' in keys:
+        from conference_rooms import CARPET,PORT,LAST,IMAGE,STEP,SOUTH,MID
+        from conference_floor import EXITS
+        for sign,y,end,k in EXITS:
+            edge=SOUTH if sign<0 else MID
+            walk('exit'+str(sign),[(AX,HALL),(102.613,HALL),(112.162,HALL,CARPET),
+                                    (LAST,HALL,CARPET),(LAST,edge-sign*.821,CARPET),
+                                    (LAST,y),(RIGHT-.188,y),(RIGHT+3.174,y,.056),
+                                    (end-1.486,y,.057),(end,y,.046)])
+            x=PORT+2*STEP
+            stop('partition'+str(sign),(x,edge-sign*3.8),(x,edge+sign*1.1),
+                 CARPET,(x,edge))
+        walk('cross',[(PORT,SOUTH-2.986),(PORT,HALL,CARPET),(PORT,MID+4.065)])
+        from conference_floor import EAST_PATH
+        walk('outside',[(x,y,.046) for x,y in EAST_PATH])
+        walk('behind',[(LAST,HALL-11.078,CARPET),(151.947,HALL-11.078,CARPET),
+                       (151.947,HALL+11.117,CARPET),(LAST,HALL+11.117,CARPET)])
+        stop('mural',(LAST,HALL),(IMAGE+1.266,HALL),CARPET,(IMAGE-.167,HALL))
     return rows

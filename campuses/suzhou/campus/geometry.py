@@ -162,6 +162,10 @@ MATS = {
     'post_green': ('299c7a',.47,'paint'), 'post_dark': ('25534d',.44,'paint'),
     'carbon': ('525660',.49,'metal'), 'titanium': ('66686d',.46,'metal'),
     'cherry': ('c22236',.33,'paint'),
+    'walnut': ('493438',.52,'timber'), 'darkwood': ('30252a',.46,'timber'),
+    'carpet': ('b19a99',.97,'plain'), 'mist_rose': ('ad9699',.96,'plain'),
+    'screen_light': ('b3dddf',.57,'lamp'),
+    'clerestory': ('a4b7c5',.093,'clear'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

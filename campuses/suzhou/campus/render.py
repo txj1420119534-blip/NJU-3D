@@ -133,8 +133,13 @@ def main(argv):
     ap.add_argument('-s','--samples',type=int,default=5)
     ap.add_argument('-j','--threads',type=int,default=2)
     ap.add_argument('--exposure',type=float,default=None)
+    ap.add_argument('--solar-diameter',type=float,
+                    help='angular diameter in degrees for a summer sun study')
     ap.add_argument('--no-denoise',action='store_true')
     args=ap.parse_args(argv)
+    if args.solar_diameter is not None and (args.summer_hour is None or
+                                           not .1<=args.solar_diameter<=8):
+        ap.error('--solar-diameter requires --summer-hour and a value in [0.1,8]')
     args.out.mkdir(exist_ok=False,parents=True)
     bpy.ops.wm.open_mainfile(filepath=str(args.blend.resolve()),load_ui=False,use_scripts=False)
     sc=bpy.context.scene
@@ -145,6 +150,9 @@ def main(argv):
     sc.render.threads_mode='FIXED';sc.render.threads=args.threads
     if args.exposure is not None:sc.view_settings.exposure=args.exposure
     solar=summer(sc,args.summer_hour) if args.summer_hour is not None else None
+    if args.solar_diameter is not None:
+        sun=next(o for o in sc.objects if o.type=='LIGHT' and o.data.type=='SUN')
+        sun.data.angle=math.radians(args.solar_diameter)
     if args.road_dusk or args.field_dusk:
         solar=field_sky(sc) if args.field_dusk else twilight(sc)
         if args.exposure is None:sc.view_settings.exposure=1.14
@@ -160,6 +168,7 @@ def main(argv):
         if "FINISHED" not in result or out.stat().st_size<500:raise RuntimeError(k)
         rec=dict(view=k,seconds=round(time.monotonic()-start,3),width=args.width,
                  height=sc.render.resolution_y,samples=args.samples,solar=solar,
+                 solar_diameter=args.solar_diameter,
                  exposure=sc.view_settings.exposure,denoise=sc.cycles.use_denoising,
                  peak_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,
                  bytes=out.stat().st_size)

@@ -9,7 +9,6 @@ from math import sin,cos,pi
 from conference_frame import CENTER,SHAPE,depth,level,rib
 from geometry import rect
 from facade import glazed
-from signs import relief
 
 X0,Y0,W,D,H,TOP,PITCH,LIP,SPACING,END,PROJ=SHAPE
 X1=X0+W
@@ -113,6 +112,7 @@ def endwall(m,east):
 
 
 def nameplate(s):
+    from signs import relief
     # The four newly typeset glyphs reuse our own Noto composition.
     # Two plain enamel plates take the place of the university seal.
     m=piece(s,'letters','东面独立校名与可替换色板')
@@ -274,7 +274,7 @@ def foyer(s):
 
 
 def build(s,park):
-    import conference_roof,conference_floor,conference_gate,conference_gallery
+    import conference_roof,conference_floor,conference_gate,conference_gallery,conference_rooms
     bars(s)
     foyer(s)
     m=piece(s,'court','内庭台地与雨棚')
@@ -283,6 +283,7 @@ def build(s,park):
     conference_floor.shell(s)
     conference_gate.build(s,park)
     conference_gallery.build(s,park)
+    conference_rooms.build(s,park)
     s.avoid(m,rect(CX,CY,W+4.936,D+4.631))
     s.avoid(m,rect(114.261,-156.239,83.336,95.617))
     s.avoid(m,rect(84.912,-105.09,27.118,23.568))

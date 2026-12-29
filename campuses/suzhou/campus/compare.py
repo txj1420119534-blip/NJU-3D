@@ -28,7 +28,7 @@ def pair(a, b, shots, dest, width, engine):
                          for doc in data]
         assert before == after, key
         if engine == 'cycles':
-            for k in ('samples', 'width', 'solar', 'exposure', 'denoise'):
+            for k in ('samples', 'width', 'solar', 'solar_diameter', 'exposure', 'denoise'):
                 assert reports[0][key].get(k) == reports[1][key].get(k), (key, k)
         for col, base in enumerate(sets):
             path = base / (key + '.png')

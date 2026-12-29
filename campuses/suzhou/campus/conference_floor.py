@@ -18,6 +18,12 @@ LOWER=FLOOR-.01
 LATERAL=[.5*(a+b) for a,b in ((Y0+2.313,WELL0),(WELL1,Y1-2.313))]
 SOUTH=HALL-12.96
 MID=HALL+12.96
+EXITS=((-1,HALL-15.619,174.835,-.331),(1,HALL+18.121,163.661,-.331))
+STRIPS=[LEFT+j*BAY for j in range(2,13)]
+EAST_PATH=[(148.012,-200.521),(164.119,-200.521),(173.93,-197.751),
+           (179.961,-192.363),(180.412,-187.258),
+           (EXITS[0][2],EXITS[0][1]),(EXITS[1][2],EXITS[1][1]),
+           (158.822,-121.552),(155.373,-112.722)]
 
 
 def lintel(m,x,y,w,d,top=SOFFIT,z=3.86):
@@ -50,12 +56,18 @@ def glazed_end(m,a,b,y,x=AX,top=SOFFIT):
 def bays(m):
     # Plinth and exposed reveals of the large hall.
     m.slab('terrazzo',LEFT-.249,BACK-.116,RIGHT+.251,NORTH+.324,-.151,FLOOR)
-    m.slab('inside',LEFT+.433,BACK+.112,RIGHT-.303,NORTH-.287,SOFFIT-.176,SOFFIT)
+    m.slab('inside',LEFT+.433,BACK+.112,RIGHT-.303,SOUTH,SOFFIT-.176,SOFFIT)
+    m.slab('inside',LEFT+.433,MID,RIGHT-.303,NORTH-.287,SOFFIT-.176,SOFFIT)
+    u=LEFT+.433
+    for x in STRIPS:
+        m.slab('inside',u,SOUTH,x-.676,MID,SOFFIT-.176,SOFFIT)
+        u=x+.634
+    m.slab('inside',u,SOUTH,RIGHT-.303,MID,SOFFIT-.176,SOFFIT)
     for a,b in ((LEFT,LEFT+2.414),(RIGHT-2.209,RIGHT)):
         for y in (NORTH,BACK):
             m.slab('titanium',a,y-.137,b,y+.159,FLOOR,SOFFIT)
     sidewall(m,LEFT,BACK,NORTH,[(HALL,2.806)],'clear')
-    sidewall(m,RIGHT,BACK,NORTH,[(HALL-15.619,2.428),(HALL+18.121,2.428)],'jade')
+    sidewall(m,RIGHT,BACK,NORTH,[(y,2.428) for sign,y,x,k in EXITS],'jade')
     for j in range(14):
         x=LEFT+j*BAY
         for y in (BACK,NORTH-1.887):
@@ -65,10 +77,37 @@ def bays(m):
             m.slab('titanium',x,y-.423,x+.326,y+.071,6.177,SOFFIT+.164)
     for i in range(7):
         y=BACK+2.137+i*7.377
+        if i==5:y=HALL+20.893
         m.box('alum',RIGHT+.071,y,5.54,.614,.471,11.133)
         m.box('steel',RIGHT+.164,y,.377,.572,.819,.659)
         m.box('lilac',RIGHT+.372,y,8.457,.114,.616,4.736)
     m.slab('pearl',RIGHT-1.17,BACK-.219,RIGHT+1.643,NORTH-.583,5.491,5.732)
+    approaches(m)
+
+
+def approaches(m):
+    # The outer strip follows the oblique centre line of forum_e.
+    x,y=EAST_PATH[-1]
+    m.slab('walk',x-2.712,y-2.017,x+2.382,y+2.134,-.123,.054)
+    for sign,y,x,k in EXITS:
+        u,v=y-1.941,y+1.941
+        def ramp(x0,x1,z,Z,t0=0.,t1=0.):
+            corners=[(x0+t0*(u-y),u),(x1+t1*(u-y),u),
+                     (x1+t1*(v-y),v),(x0+t0*(v-y),v)]
+            m.inclined('step',corners,[z,Z,Z,z],.176)
+        ramp(RIGHT+.166,RIGHT+3.174,.056,.056)
+        ramp(RIGHT+3.174,x-1.486,.056,.057,t1=k)
+        ramp(x-1.486,x-.054,.057,.047,k,k)
+        for side in (-1,1):
+            w=y+side*1.953
+            a=(RIGHT+3.213,w,.049)
+            b=(x-2.561+k*(w-y),w,.054)
+            m.beam('stone',a,b,.139,.128)
+            for j in range(4):
+                t=(j+.5)/4
+                X=a[0]+(b[0]-a[0])*t
+                m.box('iron',X,w+side*.268,.179,.135,.131,.763)
+                m.box('opal',X,w+side*.268,.516,.153,.153,.086)
 
 
 def south_wing(m):
@@ -151,4 +190,6 @@ def shell(s):
     lobby_walls(m)
     q=piece(s,'podium','南会议翼、北厅围护与采光缝')
     bays(q)
+    for _,y,x,k in EXITS:
+        s.avoid(q,rect((RIGHT+x)*.5,y,x-RIGHT,5.151))
     south_wing(q)

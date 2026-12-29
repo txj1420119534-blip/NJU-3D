@@ -33,7 +33,18 @@ def fold(m,x,y,h,north):
                [h,u,u,h],.235)
     m.beam('alum',(x,y,h-.093),(x1,y+dy,u-.093),.217,.296)
     m.beam('steel',(x,far,h-.114),(x1,other,u-.114),.217,.275)
-    m.slab('graphite',x-.066,y,x+.12,far,u-.214,h-.121)
+    if north and LEFT+BAY*.74<x<LEFT+BAY*11.4:
+        # Hypothesis for the repeated narrow daylight bands in F20–24.
+        # A vertical light between two sloping roofs, with real mullions.
+        from conference_floor import SOUTH,MID
+        m.slab('graphite',x-.066,y,x+.12,SOUTH,u-.214,h-.121)
+        m.slab('graphite',x-.066,MID,x+.12,far,u-.214,h-.121)
+        m.slab('clerestory',x-.066,SOUTH,x-.038,MID,u-.143,h-.119)
+        for j in range(27):
+            a=SOUTH+(MID-SOUTH)*j/26
+            m.box('steel',x-.014,a,h-.582,.222,.089,.98)
+    else:
+        m.slab('graphite',x-.066,y,x+.12,far,u-.214,h-.121)
     m.slab('pearl',x,y,x+.109,far,h-.181,h)
     for j in range(1,7):
         f=j/7

@@ -80,7 +80,8 @@ def add_vegetation(s,t,net,park):
     # sampling alone. Cull those candidates against the real, turned
     # footprint. The dedicated track-side trees predate this pass.
     track=[v for key,v in s.coverage if key in ('east_field','east_basketball','innovation_cafe')
-           or key.startswith(('lane_','tech_portico','tech_west','forum_court'))]
+           or key.startswith(('lane_','tech_portico','tech_west','forum_court',
+                              'forum_podium','link_forum_'))]
     if track:
         from geometry import wing,rotate,GRID
         from sport import capsule
