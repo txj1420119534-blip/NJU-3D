@@ -128,7 +128,7 @@ header {position:absolute;inset:var(--top) var(--side) auto;display:flex;align-i
 #liftPanel{position:absolute;bottom:calc(var(--foot) + 70px);left:50%;transform:translateX(-50%);padding:11px 16px;text-align:center;max-width:92vw;width:max-content}
 #liftTitle{font-size:15px;color:var(--wine)}
 #liftFloor{font-size:13px;color:var(--muted);line-height:1.8}
-#liftActions{display:flex;gap:6px;justify-content:center}
+#liftActions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 #liftActions:not(:empty){margin-top:6px}
 #liftActions button{background:var(--wine);color:white;font-size:14px;min-width:41px}
 #liftActions button:disabled{background:#efece9;color:#666;cursor:default}

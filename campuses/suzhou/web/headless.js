@@ -16,7 +16,7 @@ async function inspect(){
   const start=Date.now();
   const stamp=()=>+((Date.now()-start)*.001).toFixed(2);
   try{
-    const mobile=part==="mobile"||part==="lift-touch";
+    const mobile=part==="mobile"||part.endsWith("-touch");
     const page=await browser.newPage({viewport:mobile?{width:390,height:813}:{width:1152,height:720},
                                       isMobile:mobile,hasTouch:mobile,offline:true});
     page.setDefaultTimeout(53000);
@@ -68,10 +68,11 @@ async function inspect(){
         const c=await sample('touch');check(c.mode==='fly','mobile mode');
       }
     }
-    if(part==='lift'||part==='lift-touch'){
+    if(['lift','lift-touch','library','library-touch'].includes(part)){
+      const library=part.startsWith('library');
       await page.click('#help');
       await page.click('#stepFree');
-      await page.click('#liftStart');
+      await page.click(library?'#libraryLift':'#liftStart');
       const a=await sample('lobby');
       check(a.mode==='walk'&&await page.evaluate(()=>surface.stepFree),'level-access profile');
       const go=async (key,enter)=>{
@@ -89,15 +90,16 @@ async function inspect(){
       };
       await go('w',true);
       await sample('cabin');
-      if(mobile)await page.locator('#liftActions button').nth(3).tap();
-      else await page.keyboard.press('4');
-      await page.waitForFunction(()=>!lifts.job&&lifts.nearby(camera.eye)?.floor===3);
-      const b=await sample('four');
-      check(Math.abs(b.eye[2]-a.eye[2]-13.79)<.018,'floor height');
+      const index=library?7:3;
+      if(mobile)await page.locator('#liftActions button').nth(index).tap();
+      else await page.keyboard.press(String(index+1));
+      await page.waitForFunction(i=>!lifts.job&&lifts.nearby(camera.eye)?.floor===i,index);
+      const b=await sample(library?'eight':'four');
+      check(Math.abs(b.eye[2]-a.eye[2]-(library?33.981:13.79))<.018,'floor height');
       await go('s',false);
       await sample('exit');
       // Return on a different floor and call the now absent car.
-      await camera('LiftLobby');
+      await camera(library?'LibraryLift':'LiftLobby');
       if(mobile)await page.locator('#liftActions button').tap();
       else await page.keyboard.press('l');
       await page.waitForFunction(()=>!lifts.job&&lifts.nearby(camera.eye)?.car.at===0);

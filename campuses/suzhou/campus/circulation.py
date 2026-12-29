@@ -63,7 +63,7 @@ def floor(p, material, x, y, X, Y, level, z):
 def numeral(m, x, y, z, digit, size=.44, material='white'):
     # Original seven-segment floor indicator on a vertical, east-facing face.
     parts = {'1': 'bc', '2': 'abged', '3': 'abcdg', '4': 'fgbc',
-             '5': 'afgcd', 'B': 'fgcde'}
+             '5': 'afgcd', '6': 'afgecd', '7': 'abc', '8': 'abcdefg', 'B': 'fgcde'}
     for ch in parts[digit]:
         if ch in 'agd':
             dz = .46 * (1 - 'agd'.index(ch))
@@ -115,9 +115,17 @@ def dogleg(scene, key, floors):
 def lift(scene, key, floors):
     x, y, labels = LIFTS[key]
     levels = tuple(-4.91 if name == 'B1' else floors[int(name) - 1] for name in labels)
+    install_lift(scene, scene.east, key, NAMES[key], '南雍楼', x, y, levels,
+                 labels, wing(x, y), AXIS)
+
+
+def install_lift(scene, make, key, label, building, x, y, levels, labels, xy, angle):
+    """A physical, east-facing cabin in the supplied building frame."""
+    assert len(levels) == len(labels) and len(set(labels)) == len(levels)
+    assert all(b-a > 2.71 for a,b in zip(levels, levels[1:]))
     prefix = 'lift_' + key
-    name = '南雍楼 | ' + NAMES[key] + ' · '
-    shell = scene.east(prefix + '_shaft', name + '电梯井与层站')
+    name = building + ' | ' + label + ' · '
+    shell = make(prefix + '_shaft', name + '电梯井与层站')
     bottom, top = levels[0], levels[-1] + 3.04
     shell.box('slate', x, y, bottom - .52, 2.6, 2.94, .23)
     shell.box('steel', x, y, top, 2.6, 2.94, .21)
@@ -127,7 +135,7 @@ def lift(scene, key, floors):
         shell.box('iron', x - 1.14, y + sign * .97, (top + bottom) / 2,
                   .083, .106, top - bottom)
     shell.box('coalbrick', x - 1.25, y, (top + bottom) / 2, .14, 2.79, top - bottom)
-    car = scene.east(prefix + '_car', name + '轿厢')
+    car = make(prefix + '_car', name + '轿厢')
     car.box('steel', x + .02, y, bottom - .091, 2.26, 2.53, .182)
     car.box('terrazzo', x + .03, y, bottom + .006, 2.181, 2.37, .012)
     car.box('alum', x, y, bottom + 2.52, 2.219, 2.53, .11)
@@ -142,7 +150,7 @@ def lift(scene, key, floors):
         car.box('anodized', x + 1.046, y + side * .904, bottom + 1.24, .048, .557, 2.48)
         car.tube('alum', (x - .876, y + side * 1.09, bottom + .91),
                  (x + .797, y + side * 1.09, bottom + .91), .031)
-        leaf = scene.east(prefix + ('_inner_l' if side < 0 else '_inner_r'), name + '轿门')
+        leaf = make(prefix + ('_inner_l' if side < 0 else '_inner_r'), name + '轿门')
         leaf.box('steel', x + 1.097, y + side * .945, bottom + 1.189, .042, .618, 2.342)
         leaf.box('iron', x + 1.073, y + side * .945, bottom + 1.118, .009, .615, .023)
         leaves.append(leaf.key)
@@ -163,7 +171,7 @@ def lift(scene, key, floors):
             shell.box('ivory', x + 1.273, y + side * 1.016, z + 1.18, .138, .715, 2.36)
             shell.box('alum', x + 1.282, y + side * .671, z + 1.173, .21, .092, 2.36)
             door_id = prefix + '_' + stop.lower() + ('_l' if side < 0 else '_r')
-            panel = scene.east(door_id, name + stop + ' 层门 ' + ('左' if side < 0 else '右'))
+            panel = make(door_id, name + stop + ' 层门 ' + ('左' if side < 0 else '右'))
             offset = .635 if index == 0 else 0.
             cy = y + side * (.31 + offset)
             panel.box('alloy', x + 1.157, cy, z + 1.183, .066, .618, 2.335)
@@ -183,7 +191,7 @@ def lift(scene, key, floors):
                           z + .005, .049, .049, .01)
         doors.append(panels)
     scene.meta.setdefault('lifts', []).append(dict(
-        key=key, label=NAMES[key], xy=wing(x, y), angle=AXIS, levels=levels, labels=labels,
+        key=key, label=label, xy=xy, angle=angle, levels=levels, labels=labels,
         car=car.key, leaves=leaves, doors=doors, travel=.635, front=1.157, clear_width=1.24))
 
 

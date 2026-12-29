@@ -50,15 +50,8 @@ def glades(s,t,park):
     for x in (-37.06,37.06):
         for y in (-14,0,14):
             park.local(q,'tree',x,y,GRADE,.62,k=.87,conf=1,mode=0)
-    p=s.site('10_places','poles','中轴礼仪广场 | 旗杆',424,904)
-    p.box('step',0,-1.02,.11,18.7,6.33,.21)
-    for x in (-5.16,0,5.16):
-        p.cylinder('charcoal',x,-1,.21,.55,.383,10)
-        p.tube('alum',(x,-1,.54),(x,-1,12.63+(not x)*1.22),.099,.071,10)
-    # A single course of low planted borders around the library lawn.
-    for side in (-1,1):
-        for y in (-12,-35,-62,-94,-113):
-            hedge(p,side*36.67,y,2.22,4.97,.025)
+    # V125 shows a single pole at the southern end of the lawn.
+    # It is part of the library assembly even without scattered vegetation.
     m=s.east('nanyong_yard','南雍楼 | 外缘花台与台阶',tags=(8,))
     # Shallow tiers present the foot of the red elevations to the eastern lane.
     for i in range(2):

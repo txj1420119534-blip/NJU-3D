@@ -142,6 +142,11 @@ def cameras(s):
 def create(which='all'):
     s=Scene()
     park=plants.Park(s)
+    if which=='library':
+        import landmarks,library_frame
+        landmarks.library(s,park)
+        library_frame.cameras(s)
+        s.meta['study']=which
     if which=='lobby':
         import school_lounge,civic
         school_lounge.build(s,park)
@@ -227,7 +232,7 @@ def create(which='all'):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("out",type=Path)
-    ap.add_argument("--part",default="all",choices=["north","ren","office","civic","teaching","hall","lobby",
+    ap.add_argument("--part",default="all",choices=["north","ren","office","civic","teaching","hall","lobby","library",
                     "east","east_zone","west","district","dry","all","lakes"])
     args=ap.parse_args()
     create(args.part).save(args.out)

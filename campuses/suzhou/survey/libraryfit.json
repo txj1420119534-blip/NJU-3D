@@ -1,0 +1,3473 @@
+{
+  "separate_roof": true,
+  "without_column_feet": {
+    "guide": [
+      421.40558,
+      837.15541
+    ],
+    "parameters": {
+      "cx": -2.93323,
+      "cy": 0.95488,
+      "platform_w": 82.12792,
+      "platform_d": 74.95129,
+      "sill": 11.21868,
+      "bottom": 12.97839,
+      "top": 38.28556,
+      "roof": 42.908,
+      "wing": 69.9067,
+      "half_d": 33.42208,
+      "frame": 22.49937,
+      "glass": 19.81105,
+      "edge": 29.86848,
+      "eave": 69.96018,
+      "eave_d": 68.59697,
+      "rise": 0.57225,
+      "lightwell_w": 28.56522,
+      "lightwell_d": 30.52587,
+      "passage": 14.32705,
+      "fascia": 2.71982
+    },
+    "pixels": {
+      "V125": {
+        "upper": {
+          "count": 20,
+          "rms_px": 2.702
+        },
+        "foot": {
+          "count": 2,
+          "rms_px": 0.966
+        },
+        "independent": {
+          "count": 10,
+          "rms_px": 2.867
+        }
+      },
+      "G04": {
+        "upper": {
+          "count": 23,
+          "rms_px": 1.187
+        },
+        "foot": {
+          "count": 2,
+          "rms_px": 10.137
+        },
+        "independent": {
+          "count": 8,
+          "rms_px": 2.304
+        }
+      },
+      "G03": {
+        "upper": {
+          "count": 23,
+          "rms_px": 0.859
+        },
+        "foot": {
+          "count": 2,
+          "rms_px": 4.383
+        },
+        "independent": {
+          "count": 2,
+          "rms_px": 0.815
+        }
+      },
+      "V135": {
+        "upper": {
+          "count": 22,
+          "rms_px": 4.508
+        },
+        "foot": {
+          "count": 2,
+          "rms_px": 15.774
+        },
+        "independent": {
+          "count": 6,
+          "rms_px": 3.618
+        }
+      }
+    }
+  },
+  "with_column_feet": {
+    "guide": [
+      421.88618,
+      840.12248
+    ],
+    "parameters": {
+      "cx": -2.38986,
+      "cy": -2.39965,
+      "platform_w": 81.94759,
+      "platform_d": 74.47402,
+      "sill": 12.60208,
+      "bottom": 14.38092,
+      "top": 39.48677,
+      "roof": 44.06601,
+      "wing": 69.26083,
+      "half_d": 33.57632,
+      "frame": 22.2833,
+      "glass": 19.60555,
+      "edge": 29.56619,
+      "eave": 69.38663,
+      "eave_d": 68.72807,
+      "rise": 0.55498,
+      "lightwell_w": 28.49238,
+      "lightwell_d": 30.52715,
+      "passage": 14.27365,
+      "fascia": 2.67719
+    },
+    "pixels": {
+      "V125": {
+        "upper": {
+          "count": 20,
+          "rms_px": 2.852
+        },
+        "foot": {
+          "count": 2,
+          "rms_px": 2.909
+        },
+        "independent": {
+          "count": 10,
+          "rms_px": 2.952
+        }
+      },
+      "G04": {
+        "upper": {
+          "count": 23,
+          "rms_px": 1.188
+        },
+        "foot": {
+          "count": 2,
+          "rms_px": 1.388
+        },
+        "independent": {
+          "count": 8,
+          "rms_px": 2.054
+        }
+      },
+      "G03": {
+        "upper": {
+          "count": 23,
+          "rms_px": 0.866
+        },
+        "foot": {
+          "count": 2,
+          "rms_px": 0.854
+        },
+        "independent": {
+          "count": 2,
+          "rms_px": 0.796
+        }
+      },
+      "V135": {
+        "upper": {
+          "count": 22,
+          "rms_px": 4.64
+        },
+        "foot": {
+          "count": 2,
+          "rms_px": 2.527
+        },
+        "independent": {
+          "count": 6,
+          "rms_px": 4.363
+        }
+      }
+    }
+  },
+  "views": {
+    "V125": {
+      "camera": "LibraryFlight",
+      "width": 1920,
+      "height": 1080,
+      "pose": [
+        177.52,
+        -1139.762,
+        399.586,
+        98.716,
+        -17.896,
+        4106.027,
+        961.0,
+        540.218
+      ],
+      "fit": {
+        "count": 22,
+        "blocked": 0,
+        "rms_px": 2.857,
+        "visible_rms_px": 2.857,
+        "max_px": 5.019
+      },
+      "other": {
+        "count": 10,
+        "blocked": 0,
+        "rms_px": 2.936,
+        "visible_rms_px": 2.936,
+        "max_px": 4.782
+      },
+      "rows": [
+        {
+          "feature": "roof_l",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            815.703,
+            517.261
+          ],
+          "mesh_local": [
+            -34.693,
+            -34.364,
+            44.066
+          ],
+          "snap_m": 0.0,
+          "px": [
+            813.92,
+            514.74
+          ],
+          "error_px": 3.084,
+          "sight": {
+            "distance_m": 1180.396,
+            "foreground_m": 0.082,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "roof_r",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            1053.18,
+            525.794
+          ],
+          "mesh_local": [
+            34.693,
+            -34.364,
+            44.066
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1053.44,
+            525.87
+          ],
+          "error_px": 0.269,
+          "sight": {
+            "distance_m": 1169.914,
+            "foreground_m": 0.0,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "rear_l",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            851.728,
+            449.479
+          ],
+          "mesh_local": [
+            -34.693,
+            34.364,
+            44.066
+          ],
+          "snap_m": 0.0,
+          "px": [
+            855.93,
+            447.18
+          ],
+          "error_px": 4.792,
+          "sight": {
+            "distance_m": 1244.99,
+            "foreground_m": 0.09,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "rear_r",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            1081.621,
+            456.589
+          ],
+          "mesh_local": [
+            34.693,
+            34.364,
+            44.066
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1083.24,
+            457.17
+          ],
+          "error_px": 1.725,
+          "sight": {
+            "distance_m": 1235.057,
+            "foreground_m": 0.09,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "well_n_l",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            908.135,
+            467.491
+          ],
+          "mesh_local": [
+            -14.246,
+            15.264,
+            43.416
+          ],
+          "snap_m": 0.0,
+          "px": [
+            912.26,
+            470.34
+          ],
+          "error_px": 5.019,
+          "sight": {
+            "distance_m": 1223.812,
+            "foreground_m": 0.165,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "well_n_r",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            1004.832,
+            472.231
+          ],
+          "mesh_local": [
+            14.246,
+            15.264,
+            43.416
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1006.93,
+            474.58
+          ],
+          "error_px": 3.146,
+          "sight": {
+            "distance_m": 1219.672,
+            "foreground_m": 0.164,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "well_s_l",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            896.284,
+            499.723
+          ],
+          "mesh_local": [
+            -14.246,
+            -15.264,
+            43.416
+          ],
+          "snap_m": 0.0,
+          "px": [
+            895.2,
+            500.53
+          ],
+          "error_px": 1.354,
+          "sight": {
+            "distance_m": 1195.043,
+            "foreground_m": 0.161,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "well_s_r",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            992.034,
+            502.093
+          ],
+          "mesh_local": [
+            14.246,
+            -15.264,
+            43.416
+          ],
+          "snap_m": 0.0,
+          "px": [
+            992.09,
+            504.97
+          ],
+          "error_px": 2.874,
+          "sight": {
+            "distance_m": 1190.803,
+            "foreground_m": 0.063,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "low_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            814.281,
+            611.589
+          ],
+          "mesh_local": [
+            -34.63,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            815.77,
+            611.65
+          ],
+          "error_px": 1.487,
+          "sight": {
+            "distance_m": 1190.394,
+            "foreground_m": 0.484,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "low_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            1052.706,
+            621.069
+          ],
+          "mesh_local": [
+            34.63,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1052.86,
+            623.49
+          ],
+          "error_px": 2.421,
+          "sight": {
+            "distance_m": 1180.02,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "high_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            813.807,
+            531.008
+          ],
+          "mesh_local": [
+            -34.63,
+            -33.576,
+            39.546
+          ],
+          "snap_m": 0.059,
+          "px": [
+            814.82,
+            528.91
+          ],
+          "error_px": 2.325,
+          "sight": {
+            "distance_m": 1182.49,
+            "foreground_m": 0.0,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "high_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            1054.128,
+            538.118
+          ],
+          "mesh_local": [
+            34.63,
+            -33.576,
+            39.546
+          ],
+          "snap_m": 0.059,
+          "px": [
+            1053.47,
+            540.12
+          ],
+          "error_px": 2.106,
+          "sight": {
+            "distance_m": 1172.047,
+            "foreground_m": 0.0,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "frame_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            897.706,
+            544.754
+          ],
+          "mesh_local": [
+            -11.142,
+            -33.576,
+            35.97
+          ],
+          "snap_m": 0.002,
+          "px": [
+            895.36,
+            544.55
+          ],
+          "error_px": 2.355,
+          "sight": {
+            "distance_m": 1179.6,
+            "foreground_m": 0.092,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "frame_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            974.021,
+            547.598
+          ],
+          "mesh_local": [
+            11.142,
+            -33.576,
+            35.97
+          ],
+          "snap_m": 0.002,
+          "px": [
+            972.07,
+            548.18
+          ],
+          "error_px": 2.037,
+          "sight": {
+            "distance_m": 1176.242,
+            "foreground_m": 0.092,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "front_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            896.758,
+            616.803
+          ],
+          "mesh_local": [
+            -11.142,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            895.73,
+            615.64
+          ],
+          "error_px": 1.552,
+          "sight": {
+            "distance_m": 1186.433,
+            "foreground_m": 0.482,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "front_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            972.125,
+            621.543
+          ],
+          "mesh_local": [
+            11.142,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            972.01,
+            619.45
+          ],
+          "error_px": 2.096,
+          "sight": {
+            "distance_m": 1183.094,
+            "foreground_m": 0.481,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "porch_l",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            794.373,
+            624.387
+          ],
+          "mesh_local": [
+            -40.974,
+            -37.237,
+            12.602
+          ],
+          "snap_m": 0.0,
+          "px": [
+            791.93,
+            620.45
+          ],
+          "error_px": 4.637,
+          "sight": {
+            "distance_m": 1188.721,
+            "foreground_m": 0.078,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "porch_r",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            1074.511,
+            636.711
+          ],
+          "mesh_local": [
+            40.974,
+            -37.237,
+            12.602
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1073.12,
+            634.58
+          ],
+          "error_px": 2.542,
+          "sight": {
+            "distance_m": 1176.419,
+            "foreground_m": 0.077,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "entry_l",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            908.135,
+            637.659
+          ],
+          "mesh_local": [
+            -7.137,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            907.65,
+            634.52
+          ],
+          "error_px": 3.174,
+          "sight": {
+            "distance_m": 1184.266,
+            "foreground_m": 0.482,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "entry_r",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            956.009,
+            640.029
+          ],
+          "mesh_local": [
+            7.137,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            956.57,
+            637.0
+          ],
+          "error_px": 3.085,
+          "sight": {
+            "distance_m": 1182.124,
+            "foreground_m": 0.481,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_l",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            908.135,
+            663.729
+          ],
+          "mesh_local": [
+            -7.137,
+            -36.788,
+            0.061
+          ],
+          "snap_m": 0.0,
+          "px": [
+            907.78,
+            666.76
+          ],
+          "error_px": 3.047,
+          "sight": {
+            "distance_m": 1187.548,
+            "foreground_m": 0.496,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_r",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            956.009,
+            666.573
+          ],
+          "mesh_local": [
+            7.137,
+            -36.788,
+            0.061
+          ],
+          "snap_m": 0.0,
+          "px": [
+            956.58,
+            669.28
+          ],
+          "error_px": 2.766,
+          "sight": {
+            "distance_m": 1185.412,
+            "foreground_m": 0.495,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pillar_l",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            793.899,
+            662.781
+          ],
+          "mesh_local": [
+            -40.453,
+            -36.788,
+            0.061
+          ],
+          "snap_m": 0.0,
+          "px": [
+            794.53,
+            660.9
+          ],
+          "error_px": 1.985,
+          "sight": {
+            "distance_m": 1193.182,
+            "foreground_m": 0.498,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pillar_r",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            1071.667,
+            672.735
+          ],
+          "mesh_local": [
+            40.453,
+            -36.788,
+            0.061
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1071.15,
+            675.2
+          ],
+          "error_px": 2.52,
+          "sight": {
+            "distance_m": 1181.084,
+            "foreground_m": 0.493,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "spine_l",
+          "fit": false,
+          "part": "library_screen",
+          "mark": [
+            831.346,
+            531.008
+          ],
+          "mesh_local": [
+            -29.566,
+            -33.576,
+            39.34
+          ],
+          "snap_m": 0.003,
+          "px": [
+            832.14,
+            530.41
+          ],
+          "error_px": 0.992,
+          "sight": {
+            "distance_m": 1181.655,
+            "foreground_m": 0.245,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "spine_r",
+          "fit": false,
+          "part": "library_screen",
+          "mark": [
+            1038.012,
+            538.592
+          ],
+          "mesh_local": [
+            29.566,
+            -33.576,
+            39.34
+          ],
+          "snap_m": 0.003,
+          "px": [
+            1035.88,
+            539.98
+          ],
+          "error_px": 2.545,
+          "sight": {
+            "distance_m": 1172.738,
+            "foreground_m": 0.243,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "toe_l",
+          "fit": false,
+          "part": "library_screen",
+          "mark": [
+            827.554,
+            611.115
+          ],
+          "mesh_local": [
+            -30.946,
+            -33.576,
+            14.569
+          ],
+          "snap_m": 0.058,
+          "px": [
+            828.27,
+            611.66
+          ],
+          "error_px": 0.903,
+          "sight": {
+            "distance_m": 1189.682,
+            "foreground_m": 0.127,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "toe_r",
+          "fit": false,
+          "part": "library_screen",
+          "mark": [
+            1044.648,
+            620.595
+          ],
+          "mesh_local": [
+            30.946,
+            -33.576,
+            14.569
+          ],
+          "snap_m": 0.058,
+          "px": [
+            1040.15,
+            622.23
+          ],
+          "error_px": 4.782,
+          "sight": {
+            "distance_m": 1180.41,
+            "foreground_m": 0.126,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier2_l",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            889.648,
+            637.185
+          ],
+          "mesh_local": [
+            -12.689,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            888.66,
+            633.56
+          ],
+          "error_px": 3.755,
+          "sight": {
+            "distance_m": 1185.144,
+            "foreground_m": 0.482,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier2_r",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            976.391,
+            640.503
+          ],
+          "mesh_local": [
+            12.689,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            975.65,
+            637.96
+          ],
+          "error_px": 2.647,
+          "sight": {
+            "distance_m": 1181.337,
+            "foreground_m": 0.481,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier5_l",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            859.786,
+            636.237
+          ],
+          "mesh_local": [
+            -21.018,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            860.23,
+            632.13
+          ],
+          "error_px": 4.135,
+          "sight": {
+            "distance_m": 1186.51,
+            "foreground_m": 0.483,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier5_r",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            1004.832,
+            641.925
+          ],
+          "mesh_local": [
+            21.018,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1004.32,
+            639.41
+          ],
+          "error_px": 2.567,
+          "sight": {
+            "distance_m": 1180.203,
+            "foreground_m": 0.48,
+            "part": "library_base",
+            "blocked": false
+          }
+        }
+      ]
+    },
+    "G04": {
+      "camera": "LibraryShade",
+      "width": 922,
+      "height": 612,
+      "pose": [
+        -0.27,
+        -149.344,
+        1.708,
+        89.656,
+        5.651,
+        683.527,
+        462.565,
+        363.589
+      ],
+      "fit": {
+        "count": 25,
+        "blocked": 5,
+        "rms_px": 1.228,
+        "visible_rms_px": 1.223,
+        "max_px": 1.823
+      },
+      "other": {
+        "count": 8,
+        "blocked": 1,
+        "rms_px": 2.446,
+        "visible_rms_px": 2.109,
+        "max_px": 4.089
+      },
+      "rows": [
+        {
+          "feature": "roof_l",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            260.009,
+            185.232
+          ],
+          "mesh_local": [
+            -34.693,
+            -34.364,
+            44.066
+          ],
+          "snap_m": 0.0,
+          "px": [
+            259.83,
+            185.46
+          ],
+          "error_px": 0.292,
+          "sight": {
+            "distance_m": 127.277,
+            "foreground_m": 0.085,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "roof_r",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            659.713,
+            187.055
+          ],
+          "mesh_local": [
+            34.693,
+            -34.364,
+            44.066
+          ],
+          "snap_m": 0.0,
+          "px": [
+            659.76,
+            186.32
+          ],
+          "error_px": 0.736,
+          "sight": {
+            "distance_m": 127.425,
+            "foreground_m": 0.085,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "ridge",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            459.633,
+            188.878
+          ],
+          "mesh_local": [
+            -0.0,
+            -33.771,
+            43.54
+          ],
+          "snap_m": 0.594,
+          "px": [
+            460.13,
+            190.04
+          ],
+          "error_px": 1.263,
+          "sight": {
+            "distance_m": 122.911,
+            "foreground_m": 0.0,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "high_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            260.009,
+            212.122
+          ],
+          "mesh_local": [
+            -34.63,
+            -33.576,
+            39.546
+          ],
+          "snap_m": 0.059,
+          "px": [
+            260.74,
+            212.32
+          ],
+          "error_px": 0.76,
+          "sight": {
+            "distance_m": 126.548,
+            "foreground_m": 0.25,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "high_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            660.168,
+            213.489
+          ],
+          "mesh_local": [
+            34.63,
+            -33.576,
+            39.546
+          ],
+          "snap_m": 0.059,
+          "px": [
+            658.81,
+            213.08
+          ],
+          "error_px": 1.421,
+          "sight": {
+            "distance_m": 126.696,
+            "foreground_m": 0.251,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "low_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            257.73,
+            356.599
+          ],
+          "mesh_local": [
+            -34.63,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            256.44,
+            356.34
+          ],
+          "error_px": 1.314,
+          "sight": {
+            "distance_m": 121.422,
+            "foreground_m": 0.048,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "low_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            661.991,
+            357.966
+          ],
+          "mesh_local": [
+            34.63,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            662.98,
+            356.61
+          ],
+          "error_px": 1.677,
+          "sight": {
+            "distance_m": 121.576,
+            "foreground_m": 0.048,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "spine_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            291.0,
+            213.489
+          ],
+          "mesh_local": [
+            -29.566,
+            -33.576,
+            39.34
+          ],
+          "snap_m": 0.003,
+          "px": [
+            289.91,
+            213.53
+          ],
+          "error_px": 1.087,
+          "sight": {
+            "distance_m": 125.206,
+            "foreground_m": 0.248,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "spine_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            629.176,
+            214.857
+          ],
+          "mesh_local": [
+            29.566,
+            -33.576,
+            39.34
+          ],
+          "snap_m": 0.003,
+          "px": [
+            629.82,
+            214.17
+          ],
+          "error_px": 0.943,
+          "sight": {
+            "distance_m": 125.334,
+            "foreground_m": 0.248,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "toe_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            276.416,
+            355.232
+          ],
+          "mesh_local": [
+            -30.946,
+            -33.576,
+            14.569
+          ],
+          "snap_m": 0.058,
+          "px": [
+            278.17,
+            355.26
+          ],
+          "error_px": 1.753,
+          "sight": {
+            "distance_m": 120.452,
+            "foreground_m": 0.468,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "toe_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            642.849,
+            356.599
+          ],
+          "mesh_local": [
+            30.946,
+            -33.576,
+            14.569
+          ],
+          "snap_m": 0.058,
+          "px": [
+            641.4,
+            355.5
+          ],
+          "error_px": 1.823,
+          "sight": {
+            "distance_m": 120.59,
+            "foreground_m": 0.468,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pane_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            404.485,
+            235.366
+          ],
+          "mesh_local": [
+            -9.803,
+            -31.928,
+            35.717
+          ],
+          "snap_m": 0.022,
+          "px": [
+            404.32,
+            236.78
+          ],
+          "error_px": 1.425,
+          "sight": {
+            "distance_m": 122.613,
+            "foreground_m": 0.958,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "pane_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            515.692,
+            235.822
+          ],
+          "mesh_local": [
+            9.803,
+            -31.928,
+            35.717
+          ],
+          "snap_m": 0.022,
+          "px": [
+            515.81,
+            236.97
+          ],
+          "error_px": 1.154,
+          "sight": {
+            "distance_m": 122.657,
+            "foreground_m": 0.907,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "glass_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            403.118,
+            343.837
+          ],
+          "mesh_local": [
+            -9.803,
+            -31.905,
+            16.592
+          ],
+          "snap_m": 0.015,
+          "px": [
+            403.4,
+            344.79
+          ],
+          "error_px": 0.991,
+          "sight": {
+            "distance_m": 118.761,
+            "foreground_m": 0.928,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "glass_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            516.603,
+            343.837
+          ],
+          "mesh_local": [
+            9.803,
+            -31.905,
+            16.592
+          ],
+          "snap_m": 0.015,
+          "px": [
+            516.65,
+            344.87
+          ],
+          "error_px": 1.037,
+          "sight": {
+            "distance_m": 118.806,
+            "foreground_m": 0.879,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "frame_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            396.282,
+            233.999
+          ],
+          "mesh_local": [
+            -11.142,
+            -33.576,
+            35.97
+          ],
+          "snap_m": 0.002,
+          "px": [
+            395.85,
+            232.65
+          ],
+          "error_px": 1.415,
+          "sight": {
+            "distance_m": 121.22,
+            "foreground_m": 0.282,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "frame_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            524.351,
+            233.999
+          ],
+          "mesh_local": [
+            11.142,
+            -33.576,
+            35.97
+          ],
+          "snap_m": 0.002,
+          "px": [
+            524.3,
+            232.87
+          ],
+          "error_px": 1.126,
+          "sight": {
+            "distance_m": 121.269,
+            "foreground_m": 0.282,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "front_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            394.914,
+            357.055
+          ],
+          "mesh_local": [
+            -11.142,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            394.64,
+            356.43
+          ],
+          "error_px": 0.681,
+          "sight": {
+            "distance_m": 116.966,
+            "foreground_m": 0.199,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "front_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            525.718,
+            357.51
+          ],
+          "mesh_local": [
+            11.142,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            525.43,
+            356.52
+          ],
+          "error_px": 1.032,
+          "sight": {
+            "distance_m": 117.017,
+            "foreground_m": 0.199,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "plinth",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            459.633,
+            364.803
+          ],
+          "mesh_local": [
+            0.0,
+            -37.237,
+            12.602
+          ],
+          "snap_m": 0.0,
+          "px": [
+            460.12,
+            364.79
+          ],
+          "error_px": 0.486,
+          "sight": {
+            "distance_m": 112.635,
+            "foreground_m": 0.072,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "door",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            459.633,
+            379.843
+          ],
+          "mesh_local": [
+            0.0,
+            -37.237,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            460.11,
+            381.0
+          ],
+          "error_px": 1.251,
+          "sight": {
+            "distance_m": 112.408,
+            "foreground_m": 0.0,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "entry_l",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            417.247,
+            379.843
+          ],
+          "mesh_local": [
+            -7.137,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            416.85,
+            381.18
+          ],
+          "error_px": 1.393,
+          "sight": {
+            "distance_m": 113.064,
+            "foreground_m": 0.456,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "entry_r",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            502.93,
+            379.843
+          ],
+          "mesh_local": [
+            7.137,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            503.33,
+            381.22
+          ],
+          "error_px": 1.43,
+          "sight": {
+            "distance_m": 113.098,
+            "foreground_m": 0.456,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_l",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            417.247,
+            442.282
+          ],
+          "mesh_local": [
+            -7.137,
+            -36.788,
+            0.061
+          ],
+          "snap_m": 0.0,
+          "px": [
+            416.45,
+            441.34
+          ],
+          "error_px": 1.23,
+          "sight": {
+            "distance_m": 112.777,
+            "foreground_m": 0.461,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_r",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            502.474,
+            442.282
+          ],
+          "mesh_local": [
+            7.137,
+            -36.788,
+            0.061
+          ],
+          "snap_m": 0.0,
+          "px": [
+            503.68,
+            441.33
+          ],
+          "error_px": 1.537,
+          "sight": {
+            "distance_m": 112.811,
+            "foreground_m": 82.275,
+            "part": "library_motto",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "head",
+          "fit": false,
+          "part": "library_screen",
+          "mark": [
+            460.088,
+            234.454
+          ],
+          "mesh_local": [
+            -0.707,
+            -32.995,
+            35.956
+          ],
+          "snap_m": 0.915,
+          "px": [
+            456.05,
+            233.8
+          ],
+          "error_px": 4.089,
+          "sight": {
+            "distance_m": 121.285,
+            "foreground_m": 0.845,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "shade",
+          "fit": false,
+          "part": "library_screen",
+          "mark": [
+            460.088,
+            357.055
+          ],
+          "mesh_local": [
+            0.0,
+            -33.576,
+            14.415
+          ],
+          "snap_m": 0.034,
+          "px": [
+            460.07,
+            356.28
+          ],
+          "error_px": 0.778,
+          "sight": {
+            "distance_m": 116.463,
+            "foreground_m": 0.312,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier2_l",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            383.065,
+            379.843
+          ],
+          "mesh_local": [
+            -12.689,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            383.17,
+            381.16
+          ],
+          "error_px": 1.325,
+          "sight": {
+            "distance_m": 113.537,
+            "foreground_m": 0.458,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier2_r",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            536.657,
+            379.843
+          ],
+          "mesh_local": [
+            12.689,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            536.94,
+            381.23
+          ],
+          "error_px": 1.415,
+          "sight": {
+            "distance_m": 113.597,
+            "foreground_m": 0.458,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier5_l",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            331.563,
+            379.843
+          ],
+          "mesh_local": [
+            -21.018,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            332.62,
+            381.14
+          ],
+          "error_px": 1.674,
+          "sight": {
+            "distance_m": 114.747,
+            "foreground_m": 0.463,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier5_r",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            588.614,
+            379.843
+          ],
+          "mesh_local": [
+            21.018,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            587.31,
+            381.25
+          ],
+          "error_px": 1.92,
+          "sight": {
+            "distance_m": 114.846,
+            "foreground_m": 0.463,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier10_l",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            246.336,
+            379.843
+          ],
+          "mesh_local": [
+            -34.9,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            248.27,
+            381.1
+          ],
+          "error_px": 2.305,
+          "sight": {
+            "distance_m": 118.049,
+            "foreground_m": 0.476,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier10_r",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            674.753,
+            379.843
+          ],
+          "mesh_local": [
+            34.9,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            671.17,
+            381.29
+          ],
+          "error_px": 3.868,
+          "sight": {
+            "distance_m": 118.209,
+            "foreground_m": 0.477,
+            "part": "library_base",
+            "blocked": false
+          }
+        }
+      ]
+    },
+    "G03": {
+      "camera": "LibraryNight",
+      "width": 912,
+      "height": 608,
+      "pose": [
+        0.083,
+        -201.867,
+        1.742,
+        89.846,
+        26.803,
+        383.257,
+        457.935,
+        305.046
+      ],
+      "fit": {
+        "count": 25,
+        "blocked": 6,
+        "rms_px": 0.862,
+        "visible_rms_px": 0.91,
+        "max_px": 1.816
+      },
+      "other": {
+        "count": 2,
+        "blocked": 1,
+        "rms_px": 0.767,
+        "visible_rms_px": 0.345,
+        "max_px": 1.029
+      },
+      "rows": [
+        {
+          "feature": "roof_l",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            377.956,
+            390.672
+          ],
+          "mesh_local": [
+            -34.693,
+            -34.364,
+            44.066
+          ],
+          "snap_m": 0.0,
+          "px": [
+            377.82,
+            390.82
+          ],
+          "error_px": 0.203,
+          "sight": {
+            "distance_m": 176.233,
+            "foreground_m": 0.081,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "roof_r",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            535.427,
+            391.023
+          ],
+          "mesh_local": [
+            34.693,
+            -34.364,
+            44.066
+          ],
+          "snap_m": 0.0,
+          "px": [
+            535.55,
+            390.93
+          ],
+          "error_px": 0.159,
+          "sight": {
+            "distance_m": 176.2,
+            "foreground_m": 0.081,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "ridge",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            455.988,
+            392.078
+          ],
+          "mesh_local": [
+            -0.0,
+            -33.771,
+            43.54
+          ],
+          "snap_m": 0.594,
+          "px": [
+            456.72,
+            392.4
+          ],
+          "error_px": 0.799,
+          "sight": {
+            "distance_m": 173.215,
+            "foreground_m": 0.0,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "high_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            376.901,
+            401.568
+          ],
+          "mesh_local": [
+            -34.63,
+            -33.576,
+            39.546
+          ],
+          "snap_m": 0.059,
+          "px": [
+            377.32,
+            401.57
+          ],
+          "error_px": 0.414,
+          "sight": {
+            "distance_m": 175.943,
+            "foreground_m": 0.0,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "high_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            537.184,
+            401.92
+          ],
+          "mesh_local": [
+            34.63,
+            -33.576,
+            39.546
+          ],
+          "snap_m": 0.059,
+          "px": [
+            536.02,
+            401.66
+          ],
+          "error_px": 1.189,
+          "sight": {
+            "distance_m": 175.91,
+            "foreground_m": 0.0,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "low_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            372.332,
+            463.432
+          ],
+          "mesh_local": [
+            -34.63,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            371.44,
+            463.84
+          ],
+          "error_px": 0.977,
+          "sight": {
+            "distance_m": 172.298,
+            "foreground_m": 0.047,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "low_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            541.402,
+            464.135
+          ],
+          "mesh_local": [
+            34.63,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            541.7,
+            463.88
+          ],
+          "error_px": 0.396,
+          "sight": {
+            "distance_m": 172.264,
+            "foreground_m": 0.047,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "spine_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            389.203,
+            401.92
+          ],
+          "mesh_local": [
+            -29.566,
+            -33.576,
+            39.34
+          ],
+          "snap_m": 0.003,
+          "px": [
+            388.89,
+            402.05
+          ],
+          "error_px": 0.337,
+          "sight": {
+            "distance_m": 174.97,
+            "foreground_m": 0.238,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "spine_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            524.179,
+            402.271
+          ],
+          "mesh_local": [
+            29.566,
+            -33.576,
+            39.34
+          ],
+          "snap_m": 0.003,
+          "px": [
+            524.47,
+            402.13
+          ],
+          "error_px": 0.319,
+          "sight": {
+            "distance_m": 174.942,
+            "foreground_m": 0.238,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "toe_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            380.416,
+            462.729
+          ],
+          "mesh_local": [
+            -30.946,
+            -33.576,
+            14.569
+          ],
+          "snap_m": 0.058,
+          "px": [
+            380.55,
+            463.34
+          ],
+          "error_px": 0.63,
+          "sight": {
+            "distance_m": 171.607,
+            "foreground_m": 0.458,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "toe_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            532.263,
+            463.432
+          ],
+          "mesh_local": [
+            30.946,
+            -33.576,
+            14.569
+          ],
+          "snap_m": 0.058,
+          "px": [
+            532.62,
+            463.38
+          ],
+          "error_px": 0.356,
+          "sight": {
+            "distance_m": 171.577,
+            "foreground_m": 0.458,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pane_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            434.195,
+            410.707
+          ],
+          "mesh_local": [
+            -9.803,
+            -31.928,
+            35.717
+          ],
+          "snap_m": 0.022,
+          "px": [
+            434.2,
+            411.3
+          ],
+          "error_px": 0.593,
+          "sight": {
+            "distance_m": 173.584,
+            "foreground_m": 1.308,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "pane_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            479.538,
+            411.059
+          ],
+          "mesh_local": [
+            9.803,
+            -31.928,
+            35.717
+          ],
+          "snap_m": 0.022,
+          "px": [
+            479.19,
+            411.32
+          ],
+          "error_px": 0.438,
+          "sight": {
+            "distance_m": 173.574,
+            "foreground_m": 1.33,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "frame_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            431.032,
+            410.356
+          ],
+          "mesh_local": [
+            -11.142,
+            -33.576,
+            35.97
+          ],
+          "snap_m": 0.002,
+          "px": [
+            430.91,
+            409.93
+          ],
+          "error_px": 0.445,
+          "sight": {
+            "distance_m": 172.103,
+            "foreground_m": 0.276,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "frame_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            482.35,
+            410.707
+          ],
+          "mesh_local": [
+            11.142,
+            -33.576,
+            35.97
+          ],
+          "snap_m": 0.002,
+          "px": [
+            482.47,
+            409.96
+          ],
+          "error_px": 0.761,
+          "sight": {
+            "distance_m": 172.092,
+            "foreground_m": 0.276,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "front_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            429.274,
+            463.432
+          ],
+          "mesh_local": [
+            -11.142,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            429.23,
+            463.85
+          ],
+          "error_px": 0.424,
+          "sight": {
+            "distance_m": 169.137,
+            "foreground_m": 0.197,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "front_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            484.108,
+            463.783
+          ],
+          "mesh_local": [
+            11.142,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            484.0,
+            463.87
+          ],
+          "error_px": 0.133,
+          "sight": {
+            "distance_m": 169.127,
+            "foreground_m": 0.197,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "glass_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            433.141,
+            457.808
+          ],
+          "mesh_local": [
+            -9.803,
+            -31.905,
+            16.592
+          ],
+          "snap_m": 0.015,
+          "px": [
+            432.91,
+            458.41
+          ],
+          "error_px": 0.643,
+          "sight": {
+            "distance_m": 170.895,
+            "foreground_m": 1.288,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "glass_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            480.944,
+            458.159
+          ],
+          "mesh_local": [
+            9.803,
+            -31.905,
+            16.592
+          ],
+          "snap_m": 0.015,
+          "px": [
+            480.34,
+            458.42
+          ],
+          "error_px": 0.653,
+          "sight": {
+            "distance_m": 170.886,
+            "foreground_m": 1.31,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "plinth",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            456.34,
+            466.947
+          ],
+          "mesh_local": [
+            0.0,
+            -37.237,
+            12.602
+          ],
+          "snap_m": 0.0,
+          "px": [
+            456.61,
+            467.96
+          ],
+          "error_px": 1.045,
+          "sight": {
+            "distance_m": 164.988,
+            "foreground_m": 0.072,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "door",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            456.34,
+            477.14
+          ],
+          "mesh_local": [
+            0.0,
+            -37.237,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            456.6,
+            475.34
+          ],
+          "error_px": 1.816,
+          "sight": {
+            "distance_m": 164.833,
+            "foreground_m": 0.0,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "entry_l",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            438.062,
+            477.14
+          ],
+          "mesh_local": [
+            -7.137,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            438.49,
+            475.4
+          ],
+          "error_px": 1.79,
+          "sight": {
+            "distance_m": 165.439,
+            "foreground_m": 0.455,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "entry_r",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            474.617,
+            477.14
+          ],
+          "mesh_local": [
+            7.137,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            474.71,
+            475.41
+          ],
+          "error_px": 1.736,
+          "sight": {
+            "distance_m": 165.432,
+            "foreground_m": 0.455,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_l",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            437.007,
+            503.502
+          ],
+          "mesh_local": [
+            -7.137,
+            -36.788,
+            0.061
+          ],
+          "snap_m": 0.0,
+          "px": [
+            437.9,
+            503.59
+          ],
+          "error_px": 0.894,
+          "sight": {
+            "distance_m": 165.245,
+            "foreground_m": 82.172,
+            "part": "library_motto",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "foot_r",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            476.023,
+            503.502
+          ],
+          "mesh_local": [
+            7.137,
+            -36.788,
+            0.061
+          ],
+          "snap_m": 0.0,
+          "px": [
+            475.22,
+            503.59
+          ],
+          "error_px": 0.812,
+          "sight": {
+            "distance_m": 165.238,
+            "foreground_m": 82.168,
+            "part": "library_motto",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "head",
+          "fit": false,
+          "part": "library_screen",
+          "mark": [
+            455.988,
+            410.707
+          ],
+          "mesh_local": [
+            -0.707,
+            -32.995,
+            35.956
+          ],
+          "snap_m": 0.915,
+          "px": [
+            455.07,
+            410.25
+          ],
+          "error_px": 1.029,
+          "sight": {
+            "distance_m": 172.305,
+            "foreground_m": 0.868,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "shade",
+          "fit": false,
+          "part": "library_screen",
+          "mark": [
+            456.691,
+            463.432
+          ],
+          "mesh_local": [
+            0.0,
+            -33.576,
+            14.415
+          ],
+          "snap_m": 0.034,
+          "px": [
+            456.62,
+            463.77
+          ],
+          "error_px": 0.345,
+          "sight": {
+            "distance_m": 168.767,
+            "foreground_m": 0.451,
+            "part": "library_screen",
+            "blocked": false
+          }
+        }
+      ]
+    },
+    "V135": {
+      "camera": "LibraryPass",
+      "width": 1536,
+      "height": 864,
+      "pose": [
+        23.774,
+        -133.047,
+        1.804,
+        106.73,
+        16.508,
+        875.37,
+        753.1,
+        437.76
+      ],
+      "fit": {
+        "count": 24,
+        "blocked": 2,
+        "rms_px": 4.525,
+        "visible_rms_px": 4.497,
+        "max_px": 11.913
+      },
+      "other": {
+        "count": 6,
+        "blocked": 1,
+        "rms_px": 4.764,
+        "visible_rms_px": 4.716,
+        "max_px": 6.813
+      },
+      "rows": [
+        {
+          "feature": "roof_l",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            546.052,
+            374.904
+          ],
+          "mesh_local": [
+            -34.693,
+            -34.364,
+            44.066
+          ],
+          "snap_m": 0.0,
+          "px": [
+            549.76,
+            372.28
+          ],
+          "error_px": 4.547,
+          "sight": {
+            "distance_m": 122.241,
+            "foreground_m": 0.086,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "roof_r",
+          "fit": true,
+          "part": "library_roof",
+          "mark": [
+            1096.253,
+            308.654
+          ],
+          "mesh_local": [
+            34.693,
+            -34.364,
+            44.066
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1094.65,
+            309.81
+          ],
+          "error_px": 1.972,
+          "sight": {
+            "distance_m": 107.906,
+            "foreground_m": 0.073,
+            "part": "library_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "high_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            545.244,
+            408.029
+          ],
+          "mesh_local": [
+            -34.63,
+            -33.576,
+            39.546
+          ],
+          "snap_m": 0.059,
+          "px": [
+            550.89,
+            405.61
+          ],
+          "error_px": 6.147,
+          "sight": {
+            "distance_m": 121.367,
+            "foreground_m": 0.279,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "high_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            1098.677,
+            348.242
+          ],
+          "mesh_local": [
+            34.63,
+            -33.576,
+            39.546
+          ],
+          "snap_m": 0.059,
+          "px": [
+            1098.0,
+            349.34
+          ],
+          "error_px": 1.291,
+          "sight": {
+            "distance_m": 106.943,
+            "foreground_m": 0.246,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "low_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            544.436,
+            594.661
+          ],
+          "mesh_local": [
+            -34.63,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            537.87,
+            593.77
+          ],
+          "error_px": 6.626,
+          "sight": {
+            "distance_m": 116.033,
+            "foreground_m": 0.054,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "low_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            1120.491,
+            583.35
+          ],
+          "mesh_local": [
+            34.63,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1124.83,
+            572.26
+          ],
+          "error_px": 11.913,
+          "sight": {
+            "distance_m": 100.849,
+            "foreground_m": 0.047,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "spine_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            584.025,
+            405.605
+          ],
+          "mesh_local": [
+            -29.566,
+            -33.576,
+            39.34
+          ],
+          "snap_m": 0.003,
+          "px": [
+            584.74,
+            403.58
+          ],
+          "error_px": 2.148,
+          "sight": {
+            "distance_m": 118.948,
+            "foreground_m": 0.274,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "spine_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            1050.201,
+            354.706
+          ],
+          "mesh_local": [
+            29.566,
+            -33.576,
+            39.34
+          ],
+          "snap_m": 0.003,
+          "px": [
+            1051.11,
+            355.85
+          ],
+          "error_px": 1.467,
+          "sight": {
+            "distance_m": 106.475,
+            "foreground_m": 0.245,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "toe_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            567.058,
+            590.622
+          ],
+          "mesh_local": [
+            -30.946,
+            -33.576,
+            14.569
+          ],
+          "snap_m": 0.058,
+          "px": [
+            564.05,
+            591.3
+          ],
+          "error_px": 3.086,
+          "sight": {
+            "distance_m": 114.244,
+            "foreground_m": 0.516,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "toe_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            1089.789,
+            578.503
+          ],
+          "mesh_local": [
+            30.946,
+            -33.576,
+            14.569
+          ],
+          "snap_m": 0.058,
+          "px": [
+            1087.34,
+            571.85
+          ],
+          "error_px": 7.092,
+          "sight": {
+            "distance_m": 100.543,
+            "foreground_m": 0.454,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pane_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            722.989,
+            417.724
+          ],
+          "mesh_local": [
+            -9.803,
+            -31.928,
+            35.717
+          ],
+          "snap_m": 0.022,
+          "px": [
+            729.23,
+            420.12
+          ],
+          "error_px": 6.686,
+          "sight": {
+            "distance_m": 111.815,
+            "foreground_m": 0.248,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pane_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            876.496,
+            403.182
+          ],
+          "mesh_local": [
+            9.803,
+            -31.928,
+            35.717
+          ],
+          "snap_m": 0.022,
+          "px": [
+            882.57,
+            406.02
+          ],
+          "error_px": 6.71,
+          "sight": {
+            "distance_m": 107.566,
+            "foreground_m": 1.754,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "frame_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            712.486,
+            416.109
+          ],
+          "mesh_local": [
+            -11.142,
+            -33.576,
+            35.97
+          ],
+          "snap_m": 0.002,
+          "px": [
+            715.11,
+            415.35
+          ],
+          "error_px": 2.727,
+          "sight": {
+            "distance_m": 110.819,
+            "foreground_m": 0.3,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "frame_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            889.423,
+            400.758
+          ],
+          "mesh_local": [
+            11.142,
+            -33.576,
+            35.97
+          ],
+          "snap_m": 0.002,
+          "px": [
+            891.58,
+            398.77
+          ],
+          "error_px": 2.936,
+          "sight": {
+            "distance_m": 105.931,
+            "foreground_m": 0.287,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "glass_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            727.836,
+            568.807
+          ],
+          "mesh_local": [
+            -9.803,
+            -31.905,
+            16.592
+          ],
+          "snap_m": 0.015,
+          "px": [
+            728.07,
+            570.22
+          ],
+          "error_px": 1.433,
+          "sight": {
+            "distance_m": 107.591,
+            "foreground_m": 0.239,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "glass_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            890.23,
+            562.344
+          ],
+          "mesh_local": [
+            9.803,
+            -31.905,
+            16.592
+          ],
+          "snap_m": 0.015,
+          "px": [
+            889.58,
+            563.41
+          ],
+          "error_px": 1.254,
+          "sight": {
+            "distance_m": 103.167,
+            "foreground_m": 1.704,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "front_l",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            716.525,
+            585.774
+          ],
+          "mesh_local": [
+            -11.142,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            712.88,
+            587.35
+          ],
+          "error_px": 3.976,
+          "sight": {
+            "distance_m": 106.168,
+            "foreground_m": 0.21,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "front_r",
+          "fit": true,
+          "part": "library_screen",
+          "mark": [
+            902.349,
+            581.734
+          ],
+          "mesh_local": [
+            11.142,
+            -33.576,
+            14.381
+          ],
+          "snap_m": 0.0,
+          "px": [
+            900.22,
+            580.49
+          ],
+          "error_px": 2.471,
+          "sight": {
+            "distance_m": 101.055,
+            "foreground_m": 0.2,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "plinth",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            798.126,
+            596.277
+          ],
+          "mesh_local": [
+            0.0,
+            -37.237,
+            12.602
+          ],
+          "snap_m": 0.0,
+          "px": [
+            796.26,
+            596.18
+          ],
+          "error_px": 1.868,
+          "sight": {
+            "distance_m": 99.304,
+            "foreground_m": 0.075,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "door",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            798.126,
+            618.899
+          ],
+          "mesh_local": [
+            0.0,
+            -37.237,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            796.6,
+            620.63
+          ],
+          "error_px": 2.305,
+          "sight": {
+            "distance_m": 99.049,
+            "foreground_m": 0.0,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "entry_l",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            736.724,
+            618.899
+          ],
+          "mesh_local": [
+            -7.137,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            736.4,
+            622.46
+          ],
+          "error_px": 3.581,
+          "sight": {
+            "distance_m": 101.426,
+            "foreground_m": 0.478,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "entry_r",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            860.337,
+            616.475
+          ],
+          "mesh_local": [
+            7.137,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            861.29,
+            619.38
+          ],
+          "error_px": 3.053,
+          "sight": {
+            "distance_m": 98.023,
+            "foreground_m": 0.462,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_l",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            737.532,
+            713.427
+          ],
+          "mesh_local": [
+            -7.137,
+            -36.788,
+            0.061
+          ],
+          "snap_m": 0.0,
+          "px": [
+            735.91,
+            713.69
+          ],
+          "error_px": 1.641,
+          "sight": {
+            "distance_m": 101.115,
+            "foreground_m": 0.484,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_r",
+          "fit": true,
+          "part": "library_base",
+          "mark": [
+            866.8,
+            716.659
+          ],
+          "mesh_local": [
+            7.137,
+            -36.788,
+            0.061
+          ],
+          "snap_m": 0.0,
+          "px": [
+            864.57,
+            714.4
+          ],
+          "error_px": 3.178,
+          "sight": {
+            "distance_m": 97.702,
+            "foreground_m": 0.467,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "head",
+          "fit": false,
+          "part": "library_screen",
+          "mark": [
+            801.358,
+            408.837
+          ],
+          "mesh_local": [
+            -0.707,
+            -32.995,
+            35.956
+          ],
+          "snap_m": 0.915,
+          "px": [
+            796.38,
+            409.35
+          ],
+          "error_px": 5.0,
+          "sight": {
+            "distance_m": 108.517,
+            "foreground_m": 0.758,
+            "part": "library_screen",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "shade",
+          "fit": false,
+          "part": "library_screen",
+          "mark": [
+            806.206,
+            583.35
+          ],
+          "mesh_local": [
+            0.0,
+            -33.576,
+            14.415
+          ],
+          "snap_m": 0.034,
+          "px": [
+            803.7,
+            583.73
+          ],
+          "error_px": 2.532,
+          "sight": {
+            "distance_m": 103.047,
+            "foreground_m": 0.278,
+            "part": "library_screen",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier2_l",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            690.672,
+            620.515
+          ],
+          "mesh_local": [
+            -12.689,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            690.45,
+            623.6
+          ],
+          "error_px": 3.094,
+          "sight": {
+            "distance_m": 103.254,
+            "foreground_m": 0.487,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier2_r",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            908.005,
+            616.475
+          ],
+          "mesh_local": [
+            12.689,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            912.71,
+            618.1
+          ],
+          "error_px": 4.977,
+          "sight": {
+            "distance_m": 97.235,
+            "foreground_m": 0.459,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier5_l",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            622.805,
+            620.515
+          ],
+          "mesh_local": [
+            -21.018,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            624.1,
+            625.24
+          ],
+          "error_px": 4.901,
+          "sight": {
+            "distance_m": 106.481,
+            "foreground_m": 0.502,
+            "part": "library_base",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "pier5_r",
+          "fit": false,
+          "part": "library_base",
+          "mark": [
+            986.374,
+            614.859
+          ],
+          "mesh_local": [
+            21.018,
+            -36.788,
+            9.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            993.07,
+            616.12
+          ],
+          "error_px": 6.813,
+          "sight": {
+            "distance_m": 96.64,
+            "foreground_m": 0.456,
+            "part": "library_base",
+            "blocked": false
+          }
+        }
+      ]
+    }
+  }
+}

@@ -14,6 +14,8 @@ def point(u,v,z):
 
 def cameras(s):
     import civic
+    import library_frame
+    library_frame.cameras(s)
     civic.office_cameras(s)
     civic.civic_cameras(s)
     stations=[

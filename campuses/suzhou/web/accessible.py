@@ -32,25 +32,37 @@ ROUTE = [
 ]
 
 
-def run(model, out):
+def run(model, out, library=False):
     meta, raw = pack_assets(model, contacts_only=True)
     if not meta['lifts']:
-        raise ValueError('Model does not contain the Nanyong wings')
+        raise ValueError('Model does not contain lifts')
+    route, transform = ROUTE, wing
+    target = dict(label='garden', car='west', rides=8, height=5.435)
+    if library:
+        from librarywalk import lift_route
+        from library_frame import CENTER
+        from civic import xyz
+        route = lift_route()
+        def transform(x,y):
+            return xyz(CENTER,x,y,0.)[:2]
+        target = dict(label='reading', car='library', rides=7, height=34.042)
+    target['origin'] = transform(0.,0.)
+    meta['circuit'] = target
     # Return from the garden along the same polyline. Each outbound trip
     # records the original landing, independent of where the car was parked.
     legs = []
     floor = '1'
-    for q in ROUTE:
+    for q in route:
         if isinstance(q, str):
             car, level = q.split('/')
             legs[-1] += [q, car + '/' + floor]
             floor = level
         else:
-            legs.append([wing(*q)])
+            legs.append([transform(*q)])
     tests = []
     for leg in legs:
         tests.extend(leg[:2])
-    tests.append('garden')
+    tests.append(target['label'])
     for leg in reversed(legs[:-1]):
         tests.extend(leg[::2])
     payload = terse(dict(meta=meta, tests=tests)).encode()
@@ -71,5 +83,6 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('model', type=Path)
     ap.add_argument('report', type=Path)
+    ap.add_argument('--library', action='store_true')
     args = ap.parse_args()
-    run(args.model, args.report)
+    run(args.model, args.report, args.library)

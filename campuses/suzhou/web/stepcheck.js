@@ -1,5 +1,8 @@
 // Run the shipped motion, collision and interlock logic, without a DOM or GL.
 const bank = new LiftBank(meta.lifts, surface);
+const circuit = meta.circuit;
+const referenceCar = bank.cars.find(q=>q.spec.key===circuit.car);
+if (!referenceCar) throw Error('Missing lift '+circuit.car);
 surface.stepFree = true;
 let eye = surface.snap([...tests[0], EYE+.015]);
 const info = {walk_m:0, ascent_m:0, descent_m:0, max_step_m:0, steps:0, rides:0, calls:0,
@@ -7,8 +10,9 @@ const info = {walk_m:0, ascent_m:0, descent_m:0, max_step_m:0, steps:0, rides:0,
 let section=0;
 const round = a=>Math.round(a*10000)/10000;
 const localPosition = p=>{
-  const {c,s} = bank.cars[0];
-  return [p[0]*c+p[1]*s,-p[0]*s+p[1]*c,p[2]-EYE].map(round);
+  const {c,s} = referenceCar;
+  const x=p[0]-circuit.origin[0], y=p[1]-circuit.origin[1];
+  return [x*c+y*s,-x*s+y*c,p[2]-EYE].map(round);
 };
 function check(valid, label) {
   if(!valid)throw Error(JSON.stringify({section, label, steps:info.steps,
@@ -79,15 +83,15 @@ check(eye,'entry');
 const origin=eye.slice();
 for(section=1;section<tests.length;section++){
   const q=tests[section];
-  if(q==='garden'){
-    check(info.rides===8&&info.calls>=3,'incomplete circuit');
-    check(Math.abs(eye[2]-EYE-5.435)<.003,'garden arrival');
-    info.garden=localPosition(eye);
+  if(q===circuit.label){
+    check(info.rides===circuit.rides&&info.calls>=3,'incomplete circuit');
+    check(Math.abs(eye[2]-EYE-circuit.height)<.003,q+' arrival');
+    info[q]=localPosition(eye);
     info.outbound_m=round(info.walk_m);
   }else if(typeof q==='string')takeLift(q);
   else travel(q);
 }
-check(info.rides===16&&info.calls===info.locked_doors,'incomplete round trip');
+check(info.rides===2*circuit.rides&&info.calls===info.locked_doors,'incomplete round trip');
 check(Math.abs(info.ascent_m-info.descent_m)<.001,'elevator round trip');
 check(Math.hypot(...V.sub(eye,origin))<.003,'entrance arrival');
 info.destination=localPosition(eye);

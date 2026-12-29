@@ -343,6 +343,7 @@ function bind(){
   $('cameraTab').onclick=()=>{tab='camera';fillRows();};
   $('home').onclick=()=>setCamera('All');
   $('liftStart').onclick=()=>{closePanel();setCamera('LiftLobby');canvas.focus();};
+  $('libraryLift').onclick=()=>{closePanel();setCamera('LibraryLift');canvas.focus();};
   $('stepFree').onclick=()=>{
     surface.stepFree=!surface.stepFree;
     $('stepFree').setAttribute('aria-pressed',String(surface.stepFree));
@@ -384,7 +385,7 @@ function bind(){
     if(e.code==='Escape'){closePanel();stop();return;}
     if(e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;
     if(e.code==='KeyH'){setCamera('All');return;}
-    if(mode==='walk'&&!active&&!e.repeat&&/^(KeyL|Digit[0-5]|Numpad[0-5])$/.test(e.code)){
+    if(mode==='walk'&&!active&&!e.repeat&&/^(KeyL|Digit[0-8]|Numpad[0-8])$/.test(e.code)){
       const near=lifts.nearby(camera.eye);
       if(!near)return;
       const n=e.code.slice(-1);
