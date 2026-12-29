@@ -214,7 +214,10 @@ def create(which='all'):
         nanyong.wings(s)
         ridge.build(s)
         courts.garden(s,park)
-        courts.field_canopy(s,park)
+        import portico,stand
+        portico.build(s,park)
+        stand.garden(s,park)
+        stand.display(s)
         cameras(s)
     if which in ('east_zone','district','dry','all'):
         import housing, sport, southeast

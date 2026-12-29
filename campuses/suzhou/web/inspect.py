@@ -27,9 +27,7 @@ def tests(cameras,walk=None,parts=()):
     from arcwalk import LOW,HIGH
     cases=[
         track('threshold',[(0,2.,.015),(0,-29.,0)]),
-        track('field_steps',[(-4.1,-165.,0),(-4.1,-138.,height(138))]),
-        track('field_return',[(-4.1,-138.,height(138)),(-4.1,-165.,0)]),
-        track('roof',[(trail(d),-d,height(d)+.055) for d in np.arange(137.8,5.,-.67)]),
+        track('roof',[(trail(d),-d,height(d)+.055) for d in np.arange(129.8,5.,-.67)]),
         track('classroom',[(8.44,-33.4,0),(8.44,-32.77,0),(8.44,-20.,5.25),(8.44,-15.1,5.25)]),
         track('av_studio',[(-11.42,-49.66,5.2),(-.33,-49.66,5.25),(10.55,-49.66,4.55)]),
         track('curved_stair',LOW+HIGH),
@@ -63,6 +61,9 @@ def tests(cameras,walk=None,parts=()):
     if 'WalkLink' in cameras:
         from links import cases as link_cases
         cases.extend(link_cases(track))
+    if 'FieldA13' in cameras:
+        from standwalk import cases as stand_cases
+        cases.extend(stand_cases(track))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))

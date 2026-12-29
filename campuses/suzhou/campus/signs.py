@@ -6,7 +6,7 @@ import shapely as sh
 
 
 def relief(m, mat, line, x, y, z, depth, width=1., height=1., *, source='reliefs.json',
-           horizontal=False):
+           horizontal=False,south=False):
     printed = json.loads(Path(__file__).with_name(source).read_text())
     for rings in printed[line]:
         poly = sh.orient_polygons(sh.Polygon(rings[0], rings[1:]))
@@ -22,6 +22,9 @@ def relief(m, mat, line, x, y, z, depth, width=1., height=1., *, source='reliefs
         if horizontal:
             start=m.verts((x + b*width/1000, y + h*height/1000, a)
                           for a in (z-depth,z) for b,h in pos)
+        elif south:
+            start=m.verts((x + b*width/1000, a, z + h*height/1000)
+                          for a in (y+depth,y) for b,h in pos)
         else:
             start = m.verts((a, y + b*width/1000, z + h*height/1000)
                             for a in (x-depth, x) for b, h in pos)

@@ -5,7 +5,6 @@ from nanyong import COURTS
 import mountain
 import court_plants
 from ridge import height,west as roof_edge,trail
-from facade import glazed
 
 
 def garden(s,park):
@@ -66,7 +65,7 @@ def garden(s,park):
         scale=.68 if x>10 else .65
         if y==-46:scale=.47
         park.local(east,"tree",x,y,z-.06,i*.46,k=scale,conf=i%4,mode='spec')
-    for i,d in enumerate((19,27,44,56,75,92,112,119,134)):
+    for i,d in enumerate((19,27,44,56,75,92,112,119)):
         x=2.81 if i%2 else roof_edge(d)+1.24
         if abs(x-trail(d))<1.58:x=.15
         if any(abs(x-X)<2.1 and abs(d+Y)<3.08 for X,Y,Z,K in s.meta['roof_trees']):continue
@@ -79,33 +78,3 @@ def garden(s,park):
                     (33,-83.71,.019,2.4),(-4.21,-119,height(119)+.08,pi/2),
                     (-3.42,-62,height(62)+.08,pi/2)]:
         park.local(east,'human',u,v,z,t)
-
-
-def field_canopy(s,park):
-    a=s.east('field_canopy','南雍楼 | 体育场侧门架、休息廊和红墙')
-    # Twin ends flank an open axis. The roof should read as a thin datum
-    # above the glass edge when viewed from the sports field.
-    # Extend to the first riser at -164 m. The sunken hall cut ends at
-    # -164.03 m and previously left a 30 mm drop through the podium.
-    a.slab('walk',-55.6,-171.39,56.3,-163.98,-.164,.001)
-    a.slab('graphite',-53,-164,54,-148.94,6.19,6.59)
-    a.box('steel',.5,-164.,6.55,107.18,.31,.71)
-    a.box('base', .5,-156.45,6.76,107,15.08,.248)
-    a.box('roof',.5,-156.45,6.91,106.6,14.78,.125)
-    # Cut-outs for the two ends are open under the shared portico.
-    for side in (-1,1):
-        x=side*30.8
-        a.box('step',x,-155.,-.056,34.8,20.04,.169)
-        a.box('scarlet',16.28*side,-155.89,2.45,5.91,12.6,4.9)
-        a.box('vermilion',16.28*side,-155.89,5.56,5.9,12.51,1.32)
-        for u in (22.5,27.5,32.5,37.5,42.5,47.5):
-            a.box('steel',side*u,-162.66,3.1,.189,.235,6.25)
-            a.box('charcoal',side*u,-149.89,3.1,.189,.235,6.25)
-        glazed(a,(side*23,-150),(side*50,-150),-.013,6.281,1.75,'clear','iron',cross=1)
-        glazed(a,(side*50,-150),(side*50,-162.91),-.013,6.281,1.75,'clear','iron',cross=1)
-        a.box('walk',41.6*side,-140,-.054,25.8,26.48,.16)
-        for i in range(4):
-            park.local(a,'bench',side*(25+7*i),-152,.028)
-        for i in range(3):
-            park.local(a,'tree',side*(57+i*4.5),-167+i*4.9,-.07,i,k=.88)
-    s.avoid(a,rect(0,-156,110,38))

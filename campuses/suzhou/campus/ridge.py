@@ -31,8 +31,8 @@ def height(d):
 
 
 def trail(d):
-    t=max(0,min(1,(138-d)/10))
-    return (-4.35-2*sin((d-60)*.076)+.8*sin(d*.129))*t-4.1*(1-t)
+    t=max(0,min(1,(130-d)/15))
+    return (-4.35-2*sin((d-60)*.076)+.8*sin(d*.129))*t*t*(3-2*t)
 
 
 def west(d):
@@ -73,7 +73,7 @@ def plant_walk(s,planters):
                      [(px-dx,py-dy,base-.014),(px+dx,py+dy,base-.014),
                       (px-dy*t+.24*h,py+dx*t,base+h)])
     for j in range(6900):
-        d=rng.uniform(5.2,135.5);side=rng.choice((-1,1));t=trail(d)
+        d=rng.uniform(5.2,129.84);side=rng.choice((-1,1));t=trail(d)
         x=t+side*(1.16+5.1*rng.random()**2)
         if x<west(d)+.81 or x>3.98 or (x>1.3 and 81.88<d<88.12):continue
         if any(((x-X)/1.9)**2+((d+Y)/2.49)**2<1.04 for X,Y,Z,key in planters):continue
@@ -112,21 +112,19 @@ def roof(s):
     lawn=s.east('ridge_garden','南雍楼 | 屋脊花园 · 草坡踏石')
     glazing=s.east('ridge_glass','南雍楼 | 斜玻璃及折线龙骨')
     screen=s.east('ridge_veil','南雍楼 | 采光廊垂直玻璃鳍')
-    stair=s.east('ridge_stand','运动场北看台 | 平台与大台阶')
     reveal=s.east("ridge_slot","南雍楼 | 西侧采光狭院、板边与层间玻璃")
     # The grass plate tapers out north of the last bridge. A glazed strip
     # lights the upper gallery and rises to a saw-tooth return.
-    for i in range(82):
+    for i in range(65):
         d=2*i;D=d+2;z=height(d);Z=height(D)
-        end = d>=130
-        xr=13.6 if end else 4.45
+        xr=4.45
         # The sloping garden continues alongside the full glazed roof.
-        if 4<=d<138:
+        if 4<=d<130:
             for k in range(3):
                 a=d+2*k/3;b=a+.535
                 t=trail((a+b)/2)
                 slope(lawn,'step',t-1.07,t+1.07,a,b,height(a)+.055,height(b)+.055,.083)
-        if d<138:
+        if d<130:
             A,B=west(d),west(D)
             deck.inclined("stone",[(B,-D),(xr,-D),(xr,-d),(A,-d)],
                           [Z-.13,Z-.13,z-.13,z-.13],.43)
@@ -171,34 +169,18 @@ def roof(s):
         lawn.prism('moss',ring(x,-d,1.66,2.2,24),z-.45,z+.31)
         s.meta.setdefault('roof_trees',[]).append((x,-d,z+.3,d))
     plant_walk(s,s.meta['roof_trees'])
-    # Stadium stair, each top tread at the sectional elevation. Present a
-    # genuine underside for the buried auditorium, not a full rectangular block.
-    n=30
-    z=height(138)
-    stair.stair('step',.2,-164,0,26,24.8,z,n,pi/2,'joint',.36)
-    for i in range(n):
-        for x in (-10,10):
-            stair.box("light",x,-164+i*26/n,z*(i+.45)/n,.36,.06,.044)
-    slope(stair,"slate",-12.2,12.6,138,164,z-.33,-.32,.47)
-    for x in (-12.38,12.78):
-        stair.beam('scarlet',(x,-164,.39),(x,-138,z+.39),.55,1.22)
-        stair.rail((x,-164,.056),(x,-138,z+.056),1.14,2)
+    import stand
+    stand.platform(s)
     s.meta['section']=[(d,height(d)) for d in range(165)]
     s.avoid(deck,rect(2,-81.5,33,165))
 
-    # The grass falls across the approach. Provide a level turning terrace
-    # across that crossfall, with a short return to the paving on the west.
+    # Level top landing and the gentle lateral approach to the garden.
     landing = s.east('garden_access', '南雍楼 | 东翼二层接花园的缓坡')
-    landing.slab('walk',1.34,-133.81,13.45,-131.21,5.14,5.435)
-    for x, X, z, Z in ((13.45,18.23,5.435,5.26),(-1.32,1.34,5.319,5.435)):
-        landing.inclined('step',[(x,-133.81),(X,-133.81),(X,-131.21),(x,-131.21)],
-                         [z,Z,Z,z],.265)
+    landing.slab('walk',stand.HIGH_R,-133.81,13.45,-131.21,5.14,stand.DECK)
+    landing.inclined('step',[(13.45,-133.81),(18.23,-133.81),(18.23,-131.21),(13.45,-131.21)],
+                     [stand.DECK,5.26,5.26,stand.DECK],.265)
     for d in (131.21,133.81):
-        landing.rail((13.45,-d,5.435),(18.16,-d,5.26),1.12,1.25,glass=True)
-    for x in (3.62,7.51,11.4):
-        landing.box('stone',x,-134.15,5.419,3.59,.78,.782)
-        landing.box('oak',x,-134.15,5.86,3.61,.83,.107)
-        landing.box('light',x,-133.744,5.692,3.23,.042,.054)
+        landing.rail((13.45,-d,stand.DECK),(18.16,-d,5.26),1.12,1.25,glass=True)
 
 
 def void_and_hall(s):
@@ -267,7 +249,7 @@ def void_and_hall(s):
     hall=s.east("sunken_theatre","南雍楼 | 五百席地下报告厅",level=1)
     hall.slab("teak",-12.7,-163.95,13.,-129.7,-5.94,-5.6)
     for x in (-12.78,13.05):
-        hall.box("redwood",x,-146.75,-2.5,.36,34.52,6.93)
+        hall.slab("redwood",x-.18,-164.,x+.18,-129.7,-5.965,-.248)
     hall.slab("inside",-12.94,-164.,13.05,-163.8,-5.95,-.23)
     hall.slab("cedar",-11,-162.9,11,-158.25,-5.62,-5.07)
     hall.slab("paper",-8.1,-163.7,8.1,-163.61,-4.78,-.76)

@@ -67,7 +67,7 @@ def pavers(v,f,ma,materials):
     index=[row[0] for row in materials].index('step')
     stone=shaft(v[tri(f[ma==index])].astype(np.float64))
     errors=[];count=0
-    for d in np.arange(4.,138.,2./3.):
+    for d in np.arange(4.,130.,2./3.):
         mid=d+.2675
         z=height(mid)+.055
         for dx in (-.77,0,.77):

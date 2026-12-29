@@ -42,7 +42,7 @@ def compose(font, text, spacing, em):
     return outlines
 
 
-def build(ttc, output, dining=False, housing=False, civic=False):
+def build(ttc, output, dining=False, housing=False, civic=False, field=False):
     font = ImageFont.truetype(str(ttc), 256, index=2)
     assert font.getname() == ('Noto Serif CJK SC', 'Bold')
     lines = {'type': 'Noto Serif CJK SC Bold • SIL OFL 1.1',
@@ -50,6 +50,10 @@ def build(ttc, output, dining=False, housing=False, civic=False):
              'motto': compose(font, '誠樸雄偉勵學敦行',
                               [-6450, -4820, -3190, -1560, 1560, 3190, 4820, 6450], 1390),
              'stone': compose(font, '南京大学', [-1830, -610, 610, 1830], 903)}
+    if field:
+        del lines['motto'], lines['stone']
+        for char in dict.fromkeys('团结奋斗争先进位坐言起行应势而动心系国家事肩扛国家责'):
+            lines[char]=compose(font,char,[0],995)
     if dining:
         del lines['motto'], lines['stone']
         for key,text in [('mains','自选餐'),('snacks','小吃'),('noodles','面点'),('daily','特色菜')]:
@@ -81,5 +85,6 @@ if __name__ == '__main__':
     group.add_argument('--dining', action='store_true')
     group.add_argument('--housing', action='store_true')
     group.add_argument('--civic', action='store_true')
+    group.add_argument('--field', action='store_true')
     args = ap.parse_args()
-    build(args.font, args.output, args.dining, args.housing, args.civic)
+    build(args.font, args.output, args.dining, args.housing, args.civic, args.field)
