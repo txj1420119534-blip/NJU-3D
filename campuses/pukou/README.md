@@ -232,3 +232,28 @@ P15 全校有 70 个资产组、299 个分件或原型、5,122 个网格对象�
 ```
 
 交换命令之前把上文 `studio.py build` 的输出设为 `"$run/model/Pukou.blend"`。每个导出 GLB 在写入后立即读取二进制流。验证时 `--all` 会在空场景逐件重新导入，同时检查每件带源工程的资产。FBX 只处理分面着色的建筑和装饰。旧版三件试包中，首次导入南京大学星时使用自定义分裂法线，个别角点偏差约 0.408°。改为导出面平滑标记、导入时按原三角形复算法线，三个试验模型共 58,262 个三角形，UV0 数值未变，最大角点位移约 0.004 毫米，最大法线偏差小于 0.000005°。所报误差为 Blender 回读结果，未实测 Unity 或 UE5。
+
+### 全量交换与本地校验包
+
+用 `exchange.py verify --all` 逐件重开完成后，再执行流检查、坐标转换和分区索引。下列示例约定同一次构建先得到 `$run/check.json`、`$run/NOTICE.txt`，以及各路线 JSON。完整步骤见 [Cloud 接续文件](CLOUD-HANDOFF.md)及[本轮数值与局限](notes/campus-01.md)。
+
+```bash
+.venv/bin/python -I "$p/glbcheck.py" "$run/exchange" "$run/streams.json"
+.venv/bin/python -I "$p/engines.py" "$run/exchange" "$run/engines"
+.venv/bin/python -I "$p/film/revisit.py" "$run/model" "$run/walks.json" "$run/revisit.json"
+.venv/bin/python -I "$p/tiles.py" "$run/exchange" "$run/tiles.json" --routes "$run/walks.json" "$run/shots.json" "$run/arrival.json" "$run/revisit.json"
+.venv-bpy/bin/python -I "$p/fbx.py" "$run/exchange" "$run/fbx" star south hall siyuan teaching yuhui gym atelier room109 home19
+```
+
+`tiles.py` 从整校 GLB 读取所有网格节点及其父级变换，用实际几何包围框判断所触及的 128 米格。跨过 64 格的大范围节点加入常驻清单。运行时按相机所在格取周围 3 × 3 格，逐段对查本格外扩 32 米的几何与碰撞包围盒，检查有没有漏项。索引在不同单元可引用同一网格，使用时要去重。远处可见集、切片、文件串流和显存占用有待真机检验。
+
+`delivery.py` 在原检出中读取指定提交的浦口源码和一组明确列出的产物，在新路径创建本地 ZIP。必须给出能重建这次产物的真实提交号，工具不会凭渲染结果推断源码版本。它会检查交换清单、单件、回读记录和 SHA-256 的关联，写完后再读取压缩包中的每一项，旁边生成 `.verified.json`。可单独在新机器上验证已传输的 ZIP。
+
+```bash
+test -e "$run/NOTICE.txt" || cp -n "$run/model/NOTICE.txt" "$run/NOTICE.txt"
+revision=$(git rev-parse HEAD)
+.venv/bin/python -I "$p/delivery.py" build exchange "$run" "$run/Pukou-exchange.zip" --commit "$revision"
+.venv/bin/python -I "$p/delivery.py" verify "$run/Pukou-exchange.zip"
+```
+
+这里的 `revision` 示例只适用于当前提交刚完成重建的情况。P06 对应 `864b031`，P14 变速长镜头对应 `c5f9374`，P16 交换及补拍对应 `dbd60e4`。`build movie` 读取同目录 `film/` 中完整的成片、字幕和解码抽样页。`build studio` 使用随首版产物保留的平铺目录布局，其中静态工程、带相机工程、导览、八条路线和重开记录在同一层。预设网页为 `Guide2.html`，实测记录目录为 `browser2/`，重测可另传 `--browser-run 2b` 指向 `browser2b/`。每个包直接收录已跟踪的该版校区源码与署名。合并前用所在提交的实际文件确认资料可分发。压缩和核验只在本地进行。

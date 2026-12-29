@@ -48,7 +48,7 @@ flock "$lock" "$bp" -I "$p/exchange.py" verify "$r/exchange" --all
 "$py" -I "$p/glbcheck.py" "$r/exchange" "$r/streams.json"
 "$py" -I "$p/engines.py" "$r/exchange" "$r/engines"
 "$py" -I "$p/tiles.py" "$r/exchange" "$r/tiles.json" --routes "$r/walks.json" "$r/shots.json" "$r/arrival.json" "$r/revisit.json"
-"$bp" -I "$p/fbx.py" "$r/exchange" "$r/fbx" star south hall
+"$bp" -I "$p/fbx.py" "$r/exchange" "$r/fbx" star south hall siyuan teaching yuhui gym atelier room109 home19
 bash "$p/film/compiler.sh" "$r/cpu"
 cpu="$r/cpu/pukou-film"
 "$py" -I "$p/film/export.py" "$m" "$r/revisit.json" "$r/revisit.pk4"
@@ -59,10 +59,16 @@ cpu="$r/cpu/pukou-film"
 
 ## Git、Cloud 和证据边界
 
-- 已核对推送的版本含 P06 多机位源码 `864b031`、P14 连续镜头源码 `c5f9374`、P15 艺术楼与图书馆改版 `9bf0a77`、P16 场景 `c5e4ade`。Git 含可复建模型、程序材质、实景机位估计、裁剪地理数据、授权记录和自有实渲小图。新构建默认使用最新模型，复现旧版须另开只读工作树。
-- 旧 Cloud 机器上的检出为 `/workspace/NJU-3D-pukou`。本地现有 `build/pukou/p16/Pukou.blend`、`Tour.blend`、`Guide2.html`、`Tour-check.json`、`compare/`、`coverage/`。P06 成片 `build/pukou/p06/film/Pukou-tour.mp4` 已解码并查看抽帧，68.5 秒。交接起草时 P14 长镜头和 P16 整校交换仍在计算。检查实际输出与验收日志，不把脚本、预演或未合片片段当成成品。
+- 已核对推送的版本含 P06 多机位源码 `864b031`、P14 连续镜头源码 `c5f9374`、P15 艺术楼与图书馆改版 `9bf0a77`、P16 场景 `c5e4ade`。Git 含可复建模型、程序材质、实景机位估计、裁剪地理数据、授权记录和自有实渲小图。新构建默认使用最新模型，复现旧版可用 `git archive` 将选中版本的校区源码导出到独立的新构建目录。
+- 旧 Cloud 机器上的检出为 `/workspace/NJU-3D-pukou`。本地现有 `build/pukou/p16/Pukou.blend`、`Tour.blend`、`Guide2.html`、`Tour-check.json`、`compare/`、`coverage/`。P06 成片 `build/pukou/p06/film/Pukou-tour.mp4` 已解码并查看抽帧，68.5 秒。P16 整校交换已逐件验证。P14 长镜头在首次交接时尚未完成。检查实际输出与验收日志，不把脚本、预演或未合片片段当成成品。
 - 未向 Git 上传这些大件，尚无经核验的异地备份。不要删除尚未移交或独立归档的文件。校方全景、现场照片和含照片的研究页不分发。保留 OSM、Copernicus 署名及许可。
 - P16 有 70 组资产、5,151 个网格对象、约 817 万展开三角形、78 个固定机位、8 条步行。测量座标和出处见 [survey/README.md](survey/README.md)。校方 2024 年导览图独立核对 34 点平面 RMS 约 7.23 米，不能当成竣工测绘。校方 [浦口 VR 清单](https://vr.nju.edu.cn/static/krpano/pukou.xml) 没有确证拍摄日期。保留 109 报告厅旧全景与近年候选两版，后者的实际摄制房间待查。科学会堂室内、校外远景、行人车辆为推定。
+
+## 实际验证记录
+
+- P16 对应 `dbd60e47e5a095f0ce6412d468849a622ae83988`。整校 GLB、70 个独立 GLB 和会堂 LOD1 导出后逐个读取。独立 Blender 进程逐件导入，并重开 62 个可编辑源件。总装导入的 5,151 个网格物件、8,169,890 个三角形、182 个实际使用材质与导出前一致。GLB 二进制检查的最大格网分量误差约 0.130 毫米。十个 FBX 单件另做逐角点回读，不代表真实引擎验证。
+- `build/pukou/p16/exchange/` 包含组装及分件，`engines/`、`fbx/`、`tiles.json`、`streams.json` 也在同级工作目录。分区索引读取 5,151 个 GLB 网格节点及 348 个碰撞框，测试了 32 条路径。99 个 128 米单元按包围范围引用，13 个跨大区节点暂常驻。该测试不测实时寻路或显存。
+- P06 的 `build/pukou/delivery/Pukou-P06-movie.zip` 仅在旧 Cloud 工作区。48 个成员已重新解码核对。压缩包 SHA-256 为 `b7a1dca90af5c586a29995efcf767c8539463445c199b102ee69f72f5e94e96e`。新工具 `delivery.py verify 文件.zip` 可在不展开至磁盘的情况下逐项核验。
 
 ## 下一步
 
