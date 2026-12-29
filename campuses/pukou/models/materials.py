@@ -42,6 +42,8 @@ COLORS = {
     "terrace_sand":"a29182","terrace_rose":"a69281","terrace_tan":"a18e80",
     "charcoal":"474741","oxblood":"8f2d30","felt":"823634","fawn":"c7b3a1",
     "far":"adb0a8", "far_shade":"929c9c", "grid":"a3a59d", "shade":"696e64",
+    "alabaster":"e9e7de","dryjoint":"b5afa4",
+    "flag_light":"a5a298","flag_dusk":"96948f","flag_grey":"9c9b93","flag_hint":"a3a09a",
 }
 LEAVES = (
     ("304f32","415f37","4d6c35","739447","789e4a"),
@@ -81,7 +83,7 @@ def style(label):
     if label.startswith(("flag","bluebrick")):return "paver"
     if label in {"plaza","plaza2","stair","walk","pitch","light_walk"}:
         return "paver"
-    if label in {"marble_warm","marble_cap","ash1","ash2","ash3","clad","wall","porcelain","pearl","pale","cool","sand","stone"}:
+    if label in {"alabaster","marble_warm","marble_cap","ash1","ash2","ash3","clad","wall","porcelain","pearl","pale","cool","sand","stone"}:
         return "wall"
     if label in {"wood","timber","oak","desk_edge","mahogany","birch","maple","oak_light"}:
         return "wood"

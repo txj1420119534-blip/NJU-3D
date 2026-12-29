@@ -9,7 +9,8 @@ import json
 import struct
 from PIL import Image,ImageDraw,ImageFont,ImageOps
 
-# Source ID, place, eye, target, focal length on virtual 36 mm square.
+# Legacy P16 reference rig kept for continuity. Use section.py for newer
+# views with calibrated roll. Source, place, eye, aim, lens (36 mm square).
 # References are read locally only. Do not commit the resulting mixed sheet.
 CUBES=[
  ("1-01_f","校门 · 学府路",(0,-440,-3.37),(0,-397,-3.37),18),

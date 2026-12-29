@@ -10,8 +10,9 @@ sys.path[:0]=[str(ROOT/"models"),str(ROOT/"survey")]
 from frame import ANGLE,ORIGIN,shapes
 from forecourt import FLIGHTS
 from service import EXITS
+from aster import X as SX,Y as SY,Z as SZ,TIP,COLLAR,RINGS,LAWN,DRONE
 from forms import Campus
-from axis import hall,star,gate,STAR,GATE,LOW,PARK,ENTRY
+from axis import hall,star,gate,GATE,LOW,ENTRY
 from ground import Site
 from quads import teaching,yuhui,humanities,library
 
@@ -35,14 +36,18 @@ def cameras(c):
     cam("Quad","教学楼 · 阳光内庭",(-94,-266.3,-1.74),(-143,-276,3.25),22)
     cam("Lake","明湖 · 北岸教学楼",(-87.6,-378,-3.22),(-113,-302,2.61),30)
     cam("HallPhoto","科学会堂 · 校方照片试配",(7.02,-46.6,12.61),(7.41,.1,3.73),27.5)
-    cam("StarPhoto","星 · 校方照片试配",(.35,-141.85,1.73),(.24,-71,5.92),69.7)
+    cam("StarPhoto","星 · 校方航拍近似",(DRONE[0],-DRONE[1],DRONE[2]),(2.218,-73.9,7.212),DRONE[6]*36/1280)
     cam("District","校区与周边 · 城市衔接",(-1344,-2049,1426),(-310,-24,4),29)
     cam("Xuefu","学府路 · 门前东望",(-267,-497,52),(-20,-449,1),28)
     cam("Qiaokang","侨康路 · 北界",(-549,593,149),(-364,289,5.62),32)
     cam("Yonggu","永固路 · 公寓西侧",(-958,-382,112),(-764,-65,8.12),31)
-    cam("Axis","草坪 · 南京大学星",(.2,STAR-38,PARK+1.73),(0,STAR,1.6),32)
-    cam("Orbit","星与会堂 · 鸟瞰",(-4.5,STAR-41,8.87),(0,STAR+8,4),31)
-    cam("Star","南京大学星 · 3901",(-10.9,STAR-21,PARK+1.66),(0,STAR,3.81),29)
+    cam("Axis","草坪 · 南京大学星",(LAWN[0],-LAWN[1],LAWN[2]),(SX,SY,SZ+COLLAR),49.)
+    cam("Orbit","星与会堂 · 鸟瞰",(-10.5,SY-41,14.87),(SX,SY+8,4),31)
+    cam("Star","南京大学星 · 3901",(-9.25,SY-22,SZ+1.66),(SX,SY,SZ+6.97),29)
+    cam("StarBack","星 · 会堂回望",(SX+2.3,SY+29.7,SZ+1.73),(SX,SY,SZ+COLLAR),34.)
+    cam("StarRib","星 · 拱下看会堂",(SX+.23,SY+3.02,SZ+2.16),(.6,0,3.94),18)
+    cam("StarRelief","星 · 暂拟浅浮雕",(SX-1.14,SY-5.942,SZ+1.87),(SX,SY,SZ+3.687),17)
+    cam("StarSide","星 · 东侧道",(SX+19.46,SY-5.17,SZ+1.69),(SX,SY,SZ+6.824),22)
     cam("Hall","科学会堂 · 双阶",(3.4,-42,5.34),(6,-.65,5.1),26)
     cam("HallEye","科学会堂 · 仰望",(4.75,-29.6,LOW+1.72),(6.91,.5,5.49),18)
     cam("HallThreshold","会堂 · 平台登阶",(-1.27,-13.36,.221),(.18,-.14,4.15),22)
@@ -95,7 +100,10 @@ def cameras(c):
     cam("LibraryDoors","思源图书馆 · 门厅边",(-174.8,4.8,1.09),(-182.6,22.65,4.26),19)
     cam("LibraryOrtho","思源图书馆 · 南立面",(-183,-58,9.13),(-183,-3,9.13),ortho=136.)
     cam("GateOrtho","南一门 · 双塔立面",(0,-417,1.17),(0,-394,1.17),ortho=34.)
-    cam("StarOrtho","南京大学星 · 东立面",(17,-71,3.8),(0,-71,3.8),ortho=27.5)
+    mid=SZ+TIP/2
+    cam("StarOrtho","南京大学星 · 东立面",(SX+26,SY,mid),(SX,SY,mid),ortho=30.5)
+    cam("StarFrontOrtho","南京大学星 · 南立面",(SX,SY-26,mid),(SX,SY,mid),ortho=30.5)
+    cam("StarBackOrtho","南京大学星 · 北立面",(SX,SY+26,mid),(SX,SY,mid),ortho=30.5)
     cam("YuhuiOrtho","玉辉楼 · 西立面",(-15,-246,9.36),(31,-246,9.36),ortho=145.)
     cam("TeachingOrtho","教学楼 · 东立面",(0,-241.5,8.66),(-76,-241.5,8.66),ortho=147.)
     cam("GymOrtho","左涤江体育馆 · 南立面",(-394,142,8.87),(-394,235,8.87),ortho=61.)
@@ -161,6 +169,7 @@ def main(out,layout,step,lecture,gate_era="review"):
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     metadata={"gate_era":gate_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
+              "star":(SX,SY,SZ,RINGS) if layout!="art" else None,
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if layout!="art" else [],
               "crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,

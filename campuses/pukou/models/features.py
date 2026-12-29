@@ -180,18 +180,32 @@ def context(c,s):
     key=c.group("city","校外背景 · 可隐藏","context","OSM roads, parcels & outlines · inferred infill",(-310,0),"context")
     build(c,s,key,block)
     p=c.part(key,"antenna")
-    # Lattice radio mast west of the hall, retained as an estimate from the school photograph.
-    for j in range(3):
-        a=tau*j/3;x=-38+cos(a)*.61;y=33+sin(a)*.61
-        p.cyl(x,y,s.z(x,y),.115,34,"iron",6)
-    for i in range(18):
-        z=i*1.91-2.8
-        p.cyl(-38,33,z,.86,.084,"slate",6)
-        if i>12:
-            p.box(-37.11,33,z+.89,.29,.68,1.51,"iron")
-            p.box(-38.89,33,z+.81,.23,.59,1.32,"rail")
-    p.cyl(-38,33,30.44,.068,4.51,"iron",6)
-    s.free(-38,33,4,4)
+    # The mast is a distant skyline control, not a surveyed site asset.
+    from aster import MAST
+    x,y,top=MAST
+    z=s.z(x,y)
+    s.free(x,y,3.78,3.78)
+    p.box(x,y,z-.037,3.41,3.41,.548,"granite")
+    feet=[]
+    for i in range(22):
+        t=i/21
+        r=1.43-.94*t
+        ring=[(x+cos(tau*j/3)*r,y+sin(tau*j/3)*r,z+.21+t*(top-z-5.37)) for j in range(3)]
+        for j,point in enumerate(ring):
+            p.tube(point,ring[j-1],.047,"rail",5)
+            if i:
+                p.tube(point,feet[j],.11-.042*t,"iron",6)
+                p.tube(point,feet[j-1],.046,"rail",5)
+                p.tube(feet[j],ring[j-1],.041,"slate",5)
+        feet=ring
+        if i in (15,18,20):
+            p.cyl(x,y,ring[0][2],1.35,.114,"slate",12)
+            for j in range(3):
+                with p.at(x,y,ring[0][2],tau*(j/3+i*.091)):
+                    p.box(1.33,0,.937,.27,.43,1.684,"cool")
+                    p.tube((.26,0,.89),(1.18,0,.89),.081,"rail",5)
+    p.cyl(x,y,top-6.5,.091,6.5,"iron",8)
+    c.obstacle(key,x,y,3.46,3.46,z,top-z)
 
 
 def block(c,p,x,y,z,w,d,n,rng):
@@ -249,5 +263,6 @@ def gardens(c,s):
                           (-392,-239),(-379,-241),(-334,-227)],2.47,"walk",False)
     s.road("名人园东",[(-260,-159),(-236,-194),(-277,-227),(-259,-253),(-262,-298)],2.31,"walk",False)
     s.road("共青亭山路",[(-90,21),(-84,41),(-75,45)],2.27,"walk",False)
-    s.road("东北门",[(-125,53),(-109,70),(-104,121),(43,94),(52,92.4),
+    # Bend around the estimated mast base, retaining the same gate endpoints.
+    s.road("东北门",[(-125,53),(-109,70),(-104,121),(-41,113),(-27,110.6),(43,94),(52,92.4),
                   (55,90.8),(55,85),(56,79)],3.32,"walk",False)

@@ -304,6 +304,8 @@ FACADES={
     "GateOrtho":("south",("island","verge","stela","stone_letters",
                           "inscription_relief","gate_lanes","geometry","guardhouses")),
     "StarOrtho":("star",("apron",)),
+    "StarFrontOrtho":("star",("apron",)),
+    "StarBackOrtho":("star",("apron",)),
     "HallOrtho":("hall",()),"LibraryOrtho":("siyuan",()),"YuhuiOrtho":("yuhui",()),
     "HallEastOrtho":("hall",()),"HallBackOrtho":("hall",()),
     "TeachingOrtho":("teaching",()),"GymOrtho":("gym",("island",)),

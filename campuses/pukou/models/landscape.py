@@ -6,7 +6,7 @@ from shapely import STRtree, prepare
 from shapely.geometry import Point,LineString,box
 from shapely.affinity import rotate
 
-from axis import LOW,PARK
+from arbor import canopy,topiary
 
 
 def distant(p,r,shade,tall):
@@ -252,17 +252,21 @@ class Nursery:
                     if hypot(u-x,v-y)<(radius+r)*.5:return False
         return True
 
-    def tree(self,x,y,scale=1,palette=None,close=False,tall=False,anchor=False,radius=5.5,off=False):
+    def tree(self,x,y,scale=1,palette=None,close=False,tall=False,anchor=False,radius=5.5,off=False,
+             rounded=False):
         if not anchor and not self.permitted(x,y,radius):return
         r=self.r
         palette=palette if palette is not None else r.choices((0,1,2,3,4,5,6),(32,28,21,4,12,2,1))[0]
         token=f"{'platanus' if close else 'tree'}_{palette}_{int(tall)}_{r.randrange(2 if palette<3 else 1)}"
-        p=self.asset(self.back if off else self.grove,token,broadleaf,palette,tall,close)
+        if rounded:
+            p=self.asset(self.grove,f"round_{palette}_0_0",canopy,palette)
+        else:
+            p=self.asset(self.back if off else self.grove,token,broadleaf,palette,tall,close)
         self.use(p,x,y,self.s.z(x,y)-.06,scale)
         if not off:self.cells[(floor(x/6),floor(y/6))].append((x,y,radius))
         return p
 
-    def shrub(self,x,y,scale=.86,z=None,*,plant=True):
+    def shrub(self,x,y,scale=.86,z=None,*,plant=True,rounded=False):
         shade=self.r.choice(["hedge","hedge","hedge2"])
         variant=shade+str(self.r.randrange(2))
         # Reserve the yaw when omitting or substituting a local planting.
@@ -270,20 +274,27 @@ class Nursery:
         if not plant:
             self.r.random()
             return
-        p=self.asset(self.garden,variant,hedge,shade)
+        if rounded:
+            colour=2 if shade=="hedge" else 0
+            p=self.asset(self.garden,f"ball_{colour}",topiary,colour)
+        else:
+            p=self.asset(self.garden,variant,hedge,shade)
         self.use(p,x,y,self.s.z(x,y) if z is None else z,scale)
 
     def avenue(self):
         # Reference shows an uninterrupted sight line, with two rows of trees
         # behind the narrower star plinth and palms immediately by the hall.
         for i in (-1,1):
-            for j,y in enumerate((-57.8,-45.1)):
-                self.tree(i*(6.31+.35*j),y,.91+.13*j,j,True,anchor=True)
-            for y in (-60.5,-53,-50,-39):self.shrub(i*self.r.uniform(5.1,7.5),y,self.r.uniform(.59,1.02))
-            for y in (-89,-86.85,-84.7,-82.52,-80.4):self.shrub(i*7.7,y,.71)
+            row=((-4.67,-57.23),(-4.45,-45.10)) if i<0 else ((8.56,-58.98),(9.30,-45.8))
+            for j,(x,y) in enumerate(row):
+                self.tree(x,y,.966+.098*j,1-j,True,anchor=True,rounded=True)
+            for y in (-61.8,-53,-50,-40.8):
+                self.shrub(2.2+i*self.r.uniform(5.1,7.5),y,self.r.uniform(.74,1.089),rounded=True)
+            for y in (-93.91,-91.68,-89.46,-87.22,-85.0):
+                self.shrub(2.5+i*6.32,y,.736,rounded=True)
             for y in (-82.8,-75.8,-68.8,-61.8,-54.8,-47.8,-40.8):
                 if abs(y+53)<4.21 and i<0:continue
-                self.tree(i*22.52,y,self.r.uniform(.93,1.23),2 if i<0 else 0,True,i<0,True)
+                self.tree(-22.52 if i<0 else 24.65,y,self.r.uniform(.93,1.23),2 if i<0 else 0,True,i<0,True)
             for y in (-25,-16,-9):
                 self.tree(i*(36 if i>0 else 25),y,self.r.uniform(.98,1.35),1,True,False,True)
             for j in range(21):

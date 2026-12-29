@@ -2,7 +2,8 @@
 from math import sin,cos,pi,tau,radians
 from details import handrail,canopy,sign,gridded,glass_wall
 
-STAR=-71.
+from aster import Y as STAR, Z as STAR_Z
+from monument import star
 from stations import GATE, ENTRY
 from forecourt import GROUND
 LOW=GROUND
@@ -11,7 +12,10 @@ PARK=-3.18
 
 def axis_level(y):
     if y>=-35:return LOW
-    if y>-58:return LOW+(y+35)*(PARK-LOW)/-23
+    base=STAR_Z-.084
+    if y>-62:return LOW+(y+35)*(base-LOW)/-27
+    if y>=-100:return base
+    if y>-115:return base+(y+100)*(PARK-base)/-15
     if y>=-150:return PARK
     if y>-182:return PARK+(y+150)*(-3.55-PARK)/-32
     if y>=-279:return -3.55
@@ -221,75 +225,6 @@ def hall(c):
     for width,mid in ((6.9,-5.09),(7.23,2.99),(7.23,12.01),(6.9,20.15)):
         c.obstacle(key,mid,37.34,width,30.21,-2.4,4)
 
-
-
-def star(c):
-    """Four curved fins meet the stacked 3901 pier. Every rib has thickness."""
-    key=c.group("star","南京大学星 · 3901","prop","NJU 421451 · VR 1-03, 1-08",xy=(0,STAR))
-    p=c.part(key,"marble")
-    with p.at(0,STAR,PARK+.04):
-        for z,r,h,m in [(0,7.3,.12,"stone"),(.12,6.42,.16,"pale"),(.28,5.96,.13,"ivory"),
-                        (.41,2.6,.2,"pearl"),(.61,1.77,.25,"ivory"),(.86,1.12,.14,"pale")]:
-            p.cyl(0,0,z,r,h,m,64)
-        # Four inclined stone planes. Side profile is elliptical, not a flat icon.
-        for n in range(4):
-            with p.at(yaw=pi/4+n*pi/2):
-                points=[];faces=[]
-                for k in range(25):
-                    a=k*pi/48
-                    u,v=5.57*cos(a)+.01,4.63*cos(a)+.01
-                    z=.405+6.28*sin(a)
-                    h=.405+5.21*sin(a)
-                    thick=.94-.248*sin(a)
-                    points.extend([(u,-thick,z),(u,thick,z),(v,thick,h),(v,-thick,h)])
-                    if k:
-                        off=(k-1)*4
-                        for j in range(4):
-                            m=(j+1)%4
-                            faces.append((off+j,off+m,off+m+4,off+j+4))
-                faces.extend([(3,2,1,0),(96,97,98,99)])
-                p.add(points,faces,"ivory")
-                for j in (6,11,16,20):
-                    a=j*pi/48;xx=5.57*cos(a)+.013;zz=.405+6.28*sin(a);t=.94-.248*sin(a)
-                    p.tube((xx,-t,zz),(xx,t,zz),.009,"stone",5)
-        p.box(0,0,3.6,1.13,1.13,5.2,"pearl")
-        for j in range(7):
-            p.box(0,0,1.44+.77*j,1.24,1.24,.755,"ivory",pi/4)
-        p.box(0,0,6.52,2.86,2.86,1.39,"ivory",pi/4)
-        for j in range(7):
-            r=1.4-.105*j
-            p.box(0,0,7.48+j*.58,r,r,.534,"pearl",pi/4)
-        p.frustum(0,0,11.22,.29,.25,1.5,"metal",12)
-        # An elongated four-point cross with bevelled ridges on the crown.
-        for yaw in (0,pi/2):
-            with p.at(yaw=yaw):
-                tips=[(0,0,13.86),(-.135,0,12.42),(-.61,0,12.28),(-.135,0,12.15),
-                      (0,0,11.48),(.135,0,12.15),(.61,0,12.28),(.135,0,12.42)]
-                faces=[]
-                for i in range(8):
-                    faces.extend([(8,i,(i+1)%8),(9,(i+1)%8,i)])
-                p.add(tips+[(0,-.145,12.28),(0,.145,12.28)],faces,"chrome")
-        sign(p,"3901",0,-.882,3.1,.85,"cool",spacing=1.04,vertical=True,thick=.12)
-        sign(p,"3901",0,.882,3.1,.85,"cool",yaw=pi,spacing=1.04,vertical=True,thick=.12)
-        # Small flat insets provide grazing light to the relief numerals.
-        for side in (-1,1):
-            for j in range(5):
-                p.box(0,.806*side,1.61+.778*j,1.23,.14,.733,"porcelain")
-    joint=c.part(key,"apron",1)
-    for i in range(-7,8):
-        joint.top(i*.811,-87.09,PARK+.084,.021,15.59,"seam")
-    for j in range(19):
-        joint.top(0,-94.7+j*.814,PARK+.085,12.53,.016,"slate")
-    for side in (-1,1):
-        joint.box(side*6.39,-87.1,PARK+.06,.23,15.99,.115,"stone")
-        for j in range(5):
-            y=-94.4+j*3.24
-            joint.box(6.39*side,y,PARK+.13,.27,.59,.025,"rail")
-            for k in range(7):joint.top(6.39*side,y-.224+k*.071,PARK+.149,.207,.024,"dark")
-    c.obstacle(key,0,STAR,2.2,2.2,PARK,14)
-    for i in range(4):
-        a=pi/4+i*pi/2
-        c.obstacle(key,4.9*cos(a),STAR+4.9*sin(a),1.5,2.18,PARK,4,a)
 
 
 def gate(c):

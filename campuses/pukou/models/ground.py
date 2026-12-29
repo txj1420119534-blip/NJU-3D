@@ -7,6 +7,7 @@ from shapely.geometry import Point, Polygon, LineString, box
 from shapely.ops import unary_union
 from frame import HERE,load
 from axis import GATE,STAR,LOW,PARK,ENTRY,axis_level
+from aster import X as CENTRE
 
 # Limit on-road gradients at each plate. Model z, not absolute elevation.
 PADS=[
@@ -199,8 +200,36 @@ class Site:
         self.strip(self.paths,(x-w/2,y),(x+w/2,y),d,mat,offset,2.85)
         self.free(x,y,w,d)
 
+    def islands(self):
+        """Two grass panels, crosswalks and the paved podium from 1-08_d."""
+        east=[(11.46,-149),(13.37,-140),(13.09,-125),(12.18,-96),
+              (11.70,-84),(11.65,-62),(12.43,-38)]
+        west=[(-4.13,-149),(-3.27,-140),(-4.05,-125),(-6.1,-96),
+              (-6.19,-84),(-6.22,-62),(-6.13,-38)]
+        self.hard(1.45,-148.21,38.4,16.50,"concrete",.076)
+        self.hard(4.41,-123.25,20.6,4.12,"concrete",.106)
+        self.road("中央大道西侧道",[(-14.1,-162),(-10.22,-140),(-10.52,-125),
+                  (-12.10,-96),(-12.12,-38)],10.1,"concrete",offset=.071)
+        self.road("中央大道东侧道",[(15.01,-162),(17.13,-140),(17.11,-125),
+                  (16.97,-96),(16.13,-84),(16.04,-62),(16.7,-38)],6.72,"concrete",offset=.072)
+        for side,line in ((1,east),(-1,west)):
+            self.road("花带东步道" if side>0 else "花带西步道",line,1.86,"walk",False,offset=.083)
+            for (x,y),(u,v) in zip(line,line[1:]):
+                self.strip(self.grades,(x-.884*side,y),(u-.884*side,v),.127,"stone",.106,1.27)
+                self.strip(self.grades,(x+.83*side,y),(u+.83*side,v),.112,"slate",.102,1.27)
+        # Parked bays are temporary. Only the white edge and dividers are
+        # modelled. The markings are projected onto the actual draped road.
+        self.strip(self.grades,(-7.842,-139.67),(-8.48,-125.36),.095,"paint")
+        for j in range(6):
+            y=-139.67+j*2.862
+            x=-7.842-.1276*j
+            self.strip(self.grades,(x,y),(x+2.25,y+.098),.087,"paint")
+        self.hard(CENTRE,STAR-.73,19.61,17.38,"plaza",.075)
+        self.hard(CENTRE,-89.27,10.39,12.08,"plaza2",.079)
+
     def paths_main(self):
-        # Spine derived from w89782137 and guide: the glass entry and the star are aligned.
+        # Main street from w89782137 and guide. The monument is slightly
+        # east of the glass entrance on the north end of the axis.
         self.road("中央大道",[(-.71,-431),(-.71,-156)],23.93,"concrete",offset=.058)
         from regional import frontage
         self.road("学府路",frontage(),22,"asphalt",offset=.077)
@@ -221,16 +250,13 @@ class Site:
             y=-243.14+j*4.63
             self.strip(self.grades,(.34,y),(28.72,y),.031,"smoke",.129)
         for s in (-1,1):
-            self.road("中央大道侧道",[(s*15.2,-162),(s*15.2,-30)],9.4,"concrete",offset=.072)
             self.road("南段步道",[(s*14.9,-379),(s*14.9,-289)],3.1,"walk",False,offset=.075)
-            self.road("中央花带边",[(s*10.3,-147),(s*10.3,-32)],1.14,"walk",False,offset=.081)
             for y in range(-375,-310,3):
                 self.strip(self.grades,(s*8.1,y),(s*12.08,y),.067,"paint",.122)
             self.strip(self.grades,(s*8.1,-375),(s*8.1,-311),.093,"paint",.117)
         for s in (-1,1):
             self.strip(self.grades,(s*6.64,-265),(-s*6.64,-250),.16,"yellow",.112)
-        self.hard(0,STAR,19.5,16.44,"plaza",.084)
-        self.hard(0,-87,12.6,16.31,"plaza2",.076)
+        self.islands()
         self.hard(2,-21,51.6,22,"plaza",.098)
         self.hard(0,-3.8,55,12.2,"plaza2",.102)
         self.hard(8.3,89.03,51.87,12.42,"concrete",.097)
@@ -243,7 +269,7 @@ class Site:
                   3.48,"walk",False,offset=.107)
         self.free(8.1,43.2,75.96,102.4)
         self.road("文科北支",[(-161,-53),(-87,-53),(-15.1,-53)],6.2,"service",offset=.085)
-        self.road("会堂前横道",[(-15.4,-32),(14,-32),(38,-32),(57,7),(60,85)],6.22,"walk",offset=.093)
+        self.road("会堂前横道",[(-15.4,-35.52),(14,-35.52),(38,-35.52),(57,7),(60,85)],6.8,"walk",offset=.093)
         self.road("文科东侧",[(-26,-155),(-26,-53)],4.5,"walk",offset=.096)
         self.road("文科西侧",[(-128,-158),(-128,-62),(-155,-62)],6,"service",offset=.067)
         self.hard(-73,-124,65,12,"plaza",.1)

@@ -9,6 +9,7 @@ from scipy.ndimage import gaussian_filter1d
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from route import audit
+import aster
 
 
 def normalize(q):
@@ -53,10 +54,11 @@ def author(walking,fps=24):
         u=np.clip((t-a)/(b-a),0.,1.)
         return u*u*(3-2*u)
     x,y=eye[:,:2].T
-    blend=window(-132,-99,y)*window(-51,-71,y)
-    aim=np.degrees(np.arctan2(-x,np.maximum(4.,-71.-y)))
+    blend=window(-132,-99,y)*window(aster.Y+19,aster.Y+3,y)
+    aim=np.degrees(np.arctan2(aster.X-x,np.maximum(1.,aster.Y-y)))
     yaw=(1-blend)*yaw+blend*aim
-    pitch=(1-blend)*pitch+blend*np.degrees(np.arctan2(2.78,np.hypot(x,-71.-y)))
+    pitch=(1-blend)*pitch+blend*np.degrees(np.arctan2(
+        aster.Z+5.84-eye[:,2],np.hypot(x-aster.X,aster.Y-y)))
     def smooth(degrees):
         return np.radians(gaussian_filter1d(CubicSpline(s,degrees)(u),.43*fps,mode="nearest"))
     a,b=smooth(yaw),smooth(pitch)

@@ -239,7 +239,8 @@ struct Source {
         bool jointed=foyer||
                      (p.x> -88.92f&&p.x< -25.1f&&fabsf(p.y+272)<22.f);
         bool art=p.x> -298.f&&p.x< -232.f&&fabsf(p.y+355.f)<21.f;
-        jointed=jointed||art;
+        bool sculpture=p.x> -7.31f&&p.x<12.31f&&p.y> -95.43f&&p.y< -65.94f;
+        jointed=jointed||art||sculpture;
         if(m==PAVERS&&pix<.27f&&n.z>.66f){
             float wear=noise(u*.903f,v*.883f)-.5f;
             float grain=noise(u*26.96f,v*34.07f)-.5f;

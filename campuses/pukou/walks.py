@@ -11,6 +11,16 @@ from scipy.ndimage import gaussian_filter1d
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from route import terrain_height, threshold, audit
 from service import landing
+import aster
+
+
+def star_path():
+    """Enter from the paved south walk. Round the shaft under all four ribs."""
+    x,y=aster.X,aster.Y
+    pts=[(x,y-r) for r in (21.18,14.18,10.,7.8,6.4,5.32,4.46,3.8)]
+    pts.extend([(x+.147,y-3.35),(x+.45,y-3.053)])
+    pts.extend((x+2.906*np.sin(a),y-2.906*np.cos(a)) for a in np.linspace(.302,6.316,35))
+    return pts
 
 # Plan controls are in working metres. Each route has a well-defined finish.
 # Do not join distinct walks across buildings in a single cubic spline.
@@ -20,9 +30,9 @@ WALKS=[
    (-4.04,-411.2),(-2.21,-402.2),(-1.94,-393),(-1.86,-373),
    (-1.46,-338),(-1.12,-299),(-1.49,-256),(-1.27,-213),(-.63,-197),
    (1.54,-184),(6.01,-172.21),(9.69,-163.16),(10.33,-154.32),
-   (10.32,-143),(10.31,-117),(10.39,-93),(10.33,-81),
-   (9.67,-77),(8.08,-73.4),(7.99,-70.11),(8.82,-66.4),
-   (10.31,-63.3),(10.37,-57.5),(10.36,-47.5),(10.29,-38),
+   (11.46,-149),(13.28,-140),(13.09,-125),(12.18,-96),(11.70,-84),
+   (11.62,-78),(11.56,-73.4),(11.54,-70.11),(11.59,-66.4),
+   (11.65,-62),(11.79,-57.5),(12.08,-47.5),(12.04,-38.38),
    (9.98,-34.15),(8.1,-31.41),(4.11,-28.1),(1.95,-25.13),
    (.45,-20.4),(.21,-11.07),(.2,-1.77),
    (-.31,6.32),(-1.86,10.6),(-2.29,14.31),(-2.15,16.85),
@@ -65,6 +75,7 @@ WALKS=[
  ("HallLoading","会堂北侧登阶 · 推定",1.218,[
    (37.83,93.601),(32.14,93.41),(29.83,93.112),(27.642,92.244),
    (27.03,90.883),(27.01,88.337),(27.01,85.751),(27.01,84.014)]),
+ ("StarWalk","南京大学星 · 登阶绕行四拱",1.04,star_path()),
 ]
 
 
@@ -80,13 +91,16 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key=="StarWalk":
+        top=aster.ground(x,y)
+        return base+.011 if top is None else top
     if key in ("HallLoop","HallLoading"):
         z=landing(x,y)
         return base+.03 if z is None else z
     if key=="AvenueWalk":
         if -17.1<=y<0:return threshold(y)
         if y>=0:return -.12*float(np.clip((y-22.88)/1.57,0,18))
-        if -79.22<y<-62.78:return max(base,-3.063)
+        if -148<y< -38:return base+.01
     if key=="StageWalk":
         return -.12*float(np.clip((y-22.88)/1.57,0,18))+1.22*ramp(y,57.19,59.59)
     if key=="CourtWalk":
@@ -136,12 +150,18 @@ def compose(scene,root,fps=8):
                 # Follow the narrow paved eastern edge rather than traversing
                 # the central lawn. Glance toward the sculpture as we pass.
                 turn=blend(y,-139,-95)*blend(y,-65,-74)*.95
-                u+=turn*(x-max(3.74,min(10.,x))-u)
-                v+=turn*(max(y+2.,min(-71,y+26.))-v)
+                u+=turn*(aster.X-u)
+                v+=turn*(max(y+1.8,min(aster.Y,y+26.))-v)
                 h+=turn*(.88+blend(y,-91,-83)*1.27)
                 h+=.33*blend(y,-131,-122)*blend(y,-82,-91)
                 h+=.23*blend(y,-60,-53)*blend(y,5,-1)
                 h+=.24*blend(y,19,23)
+            if key=="StarWalk":
+                approach=blend(s[j],0,16.31)
+                circle=blend(s[j],13.0,19.)
+                u=aster.X+(u-aster.X)*circle
+                v=aster.Y+(v-aster.Y)*circle
+                h=aster.Z+6.87-3.65*approach-.83*circle
             if key=="StageWalk":
                 h+=.12*blend(y,45,52)-.764*blend(y,56,58)
                 # On the turn keep looking across the seating rather
@@ -172,14 +192,14 @@ def compose(scene,root,fps=8):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key=="StageWalk":
+        if key in ("StageWalk","StarWalk"):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.
             axis=motion[:,3:5]-motion[:,:2]
             distance=np.linalg.norm(axis,axis=1)
             yaw=np.unwrap(np.arctan2(axis[:,0],axis[:,1]))
-            yaw=gaussian_filter1d(yaw,1.025*fps,mode="nearest")
+            yaw=gaussian_filter1d(yaw,(1.025 if key=="StageWalk" else .72)*fps,mode="nearest")
             motion[:,3:5]=motion[:,:2]+distance[:,None]*np.c_[np.sin(yaw),np.cos(yaw)]
         records[first:]=np.round(motion,5).tolist()
     return dict(fps=fps,frames=records,shots=cuts)

@@ -339,7 +339,17 @@ function grounds(scene,buffer,offset){
   if(Math.abs(y+255)<12&&x>30&&x<34)h=-3.45+.65*smooth(x,30,31.6);
   if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
   if(Math.abs(x+394)<5.93&&y>205.94&&y<214)h=-.746+.122*smooth(y,205.94,206.91)+.45*smooth(y,206.91,208.26);
-  if(Math.hypot(x,y+71)<6.6)h=-2.73;
+  if(scene.metadata.star){
+   const [u,v,z,rings]=scene.metadata.star,r=Math.hypot(x-u,y-v);
+   if(r<rings[0][0]+.10){
+    h=z;
+    let last=0;
+    for(const [radius,level] of rings){
+     h+=(level-last)*smooth(r,radius+.058,radius-.058);
+     last=level;
+    }
+   }
+  }
   return h;
  }
  function valid(x,y){
