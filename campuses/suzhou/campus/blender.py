@@ -6,6 +6,7 @@ from mathutils import Vector, Matrix
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from geometry import read_model, SCALE, SURVEY, wing, AXIS
+from catalog import DEFAULT, bundles, local_pose, local_point, save, viewset
 
 
 def srgb(s):
@@ -163,7 +164,22 @@ def setup(scene):
     scene.collection.objects.link(sun)
 
 
-def hall_light(scene):
+def studio(scene):
+    """Keep daylight for the geometry and a neutral backdrop below the horizon."""
+    ns=scene.world.node_tree.nodes
+    links=scene.world.node_tree.links
+    primary=ns['Background']
+    neutral=ns.new('ShaderNodeBackground');neutral.location=(160,-240)
+    neutral.inputs['Color'].default_value=(.788,.813,.855,1.)
+    neutral.inputs['Strength'].default_value=.65
+    path=ns.new('ShaderNodeLightPath');path.location=(116,260)
+    mix=ns.new('ShaderNodeMixShader');mix.location=(440,24)
+    links.new(path.outputs['Is Camera Ray'],mix.inputs[0])
+    links.new(primary.outputs[0],mix.inputs[1]);links.new(neutral.outputs[0],mix.inputs[2])
+    links.new(mix.outputs[0],ns.get('World Output').inputs[0])
+
+
+def hall_light(scene,anchor=DEFAULT):
     from ridge import height
     rig=bpy.data.collections.new("91_interior")
     scene.collection.children.link(rig)
@@ -172,8 +188,8 @@ def hall_light(scene):
         light.shape="RECTANGLE";light.size=w;light.size_y=d
         light.energy=energy;light.color=(1.,.876,.737)
         obj=bpy.data.objects.new(name,light)
-        obj.location=(*wing(x,y),z)
-        obj.rotation_euler.z=AXIS
+        obj.location=local_point((*wing(x,y),z),anchor)
+        obj.rotation_euler.z=AXIS-anchor[3]
         rig.objects.link(obj)
     area("入口",0,-5.21,4.45,10,8,1250.)
     for i,d in enumerate(range(15,124,12)):
@@ -222,29 +238,46 @@ def sequence(scene,rig,route):
     scene.camera=o
 
 
-def main(args):
+def compile_file(data,streams,file,args,asset=None):
     started=time.monotonic()
-    data,streams=read_model(args.model)
-    if args.file.exists():raise FileExistsError(args.file)
-    args.file.parent.mkdir(parents=True,exist_ok=True)
+    if file.exists():raise FileExistsError(file)
+    file.parent.mkdir(parents=True,exist_ok=True)
+    anchor=asset['anchor'] if asset else DEFAULT
+    keys={q['key'] for q in asset['pieces']} if asset else None
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc=bpy.context.scene;sc.name="Suzhou 01"
     setup(sc)
-    mats=[shade(row) for row in data["materials"]]
+    if asset:studio(sc)
+    used=None
+    if asset:
+        used={int(i) for p in data["parts"] if p['key'] in keys for i in np.unique(streams(p)[2])}
+    mats=[shade(row) if used is None or i in used else None for i,row in enumerate(data['materials'])]
     groups={}
     parents={}
     for p in data["parts"]:
         key,group=p["key"],p["group"]
         if args.groups and group not in args.groups:continue
+        if keys is not None and key not in keys:continue
+        if asset:group=asset['id']
         if group not in groups:
             c=bpy.data.collections.new(group)
             sc.collection.children.link(c);groups[group]=c
-            parent=bpy.data.objects.new('suzhou_'+group,None)
+            parent=bpy.data.objects.new('root_'+group if asset else 'suzhou_'+group,None)
             parent.empty_display_type='PLAIN_AXES'
+            if asset:
+                parent['asset_id']=asset['id']
+                parent['campus_xyza']=list(anchor)
+                parent['front_axis']=asset['forward']
+                parent['label']=asset['title']
+                # Forward axis marker as a true child. No rendering geometry.
+                front=bpy.data.objects.new('Forward',None)
+                front.parent=parent;front.location=asset['forward']
+                c.objects.link(front)
             c.objects.link(parent);parents[group]=parent
         v,f,ma,ins=streams(p)
         mesh=to_mesh(p,v,f,ma,mats)
-        for j,(x,y,z,a,t) in enumerate(ins):
+        for j,pose in enumerate(ins):
+            x,y,z,a,t=local_pose(pose,anchor)
             name=p['asset_id']+(f"_{j+1:04}" if len(ins)>1 else "")
             obj=bpy.data.objects.new(name,mesh);groups[group].objects.link(obj)
             obj.parent=parents[group]
@@ -253,20 +286,25 @@ def main(args):
             obj["label"]=p["label"];obj["asset_id"]=p['asset_id']
             obj["lod"]=p["lod"]
     if not groups: raise RuntimeError("No geometry selected")
-    if '01_nanyong' in groups:hall_light(sc)
+    if '01_nanyong' in groups or (asset and asset['map_id']==8):hall_light(sc,anchor)
     rig=bpy.data.collections.new('90_views')
     sc.collection.children.link(rig)
-    for k,v in data['cameras'].items():
+    for k,v in (viewset(asset) if asset else data['cameras']).items():
         o=camera(rig,k,v)
         if sc.camera is None or k in ('EastAir','All'):sc.camera=o
-    if not args.groups:sequence(sc,rig,data["route"])
+    if not args.groups and not asset:sequence(sc,rig,data["route"])
     if args.active:sc.camera=bpy.data.objects[args.active]
     for k in ("E0","N0","epsg","frame_degrees"):
         sc[k]=data["frame"][k]
+    instructions="North door of Nanyong at (0,0,0). Grid East +X, North +Y, Z up."
+    if asset:
+        instructions=(asset['title']+" | Local asset. Z up.\n"
+            +"To place the root in campus space, translate XYZ then set Z Euler rotation in radians.\n"
+            +"XYZ and angle = "+str(anchor))
+        sc['asset_id']=asset['id']
     bpy.data.texts.new("README.txt").write(
-        "南京大学苏州校区 01 | 1 unit = 1 m. Grid East +X, North +Y, Z up.\n"
-        "North door of Nanyong at (0,0,0). Estimated heights. No survey warranty.\n\n"
-        +(SURVEY/"NOTICE.txt").read_text())
+        "南京大学苏州校区 01 | 1 unit = 1 m. "+instructions
+        +"\nEstimated heights. No survey warranty.\n\n"+(SURVEY/"NOTICE.txt").read_text())
     # Set portable, useful opening viewport and clipping range.
     for ws in bpy.data.screens:
         for area in ws.areas:
@@ -276,15 +314,34 @@ def main(args):
                 sp.shading.color_type='MATERIAL'
                 sp.region_3d.view_distance=945
                 sp.region_3d.view_location=(-216,-182,6)
+                if asset:
+                    hi,lo=np.array(asset['bounds_m'])
+                    sp.region_3d.view_distance=float(np.linalg.norm(hi-lo))*.85
+                    sp.region_3d.view_location=tuple((hi+lo)*.5)
                 sp.overlay.show_extras=False
     bpy.context.preferences.filepaths.save_version=0
-    bpy.ops.wm.save_as_mainfile(filepath=str(args.file.resolve()),compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(file.resolve()),compress=True)
     print('groups',list(groups),'objects',len(sc.objects),'runtime',
           round(time.monotonic()-started,2),'peak MiB',round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1))
+
+
+def main(args):
+    data,streams=read_model(args.model)
+    if args.assets is None:
+        compile_file(data,streams,args.file,args)
+        return
+    if args.groups or args.active:raise ValueError('standalone assets have local cameras and root')
+    library=bundles(data,streams)
+    if args.assets:library={name:library[name] for name in args.assets}
+    args.file.mkdir(parents=True,exist_ok=False)
+    for k,asset in library.items():
+        compile_file(data,streams,args.file/(asset['id']+'.blend'),args,asset)
+    save(args.file/'catalog.json',library)
 
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument('model',type=Path);ap.add_argument('file',type=Path)
     ap.add_argument('--groups',nargs='+');ap.add_argument('--active')
+    ap.add_argument('--assets',nargs='*',help='Output folder for standalone local assets')
     main(ap.parse_args())

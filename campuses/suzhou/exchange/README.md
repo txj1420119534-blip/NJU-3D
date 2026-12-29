@@ -1,0 +1,35 @@
+# 苏州 01 · 可重装的独立资产与整校 GLB
+
+源网格仅生成一次。整校 Blender、单体 Blender、整校 GLB、单体 GLB 与离线沙盘使用同一组米制顶点和实例变换。请把下面的 `site` 换成一次完整总装的输出目录。所有输出路径都要求新建，任何环节均不改动源工程。
+
+```bash
+z=campuses/suzhou
+s=$z/campus
+x=$z/exchange
+r=$(mktemp -d build/suzhou/run-XXXXXX)
+.venv/bin/python -I "$s/build.py" "$r/site"
+.venv/bin/python -I "$s/check.py" "$r/site" --report "$r/source.json"
+.venv-bpy/bin/python -I "$s/blender.py" "$r/site" "$r/Suzhou.blend"
+.venv-bpy/bin/python -I "$s/blender.py" "$r/site" "$r/blend" --assets
+.venv/bin/python -I "$x/glb.py" "$r/site" "$r/gltf"
+.venv-bpy/bin/python -I "$x/verify.py" "$r/site" "$r/blend" "$r/checked_blend" --blend
+.venv-bpy/bin/python -I "$x/verify.py" "$r/site" "$r/gltf" "$r/checked_glb"
+.venv-bpy/bin/python -I "$x/verify.py" "$r/site" "$r/gltf" "$r/checked_site" --keys campus
+```
+
+快速检查可在 Blender 的 `--assets` 后加 `nanyong tianshu office forum`，对应 GLB 命令末尾加 `--only-individual --keys nanyong tianshu office forum`。单体检查命令末尾加同样的 `--keys`。仅制作整校交换件使用 `--only-campus`。将 `--relight` 加在 GLB 回读时，可在检查目录另存重新布光和添加相机的工程。其材质仍取自 GLB。可用 `campus/render.py` 复渲 `Asset_View Asset_Front Asset_Plan`。
+
+## 范围和回填
+
+[目录映射](../campus/catalog.py)支持 47 组独立资产。范围包括教学行政、生活社区、科研楼群、公共设施、两座运动场、五座校门、两个站台及望湖亭。共用楼层、校园商铺和附属庭院随主楼打包，散布的路树、行人、座椅、道路和校内基础地形留在整校。校图地点与资产并非一一对应。单体工程展示地下部分时不叠加场坪。
+
+- 以 `catalog.json` 中每组的 `anchor = [x,y,z,a]` 放回校区。把本地空物体平移到前三项所示米数，绕校区 +Z 逆时针旋转最后一项给出的弧度。对子物体沿用原变换。本地向量 q 放回后为 `Rz(a) q + (x,y,z)`。前向为正视机位选择的展示侧，不能视为经测量的实际门朝向。
+- 整校原点为南雍楼北门槛，+X 格网东，+Y 格网北，+Z 向上。GLB 为右手米制 Y 向上，映射为 `(x,z,−y)`，父级本地变换也按相同基变换写入。已有引擎导入器会自动处理轴向，勿二次翻转。目录坐标保持源工程的 Z 向上约定。
+- GLB 使用标准 2.0 三角图元、共用网格节点和真实父子关系。源楼板窗框保持硬边，叶簇同材质顶点平滑，法线随相同基变换。程序将每个房间、表皮或分区保留为原有网格，按材质分图元。依赖为 GIS Python 的 NumPy 与 Pillow。无需联网。
+
+## 材质和测试边界
+
+- 贴图均为原生程序生成的可平铺表面。提供砖缝、石材、铺地、木材、屋顶、草地、球场、人行铺面与土层的 256² 基色及切线法线。基色 sRGB，法线为线性数据。纹理嵌入 GLB，平铺米数见 `manifest.json`。UV0 按物体局部主投影平面展开，图块每米像素数由 256 除以各轴平铺长度得出。GLB 的 V 轴与图像行方向一致，切线按局部主轴求得。粗糙度、金属度使用 PBR 参数。玻璃局部透明，双面材质保留细叶、玻璃、栏板和水面的可见性。
+- 未烘焙 Blender 着色节点、独立 AO 或灯光 UV1。更换槽位时须单测法线绿通道、透明排序、接缝与高光。粗糙度和金属度未合成 ORM 包。GLB 不包含摄影机、灯光或调试线。部分薄片有意开边，不能直接作为打印实体。
+- 回读检查使用空场景、Blender glTF 导入器、原资产编号、层级与每个实例。在源顶点和回读唯一坐标集合一致后，根据平移差、线性变换差的谱范数、网格最大半径和局部误差求点位误差上界，限制为 1 mm。另检查材质槽、UV、内嵌图像、三角数、节点数量与正行列式。地点相对于实地的米级残差另见[控制记录](../survey/README.md)。
+- `lod` 是源部件的精细程度。沙盘按投影尺寸降低绘制量。全套四档 LOD、分块流送与引擎碰撞仍需另测。Unity 和 UE5 未实机验证，保留[统一转换要求](../../../docs/assets.md)。交付、衍生和移动工程时保留 [NOTICE](../survey/NOTICE.txt)。

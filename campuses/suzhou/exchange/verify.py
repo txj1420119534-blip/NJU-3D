@@ -1,0 +1,149 @@
+"""Reopen the written geometry in a fresh Blender scene and measure it.
+
+Checks geometry matching including UV existence, material links, public source
+instance matrices and complete local vertex sets before the world comparison.
+"""
+from pathlib import Path
+import argparse
+import hashlib
+import json
+from math import sin,cos
+import resource
+import sys
+import time
+import bpy
+import numpy as np
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'campus'))
+from geometry import read_model
+from catalog import DEFAULT,bundles,local_pose,viewset
+
+
+def canonical(v):
+    v=np.ascontiguousarray(v,dtype='<f4')
+    return np.unique(v,axis=0)
+
+
+def inspect_mesh(mesh,v,f,p):
+    if not mesh.uv_layers or not mesh.uv_layers.active:raise ValueError(('missing UV',p['key']))
+    if not mesh.materials or any(m is None for m in mesh.materials):
+        raise ValueError(('material slots',p['key']))
+    q=np.empty((len(mesh.vertices),3),np.float32)
+    mesh.vertices.foreach_get('co',q.ravel())
+    if not np.all(np.isfinite(q)):raise ValueError('invalid positions')
+    mesh.calc_loop_triangles()
+    triangles=len(mesh.loop_triangles)
+    if triangles!=p['triangles']:raise ValueError(('topology',p['key'],triangles,p['triangles']))
+    uv=np.empty(2*len(mesh.loops),np.float32)
+    mesh.uv_layers.active.data.foreach_get('uv',uv)
+    if not np.all(np.isfinite(uv)):raise ValueError(('UV coordinates',p['key']))
+    source=canonical(v[np.unique(f)])
+    found=canonical(q)
+    if len(found)!=len(source):raise ValueError(('vertices',p['key'],len(found),len(source)))
+    max_delta=np.max(np.linalg.norm(source-found,axis=1))
+    if max_delta>.00005:raise ValueError(('local vertex error',p['key'],max_delta))
+    return dict(vertex_delta_m=float(max_delta),triangles=triangles,unique_positions=len(found),
+                imported_vertices=len(q),radius=float(np.max(np.linalg.norm(found,axis=1))))
+
+
+def verify(file,asset,data,read,preview=None):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    path=str(file.resolve())
+    glb=file.suffix=='.glb'
+    if glb:
+        result=bpy.ops.import_scene.gltf(filepath=path,merge_vertices=False,import_shading='NORMALS',
+                         import_pack_images=True,import_select_created_objects=False)
+    else:result=bpy.ops.wm.open_mainfile(filepath=path,load_ui=False,use_scripts=False)
+    if 'FINISHED' not in result:raise RuntimeError(result)
+    bpy.context.view_layer.update()
+    scene=bpy.context.scene
+    ref={p['key'] for p in asset['pieces']} if asset else None
+    anchor=asset['anchor'] if asset else DEFAULT
+    summaries={}
+    by_id={}
+    for obj in scene.objects:
+        if obj.type!='MESH':continue
+        aid=obj.get('asset_id')
+        if not aid:raise ValueError(('missing id',obj.name))
+        if obj.parent is None or obj.matrix_world.to_3x3().determinant()<=0:
+            raise ValueError(('bad hierarchy',obj.name))
+        by_id.setdefault(aid,[]).append(obj)
+    total=0; maximum=0.;ex=None;delta_translation=0.;count=0
+    for p in data['parts']:
+        if ref is not None and p['key'] not in ref:continue
+        v,f,m,tr=read(p)
+        rows=by_id.pop(p['asset_id'])
+        if len(rows)!=len(tr):raise ValueError(('instances',p['key'],len(rows),len(tr)))
+        rows=sorted(rows,key=(lambda obj:obj.get('id',0)) if glb else (lambda obj:obj.name))
+        summary=inspect_mesh(rows[0].data,v,f,p)
+        summaries[p['key']]=summary
+        total+=summary['triangles']*len(rows)
+        for a,obj in zip(tr,rows):
+            if obj.data!=rows[0].data:raise ValueError(('mesh not shared',p['key']))
+            x,y,z,w,k=local_pose(a,anchor)
+            c=k*cos(w);s=k*sin(w)
+            M=np.array([[c,-s,0,x],[s,c,0,y],[0,0,k,z],[0,0,0,1]],float)
+            q=np.array(obj.matrix_world)-M
+            dt=float(np.linalg.norm(q[:3,3]));delta_translation=max(delta_translation,dt)
+            # Spectral norm bounds every vertex under the affine difference.
+            error=dt+np.linalg.norm(q[:3,:3],2)*summary['radius']+summary['vertex_delta_m']*k
+            if error>maximum:maximum=error;ex=obj.name
+            count+=1
+    if by_id:raise ValueError(('unmatched',list(by_id)[:5]))
+    if maximum>.001:raise ValueError(('exceeds 1mm',ex,maximum))
+    media=list(bpy.data.images) if glb else []
+    missing=[m.name for m in media if not m.packed_file and m.source=='FILE']
+    if missing:raise ValueError(('missing media',missing))
+    if glb and not all(mat.use_nodes for mat in bpy.data.materials):
+        raise ValueError('non-node material')
+    if preview:
+        from blender import setup,camera,hall_light,studio
+        setup(scene)
+        if asset:studio(scene)
+        rig=bpy.data.collections.new('90_views')
+        scene.collection.children.link(rig)
+        for key,c in (viewset(asset) if asset else data['cameras']).items():
+            obj=camera(rig,key,c)
+            if scene.camera is None or key=='All':scene.camera=obj
+        if not asset or asset['map_id']==8:hall_light(scene,anchor)
+        bpy.context.preferences.filepaths.save_version=0
+        if preview.exists():raise FileExistsError(preview)
+        bpy.ops.wm.save_as_mainfile(filepath=str(preview.resolve()),compress=True)
+    return dict(filename=file.name,instances=count,meshes=len(summaries),materials=len(bpy.data.materials),
+                local_attributes=summaries,triangles=total,packed_images=len(media),missing=missing,
+                translation_error=delta_translation,max_world_error_bound=float(maximum),worst_instance=ex)
+
+
+def main(args):
+    args.out.mkdir(exist_ok=False,parents=True)
+    data,read=read_model(args.model)
+    groups=bundles(data,read)
+    if args.keys:
+        keys=args.keys
+    else:keys=list(groups)
+    started=time.monotonic()
+    entries=[]
+    for key in keys:
+        asset=None if key=='campus' else groups[key]
+        name='Suzhou' if not asset else asset['id']
+        file=args.src/(name+('.blend' if args.blend else '.glb'))
+        preview=args.out/(name+'.blend') if args.relight else None
+        q=verify(file,asset,data,read,preview)
+        with file.open('rb') as src:q['sha256']=hashlib.file_digest(src,'sha256').hexdigest()
+        with (args.out/(name+'.json')).open('x') as f:json.dump(q,f,ensure_ascii=False,indent=1)
+        q.pop('local_attributes')
+        entries.append(q)
+        print(file.name,'error mm',q['max_world_error_bound']*1000,'packed',q['packed_images'],flush=True)
+    with (args.out/'checks.json').open('x') as f:
+        json.dump(dict(blender=bpy.app.version_string,items=entries,seconds=time.monotonic()-started,
+                       peak_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024),f,indent=2)
+    print('OK',len(entries),'peak MiB',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024)
+
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser()
+    ap.add_argument('model',type=Path);ap.add_argument('src',type=Path);ap.add_argument('out',type=Path)
+    ap.add_argument('--keys',nargs='+')
+    ap.add_argument('--blend',action='store_true')
+    ap.add_argument('--relight',action='store_true')
+    main(ap.parse_args())
