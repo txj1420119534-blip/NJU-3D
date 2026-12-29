@@ -162,6 +162,16 @@ def auditorium(blank,show,out):
         '两张幻灯取自本工程的北大楼渲染。放映活动为影片设想，楼座视向、光源和曝光做过调整。',600)
 
 
+def portrait(before,after,loaded,out):
+    cols=['Blender    /    检查机位','同一机位    /    复拍']
+    rows=[('01    传动侧    /    改管前与改管后，仔细看护板到前轮的空隙',before/'chain.png',after/'chain.png'),
+          ('02    迎面    /    独立工程与导入 GLB',after/'road.png',loaded/'road.png'),
+          ('03    握把    /    独立工程与导入 GLB',after/'grip.png',loaded/'grip.png'),
+          ('04    补充角度    /    头盔与背包，两图均为独立工程',after/'face.png',after/'back.png')]
+    comparisons(out,'中大路  /  近景车架及服装','P',cols,rows,
+        '前两种模型使用同一组运动曲线。导回版本单独计算灯光，8 位顶点色会带来细微差异。人物为虚构。',624)
+
+
 def rider(a,out):
     cols=['正片机位    /    向北','动作复核    /    侧面与前侧']
     rows=[('01    门洞外侧与车把高度',a/'006.png',a/'003.png'),
@@ -174,6 +184,7 @@ def rider(a,out):
 
 if __name__=='__main__':
     if sys.argv[1]=='bicycle':bicycle(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='portrait':portrait(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='rider':rider(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='auditorium':auditorium(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='library':library(*map(Path,sys.argv[2:]))
