@@ -11,6 +11,47 @@ from district import shoot,aim
 from assemble6 import open_scene,sha,load,HEROES
 
 
+WEST_STUDIES={
+    'teaching':((5.597,3.522,3.419),(5.613,10.121,3.396),24.),
+    'board':((-8.332,2.819,12.27),(-8.71,7.489,12.504),24.),
+    'raised':((-4.097,-6.494,12.509),(-7.974,7.173,12.506),22.),
+    'seats':((-10.714,4.997,12.474),(-7.651,-4.34,11.677),21.),
+    'opening':((-.758,8.614,3.349),(4.973,10.067,3.286),23.4),
+    'below':((-1.477,9.756,3.298),(-7.817,9.914,4.096),19.),
+    'return':((-8.914,10.727,5.58),(-3.757,10.242,6.763),18.2),
+    'mid':((-.86,-8.759,7.842),(-.216,8.961,7.796),23.7),
+    'at_grade':((20.456,-1.253,1.942),(9.085,.35,2.953),36.),
+    'outside':((17.,6.011,2.172),(10.18,.84,3.839),27.),
+    'dial':((-18.921,-16.571,2.236),(-7.392,-8.659,15.736),47.)}
+
+MUSEUM_STUDIES={
+    'carving':((-2.902,-13.888,4.855),(-1.476,-11.319,5.289),68.7),
+    'plinth':((-3.22,-14.864,1.315),(-2.229,-12.396,1.094),31.7),
+    'stair':((7.125,-9.567,3.441),(6.473,-4.974,3.566),19.3),
+    'turn':((7.601,-4.149,4.754),(3.714,-4.313,4.659),18.7),
+    'upper':((-2.316,-7.501,6.054),(2.871,3.007,5.789),20.8),
+    'shelves':((1.805,.365,6.064),(15.035,.334,5.89),23.7),
+    'threshold':((.066,-6.484,2.167),(-.037,3.412,2.227),22.7),
+    'returns':((-12.346,-12.497,4.691),(-8.311,-9.291,7.934),31.4)}
+
+
+def study(sc,pose,path,width,spp,halfturn=True):
+    cam=bpy.data.cameras.new('Site inspection')
+    ob=bpy.data.objects.new('Site inspection',cam)
+    sc.collection.objects.link(ob)
+    prev=sc.camera
+    sc.camera=ob
+    eye,look,lens=pose
+    if halfturn:
+        eye=(-eye[0],-eye[1],eye[2])
+        look=(-look[0],-look[1],look[2])
+    aim(sc,eye,look,lens)
+    shoot(sc,path,width,round(width*.64),spp)
+    sc.camera=prev
+    bpy.data.objects.remove(ob,do_unlink=True)
+    bpy.data.cameras.remove(cam)
+
+
 def snapshot(scene):
     cams={o.name:[*o.location,*o.rotation_euler,o.data.lens] for o in scene.objects if o.type=='CAMERA'}
     return dict(original=sorted(o.name for o in scene.objects),cameras=cams,
@@ -22,6 +63,23 @@ class Workshop:
         self.scene=scene
         self.p=Palette('gulou_heritage06')
         self.stats={}
+        self.lamps={}
+    def light(self,key,label,col,grid,p,q,energy,size,rgb=(1.,.902,.789)):
+        """Adjustable studio lights, separate from the mesh-only library."""
+        name='gulou_rig_'+key+'_'+label+'_06'
+        if name in bpy.data.objects:raise ValueError(name)
+        turn,scale=grid
+        m=Matrix.Rotation(turn,3,'Z')@Matrix.Scale(scale,3)
+        d=bpy.data.lights.new(name,'AREA')
+        d.shape='DISK'
+        d.energy=energy
+        d.color=rgb
+        d.size=size*scale
+        o=bpy.data.objects.new(name,d)
+        bpy.data.collections[col].objects.link(o)
+        o.location=m@Vector(p)
+        o.rotation_euler=(m@(Vector(q)-Vector(p))).to_track_quat('-Z','Y').to_euler()
+        self.lamps[name]=dict(collection=col,origin=list(o.location),power=energy,size=d.size)
     def add(self,key,layer,g,col,matrix=None):
         if isinstance(matrix,tuple):
             turn,scale=matrix
@@ -38,7 +96,7 @@ def verify(folder,k,before,report,cameras):
     scene=open_scene(folder/(k+'.blend'))
     after=snapshot(scene)
     added=set(after['original'])-set(before['original'])
-    if added!=set(report['layers']) or set(before['original'])-set(after['original']):
+    if added!=set(report['layers'])|set(report['lamps']) or set(before['original'])-set(after['original']):
         raise ValueError(('Changed object list',k))
     allow=[]
     if k=='hall':
@@ -48,6 +106,12 @@ def verify(folder,k,before,report,cameras):
         raise ValueError('Group or camera drift')
     if bpy.data.libraries:raise ValueError('Unexpected library references')
     checked={}
+    for name,data in report['lamps'].items():
+        o=scene.objects[name]
+        if o.type!='LIGHT' or o.data.type!='AREA' or o.data.energy!=data['power'] or (
+            data['collection'] not in [c.name for c in o.users_collection] or
+            not np.allclose(o.location,data['origin'],atol=.00001)):
+            raise ValueError(('Reopened lighting mismatch',name))
     for name,data in report['layers'].items():
         o=scene.objects[name]
         if o.data not in checked:checked[o.data]=mesh_check(o.data)
@@ -89,7 +153,7 @@ def build(a):
     before=snapshot(sc)
     workshop=Workshop(sc)
     cameras={}
-    report=dict(key=k,source_sha256=source,layers=workshop.stats,
+    report=dict(key=k,source_sha256=source,layers=workshop.stats,lamps=workshop.lamps,
                 existing=len(before['original']),cameras=list(before['cameras']))
     if k=='north':
         import crest6,north6
@@ -140,6 +204,18 @@ def check(folder,k,names,w,spp,sc=None):
             covers=bpy.data.collections.get(auditorium6.OPTION)
             if covers:covers.hide_render=covers.hide_viewport=(option!='event')
             bpy.data.collections['04 Courtyard'].hide_render=name not in ('east','court','tiles','gate')
+        if k=='museum' and name=='vr34':
+            import museum6
+            museum6.match(sc,folder/(k+'-'+label+'.png'),w,spp)
+            continue
+        if k=='museum' and name in MUSEUM_STUDIES:
+            study(sc,MUSEUM_STUDIES[name],folder/(k+'-'+label+'.png'),w,spp)
+            continue
+        if k=='west' and name in WEST_STUDIES:
+            from halls6 import WEST
+            a,b,l=WEST_STUDIES[name]
+            study(sc,(Vector(a)*WEST[1],Vector(b)*WEST[1],l),folder/(k+'-'+label+'.png'),w,spp,False)
+            continue
         cam=sc.objects.get(name)
         if not cam or cam.type!='CAMERA':raise ValueError((k,name))
         sc.camera=cam

@@ -178,9 +178,18 @@ def package(args):
     db=load(args.district/'district.json')['buildings']
     sources=[]
     for key in HEROES:
-        src=(args.heritage or prior)/(key+'.blend')
-        if args.heritage is None and sha(src)!=load(prior/(key+'-craft.json'))['sha256']:
-            raise ValueError(('05 checksum',src))
+        base=load(prior/(key+'-craft.json'))['sha256']
+        src=prior/(key+'.blend')
+        if args.heritage:
+            report=args.heritage/(key+'-06.json')
+            if report.exists():
+                r=load(report)
+                src=args.heritage/src.name
+                if r['key']!=key or r['source_sha256']!=base or r['sha256']!=sha(src):
+                    raise ValueError(('06 provenance',key))
+                sources.append(report)
+            elif not args.draft:raise FileNotFoundError(report)
+        if src.parent==prior and sha(src)!=base:raise ValueError(('05 checksum',src))
         sources.append(src)
     for folder,base in ((args.district,'district'),(args.surround,'context')):
         sources.extend(folder/(base+ext) for ext in ('.blend','.json'))
@@ -214,6 +223,34 @@ def package(args):
     print('Saving assembled scene',flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(here/'campus.blend'),compress=True,relative_remap=False)
     json_write(here/'movement.json',report)
+
+
+def linked_heritage(here,scene):
+    """Check real collection instances. Stand-alone lamps, cameras and the
+    removable ceremony covers do not belong to the daytime campus assembly.
+    """
+    seen={}
+    for key in KEYS:
+        root=scene.objects['gulou_bld_'+key+'_02'].instance_collection
+        # North and Hall have local wrapper collections with linked children.
+        lib='quads' if key not in HEROES else key
+        actual={Path(o.library.filepath).stem if o.library else None
+                for o in root.all_objects if o.type=='MESH'}
+        if actual!={lib}:raise ValueError(('Library key',key,actual))
+        seen.setdefault(lib,set()).update(o.name for o in root.all_objects)
+    result={}
+    for k in HEROES:
+        report=here/(k+'-06.json')
+        if not report.is_file():continue
+        r=load(report)
+        if sha(here/(k+'.blend'))!=r['sha256']:raise ValueError(('Library changed',k))
+        keep={n for n,t in r['layers'].items() if t['collection']!='10 Hall | 2024 ceremony (optional)'}
+        omit=set(r['layers'])-keep
+        if keep-seen[k] or (omit|set(r.get('lamps',{})))&seen[k]:
+            raise ValueError(('Invalid assembly contents',k,sorted(keep-seen[k])[:5]))
+        result[k]=dict(sha256=r['sha256'],added_layers=len(keep),optional=len(omit),
+                       added_faces_tri=sum(r['layers'][n]['triangles'] for n in keep))
+    return result
 
 
 def audit(here,export=False):
@@ -253,10 +290,11 @@ def audit(here,export=False):
     if not np.array_equal(terrain,np.asarray(data['surface']['vertices'],'f')):
         raise ValueError('Reopened terrain')
     if bpy.data.filepath!=str((here/'campus.blend').resolve()):raise ValueError('Wrong version')
+    inheritance=linked_heritage(here,scene)
     if export:
         from stream6 import export as motion_geometry
         motion_geometry(here/'survey.geo')
-    facts=dict(edition=scene['edition'],draft=scene['draft'],libraries=sorted(libs),buildings=len(bld),
+    facts=dict(edition=scene['edition'],draft=scene['draft'],libraries=sorted(libs),buildings=len(bld),heritage=inheritance,
                objects=len(scene.objects),polygons=len(data['surface']['faces']),garden=garden,
                attribution=scene['attribution'],urban=load(here/'context.json')['ways'])
     print('Reopened',facts,flush=True)

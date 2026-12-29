@@ -188,11 +188,11 @@ def east_front(w):
         g.add('concrete' if i%2 else 'lightstone',vs+[(x,y,-.083) for x,y,h in vs],
               [(0,1,3,2),(4,6,7,5),(0,4,5,1),(1,5,7,3),(3,7,6,2),(2,6,4,0)])
     # Fired tile ends and incised flowers below the stone coping.
-    for u in range(17):
-        x=(u-8)*.292
-        z=4.588+.036*(x/2.434)**4
+    for u in range(27):
+        x=(u-13)*5.042/27
+        z=4.359
         y=f-1.161
-        g.rod('tile_end',(x,y+.084,z),(x,y-.009,z),.087,.996,14)
+        g.rod('tile_end',(x,y+.056,z),(x,y-.009,z),.079,.996,14)
         g.ring('end_slate',(x,y-.012,z),.072,.006,14,(0,1,0))
         g.rod('end_slate',(x,y-.012,z),(x,y-.027,z),.015,1,9)
         for j0 in range(7):
@@ -520,6 +520,9 @@ def through(sc,grid,points,z=.10,radius=.261):
 
 
 def inspect(sc,key):
+    if key=='west':
+        import west6
+        return west6.check(sc)
     if key in ('east','museum'):
         sys.path.insert(0,str(HERE.parent/'campus2'))
         import east_check
@@ -527,5 +530,9 @@ def inspect(sc,key):
         if key=='east':
             result['classroom']=through(sc,EAST,[(0,-14.115),(0,-2.707),(5.391,-2.707),(5.391,.613),(3.512,.613)])
             result['studio']=through(sc,EAST,[(5.391,-2.707),(12.331,-2.707),(12.331,1.062)])
+        else:
+            import museum6,staircase6
+            result['entry']=museum6.physical_entrance(sc)
+            result['ascent']=staircase6.test(sc)
         return result
     return {}

@@ -2,6 +2,7 @@
 import sys
 from pathlib import Path
 from PIL import Image,ImageDraw
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pairs import font
 
 
@@ -70,7 +71,34 @@ def interior(a,b,c,d,out):
         'Cycles  ·  第六稿分库样张。蓝椅与典礼椅套参考不同年份，双状态只供比较。室内陈设和灯具为推断。')
 
 
+def salon(v,inside,m,stairs,gallery,guards,out):
+    cols=['第五稿    /    原始空间','第六稿    /    同机位复查']
+    rows=[('01    门前    /    VR34 的中央透视视点、门灯、门狮与檐角',v/'museum-vr34.png',m/'museum-vr34.png'),
+          ('02    转角    /    楼板、栏杆、楼梯井与回身空间',inside/'museum-stair.png',stairs/'museum-stair.png'),
+          ('03    反向    /    从二层望向中间平台',inside/'museum-turn.png',gallery/'museum-turn.png'),
+          ('04    展室    /    正反向通行与照明',inside/'museum-museum_inside.png',gallery/'museum-museum_inside.png'),
+          ('05    陈列    /    展柜、玻璃和展签',inside/'museum-museum_gallery.png',gallery/'museum-museum_gallery.png'),
+          ('06    六稿补拍    /    门前石雕的侧面与背面',guards/'side.png',guards/'back.png'),
+          ('07    六稿补拍    /    门楼上方与二层楼梯口',m/'museum-carving.png',gallery/'museum-upper.png')]
+    comparisons(out,'校史博物馆  /  从南门到楼上','E',cols,rows,
+        '前五行按原机位复拍。踏步节数、石雕与陈设按图像推定。展板采用原创示意图。')
+
+
+def teaching(a,b,c,d,e,f,out):
+    cols=['试拍    /    材质、窗洞与照明','复查    /    前三行保留相同视点']
+    rows=[('01    西大楼    /    调整照明，处理共面墙皮',e/'west-below.png',f/'west-below.png'),
+          ('02    二层走廊    /    空楼板与打通两侧房间后的视线',e/'west-mid.png',f/'west-mid.png'),
+          ('03    东大楼    /    走廊的地面材质与分缝',a/'east-east_inside.png',b/'east-east_inside.png'),
+          ('04    东大楼    /    自入口到阶梯教室的细节',c/'east-east_detail.png',b/'east-east_theatre.png'),
+          ('05    西大楼高厅    /    后排和讲台，家具参照数学学院两次专题报告',d/'west-raised.png',d/'west-board.png'),
+          ('06    首层小教室    /    越过讲台看板书，右图为楼梯向走廊反打',d/'west-teaching.png',f/'west-return.png')]
+    comparisons(out,'东西大楼  /  换课之间','F',cols,rows,
+        '均为六稿单体 Cycles 实渲。室内对照为制作时不同阶段，房间位置和座次按空间推定。')
+
+
 if __name__=='__main__':
     if sys.argv[1]=='interior':interior(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='crest':crest(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='salon':salon(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='teaching':teaching(*map(Path,sys.argv[2:]))
     else:leaves(*map(Path,sys.argv[1:]))
