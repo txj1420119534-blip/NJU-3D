@@ -51,6 +51,11 @@ def run(model, out, library=False, platforms=False):
         at=route.index('well/1')+1
         route=route[:at]+[(15.09,-86.22),(15.09,-97.86),*lift_trip(),(15.09,-97.86)]+route[at+1:]
         target['rides']+=3
+        if any(p['key']=='garage_shell' for p in meta['parts']):
+            from garagewalk import through
+            at=route.index((8.66,-86.22))
+            underground=[q[:2] for q in through()]
+            route=route[:at]+underground+underground[-2::-1]+route[at+1:]
     if library or platforms:
         from librarywalk import lift_route
         from library_frame import CENTER

@@ -196,9 +196,17 @@ def void_and_hall(s):
     cut_plate(m,'walk',-13.25,-129.7,18.2,-121,-.26,0,
               [report.CAB,report.SLOT,(report.LEFT,-129.7,report.RIGHT,-report.GALLERY)])
     m.slab('walk',6.,-70,16.45,-67,-.26,0)
+    import garage
     for x in (6.,16.45):
         m.rail((x,-88,0),(x,-70,0),1.16,1.6,glass=True)
-        m.box("ivory",x,-79,-2.63,.22,18,4.91)
+        if x>6:
+            m.box("ivory",x,-79,-2.63,.22,18,4.91)
+        else:
+            # A removable link to the estimated car park beneath the spine.
+            a,b=garage.WALK-garage.OPEN,garage.WALK+garage.OPEN
+            for d,D in ((70.,a),(b,88.)):
+                m.slab('ivory',5.89,-D,6.11,-d,-5.085,-.175)
+            m.slab('ivory',5.89,-b,6.11,-a,-2.233,-.175)
     cx,cy,_=LIFTS['well']
     m.rail((6.,-88,0),(cx+1.28,-88,0),1.16,glass=True)
     m.rail((6,-70,0),(12.3,-70,0),1.16,glass=True)
@@ -248,6 +256,7 @@ def void_and_hall(s):
     m.slab('stone',-11.8,-22,-9.5,-7,.015,1.03)
     m.slab('oak',-11.94,-22.18,-9.34,-6.81,1.03,1.12)
     report.build(s)
+    garage.build(s)
     s.meta["well"]=[(6,-88),(16.45,-88),(16.45,-70),(6,-70)]
 
 

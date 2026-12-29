@@ -228,7 +228,11 @@ def service(scene):
     cut_plate(m,'grey_tile',outer,-ROOM,-5.189,-u,FLOOR-.32,FLOOR,[CAB])
     m.slab('grey_tile',outer,-149.61,LEFT,-ROOM,FLOOR-.32,FLOOR)
     m.slab('ivory',outer-.18,-149.71,outer,-u,FLOOR-.249,REAR-.109)
-    m.slab('ivory',outer,-u,LEFT,-u+.178,FLOOR-.249,REAR-.109)
+    from garage_frame import ROAD,HATCH
+    for x,X in ((outer,ROAD-HATCH),(ROAD+HATCH,LEFT)):
+        m.slab('ivory',x,-u,X,-u+.178,FLOOR-.249,REAR-.109)
+    m.slab('ivory',ROAD-HATCH,-u,ROAD+HATCH,-u+.178,FLOOR+2.668,REAR-.109)
+    m.box('light',ROAD,-u+.194,FLOOR+2.622,1.934,.086,.062)
     m.slab('ivory',outer,-149.804,LEFT,-149.61,FLOOR-.249,REAR-.109)
     m.slab('ivory',outer,-149.64,LEFT,-u,REAR-.378,REAR-.129)
     m.slab('slate',-5.189,-ROOM,-4.986,-u,FLOOR-.26,REAR)

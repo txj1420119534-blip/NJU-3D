@@ -81,6 +81,9 @@ def tests(cameras,walk=None,parts=()):
     if 'report_seats' in keys:
         from reportwalk import cases as report_cases
         cases.extend(report_cases(track))
+    if 'garage_shell' in keys:
+        from garagewalk import cases as garage_cases
+        cases.extend(garage_cases(track))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))

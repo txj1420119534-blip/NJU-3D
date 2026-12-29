@@ -364,6 +364,22 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
         area(f"报告厅暗廊.{i+1}",-14.288,-d,-4.793,2.54,5.389,281.)
     for i,x in enumerate((-8.192,.123,8.146)):
         area(f"后台.{i+1}",x,-157.728,-3.437,7.752,3.613,492.)
+    # Neutral bounced light below the two layers of suspended services.
+    for i,x in enumerate((-35.9,-9.,18.8,44.4)):
+        for j,d in enumerate((7.13,26.,46.62,61.82,88.63,107.7)):
+            if i==2 and j==4:
+                area("汽车库.庭院东侧",24.36,-d,-2.893,13.19,10.3,573.,sky=True)
+            else:
+                area(f"汽车库.{i+1}.{j+1}",x,-d,-2.893,18.57,10.3,819.,sky=True)
+    for i,x in enumerate((-13.75,-3.5,3.911)):
+        area(f"庭院坡道.{i+1}",x,-85.21,-2.78,10. if i<2 else 3.57,1.59,
+             113. if i<2 else 44.,sky=True)
+    for i,d in enumerate((93.,104.,114.)):
+        area(f"暗廊坡道.{i+1}",-14.24,-d,-2.885,1.987,8.47,181.,sky=True)
+    for i,x in enumerate((-23.42,3.96,37.91)):
+        for j,d in enumerate((17.947,36.807,54.341,71.688,99.47)):
+            if i==1 and j==3:continue
+            area(f"停车排反射.{i+1}.{j+1}",x,-d,-2.631,19.765,8.892,483.,sky=True)
 
 
 def road_dusk(area):
