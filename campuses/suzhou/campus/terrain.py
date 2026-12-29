@@ -125,6 +125,8 @@ class Terrain:
         domain=sh.box(-4500,-4500,4500,4500)
         cuts=[sh.Polygon([wing(*q) for q in s.meta['well']]),
               sh.Polygon([wing(*q) for q in rect(.155,-146.84,25.95,34.38)])] if 'well' in s.meta else []
+        for lift in s.meta.get('lifts',[]):
+            cuts.append(sh.Polygon(rect(*lift['xy'],2.36,2.68,lift['angle'])))
         field=domain.difference(sh.union_all([*cuts,self.all_water]))
         fill(m,'moss',field,GRADE)
         p=s.part('08_land','zhuangli','庄里山 | 双峰与山腰洼地',tags=(58,))

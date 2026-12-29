@@ -3,7 +3,7 @@
 The JS driver moves a body continuously between samples. No waypoint snaps
 between stairs, landings or bridges. Stop tests must hit the indicated object.
 """
-from math import pi, sin
+from arcwalk import exits
 
 
 def cases(track):
@@ -45,15 +45,7 @@ def cases(track):
     both('east_garden', [(23.15, -132.51, 5.25), (18.22, -132.51, 5.25),
                          (13.23, -132.51, 5.435), (1.42, -132.51, 5.435)])
     # At the two bends: leave the curved stair through a real handrail opening.
-    warm = []
-    for i in range(69):
-        f = i / 68
-        z = 5.25 * min(1, i / 32) + 4.27 * max(0, min(1, (i - 38) / 26))
-        warm.append((9.01 + 1.65 * sin(f * 2 * pi - .4), -96.9 + 38.4 * f, z))
-    both('floating_second', warm[:36] + [(13.6, -77.14, 5.25), (16.8, -77.14, 5.25),
-                                        (16.8, -73.98, 5.25), (23.64, -73.98, 5.25)])
-    both('floating_third', warm + [(11.37, -59.38, 9.52), (16., -59.97, 9.52),
-                                   (22.9, -60.17, 9.52)])
+    exits(both)
     for key, x, y in (('west', -23.55, -46.12), ('north', 20.57, -64.11),
                       ('south', 20.57, -109.24)):
         both(key + '_cab', [(x + 3.61, y, 0.), (x, y, 0.)])

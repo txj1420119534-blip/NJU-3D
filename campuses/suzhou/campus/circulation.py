@@ -43,8 +43,12 @@ def holes(level):
 
 def floor(p, material, x, y, X, Y, level, z):
     """Partition along the edges of contained openings. No overlapping caps."""
+    cut_plate(p, material, x, y, X, Y, z-.31, z, holes(level))
+
+
+def cut_plate(p, material, x, y, X, Y, z0, z1, cutouts):
     tiles = [(x, y, X, Y)]
-    for i, j, I, J in holes(level):
+    for i, j, I, J in cutouts:
         if not (i < X and j < Y and I > x and J > y):
             continue
         assert x <= i < I <= X and y <= j < J <= Y, (x, y, X, Y, i, j, I, J)
@@ -58,7 +62,7 @@ def floor(p, material, x, y, X, Y, level, z):
                 rest.extend(((a, b, u, B), (U, b, A, B), (u, b, U, v), (u, V, U, B)))
         tiles = [(a, b, A, B) for a, b, A, B in rest if A - a > .0001 and B - b > .0001]
     for a, b, A, B in tiles:
-        p.slab(material, a, b, A, B, z - .31, z)
+        p.slab(material, a, b, A, B, z0, z1)
 
 
 def dogleg(scene, key, floors):
@@ -119,12 +123,14 @@ def install_lift(scene, make, key, label, building, x, y, levels, labels, xy, an
     for sign in (-1, 1):
         shell.box('lightbrick', x, y + sign * 1.389, (top + bottom) / 2,
                   2.64, .14, top - bottom)
-        shell.box('iron', x - 1.14, y + sign * .97, (top + bottom) / 2,
-                  .083, .106, top - bottom)
+        shell.box('iron', x - 1.156, y + sign * .97, (top + bottom) / 2,
+                  .072, .106, top - bottom)
     shell.box('coalbrick', x - 1.25, y, (top + bottom) / 2, .14, 2.79, top - bottom)
     car = make(prefix + '_car', name + '轿厢')
-    car.box('steel', x + .02, y, bottom - .091, 2.26, 2.53, .182)
-    car.box('terrazzo', x + .03, y, bottom + .006, 2.181, 2.37, .012)
+    # Both plates end on the same vertical plane as the threshold, x+1.122.
+    # Keep a real contact line at the joint for the step-free foot samples.
+    car.box('steel', x + .006, y, bottom - .091, 2.232, 2.53, .182)
+    car.box('terrazzo', x + .026, y, bottom + .006, 2.192, 2.37, .012)
     car.box('alum', x, y, bottom + 2.52, 2.219, 2.53, .11)
     car.box('light', x - .06, y, bottom + 2.454, 1.6, 1.87, .035)
     car.box('steel', x - 1.045, y, bottom + 1.24, .094, 2.492, 2.48)
@@ -151,18 +157,18 @@ def install_lift(scene, make, key, label, building, x, y, levels, labels, xy, an
         high = levels[index + 1] if index + 1 < len(levels) else top
         shell.slab('ivory', x + 1.16, y - 1.35, x + 1.34, y + 1.35, z + 2.353, high)
         shell.box('iron', x + 1.275, y, z + 2.431, .215, 1.531, .152)
-        shell.box('steel', x + 1.238, y, z + .008, .18, 1.373, .016)
+        shell.box('steel', x + 1.231, y, z + .008, .218, 1.373, .016)
         shell.box('charcoal', x + 1.37, y, z + 2.591, .092, .438, .189)
         numeral(shell, x + 1.42, y, z + 2.59, stop[-1], .136, 'light')
         panels = []
         for side in (-1, 1):
             shell.box('ivory', x + 1.273, y + side * 1.016, z + 1.18, .138, .715, 2.36)
-            shell.box('alum', x + 1.282, y + side * .671, z + 1.173, .21, .092, 2.36)
+            shell.box('alum', x + 1.304, y + side * .671, z + 1.173, .186, .092, 2.36)
             door_id = prefix + '_' + stop.lower() + ('_l' if side < 0 else '_r')
             panel = make(door_id, name + stop + ' 层门 ' + ('左' if side < 0 else '右'))
             offset = .635 if index == 0 else 0.
             cy = y + side * (.31 + offset)
-            panel.box('alloy', x + 1.157, cy, z + 1.183, .066, .618, 2.335)
+            panel.box('alloy', x + 1.16, cy, z + 1.183, .06, .618, 2.335)
             panel.box('steel', x + 1.194, cy, z + 1.175, .011, .607, .046)
             panels.append(door_id)
         shell.box('rouge', x + 1.37, y - 1.016, z + 1.639, .092, .584, .743)
@@ -180,7 +186,7 @@ def install_lift(scene, make, key, label, building, x, y, levels, labels, xy, an
         doors.append(panels)
     scene.meta.setdefault('lifts', []).append(dict(
         key=key, label=label, xy=xy, angle=angle, levels=levels, labels=labels,
-        car=car.key, leaves=leaves, doors=doors, travel=.635, front=1.157,
+        car=car.key, leaves=leaves, doors=doors, travel=.635, front=1.16,
         clear_width=1.24, indicator=display))
 
 

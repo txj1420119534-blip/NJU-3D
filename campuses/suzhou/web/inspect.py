@@ -1,7 +1,7 @@
 """Drive the browser's actual collision code along several measured local walks."""
 import argparse
 import json
-from math import hypot,sin,pi
+from math import hypot,pi
 from pathlib import Path
 import subprocess
 import sys
@@ -24,11 +24,7 @@ def tests(cameras,walk=None,parts=()):
                 poses.append([*wing(*p[:2]),p[2]+1.63])
         poses.append([*wing(*points[-1][:2]),points[-1][2]+1.63])
         return dict(key=key,poses=poses,stop=stop)
-    curved=[]
-    for i in range(69):
-        f=i/68
-        z=5.25*min(1,i/32)+4.27*max(0,min(1,(i-38)/26))
-        curved.append((9.01+1.65*sin(f*2*pi-.4),-96.9+38.4*f,z))
+    from arcwalk import LOW,HIGH
     cases=[
         track('threshold',[(0,2.,.015),(0,-29.,0)]),
         track('east_stair',[(64.,-85.,0),(60.2,-85.,0),(39.3,-85.,4.05),(17.56,-85.,4.05)]),
@@ -39,7 +35,7 @@ def tests(cameras,walk=None,parts=()):
         track('roof',[(trail(d),-d,height(d)+.055) for d in np.arange(137.8,5.,-.67)]),
         track('classroom',[(8.44,-33.4,0),(8.44,-32.77,0),(8.44,-20.,5.25),(8.44,-15.1,5.25)]),
         track('av_studio',[(-11.42,-49.66,5.2),(-.33,-49.66,5.25),(10.55,-49.66,4.55)]),
-        track('curved_stair',curved),
+        track('curved_stair',LOW+HIGH),
         track('lower_garden',[(14.43,-67.45,0),(14.43,-70,0),(14.43,-80.3,-4.91),
                               (14.43,-85.9,-4.91)]),
         track('foyer_west',[(-6.08,-21.44,0),(-6.08,-34.21,0)]),

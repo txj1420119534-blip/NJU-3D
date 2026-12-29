@@ -54,8 +54,9 @@ def north_views(s):
 
 
 def cameras(s):
-    import moon_frame
+    import moon_frame,arc_frame
     moon_frame.views(s)
+    arc_frame.views(s)
     north_views(s)
     views=[
         ('Court','东门镜池',(29.36,57,1.63),(-16,57,4.26),17.2),

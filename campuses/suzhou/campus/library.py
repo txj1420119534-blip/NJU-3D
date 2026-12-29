@@ -265,7 +265,11 @@ def eaves(s):
 def landscape(s,park):
     """Long lawn and two tree-lined parallel paths towards the south gate."""
     m=part(s,'library_walk','草坪、侧廊与南北前庭')
-    m.slab('walk',-51.97,-49.69,51.97,D/2+9.38,-.22,.039)
+    # Keep the outdoor slab out of the lobby and both hoistway pits.
+    m.slab('walk',-51.97,-49.69,51.97,-D/2,-.22,.039)
+    m.slab('walk',-51.97,D/2,51.97,D/2+9.38,-.22,.039)
+    for k in (-1,1):
+        m.slab('walk',k*W/2,-D/2,k*51.97,D/2,-.22,.039)
     m.slab('stone',-12.154,-49.716,12.154,-36.721,-.21,.047)
     # The transverse path is behind the lettering in the southern view.
     for i in range(16):

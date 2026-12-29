@@ -323,7 +323,10 @@ def void_and_hall(s):
     for a,b in ((6.,12.53),(14.91,16.45)):
         m.rail((a,-88,0),(b,-88,0),1.16,glass=True)
     m.rail((6,-70,0),(12.3,-70,0),1.16,glass=True)
-    m.slab('walk',6,-88,16.45,-70,-5.24,-4.91)
+    from circulation import LIFTS,cut_plate
+    cx,cy,_=LIFTS['well']
+    cut_plate(m,'walk',6,-88,16.45,-70,-5.24,-4.91,
+              [(cx-1.18,cy-1.34,cx+1.18,cy+1.34)])
     m.slab('ivory',5.93,-88.1,16.5,-87.87,-5.06,-.16)
     m.slab('ivory',5.93,-70.15,16.6,-69.93,-5.06,-.16)
     m.stair('walk',14.43,-80.3,-4.91,10.3,3.3,4.91,30,pi/2,'steel')
@@ -448,50 +451,6 @@ def concept(s):
         m.box("light",x,-8.35,8.37,.087,9.7,.107)
 
 
-def curved_stair(s):
-    """A single cantilevered two-flight walk, with real treads and fascia."""
-    m=s.east('atrium_stair','南雍楼 | 中庭弧形悬挑梯与栏杆')
-    # Top landing is under the tall portion of the north-south section.
-    def pointseg(t):
-        return 9.01+1.65*sin(t*2*pi-.4), -96.9+38.4*t
-    def edge(t,d,z):
-        x,y=pointseg(t)
-        theta=atan2(38.4,1.65*2*pi*cos(t*2*pi-.4))
-        return x+d*sin(theta),y-d*cos(theta),z
-    stations=[]
-    count=68
-    for i in range(count+1):
-        if i<32:z=5.25*i/32
-        elif i<38:z=5.25
-        elif i<64:z=5.25+4.27*(i-38)/26
-        else:z=9.52
-        stations.append((i/count,z))
-    for i, ((t,z),(u,Z)) in enumerate(zip(stations,stations[1:])):
-        strip=[edge(t,-1.6,0)[:2],edge(t,1.6,0)[:2],edge(u,1.6,0)[:2],edge(u,-1.6,0)[:2]]
-        m.prism("oak",strip,Z-.31,Z)
-        m.inclined('white',strip,[z-.208,z-.208,Z-.208,Z-.208],.22)
-        for d in (-1.58,1.58):
-            if d>0 and (32<=i<38 or i>=64):continue
-            a,b=edge(t,d,z+.43),edge(u,d,Z+.43)
-            m.beam("cedar",a,b,.155,1.15)
-            m.beam("oak",edge(t,d,z+1.06),edge(u,d,Z+1.06),.19,.09)
-            m.beam("brass",edge(t,d*.91,z+.88),edge(u,d*.91,Z+.88),.036)
-    m.slab("walk",9.67,-78.5,17.95,-76.14,4.9,5.25)
-    m.slab("walk",15.35,-76.16,18.22,-72.56,4.9,5.25)
-    m.slab("walk",8.17,-61.47,18.22,-58.1,9.18,9.52)
-    m.slab("walk",6.05,-58.52,17.9,-56.14,9.18,9.52)
-    for z, pts in ((5.25, [(11.57,-78.5),(17.95,-78.5),(17.95,-76.1)]),
-                   (5.25, [(11.02,-76.14),(15.35,-76.14),(15.35,-72.56),(18.01,-72.56)]),
-                   (9.52, [(9.54,-61.47),(18.07,-61.47)]),
-                   (9.52, [(6.22,-58.43),(6.22,-56.14),(17.9,-56.14),(17.9,-58.14)])):
-        for a,b in zip(pts,pts[1:]):
-            m.rail((*a,z),(*b,z),1.06,1.4,glass=True)
-    for x,z,y in [(15.59,5.25,-77.96),(7.3,9.52,-58.4)]:
-        m.box("cloud",x,y,(z-.42)/2,.42,.63,z-.42)
-    # A trimmed expanding landing, clearly distinct from the side staircase.
-    m.box('step',8.3,-97.8,.04,5.1,1.55,.11)
-
-
 def furniture(s):
     import moon
     moon.build(s,height)
@@ -525,5 +484,6 @@ def build(s):
     roof(s)
     void_and_hall(s)
     concept(s)
-    curved_stair(s)
+    import atrium_stair
+    atrium_stair.build(s)
     furniture(s)
