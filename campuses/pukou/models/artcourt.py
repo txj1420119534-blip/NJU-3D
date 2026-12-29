@@ -8,7 +8,8 @@ from random import Random
 
 from details import stairs,sign
 
-from atelier import GRADE,PAVING,CENTER,GALLERY
+from atelier import (GRADE,PAVING,CENTER,GALLERY,SALON_X,SALON_Y,SALON_RISE,
+                     SALON_STEP,SALON_DECK,SALON_TOE)
 from arts_gallery import gallery
 from arts_moon import moon
 
@@ -160,13 +161,35 @@ def wing(c,key,x,y,w,d,z=GRADE,h=7.34,n=2,office=False,salon=False,side=True,
                     window(p,t,.121,5.592,1.648,1.872)
                     roof(p,t,.121,-.341,6.786,2.223,.917,.262,True)
                     p.box(0,-.146,1.674,2.018,.253,2.705,"mahogany")
-                    p.box(0,-.297,1.69,1.697,.104,2.43,"dark")
+                    # Estimate closed timber leaves in the deeply shaded opening.
+                    p.box(0,-.297,1.69,1.697,.104,2.43,"pane0")
+                    top=SALON_DECK-z
+                    toe=SALON_TOE-SALON_X
+                    p.block(-1.732,1.732,toe+3*SALON_STEP,-.067,-.09,top,"stair")
+                    t.box(0,-.288,top+.023,1.971,.37,.046,"granite")
+                    for j in range(-2,3):
+                        t.box(j*.647,-.793,top+.001,.007,1.284,.0019,"slate")
                     for q in (-1,1):
-                        p.cyl(q*1.128,-1.338,.407,.129,2.646,"red_lacquer",12)
-                        t.cyl(q*1.128,-1.338,.348,.184,.219,"slate",10)
+                        u=.425*q
+                        p.box(u,-.354,1.685,.827,.052,2.413,"seat")
+                        t.box(u,-.382,.874,.689,.019,.572,"mahogany")
+                        t.box(u,-.378,1.964,.694,.023,1.448,"pane1")
+                        for j in range(-1,2):
+                            t.box(u+.181*j,-.399,1.964,.019,.024,1.451,"mahogany")
+                            t.box(u,-.401,1.964+j*.539,.702,.027,.025,"seat")
+                        t.box(u,-.396,.541,.702,.043,.084,"bronze")
+                        t.box(.086*q,-.391,1.486,.068,.029,.356,"brass")
+                        t.cyl(.086*q,-.478,1.358,.019,.289,"brass",8)
+                        for k in (1.378,1.619):
+                            t.tube((q*.086,-.489,k),(q*.086,-.391,k),.019,"brass",8)
+                    for q in (-1,1):
+                        p.cyl(q*1.128,-1.274,top,.129,3.053-top,"red_lacquer",12)
+                        t.cyl(q*1.128,-1.274,top-.005,.184,.219,"slate",10)
+                        c.obstacle(key,SALON_X-1.274,SALON_Y-q*1.128,.308,.308,SALON_DECK,2.628)
+                    c.obstacle(key,SALON_X-.211,SALON_Y,.437,1.978,SALON_DECK,2.613)
                     with p.at(0,-.882,0,pi/2),t.at(0,-.882,0,pi/2):
                         roof(p,t,0,0,3.057,2.21,3.767,.67,True)
-                    stairs(t,0,-2.257,.061,3.46,3,tread=.26,rise=.122,curbs=False)
+                    stairs(t,0,toe,.061,3.46,3,tread=SALON_STEP,rise=SALON_RISE,curbs=False)
                     continue
                 if not side and edge in (1,3):continue
                 if office and edge==0:
@@ -477,7 +500,7 @@ def precinct(c,s):
     path(c,s,key)
     south_gate(c)
     key=c.group("salon","艺术沙龙",ref="w473604010 · VR 2-15_f",xy=(-206.581,-370.209))
-    wing(c,key,-206.581,-370.209,24.076,12.577,h=7.591,salon=True)
+    wing(c,key,SALON_X+12.038,SALON_Y,24.076,12.577,h=7.591,salon=True)
     from arts_yard import salon
     salon(c,key)
     key=c.group("kiln","陶艺工作室",ref="w593198423",xy=(-349,-367))

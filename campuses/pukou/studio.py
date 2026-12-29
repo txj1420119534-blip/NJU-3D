@@ -148,6 +148,20 @@ def material(m):
     return a
 
 
+def atelier_lights(scene):
+    # Two existing ceiling discs at -334.19 - 2.762 m. Position area
+    # sources just below the diffusers, inside the estimated vestibule.
+    for side in (-1,1):
+        disk=bpy.data.lights.new("Art vestibule","AREA")
+        disk.shape="DISK"
+        disk.size=.276
+        disk.energy=79.
+        disk.color=(1.,.883,.724)
+        obj=bpy.data.objects.new("pukou_atelier_light_"+("e" if side>0 else "w"),disk)
+        obj.location=(*grid(-241+side*.781,-336.952),1.715)
+        scene.collection.objects.link(obj)
+
+
 def lights(scene):
     world=bpy.data.worlds.new("Pukou · early autumn")
     world.use_nodes=True
@@ -407,6 +421,8 @@ def assemble(root,output,threads,when=None):
         layer.hide_viewport=True
         layer.hide_render=True
     lights(scene)
+    if desc["metadata"].get("atelier"):
+        atelier_lights(scene)
     daylight(scene,when)
     col=bpy.data.collections.new("08 · Viewpoints");scene.collection.children.link(col)
     for key,cfg in desc["cameras"].items():camera(scene,col,key,cfg)

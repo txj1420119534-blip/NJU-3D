@@ -19,11 +19,15 @@ def check(root):
     scene=json.loads(path.read_text())
     if scene["metadata"]["atelier"]!=a.META:raise ValueError("stale court layout")
     parts=[]
+    salon=[]
     with np.load(root/"meshes.npz",allow_pickle=False) as data:
         for part in scene["parts"]:
             if part["group"] in ("atelier","porch"):
                 k=part["key"]
                 parts.append(data[k+"v"].astype(float)[data[k+"f"]])
+            if part["group"]=="salon":
+                k=part["key"]
+                salon.append(data[k+"v"].astype(float)[data[k+"f"]])
     body=np.concatenate(parts)
     z=a.PAVING
     stats=dict(sha256=sha256(path.read_bytes()).hexdigest())
@@ -70,6 +74,22 @@ def check(root):
     xy=grid(a.STREET+np.linspace(-1.434,1.434,37),np.linspace(-374.7,-371.3,83))
     sample(floor,xy,z+.004,"gate",.022)
     stats["gate"]=opened(body,xy,z+.016,"gate",3.012)
+    # Verify support beyond the last riser, all the way to the closed door.
+    wing=np.concatenate(salon)
+    base=wing[wing[:,:,2].max(1)<a.SALON_DECK+.079]
+    total=0
+    for j in range(3):
+        for side in (-1,1):
+            xy=grid([a.SALON_TOE+j*a.SALON_STEP+side*.071],
+                    a.SALON_Y+np.linspace(-1.382,1.382,83))
+            expected=a.SALON_DECK-(3-j-(side>0))*a.SALON_RISE
+            sample(base,xy,expected,"salon stair",.019 if (j==0 and side<0) else .003)
+            total+=len(xy)
+    stats["salon_risers"]=total
+    xy=grid(np.linspace(a.SALON_TOE+3*a.SALON_STEP-.039,a.SALON_X-.542,110),
+            a.SALON_Y+np.linspace(-.852,.852,57))
+    sample(base,xy,a.SALON_DECK,"salon platform",.003)
+    stats["salon_platform"]=opened(wing,xy,a.SALON_DECK,"salon canopy",2.14)
     return stats
 
 

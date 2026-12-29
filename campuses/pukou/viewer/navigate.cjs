@@ -153,6 +153,14 @@ if(scene.metadata.xiping){
 if(scene.metadata.atelier){
  const a=scene.metadata.atelier;
  const eye=(x,y,z)=>[x,y,a.z+z+1.66];
+ if(a.salon){
+  const [toe,y,step,rise,top]=a.salon;
+  for(const offset of [-.46,0,.46]){
+   const t=(x,k)=>[toe+x,y+offset,top+(k-3)*rise+1.66];
+   check('ArtThreshold/'+offset,[t(-.49,0),t(-.16,0),t(step*.5,1),t(step*1.5,2),
+                                  t(step*2.5,3),t(1.11,3),t(1.34,3)]);
+  }
+ }
  for(const offset of [-.411,0,.411]){
   const rows=[eye(a.x0+offset,a.foot-.47,0)];
   for(let k=0;k<5;k++)rows.push(eye(a.x0+offset,a.foot+(k+.46)*a.step,a.deck*(k+1)/5));

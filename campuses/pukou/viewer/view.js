@@ -443,6 +443,11 @@ function grounds(scene,buffer,offset){
    }
   }
   const yard=scene.metadata.atelier;
+  if(yard&&yard.salon){
+   const [toe,north,step,rise,top]=yard.salon;
+   if(x>toe-.45&&x<toe+2.257&&Math.abs(y-north)<1.702)
+    h=top-3*rise*smooth(x,toe+2.5*step,toe-.5*step);
+  }
   if(yard&&x>-298&&x<-225&&y>-376&&y< -334){
    const d=Math.abs(x-yard.x),s=Math.abs(y-yard.y),p=Math.abs(x-yard.x0);
    if(s<2.03&&d<yard.toe+.18)

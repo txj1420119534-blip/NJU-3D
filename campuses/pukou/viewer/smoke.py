@@ -205,6 +205,13 @@ def arts(page,shot,report):
     shot("salonVisit")
     if "沙龙" not in report["views"]["salonVisit"]["place"]:
         raise RuntimeError("Wrong building for the art salon")
+    page.locator("#all").select_option("ArtSalDoor")
+    shot("salonDoor")
+    page.locator("#mode").click()
+    advance("w","e> -211.3 && z>=.05")
+    shot("salonLanding")
+    advance("s","e< -212.5 && z<=-.24")
+    shot("salonBack")
     for key in ("ArtWest","ArtPass","ArtGate","ArtRamp"):
         page.locator("#all").select_option(key)
         shot(key)

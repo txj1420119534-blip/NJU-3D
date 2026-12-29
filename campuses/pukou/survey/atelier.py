@@ -36,9 +36,16 @@ SILL=.011
 GALLERY_TOE=4.589
 TREAD=.333
 GALLERY_DECK=.38
+SALON_X=-218.619
+SALON_Y=-370.209
+SALON_TOE=SALON_X-2.257
+SALON_RISE=.122
+SALON_STEP=.26
+SALON_DECK=GRADE+.061+3*SALON_RISE
 META=dict(y=CENTER,x=GALLERY,x0=STREET,z=PAVING,toe=GALLERY_TOE,tread=TREAD,
           platform=GALLERY_DECK,foot=FOOT,step=STEP,moon=MOON,deck=DECK,
-          start=START,end=END,ramp=RAMP,half=HALF,sill=SILL)
+          start=START,end=END,ramp=RAMP,half=HALF,sill=SILL,
+          salon=[SALON_TOE,SALON_Y,SALON_STEP,SALON_RISE,SALON_DECK])
 PASSAGE=[(-241,-381.91),(-241,-376.1),(-241,-372.1),(-241,-366.52),(-241,-360.33)]
 TURN=[(-241.37,CENTER-2.269),(-243.62,CENTER-.202),(-245.717,CENTER)]
 SPAN=[(x,CENTER) for x in (-248.32,-251.63,-253.547,-255.46,-259.07,-261.58,
@@ -59,7 +66,8 @@ WALKS=(
          (-238.491,-360.936),(-236.514,-360.693),(-234.302,-360.592),
          (-232.483,-360.485),(-230.491,-360.677),(-228.597,-360.783),
          (-227.506,-361.34),(-226.807,-362.721),(-226.319,-364.302),
-         (-225.797,-366.44),(-224.781,-368.778),(-223.217,-369.873),(-221.739,-370.18)]),
+         (-225.797,-366.44),(-224.781,-368.778),(-223.217,-369.873),(-221.739,-370.18),
+         (-221.018,SALON_Y),(-220.203,SALON_Y),(-219.798,SALON_Y)]),
     ("ArtNorth","艺术院 · 从南门楼穿过西庭到孔子路",1.245,
         PASSAGE+TURN+SPAN[:6]+[(-262.47,CENTER),(-263.491,-353.486),(-264.86,-351.32),
           (-267.398,-347.666),(-269.02,-345.31),(-272.191,-345.027),
@@ -72,6 +80,8 @@ def height(x,y):
     """Match the blended viewer foot height. Z from PAVING, not terrain."""
     def scale(value,start,end):
         return min(1.,max(0.,(value-start)/(end-start)))
+    if SALON_TOE-.45<x<SALON_X and abs(y-SALON_Y)<1.702:
+        return SALON_DECK-3*SALON_RISE*scale(x,SALON_TOE+2.5*SALON_STEP,SALON_TOE-.5*SALON_STEP)
     d=abs(x-GALLERY)
     if abs(y-CENTER)<2.03 and d<GALLERY_TOE+.18:
         return PAVING+.021+(GALLERY_DECK-.021)*scale(GALLERY_TOE-d,-.5*TREAD,2.5*TREAD)
@@ -99,6 +109,10 @@ def gaze(key,x,y,z,u,v,h,s,blend):
     if key=="ArtSalon":
         f=blend(x,-235,-229)*blend(y,-365,-361)
         h-=.634*f
-        h+=.71*blend(x,-228,-223)
+        h+=.71*blend(x,-228,-223)*blend(x,-220.3,-222.8)
+        if x>-222.8:
+            u=min(u,-219.088)
+            v=SALON_Y
+            h+=(-.188-h)*blend(x,-222.8,-220.29)
     if key=="ArtNorth":h+=.423*blend(x,-264,-275)*blend(y,-338,-346)
     return u,v,h
