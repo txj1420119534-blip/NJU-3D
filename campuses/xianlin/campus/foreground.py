@@ -56,7 +56,12 @@ def lawn(scene):
     keep=(abs(u)<20.)&(v<0.)&(v>-13.)
     if not 900<keep.sum()<2400:
         raise ValueError('Unexpected gate lawn point count')
-    key='close_grass'
+    return substitute(cloud, keep, 'close_grass', turf())
+
+
+def substitute(cloud, keep, key, detailed):
+    """Split the selection, keeping the original transform sockets for both branches."""
+    mesh = cloud.data
     if key in mesh.attributes:
         raise ValueError('Close-range layer already attached')
     attr=mesh.attributes.new(key,'BOOLEAN','POINT')
@@ -81,7 +86,7 @@ def lawn(scene):
     wire(select.outputs['Attribute'],other.inputs[0])
     wire(other.outputs[0],far.inputs['Selection'])
     blade=new('GeometryNodeObjectInfo',-340,-724)
-    blade.inputs['Object'].default_value=turf()
+    blade.inputs['Object'].default_value=detailed
     blade.inputs['As Instance'].default_value=True
     near=new('GeometryNodeInstanceOnPoints',17,-241)
     for port in ('Points','Rotation','Scale'):

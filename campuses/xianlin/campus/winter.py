@@ -59,9 +59,11 @@ def sky(scene):
     sun.energy=.218
     sun.color=(.978,.969,1.)
     sun.angle=.435
-    scene.node_tree.nodes['Air'].inputs[2].default_value=(1.009,1.087,1.241,1.)
-    if 'AirDepth' in scene.node_tree.nodes:
-        scene.node_tree.nodes['AirDepth'].inputs[1].default_value=896.
+    # The isolated gate inspection has no aerial-perspective compositor.
+    if scene.use_nodes:
+        scene.node_tree.nodes['Air'].inputs[2].default_value=(1.009,1.087,1.241,1.)
+        if 'AirDepth' in scene.node_tree.nodes:
+            scene.node_tree.nodes['AirDepth'].inputs[1].default_value=896.
     scene.view_settings.look='AgX - Medium High Contrast'
     scene.view_settings.exposure=1.211
 
@@ -214,7 +216,7 @@ def season(scene):
         if not b:
             continue
         tag=mat.name[7:]
-        if tag.startswith('leaf_') and tag!='leaf_gold':
+        if tag.startswith('leaf_') and tag.partition('.')[0]!='leaf_gold':
             if mat.name in shed and mat.name not in keep:
                 tint(tree,b,(.334,.133,.057),.653)
                 deciduous(tree)
