@@ -29,6 +29,7 @@ class Limits:
         self.teaching=any(b[0]=="teaching" for b in barriers)
         self.yuhui=any(b[0]=="yuhui" for b in barriers)
         self.dining=any(b[0]=="dining15" for b in barriers)
+        self.xiping=any(b[0]=="xiping" for b in barriers)
         self.residence=any(b[0]=="jinling" for b in barriers)
         self.traffic = STRtree([LineString(q["points"]).buffer(q["width"]*.5) for q in lanes])
         walls = [rotate(box(x-w/2,y-d/2,x+w/2,y+d/2),a,use_radians=True)
@@ -65,6 +66,12 @@ class Limits:
             u,v=dining.local(x,y)
             if -29.924-pad<u<56.+pad and -35.7-pad<v<35.51+pad:
                 return "dining15"
+        if self.xiping and -777.<x<-627. and -451.<y<-139.:
+            u,v=dining.local(x,y)
+            if -139.-pad<u<-44. and -259.-pad<v<-7.:
+                return "xiping"
+            if -56.-pad<u<-18.+pad and -296.<v<-161.:
+                return "south2"
         if self.residence and -773.<x<-546. and -314.<y<62.:
             u,v=dining.local(x,y)
             if (-136.-pad<u<63.+pad and 48.-pad<v<168.+pad or

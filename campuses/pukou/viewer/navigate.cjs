@@ -93,6 +93,27 @@ if(scene.metadata.residence){
    if(base.valid(...eye(x,y,top)))throw new Error('Missing residence barrier '+[id,x,y]);
  }
 }
+if(scene.metadata.xiping){
+ const [tx,ty,tz,az,low,end,[east,toe,w,t,h,n]]=scene.metadata.xiping;
+ const c=Math.cos(az),s=Math.sin(az);
+ function eye(a,b,z=0){return [tx+c*a-s*b,ty+s*a+c*b,tz+z+1.66];}
+ for(const a of [east-.406,east-w*.5,east-w+.421]){
+  const rows=[eye(a,toe+.94,low),eye(a,toe+t*.5,low)];
+  for(let j=1;j<=n;j++)rows.push(eye(a,toe-t*(j-.5),low+h*j));
+  rows.push(eye(a,end+.44,low+n*h));
+  check('XipingStep/'+a.toFixed(2),rows);
+ }
+ for(const u of [-46.576,-46.154,-45.821]){
+  check('SouthTwoGate/'+u,[eye(u,-288.081,-1.517),eye(u,-243.357,-1.517)]);
+ }
+ for(const v of [-82.83,-81.921,-80.936]){
+  check('XipingGate/'+v,[eye(-54.961,v),eye(-94.22,v)]);
+ }
+ for(const [u,v] of [[east,toe-2*t],[east-w/2,end],[-44.8445,-253.46],
+                    [-27.588,-253.46],[-37.857,-261.967],[-23.03,-260.913]]){
+  if(base.valid(...eye(u,v)))throw new Error('Missing west obstruction '+[u,v]);
+ }
+}
 fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
 console.log(report.paths.length,'paths',report.samples,'positions',report.issues.length,'issues');
 if(report.issues.length)process.exitCode=1;

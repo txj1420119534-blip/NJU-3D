@@ -159,11 +159,11 @@ def belt(c,kit,site=None):
                 p.cyl(dx,dy,h+.107,1.041,.041,"turf2",18)
                 tree(dx,dy,h+.133,1,True,1.06 if side>0 else .981)
                 c.obstacle(key,dx,dy,1.983,1.983,g.Z+h-.168,.311,g.ANGLE)
-        # The open western verge in front of the art court has no matching
+        # The western verge in front of the Xiping court has no matching
         # pair of dormitory entrances. Leave the junction itself unobstructed.
         for j in range(14):
             y=-158.02+j*7.915
-            if y>-53. or -139.<y<-133.:continue
+            if y>-53. or -139.<y<-133. or -86.4<y<-77.62:continue
             tree(-47.471+.563*cos(j),y,-.073,j,False,.926+.109*sin(j))
         for k in range(8):
             y=48.611+18.93*k

@@ -142,13 +142,10 @@ def clinic(c,s):
     s.free(-442,-17,64,66)
     c.obstacle(key,-442,-17,23,23,3.18,14.2)
     s.road("八角楼东侧",[(-421,-17),(-393,-17)],4.41,"walk")
-    key=c.group("services","西侧实训与后勤区",ref="w89782129 · 2024 guide",xy=(-714,-230),confidence="provisional")
-    wing(c,key,-680,-155,2.4,33,17,2,"simple",roof="dark")
-    for x in (-725,-685):wing(c,key,x,-239,2.02,16,46,4,"neutral",mat="sand",roof="tile")
-    for y in (-199,-270):wing(c,key,-707,y,2.02,66,13,3,"neutral",mat="sand",roof="tile")
-    wing(c,key,-706,-301,2.02,70,19,2,"science",mat="wall",roof="dark")
-    s.hard(-708,-239,68,53)
-    s.road("后勤支路",[(-766,-199),(-765,-315),(-663,-315)],4.62)
+    from west_court import build as xiping
+    from south_two import build as secondary_gate
+    xiping(c,s)
+    secondary_gate(c,s)
 
 
 def atelier(c,s):

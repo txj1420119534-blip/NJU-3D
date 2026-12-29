@@ -21,6 +21,7 @@ from yuhui import yuhui,cameras as yuhui_views
 import yu
 import dining
 import residence
+import xiping
 import refectory
 from academy import teaching,cameras as teaching_views
 import plaza
@@ -78,6 +79,8 @@ def cameras(c):
     cam("Seats","观众席 · 方案推定",(5,21,1.95),(7.5,64,4.6),22)
     from jinling import cameras as residences
     residences(c)
+    import west_court,south_two,ballpark
+    for group in (west_court,south_two,ballpark):group.cameras(c)
     cam("Sport","运动区 · 北望",(-269,76,63),(-331,220,3),29)
     refectory.cameras(c)
     cam("Gym","左涤江运动馆 · 南侧",(-386.58,168.21,.91),(-394.55,217.68,10.72),27)
@@ -134,13 +137,14 @@ def cameras(c):
     cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
 
 
-def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
+def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="review"):
     started=time.time()
     vec=shapes()
     c=Campus()
     c.lecture=lecture
     c.gate_era=gate_era
     c.gym_era=gym_era
+    c.west_era=west_era
     terrain=Site(c,vec,step=step)
     terrain.mesh()
     terrain.paths_main()
@@ -190,11 +194,12 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
     c.camera("LectureSide",label+" · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
-    metadata={"gate_era":gate_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
+    metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
               "siyuan":siyuan.META if layout!="art" else None,
               "plaza":plaza.META if layout!="art" else None,
               "yu":yu.META if layout!="art" else None,
               "dining":dining.META if layout in ("campus","blocks") else None,
+              "xiping":xiping.META if layout in ("campus","blocks") else None,
               "residence":residence.META if layout in ("campus","blocks") else None,
               "works":hoarding.views(c) if layout!="art" else None,
               "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,
@@ -221,5 +226,7 @@ if __name__=="__main__":
     ap.add_argument("--gate-era",choices=["review","vr"],default="review")
     ap.add_argument("--gym-era",choices=["review","vr"],default="review",
                     help="Estimated recent light roof or orange cladding in 3_f")
+    ap.add_argument("--west-era",choices=["review","vr"],default="review",
+                    help="Provisional sparse ground or the baseball lines, quilts and temporary gate shelter in VR")
     a=ap.parse_args()
-    main(a.output,a.layout,a.step,a.lecture,a.gate_era,a.gym_era)
+    main(a.output,a.layout,a.step,a.lecture,a.gate_era,a.gym_era,a.west_era)

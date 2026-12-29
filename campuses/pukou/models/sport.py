@@ -140,17 +140,8 @@ def courts(c,s):
             p.box(0,0,2.33,.071,10,.11,"paint")
             p.box(0,0,1.59,.065,10,.073,"iron")
     s.free(-445,341,31,74,.34)
-    with p.at(-681,-344,2.08):
-        p.box(-30,-29,-.65,75,68,1.28,"turf")
-        v=[(5,5,0)]+[(5+66*cos(pi+j*pi/56),5+66*sin(pi+j*pi/56),0) for j in range(29)]
-        p.panel(v,"dirt")
-        p.top(-10,-10,.013,20,20,"turf")
-        for i in (0,1):
-            for j in (0,1):p.top(-20*i,-20*j,.026,1.3,1.3,"paint")
-        arc(p,0,0,.039,27,a=pi,b=1.5*pi)
-        p.top(-30,0,.024,60,.15,"paint")
-        p.top(0,-30,.024,.15,60,"paint")
-    s.free(-711,-373,78,71)
+    from ballpark import build as baseball_ground
+    baseball_ground(c,s)
 
 
 def stadium(c,s):

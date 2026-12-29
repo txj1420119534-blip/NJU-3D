@@ -57,6 +57,10 @@ PADS=[
     # modelled slabs and start at the two measured drain lines.
     (-754,-550,-111,58,2.6,9.),
     (-672,-555,-315,-101,2.6,6.),
+    # Xiping, drying ground and the lower gate apron. Relative levels only.
+    (-756,-662,-276,-137,2.60,9.),
+    (-778,-675,-413,-291,1.91,8.),
+    (-675,-628,-454,-382,1.076,5.),
 ]
 
 
@@ -89,6 +93,9 @@ class Site:
             d=np.hypot(np.maximum(0,np.maximum(x0-x,x-x1)),np.maximum(0,np.maximum(y0-y,y-y1)))
             self.zz+=(h-self.zz)*ramp(1-d/width)
         for spec in PADS:level(*spec)
+        # Preserve a continuous grade on the south approach to Jinling
+        # Avenue, following the measured seaming instead of the DEM dip.
+        level(-666,-636,-389,-306,1.076+1.524*ramp((y+382.)/70.),7.)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -317,11 +324,16 @@ class Site:
         import dining
         south=dining.world(-36.165,-162.5)
         north=dining.world(-36.165,173.5)
-        self.road("金陵大道",[(-653,-457),(-653,-319),south],11,offset=.077)
+        self.road("金陵大道",[dining.world(-36.165,-301.),dining.world(-36.165,-235.912),south],
+                  15.61,"concrete",False,offset=.066)
         self.road("金陵大道",[south,north],11.4,"concrete",False,offset=.059)
         self.road("金陵大道",[north,(-655,94),(-654,141),(-618,224),(-550,259),(-345,329),(-288,344)],11,offset=.077)
         self.road("西环道",[(-780,143),(-665,143),(-654,142),(-619,121),(-493,123),(-487,122.63)],6.1,offset=.067)
-        self.road("西门路",[(-782,-185),(-654,-184)],8.6,offset=.082)
+        # The utility lane ends at the pump and the flat-roof building.
+        self.road("西平北支",[dining.world(-105.14,-34.32),dining.world(-44.1,-34.32)],3.6,
+                  "walk",False,offset=.084)
+        self.road("西平入口",[dining.world(-57.1,-81.98),dining.world(-44.1,-81.98)],3.823,
+                  "concrete",False,offset=.086)
         for y in (-101.2,24.11,66.3):
             self.road("学生公寓通道",[(-752,y),(-651,y)],3.8,"walk",False,offset=.074)
         for y in (-100.5,24.49,52.):
@@ -336,7 +348,9 @@ class Site:
                       2.46,"walk",False,offset=.074)
         self.road("学生公寓西路",[(-751,-117),(-751,64)],4.22,offset=.084)
         self.road("学生公寓东路",[(-550,-314),(-550,64)],4.4,offset=.083)
-        self.road("南二门通道",[(-781,-320),(-652,-319)],6.3,offset=.085)
+        self.road("场外小径",[dining.world(-154.1,-175.6),dining.world(-133.1,-176.8),
+                  dining.world(-106.219,-178.736),dining.world(-78.23,-180.839),dining.world(-44.1,-180.54)],
+                  2.377,"walk",False,offset=.076)
         self.road("北场网球场",[(-448,293.83),(-451.72,302.18),(-464.04,336.75),(-474.21,365.1)],4.4,offset=.079)
         self.road("球场外路",[(-408.4,306.11),(-412.6,315.54),(-422.3,342.2),(-433.37,373.3)],4.42,offset=.082)
         # The hall asset owns its 600 mm grid and off-axis inlay.

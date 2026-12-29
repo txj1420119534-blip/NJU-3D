@@ -447,6 +447,10 @@ FACADES={
        for k in ("TeachingOrtho","TeachingBackOrtho","TeachingNorthOrtho","TeachingSouthOrtho")},
     **{k:("gym",("island","palm","parking","verge","boxwood0","boxwood1","boxwood2"))
        for k in ("GymOrtho","GymBackOrtho","GymEastOrtho")},
+    **{k:("xiping",("court_paths","garden","palm","shade0","shade1"))
+       for k in ("XipingOrtho","XipingBackOrtho","XipingNorthOrtho","XipingSouthOrtho")},
+    **{k:("south2",("concourse","paving_joints","rail_fence","shade0","shade1","fir0","fir1"))
+       for k in ("SouthTwoOrtho","SouthTwoRearOrtho")},
     "Dorm15Ortho":("home15",()),
     "Dorm25Ortho":("home25",()),
     **{k:("home23",("street_apron","parking",*(f"rotunda_hedge{j}" for j in range(3)),

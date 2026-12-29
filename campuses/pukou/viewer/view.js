@@ -370,6 +370,11 @@ function grounds(scene,buffer,offset){
     if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp((u-a)/(d-a),0,1);
    }
   }
+  if(scene.metadata.xiping&&x>-684&&x<-671&&y>-231&&y<-210){
+   const [tx,ty,tz,az,base,end,[east,toe,w,t,r,n]]=scene.metadata.xiping;
+   const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
+   if(u>=east-w-.08&&u<=east+.05&&v>=end&&v<toe+2.33)h=tz+base+r*clamp(.5+(toe-v)/t,0,n);
+  }
   if(scene.metadata.residence&&x>-760&&x<-546&&y>-316&&y<61){
    const [tx,ty,tz,az,head,go,theta,back,apron,half,,,splay,entries]=scene.metadata.residence;
    const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
@@ -437,7 +442,8 @@ function grounds(scene,buffer,offset){
  }
  function valid(x,y){
   if(x<-798||x>213||y<-446||y>418)return false;
-  if(!inside([x,y],scene.boundary)&&!(y< -380&&y>-447&&Math.abs(x)<54))return false;
+  const westEntry=scene.metadata.xiping&&y< -419&&y> -446&&x> -663.5&&x< -644.19;
+  if(!inside([x,y],scene.boundary)&&!westEntry&&!(y< -380&&y>-447&&Math.abs(x)<54))return false;
   if(scene.water.some(ring=>inside([x,y],ring))||Math.hypot(x+130,y-96)<12)return false;
   const z=height(x,y)+1.66;
   for(const a of obstacles){
@@ -683,12 +689,12 @@ async function main(){
  el('zoomIn').onclick=()=>zoom(.75);el('zoomOut').onclick=()=>zoom(1.33);
  el('play').onclick=play;el('mode').onclick=walk;el('reset').onclick=()=>go('Whole');
  el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
- const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||a.key==='star'||a.key==='lion');
+ const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||['star','lion','south2','ballpark'].includes(a.key));
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
  const places={atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtRoof',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
                gym:'GymRoad',sportAnnex:'GymSquare',track:'Sport',dining15:'Dining',home15:'Dorm15',home16:'Dorm16',home17:'Dorm17',home18:'Dorm18',
                home19:'Dorm19',home20:'DormEast',home21:'DormBack',home22:'Dorm22',home23:'Dorm',
-               home24:'Dorm24',home25:'Dorm25',music:'Music',century:'Temple'};
+               home24:'Dorm24',home25:'Dorm25',xiping:'Xiping',services:'XipingUtilities',south2:'SouthTwo',ballpark:'WestField',music:'Music',century:'Temple'};
  function visit(asset){
   el('directory').close();
   if(places[asset.key]){go(places[asset.key]);return;}

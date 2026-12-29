@@ -25,3 +25,29 @@ POSTS=(-44.844507,-27.587990,-253.458867,4.668633)
 LODGE=(-55.020905,-47.787483,-252.589344,-243.352148,3.968812)
 SHELTER=(-24.795769,-21.308393,-268.767770,-255.243276,3.174425)
 BOOTH=(-38.569380,-37.142793,-263.626438,-260.720245,2.877400)
+
+# Partially hidden flight, 2-06_b. East string x, north end y, width,
+# going, rise, number of risers. Axis along -Y, ground landing at BASE_STEP.
+BASE_STEP=.076
+FLIGHT=(-59.52514,-70.80403,1.64387,.27236,.15063,11)
+HIGH=BASE_STEP+FLIGHT[4]*FLIGHT[5]
+END=-76.472
+META=[dining.X,dining.Y,dining.Z,dining.ANGLE,BASE_STEP,END,FLIGHT]
+
+
+def height(x,y):
+    u,v=dining.local(x,y)
+    east,toe,width,going,rise,count=FLIGHT
+    if east-width-.08<=u<=east+.05 and END<=v<toe+2.33:
+        return dining.Z+BASE_STEP+rise*max(0.,min(count,.5+(toe-v)/going))
+    return None
+
+# Stadium corner viewpoints. 2-20_f and the adjacent nadir share a narrow
+# strip at (−101,−246). Only the long curved fence is projected here.
+DIRT=-.729
+DIAMOND=((-60.12,-185.64),(-77.03,-185.06),(-89.77,-184.21),(-133.52,-180.24),
+         (-133.11,-195.29),(-130.6,-207.02),(-122.4,-224.21),(-114.99,-234.30),
+         (-101.21,-246.28),(-94.89,-250.78),(-85.64,-254.25),(-79.86,-256.44),
+         (-71.36,-258.34),(-64.59,-259.31),(-64.25,-249.94),(-62.60,-230.14),
+         (-61.49,-211.08),(-60.50,-197.05))
+BASES=((-63.62,-191.24),(-65.89,-210.05),(-85.72,-209.04),(-84.02,-190.42))

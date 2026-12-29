@@ -118,7 +118,7 @@ def lion(c,s):
 def perimeter(c,s):
     key=c.group("fences","校界、步道与次入口","prop","OSM w89782182 · 2024 guide · VR 2-16",(-300,-35))
     p=c.part(key,"entries");d=c.part(key,"wall",1)
-    doors=[(-653,-397,0,25),(-783,-185,-pi/2,22),(-246,311,.93,20),(55,87,pi,12)]
+    doors=[(-246,311,.93,20),(55,87,pi,12)]
     for x,y,a,w in doors:
         z=s.z(x,y)
         with p.at(x,y,z,a):
@@ -163,7 +163,6 @@ def perimeter(c,s):
             x,y,z=at(j);u,v,t=at(j+1)
             if y<-421 and (abs(x)<35 or abs(x+653)<23):continue
             if any(hypot(x-X,y-Y)<W*.78 for X,Y,A,W in doors):continue
-            if -.11<y+186<6 and x<-763:continue
             d.box(x,y,z+.79,.39,.39,1.93,"stone")
             d.box(x,y,z+1.78,.48,.48,.15,"pale")
             h=min(z,t)
