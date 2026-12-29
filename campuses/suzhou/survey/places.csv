@@ -36,7 +36,7 @@ id,name,kind,u,v,reference,confidence
 35,国际学术交流中心,landmark,1256,936,G+F,aerial
 36,十六食堂,service,806,303,G+F,aerial
 37,十七食堂,service,811,172,M,provisional
-38,十八食堂,service,466,522,G+V,aerial
+38,十八食堂,service,466,529,G+V+M,aerial
 39,十九食堂,service,571,848,G+V,aerial
 40,科创大厦餐厅,service,1275,783,M+F,aerial
 41,商业水街,service,437,435,M+V,provisional

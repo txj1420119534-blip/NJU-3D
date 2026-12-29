@@ -10,6 +10,7 @@ import random
 from geometry import SCALE,rect,ring
 from facade import local,glazed,block,hip
 from plants import bulb,spray
+from borders import curve,strip
 
 
 # id, stable code, label, x_min, x_max, two north ends, court edge, south edge
@@ -383,6 +384,13 @@ def planting(s,p,park):
             tones=('claret','winery','box') if i==0 and Y>y+1.3 else ('young','leaf','linden')
             bulb(p,tones,X,Y,.257,.523,.426,.162,5,3,rng,.199)
             spray(p,(X,Y,.369),t,tones,rng,6,.227)
+    curve(p,.0,-18.64,7.226,4.912,0,2*pi,1.179,.486,334,0,.165,False,56)
+    curve(p,.0,-18.64,5.849,3.59,pi*1.154,pi*1.832,1.065,.561,229,4,.163,False)
+    for sign in (-1,1):
+        curve(p,sign*16.74,-20.61,4.77,5.72,pi,pi*2,1.415,.523,
+              168+sign,3,.156)
+        curve(p,sign*16.74,-20.61,4.51,4.19,pi,pi*2,1.049,.572,
+              191+sign,2,.151,False)
     for j,(X,Y,k) in enumerate([(-15.74,-21.4,1.02),(-14.58,-15.71,.867),(-4.83,-17.11,.766),
                                  (4.93,-16.41,.591),(-5.34,-25.5,.572),
                                  (15.41,-21.63,1.15),(14.13,-16.01,.893),(19.97,-30.7,1.2)]):
@@ -428,6 +436,24 @@ def community(s,park):
     gate.box('step',0,0,-.047,18.78,8.86,.191)
     hip(gate,0,0,18.85,6.82,4.092,1.53,1.03,detail=False)
     s.avoid(gate,rect(0,0,19.03,6.93))
+    for sign in (-1,1):
+        lines=[]
+        for i in range(28):
+            x=sign*(4.69+.634*i)
+            y=-6.02-2.17*cos(3.7*i/27+1.5*sign)
+            lines.append(((x,y),(x,y-1.339-.371*sin(i/7))))
+        strip(gate,lines,273+sign,.081,0,.411)
+        lines=[(b,(b[0],b[1]-1.21)) for a,b in lines]
+        strip(gate,lines,584+sign,.081,2,.363,seams=False)
+        for j in range(3):
+            x=sign*(6.86+j*5.3)
+            y=-5.81-2.17*cos(3.7*(j*8+4)/27+1.5*sign)
+            park.local(gate,'tree',x,y,.097,.512*j+sign,k=.744+j*.119,
+                       conf=1+j%2,mode='sapling')
+            for i in range(3):
+                t=i*2*pi/3+j*.781
+                gate.tube('teak',(x+1.21*cos(t),y+1.11*sin(t),.069),
+                          (x+.135*cos(t),y+.121*sin(t),2.12),.046,.029,6)
 
 
 def build(s,park):

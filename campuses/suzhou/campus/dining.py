@@ -6,8 +6,18 @@ Only the site envelope is tied to the campus map. Interior and rear inferred.
 """
 from math import pi,cos,sin,hypot,exp
 
-from geometry import rect,arc,lerp
+from geometry import rect,arc,lerp,SCALE
 from facade import glazed
+from borders import strip,curve
+
+
+CENTRE=(466.,529.42)
+DEG=-90
+
+
+def spot(x,y,h):
+    # Local +x runs south, +y east. All angles use the school grid.
+    return CENTRE[0]+y/SCALE,CENTRE[1]+x/SCALE,h
 
 
 def rounded(x,y,w,d,r,n=6):
@@ -27,7 +37,7 @@ def wave(x):
 def cap(roof):
     boundary=rounded(0,0,63.15,49.26,1.658)
     roof.prism('roof',boundary,25.06,25.476)
-    roof.prism('tar',rounded(0,0,60.92,46.75,1.51),25.332,25.61)
+    roof.prism('moss',rounded(0,0,60.92,46.75,1.51),25.332,25.61)
     for x in [-18.,7.,17.]:
         roof.box('base',x,0,26.29,7.47,24.91,1.563)
         roof.box('roof',x,0,27.12,7.62,25.21,.193)
@@ -41,6 +51,7 @@ def cap(roof):
             x,y=lerp(A,B,j/n)
             X,Y=lerp(A,B,(j+1)/n)
             h,H=wave(x),wave(X)
+            if min(y,Y)>21.4:h,H=16.94,16.94
             roof.poly('ink' if (i+j)%11==2 else 'sky',
                       [(x,y,h),(X,Y,H),(X,Y,25.351),(x,y,25.351)])
             a=(x*.903,y*.879);b=(X*.903,Y*.879)
@@ -64,6 +75,7 @@ def cap(roof):
             x,y=lerp(a,b,j/n)
             X,Y=lerp(a,b,(j+1)/n)
             z,Z=wave(x)+.07,wave(X)+.07
+            if min(y,Y)>20.:z,Z=17.01,17.01
             roof.poly('clear',[(x,y,14.01),(X,Y,14.01),(X,Y,Z),(x,y,z)])
             roof.box('steel',x,y,(z+14.01)/2,.087,.125,z-14.01)
     roof.prism('step',shape,13.91,14.08)
@@ -136,7 +148,23 @@ def centre(p):
         glazed(p,(-9.52,y),(9.53,y),5.33,13.97,1.59,'clear','charcoal',cross=3)
         p.box('iron',0,y,5.34,21.81,1.211,.531)
         p.box('sky',0,y+.535*sign,5.828,19.83,.144,.698)
+        # Keep glass between the structural bays. Mirror the reflected sky
+        # behind the actual mullions so the central panel remains divided.
+        p.box('vision',0,y-.234*sign,9.92,17.98,.058,8.24)
+        for j in range(13):
+            X=-9.31+j*18.62/12
+            top=wave(X)-.38 if sign<0 else 16.62
+            p.box('steel',X,y+.066*sign,(top+5.77)*.5,.087,.087,top-5.77)
+            if j==12:continue
+            x=X+18.62/12
+            h=wave(x)-.38 if sign<0 else 16.62
+            p.poly('vision',[(X,y,14.06),(x,y,14.06),(x,y,h),(X,y,top)])
+        p.box('steel',0.,y+.054*sign,15.76,18.64,.104,.084)
+        if sign<0:p.box('iron',3.3,y+.057*sign,17.64,8.22,.107,.094)
         p.box('vermilion',0,y-sign*1.396,4.523,18.8,.446,.538)
+        for side in (-1,1):
+            p.beam('winery',(side*6.19,y-sign*1.37,.0),
+                   (side*5.26,y-sign*1.37,4.372),1.38,1.934)
         for g in (-1,1):
             x=sign*7.941
             p.box('rouge',x,g*18.092,2.432,2.338,5.81,5.157)
@@ -159,12 +187,29 @@ def centre(p):
 
 
 def forecourt(s,p,park):
-    # Short north side, longer southern approach to the east-west drive.
-    p.slab('walk',-32.72,-32.104,32.71,33.27,-.22,.016)
-    p.slab('step',-12.46,-45.68,12.46,-31.97,-.201,.015)
-    p.slab('step',-10.93,33.13,10.93,47.17,-.201,.015)
+    # Reconstruct the wider west plaza and the service road behind the hall.
+    p.slab('walk',-32.72,-43.932,32.71,34.03,-.22,.016)
+    p.slab('step',-15.39,-53.27,15.39,-43.907,-.201,.079)
+    p.slab('walk',-18.31,-67.41,10.23,-53.24,-.201,.035)
+    for i in range(16):
+        x=-14.91+i*1.863
+        p.box('walk',x,-48.76,.083,1.846,8.63,.016)
+    for j in range(8):
+        p.box('stone',0.,-52.84+1.098*j,.091,28.99,.024,.012)
+    for sign in (-1,1):
+        for j in range(5):
+            i=j+1
+            p.box('stone',sign*(10.03+.73*i),-49.11,.41,.317,.326,.706)
+            p.box('brass',sign*(10.03+.73*i),-49.11,.698,.326,.334,.06)
+    p.slab('step',-10.93,33.95,10.93,37.112,-.201,.015)
     p.slab('grey_tile',-8.761,-21.21,8.769,21.21,-.137,.027)
-    s.avoid(p,rect(0.,-5.,64.3,77.9))
+    s.avoid(p,rect(0.,-5.,65.7,78.4))
+    s.avoid(p,rect(-2.,-54.15,23.25,24.8))
+    for j in range(17):
+        y=-43.47+j*1.219
+        p.box('stone',.0,y,.018,22.04,.016,.006)
+    for j in range(14):
+        p.box('base',-10.39+j*1.597,-33.62,.018,.011,20.15,.007)
     for sign in (-1,1):
         x=17.69*sign
         p.slab('stone',x-5.143,-38.8,x+5.143,-26.763,-.19,.089)
@@ -176,18 +221,39 @@ def forecourt(s,p,park):
             for j in range(4):
                 park.local(p,'shrub',x+(j-1.5)*2.387,-37.97+i*2.031,.121,i*.712,
                            k=1.364,conf=1 if j%2 else 4,mode='spec' if j==1 else 1)
-        X=sign*12.537
-        p.box('iron',X,-35.96,2.971,.374,.42,6.086)
-        p.box('sky',X,-36.12,3.756,.307,.398,4.114)
-        p.box('opal',X,-36.31,3.817,.197,.037,3.84)
+        # The inner border rounds away from the centre path. Taller trees
+        # stand beyond the glass return. Keep the raised entrance clear.
+        rails=[]
+        for j in range(24):
+            f=j/23
+            a=10.05+1.97*cos(f*pi)+.37*sin(f*2*pi)
+            y=-42.69+14.26*f
+            b=a+1.64+.71*sin(f*pi)
+            rails.append(((a*sign,y),(b*sign,y)))
+        strip(p,rails,431+sign,.146,3,.343)
+        curve(p,21.28*sign,-38.73,10.19,4.21,pi,pi*2,1.74,.691,
+              541+sign,4,.143)
+        for j in range(3):
+            X=(11.31+5.21*j)*sign
+            Y=-38.25-2.06*sin(2.19*j)
+            park.local(p,'tree',X,Y,.126,.814*j+sign,k=1.164 if j==0 else .863,
+                       conf=1 if j==0 else 2,mode='sapling')
+            for k in range(3):
+                u=k*2*pi/3+j
+                p.tube('teak',(X+1.29*cos(u),Y+1.23*sin(u),.138),
+                       (X+.172*cos(u),Y+.127*sin(u),2.71),.048,.029,6)
+        X=sign*13.543
+        p.box('iron',X,-42.68,2.971,.374,.42,6.086)
+        p.box('sky',X,-42.84,3.756,.307,.398,4.114)
+        p.box('opal',X,-43.03,3.817,.197,.037,3.84)
         for j in range(4):
             park.local(p,'bike',X+sign*(13.02+.73*j),-24.84,.033,1.49)
             park.local(p,'human',sign*(7.57+2.21*j),-27.53+1.176*sin(j),.034,j*1.41,conf=j+1)
 
 
 def build(s,park):
-    p=s.site('05_housing','canteen_18','十八食堂 | 圆角玻璃翼与交叉梯',466,530,tags=(38,))
-    cap(s.site('05_housing','canteen_wave','十八食堂 | 玻璃冠与波形红檐',466,530,tags=(38,)))
+    p=s.site('05_housing','canteen_18','十八食堂 | 圆角玻璃翼与交叉梯',*CENTRE,deg=DEG,tags=(38,))
+    cap(s.site('05_housing','canteen_wave','十八食堂 | 玻璃冠与波形红檐',*CENTRE,deg=DEG,tags=(38,)))
     for sign in (-1,1):booth(p,park,sign)
     centre(p)
     forecourt(s,p,park)

@@ -10,6 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pack import pack_assets,terse,BASE
 from geometry import wing,mapxy,AXIS,GRID,rotate
 from ridge import height,trail
+from dining import CENTRE,DEG
 
 
 def tests(cameras):
@@ -78,11 +79,12 @@ def tests(cameras):
             west('village_desk',[(554.81,493.54),(561.48,493.54)],True),
             west('cheng_b',[(596.51,516.4),(596.51,500.1)]),
             west('cheng_a',[(532.35,548.5),(532.35,531.01)]),
-            west('canteen',[(466.,568.3),(466.,511.61)]),
-            at('cafe_door',466,530,0,[(.3,-14.041,0),(13.62,-14.041,0)]),
+            at('canteen',*CENTRE,DEG,[(.0,-64.48,0.),(.0,-43.7,0.),(.0,-24.01,0.),
+                                        (.0,24.01,0.),(.0,36.22,0.)]),
+            at('cafe_door',*CENTRE,DEG,[(.3,-14.041,0),(13.62,-14.041,0)]),
             at('village_wings',555,493.54,-90,[(-7.74,-1.61,0),(7.86,-1.61,0)])])
         for k in (-1,1):
-            cases.append(at('dining_stair_'+('n' if k>0 else 's'),466,530,0,
+            cases.append(at('dining_stair_'+('n' if k>0 else 's'),*CENTRE,DEG,
                        [(-7.71*k,6.24*k,.028),(-5.319*k,6.24*k,.036),
                         (5.319*k,6.24*k,5.44),(7.87*k,6.24*k,5.44)]))
         if 'WestPass' in cameras:
