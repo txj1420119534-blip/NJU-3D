@@ -23,6 +23,7 @@ import dining
 import residence
 import xiping
 import minghu
+import atelier
 
 
 def pose(key,camera,back=False,width=640):
@@ -98,6 +99,8 @@ def east_views(prefix,camera,faces,frame=yu):
 
 
 SECTIONS={
+    "atelier":((1216,684),[(v,0.) for v in atelier.views()]),
+    "artsky":((1280,1280),[pose("2-04_b",atelier.AIR,True)]),
     "minghu":((1312,1312),east_views("1-10",minghu.FLIGHT,("ff","ll","rr","bb","dd"),None)),
     "mingwing":((2208,2208),plaza_views("1-11",plaza.AIR,("lw",))),
     "mingcheck":((1376,1376),plaza_views("1-11",plaza.AIR,("bs",))+

@@ -123,7 +123,9 @@ struct Source {
             for(auto q:t)if(max({q.a,q.b,q.c})>=v.size())throw runtime_error("vertex index");
             for(uint16_t id:m)if(id>=materials.size())throw runtime_error("material index");
             for(auto ins:instances){
-                if(faces.size()+t.size()>20000000)throw runtime_error("excessive faces");
+                // The assembled campus already evaluates to nearly 18M faces.
+                // Keep a hard limit when expanding small instanced meshes.
+                if(faces.size()+t.size()>32000000)throw runtime_error("excessive faces");
                 uint32_t base=positions.size();
                 float c=cosf(ins.yaw)*ins.s,s=sinf(ins.yaw)*ins.s;
                 for(auto q:v)positions.push_back(ins.loc+V{c*q.x-s*q.y,s*q.x+c*q.y,ins.s*q.z});
