@@ -7,6 +7,8 @@ from math import floor, ceil, sin,cos,tan,atan2,hypot,pi
 from random import Random
 
 import mountain
+import circulation
+import skywalk
 
 from geometry import arc, rect, ring, lerp, wing, AXIS, rotate
 from facade import block, glazed, red_bays, ribbon, local
@@ -168,28 +170,36 @@ def wings(s):
         s.avoid(p,foot)
         for j in range(stories+1):
             z=LEVELS[j]
-            p.slab('walk' if 0<j<stories else ('roof' if j else 'step'),x,y,X,Y,z-.31,z)
-        for j in range(1,stories):
-            z=LEVELS[j];top=LEVELS[j+1]
-            # Shared service core doubles as optical backing away from accessible bays.
-            if X-x>10 and Y-y>9:
-                k.slab("ivory",x+5,y+4.2,x+5.15,Y-4.2,z,top-.31)
-                k.slab("paper",x+5,y+4.1,X-4.5,y+4.25,z,top-.31)
-                k.slab("inside",X-4.6,y+4.2,X-4.45,Y-4.1,z,top-.31)
-                # Direct view through the corner suites.
-                for a0 in range(3):
-                    for b0 in range(4):
-                        k.box("oak",x+1.7+a0*1.14,y+2.6+b0*1.27,z+.76,.88,.52,.063)
+            surface = 'walk' if 0 < j < stories else ('roof' if j else 'step')
+            circulation.floor(p, surface, x, y, X, Y, j + 1, z)
+        # The side wings are divided by teaching rooms and corridors.
+        # Clear the longitudinal galleries and the actual stair openings.
+        if x == -49.25 or x == 42:
+            for j in range(1, stories):
+                z = LEVELS[j]
+                for side in (-1, 1):
+                    row = (y+Y)/2 + side*3.7
+                    k.slab('ivory', x+4., row-.076, X-4., row+.076, z, LEVELS[j+1]-.31)
+                for u in range(4):
+                    for v in range(3):
+                        xc, yc = x+5+u*1.57, y+1.13+v*1.28
+                        k.box('oak', xc, yc, z+.76, 1.22, .54, .069)
+                        k.box('steel', xc, yc, z+.37, .057, .40, .74)
+                        k.box('teak', xc, yc+.47, z+.47, .51, .41, .062)
+                        k.box('iron', xc, yc+.47, z+.225, .059, .27, .45)
         for ix in (x+.52,X-.52):
             for iy in (y+.52,Y-.52):
                 p.box('bluebrick',ix,iy,2.66,.66,.67,5.52)
         for side,(a,b) in enumerate(zip(foot,foot[1:]+foot[:1])):
             if side not in sides: continue
-            red_bays(f,a,b,LEVELS[1],stories-1,2.8,4.27,.695,'bluebrick',seed=i)
+            if not skywalk.transversal(x, y, X, Y, side, LEVELS, stories, f, i):
+                red_bays(f,a,b,LEVELS[1],stories-1,2.8,4.27,.695,'bluebrick',seed=i)
             t=5.25
             glazed(g,a,b,.02,t-.29,1.63,('graphite','vision','graphite','jade'),'iron',cross=2)
             p.wall('coalbrick',a,b,4.66,t,.55)
         top=LEVELS[stories]
+        if x == 18.2 and Y == -58:
+            continue  # The roof is occupied by the upper bridge lobby here.
         k.box('base',(x+X)/2,(y+Y)/2,top+.74,min(14,(X-x)*.68),5.6,1.48)
         for j in range(4):
             k.box('alum',(x+X)/2-3.1+j*2,(y+Y)/2,top+1.63,1.43,2.8,.27)
@@ -214,44 +224,16 @@ def wings(s):
     for j in [0,1]:
         y=-40-72*j
         red_bays(f,(42,y),(42,y-18),5.25,3,2.8,4.27,.7)
-        glazed(g,(42,y),(42,y-18),.05,5.1,1.6,'jade','charcoal')
-        for b in (0,1):
-            z=y+18-36*b
-            red_bays(f,(18.2,z),(18.2,z-18),5.25,3,2.65,4.27,.68)
-            glazed(g,(18.2,z),(18.2,z-18),.03,5.14,1.5,'vision','iron')
-    # Long glass wall. Its diamond lattice is a physical transom grid.
-    glazed(g,(-13.26,-130.3),(-13.26,-4.2),5.24,22.2,2.42,'graphite','charcoal',cross=7)
-    for i in range(37):
-        y=-129+i*3.45
-        for j in range(4):
-            z=5.4+j*4.18
-            g.beam('alum',(-13.15,y,z),(-13.15,y+3.14,z+4.16),.086,.105)
-            g.beam('alum',(-13.15,y+3.14,z),(-13.15,y,z+4.16),.086,.105)
+    skywalk.ridge_sides(s, f, g, LEVELS)
+    circulation.build(s, LEVELS)
+    circulation.finishes(s, LEVELS)
     mountain.build(s,LEVELS)
     m=s.east("nanyong_lecture","南雍楼 | 西南阶梯教室")
     # West end extension to the stairs.
     block(m,-56.8,-121.2,14.8,17.5,0,2,3.97,'glass','slate','vision')
     s.avoid(m,rect(-57,-121,15,18))
 
-    m=s.east("nanyong_bridges","南雍楼 | 跨院连桥与屋面栏杆")
-    for i,(y,z) in enumerate([(-31,13.79),(-68.5,18.06),(-102.5,13.79),(-138.8,9.52)]):
-        # At the south end the connecting slab projects beyond the western bar.
-        x0=-13.6 if i!=3 else -13.9
-        m.box('iron',2.3,y,z-.18,32.6,4.45,.46)
-        m.box('walk',2.3,y,z+.024,32.5,4.23,.07)
-        m.box('roof',2.3,y,z+3.82,32.7,4.44,.41)
-        for side in (-1,1):
-            yy=y+side*2.07
-            glazed(m,(x0,yy),(18.4,yy),z+.05,z+3.66,1.62,('vision','sky','vision'),'iron',cross=1)
-        if i==3:
-            m.box('bluebrick',-13.16,-134.2,10.8,2.5,10.7,4.97)
-            for yy in (-134.2,-139.6):
-                m.box('bluebrick',-13.2,yy,4.35,.67,.9,8.99)
-    # Upper glass link across the open stair court, aligned with east rooms.
-    m.slab('iron',38.3,-94.1,42.3,-75.9,9.17,9.52)
-    m.slab('roof',38.25,-94.1,42.35,-75.9,13.27,13.63)
-    for x in (38.38,42.21):
-        glazed(m,(x,-94),(x,-76),9.53,13.3,1.65,'vision','iron',cross=1)
+    skywalk.links(s, LEVELS)
     s.meta["courts"]=[]
     for (name,x,y,h),(u,v) in zip(COURTS,YARDS_UV):
         X,Y=(u-210)*.385,(387-v)*.385

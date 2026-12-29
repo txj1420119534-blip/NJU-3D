@@ -57,6 +57,9 @@ def tests(cameras,walk=None):
         track('east_wall',[(0,-6.,0),(20.,-6.,0)],True),
         track('mirror_pool',[(31.,48.,.025),(17.,48.,.025)],True)]
     if 'Court' not in cameras:cases=[]
+    if 'WalkLink' in cameras:
+        from links import cases as link_cases
+        cases.extend(link_cases(track))
     def at(key,u,v,deg,line):
         x,y=mapxy(u,v)
         pts=[]

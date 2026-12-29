@@ -30,7 +30,7 @@ def glazed(m,p,q,bot,top,bay=1.65,mat='vision',metal='iron',
 
 
 def red_bays(m,p,q,bot,nfloors,bay=2.9,floor=4.05,width=.73,stone='bluebrick',
-             openings=None,style='nanyong',seed=0):
+             openings=None,style='nanyong',seed=0,cap=True,storey=0,top_storey=None):
     """Deep masonry openings, painted reveals, real transoms and stepped hoods."""
     x,y=p; X,Y=q; a=atan2(Y-y,X-x)
     L=hypot(X-x,Y-y);n=openings or max(1,round(L/bay));w=L/n
@@ -61,8 +61,9 @@ def red_bays(m,p,q,bot,nfloors,bay=2.9,floor=4.05,width=.73,stone='bluebrick',
             gl=('vision','graphite','vision','sky','graphite','vision','bronze')[(i*11+j*19+seed)%7]
             panel(i,b+sill+h/2,win,h,gl)
             if style=='nanyong':
-                red='scarlet' if j==nfloors-1 else ('vermilion' if j%2 else 'rouge')
-                edge=1 if (i//3+j)%2 else -1
+                at_top = storey+j == (nfloors-1 if top_storey is None else top_storey)
+                red='scarlet' if at_top else ('vermilion' if (j+storey)%2 else 'rouge')
+                edge=1 if (i//3+j+storey)%2 else -1
                 box(red,xc,b+floor-shade-.13,win,.64,.26,.064)
                 box(red,xc+edge*(win*.5-.074),b+sill+h*.5,.148,.50,h,.014)
                 box('iron',xc-edge*(win*.5-.031),b+sill+h*.5,.062,.28,h,-.098)
@@ -72,6 +73,7 @@ def red_bays(m,p,q,bot,nfloors,bay=2.9,floor=4.05,width=.73,stone='bluebrick',
                     box('redwood',xc+side*(win/2-.095),b+sill+h*.5,.18,.48,h,.04)
             elif style=='tile':
                 box('pearl',xc,b+sill-.027,win+.08,.52,.105,.015)
+    if not cap:return
     top=bot+floor*nfloors
     box(stone,L/2,top+.41,L,.49,.82,-.04)
     box('alum',L/2,top+.86,L+.12,.60,.09,-.042)

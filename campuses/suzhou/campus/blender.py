@@ -227,6 +227,14 @@ def hall_light(scene,anchor=DEFAULT):
     area("西侧阶梯北厅",-56.96,-23.71,6.42,7.4,13.7,2950.)
     area("西侧阶梯南厅",-58.88,-88.18,6.42,7.5,13.8,2160.)
     area("西廊",-8.46,-42.48,4.55,7.2,17.1,2080.)
+    area("梯厅候梯区",-20.08,-46.12,3.93,3.9,3.1,414.)
+    area("西北梯段",-28.13,-45.35,5.04,3.44,3.0,375.)
+    area("下沉庭院反射",12.61,-86.33,-.73,4.36,2.7,325.)
+    from skywalk import LINKS
+    from nanyong import LEVELS
+    for i, (y, level) in enumerate(LINKS):
+        for side, x in (('西', -16.55), ('东', 21.33)):
+            area(f"桥头.{i+1}.{side}",x,y,LEVELS[level]+3.14,3.2,3.46,510.)
     for i,d in enumerate(range(63,124,12)):
         area(f"光廊.{i+1:02d}",-.1,-d,height(d)-1.25,8.,9.,2450.)
     for i in range(4):

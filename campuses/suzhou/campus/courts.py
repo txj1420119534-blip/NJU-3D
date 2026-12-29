@@ -32,10 +32,10 @@ def garden(s,park):
     east=s.east("ridge_furniture","南雍楼 | 空中步道花池与树池护栏",level=1)
     park.local(east,"tree",8.73,-79.72,-4.766,1.18,k=.88,conf=3,mode='spec')
     for j in range(12):
-        x=7.41+(j%2)*2.1+.39*sin(.91*j);y=-72.63-2.37*(j//2)
+        x=7.41+(j%2)*2.1+.39*sin(.91*j);y=-72.63-2.08*(j//2)
         park.local(east,"shrub",x,y,-4.76,j*.51,k=.85,conf=(j%3)*2,mode='spec')
         park.local(east,"reed",x+.74,y-.49,-4.763,j*.43,k=.7)
-    park.local(east,'seated',11.98,-83.91,-4.907,0,conf=4)
+    park.local(east,'seated',11.98,-82.77,-4.907,0,conf=4)
     for i,(x,y,z) in enumerate(s.meta.get('atrium_trees',[])):
         if i in (0,1,3):
             park.local(east,'seated',x+2.27,y+.14,.002,-.12,conf=i*2%5)
