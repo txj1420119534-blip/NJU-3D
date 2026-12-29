@@ -6,6 +6,8 @@ from research import link,lab,shade_bank
 
 
 def institute(s,park):
+    from tech import tower
+    from tech_green import deck
     u,v=1188,781
     q=s.site('11_innovation','innovation_ring','科创大厦 | 环形园与广场',u,v,tags=(21,))
     q.cylinder('walk',0,0,-.144,-.024,104.6,99)
@@ -17,11 +19,14 @@ def institute(s,park):
     q.cylinder('stone',0,0,.039,.54,7.5,39)
     q.cylinder('pond',0,0,.541,.59,6.7,39)
     q.cylinder('lawn',0,-78,.03,.17,9.45,39)
-    for i in range(16):
-        if i in (7,8,9):continue
+    deck(s,park)
+    for i in range(7):
         for j in (-1,1):
             park.local(q,'tree',j*5.25,-69.58+9.19*i,.042,i*.26,k=.68,conf=i%3)
     for k,(i,j) in enumerate([(-1,1),(1,1),(-1,-1),(1,-1)]):
+        if k<2:
+            tower(s,park,k)
+            continue
         key='innovation_'+str(k+1)
         p=s.site('11_innovation',key,'科创大厦 | 内院 '+str(k+1),u+i*39.76,v-j*40.72,tags=(21,))
         # North bars are eight visible storeys. Sections of the southern
@@ -150,8 +155,10 @@ def exchange(s,park):
 
 
 def build(s,park):
+    import tech_frame
     institute(s,park)
     exchange(s,park)
+    tech_frame.views(s)
     for k,title,a,b,lens in [
             ('Science','科创大厦',(1108,680,1.68),(1172,753,21.1),21),
             ('Innovation','科创庭院',(1187,873,4.1),(1187,748,17.67),28),

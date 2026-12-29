@@ -158,6 +158,10 @@ MATS = {
     'perforated': ('76787a',.49,'clear'),
     'lane_blue': ('216092',.78,'sport'), 'infield': ('3288ad',.8,'sport'),
     'display': ('1b303d',.44,'plain'), 'lcd': ('408ca7',.47,'plain'),
+    'court_pale': ('98b6dc',.85,'sport'), 'court_mid': ('6891c5',.8,'sport'),
+    'post_green': ('299c7a',.47,'paint'), 'post_dark': ('25534d',.44,'paint'),
+    'carbon': ('525660',.49,'metal'), 'titanium': ('66686d',.46,'metal'),
+    'cherry': ('c22236',.33,'paint'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

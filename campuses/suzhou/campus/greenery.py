@@ -79,13 +79,18 @@ def add_vegetation(s,t,net,park):
     # rest of the campus. Keep the original field mask for candidate
     # sampling alone. Cull those candidates against the real, turned
     # footprint. The dedicated track-side trees predate this pass.
-    track=[v for key,v in s.coverage if key=='east_field' or key.startswith('lane_')]
+    track=[v for key,v in s.coverage if key in ('east_field','east_basketball') or key.startswith('lane_')]
     if track:
-        from geometry import wing
+        from geometry import wing,rotate,GRID
         from sport import capsule
         legacy=[wing(x-4.5,y-261.45) for x,y in capsule(49.63)]
         ids={id(v) for v in track}
-        built=poly([v for v in s.exclusion if id(v) not in ids]+[legacy])
+        former=[legacy]
+        if 'tech_courts' in s.meta:
+            a,b=mapxy(1087,683)
+            former.append([(a+u,b+v) for u,v in (rotate(x,y,GRID+pi/6)
+                           for x,y in rect(0.,0.,78.74,67.94))])
+        built=poly([v for v in s.exclusion if id(v) not in ids]+former)
         track_buffer=poly(track).buffer(1.48,quad_segs=3)
         sh.prepare(track_buffer)
         previous={key:len(m.transforms) for key,m in park.kind.items()}

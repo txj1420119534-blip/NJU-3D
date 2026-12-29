@@ -42,7 +42,7 @@ def compose(font, text, spacing, em):
     return outlines
 
 
-def build(ttc, output, dining=False, housing=False, civic=False, field=False):
+def build(ttc, output, dining=False, housing=False, civic=False, field=False, tech=False):
     font = ImageFont.truetype(str(ttc), 256, index=2)
     assert font.getname() == ('Noto Serif CJK SC', 'Bold')
     lines = {'type': 'Noto Serif CJK SC Bold • SIL OFL 1.1',
@@ -73,6 +73,13 @@ def build(ttc, output, dining=False, housing=False, civic=False, field=False):
         letters=''.join(name.split())
         points=[(2*i+1-len(name))*477 for i,c in enumerate(name) if c!=' ']
         lines['english']=compose(font,letters,points,1040)
+    if tech:
+        del lines['motto'], lines['stone']
+        lines['science']=compose(font,'科创大厦',[-3900,-1300,1300,3900],1980)
+        name='SCIENCE INNOVATION BUILDING'
+        y=[font.getlength(c)/256*482+31 for c in name]
+        centers=[round(sum(y[:i])+y[i]*.5-sum(y)*.5) for i,c in enumerate(name) if c!=' ']
+        lines['english']=compose(font,name.replace(' ',''),centers,482)
     with output.open('x') as f:
         f.write(json.dumps(lines, ensure_ascii=False, separators=(',', ':')) + '\n')
 
@@ -86,5 +93,6 @@ if __name__ == '__main__':
     group.add_argument('--housing', action='store_true')
     group.add_argument('--civic', action='store_true')
     group.add_argument('--field', action='store_true')
+    group.add_argument('--tech', action='store_true')
     args = ap.parse_args()
-    build(args.font, args.output, args.dining, args.housing, args.civic, args.field)
+    build(args.font, args.output, args.dining, args.housing, args.civic, args.field, args.tech)

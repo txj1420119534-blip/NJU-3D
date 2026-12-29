@@ -171,10 +171,10 @@ def west(s,park):
 
 
 def east(s,park):
-    import lane_frame
+    import lane_frame,tech_court
     lane_frame.views(s)
     track(s,park,True)
-    court(s,park,'east_basketball',1087,683,4,2,30.)
+    tech_court.build(s,park)
     ren_court(s,park)
 
 

@@ -84,6 +84,9 @@ def tests(cameras,walk=None,parts=()):
     if 'lane_stripes' in keys:
         from lanewalk import cases as lane_cases
         cases.extend(lane_cases(track,'link_east_inner' in keys))
+    if 'tech_c' in keys or 'tech_lines' in keys:
+        from techwalk import cases as tech_cases
+        cases.extend(tech_cases(track,'tech_c' in keys,'tech_lines' in keys))
     if 'mountain_screen' in keys:
         from westroom import cases as westroom_cases
         cases.extend(westroom_cases(track))
