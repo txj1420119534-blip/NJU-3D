@@ -27,9 +27,6 @@ def tests(cameras,walk=None,parts=()):
     from arcwalk import LOW,HIGH
     cases=[
         track('threshold',[(0,2.,.015),(0,-29.,0)]),
-        track('east_stair',[(64.,-85.,0),(60.2,-85.,0),(39.3,-85.,4.05),(17.56,-85.,4.05)]),
-        track('sky_stair',[(18.05,-85.,4.05),(17.56,-85.,4.05),(4.36,-85.,height(85)+.57),
-                           (1.49,-85.,height(85)),(-4.,-85.,height(85))]),
         track('field_steps',[(-4.1,-165.,0),(-4.1,-138.,height(138))]),
         track('field_return',[(-4.1,-138.,height(138)),(-4.1,-165.,0)]),
         track('roof',[(trail(d),-d,height(d)+.055) for d in np.arange(137.8,5.,-.67)]),
@@ -54,6 +51,8 @@ def tests(cameras,walk=None,parts=()):
         track('mirror_pool',[(31.,48.,.025),(17.,48.,.025)],True)]
     if 'Court' not in cameras:cases=[]
     if 'MoonShift' in cameras:
+        from arcwalk import court
+        cases.extend(court(track,'link_east_loop' in keys))
         from atriumwalk import cases as atrium_cases
         cases.extend(atrium_cases(track))
     if 'WaterShift' in cameras:

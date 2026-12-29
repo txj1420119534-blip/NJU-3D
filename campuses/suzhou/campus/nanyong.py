@@ -16,7 +16,7 @@ LEVELS=(0,5.25,9.52,13.79,18.06,22.33)
 YARDS_UV=[(108,465),(107,562),(102,660),(284,516),(286,702),(226,562),(319,609)]
 COURTS=[("west_north",-40,-31,0),("west_mid",-40,-67,0),("west_south",-40,-103,0),
         ("east_north",28,-49,0),("east_south",28,-121,0),
-        ("ridge_light",6,-67,0),("east_steps",41.81,-85,3.57)]
+        ("ridge_light",6,-67,0),("east_mid",41.81,-85,.015)]
 
 
 def entry(s,park):
@@ -61,6 +61,7 @@ def wings(s):
                 for u in range(4):
                     for v in range(3):
                         xc, yc = x+5+u*1.57, y+1.13+v*1.28
+                        if x==42 and y==-76 and j==2:yc+=9.228
                         k.box('oak', xc, yc, z+.76, 1.22, .54, .069)
                         k.box('steel', xc, yc, z+.37, .057, .40, .74)
                         k.box('teak', xc, yc+.47, z+.47, .51, .41, .062)

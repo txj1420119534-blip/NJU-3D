@@ -11,8 +11,10 @@ from facade import glazed
 def garden(s,park):
     p=s.east("court_paths","南雍楼 | 三园两庭及学院座凳")
     mountain.planting(p,park)
-    # The central daylit and stair courts are surfaced in ridge.py. The five open
-    # planted courts are individually modelled to keep through-walks clear.
+    from east_mid import garden as middle
+    middle(s,park)
+    # The central light well is part of ridge.py. Keep the wings' five
+    # smaller planted courts independent of the long central approach.
     for i,(key,x,y,z) in enumerate(COURTS[:5]):
         west=i<3
         x0,x1=(-49.25,-31.25) if west else (18.2,42.)
@@ -73,7 +75,7 @@ def garden(s,park):
         east.cylinder("slate",x,-d,z-.38,z+.052,.25,9)
     for u,v,z,t in [(2.48,-26,0,1.8),(-3.51,-19.7,0,2.4),(.6,-51,0,-1.2),
                     (-.07,-53,0,2.3),(1.5,-93,0,1.8),(-5.2,-38.6,0,1.7),
-                    (33,-85,4.06,2.4),(-4.21,-119,height(119)+.08,pi/2),
+                    (33,-83.71,.019,2.4),(-4.21,-119,height(119)+.08,pi/2),
                     (-3.42,-62,height(62)+.08,pi/2)]:
         park.local(east,'human',u,v,z,t)
 

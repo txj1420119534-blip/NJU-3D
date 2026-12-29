@@ -8,6 +8,7 @@ from math import hypot
 from facade import glazed, local, red_bays
 
 # Centre y, level index (ground=0). All dimensions in metres.
+EAST_CROSSING = 49.247
 LINKS = ((-31., 3), (-68.5, 4), (-102.5, 3), (-138.8, 2))
 
 
@@ -61,10 +62,10 @@ def transversal(x, y, X, Y, side, levels, stories, m, seed):
     """Short ends opening onto the south elbow and the north-south link."""
     if side == 0 and abs(y + 130.2) < .01 and x == -31.25:
         envelope(m, (x, y), (X, y), levels, stories, [(2, -16.37, y, 3.6)], seed)
-    elif side == 0 and x == 18.2 and y == -76:
-        envelope(m, (x, y), (X, y), levels, stories, [(2, 40.28, y, 3.35)], seed)
-    elif side == 2 and x == 18.2 and Y == -94:
-        envelope(m, (X, Y), (x, Y), levels, stories, [(2, 40.28, Y, 3.35)], seed)
+    elif side == 0 and x == 42 and y == -76:
+        envelope(m, (x, y), (X, y), levels, stories, [(2, EAST_CROSSING, y, 3.35)], seed)
+    elif side == 2 and x == 42 and Y == -94:
+        envelope(m, (X, Y), (x, Y), levels, stories, [(2, EAST_CROSSING, Y, 3.35)], seed)
     else:
         return False
     return True
@@ -79,6 +80,9 @@ def ridge_sides(s, f, g, levels):
         doors = [(level, 18.2, y, 3.82)]
         if i == 1:
             doors += [(1, 18.2, -73.98, 2.95), (2, 18.2, -60.17, 3.55)]
+            doors.append((2, 18.2, -73.98, 2.95))
+        if i == 2:
+            doors += [(1, 18.2, -96.58, 2.86), (2, 18.2, -96.58, 2.86)]
         if i == 3:
             doors += [(1, 18.2, -132.51, 3.34)]
         envelope(f, (18.2, start), (18.2, start - 18), levels, 4, doors, i)
@@ -127,7 +131,7 @@ def links(s, levels):
     for i, (y, level) in enumerate(LINKS):
         x = -13.25 if i < 3 else -14.29
         glass_corridor(m, (x, y), (18.21, y), levels[level])
-    glass_corridor(m, (40.21, -94), (40.21, -76), 9.52, 3.86)
+    glass_corridor(m, (EAST_CROSSING, -94), (EAST_CROSSING, -76), 9.52, 3.86)
     # A short glazed elbow returns the southern crossing into the west bar.
     m.slab('walk', -18.42, -141.03, -14.23, -130.14, 9.077, 9.543)
     m.slab('roof', -18.46, -141.05, -14.17, -130.17, 13.09, 13.45)

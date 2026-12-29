@@ -125,21 +125,26 @@ def exits(s,station):
         south,north=edge[0][1],edge[-1][1]
         guard(m,edge[0],(X,south),z)
         guard(m,edge[-1],(X,north),z)
-        y0,y1=((-81.75,-62.12),(-62.01,-57.954))[j]
+        y0,y1=-98.113,-57.954
         m.slab('white',X,y0,18.169,y1,z-.477,z-.042)
         m.slab('walk',X,y0,18.21,y1,z-.044,z)
         for u,v in ((y0,south),(north,y1)):
             guard(m,(X,u),(X,v),z)
         for y in (y0,y1):
             guard(m,(X,y),(18.13,y),z)
-        if j==0:
-            guard(m,(18.125,y0),(18.125,-75.986),z)
-        else:
-            guard(m,(18.125,-58.01),(18.125,y1),z)
+        for n in range(26):
+            y=y0+.814+1.542*n
+            m.cylinder('light',15.748,y,z-.503,z-.456,.076,12)
+            for side in (-1,1):
+                for h in (-.53,-.109):
+                    m.tube('alum',(X-.031,y+side*.602,z+h),(X+.032,y+side*.602,z+h),.031,n=8)
+        for n in range(5):
+            m.box('alum',X-.021,(y0+y1)/2,z-.335+n*.031,.033,y1-y0,.017)
+        m.box('opal',X-.024,(y0+y1)/2,z-.411,.038,y1-y0,.024)
     a,b=offset(END,-HALF),offset(END,HALF)
     guard(m,a,b,9.52)
-    for y in (-79.892,-65.546):
-        m.cylinder('white',16.967,y,.012,4.781,.18,14)
+    for y in (-93.396,-79.892,-65.546):
+        m.cylinder('white',17.643,y,.012,4.781,.18,14)
 
 
 def build(s):

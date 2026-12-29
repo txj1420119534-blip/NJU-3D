@@ -308,7 +308,9 @@ function fillRows(){
         jumpAt(...p.xy,p.name,scale,p.id===58||p.id===57?45:8);selected=p;
       });
     }else{
+      const exact=Object.keys(meta.cameras).some(k=>k.toLowerCase()===q);
       Object.entries(meta.cameras).forEach(([key,c],i)=>{
+        if(exact&&key.toLowerCase()!==q)return;
         const kind=c.ortho?'正射':c.eye[2]>55?'鸟瞰':c.eye[2]>15?'高位':'近景';
         item(number(i+1),c.label,kind,()=>setCamera(key),key);
       });

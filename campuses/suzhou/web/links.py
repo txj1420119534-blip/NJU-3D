@@ -30,7 +30,7 @@ def cases(track):
     for key, y, z in [('north', -31., 13.79), ('high', -68.5, 18.06), ('south', -102.5, 13.79)]:
         both(key + '_link', [(-17., y, z), (23.68, y, z)])
     both('south_return', [(-16.37, -127., 9.52), (-16.37, -138.8, 9.52), (23.39, -138.8, 9.52)])
-    both('stair_court_link', [(40.28, -70.84, 9.52), (40.28, -100.71, 9.52)])
+    both('east_court_link', [(49.28, -70.84, 9.52), (49.28, -100.71, 9.52)])
     both('av_to_terrace', [(-1.42, -49.66, 5.25), (-47., -49.66, 5.25),
                            (-51., -49.24, 5.25)])
     # A direct line under the floating stair hits the soffit. Keep the original

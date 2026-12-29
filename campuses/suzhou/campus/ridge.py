@@ -3,13 +3,13 @@
 The local datum is the north door threshold. The profile can be replaced by a
 survey without changing the wing grid, roof handrails or the camera track.
 """
-from math import sqrt,cos,sin,pi,atan2,hypot
+from math import cos,sin,pi
 from random import Random
 
-from geometry import wing,ring,arc,rect,lerp
+from geometry import wing,ring,rect
 from facade import glazed
 import interior
-from skywalk import LINKS
+from atrium_roof import bay
 
 # Smoothed NS trace. Each pair is station from the entrance and top profile.
 PROFILE=[(0,9.78),(15,9.81),(26,10.08),(35,10.24),(39,10.65),(45,11.58),
@@ -49,32 +49,6 @@ def west(d):
 
 def slope(m,material,L,R,d,D,z,Z,t):
     m.inclined(material,[(L,-D),(R,-D),(R,-d),(L,-d)],[Z,Z,z,z],t)
-
-
-def diamond(m,d,D,Z0,Z1):
-    """Fold the external veil back from the gallery. The separate low sheet
-    below remains clear where the bridges pass through the outer skin."""
-    def cross(t,base):
-        apex=max(14.23,20.37-max(0,t-101)*.201)
-        return [(4.48,-t,base-.055),(10.74,-t,base+1.42),
-                (13.37,-t,base+.48*(apex-base)),(17.87,-t,apex)]
-    a,b=cross(d,Z0),cross(D,Z1)
-    if any(abs((d+D)/2 + y) <= 3 for y, _ in LINKS):
-        # Walkable bridges occupy an opening in the sloped outer veil.
-        return
-    for j,count in enumerate((3,2,3)):
-        for k in range(count):
-            x=lerp(a[j],a[j+1],k/count)
-            y=lerp(a[j],a[j+1],(k+1)/count)
-            u=lerp(b[j],b[j+1],k/count)
-            v=lerp(b[j],b[j+1],(k+1)/count)
-            # The inner transom reflects the ceiling; only the middle folded
-            # strip uses continuous clear panels. Outer edges catch blue skylight.
-            m.poly('clear' if j==1 or (k+d//2)%7==0 else 'sky',[u,v,y,x])
-            m.beam('alum',x,u,.074,.085)
-            m.beam('steel',x,y,.073,.104)
-            m.beam('iron',u,y,.052,.094)
-    m.beam('steel',a[-1],b[-1],.26,.35)
 
 
 def plant_walk(s,planters):
@@ -146,7 +120,7 @@ def roof(s):
         d=2*i;D=d+2;z=height(d);Z=height(D)
         end = d>=130
         xr=13.6 if end else 4.45
-        # The green walk continues even where a side stair interrupts the veil.
+        # The sloping garden continues alongside the full glazed roof.
         if 4<=d<138:
             for k in range(3):
                 a=d+2*k/3;b=a+.535
@@ -172,7 +146,7 @@ def roof(s):
                         reveal.beam("steel",(A,-d,5.65),(B,-D,5.65),.095,.127)
                     if 30<=d<104:
                         reveal.beam("light",(A+.09,-d,z-.63),(B+.09,-D,Z-.63),.038,.039)
-                if d>=1 and not 82<=d<88:
+                if d>=1:
                     deck.beam('steel',(4.19,-d,z+.03),(4.19,-D,Z+.03),.18,.25)
                     deck.rail((4.04,-d,z),(4.04,-D,Z),1.13,2.1)
             # The ceiling battens follow the walking gradient.
@@ -182,58 +156,7 @@ def roof(s):
                     b=B+.4+j*(3.87-B)/14
                     deck.beam('oak',(a,-d,z-.71),(b,-D,Z-.71),.14,.25)
             if 20<=d<130:
-                # x=5 to 17.7, right edge drops towards the basin. Keep at
-                # least head + handrail clearance over the suspended stair.
-                # Lift the local lateral return over the suspended AV room.
-                h0=max(5.36,z-2.24,10.09-max(0,40-d)*.24)
-                h1=max(5.36,Z-2.24,10.09-max(0,40-D)*.24)
-                if d>=60:h0=max(5.36,z-2.24)
-                if D>=60:h1=max(5.36,Z-2.24)
-                if 56 <= d <= 62:h0=max(h0,12.11)
-                if 56 <= D <= 62:h1=max(h1,12.11)
-                R=17.94;L=4.45
-                if 82<=d<88:continue
-                for j in range(5):
-                    a=j/5;b=(j+1)/5
-                    def at(f,t):
-                        level=Z if t else z
-                        return (L+f*(R-L),-(D if t else d),level-.07+((h1 if t else h0)-level)*f)
-                    u,v,w,r=at(a,1),at(b,1),at(b,0),at(a,0)
-                    glazing.poly('clear',[u,v,w,r])
-                    glazing.beam('iron',u,r,.075,.118)
-                    glazing.beam('steel',r,w,.082,.139)
-                    if (i+j)%2==0:glazing.beam('alum',u,w,.047,.081)
-                glazing.beam('iron',(L,-d,z-.12),(R,-d,h0-.13),.12,.21)
-                if i%3==0 and d not in (42,48) and not 54<=d<98:
-                    x=14.56 if d<42 else 4.82
-                    top=z+(h0-z)*(x-L)/(R-L)-.107
-                    glazing.cylinder('white',x,-d,0,top,.24,12)
-                # Vertical diagonal fins and inset clerestory on the ridge side.
-                if 76<=d<94:continue
-                h=19.52 if d<109 else max(10.9,19.52-(d-109)*.31)
-                diamond(screen,d,D,z,Z)
-                # The sloped outer panels and the inner curtain occupy the
-                # same jamb openings. Do not leave a clear wall in a bridge.
-                link = next((j for y,j in LINKS if abs((d+D)/2+y) <= 3), None)
-                if link is not None:
-                    sill = (13.79 if link == 3 else 18.06) - .44
-                    screen.poly('clear',[(17.98,-d,h0-.30),(17.98,-D,h1-.30),
-                                         (17.98,-D,sill),(17.98,-d,sill)])
-                    screen.beam('iron',(17.91,-d,h0-.28),(17.91,-d,sill),.105,.114)
-                    if h > sill + 4.43:
-                        screen.poly('clear',[(17.98,-d,sill+4.43),(17.98,-D,sill+4.43),
-                                             (17.98,-D,h),(17.98,-d,h)])
-                    continue
-                screen.poly('clear',[(17.98,-d,h0-.3),(17.98,-D,h1-.3),(17.98,-D,h),(17.98,-d,h)])
-                screen.beam('charcoal',(17.81,-d,h0-.2),(17.81,-d,h+.05),.12,.085)
-                screen.beam('alum',(17.9,-d,h),(17.9,-D,h),.47,.2)
-                n=4
-                for j in range(n):
-                    p=((h0-.23)*(1-j/n)+h*j/n)
-                    q=((h1-.23)*(1-(j+1)/n)+h*(j+1)/n)
-                    screen.beam('iron',(17.81,-d,p),(17.81,-D,q),.079,.107)
-                    if i%2==0:
-                        screen.beam('alum',(17.75,-D,p),(17.75,-d,q),.051,.09)
+                bay(glazing,screen,d,D,z,Z)
             elif d<20:
                 slope(deck,"tar",4.43,17.93,d,D,z,Z,.39)
                 deck.beam("steel",(17.91,-d,z-.18),(17.91,-D,Z-.18),.23,.56)
@@ -260,35 +183,6 @@ def roof(s):
     for x in (-12.38,12.78):
         stair.beam('scarlet',(x,-164,.39),(x,-138,z+.39),.55,1.22)
         stair.rail((x,-164,.056),(x,-138,z+.056),1.14,2)
-    # Long folded side guards and east-facing stair to the garden, on the
-    # centreline that remains clear between the two teaching fingers.
-    for y in (-92.8,-77.6):
-        deck.wall('bluebrick',(16.8,y),(39.3,y),0,4.2,.39)
-        deck.rail((17.3,y,4.22),(39.3,y,4.22),1.04,1.5)
-        stair.beam('scarlet',(39.3,y,4.5),(60.2,y,.61),.5,1.05)
-    # First approach at grade also supports the detached building asset.
-    stair.slab('step',60.175,-92.49,65.24,-77.91,-.272,.018)
-    stair.stair("step",60.2,-85.2,0,20.9,14.52,4.05,25,pi,'walk')
-    stair.slab('walk',17.9,-92.56,39.3,-77.85,3.68,4.05)
-    for x in (19.,25.,35.5):
-        for y in (-91.6,-78.9):
-            stair.cylinder('steel',x,y,0,3.78,.22,10)
-    for y in (-90.2,-80.1):
-        stair.rail((60.2,y,.07),(39.3,y,4.07),1.06,1.65)
-    # Open well links the side stair to the green walk above the glazed gallery.
-    z=height(85.0)+.57
-    stair.slab('step',17.49,-87.9,18.01,-82.1,3.65,4.05)
-    stair.stair('step',17.56,-85,4.05,13.2,5.72,z-4.05,44,pi,'walk',.32)
-    for y in (-87.9,-82.1):
-        stair.beam('alum',(17.56,y,3.78),(4.36,y,z-.29),.23,.37)
-        stair.rail((17.56,y,4.09),(4.36,y,z+.04),1.1,1.65,glass=True)
-    stair.inclined('step',[(1.49,-87.86),(4.44,-87.86),(4.44,-82.14),(1.49,-82.14)],
-                   [height(87.86)+.03,z,height(82.14)+.06,height(82.14)+.03],.33)
-    for x in (20.6,29.7,37):
-        for y in (-90.3,-79.7):
-            stair.box('step',x,y,4.28,3.4,3.3,.49)
-            stair.box('fern',x,y,4.56,3.05,2.95,.15)
-            s.meta.setdefault('roof_trees',[]).append((x,y,4.63,x%10+20))
     s.meta['section']=[(d,height(d)) for d in range(165)]
     s.avoid(deck,rect(2,-81.5,33,165))
 

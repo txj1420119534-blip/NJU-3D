@@ -23,8 +23,10 @@ def pair(a, b, shots, dest, width, engine):
         raise FileExistsError(dest)
     sheet = None
     for row, key in enumerate(shots):
-        view = data[0]['cameras'][key]
-        assert view == data[1]['cameras'][key], key
+        # A corrected place name can keep the original camera gate.
+        before, after = [{k:v for k,v in doc['cameras'][key].items() if k != 'label'}
+                         for doc in data]
+        assert before == after, key
         if engine == 'cycles':
             for k in ('samples', 'width'):
                 assert reports[0][key][k] == reports[1][key][k], (key, k)
