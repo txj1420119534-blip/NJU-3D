@@ -67,6 +67,19 @@ def verify(file,asset,data,read,preview=None):
     scene=bpy.context.scene
     ref={p['key'] for p in asset['pieces']} if asset else None
     anchor=asset['anchor'] if asset else DEFAULT
+    root=scene.objects.get('root_'+asset['id']) if asset else None
+    if asset and (not root or root.get('asset_id')!=asset['id']):
+        raise ValueError(('missing root',file.name))
+    lights=[o for o in scene.objects if o.type=='LIGHT' and o.get('interior_rig')]
+    if not glb:
+        rigs={8:'91_interior',9:'92_tianshu'}
+        expected={rigs[asset['map_id']]} if asset and asset['map_id'] in rigs else set()
+        if not asset:expected=set(rigs.values())
+        if {o['interior_rig'] for o in lights}!=expected:
+            raise ValueError(('interior light sets',file.name,expected))
+        for obj in lights:
+            if not obj.parent or (root and obj.parent!=root) or obj.data.energy<=0:
+                raise ValueError(('detached interior light',obj.name))
     summaries={}
     by_id={}
     for obj in scene.objects:
@@ -119,11 +132,12 @@ def verify(file,asset,data,read,preview=None):
         for key,c in (viewset(asset) if asset else data['cameras']).items():
             obj=camera(rig,key,c)
             if scene.camera is None or key=='All':scene.camera=obj
-        hall_light(scene,anchor,asset['map_id'] if asset else None)
+        if glb:hall_light(scene,anchor,asset['map_id'] if asset else None,root)
         bpy.context.preferences.filepaths.save_version=0
         if preview.exists():raise FileExistsError(preview)
         bpy.ops.wm.save_as_mainfile(filepath=str(preview.resolve()),compress=True)
     return dict(filename=file.name,instances=count,meshes=len(summaries),materials=len(bpy.data.materials),
+                interior_lights=len(lights),
                 local_attributes=summaries,triangles=total,packed_images=len(media),missing=missing,
                 translation_error=delta_translation,max_world_error_bound=float(maximum),worst_instance=ex)
 

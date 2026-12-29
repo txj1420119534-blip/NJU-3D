@@ -199,7 +199,7 @@ def studio(scene):
     links.new(mix.outputs[0],ns.get('World Output').inputs[0])
 
 
-def area_rig(scene,anchor,label):
+def area_rig(scene,anchor,label,root):
     rig=bpy.data.collections.new(label)
     scene.collection.children.link(rig)
     def area(name,x,y,z,w,d,energy,target=None,sky=False):
@@ -208,6 +208,8 @@ def area_rig(scene,anchor,label):
         light.energy=energy
         light.color=(.951,.982,1.) if sky else (1.,.876,.737)
         obj=bpy.data.objects.new(name,light)
+        obj.parent=root
+        obj['interior_rig']=label
         obj.location=local_point((*wing(x,y),z),anchor)
         obj.rotation_euler.z=AXIS-anchor[3]
         if target:
@@ -218,12 +220,12 @@ def area_rig(scene,anchor,label):
     return area
 
 
-def hall_light(scene,anchor=DEFAULT,number=None):
+def hall_light(scene,anchor=DEFAULT,number=None,root=None):
     if number in (None,9):
-        tianshu_light(area_rig(scene,anchor,"92_tianshu"))
+        tianshu_light(area_rig(scene,anchor,"92_tianshu",root))
     if number not in (None,8):return
     from ridge import height
-    emit=area_rig(scene,anchor,"91_interior")
+    emit=area_rig(scene,anchor,"91_interior",root)
     def area(name,x,y,z,w,d,energy,target=None,sky=False):
         emit(name,x,y,z,w,d,energy*(.73 if not sky and y>-62. else 1.),target,sky)
     # Approximate bounce from the sky opening. Keep these separate from
@@ -367,8 +369,10 @@ def compile_file(data,streams,file,args,asset=None):
             obj["label"]=p["label"];obj["asset_id"]=p['asset_id']
             obj["lod"]=p["lod"]
     if not groups: raise RuntimeError("No geometry selected")
-    if '01_nanyong' in groups:
-        hall_light(sc,anchor,asset['map_id'] if asset else None)
+    if asset:
+        hall_light(sc,anchor,asset['map_id'],parents[asset['id']])
+    elif '01_nanyong' in groups:
+        hall_light(sc,anchor,root=parents['01_nanyong'])
     rig=bpy.data.collections.new('90_views')
     sc.collection.children.link(rig)
     for k,v in (viewset(asset) if asset else data['cameras']).items():
