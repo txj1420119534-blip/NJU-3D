@@ -17,7 +17,7 @@ def routes(track,center,paths):
     return out
 
 
-def office(track):
+def office_paths():
     from office_grade import HIGH, LOW
     lo=.039
     top=1.14
@@ -59,4 +59,8 @@ def office(track):
            (36.61,-92.34,-.19),(31.22,-92.416,.027),(26.86,-92.416,.018),
            (26.86,-80.62,.018),(16.271,-80.62,.018),(16.271,-79.084,.039)]
     paths.append(('office_grade',drive,False,False))
-    return routes(track,OFFICE,paths)
+    return paths
+
+
+def office(track):
+    return routes(track,OFFICE,office_paths())

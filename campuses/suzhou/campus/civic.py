@@ -86,9 +86,14 @@ def lobby_cameras(s):
 
 
 def teaching_cameras(s):
+    lobby_cameras(s)
     for key,title,a,b,lens in [
         ('TeachingC','教学楼 C · 玻璃弧廊',(2.53,29.26,1.687),(-10.11,22.67,2.375),20.43),
         ('TeachingD','教学楼 D · 几何讲堂',(-3.9,-35.8,3.52),(-15.2,-26.38,2.731),21.08),
+        ('TeachingDais','教学楼 D · 讲台全景',(-15.991,-37.85,4.841),(-6.821,-24.815,3.042),16.3),
+        ('TeachingStair','教学楼 C · 弧形梯段',(7.73,31.571,1.681),(-2.,30.584,4.317),17.87),
+        ('TeachingUpper','教学楼 C · 上层自习室',(-14.98,29.127,12.237),(.63,39.124,11.728),23.5),
+        ('TeachingPorch','教学楼 A · 柱廊',(-111.42,-59.73,1.679),(-72.11,-58.624,1.71),19.11),
         ('TeachingPergola','教学楼 · 弧形花架',(29.83,-17.89,1.67),(25.31,8.77,2.71),23.21)]:
         s.camera(key,title,xyz(SCHOOL,*a),xyz(SCHOOL,*b),lens)
     for key,title,a,b,lens in [

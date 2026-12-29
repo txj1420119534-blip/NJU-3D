@@ -13,7 +13,8 @@ from ridge import height,trail
 from dining import CENTRE,DEG
 
 
-def tests(cameras,walk=None):
+def tests(cameras,walk=None,parts=()):
+    keys={p['key'] for p in parts}
     def track(key,points,stop=False):
         poses=[]
         for i,(a,b) in enumerate(zip(points,points[1:])):
@@ -75,7 +76,7 @@ def tests(cameras,walk=None):
         cases.extend(office(track))
     if 'TeachingLobby' in cameras:
         from schoolwalk import cases as teaching_cases
-        cases.extend(teaching_cases(track))
+        cases.extend(teaching_cases(track,'TeachingGate' in cameras,'teaching_crossing' in keys))
     def at(key,u,v,deg,line):
         x,y=mapxy(u,v)
         pts=[]
@@ -137,7 +138,7 @@ def tests(cameras,walk=None):
 def main(args):
     meta,raw=pack_assets(args.model,contacts_only=True)
     walk=json.loads((args.model/'campus.json').read_text())['meta'].get('lookout_walk')
-    spec=terse(dict(meta=meta,tests=tests(meta['cameras'],walk))).encode('utf8')
+    spec=terse(dict(meta=meta,tests=tests(meta['cameras'],walk,meta['parts']))).encode('utf8')
     src='\n'.join((BASE/(n+'.js')).read_text() for n in ('reflection','draw','walk','test_stream','inspect'))
     out=subprocess.run(['node','-e',src],input=len(spec).to_bytes(4,'little')+spec+raw,
                        stdout=subprocess.PIPE,check=True)

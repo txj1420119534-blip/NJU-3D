@@ -234,6 +234,9 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
                 area(f'接待厅.{n+1}.{j+1}',x,y,5.138,4.32,3.27,264.)
         area('门廊反射',0.,-13.41,4.73,3.81,2.34,596.,(0.,-5.22,2.19),True)
         area('门廊',0.,-17.29,5.012,9.95,5.71,377.)
+    if number in (None,3):
+        from civic import SCHOOL
+        teaching_light(area_rig(scene,anchor,"96_teaching",root,SCHOOL))
     if number in (None,9):
         tianshu_light(area_rig(scene,anchor,"92_tianshu",root))
     if number in (None,10):
@@ -278,6 +281,24 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
     for i in range(4):
         area(f"报告厅.{i+1:02d}",.1,-135-7*i,height(135+7*i)-1.13,19,4,1830.)
     area("银幕",.1,-159,-1.39,10,2,755.)
+
+
+def teaching_light(area):
+    for j,x in enumerate((-81.,-69.,-57.,-46.)):
+        area(f'中厅高窗.{j+1}',x,-2.71,21.63,9.89,12.87,985.,sky=True)
+        for n,y in enumerate((14.91,-22.94)):
+            area(f'廊下.{j+1}.{n+1}',x,y,4.286,7.665,3.252,264.)
+    for i,(x,y) in enumerate(((-61.52,1.71),(-58.26,2.51),(-56.11,3.858))):
+        area(f'木亭.{i+1}',x,y,3.282,2.76,2.41,138.)
+    area('木格反光',-65.1,-4.6,6.18,6.51,5.2,577.,(-62.,3.3,1.58))
+    area('侧窗',-70.,5.29,5.734,6.918,3.82,361.,(-62.714,3.196,1.106),True)
+    for i,(x,y) in enumerate(((4.11,33.27),(-10.57,34.73),(-21.57,23.43))):
+        for j in range(3):
+            area(f'弧厅.{j+1}.{i+1}',x,y,4.658+5.283*j,7.43,8.93,879.,sky=True)
+        area(f'后排.{i+1}',x,-y,8.23,6.877,6.231,1250.)
+    for i,x in enumerate((-2.67,-10.89,-19.24)):
+        area(f'讲堂.{i+1}',x,-28.63,7.94,5.935,3.45,1139.,sky=True)
+    area('讲台',-8.46,-28.51,8.345,4.79,2.22,1081.,(-7.89,-23.574,1.93))
 
 
 def tianshu_light(area):
@@ -416,7 +437,7 @@ def compile_file(data,streams,file,args,asset=None):
     if asset:
         hall_light(sc,anchor,asset['map_id'],parents[asset['id']])
     else:
-        for g in ('01_nanyong','03_central'):
+        for g in ('01_nanyong','03_central','04_science'):
             if g not in groups:continue
             for n in sorted({t for p in data['parts'] if p['group']==g for t in p['tags']}):
                 hall_light(sc,anchor,n,parents[g])

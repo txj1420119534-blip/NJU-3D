@@ -144,6 +144,8 @@ class Network:
         return self.add(key,title,pts(points),w,kind,**kw)
 
     def roads(self):
+        from crossing import school
+        school(self.s)
         from ren_frame import east,site
         def north(points):return {i:east(*p) for i,p in points.items()}
         # The three OSM routes share a single junction below Yong A. Keep its

@@ -82,7 +82,7 @@ def centres(v,faces,ma):
     The first two quads of each beam are its actual end caps.
     """
     from geometry import COLOR
-    indices=np.where(ma==COLOR['oak'])[0]
+    indices=np.where((ma==COLOR['oak'])|(ma==COLOR['teak']))[0]
     ends=v[faces[indices]].astype(float).mean(axis=1)
     delta=np.diff(ends,axis=0)
     i=np.where((delta[:,2]>4.8)&(delta[:,2]<5.29)&

@@ -1,7 +1,7 @@
 """Academic rings, lecture fan, public research platforms and lab courtyards."""
-from math import pi,sin,cos,hypot,ceil
-from geometry import rect,ring,arc,mapxy,rotate,lerp,SCALE
-from facade import block,glazed,hip,local,ribbon
+from math import pi,hypot
+from geometry import rect
+from facade import block,glazed,hip,local
 
 
 def shade_bank(p,x,y,z,w,d,n=8,axis=False):
@@ -193,52 +193,8 @@ def labs_north(s,park):
 
 
 def teaching(s,park):
-    p=s.site('04_science','west_school','西区教学楼 | 两翼、内庭与紫红报告厅',476,655,tags=(3,))
-    for side in (-1,1):
-        lab(s,p,0,44.11*side,74.1,33.3,5,4.06,'lightbrick','graphite','green',
-            accent='winery',end=True)
-        if side<0:
-            for x in (-27.9,27.9):
-                link(p,x,0,6.24,55.,8.12)
-                link(p,x,0,6.24,55.,12.18,False)
-        p.box('walk',0,side*21,-.05,62,10,.17)
-    block(p,-29.2,0,14.4,17.36,0,4,4.07,'glass','lightbrick','sky')
-    s.avoid(p,rect(-29.2,0,14.81,18))
-    p.box('walk',-37,0,6.13,11.63,17.12,.38)
-    for sign in (-1,1):
-        p.box('vermilion',-41.4,sign*6.33,3.06,.47,.5,6.1)
-    p.box('walk',3.,0,-.074,54.53,43.3,.177)
-    p.box('lawn',4.,0,.057,31.5,27.4,.14)
-    for j in (0,1):
-        for i in range(3):
-            park.local(p,'tree',-3+i*8.34,-7.18+13.39*j,.132,i+j,k=.86,conf=i%3)
-    p=s.site('04_science','west_hall','西区教学楼 | 环弧报告厅与阶梯花园',568,655,tags=(3,56))
-    start=pi*.61;end=pi*1.39;n=36
-    outer=arc(0,0,55,55,start,end,n);inner=arc(0,0,35.8,35.8,start,end,n)
-    for i in range(n):
-        a,b=outer[i],outer[i+1];u,v=inner[i],inner[i+1]
-        plate=[a,b,v,u]
-        p.prism('roof',plate,13.89,14.43)
-        p.prism('walk',plate,5.03,5.36)
-        p.prism('walk',plate,-.2,.02)
-        glazed(p,a,b,0,14.39,2.07,'graphite','redwood',cross=5)
-        glazed(p,u,v,.07,13.89,2.29,'bronze','iron',cross=4)
-        p.wall('winery',u,v,13.8,14.97,1.03)
-        p.wall('winery',u,v,5.,6.,.56)
-        for j in range(2):
-            pt=lerp(u,v,.5*j)
-            p.box('rouge',*pt,7.17,.48,.48,14.21)
-        p.wall('cloud',a,b,14.29,22.72,.63)
-        p.wall('alum',a,b,22.65,22.83,.91)
-    for i in (0,n):
-        p.wall('rouge',outer[i],inner[i],0,14.98,.64)
-    for j in range(8):
-        rr=16.3+j*1.86
-        p.circlewall('lawn' if j%3 else 'step',0,0,rr,rr,1.88,-.128,.19+j*.41,start,end,32)
-        p.circlewall('base',0,0,rr-1.86,rr-1.86,.145,-.129,.217+j*.41,start,end,31)
-    p.cylinder('walk',0,0,-.18,.019,14.56,40)
-    s.avoid(p,outer+list(reversed(inner)))
-    s.avoid(p,arc(0,0,32,32,pi/2,pi*1.5,21)+[(0,0)])
+    import teaching as school
+    school.build(s,park)
 
 
 def build(s,park):

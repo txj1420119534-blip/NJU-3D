@@ -73,7 +73,7 @@ def loop(m,control,breadth=.694,depth=.38):
     path=np.array(control,float)
     stations=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(path,axis=0),axis=1))]
     spline=CubicSpline(stations,path,bc_type='natural')
-    t=np.linspace(0.,stations[-1],91)
+    t=np.linspace(0.,stations[-1],181)
     tangent=spline(t,1)
     tangent/=np.linalg.norm(tangent,axis=1)[:,None]
     # A rounded rectangular cross section with a wider horizontal seat.
@@ -92,18 +92,18 @@ def loop(m,control,breadth=.694,depth=.38):
         side/=max(1e-9,np.linalg.norm(side))
         # Ease out the residual axial twist of the non-planar loop. Both
         # ends are horizontal seat pans resting on low curved plinths.
-        if j>=18:
+        if j>=94:
             flat=np.cross([0,0,1],T)
             flat/=np.linalg.norm(flat)
-            w=min(1.,max(0.,(j-47)/20))
+            w=min(1.,(j-94)/40)
             side=(1-w)*side+w*flat*(1 if flat@side>=0 else -1)
             side/=np.linalg.norm(side)
         normal=np.cross(T,side)
-        shrink=.963 if j in (9,76) else 1.
+        shrink=.963 if j in (18,152) else 1.
         contour=np.array([p+shrink*(a*side+b*normal) for a,b in xy])
         contour[:,2]+=max(0.,FLOOR+.05-contour[:,2].min())
         pts.extend(contour)
-    for j,(a,b) in enumerate(zip(centres,centres[1:])):
+    for j,(a,b) in enumerate(zip(centres[::2],centres[2::2])):
         if max(a[2],b[2])<.51:
             m.wall('oxblood',a[:2],b[:2],FLOOR-.006,min(a[2],b[2])-.049,
                    breadth*.72,extra=.069)
@@ -111,7 +111,7 @@ def loop(m,control,breadth=.694,depth=.38):
     for j in range(len(t)-1):
         for k in range(n):
             a=j*n+k;b=j*n+(k+1)%n
-            m.index(base,[(a,b,b+n,a+n)],'wine_seam' if j in (9,76) else 'upholstery')
+            m.index(base,[(a,b,b+n,a+n)],'wine_seam' if j in (18,152) else 'upholstery')
     last=(len(t)-1)*n
     m.index(base,[(0,j+1,j) for j in range(1,n-1)]+
                  [(last,last+j,last+j+1) for j in range(1,n-1)],'upholstery')
@@ -156,9 +156,11 @@ def lattice(p):
         if i<15:
             z=4.263 if opening else FLOOR
             glazed(p,(WALL+.139,y),(WALL+.139,y-BAY),z,21.77,
-                   1.91,'clear','anodized',cross=5,splits=1,mull=.084)
+                   1.91,'clear','anodized',cross=7,splits=1,mull=.093)
+            if i in (-1,0,1,2,11,12,13,14):
+                p.wall('bronze',(WALL+.311,y),(WALL+.311,y-BAY),7.17,21.743,.085)
             for a,b in [(y,y-BAY),(y-BAY,y)]:
-                p.beam('oak',(WALL-.059,a,CROSS-2.54),
+                p.beam('teak',(WALL-.059,a,CROSS-2.54),
                        (WALL-.059,b,CROSS+2.54),.321,.176)
             if opening:
                 p.box('teak',WALL,y-BAY*.5,4.026,.509,BAY,.436)
@@ -218,7 +220,7 @@ def gallery(m):
         for x in (-90.31,-82.48,-74.65,-66.82,-58.99,-51.16,-43.97):
             m.box('stone',x,y*.912,10.521,.71,.71,21.28)
             for h in (4.064,8.982,13.819,18.699):
-                m.box('opal',x,y*.778,h,.152,8.91,.059)
+                m.box('opal',x,y*(.778 if y>0 else .91),h,.152,8.91 if y>0 else 3.325,.059)
     for k in (-1,1):
         y=k*5.16
         m.box('ivory',-83.,y,1.423,.91,2.69,2.84)

@@ -1,0 +1,2183 @@
+{
+  "guide": [
+    637.54,
+    628.02
+  ],
+  "extended_mesh_check": true,
+  "observations": {
+    "two_levels": {
+      "V124": {
+        "rms_px": 5.491,
+        "arm_base_px": 5.18,
+        "n": 32
+      },
+      "V125": {
+        "rms_px": 4.173,
+        "arm_base_px": 2.194,
+        "n": 39
+      }
+    },
+    "no_step": {
+      "V124": {
+        "rms_px": 12.372,
+        "arm_base_px": 19.704,
+        "n": 32
+      },
+      "V125": {
+        "rms_px": 8.903,
+        "arm_base_px": 11.329,
+        "n": 39
+      }
+    },
+    "no_step_refit": {
+      "V124": {
+        "rms_px": 6.662,
+        "arm_base_px": 11.978,
+        "n": 32
+      },
+      "V125": {
+        "rms_px": 5.289,
+        "arm_base_px": 6.228,
+        "n": 39
+      }
+    }
+  },
+  "parameters": {
+    "arm": 51.78706,
+    "mid": -44.79178,
+    "width": 18.76933,
+    "depth": 63.34032,
+    "eave": 15.04147,
+    "plinth": 3.85344,
+    "offset_x": -3.84113,
+    "offset_y": -3.8008,
+    "cx": 5.89043,
+    "cy": 5.92336,
+    "radius": 42.76644,
+    "inside": 19.51943,
+    "angle": 76.34418,
+    "inner": 75.54196,
+    "c_top": 17.02061,
+    "d_top": 10.3128,
+    "crown": 25.18462,
+    "flank": 24.57568
+  },
+  "views": {
+    "V124": {
+      "camera": "CivicFlight",
+      "width": 1080,
+      "height": 608,
+      "pose": [
+        -510.513,
+        -643.008,
+        283.668,
+        49.112,
+        -20.287,
+        4056.86,
+        539.189,
+        304.088
+      ],
+      "fit": {
+        "count": 32,
+        "blocked": 6,
+        "rms_px": 5.602,
+        "visible_rms_px": 5.213,
+        "max_px": 10.907
+      },
+      "other": {
+        "count": 4,
+        "blocked": 0,
+        "rms_px": 20.035,
+        "visible_rms_px": 20.035,
+        "max_px": 25.407
+      },
+      "rows": [
+        {
+          "feature": "office_sw",
+          "fit": true,
+          "part": "office_roof",
+          "mark": [
+            272,
+            188
+          ],
+          "mesh_local": [
+            -34.457,
+            -10.204,
+            15.925
+          ],
+          "snap_m": 0.001,
+          "px": [
+            274.86,
+            193.25
+          ],
+          "error_px": 5.983,
+          "sight": {
+            "distance_m": 835.916,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_se",
+          "fit": true,
+          "part": "office_roof",
+          "mark": [
+            521,
+            131
+          ],
+          "mesh_local": [
+            34.458,
+            -10.204,
+            15.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            528.86,
+            126.18
+          ],
+          "error_px": 9.222,
+          "sight": {
+            "distance_m": 876.995,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_nw",
+          "fit": true,
+          "part": "office_roof",
+          "mark": [
+            222,
+            164
+          ],
+          "mesh_local": [
+            -34.457,
+            9.614,
+            15.925
+          ],
+          "snap_m": 0.001,
+          "px": [
+            217.18,
+            170.24
+          ],
+          "error_px": 7.884,
+          "sight": {
+            "distance_m": 851.017,
+            "foreground_m": 0.102,
+            "part": "office_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_ne",
+          "fit": true,
+          "part": "office_roof",
+          "mark": [
+            474,
+            99
+          ],
+          "mesh_local": [
+            34.458,
+            9.614,
+            15.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            469.91,
+            105.32
+          ],
+          "error_px": 7.528,
+          "sight": {
+            "distance_m": 891.4,
+            "foreground_m": 13.487,
+            "part": "office_roof",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "cap_sw",
+          "fit": true,
+          "part": "office_tower",
+          "mark": [
+            389,
+            106
+          ],
+          "mesh_local": [
+            -6.83,
+            -12.71,
+            29.182
+          ],
+          "snap_m": 0.033,
+          "px": [
+            386.4,
+            107.94
+          ],
+          "error_px": 3.243,
+          "sight": {
+            "distance_m": 846.011,
+            "foreground_m": 0.018,
+            "part": "office_tower",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "cap_se",
+          "fit": true,
+          "part": "office_tower",
+          "mark": [
+            437,
+            94
+          ],
+          "mesh_local": [
+            6.831,
+            -12.71,
+            29.182
+          ],
+          "snap_m": 0.033,
+          "px": [
+            437.03,
+            95.12
+          ],
+          "error_px": 1.116,
+          "sight": {
+            "distance_m": 854.215,
+            "foreground_m": 0.018,
+            "part": "office_tower",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "cap_nw",
+          "fit": true,
+          "part": "office_tower",
+          "mark": [
+            346,
+            93
+          ],
+          "mesh_local": [
+            -6.83,
+            0.683,
+            29.182
+          ],
+          "snap_m": 0.037,
+          "px": [
+            346.45,
+            93.44
+          ],
+          "error_px": 0.626,
+          "sight": {
+            "distance_m": 856.036,
+            "foreground_m": 0.029,
+            "part": "office_tower",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "gable",
+          "fit": true,
+          "part": "office_tower",
+          "mark": [
+            405,
+            85
+          ],
+          "mesh_local": [
+            0.0,
+            -10.682,
+            32.358
+          ],
+          "snap_m": 0.008,
+          "px": [
+            405.55,
+            84.8
+          ],
+          "error_px": 0.583,
+          "sight": {
+            "distance_m": 850.656,
+            "foreground_m": 0.128,
+            "part": "office_tower",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "wall_se",
+          "fit": true,
+          "part": "office_wall",
+          "mark": [
+            510,
+            196
+          ],
+          "mesh_local": [
+            30.703,
+            -9.556,
+            1.14
+          ],
+          "snap_m": 0.027,
+          "px": [
+            513.85,
+            193.97
+          ],
+          "error_px": 4.356,
+          "sight": {
+            "distance_m": 879.772,
+            "foreground_m": 0.15,
+            "part": "office_wall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "porch_w",
+          "fit": true,
+          "part": "office_porch",
+          "mark": [
+            415,
+            225
+          ],
+          "mesh_local": [
+            -6.248,
+            -20.677,
+            5.984
+          ],
+          "snap_m": 0.037,
+          "px": [
+            413.98,
+            222.13
+          ],
+          "error_px": 3.043,
+          "sight": {
+            "distance_m": 847.754,
+            "foreground_m": 0.096,
+            "part": "office_porch",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "porch_e",
+          "fit": true,
+          "part": "office_porch",
+          "mark": [
+            458,
+            212
+          ],
+          "mesh_local": [
+            6.249,
+            -20.677,
+            5.984
+          ],
+          "snap_m": 0.037,
+          "px": [
+            459.94,
+            209.41
+          ],
+          "error_px": 3.233,
+          "sight": {
+            "distance_m": 855.246,
+            "foreground_m": 0.097,
+            "part": "office_porch",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_w",
+          "fit": true,
+          "part": "office_porch",
+          "mark": [
+            415,
+            243
+          ],
+          "mesh_local": [
+            -5.021,
+            -20.055,
+            1.14
+          ],
+          "snap_m": 0.393,
+          "px": [
+            416.89,
+            241.99
+          ],
+          "error_px": 2.139,
+          "sight": {
+            "distance_m": 850.538,
+            "foreground_m": 0.35,
+            "part": "office_porch",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_e",
+          "fit": true,
+          "part": "office_porch",
+          "mark": [
+            453,
+            231
+          ],
+          "mesh_local": [
+            5.021,
+            -20.055,
+            1.14
+          ],
+          "snap_m": 0.393,
+          "px": [
+            453.74,
+            231.64
+          ],
+          "error_px": 0.975,
+          "sight": {
+            "distance_m": 856.544,
+            "foreground_m": 0.038,
+            "part": "office_porch",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_west_0",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            382,
+            313
+          ],
+          "mesh_local": [
+            -61.171,
+            -76.462,
+            15.041
+          ],
+          "snap_m": 0.001,
+          "px": [
+            375.22,
+            311.87
+          ],
+          "error_px": 6.877,
+          "sight": {
+            "distance_m": 771.39,
+            "foreground_m": 0.0,
+            "part": "office_west",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_west_1",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            449,
+            291
+          ],
+          "mesh_local": [
+            -42.402,
+            -76.462,
+            15.041
+          ],
+          "snap_m": 0.0,
+          "px": [
+            451.22,
+            289.67
+          ],
+          "error_px": 2.586,
+          "sight": {
+            "distance_m": 782.472,
+            "foreground_m": 0.0,
+            "part": "office_west",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_west_2",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            184,
+            232
+          ],
+          "mesh_local": [
+            -61.171,
+            -13.122,
+            15.041
+          ],
+          "snap_m": 0.001,
+          "px": [
+            178.03,
+            228.87
+          ],
+          "error_px": 6.74,
+          "sight": {
+            "distance_m": 819.039,
+            "foreground_m": 0.105,
+            "part": "office_west",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_west_3",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            244,
+            207
+          ],
+          "mesh_local": [
+            -42.402,
+            -13.122,
+            15.041
+          ],
+          "snap_m": 0.001,
+          "px": [
+            252.65,
+            209.02
+          ],
+          "error_px": 8.885,
+          "sight": {
+            "distance_m": 829.484,
+            "foreground_m": 0.707,
+            "part": "office_west",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "office_west_base0",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            365,
+            405
+          ],
+          "mesh_local": [
+            -60.641,
+            -74.961,
+            -3.764
+          ],
+          "snap_m": 0.306,
+          "px": [
+            373.85,
+            401.01
+          ],
+          "error_px": 9.709,
+          "sight": {
+            "distance_m": 779.538,
+            "foreground_m": 7.985,
+            "part": "leaf_1_l1",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "office_west_base1",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            441,
+            376
+          ],
+          "mesh_local": [
+            -42.933,
+            -74.961,
+            -3.764
+          ],
+          "snap_m": 0.306,
+          "px": [
+            444.91,
+            379.02
+          ],
+          "error_px": 4.945,
+          "sight": {
+            "distance_m": 789.89,
+            "foreground_m": 5.531,
+            "part": "leaf_1_l1",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "office_east_0",
+          "fit": true,
+          "part": "office_east",
+          "mark": [
+            771,
+            204
+          ],
+          "mesh_local": [
+            42.403,
+            -76.462,
+            15.041
+          ],
+          "snap_m": 0.0,
+          "px": [
+            768.44,
+            196.98
+          ],
+          "error_px": 7.473,
+          "sight": {
+            "distance_m": 835.973,
+            "foreground_m": 0.0,
+            "part": "office_east",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_east_1",
+          "fit": true,
+          "part": "office_east",
+          "mark": [
+            837,
+            184
+          ],
+          "mesh_local": [
+            61.172,
+            -76.462,
+            15.041
+          ],
+          "snap_m": 0.001,
+          "px": [
+            833.36,
+            178.01
+          ],
+          "error_px": 7.007,
+          "sight": {
+            "distance_m": 848.503,
+            "foreground_m": 0.103,
+            "part": "office_east",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_east_2",
+          "fit": true,
+          "part": "office_east",
+          "mark": [
+            573,
+            118
+          ],
+          "mesh_local": [
+            42.403,
+            -13.122,
+            15.041
+          ],
+          "snap_m": 0.001,
+          "px": [
+            565.43,
+            125.85
+          ],
+          "error_px": 10.907,
+          "sight": {
+            "distance_m": 880.132,
+            "foreground_m": 0.103,
+            "part": "office_east",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_east_3",
+          "fit": true,
+          "part": "office_east",
+          "mark": [
+            629,
+            104
+          ],
+          "mesh_local": [
+            61.172,
+            -13.122,
+            15.041
+          ],
+          "snap_m": 0.001,
+          "px": [
+            629.71,
+            108.75
+          ],
+          "error_px": 4.807,
+          "sight": {
+            "distance_m": 892.043,
+            "foreground_m": 1.017,
+            "part": "office_east",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "office_east_base0",
+          "fit": true,
+          "part": "office_east",
+          "mark": [
+            759,
+            281
+          ],
+          "mesh_local": [
+            42.933,
+            -74.961,
+            -3.764
+          ],
+          "snap_m": 0.306,
+          "px": [
+            763.48,
+            280.47
+          ],
+          "error_px": 4.512,
+          "sight": {
+            "distance_m": 843.562,
+            "foreground_m": 11.098,
+            "part": "office_access",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "office_east_base1",
+          "fit": true,
+          "part": "office_east",
+          "mark": [
+            825,
+            263
+          ],
+          "mesh_local": [
+            60.641,
+            -74.961,
+            -3.764
+          ],
+          "snap_m": 0.306,
+          "px": [
+            824.28,
+            261.66
+          ],
+          "error_px": 1.524,
+          "sight": {
+            "distance_m": 855.285,
+            "foreground_m": 0.384,
+            "part": "office_east",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "lecture_c_near",
+          "fit": true,
+          "part": "lecture_c",
+          "mark": [
+            24,
+            273
+          ],
+          "mesh_local": [
+            -96.458,
+            -10.339,
+            13.168
+          ],
+          "snap_m": 0.001,
+          "px": [
+            24.27,
+            273.09
+          ],
+          "error_px": 0.286,
+          "sight": {
+            "distance_m": 803.046,
+            "foreground_m": 0.0,
+            "part": "lecture_c",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "lecture_d_far",
+          "fit": true,
+          "part": "lecture_d",
+          "mark": [
+            270,
+            402
+          ],
+          "mesh_local": [
+            -91.235,
+            -82.644,
+            6.46
+          ],
+          "snap_m": 0.001,
+          "px": [
+            269.95,
+            401.18
+          ],
+          "error_px": 0.82,
+          "sight": {
+            "distance_m": 752.759,
+            "foreground_m": 0.0,
+            "part": "lecture_d",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "lecture_d_near",
+          "fit": true,
+          "part": "lecture_d",
+          "mark": [
+            173,
+            375
+          ],
+          "mesh_local": [
+            -96.458,
+            -59.988,
+            6.46
+          ],
+          "snap_m": 0.001,
+          "px": [
+            174.74,
+            374.3
+          ],
+          "error_px": 1.871,
+          "sight": {
+            "distance_m": 766.941,
+            "foreground_m": 0.0,
+            "part": "lecture_d",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "lecture_d_base",
+          "fit": true,
+          "part": "lecture_d",
+          "mark": [
+            270,
+            447
+          ],
+          "mesh_local": [
+            -91.246,
+            -82.595,
+            -3.722
+          ],
+          "snap_m": 0.078,
+          "px": [
+            271.0,
+            452.02
+          ],
+          "error_px": 5.124,
+          "sight": {
+            "distance_m": 756.598,
+            "foreground_m": 0.365,
+            "part": "lecture_d",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "clerestory_0",
+          "fit": true,
+          "part": "west_hall",
+          "mark": [
+            63,
+            416
+          ],
+          "mesh_local": [
+            -144.942,
+            -95.434,
+            21.332
+          ],
+          "snap_m": 0.001,
+          "px": [
+            66.08,
+            416.87
+          ],
+          "error_px": 3.202,
+          "sight": {
+            "distance_m": 708.732,
+            "foreground_m": 0.0,
+            "part": "west_hall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "clerestory_1",
+          "fit": true,
+          "part": "west_hall",
+          "mark": [
+            118,
+            405
+          ],
+          "mesh_local": [
+            -135.842,
+            -95.434,
+            21.332
+          ],
+          "snap_m": 0.001,
+          "px": [
+            109.16,
+            404.17
+          ],
+          "error_px": 8.882,
+          "sight": {
+            "distance_m": 713.468,
+            "foreground_m": 0.0,
+            "part": "west_hall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "arcade_base",
+          "fit": true,
+          "part": "west_hall",
+          "mark": [
+            137,
+            495
+          ],
+          "mesh_local": [
+            -131.522,
+            -95.434,
+            2.417
+          ],
+          "snap_m": 0.001,
+          "px": [
+            133.11,
+            497.53
+          ],
+          "error_px": 4.64,
+          "sight": {
+            "distance_m": 722.893,
+            "foreground_m": 0.318,
+            "part": "west_hall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "hall_sw",
+          "fit": false,
+          "part": "hall_roof",
+          "mark": [
+            846,
+            421
+          ],
+          "mesh_local": [
+            -29.225,
+            -176.731,
+            15.91
+          ],
+          "snap_m": 0.0,
+          "px": [
+            870.03,
+            415.22
+          ],
+          "error_px": 24.713,
+          "sight": {
+            "distance_m": 721.628,
+            "foreground_m": 0.0,
+            "part": "hall_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "hall_se",
+          "fit": false,
+          "part": "hall_roof",
+          "mark": [
+            1044,
+            361
+          ],
+          "mesh_local": [
+            22.032,
+            -176.731,
+            15.91
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1065.63,
+            347.68
+          ],
+          "error_px": 25.407,
+          "sight": {
+            "distance_m": 756.777,
+            "foreground_m": 0.178,
+            "part": "hall_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "hall_ne",
+          "fit": false,
+          "part": "hall_roof",
+          "mark": [
+            855,
+            282
+          ],
+          "mesh_local": [
+            22.032,
+            -125.769,
+            15.91
+          ],
+          "snap_m": 0.0,
+          "px": [
+            869.39,
+            276.78
+          ],
+          "error_px": 15.312,
+          "sight": {
+            "distance_m": 789.199,
+            "foreground_m": 0.383,
+            "part": "hall_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "hall_nw",
+          "fit": false,
+          "part": "hall_roof",
+          "mark": [
+            666,
+            344
+          ],
+          "mesh_local": [
+            -29.225,
+            -125.769,
+            15.91
+          ],
+          "snap_m": 0.0,
+          "px": [
+            674.97,
+            338.14
+          ],
+          "error_px": 10.717,
+          "sight": {
+            "distance_m": 755.559,
+            "foreground_m": 0.172,
+            "part": "hall_roof",
+            "blocked": false
+          }
+        }
+      ]
+    },
+    "V125": {
+      "camera": "CampusFlight",
+      "width": 1920,
+      "height": 1080,
+      "pose": [
+        -52.114,
+        -1484.633,
+        432.999,
+        98.655,
+        -18.003,
+        4433.195,
+        960.66,
+        540.114
+      ],
+      "fit": {
+        "count": 39,
+        "blocked": 5,
+        "rms_px": 4.159,
+        "visible_rms_px": 4.13,
+        "max_px": 9.441
+      },
+      "other": {
+        "count": 4,
+        "blocked": 0,
+        "rms_px": 7.558,
+        "visible_rms_px": 7.558,
+        "max_px": 9.73
+      },
+      "rows": [
+        {
+          "feature": "office_sw",
+          "fit": true,
+          "part": "office_roof",
+          "mark": [
+            1666.562,
+            384.562
+          ],
+          "mesh_local": [
+            -34.457,
+            -10.204,
+            15.925
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1662.09,
+            384.69
+          ],
+          "error_px": 4.476,
+          "sight": {
+            "distance_m": 1532.385,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_se",
+          "fit": true,
+          "part": "office_roof",
+          "mark": [
+            1865.781,
+            390.812
+          ],
+          "mesh_local": [
+            34.458,
+            -10.204,
+            15.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1867.67,
+            393.12
+          ],
+          "error_px": 2.989,
+          "sight": {
+            "distance_m": 1534.727,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_nw",
+          "fit": true,
+          "part": "office_roof",
+          "mark": [
+            1666.562,
+            367.375
+          ],
+          "mesh_local": [
+            -34.457,
+            9.614,
+            15.925
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1662.19,
+            369.05
+          ],
+          "error_px": 4.685,
+          "sight": {
+            "distance_m": 1551.463,
+            "foreground_m": 0.152,
+            "part": "office_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_ne",
+          "fit": true,
+          "part": "office_roof",
+          "mark": [
+            1862.656,
+            375.188
+          ],
+          "mesh_local": [
+            34.458,
+            9.614,
+            15.925
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1865.26,
+            377.28
+          ],
+          "error_px": 3.337,
+          "sight": {
+            "distance_m": 1553.776,
+            "foreground_m": 0.166,
+            "part": "office_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "cap_sw",
+          "fit": true,
+          "part": "office_tower",
+          "mark": [
+            1747.031,
+            354.094
+          ],
+          "mesh_local": [
+            -6.83,
+            -12.71,
+            29.182
+          ],
+          "snap_m": 0.033,
+          "px": [
+            1746.43,
+            352.46
+          ],
+          "error_px": 1.742,
+          "sight": {
+            "distance_m": 1526.983,
+            "foreground_m": 0.014,
+            "part": "office_tower",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "cap_se",
+          "fit": true,
+          "part": "office_tower",
+          "mark": [
+            1788.438,
+            355.656
+          ],
+          "mesh_local": [
+            6.831,
+            -12.71,
+            29.182
+          ],
+          "snap_m": 0.033,
+          "px": [
+            1787.37,
+            354.09
+          ],
+          "error_px": 1.898,
+          "sight": {
+            "distance_m": 1527.449,
+            "foreground_m": 0.014,
+            "part": "office_tower",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "cap_nw",
+          "fit": true,
+          "part": "office_tower",
+          "mark": [
+            1747.031,
+            342.375
+          ],
+          "mesh_local": [
+            -6.83,
+            0.683,
+            29.182
+          ],
+          "snap_m": 0.037,
+          "px": [
+            1745.8,
+            342.04
+          ],
+          "error_px": 1.275,
+          "sight": {
+            "distance_m": 1539.897,
+            "foreground_m": 0.433,
+            "part": "office_tower",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "gable",
+          "fit": true,
+          "part": "office_tower",
+          "mark": [
+            1767.344,
+            338.469
+          ],
+          "mesh_local": [
+            0.0,
+            -10.682,
+            32.358
+          ],
+          "snap_m": 0.008,
+          "px": [
+            1767.29,
+            342.65
+          ],
+          "error_px": 4.177,
+          "sight": {
+            "distance_m": 1528.32,
+            "foreground_m": 0.123,
+            "part": "office_tower",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "wall_se",
+          "fit": true,
+          "part": "office_wall",
+          "mark": [
+            1849.375,
+            434.562
+          ],
+          "mesh_local": [
+            30.703,
+            -9.556,
+            1.14
+          ],
+          "snap_m": 0.027,
+          "px": [
+            1853.62,
+            433.91
+          ],
+          "error_px": 4.29,
+          "sight": {
+            "distance_m": 1539.225,
+            "foreground_m": 0.363,
+            "part": "office_wall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "wall_sw",
+          "fit": true,
+          "part": "office_wall",
+          "mark": [
+            1675.938,
+            429.094
+          ],
+          "mesh_local": [
+            -30.703,
+            -9.556,
+            1.14
+          ],
+          "snap_m": 0.027,
+          "px": [
+            1671.07,
+            426.18
+          ],
+          "error_px": 5.672,
+          "sight": {
+            "distance_m": 1537.144,
+            "foreground_m": 0.363,
+            "part": "office_wall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "porch_w",
+          "fit": true,
+          "part": "office_porch",
+          "mark": [
+            1746.25,
+            426.75
+          ],
+          "mesh_local": [
+            -6.248,
+            -20.677,
+            5.984
+          ],
+          "snap_m": 0.037,
+          "px": [
+            1744.81,
+            424.8
+          ],
+          "error_px": 2.43,
+          "sight": {
+            "distance_m": 1525.651,
+            "foreground_m": 0.073,
+            "part": "office_porch",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "porch_e",
+          "fit": true,
+          "part": "office_porch",
+          "mark": [
+            1782.188,
+            429.094
+          ],
+          "mesh_local": [
+            6.249,
+            -20.677,
+            5.984
+          ],
+          "snap_m": 0.037,
+          "px": [
+            1782.25,
+            426.38
+          ],
+          "error_px": 2.719,
+          "sight": {
+            "distance_m": 1526.078,
+            "foreground_m": 0.073,
+            "part": "office_porch",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_w",
+          "fit": true,
+          "part": "office_porch",
+          "mark": [
+            1750.156,
+            436.906
+          ],
+          "mesh_local": [
+            -5.021,
+            -20.055,
+            1.14
+          ],
+          "snap_m": 0.393,
+          "px": [
+            1747.66,
+            438.13
+          ],
+          "error_px": 2.777,
+          "sight": {
+            "distance_m": 1527.648,
+            "foreground_m": 0.074,
+            "part": "office_porch",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "foot_e",
+          "fit": true,
+          "part": "office_porch",
+          "mark": [
+            1779.062,
+            438.469
+          ],
+          "mesh_local": [
+            5.021,
+            -20.055,
+            1.14
+          ],
+          "snap_m": 0.393,
+          "px": [
+            1777.71,
+            439.41
+          ],
+          "error_px": 1.646,
+          "sight": {
+            "distance_m": 1527.99,
+            "foreground_m": 0.065,
+            "part": "office_porch",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_west_0",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            1580.625,
+            438.469
+          ],
+          "mesh_local": [
+            -61.171,
+            -76.462,
+            15.041
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1579.27,
+            438.95
+          ],
+          "error_px": 1.442,
+          "sight": {
+            "distance_m": 1468.917,
+            "foreground_m": 0.0,
+            "part": "office_west",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_west_1",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            1636.094,
+            440.031
+          ],
+          "mesh_local": [
+            -42.402,
+            -76.462,
+            15.041
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1637.07,
+            441.43
+          ],
+          "error_px": 1.708,
+          "sight": {
+            "distance_m": 1468.921,
+            "foreground_m": 0.0,
+            "part": "office_west",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_west_2",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            1581.406,
+            383.0
+          ],
+          "mesh_local": [
+            -61.171,
+            -13.122,
+            15.041
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1582.84,
+            386.26
+          ],
+          "error_px": 3.566,
+          "sight": {
+            "distance_m": 1529.744,
+            "foreground_m": 0.144,
+            "part": "office_west",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_west_3",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            1639.219,
+            385.344
+          ],
+          "mesh_local": [
+            -42.402,
+            -13.122,
+            15.041
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1638.38,
+            388.55
+          ],
+          "error_px": 3.314,
+          "sight": {
+            "distance_m": 1529.748,
+            "foreground_m": 0.144,
+            "part": "office_west",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_west_base0",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            1578.281,
+            493.938
+          ],
+          "mesh_local": [
+            -60.641,
+            -74.961,
+            -3.764
+          ],
+          "snap_m": 0.306,
+          "px": [
+            1578.52,
+            492.37
+          ],
+          "error_px": 1.581,
+          "sight": {
+            "distance_m": 1475.808,
+            "foreground_m": 0.267,
+            "part": "office_west",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_west_base1",
+          "fit": true,
+          "part": "office_west",
+          "mark": [
+            1633.75,
+            495.5
+          ],
+          "mesh_local": [
+            -42.933,
+            -74.961,
+            -3.764
+          ],
+          "snap_m": 0.306,
+          "px": [
+            1632.78,
+            494.79
+          ],
+          "error_px": 1.198,
+          "sight": {
+            "distance_m": 1475.812,
+            "foreground_m": 7.555,
+            "part": "office_access",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "office_east_0",
+          "fit": true,
+          "part": "office_east",
+          "mark": [
+            1891.562,
+            451.75
+          ],
+          "mesh_local": [
+            42.403,
+            -76.462,
+            15.041
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1900.95,
+            452.75
+          ],
+          "error_px": 9.441,
+          "sight": {
+            "distance_m": 1471.927,
+            "foreground_m": 0.0,
+            "part": "office_east",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_east_2",
+          "fit": true,
+          "part": "office_east",
+          "mark": [
+            1887.656,
+            397.062
+          ],
+          "mesh_local": [
+            42.403,
+            -13.122,
+            15.041
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1891.78,
+            398.99
+          ],
+          "error_px": 4.555,
+          "sight": {
+            "distance_m": 1532.634,
+            "foreground_m": 0.135,
+            "part": "office_east",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "office_east_base0",
+          "fit": true,
+          "part": "office_east",
+          "mark": [
+            1897.031,
+            503.312
+          ],
+          "mesh_local": [
+            42.933,
+            -74.961,
+            -3.764
+          ],
+          "snap_m": 0.306,
+          "px": [
+            1898.6,
+            506.65
+          ],
+          "error_px": 3.687,
+          "sight": {
+            "distance_m": 1478.841,
+            "foreground_m": 14.487,
+            "part": "office_rise",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "lecture_c_far",
+          "fit": true,
+          "part": "lecture_c",
+          "mark": [
+            1497.812,
+            368.156
+          ],
+          "mesh_local": [
+            -91.235,
+            12.317,
+            13.168
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1496.83,
+            367.9
+          ],
+          "error_px": 1.017,
+          "sight": {
+            "distance_m": 1555.201,
+            "foreground_m": 0.0,
+            "part": "lecture_c",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "lecture_c_near",
+          "fit": true,
+          "part": "lecture_c",
+          "mark": [
+            1479.844,
+            383.781
+          ],
+          "mesh_local": [
+            -96.458,
+            -10.339,
+            13.168
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1479.1,
+            385.03
+          ],
+          "error_px": 1.452,
+          "sight": {
+            "distance_m": 1533.547,
+            "foreground_m": 0.0,
+            "part": "lecture_c",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "lecture_c_base",
+          "fit": true,
+          "part": "lecture_c",
+          "mark": [
+            1495.469,
+            418.938
+          ],
+          "mesh_local": [
+            -91.223,
+            12.367,
+            -3.722
+          ],
+          "snap_m": 0.078,
+          "px": [
+            1495.06,
+            414.45
+          ],
+          "error_px": 4.511,
+          "sight": {
+            "distance_m": 1559.892,
+            "foreground_m": 1.007,
+            "part": "lecture_c",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "lecture_d_far",
+          "fit": true,
+          "part": "lecture_d",
+          "mark": [
+            1484.531,
+            465.031
+          ],
+          "mesh_local": [
+            -91.235,
+            -82.644,
+            6.46
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1485.43,
+            465.38
+          ],
+          "error_px": 0.965,
+          "sight": {
+            "distance_m": 1465.96,
+            "foreground_m": 0.0,
+            "part": "lecture_d",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "lecture_d_near",
+          "fit": true,
+          "part": "lecture_d",
+          "mark": [
+            1473.594,
+            445.5
+          ],
+          "mesh_local": [
+            -96.458,
+            -59.988,
+            6.46
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1472.34,
+            445.0
+          ],
+          "error_px": 1.354,
+          "sight": {
+            "distance_m": 1487.789,
+            "foreground_m": 0.0,
+            "part": "lecture_d",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "lecture_d_base",
+          "fit": true,
+          "part": "lecture_d",
+          "mark": [
+            1484.531,
+            502.531
+          ],
+          "mesh_local": [
+            -91.246,
+            -82.595,
+            -3.722
+          ],
+          "snap_m": 0.078,
+          "px": [
+            1484.27,
+            494.93
+          ],
+          "error_px": 7.608,
+          "sight": {
+            "distance_m": 1469.002,
+            "foreground_m": 0.473,
+            "part": "lecture_d",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "wing_0",
+          "fit": true,
+          "part": "west_school",
+          "mark": [
+            1064.219,
+            413.469
+          ],
+          "mesh_local": [
+            -231.302,
+            -97.884,
+            20.723
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1056.62,
+            418.52
+          ],
+          "error_px": 9.121,
+          "sight": {
+            "distance_m": 1457.791,
+            "foreground_m": 0.059,
+            "part": "west_school",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "wing_1",
+          "fit": true,
+          "part": "west_school",
+          "mark": [
+            1312.656,
+            425.188
+          ],
+          "mesh_local": [
+            -147.142,
+            -97.884,
+            20.723
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1312.71,
+            429.52
+          ],
+          "error_px": 4.328,
+          "sight": {
+            "distance_m": 1449.854,
+            "foreground_m": 0.059,
+            "part": "west_school",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "wing_2",
+          "fit": true,
+          "part": "west_school",
+          "mark": [
+            1105.625,
+            321.281
+          ],
+          "mesh_local": [
+            -231.302,
+            27.556,
+            20.723
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1102.58,
+            319.73
+          ],
+          "error_px": 3.42,
+          "sight": {
+            "distance_m": 1577.592,
+            "foreground_m": 0.08,
+            "part": "west_school",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "wing_3",
+          "fit": true,
+          "part": "west_school",
+          "mark": [
+            1332.969,
+            329.094
+          ],
+          "mesh_local": [
+            -147.142,
+            27.556,
+            20.723
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1339.69,
+            329.14
+          ],
+          "error_px": 6.719,
+          "sight": {
+            "distance_m": 1570.261,
+            "foreground_m": 0.08,
+            "part": "west_school",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "wing_se",
+          "fit": true,
+          "part": "west_school",
+          "mark": [
+            1307.969,
+            501.75
+          ],
+          "mesh_local": [
+            -147.144,
+            -97.884,
+            -3.657
+          ],
+          "snap_m": 0.002,
+          "px": [
+            1310.87,
+            500.86
+          ],
+          "error_px": 3.038,
+          "sight": {
+            "distance_m": 1456.974,
+            "foreground_m": 0.0,
+            "part": "west_school",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "clerestory_0",
+          "fit": true,
+          "part": "west_hall",
+          "mark": [
+            1318.125,
+            425.969
+          ],
+          "mesh_local": [
+            -144.942,
+            -95.434,
+            21.332
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1320.06,
+            425.9
+          ],
+          "error_px": 1.941,
+          "sight": {
+            "distance_m": 1451.882,
+            "foreground_m": 0.0,
+            "part": "west_hall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "clerestory_1",
+          "fit": true,
+          "part": "west_hall",
+          "mark": [
+            1344.688,
+            427.531
+          ],
+          "mesh_local": [
+            -135.842,
+            -95.434,
+            21.332
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1347.98,
+            427.09
+          ],
+          "error_px": 3.323,
+          "sight": {
+            "distance_m": 1451.329,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "clerestory_2",
+          "fit": true,
+          "part": "west_hall",
+          "mark": [
+            1338.438,
+            328.312
+          ],
+          "mesh_local": [
+            -144.942,
+            25.106,
+            21.332
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1345.5,
+            329.53
+          ],
+          "error_px": 7.169,
+          "sight": {
+            "distance_m": 1567.61,
+            "foreground_m": 0.046,
+            "part": "west_hall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "clerestory_3",
+          "fit": true,
+          "part": "west_hall",
+          "mark": [
+            1366.562,
+            328.312
+          ],
+          "mesh_local": [
+            -135.842,
+            25.106,
+            21.332
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1371.41,
+            330.56
+          ],
+          "error_px": 5.344,
+          "sight": {
+            "distance_m": 1567.097,
+            "foreground_m": 0.0,
+            "part": "west_hall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "arcade_base",
+          "fit": true,
+          "part": "west_hall",
+          "mark": [
+            1360.312,
+            486.125
+          ],
+          "mesh_local": [
+            -131.522,
+            -95.434,
+            2.417
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1359.64,
+            483.09
+          ],
+          "error_px": 3.108,
+          "sight": {
+            "distance_m": 1456.565,
+            "foreground_m": 0.252,
+            "part": "west_hall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "hall_sw",
+          "fit": false,
+          "part": "hall_roof",
+          "mark": [
+            1681.406,
+            530.656
+          ],
+          "mesh_local": [
+            -29.225,
+            -176.731,
+            15.91
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1678.45,
+            533.92
+          ],
+          "error_px": 4.403,
+          "sight": {
+            "distance_m": 1372.987,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "hall_se",
+          "fit": false,
+          "part": "hall_roof",
+          "mark": [
+            1857.969,
+            538.469
+          ],
+          "mesh_local": [
+            22.032,
+            -176.731,
+            15.91
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1849.01,
+            541.73
+          ],
+          "error_px": 9.534,
+          "sight": {
+            "distance_m": 1374.797,
+            "foreground_m": 0.115,
+            "part": "hall_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "hall_ne",
+          "fit": false,
+          "part": "hall_roof",
+          "mark": [
+            1852.5,
+            490.812
+          ],
+          "mesh_local": [
+            22.032,
+            -125.769,
+            15.91
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1842.87,
+            492.22
+          ],
+          "error_px": 9.73,
+          "sight": {
+            "distance_m": 1423.367,
+            "foreground_m": 0.251,
+            "part": "hall_roof",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "hall_nw",
+          "fit": false,
+          "part": "hall_roof",
+          "mark": [
+            1682.188,
+            482.219
+          ],
+          "mesh_local": [
+            -29.225,
+            -125.769,
+            15.91
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1678.17,
+            484.94
+          ],
+          "error_px": 4.851,
+          "sight": {
+            "distance_m": 1421.619,
+            "foreground_m": 0.251,
+            "part": "hall_roof",
+            "blocked": false
+          }
+        }
+      ]
+    }
+  }
+}
