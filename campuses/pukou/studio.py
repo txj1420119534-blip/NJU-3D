@@ -141,25 +141,27 @@ def lights(scene):
         scene.collection.objects.link(o)
     # Separate estimate for the arched gym. These area sources sit below
     # the pendant strips. Keep them out of the portable mesh exports.
-    from vault import X,Y,Z
+    from vault import X,Y,Z,SCALE,place
     for j,(x,y,z,w,d,power) in enumerate(
             [(x,y,10.52,8.,8.,326) for x in (-15.,-5.,5.,15.) for y in (6.,18.,30.,42.,54.)]+
             [(x,-2.47,4.31,7.3,2.71,819) for x in (-24.,-14.,14.,24.)]+
             [(0.,1.855,5.62,9.81,3.21,204)]):
         area=bpy.data.lights.new(f"Fieldhouse {j}","AREA")
-        area.shape="RECTANGLE";area.energy=power;area.size=w;area.size_y=d
+        area.shape="RECTANGLE";area.energy=power*SCALE**2;area.size=w*SCALE;area.size_y=d*SCALE
         area.color=(.967,.975,1.)
         obj=bpy.data.objects.new(f"pukou_gym_light_{j:02}",area)
-        obj.location=(*grid(X+x,Y+y),Z+z);obj.rotation_euler.z=radians(ANGLE)
+        ax,ay,az=place(X+x,Y+y,Z+z)
+        obj.location=(*grid(ax,ay),az);obj.rotation_euler.z=radians(ANGLE)
         scene.collection.objects.link(obj)
     # A low-power, upward soft source over each pair of suspended strips
     # approximates the indirect light missing from the two-bounce preview.
     for j in range(5):
         area=bpy.data.lights.new(f"Fieldhouse bounce {j}","AREA")
-        area.shape="RECTANGLE";area.energy=345.;area.size=32.;area.size_y=8.5
+        area.shape="RECTANGLE";area.energy=345.*SCALE**2;area.size=32.*SCALE;area.size_y=8.5*SCALE
         area.color=(.729,.879,1.)
         obj=bpy.data.objects.new(f"pukou_gym_bounce_{j:02}",area)
-        obj.location=(*grid(X,Y+6.+12*j),Z+11.02)
+        ax,ay,az=place(X,Y+6.+12*j,Z+11.02)
+        obj.location=(*grid(ax,ay),az)
         obj.rotation_euler=(pi,0,radians(ANGLE))
         scene.collection.objects.link(obj)
     # Diffuse light through the low side windows in the school's 1-22 front

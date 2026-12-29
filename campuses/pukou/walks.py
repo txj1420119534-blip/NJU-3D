@@ -13,6 +13,18 @@ from route import terrain_height, threshold, audit
 from service import landing
 import aster
 import vault
+import fields
+
+
+def lap():
+    """Closed counterclockwise lap along the centre of lane one."""
+    r,b=fields.LANE_ONE,fields.SPAN
+    q=[]
+    for side in (1,-1):
+        q.extend(fields.oval(side*r,side*t)for t in np.linspace(-b,b,17,endpoint=False))
+        q.extend(fields.oval(side*r*np.cos(t),side*(b+r*np.sin(t)))
+                 for t in np.linspace(0,np.pi,37,endpoint=False))
+    return q+[q[0]]
 
 
 def star_path():
@@ -87,6 +99,10 @@ WALKS=[
    (37.83,93.601),(32.14,93.41),(29.83,93.112),(27.642,92.244),
    (27.03,90.883),(27.01,88.337),(27.01,85.751),(27.01,84.014)]),
  ("StarWalk","南京大学星 · 登阶绕行四拱",1.04,star_path()),
+ ("TrackLap","田径场 · 第一道中心完整一圈",1.72,lap()),
+ ("HoopsWalk","图书馆北侧五片篮球场",1.37,[
+     fields.rotate(fields.CX,fields.CY,fields.CA,u,1.14*np.cos(u*.171))
+     for u in np.linspace(-42.11,42.11,18)]),
 ]
 
 
@@ -102,6 +118,9 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key in ("TrackLap","HoopsWalk"):
+        level=fields.ground(x,y)
+        if level is not None:return level
     if key=="StarWalk":
         top=aster.ground(x,y)
         return base+.011 if top is None else top
@@ -135,6 +154,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if only and only!=key:continue
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and key!="ArtWalk":continue
+        if key in ("GymWalk","GymWing"):
+            control=[vault.place(*point) for point in control]
         control=np.asarray(control)
         knots=np.r_[0,np.linalg.norm(np.diff(control,axis=0),axis=1).cumsum()]
         path=CubicSpline(knots,control,bc_type="natural")
@@ -195,6 +216,9 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 v+=k*(y-7.311-v)
                 h+=k*(1.061-h)
             if key=="CourtWalk":h+=.27*blend(x,-102,-108)
+            if key=="HoopsWalk":
+                v-=3.1*blend(x,-277,-264)*blend(x,-221,-232)
+                h+=.297
             if key=="HallLoop":
                 # Slow glances to the service elevations and loading apron.
                 a=blend(y,13,21)*blend(y,86,78)*blend(abs(x-8),26,31)
@@ -206,12 +230,16 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key=="ArtWalk":
                 h+=.436*blend(y,-382,-364)*blend(x,-254,-249)
                 h+=.345*blend(y,-371,-363)*blend(y,-356,-359)
+            if key in ("GymWalk","GymWing"):
+                # Guiding landmarks below are in the original block.
+                x,y=vault.unplace(x,y)
+                u,v=vault.unplace(u,v)
             if key=="GymWalk":
                 # Aim beyond the front doors before rotating into the aisle.
                 if y<217.68:
                     f=blend(y,208.31,217.37)*blend(x,-385,-394)
                     u,v=-394.55,217.68+9.62*f
-                    h=8.21-6.47*blend(y,183.47,209.261)+f*.64
+                    h=vault.place(x,y,8.21-6.47*blend(y,183.47,209.261)+f*.64)[2]
                 else:
                     u+=blend(y,223.11,232.45)*blend(y,246,235)*3.111
                     u-=blend(y,247,253.04)*blend(y,265,257)*2.436
@@ -225,6 +253,9 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 u+=turn*(-371.5-u)
                 v+=turn*(216.32-v)
                 h+=turn*(z-.32-h)
+            if key in ("GymWalk","GymWing"):
+                x,y=pos[j]
+                u,v=vault.place(u,v)
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,22)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.

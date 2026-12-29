@@ -9,6 +9,7 @@ from math import cos, sin, hypot, tau
 from shapely import STRtree
 from shapely.geometry import Point, LineString, box
 from shapely.affinity import rotate
+from fields import apron
 
 STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
 TESTED = STREET | {"cars", "walkers"}
@@ -18,6 +19,7 @@ class Limits:
     def __init__(self, lanes, barriers):
         self.lanes = lanes
         self.barriers = barriers
+        self.oval=any(b[0]=="track" for b in barriers)
         self.traffic = STRtree([LineString(q["points"]).buffer(q["width"]*.5) for q in lanes])
         walls = [rotate(box(x-w/2,y-d/2,x+w/2,y+d/2),a,use_radians=True)
                  for k,x,y,w,d,z,h,a in barriers]
@@ -31,6 +33,8 @@ class Limits:
         pad={"grove":.25,"copse":.21,"bamboo":1.24,"garden":.42,"bikes":.53,
              "cars":1.01,"lighting":.14,"walkers":.26}[group]*scale
         if "bench" in name:pad=.71
+        if self.oval and group!="walkers" and apron(x,y,pad+.45):
+            return "track"
         if group in {"grove","garden","cars"}:
             if 2<x<31 and -244.66<y<-214.33:return "experiment_steps"
             if group!="cars" and -136.51<x<-123 and -32<y<11:return "siyuan_parking"

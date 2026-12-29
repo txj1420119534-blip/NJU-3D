@@ -12,6 +12,7 @@ from forecourt import FLIGHTS
 from service import EXITS
 from aster import X as SX,Y as SY,Z as SZ,TIP,COLLAR,RINGS,LAWN,DRONE
 import vault
+import fields
 from forms import Campus
 from axis import hall,star,gate,GATE,LOW,ENTRY
 from ground import Site
@@ -72,7 +73,16 @@ def cameras(c):
     cam("Dorm","公寓连廊 · 金陵大道",(-646,-61,13.1),(-700,-61,7.1),21)
     cam("Dining","第十五食堂 · 西立面",(-656,-147,5.1),(-611,-147,12.34),23)
     cam("Gym","左涤江运动馆 · 南侧",(-386.58,168.21,.91),(-394.55,217.68,10.72),27)
-    cam("SportsEye","环形跑道 · 看台",(-311,148,1.08),(-281,241,5.4),26)
+    cam("SportsEye","环形跑道 · 看台",(-311,148,1.013),(-281,241,5.4),26)
+    cam("Pitch","足球场 · 中线",(-284.68,206.34,1.011),(-285,276.34,1.443),24)
+    cam("Oval","田径场 · 南弯",(-300.14,125.24,.999),(-341.04,180.7,3.42),23)
+    cam("OvalHigh","田径场 · 全场",(-224.,36.,153.),(-295.,204.,.104),28)
+    cam("Bleacher","田径场 · 西看台",(-343.52,216.11,4.17),(-254.67,196.32,.77),19)
+    cam("WingGoal","田径场 · 西侧球门",(-328.35,180.52,1.015),(-316.4,182.11,1.32),26)
+    cam("Hoops","篮球场 · 场地南看",(-237.91,78.81,.971),(-238.63,67.7,1.47),23)
+    cam("HoopsEast","篮球场 · 图书馆北侧",(-274.43,88.72,1.0),(-230,79.25,.9),24)
+    cam("CourtsWest","西侧篮球场",(-452.14,171.57,3.073),(-448,140,3.716),22)
+    cam("NorthGames","北场 · 网排球区",(-422.46,269.33,65.37),(-486,332,2.77),32)
     cam("Arts","艺术楼 · 院落",(-236.87,-355.68,-.264),(-254.6,-354.25,1.22),23)
     cam("ArtInside","艺术楼 · 门内推定",(-241,-341.192,.304),(-241,-335.31,.21),19)
     cam("ArtMoon","艺术楼 · 月洞门",(-241.34,-354.61,-.198),(-241,-339.77,.827),24)
@@ -170,6 +180,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
     from markings import project
     painted=project(terrain)
     cameras(c)
+    import fieldhouse
+    fieldhouse.cameras(c)
     label="109 候选" if lecture=="review" else "109 旧景"
     c.camera("LectureSeats",label+" · 观众席",(-160,-221.56,-1.79),(-160,-210,-.62),17)
     c.camera("LectureStage",label+" · 讲台",(-160,-221.56,-1.79),(-160.52,-226.56,-1.26),16)
@@ -184,6 +196,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     metadata={"gate_era":gate_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
               "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,
+              "gym_scale":vault.SCALE if layout in ("campus","blocks") else None,
+              "track":fields.TRACK_META if layout in ("campus","blocks") else None,
               "star":(SX,SY,SZ,RINGS) if layout!="art" else None,
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if layout!="art" else [],
               "crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,

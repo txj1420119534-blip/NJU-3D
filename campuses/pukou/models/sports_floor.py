@@ -6,7 +6,7 @@ plates above 6 and this allocation of rooms are illustrative. See sports.md.
 from math import pi,sin,cos,tau
 from random import Random
 from details import sign
-from vault import X,Y,Z,WALL,BACK,FLOOR,DEPTH,INSIDE,OUTSIDE
+from vault import X,Y,Z,WALL,BACK,FLOOR,DEPTH,INSIDE,OUTSIDE,SCALE
 
 BADMINTON=[(x,y) for y in (15.82,35.55) for x in (-15.35,-5.22,5.22,15.35)]
 PING=[(x,y) for y in (49.81,57.1) for x in (-15.,-5.,5.,15.)]
@@ -166,14 +166,15 @@ def install(c,part,stop):
     court,mesh=badminton(c)
     for j,(x,y) in enumerate(BADMINTON):
         for item in (court,mesh):layout(c,item,x,y)
-        stop(c,x,y,7.431,.448,2.02)
+        stop(c,x,y,7.431/SCALE,.448/SCALE,2.02/SCALE)
         for side in (-1,1):
-            sign(d,str(j+1),x+side*3.092,y-.097,FLOOR+1.324,.27,"white",thick=.007)
+            sign(d,str(j+1),x+side*3.092/SCALE,y-.097/SCALE,FLOOR+1.324/SCALE,
+                 .27/SCALE,"white",thick=.007)
     unit=c.part("gym","pingpong")
     table(unit)
     for x,y in PING:
         layout(c,unit,x,y)
-        stop(c,x,y,1.853,2.738,1.27)
+        stop(c,x,y,1.853/SCALE,2.738/SCALE,1.27/SCALE)
     benches=c.part("gym","benches")
     bench(benches)
     cool=c.part("gym","ac")

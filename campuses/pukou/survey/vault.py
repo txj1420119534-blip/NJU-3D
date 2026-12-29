@@ -21,9 +21,32 @@ def measures():
             INSIDE,OUTSIDE,DEPTH,HEIGHT,CANOPY,PORCH,LEVEL,PILLAR,EAVE,INSET,LIP,BEVEL)
 
 
-def campus(camera):
+def nominal(camera):
     x,s,z,*ang=camera
     return (X+x,s-Y,Z+z,*ang)
+
+
+# P21 cross-registration against the 3_r penalty areas and 3-05_d
+# bends. The original local coordinates stay editable at their first
+# scale. Anchor the fieldhouse centre on w89782162. Outdoor sports
+# equipment, the track and the campus frame keep their own metres.
+SCALE=.953
+PIVOT=(X,Y+BACK*.5,Z)
+
+
+def place(x,y,z=None,*,scale=SCALE):
+    q=(x,y) if z is None else (x,y,z)
+    return tuple(a+(b-a)*scale for a,b in zip(PIVOT,q))
+
+
+def unplace(x,y):
+    return place(x,y,scale=1./SCALE)
+
+
+def campus(camera):
+    x,s,z,*ang=nominal(camera)
+    u,v,w=place(x,-s,z)
+    return u,-v,w,*ang
 
 
 def arc(u,inner=False):
@@ -50,14 +73,16 @@ N=3
 LAND=FIRST+N*GOING
 RAMP=-7.28
 WIDTH=1.41
-SPORTS_BASE=(X,Y,Z,WALL,BACK,INSIDE,DEPTH,OUTSIDE,HEIGHT,FLOOR,FIRST,GOING,N,RAMP,WIDTH)
+SPORTS_BASE=(*place(X,Y,Z),*(v*SCALE for v in (WALL,BACK,INSIDE,DEPTH,OUTSIDE,HEIGHT,FLOOR,FIRST,GOING)),
+             N,RAMP*SCALE,WIDTH*SCALE)
 
 
 def ground(x,y):
-    u,v=x-X,y-Y
+    u,v=unplace(x,y)
+    u,v=u-X,v-Y
     if abs(u)<INSIDE and FIRST-.2<=v<0:
         start=FIRST if abs(u-RAMP)<=WIDTH/2 else FIRST-GOING/2
-        return Z+FLOOR*min(1.,max(0.,(v-start)/(N*GOING)))
+        return Z+SCALE*FLOOR*min(1.,max(0.,(v-start)/(N*GOING)))
     if abs(u)<=WALL and 0<=v<BACK or INSIDE<=abs(u)<OUTSIDE and -DEPTH<=v<0:
-        return Z+FLOOR
+        return Z+SCALE*FLOOR
     return None

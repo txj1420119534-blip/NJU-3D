@@ -1,7 +1,7 @@
 """Athletics, court markings, stand seating and ribbed arch sports hall."""
 from math import cos,sin,pi,tau,radians,atan2,hypot
 from blocks import wing
-from details import sign, handrail, stairs
+from details import sign, stairs
 
 def arc(p,x,y,z,r,m="paint",a=0,b=tau,width=.091,n=48):
     pairs=[];faces=[]
@@ -20,67 +20,8 @@ def line(p,a,b,z,w=.091,m="paint"):
 
 
 def athletics(c,s):
-    key=c.group("track","田径场 · 看台",ref="w89782131 · VR 3-05 / 3-12",xy=(-291,215))
-    p=c.part(key,"track");d=c.part(key,"lines",1);g=c.part(key,"stands")
-    z=-.649
-    with p.at(-291,215,z),d.at(-291,215,z),g.at(-291,215,z):
-        span=42.195
-        p.box(0,0,-.49,119,210,.89,"service")
-        for a in (-1,1):
-            p.cyl(0,a*span,-.25,47.2,.259,"track",96)
-            p.cyl(0,a*span,-.25,36.48,.283,"service",96)
-            p.box(0,a*60,-.16,54,16,.37,"clay")
-        p.box(0,0,-.2,94.41,span*2,.427,"track")
-        p.box(0,0,-.18,72.99,span*2,.232,"service")
-        for j in range(9):
-            r=36.5+j*1.22
-            arc(d,0,span,.07,r,a=0,b=pi,n=62)
-            arc(d,0,-span,.07,r,a=pi,b=tau,n=62)
-            for a in (-1,1):d.top(r*a,0,.07,.086,84.4,"paint")
-        for j in range(8):
-            d.top(-37.11-1.22*j,span,.075,1.2,.14,"paint")
-            d.top(37.11+1.22*j,-span,.075,1.2,.14,"paint")
-            for i in (-1,1):d.top(i*(33-j),0,.078,.109,70,"paint")
-        p.box(0,0,-.03,70.8,109.15,.222,"turf")
-        for j in range(13):p.top(0,-50.4+j*8.4,.084,70.7,4.2,"stripe")
-        for i in (-1,1):
-            p.top(34*i,0,.091,.146,105,"paint")
-            p.top(0,52.5*i,.091,68,.147,"paint")
-            for side in (-1,1):
-                p.top(side*20.16,44.25*i,.09,.14,16.5,"paint")
-                p.top(side*9.16,49.75*i,.09,.14,5.5,"paint")
-                g.cyl(side*3.66,52.5*i,.08,.093,2.44,"white",8)
-                g.tube((side*3.66,54.2*i,.13),(side*3.66,52.5*i,2.48),.063,"paint",5)
-            p.top(0,36*i,.09,40.32,.14,"paint")
-            p.top(0,47*i,.09,18.32,.14,"paint")
-            arc(p,0,41.5*i,.093,9.15,a=-2.495 if i==1 else .646,b=-.646 if i==1 else 2.495,n=26)
-            g.tube((-3.66,52.5*i,2.5),(3.66,52.5*i,2.5),.093,"white",8)
-            for j in range(25):d.tube((j*.305-3.66,54.2*i,.12),(j*.305-3.66,52.5*i,2.48),.009,"paint",3)
-            for j in range(1,9):
-                y=(52.5+j*.186)*i
-                d.tube((-3.66,y,2.5-.261*j),(3.66,y,2.5-.261*j),.009,"paint",3)
-            for j in range(9):
-                x=i*(48.67+j*.86)
-                g.box(x,0,.2+j*.267,.891,104,.4+j*.534,"stone")
-                for k in range(5):
-                    g.box(x,(k-2)*20.8,.46+.534*j,.54,18.04,.15,"clay" if j%2 else "sandstone")
-                for k in (-1,1):
-                    g.box(x,52.81*k,.2+j*.26,.891,1.54,.5+j*.54,"concrete")
-            # Open terraces on both sides as visible in the school VR down face 3-05.
-            handrail(d,(i*56.32,-51.62),(i*56.32,51.62),5.03)
-            for j in (-1,1):
-                g.cyl(i*50,j*64,0,.21,22,"iron",8)
-                g.box(i*50,j*64,21.51,4.9,.56,2.23,"rail")
-                for a in range(-2,3):g.box(i*50+a*.91,j*63.66,21.5,.79,.21,1.98,"beam")
-        arc(p,0,0,.09,9.15,width=.136)
-        p.top(0,0,.09,68,.14,"paint")
-        g.box(0,87,3,12,.8,5.8,"dark")
-        g.box(0,86.47,3.58,10,.29,3.85,"ink")
-        for j in (-1,1):g.cyl(5*j,87,0,.2,7,"metal",8)
-    s.free(-291,215,123,214)
-    for i in (-1,1):c.obstacle(key,-291+i*52.47,215,8.1,103,z,5.56)
-    s.road("体育场东侧",[(-226,125),(-226,244),(-237,302),(-279,339)],5,"walk")
-    s.road("体育场南门",[(-364,129),(-347,100),(-322,88),(-277,88),(-227,118)],4.3,"walk")
+    from ovalfield import build
+    build(c,s)
 
 
 def gym(c,s):
@@ -105,40 +46,75 @@ def gym(c,s):
 def courts(c,s):
     key=c.group("ball","篮、网、排球与垒球场",ref="VR 3-11 / 3-12 · guide",xy=(-454,196))
     p=c.part(key,"surfaces");d=c.part(key,"fences",1)
+    from fields import CX,CY,CZ,CA,PITCH,rotate
+    from math import asin
+    rig=c.part(key,"hoop")
+    net=c.part(key,"chain",1)
+    # Frame at the north end. Lift and backstay angles are estimates.
+    rig.box(0,.14,1.02,.268,.344,2.086,"iron")
+    rig.box(0,.17,.183,.59,.712,.371,"green_glass")
+    rig.box(0,-.068,.845,.322,.117,1.31,"teal")
+    for x in (-.115,.115):
+        rig.tube((x,.16,1.45),(x,-1.12,3.37),.063,"teal",7)
+        rig.tube((x,.16,2.),(x,-1.12,3.37),.048,"iron",6)
+        rig.tube((x,.17,1.713),(x,.308,.433),.063,"teal",6)
+        rig.tube((x,-1.12,3.37),(x*4.5,-1.23,3.83),.034,"iron",6)
+    rig.box(0,-1.216,3.476,1.8,.091,1.05,"pale")
+    for k in (-1,1):
+        rig.box(.85*k,-1.272,3.476,.055,.023,.99,"teal")
+        rig.box(0,-1.272,3.476+.47*k,1.754,.023,.055,"teal")
+        rig.box(.288*k,-1.277,3.276,.039,.028,.446,"red")
+        rig.box(0,-1.28,3.276+.203*k,.608,.04,.039,"red")
+    rig.box(0,-1.374,3.012,.196,.27,.092,"red")
+    def ring(t,h=0.):
+        a=t*tau/18
+        r=.231-.082*h
+        return r*cos(a),-1.654+r*sin(a),3.05-.40*h
+    for j in range(18):
+        rig.tube(ring(j),ring(j+1),.016,"red",6)
+        for k in (-1,1):
+            for q in range(4):
+                net.tube(ring(j+q*k,q/4),ring(j+(q+1)*k,(q+1)/4),.005,"white",3)
     def basketball(x,y,z,rot=0):
         with p.at(x,y,z,rot),d.at(x,y,z,rot):
-            p.box(0,0,-.6,17.19,30.7,1.14,"rubber")
-            p.top(0,0,-.049,15,28,"turf")
+            p.box(0,0,-.391,17.19,30.7,.776,"rubber")
+            p.top(0,0,0,15,28,"court_green")
             for i in (-1,1):
-                p.top(0,i*11.07,-.048,4.9,5.8,"track")
-                p.top(0,i*14,-.031,15.12,.073,"paint")
-                p.top(i*7.5,0,-.031,.067,28,"paint")
-                arc(p,0,i*8.2,-.039,1.8)
-                arc(p,0,i*12.5,-.035,6.75,a=0 if i<0 else pi,b=pi if i<0 else tau,n=29)
-                p.box(0,i*14.32,1.56,.27,.29,3.35,"iron")
-                p.box(0,i*13.56,3.25,.21,1.89,.22,"iron")
-                p.box(0,i*12.53,3.24,1.78,.1,1.3,"pale")
-                p.box(0,i*12.461,3.24,.72,.11,.57,"track")
-                arc(d,0,i*12.23,2.99,.24,"red",width=.045,n=14)
-                d.top(i*2.45,11,-.023,.075,5.61,"paint")
-                d.top(i*2.45,-11,-.023,.075,5.61,"paint")
-            arc(p,0,0,-.031,1.81)
-            p.top(0,0,-.031,15,.061,"paint")
+                p.top(0,i*11.10,.002,4.9,5.8,"track_b")
+                p.top(0,i*14,.006,15.14,.063,"paint")
+                p.top(i*7.5,0,.006,.068,28,"paint")
+                arc(p,0,i*8.2,.006,1.8,width=.067)
+                angle=asin(.87/6.75)
+                arc(p,0,i*12.425,.006,6.75,a=angle if i<0 else pi+angle,
+                    b=pi-angle if i<0 else tau-angle,n=39,width=.068)
+                for k in (-1,1):
+                    d.top(k*2.45,11.1*i,.006,.068,5.8,"paint")
+                    d.top(k*6.694,12.778*i,.006,.066,2.448,"paint")
+                d.top(0,8.2*i,.006,4.931,.066,"paint")
+                u,v,_=p.pos(0,14.08*i)
+                a=rot+(0 if i>0 else pi)
+                for obj in (rig,net):c.instance(obj,u,v,z,a)
+                c.obstacle(key,u,v,.61,.93,z,2.15,rot)
+            p.cyl(0,0,.0004,1.794,.002,"track_b",42)
+            arc(p,0,0,.006,1.81,width=.069)
+            p.top(0,0,.0064,15,.061,"paint")
         s.free(x,y,17.17,30.69,rot)
     # 2024 guide and 3-11_d. Two full columns plus a single western
     # extension by the north end. The three southern bays are not courts.
+    p.box(-445.345,203.95,1.053,34.93,124.51,.692,"runoff")
     for i in range(3):
-        for j in range(3 if i==0 else 0,4):basketball(-471.4+i*17.37,157.3+j*31.1,1.49)
-    for i in range(5):basketball(-277+17.33*i,84,-.59)
-    for a in (-1,1):
-        for x,y,w,h,z in ((-445.82,204,36.64,126,1.36),(-242,84,87,32,-.72)):
-            xx=x+a*w*.5
-            if a<0 and x<-400:h,y=93,187.5
-            for i in range(round(h/4)+1):d.box(xx,y-h/2+h*i/round(h/4),z+1.51,.07,.08,3.2,"iron")
-            for j in range(7):d.box(xx,y,z+.25+j*.49,.032,h,.035,"rail")
+        for j in range(3 if i==0 else 0,4):basketball(-471.4+i*17.37,157.3+j*31.1,1.413)
+    p.box(CX,CY,CZ-.36,90.74,31.81,.692,"runoff",radians(CA))
+    s.free(CX,CY,90.74,31.81,radians(CA))
+    for i in range(-2,3):basketball(*rotate(CX,CY,CA,i*PITCH,0),CZ,radians(CA))
+    for xx,y,h in ((-464.14,187.5,93),(-427.5,204.,126)):
+        for i in range(round(h/4)+1):d.box(xx,y-h/2+h*i/round(h/4),2.87,.07,.08,3.2,"iron")
+        for j in range(7):d.box(xx,y,1.61+j*.49,.032,h,.035,"rail")
+        c.obstacle(key,xx,y,.11,h,1.36,3.15)
     for j in range(10):
         d.box(-480.5,234.+j*3.645,2.87,.077,.082,3.19,"iron")
     for j in range(7):d.box(-480.5,250.43,1.592+j*.49,.032,32.87,.035,"rail")
+    c.obstacle(key,-480.5,250.43,.11,32.87,1.36,3.15)
     for i in range(3):
         for j in range(2):
             with p.at(-488,325,2.32,.34),p.at(21*i-31.5,35.5*j-17.75):

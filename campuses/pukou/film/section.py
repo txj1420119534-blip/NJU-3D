@@ -15,6 +15,7 @@ from align import write_cases
 from forecourt import PHOTO,VANTAGE
 from aster import LAWN,DRONE,AVENUE,EAST,X,Y,Z,COLLAR
 import vault
+import fields
 
 
 def pose(key,camera,back=False,width=640):
@@ -29,26 +30,39 @@ def pose(key,camera,back=False,width=640):
 
 
 def down(key,camera):
-    from math import atan2
-    import numpy as np
     from gym_site import axes
     eye,forward,right,up=axes(camera)
-    axis=-up
+    return cube_pose(key,eye,-up,right,forward)
+
+
+def cube_pose(key,eye,axis,right,sky):
+    from math import atan2
+    import numpy as np
     base=np.cross(axis,[0.,0.,1.])
     if np.linalg.norm(base)<.001:raise ValueError("nadir needs a different up vector")
     base/=np.linalg.norm(base)
     vertical=np.cross(base,axis)
     r=atan2(float(right@vertical),float(right@base))
-    np.testing.assert_allclose(vertical*cos(r)-base*sin(r),forward,atol=1e-7)
+    np.testing.assert_allclose(vertical*cos(r)-base*sin(r),sky,atol=1e-7)
     return (key,key,tuple(eye),tuple(eye+axis*50.),18.),r
+
+
+def sports():
+    from fields_fit import axes
+    front=pose("3-05_f",fields.MUSIC)
+    e,r,f,u=axes(fields.MUSIC,True)
+    d=cube_pose("3-05_d",e,f,r,u)
+    e,r,f,u=axes(vault.campus(vault.AIR),False)
+    return [d,front,cube_pose("3_r",e,r,-f,u)]
 
 
 def toward(key,camera,height,lens):
     x,south,z,*angles=vault.campus(camera)
-    return ((key,key,(x,-south,z),(vault.X,vault.Y,vault.Z+height),lens),0.)
+    return ((key,key,(x,-south,z),vault.place(vault.X,vault.Y,vault.Z+height),lens),0.)
 
 
 SECTIONS={
+    "fields":((1024,1024),sports()),
     "gymfront":((640,640),[pose("3-03_f",vault.campus(vault.EYE))]),
     "gymroof":((1024,1024),[pose("3_f",vault.campus(vault.AIR)),down("3_d",vault.AIR)]),
     "rink":((1280,720),[toward("3-03",vault.EYE,10.5,40.),

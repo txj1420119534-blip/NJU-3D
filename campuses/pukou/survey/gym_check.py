@@ -9,7 +9,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from monument_check import profile
-from vault import (X,Y,Z,FLOOR,FIRST,LAND,GOING,RAMP,WIDTH,N,INSIDE,BACK,
+from vault import (X,Y,Z,FLOOR,FIRST,LAND,GOING,RAMP,WIDTH,N,INSIDE,BACK,SCALE,place,
                    CROWN,SPAN,INSET,corner,SPORTS_BASE,PILLAR,PORCH,PILLAR_OFFSET,arc)
 
 
@@ -42,11 +42,12 @@ def review(model):
     info=json.loads((model/"scene.json").read_text())
     parts={p["name"].split("_",1)[1]:p for p in info["parts"] if p["group"]=="gym"}
     if tuple(info["metadata"]["gym"])!=SPORTS_BASE:raise ValueError("inconsistent viewer data")
+    if info["metadata"]["gym_scale"]!=SCALE:raise ValueError("fieldhouse scale")
     era=info["metadata"]["gym_era"]
     with np.load(model/"meshes.npz",allow_pickle=False) as src:
         def triangles(name):
             k=parts[name]["key"]
-            return src[k+"v"].astype(float)[src[k+"f"]]-(X,Y,Z)
+            return (src[k+"v"].astype(float)[src[k+"f"]]-place(X,Y,Z))/SCALE
         roof=triangles("vault")
         mat=src[parts["vault"]["key"]+"m"]
         seen={info["materials"][int(i)]["name"] for i in np.unique(mat)}
@@ -78,7 +79,7 @@ def review(model):
             z=profile(t,np.array([(u,y)for u in x]),False)
             if not np.isfinite(z).all() or max(abs(z-(i+1)*FLOOR/N))>.001:
                 raise ValueError("missing tread")
-            steps.append(round(float(z.mean()),5))
+            steps.append(round(float(z.mean())*SCALE,5))
         ramp=np.array([(u,v) for v in np.linspace(FIRST+.035,LAND-.04,43)
                        for u in np.linspace(RAMP-WIDTH*.45,RAMP+WIDTH*.45,19)])
         err=profile(t,ramp,False)-FLOOR*(ramp[:,1]-FIRST)/(LAND-FIRST)
@@ -114,14 +115,14 @@ def review(model):
                                          if k=="walls" or k.startswith("walls_")]))
         for k in sets:
             for u,v,h,angle,scale in parts[k]["instances"]:
-                if abs(h-Z-FLOOR)>.0001 or scale!=1:raise ValueError("support or scale")
+                if abs(h-Z-SCALE*FLOOR)>.0001 or scale!=1:raise ValueError("support or scale")
     return dict(sha256=sha256((model/"meshes.npz").read_bytes()).hexdigest(),era=era,
                 surface_materials=sorted(seen),controls=len(corners),
-                max_error_mm=round(float(max(distance)*1000),5),
-                sections=len(xy),shell_gap_min_m=round(float(min(top-underside)),5),
-                roof_clearance_min_m=round(float(min(underside-heights)),5),
+                scale=SCALE,max_error_mm=round(float(max(distance)*1000*SCALE),5),
+                sections=len(xy),shell_gap_min_m=round(float(min(top-underside))*SCALE,5),
+                roof_clearance_min_m=round(float(min(underside-heights))*SCALE,5),
                 step_heights_m=steps,step_samples=N*len(x),ramp_samples=len(ramp),column_samples=len(base),
-                ramp_max_error_mm=round(float(max(abs(err))*1000),5),instances=counts,
+                ramp_max_error_mm=round(float(max(abs(err))*1000*SCALE),5),instances=counts,
                 wall_rays=walls)
 
 

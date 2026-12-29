@@ -345,4 +345,6 @@ def build(c,s):
         wings(c,part("wings"),part("plant",1))
         install(c,part,stop)
     c.glazing(key)
-    routes(c,s,key)
+    from fieldhouse import Approach,register
+    routes(c,Approach(s),key)
+    register(c)

@@ -49,6 +49,7 @@ COLORS = {
     "court_green":"318c6b","court_yellow":"edb136","court_net":"645454",
     "court_table":"287399","court_floor":"b67543","court_boards":"ad6836",
     "court_wood":"bf7f43","court_red":"962947","blue_rubber":"424849",
+    "runoff":"354e42","track_a":"a95345","track_b":"b25948",
 }
 LEAVES = (
     ("304f32","415f37","4d6c35","739447","789e4a"),

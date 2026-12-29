@@ -337,7 +337,16 @@ function grounds(scene,buffer,offset){
   }
   if(y>=-10.88&&y<22&&x>-204&&x<-158)h=-2.83+2.19*smooth(y,-10.88,-5.49);
   if(Math.abs(y+255)<12&&x>30&&x<34)h=-3.45+.65*smooth(x,30,31.6);
-  if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
+  if(scene.metadata.track){
+   const [tx,ty,tz,az,span,r,cx,cy,cz,ca,pitch]=scene.metadata.track;
+   const c=Math.cos(az*rad),s=Math.sin(az*rad),w=x-tx,t=y-ty;
+   if(Math.hypot(c*w+s*t,Math.max(0,Math.abs(c*t-s*w)-span))<=r||
+      (Math.abs(c*w+s*t)<=54&&Math.abs(c*t-s*w)<=64))h=tz+.045;
+   const a=Math.cos(ca*rad),b=Math.sin(ca*rad),i=x-cx,j=y-cy;
+   if(Math.abs(a*i+b*j)<45.37&&Math.abs(a*j-b*i)<15.905)h=cz;
+   if((Math.abs(x+445.345)<17.465&&Math.abs(y-203.95)<62.255)||
+      (Math.abs(x+471.4)<8.595&&Math.abs(y-250.6)<15.35))h=1.413;
+  }else if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
   if(scene.metadata.gym){
    const [gx,gy,z,wall,back,inside,depth,outside,,rise,first,d,n,ramp,width]=scene.metadata.gym;
    const u=x-gx,v=y-gy,a=Math.abs(u);

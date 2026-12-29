@@ -84,7 +84,13 @@ def audit(root):
         if np.linalg.norm(eye-v["target"])<.2:errors.append("degenerate camera "+key)
     b=shapes()[89782182][1]
     outside=[k for k,g in assets.items() if g["kind"]=="bld" and not b.contains(Point(g["xy"]))]
+    outdoors=None
+    if whole and "track" in scene["metadata"]:
+        import play_check
+        outdoors=play_check.check(root)
+        errors.extend(outdoors["overlap"]+outdoors["issues"])
     return dict(mode=scene["metadata"]["variant"],assets=len(assets),unique_triangles=unique,
+        outdoor_surfaces=outdoors,
         evaluated_triangles=evaluated,parts=len(scene["parts"]),objects=sum(counts.values()),
         lanes=len(scene["lanes"]),barriers=len(scene["barriers"]),viewpoints=len(scene["cameras"]),
         max_frame_roundtrip_m=angle_error,road_intrusions=conflicts,cross_asset_overlap=overlap,

@@ -16,7 +16,7 @@ def square(c,s):
     p=c.part(key,"pad")
     d=c.part(key,"agility",1)
     x,y=-401.8,135.1
-    s.hard(x,y,44.36,37.26,"porcelain",.079)
+    s.hard(x,y,44.36,37.26,"concrete",.079)
     s.free(x,y,47,39)
     # Unroll in local metres to keep the ladder spacing constant.
     with p.at(x,y,Z,.007),d.at(x,y,Z,.007):
@@ -46,8 +46,8 @@ def square(c,s):
         for u in (-16.39,4.55):dash(u,14.54,.058,.56)
     s.road("器材区南步道",[(-402.26,117.79),(-402.11,100.75)],3.26,"walk",False)
     s.road("器材区东步道",[(-380.22,117.58),(-380.41,153.1)],2.51,"walk",False)
-    s.road("器材区北步道",[(-422.27,152.61),(-381.15,152.61)],2.69,"walk",False)
-    s.road("器材区西步道",[(-422.57,117.02),(-422.76,154.87)],2.6,"walk",False)
+    s.road("器材区北步道",[(-422.97,153.08),(-381.15,153.37)],2.67,"walk",False)
+    s.road("器材区西步道",[(-422.97,117.02),(-423.16,154.87)],2.57,"walk",False)
     s.road("器材区横道",[(-380.86,121.56),(-373.67,121.76),(-367.36,120.26)],3.17,"walk",False)
 
 
@@ -188,6 +188,20 @@ def routes(c,s,key):
 def plants(n):
     # Whitewashed tree trunks in the road view, sparse young trees by the lawn.
     n.r=Random(3303)
+    # Dense line east of the agility ladders in 3_d. Shade also
+    # separates the court boundary from the athletics service path.
+    for k in range(7):
+        n.tree(-376.+(k%3-1)*1.09,119.71+5.61*k,1.44+k%3*.097,k%3,True,False,True)
+    for k in range(6):
+        n.tree(-368.62,125.4+k*5.6,1.36,k%3,True,False,True)
+    for k in range(10):
+        n.tree(-342.+k*5.52,108.72+(k%3)*.684,1.24,k%3,True,False,True)
+    for k in range(12):
+        n.tree(-285.+k*8.254,99.05+.166*k,.91,k%3,True,False,True)
+    for k in range(13):
+        n.tree(-187.52,65.21+k*2.72,1.38,k%3,True,False,True)
+    for k in range(9):
+        n.tree(-359.9-k*4.711,94.38+(k%4)*.72,1.49,k%3,True,False,True)
     for i in range(12):
         n.tree(-356.76,142.85+8.12*i,n.r.uniform(.91,1.14),i%3,True,False,True)
     for j in range(8):
