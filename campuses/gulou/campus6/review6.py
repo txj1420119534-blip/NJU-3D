@@ -119,6 +119,18 @@ def frames(early,mid,latest,out):
         '静帧样片缩印，各次取样数和调色略有差别。城市檐口为照片估算，屋面设备和校外绿化为推测，均待现场复核。',620)
 
 
+def court(trial,retake,out):
+    cols=['前庭首拍    /    路缘与低垂的枝叶','修正后    /    相同相机、曝光和时间']
+    rows=[(title,trial/f'{x:03}.png',retake/f'{y:03}.png') for title,x,y in (
+        ('01    抬高镜头    /    北大楼的主入口与塔楼',8,8),
+        ('02    草坪    /    留意旧路缘横穿步道的位置',14,29),
+        ('03    两盏灯之间    /    视线从树下穿过',17,32),
+        ('04    台阶前    /    低枝与石栏',21,36),
+        ('05    走过树荫    /    台上远望门额',27,42))]
+    comparisons(out,'北大楼  /  从草地到台阶','I',cols,rows,
+        '两次完整总装，均为 784 × 330 的取景样片。前四组检查遮挡，第五组检查修剪后对立面的影响。树高和冠幅为推定。',612)
+
+
 if __name__=='__main__':
     if sys.argv[1]=='interior':interior(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='crest':crest(*map(Path,sys.argv[2:]))
@@ -126,4 +138,5 @@ if __name__=='__main__':
     elif sys.argv[1]=='teaching':teaching(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='residences':residences(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='frames':frames(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='court':court(*map(Path,sys.argv[2:]))
     else:leaves(*map(Path,sys.argv[1:]))

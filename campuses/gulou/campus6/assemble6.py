@@ -298,6 +298,9 @@ def audit(here,export=False):
         raise ValueError('Reopened terrain')
     if bpy.data.filepath!=str((here/'campus.blend').resolve()):raise ValueError('Wrong version')
     inheritance=linked_heritage(here,scene)
+    if (here/'court.json').exists():
+        from court6 import audit as audit_court
+        garden['court']=audit_court(scene,here)
     if export:
         from stream6 import export as motion_geometry
         motion_geometry(here/'survey.geo')

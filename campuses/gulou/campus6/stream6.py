@@ -14,6 +14,7 @@ from export5 import wind as legacy_wind
 
 
 def wind(mesh):
+    if 'gulou_veg_court6_tree_' in mesh.name:return 1
     if 'way_island_grasses' in mesh.name:return 2
     return legacy_wind(mesh)
 
@@ -79,7 +80,7 @@ def export(dest):
         # the rest pose, so preserve sharing across save/reopen at frame 1.
         src=obj.original
         if src.data.name.startswith(('gulou_veg_grove5_tree_','gulou_veg_grove5_hedge_',
-                                     'gulou_urban_crown_')):
+                                     'gulou_urban_crown_','gulou_veg_court6_tree_')):
             if src.modifiers or (src.data.shape_keys and
                     any(abs(key.value)>1e-7 for key in src.data.shape_keys.key_blocks[1:])):
                 raise ValueError('Expected unmodified rest pose at frame 1: '+src.name)

@@ -12,7 +12,7 @@ def shaders(name):
     if name.endswith('north_lamina_06'):return 1
     if name.startswith('Garden_Ivy_') and '_Stems' not in name:return 1
     if name.endswith('north_shoots_06'):return 2
-    if name.startswith('gulou_veg_grove5_tree_'):return 3
+    if name.startswith(('gulou_veg_grove5_tree_','gulou_veg_court6_tree_')):return 3
     if name.startswith('gulou_bld_museum_guard_'):return 4
     if name.startswith('TowerRoof') and name.endswith(('_ridge','_tile')):return 5
     if name.endswith('chapel_screen_02'):return 6
