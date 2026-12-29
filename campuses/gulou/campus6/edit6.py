@@ -128,7 +128,7 @@ def project(opt,selection,edit,total,work):
     print('Verified',opt.out,report['bytes'],report['seconds'],report['sha256'],flush=True)
 
 
-def review(file,n,markers):
+def review(file,n,markers,size=SIZE):
     # Decode in playback order and check every presentation timestamp.
     f=sp.check_output(['ffprobe','-v','error','-threads','1','-select_streams','v:0','-show_frames',
         '-show_entries','frame=best_effort_timestamp,key_frame','-of','json',file])
@@ -142,7 +142,7 @@ def review(file,n,markers):
     if (video['codec_name']!='h264' or video['pix_fmt']!='yuv420p' or video['color_space']!='bt709'
         or video['time_base']!='1/24000' or video['r_frame_rate']!='24/1'
         or video['avg_frame_rate']!='24/1'
-        or video['duration_ts']!=1000*n or [video['width'],video['height']]!=SIZE
+        or video['duration_ts']!=1000*n or [video['width'],video['height']]!=size
         or audio['channels']!=2 or audio['sample_rate']!='48000' or audio['duration_ts']!=2000*n
         or audio['codec_name']!='aac'):
         raise ValueError(('Incorrect video/audio format or timing',video,audio))
