@@ -50,7 +50,7 @@ osm_way,name,family,levels,level_evidence,facade_evidence,tier
 100954797,教工食堂,service,2,T17,estimate,C
 100954798,南苑会议中心,hotel,4,estimate,estimate,C
 100954800,南大招待所,residence,5,estimate,VR17,C
-101178673,中山楼,villa_yellow,2,JJC4,VR04/JJC4,B
+101178673,中山楼,villa_yellow,2,JJC4,VR04/JJC4/T17,B
 101472503,科学楼,science,14,T17,estimate,C
 156050889,中美文化交流中心,court,6,estimate,VR62,C
 156050898,健忠楼,archive,2,JJC4,JJC4,B

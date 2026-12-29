@@ -15,6 +15,7 @@ def stairs(e,x,w,n,rise=.157,run=.335,out=0,landing=1.29,cheeks=False):
         for s in (-1,1):
             u=x+s*(w*.5+.204)
             e.box('granite',u,out+landing*.5,z*.5,.406,landing,z+.81)
+            if n==1:continue
             e.rod('lightstone',(u,out+landing,z+.391),
                   (u,out+landing+(n-1)*run,rise+.391),.146,n=8)
             for i in range(n-1):

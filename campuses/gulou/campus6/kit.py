@@ -16,7 +16,7 @@ from model import uv0
 COLOURS = dict(
     granite='978e7f', basalt='585553', coal='28292b', joint='605d55', lightstone='cfbfaa',
     limestone='d1c8b5', brick='857b70', graybrick='706a65', dunbrick='98877b',
-    redbrick='a45c45', ochrebrick='ba8465', white='e2dfd4', porcelain='ddd8c7',
+    redbrick='a45c45', ochrebrick='ba8465', ochre='dec16e', white='e2dfd4', porcelain='ddd8c7',
     plaster='c5bfb2', weather='aaa595', sand='ceaf8a', taupe='988779',
     concrete='918f86', zinc='827e73', tin='999a95', steel='576064', silvery='acb1af',
     glass='465761', pane='293944', sky_glass='6e8591', lampglass='e8c382',
@@ -29,6 +29,8 @@ COLOURS = dict(
     clear_glass='f5faff', fabric='b19274', mahogany='4b2419', birch='d2b89b',
     walnut='563325', oak='583624', satin='633b27', coffee='462719', chestnut='965b3e', cream='f1ddc3', book='433f53', linen='e7cda7',
     leaf='567337', russet_leaf='9c5333', lime_leaf='93a845', bark='6a523d',
+    dorm_sand='d7d1b1', gray_blue='8d979b', window_lace='bbb5a6', window_milk='919899',
+    red_sash='853b37', fence='9b9b95', sunblind='bba78d', chalk='e6e4de',
     ivy='35482b', ivy_ochre='9f7931', ivy_carmine='99402d', ivy_bronze='82603b')
 
 
