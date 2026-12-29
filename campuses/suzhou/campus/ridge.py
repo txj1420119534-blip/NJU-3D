@@ -277,13 +277,9 @@ def concept(s):
         m.box('steel',22.29,y,4.84,8.03,.37,.43)
     for x in (6.51,12.23,17.5):
         m.cylinder('white',x,-19.45,.002,5.11,.23,12)
-    glazed(m,(18.03,-.12),(26.23,-.12),.03,4.88,1.52,'vision','steel',cross=1)
-    glazed(m,(26.24,-14),(26.24,-.12),.03,4.88,1.71,'graphite','steel',cross=1)
+    # See north_front.porch for the ground doorway and east glazing.
     m.wall('bluebrick',(18.,-.12),(26.44,-.12),5.,5.93,.34)
     glazed(m,(18.01,-.13),(26.29,-.13),5.9,8.68,1.65,'sky','steel',cross=1)
-    glazed(m,(26.31,-14.12),(26.31,-.1),5.27,8.69,1.72,'vision','alum',cross=1)
-    for j in range(11):
-        m.box("scarlet",26.55,-.29-1.34*j,7,.56,.183,3.76)
     # A shallow splayed room opens onto the gallery outside.
     for p,q in [((17.91,-13.88),(26.31,-13.88)),((17.91,-19.91),(17.91,-14.12)),
                 ((13.21,-.13),(13.21,-8.57)),((13.21,-8.57),(15.56,-11.28))]:

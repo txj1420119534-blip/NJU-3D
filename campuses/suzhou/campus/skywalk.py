@@ -37,7 +37,11 @@ def envelope(m, a, b, levels, stories, doors, seed=0, glass_second=False, core=F
             r = hypot(cx - a[0], cy - a[1])
             intervals.append((max(.0, r - width / 2), min(length, r + width / 2)))
         pos = 0.
-        for left, right in sorted(intervals) + [(length, length)]:
+        end=length
+        if a==(-13.25,-130.2) and b==(-13.25,-4.2) and j>=2:
+            # north_front spans from the corner to the first link jamb.
+            end=length-34.94
+        for left, right in sorted(intervals) + [(end, end)]:
             if left - pos > .001:
                 p = local(a, b, pos)
                 q = local(a, b, left)
@@ -70,14 +74,19 @@ def envelope(m, a, b, levels, stories, doors, seed=0, glass_second=False, core=F
 
 def transversal(x, y, X, Y, side, levels, stories, m, seed):
     """Short ends opening onto the east gallery and the overpass."""
+    if x==42 and Y==-22 and side==1:
+        # The three courses turn the northeast corner. See north_front.
+        return True
     if x<0 and y==-130.2 and side==0:
         # Continuous facade across the seam between the two west bars.
+        return True
+    if x<0 and Y==-4.2 and side==2:
         return True
     if x>0 and ((side==0 and y==-148) or (side==2 and Y==-22)):
         # The two broad gables span the seam between the teaching bars.
         if x<42:
             from ridge_ends import broad
-            broad(m,levels,side==2)
+            broad(m,side==2)
     elif x==18.2 and side==0 and y in (-40.,-112.):
         envelope(m,(x,y),(X,y),levels,stories,[(3,22.013,y,7.626)],seed,True)
     elif side == 0 and x == 42 and y == -76:

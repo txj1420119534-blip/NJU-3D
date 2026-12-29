@@ -108,10 +108,14 @@ def arcades(s, park):
         # South and north service passages. The outer pier line is continuous
         # with the footways to the neighbouring wings.
         yc = Y+side*43.86
-        p.box('roof', -12.17, yc, 5.03, 81.11, 5.06, .38)
-        p.box('pearl', -12.17, yc, 4.784, 80.86, 4.86, .148)
-        p.box('slate', -12.17, yc, 5.31, 81.29, 5.1, .245)
-        for j in range(19):
+        # A29 and the frontal image G08 show a footpath south of the pond.
+        # The single low gallery stops at the return to the high colonnade.
+        length=81.11 if side>0 else 33.16
+        cx=-52.725+length*.5
+        p.box('roof', cx, yc, 5.03, length, 5.06, .38)
+        p.box('pearl', cx, yc, 4.784, length-.25, 4.86, .148)
+        p.box('slate', cx, yc, 5.31, length+.18, 5.1, .245)
+        for j in range(19 if side>0 else 8):
             x = -52.1+4.44*j
             for k in (-1, 1):
                 p.box('bluebrick', x, yc+2.11*k, 2.366, .566, .854, 4.79)

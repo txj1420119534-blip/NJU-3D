@@ -60,7 +60,7 @@ def observations(which,levels):
     high=[q+PARAPET+SOFFIT for q in low]
     rows=[]
     def put(key,xyz,mark,sigma=2.5,used=True):
-        part='nanyong_windows' if key in ('coping','return') else 'ridge_links'
+        part='court_shell' if key in ('coping','return') else 'ridge_links'
         rows.append((key+str(len(rows)+1),part,xyz,mark,sigma,used))
     if which==0:
         for i,(d,u,v,U,V) in enumerate([(NORTH,420,625,565,654),(SOUTH,212,396,762,516)]):

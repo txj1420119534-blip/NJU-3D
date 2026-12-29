@@ -91,64 +91,23 @@ def recesses(m,p,q,z,j,seed,full=False):
     strip('bluebrick',last,L,sill,head,-.302,.232)
 
 
-def broad(m,levels,north):
-    """Two recessed levels and three courses of staggered red openings."""
+def broad(m,north):
+    """Return to the glazed end wall. Each gable has its own window schedule."""
     D=1 if north else -1
     y=-22. if north else -148.
     lo,hi=XEND,59.7
-    pitch=(hi-lo)/12
     def panel(mat,x,X,z,Z,d0,d1):
         m.slab(mat,x,y+D*d0,X,y+D*d1,z,Z)
-    glazed(m,(lo,y-D*.22),(hi,y-D*.22),5.25,9.143,1.62,'clear','iron',cross=1)
-    panel('charcoal',lo,hi,9.117,9.52,-.33,.41)
-    panel('iron',lo-.04,hi+.04,9.188,9.262,.41,.47)
-    panel('light',lo+.07,hi-.07,9.1,9.135,.28,.34)
+    if not north:
+        glazed(m,(lo,y-D*.22),(hi,y-D*.22),5.25,9.143,1.62,'clear','iron',cross=1)
+        panel('charcoal',lo,hi,9.117,9.52,-.33,.41)
+        panel('iron',lo-.04,hi+.04,9.188,9.262,.41,.47)
+        panel('light',lo+.07,hi-.07,9.1,9.135,.28,.34)
     # A red riser and a solid return visually separate wing and light wall.
     panel('redwood',18.2,lo,5.252,23.11,-.407,.062)
     panel('scarlet',18.14,lo,13.911,23.105,.052,.164)
     panel('bluebrick',lo-.23,lo+.052,9.26,RIM,-.38,.428)
     panel('iron',18.186,lo,23.095,23.168,-.445,.181)
-    if not north:return
-    for j in range(3):
-        z,Z=levels[2+j:4+j]
-        h,H=z+.38,Z-.406
-        panel('bluebrick',lo,hi,z,h,-.32,.33)
-        panel('bluebrick',lo,hi,H,Z,-.32,.33)
-        offset=((-1 if north else 1) if j==1 else (1 if north else -1))*.475
-        last=lo
-        for i in range(12):
-            mid=lo+(i+.5)*pitch+offset
-            L,M=mid-1.067,mid+1.067
-            panel('bluebrick' if (i+3*j)%7 else 'lightbrick',last,L,h,H,-.32,.33)
-            mat=('graphite','vision','graphite','sky')[(i+2*j)%4]
-            panel(mat if north else 'clear',L,M,h,H,-.296,-.246)
-            panel('charcoal',L,M,h+.054,h+.126,-.24,-.057)
-            for a in (.64,.81):
-                panel('iron',L,M,h+a*(H-h),h+a*(H-h)+.057,-.25,-.13)
-            shade=('rouge','vermilion','scarlet')[j]
-            panel(shade,L,M,H-.814,H,-.25,.447)
-            panel('redwood',L,M,H-.883,H-.799,-.18,.381)
-            left=(j==1) != north
-            T=L if left else M-.472
-            panel(shade,T,T+.472,h,H-.799,-.219,.407)
-            panel('anodized',M-.049 if left else L,M if left else L+.049,h,H-.784,-.187,.319)
-            panel('alum',L,M,h,h+.054,-.242,.448)
-            if (i*5+j*7+int(north))%7==3:
-                # Hinged upper vent with short stays.
-                X=(L+.5 if left else L+.073)
-                L1=X+1.51
-                t=h+.797*(H-h)
-                m.poly('sky',[(X,y-D*.142,t),(L1,y-D*.142,t),
-                              (L1,y+D*.321,t-.694),(X,y+D*.321,t-.694)])
-                m.box('anodized',(X+L1)/2,y+D*.32,t-.693,L1-X,.059,.047)
-            last=M
-        panel('bluebrick',last,hi,h,H,-.32,.33)
-    panel('bluebrick',lo,hi,levels[-1],RIM-.138,-.32,.33)
-    panel('steel',lo,hi,RIM-.138,RIM,-.38,.412)
-    for k in range(3):
-        panel('lightbrick' if k!=1 else 'bluebrick',lo,hi,23.08+.218*k,
-              23.282+.218*k,.334,.342)
-    panel('light',lo+.09,hi-.09,23.765,23.797,.337,.382)
 
 
 def terminal(m,north):

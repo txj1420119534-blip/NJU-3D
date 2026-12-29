@@ -76,10 +76,13 @@ def wings(s):
             if side not in sides: continue
             if not skywalk.transversal(x, y, X, Y, side, LEVELS, stories, f, i):
                 skywalk.two_low(f,a,b,LEVELS,i)
+            if x>0 and Y==-22 and side==2:
+                # Continuous plinth and an open doorway across both bars.
+                continue
             t=5.25
             tier=(x==18.2 and a[1]==b[1] and a[1] in (-22,-76,-94,-148))
             welcome=x==42 and y==-148
-            tint='clear' if tier or welcome else ('graphite','vision','graphite','jade')
+            tint='clear' if tier or welcome or (x>0 and Y==-22) else ('graphite','vision','graphite','jade')
             if welcome and side==1:
                 import welcome as river
                 river.curtain(g)
@@ -137,7 +140,9 @@ def wings(s):
     import lab_frame,south_labs
     lab_frame.views(s)
     south_labs.build(s,LEVELS)
-    import tier_frame
+    import tier_frame,river_frame,north_front
+    north_front.build(s)
+    river_frame.views(s)
     tier_frame.views(s)
     s.meta["courts"]=[]
     for (name,x,y,h),(u,v) in zip(COURTS,YARDS_UV):

@@ -53,6 +53,18 @@ def tests(cameras,walk=None,parts=()):
         track('east_wall',[(0,-6.,0),(20.,-6.,0)],True),
         track('mirror_pool',[(31.,48.,.025),(17.,48.,.025)],True)]
     if 'Court' not in cameras:cases=[]
+    if 'court_shell' in keys:
+        # Enter below the concept classroom, then turn out to the sheltered
+        # east walk. The other door opens directly to the ground-floor bar.
+        through=[(0.,-5.,0.),(0.,1.924,.015),(21.928,1.924,0.),
+                 (21.928,-15.339,0.),(27.544,-15.339,0.)]
+        wall=[(49.114,-14.86,0.),(49.114,-29.814,.013),(50.716,-29.814,.013),
+              (50.716,-49.012,0.),(32.071,-49.012,0.)]
+        for key,path in [('porch_hall',through),('porch_screen',wall)]:
+            cases.extend([track(key,path),track(key+'_back',path[::-1])])
+        cases.extend([
+            track('porch_pier',[(27.511,6.333,0.),(27.511,1.04,0.)],True,(27.511,4.537,.834)),
+            track('porch_brick',[(54.,-17.643,0.),(54.,-23.836,0.)],True,(54.,-21.681,.818))])
     if 'MoonShift' in cameras:
         from arcwalk import court
         cases.extend(court(track,'link_east_loop' in keys))
