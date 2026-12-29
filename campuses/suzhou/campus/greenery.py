@@ -165,8 +165,13 @@ def add_vegetation(s,t,net,park):
             if abs(830-u)<51 and abs(822-v)<40 and rng.random()>.15:continue
             c=1 if cluster<-.37 else 4 if cluster<.12 else 0 if cluster<.66 else 3
             if rng.random()<.058:c=5 if rng.random()>.46 else 7
-            pr=park.proto(f'leaf_grove_{c}','庄里山 | 混交树冠',2,grove,c,False)
-            pr.add(X,Y,h-.14,rng.random()*2*pi,rng.uniform(.74,1.37))
+            focal=min(hypot(X-s.cameras[k]['eye'][0],Y-s.cameras[k]['eye'][1]) for k in ('KUI','Midway'))
+            a,sc=rng.random()*2*pi,rng.uniform(.74,1.37)
+            if focal<62:
+                park.put("tree",X,Y,h-.091,a,k=sc*1.16,conf=c,mode='spec' if focal<25 else 0)
+            else:
+                pr=park.proto(f'leaf_grove_{c}','庄里山 | 混交树冠',2,grove,c,False)
+                pr.add(X,Y,h-.14,a,sc)
             hill_count+=1
     s.meta['grove_instances']=hill_count
 

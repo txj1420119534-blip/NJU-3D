@@ -10,10 +10,12 @@ from geometry import arc, rect, ring, lerp, wing, AXIS, rotate
 from facade import block, glazed, red_bays, ribbon, local
 
 LEVELS=(0,5.25,9.52,13.79,18.06,22.33)
-# Local x,y, floor height. Courtyard count is supported, boundary assignments are inferred.
+# Local positions of the seven number 10 labels in the 436 x 895 E1 plan.
+# Symbols identify a space, not its geometric centre. Snapped centres below.
+YARDS_UV=[(108,465),(107,562),(102,660),(284,516),(286,702),(226,562),(319,609)]
 COURTS=[("west_north",-40,-31,0),("west_mid",-40,-67,0),("west_south",-40,-103,0),
         ("east_north",28,-49,0),("east_south",28,-121,0),
-        ("ridge_north",5,-14,5.25),("east_steps",35,-85,0)]
+        ("ridge_light",6,-67,0),("east_steps",41.81,-85,3.57)]
 
 
 def entry(s):
@@ -248,6 +250,10 @@ def wings(s):
     m.slab('roof',38.25,-94.1,42.35,-75.9,13.27,13.63)
     for x in (38.38,42.21):
         glazed(m,(x,-94),(x,-76),9.53,13.3,1.65,'vision','iron',cross=1)
-    s.meta["courts"]=[dict(name=n,center=(*wing(x,y),z)) for n,x,y,z in COURTS]
+    s.meta["courts"]=[]
+    for (name,x,y,h),(u,v) in zip(COURTS,YARDS_UV):
+        X,Y=(u-210)*.385,(387-v)*.385
+        s.meta["courts"].append(dict(name=name,center=(*wing(x,y),h),plan_1f_uv=[u,v],
+                                     local_xy=[x,y],delta_xy_m=[round(x-X,3),round(y-Y,3)]))
     s.meta["module_m"]=18
     s.meta["nanyong_floor_m"]=LEVELS

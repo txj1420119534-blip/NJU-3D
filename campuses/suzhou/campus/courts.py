@@ -8,7 +8,7 @@ from facade import glazed
 
 def garden(s,park):
     p=s.east("court_paths","南雍楼 | 三园两庭及学院座凳")
-    # The north and stair court are surfaced in ridge.py. The five open
+    # The central daylit and stair courts are surfaced in ridge.py. The five open
     # planted courts are individually modelled to keep through-walks clear.
     for i,(key,x,y,z) in enumerate(COURTS[:5]):
         west=i<3
@@ -30,19 +30,19 @@ def garden(s,park):
                 p.box("lawn",center,a,.418,8.15,4.4,.11)
                 p.box("cedar",center,a-j*2.39,.425,6.81,.48,.088)
             z=.22 if i in (1,3) else .473
-            park.local(p,"tree",center,a,z,i*.65+j,k=.82,conf=(i*3+j)%7,mode=0)
+            park.local(p,"tree",center,a,z,i*.65+j,k=.82,conf=(i*3+j)%7,mode='spec')
             for h in (-1,1):
-                park.local(p,'shrub',center+h*2.65,a,z,h*.73,k=1.35)
+                park.local(p,'shrub',center+h*2.65,a,z,h*.73,k=1.35,mode='spec')
             park.local(p,'light',x1-1.56,a,0,pi)
         park.local(p,"human",(x0+x1)/2+3.44,y,.019,i*.88)
     east=s.east("ridge_furniture","南雍楼 | 空中步道花池与树池护栏",level=1)
     for i,(x,y,z,id) in enumerate(s.meta.get('roof_trees',[])):
         for j in range(6):
             a=j*pi/3
-            park.local(east,"shrub",x+.98*cos(a),y+1.19*sin(a),z,i*.66+j,k=.57)
+            park.local(east,"shrub",x+.98*cos(a),y+1.19*sin(a),z,i*.66+j,k=.57,mode='spec')
         scale=.68 if x>10 else .65
         if y==-46:scale=.47
-        park.local(east,"tree",x,y,z-.06,i*.46,k=scale,conf=i%4,mode=0)
+        park.local(east,"tree",x,y,z-.06,i*.46,k=scale,conf=i%4,mode='spec')
     for i,d in enumerate((19,27,44,56,75,92,112,119,134)):
         x=2.81 if i%2 else -11.21
         z=height(d)
@@ -66,12 +66,12 @@ def garden(s,park):
     # Short north-south colonnade with a central footpath and planting strip.
     a.slab('fern',-20.5,14,-18.51,91,-.11,-.021)
     for i in range(37):
-        park.local(a,"shrub",-19.56,15.6+2*i,-.03,i*.81,k=.72,conf=i%4)
+        park.local(a,"shrub",-19.56,15.6+2*i,-.03,i*.81,k=.72,conf=i%4,mode='spec')
     a.slab('walk',-18.5,9,-10.79,92,-.06,-.028)
     for j in (0,1):
         y=4.3+88*j
         for i in range(6):
-            park.local(a,'tree',-4.6+6.2*i,y,.02,.64*(i+j),k=.87,conf=(i+j)%3,mode=0)
+            park.local(a,'tree',-4.6+6.2*i,y,.02,.64*(i+j),k=.87,conf=(i+j)%3,mode='spec')
         for i in range(4):
             park.local(a,'tree',-58.7+i*3.1,24.2+47*j+3*sin(i*3),-.024,
                        i*.69,k=.93,conf=i%3,mode=0)

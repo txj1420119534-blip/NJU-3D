@@ -176,6 +176,16 @@ def tower(s,park):
         t.box('iron',x,-19.3,2.44,.26,.31,5.)
     t.box('step',0,-16.84,.253,15.42,6.98,.57)
     t.stair('stone',0,-23.09,.008,2.81,16.,.52,4,pi/2,'walk')
+    # The front photo clearly shows a five-pointed star on the gable.
+    for i in range(10):
+        def point(j,d):
+            a=pi/2+j*pi*.2
+            radius=1.085 if j%2==0 else .461
+            return (radius*cos(a),-17.37+d,29.09+radius*sin(a))
+        u,v=point(i,0),point(i+1,0)
+        t.poly("scarlet",[(0,-17.37,29.09),u,v])
+        t.poly("rouge",[u,point(i,.151),point(i+1,.151),v])
+    t.beam("charcoal",(0,-17.23,28.63),(0,-13.82,28.63),.182,.261)
     # Side wings share a smaller courtyard. Keep the four breezeways clear.
     for side in (-1,1):
         x=side*46.84
@@ -197,6 +207,35 @@ def tower(s,park):
         t.rail((x,-68.13,.02),(x,-63.32,.74),1.07)
         t.rail((x,-63.32,.74),(x,-60.74,.74),1.07)
         t.rail((x,-60.74,.74),(x,-55.92,.02),1.07)
+    # Young staked specimen trees in low-lipped lawns flank the open approach.
+    # The front lawn, side connector and white paving are visible in the 2025 series.
+    for side in (-1,1):
+        X=side*21.63
+        t.box('lawn',X,-34.9,.012,27.9,20.4,.082)
+        t.box('walk',X,-46.43,.031,28.92,2.76,.093)
+        for y in (-24.61,-45.22,-48.36,-63.9):
+            t.box('stone',X,y,.079,27.68,.21,.227)
+        t.box('walk',side*8.62,-44.29,.037,2.68,40.92,.086)
+        for y in (-32.02,-57.42):
+            x=side*19.13
+            t.circlewall("stone",x,y,.94,.94,.12,-.059,.131,n=22)
+            t.cylinder("earth",x,y,-.089,.119,.82,21)
+            park.local(t,'tree',x,y,.097,y*.95,k=.68,conf=2,mode='spec')
+            for i in range(3):
+                a=i*pi*2/3
+                t.tube("teak",(x+.86*cos(a),y+.86*sin(a),.046),
+                       (x+.072*cos(a),y+.072*sin(a),1.43),.044,.033,7)
+        for j in range(20):
+            x=side*(11.5+j*1.138)
+            park.local(t,"shrub",x,-24.7,.048,.5*j,k=.792,conf=j%2)
+        for j in range(15):
+            x=side*34.37
+            park.local(t,"shrub",x,-44.4+j*1.19,.061,j*.79,k=.79,conf=(j%3)+1)
+        for y in (-41.1,-36.81,-53.12,-61.32):
+            t.box("iron",10.04*side,y,.284,.157,.157,.48)
+            t.box("pearl",10.04*side,y,.571,.159,.159,.099)
+            t.box("slate",10.04*side,y,.644,.193,.193,.061)
+    t.box("walk",0,-55.49,.028,18.3,1.08,.089)
     s.avoid(t,rect(0,-46.15,71.9,48.3))
     for j in range(7):
         park.local(t,'human',sin(j*3.37)*5.73,-25.-3.62*j,.026,j*.38)

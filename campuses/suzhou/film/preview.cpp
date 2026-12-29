@@ -64,6 +64,10 @@ static float bright=1, hemi=1, exposure=1;
 static vector<Material> material;
 static Surface surfaces[2];
 static vector<V> verts;
+// Packed normals for the rounded, shared vertices of the inner foliage.
+// Hard corners on architecture, railings, and the rock face stay flat.
+struct Packed{int8_t x,y,z;};
+static vector<Packed> soft;
 static RTCScene world;
 static RTCDevice device;
 static int spp,threads,W,H;
@@ -91,10 +95,21 @@ void load(const char *bin,const char *layout){
         in.seekg(offset);
         auto xyz=read<V>(in,n);auto faces=read<Face>(in,f);
         auto mat=read<uint32_t>(in,f);auto tr=read<Transform>(in,c);
+        vector<V> leaf(n,V{});
+        for(int j=0;j<f;++j){
+            if(material[mat[j]].type!=LEAF)continue;
+            auto face=faces[j];
+            V normal=unit(cross(xyz[face.b]-xyz[face.a],xyz[face.c]-xyz[face.a]));
+            for(uint32_t k:{face.a,face.b,face.c})leaf[k]=leaf[k]+normal;
+            if(face.c!=face.d)leaf[face.d]=leaf[face.d]+normal;
+        }
+        for(V &v:leaf)v=unit(v)*126.f;
         for(auto &t:tr){
             uint32_t b=verts.size();
             float cr=std::cos(t.a)*t.s,sr=std::sin(t.a)*t.s;
             for(V p:xyz)verts.push_back({t.x+p.x*cr-p.y*sr,t.y+p.y*cr+p.x*sr,t.z+p.z*t.s});
+            float u=cr/t.s,v=sr/t.s;
+            for(V p:leaf)soft.push_back({int8_t(p.x*u-p.y*v),int8_t(p.x*v+p.y*u),int8_t(p.z)});
             for(int j=0;j<f;++j){
                 auto face=faces[j];uint32_t m=mat[j];
                 auto &out=surfaces[material.at(m).type==CLEAR?1:0];
@@ -132,6 +147,12 @@ inline bool hit(V o,V d,Hit &h,unsigned mask=3,float lim=9500){
     if(r.hit.geomID==RTC_INVALID_GEOMETRY_ID)return false;
     h.n=unit({r.hit.Ng_x,r.hit.Ng_y,r.hit.Ng_z});h.dist=r.ray.tfar;
     h.idx=r.hit.primID;h.mat=surfaces[r.hit.geomID].mats[r.hit.primID];
+    if(material[h.mat].type==LEAF){
+        const auto &f=surfaces[r.hit.geomID].faces[h.idx];
+        auto unpack=[](uint32_t i){Packed p=soft[i];return V{float(p.x),float(p.y),float(p.z)};};
+        V v=unpack(f.a)*(1-r.hit.u-r.hit.v)+unpack(f.b)*r.hit.u+unpack(f.c)*r.hit.v;
+        h.n=unit(h.n*.085f+v*.0072f);
+    }
     if(dot(h.n,d)>0)h.n=-h.n;
     return true;
 }
@@ -168,11 +189,14 @@ inline V albedo(const Material &m,V p,V n,unsigned face,float t){
         return c*(1+far*(variation*(tile-.49f)-mortar));
       }
       case STONE:case TIMBER:return c*(.96f+.08f*noise(u*5.f,v*14.f));
-      case LEAF:return c*(.86f+.26f*h(face));
+      case LEAF:{
+        float fine=t<50.f?.39f*(noise(6.1f*u,8.9f*v)-.5f):0;
+        return c*(.942f+.108f*h(face)+fine);
+      }
       case LAWN:case TURF:case SOIL: {
         float x=p.x,y=p.y;
         float var=.27f*(noise(x*.083f,y*.083f)-.5f)+.21f*(noise(x*.46f,y*.47f)-.5f);
-        var+=.16f*(noise(x*5.7f,y*5.7f)-.49f)*(1-smoothstep(t,20,90));
+        if(t<90.f)var+=(.31f*(noise(x*5.7f,y*5.7f)-.49f)+.29f*(noise(x*21.f,y*28.f)-.47f))*(1-smoothstep(t,20,90));
         return c*(1+var);
       }
       case ASPHALT:return c*(.94f+.1f*noise(u*12,v*12));
@@ -215,14 +239,14 @@ V trace(V p,V d,Seed &rng){
         float ndl=dot(n,L);
         if(kind==LEAF)ndl=.73f*std::abs(ndl)+.23f;
         float lit=ndl>0&&!blocked(origin,L,1420.f)?1.f:0.f;
-        float ndsky=.72f+.28f*n.z;
+        float ndsky=.68f+.32f*n.z;
         int num=motion?((kind==GLASS||kind==WATER||kind==METAL||total>250.f)?0:1):total<125.f?3:1;
         float ao=1.f;
         for(int j=0;j<num;++j){
             V dir=unit(n+rng.normal());
-            if(blocked(origin,dir,motion?4.f:j==0?2.2f:(j==1?5.9f:13.f)))ao-=(motion?.41f:.64f)/num;
+            if(blocked(origin,dir,motion?4.f:j==0?2.2f:(j==1?5.9f:13.f)))ao-=(motion?.51f:.71f)/num;
         }
-        if(kind==LEAF)ao=.471f+.529f*ao;
+        if(kind==LEAF)ao=.404f+.596f*ao;
         V amb=mix({.391f,.342f,.29f},{.409f,.507f,.635f},.55f+.45f*n.z);
         V c=A*(amb*(ndsky*ao*hemi)+tintSun*(1.28f*bright*lit*std::max(0.f,ndl)));
         if(kind==GLASS||kind==WATER||kind==METAL){
@@ -252,6 +276,42 @@ inline unsigned char channel(float a){
     x=x*(1.23f+.12f*x)/(1.f+.80f*x+.12f*x*x);
     return (unsigned char)std::round(255*std::pow(clamp(x),1/2.21f));
 }
+void resolve(vector<uint8_t> &out){
+    // Spatial resolve in display space. Similar neighbouring colours suppress
+    // isolated one-ray noise; blend along (rather than across) thin edges.
+    vector<uint8_t> src=out;
+    auto read3=[&](int k)->V{return {float(src[k]),float(src[k+1]),float(src[k+2])};};
+    #pragma omp parallel for num_threads(threads) schedule(static)
+    for(int y=1;y<H-1;++y)for(int x=1;x<W-1;++x){
+        int p=(x+y*W)*3;
+        V center=read3(p),total=center*3;
+        float coeff=3;
+        float lo=255,hi=0;
+        V neighbors[8];
+        const int shift[]={3,-3,3*W,-3*W,3+3*W,-3-3*W,3-3*W,-3+3*W};
+        for(int j=0;j<8;++j){
+            V tone=read3(p+shift[j]),diff=tone-center;
+            neighbors[j]=tone;
+            float Y=dot(tone,{.24,.66,.10});
+            lo=std::min(lo,Y);hi=std::max(hi,Y);
+            float weight=1/(1+dot(diff,diff)/1450.f);
+            if(j>=4)weight*=.71f;
+            total=total+tone*weight;coeff+=weight;
+        }
+        total=total/coeff;
+        if(hi-lo>30){
+            V best={};float val=1e20f;
+            for(int j=0;j<8;j+=2){
+                V a=neighbors[j],b=neighbors[j+1];
+                V df=a-b,m=(a+b)*.5f,d=m-center;
+                float f=dot(df,df)+.67f*dot(d,d);
+                if(f<val){best=m;val=f;}
+            }
+            total=mix(total,best,.214f);
+        }
+        out[p]=uint8_t(total.x+.5f);out[p+1]=uint8_t(total.y+.5f);out[p+2]=uint8_t(total.z+.5f);
+    }
+}
 void frame(const Cam &cam, vector<uint8_t> &out){
     V f=unit(cam.q-cam.p);
     V right=std::abs(f.z)>.99999f?V{1,0,0}:unit(cross(f,UP));
@@ -267,7 +327,10 @@ void frame(const Cam &cam, vector<uint8_t> &out){
             float ox=spp==1?.5f:((j%grid)+r.rand())/grid;
             float oy=spp==1?.5f:((j/grid)+r.rand())/grid;
             if(grid*grid!=spp){ox=fract(.5f+(j+.5f)*.754877666f);oy=fract(.5f+(j+.5f)*.56984029f);}
-            if(spp==2){ox=.25f+.5f*j;oy=.75f-.5f*j;}
+            if(spp==2){
+                ox=.25f+.5f*j;
+                oy=((x+y)&1)?.25f+.5f*j:.75f-.5f*j;
+            }
             float u=(x+ox-W*.5f)*s/W,v=(H*.5f-y-oy)*s/W;
             V a=right*u+up*v;
             c=c+(cam.ortho>0?trace(cam.p+a,f,r):trace(cam.p,unit(f+a),r));
@@ -275,6 +338,7 @@ void frame(const Cam &cam, vector<uint8_t> &out){
         c=c/float(spp);
         out[i*3]=channel(c.x);out[i*3+1]=channel(c.y);out[i*3+2]=channel(c.z);
     }
+    if(motion)resolve(out);
 }
 int probes(char **argv){
     threads=1;

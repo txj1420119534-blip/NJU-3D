@@ -62,15 +62,32 @@ def roof_probe(primitives):
     return dict(count=3*len(np.arange(4.04,164,.23)),min_clearance_d_x=min(res))
 
 
+def pavers(v,f,ma,materials):
+    """Check the actual stepping stones, not just a point near the grass."""
+    index=[row[0] for row in materials].index('step')
+    stone=shaft(v[tri(f[ma==index])].astype(np.float64))
+    errors=[];count=0
+    for d in np.arange(4.,138.,2./3.):
+        mid=d+.2675
+        z=height(mid)+.055
+        for dx in (-.77,0,.77):
+            levels=stone(trail(mid)+dx,-mid)
+            if not len(levels) or abs(levels[-1]-z)>.02:errors.append(mid)
+            count+=1
+    if errors:raise ValueError(('missing pavers',errors[:5]))
+    return dict(stones=count//3,samples=count)
+
+
 def check(model):
     data,read=read_model(model)
     assert data["frame"]["epsg"]==32651
-    keys=set();boxes=[];triangles=0;local=[];cost=0
+    keys=set();boxes=[];triangles=0;local=[];cost=0;paving=None
     for p in data['parts']:
         assert p["asset_id"] not in keys
         keys.add(p['asset_id'])
         assert re.fullmatch('suzhou_(bld|road|veg|terrain|prop)_[a-z0-9_]+_01',p['asset_id']),p
         v,f,ma,ins=read(p)
+        if p['key']=='ridge_garden':paving=pavers(v,f,ma,data['materials'])
         assert np.isfinite(v).all() and np.isfinite(ins).all()
         assert int(f.max())<len(v) and int(ma.max())<len(data['materials'])
         assert (ins[:,4]>0).all()
@@ -95,10 +112,16 @@ def check(model):
     out=dict(summary=data["summary"],buffer_bytes=cost,
              major_bounds=[np.min(boxes,0).tolist(),np.max(boxes,0).tolist()])
     if local:
-        assert len(data['meta']['courts'])==7
+        courts=data['meta']['courts']
+        assert len({p['name'] for p in courts})==7
+        out['courts']={p['name']:round(hypot(*p['delta_xy_m']),3) for p in courts}
+        # Figure 10 marks on E1 identify a place and can be off geometric centre.
+        assert max(out['courts'].values())<3.5
         assert data['meta']['sunken_seats']==500
         assert data['meta']['module_m']==18
         out['ridge']=roof_probe(local)
+        assert paving
+        out['paving']=paving
     print(json.dumps(out,ensure_ascii=False))
     return out
 

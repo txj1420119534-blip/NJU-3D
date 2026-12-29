@@ -37,7 +37,70 @@ def bulb(m,c,x,y,z,rx,ry,rz,n=7,L=3,rng=None,rag=0):
     else:m.index(idx,f,c)
 
 
+def spray(m,q,azimuth,shade,rng,count=8,length=.3):
+    """A spray growing towards light, with opposed leaf blades and a drooping tip."""
+    x,y,z=q
+    a=cos(azimuth);b=sin(azimuth)
+    rise=rng.uniform(-.84,.72)
+    for j in range(count):
+        t=j/count
+        base=(x+a*t*length,y+b*t*length,z+length*t*(rise+.42-.58*t))
+        size=rng.uniform(.12,.235)*(1-.31*t)
+        angle=azimuth+(.54+rng.random()*.97)*(-1 if j%2 else 1)
+        u,v=size*cos(angle),size*sin(angle)
+        w=size*rng.uniform(-.61,.94);r=rng.uniform(.21,.39)
+        X,Y,Z=base
+        points=[base,(X+.44*u+r*v,Y+.44*v-r*u,Z+.57*w+.023),
+                (X+u,Y+v,Z+w),(X+.44*u-r*v,Y+.44*v+r*u,Z+.45*w+.023)]
+        m.poly(rng.choice(shade),points)
+
+
+def specimen(m,conf,rng,spec):
+    """Branch skeleton with several levels of twigs, dense cores and open margins."""
+    a,b,c=COLOURS[conf]
+    compact=conf in (1,4)
+    H=rng.uniform(6.4,8.51)
+    R=(1.64 if compact else 2.11)+rng.uniform(.0,.6)
+    curve=[(0,0,-.36),(.067,-.03,1.42),(.156,.09,2.36),(.03,.035,3.75),(.18,-.17,.72*H)]
+    for j,(p,q) in enumerate(zip(curve,curve[1:])):
+        m.tube('bark',p,q,.166-j*.024,.142-j*.024,7,False)
+    for j in range(6):
+        t=j*pi/3
+        m.tube("bark",(.03,0,.39),(.52*cos(t),.48*sin(t),-.027),.094,.032,5,False)
+    count=13 if compact else 12
+    for i in range(count):
+        t=(i+.3)/count
+        phi=i*2.39996+rng.uniform(-.44,.44)
+        width=R*max(.09,(1-t*t))**(.78 if compact else .41)*rng.uniform(.67,1.07)
+        p=lerp(curve[2],curve[-1],t)
+        z=H*(.492+t*.464)+rng.uniform(-.52,.45)
+        cx=width*cos(phi);cy=width*sin(phi)
+        bend=(p[0]+cx*.53,p[1]+cy*.51,(p[2]+z)*.5-.13)
+        q=(cx,cy,z)
+        m.tube("bark",p,bend,.074*(1-.46*t),.036,5,False)
+        m.tube("bark",bend,q,.039,.013,4,False)
+        d=.84+rng.uniform(-.22,.21)
+        shade=(a,a,b) if i<count*.39 else (a,b,c) if i<count*.76 else (b,b,c)
+        bulb(m,shade,cx,cy,z,d*1.21,d*1.06,d*1.19,6,4,rng,.193)
+        for j in range(4 if spec else 3):
+            ang=phi+j*1.78-.91
+            h=(j%2-.5)*d*.98+rng.uniform(-.52,.34)
+            X=cx+.71*d*cos(ang);Y=cy+.74*d*sin(ang);Z=z+h
+            tail=(X,Y,Z)
+            m.tube("bark",lerp(bend,q,.45),tail,.026,.008,4,False)
+            bulb(m,shade,X,Y,Z,d*.68,d*.59,d*.65,5,3,rng,.29)
+            for k in range(9 if spec else 2):
+                t0=rng.uniform(-1.95,1.95)+ang
+                w=rng.uniform(-1.12,.73)
+                arm=(X+.62*d*cos(t0)*cos(w),Y+.62*d*sin(t0)*cos(w),Z+d*.64*sin(w))
+                if spec and k%3==0:m.tube('bark',tail,arm,.011,.006,3,False)
+                spray(m,arm,t0,shade,rng,9 if spec else 5,.45 if spec else .38)
+
+
 def trunk(m,conf,mode):
+    if mode==0 or mode=='spec':
+        specimen(m,conf,random.Random(7117+conf*81+(mode==0)*151),mode=='spec')
+        return
     rng=random.Random(2719+conf*11+mode*3)
     a,b,c=COLOURS[conf]
     if mode==2:
@@ -47,11 +110,7 @@ def trunk(m,conf,mode):
     height=7.25+rng.uniform(-1.,1.)
     r=2.49+rng.uniform(-.45,.65)
     m.tube('bark',(0,0,-.12),(.139,.027,height*.54),.17,.118,7)
-    if not mode:
-        for j in range(5):
-            a0=j*2*pi/5
-            m.tube('bark',(0,0,.36),(.44*cos(a0),.44*sin(a0),.003),.089,.022,5,False)
-    count=8 if mode==1 else 13
+    count=8
     for i in range(count):
         t=(i+.5)/count
         phi=pi*2.39996*i
@@ -61,25 +120,12 @@ def trunk(m,conf,mode):
         q=(x,y,z)
         branch=(.09,.04,2.25+.66*t)
         m.tube('bark',branch,q,.068,.024,5,False)
-        if not mode:
-            for j in (1,-1):
-                p=(x+j*.45*cos(phi+1.3),y+j*.45*sin(phi+1.3),z-.7)
-                m.tube('bark',lerp(branch,q,.46),p,.044,.014,4,False)
         colours=(a,b,b) if i<count*.37 else (a,b,c) if i<count*.8 else (b,c,c)
         bulb(m,colours,x,y,z,1.04+.39*rng.random(),1.28,1.32,7,4,rng,.207)
-        if not mode:
-            alpha=rng.random()*pi
-            bulb(m,colours,x+.52*cos(alpha),y+.52*sin(alpha),
-                 z-.51,1.04,.86,.87,5,3,rng,.34)
-            # Isolated outer leaf sprays break up the silhouette.
-            for j in range(38):
-                angle=2*pi*rng.random()
-                sigma=1.27+rng.uniform(-.19,.24)
-                u=x+cos(angle)*sigma;v=y+sin(angle)*sigma;w=z+rng.uniform(-.92,1.08)
-                l=.131+rng.random()*.23
-                m.poly(rng.choice(colours),[(u,v,w),(u-l*.5,v-l*.45,w+.17),
-                                            (u+l*.59,v-l,w+.25),(u+l,v-l*.2,w+.11)])
-
+        for j in range(2):
+            t0=rng.uniform(-1.88,1.88)+phi
+            arm=(x+cos(t0)*1.19,y+sin(t0)*1.22,z+rng.uniform(-.68,.66))
+            spray(m,arm,t0,colours,rng,3)
 
 def human(m,conf):
     hues=['vermilion','cloud','shirt','denim','lilac','redwood','ivory','charcoal']
@@ -144,12 +190,20 @@ def luminaire(m):
     m.box('opal',.499,0,4.054,.559,.124,.049)
 
 
-def shrubs(m,conf):
+def shrubs(m,conf,spec=False):
     rng=random.Random(conf*71+1)
     a,b,c=COLOURS[conf]
     for i in range(4):
         x=.45*cos(i*pi/2);y=.45*sin(i*pi/2)
         bulb(m,(a,b,c),x,y,.39,.57,.51,.44+rng.random()*.22,6,3,rng,.13)
+        if spec:
+            for j in range(13):
+                t=i*pi/2+rng.uniform(-1.44,1.44)
+                e=rng.uniform(-.45,1.54)
+                X=x+.47*cos(t)*cos(e);Y=y+.46*sin(t)*cos(e);Z=.42+.49*sin(e)
+                shade=(a,b,b) if e<.42 else (b,c,a)
+                bulb(m,shade,X,Y,Z,.22,.21,.16,5,3,rng,.22)
+                spray(m,(X,Y,Z+.087),t,shade,rng,8,.31)
 
 
 def reed(m):
@@ -178,13 +232,14 @@ class Park:
         if a is None:a=self.rng.random()*2*pi
         if what=='tree':
             q=self.rng.choice([0,1,2,3,4]) if conf is None else conf
-            p=self.proto(f'leaf_{q}_l{mode}','乔木',mode,trunk,q,mode)
+            p=self.proto(f'leaf_{q}_l{mode}','乔木',0 if mode=='spec' else mode,trunk,q,mode)
         elif what=='human':
             q=self.rng.randint(0,7) if conf is None else conf
             p=self.proto(f'person_{q}','行人',1,human,q)
         elif what=='shrub':
             q=self.rng.choice([0,1,3,4]) if conf is None else conf
-            p=self.proto(f'shrub_{q}','灌木',1,shrubs,q)
+            spec=mode=='spec'
+            p=self.proto(f'shrub_{q}'+('_close' if spec else ''),'灌木',int(not spec),shrubs,q,spec)
         else:
             fn,label={'bike':(cycle,'单车'),'light':(luminaire,'庭院灯'),
                     'bench':(bench,'休憩凳'),'reed':(reed,'水岸草')}[what]

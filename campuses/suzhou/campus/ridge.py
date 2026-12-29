@@ -62,6 +62,60 @@ def diamond(m,d,D,Z0,Z1):
     m.beam('steel',a[-1],b[-1],.26,.35)
 
 
+def plant_walk(s,planters):
+    """Tapered turf edge against the pavers, sedges at railing and tree roots.
+
+    Small independent blades use the actual two-metre deck interpolation,
+    keeping root and crown attached where the roof pitch changes abruptly.
+    """
+    rng=Random(3481)
+    bed=s.east("ridge_grass","南雍楼 | 坡顶草本、地被与滴水线",level=1)
+    def level(d):
+        n=int(d/2)*2
+        return height(n)+(height(n+2)-height(n))*(d-n)*.5
+    def tuft(x,d,base,width,maximum,count):
+        for j in range(count):
+            a=rng.random()*2*pi
+            w=width*rng.uniform(.56,1.21)
+            h=maximum*rng.uniform(.42,1.09)
+            dx=sin(a)*w;dy=cos(a)*w;t=rng.uniform(1.29,4.59)
+            px=x+rng.uniform(-.044,.044);py=-d+rng.uniform(-.051,.051)
+            bed.poly(rng.choice(['grass_dark','spring','spring','flax','pale']),
+                     [(px-dx,py-dy,base-.014),(px+dx,py+dy,base-.014),
+                      (px-dy*t+.24*h,py+dx*t,base+h)])
+    for j in range(6900):
+        d=rng.uniform(5.2,135.5);side=rng.choice((-1,1));t=trail(d)
+        x=t+side*(1.16+5.1*rng.random()**2)
+        if x< -12.8 or x>3.98 or (x>1.3 and 81.88<d<88.12): continue
+        if any(((x-X)/1.9)**2+((d+Y)/2.49)**2<1.04 for X,Y,Z,key in planters):continue
+        z=level(d)
+        tuft(x,d,z,.012,.105*rng.uniform(.56,1.38),7)
+    for j in range(3030):
+        d=rng.uniform(5.,124.)
+        side=rng.randrange(2)
+        x=3.72 if side else -12.6
+        if side and 81.<d<88.8:continue
+        tuft(x+rng.uniform(-.27,.24),d,level(d),.023,.42,6)
+    for x,y,z,k in planters:
+        if x>10:continue
+        bed.circlewall('stone',x,y,1.829,2.411,.25,z+.069,z+.153,n=32)
+        bed.circlewall('slate',x,y,1.826,2.41,.036,z+.024,z+.071,n=32)
+        for j in range(187):
+            a=rng.random()*2*pi
+            tuft(x+1.48*cos(a)*rng.uniform(.74,1.),-y+1.99*sin(a)*rng.uniform(.74,1.),
+                 z+.014,.016,.35,6)
+    for x in (-12.33,3.19):
+        for d in range(6,125,2):
+            if x>0 and 80<=d<90:continue
+            bed.beam("joint",(x,-d,level(d)+.006),(x,-d-2,level(d+2)+.006),.046,.055)
+    for d in (47,58,83,98,122):
+        x=trail(d)+2.67
+        z=level(d)
+        bed.box("slate",x,-d,z+.231,.18,.12,.551)
+        bed.box("opal",x-.091,-d,z+.351,.031,.116,.124)
+        bed.box("alum",x,-d,z+.499,.22,.163,.04)
+
+
 def roof(s):
     deck=s.east('ridge_deck','南雍楼 | 负一至三层剖面 · 屋面结构')
     lawn=s.east('ridge_garden','南雍楼 | 屋脊花园 · 草坡踏石')
@@ -74,13 +128,19 @@ def roof(s):
         d=2*i;D=d+2;z=height(d);Z=height(D)
         end = d>=130
         xr=13.6 if end else 4.45
+        # The green walk continues even where a side stair interrupts the veil.
+        if 4<=d<138:
+            for k in range(3):
+                a=d+2*k/3;b=a+.535
+                t=trail((a+b)/2)
+                slope(lawn,'step',t-1.07,t+1.07,a,b,height(a)+.055,height(b)+.055,.083)
         if d<138:
             slope(deck,"stone",-13.2,xr,d,D,z-.13,Z-.13,.43)
             slope(lawn,"lawn",-13.1,xr-.10,d,D,z,Z,.165)
             if d<128:
                 deck.beam('limestone',(-12.9,-d,z+.06),(-12.9,-D,Z+.06),.29,.32)
                 deck.rail((-12.93,-d,z+.09),(-12.93,-D,Z+.09),1.07,2.2,glass=True)
-                if d>=18 and not 82<=d<88:
+                if d>=1 and not 82<=d<88:
                     deck.beam('steel',(4.19,-d,z+.03),(4.19,-D,Z+.03),.18,.25)
                     deck.rail((4.04,-d,z),(4.04,-D,Z),1.13,2.1)
             # The ceiling battens follow the walking gradient.
@@ -88,7 +148,7 @@ def roof(s):
                 for j in range(14):
                     x=-12.46+j*1.19
                     deck.beam('oak',(x,-d,z-.71),(x,-D,Z-.71),.14,.25)
-            if 8<=d<130:
+            if 20<=d<130:
                 # x=5 to 17.7, right edge drops towards the basin. Keep at
                 # least head + handrail clearance over the suspended stair.
                 h0=max(5.36,z-2.24);h1=max(5.36,Z-2.24)
@@ -121,20 +181,20 @@ def roof(s):
                     screen.beam('iron',(17.81,-d,p),(17.81,-D,q),.079,.107)
                     if i%2==0:
                         screen.beam('alum',(17.75,-D,p),(17.75,-d,q),.051,.09)
-            elif d<8:
+            elif d<20:
                 slope(deck,"tar",4.43,17.93,d,D,z,Z,.39)
-        # Narrow walking pavers form a continuous outward path.
-        if 4<=d<138:
-            for k in range(3):
-                a=d+2*k/3;b=a+.535
-                t=trail((a+b)/2)
-                slope(lawn,'step',t-1.07,t+1.07,a,b,height(a)+.055,height(b)+.055,.083)
+                deck.beam("steel",(17.91,-d,z-.18),(17.91,-D,Z-.18),.23,.56)
+                # Room 13 on the second-floor drawing occupies the outer corner.
+                if d<14:
+                    slope(deck,"tar",17.91,26.51,d,D,z,Z,.39)
+                    deck.beam("steel",(26.43,-d,z-.18),(26.43,-D,Z-.18),.25,.56)
     for d in (17,46,76,91,110,125):
         x=1.3 if d in (76,110) else -9.9
         z=height(d)
         lawn.circlewall('step',x,-d,1.8,2.4,.22,z-.49,z+.39,n=30)
         lawn.prism('moss',ring(x,-d,1.66,2.2,24),z-.45,z+.31)
         s.meta.setdefault('roof_trees',[]).append((x,-d,z+.3,d))
+    plant_walk(s,s.meta['roof_trees'])
     # Stadium stair, each top tread at the sectional elevation. Present a
     # genuine underside for the buried auditorium, not a full rectangular block.
     n=30
@@ -257,6 +317,61 @@ def void_and_hall(s):
     s.meta["well"]=[(6,-88),(16.45,-88),(16.45,-70),(6,-70)]
 
 
+def concept(s):
+    """Room 13, look-through study landing, vertical link and furniture.
+
+    The published plan fixes the position and stagger of the room. Internal
+    partitions, details of the approach stair and desk arrangements are estimates.
+    """
+    m=s.east('north_room','南雍楼 | 东北概念教室、转角廊及楼梯')
+    m.slab('step',17.85,-20.01,26.29,0,-.25,0)
+    s.avoid(m,rect(22.,-10.,9.51,21))
+    m.slab('walk',4.36,-20.04,17.95,-.04,4.95,5.25)
+    m.slab('oak',17.95,-14.11,26.31,-.01,4.95,5.25)
+    for y in (-13.55,-.61):
+        m.cylinder('lightbrick',25.63,y,-.024,5.06,.35,12)
+        m.cylinder('lightbrick',18.79,y,-.025,5.06,.31,12)
+        m.box('steel',22.29,y,4.84,8.03,.37,.43)
+    for x in (5.32,12.23,17.5):
+        m.cylinder('white',x,-19.45,.002,5.11,.23,12)
+    glazed(m,(18.03,-.12),(26.23,-.12),.03,4.88,1.52,'vision','steel',cross=1)
+    glazed(m,(26.24,-14),(26.24,-.12),.03,4.88,1.71,'graphite','steel',cross=1)
+    m.wall('bluebrick',(18.,-.12),(26.44,-.12),5.,5.93,.34)
+    glazed(m,(18.01,-.13),(26.29,-.13),5.9,8.68,1.65,'sky','steel',cross=1)
+    glazed(m,(26.31,-14.12),(26.31,-.1),5.27,8.69,1.72,'vision','alum',cross=1)
+    for j in range(11):
+        m.box("scarlet",26.55,-.29-1.34*j,7,.56,.183,3.76)
+    # A shallow splayed room opens onto the gallery outside.
+    for p,q in [((17.91,-13.88),(26.31,-13.88)),((17.91,-19.91),(17.91,-14.12)),
+                ((13.21,-.13),(13.21,-8.57)),((13.21,-8.57),(15.56,-11.28))]:
+        glazed(m,p,q,5.25,8.71,1.38,'clear','iron',cross=1)
+    m.box('paper',20.72,-.46,7.01,7.48,.23,3.57)
+    m.box('inside',20.98,-.615,6.97,5.11,.06,2.31)
+    m.box('sky',20.98,-.671,6.97,4.97,.068,2.17)
+    for j in range(4):
+        for i in range(5):
+            x=16.96+i*1.77
+            y=-3.43-2.13*j-.093*(i-2)**2
+            m.box("oak",x,y,6.047,1.62,.83,.078)
+            for a in (-1,1):
+                m.box("iron",x+.63*a,y,5.64,.078,.47,.77)
+            m.box("redwood",x,y-.87,5.699,.61,.53,.09)
+            m.box("cedar",x,y-1.014,6.02,.66,.078,.66)
+            m.cylinder("charcoal",x,y-.84,5.25,5.67,.073,6)
+    # East guard and open return into the ground floor.
+    m.rail((4.39,-.25,5.25),(4.39,-19.97,5.25),glass=True)
+    for x,X in ((4.39,6.79),(10.08,17.9)):
+        m.rail((x,-19.97,5.25),(X,-19.97,5.25),glass=True)
+    for x in (6.8,10.08):
+        m.beam('slate',(x,-32.77,-.15),(x,-20.01,4.94),.2,.29)
+        m.rail((x,-32.77,.07),(x,-20.02,5.33),1.07,1.51,glass=True)
+    m.stair('oak',8.44,-32.77,.0,12.76,3.28,5.25,32,pi/2,'pearl',.33)
+    for k in range(14):
+        m.box("teak",4.69+k*.65,-14.38,4.853,.137,7.14,.22)
+    for x in (9.9,18.8,22.9):
+        m.box("light",x,-8.35,8.37,.087,9.7,.107)
+
+
 def curved_stair(s):
     """A single cantilevered two-flight walk, with real treads and fascia."""
     m=s.east('atrium_stair','南雍楼 | 中庭弧形悬挑梯与栏杆')
@@ -354,5 +469,6 @@ def furniture(s):
 def build(s):
     roof(s)
     void_and_hall(s)
+    concept(s)
     curved_stair(s)
     furniture(s)

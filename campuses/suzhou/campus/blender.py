@@ -44,12 +44,12 @@ def shade(params):
         link(body.outputs[0],mix.inputs[1]);link(glass.outputs[0],mix.inputs[2])
         link(mix.outputs[0],ns.get("Material Output").inputs[0])
     if kind=="leaf":
-        body.inputs['Sheen Weight'].default_value=.08
-        body.inputs['Subsurface Weight'].default_value=.055
+        body.inputs['Subsurface Weight'].default_value=.019
+        body.inputs['Sheen Weight'].default_value=.125
     if kind in ('brick','paving','tile','lawn','stone','roof','asphalt','water','timber','turf','soil','leaf'):
         tc=node("TexCoord",-1280,20)
         noise=node("TexNoise",-955,-126)
-        size={'lawn':1.2,'leaf':4.,'water':2.2,'stone':9.1,'timber':10,'paving':6,'brick':17.}
+        size={'lawn':.93,'leaf':6.4,'water':2.2,'stone':9.1,'timber':10,'paving':6,'brick':17.}
         noise.inputs['Scale'].default_value=size.get(kind,6.)
         noise.inputs['Detail'].default_value=4
         noise.inputs['Roughness'].default_value=.67
@@ -61,23 +61,35 @@ def shade(params):
             brick.inputs['Scale'].default_value=1.
             brick.inputs['Brick Width'].default_value=width
             brick.inputs['Row Height'].default_value=height
-            brick.inputs['Mortar Size'].default_value=.0055 if kind!='paving' else .004
+            brick.inputs['Mortar Size'].default_value=.0079 if kind!='paving' else .0058
             brick.inputs['Mortar Smooth'].default_value=.49
             brick.inputs['Color1'].default_value=tint(.71)
             brick.inputs['Color2'].default_value=tint(1.36)
-            brick.inputs['Mortar'].default_value=tint(.50)
+            brick.inputs['Mortar'].default_value=tint(.38)
             brick.offset=.5 if kind=='brick' else 0.
             link(tc.outputs['UV'],brick.inputs[0])
             link(brick.outputs['Color'],body.inputs['Base Color'])
             val=brick.outputs['Fac']
         elif kind!='water':
             mix=node('MixRGB',-602,65)
-            a,b=(.57,1.42) if kind in ('lawn','leaf','turf') else (.77,1.19)
+            a,b=(.19,1.62) if kind in ('lawn','leaf','turf') else (.68,1.24)
             mix.inputs[1].default_value=tint(a)
             mix.inputs[2].default_value=tint(b)
             link(val,mix.inputs[0]);link(mix.outputs[0],body.inputs['Base Color'])
+        if kind in ('lawn','leaf','turf','soil'):
+            fine=node("TexNoise",-983,-454)
+            fine.inputs['Scale'].default_value=36 if kind!='leaf' else 27
+            fine.inputs['Roughness'].default_value=.66
+            fine.inputs['Detail'].default_value=3.
+            link(tc.outputs['Object'],fine.inputs[0])
+            mix2=node('MixRGB',-376,67)
+            mix2.blend_type='MULTIPLY'
+            mix2.inputs[0].default_value=.35 if kind=='leaf' else .24
+            link(mix.outputs[0],mix2.inputs[1]);link(fine.outputs['Fac'],mix2.inputs[2])
+            link(mix2.outputs[0],body.inputs['Base Color'])
+            val=fine.outputs['Fac']
         bump=node("Bump",-435,-208)
-        bump.inputs['Distance'].default_value=.021 if kind=="lawn" else .008
+        bump.inputs['Distance'].default_value=.023 if kind in ("lawn","leaf") else .008
         bump.inputs['Strength'].default_value=.34 if kind!='water' else .26
         bump.invert=kind in ("brick","tile","paving")
         link(val,bump.inputs['Height']);link(bump.outputs['Normal'],body.inputs['Normal'])

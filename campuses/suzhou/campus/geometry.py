@@ -122,7 +122,9 @@ MATS = {
     'water': ('507e79',.18,'water'), 'pond': ('375e60',.14,'water'),
     'lake': ('5b8888',.22,'water'), 'asphalt': ('595e62',.91,'asphalt'),
     'line': ('f2efe2',.69,'plain'), 'ochre': ('dca34d',.73,'plain'),
-    'fern': ('678449',.87,'lawn'), 'lawn': ('8daa54',.84,'lawn'),
+    'fern': ('637d42',.87,'lawn'), 'lawn': ('799542',.84,'lawn'),
+    'spring': ('61843d',.83,'leaf'), 'pale': ('a5ad68',.87,'leaf'),
+    'grass_dark': ('4e7239',.91,'leaf'), 'gravel': ('9c9586',.97,'soil'),
     'lime': ('a6b75b',.87,'lawn'), 'moss': ('788d4a',.86,'lawn'),
     'woods': ('465f39',.94,'lawn'), 'hill': ('5a7443',.92,'lawn'),
     'earth': ('846e53',.87,'soil'), 'bark': ('6f5643',.83,'timber'),
@@ -148,6 +150,7 @@ def category(group,key):
     if group.startswith('12_'):
         if key=='city_routes':return 'road'
         if key in ('fields','south_hills','yards'):return 'terrain'
+    if key=='ridge_grass':return 'veg'
     if group.startswith('07_'):
         return 'veg' if key.startswith(('leaf','shrub','reed')) else 'prop'
     if group.startswith('08_') or key in ('sample_base','court_paths','gate_garden','ridge_garden'):
