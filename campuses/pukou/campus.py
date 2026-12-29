@@ -31,11 +31,11 @@ def cameras(c):
     cam("Orbit","星与会堂 · 鸟瞰",(-4.5,STAR-41,8.87),(0,STAR+8,4),31)
     cam("Star","南京大学星 · 3901",(-10.9,STAR-21,PARK+1.66),(0,STAR,3.81),29)
     cam("Hall","科学会堂 · 双阶",(3.4,-42,5.34),(6,-.65,5.1),26)
-    cam("HallEye","科学会堂 · 仰望",(1.69,-25.3,LOW+1.68),(2,.5,4.35),19)
+    cam("HallEye","科学会堂 · 仰望",(4.75,-29.6,LOW+1.72),(6.91,.5,5.49),18)
     cam("HallOrtho","科学会堂 · 南立面",(8.1,-52,6.97),(8.1,0,6.97),ortho=60.)
     cam("Inside","会堂门厅 · 方案推定",(.9,2.83,1.54),(-1.16,14.2,3.3),21)
     cam("Seats","观众席 · 方案推定",(5,21,1.95),(7.5,64,4.6),22)
-    cam("Library","思源图书馆 · 柱廊",(-164,-41,-1.22),(-188,12,9.1),20)
+    cam("Library","思源图书馆 · 柱廊",(-137,-44,-1.06),(-178,9,10.11),22)
     cam("Homes","金陵大道 · 学生公寓",(-650,-333,17),(-649,-126,10),35)
     cam("Sport","运动区 · 北望",(-269,76,63),(-331,220,3),29)
     cam("Dorm","公寓连廊 · 金陵大道",(-646,-61,13.1),(-700,-61,7.1),21)
@@ -43,7 +43,13 @@ def cameras(c):
     cam("Gym","左涤江体育馆 · 南侧",(-382,167,1.5),(-395,230,7.3),28)
     cam("SportsEye","环形跑道 · 看台",(-311,148,1.08),(-281,241,5.4),26)
     cam("Arts","艺术区 · 内院",(-267,-346,-.24),(-302,-369,1.62),25)
-    cam("Grove","竹山 · 林下",(-531,-59,10.2),(-542,-3,10),28)
+    cam("Music","音乐台 · 三拱",(-143,72,4.9),(-129,103,.85),26)
+    cam("Willow","明湖 · 荷塘",(-86,-376,-3.49),(-123,-331,-1.16),28)
+    cam("Temple","百年纪念亭",(-363,-252,3.73),(-376,-233,5.31),31)
+    cam("West","西侧生活区",(-813,-503,153),(-586,-89,7),32)
+    cam("Rear","会堂北面与东北门",(42,147,29),(-2,39,5),40)
+    cam("LibraryEast","思源图书馆 · 东侧",(-99,-17,10),(-184,28,10.24),31)
+    cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
 
 
 def main(out,layout,step):
@@ -59,6 +65,13 @@ def main(out,layout,step):
         from sport import stadium
         neighborhoods(c,terrain)
         stadium(c,terrain)
+    if layout=="campus":
+        from features import gardens
+        from landscape import plants
+        from life import populate
+        gardens(c,terrain)
+        plants(c,terrain)
+        populate(c,terrain)
     cameras(c)
     metadata={"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
@@ -71,7 +84,7 @@ def main(out,layout,step):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("output",type=Path)
-    ap.add_argument("--layout",choices=["axis","blocks"],default="blocks")
+    ap.add_argument("--layout",choices=["axis","blocks","campus"],default="campus")
     ap.add_argument("--step",type=int,choices=[4,8],default=4)
     a=ap.parse_args()
     main(a.output,a.layout,a.step)

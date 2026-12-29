@@ -179,7 +179,8 @@ class Campus:
     def group(self,key,title,kind="bld",ref="",xy=(0,0),confidence="estimate"):
         if key in self.groups:
             raise ValueError(f"Duplicate group {key}")
-        self.groups[key]={"key":key,"id":f"pukou_{kind}_{key}_01","title":title,"kind":kind,
+        category="prop" if kind in ("context","life") else kind
+        self.groups[key]={"key":key,"id":f"pukou_{category}_{key.lower()}_01","title":title,"kind":kind,
                           "ref":ref,"xy":xy,"confidence":confidence,"parts":[]}
         return key
 

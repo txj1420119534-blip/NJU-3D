@@ -5,8 +5,8 @@ from math import cos, sin, pi, tau, radians
 from blocks import wing, pitch_roof
 from details import canopy, sign, handrail, stairs, glass_wall, gridded
 
-# The three northwestern buildings only have guide-map support. Their
-# individual numbering is less certain than the centre and west rows.
+# The four northwestern buildings are located and numbered from the
+# 2024 map alone. 29 and 27 lie west of 28 and 26, respectively.
 RESIDENCE = (
     # no., x, y, width, depth, floors, source way, absolute plinth
     (1,-237,-58,38,11,5,89782125,2.54), (2,-282,-78,48,13,5,89782180,2.54),
@@ -22,15 +22,15 @@ RESIDENCE = (
     (20,-587,-40,53,16,6,89782179,2.74), (21,-587,3,55,16,6,89782155,2.74),
     (22,-710,-83,56,17,6,89782175,2.74), (23,-706,-39,52,17,6,89782169,2.74),
     (24,-708,6,60,17,6,89782159,2.74), (25,-704,50,64,16,6,89782171,2.74),
-    (26,-738,166,48,11,5,0,2.92), (27,-676,166,48,11,5,0,2.92),
-    (28,-738,202,48,11,5,0,2.92), (29,-676,202,48,11,5,0,2.92),
+    (27,-738,166,48,11,5,0,2.92), (26,-676,166,48,11,5,0,2.92),
+    (29,-738,202,48,11,5,0,2.92), (28,-676,202,48,11,5,0,2.92),
 )
 
 
 def dorms(c,s):
     keys={}
     for i,x,y,w,d,n,mapped,z in RESIDENCE:
-        origin="w"+str(mapped) if mapped else "2024 guide · number provisional"
+        origin="w"+str(mapped) if mapped else "2024 guide · approximate location"
         if 16<=i<=25:origin+=" · VR 2-06 / 3-04"
         key=c.group(f"home{i:02}","学生公寓 · "+str(i)+" 幢",ref=origin,xy=(x,y),
                     confidence="estimate" if mapped else "provisional")
@@ -154,7 +154,7 @@ def food(c,s):
     c.obstacle(key,-595,-147,42,39,z,16.3)
     s.free(-588,-147,70,67)
     # Older dining and commercial blocks use approximate footprints. No current tenant inferred.
-    key=c.group("diningOld","原七食堂地段 · 现状待复核",ref="w89782127 · 2024 guide",xy=(-446,-139),confidence="historical")
+    key=c.group("diningOld","原七食堂地段 · 生活服务",ref="w89782127 · VR 2-18 · 2024 guide",xy=(-446,-139),confidence="historical")
     wing(c,key,-448,-124,4.28,39,24,2,"office",h=4.6,mat="sand")
     p=c.part(key,"drum")
     p.cyl(-444,-151,3.13,17.85,10.59,"wall",36)

@@ -1,0 +1,310 @@
+"""Deterministic plant nurseries. Coordinates never sampled on lanes or in buildings."""
+from collections import defaultdict
+from math import cos,sin,tau,pi,hypot,floor
+from random import Random
+from shapely import STRtree, prepare
+from shapely.geometry import Point,LineString,box
+from shapely.affinity import rotate
+
+from axis import LOW,PARK
+
+
+def broadleaf(p,r,shade,tall,close):
+    h=r.uniform(3.04,4.13)
+    radial=r.uniform(2.21,2.84)
+    if tall:radial*=.61;h+=.95
+    p.frustum(0,0,-.32,.27,.212,1.56,"whitewash" if close else "bark",8)
+    p.frustum(0,0,1.24,.214,.141,h-1.14,"bark",8)
+    p.tube((0,0,h-.09),(.12,.09,h+2.6),.157,"bark",7,end=.046)
+    branches=10 if close else 7
+    for i in range(branches):
+        a=i*2.399+r.uniform(-.42,.42)
+        u,v=cos(a),sin(a);t=i/(branches-1)
+        x=radial*u*(1-t*.68)*r.uniform(.79,1.18)
+        y=radial*v*(1-t*.68)*r.uniform(.86,1.12)
+        z=h+1.23+t*(4 if tall else 3.09)+r.uniform(-.3,.41)
+        attach=h-.83+2.18*t
+        p.tube((0,0,attach),(.74*x,.74*y,z-.55),.119,"bark",6,end=.059)
+        p.tube((.72*x,.72*y,z-.59),(1.02*x,y,z+.03),.062,"bark",5,end=.028)
+        width=1.25+(.42 if not tall else 0)+r.uniform(-.25,.18)
+        color=f"leaf{shade}_{r.randint(1,2) if t<.58 else r.randint(2,3)}"
+        p.oval(x,y,z,width*1.08,width,1.87 if tall else 1.46,color,7 if close else 6,4 if close else 3,r,.61)
+        if close:
+            for j in range(5):
+                b=j*2.399+r.uniform(-.71,.71)
+                dz=r.uniform(-.72,.88)
+                xx=x+width*cos(b)*.84;yy=y+width*sin(b)*.84
+                zz=z+dz
+                side=int(min(4,max(0,r.uniform(.32,2.6)+t+dz)))
+                color=f"leaf{shade}_{side}"
+                p.oval(xx,yy,zz,r.uniform(.52,.94),r.uniform(.52,.87),r.uniform(.47,1.12),color,5,3,r,.79)
+                # Uneven tufts beyond the crown silhouette.
+                for k in range(29):
+                    a0=b+k*1.618;w=r.uniform(.07,.236)
+                    cx=xx+r.uniform(.69,1.04)*cos(a0);cy=yy+r.uniform(.69,1.09)*sin(a0);cz=zz+r.uniform(-.66,.92)
+                    p.panel([(cx-w,cy,cz),(cx+.02,cy-w,cz+.12),(cx+w,cy,cz+.22),(cx-.09,cy+w,cz+.07)],f"leaf{shade}_{max(0,min(4,side+r.choice((-1,0,1))))}")
+    if close:
+        for j in range(5):
+            a=j*tau/5
+            p.tube((0,0,.48),(.54*sin(a),.54*cos(a),-.1),.121,"bark",5,end=.06)
+
+
+def willow(p,r):
+    p.tube((0,0,-.31),(.29,.51,3.81),.28,"bark",9,end=.17)
+    for j in range(9):
+        a=tau*j/9;u,v=sin(a),cos(a);z=r.uniform(4.51,6.86)
+        p.tube((.21,.39,2.83),(2.64*u,2.64*v,z),.145,"bark",6,end=.041)
+        p.oval(1.85*u,1.85*v,z,1.92,1.68,1.19,"leaf1_3",7,4,r,.57)
+        for k in range(5):
+            b=a+(k-2)*.14;w=r.uniform(2.51,3.65)
+            x=w*sin(b);y=w*cos(b)
+            h=r.uniform(2.53,4.16)
+            p.oval(x,y,z-h*.33,.31,.35,h*.71,r.choice(["leaf1_2","leaf1_3","leaf4_2"]),5,4,r,.63)
+            p.tube((2.54*u,2.54*v,z),(x,y,z-h),.051,"leaf4_2",4,end=.023)
+
+
+def hedge(p,r,shade):
+    for i in range(8):
+        a=i*2.4;w=r.uniform(.43,.79)
+        col=shade if i%2==0 else ("leaf0_2" if shade=="hedge" else "leaf4_2")
+        p.oval(w*cos(a),w*sin(a),r.uniform(.36,.66),.76,.76,.53,col,7,3,r,.32)
+    p.oval(0,0,.85,.92,.93,.54,shade,8,4,r,.31)
+
+
+def yucca(p,r):
+    p.tube((0,0,-.32),(.03,0,2.38),.27,"tile",8,end=.18)
+    for j in range(14):p.cyl(0,0,j*.16,.247-j*.004,.062,"timber",7)
+    for i in range(22):
+        a=i*2.39;k=(i%7)*.19
+        with p.at(yaw=a):
+            point=(0,0,2.23)
+            for j in range(1,9):
+                t=j/8
+                tip=(t*(1.95-k*.64),.05*t,2.23+(2.65+k)*t-t*t*(3.25-1.52*k))
+                p.tube(point,tip,.034,"hedge2",5)
+                for v in (-1,1):
+                    p.panel([point,(point[0]+.26,.42*v,point[2]-.29),tip],"leaf1_3" if i%2 else "leaf0_2")
+                point=tip
+
+
+def bamboo(p,r):
+    for j in range(6):
+        x=r.uniform(-1.15,1.15);y=r.uniform(-1.19,1.19);h=r.uniform(5.87,10.69)
+        b=(x+r.uniform(-.89,.87),y+r.uniform(-.86,.93),h)
+        p.tube((x,y,-.52),b,.061,"bamboo",6,end=.027)
+        for i in range(9):
+            t=.57+i*.049
+            a=(x*(1-t)+b[0]*t,y*(1-t)+b[1]*t,t*h)
+            u,v=cos(i*2.4),sin(i*2.4)
+            l=(a[0]+1.01*u,a[1]+1.01*v,a[2]+.48)
+            p.tube(a,l,.035,"bamboo",4,end=.017)
+            p.oval(*l,.93,.67,.41,r.choice(["leaf1_2","leaf0_2","leaf4_3"]),5,3,r,.75)
+
+
+def lotus(p,r):
+    for j in range(12):
+        x=r.uniform(-1.29,1.29);y=r.uniform(-1.29,1.29);z=r.uniform(.16,.62)
+        p.cyl(x,y,-.21,.012,z+.2,"lily",4)
+        p.oval(x,y,z,.187,.195,.052,r.choice(["lily","leaf1_3","leaf1_2"]),7,3,r,.36)
+        if j%5==0:
+            p.cyl(x,y,z,.011,.17,"bamboo",4)
+            p.frustum(x,y,z+.13,.052,.097,.139,"rose" if j else "white",6)
+            p.cyl(x,y,z+.267,.036,.033,"lemon",6)
+
+
+class Nursery:
+    def __init__(self,c,s):
+        self.c=c;self.s=s
+        self.r=Random(577304)
+        self.cells=defaultdict(list)
+        self.counts=defaultdict(int)
+        self.grove=c.group("grove","校园乔木","veg","VR 1-07 / 1-08 / 3-11",(-270,-20),"estimated planting")
+        self.garden=c.group("garden","绿篱与水生植物","veg","明湖全景 · 会堂实景",(-90,-68),"estimated planting")
+        self.bamboo=c.group("bamboo","竹山林道","veg","VR 2-11 / 2-12",(-535,0),"estimated planting")
+        self.back=c.group("copse","远景林带","context","visual background only",(-304,0),"context")
+        self.tree_names=[]
+        # Some walkable courtyards are deliberately tree free. Grounds of the
+        # hall and library have walls in separate groups, so block their interior too.
+        for a in [(8,39,61,102),(-186,20,106,75),(-84,-273,30,46),(-130,-272,8,42),
+                  (-128,-272,61,6),(-69,-92,61,53),(34,-255,42,42),(63,-251,64,23),
+                  (4,-281,57,63),(-181,-34,79,23),(-418,165,29,32),(-316,-167,38,27),
+                  (-642,-146,32,54),(-655,-65,27,21),(-393,190,46,53),(-298,305,120,14),
+                  (-275,-352,87,46),(-118,93,59,51),(-654,-398,56,32)]:
+            s.free(*a)
+        for k,x,y,w,d,z,h,a in c.barriers:
+            if k in ("south","star"):continue
+            s.free(x,y,w,d,a,margin=2.95)
+        self.exclusion=STRtree(s.reserve)
+        self.site=s.boundary.buffer(-1.6)
+        prepare(self.site)
+
+    def asset(self,group,part,fn,*args):
+        # Lazily build only prototypes that are actually placed in this run.
+        p=self.c.part(group,part)
+        if not p.vertices:fn(p,Random("PK/"+part),*args)
+        return p
+
+    def use(self,p,x,y,z,scale=1,yaw=None):
+        self.c.instance(p,round(x,3),round(y,3),round(float(z),4),
+                        round(yaw if yaw is not None else self.r.random()*tau,5),round(scale,4))
+        self.counts[p.group]+=1
+
+    def permitted(self,x,y,radius):
+        pt=Point(x,y)
+        if not self.site.contains(pt):return False
+        if len(self.exclusion.query(pt,predicate="intersects")):return False
+        i=floor(x/6);j=floor(y/6)
+        for a in (-2,-1,0,1,2):
+            for b in (-2,-1,0,1,2):
+                for u,v,r in self.cells.get((i+a,j+b),[]):
+                    if hypot(u-x,v-y)<(radius+r)*.5:return False
+        return True
+
+    def tree(self,x,y,scale=1,palette=None,close=False,tall=False,anchor=False,radius=5.5,off=False):
+        if not anchor and not self.permitted(x,y,radius):return
+        r=self.r
+        palette=palette if palette is not None else r.choices((0,1,2,3,4,5,6),(32,28,21,4,12,2,1))[0]
+        token=f"{'platanus' if close else 'tree'}_{palette}_{int(tall)}_{r.randrange(2 if palette<3 else 1)}"
+        p=self.asset(self.back if off else self.grove,token,broadleaf,palette,tall,close)
+        self.use(p,x,y,self.s.z(x,y)-.06,scale)
+        if not off:self.cells[(floor(x/6),floor(y/6))].append((x,y,radius))
+        return p
+
+    def shrub(self,x,y,scale=.86,z=None):
+        shade=self.r.choice(["hedge","hedge","hedge2"])
+        p=self.asset(self.garden,shade+str(self.r.randrange(2)),hedge,shade)
+        self.use(p,x,y,self.s.z(x,y) if z is None else z,scale)
+
+    def avenue(self):
+        # Reference shows an uninterrupted sight line, with two rows of trees
+        # behind the narrower star plinth and palms immediately by the hall.
+        for i in (-1,1):
+            for j,y in enumerate((-57.8,-45.1)):
+                self.tree(i*(6.31+.35*j),y,.91+.13*j,j,True,anchor=True)
+            for y in (-60.5,-53,-50,-39):self.shrub(i*self.r.uniform(5.1,7.5),y,self.r.uniform(.59,1.02))
+            for y in (-89,-86.85,-84.7,-82.52,-80.4):self.shrub(i*7.7,y,.71)
+            for y in (-82.8,-75.8,-68.8,-61.8,-54.8,-47.8,-40.8):
+                if abs(y+53)<4.21 and i<0:continue
+                self.tree(i*22.52,y,self.r.uniform(.93,1.23),2 if i<0 else 0,True,i<0,True)
+            for y in (-25,-16,-9):
+                self.tree(i*(36 if i>0 else 25),y,self.r.uniform(.98,1.35),1,True,False,True)
+            for j in range(21):
+                x=i*(16.5+self.r.uniform(0,5.5));y=-19.5+self.r.uniform(0,8.1)
+                if i==1 and y>-14.43:continue
+                self.shrub(x,y,self.r.uniform(.68,1.24))
+            for j in range(5):
+                self.shrub(i*13.37,-14.36+j*1.24,.67,-1.39)
+            for j in range(5):
+                self.shrub(i*13.1,-7.13+.52*j,.52,.14)
+            for y in (-363,-355,-346,-337,-328,-318,-309):
+                self.tree(i*28.45,y,self.r.uniform(1.12,1.47),2,True,False,True)
+            for i0 in range(8):
+                self.tree(i*19.17,-371.1+i0*9.42,self.r.uniform(.79,1.08),0,True,False,True)
+            for i0 in range(38):self.shrub(i*17.36,-371+i0*2,.563)
+        p=self.asset(self.garden,"palm",yucca)
+        for x,y,z,k in [(13.16,-4.78,.21,1.02),(16.76,-4.47,.04,1.27),(-13.41,-4.88,.19,.79)]:
+            self.use(p,x,y,z,k)
+        for i in (-1,1):
+            for j in range(11):
+                y=-221+j*6.7
+                self.tree(i*(19.5 if i>0 else 14.62),y,self.r.uniform(.81,1.18),1,True)
+        for y in (-97,-104,-111,-118,-126,-135,-144):
+            for x in (29,-22):
+                self.tree(x,y,self.r.uniform(.79,1.15),0,True)
+        for x,y in [(-125,-281),(-138,-262),(-129,-214),(-109,-222),(82,-286),(89,-231),
+                    (51,-281),(-86,-326),(-159,-331)]:
+            self.tree(x,y,.81,1,True,anchor=True)
+        for j in range(8):self.shrub(-398+j*1.93,-28,.7)
+        for i in (-1,1):
+            for j in range(6):
+                self.shrub(-394+i*(4.31+j*1.6),188,.87)
+        for j in range(10):self.shrub(-384,188+j*1.67,.63)
+        for x,y in [(-398,192),(-402,189),(-385,194),(-392,188)]:
+            self.shrub(x,y,.89)
+        for j in range(12):
+            self.shrub(-41-.7*j,-113.4,.81)
+            self.shrub(22,-109+j*1.7,.79)
+        for x in range(-202,-143,3):
+            if x not in range(-197,-161):self.shrub(x,-12.1,.69)
+
+    def groves(self):
+        # Along roads the centre line is buffered once; if a tree would block an
+        # entrance the rejected location is left clear rather than moved indoors.
+        r=self.r
+        for lane in self.c.lanes:
+            line=LineString(lane["points"])
+            if lane["width"]<4 or lane["name"] in ("中央大道","会堂前横道","明湖小径","中央大道侧道"):continue
+            for side in (-1,1):
+                for j in range(1,round(line.length/10.25)):
+                    pt=line.interpolate(j*10.25)
+                    q=line.interpolate(j*10.25-.8)
+                    dx=pt.x-q.x;dy=pt.y-q.y
+                    u=side*(lane["width"]/2+r.uniform(2.26,3.76))/max(.1,hypot(dx,dy))
+                    x,y=pt.x-dy*u,pt.y+dx*u
+                    if -41<x<41 and -400<y<0:continue
+                    close=(abs(x+654)<21 and -325<y<86) or (abs(x)<80 and -392<y<-134)
+                    self.tree(x,y,r.uniform(.81,1.25),r.choice([0,0,1,2]),close=close)
+        # Wooded spines, broadleaf ground cover and occasional early-autumn foliage.
+        for spec in [(455,-307,-187,-317,-173),(386,-270,-179,-164,-60),(519,-561,-497,-307,211),
+                     (585,46,152,-159,61),(433,-113,-43,-33,127),(400,-391,-231,57,305),
+                     (344,-774,-509,99,201),(457,-764,177,-428,-393),(267,-173,122,-381,-327)]:
+            count,x0,x1,y0,y1=spec
+            for _ in range(count):
+                x=r.uniform(x0,x1);y=r.uniform(y0,y1)
+                if -549<x<-519 and -88<y<63:continue
+                self.tree(x,y,r.uniform(.74,1.54),close=abs(x)<58 and y<0,
+                          tall=r.random()<.23,radius=r.uniform(4.59,6.34))
+        for _ in range(5503):
+            if self.counts["grove"]>=2430:break
+            x=r.uniform(-782,184);y=r.uniform(-428,382)
+            if -33<x<29 and -418<y<70:continue
+            if -546<x<-522 and -99<y<61:continue
+            self.tree(x,y,r.uniform(.54,1.23),tall=r.random()<.18,radius=7.7)
+        for j in range(181):
+            x=r.uniform(-775,145);y=r.uniform(-417,226)
+            if not self.permitted(x,y,1.4):continue
+            self.shrub(x,y,r.uniform(.52,1.27))
+        # Retain a foreground trail opening between bamboo clusters.
+        for lane in self.c.lanes:
+            if lane["name"]!="竹山径":continue
+            line=LineString(lane["points"])
+            for j in range(1,round(line.length/4)):
+                a=line.interpolate(j*4);b=line.interpolate(j*4-.58)
+                if a.y<-81 or a.y>63:continue
+                for side in (-1,1):
+                    x=a.x+(a.y-b.y)*side*6.27;y=a.y-(a.x-b.x)*side*6.27
+                    if len(self.exclusion.query(Point(x,y),predicate="intersects")):continue
+                    p=self.asset(self.bamboo,"clump"+str(r.randrange(3)),bamboo)
+                    self.use(p,x,y,self.s.z(x,y),r.uniform(.8,1.21))
+        # Peripheral tree cover just inside the removable city background.
+        for x,y,w,d in [(-849,-13,72,570),(-667,247,228,31),(-121,180,227,46),
+                        (82,138,127,31),(233,-213,27,467),(31,-485,466,17)]:
+            for j in range(round(max(w,d)*.165)):
+                u=x+r.uniform(-w/2,w/2);v=y+r.uniform(-d/2,d/2)
+                self.tree(u,v,r.uniform(.78,1.51),r.choice((0,1,2)),anchor=True,off=True)
+
+    def banks(self):
+        r=self.r
+        for key,(g,z) in self.s.lakes.items():
+            if key=="stage":continue
+            edge=g.buffer(2.96)
+            if not hasattr(edge,"exterior"):continue
+            for j in range(round(edge.length/15)):
+                q=edge.exterior.interpolate(j*15)
+                if -113<q.x<-71 and -393<q.y<-362:continue
+                if len(self.exclusion.query(q,predicate="intersects")):continue
+                p=self.asset(self.garden,"willow"+str(j%3),willow)
+                self.use(p,q.x,q.y,self.s.z(q.x,q.y),r.uniform(.73,1.17))
+            x0,y0,x1,y1=g.bounds
+            if key not in ("w89782241","w593198433"):continue
+            for j in range(178):
+                x=r.uniform(x0,x1);y=r.uniform(y0,y1)
+                if not g.contains(Point(x,y)):continue
+                p=self.asset(self.garden,"lotus"+str(j%4),lotus)
+                self.use(p,x,y,z,r.uniform(.91,1.42))
+
+
+def plants(c,s):
+    n=Nursery(c,s)
+    n.avenue();n.groves();n.banks()
+    print("Plant groups:",dict(n.counts),flush=True)

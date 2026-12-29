@@ -67,10 +67,10 @@ def material(m):
             a1.color=(*(float(i)*(1-variation) for i in color[:3]),1)
             a2.color=(*(float(i)*(1+variation) for i in color[:3]),1)
             link(noise.outputs["Fac"],ramp.inputs["Fac"]);link(ramp.outputs["Color"],shader.inputs["Base Color"])
-        if style!="leaf":
+        if style!="leaf" or m["name"].startswith("leaf"):
             bump=n.new("ShaderNodeBump");bump.location=(-430,-124)
-            bump.inputs["Distance"].default_value={"wall":.003,"grass":.035,"water":.064}.get(style,.009)
-            bump.inputs["Strength"].default_value=.27
+            bump.inputs["Distance"].default_value={"wall":.003,"grass":.035,"water":.064,"leaf":.11}.get(style,.009)
+            bump.inputs["Strength"].default_value=.58 if style=="leaf" else .27
             link(noise.outputs["Fac"],bump.inputs["Height"])
             link(bump.outputs["Normal"],shader.inputs["Normal"])
     return a
@@ -83,7 +83,7 @@ def lights(scene):
     sky=tree.nodes.new("ShaderNodeTexSky");sky.location=(-550,110)
     sky.sky_type="NISHITA";sky.sun_disc=False
     sky.sun_elevation=radians(32);sky.sun_rotation=radians(150)
-    sky.air_density=1.22;sky.dust_density=1.92;sky.ozone_density=1.32
+    sky.air_density=1.36;sky.dust_density=1.32;sky.ozone_density=1.32
     bg=tree.nodes.get("Background")
     bg.inputs["Strength"].default_value=.267
     tree.links.new(sky.outputs["Color"],bg.inputs[0])
@@ -95,9 +95,9 @@ def lights(scene):
     scene.collection.objects.link(obj)
     # The indoor fit-out is conjectural. Area lights sit below the ceiling blades.
     for i,(x,y,z,w,d,power) in enumerate([
-        (0,6.2,11.35,11.4,10,10640),(-11.7,11,3.82,6,4,1760),(20.2,10,3.82,12,7,3150),
-        (7.5,22.3,11.33,23,8,8630),(7.5,37.5,11.33,26,10,9660),
-        (7.5,53.3,11.33,24,10,9550),(8,65.3,11.39,24,10,16900)]):
+        (0,6.2,11.35,11.4,10,6300),(-11.7,11,3.82,6,4,1760),(20.2,10,3.82,12,7,3150),
+        (7.5,22.3,11.33,23,8,4920),(7.5,37.5,11.33,26,10,5710),
+        (7.5,53.3,11.33,24,10,5780),(8,65.3,11.39,24,10,10150)]):
         area=bpy.data.lights.new(f"Auditorium {i}","AREA")
         area.shape="RECTANGLE";area.energy=power;area.size=w;area.size_y=d
         area.color=(1,.83,.64)
@@ -126,7 +126,7 @@ def meshdata(name,v,f,ids,materials):
     layer=m.uv_layers.new(name="UV0",do_init=False)
     layer.data.foreach_set("uv",uv.ravel())
     # Bulk polygon allocations default to smooth shading, even on disconnected boxes.
-    if not name.startswith(("pukou_grove_","pukou_garden_","pukou_bamboo_")):
+    if not name.startswith(("pukou_veg_", "pukou_prop_copse_")):
         m.polygons.foreach_set("use_smooth",np.zeros(len(f),dtype=np.bool_))
     m.update(calc_edges=True)
     m["source_vertices"]=len(v);m["source_triangles"]=len(f)
@@ -206,10 +206,11 @@ def assemble(root,output,threads):
             v=bundle[k+"v"].copy()
             instances=part["instances"]
             if not instances:v[:,:2]-=(x,y)
-            mesh=meshdata("pukou_"+part["name"],v,bundle[k+"f"],bundle[k+"m"],materials)
+            token=desc["assets"][group]["id"]+"_"+part["name"][len(group)+1:].lower()
+            mesh=meshdata(token,v,bundle[k+"f"],bundle[k+"m"],materials)
             for i,row in enumerate(instances or [(x,y,0,0,1)]):
                 u,t,z,angle,scale=row
-                obj=bpy.data.objects.new("pukou_"+part["name"]+("_%04d"%i if instances else ""),mesh)
+                obj=bpy.data.objects.new(token+("_%04d"%i if instances else ""),mesh)
                 collections[group].objects.link(obj)
                 obj.parent=parents[group]
                 obj.location=(u-x,t-y,z);obj.rotation_euler.z=angle;obj.scale=(scale,)*3

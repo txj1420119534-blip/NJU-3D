@@ -131,6 +131,63 @@ def hall(c):
     p.box(7.5,56,-2.2,39,8,.2,"wood")
     for i in range(13):
         p.box(7.5,19+i*3.1,11.8,39,.31,.08,"beam")
+    finish=c.part(key,"finish",1)
+    for x in (-16.5,-12.08,-8.04,-4.71,-.32,4.13,9.41,14.23,19.92,25.18,29.95,32.46):
+        finish.box(x,15.58,5.89,.078,.27,11.71,"mahogany")
+    for j in range(31):
+        x=-15.64+1.55*j
+        finish.box(x,15.51,8.69,.061,.19,5.84,"wood")
+    for x in (-4.41,-.48):finish.box(x,15.49,1.62,.21,.67,3.19,"bronze")
+    finish.box(-2.47,15.54,3.16,4.18,.79,.26,"bronze")
+    for x in (-3.4,-1.51):
+        angle=pi/2 if x> -2.4 else -pi/2
+        with finish.at(x+(1 if x>-2.4 else -1),14.21,0,angle):
+            finish.box(0,0,1.37,1.76,.096,2.76,"mahogany")
+            finish.wall(.13,-.066,1.73,.55,1.48,"glass")
+            finish.box(.13,-.121,1.06,.85,.094,.097,"brass")
+    finish.box(-2.45,15.52,3.58,1.84,.17,.52,"teal")
+    sign(finish,"会场入口",-2.45,15.38,3.54,.266,"ivory",spacing=1.42)
+    for i in range(2):
+        x=9+i*4.1
+        finish.box(x,12.84,.45,4.05,1.34,.9,"wood")
+        finish.box(x,12.77,.99,4.19,1.57,.14,"stone")
+        finish.box(x,12.01,.37,3.97,.052,.026,"beam")
+        finish.box(x,12.69,1.42,.82,.104,.52,"ink")
+        finish.cyl(x,12.71,1.07,.045,.32,"iron",6)
+    for i in range(4):finish.box(8.52+i*1.19,12.042,.61,.041,.036,.54,"brass")
+    sign(finish,"科学会堂",11.23,15.28,3.89,.87,"gold",spacing=1.52,serif=True)
+    for x in (-7,3):
+        for y in (4.1,8.2,12.3):
+            finish.cyl(x,y,8.12,.027,3.71,"brass",6)
+            finish.cyl(x,y,7.28,.26,.91,"beam",12)
+            finish.cyl(x,y,8.21,.36,.107,"brass",10)
+    for x in (-12.58,27.58):
+        for i in range(21):
+            y=18.65+i*2.41
+            finish.box(x,y,6.08,.27,2.12,10.86,"timber" if i%3 else "seat")
+            finish.box(x+(1 if x<0 else -1)*.15,y,5.9,.1,.169,5.4,"beam" if i%4==0 else "wood")
+    for j in range(19):
+        y=23.2+j*1.57; zz=-j*.12
+        for i in (-16.55,-8,0,8,16.55):
+            finish.box(7.5+i*1.13,y,zz+.01,1.13,1.46,.05,"seat")
+            finish.box(7.5+i*1.13,y+.65,zz+.046,.83,.047,.012,"brass")
+    for j in range(15):finish.box(7.5,60.14-j*.239,.661-.197*j,7.18,.24,.213,"wood")
+    for a in (-1,1):
+        finish.box(7.5+a*15,66.3,5.57,8.37,.42,9.9,"seat")
+        for j in range(13):
+            finish.cyl(7.5+a*(11.42+j*.58),65.91,.74,.35,9.65,"mahogany",8)
+    finish.box(7.5,72.7,5.98,20.4,.46,10.13,"dark")
+    finish.box(7.5,72.36,6,19.71,.31,9.66,"ivory")
+    for x in (-.93,8.86):
+        finish.box(x,63.42,1.27,.85,.57,1.08,"mahogany")
+        finish.box(x,63.36,1.82,1.08,.76,.15,"wood")
+    for x in (-14,-8,-4,4,8,14,20,26,31):
+        for y in (5,13):c.obstacle(key,x,y,.64,.64,0,11.9)
+    c.obstacle(key,11.02,12.84,8.33,1.6,0,1.05)
+    for x in (-12.91,27.95):c.obstacle(key,x,46,.68,58,-3,16)
+    for width,mid in ((6.9,-5.09),(7.23,2.99),(7.23,12.01),(6.9,20.15)):
+        c.obstacle(key,mid,37.34,width,30.21,-2.4,4)
+
 
 
 def star(c):
@@ -147,10 +204,10 @@ def star(c):
                 points=[];faces=[]
                 for k in range(25):
                     a=k*pi/48
-                    u,v=5.57*cos(a)+.01,4.41*cos(a)+.01
+                    u,v=5.57*cos(a)+.01,4.63*cos(a)+.01
                     z=.405+6.28*sin(a)
                     h=.405+5.21*sin(a)
-                    thick=1.08-.23*sin(a)
+                    thick=.94-.248*sin(a)
                     points.extend([(u,-thick,z),(u,thick,z),(v,thick,h),(v,-thick,h)])
                     if k:
                         off=(k-1)*4
@@ -160,7 +217,7 @@ def star(c):
                 faces.extend([(3,2,1,0),(96,97,98,99)])
                 p.add(points,faces,"ivory")
                 for j in (6,11,16,20):
-                    a=j*pi/48;xx=5.57*cos(a)+.013;zz=.405+6.28*sin(a);t=1.08-.23*sin(a)
+                    a=j*pi/48;xx=5.57*cos(a)+.013;zz=.405+6.28*sin(a);t=.94-.248*sin(a)
                     p.tube((xx,-t,zz),(xx,t,zz),.009,"stone",5)
         p.box(0,0,3.6,1.13,1.13,5.2,"pearl")
         for j in range(7):
@@ -168,7 +225,7 @@ def star(c):
         p.box(0,0,6.52,2.86,2.86,1.39,"ivory",pi/4)
         for j in range(7):
             r=1.4-.105*j
-            p.box(0,0,7.48+j*.58,r,r,.572,"pearl",pi/4)
+            p.box(0,0,7.48+j*.58,r,r,.534,"pearl",pi/4)
         p.frustum(0,0,11.22,.29,.25,1.5,"metal",12)
         # An elongated four-point cross with bevelled ridges on the crown.
         for yaw in (0,pi/2):
@@ -179,8 +236,8 @@ def star(c):
                 for i in range(8):
                     faces.extend([(8,i,(i+1)%8),(9,(i+1)%8,i)])
                 p.add(tips+[(0,-.145,12.28),(0,.145,12.28)],faces,"chrome")
-        sign(p,"3901",0,-.882,3.1,.81,"pale",spacing=1.04,vertical=True,thick=.12)
-        sign(p,"3901",0,.882,3.1,.81,"pale",yaw=pi,spacing=1.04,vertical=True,thick=.12)
+        sign(p,"3901",0,-.882,3.1,.85,"stone",spacing=1.04,vertical=True,thick=.12)
+        sign(p,"3901",0,.882,3.1,.85,"stone",yaw=pi,spacing=1.04,vertical=True,thick=.12)
     c.obstacle(key,0,STAR,2.2,2.2,PARK,14)
     for i in range(4):
         a=pi/4+i*pi/2

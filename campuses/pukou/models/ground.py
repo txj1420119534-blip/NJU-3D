@@ -150,6 +150,17 @@ class Site:
                 if i and j:
                     q=len(v)-1
                     f.append((q-across-2,q-1,q,q-across-1))
+        # Fold the exposed four edges into the ground to avoid floating aprons.
+        # Paint is below 0.24 m and intentionally has no raised edge.
+        if width>.245:
+            stride=across+1
+            ring=([i*stride for i in range(steps+1)]+[steps*stride+i for i in range(1,stride)]+
+                  [i*stride+across for i in range(steps-1,-1,-1)]+list(range(across-1,0,-1)))
+            base=len(v)
+            v.extend((v[i][0],v[i][1],v[i][2]-offset-.29) for i in ring)
+            for i,k in enumerate(ring):
+                j=(i+1)%len(ring)
+                f.append((k,base+i,base+j,ring[j]))
         p.add(v,f,mat)
 
     def road(self,name,coords,width=7,mat="service",curb=True,record=True,offset=.061):
@@ -169,7 +180,10 @@ class Site:
                     x,y=-v/n*r,u/n*r
                     self.strip(self.grades,(a[0]+x,a[1]+y),(b[0]+x,b[1]+y),.24,"edge",offset+.029,2.0)
         for a in coords[1:-1]:
-            self.paths.cyl(*a,self.z(*a)-.14,width*.5,.14+offset+.019,mat,16)
+            # A draped centre fan avoids tall cylindrical ends on the slopes.
+            ring=[(a[0]+.5*width*cos(i*pi/10),a[1]+.5*width*sin(i*pi/10)) for i in range(20)]
+            v=[(*a,self.z(*a)+offset+.011)]+[(x,y,self.z(x,y)+offset+.011) for x,y in ring]
+            self.paths.add(v,[(0,i+1,(i+1)%20+1) for i in range(20)],mat)
 
     def hard(self,x,y,w,d,mat="concrete",offset=.074):
         self.strip(self.paths,(x-w/2,y),(x+w/2,y),d,mat,offset,2.85)
@@ -246,5 +260,6 @@ class Site:
         for j in range(-21,22):self.paths.top(j*1.01,-25.11,LOW+.11,.023,14.62,"seam")
         self.free(0,-274,66,42)
         self.free(0,-72,29,82)
+        self.free(0,-121,22,61)
         self.free(-49,-271,58,46)
         self.free(5,-393,81,31)

@@ -146,15 +146,15 @@ def gym(c,s):
     f.box(-414,54.14,12.87,6.95,1.27,2.36,"stone")
     sign(f,"力行馆",-414,53.44,12.82,1.13,"brass",spacing=1.4,serif=True)
     s.free(-414,50,20,9)
-    key=c.group("sportAnnex","运动服务楼",ref="2024 guide",xy=(-406,158),confidence="provisional")
+    key=c.group("sportAnnex","健身房 · 运动服务楼",ref="2024 guide",xy=(-406,158),confidence="provisional")
     wing(c,key,-404,157,-.73,31,22,2,"neutral",mat="sand",h=4.24,roof="tile")
-    key=c.group("northCourt","北区综合楼",ref="2024 guide",xy=(-384,361),confidence="provisional")
+    key=c.group("northCourt","北区 · 风雨体育馆及高分子工程材料研究中心",ref="2024 guide",xy=(-384,361),confidence="provisional")
     wing(c,key,-394,356,2.3,40,19,4,"office",mat="pale",angle=.339,roof="tile")
     wing(c,key,-404,386,2.3,49,13,3,"school",mat="sand",angle=.339)
 
 
 def courts(c,s):
-    key=c.group("ball","篮、网、排球与棒球场",ref="VR 3-11 / 3-12 · guide",xy=(-454,196))
+    key=c.group("ball","篮、网、排球与垒球场",ref="VR 3-11 / 3-12 · guide",xy=(-454,196))
     p=c.part(key,"surfaces");d=c.part(key,"fences",1)
     def basketball(x,y,z,rot=0):
         with p.at(x,y,z,rot),d.at(x,y,z,rot):

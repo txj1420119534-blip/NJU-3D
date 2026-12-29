@@ -172,10 +172,19 @@ def library(c):
     wing(c,key,-186,40,z,98,35,5,"office",h=4.03,mat="clad",bay=4.63)
     wing(c,key,-153.4,10,z,28.8,25.8,4,"office",h=4.15,mat="clad")
     wing(c,key,-220.1,13.5,z,49,18,4,"office",h=4.15,angle=-.64,mat="clad")
+    p.box(-147.7,11,z-1.51,20.81,28.1,3.04,"stone")
     p.box(-183.1,10.11,z-.27,58,27,.59,"plaza")
     p.box(-186,28,z+20.32,105.7,60,1.04,"slate")
     p.box(-203,33,z+22.3,39,29,3.15,"clad")
     p.box(-203,33,z+23.98,39.75,29.63,.31,"stone")
+    wing(c,key,-137.74,19.91,-2.76,16.33,26.32,2,"office",h=4.24,mat="clad",bay=3.42)
+    p.block(-228.66,-204.2,-3.03,18.16,-2.92,z+16.86,"clad")
+    for h in range(4):
+        for j in range(5):
+            xx=-226.24+j*4.85
+            p.wall(xx,-3.092,z+1.64+h*4.04,3.17,2.72,"pane1")
+            p.box(xx+1.92,-3.12,z+1.71+h*4.04,.37,.43,3.99,"stone")
+            trim.wall(xx,-3.116,z+1.49+h*4.04,.094,2.7,"metal")
     # Deep entry, trio of circular columns and long lintel with narrow vertical slots.
     for x in (-191,-180,-169):
         p.cyl(x,-1,z,.92,16.7,"stone",28)
@@ -186,7 +195,7 @@ def library(c):
     p.block(-228.7,-137.3,-2.98,24,z+16.36,z+21.55,"cool")
     p.block(-158,-137.3,-3,22,z,z+16.48,"clad")
     gridded(p,-147.7,-3.19,z+8.25,20.83,16.5,12,13)
-    sign(trim,"思源图书馆",-146.9,-3.31,z+12.31,1.38,"gold",spacing=1.98,vertical=True,serif=True)
+    sign(trim,"思源图书馆",-146.9,-3.31,z+12.18,1.76,"gold",spacing=1.98,vertical=True,serif=True)
     for j in range(24):
         x=-215+j*2.35
         p.wall(x,-3.15,z+18.53,.38,2.95,"pane0")
