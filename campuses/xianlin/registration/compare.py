@@ -19,8 +19,14 @@ from PIL import Image
 def source(folder, name, max_edge=0):
     full=(folder/name).resolve(strict=True)
     with Image.open(full) as im:
-        if im.format not in ('JPEG','PNG','WEBP'):
-            raise ValueError('Use PNG, JPEG or WebP')
+        if im.format == 'MPO':
+            # Drone JPEGs can also carry a second picture. Only show the
+            # registered primary exposure. Never package a hidden auxiliary.
+            if not max_edge:
+                raise ValueError('Use --max-edge to display only the primary MPO picture')
+            im.seek(0)
+        elif im.format not in ('JPEG','PNG','WEBP'):
+            raise ValueError('Use PNG, JPEG or WebP, or make a display copy of an MPO')
         if im.getexif().get(274,1)!=1:
             raise ValueError('Use positively oriented input images')
         size=im.size
