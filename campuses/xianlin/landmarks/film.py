@@ -392,19 +392,16 @@ def gym_section(g, fn, row, annex=False):
         # The south and west walls have no continuous band of exhibition glass.
         # Ventilation strips conceal the upper glazing and leave exits clear.
         side = round((wall.a-row['yaw'])*2/pi)%4
-        west_study = side in (0, 3) and row.get('west_court')
+        if side in (0, 3) and row.get('west_court'):
+            # Continuous ventilated screens are set out in the surveyed frame.
+            continue
         rows = round(w/.33)
         for j in range(rows):
             x = w*(j+.5)/rows
             wall.box('gymred', x, -.117, 4.72, .237, .077, 5.633)
             if side in (0, 3):
                 bays = round(w/5.56)
-                if row.get('west_court'):
-                    # The west wall is ordered north to south. The canopy
-                    # spans local Y = -12.0 to -21.6 m in the red hall frame.
-                    screened = not (side == 3 and 12.0 < x-w/2 < 21.6)
-                else:
-                    screened = int(x*bays/w) not in (bays//4, 3*bays//4)
+                screened = int(x*bays/w) not in (bays//4, 3*bays//4)
                 if screened:
                     wall.box('gymred', x, -.13, .17, .249, .157, 4.47)
         n = max(1, round(w/4.01))
@@ -412,17 +409,11 @@ def gym_section(g, fn, row, annex=False):
             x = (j+.5)*w/n
             wall.box('profile', x, -.123, 10.41, .054, .053, 9.603)
             wall.box('enamel', x, -.035, 19.987, w/n-.024, .407, .113)
-            if j%3 == 0 and not west_study:
+            if j%3 == 0:
                 wall.box('burgundy', x, -.043, .087, .29, .338, 4.404)
                 wall.box('steel', x, -.224, .37, .18, .051, .9)
         for h in (10.369, 14.023, 19.94):
-            wall.box('enamel', w/2, -.151, h, w, .093, .041 if west_study else .081)
-        if west_study:
-            # Pale clips either side of the south-west arris, photo 10.
-            x = .14 if side == 0 else w-.14
-            for h in (10.35, 14.02, 18.97):
-                wall.box('brushed', x, -.223, h, .179, .128, .089)
-                wall.rod('steel', (x, -.249, h+.056), (x, -.249, h+.29), .033, 6)
+            wall.box('enamel', w/2, -.151, h, w, .093, .081)
     for s in (-1, 1):
         end = center.turn(0, 0, pi if s == -1 else 0)
         # Stands with individually moulded seat bases, a central aisle and exit rails.

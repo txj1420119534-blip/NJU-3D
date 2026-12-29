@@ -92,6 +92,36 @@ def node_instance(name, obj, points, target):
     return scatter
 
 
+def install_layers(source, layers, group, prefix):
+    """Read temporary mesh and point layers into their own collection."""
+    mats = Surfaces(None, fast=True)
+
+    def surface(tag):
+        key = 'xl_mat_' + tag
+        material = bpy.data.materials.get(key)
+        return material if material and not material.library else mats(tag)
+
+    total = instances = 0
+    for stem in layers:
+        meta = json.loads((source / (stem + '.json')).read_bytes())
+        with np.load(source / (stem + '.npz'), allow_pickle=False) as data:
+            ob = new_mesh('xl_' + stem, data, surface, meta)
+        if ob.data.validate() or not ob.data.uv_layers or len(ob.data.polygons) != meta['triangles']:
+            raise ValueError('Inspect the detail layer ' + stem)
+        group.objects.link(ob)
+        total += meta['triangles']
+        if meta.get('points'):
+            with np.load(source / (stem + '.points.npz'), allow_pickle=False) as data:
+                for tag, count in meta['points'].items():
+                    asset = bpy.data.objects['xl_' + tag]
+                    points = data[tag]
+                    if count != len(points) or not np.all(np.isfinite(points)):
+                        raise ValueError(tag)
+                    node_instance(prefix + tag, asset, points, group)
+                    instances += count
+    return total, instances
+
+
 def link(source, mapping, collection, shift=(0.,0.,0.)):
     """Link named collections only. Keep all pre-existing asset hierarchies editable."""
     with bpy.data.libraries.load(str(source.resolve()), link=True) as (available, external):

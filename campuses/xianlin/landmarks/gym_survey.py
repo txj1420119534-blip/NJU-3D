@@ -350,6 +350,60 @@ def inner_skin(red, w, d):
         red.box('fan',w+6.181,y,10.79,.044,1.186,.43)
 
 
+def corner_screen(red, w, d):
+    """Folded fins and recessed rails visible beyond the bamboo in view 10.
+
+    Heights are measured up from the apron datum. The screen pitch is an
+    estimate from repeated highlight bands on both walls, not a shop drawing.
+    """
+    SWATCHES.update(rib_edge='db9994', rib_inside='462c37')
+    # Use one watertight extrusion per blade, including its narrow turned edge.
+    profile = [(-.023, -.367), (.023, -.367), (.034, -.353),
+               (.034, -.127), (-.034, -.127), (-.034, -.353)]
+    n = len(profile)
+    sides = [(i, (i+1)%n, n+(i+1)%n, n+i) for i in range(n)]
+    faces = [*sides, tuple(reversed(range(n))), tuple(range(n, 2*n))]
+    # side() takes points in its parent's coordinates. Apply the measured
+    # turn and translation exactly once, in the red frame.
+    corner = (-w, -d)
+    for end, length, west in [((w, -d), 2*w, False), ((-w, d), 2*d, True)]:
+        wall = red.side(end, corner) if west else red.side(corner, end)
+        for x, point in [(0., end if west else corner), (length, corner if west else end)]:
+            if distance(red.local(*wall.at(x, 0.)), point) > .0001:
+                raise ValueError('Screen does not span its supporting wall')
+        count = round(length/.361)
+        pitch = length/count
+        for k in range(count):
+            x = pitch*(k+.5)
+            # The head of the west canopy interrupts the lower run of fins.
+            low = 4.272 if west and 11.98 < x-d < 21.65 else .198
+            vertices = [(x+u, v, z) for z in (low, 19.99) for u, v in profile]
+            wall.add('gymred', vertices, faces)
+            wall.geometry[2][-len(faces)] = 'rib_edge'
+        # Back rails and light fixing plates sit behind the blades. Avoid a
+        # continuous line cutting across the outside of the oxide-red screen.
+        for height in (10.56, 14.49, 19.38):
+            wall.box('rib_inside', length/2, -.079, height, length, .104, .083)
+            for k in range(0, count, 5):
+                x = length - k*pitch if west else k*pitch
+                width = .477 if not k else .152
+                wall.box('brushed', x, -.148, height-.034, width, .056, .146)
+                if not k:
+                    # Short folded corner strap behind the first pair of fins.
+                    mid = length - .346 if west else .346
+                    wall.box('brushed', mid, -.2, height-.042, .253, .107, .105)
+                    wall.box('aluminium', mid, -.249, height+.082, .253, .039, .043)
+        wall.box('darkmetal', length/2, -.178, 19.996, length+.756, .415, .093)
+        # A dark plinth just under the fins, interrupted at the west entrance.
+        for a, b in ([(0., d+12.02), (d+21.54, length)] if west else [(0., length)]):
+            wall.box('graphite', (a+b)/2, -.089, .024, b-a, .301, .169)
+    seam = red.turn(-w, -d, -pi/4)
+    seam.box('graphite', 0., -.113, .06, .462, .052, 19.92)
+    seam.box('enamel', 0., -.313, .198, .046, .354, 19.784)
+    for z in (10.56, 14.49, 19.38):
+        seam.box('brushed', 0., -.336, z-.021, .153, .146, .125)
+
+
 def build(g, rows, hall, wing, *, west_court=False):
     SWATCHES.update(gym_frame='21516b', gym_mint='98d46a', bronzed_shadow='bf9382', glass_gym='597769')
     source,platform,annex,_ = rows
@@ -363,6 +417,8 @@ def build(g, rows, hall, wing, *, west_court=False):
     box.update(anchor=red.at(0,0), yaw=red.a, west_court=west_court)
     g.kit.film.gym_section(g, hall, box)
     inner_skin(red, w, d)
+    if west_court:
+        corner_screen(red, w, d)
     # Make both interfaces meet this smaller, turned square. The far corners
     # of the annex and the outer faces of the occupied podium stay fixed.
     def east(y):

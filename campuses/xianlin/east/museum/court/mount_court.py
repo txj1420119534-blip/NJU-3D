@@ -13,8 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / 'campus')]
 import footfall
 import render_court
-from studio import node_instance
-from venue import plate
+from venue import plate, retained
 
 
 def stamp(values):
@@ -87,7 +86,7 @@ def add(scene, folder):
             raise ValueError('Check stand ownership ' + ob.name)
         item = None
         if not np.all(hit):
-            n = node_instance('steps_' + ob.name, bpy.data.objects[tag], pts[~hit], layer)
+            n = retained(ob, ~hit, layer, 'steps_')
             item = n.name
         arrays[ob.name] = dict(prior=stamp(pts), copy=item, excluded=int(hit.sum()), species=tag)
         ob.hide_render = True

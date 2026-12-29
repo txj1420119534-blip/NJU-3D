@@ -61,31 +61,97 @@ def pavement(m):
             dark = i in (19, 20, 21) or j in (19, 20, 21) or i in (5, 6) or j in (4, 5)
             colour = int(rng.integers(0, 6))
             tag = (
-                ['736f6c', '7c7874', '807a78', '6f6a6b', '696664', '807e79']
+                ['746c67', '7f7369', '807770', '716565', '6a635c', '807970']
                 if dark
-                else ['938b86', '988f89', '8b8785', '8d8482', '968f8c', 'a19995']
+                else ['93897d', '988b7f', '8b8379', '8d8177', '968a80', 'a19288']
             )[colour]
             m.box('stone_' + tag, x + 0.5 * dx, y + 0.5 * dy, PLANE - 0.012, dx - 0.008, dy - 0.008, 0.012)
             count += 1
-    # Across the two pale paving bands thin parallel drainage gratings are
-    # visible, with a break at the rectangle around the corner bamboo.
-    for x, y, w, h in [(-39.984, -41.53, 19.11, 0.546), (-36.58, -45.94, 0.55, 8.2)]:
-        m.box('slate', x, y, PLANE + 0.0007, w, h, 0.003)
-        long = max(w, h)
-        n = round(long / 0.054)
-        for j in range(n):
-            offset = ((j + 0.5) / n - 0.5) * long
-            along = w > h
-            m.box(
-                'steel',
-                x + (offset if along else 0),
-                y + (0 if along else offset),
-                PLANE + 0.004,
-                0.021 if along else w - 0.039,
-                h - 0.039 if along else 0.021,
-                0.006,
-            )
+    # The two bands run south, away from the planters. Inverting clicks at
+    # (1610,1048) and (1830,1063) gives X = -33.94 and -33.76 on this plane.
+    # Location of the farther band near the parking row is less certain.
+    for x, bottom, top, width in [(-33.956, -49.52, -37.85, 0.528), (-19.26, -48.51, -36.31, 0.513)]:
+        bays = round((top - bottom) / 0.647)
+        for k in range(bays):
+            length = (top - bottom) / bays
+            y = bottom + (k + 0.5) * length
+            tone = ('stone_696765', 'stone_716d68', 'stone_5c5b58')[k % 3]
+            m.box(tone, x, y, PLANE + 0.0008, width, length - 0.008, 0.003)
+            for side in (-1, 0, 1):
+                m.box(
+                    'stone_918780', x + side * (width / 2 - 0.012), y, PLANE + 0.004, 0.023, length, 0.003
+                )
+            for j in range(8):
+                v = y + ((j + 0.5) / 8 - 0.5) * length
+                m.box('stone_968d85', x, v, PLANE + 0.004, width - 0.035, 0.018, 0.003)
+    # Inspection covers in line with the return path in front of the bikes.
+    for i in range(3):
+        x, y = -41.36, -36.365 - i * 0.364
+        m.box('steel', x, y, PLANE + 0.001, 0.704, 0.356, 0.005)
+        m.box('stone_87817e', x, y, PLANE + 0.006, 0.664, 0.334, 0.002)
     return count
+
+
+def west_tree(m):
+    """Sparse tree above the utility cabinets on the left of photo 10."""
+    rng = np.random.default_rng(SEED + 10)
+    m.box('silt', -35.05, 7.14, PLANE, 1.19, 1.53, 0.068)
+
+    def stem(i):
+        return np.array([-35.05 + 0.1 * sin(i), 7.14 + i * 0.047, PLANE + i * 0.628])
+
+    def outside(p):
+        # Branches spreading toward the wall bend up at the ventilation screen.
+        return np.array([min(-33.18, p[0]), p[1], p[2] + max(0, p[0] + 33.18)])
+
+    for i in range(21):
+        m.tube('tint_5c4c39', stem(i), stem(i + 1), 0.119 - 0.005 * i, 0.114 - 0.005 * i, n=9)
+        if i < 4:
+            continue
+        a = i * 2.39996
+        length = rng.uniform(2.3, 4.9) * min(1, (22 - i) / 6)
+        axis = np.array([cos(a), sin(a), rng.uniform(0.16, 0.57)])
+        mid = outside(stem(i) + axis * length * 0.42)
+        end = outside(mid + axis * length * 0.58 + [0, 0, 0.61])
+        m.tube('tint_5c4c39', stem(i), mid, 0.051, 0.029, n=7)
+        m.tube('tint_594733', mid, end, 0.03, 0.008, n=6)
+        for j in range(13):
+            angle = a + (-1) ** j * rng.uniform(0.54, 1.52)
+            b = mid + (end - mid) * j / 13
+            shoot = np.array([cos(angle), sin(angle), rng.uniform(0.12, 1.26)])
+            c = outside(b + shoot * rng.uniform(0.48, 1.39))
+            m.tube('tint_554c38', b, c, 0.013, 0.004, n=5)
+            # A short spray with one ridge line per leaf.
+            for k in range(16):
+                root = b + (c - b) * (0.36 + 0.04 * k)
+                theta = angle + 2.39996 * k
+                axis_leaf = np.array([cos(theta), sin(theta), rng.uniform(-0.64, 0.94)])
+                wing = np.array([-sin(theta), cos(theta), 0]) * rng.uniform(0.029, 0.053)
+                tip = root + axis_leaf * rng.uniform(0.118, 0.243)
+                centre = (root + tip) / 2 + [0, 0, 0.032]
+                hue = ('leaf_545a2c', 'leaf_6a7234', 'leaf_5c6d34', 'leaf_818c4a')[k % 4]
+                m.poly(hue, (root, centre - wing, tip, centre + wing))
+
+
+def mulch(m):
+    """Shared soil around the two arms of the bamboo bed."""
+    rng = np.random.default_rng(SEED + 11)
+    for x, y, w, d in [(-34.232, -31.205, 2.586, 8.204), (-30.247, -34.127, 5.384, 2.36)]:
+        m.box('silt', x, y, PLANE + 0.001, w, d, 0.042)
+        for j in range(510):
+            a = x + rng.uniform(-0.5, 0.5) * w
+            b = y + rng.uniform(-0.5, 0.5) * d
+            hue = ('tint_a77a53', 'tint_8d6947', 'tint_b69366', 'tint_706044')[j % 4]
+            m.box(
+                hue,
+                a,
+                b,
+                PLANE + 0.039,
+                rng.uniform(0.046, 0.166),
+                0.035,
+                rng.uniform(0.012, 0.039),
+                rng.uniform(0, 2 * pi),
+            )
 
 
 def green(m):
@@ -93,7 +159,7 @@ def green(m):
     # Column height is bounded by the roof and the corner from the 2025 view.
     # Reuse the local bamboo asset, rotating the clumps around their own roots.
     rows = [
-        (-34.321, -28.87),
+        (-34.321, -28.29),
         (-34.019, -31.16),
         (-33.842, -33.69),
         (-32.095, -33.82),
@@ -101,23 +167,31 @@ def green(m):
         (-5.49, -33.854),
         (10.42, -33.97),
         (-33.99, 1.21),
-        (-34.22, 8.689),
+        (-34.22, 17.186),
     ]
+    west_tree(m)
+    mulch(m)
     for i, (x, y) in enumerate(rows):
-        m.box('silt', x, y, PLANE + 0.003, 1.824, 1.765, 0.059)
-        # One upright central cluster, irregular outside edges.
-        for side in (0, 1):
+        if i >= 5:
+            m.box('silt', x, y, PLANE + 0.003, 1.824, 1.765, 0.059)
+        # Two taller flanks leave the red corner and the lower culms
+        # visible between them in the west view.
+        for side in (0,) if i == 2 else (0, 1):
             proxy = Mesh()
             bamboo(proxy, 0, 0, 0)
             a = i * 2.399 + side * 1.972
-            dx = 1.147 if i in (0, 2, 3) else 0.96
-            dz = 1.076 if i in (2, 3, 4) else (0.82 if i in (7, 8) else 0.955)
+            dx = 1.198 if i in (0, 3, 5) else 0.96
+            dz = (1.179, 1.107, 0.643, 1.14, 1.129, 1.23, 1.227, 1.024, 0.927)[i]
             dz *= 0.931 if not side else 0.79
             v = np.asarray(proxy.verts)
             v[:, :2] = v[:, :2] @ (np.array([[cos(a), sin(a)], [-sin(a), cos(a)]]) * dx)
             v[:, 0] += 0.26 * (side - 0.5)
             v[:, 1] += 0.415 * (side - 0.5)
             v[:, 2] *= dz
+            # Tilt the high branches toward the doors on either side.
+            if i < 5:
+                k = 1 if i < 2 else 0
+                v[:, k] += np.maximum(0, v[:, 2] - 2.2) * (0.195 if i != 2 else 0.053)
             # Keep branches projecting away from the backing wall.
             for axis, base in enumerate((x, y)):
                 if base < -32.68:
@@ -127,12 +201,12 @@ def green(m):
             face = np.asarray(proxy.faces)
             for j, key in enumerate(proxy.mats):
                 take = np.asarray(proxy.mids) == j
-                if side and key.startswith('leaf_'):
+                if key.startswith('leaf_'):
                     key = {
-                        'leaf_345224': 'leaf_506929',
-                        'leaf_4a6227': 'leaf_8c9146',
-                        'leaf_546d2c': 'leaf_88984d',
-                        'leaf_6f8237': 'leaf_72873e',
+                        'leaf_345224': 'leaf_61652a' if side else 'leaf_53702a',
+                        'leaf_4a6227': 'leaf_899846' if side else 'leaf_a7a04a',
+                        'leaf_546d2c': 'leaf_c1bc6a' if side else 'leaf_8c9b41',
+                        'leaf_6f8237': 'leaf_beb65f' if side else 'leaf_7a9732',
                     }[key]
                 used, idx = np.unique(face[take], return_inverse=True)
                 m.batch(key, v[used], idx.reshape(-1, 3), np.asarray(proxy.soft)[take])
@@ -162,25 +236,25 @@ def parking(m):
     # the frame in the photo and are clear of the centre of w187959997.
     for i, (key, x, y) in enumerate(
         [
-            (1, -12.37, -36.84),
-            (2, -8.96, -36.93),
-            (3, -5.77, -37.06),
-            (1, -2.77, -37.11),
-            (2, 0.03, -37.21),
+            (1, -16.92, -37.28),
+            (2, -13.86, -37.23),
+            (3, -10.87, -37.13),
+            (1, -7.88, -37.11),
+            (2, -4.92, -37.21),
             (1, 5.52, -37.46),
             (3, 8.49, -37.32),
         ]
     ):
         m.instance('car_' + str(key), x, y, PLANE, pi / 2 + 0.043 * sin(i))
-    for i, x in enumerate(np.arange(-13.902, 11.5, 2.957)):
+    for x in np.arange(-18.391, 13.18, 2.978):
         m.box('paint', x, -36.977, PLANE + 0.0008, 0.051, 4.923, 0.002)
     for i, (x, y) in enumerate(
-        [(-35.83, -18.318), (-35.771, -19.31), (-35.678, -20.107), (-35.362, -21.204), (-35.63, 1.18)]
+        [(-36.85, -19.642), (-36.21, -20.62), (-36.74, -21.697), (-36.32, -23.938), (-35.63, 1.18)]
     ):
         m.instance(['bike_3', 'bike_1', 'bike_3', 'bike_2', 'bike_3'][i], x, y, PLANE, pi + 0.059 * sin(i))
     # White equipment cabinets to the left of the entrance.
-    for j in range(4):
-        y = 11.38 + j * 1.513
+    for j in range(6):
+        y = 5.97 + j * 1.513
         m.box('steel', -34.079, y, PLANE, 0.94, 1.492, 2.123)
         m.box('paint', -34.561, y, PLANE + 0.158, 0.044, 1.388, 1.896)
         m.box('alum', -34.592, y - 0.632, PLANE + 0.952, 0.023, 0.021, 0.412)

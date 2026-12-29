@@ -22,6 +22,60 @@ def plate(obj):
     return np.concatenate(p, axis=1)
 
 
+def retained(ob, mask, group, prefix):
+    """Keep custom point selections such as close_grass on the surviving rows."""
+    points = plate(ob)[mask]
+    if ob.library or not len(points) or not ob.matrix_world.is_identity or ob.parent:
+        raise ValueError('Expected local, unparented campus scatter')
+    new = studio.node_instance(prefix + ob.name, bpy.data.objects[ob['species']], points, group)
+    if not np.array_equal(plate(new), points):
+        raise ValueError('A stand outside the study has changed')
+    selection = False
+    for attr in ob.data.attributes:
+        if attr.name in ('position', 'rotation_euler', 'scale_xyz') or attr.name.startswith('.'):
+            continue
+        if attr.domain != 'POINT' or attr.data_type != 'BOOLEAN':
+            raise ValueError('Review new scatter attribute ' + attr.name)
+        selection = True
+        before = np.empty(len(mask), dtype=bool)
+        attr.data.foreach_get('value', before)
+        dest = new.data.attributes.new(attr.name, 'BOOLEAN', 'POINT')
+        dest.data.foreach_set('value', before[mask])
+        after = np.empty(len(points), dtype=bool)
+        dest.data.foreach_get('value', after)
+        if not np.array_equal(before[mask], after):
+            raise ValueError('Point selection changed')
+    # Keep the artist's geometry graph including its second, close-range
+    # prototype. The new graph made by node_instance has a single output.
+    if not selection:
+        return new
+    mod = new.modifiers['Point instances']
+    unused = mod.node_group
+    mod.node_group = ob.modifiers['Point instances'].node_group
+    if not unused.users:
+        bpy.data.node_groups.remove(unused)
+    new.data.update()
+    return new
+
+
+def active(scene, original):
+    """Use the published west-approach subset where the old stand was parked."""
+    other = scene.objects.get('steps_' + original.name)
+    if other is None:
+        return original
+    if (
+        'xl_XingyunApproach' not in scene.objects
+        or not original.hide_render
+        or not original.hide_viewport
+        or other.hide_render
+        or other.hide_viewport
+        or other.get('species') != original.get('species')
+        or not 0 < len(other.data.vertices) < len(original.data.vertices)
+    ):
+        raise ValueError('Review the two versions of ' + original.name)
+    return other
+
+
 def clearance(scene, group, frame):
     x0, y0, a = frame
     a = radians(a)
@@ -32,6 +86,7 @@ def clearance(scene, group, frame):
         species = ob.get('species', '')
         if not species.startswith(('xl_tree_', 'xl_shrub', 'xl_tufts_green')):
             continue
+        ob = active(scene, ob)
         points = plate(ob)
         X, Y = points[:, :2].T
         x = cos(a) * (X - x0) + sin(a) * (Y - y0)
@@ -41,15 +96,11 @@ def clearance(scene, group, frame):
         n = int(remove.sum())
         if n == 0:
             continue
-        if ob.hide_render or ob.matrix_world.is_identity is False:
+        if ob.hide_render or ob.hide_viewport or not ob.matrix_world.is_identity:
             raise ValueError('Review stand transform at ' + ob.name)
         result[ob.name] = n
         if np.any(~remove):
-            new = studio.node_instance(
-                'court_' + ob.name, bpy.data.objects[species], points[~remove], group
-            )
-            if not np.array_equal(plate(new), points[~remove]):
-                raise ValueError('A stand outside the study has changed')
+            retained(ob, ~remove, group, 'court_')
         ob.hide_viewport = ob.hide_render = True
     return result
 
@@ -63,31 +114,7 @@ def install(scene, source):
     scene.collection.children.link(group)
     skin = facade(scene, source)
     removed = clearance(scene, group, doc['frame'])
-    mats = studio.Surfaces(None, fast=True)
-
-    def surface(tag):
-        key = 'xl_mat_' + tag
-        material = bpy.data.materials.get(key)
-        return material if material and not material.library else mats(tag)
-
-    total = instances = 0
-    for stem in doc['layers']:
-        meta = json.loads((source / (stem + '.json')).read_bytes())
-        with np.load(source / (stem + '.npz'), allow_pickle=False) as data:
-            ob = studio.new_mesh('xl_' + stem, data, surface, meta)
-        if ob.data.validate() or not ob.data.uv_layers or len(ob.data.polygons) != meta['triangles']:
-            raise ValueError('Inspect the detail layer ' + stem)
-        group.objects.link(ob)
-        total += meta['triangles']
-        if meta.get('points'):
-            with np.load(source / (stem + '.points.npz'), allow_pickle=False) as data:
-                for tag, count in meta['points'].items():
-                    asset = bpy.data.objects['xl_' + tag]
-                    points = data[tag]
-                    if count != len(points) or not np.all(np.isfinite(points)):
-                        raise ValueError(tag)
-                    studio.node_instance('xl_Gym_' + tag, asset, points, group)
-                    instances += count
+    total, instances = studio.install_layers(source, doc['layers'], group, 'xl_Gym_')
     return dict(
         skin=skin,
         instances=instances,
@@ -111,8 +138,50 @@ def sky(scene):
     lamp = sun.data
     lamp.energy = 1.69
     lamp.angle = 0.577
-    lamp.color = (1.0, 0.929, 0.873)
+    lamp.color = (1.0, 0.909, 0.785)
+    # The diffuse upper sky in the reference is much paler than the
+    # summer environment map. Add high cloud to the visible sky and its
+    # reflections, retaining the clipped source for indirect illumination.
+    scene.world = scene.world.copy()
+    tree = scene.world.node_tree
     bg = next(n for n in scene.world.node_tree.nodes if n.type == 'BACKGROUND')
+    sky = bg.inputs['Color'].links[0].from_socket
+    ray = tree.nodes.new('ShaderNodeLightPath')
+    ray.location = (110, -620)
+    through = tree.nodes.new('ShaderNodeMath')
+    through.operation = 'MAXIMUM'
+    through.location = (380, -541)
+    for i, key in enumerate(('Is Camera Ray', 'Is Glossy Ray')):
+        tree.links.new(ray.outputs[key], through.inputs[i])
+    haze = tree.nodes.new('ShaderNodeMixRGB')
+    haze.location = (424, -270)
+    haze.inputs[0].default_value = 0.395
+    noise = tree.nodes.new('ShaderNodeTexNoise')
+    noise.location = (-938, -661)
+    noise.inputs['Scale'].default_value = 4.65
+    noise.inputs['Detail'].default_value = 7.0
+    noise.inputs['Roughness'].default_value = 0.546
+    noise.inputs['Distortion'].default_value = 0.259
+    location = next(n for n in tree.nodes if n.type == 'TEX_COORD')
+    tree.links.new(location.outputs['Generated'], noise.inputs['Vector'])
+    cloud = tree.nodes.new('ShaderNodeValToRGB')
+    cloud.location = (-530, -644)
+    cloud.color_ramp.elements[0].position = 0.369
+    cloud.color_ramp.elements[0].color = (0.157, 0.397, 1.263, 1.0)
+    cloud.color_ramp.elements[1].position = 0.694
+    cloud.color_ramp.elements[1].color = (1.044, 1.209, 1.783, 1.0)
+    cloud.color_ramp.interpolation = 'EASE'
+    tree.links.new(noise.outputs['Fac'], cloud.inputs['Fac'])
+    tree.links.new(cloud.outputs[0], haze.inputs[2])
+    tree.links.new(sky, haze.inputs[1])
+    mix = tree.nodes.new('ShaderNodeMixRGB')
+    mix.location = (668, -225)
+    tree.links.new(through.outputs[0], mix.inputs[0])
+    tree.links.new(sky, mix.inputs[1])
+    tree.links.new(haze.outputs[0], mix.inputs[2])
+    tree.links.new(mix.outputs[0], bg.inputs['Color'])
+    bg.location = (897, -145)
+    next(n for n in tree.nodes if n.type == 'OUTPUT_WORLD').location = (1113, -103)
     bg.inputs['Strength'].default_value = 1.078
     scene.view_settings.exposure = 0.626
     scene.view_settings.look = 'AgX - Medium High Contrast'

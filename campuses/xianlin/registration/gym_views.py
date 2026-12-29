@@ -13,7 +13,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gym import BASIS, ORIGIN, frame
+from gym import BASIS, ORIGIN, frame, intersect
 from lake import rotation, rms, write
 
 
@@ -105,17 +105,90 @@ def make(pad):
     return cameras, report
 
 
+def court_lines(q):
+    """Intersect the visible drains with the apron and compare edge directions."""
+    view = sessions()["GymSW2025"]
+    scale = np.array([2048, 1125]) / view["size"]
+    origin = np.array(corner(0, 0, 0))
+    across = corner(1, 0, 0) - origin
+    result = []
+    for x, clicks in [
+        (-33.956, [[1610, 1048], [1830, 1063], [2041, 1084]]),
+        (-19.26, [[1517, 970], [1786, 982], [2041, 995]]),
+    ]:
+        # Depth along a nearly horizontal line is poorly conditioned. Measure
+        # the normal distance on the image as well as the spread on the plane.
+        xyz = intersect(view, q, clicks / scale, np.array([0.0, 0.0, 0.027]), np.array([0, 0, 1]))
+        a, b = frame(view, q, np.array([corner(x, y, 0.027) for y in (-36, -49)])) * scale
+        normal = np.array([a[1] - b[1], b[0] - a[0]]) / np.linalg.norm(b - a)
+        result.append(
+            dict(
+                mark_px=clicks,
+                plane_x_m=(xyz - origin) @ across,
+                model_x_m=x,
+                normal_px=(clicks - a) @ normal,
+            )
+        )
+    return result
+
+
+def inspect_screen(q, path):
+    """Estimate spacing along projected 19 m strips. Never rescale the building."""
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter1d, map_coordinates
+
+    view = sessions()["GymSW2025"]
+    with Image.open(path) as im:
+        width, height = im.size
+        if width < 960 or abs(width / height - 980 / 540) > 0.009:
+            raise ValueError("Use the uncropped west camera at 960 px or wider")
+        gray = np.asarray(im.convert("RGB"), dtype=float).mean(axis=2)
+    step = 0.004
+    distance = np.arange(0, 19, step)
+    weight = np.hanning(len(distance))
+    nfft = 32768
+    freq = np.fft.rfftfreq(nfft, step)
+    band = np.flatnonzero((freq > 1.8) & (freq < 5.3))
+    readings = []
+    for side in ("west", "south"):
+        x, y = (np.full_like(distance, -0.18), distance)
+        if side == "south":
+            x, y = y, x
+        for z in (8.35, 9.4, 12.84, 16.41):
+            xyz = np.column_stack(corner(x - 32.58, y - 32.5, np.full_like(x, z)))
+            uv = frame(view, q, xyz) * width / 980
+            uv[:, 1] += (height - width * 540 / 980) / 2
+            if np.any(uv < 0) or np.any(uv >= [width, height]):
+                raise ValueError("Projected strip outside the camera")
+            trace = map_coordinates(gray, uv.T[::-1] - 0.5, order=1)
+            wave = (trace - gaussian_filter1d(trace, 0.126 / step)) * weight
+            spectrum = np.abs(np.fft.rfft(wave, nfft))
+            peak = band[np.argmax(spectrum[band])]
+            strength = 2 * spectrum[peak] / weight.sum()
+            if strength < 2:
+                raise ValueError(f"No usable signal on {side} at {z} m")
+            readings.append(dict(side=side, z_m=z, pitch_m=1 / freq[peak], amplitude=strength))
+    pitches = [i["pitch_m"] for i in readings]
+    return dict(size=[width, height], pitch_median_m=np.median(pitches), strips=readings)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
     p.add_argument(
         "--pad", type=float, default=-3.60, help="Gym ground Z, baked into both eye and aim exactly once"
     )
+    p.add_argument(
+        "--screens", nargs="+", type=Path, help="Uncropped photo 10 and west trial renders, in order"
+    )
     args = p.parse_args()
     cam, report = make(args.pad)
+    q = report["GymSW2025"]["local_camera"]
+    court = dict(drains=court_lines(q), screens=[inspect_screen(q, f) for f in args.screens or []])
     args.out.mkdir(exist_ok=False)
     write(args.out / "cameras.json", cam)
     write(args.out / "report.json", report)
+    write(args.out / "court.json", court)
     for key, sol in report.items():
         print(key, sol["local_camera"].round(4), sol["control_rms_px"])
         print("check offsets, px", sol["held_px"].round(1))

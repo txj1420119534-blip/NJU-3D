@@ -43,11 +43,15 @@ def hall(g, row):
         w = distance(p, q)
         k = round((f.a-row['yaw'])*2/pi)%4
         f.box('burgundy', w/2, .22, 10.35, w, .43, 10.8)
-        n = round(w/.33)
-        for i in range(n):
-            f.box('gymred', w*(i+.5)/n, -.036, 10.38, .153, .148, 12.31)
-        for z in (10.38, 15.19, 22.59):
-            f.box('enamel', w/2, -.074, z, w+.04, .18, .088)
+        # On the close study the fins cross these floors in one piece.
+        # Add them after gym_section has finished mapping the elevations.
+        screened = row.get('west_court') and k in (0, 3)
+        if not screened:
+            n = round(w/.33)
+            for i in range(n):
+                f.box('gymred', w*(i+.5)/n, -.036, 10.38, .153, .148, 12.31)
+            for z in (10.38, 15.19, 22.59):
+                f.box('enamel', w/2, -.074, z, w+.04, .18, .088)
         if k == 1:
             if row.get('surveyed'):
                 f.letters('方肇周体育馆', 5.21, -.21, 21.15, 1.245, 'limestone', 1.18)
@@ -60,15 +64,15 @@ def hall(g, row):
             # Photo 10 shows a continuous red screen at the south base.
             # The single legible west access and canopy belong to the separate
             # courtyard layer. Keep the original variant available for comparison.
-            screened = row.get('west_court') and k in (0, 3)
             if not screened and i in (count//4, 3*count//4):
                 entrance(f, x, 0, gap, 4.59, 'shadow', k == 3)
             else:
                 bay(f, x, 0, gap, 4.59, i, 'shadow', .81, .12, .16, room=False, count=4)
             glazing(f, x, .39, 4.59, gap, 5.78, 'glass_shop', 4)
             f.box('gymred', x-gap/2, .162, 4.59, .21, .49, 5.84)
-            for j in range(12):
-                f.box('enamel', i*gap+(j+.5)*gap/12, -.044, 4.64, .067, .121, 5.74)
+            if not screened:
+                for j in range(12):
+                    f.box('enamel', i*gap+(j+.5)*gap/12, -.044, 4.64, .067, .121, 5.74)
         f.box('gymred', w/2, .14, 4.51, w, .5, .28)
     # Standing seams and a shallow folded ridge. Roof follows the tall red hall.
     if g.kit.film:
