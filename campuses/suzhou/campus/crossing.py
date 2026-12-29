@@ -22,3 +22,27 @@ def school(s):
             x=x0+.276+(x1-x0-.687)*j/5
             p.slab('line',x-.18,y-2.11,x+.18,y+2.11,h-.008,h+.004)
     p.slab('walk',39.776,-48.911,42.417,-44.756,-.217,.039)
+
+
+def library(s):
+    from library_frame import CENTER
+    from geometry import SCALE
+    p=s.site('09_roads','library_crossing','图书馆北庭与中轴过街',*CENTER)
+    x=(424.-CENTER[0])*SCALE
+    p.slab('walk',x-3.371,44.392,x+3.371,62.48,-.227,.036)
+    for j,v in enumerate((783.,737.)):
+        y=(CENTER[1]-v)*SCALE
+        a,b=y-3.392,y+3.392
+        p.slab('walk',x-2.798,a,x+2.798,b,-.172,.051)
+        for i in range(7):
+            h=y+.852*(i-3)
+            p.slab('line',x-2.199,h-.167,x+2.199,h+.167,.043,.056)
+        for u in (-1,1):
+            w=x+u*2.798
+            r=w+u*2.16
+            p.inclined('slate',[(w,a),(r,a),(r,b),(w,b)],(.051,-.038,-.038,.051),.146)
+            if u<0 and not j:continue
+            h=b if u>0 else a
+            z=h+u*2.761
+            p.inclined('walk',[(x-2.686,h),(x+2.686,h),(x+2.686,z),(x-2.686,z)],
+                       (.051,.051,-.059,-.059),.188)

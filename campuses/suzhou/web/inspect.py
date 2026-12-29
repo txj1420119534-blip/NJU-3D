@@ -125,6 +125,9 @@ def tests(cameras,walk=None,parts=()):
     if 'HallPlaza' in cameras:
         from hallwalk import cases as hall_cases
         cases.extend(hall_cases(track))
+    if {'library_crossing','teaching_crossing'}.issubset(keys):
+        from platformwalk import avenue
+        cases.extend(avenue(cases))
     if walk:
         cases.extend([
             at('hill_down',951,828,0,walk),

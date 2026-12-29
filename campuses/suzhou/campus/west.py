@@ -16,6 +16,8 @@ def cameras(s):
     import civic
     import library_frame
     library_frame.cameras(s)
+    import platform_frame
+    platform_frame.views(s)
     civic.office_cameras(s)
     civic.civic_cameras(s)
     stations=[

@@ -32,17 +32,17 @@ ROUTE = [
 ]
 
 
-def run(model, out, library=False):
+def run(model, out, library=False, platforms=False):
     meta, raw = pack_assets(model, contacts_only=True)
     if not meta['lifts']:
         raise ValueError('Model does not contain lifts')
     route, transform = ROUTE, wing
     target = dict(label='garden', car='west', rides=8, height=5.435)
-    if library:
+    if library or platforms:
         from librarywalk import lift_route
         from library_frame import CENTER
         from civic import xyz
-        route = lift_route()
+        route = lift_route(platforms)
         def transform(x,y):
             return xyz(CENTER,x,y,0.)[:2]
         target = dict(label='reading', car='library', rides=7, height=34.042)
@@ -84,5 +84,7 @@ if __name__ == '__main__':
     ap.add_argument('model', type=Path)
     ap.add_argument('report', type=Path)
     ap.add_argument('--library', action='store_true')
+    ap.add_argument('--platforms', action='store_true',
+                    help='Include two public-platform loops in the library walk')
     args = ap.parse_args()
-    run(args.model, args.report, args.library)
+    run(args.model, args.report, args.library, args.platforms)

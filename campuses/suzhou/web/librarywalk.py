@@ -46,14 +46,22 @@ def cases(track,bridges=False):
     paths.extend([('library_colonnade',[(0.,-115.4,.024),(34.53,-115.4,.024),
                    (39.686,-115.4,.029)],False,True),
                   ('library_cab_post',[(-17.537,-8.695,Z),(-20.773,-8.695,Z)],True,False)])
+    if bridges:
+        from platformwalk import loop
+        loop(paths)
     return routes(track,CENTER,paths)
 
 
-def lift_route():
+def lift_route(platforms=False):
     """Exchange cars on every landing. Stop to look south from the reading hall."""
     path=[(0.,-69.),(0.,-17.347),(-17.537,-17.347),(-17.537,-7.612)]
     for i in range(2,9):
         path.append(('library/' if i%2==0 else 'stacks/')+str(i))
+        if platforms and i in (2,3):
+            from platformwalk import circuit
+            y=-7.612 if i==2 else 7.612
+            approach=[(-17.537,-17.347),(0.,-17.347)]
+            path.extend(approach+circuit()+approach[::-1]+[(-17.537,y)])
         if i<8:
             path.append((-17.537,7.612 if i%2==0 else -7.612))
     path.extend([(-17.537,-17.347),(0.,-17.347),(0.,-30.22)])

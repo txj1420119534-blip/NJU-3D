@@ -94,24 +94,8 @@ def link(m,x,y,w,d,z,closed=True,skin='ivory'):
 
 
 def public_platforms(s,park):
-    for side,u in [(-1,352),(1,511)]:
-        for near,v in [(-1,861),(1,814)]:
-            id=(19 if side<0 else 17)+int(near==1)
-            w=51.3 if side<0 else 69.27
-            label='公共科研平台'+('东' if side>0 else '西')+('A' if near<0 else 'B')
-            key='public_'+str(id)
-            p=s.site('04_science',key,label,u,v,tags=(id,))
-            lab(s,p,0,0,w,29.,5,4.29,'ivory','graphite','service',end=True)
-            for i in (-1,1):
-                p.box('stone',w*.406*i,-14.83,10.72,1.44,1.23,21.33)
-            p.slab('step',-8.-w*.43,-17,w*.5+3,-14.6,-.17,.01)
-            if near<0:link(p,side*w*.26,26.55,5.24,24.3,9.98,True)
-            else:
-                p.box('ivory',0,-17.27,4.24,15.69,6.95,.46)
-                for i in (-1,1):
-                    p.box('steel',i*6.76,-19.5,2.03,.24,.23,4.12)
-            for i in range(4):
-                park.local(p,'bike',-4+i,-16.1,.012,1.25)
+    import platforms
+    platforms.build(s,park)
     # Dining hall overlooks the lake.
     p=s.site('04_science','canteen_19','十九食堂 | 丽泽湖西岸',570,848,tags=(39,))
     s.avoid(p,rect(0,0,33,55))

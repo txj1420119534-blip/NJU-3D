@@ -1,0 +1,1145 @@
+{
+  "enclosures": {
+    "17": [
+      60.31435,
+      70.46684,
+      -33.77348,
+      18.81325,
+      27.25401,
+      4.69601
+    ],
+    "18": [
+      61.51464,
+      68.50124,
+      4.94509,
+      22.54892,
+      28.45351,
+      5.08584
+    ],
+    "19": [
+      -59.27243,
+      -49.93834,
+      -35.56527,
+      19.05084,
+      27.18945,
+      4.67055
+    ],
+    "20": [
+      -61.77198,
+      -48.00314,
+      26.90612,
+      23.14576,
+      28.87099,
+      5.02457
+    ]
+  },
+  "views": {
+    "V125": {
+      "camera": "LibraryFlight",
+      "width": 1920,
+      "height": 1080,
+      "pose": [
+        177.52,
+        -1139.762,
+        399.586,
+        98.716,
+        -17.896,
+        4106.027,
+        961.0,
+        540.218
+      ],
+      "fit": {
+        "count": 20,
+        "blocked": 0,
+        "rms_px": 3.856,
+        "visible_rms_px": 3.856,
+        "max_px": 7.915
+      },
+      "other": {
+        "count": 0,
+        "blocked": 0,
+        "rms_px": null,
+        "visible_rms_px": null,
+        "max_px": null
+      },
+      "rows": [
+        {
+          "feature": "17_inner_s",
+          "fit": true,
+          "part": "public_17",
+          "mark": [
+            1141.302,
+            587.93
+          ],
+          "mesh_local": [
+            60.314,
+            -33.773,
+            27.254
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1142.34,
+            585.51
+          ],
+          "error_px": 2.633,
+          "sight": {
+            "distance_m": 1172.851,
+            "foreground_m": 0.0,
+            "part": "public_17",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "17_outer_s",
+          "fit": true,
+          "part": "public_17",
+          "mark": [
+            1388.977,
+            598.395
+          ],
+          "mesh_local": [
+            130.781,
+            -33.773,
+            27.254
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1390.17,
+            597.51
+          ],
+          "error_px": 1.484,
+          "sight": {
+            "distance_m": 1167.916,
+            "foreground_m": 0.0,
+            "part": "public_17",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "17_outer_n",
+          "fit": true,
+          "part": "public_17",
+          "mark": [
+            1395.372,
+            573.977
+          ],
+          "mesh_local": [
+            130.781,
+            -14.96,
+            27.254
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1393.65,
+            576.75
+          ],
+          "error_px": 3.263,
+          "sight": {
+            "distance_m": 1185.747,
+            "foreground_m": 0.0,
+            "part": "public_17",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "17_inner_n",
+          "fit": true,
+          "part": "public_17",
+          "mark": [
+            1152.349,
+            562.93
+          ],
+          "mesh_local": [
+            60.314,
+            -14.96,
+            27.254
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1149.49,
+            565.11
+          ],
+          "error_px": 3.597,
+          "sight": {
+            "distance_m": 1190.608,
+            "foreground_m": 0.0,
+            "part": "public_17",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "17_lower",
+          "fit": true,
+          "part": "public_17",
+          "mark": [
+            1141.302,
+            604.791
+          ],
+          "mesh_local": [
+            60.314,
+            -33.773,
+            22.558
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1142.12,
+            601.1
+          ],
+          "error_px": 3.782,
+          "sight": {
+            "distance_m": 1174.35,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "18_inner_s",
+          "fit": true,
+          "part": "public_18",
+          "mark": [
+            1157.581,
+            539.093
+          ],
+          "mesh_local": [
+            61.515,
+            4.945,
+            28.454
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1160.94,
+            540.48
+          ],
+          "error_px": 3.638,
+          "sight": {
+            "distance_m": 1208.946,
+            "foreground_m": 0.0,
+            "part": "public_18",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "18_outer_s",
+          "fit": true,
+          "part": "public_18",
+          "mark": [
+            1395.372,
+            550.721
+          ],
+          "mesh_local": [
+            130.016,
+            4.945,
+            28.454
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1394.73,
+            551.42
+          ],
+          "error_px": 0.95,
+          "sight": {
+            "distance_m": 1204.305,
+            "foreground_m": 0.0,
+            "part": "public_18",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "18_outer_n",
+          "fit": true,
+          "part": "public_18",
+          "mark": [
+            1398.279,
+            524.558
+          ],
+          "mesh_local": [
+            130.016,
+            27.494,
+            28.454
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1398.7,
+            528.15
+          ],
+          "error_px": 3.62,
+          "sight": {
+            "distance_m": 1225.758,
+            "foreground_m": 0.0,
+            "part": "public_18",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "18_inner_n",
+          "fit": true,
+          "part": "public_18",
+          "mark": [
+            1166.884,
+            515.837
+          ],
+          "mesh_local": [
+            61.515,
+            27.494,
+            28.454
+          ],
+          "snap_m": 0.001,
+          "px": [
+            1168.91,
+            517.59
+          ],
+          "error_px": 2.681,
+          "sight": {
+            "distance_m": 1230.318,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "18_lower",
+          "fit": true,
+          "part": "public_18",
+          "mark": [
+            1157.581,
+            555.953
+          ],
+          "mesh_local": [
+            61.515,
+            4.945,
+            23.368
+          ],
+          "snap_m": 0.0,
+          "px": [
+            1160.68,
+            556.92
+          ],
+          "error_px": 3.251,
+          "sight": {
+            "distance_m": 1210.517,
+            "foreground_m": 0.0,
+            "part": "public_18",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "19_inner_s",
+          "fit": true,
+          "part": "public_19",
+          "mark": [
+            730.0,
+            569.5
+          ],
+          "mesh_local": [
+            -59.272,
+            -35.565,
+            27.189
+          ],
+          "snap_m": 0.001,
+          "px": [
+            730.21,
+            567.76
+          ],
+          "error_px": 1.757,
+          "sight": {
+            "distance_m": 1189.118,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "19_outer_s",
+          "fit": true,
+          "part": "public_19",
+          "mark": [
+            561.0,
+            562.5
+          ],
+          "mesh_local": [
+            -109.21,
+            -35.565,
+            27.189
+          ],
+          "snap_m": 0.001,
+          "px": [
+            561.91,
+            559.6
+          ],
+          "error_px": 3.045,
+          "sight": {
+            "distance_m": 1200.06,
+            "foreground_m": 0.0,
+            "part": "public_19",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "19_outer_n",
+          "fit": true,
+          "part": "public_19",
+          "mark": [
+            578.5,
+            537.5
+          ],
+          "mesh_local": [
+            -109.21,
+            -16.514,
+            27.189
+          ],
+          "snap_m": 0.001,
+          "px": [
+            577.59,
+            539.71
+          ],
+          "error_px": 2.391,
+          "sight": {
+            "distance_m": 1217.612,
+            "foreground_m": 0.0,
+            "part": "public_19",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "19_inner_n",
+          "fit": true,
+          "part": "public_19",
+          "mark": [
+            743.0,
+            543.5
+          ],
+          "mesh_local": [
+            -59.272,
+            -16.514,
+            27.189
+          ],
+          "snap_m": 0.001,
+          "px": [
+            743.48,
+            547.63
+          ],
+          "error_px": 4.158,
+          "sight": {
+            "distance_m": 1206.829,
+            "foreground_m": 0.0,
+            "part": "public_19",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "19_lower",
+          "fit": true,
+          "part": "public_19",
+          "mark": [
+            730.0,
+            585.5
+          ],
+          "mesh_local": [
+            -59.272,
+            -35.565,
+            22.518
+          ],
+          "snap_m": 0.001,
+          "px": [
+            730.49,
+            583.08
+          ],
+          "error_px": 2.472,
+          "sight": {
+            "distance_m": 1190.589,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "20_inner_s",
+          "fit": true,
+          "part": "public_20",
+          "mark": [
+            772.0,
+            497.5
+          ],
+          "mesh_local": [
+            -61.772,
+            26.906,
+            28.871
+          ],
+          "snap_m": 0.0,
+          "px": [
+            764.12,
+            498.26
+          ],
+          "error_px": 7.915,
+          "sight": {
+            "distance_m": 1247.319,
+            "foreground_m": 0.0,
+            "part": "public_20",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "20_outer_s",
+          "fit": true,
+          "part": "public_20",
+          "mark": [
+            610.5,
+            492.0
+          ],
+          "mesh_local": [
+            -109.775,
+            26.906,
+            28.871
+          ],
+          "snap_m": 0.0,
+          "px": [
+            609.69,
+            491.17
+          ],
+          "error_px": 1.161,
+          "sight": {
+            "distance_m": 1257.411,
+            "foreground_m": 0.0,
+            "part": "public_20",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "20_outer_n",
+          "fit": true,
+          "part": "public_20",
+          "mark": [
+            626.5,
+            468.5
+          ],
+          "mesh_local": [
+            -109.775,
+            50.052,
+            28.871
+          ],
+          "snap_m": 0.0,
+          "px": [
+            626.99,
+            469.36
+          ],
+          "error_px": 0.987,
+          "sight": {
+            "distance_m": 1278.916,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "20_inner_n",
+          "fit": true,
+          "part": "public_20",
+          "mark": [
+            785.0,
+            474.5
+          ],
+          "mesh_local": [
+            -61.772,
+            50.052,
+            28.871
+          ],
+          "snap_m": 0.0,
+          "px": [
+            778.87,
+            476.21
+          ],
+          "error_px": 6.369,
+          "sight": {
+            "distance_m": 1268.995,
+            "foreground_m": 0.0,
+            "part": "public_20",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "20_lower",
+          "fit": true,
+          "part": "public_20",
+          "mark": [
+            772.0,
+            514.0
+          ],
+          "mesh_local": [
+            -61.772,
+            26.906,
+            23.846
+          ],
+          "snap_m": 0.0,
+          "px": [
+            764.37,
+            514.05
+          ],
+          "error_px": 7.634,
+          "sight": {
+            "distance_m": 1248.822,
+            "foreground_m": 0.0,
+            "part": "public_20",
+            "blocked": false
+          }
+        }
+      ]
+    },
+    "G04": {
+      "camera": "LibraryShade",
+      "width": 922,
+      "height": 612,
+      "pose": [
+        -0.27,
+        -149.344,
+        1.708,
+        89.656,
+        5.651,
+        683.527,
+        462.565,
+        363.589
+      ],
+      "fit": {
+        "count": 12,
+        "blocked": 4,
+        "rms_px": 4.89,
+        "visible_rms_px": 5.682,
+        "max_px": 9.75
+      },
+      "other": {
+        "count": 0,
+        "blocked": 0,
+        "rms_px": null,
+        "visible_rms_px": null,
+        "max_px": null
+      },
+      "rows": [
+        {
+          "feature": "19_inner_s",
+          "fit": true,
+          "part": "public_19",
+          "mark": [
+            110.03,
+            280.942
+          ],
+          "mesh_local": [
+            -59.272,
+            -35.565,
+            27.189
+          ],
+          "snap_m": 0.001,
+          "px": [
+            108.99,
+            279.53
+          ],
+          "error_px": 1.75,
+          "sight": {
+            "distance_m": 130.676,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "19_inner_n",
+          "fit": true,
+          "part": "public_19",
+          "mark": [
+            154.743,
+            300.23
+          ],
+          "mesh_local": [
+            -59.272,
+            -16.514,
+            27.189
+          ],
+          "snap_m": 0.001,
+          "px": [
+            158.31,
+            300.94
+          ],
+          "error_px": 3.632,
+          "sight": {
+            "distance_m": 147.561,
+            "foreground_m": 0.244,
+            "part": "public_19",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "19_lower",
+          "fit": true,
+          "part": "public_19",
+          "mark": [
+            109.591,
+            305.491
+          ],
+          "mesh_local": [
+            -59.272,
+            -35.565,
+            22.518
+          ],
+          "snap_m": 0.001,
+          "px": [
+            107.58,
+            306.85
+          ],
+          "error_px": 2.429,
+          "sight": {
+            "distance_m": 129.846,
+            "foreground_m": 2.415,
+            "part": "public_19",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "20_inner_s",
+          "fit": true,
+          "part": "public_20",
+          "mark": [
+            217.868,
+            327.847
+          ],
+          "mesh_local": [
+            -61.772,
+            26.906,
+            28.871
+          ],
+          "snap_m": 0.0,
+          "px": [
+            221.93,
+            326.23
+          ],
+          "error_px": 4.369,
+          "sight": {
+            "distance_m": 188.638,
+            "foreground_m": 0.0,
+            "part": "public_20",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "20_inner_n",
+          "fit": true,
+          "part": "public_20",
+          "mark": [
+            239.348,
+            337.491
+          ],
+          "mesh_local": [
+            -61.772,
+            50.052,
+            28.871
+          ],
+          "snap_m": 0.0,
+          "px": [
+            249.07,
+            338.28
+          ],
+          "error_px": 9.75,
+          "sight": {
+            "distance_m": 210.426,
+            "foreground_m": 0.334,
+            "part": "public_20",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "20_lower",
+          "fit": true,
+          "part": "public_20",
+          "mark": [
+            217.868,
+            345.82
+          ],
+          "mesh_local": [
+            -61.772,
+            26.906,
+            23.846
+          ],
+          "snap_m": 0.0,
+          "px": [
+            221.25,
+            345.41
+          ],
+          "error_px": 3.411,
+          "sight": {
+            "distance_m": 187.98,
+            "foreground_m": 2.124,
+            "part": "public_20",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "17_inner_s",
+          "fit": true,
+          "part": "public_17",
+          "mark": [
+            808.9,
+            283.825
+          ],
+          "mesh_local": [
+            60.314,
+            -33.773,
+            27.254
+          ],
+          "snap_m": 0.001,
+          "px": [
+            809.82,
+            282.38
+          ],
+          "error_px": 1.714,
+          "sight": {
+            "distance_m": 132.965,
+            "foreground_m": 0.0,
+            "part": "public_17",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "17_inner_n",
+          "fit": true,
+          "part": "public_17",
+          "mark": [
+            766.326,
+            302.316
+          ],
+          "mesh_local": [
+            60.314,
+            -14.96,
+            27.254
+          ],
+          "snap_m": 0.0,
+          "px": [
+            761.66,
+            302.78
+          ],
+          "error_px": 4.686,
+          "sight": {
+            "distance_m": 149.606,
+            "foreground_m": 0.241,
+            "part": "public_17",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "17_lower",
+          "fit": true,
+          "part": "public_17",
+          "mark": [
+            808.9,
+            307.477
+          ],
+          "mesh_local": [
+            60.314,
+            -33.773,
+            22.558
+          ],
+          "snap_m": 0.001,
+          "px": [
+            811.19,
+            309.26
+          ],
+          "error_px": 2.899,
+          "sight": {
+            "distance_m": 132.143,
+            "foreground_m": 2.42,
+            "part": "public_17",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "18_inner_s",
+          "fit": true,
+          "part": "public_18",
+          "mark": [
+            730.203,
+            317.798
+          ],
+          "mesh_local": [
+            61.515,
+            4.945,
+            28.454
+          ],
+          "snap_m": 0.001,
+          "px": [
+            728.3,
+            313.87
+          ],
+          "error_px": 4.368,
+          "sight": {
+            "distance_m": 168.338,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "18_inner_n",
+          "fit": true,
+          "part": "public_18",
+          "mark": [
+            703.541,
+            329.839
+          ],
+          "mesh_local": [
+            61.515,
+            27.494,
+            28.454
+          ],
+          "snap_m": 0.001,
+          "px": [
+            694.47,
+            328.58
+          ],
+          "error_px": 9.162,
+          "sight": {
+            "distance_m": 189.221,
+            "foreground_m": 0.299,
+            "part": "public_18",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "18_lower",
+          "fit": true,
+          "part": "public_18",
+          "mark": [
+            730.203,
+            337.149
+          ],
+          "mesh_local": [
+            61.515,
+            4.945,
+            23.368
+          ],
+          "snap_m": 0.0,
+          "px": [
+            729.15,
+            335.88
+          ],
+          "error_px": 1.649,
+          "sight": {
+            "distance_m": 167.606,
+            "foreground_m": 2.163,
+            "part": "public_18",
+            "blocked": true
+          }
+        }
+      ]
+    },
+    "G03": {
+      "camera": "LibraryNight",
+      "width": 912,
+      "height": 608,
+      "pose": [
+        0.083,
+        -201.867,
+        1.742,
+        89.846,
+        26.803,
+        383.257,
+        457.935,
+        305.046
+      ],
+      "fit": {
+        "count": 0,
+        "blocked": 0,
+        "rms_px": null,
+        "visible_rms_px": null,
+        "max_px": null
+      },
+      "other": {
+        "count": 7,
+        "blocked": 2,
+        "rms_px": 4.093,
+        "visible_rms_px": 4.711,
+        "max_px": 9.191
+      },
+      "rows": [
+        {
+          "feature": "19_inner_s",
+          "fit": false,
+          "part": "public_19",
+          "mark": [
+            314.483,
+            429.866
+          ],
+          "mesh_local": [
+            -59.272,
+            -35.565,
+            27.189
+          ],
+          "snap_m": 0.001,
+          "px": [
+            314.48,
+            430.28
+          ],
+          "error_px": 0.411,
+          "sight": {
+            "distance_m": 178.401,
+            "foreground_m": 0.0,
+            "part": "public_19",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "19_inner_n",
+          "fit": false,
+          "part": "public_19",
+          "mark": [
+            331.59,
+            438.602
+          ],
+          "mesh_local": [
+            -59.272,
+            -16.514,
+            27.189
+          ],
+          "snap_m": 0.001,
+          "px": [
+            328.17,
+            436.86
+          ],
+          "error_px": 3.842,
+          "sight": {
+            "distance_m": 196.281,
+            "foreground_m": 0.322,
+            "part": "public_19",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "19_lower",
+          "fit": false,
+          "part": "public_19",
+          "mark": [
+            312.845,
+            440.239
+          ],
+          "mesh_local": [
+            -59.272,
+            -35.565,
+            22.518
+          ],
+          "snap_m": 0.001,
+          "px": [
+            312.56,
+            442.08
+          ],
+          "error_px": 1.867,
+          "sight": {
+            "distance_m": 177.795,
+            "foreground_m": 2.129,
+            "part": "public_19",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "17_inner_s",
+          "fit": false,
+          "part": "public_17",
+          "mark": [
+            599.665,
+            430.412
+          ],
+          "mesh_local": [
+            60.314,
+            -33.773,
+            27.254
+          ],
+          "snap_m": 0.001,
+          "px": [
+            599.64,
+            430.91
+          ],
+          "error_px": 0.503,
+          "sight": {
+            "distance_m": 180.372,
+            "foreground_m": 0.0,
+            "part": "public_17",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "17_inner_n",
+          "fit": false,
+          "part": "public_17",
+          "mark": [
+            583.285,
+            438.966
+          ],
+          "mesh_local": [
+            60.314,
+            -14.96,
+            27.254
+          ],
+          "snap_m": 0.0,
+          "px": [
+            586.2,
+            437.29
+          ],
+          "error_px": 3.36,
+          "sight": {
+            "distance_m": 198.022,
+            "foreground_m": 0.321,
+            "part": "public_17",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "17_lower",
+          "fit": false,
+          "part": "public_17",
+          "mark": [
+            601.667,
+            440.967
+          ],
+          "mesh_local": [
+            60.314,
+            -33.773,
+            22.558
+          ],
+          "snap_m": 0.001,
+          "px": [
+            601.52,
+            442.65
+          ],
+          "error_px": 1.692,
+          "sight": {
+            "distance_m": 179.768,
+            "foreground_m": 2.129,
+            "part": "public_17",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "18_inner_s",
+          "fit": false,
+          "part": "public_18",
+          "mark": [
+            569.272,
+            446.063
+          ],
+          "mesh_local": [
+            61.515,
+            4.945,
+            28.454
+          ],
+          "snap_m": 0.001,
+          "px": [
+            576.5,
+            440.38
+          ],
+          "error_px": 9.191,
+          "sight": {
+            "distance_m": 217.39,
+            "foreground_m": 0.0,
+            "part": "public_18",
+            "blocked": false
+          }
+        }
+      ]
+    }
+  }
+}

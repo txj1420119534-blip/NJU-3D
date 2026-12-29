@@ -142,10 +142,23 @@ def cameras(s):
 def create(which='all'):
     s=Scene()
     park=plants.Park(s)
-    if which=='library':
+    if which in ('axis','avenue','library'):
         import landmarks,library_frame
         landmarks.library(s,park)
         library_frame.cameras(s)
+        if which!='library':
+            import research,platform_frame
+            from terrain import Terrain
+            from transport import Network
+            research.public_platforms(s,park)
+            platform_frame.views(s)
+            net=Network(s,Terrain(),park)
+            net.roads()
+            net.paint()
+            if which=='avenue':
+                import gates
+                gates.gate(s,park,46,424,1036,0,30.8)
+                research.labs_south(s,park)
         s.meta['study']=which
     if which=='lobby':
         import school_lounge,civic
@@ -156,19 +169,20 @@ def create(which='all'):
         import auditorium
         auditorium.build(s,park)
         s.meta['study']=which
-    if which in ('civic','teaching'):
+    if which in ('civic','teaching','avenue'):
         import research,civic
-        if which=='civic':
+        if which!='teaching':
             import office,auditorium
             from transport import Network
             from terrain import Terrain
             office.build(s,park)
             civic.office_cameras(s)
             auditorium.build(s,park)
-            net=Network(s,Terrain(),park)
-            net.roads()
+            if which=='civic':
+                net=Network(s,Terrain(),park)
+                net.roads()
         research.teaching(s,park)
-        if which=='civic':civic.civic_cameras(s)
+        if which!='teaching':civic.civic_cameras(s)
         else:civic.teaching_cameras(s)
         s.meta['study']=which
     if which=='office':
@@ -232,7 +246,7 @@ def create(which='all'):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("out",type=Path)
-    ap.add_argument("--part",default="all",choices=["north","ren","office","civic","teaching","hall","lobby","library",
-                    "east","east_zone","west","district","dry","all","lakes"])
+    ap.add_argument("--part",default="all",choices=["north","ren","office","civic","teaching","hall","lobby","library","axis",
+                    "avenue","east","east_zone","west","district","dry","all","lakes"])
     args=ap.parse_args()
     create(args.part).save(args.out)
