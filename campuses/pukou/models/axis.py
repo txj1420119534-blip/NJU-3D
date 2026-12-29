@@ -236,8 +236,12 @@ def star(c):
                 for i in range(8):
                     faces.extend([(8,i,(i+1)%8),(9,(i+1)%8,i)])
                 p.add(tips+[(0,-.145,12.28),(0,.145,12.28)],faces,"chrome")
-        sign(p,"3901",0,-.882,3.1,.85,"stone",spacing=1.04,vertical=True,thick=.12)
-        sign(p,"3901",0,.882,3.1,.85,"stone",yaw=pi,spacing=1.04,vertical=True,thick=.12)
+        sign(p,"3901",0,-.882,3.1,.85,"cool",spacing=1.04,vertical=True,thick=.12)
+        sign(p,"3901",0,.882,3.1,.85,"cool",yaw=pi,spacing=1.04,vertical=True,thick=.12)
+        # Small flat insets provide grazing light to the relief numerals.
+        for side in (-1,1):
+            for j in range(5):
+                p.box(0,.806*side,1.61+.778*j,1.23,.14,.733,"porcelain")
     c.obstacle(key,0,STAR,2.2,2.2,PARK,14)
     for i in range(4):
         a=pi/4+i*pi/2

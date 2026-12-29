@@ -1,0 +1,122 @@
+"""Compile one offline HTML file. Geometry, controls and route are embedded."""
+from base64 import b64encode
+from pathlib import Path
+import argparse
+import json
+import struct
+import sys
+import gzip
+
+import numpy as np
+HERE=Path(__file__).resolve().parent
+sys.path[:0]=[str(HERE.parent/x) for x in ("models","survey")]
+from forms import Part
+from frame import shapes
+from materials import MAT
+
+STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt"]
+
+
+def far_tree(name):
+    p=Part("veg",name,0)
+    shade=int(name.split("_")[-3])
+    tall=int(name.split("_")[-2])
+    p.frustum(0,0,-.41,.289,.116,5.96,"bark",4)
+    p.oval(0,0,6.36+tall*.89,3.44-tall,3.26-tall,3.47+tall*.42,
+           f"leaf{shade}_2",7,4)
+    return p
+
+
+def web_scene(root,shots):
+    scene=json.loads((root/"scene.json").read_text())
+    body=bytearray()
+    def append(array):
+        offset=len(body)
+        body.extend(array.tobytes())
+        body.extend(bytes(-len(body)%4))
+        return offset
+
+    def add(key,group,v,f,m,instances,detail,far=False):
+        if len(f)==0:return
+        # Attributes use a part-specific 16-bit range. No per-face colour merging
+        # across material boundaries. Indexed sharing remains intact elsewhere.
+        tokens=(f.astype(np.int64)<<8)|m.astype(np.int64)[:,None]
+        codes,indices=np.unique(tokens,return_inverse=True)
+        indices=indices.ravel()
+        v=v[codes>>8].astype(float)
+        lower=v.min(0)
+        span=np.maximum(1e-5,v.max(0)-lower)
+        attrib=np.c_[np.rint((v-lower)/span*65535),codes&255].astype("<u2")
+        itype=2 if len(v)<65536 else 4
+        indices=indices.astype("<u2" if itype==2 else "<u4")
+        instances=np.asarray(instances or [[0,0,0,0,1]],dtype=float)
+        ins=np.c_[instances[:,:3],instances[:,4],np.cos(instances[:,3]),np.sin(instances[:,3])].astype("<f4")
+        desc=dict(name=key,group=group,views=detail,far=far,origin=lower.tolist(),span=span.tolist(),
+                  v=append(attrib),nv=len(attrib),i=append(indices),ni=len(indices),word=itype,
+                  inst=append(ins),n=len(ins))
+        meshes.append(desc)
+
+    materials=[[*bytes.fromhex(m["srgb"]),STYLES.index(m["style"])] for m in scene["materials"]]
+    meshes=[];grid={}
+    with np.load(root/"meshes.npz",allow_pickle=False) as file:
+        for part in scene["parts"]:
+            k=part["key"];key=part["name"];group=part["group"];detail=0
+            v=file[k+"v"];f=file[k+"f"];m=file[k+"m"];inst=part["instances"]
+            if key=="land_terrain":
+                x,y,h=v[0];step=float(v[1,0]-x);nx=len(np.unique(v[:,0]))
+                grid=dict(x=float(x),y=float(y),step=step,width=nx,height=len(v)//nx,
+                          offset=append(np.rint(v[:,2]*100).astype("<i2")))
+            if group in ("grove","copse"):
+                tree=far_tree(key)
+                add(key+"_far",group,np.asarray(tree.vertices),np.asarray(tree.faces),np.asarray(tree.materials),
+                    inst,0,True)
+                if group=="copse":continue
+                detail=1
+            elif group in ("garden","bamboo","walkers","bikes","lighting"): detail=2
+            elif part["detail"] and group not in ("hall","south","yuhui","teaching","star","siyuan"):
+                detail=3
+            # Keep the planted silhouettes. Leaf-tip ribbons are the highest geometric
+            # frequency and are culled in the browser at all but architectural scale.
+            if group=="grove":
+                tri=v[f]
+                size=np.max(np.ptp(tri,axis=1),axis=1)
+                use=size>.37
+                f=f[use];m=m[use]
+            if key=="fences_wall":continue
+            if group=="land" and len(f)>5000:
+                # Grid bins retain whole triangles, including shared boundary vertices.
+                local=np.floor(v[f][:,:,:2].mean(1)/192).astype(np.int32)
+                cells=local[:,0]+128*local[:,1]
+                for cell in np.unique(cells):
+                    mask=cells==cell
+                    add(key+"_"+str(int(cell)),group,v,f[mask],m[mask],inst,detail)
+            else:add(key,group,v,f,m,inst,detail)
+    vec=shapes()
+    water=[[[round(x,2),round(y,2)] for x,y in vec[idx][1].exterior.coords]
+           for idx in (1525414332,89782241,593198433,89782243)]
+    boundary=[[round(x,2),round(y,2)] for x,y in vec[89782182][1].exterior.coords]
+    data=dict(version=1,materials=materials,mesh=meshes,barriers=scene["barriers"],grid=grid,
+              assets=scene["assets"],cameras=scene["cameras"],lanes=scene["lanes"],
+              metadata=scene["metadata"],boundary=boundary,water=water,
+              track=json.loads(shots.read_text()),triangles=scene["evaluated_triangles"])
+    js=json.dumps(data,ensure_ascii=False,separators=(",",":")).encode("utf8")
+    buf=struct.pack("<I",len(js))+js+bytes(-len(js)%4)+bytes(body)
+    print(len(meshes),"batches",sum(p["ni"]//3 for p in meshes),"packed unique triangles",
+          len(buf),"uncompressed bytes")
+    return b64encode(gzip.compress(buf,compresslevel=7,mtime=0)).decode("ascii")
+
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("root",type=Path)
+    ap.add_argument("shots",type=Path)
+    ap.add_argument("out",type=Path)
+    a=ap.parse_args()
+    payload=web_scene(a.root,a.shots)
+    template=(HERE/"view.html").read_text()
+    out=template.replace("__STYLE__",(HERE/"viewer.css").read_text()).replace("__JS__",(HERE/"view.js").read_text())
+    with a.out.open("x",encoding="utf-8") as f:f.write(out.replace("__DATA__",payload))
+    print(a.out,a.out.stat().st_size,"bytes")
+
+
+if __name__=="__main__":main()

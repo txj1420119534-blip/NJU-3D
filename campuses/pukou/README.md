@@ -45,3 +45,44 @@ P04 新增中央大道两侧树列、竹山、荷塘、次入口、音乐台与�
 ![中轴、宿舍与厅内迭代](evidence/First-P05.jpg)
 
 [route.py](route.py) 在三维空间用分段三次样条配置摄影机，含双阶平滑升降、荷塘地面三角插值和厅内推定段。逐帧与已登记阻挡体做初检。镜头需要抽帧查看，不能单凭检测结果判定。运行 `.venv/bin/python -I "$p/route.py" "$run/model" "$run/shots.json"` 可取得每帧工作坐标、目标和等效焦距。
+
+### P06 机位、影片和离线沙盘
+
+先用 P05 命令构建场景，再运行以下命令。浏览器版把场景和线路压入一个 HTML，读取时无需访问外站。需要支持 WebGL 2、解压流和现代 JavaScript 的浏览器，建议启用硬件加速。拖动旋转，右键平移，滚轮缩放，单击校区图跳转。按 G 切换步行，W A S D 前后左右，Shift 加速，空格切换播放与暂停，R 返回全校。主要建筑和水体的碰撞经过简化，小道、树、行人、栏杆与车辆可能穿透。
+
+```bash
+.venv/bin/python -I "$p/viewer/pack.py" "$run/model" "$run/shots.json" "$run/Pukou.html"
+# 可选。此项需要系统的 Playwright 和 Chromium，只用自己生成的本地文件。
+python "$p/viewer/smoke.py" "$run/Pukou.html" "$run/browser"
+```
+
+P06 的浏览器回归共四次。先后修正近地面闪烁、手机画幅、低帧率时按键松开还未移动。对构建后的文件用离线 Chromium 和 SwiftShader 从内存载入，截取桌面、竖屏和操作结果。全景、步行、转头、室内切换、暂停均可操作，星雕塑前实测向北移动约 4 m。未在真实手机、游戏引擎或 VR 头显上测试。
+
+![离线沙盘的 Chromium 画面](evidence/P06-browser.jpg)
+
+[摄影机渲染器](film/film.cpp) 将原始场景展开到 Embree 4 三角形加速结构，逐帧发射光线，计算阴影、雾和玻璃水面反射。色彩、材质和照明与 Cycles 版本有差异。需本机已有 C++17、Embree 4、FFmpeg、ffprobe 及 Noto Sans CJK。若系统仅有对应的 Debian 4.3.3 运行库，[编译脚本](film/compiler.sh) 会下载校验固定版本的开发包，将头文件解入指定的构建子目录，不更改系统或 Python 环境。命令行的缓存目录需为新目录。用同一配置、场景和编译产物恢复时在影片命令后加 `--resume`。
+
+```bash
+bash "$p/film/compiler.sh" "$run/cpu"
+.venv/bin/python -I "$p/film/export.py" "$run/model" "$run/shots.json" "$run/scene.pk4"
+.venv/bin/python -I "$p/film/proof.py" "$run/scene.pk4" "$run/shots.json" "$run/frames"
+flock "$lock" "$run/cpu/pukou-film" "$run/frames/proof.pk4" 1280 720 2 2 0 45 24 |
+  ffmpeg -loglevel error -n -f rawvideo -pixel_format rgb24 -video_size 1280x720 -framerate 24 -i pipe:0 -c:v png -threads 1 -start_number 0 "$run/frames/v%02d.png"
+.venv/bin/python -I "$p/film/render.py" "$run/cpu/pukou-film" "$run/scene.pk4" "$run/shots.json" "$run/film" --lock "$lock"
+```
+
+首尾与中段共 45 帧用于逐镜检查。P06 调整了道路上行人和建筑格栅，减少穿人和细线闪烁。下图为各段中间帧。68.5 秒路线按 24 fps 设置 1,644 帧，镜头连续运动，场地、行人和车辆静止。会堂内部为推定布局。影片默认只输出画面、独立 WebVTT 字幕和署名说明。[实景机位](film/align.py) 定义 11 组校方全景立方图与三维模型对照视点，机位和角度含推定。校方摄影留作本地对读。
+
+![P06 的 15 个三维镜头的实际试帧](evidence/P06-route.jpg)
+
+### 独立资产与交换
+
+保存统一工程时将路径改为 `"$run/model/Pukou.blend"` 便于交换工具读取。若已按本页首段示例在工作目录根保存，可先复制一次到该路径。导出、回读各自运行于独立 Blender 进程。
+
+```bash
+test -e "$run/model/Pukou.blend" || cp -n "$run/Pukou.blend" "$run/model/Pukou.blend"
+flock "$lock" .venv-bpy/bin/python -I "$p/exchange.py" export "$run/model" "$run/exchange"
+flock "$lock" .venv-bpy/bin/python -I "$p/exchange.py" verify "$run/exchange"
+```
+
+可以加 `--only hall star south` 只导出科学会堂、星和南一门试验包。P06 的三个独立 GLB 和三个 .blend 已实际回读，合并模型导入前后均有 58,262 个三角面和 41 个材质。最大包围盒分量误差约 0.008 毫米，仅说明文件传递精度。GLB 使用 Y 向上，局部平面 X 和 Y 对应 GLB 的 X 和负 Z，保持米制。独立文件保持相对高程，把水平组原点平移至零。交换方案保留基色、金属和粗糙度，玻璃转为不透明且未烘焙程序纹理。单独编辑的 Blender 资产保留原节点。科学会堂另有简化远景模型。碰撞框、局部变换与估计来源见导出目录的 manifest.json。

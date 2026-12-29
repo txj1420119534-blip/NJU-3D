@@ -17,7 +17,7 @@ SHOTS=[
     [(-4,-205,5),(-3,-178,4),(0,-141,4),(0,-107,4)],28),
  ("Terrace","教学楼 · 大平台",4,[(-38.04,-266,-1.718),(-43.01,-268,-1.719),(-48.28,-270.4,-1.72)],
     [(-76,-271,4.31),(-75,-272,3.9),(-74,-271.9,3.46)],21),
- ("East","玉辉楼 · 架空层",4,[(1.8,-279,-1.79),(6.27,-278,-1.79),(10.9,-276.8,-1.79)],
+ ("East","玉辉楼 · 架空层",4,[(1.8,-285.2,-1.79),(6.27,-284.1,-1.79),(10.9,-282.8,-1.79)],
     [(39,-256,7.41),(44,-256,6.6),(49,-255,5.21)],21),
  ("Pond","明湖 · 荷塘",3.5,[(-101,-378,0),(-97,-378.25,0),(-91,-378.42,0)],
     [(-123,-330,.81),(-114,-332,1.1),(-108,-334,1.09)],30),
@@ -37,8 +37,8 @@ SHOTS=[
     [(-2.9,15.87,2.9),(-2.5,16.08,2.49),(-1.6,20.5,2.28)],22),
  ("AuditoriumInside","观众席 · 方案推定",3.5,[(2.1,19.25,1.9),(4.81,20.15,1.91),(7.39,21.19,1.94)],
     [(7.5,60,3.5),(7.5,63,3.58),(7.5,67,3.74)],23),
- ("Return","从科学会堂回望",5.5,[(8.63,-88,14.21),(10.11,-99,22.9),(14.81,-113,36.1)],
-    [(0,-58,2.25),(1,-51,2.13),(3,-49,1.21)],25),
+ ("Return","从科学会堂回望",5.5,[(8.63,-99,14.21),(10.11,-107,22.9),(14.81,-119,36.1)],
+    [(0,-59,3.21),(1,-51,2.13),(3,-49,1.21)],25),
 ]
 
 
@@ -88,6 +88,16 @@ def audit(root,scene,route):
             inside=(np.abs(u*c+v*s)<=w/2+.08)&(np.abs(-u*s+v*c)<=d/2+.08)&(t>=-.04)&(t<=h+.04)
             if np.any(inside):
                 conflicts.append(dict(key=sh["key"],object=k,frames=int(inside.sum()),first=sh["first"]+int(np.argmax(inside))))
+    # Camera checks include people and vehicle silhouettes. Bare structural boxes
+    # do not catch a passer-by that appears directly in front of the lens.
+    for part in scene["parts"]:
+        if part["group"] not in ("walkers","bikes","cars"):continue
+        radius,h={"walkers":(.68,2.01),"bikes":(.94,1.36),"cars":(2.43,1.77)}[part["group"]]
+        for x,y,z,a,s in part["instances"]:
+            distance=np.hypot(source[:,0]-x,source[:,1]-y)
+            q=(distance<=radius*s)&(source[:,2]>=z-.1)&(source[:,2]<=z+h*s)
+            if np.any(q):
+                conflicts.append(dict(object=part["name"],first=int(np.argmax(q)),minimum_m=round(float(distance.min()),3)))
     return conflicts
 
 

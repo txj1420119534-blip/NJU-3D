@@ -3,7 +3,7 @@
 COLORS = {
     "porcelain":"d4d3cc", "pale":"e3ddce", "pearl":"ebe9e0", "stone":"bcbab1", "slate":"7b8282",
     "clad":"c5c6c4", "wall":"dbd7c8", "sand":"d8c7ae", "cool":"abaea8",
-    "smoke":"85837d", "socle":"756955", "seam":"727478", "rust":"844335", "brick":"a65a42",
+    "smoke":"85837d", "socle":"756955", "seam":"90958f", "rust":"844335", "brick":"a65a42",
     "tile":"754333", "terra":"ac5741", "copper":"68564a", "brass":"a48253", "gold":"b79655",
     "teal":"35656a", "bronze":"595145", "iron":"313c41", "chrome":"9ba6a3", "rail":"666c70",
     "metal":"c7c8c0", "dark":"2a3235", "ink":"272728", "logo":"403f3f", "reflect":"58787b",

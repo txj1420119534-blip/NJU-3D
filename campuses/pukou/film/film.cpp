@@ -1,0 +1,266 @@
+// Offline Pukou pinhole camera. Embree CPU primary, shadow and reflection rays.
+// Input contains only local triangle and metric instance data, no image sequence.
+#include <embree4/rtcore.h>
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <omp.h>
+
+using namespace std;
+struct V { float x,y,z; };
+struct Face { uint32_t a,b,c; };
+struct Inst { V loc; float yaw,s; };
+struct View { V eye,target; float f; };
+struct Material { V albedo; int style; };
+static_assert(sizeof(V)==12&&sizeof(Face)==12&&sizeof(Inst)==20&&sizeof(View)==28);
+inline V operator+(V a,V b){return {a.x+b.x,a.y+b.y,a.z+b.z};}
+inline V operator-(V a,V b){return {a.x-b.x,a.y-b.y,a.z-b.z};}
+inline V operator*(V a,float b){return {a.x*b,a.y*b,a.z*b};}
+inline V operator*(V a,V b){return {a.x*b.x,a.y*b.y,a.z*b.z};}
+inline float dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;}
+inline V cross(V a,V b){return {a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};}
+inline V unit(V a){return a*(1.f/sqrtf(max(1e-15f,dot(a,a))));}
+inline float clip(float a){return max(0.f,min(a,1.f));}
+inline float mix(float a,float b,float k){return a+(b-a)*k;}
+inline V mix(V a,V b,float k){return a+(b-a)*k;}
+inline float frac(float x){return x-floorf(x);}
+inline float edge(float x,float a,float b){float k=clip((x-a)/(b-a));return k*k*(3-2*k);}
+
+constexpr V up{0,0,1};
+const V sun=unit({.48f,-.86f,.79f});
+enum Class { OPAQUE,GRASS,WALL,ALLOY,GLASS,WINDOW,WATER,LEAF,PAVERS,BEAM,ASPHALT };
+
+inline float lattice(int x,int y){
+    uint32_t u=static_cast<uint32_t>(x)*1597334677u+static_cast<uint32_t>(y)*3812015801u;
+    u=(u^(u>>16))*2246822519u;
+    return float(u^(u>>15))*(1.f/4294967296.f);
+}
+inline float noise(float x,float y){
+    int a=int(floorf(x)),b=int(floorf(y));
+    float u=x-a,v=y-b;
+    u=u*u*(3-2*u);v=v*v*(3-2*v);
+    return mix(mix(lattice(a,b),lattice(a+1,b),u),mix(lattice(a,b+1),lattice(a+1,b+1),u),v);
+}
+inline V sky(V d){
+    V color=mix({.93f,.924f,.872f},{.305f,.605f,.852f},sqrtf(clip(d.z*1.73f)));
+    float glow=clip(dot(sun,d));
+    glow*=glow;glow*=glow;glow*=glow;
+    return color+V{.16f,.136f,.11f}*glow;
+}
+struct Source {
+    RTCDevice device{};
+    RTCScene scene{};
+    vector<Material> materials;
+    vector<uint16_t> index;
+    vector<V> positions;
+    vector<Face> faces;
+    vector<View> views;
+
+    template<typename T> static vector<T> read(ifstream &f,size_t n) {
+        if(n>50000000)throw runtime_error("oversized array");
+        vector<T> result(n);
+        f.read(reinterpret_cast<char*>(result.data()),n*sizeof(T));
+        if(!f)throw runtime_error("truncated source");
+        return result;
+    }
+    explicit Source(string path,int threads){
+        ifstream f(path,ios::binary);
+        if(!f)throw runtime_error("cannot open source");
+        auto h=read<uint32_t>(f,4);
+        if(memcmp(h.data(),"PKE2",4)||h[1]>256||h[3]>10000)throw runtime_error("invalid header");
+        for(auto raw:read<array<unsigned char,4>>(f,h[1])){
+            materials.push_back({V{float(raw[0]),float(raw[1]),float(raw[2])}*(1.f/255.f),raw[3]});
+        }
+        views=read<View>(f,h[2]);
+        positions.reserve(3400000);faces.reserve(4800000);index.reserve(4800000);
+        for(unsigned j=0;j<h[3];j++){
+            auto nh=read<uint32_t>(f,3);
+            auto v=read<V>(f,nh[0]);
+            auto t=read<Face>(f,nh[1]);
+            auto m=read<uint16_t>(f,nh[1]);
+            auto instances=read<Inst>(f,nh[2]);
+            for(auto q:t)if(max({q.a,q.b,q.c})>=v.size())throw runtime_error("vertex index");
+            for(uint16_t id:m)if(id>=materials.size())throw runtime_error("material index");
+            for(auto ins:instances){
+                if(faces.size()+t.size()>20000000)throw runtime_error("excessive faces");
+                uint32_t base=positions.size();
+                float c=cosf(ins.yaw)*ins.s,s=sinf(ins.yaw)*ins.s;
+                for(auto q:v)positions.push_back(ins.loc+V{c*q.x-s*q.y,s*q.x+c*q.y,ins.s*q.z});
+                for(auto q:t)faces.push_back({q.a+base,q.b+base,q.c+base});
+                index.insert(index.end(),m.begin(),m.end());
+            }
+        }
+        string config="threads="+to_string(threads);
+        device=rtcNewDevice(config.c_str());
+        if(!device)throw runtime_error("no Embree device");
+        scene=rtcNewScene(device);
+        rtcSetSceneBuildQuality(scene,RTC_BUILD_QUALITY_MEDIUM);
+        auto mesh=rtcNewGeometry(device,RTC_GEOMETRY_TYPE_TRIANGLE);
+        rtcSetSharedGeometryBuffer(mesh,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,positions.data(),0,12,positions.size());
+        rtcSetSharedGeometryBuffer(mesh,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,faces.data(),0,12,faces.size());
+        rtcCommitGeometry(mesh);rtcAttachGeometry(scene,mesh);rtcReleaseGeometry(mesh);rtcCommitScene(scene);
+        if(rtcGetDeviceError(device)!=RTC_ERROR_NONE)throw runtime_error("BVH build error");
+        cerr<<positions.size()<<" vertices, "<<faces.size()<<" triangles, "<<views.size()<<" poses\n";
+    }
+    ~Source(){rtcReleaseScene(scene);rtcReleaseDevice(device);}
+    static inline RTCRay ray(V p,V d,float far){
+        RTCRay r{};
+        r.org_x=p.x;r.org_y=p.y;r.org_z=p.z;
+        r.dir_x=d.x;r.dir_y=d.y;r.dir_z=d.z;
+        r.tnear=.00167f;r.tfar=far;r.mask=~0u;
+        return r;
+    }
+    inline bool blocked(V p,V d,float far) const {
+        auto shadow=ray(p,d,far);
+        rtcOccluded1(scene,&shadow);
+        return shadow.tfar<0.f;
+    }
+    V reflect(V p,V d) const {
+        RTCRayHit t{};
+        t.ray=ray(p,d,335);t.hit.geomID=RTC_INVALID_GEOMETRY_ID;
+        rtcIntersect1(scene,&t);
+        if(t.hit.geomID==RTC_INVALID_GEOMETRY_ID)return sky(d);
+        V n=unit({t.hit.Ng_x,t.hit.Ng_y,t.hit.Ng_z});
+        float lighting=.78f+.28f*fabsf(dot(n,sun));
+        return materials[index[t.hit.primID]].albedo*lighting;
+    }
+
+    V trace(V o,V d,float footprint,float t) const {
+        RTCRayHit r{};r.ray=ray(o,d,3600);
+        r.hit.geomID=RTC_INVALID_GEOMETRY_ID;
+        rtcIntersect1(scene,&r);
+        if(r.hit.geomID==RTC_INVALID_GEOMETRY_ID)return sky(d);
+        V n=unit({r.hit.Ng_x,r.hit.Ng_y,r.hit.Ng_z});
+        if(dot(n,d)>0)n=n*(-1);
+        const float dist=r.ray.tfar;
+        V p=o+d*dist;
+        const V px=p+n*.002f;
+        auto mat=materials[index[r.hit.primID]];
+        int m=mat.style;
+        V albedo=mat.albedo;
+        float u=p.x+.46f*p.z,v=p.y+.76f*p.z;
+        float pix=dist*footprint;
+        bool indoor=p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82;
+        float nl=clip(dot(n,sun));
+        bool lit=!indoor&&nl>0&&!blocked(px,sun,265);
+        float direct=lit?nl:0;
+        float hemi=.674f+.125f*n.z;
+        if(m==GRASS&&pix<1.6f){
+            float g=noise(u*.52f,v*.57f)-.5f;
+            float h=noise(u*8.23f,v*8.03f)-.5f;
+            albedo=albedo*(1.f+.215f*g+.176f*h*(1-edge(pix,.03f,.35f)));
+        }
+        if(m==LEAF){
+            float k=(noise(u*2.83f,v*3.3f)-.5f)*.334f;
+            if(pix<.14f)k+=(noise(u*11.71f,v*9.31f)-.5f)*.35f;
+            // Soft leaf transmission turns the sun-facing fringe yellow-green.
+            albedo=albedo*(1+k);
+            hemi=.712f+.11f*n.z;
+            direct=.117f+.96f*direct;
+            if(lit)albedo=albedo*V{1.06f,1.021f,.96f};
+        }
+        if(m==WALL&&pix<.18f)albedo=albedo*(.976f+.044f*noise(u*2.3f,v*2.4f));
+        if(m==PAVERS&&pix<.19f&&n.z>.66f){
+            float g=min(abs(frac(p.x*1.2f)-.5f),abs(frac(p.y*1.2f)-.5f));
+            float grout=(1-edge(g,.01f,.018f+pix*.66f))*(1-edge(pix,.011f,.18f));
+            albedo=albedo*(1-grout*.165f+.042f*(noise(u*3.11f,v*4.13f)-.5f));
+        }
+        V color=albedo*(V{.951f,.99f,1.06f}*hemi+V{.532f,.493f,.411f}*direct);
+        if(indoor){
+            float d0=p.y<16?abs(p.x-1)*.021f:abs(p.x-7)*.0116f;
+            float light=.765f+.093f*n.z+.137f*clip(1-d0)+.069f*cosf(p.y*.61f);
+            color=albedo*V{1.14f,1.07f,1.001f}*light;
+            V q=unit(n+V{.48f,.26f,.71f});
+            if(blocked(px,q,2.13f))color=color*.873f;
+            V b=unit(n+V{-.66f,-.52f,.44f});
+            if(blocked(px,b,1.77f))color=color*.904f;
+        }
+        if(m==BEAM)color={1,.956f,.861f};
+        if(m==WATER||m==GLASS||m==WINDOW||m==ALLOY){
+            if(m==WATER){
+                float time=.44f*t;
+                float wave=.41f*(noise(p.x*.83f+time,p.y*1.49f)-.5f)+.12f*sinf(3.14f*p.x+.32f*p.y+time);
+                n=unit(n+V{.19f*wave,.098f*wave,0});
+            }
+            V bounced=d-n*(2*dot(d,n));
+            float weight=m==WATER?.625f:m==GLASS?.369f:m==WINDOW?.238f:.16f;
+            if(pix<.42f||m==WATER){
+                float b=clip(1.f+dot(d,n));
+                V refl=reflect(px,bounced);
+                color=mix(color,refl,clip(weight+.24f*b*b));
+            }
+            if(lit)color=color+V{1.f,.93f,.86f}*(.3f*powf(clip(dot(sun,bounced)),72.f));
+        }
+        // Local contact rays darken joints and tree roots, independent of camera angle.
+        if(pix<.078f&&!indoor&&m!=LEAF&&m!=BEAM&&m!=WATER){
+            V q=unit(n+V{.217f,.699f,.354f});
+            if(blocked(px,q,1.8f))color=color*.90f;
+            V b=unit(n+V{-.59f,-.41f,.17f});
+            if(blocked(px,b,1.31f))color=color*.896f;
+        }
+        float haze=1-expf(-.00064f*max(0.f,dist-25.f));
+        if(o.z>80)haze*=.23f;
+        V fog{.817f,.861f,.86f};
+        return mix(color,fog,haze);
+    }
+};
+inline uint8_t channel(float f){
+    // Film shoulder in display RGB. The palette is already in sRGB.
+    float q=1.105f*f-.044f;
+    if(q>.82f)q=.82f+.183f*(1-expf(-5.8f*(q-.82f)));
+    return static_cast<uint8_t>(clip(q)*255+.5f);
+}
+vector<unsigned char> frame(const Source&scene,View view,int width,int height,int spp,float t){
+    V forward=unit(view.target-view.eye);
+    V right=unit(cross(forward,up)),vert=unit(cross(right,forward));
+    float footprint=36.f/view.f/width;
+    vector<unsigned char> rgb(size_t(width)*height*3);
+    const float ux[4]={.31f,.76f,.064f,.59f},uy[4]={.122f,.641f,.786f,.38f};
+    #pragma omp parallel for schedule(dynamic,4)
+    for(int y=0;y<height;y++){
+        for(int x=0;x<width;x++){
+            V sum{};
+            for(int j=0;j<spp;j++){
+                float a=spp==1?.5f:ux[j],b=spp==1?.5f:uy[j];
+                V d=unit(forward+right*((x+a-.5f*width)*footprint)+vert*((.5f*height-y-b)*footprint));
+                sum=sum+scene.trace(view.eye,d,footprint,t);
+            }
+            V color=sum*(1.f/spp);
+            int o=(y*width+x)*3;
+            rgb[o]=channel(color.x);rgb[o+1]=channel(color.y);rgb[o+2]=channel(color.z);
+        }
+    }
+    return rgb;
+}
+int main(int argc,char **argv){
+    try{
+        if(argc!=9)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS");
+        int width=stoi(argv[2]),height=stoi(argv[3]),spp=stoi(argv[4]),threads=stoi(argv[5]);
+        int first=stoi(argv[6]),end=stoi(argv[7]);float fps=stof(argv[8]);
+        if(width<8||width>8192||height<8||height>4096||spp<1||spp>4||threads<1||threads>32||fps<1)throw runtime_error("range");
+        omp_set_num_threads(threads);
+        Source scene(argv[1],threads);
+        if(first<0||end>int(scene.views.size())||first>=end)throw runtime_error("frames");
+        auto start=chrono::steady_clock::now();
+        for(int i=first;i<end;i++){
+            View camera=scene.views.at(i);
+            auto img=frame(scene,camera,width,height,spp,i/fps);
+            if(fwrite(img.data(),1,img.size(),stdout)!=img.size())throw runtime_error("short output");
+            if((i-first)%24==0||i+1==end){
+                double elapsed=chrono::duration<double>(chrono::steady_clock::now()-start).count();
+                cerr<<"frame "<<i<<"/"<<(end-1)<<" elapsed "<<elapsed<<"s average "<<elapsed/(i-first+1)<<"s\n";
+            }
+        }
+    }catch(const exception&e){cerr<<e.what()<<"\n";return 1;}
+}
