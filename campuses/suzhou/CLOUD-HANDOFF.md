@@ -72,11 +72,11 @@ bash "$m/compile.sh" "$r/ray" "$inc"
 "$p" -I "$m/frame.py" "$r/ray" "$r/site" "$r/keys" \
   $(cat "$r/probes/samples.txt") -w 480 -s 2 --motion
 # 先逐张看首中尾关键帧，修正遮挡和运动问题，再按通过的模型生成全片。
-"$p" -I "$m/movie.py" "$r/ray" "$r/site" "$r/movie" -w 1280 -s 2
+"$p" -I "$m/movie.py" "$r/ray" "$r/site" "$r/movie" -w 1280 -s 2 --checkpoint 24
 "$p" -I "$m/review.py" "$r/site" "$r/movie" "$r/review" --final "$r/movie/cut_01"
 ```
 
-同一源摘要和参数的未完成任务才可加 `--resume`。同一目录不能让两个实例并发写同一个分镜。不同模型的片子分开存放。校验帧数与摘要之外逐段查看联系表、实景差异和移动时的遮挡。
+同一源摘要和参数的未完成任务才可加 `--resume`。每章可按 `--checkpoint 24` 留下已验证的 24 帧片段。恢复时使用原来的分段长度。同一目录不能让两个实例并发写同一个分镜。不同模型的片子分开存放。校验帧数与摘要之外逐段查看联系表、实景差异和移动时的遮挡。
 
 ## 存放与待办
 
