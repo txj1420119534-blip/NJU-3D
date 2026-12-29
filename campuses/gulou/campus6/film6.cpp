@@ -70,7 +70,10 @@ int main(int argc,char** argv){
         }
     }
 #ifndef NEGATIVE6_PLATES
-    else motion6(sequence,first,count,w,h,argc>11?std::stoi(argv[11]):8);
+    else{
+        Negative6::identify(argv[1]);
+        motion6(sequence,first,count,w,h,argc>11?std::stoi(argv[11]):8);
+    }
 #else
     else return 4;
 #endif

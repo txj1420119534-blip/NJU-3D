@@ -5,6 +5,7 @@
 #include "sunlight.hpp"
 #include "print6.hpp"
 #include "vignette6.hpp"
+#include "wind6.hpp"
 
 struct Gate6{
     Shot pose{};
@@ -118,6 +119,29 @@ inline V coat6(Material m,V p,V n,float t,V d,float lit){
         c=publicSurface(m,p,n,t,d,lit);
         return mix(c,gray6(luma6(c)),.39f)*V{.861f,.924f,.988f};
     }
+    if(m.mode==27){
+        // Blue curtain wall of the tower in the northeast. The stepped
+        // silhouette is modelled, as are the opaque spandrels and mullions.
+        float f=.43f+.19f*sq(view);
+        V ray=d-n*(2.f*dot(n,d));
+        V tint=mix(V{.168f,.237f,.304f},skylight6(ray),fade((ray.z+.09f)*6.1f));
+        float patch=noise(r.x*.107f+r.y*.245f,.094f*p.z);
+        return mix(m.color*V{.56f,.726f,.883f},tint*V{.524f,.714f,.962f},f)
+               *(.876f+.249f*patch)+V{1,.865f,.729f}*(.091f*lit*sat(dot(n,sun)));
+    }
+    if(m.mode==22||m.mode==17){
+        // Roughness and fissures run with the bark, not a camera-space edge.
+        float k=fade((48.f-t)*.034f);
+        float a=noise(p.x*12.71f+p.y*9.1f,p.z*5.89f-p.y*7.81f);
+        float b=noise(p.x*5.18f-.18f*p.z,p.y*6.88f+p.z*1.86f);
+        V normal=normal6(p,n,t,26.15f,.109f);
+        float seam=noise(p.x*58+p.y*31+1.7f*a,p.z*16-p.y*37);
+        float scar=fade((.69f*seam+.31f*a-.711f)*11.f);
+        float soot=k*(1.f-.428f*fade((p.z+7.1f)*.31f));
+        V colour=publicSurface(m,p,normal,t,d,lit);
+        colour=colour*(.944f+.118f*b+k*(.18f*(a-.5f)-.268f*scar));
+        return colour*V{1-.106f*soot,1-.081f*soot,1-.036f*soot};
+    }
     c=publicSurface(m,p,n,t,d,lit);
     if(m.mode==5)c=c*V{.854f,.902f,.773f};
     if(m.mode==6||m.mode==15||m.mode==20||m.mode==26){
@@ -143,8 +167,9 @@ struct Frame6{
         footprint=1/lens.focal;
     }
 
-    Pixel sample(V o,V d,float ax,float ay)const{
+    Pixel sample(V o,V d,float ax,float ay,MotionTag *motion=nullptr,float lag=0)const{
         auto q=trace(o,d,FAR06);
+        if(motion)*motion={};
         float offset=0,through=1.f;
         V ref{};
         for(int a=0;a<8 && q.hit.geomID!=RTC_INVALID_GEOMETRY_ID && mat(q).mode==19;a++){
@@ -160,6 +185,10 @@ struct Frame6{
         float t=q.ray.tfar+offset;
         V p=o+d*t,n=worldNormal(q,d);
         Material m=mat(q);
+        if(motion){
+            motion->organic=m.mode==1||m.mode==5||m.mode==18;
+            motion->offset=previousPoint(q,lag);
+        }
         float lit=0;
         if(dot(n,sun)>.0f||m.mode==1||m.mode==18){
             V start=p+n*(dot(n,sun)>0?.00149f:-.00149f);
@@ -176,14 +205,16 @@ struct Frame6{
         float length=max(0.f,t-max(0.f,o.z-p.z)*.59f);
         float air=length*(.000118f+.000584f*fade((length-44.f)*.006f));
         air*=1.f-.67f*fade((o.z-64.f)*.0059f);
-        if(m.mode==14)air+=.175f*fade((length-39.f)*.007f);
+        if(m.mode==14)air+=.227f*fade((length-39.f)*.007f);
+        if(m.mode==27)air*=.78f;
         air+=2.1f*fade((length-936.f)*.0011f);
         float factor=1.f-expf(-air*camera.haze);
         c=mix(c,backlight6(d)*.747f,factor);
         return {p,n,c,t};
     }
     void expose(float dx,float dy,float ax,float ay,float px,float py,
-                vector<Pixel>& buf,vector<History>& light,int temporal=-1)const{
+                vector<Pixel>& buf,vector<History>& light,int temporal=-1,
+                MotionTag* motion=nullptr,float lag=0)const{
         V shift=lens.right*(px*pupil)+lens.up*(py*pupil);
         V origin=lens.eye+shift;
         float scale=1.f/lens.focal;
@@ -201,7 +232,8 @@ struct Frame6{
                     float ca=cosf(a),sa=sinf(a);
                     V Delta=lens.right*(pupil*(px*ca-py*sa))+lens.up*(pupil*(py*ca+px*sa));
                     V r=dir+(shift-Delta)*(1.f/camera.focus);
-                    buf[y*w+x]=sample(lens.eye+Delta,unit(r),ax*ca+ay*sa,-ax*sa+ay*ca);
+                    buf[y*w+x]=sample(lens.eye+Delta,unit(r),ax*ca+ay*sa,-ax*sa+ay*ca,
+                                      motion?motion+y*w+x:nullptr,lag);
                 }else buf[y*w+x]=sample(origin,unit(dir),ax,ay);
             }
         }

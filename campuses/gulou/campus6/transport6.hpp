@@ -15,10 +15,11 @@ struct Motion6{
     vector<NegativeTap> previous,next;
     vector<V> hdr;
     vector<std::array<float,2>> velocity;
+    vector<MotionTag> motion;
+    float priorWind=.5f;
     Motion6(int w,int h):w(w),h(h),raw(w*h),light(w*h),next(w*h),
-                            hdr(w*h),velocity(w*h){}
+                            hdr(w*h),velocity(w*h),motion(w*h){}
     void develop(const Frame6& camera,const Lens& before,int index,int phase,int passes,bool write){
-        const Lens& a=camera.lens;
         const auto& gate=camera.camera;
         // Scrambled R2 angular sequence. No shutter, wind or jitter reset
         // at storage chunk boundaries. All film time comes from the path.
@@ -30,7 +31,8 @@ struct Motion6{
             float pupil=sqrtf(fract(.217f+float(j+1)*.682327801f));
             float ax=cosf(2.39996f*j)*t,ay=sinf(2.39996f*j)*t;
             float px=pupil*cosf(1.381303f*j),py=pupil*sinf(1.381303f*j);
-            camera.expose(rx,ry,ax,ay,px,py,raw,light,j);
+            camera.expose(rx,ry,ax,ay,px,py,raw,light,j,motion.data(),
+                          previous.empty()?0:priorWind-breeze);
             #pragma omp parallel for schedule(static)
             for(int y=0;y<h;y++)for(int x=0;x<w;x++){
                 int i=y*w+x;
@@ -39,7 +41,7 @@ struct Motion6{
                 V observation=r.rgb;
                 float depth=r.depth;
                 V normal=src.n;
-                V delta=src.pos-before.eye;
+                V delta=src.pos+motion[i].offset-before.eye;
                 float travel=len(delta);
                 float z=dot(delta,before.fwd);
                 float scale=before.focal/max(.001f,z);
@@ -48,6 +50,17 @@ struct Motion6{
                 float dx=u-x,dy=v-y;
                 float speed=sqrtf(dx*dx+dy*dy);
                 if(!pass)velocity[i]={dx,dy};
+                bool leaf=motion[i].organic;
+                if(leaf&&x>0&&y>0&&x+1<w&&y+1<h){
+                    // A coverage estimate only for subpixel leaf / turf
+                    // fragments. Keep foreground windows and type untouched.
+                    float width=depth/camera.lens.focal;
+                    float mixArea=fade((width-.00097f)*323.f);
+                    V mean=(light[i-1].rgb+light[i+1].rgb+light[i+w].rgb+light[i-w].rgb)*.25f;
+                    float d=fabsf(luma6(mean)-luma6(observation));
+                    float area=.087f+.327f*fade(d/(.081f+luma6(observation)));
+                    observation=mix(observation,mean,area*mixArea);
+                }
                 V color=observation;
                 if(!previous.empty()&&z>0.f&&u>=0&&v>=0&&u<w-1&&v<h-1){
                     const int ix=int(u),iy=int(v);
@@ -55,20 +68,20 @@ struct Motion6{
                     float wgt=0;
                     V old{};
                     const float relative=dot(normal,unit(delta));
-                    const float threshold=.008f+(.0035f+.008f*(1-sq(relative)))*travel;
+                    const float threshold=(.008f+(.0035f+.008f*(1-sq(relative)))*travel)*(leaf?1.63f:1.f);
                     // Test all four taps independently. Background is never
                     // accumulated on a foreground contour, even at a doorway.
                     for(int yy=0;yy<2;yy++)for(int xx=0;xx<2;xx++){
                         const auto& s=previous[(iy+yy)*w+ix+xx];
                         float dist=fabsf(s.depth-travel);
                         float agreement=dot(s.normal,normal);
-                        if(dist>threshold||(agreement<.273f&&travel<.99f*FAR06))continue;
+                        if(dist>threshold||(agreement<(leaf?-.07f:.273f)&&travel<.99f*FAR06))continue;
                         float a=(xx?sx:1-sx)*(yy?sy:1-sy);
                         float weight=a*(1.f-.32f*sq(dist/threshold));
                         old=old+s.value*weight;
                         wgt+=weight;
                     }
-                    if(wgt>.128f){
+                    if(wgt>(leaf?.080f:.128f)){
                         old=old*(1/wgt);
                         V low=observation,hi=observation;
                         for(int k:{-1,1,-w,w}){
@@ -82,8 +95,8 @@ struct Motion6{
                         old=mc6(old,low-spread,hi+spread);
                         float change=fabsf(luma6(old)-luma6(observation));
                         float response=change/(.137f+luma6(old)+luma6(observation));
-                        float accept=.871f*min(1.f,1.33f*wgt);
-                        float weight=accept/(1.f+.719f*response+.0096f*speed);
+                        float accept=leaf?.904f*min(1.f,1.94f*wgt):.873f*min(1.f,1.38f*wgt);
+                        float weight=accept/(1.f+(leaf?.316f:.564f)*response+.0086f*speed);
                         if(passes>1)weight*=.89f;
                         color=mix(observation,old,weight);
                     }
@@ -120,7 +133,7 @@ struct Motion6{
                         sum=sum+other.value*e;weight+=e;
                     }
                     c=sum*(1.f/weight);
-                }else if(speed<1.58f&&x>0&&y>0&&x+1<w&&y+1<h){
+                }else if(speed<1.58f&&!motion[i].organic&&x>0&&y>0&&x+1<w&&y+1<h){
                     // Undo a small part of the bilinear footprint at rest.
                     V mean=(next[i-1].value+next[i+1].value+next[i+w].value+next[i-w].value)*.25f;
                     V gap=gray6(.018f+.12f*luma6(c));
@@ -133,7 +146,7 @@ struct Motion6{
             stock.grain=.488f;
             output6(stock.print(hdr,w,h,index));
         }
-        (void)a;
+        priorWind=breeze;
         next.swap(previous);
         if(next.empty())next.resize(w*h);
     }
