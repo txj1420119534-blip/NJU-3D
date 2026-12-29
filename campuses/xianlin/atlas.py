@@ -8,6 +8,7 @@ import argparse
 import base64
 from hashlib import sha256
 import json
+import math
 import re
 from pathlib import Path
 import sys
@@ -146,10 +147,24 @@ def safe(root,rel):
 
 def pictures(root,photos):
     out=[]
+    ids=set()
     for item in photos:
         photo=safe(root,item['file'])
         meta=read((root/photo).with_suffix('.json'))
-        image=dict(file=photo,title=item['title'],eye=meta['eye'],aim=meta['aim'],
+        key=Path(photo).stem
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,95}',key) or key.casefold() in ids:
+            raise ValueError('Use unique camera keys for view links')
+        ids.add(key.casefold())
+        for field in ('eye','aim'):
+            p=meta[field]
+            if len(p)!=3 or not all(math.isfinite(q) for q in p):
+                raise ValueError('Check camera coordinates for '+key)
+        if math.dist(meta['eye'],meta['aim'])<1e-5:
+            raise ValueError('A camera needs a direction')
+        lens=meta.get('lens')
+        if lens is not None and not (0 < lens < 100000):
+            raise ValueError('Check the focal length for '+key)
+        image=dict(key=key,file=photo,title=item['title'],eye=meta['eye'],aim=meta['aim'],lens=lens,
                    note=item.get('note','')+f" · {meta['width']} × {meta['height']} · Cycles · {meta['view']}",
                    pin=item.get('pin',True))
         if 'observation' in item:
@@ -166,7 +181,7 @@ def pictures(root,photos):
     return out
 
 
-def embed(root,info):
+def embed(root,info,internal=False):
     """Build one offline reading copy from a deliberately curated gallery."""
     from io import BytesIO
     from PIL import Image
@@ -188,6 +203,10 @@ def embed(root,info):
     info['notice']=(root/'NOTICE.txt').read_text(encoding='utf-8')
     info['caption']='从地图选取建筑，查阅渲染图和定位依据。可以沿步道画出剖面，比较山地、生活区与湖岸的模型高度。'
     info['more']='图集由独立场景渲染，部分题字和标志留白或采用通用字体。楼高、杆件和植被按资料推演。'
+    if internal:
+        info['title']='从南门到藜照湖'
+        info['caption']='在相册中选一张画面，点“在地图看机位”查看拍摄方向。试试从校名石旁抬头，沿着中轴走到杜厦，再从栈道回望馆名。'
+        info['more']='内部版包含校名与建筑题字的重建稿，仅供个人建模复核。保留署名和使用说明。建筑、绿化与季节取自不同年代，地图高程为模型相对值。'
 
 
 def closest(spot,photos):
@@ -435,11 +454,14 @@ def main():
         cli.add_argument(k,type=Path)
     cli.add_argument('--cut',type=Path,nargs=2,metavar=('EDIT','CHAPTERS'))
     cli.add_argument('--single',action='store_true',help='Embed the map, credits and stills only')
+    cli.add_argument('--internal',action='store_true',help='Label a standalone private lettering study')
     opt=cli.parse_args()
     cfg=read(opt.catalogue)
     root=opt.dest
+    if opt.internal and not opt.single:
+        cli.error('--internal is for the standalone atlas')
     if opt.single:
-        separate=('walk','study','guide','stone','drawing','miniature','solar','reliefs','gates')
+        separate=('walk','study','guide','stone','drawing','miniature','solar','reliefs','gates','visits')
         if opt.cut or any(cfg.get(key) for key in separate) or (root/'Nadir').exists():
             cli.error('--single requires an independent stills directory')
         model=film=None
@@ -560,7 +582,7 @@ def main():
             raise ValueError('Keep the Blender index in the editable edition')
         editing(root,info)
     if opt.single:
-        embed(root,info)
+        embed(root,info,opt.internal)
     data=json.dumps(info,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<','\\u003c')
     page=(HERE/'atlas.html').read_text().replace('/*ATLAS*/null',data)
     with (root/'index.html').open('x',encoding='utf-8') as stream:

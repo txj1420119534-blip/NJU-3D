@@ -70,6 +70,23 @@ figure{margin:0}
 dialog{background:var(--paper);color:var(--pine);border:none;max-height:94dvh;max-width:min(94vw,1440px);border-radius:8px;padding:14px}
 #photoStudy,#photoInk,#photoPair{display:inline-block;color:#164739;font-weight:600;padding:4px 0 9px;margin-right:16px;text-underline-offset:3px}
 #photoStudy[hidden],#photoInk[hidden],#photoPair[hidden]{display:none}
+#where{font-size:14px;margin:6px 14px 8px 0}
+#station{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+#station label{font-size:12px;color:var(--muted)}
+#station .bar{padding-top:4px}
+#station button{font-size:14px;white-space:nowrap;padding:5px 10px}
+#station select{margin:0;padding:5px;font-size:15px}
+#station #look{display:block;padding:0;border:0;width:100%;margin:12px 0;background:#153e3b0b}
+#look img{display:block;object-fit:contain;width:100%;max-height:36dvh}
+#dataRow{font:13px/1.65 ui-monospace,monospace;overflow-wrap:anywhere}
+#bearing{font-size:13px;margin-block:3px 8px;color:var(--muted)}
+#stationLink{font:12px ui-monospace,monospace;overflow-wrap:anywhere}
+@media(max-width:830px){
+  main.looking .stage{height:42dvh;min-height:286px}
+  main.looking aside{padding-top:12px}
+  main.looking .legend{display:none}
+  #look img{max-height:25dvh}
+}
 dialog::backdrop{background:#071e1cce}
 dialog img{display:block;max-width:calc(94vw - 28px);max-height:74dvh;object-fit:contain;margin:0 auto}
 .bar{display:flex;align-items:center;gap:8px;padding-top:12px}
@@ -203,6 +220,19 @@ main.playing #measure,main.measuring .legend{display:none}
   <div class="bar"><a id="movieFile" href="">打开独立影片</a><span class="spacer"></span><button id="leave">返回图册</button></div>
 </section>
 <div id="index">
+<section id="station" hidden aria-label="画面与地图对照">
+  <label for="cameraIndex">实渲机位</label>
+  <div class="bar">
+    <button id="backView" aria-label="上个机位">←</button>
+    <select id="cameraIndex"></select>
+    <button id="nextView" aria-label="下个机位">→</button>
+  </div>
+  <button id="look" aria-label="打开当前机位大图"><img id="nearby" alt=""></button>
+  <div role="status"><div id="dataRow"></div><div id="bearing"></div></div>
+  <div class="bar"><a id="stationLink" title="此机位的页内链接"></a>
+    <span class="spacer"></span><button id="centerView">回到机位</button><button id="endView">收起</button>
+  </div>
+</section>
 <section id="profilePanel" hidden aria-label="模型地形剖面">
   <div class="bar"><b>地形剖面</b><span id="steps" class="small"></span><span class="spacer"></span><button id="leaveSection">结束</button></div>
   <div id="sectionInfo" role="status"></div>
@@ -231,8 +261,10 @@ main.playing #measure,main.measuring .legend{display:none}
 </aside>
 </main>
 <dialog id="photo"><a href="" target="_blank" rel="noopener" id="original" title="打开原图"><img id="full" alt=""></a><div class="bar"><b id="photoName"></b><span class="spacer"></span><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button><button id="close">关闭</button></div>
+<button class="solid" id="where">在地图看机位</button>
 <a id="photoStudy" target="_blank" rel="noopener" hidden>看对应实景 ↗</a><a id="photoInk" target="_blank" rel="noopener" hidden>近看题字 ↗</a><a id="photoPair" target="_blank" rel="noopener" hidden>地面对照 ↗</a><div id="photoInfo" class="small"></div></dialog>
 <dialog id="notes"><h1>读图说明</h1>
+<p>看大图时点“在地图看机位”。橙点为相机，虚线指向构图参考点。方位角从格网北顺时针计量，仰角为正。箭头只表示方向，不判断视线是否被遮挡。Z 取校区相对高程。焦距沿用 Blender 设定。点机位代号可保存当前页内位置。</p>
 <p>拖拽平移，滚轮、双击或加减号缩放。点击建筑查看底图轮廓、近景和资料等级。绿色圆点为镜头位置，箭头表示光轴的水平朝向。相册中可用左右键翻页。<span id="filmHelp">点击“看影片”，可跟随镜头或在章节菜单中选取一段路线。</span></p>
 <p>坐标使用 UTM 50N，东为 X 正向，北为 Y 正向。原点沿用空间研究的图书馆旧入口锚点。等高距 5 米。地表读数按 4 米网格插值，为模型相对高程，无法反映单级台阶与室内地面。选择杜厦图书馆、南门、敬文塔前台阶、28 至 30 幢可查看新旧平面的相对位置，其中深青描边为局部建模结果。</p>
 <p hidden id="orthoHelp">选择“正射”从正上方看三维模型。放大可辨屋顶和树冠，“叠图”显示建筑底图和道路线。点击建筑可对照原轮廓。画面由模型计算，不能当作实地航拍。坐标与剖面栏仍显示地表，未叠加楼高。</p>
@@ -276,7 +308,8 @@ function invalidate(){if(!drawn){drawn=true;requestAnimationFrame(paint)}}
 function fit(){viewX=(x0+x1)/2;viewY=(y0+y1)/2;zoom=1;invalidate()}
 function magnify(amount,x=w/2,y=h/2){
   if(playing)followCamera(false);
-  const [mx,my]=UV(x,y),z=zoom;zoom=Math.max(.7,Math.min(skyView?54:23,z*amount));
+  lockView=false;
+  const [mx,my]=UV(x,y),z=zoom;zoom=Math.max(marked ? .16 : .7,Math.min(skyView?54:23,z*amount));
   viewX=mx+(viewX-mx)*z/zoom;viewY=my+(viewY-my)*z/zoom;invalidate()
 }
 // A small overview remains visible while nearby 1024 px tiles decode. Their
@@ -366,6 +399,7 @@ function aerial(){
 function paint(){
   drawn=false;w=C.clientWidth;h=C.clientHeight;ratio=Math.min(2.8,devicePixelRatio||1);
   if(!w||!h)return;
+  if(marked&&lockView)frameStation();
   k=zoom*Math.min((w-60)/(x1-x0),(h-86)/(y1-y0));
   const width=Math.round(w*ratio),height=Math.round(h*ratio);
   if(C.width!==width||C.height!==height){C.width=width;C.height=height}
@@ -397,9 +431,20 @@ function paint(){
     if(photo)shape(chosen.revision,null,'#003431',4);
     shape(chosen.revision,'#126b6426',photo?'#8affde':'#075454',2.2)
   }
-  const compact=measuring||playing&&innerWidth<=830;
+  const compact=measuring||(playing||marked)&&innerWidth<=830;
   const boxes=[[0,0,Math.min(309,w),innerWidth<=830?46:64],[w-60,0,w,69],
     [w-66,h-(skyView?260:209),w,h],[0,h-(compact?39:innerWidth<1351?88:51),w,h]];
+  if(marked){
+    const [u,v]=XY(marked.eye),[a,b]=XY(marked.aim);
+    boxes.push([u-20,v-36,u+20,v+36],[a-7,b-7,a+7,b+7]);
+    // Reserve a narrow strip, including when the user pans the camera
+    // off screen. Avoid masking entire blocks along a diagonal sightline.
+    const steps=Math.min(500,Math.ceil(Math.hypot(a-u,b-v)/16));
+    for(let i=1;i<steps;i++){
+      const x=u+(a-u)*i/steps,y=v+(b-v)*i/steps;
+      boxes.push([x-4,y-4,x+4,y+4])
+    }
+  }
   if(measuring){
     for(const p of waypoints){const [x,y]=XY(p);boxes.push([x-12,y-12,x+12,y+12])}
   }
@@ -422,7 +467,8 @@ function paint(){
       const [x,y]=XY(pos);if(x<0||x>w||y<0||y>h||!name)return;
       g.font=(bold?'bold ':'')+size+'px system-ui';g.textAlign='center';g.textBaseline='middle';
       const d=g.measureText(name).width/2+5,u=size*.6+2;
-      for(const [tx,ty] of [[x,y],[x,y-17],[x,y+17],[x+d+8,y],[x-d-8,y]]){
+      const gap=marked?26:8;
+      for(const [tx,ty] of [[x,y],[x,y-17],[x,y+17],[x+d+gap,y],[x-d-gap,y]]){
         if(tx-d<0||tx+d>w||ty-u<0||ty+u>h||boxes.some(([l,t,r,b])=>l<tx+d&&r>tx-d&&t<ty+u&&b>ty-u))continue;
         boxes.push([tx-d,ty-u,tx+d,ty+u]);g.strokeStyle='#f9f8f0f0';g.lineWidth=3.7;
         g.strokeText(name,tx,ty);g.fillStyle=tint;g.fillText(name,tx,ty);break
@@ -438,7 +484,7 @@ function paint(){
     }
     if(zoom>2.1)for(const b of scene)if(b!==chosen&&!b.feature)label(b.center,b.label,'#3b4e41',12,false)
   }
-  beam();drawProfile();
+  beam();drawProfile();markStation();
   const metres=[2,5,10,20,50,100,200,500,1000].filter(s=>s*k<=(compact&&w<=425?66:95)).at(-1)||1;
   const y=h-19;
   g.save();g.lineWidth=1.85;g.strokeStyle='#163d3a';g.fillStyle='#163d3a';
@@ -449,6 +495,77 @@ function paint(){
   g.restore()
 }
 const everyPhoto=images.map((_,i)=>i);
+let marked=null,lockView=false;
+const cameraIndex=$('cameraIndex');
+for(const [i,v] of images.entries())cameraIndex.add(new Option(v.title,i));
+function frameStation(){
+  const {eye,aim}=marked;
+  const dx=Math.abs(aim[0]-eye[0]),dy=Math.abs(aim[1]-eye[1]);
+  // For many captures the reference lies 100 m down the axis, even if
+  // the photographed wall is beyond it. Show the surrounding blocks.
+  const fit=Math.min((w-116)/(dx+116),(h-162)/(dy+136));
+  zoom=Math.max(.16,Math.min(skyView?54:23,fit/Math.min((w-60)/(x1-x0),(h-86)/(y1-y0))));
+  viewX=(eye[0]+aim[0])*.5;viewY=(eye[1]+aim[1])*.5;
+}
+function markStation(){
+  if(!marked)return;
+  const [u,v]=XY(marked.eye),[a,b]=XY(marked.aim);
+  const len=Math.hypot(a-u,b-v);
+  g.save();g.translate(u,v);g.rotate(Math.atan2(b-v,a-u));
+  g.lineWidth=2;g.fillStyle='#b13f15';g.strokeStyle='#fffdf4';
+  if(len>25){
+    g.setLineDash([6,5]);g.beginPath();g.moveTo(0,0);g.lineTo(len,0);
+    g.lineWidth=4;g.stroke();g.strokeStyle='#923009';g.lineWidth=2;g.stroke();g.setLineDash([]);
+    g.beginPath();g.arc(len,0,4,0,Math.PI*2);g.strokeStyle='#fffdf4';g.fill();g.stroke()
+  }
+  g.beginPath();g.arc(0,0,8,0,Math.PI*2);g.fill();g.stroke();
+  if(len>0.01){
+    g.beginPath();g.moveTo(10,-6);g.lineTo(20,0);g.lineTo(10,6);g.closePath();g.fill();g.stroke()
+  }
+  g.restore();
+  g.save();g.font='600 13px system-ui';g.textAlign='center';
+  const y=v+(v<74||(b<=v&&v<=h-69)?29:-21);
+  g.strokeStyle='#fffced';g.lineWidth=4;g.strokeText('相机',u,y);
+  g.fillStyle='#802605';g.fillText('相机',u,y);g.restore()
+}
+function endStation(){
+  if(!marked)return;
+  marked=null;lockView=false;$('station').hidden=true;root.classList.remove('looking');
+  invalidate()
+}
+function stationAt(i){
+  if(playing)leaveFilm();
+  if(measuring)sectionMode(false);
+  $('photo').close();
+  const n=(i+images.length)%images.length;
+  const v=images[n];
+  marked=v;lockView=true;cameraIndex.value=n;
+  root.classList.add('looking');$('station').hidden=false;
+  $('nearby').alt=v.title;$('nearby').src=v.file;
+  const delta=v.aim.map((q,j)=>q-v.eye[j]);
+  const horizontal=Math.hypot(delta[0],delta[1]);
+  const az=(Math.atan2(delta[0],delta[1])*180/Math.PI+360)%360;
+  const pitch=Math.atan2(delta[2],horizontal)*180/Math.PI;
+  const dir=horizontal<.0001?'竖直':('方位 '+az.toFixed(1)+'°');
+  $('bearing').textContent=dir+'　俯仰 '+pitch.toFixed(1)+'°'+(v.lens?'　焦距 '+v.lens.toFixed(1)+' mm':'');
+  $('dataRow').textContent=v.eye.map((a,j)=>'XYZ'[j]+' '+a.toFixed(1)).join('　')+' m';
+  $('stationLink').href='#camera-'+v.key;$('stationLink').textContent=v.key;
+  document.querySelector('aside').scrollTop=0;
+  if(innerWidth<=830)C.parentElement.scrollIntoView({block:'start'});
+  locate(...v.eye);invalidate()
+}
+function readStation(){
+  const n=images.findIndex(v=>location.hash==='#camera-'+v.key);
+  if(n>=0)stationAt(n)
+}
+$('where').onclick=()=>{stationAt(lightbox[slide]);cameraIndex.focus({preventScroll:true})};
+cameraIndex.onchange=()=>stationAt(cameraIndex.selectedIndex);
+$('backView').onclick=()=>stationAt(cameraIndex.selectedIndex-1);
+$('nextView').onclick=()=>stationAt(cameraIndex.selectedIndex+1);
+$('look').onclick=()=>openPhoto(cameraIndex.selectedIndex,everyPhoto);
+$('centerView').onclick=()=>stationAt(cameraIndex.selectedIndex);
+$('endView').onclick=()=>{endStation();C.focus({preventScroll:true})};
+window.addEventListener('hashchange',readStation);
 const books=new Map();
 for(const [i,v] of images.entries()){
   if(!v.album)continue;
@@ -517,6 +634,7 @@ function editHint(building){
   if(item.refs.length>1)slot.append(el('p','两个编号共用同一组。另见 '+item.refs.find(k=>k!==building.id)+'。'))
 }
 function select(b=undefined,focus=false){
+  endStation();
   chosen=b||null;populate();showRoof(chosen);editHint(chosen);
   $('title').textContent=b?b.name:A.title;
   $('kicker').textContent=b?b.zone+' / '+b.id+' / '+b.level:'南京大学 · 仙林校区';
@@ -645,7 +763,7 @@ function sectionMode(value){
   measuring=value;root.classList.toggle('measuring',value);$('measure').setAttribute('aria-pressed',String(value));
   C.style.cursor=value?'crosshair':'';
   $('profilePanel').hidden=!value;
-  if(value){document.querySelector('aside').scrollTop=0;profileUI()}else invalidate()
+  if(value){endStation();document.querySelector('aside').scrollTop=0;profileUI()}else invalidate()
 }
 function addWaypoint(x,y){
   if(sample(x,y)===null){$('along').textContent='该点在地形网格外，已保留原线路。';return}
@@ -720,6 +838,7 @@ document.addEventListener('keydown',e=>{
 
 function tap(x,y){
   if(measuring&&!playing){addWaypoint(...UV(x,y));return}
+  if(marked){const [u,v]=XY(marked.eye);if(Math.hypot(x-u,y-v)<12){$('look').click();return}}
   const pin=pins.find(m=>(x-m.x)**2+(y-m.y)**2<64);
   if(pin){if(playing)walk.pause();openPhoto(0,pin.items);return}
   const pos=UV(x,y);if(playing){followCamera(false);locate(...pos);return}
@@ -731,13 +850,13 @@ C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);let [x,y]=coord(e);drag={x,
 C.onpointermove=e=>{
   let [x,y]=coord(e);locate(...UV(x,y));if(!drag)return;
   if(Math.hypot(x-drag.x,y-drag.y)>4)drag.move=true;
-  if(drag.move){if(playing)followCamera(false);viewX=drag.u-(x-drag.x)/k;viewY=drag.v+(y-drag.y)/k;invalidate()}
+  if(drag.move){if(playing)followCamera(false);lockView=false;viewX=drag.u-(x-drag.x)/k;viewY=drag.v+(y-drag.y)/k;invalidate()}
 };
 C.onpointerup=e=>{if(drag&&!drag.move)tap(...coord(e));drag=null};
 C.onpointercancel=C.onlostpointercapture=()=>{drag=null};
 C.ondblclick=e=>!measuring&&magnify(1.8,...coord(e));
 C.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0018),...coord(e))},{passive:false});
-C.onkeydown=e=>{if(e.key==='+'||e.key==='=')magnify(1.4);else if(e.key==='-')magnify(.71);else if(e.key==='Home')fit();else return;e.preventDefault()};
+C.onkeydown=e=>{if(e.key==='+'||e.key==='=')magnify(1.4);else if(e.key==='-')magnify(.71);else if(e.key==='Home'){endStation();fit()}else return;e.preventDefault()};
 $('find').onsubmit=e=>{e.preventDefault();const hit=populate()[0];if(hit)select(hit,true)};
 Q.oninput=populate;S.onchange=()=>select(byid.get(S.value),true);
 $('home').onclick=()=>{if(playing){followCamera(false);fit();return}Q.value='';select();fit();locate(viewX,viewY)};
@@ -809,6 +928,7 @@ function seek(index){
 function enterFilm(e){
   if(!tour||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;
   e.preventDefault();if(playing){leaveFilm();return}
+  endStation();
   last=[viewX,viewY,zoom,chosen,flags.shots];chosen=null;followCamera(true);
   flags.shots=false;$('shots').setAttribute('aria-pressed','false');
   if(measuring)sectionMode(false);
@@ -887,6 +1007,6 @@ if(A.notice){
 } else {
   $('film').href=A.film;$('project').href=A.model;
 }
-select();locate(viewX,viewY);new ResizeObserver(()=>{invalidate();if(playing)requestAnimationFrame(tick)}).observe(C.parentElement)
+select();locate(viewX,viewY);readStation();new ResizeObserver(()=>{invalidate();if(playing)requestAnimationFrame(tick)}).observe(C.parentElement)
 </script>
 </body></html>
