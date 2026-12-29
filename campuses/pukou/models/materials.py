@@ -80,6 +80,8 @@ COLORS.update(rose_band="c4806d",claret_band="923f38",rose_eave="b56251",
               muted_eave="876e65",pale_band="c2a08b",bay_glass="617881",
               ivory_tile="eee7d5",facade_grey="dbdbd8",court_railing="453d39",
               gunmetal="566166",dove="a0b0b8",gable_red="b34a34")
+COLORS.update(turf_pale="b8a87c",turf_summer="b0a174",turf_straw="a49a6a",
+              turf_dormant="a19770",turf_ash="958c60",turf_dust="918c58")
 
 
 def style(label):

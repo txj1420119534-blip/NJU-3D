@@ -3,13 +3,13 @@
 The last photographed perimeter can be inspected separately from the
 surface change. Low cover is a provisional interpretation of Sentinel-2.
 """
-from math import cos,sin,pi,hypot,atan2,ceil
+from math import cos,sin,pi,hypot,atan2
 from random import Random
 from shapely.geometry import Polygon
-import numpy as np
 import dining as g
 import xiping as x
 from west_court import barrier,plant
+from fieldcover import ground
 from residence_wings import place
 
 KEY="ballpark"
@@ -20,21 +20,7 @@ Q=pi/2
 def field(c,old):
     poly=Polygon(x.DIAMOND)
     with place(c,KEY,"diamond",0.,0.) as p:
-        p.prism(poly,Z-.591,Z,"turf3" if old else "sandbed")
-        # A ground surface variation rather than the old idealized red
-        # quadrant. Match only the order of cover, not a new land use.
-        for i,u in enumerate(range(-133,-62,4)):
-            for j,v in enumerate(range(-259,-182,4)):
-                def corner(a,b):
-                    return u+4*a+.637*cos(71*(i+a)+(j+b)),v+4*b+.598*sin(8*(i+a)+28*(j+b))
-                a,b,d,e=corner(0,0),corner(1,0),corner(1,1),corner(0,1)
-                tint=cos(v*.287+u*.143)+.6*sin(v*.167)+sin(u*.119)+.547*cos(u*2.111+v*1.756)
-                materials=("turf1","turf2","turf4","turf3") if old else ("pitch","edge","sandbed","base")
-                if not old and tint>.916 and (i+j)%2:mat="turf0"
-                else:mat=materials[min(3,max(0,int(1.827+tint*.913)))]
-                patch=Polygon([a,b,d,e]).intersection(poly)
-                if patch.area>.063 and patch.geom_type=="Polygon" and mat!=("turf3" if old else "sandbed"):
-                    p.prism(patch,Z-.041,Z+.008,mat)
+        ground(p,poly,Z-.591,Z,old)
         # Keep the paved strip outside the net. It only enters the flat
         # part of the western terrace, beyond the lane.
         p.prism([(-155.66,-186.392),(-139.707,-186.392),(-137.42,-221.052),
@@ -104,14 +90,9 @@ def quilt(p,d,m):
 
 def clearing(c,old):
     with place(c,KEY,"ground",0.,0.) as p:
-        p.block(-131.775,-54.651,-175.209,-146.896,Z-.22,Z+.019,"turf0" if old else "pitch")
-        rng=Random(20617)
-        for i in range(62):
-            a=rng.uniform(-128.,-57.)
-            b=rng.uniform(-172.387,-149.438)
-            p.oval(a,b,Z+.019,.674+rng.random()*2.29,.323+rng.random()*1.754,.016,
-                   (("turf1","turf4","base") if old else ("edge","base","pitch"))[i%3],
-                   11,3,rng,.094)
+        area=Polygon([(-131.775,-175.209),(-54.651,-175.209),
+                      (-54.651,-146.896),(-131.775,-146.896)])
+        ground(p,area,Z-.22,Z+.019,old,seed=20617)
     with place(c,KEY,"athletics",0.,0.) as p:
         p.box(-101.836,-176.24,Z+.16,3.113,2.688,.442,"rust")
         p.cyl(-101.836,-176.24,Z+.28,.085,10.326,"metal",8)
@@ -159,4 +140,4 @@ def cameras(c):
     cam("WestField","西平、晾晒区和棒球场",(-32.61,-289.61,83.748),(-105.,-154.,-1.),29)
     cam("Ballpark","棒球场 · 围网内旧址",(-78.569,-231.013,.948),(-115.879,-180.887,1.061),23)
     cam("WestDrying","西平院南 · 晾晒区",(-58.316,-158.747,.948),(-88.475,-151.263,.706),22)
-    cam("BallparkGate","球场向南二门",(-59.241,-223.232,1.035),(-44.071,-256.315,.267),22)
+    cam("BallparkGate","球场向南二门",(-45.013,-222.74,.159),(-37.31,-251.24,.475),29)

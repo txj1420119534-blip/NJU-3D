@@ -42,7 +42,7 @@ def data(root):
                 copies[group+"_"+name]=n
                 continue
             v=frame(src[k+"v"])
-            if name in ("east_steps","west_pier","east_pier","concourse","diamond"):
+            if name in ("east_steps","west_pier","east_pier","concourse","diamond","ground"):
                 solids[name]=solid(name,v,f)
             tri[group+"_"+name]=v[f]
     report=dict(scene_sha256=sha256(path.read_bytes()).hexdigest(),era=era,
@@ -120,6 +120,9 @@ def check(root):
     grass=grid(np.linspace(-108.,-69.,61),np.linspace(-227.,-191.,61))
     sample(t["ballpark_diamond"],grass,x.DIRT,"field",.009)
     report["ballpark_surface"]=len(grass)
+    clearing=grid(np.linspace(-131.,-55.,77),np.linspace(-175.,-147.,29))
+    sample(t["ballpark_ground"],clearing,x.DIRT+.019,"drying",.001)
+    report["clearing_surface"]=len(clearing)
     return report
 
 

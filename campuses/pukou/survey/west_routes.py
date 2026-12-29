@@ -1,5 +1,5 @@
 """Walking control points, in the calibrated Jinling Avenue frame."""
-from math import sin
+from math import cos,sin
 import dining
 
 
@@ -45,7 +45,11 @@ def gaze(key,x,y,z,u,v,h,s,blend):
         h+=.249*blend(s,27.,38.)*blend(s,64.,52.)
     if key in ("XipingSteps","XipingReturn"):
         h=z-.356 if key=="XipingSteps" else z-.917*blend(b,-67.,-72.)
-        if key=="XipingSteps":u-=1.512*blend(b,-73.,-75.2)
+        if key=="XipingSteps":
+            # Turn to the side entrance before the handrail closes the landing.
+            theta=1.475*blend(b,-70.852,-75.186)
+            u,v=x-2.75*sin(theta),y-2.75*cos(theta)
+            h=z-.356-.429*blend(b,-72.,-74.713)
     if key=="WestBall":
         u,v=dining.local(u,v)
         v+=2.481*sin(s*.111)
