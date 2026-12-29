@@ -11,6 +11,9 @@ R,B=c.R,c.B
 BEAM=c.BEAM-c.DECK
 UPPER=c.CAP-c.DECK
 KEY="century"
+# Tip centres are 3.143 m off the local axis. Include the extension of
+# the short terminal ridge in that dimension. See lawn_fit.eaves.
+SPAN=3.142963/1.108
 
 
 def deck(p,d):
@@ -30,8 +33,12 @@ def deck(p,d):
         d.top(u,(lo+hi)*.5,.0012,.006,hi-lo,"satin_wood")
 
 
-def column(p,d,u,v):
+def column(p,d,u,v,historic):
     with p.at(u,v),d.at(u,v):
+        if historic:
+            p.box(0,0,BEAM*.5,.201,.201,BEAM+.015,"wood_pillar")
+            p.box(0,0,BEAM,.258,.258,.118,"wood_jet")
+            return
         p.box(0,0,.082,.344,.344,.175,"ash2")
         p.frustum(0,0,.156,.228,.186,.123,"pink_granite",8,pi/8)
         p.frustum(0,0,.267,.167,.146,BEAM-.226,"rose_column",8,pi/8)
@@ -94,16 +101,62 @@ def lintel(p,d,width):
             d.box(x,a*.086,z-.202,.094,.05,.211,"satin_wood")
 
 
-def frame(p,d):
+def early_rail(p,d,width):
+    p.box(0,.011,.23,width,.311,.371,"wood_jet")
+    p.box(0,.054,.426,width+.013,.422,.071,"wood_jet")
+    p.box(0,-.211,.846,width+.016,.082,.07,"wood_jet")
+    p.box(0,-.139,.541,width-.083,.064,.044,"wood_jet")
+    n=max(1,round((width-.276)/.217))
+    for x in range(n+1):
+        u=(x/n-.5)*(width-.246)
+        d.tube((u,-.097,.419),(u,-.204,.844),.02,"wood_jet",7)
+        if x%3==1:
+            d.tube((u,-.141,.587),(u,-.177,.719),.047,"wood_jet",8)
+    for a in (-1,1):
+        d.box(.241*width*a,-.156,.216,.061,.024,.043,"cast_oxide")
+
+
+def early(p,d,width,plaque):
+    """Black openwork and the green-lettered tablet in the 2012 photograph."""
+    from details import sign
+    p.box(0,0,BEAM-.021,width+.081,.215,.192,"wood_jet")
+    d.box(0,0,BEAM-.394,width-.18,.051,.526,"beam")
+    for side in (-1,1):
+        with d.at(yaw=0 if side==-1 else pi):
+            for v in (-.149,-.352,-.628):
+                d.box(0,-.043,BEAM+v,width-.16,.027,.037,"wood_jet")
+            n=max(1,round(width/.257))
+            bay=(width-.191)/n
+            for i in range(n):
+                x=(i+.5-n*.5)*bay
+                d.box(x,-.052,BEAM-.244,.028,.03,.21,"wood_jet")
+                d.box(x+.089,-.05,BEAM-.483,.027,.034,.317,"wood_jet")
+                d.box(x-.017,-.053,BEAM-.457,bay-.032,.042,.027,"wood_jet")
+                d.box(x,-.043,BEAM-.542,.026,.032,.175,"wood_jet")
+            for a in (-1,1):
+                for k in range(4):
+                    u=a*(width*.5-.149-.135*k)
+                    z=BEAM-.734+k*.118
+                    d.box(u,-.089,z-.078,.027,.027,.37,"wood_jet")
+                    d.box(u-.062*a,-.089,z-.256,.151,.027,.028,"wood_jet")
+    if plaque:
+        p.box(0,-.115,BEAM-.421,1.556,.112,.68,"wood_jet")
+        sign(d,"百年纪念亭",0,-.173,BEAM-.416,.235,"green_type",spacing=1.136,serif=True,thick=.016)
+
+
+def frame(p,d,historic):
     ring=c.ring()
-    for x,y in ring:column(p,d,x,y)
+    for x,y in ring:column(p,d,x,y,historic)
     for j,(a,b) in enumerate(zip(ring,ring[1:]+ring[:1])):
         dx,dy=b[0]-a[0],b[1]-a[1]
         yaw=atan2(dy,dx)
         transform=((a[0]+b[0])*.5,(a[1]+b[1])*.5,0.,yaw)
         with p.at(*transform),d.at(*transform):
-            if j!=6:rail(p,d,hypot(dx,dy))
-            lintel(p,d,hypot(dx,dy))
+            if j!=6:
+                seat=early_rail if historic else rail
+                seat(p,d,hypot(dx,dy))
+            if historic:early(p,d,hypot(dx,dy),j==3)
+            else:lintel(p,d,hypot(dx,dy))
     # The connector is open all the way down to the planked floor.
     p.girder(ring[2],ring[6],BEAM+.083,BEAM+.311,.239,"satin_wood")
 
@@ -131,16 +184,18 @@ def roof(p,d,side,west):
     cs,sn=round(cos(yaw)),round(sin(yaw))
     def ray(k):
         # In the original (unrotated) roof frame.
-        dx,dy=B*(k*cs+sn),B*(k*sn-cs)
+        dx,dy=SPAN*(k*cs+sn),SPAN*(k*sn-cs)
         stop=1./max(1.,(dx-dy)/B)
         return dx,dy,stop
     def point(k,t,h=0.):
         dx,dy,stop=ray(k)
         f=.054+(stop-.054)*t
-        return dx*f,dy*f,low+(high-low)*(1-f)**1.68+.432*f**3.16*k**4+h
+        return dx*f,dy*f,low+(high-low)*(1-f)**1.68+.591*f**3.16*k**4+h
     # Inner boards below the tiles, barrel tiles on top.
-    for i in range(count):
-        a,b=2*i/count-1,2*(i+1)/count-1
+    # Add both mirror angles where an eave meets the shared valley.
+    cut=1.-B/SPAN
+    knots=sorted([2*i/count-1 for i in range(count+1)]+[-cut,cut])
+    for i,(a,b) in enumerate(zip(knots,knots[1:])):
         for j in range(segments):
             t,s=j/segments,(j+1)/segments
             p.panel([point(a,t),point(a,s),point(b,s),point(b,t)],
@@ -159,7 +214,7 @@ def roof(p,d,side,west):
             d.oval(A[0]+.027*dx,A[1]+.027*dy,A[2]-.017,.035,.035,.036,"jade_ridge",8,4)
         elif west:
             p.tube(point(a,1.,.017),point(b,1.,.017),.065,"jade_ridge",7)
-        if i%4==0:
+        if abs(a*4-round(a*4))<.00001:
             # Sparse braces under the roof can be seen from the benches.
             for j in range(6):
                 p.tube(point(a,j/6,-.145),point(a,(j+1)/6,-.145),.059,"satin_wood",6)
@@ -191,7 +246,7 @@ def build(campus,site):
     ribs=campus.part(key,"tiles",1)
     with p.at(c.X,c.Y,c.DECK,c.ANGLE),d.at(c.X,c.Y,c.DECK,c.ANGLE):
         deck(p,d)
-        frame(p,d)
+        frame(p,d,campus.garden_era=="2012")
     for offset,turn in ((0.,0.),(B,pi)):
         x,y=c.place(offset,-offset)
         with tile.at(x,y,c.DECK,c.ANGLE+turn),ribs.at(x,y,c.DECK,c.ANGLE+turn):

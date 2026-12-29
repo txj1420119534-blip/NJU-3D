@@ -26,6 +26,7 @@ import minghu
 import atelier
 import orchard
 import century
+import lawn
 
 
 def pose(key,camera,back=False,width=640):
@@ -111,6 +112,7 @@ SECTIONS={
                           east_views("2-04",orchard.ORCHARD,("rr",),None)+
                           east_views("2",orchard.GARDEN,("rr",),None)),
     "pavilions":((1120,630),century.views()),
+    "pavilion2012":((1200,800),[pose("xqfj2012",lawn.ARCHIVE,width=799)]),
     "orchard":((1248,1248),east_views("2-04",orchard.ORCHARD,("ll","ff"),None)+
                           east_views("2",orchard.GARDEN,("ll","bb","dd"),None)),
     "orchardcheck":((1344,1344),east_views("2-17",dining.HILL,("dd","ll"),dining)+

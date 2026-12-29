@@ -98,9 +98,18 @@ COLORS.update(awning_wine="74383b",awning_lip="673636",dorm_sign="394849",door_o
 COLORS.update(jade_roof="345854",jade_lite="52756b",jade_ridge="264946",jade_shadow="2b4b48",
               plum_stone="88503e",pavilion_sill="505259",rose_column="d5a69d",chestnut="553427",
               chaise="56322a",satin_wood="382626",fret_gold="af8855")
+COLORS.update(cast_oxide="48483e",fresh_cast="545548",wax_cast="626054",
+              warm_grain="997757",grain_joint="6e523d",brown_speck="9c7954",
+              green_type="84a891",wood_pillar="b92c23",wood_jet="252020",
+              cloth_cool="8c9abe",cloth_light="d1d2cf",rim_jet="3a3635")
+COLORS.update(porphyry="8a685c",porphyry_lite="927467",porphyry_grey="876e62",
+              porphyry_worn="ab8976",porphyry_face="c4a58c")
 
 
 def style(label):
+    if label in {"cast_oxide","fresh_cast","wax_cast","rim_jet"}:return "alloy"
+    if label in {"warm_grain","brown_speck"}:return "wall"
+    if label in {"wood_pillar","wood_jet"}:return "wood"
     if label.startswith("jade_"):return "ceramic"
     if label in {"satin_wood","chestnut","chaise"}:return "wood"
     if label in {"rose_column","pavilion_sill","plum_stone"}:return "wall"

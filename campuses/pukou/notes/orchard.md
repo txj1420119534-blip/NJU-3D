@@ -70,3 +70,29 @@ done
 ```bash
 .venv/bin/python -I "$p/survey/hill_check.py" "$m" "$r/hill-check.json"
 ```
+
+## 旧景照片与草坪冲突
+
+2026-12-29 UTC 复核[校区管委会 · 校区风景](https://pkgwh.nju.edu.cn/xqfj/list.htm)。原图只用于量读和私下对照。按文件里的拍摄字段记录，未独立核实相机时钟，更不能据此给两张照片之间的工程定年。
+
+| `--garden-era` | 依据与位置 | 可见差别 |
+| --- | --- | --- |
+| `map` 默认 | 2024 校图和竹山站 2-17 左视 | 草坪小广场东侧的深色胸像、浅色方座、暗色薄台。名称依校图。 |
+| `covered` | 2 向下与 2-04 前方 | 草坪相近位置有低矮条纹覆盖物，未判定内部或先后。 |
+| `2012` | [《教而有训》](https://pkgwh.nju.edu.cn/_upload/article/images/2d/02/8c6049cc498f8e392901c6366bff/1ba7e065-1ec1-44c8-9c46-b6c8dca49c07_d.jpg) 原图 4,256 × 2,832，EXIF 2012-09-14，24 mm | 东南亭前有吴有训像，铭“南京大学立”。当时亭为红色方柱、黑色小栏、匾和透空花格。 |
+| `2018` | [《全景》](https://pkgwh.nju.edu.cn/_upload/article/images/2d/02/8c6049cc498f8e392901c6366bff/53a1a521-b6d3-4ea9-8415-0642c40ef47b_d.jpg) 原图 26,519 × 5,565，EXIF 2018-06-07 | 在北侧小广场旁见带人物浮雕的褐色粗石。人物身份不详。保留其他部位的当代候选。 |
+
+- 两幅原图 SHA256 分别为 `8699a14b10dfde58953a7dc20616d1ac7b31f32c91fcaa6a098955d62bcf2f27`、`a1adf103960f10f763a98a0622324fa73c1837fed33943b9060d9fc09ad5a610`。后者传输中断后续传，核对 83,697,410 字节、图像解码与尺寸。图库、日期、校图均不构成迁移或修复的验收记录。四种状态互斥，只切换局部，不把整校回拨到该年。[模型](../models/garden_stone.py)采用独立简化轮廓和通用字体。人物细部、题字笔迹和模糊小字均未复刻。
+- [近照与竹山斜视联合解](../survey/lawn_fit.py)采用两处方座同尺寸的暂定条件。2012 年台面中心约 (−293.62,−225.65,11.29)，2-17 对应 (−376.96,−222.10,3.96)。台面至顶约 2.58 m。底板和石身在 799 像素宽照片上的分量 RMS 均低于 1 px，未参与的两柱头约 8.17 px。遮盖物两站交会与 2-17 底座相距约 0.44 m，只能说明接近。2018 年石面中心假设 X 为 −377 m，反投 Y 为 −222.06 m，估算石高约 2.5–2.7 m，前后厚度和法向暂定。
+- 首轮实渲的右檐明显收短。取近照上三个挑檐尖重算，水平半长 2.616 → 3.143 m，端点 Z 约 16.174 m。保留原亭心和檐谷。相应分量 RMS 从 37.23 到 2.43 px，另看 2-09 原路口机位四角，从 29.21 到 7.49 px，最大水平差仍有 13.74 px。旧景两稿同一台 1,200 × 800 摄影机，换匾、黑木坐栏、短横格和末端檐，南侧土坡增加旧像基的高程控制。基础表面到土面 17.3–20.7 cm，旧木格下通行最窄测区最小净高 2.629 m。
+- [柱面标定](../survey/panorama_fit.py)把 2018 年大图换算到宽 1,604 px，保留垂直裁切偏心。按屋顶转角、顶珠 12 点拟合，分量 RMS 0.82 px，7 个留出点 1.47 px，最大点差 4.52 px。另看 12 幢墙脚两点 2.35 px、14 幢门厅顶部和门槛两点 1.05 px。主视约 (−343.36,−233.88,6.43)，横向覆盖约 292.84°。[机位生成](../film/panorama.py)对回写单精度的 19 条射线反查，[渲染器](../film/film.cpp)直接按列方位角和行斜率射线追踪。原透视同场单帧 333 × 222 新旧输出哈希一致，拒收越界中心 1.05。
+- Cloud 实看 P29H、亭前改稿、2018 分区三幅 3,208 × 673 柱面图。看了 `run-P30-terrace-2012`、`run-P30-lacquer-b` 各 7 张透视和旧照机位各一张，`run-P30-period-2018`、`run-P30-lawn-map`、`run-P30-covered`、`run-P30-cover-fit` 各 6 张。分区默认 10 组 75 部，619,640 源面、842,728 展开面。[实测脚本](../survey/garden_check.py)初次从瓦片层读取檐尖，实际归屋顶主网格，改为逐一查 6 根翘脊的 12 个端点。每态另取 169 个附近地面点，方座主体和粗石查有向边，覆盖物修正布边并检查 170 个边点入土约 9 mm。构建目录 4,520 MiB，盘余 15,014 MiB。下一步据 2018 原幅细看门厅台阶、山墙和挡土墙，补草坪曲径、树列和两广场，整校再复测。未作游戏引擎验证。
+
+```bash
+.venv/bin/python -I "$p/survey/lawn_fit.py" "$r/stone-fit.json"
+.venv/bin/python -I "$p/survey/panorama_fit.py" "$r/panorama-fit.json"
+.venv/bin/python -I "$p/survey/garden_check.py" "$m" "$r/garden-check.json"
+read -r w h cy ratio < <(.venv/bin/python -I "$p/film/panorama.py" "$m/scene.pk4" "$r/panorama")
+"$cpu" "$m/scene.pk4" "$w" "$h" 3 2 0 1 24 --rig "$r/panorama/rig.pkv" --cylinder "$cy" "$ratio" |
+  ffmpeg -loglevel error -n -f rawvideo -pixel_format rgb24 -video_size "${w}x${h}" -i pipe:0 -frames:v 1 -update 1 "$r/panorama/view.png"
+```

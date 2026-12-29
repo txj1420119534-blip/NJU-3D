@@ -29,6 +29,8 @@ import orchard
 import four_wings
 import hill
 import hillside
+import lawn
+import garden_stone
 import refectory
 from academy import teaching,cameras as teaching_views
 import plaza
@@ -125,6 +127,7 @@ def cameras(c):
     cam("Music","音乐台 · 三拱",(-143,72,4.9),(-129,103,.85),26)
     cam("Willow","明湖 · 荷塘",(-86,-376,-3.49),(-123,-331,-1.16),28)
     hillside.cameras(c)
+    garden_stone.cameras(c)
     cam("West","西侧生活区",(-813,-503,153),(-586,-89,7),32)
     cam("Rear","会堂北面与东北门",(42,147,29),(-2,39,5),40)
     cam("AuditoriumEast","科学会堂 · 东立面",(53.1,40.1,16.78),(33,42,5.78),15)
@@ -159,7 +162,7 @@ def cameras(c):
 
 
 def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="review",
-         ming_season="late"):
+         ming_season="late",garden_era="map"):
     started=time.time()
     partial=layout in ("art","orchard")
     vec=shapes()
@@ -171,6 +174,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     c.xinghu=layout in ("blocks","campus")
     c.minghu=layout in ("blocks","campus")
     c.ming_season=ming_season
+    c.garden_era=garden_era
     terrain=Site(c,vec,step=step)
     terrain.mesh()
     terrain.paths_main()
@@ -194,6 +198,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         four_wings.build(c,terrain)
     if layout in ("orchard","blocks","campus"):
         hillside.build(c,terrain)
+        garden_stone.build(c,terrain)
     if layout=="art":
         from artcourt import precinct,plant
         from landscape import Nursery
@@ -232,11 +237,12 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     if layout=="orchard":
-        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside"))}
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden"))}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
               "atelier":atelier.META if layout in ("art","blocks","campus") else None,
               "orchard":orchard.META if layout in ("orchard","blocks","campus") else None,
               "hill":dict(**hill.guide(),ground=terrain.hill_grid) if hasattr(terrain,"hill_grid") else None,
+              "garden":lawn.metadata(garden_era) if hasattr(terrain,"hill_grid") else None,
               "siyuan":siyuan.META if not partial else None,
               "plaza":plaza.META if not partial else None,
               "yu":yu.META if not partial else None,
@@ -274,5 +280,7 @@ if __name__=="__main__":
                     help="Provisional sparse ground or the baseball lines, quilts and temporary gate shelter in VR")
     ap.add_argument("--ming-season",choices=["late","june"],default="late",
                     help="Ming Lake only. Late-season cube or June flowering study")
+    ap.add_argument("--garden-era",choices=["map","covered","2012","2018"],default="map",
+                    help="One lawn bust (map, 2-17), a covered patch (2 and 2-04), 2012 pavilion, or 2018 rock")
     a=ap.parse_args()
-    main(a.output,a.layout,a.step,a.lecture,a.gate_era,a.gym_era,a.west_era,a.ming_season)
+    main(a.output,a.layout,a.step,a.lecture,a.gate_era,a.gym_era,a.west_era,a.ming_season,a.garden_era)

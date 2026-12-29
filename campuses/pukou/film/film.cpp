@@ -418,12 +418,19 @@ inline uint8_t channel(float f){
     if(q>.82f)q=.82f+.183f*(1-expf(-5.8f*(q-.82f)));
     return static_cast<uint8_t>(clip(q)*255+.5f);
 }
-vector<unsigned char> frame(const Source&scene,size_t i,int width,int height,int spp,float t){
+struct Cylinder {
+    // Fraction of the frame height below the top, then fy/fx. A ratio
+    // of zero is the original rectilinear lens. The rig supplies fx.
+    float cy=.5f,ratio=0.f;
+};
+vector<unsigned char> frame(const Source&scene,size_t i,int width,int height,int spp,float t,Cylinder lens){
     const View view=scene.views.at(i);
     V forward=unit(view.target-view.eye);
     V right=unit(cross(forward,up)),vert=unit(cross(right,forward));
     scene.orient(i,right,vert);
     float footprint=36.f/view.f/width;
+    if(lens.ratio>0.f&&width*footprint>6.284f)
+        throw runtime_error("cylindrical field exceeds a full revolution");
     vector<unsigned char> rgb(size_t(width)*height*3);
     const float ux[4]={.31f,.76f,.064f,.59f},uy[4]={.122f,.641f,.786f,.38f};
     #pragma omp parallel for schedule(dynamic,4)
@@ -432,7 +439,12 @@ vector<unsigned char> frame(const Source&scene,size_t i,int width,int height,int
             V sum{};
             for(int j=0;j<spp;j++){
                 float a=spp==1?.5f:ux[j],b=spp==1?.5f:uy[j];
-                V d=unit(forward+right*((x+a-.5f*width)*footprint)+vert*((.5f*height-y-b)*footprint));
+                float u=(x+a-.5f*width)*footprint;
+                V d;
+                if(lens.ratio>0.f){
+                    float v=(lens.cy*height-y-b)*footprint/lens.ratio;
+                    d=unit(forward*cosf(u)+right*sinf(u)+vert*v);
+                }else d=unit(forward+right*u+vert*((.5f*height-y-b)*footprint));
                 sum=sum+scene.trace(view.eye,d,footprint,t);
             }
             V color=sum*(1.f/spp);
@@ -552,12 +564,20 @@ int main(int argc,char **argv){
             return 0;
         }
         string rig;
+        Cylinder lens;
+        if(argc>=12&&!strcmp(argv[argc-3],"--cylinder")){
+            lens.cy=stof(argv[argc-2]);
+            lens.ratio=stof(argv[argc-1]);
+            if(!(lens.cy>=0.f&&lens.cy<=1.f&&lens.ratio>=.25f&&lens.ratio<=4.f))
+                throw runtime_error("cylindrical centre or pixel ratio out of range");
+            argc-=3;
+        }
         if((argc==11||argc==14)&&!strcmp(argv[argc-2],"--rig")){
             rig=argv[argc-1];
             if(rig.empty())throw runtime_error("empty rig name");
             argc-=2;
         }
-        if(argc!=9&&argc!=12)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS [SUN_X SUN_Y SUN_Z] [--rig CAMERAS]");
+        if(argc!=9&&argc!=12)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS [SUN_X SUN_Y SUN_Z] [--rig CAMERAS] [--cylinder CY_OVER_HEIGHT FY_OVER_FX]");
         if(argc==12){
             sun=unit({stof(argv[9]),stof(argv[10]),stof(argv[11])});
             if(!(sun.z>.069f))throw runtime_error("Use a daytime sun above four degrees");
@@ -575,7 +595,7 @@ int main(int argc,char **argv){
         if(first<0||end>int(scene.views.size())||first>=end)throw runtime_error("frames");
         auto start=chrono::steady_clock::now();
         for(int i=first;i<end;i++){
-            auto img=frame(scene,i,width,height,spp,i/fps);
+            auto img=frame(scene,i,width,height,spp,i/fps,lens);
             if(fwrite(img.data(),1,img.size(),stdout)!=img.size())throw runtime_error("short output");
             if((i-first)%24==0||i+1==end){
                 double elapsed=chrono::duration<double>(chrono::steady_clock::now()-start).count();

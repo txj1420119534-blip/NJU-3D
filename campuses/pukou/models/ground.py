@@ -98,8 +98,10 @@ class Site:
         level(-666,-636,-389,-306,1.076+1.524*ramp((y+382.)/70.),7.)
         import orchard
         import hillside
+        import lawn
         hillside.grade(self,level)
         orchard.grade(self,level)
+        lawn.grade(self,level)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
