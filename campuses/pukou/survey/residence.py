@@ -6,6 +6,9 @@ own entrance control. Transfer the shift from adjacent wing centrelines
 to the less visible courts. Caller supplies the common dining transform.
 """
 
+from math import atan2,hypot,radians
+import dining
+
 DRONE=(-40.255079,-128.866318,13.25516,-7.60404,-.088723,-.316498)
 GRADE=(-36.218711,-128.479416,1.346781,-124.30771,.738579,.842703)
 WINTER=(-34.861199,312.488824,86.039004,-23.14651,-.042394,-.417381)
@@ -51,3 +54,56 @@ def portal(i):
 # is taller on the glazed side, with a lowered ridge over the north rooms.
 END25=(-61.197665,187.209426,65.150708,17.561497,20.820393,
        23.382451,2.845351,.765068,.893836,-.068837)
+
+
+# Portal x points out towards the street. Local positive y is to the
+# viewer's right when looking into the doors. Tie the ramp to the outside
+# drainage channel, not to the inner edge of a parking line.
+THETA=radians(ARC)
+VERGE_W,VERGE_E=-44.15,-28.18
+BACK=-7.35
+APRON=10.893
+HALF=10.875
+WALK=1.156
+SIDE=6.721
+GARDEN=7.976
+SPLAY=7.043
+
+
+def centre(i,u,v,h=None):
+    x,y,s,*_=portal(i)
+    a,b=x+s*u,y+s*v
+    return (a,b) if h is None else (a,b,h)
+
+
+def layout(i):
+    x,y,s,n,rise,level,cap=portal(i)
+    edge=(VERGE_W-x if s>0 else x-VERGE_E)
+    toe=HEAD+(n-1)*GO
+    return [i,x,y,s,n,rise,level,edge,toe,level+n*rise]
+
+
+META=[dining.X,dining.Y,dining.Z,dining.ANGLE,HEAD,GO,THETA,BACK,APRON,HALF,
+      SIDE,GARDEN,SPLAY,[layout(i) for i in PAIRS]]
+
+
+def walk(u,v,entry):
+    i,x,y,s,n,rise,level,edge,toe,top=entry
+    a,b=(u-x)*s,abs(v-y)
+    if b>HALF or a<BACK or a>edge:return None
+    if a<=0.:return top
+    if a>APRON:return level*(edge-a)/(edge-APRON)
+    rho=hypot(a,b)
+    if atan2(b,a)<=THETA:
+        return top-rise*min(n,max(0.,.5+(rho-HEAD)/GO))
+    if rho<=SPLAY:return top
+    return level
+
+
+def height(x,y):
+    u,v=dining.local(x,y)
+    for row in META[-1]:
+        z=walk(u,v,row)
+        if z is not None:return z+dining.Z
+    if VERGE_W<=u<=VERGE_E and -162.5<=v<=173.5:return dining.Z
+    return None

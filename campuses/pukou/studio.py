@@ -234,6 +234,24 @@ def lights(scene):
             obj.location=(*grid(a,b),k)
             obj.rotation_euler.z=radians(ANGLE)+dining.ANGLE
             scene.collection.objects.link(obj)
+    # Approximate interior lighting. Make every fixture separately editable.
+    import residence
+    for i in residence.PAIRS:
+        _,_,_,_,_,_,_,_,_,landing=residence.layout(i)
+        ceiling=landing+residence.portal(i)[-1]-residence.LIP
+        positions=[(1.517,0.),(-3.77,0.)]+[(-3.66,4.377*v) for v in (-2,-1,1,2)]
+        for j,(u,v) in enumerate(positions):
+            area=bpy.data.lights.new(f"Residence {i} / {j}","AREA")
+            area.shape="RECTANGLE"
+            area.size=3.831 if j==0 else 5.33
+            area.size_y=3.246 if j<=1 else 3.848
+            area.energy=136. if j==0 else 193.
+            area.color=(1.,.966,.913)
+            obj=bpy.data.objects.new(f"pukou_home_light_{i}_{j:02}",area)
+            a,b,k=dining.world(*residence.centre(i,u,v,ceiling-.135))
+            obj.location=(*grid(a,b),k)
+            obj.rotation_euler.z=radians(ANGLE)+dining.ANGLE
+            scene.collection.objects.link(obj)
     # Diffuse light through the low side windows in the school's 1-22 front
     # panorama. The illumination is an artistic approximation.
     for side in (-1,1):
@@ -430,6 +448,10 @@ FACADES={
     **{k:("gym",("island","palm","parking","verge","boxwood0","boxwood1","boxwood2"))
        for k in ("GymOrtho","GymBackOrtho","GymEastOrtho")},
     "Dorm15Ortho":("home15",()),
+    "Dorm25Ortho":("home25",()),
+    **{k:("home23",("street_apron","parking",*(f"rotunda_hedge{j}" for j in range(3)),
+                   *(f"student_bike_{col}" for col in ("chrome","teal","car_red","blue"))))
+       for k in ("DormOrtho","DormNorthOrtho","DormSouthOrtho","DormRearOrtho")},
     **{k:("dining15",("forecourt","drains","fork_lamp","cycle_chrome","cycle_blue","cycle_black"))
        for k in ("DiningOrtho","DiningRearOrtho","DiningSouthOrtho","DiningNorthOrtho")},
 }

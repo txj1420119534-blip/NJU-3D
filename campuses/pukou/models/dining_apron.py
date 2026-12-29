@@ -225,7 +225,7 @@ def apron(c,walls):
         # Thin transverse stripes and two pairs of bollards beyond the
         # forecourt. Keep the stripe paint above the draped street surface.
         for k in range(3):
-            q.box(-35.133,9.695+.551*k,-.011,10.503,.221,.014,"paint")
+            q.box(-35.133,9.695+.551*k,.002,10.503,.221,.009,"paint")
         for i in (-1,1):
             for j in range(4):
                 x,y=TOE-1.967-j*.952,30.641*i

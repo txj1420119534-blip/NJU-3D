@@ -83,6 +83,16 @@ void main(){
  vec2 eat=mat2(.99997467,-.007117,.007117,.99997467)*(P.xy+vec2(618.182,147.461));
  if(eat.x> -2.41&&eat.x<26.04&&abs(eat.y)<22.68&&P.z>4.174&&P.z<7.791)
   col=vec3(mat.rgb)/255.*(.924+.08*N.z)*mix(vec3(1.02,1.01,1.),vec3(1.117,1.062,.95),smoothstep(21.76,23.37,eat.x));
+ if(P.z>4.212&&P.z<7.995&&eat.x> -76.55&&eat.x<4.43){
+  bool west=eat.x< -39.;
+  float ux=(eat.x-(west?-69.16697:(eat.y>0.?-2.94765:-2.93701)))*(west?1.:-1.);
+  float uy=west?min(abs(eat.y-128.2075),abs(eat.y-84.54043)):
+                  eat.y>0.?min(abs(eat.y-128.15202),abs(eat.y-84.74356)):
+                            min(abs(eat.y+128.82865),abs(eat.y+86.04647));
+  float dz=P.z-(west?4.88758:4.23919);
+  if(dz>-.024&&dz<3.092&&ux> -7.36&&uy<12.26&&(ux<=.014||ux*ux+uy*uy<21.33))
+   col=vec3(mat.rgb)/255.*(.923+.085*N.z)*vec3(1.044,1.029,.99);
+ }
  if(style==4||style==5||style==6||style==3||style==13){
   vec3 refl=reflect(-V,N);
   vec3 sky=mix(vec3(.258,.434,.476),vec3(.78,.879,.922),clamp(refl.z*.62+.47,0.,1.));
@@ -358,6 +368,21 @@ function grounds(scene,buffer,offset){
    const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
    for(const [l,r,b,t,a,d,h0,h1] of patches){
     if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp((u-a)/(d-a),0,1);
+   }
+  }
+  if(scene.metadata.residence&&x>-760&&x<-546&&y>-316&&y<61){
+   const [tx,ty,tz,az,head,go,theta,back,apron,half,,,splay,entries]=scene.metadata.residence;
+   const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
+   if(u>=-44.15&&u<=-28.18&&v>=-162.5&&v<=173.5)h=tz;
+   for(const [,cx,cy,sign,n,rise,grade,edge,,top] of entries){
+    const a=sign*(u-cx),b=Math.abs(v-cy);
+    if(b>half||a<back||a>edge)continue;
+    const distance=Math.hypot(a,b);
+    if(a<=0)h=tz+top;
+    else if(a>apron)h=tz+grade*(edge-a)/(edge-apron);
+    else if(Math.atan2(b,a)<=theta)h=tz+top-rise*clamp(.5+(distance-head)/go,0,n);
+    else h=tz+(distance<=splay?top:grade);
+    break;
    }
   }
   if(scene.metadata.plaza&&x>-171&&x<-1&&y>-305&&y<-239){
@@ -661,7 +686,9 @@ async function main(){
  const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||a.key==='star'||a.key==='lion');
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
  const places={atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtRoof',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
-               gym:'GymRoad',sportAnnex:'GymSquare',track:'Sport',dining15:'Dining',home15:'Dorm15',music:'Music',century:'Temple'};
+               gym:'GymRoad',sportAnnex:'GymSquare',track:'Sport',dining15:'Dining',home15:'Dorm15',home16:'Dorm16',home17:'Dorm17',home18:'Dorm18',
+               home19:'Dorm19',home20:'DormEast',home21:'DormBack',home22:'Dorm22',home23:'Dorm',
+               home24:'Dorm24',home25:'Dorm25',music:'Music',century:'Temple'};
  function visit(asset){
   el('directory').close();
   if(places[asset.key]){go(places[asset.key]);return;}

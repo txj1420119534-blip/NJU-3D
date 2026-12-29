@@ -23,11 +23,13 @@ class Limits:
     def __init__(self, lanes, barriers):
         self.lanes = lanes
         self.barriers = barriers
+        self.court=None
         self.oval=any(b[0]=="track" for b in barriers)
         self.library=any(b[0]=="siyuan" for b in barriers)
         self.teaching=any(b[0]=="teaching" for b in barriers)
         self.yuhui=any(b[0]=="yuhui" for b in barriers)
         self.dining=any(b[0]=="dining15" for b in barriers)
+        self.residence=any(b[0]=="jinling" for b in barriers)
         self.traffic = STRtree([LineString(q["points"]).buffer(q["width"]*.5) for q in lanes])
         walls = [rotate(box(x-w/2,y-d/2,x+w/2,y+d/2),a,use_radians=True)
                  for k,x,y,w,d,z,h,a in barriers]
@@ -45,6 +47,8 @@ class Limits:
             u,v=plaza.local(x,y)
             if -35.-pad<u<35.+pad and -57.-pad<v<78.+pad:return "teaching_courts"
             if -6.62-pad<u<7.5+pad and -78.-pad<v<-56.:return "plaza_entry"
+        if self.court is not None and group!="walkers":
+            if len(self.court.query(center,predicate="dwithin",distance=pad)):return "ball"
         if self.oval and group!="walkers" and apron(x,y,pad+.45):
             return "track"
         if self.library and -253.<x<-112. and -42.<y<56.:
@@ -61,6 +65,12 @@ class Limits:
             u,v=dining.local(x,y)
             if -29.924-pad<u<56.+pad and -35.7-pad<v<35.51+pad:
                 return "dining15"
+        if self.residence and -773.<x<-546. and -314.<y<62.:
+            u,v=dining.local(x,y)
+            if (-136.-pad<u<63.+pad and 48.-pad<v<168.+pad or
+                -52.-pad<u<62.+pad and -161.-pad<v<-51.+pad or
+                -47.-pad<u<-26.+pad and -161.-pad<v<168.+pad):
+                return "jinling"
         if group in STREET:
             hits=self.traffic.query(center,predicate="dwithin",distance=pad)
             if len(hits):return self.lanes[hits[0]]["name"]
@@ -77,6 +87,18 @@ def place(c,s):
     # Preserve the seeded nursery and good locations. Correct only inferred
     # dressing, never move a surveyed building, plinth, road or water body.
     limits=Limits(c.lanes,c.barriers)
+    # Resetting distance along a lane can shift a light post into the
+    # rotated volleyball pitches. Derive reservations from the ground
+    # meshes, including any future changes to the outer run-off area.
+    if "ball_surfaces" in c.parts:
+        import numpy as np
+        from shapely import polygons
+        from materials import MAT
+        p,_=c.parts["ball_surfaces"]
+        keep=np.isin(p.materials,[MAT[m] for m in ("rubber","turf","dirt","clay","runoff")])
+        tri=np.asarray(p.vertices)[np.asarray(p.faces)[keep]]
+        top=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])[:,2]>1.e-8
+        limits.court=STRtree(polygons(tri[top,:,:2]))
     removed=Counter()
     moved=Counter()
     used={}

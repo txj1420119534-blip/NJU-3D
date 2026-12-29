@@ -17,11 +17,6 @@ RESIDENCE = (
     (11,-453,108,45,14,5,89782134,3.63),
     (12,-379,-295,53,16,6,89782166,2.16), (13,-452,-296,59,18,6,89782178,2.16),
     (14,-452,-252,59,18,6,89782150,2.16), (15,-451,-215,59,18,6,89782187,2.16),
-    (16,-588,-300,59,17,6,89782181,2.74), (17,-588,-258,61,17,6,89782151,2.74),
-    (18,-588,-217,61,17,6,89782136,2.74), (19,-587,-84,55,16,6,89782133,2.74),
-    (20,-587,-40,53,16,6,89782179,2.74), (21,-587,3,55,16,6,89782155,2.74),
-    (22,-710,-83,56,17,6,89782175,2.74), (23,-706,-39,52,17,6,89782169,2.74),
-    (24,-708,6,60,17,6,89782159,2.74), (25,-704,50,64,16,6,89782171,2.74),
     (27,-738,166,48,11,5,0,2.92), (26,-676,166,48,11,5,0,2.92),
     (29,-738,202,48,11,5,0,2.92), (28,-676,202,48,11,5,0,2.92),
 )
@@ -31,64 +26,23 @@ def dorms(c,s):
     keys={}
     for i,x,y,w,d,n,mapped,z in RESIDENCE:
         origin="w"+str(mapped) if mapped else "2024 guide · approximate location"
-        if 16<=i<=25:origin+=" · VR 2-06 / 3-04"
         key=c.group(f"home{i:02}","学生公寓 · "+str(i)+" 幢",ref=origin,xy=(x,y),
                     confidence="estimate" if mapped else "provisional")
         keys[i]=key
         height=3.13 if n==6 else 3.22
-        style=("dorm_round" if 16<=i<=25 else "dorm" if 12<=i<=15 else "neutral")
-        # 22/23 face each other across the courtyard shown in 3-04_l.
-        # 24/25 are the matching pair to the north, lower confidence.
-        paired=22<=i<=25
-        roof="tile" if 16<=i<=21 else "flat"
+        style="dorm" if 12<=i<=15 else "neutral"
         a=.094 if i==7 else -.059 if i==8 else 0
         wing(c,key,x,y,z,w,d,n,style,h=height,mat="porcelain" if i>=12 else "wall",
-             bay=3.65,roof=roof,sides=(0,2),angle=a,
-             facades={2 if i%2==0 else 0:"dorm_band"} if paired else None)
+             bay=3.65,roof="flat",sides=(0,2),angle=a)
         p=c.part(key,"stairwell")
         for side in (-1,1):
             with p.at(x,y,z,a),p.at(w*.5*side,0,0,side*pi/2):
-                if i<16 or i>25:
-                    p.box(0,-.2,height*n/2,4.2,.6,height*n+.39,"sand")
-                    for k in range(n):
-                        p.wall(0,-.525,.9+height*k,2.08,1.51,"pane2")
-                        for t in (-1,1):p.wall(t*(d*.42),-.082,1.4+height*k,1.17,1.6,"pane3")
-                else:
-                    # Projecting semicircular stair tower and an open gallery at the end.
-                    mirror=(-1 if i in (23,25) else 1)*side if paired else 1
-                    stair=-4.5*mirror
-                    gallery=1.91*mirror
-                    p.cyl(stair,-.19,-.2,2.94,height*n+1.1,"porcelain",22)
-                    p.box(gallery,-.065,9.32,4.8,.18,18.9,"smoke")
-                    for k in range(n):
-                        zz=height*k
-                        p.cyl(stair,-.19,zz+height-.17,3.06,.29,"rust",22)
-                        for j in range(-3,4):
-                            angle=j*pi/11
-                            with p.at(stair+2.955*sin(angle),-.19-2.955*cos(angle),zz+1.47,angle):
-                                p.wall(0,-.016,0,.79,1.35,"reflect" if (j+k)%3 else "pane1")
-                                p.wall(0,-.033,.337,.79,.055,"metal")
-                                p.wall(.25,-.04,0,.043,1.34,"rail")
-                        p.box(gallery,-1.3,zz+.08,5.84,2.67,.18,"brick")
-                        p.box(gallery,-2.55,zz+.33,5.84,.18,.36,"stone")
-                        p.box(gallery,-2.56,zz+1.079,5.9,.112,.067,"iron")
-                        p.box(gallery,-2.56,zz+.65,5.9,.082,.036,"rail")
-                        p.wall(gallery,-.217,zz+1.206,1.53,2.42,"pane0")
-                        p.wall(gallery,-.241,zz+1.081,1.364,2.147,"wood")
-                        for j in range(17):
-                            u=gallery+(j-8)*.323
-                            p.box(u,-2.58,zz+.773,.038,.052,.57,"iron")
-                            if j%2:
-                                for t in (-1,1):
-                                    p.tube((u,-2.568,zz+.672),(u+t*.319,-2.568,zz+1.043),.016,"rail",4)
-                    for u in (-.67,4.49):p.box(u*mirror,-2.38,n*height/2,.34,.39,n*height,"pale")
-                    pitch_roof(p,p,gallery,-1.38,n*height,6.55,4.37,1.55,"terra")
-                    if paired:
-                        p.cyl(stair,-.19,height*n+.743,2.997,.147,"stone",22)
-                        for j in range(3):
-                            p.cyl(stair+j*.533,-.41,height*n+.91,.038,1.48+(j%2)*1.04,"rail",6)
+                p.box(0,-.2,height*n/2,4.2,.6,height*n+.39,"sand")
+                for k in range(n):
+                    p.wall(0,-.525,.9+height*k,2.08,1.51,"pane2")
+                    for t in (-1,1):p.wall(t*(d*.42),-.082,1.4+height*k,1.17,1.6,"pane3")
                 if side==(1 if x<-650 else -1):
-                    offset=d*.374*(-1 if i in (23,25) else 1)
+                    offset=d*.374
                     p.box(offset,-.3,10.87,1.71,.69,1.71,"tile")
                     sign(p,str(i),offset,-.69,10.85,.831,"white",spacing=.62)
         if i<=11:
@@ -100,46 +54,8 @@ def dorms(c,s):
                 for j in range(round(w/11)):
                     p.box(-w/2+5+j*11,d*.29,height*n+1.31,2.19,.94,1.14,"metal")
         s.free(x,y,w+6,d+3,a)
-    for x,y,facing,source in [(-676,-61,1,22),(-676,28,1,24),(-617,-62,-1,19),
-                              (-617,-18,-1,20),(-619,-237,-1,17),(-619,-279,-1,16)]:
-        p=c.part(keys[source],"round_lobby")
-        with p.at(x,y,2.69,facing*pi/2):
-            p.box(0,0,2.43,32,8.64,4.96,"wall")
-            p.box(0,0,5.07,32.6,9.32,.43,"cool")
-            p.box(0,0,5.33,31.94,8.93,.118,"slate")
-            for j in range(-8,9):p.wall(j*1.74,-4.37,2.29,1.62,2.01,"pane2")
-            for j in range(8):p.cyl(0,-3.61,j*.154,10.9-j*.38,.156,"stair",36)
-            p.cyl(0,-3.61,1.24,7.77,.19,"plaza",36)
-            p.cyl(0,-3.61,4.63,7.88,.61,"stone",36)
-            p.cyl(0,-3.61,4.47,7.93,.21,"cool",36)
-            for j in range(-5,6):
-                a=j*pi/10;p.cyl(7.27*sin(a),-3.61-7.27*cos(a),1.39,.196,3.35,"porcelain",10)
-            for side in (-1,1):
-                for j in range(6):
-                    u=side*(7.77+j*.57)
-                    p.box(u,-4.871,1.349,.584,.972,.44,"stone")
-                    p.oval(u,-4.85,1.787,.49,.463,.411,"hedge",8,4)
-                for k in range(2):p.box(side*(1.91+.14*k),-9.27,2.54,.05,.069,.87,"metal")
-            p.box(0,-6.17,2.95,9.87,5.73,3.34,"cool")
-            glass_wall(p,0,-9.07,1.39,9.71,2.96,1,7,"reflect")
-            p.box(0,-9.29,4.11,8.91,.21,.68,"red")
-            for k in range(-7,8):
-                u=k*pi/16
-                with p.at(7.8*sin(u),-3.61-7.8*cos(u),0,u):
-                    p.wall(0,-.086,4.22,1.52,.41,"red")
-                    p.box(0,-.085,4.45,1.55,.12,.072,"metal")
-            p.box(0,.04,5.46,31.93,8.85,.236,"cool")
-            for xx in (-15,15):
-                p.box(xx,-.02,5.67,.13,8.42,.39,"stone")
-            for xx in (-10,10):
-                p.box(xx,-4.47,2.72,10.27,.169,.19,"wall")
-                for j in range(7):p.box(xx-4.55+j*1.5,-4.47,2.22,.083,.114,2.43,"metal")
-            for j in range(23):p.top(-15.33+1.39*j,-.13,5.59,.031,8.41,"slate")
-        s.free(x+facing*3,y,22,19)
-        if source in (22,24):
-            s.hard(x+facing*15.71,y,21.51,29.21,"concrete",.106)
-            s.hard(x-34,y,59.2,26.14,"service",.086)
-        c.obstacle(keys[source],x+facing*2.1,y,11.27,22.54,2.6,5.6)
+    from jinling import houses
+    houses(c,s)
     for x in (-426,-479):
         p=c.part(keys[14],"skybridge")
         p.box(x,-254,6.66,4.23,89,.41,"pale")
@@ -147,11 +63,7 @@ def dorms(c,s):
             for b in (-1,1):
                 handrail(p,(x+2*b,y-11),(x+2*b,y+11),6.88)
             p.box(x,y,4.42,1.37,2,4.16,"stone")
-    s.road("公寓内路",[(-643,-314),(-642,-91),(-644,63)],4.9,"concrete",False)
-    s.road("公寓东口",[(-665,-109),(-665,71)],4.5,"concrete",False)
     s.road("公寓西口",[(-772,145),(-771,184),(-647,184)],4.7,"service")
-    s.road("公寓南区",[(-608,-236),(-551,-236)],4.7,"service")
-    s.road("公寓南区",[(-608,-279),(-551,-279)],4.7,"service")
     s.hard(-442,-232,61,7)
     s.hard(-449,-273,61,11)
     s.road("西生活区",[(-407,-250),(-402,-269),(-402,-284)],3.7,"walk")

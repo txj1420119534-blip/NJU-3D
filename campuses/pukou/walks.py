@@ -18,6 +18,27 @@ import siyuan
 import plaza
 import yu
 import dining
+import residence
+
+
+def entrance(i,reverse=False):
+    pts=[residence.centre(i,u,0.) for u in (32.871,27.577,22.47,17.796,13.774,10.812,8.189,6.273,
+                                   5.243,4.326,3.018,1.019,-.784,-2.06,-3.614,-5.682)]
+    return pts[::-1] if reverse else pts
+
+
+def common(side):
+    # The short stretch across the doorway is straight. Bend before
+    # entering the aisle so the eye and shoulders clear both jambs.
+    points=entrance(19)[:-3]
+    points.extend(residence.centre(19,x,side*y) for x,y in ((-1.619,.127),(-2.495,.439),(-3.123,.937),
+                  (-3.516,1.617),(-3.649,2.329),(-3.664,3.571),(-3.639,4.992),(-3.66,6.428),
+                  (-3.713,7.36),(-3.744,8.159),(-3.706,9.091)))
+    return points
+
+
+def street():
+    return [(-36.116+.384*sin(k*.72),-152.784+k*11.68) for k in range(28)]
 
 
 def lap():
@@ -101,6 +122,14 @@ WALKS=[
  ("BambooWalk","竹山石径",1.29,[
    (-535,-57.8),(-534.75,-51),(-534.28,-41),(-534.01,-34),
    (-534,-27),(-534,-19),(-534,-13.75)]),
+ ("ResidenceCross","宿舍区 · 从西圆厅经金陵大道进入东圆厅",1.086,
+  entrance(23,True)[:-1]+entrance(20)[1:]),
+ ("ResidenceSouth","南侧公寓 · 穿过 16 与 17 幢门厅",1.12,entrance(16,True)),
+ ("ResidenceGarden","南侧公寓 · 17 与 18 幢弧形门廊",1.131,entrance(17)),
+ ("ResidenceWest","公寓西院 · 从大道到 22 与 23 幢连廊",1.109,entrance(22)),
+ ("ResidenceStudy","19 幢 · 经公寓门厅前往自习室示意",1.06,common(1)),
+ ("ResidenceWash","19 幢 · 从洗衣房示意走向金陵大道",1.073,common(-1)[::-1]),
+ ("ResidenceAvenue","金陵大道 · 从南院经食堂走至北院",1.451,street()),
  ("DiningWalk","金陵大道至学生餐厅一楼档口 · 室内推定",1.298,[
    (-36.267,1.185),(-32.1,1.079),(-26.84,.801),(-19.81,.467),
    (-14.852,.366),(-11.01,.15),(-8.91,.103),(-5.44,.028),(-3.06,-.02),
@@ -229,6 +258,9 @@ def elevation(grid,key,x,y):
     if key=="BambooWalk":return base+.05
     if key=="ArtWalk":
         return base+.021+.375*ramp(-x,253.461,254.46)*ramp(x,-262.639,-261.64)
+    if key.startswith("Residence"):
+        level=residence.height(x,y)
+        if level is not None:return level
     if key.startswith("Dining"):
         level=dining.height(x,y)
         if level is not None:return level
@@ -253,7 +285,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             control=[plaza.world(*point) for point in control]
         if key.startswith("Yu"):
             control=[yu.world(*point) for point in control]
-        if key.startswith("Dining"):
+        if key.startswith(("Dining","Residence")):
             control=[dining.world(*point) for point in control]
         control=np.asarray(control)
         knots=np.r_[0,np.linalg.norm(np.diff(control,axis=0),axis=1).cumsum()]
@@ -274,7 +306,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             x=np.clip(local/ease,0,1)
             d=speed*(np.maximum(local-ease,0)+ease*.5*(x-np.sin(np.pi*x)/np.pi))
             s=np.where(time<duration/2,d,length[-1]-d)
-        if key in ("CourtNorth","YuPortal","YuLab"):
+        if key in ("CourtNorth","YuPortal","YuLab","ResidenceGarden",
+                   "ResidenceWest","ResidenceCross","ResidenceStudy"):
             # Slow the final four metres as we step onto the landing.
             # Retiming the same arc preserves both feet on the last step.
             t=np.arange(len(s))/fps+.25*np.maximum(0.,s-length[-1]+4.13)**2
@@ -410,6 +443,40 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 u+=a*(7.4 if x<0 else -7.4)
                 v-=b*9.15
                 h+=2.*a+2.71*b
+            if key.startswith("Residence"):
+                # Keep the stairs in view. Look through the open door
+                # before easing into the turn to a representative room.
+                a,b=dining.local(x,y)
+                h=max(z-.621,min(z+.434,h-.295))
+                if key=="ResidenceAvenue":
+                    arc=(.371*blend(b,-136.,-115.)*blend(b,-37.,-61.)+
+                         1.041*blend(b,-39.,-9.)*blend(b,18.,4.)-
+                         .847*blend(b,51.,82.)*blend(b,101.,87.)+
+                         .979*blend(b,103.,123.)*blend(b,147.,133.))
+                    h=z+.457+.468*abs(arc)
+                    u,v=dining.world(a+5.247*sin(arc),b+5.247*cos(arc))
+                elif key=="ResidenceWash":
+                    t=blend(s[j],6.93,.24)
+                    tx,ty=dining.world(a-3.23,b-2.711)
+                    u+=t*(tx-u)
+                    v+=t*(ty-v)
+                    h+=t*(z-.905-h)
+                elif key in ("ResidenceCross","ResidenceGarden","ResidenceWest","ResidenceStudy"):
+                    # Look down the side hall before reaching the notice
+                    # board. From the study aisle turn toward the desks.
+                    t=blend((n-1-j)/fps,7.12,.24)
+                    if key=="ResidenceStudy":
+                        tx,ty=dining.world(a-3.54*sin(1.731*t),b-3.54*cos(1.731*t))
+                        mix=blend(t,0.,.17)
+                        u+=mix*(tx-u)
+                        v+=mix*(ty-v)
+                        h+=t*(z-.631-h)
+                    else:
+                        if key=="ResidenceCross":h+=1.372*blend(s[j],18.,34.)*blend(s[j],57.1,42.)
+                        if key=="ResidenceWest":h+=1.411*blend(s[j],22.,4.)
+                        sign=-1. if key=="ResidenceWest" else 1.
+                        if t:u,v=dining.world(a+3.74*sign*cos(1.585*t),b+3.74*sign*sin(1.585*t))
+                        h+=t*(z-.167-h)
             if key.startswith("Dining"):
                 a,b=dining.local(x,y)
                 if key=="DiningWalk":
@@ -469,7 +536,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu","Dining")):
+        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu","Dining","Residence")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

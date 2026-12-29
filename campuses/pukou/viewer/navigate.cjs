@@ -68,6 +68,31 @@ for(const [k,[i,j,x,y,w,l,n,d,b,h]] of (scene.metadata.service_exits||[]).entrie
   check('Exit'+k+'/'+a,points);
  }
 }
+if(scene.metadata.residence){
+ const [tx,ty,tz,az,head,go,theta,back,apron,half,,,splay,entries]=scene.metadata.residence;
+ const c=Math.cos(az),s=Math.sin(az);
+ for(const [id,cx,cy,sign,n,rise,grade,edge,toe,top] of entries){
+  function eye(a,b,z){
+   const x=cx+sign*a,y=cy+sign*b;
+   return [tx+c*x-s*y,ty+s*x+c*y,tz+z+1.66];
+  }
+  for(const angle of [-.8*theta,-.4*theta,0,.4*theta,.8*theta]){
+   function at(rho,z){return eye(rho*Math.cos(angle),rho*Math.sin(angle),z);}
+   const rows=[at(toe+.39,grade),at(toe+go*.5,grade)];
+   for(let step=1;step<=n;step++)rows.push(at(toe-go*(step-.5),grade+rise*step));
+   rows.push(at(6.483,top));
+   check('Arc'+id+'/'+angle.toFixed(3),rows);
+  }
+  for(const b of [-.317,0,.317]){
+   const rows=[eye(edge+.71,b,0),eye(edge,b,0),eye(apron,b,grade),eye(toe+go*.5,b,grade)];
+   for(let k=1;k<=n;k++)rows.push(eye(toe-(k-.5)*go,b,grade+k*rise));
+   rows.push(eye(-2.082,b,top));
+   check('Door'+id+'/'+b,rows);
+  }
+  for(const [x,y] of [[back,0],[5.471,9.49],[splay*.76,splay*.745],[0,6.646]])
+   if(base.valid(...eye(x,y,top)))throw new Error('Missing residence barrier '+[id,x,y]);
+ }
+}
 fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
 console.log(report.paths.length,'paths',report.samples,'positions',report.issues.length,'issues');
 if(report.issues.length)process.exitCode=1;

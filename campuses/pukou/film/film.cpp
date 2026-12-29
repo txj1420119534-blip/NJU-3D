@@ -210,7 +210,23 @@ struct Source {
         float dx=.99997467f*(p.x+618.182f)+.007117f*(p.y+147.461f);
         float dy=-.007117f*(p.x+618.182f)+.99997467f*(p.y+147.461f);
         bool dining=dx> -2.41f&&dx<26.04f&&fabsf(dy)<22.68f&&p.z>4.174f&&p.z<7.791f;
-        bool indoor=dining||lecture||reading||(p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82);
+        // Shared exterior grid, local heights and door centres in
+        // survey/residence.py. Keep diffuse portal light on the indoor
+        // side of the entrance glass, including the two common rooms.
+        bool res=false;
+        float ux=0.f,uy=0.f;
+        if(p.z>4.212f&&p.z<7.995f&&dx>-76.55f&&dx<4.43f){
+            bool west=dx<-39.f;
+            float xx=west?-69.16697f:(dy>0.f?-2.94765f:-2.93701f);
+            float delta=west?4.88758f:4.23919f;
+            ux=(dx-xx)*(west?1.f:-1.f);
+            uy=west?min(fabsf(dy-128.2075f),fabsf(dy-84.54043f)):
+                    dy>0.f?min(fabsf(dy-128.15202f),fabsf(dy-84.74356f)):
+                            min(fabsf(dy+128.82865f),fabsf(dy+86.04647f));
+            res=p.z>delta-.024f&&p.z<delta+3.092f&&ux>-7.36f&&uy<12.26f&&
+                (ux<=.014f||ux*ux+uy*uy<21.33f);
+        }
+        bool indoor=res||dining||lecture||reading||(p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82);
         float nl=clip(dot(n,sun));
         bool lit=!indoor&&nl>0&&!blocked(px,sun,265);
         float direct=lit?nl:0;
@@ -317,6 +333,11 @@ struct Source {
                 color=albedo*mix(V{1.013f,1.005f,1.028f},V{1.228f,1.072f,.886f},pass)*unit;
                 if(m==ALLOY&&p.z>4.91f&&p.z<5.314f)
                     color=color+V{.077f,.072f,.064f}*clip(n.z)*pass;
+            }
+            if(res){
+                float panel=.033f*cosf(ux*1.958f-.99f)*cosf(uy*1.911f);
+                float unit=.836f+.048f*n.z+.061f*edge(ux,-7.f,2.f)+panel;
+                color=albedo*V{1.062f,1.041f,.993f}*unit;
             }
             if(lecture){
                 float rim=edge(fabsf(p.x+160),3.94f,10.02f)*edge(p.y,-216,-210);

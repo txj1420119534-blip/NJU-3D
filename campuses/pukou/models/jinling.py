@@ -1,0 +1,178 @@
+"""Ten student residences, pedestrian approaches and Jinling Avenue.
+
+See survey/residence.py for the shared street frame. Old OSM ways anchor
+the district only. The winter and summer estimates refer to roof corners,
+not the centre of the cadastral footprint.
+"""
+from math import pi,sin,cos,radians
+import dining as g
+import residence as r
+from residence_wings import wing,endhouse,place
+from round_halls import lobby
+from masonry import SchoolWalls
+
+WAYS=(89782181,89782151,89782136,89782133,89782179,89782155,89782175,
+      89782169,89782159,89782171)
+KEY="jinling"
+NORTH,SOUTH=173.5,-162.5
+
+
+def houses(c,site):
+    for i,way in enumerate(WAYS,16):
+        src=f"w{way} · 2024 guide · VR 2-03, 2-06, 2-17, 3-02, 3-04, 2-20"
+        if i==19:src+=" · 2026-09 visit · common rooms schematic"
+        if i in (16,17,19,22):src+=" · entrance transferred"
+        if i==25:
+            x,y,w,d,*_=r.END25
+            centre=g.world(x-.5*w,y+d*.5)
+        else:
+            x,y,h,t,cap,w,d=r.wing(i)
+            centre=g.world(x+t*(w-r.TIP)*.5,y)
+        key=c.group(f"home{i:02}","学生公寓 · "+str(i)+" 幢",ref=src,xy=centre,
+                    confidence="estimate" if i!=25 else "provisional")
+        if i==25:endhouse(c,key,site)
+        else:
+            kit=wing(c,key,i,site)
+            if i in r.PAIRS:lobby(c,key,i,kit,site)
+    c.group(KEY,"金陵大道 · 公寓前场与庭院","prop","VR 3-04_d, 3-02, 2-06, 2-20",
+            g.world(-36.15,6.2),"estimate")
+    street(c,site)
+    backyards(c,site)
+    from avenue_plants import belt
+    belt(c,SchoolWalls(c,KEY),site)
+
+
+def drain(p):
+    p.box(0.,0.,.001,.591,1.09,.032,"seam")
+    p.box(0.,0.,.016,.498,1.001,.009,"shadowline")
+    for x in (-.219,0.,.219):p.box(x,0.,.019,.04,.99,.012,"rail")
+    for j in range(-6,7):p.box(0.,j*.074,.022,.471,.029,.012,"rail")
+
+
+def street(c,site):
+    w,e=r.VERGE_W,r.VERGE_E
+    kit=SchoolWalls(c,KEY)
+    with place(c,KEY,"avenue",0.,0.) as p,place(c,KEY,"inlets",0.,0.,detail=1) as q:
+        # The centre concrete ramp meets the western edge of the dining
+        # forecourt and its own flush drain covers. Avoid duplicate top faces.
+        for a,b,x in ((SOUTH,-35.648,e),(-35.648,35.302,g.PEDESTRIAN),(35.302,NORTH,e)):
+            p.block(w,x,a,b,-.219,0.,"concrete")
+        for x in (-41.721,-40.221,-36.147,-32.811,-30.133):
+            q.box(x,.5*(NORTH+SOUTH),.001,.026,NORTH-SOUTH,.006,"seam")
+        for j in range(-26,28):
+            y=j*6.487+.69
+            if not SOUTH<y<NORTH:continue
+            right=g.PEDESTRIAN if abs(y)<35.79 else e
+            q.box(.5*(w+right),y,.001,right-w,.024,.006,"weatherbar")
+        for sign,x in ((1,w),(-1,e)):
+            for j in range(-14,3):
+                y=128.529+j*21.49
+                if not SOUTH<y<NORTH or abs(y)<36:continue
+                for k in (-1,1):
+                    kit.repeat(p,"road_drain",(x+sign*.086,y+k*.567,.001,0.),drain,detail=0)
+            # Parking bays stop at access lanes. Opposing pairs leave
+            # the two rectangular mouths clear in 3-04_d.
+            for a,b in [(-156.8,-138.04),(-119.63,-94.83),(-77.44,-53.72),
+                        (52.731,76.51),(93.638,120.283),(136.743,157.98)]:
+                if sign==1 and a<0.:continue
+                dx=2.445 if sign==1 else 1.899
+                if a>93. and b<121.:b=117.77 if sign==1 else 120.61
+                if a>135.:a=136.92 if sign==1 else 135.57
+                px=x+sign*dx
+                q.box(px,(a+b)*.5,.004,.116,b-a+.051,.009,"paint")
+                for j in range(2):
+                    y=a if not j else b
+                    q.box(x+sign*dx*.5,y,.004,dx+.062,.108,.008,"paint")
+                    q.box(px-sign*1.064,y+(1 if not j else -1)*.481,.005,.062,.817,.01,"paint")
+                yy=a+1.05 if sign==1 else b-.97
+                # Small white parking direction arrows.
+                with q.at(x+sign*dx*.54,yy,.011,0. if sign==1 else pi):
+                    q.box(0.,0.,0.,.057,.63,.008,"paint")
+                    q.panel([(-.138,-.201,.006),(.0,-.492,.006),(.138,-.201,.006)],"paint")
+                n=max(1,round((b-a)/5.85))
+                for j in range(1,n):
+                    q.box(x+sign*1.99,a+(b-a)*j/n,.004,.974,.047,.01,"paint")
+        # Short transverse markings at the northern branch.
+        for j in range(3):
+            q.box(-36.141,163.041+j*.52,.004,10.113,.198,.012,"paint")
+    if site:site.free(*g.world(-36.15,5.5),16.103,336.074,g.ANGLE)
+
+
+def backyards(c,site):
+    with place(c,KEY,"rear_lanes",0.,0.) as p,place(c,KEY,"courtyard_fences",0.,0.,detail=1) as q:
+        for i in r.PAIRS:
+            _,x,y,s,*_=r.layout(i)
+            back=-136.23 if s>0 else 61.6
+            # The guide and 3-04 show a planted yard, not a drive-through
+            # between the staircases. Retain two narrow maintenance strips.
+            at=x-s*8.12
+            a,b=sorted((back,at))
+            for t in (-1,1):
+                p.box((a+b)*.5,y+t*10.79,-.063,b-a,1.479,.083,"light_walk")
+            for j in range(6):
+                u=x-s*(29.986+4.021*j)
+                for t in (-1,1):
+                    q.cyl(u,y+t*8.617,-.103,.037,2.58,"court_net",7)
+                    q.box(u,y+t*8.617,2.402,.074,1.181,.087,"court_net")
+                    if j:
+                        for dy in (-.46,.46):
+                            q.box(u+s*2.01,y+t*8.617+dy,2.426,4.041,.026,.025,"rail")
+            for j in range(9):
+                low=y-12.234+j*2.721
+                if j==4:continue
+                q.box(back,low,1.005,.079,.078,2.324,"court_net")
+                for z in (.278,1.383,1.943):
+                    q.box(back,low+1.36,z,.071,2.726,.06,"court_net")
+                for k in range(1,14):
+                    q.box(back,low+.194*k,.992,.029,.032,2.041,"court_net")
+            for t in (-1,1):
+                c.obstacle(KEY, *g.world(back,y+t*6.795),.119,10.926,g.Z-.113,2.311,g.ANGLE)
+            p.box(back-s*1.531,y,-.075,2.971,24.723,.109,"concrete")
+            if site:site.free(*g.world((a+b)*.5,y),b-a,24.491,g.ANGLE)
+
+
+def cameras(c):
+    # Standalone fixed views, distinct from the measured VR cube rotations.
+    # The framed orthos exclude the neighboring wings and movable plantings.
+    for key,title,a,b,lens in (
+        ("Homes","金陵大道 · 南区向北",(-36.3,-167.,17.23),(-36.,79.,3.46),36.),
+        ("HomesSouth","金陵大道 · 北区向南",(-36.,154.18,13.384),(-36.,-56.,4.12),38.),
+        ("JinlingEye","金陵大道 · 雪松与公寓",(-38.32,134.19,1.66),(-35.,91.2,2.51),28.79),
+        ("JinlingCross","食堂北望宿舍",(-35.61,2.84,3.81),(-29.89,73.61,9.67),25.26),
+        ("Dorm","金陵大道 · 23 与 24 幢",(-39.362,128.744,12.19),(-76.94,128.5,10.139),17.97),
+        ("DormEast","金陵大道 · 20 与 21 幢",(-36.096,128.161,9.612),(-.268,127.899,9.626),19.55),
+        ("Dorm19","学生公寓 · 19 幢",(-35.271,84.348,6.31),(1.21,78.29,8.707),19.11),
+        ("DormBack","公寓后巷 · 20 至 21 幢", (64.018,137.34,14.577),(29.15,129.08,8.737),18.34),
+        ("Dorm16","公寓南院 · 楼端",(-11.536,-165.289,7.618),(-3.62,-150.612,10.791),20.414),
+        ("Dorm17","学生公寓 · 17 幢",(-18.71,-88.061,9.918),(-2.785,-109.321,11.86),20.71),
+        ("Dorm18","学生公寓 · 18 幢",(-23.734,-45.9,15.512),(-.603,-63.199,11.128),19.11),
+        ("Dorm22","学生公寓 · 22 幢",(-54.76,44.236,9.94),(-74.881,61.713,11.771),19.31),
+        ("Dorm24","学生公寓 · 24 幢",(-55.022,132.628,11.713),(-70.051,149.793,12.311),20.77),
+        ("DormRidge","公寓南院 · 双坡顶",(41.77,-108.36,62.785),(15.81,-95.33,9.373),24.),
+        ("DormSide","公寓内院 · 23 幢",( -94.84,134.183,11.33),(-82.15,116.66,11.627),22.),
+        ("DormGable","公寓 · 弧形楼梯与阳台",(-54.612,118.127,12.923),(-70.76,111.11,14.52),26.7),
+        ("DormRear","公寓 · 23 与 24 幢院内",(-113.72,126.145,8.418),(-87.8,128.03,5.331),21.1),
+        ("Dorm25","学生公寓 · 25 幢南面",(-56.011,165.324,10.066),(-78.791,189.18,12.726),20.6),
+        ("Dorm25Rear","学生公寓 · 25 幢背面推定",(-103.042,220.34,14.184),(-92.616,205.3,10.668),18.43),
+        ("DormAir","公寓楼群与第十五食堂",(-122.18,-189.13,138.85),(-28.,16.62,6.299),21.837)):
+        c.camera(key,title,g.world(*a),g.world(*b),lens)
+    for key,title,i,eye,aim,lens in (
+        ("RoundWest","西圆厅 · 九级弧梯",23,(24.381,.12,1.68),(1.296,0.,4.501),23.9),
+        ("RoundEast","东圆厅 · 六级弧梯",20,(21.904,-1.833,1.869),(2.028,.27,3.511),23.6),
+        ("RoundSteps","西圆厅 · 石阶与花池",23,(13.549,2.112,2.148),(5.861,.539,2.886),18.348),
+        ("RoundPorch","东圆厅 · 弧形门廊",20,(7.496,.033,3.211),(1.634,-.47,2.871),18.61),
+        ("RoundReturn","西圆厅 · 门内回望推定",23,(-2.314,-.744,3.86),(5.533,.075,3.205),19.61),
+        ("RoundLobby","19 幢 · 公共过厅推定",19,(2.359,-.089,3.212),(-3.838,-.324,3.118),16.441),
+        ("RoundStudy","19 幢 · 自习室位置与陈设推定",19,(-3.19,2.929,3.208),(-3.721,7.68,2.902),16.8),
+        ("RoundLaundry","19 幢 · 洗衣房位置与陈设推定",19,(-3.874,-3.48,3.042),(-2.5,-7.55,2.966),16.5),
+        ("RoundCycles","西侧停车带 · 示意",23,(13.083,7.537,2.113),(3.62,9.535,1.911),24.)):
+        c.camera(key,title,g.world(*r.centre(i,*eye)),g.world(*r.centre(i,*aim)),lens)
+    pos=(-92.04,117.03,13.578)
+    for key,title,eye,w in (
+        ("DormOrtho","公寓 23 幢 · 临街东面及门厅",(54.,pos[1],pos[2]),59.81),
+        ("DormRearOrtho","公寓 23 幢 · 背面推定",(-203.,pos[1],pos[2]),59.81),
+        ("DormNorthOrtho","公寓 23 幢 · 北面",(pos[0],223.,pos[2]),78.71),
+        ("DormSouthOrtho","公寓 23 幢 · 南面",(pos[0],-12.,pos[2]),78.71)):
+        c.camera(key,title,g.world(*eye),g.world(*pos),ortho=w)
+    c.camera("Dorm25Ortho","公寓 25 幢 · 南面",g.world(-93.772,111.,11.725),
+             g.world(-93.772,195.1,11.725),ortho=72.4)

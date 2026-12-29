@@ -38,7 +38,36 @@ def precinct(page,shot,report):
         raise RuntimeError("Unexpected repeat positions")
 
 
-def test(target, out, chromium, district=False):
+def courts(page,shot,report):
+    """Exercise the apartment directory and both sides of the curved door."""
+    page.keyboard.press("/")
+    page.locator("#query").fill("19 幢")
+    page.locator('#buildings [data-key="home19"]').click()
+    shot("Dorm19")
+    for key in ("Dorm","DormRear","Dorm25","RoundWest","RoundSteps",
+                "RoundEast","RoundReturn","RoundStudy","RoundLaundry","RoundPorch"):
+        page.locator("#all").select_option(key)
+        shot(key)
+    page.locator("#mode").click()
+    page.keyboard.down("w")
+    page.wait_for_timeout(2800)
+    page.keyboard.up("w")
+    shot("porchWalk")
+    page.keyboard.press("/")
+    page.locator("#query").fill("自习室")
+    page.locator('#paths [data-key="ResidenceStudy"]').click()
+    page.wait_for_timeout(1380)
+    page.keyboard.press("Space")
+    shot("studyPause")
+    page.keyboard.press("g")
+    shot("studyResume")
+    views=report["views"]
+    if ("19 幢" not in views["Dorm19"]["place"] or "自习室" not in views["studyPause"]["place"]
+            or views["RoundPorch"]["coords"]==views["porchWalk"]["coords"]):
+        raise RuntimeError("Check the residence directory, step or doorway")
+
+
+def test(target, out, chromium, district=False, apartments=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -68,8 +97,8 @@ def test(target, out, chromium, district=False):
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district:
-            precinct(page,shot,report)
+        if district or apartments:
+            (courts if apartments else precinct)(page,shot,report)
             browser.close()
             (out / "test.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
             if report["errors"] or [q for q in report["console"] if q[0] == "error"]:
@@ -202,6 +231,8 @@ if __name__ == "__main__":
     parser.add_argument("file", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--chromium", default="/usr/bin/chromium")
-    parser.add_argument("--precinct", action="store_true", help="Run the east and west neighbourhood test")
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument("--precinct", action="store_true", help="Run the east and west neighbourhood test")
+    group.add_argument("--courts", action="store_true", help="Run the Jinling Avenue and apartment test")
     args = parser.parse_args()
-    test(args.file, args.out, args.chromium, args.precinct)
+    test(args.file, args.out, args.chromium, args.precinct, args.courts)

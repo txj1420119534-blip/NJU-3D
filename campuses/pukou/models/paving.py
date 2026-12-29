@@ -109,6 +109,7 @@ def curb(c,site):
             for j in range(14):
                 y=-382+j*15.4
                 if x>-20 and -294<y<-238: continue
+                if x<-200 and y>-311.:continue
                 a=x+sign*(4.937 if x<-200 else 11.43)
                 z=site.z(a,y)
                 p.box(a,y,z+.102,.51,.89,.058,"rail")

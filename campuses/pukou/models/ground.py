@@ -53,6 +53,10 @@ PADS=[
     # Behind the solid courtyard ledge. A short fall toward the service
     # lane, clear of the auditorium floor in the next court.
     (-167,-104,-296,-244,-.304,11.5),
+    # Jinling Avenue and the forecourts. The six entrance slopes are
+    # modelled slabs and start at the two measured drain lines.
+    (-754,-550,-111,58,2.6,9.),
+    (-672,-555,-315,-101,2.6,6.),
 ]
 
 
@@ -310,13 +314,26 @@ class Site:
         self.road("十五食堂前",[(-650,-194),(-593,-194),(-535,-194),(-491,-195),(-334,-200)],6.07,offset=.087)
         self.road("世纪雄狮",[(-489,-53),(-397,-112),(-367,-144),(-324,-207),(-275,-273),(-273,-322)],8,offset=.092)
         self.road("百年亭",[(-414,-258),(-386,-249),(-361,-261),(-329,-231),(-309,-257),(-323,-309)],2.4,"walk",False,offset=.095)
-        self.road("金陵大道",[(-653,-457),(-653,-319),(-653,-187),(-655,94),(-654,141),(-618,224),(-550,259),(-345,329),(-288,344)],11,offset=.077)
+        import dining
+        south=dining.world(-36.165,-162.5)
+        north=dining.world(-36.165,173.5)
+        self.road("金陵大道",[(-653,-457),(-653,-319),south],11,offset=.077)
+        self.road("金陵大道",[south,north],11.4,"concrete",False,offset=.059)
+        self.road("金陵大道",[north,(-655,94),(-654,141),(-618,224),(-550,259),(-345,329),(-288,344)],11,offset=.077)
         self.road("西环道",[(-780,143),(-665,143),(-654,142),(-619,121),(-493,123),(-487,122.63)],6.1,offset=.067)
         self.road("西门路",[(-782,-185),(-654,-184)],8.6,offset=.082)
-        for y in (-99,-62,-18,27,65):
-            self.road("学生公寓通道",[(-752,y),(-687 if y in (-62,27) else -651,y)],3.8,"walk",False,offset=.074)
-        for y in (-99,-62,-18,27,52):
-            self.road("学生公寓东侧",[(-609 if y in (-62,-18) else -651,y),(-555,y)],3.8,"walk",False,offset=.074)
+        for y in (-101.2,24.11,66.3):
+            self.road("学生公寓通道",[(-752,y),(-651,y)],3.8,"walk",False,offset=.074)
+        for y in (-100.5,24.49,52.):
+            self.road("学生公寓东侧",[(-651,y),(-551,y)],3.8,"walk",False,offset=.074)
+        # The centre of a court is interrupted by a porch, and sometimes
+        # an annex. Reach the gates via the two outside service roads.
+        import residence
+        for i in residence.PAIRS:
+            x,y,side,*_=residence.portal(i)
+            a,b=(-751.,-755.) if side==1 else (-550.,-556.)
+            self.road("学生公寓后门",[(a,dining.world(0.,y)[1]),dining.world(b-dining.X,y)],
+                      2.46,"walk",False,offset=.074)
         self.road("学生公寓西路",[(-751,-117),(-751,64)],4.22,offset=.084)
         self.road("学生公寓东路",[(-550,-314),(-550,64)],4.4,offset=.083)
         self.road("南二门通道",[(-781,-320),(-652,-319)],6.3,offset=.085)
