@@ -91,9 +91,20 @@ def teaching(a,b,c,d,e,f,out):
           ('03    东大楼    /    走廊的地面材质与分缝',a/'east-east_inside.png',b/'east-east_inside.png'),
           ('04    东大楼    /    自入口到阶梯教室的细节',c/'east-east_detail.png',b/'east-east_theatre.png'),
           ('05    西大楼高厅    /    后排和讲台，家具参照数学学院两次专题报告',d/'west-raised.png',d/'west-board.png'),
-          ('06    首层小教室    /    越过讲台看板书，右图为楼梯向走廊反打',d/'west-teaching.png',f/'west-return.png')]
+          ('06    首层小教室    /    从课桌后看板书，右图为楼梯向走廊反打',d/'west-teaching.png',f/'west-return.png')]
     comparisons(out,'东西大楼  /  换课之间','F',cols,rows,
         '均为六稿单体 Cycles 实渲。室内对照为制作时不同阶段，房间位置和座次按空间推定。')
+
+
+def residences(a,b,out):
+    cols=['第五稿    /    原有陈设','第六稿    /    沿用原机位，教学楼门厅补光']
+    rows=[(label,a/('quads-'+tag+'.png'),b/('quads-'+tag+'.png')) for label,tag in [
+        ('01    西南楼    /    侧墙铭牌、公告、消防箱与顶梁','sw_inside'),
+        ('02    小阶梯教室    /    课桌上的杯子、笔记和笔','sw_lecture'),
+        ('03    甲乙楼    /    示意旧舍的床头、茶杯和热水瓶','jia_room'),
+        ('04    戊己庚楼    /    改造后的办公空间、屏幕与桌面用品','wu_room')]]
+    comparisons(out,'教学楼与旧宿舍  /  桌边','G',cols,rows,
+        '独立库 Cycles 试拍。甲乙楼旧舍和个人用品为场景设计。后楼和窗外景观请见总装。')
 
 
 if __name__=='__main__':
@@ -101,4 +112,5 @@ if __name__=='__main__':
     elif sys.argv[1]=='crest':crest(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='salon':salon(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='teaching':teaching(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='residences':residences(*map(Path,sys.argv[2:]))
     else:leaves(*map(Path,sys.argv[1:]))

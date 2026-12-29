@@ -246,9 +246,16 @@ def linked_heritage(here,scene):
         if sha(here/(k+'.blend'))!=r['sha256']:raise ValueError(('Library changed',k))
         keep={n for n,t in r['layers'].items() if t['collection']!='10 Hall | 2024 ceremony (optional)'}
         omit=set(r['layers'])-keep
-        if keep-seen[k] or (omit|set(r.get('lamps',{})))&seen[k]:
+        # Only the quads hold downlights directly inside the six instanced
+        # source collections. Other study lamps live in a separate studio rig.
+        lamps=set(r.get('lamps',{}))
+        if k=='quads':
+            if lamps-seen[k]:raise ValueError(('Missing wing downlights',lamps-seen[k]))
+        else:omit.update(lamps)
+        if keep-seen[k] or omit&seen[k]:
             raise ValueError(('Invalid assembly contents',k,sorted(keep-seen[k])[:5]))
-        result[k]=dict(sha256=r['sha256'],added_layers=len(keep),optional=len(omit),
+        result[k]=dict(sha256=r['sha256'],added_layers=len(keep),optional=len(omit-lamps),
+                       instanced_fixtures=len(lamps&seen[k]),
                        added_faces_tri=sum(r['layers'][n]['triangles'] for n in keep))
     return result
 

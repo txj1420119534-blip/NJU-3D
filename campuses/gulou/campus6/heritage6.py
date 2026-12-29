@@ -54,7 +54,13 @@ def study(sc,pose,path,width,spp,halfturn=True):
 
 def snapshot(scene):
     cams={o.name:[*o.location,*o.rotation_euler,o.data.lens] for o in scene.objects if o.type=='CAMERA'}
-    return dict(original=sorted(o.name for o in scene.objects),cameras=cams,
+    # Quad libraries are exposed via collection instances. The staged scene's
+    # flat object list omits every member of the instanced collection.
+    objects=set(o.name for o in scene.objects)
+    for tag in ('se','sw','jia','bing','wu','xin'):
+        col=bpy.data.collections.get('Asset '+tag)
+        if col:objects.update(o.name for o in col.all_objects)
+    return dict(original=sorted(objects),cameras=cams,
                 groups=sorted(c.name for c in bpy.data.collections))
 
 
@@ -107,13 +113,13 @@ def verify(folder,k,before,report,cameras):
     if bpy.data.libraries:raise ValueError('Unexpected library references')
     checked={}
     for name,data in report['lamps'].items():
-        o=scene.objects[name]
+        o=bpy.data.objects[name]
         if o.type!='LIGHT' or o.data.type!='AREA' or o.data.energy!=data['power'] or (
             data['collection'] not in [c.name for c in o.users_collection] or
             not np.allclose(o.location,data['origin'],atol=.00001)):
             raise ValueError(('Reopened lighting mismatch',name))
     for name,data in report['layers'].items():
-        o=scene.objects[name]
+        o=bpy.data.objects[name]
         if o.data not in checked:checked[o.data]=mesh_check(o.data)
         if checked[o.data]!=data['triangles'] or data['collection'] not in [c.name for c in o.users_collection]:
             raise ValueError(('Reopened layer mismatch',name))
@@ -136,6 +142,12 @@ def verify(folder,k,before,report,cameras):
     if k in ('east','west','museum'):
         import halls6
         report['clearance']=halls6.inspect(scene,k)
+    if k=='quads':
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('quad_verify',HERE.parent/'campus2'/'quad_check.py')
+        mod=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        report['clearance']={tag:mod.check(tag) for tag in mod.ASSETS}
     return scene
 
 
