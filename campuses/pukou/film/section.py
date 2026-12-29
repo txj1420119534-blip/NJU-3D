@@ -24,6 +24,8 @@ import residence
 import xiping
 import minghu
 import atelier
+import orchard
+import century
 
 
 def pose(key,camera,back=False,width=640):
@@ -99,6 +101,14 @@ def east_views(prefix,camera,faces,frame=yu):
 
 
 SECTIONS={
+    "century":((1232,1232),east_views("2-09",century.ROAD,("ff",),None)+
+                          east_views("2-04",orchard.ORCHARD,("rr",),None)+
+                          east_views("2",orchard.GARDEN,("rr",),None)),
+    "pavilions":((1120,630),century.views()),
+    "orchard":((1248,1248),east_views("2-04",orchard.ORCHARD,("ll","ff"),None)+
+                          east_views("2",orchard.GARDEN,("ll","bb","dd"),None)),
+    "orchardcheck":((1344,1344),east_views("2-17",dining.HILL,("dd","ll"),dining)+
+                           east_views("2-20",residence.WINTER,("rr",),dining)),
     "atelier":((1216,684),[(v,0.) for v in atelier.views()]),
     "artsky":((1280,1280),[pose("2-04_b",atelier.AIR,True)]),
     "minghu":((1312,1312),east_views("1-10",minghu.FLIGHT,("ff","ll","rr","bb","dd"),None)),
