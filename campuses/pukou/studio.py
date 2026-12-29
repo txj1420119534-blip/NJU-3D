@@ -35,8 +35,26 @@ def material(m):
         "alloy":.32,"glass":.136,"water":.155,"window":.265,"leaf":.75,
         "wall":.635,"paver":.777,"grass":.895,"wood":.456,"concrete":.823}.get(style,.76)
     shader.inputs["Specular IOR Level"].default_value=.32
-    if style=="alloy":
+    if style=="curtain":
+        # A single layer of glazing. A transparent branch preserves parallel
+        # rays through flat architectural glass including the back view.
+        shader.inputs["Roughness"].default_value=.114
+        shader.inputs["Metallic"].default_value=.43
+        shader.inputs["Coat Weight"].default_value=.54
+        transparent=n.new("ShaderNodeBsdfTransparent")
+        transparent.inputs["Color"].default_value=(.88,.93,.96,1)
+        mix=n.new("ShaderNodeMixShader")
+        mix.inputs[0].default_value=.62
+        link(shader.outputs[0],mix.inputs[1])
+        link(transparent.outputs[0],mix.inputs[2])
+        link(mix.outputs[0],n.get("Material Output").inputs["Surface"])
+        a["alpha_interchange"]=.40
+        a.diffuse_color=(*color[:3],.40)
+    elif style=="alloy":
         shader.inputs["Metallic"].default_value=.56
+        if m["name"]=="mirror":
+            shader.inputs["Metallic"].default_value=.83
+            shader.inputs["Roughness"].default_value=.222
     elif style=="glass":
         shader.inputs["Transmission Weight"].default_value=.46
         shader.inputs["IOR"].default_value=1.43

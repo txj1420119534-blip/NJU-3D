@@ -65,12 +65,19 @@ def material_copy(data):
         # Remove procedural texture branches from the interchange copy only.
         for other in list(mat.node_tree.nodes):
             if other.type not in ("BSDF_PRINCIPLED","OUTPUT_MATERIAL"):mat.node_tree.nodes.remove(other)
+        if not node.outputs[0].is_linked:
+            mat.node_tree.links.new(node.outputs[0],mat.node_tree.nodes["Material Output"].inputs["Surface"])
+        alpha=mat.get("alpha_interchange",1.)
+        if alpha<1:
+            mat.surface_render_method="BLENDED"
+            node.inputs["Alpha"].default_value=alpha
+            base[3]=alpha
         node.inputs["Base Color"].default_value=base
         node.inputs["Transmission Weight"].default_value=0
         node.inputs["Coat Weight"].default_value=0
         mat.use_backface_culling=False
         output.append(dict(id=mat.name,baseColorLinear=base,roughness=rough,metallic=metal,
-                           emissiveStrength=beam,transmission=0,alpha="OPAQUE",doubleSided=True))
+                           emissiveStrength=beam,transmission=0,alpha="BLEND" if alpha<1 else "OPAQUE",doubleSided=True))
     return output
 
 

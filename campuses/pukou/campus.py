@@ -8,6 +8,7 @@ import time
 ROOT=Path(__file__).resolve().parent
 sys.path[:0]=[str(ROOT/"models"),str(ROOT/"survey")]
 from frame import ANGLE,ORIGIN,shapes
+from forecourt import FLIGHTS
 from forms import Campus
 from axis import hall,star,gate,STAR,GATE,LOW,PARK,ENTRY
 from ground import Site
@@ -43,6 +44,11 @@ def cameras(c):
     cam("Star","南京大学星 · 3901",(-10.9,STAR-21,PARK+1.66),(0,STAR,3.81),29)
     cam("Hall","科学会堂 · 双阶",(3.4,-42,5.34),(6,-.65,5.1),26)
     cam("HallEye","科学会堂 · 仰望",(4.75,-29.6,LOW+1.72),(6.91,.5,5.49),18)
+    cam("HallThreshold","会堂 · 平台登阶",(-1.27,-13.36,.221),(.18,-.14,4.15),22)
+    cam("Canopy","周亦卿楼 · 门楣",(5.727,-5.492,1.097),(-2,-.059,2.837),19)
+    cam("HallOut","门厅 · 向校门回望",(.56,7.47,1.661),(-.08,-12.62,1.742),21)
+    cam("HallEast","会堂东翼 · 台基",(48,-16.0,5.4),(24,3,5.9),23)
+    cam("PlazaReturn","台阶下回望星雕塑",(3.17,-28.62,LOW+1.81),(.13,-70,1.53),27)
     cam("HallOrtho","科学会堂 · 南立面",(7.2,-52,6.97),(7.2,0,6.97),ortho=62.)
     cam("Inside","会堂门厅 · 方案推定",(.9,2.83,1.54),(-1.16,14.2,3.3),21)
     cam("Seats","观众席 · 方案推定",(5,21,1.95),(7.5,64,4.6),22)
@@ -147,7 +153,7 @@ def main(out,layout,step,lecture,gate_era="review"):
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     metadata={"gate_era":gate_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
-              "markings":painted,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
+              "markings":painted,"flights":FLIGHTS,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
     c.write(out,metadata)

@@ -78,7 +78,7 @@ void main(){
  bool indoors=P.x> -16.75&&P.x<33.&&P.y>.15&&P.y<82.2&&P.z<12.&&P.z>-2.6;
  indoors=indoors||(abs(P.x+160.)<10.42&&abs(P.y+217.)<10.49&&P.z>-3.46&&P.z<6.23);
  if(indoors)col=vec3(mat.rgb)/255.*(.918+.112*N.z)*vec3(1.06,1.,.94);
- if(style==4||style==5||style==6||style==3){
+ if(style==4||style==5||style==6||style==3||style==13){
   vec3 refl=reflect(-V,N);
   vec3 sky=mix(vec3(.258,.434,.476),vec3(.78,.879,.922),clamp(refl.z*.62+.47,0.,1.));
   col=mix(col,sky,(style==6?.42:style==4?.251:style==5?.173:.13)+.166*pow(1.-abs(dot(V,N)),4.));
@@ -93,7 +93,7 @@ void main(){
  }
  if(style==1||style==7)col*=1.+.092*(random2(floor(P.xy*4.+P.z*2.))-.5);
  bool tiled=(P.x> -298.&&P.x< -232.&&abs(P.y+355.)<21.)||
-            (abs(P.x)<21.42&&P.y> -31.81&&P.y< -8.18)||
+            (abs(P.x)<31.84&&P.y> -32.76&&P.y< -.02)||
             (P.x> -88.92&&P.x< -25.1&&abs(P.y+272.)<22.);
  if(style==8&&dist<54.&&abs(N.z)>.86&&!tiled){
   vec2 grid=abs(fract(P.xy*.92)-.5);
@@ -102,7 +102,7 @@ void main(){
  float haze=(1.-exp(-.00071*dist))*(eye.z>90.?.22:1.);
  haze+=.49*smoothstep(2100.,4050.,dist)*(1.-haze);
  col=mix(col,vec3(.846,.88,.873),haze);
- outColor=vec4(col,1.);
+ outColor=vec4(col,style==13?.40+.48*pow(1.-abs(dot(V,N)),4.):1.);
 }`;
 const skymesh=`#version 300 es
 out vec2 uv;
@@ -183,7 +183,10 @@ function renderer(canvas,scene,buffer,offset){
    const dy=Math.abs(x*vertical[0]+y*vertical[1]+z*vertical[2]);
    return dx<=a*depth+r*(1.12+a)&&dy<=b*depth+r*(1.12+b);
   }
-  for(const m of items){
+  // Sort only transparent batches, never the opaque campus.
+  const sheets=items.filter(m=>m.glazing).sort((a,b)=>
+    Math.hypot(...sub(b.center,eye))-Math.hypot(...sub(a.center,eye)));
+  for(const m of items.filter(m=>!m.glazing).concat(shadow?[]:sheets)){
    if(!scene.outside&&((m.group==='city'&&!m.name.startsWith('city_hills'))||m.group==='copse'))continue;
    if(software&&shadow&&(m.views===3||['city','copse','walkers','bikes','lighting'].includes(m.group)))continue;
    if(software&&m.views===3&&(shadow||eye[2]>52))continue;
@@ -226,7 +229,9 @@ function renderer(canvas,scene,buffer,offset){
    }
    gl.bindVertexArray(m.vao);
    gl.uniform3fv(p.origin,m.origin);gl.uniform3fv(p.span,m.span);
+   if(m.glazing){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
    gl.drawElementsInstanced(gl.TRIANGLES,m.ni,m.word===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,0,count);
+   if(m.glazing){gl.depthMask(true);gl.disable(gl.BLEND);}
   }
   gl.bindVertexArray(null);
  }
@@ -296,7 +301,14 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)*.01+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
-  if(y>=-18.35&&y<.1&&Math.abs(x)<10.86)h=-2.71+1.005*smooth(y,-18.12,-15.17)+1.705*smooth(y,-8.31,-3.9);
+  const flights=scene.metadata.flights;
+  if(flights&&y>=flights[0][2]-.3&&y<.1){
+   const [cx,width]=y<flights[1][2]-.2?flights[0]:flights[1];
+   if(Math.abs(x-cx)<width/2){
+    h=flights[0][5];
+    for(const [,,b,t,n,z,end] of flights)h+=(end-z)*smooth(y,b-.5*t,b+(n-.5)*t);
+   }
+  }
   if(x>-16.8&&x<33&&y>=0&&y<82.6){
    h=0;
    if(y>=22.42&&y<59.59)h=-.12*clamp(Math.floor((y-22.42)/1.57),0,18);

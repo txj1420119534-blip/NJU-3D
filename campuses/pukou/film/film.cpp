@@ -39,7 +39,7 @@ inline float edge(float x,float a,float b){float k=clip((x-a)/(b-a));return k*k*
 
 constexpr V up{0,0,1};
 V sun=unit({.48f,-.86f,.79f});
-enum Class { OPAQUE,GRASS,WALL,ALLOY,GLASS,WINDOW,WATER,LEAF,PAVERS,BEAM,ASPHALT,WOOD,CONCRETE };
+enum Class { OPAQUE,GRASS,WALL,ALLOY,GLASS,WINDOW,WATER,LEAF,PAVERS,BEAM,ASPHALT,WOOD,CONCRETE,CURTAIN };
 
 inline float lattice(int x,int y){
     uint32_t u=static_cast<uint32_t>(x)*1597334677u+static_cast<uint32_t>(y)*3812015801u;
@@ -172,7 +172,7 @@ struct Source {
         return materials[index[t.hit.primID]].albedo*lighting;
     }
 
-    V trace(V o,V d,float footprint,float t) const {
+    V trace(V o,V d,float footprint,float t,int passes=0) const {
         RTCRayHit r{};r.ray=ray(o,d,11700);
         r.hit.geomID=RTC_INVALID_GEOMETRY_ID;
         rtcIntersect1(scene,&r);
@@ -221,7 +221,8 @@ struct Source {
         if(m==WALL&&pix<.18f)albedo=albedo*(.976f+.044f*noise(u*2.3f,v*2.4f));
         // Ground joints are already modelled on two forecourts. A second
         // shader grid there produced interference lines on the approach.
-        bool jointed=(abs(p.x)<21.42f&&p.y> -31.81f&&p.y< -8.18f)||
+        bool foyer=(fabsf(p.x)<31.84f&&p.y> -32.76f&&p.y< -.02f);
+        bool jointed=foyer||
                      (p.x> -88.92f&&p.x< -25.1f&&fabsf(p.y+272)<22.f);
         bool art=p.x> -298.f&&p.x< -232.f&&fabsf(p.y+355.f)<21.f;
         jointed=jointed||art;
@@ -229,7 +230,7 @@ struct Source {
             float wear=noise(u*.903f,v*.883f)-.5f;
             float grain=noise(u*26.96f,v*34.07f)-.5f;
             float close=1-edge(pix,.009f,.087f);
-            albedo=albedo*(1.f+.16f*wear+.17f*grain*close);
+            albedo=albedo*(1.f+(foyer?.103f:.16f)*wear+(foyer?.086f:.17f)*grain*close);
             if(art){
                 float moss=edge(noise(.62f*u,.91f*v)+.44f*grain,.76f,1.39f);
                 albedo=mix(albedo,V{.369f,.407f,.223f},moss*.334f);
@@ -281,6 +282,14 @@ struct Source {
             }
         }
         if(m==BEAM)color={1,.956f,.861f};
+        if(m==CURTAIN&&passes<2){
+            V through=trace(p+d*.008f,d,footprint,t,passes+1);
+            V reflection=reflect(px,d-n*(2*dot(d,n)));
+            float graz=1.f-clip(-dot(d,n));
+            float fresnel=.209f+.63f*graz*graz*graz;
+            V tint=through*V{.686f,.786f,.808f};
+            color=mix(mix(tint,albedo,.173f),reflection,fresnel);
+        }
         if(m==WATER||m==GLASS||m==WINDOW||m==ALLOY){
             if(m==WATER){
                 float time=.44f*t;

@@ -3,8 +3,9 @@ from math import sin,cos,pi,tau,radians
 from details import stairs,handrail,canopy,sign,gridded,glass_wall
 
 STAR=-71.
-from stations import GATE, STONE, ENTRY
-LOW=-2.79
+from stations import GATE, ENTRY
+from forecourt import GROUND
+LOW=GROUND
 PARK=-3.18
 
 
@@ -28,42 +29,25 @@ def hall(c):
     p.block(-17.2,-12.88,16,82.6,-3.12,-.04,"slate")
     p.block(27.86,33.4,16,82.6,-3.12,-.04,"slate")
     p.block(-17.2,33.4,74,82.6,-3.12,-.04,"slate")
-    p.block(-17.2,-16.8,0,82.6,-.04,13.6,"clad")
-    p.block(33,33.4,0,82.6,-.04,13.6,"clad")
-    p.block(-17.2,33.4,82.2,82.6,-.04,13.6,"cool")
-    p.block(-17.2,33.4,0,82.6,13.32,13.64,"cool")
-    p.block(-17.36,33.56,-.12,82.78,13.63,13.88,"metal")
-    p.block(-6.6,21.5,11,69,13.84,16.55,"slate")
+    p.block(-17.2,-16.8,0,82.6,-.04,13.23,"clad")
+    p.block(33,33.4,0,82.6,-.04,13.23,"clad")
+    p.block(-17.2,33.4,82.2,82.6,-.04,13.23,"cool")
+    p.block(-17.2,33.4,0,82.6,12.98,13.195,"cool")
+    p.block(-17.36,33.56,-.12,82.78,13.187,13.390,"metal")
+    p.block(-6.6,21.5,11,69,13.32,16.55,"slate")
     p.block(-6.8,21.7,10.8,69.2,16.52,16.77,"cool")
     gridded(p,7.45,10.77,15.22,28.1,2.87,4,20)
     for x in (-14,25):
-        p.box(x,58,14.45,4,11,1.45,"metal")
-        for j in range(6):p.box(x,53+j*1.8,15.23,3.7,.17,.18,"slate")
-    p.block(-17.2,-7.84,-1.2,0,2.65,13.85,"cool")
-    p.block(7.84,33.4,-1.2,0,2.65,13.85,"cool")
+        p.box(x,58,14.128,4,11,1.535,"metal")
+        for j in range(6):p.box(x,53+j*1.8,14.957,3.7,.17,.18,"slate")
+    from auditorium import cladding,foyer,terrace
+    cladding(c,key)
     fa=c.part(key,"panelwork")
-    # The two flanks of the curtain wall are stone, with shallow inset
-    # joints. The calibrated screen-left and screen-right widths differ.
-    stone=c.part(key,"stonework",1)
-    for x,w,n in ((-12.52,9.36,7),(20.62,25.56,21)):
-        fa.box(x,-1.257,8.25,w,.119,11.2,"seam")
-        for j in range(15):
-            h=2.65+(j+.5)*11.2/15
-            for i in range(n):
-                u=x+((i+.5)/n-.5)*w
-                color=("ash1","ash2","ash3","clad","ash3")[(i*7+j*3+j*i*11)%5]
-                stone.box(u,-1.328,h,w/n-.018,.053,11.2/15-(.024 if j%3==0 else .014),color)
-        fa.box(x,-1.261,13.898,w+.059,.311,.109,"metal")
-        fa.box(x,-1.275,2.657,w+.078,.213,.072,"rail")
-        for side in (-1,1):
-            for j in range(15):
-                stone.box(x+side*(w*.5-.022),-.71,2.65+(j+.5)*11.2/15,.076,1.248,
-                          11.2/15-.021,"ash3" if j%3 else "ash2")
     # Roof panels and a raised central block visible in 1-07_l. Rear service
     # doors/vents are a plausible fit-out, isolated from the measured front.
     rear=c.part(key,"service")
     with rear.at(8.1,82.73,0,pi):
-        gridded(rear,0,-.02,8.19,50.66,11.29,15,39,"clad",size=.026)
+        gridded(rear,0,-.02,7.98,50.66,10.79,15,39,"clad",size=.026)
         rear.box(0,-.032,1.31,50.67,.47,2.58,"slate")
         for i in (-1,1):
             rear.box(i*18.95,-.31,1.29,4.06,.31,2.7,"iron")
@@ -87,16 +71,16 @@ def hall(c):
             rear.box(s*18.91,-1.24,-1.45,4.86,2.39,2.93,"plaza")
     for j in range(18):
         x=-15.12+j*2.64
-        rear.box(x,5.8,13.933,2.44,9.02,.127,"cool" if j%4 else "slate")
-        for k in range(8):rear.box(x,2.06+k*1.03,14.01,2.38,.026,.038,"metal")
+        rear.box(x,5.8,13.449,2.44,9.02,.127,"cool" if j%4 else "slate")
+        for k in range(8):rear.box(x,2.06+k*1.03,13.523,2.38,.026,.038,"metal")
     for side in (-1,1):
         rear.box(7.44+14.32*side,40.28,16.93,.19,58.52,.414,"clad")
         rear.box(7.44,40.26+29.26*side,16.95,28.61,.18,.394,"clad")
         for j in range(4):
             y=17.33+j*9.4
-            rear.box(8.11+20.14*side,y,14.28,4.61,6.02,.83,"cool")
-            rear.box(8.11+20.14*side,y,14.73,4.73,6.14,.159,"slate")
-            for k in range(8):rear.box(8.11+20.14*side,y-2.59+k*.74,14.84,4.54,.067,.125,"rail")
+            rear.box(8.11+20.14*side,y,13.807,4.61,6.02,.86,"cool")
+            rear.box(8.11+20.14*side,y,14.308,4.73,6.14,.159,"slate")
+            for k in range(8):rear.box(8.11+20.14*side,y-2.59+k*.74,14.421,4.54,.067,.125,"rail")
     for side,x in [(-1,-17.28),(1,33.48)]:
         with fa.at(x,41.3,0,side*pi/2):
             fa.box(0,-.023,1.31,82.44,.34,2.6,"cool")
@@ -105,89 +89,13 @@ def hall(c):
                 fa.box(y,-.181,9.11,6.21,.31,2.34,"slate")
                 for v in range(12):fa.box(y,-.387,8.09+v*.183,6.17,.13,.064,"metal")
                 fa.box(y,-.34,10.32,6.32,.54,.154,"stone")
-            gridded(fa,0,0,8.22,82.7,11.18,15,66,"cool")
+            gridded(fa,0,0,7.987,82.7,10.76,15,66,"cool")
             for a in (-34,-14,13,31):
                 fa.box(a,-.14,1.36,4.5,.14,2.8,"dark")
                 glass_wall(fa,a,-.24,0,4.15,2.58,1,4,"reflect")
                 canopy(fa,a,-1.24,2.65,5.45,2.23,n=4)
-    glass_wall(fa,-12.5,-.18,0,9.35,2.72,1,7,"frost")
-    glass_wall(fa,20.6,-.18,0,25.6,2.72,1,17,"frost")
-    glass_wall(fa,0,-.04,0,15.67,12.76,5,12,"glass","rail",True)
-    for x in (-2.9,2.9):
-        fa.box(x,.5,6.4,.42,.54,12.8,"pearl")
-    for z in (2.57,5.14,7.68,10.22,12.75):
-        fa.box(0,-.14,z,15.78,.26,.21,"metal")
-    fa.box(0,-.28,11.47,15.5,.05,2.29,"sky_glass")
-    for j in range(13):fa.box((j-6)*1.3,-.34,11.47,.051,.08,2.3,"rail")
-    canopy(fa,0,-1.6,2.84,16,3.25,n=16)
-    for x in (-6,-4.5,-3,3,4.5,6):
-        fa.box(x,-.18,1.12,.032,.036,2.16,"chrome")
-        fa.box(x+.12,-.21,1.05,.025,.07,.54,"metal")
-    lettering=c.part(key,"lettering",1)
-    sign(lettering,"科学会堂",20.1,-1.39,7.54,2.02,"metal",spacing=1.42,serif=True,thick=.085)
-    sign(lettering,"周亦卿楼",-16.05,-1.39,11.29,.68,"logo",spacing=1.32,vertical=True,serif=True)
-    f=c.part(key,"steps")
-    # 18 risers, first 7 stop on the broad intermediate landing.
-    stairs(f,0,-18,LOW,23,7,.39,.155,mat="stair",base=-2.96)
-    f.block(-11.5,11.5,-15.27,-8.18,-2.95,-1.705,"plaza")
-    stairs(f,0,-8.18,-1.705,21.7,11,.38,.155,mat="stair",base=-2.93)
-    f.block(-13.2,31.6,-4,0,-2.92,0,"plaza")
-    # Short retaining cheeks and embedded beds.
-    for s in (-1,1):
-        f.box(13.1*s,-6.1,-.87,3.9,4.1,1.77,"stone")
-        f.box(13.1*s,-6.1,.09,3.72,3.95,.24,"hedge")
-        f.box(13.38*s,-11.69,-2.19,3.1,6.88,1.42,"stone")
-        f.box(13.38*s,-11.69,-1.35,2.97,6.6,.31,"hedge2")
-    # Photo 421611 shows a planted bank terminating the east landing.
-    f.box(23.2,-8.35,-1.39,15.2,8.7,2.77,"plaza2")
-    f.box(23.2,-12.72,-.19,15.31,.34,.37,"stone")
-    for i in range(15):f.top(16.1+i,-8.37,.011,.014,8.47,"slate")
-    for j in range(9):f.top(23.2,-4.17-j,.012,15.18,.014,"slate")
-    for k in range(21):
-        x=15.6+k*.76
-        z0=-.255
-        z1=-2.619
-        f.panel([(x,-17.63,z1),(x+.761,-17.63,z1),(x+.761,-12.76,z0),(x,-12.76,z0)],
-                "turf0")
-    f.girder((15.49,-17.67),(30.87,-17.67),-2.84,-2.56,.21,"stone")
-    for x in (15.49,30.87):
-        f.panel([(x,-17.63,-2.81),(x,-12.76,-2.81),(x,-12.76,-.17),(x,-17.63,-2.54)],"stone")
-    for x in (-7.9,-3.91,3.91,7.9):f.top(x,-11.72,-1.692,.39,7.04,"slate")
-    for i in range(-14,15):
-        f.top(i*.8,-11.7,-1.698,.018,6.98,"smoke")
-    for j in range(9):
-        f.top(0,-14.8+j*.82,-1.697,23,.02,"smoke")
-    f.top(0,-11.72,-1.693,.57,7.05,"slate")
-    # Lay larger square joints towards the foot of the first step.
-    f.top(0,-24.86,LOW+.118,.614,13.51,"shade")
-    for i in range(22):
-        y=-18.426-i*.613
-        f.top(0,y,LOW+.125,.579,.579,("smoke","seam","slate","stone")[i%4])
-        f.top(0,y,LOW+.128,.453,.473,("slate","seam","cool")[i%3])
-    for sign0 in (-1,1):
-        for i in range(7):
-            y=-14.7+i*.913
-            for j in (-1,1):
-                u=13.38*sign0+j*.716
-                f.oval(u,y,-1.199+.037*(i%3),.938,.619,.457,
-                       ("leaf0_2","leaf1_2","leaf0_3")[(i+j)%3],8,4)
-        for i in range(6):
-            u=13.1*sign0+(i-2.5)*.635
-            f.oval(u,-7.723,.323,.492,.513,.387,
-                   "leaf1_2" if i%2 else "leaf0_2",8,4)
-    # The upper landing has a low planted bank behind a grey coping.
-    for j in range(15):
-        u=16.116+j*.983
-        f.oval(u,-12.399,.217,.831,.673,.623+(.17 if j%5 else .629),
-               ("leaf1_1","leaf0_1","leaf2_2","leaf0_2")[(j*3)%4],9,4)
-    for i in range(7):
-        u=-15.89-i*.821
-        f.oval(u,-15.057,-1.844,.711,.896,.629+(.117*(i%3)),
-               "leaf0_2" if i%3 else "leaf1_3",9,4)
-    for i in range(-21,22):
-        if i:f.top(i,-24.76,LOW+.112,.017,13.4,"socle")
-    for j in range(13):f.top(0,-18.63-j,LOW+.113,43,.022,"smoke")
-    for x in [-8,-4,0,4,8]:f.box(x,-18.028,LOW+.24,.27,.06,.106,"beam")
+    foyer(c,key)
+    terrace(c,key)
     for x in (-17,33):c.obstacle(key,x,41,.8,82,-3,17)
     c.obstacle(key,8,82.4,50,.4,-3,17)
     c.obstacle(key,-9.2,-.4,15.5,1.1,0,13)

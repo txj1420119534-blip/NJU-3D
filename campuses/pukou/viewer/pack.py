@@ -15,7 +15,7 @@ from frame import shapes
 from materials import MAT
 from sun import direction
 
-STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete"]
+STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete","curtain"]
 
 
 def far_tree(name):
@@ -53,7 +53,12 @@ def web_scene(root,shots,walks):
         indices=indices.astype("<u2" if itype==2 else "<u4")
         instances=np.asarray(instances or [[0,0,0,0,1]],dtype=float)
         ins=np.c_[instances[:,:3],instances[:,4],np.cos(instances[:,3]),np.sin(instances[:,3])].astype("<f4")
-        desc=dict(name=key,group=group,views=detail,far=far,origin=lower.tolist(),span=span.tolist(),
+        glazing=key.endswith("_glazing")
+        if np.any(np.asarray(materials)[np.unique(m),3]==13)!=glazing:
+            raise ValueError("Transparent panes require a separate glazing batch")
+        if glazing and not np.all(np.asarray(materials)[np.unique(m),3]==13):
+            raise ValueError("Opaque elements in curtain glass batch")
+        desc=dict(name=key,group=group,views=detail,far=far,glazing=glazing,origin=lower.tolist(),span=span.tolist(),
                   v=append(attrib),nv=len(attrib),i=append(indices),ni=len(indices),word=itype,
                   inst=append(ins),n=len(ins))
         meshes.append(desc)

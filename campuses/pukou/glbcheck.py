@@ -68,6 +68,19 @@ def package(path,expected,translation=(0.,0.,0.)):
     obj,data=open_glb(path)
     primitives=[];nrm_err=0.;count=Counter()
     check(not obj.get("skins") and not obj.get("animations") and not obj.get("images"),"Static GLB scope")
+    glass=set()
+    for k,m in enumerate(obj["materials"]):
+        # A missing alpha can leave the geometry and bounds intact while
+        # turning the lobby wall into an opaque sheet.
+        mode=m.get("alphaMode","OPAQUE")
+        rgba=m.get("pbrMetallicRoughness",{}).get("baseColorFactor",[1.,1.,1.,1.])
+        if m.get("name")=="pukou_mat_curtain_01":
+            check(mode=="BLEND" and abs(rgba[3]-.4)<1.e-5 and m.get("doubleSided"),
+                  "Curtain wall transmission")
+            glass.add(k)
+        else:
+            check(mode=="OPAQUE" and abs(rgba[3]-1.)<1.e-5,"Unexpected translucent material")
+    check(bool(glass)==("pukou_mat_curtain_01" in expected["materials"]),"Missing glazing material")
     for mesh in obj["meshes"]:
         parts=[]
         for p in mesh["primitives"]:
@@ -83,6 +96,10 @@ def package(path,expected,translation=(0.,0.,0.)):
             check(all(arr.dtype.kind=="f" and np.isfinite(arr).all() for arr in (pos,nrm,uv)),"Vertex streams")
             nrm_err=max(nrm_err,float(np.max(np.abs(np.linalg.norm(nrm,axis=1)-1))))
             check(0<=p["material"]<len(obj["materials"]),"Primitive material")
+            if mesh.get("name","").endswith("_glazing"):
+                check(p["material"] in glass,"Opaque glazing face")
+            if p["material"] in glass:
+                count.update(glazed_triangles=len(idx)//3)
             part=(pos,len(idx)//3)
             parts.append(part)
             count.update(primitives=1,unique_vertices=len(pos),source_triangles=part[1])

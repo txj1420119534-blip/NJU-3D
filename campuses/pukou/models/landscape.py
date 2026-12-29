@@ -110,20 +110,48 @@ def hedge(p,r,shade):
     p.oval(0,0,.85,.92,.93,.54,shade,8,4,r,.31)
 
 
-def yucca(p,r):
-    p.tube((0,0,-.32),(.03,0,2.38),.27,"tile",8,end=.18)
-    for j in range(14):p.cyl(0,0,j*.16,.247-j*.004,.062,"timber",7)
-    for i in range(22):
-        a=i*2.39;k=(i%7)*.19
+def palm(p,r):
+    """Ringed trunk, arched petioles, individually pleated fan segments."""
+    p.frustum(0,0,-.15,.226,.133,2.57,"bark",11)
+    for j in range(23):
+        radius=.221-j*.0039
+        p.frustum(0,0,.105*j,radius+.022,radius-.009,.067,
+                  "wood" if j%3 else "timber",10,.3*j)
+    for i in range(14):
+        with p.at(yaw=i*2.399):
+            tip=(.26+r.random()*.11,.04,1.51+r.random()*.5)
+            p.panel([(.05,-.092,2.28),tip,(.15,.104,2.29)],"leaf5_1" if i%3 else "bark")
+    for i in range(35):
+        t=i/34
+        a=i*2.399+r.uniform(-.23,.23)
+        angle=-.56+1.99*t+r.uniform(-.12,.16)
+        length=r.uniform(.68,1.06)
+        span=r.uniform(.75,1.04)
         with p.at(yaw=a):
-            point=(0,0,2.23)
-            for j in range(1,9):
-                t=j/8
-                tip=(t*(1.95-k*.64),.05*t,2.23+(2.65+k)*t-t*t*(3.25-1.52*k))
-                p.tube(point,tip,.034,"hedge2",5)
-                for v in (-1,1):
-                    p.panel([point,(point[0]+.26,.42*v,point[2]-.29),tip],"leaf1_3" if i%2 else "leaf0_2")
-                point=tip
+            root=(0,0,2.147+.36*t)
+            x=length*cos(angle)
+            z=root[2]+length*sin(angle)
+            middle=(x*.53,0,(root[2]+z)*.5+.103)
+            pivot=(x,0,z)
+            color="leaf0_1" if t<.29 else "leaf1_2"
+            p.tube(root,middle,.041,color,5,end=.026)
+            p.tube(middle,pivot,.027,"leaf1_2",5,end=.017)
+            # A scalloped, folded fan. The older outer segments hang down.
+            def point(rad,theta,fold=0):
+                u=span*rad*cos(theta)
+                sag=(.11+.45*(1-t))*rad**2.25
+                return (x+cos(angle)*u,span*rad*sin(theta),z+sin(angle)*u+fold-sag)
+            n=20
+            spread=r.uniform(.97,1.27)
+            for j in range(n):
+                theta=spread*((2*j+1)/n-1.)
+                left=point(.69,theta-spread/n)
+                right=point(.69,theta+spread/n)
+                rib=point(.68,theta,.055)
+                tip=point(r.uniform(.96,1.13),theta)
+                tone=f"leaf{1 if i%4 else 0}_{min(4,int(1.3+t*1.94+r.random()))}"
+                p.add([pivot,left,rib,right,tip],
+                      [(0,1,2),(0,2,3),(1,4,2),(2,4,3)],tone)
 
 
 def bamboo(p,r):
@@ -234,9 +262,15 @@ class Nursery:
         if not off:self.cells[(floor(x/6),floor(y/6))].append((x,y,radius))
         return p
 
-    def shrub(self,x,y,scale=.86,z=None):
+    def shrub(self,x,y,scale=.86,z=None,*,plant=True):
         shade=self.r.choice(["hedge","hedge","hedge2"])
-        p=self.asset(self.garden,shade+str(self.r.randrange(2)),hedge,shade)
+        variant=shade+str(self.r.randrange(2))
+        # Reserve the yaw when omitting or substituting a local planting.
+        # This keeps the other districts in the same seeded layout.
+        if not plant:
+            self.r.random()
+            return
+        p=self.asset(self.garden,variant,hedge,shade)
         self.use(p,x,y,self.s.z(x,y) if z is None else z,scale)
 
     def avenue(self):
@@ -255,30 +289,27 @@ class Nursery:
             for j in range(21):
                 x=i*(16.5+self.r.uniform(0,5.5));y=-19.5+self.r.uniform(0,8.1)
                 if i==1 and y>-14.43:continue
-                self.shrub(x,y,self.r.uniform(.68,1.24))
+                self.shrub(x,y,self.r.uniform(.68,1.24),plant=i<0)
             for j in range(5):
-                self.shrub(i*13.37,-14.36+j*1.24,.67,-1.39)
+                self.shrub(i*13.21,-12.98+j*1.24,.56,-1.215)
             for j in range(5):
-                self.shrub(i*13.1,-7.13+.52*j,.52,.14)
+                self.shrub(i*13.1,-6.86+.52*j,.52,.212)
             for y in (-363,-355,-346,-337,-328,-318,-309):
                 self.tree(i*28.45,y,self.r.uniform(1.12,1.47),2,True,False,True)
             for i0 in range(8):
                 self.tree(i*19.17,-371.1+i0*9.42,self.r.uniform(.79,1.08),0,True,False,True)
             for i0 in range(38):self.shrub(i*17.36,-371+i0*2,.563)
-        # The elevated east walk falls away into a planted bank (news 421611).
+        # The bank itself and its short trees are part of the hall asset.
         for j in range(8):
-            x=16.11+j*1.97
-            y=-13.52-(j%3)*.79
-            z=-.23-(abs(y)-12.76)*.49
-            self.shrub(x,y,.81+.08*(j%3),z-.16)
+            self.shrub(0,0,plant=False)
         # Side trees and the raised east apron persist in the published
         # oblique photograph. Their absolute trunk positions are inferred.
         leaf=self.asset(self.grove,"platanus_1_0_0",broadleaf,1,False,True)
-        for x,y,z,k in ((28.4,-11.1,-.033,1.21),(22.81,-12.18,-.06,.63)):
-            self.use(leaf,x,y,z,k,.924)
-        p=self.asset(self.garden,"palm",yucca)
-        for x,y,z,k in [(13.16,-4.78,.21,1.02),(16.76,-4.47,.04,1.27),(-13.41,-4.88,.19,.79)]:
-            self.use(p,x,y,z,k)
+        self.use(leaf,30.53,-7.871,-.033,1.05,.924)
+        p=self.asset(self.garden,"palm",palm)
+        for x,y,k in [(11.53,-5.03,1.09),(13.08,-4.62,1.013),(-13.41,-4.88,.632)]:
+            self.use(p,x,y,.218,k)
+        self.use(p,14.064,-6.09,.218,.812,1.24)
         for i in (-1,1):
             for j in range(11):
                 y=-221+j*6.7

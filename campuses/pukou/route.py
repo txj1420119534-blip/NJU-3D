@@ -2,9 +2,13 @@
 from math import floor, degrees, atan2, hypot
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 from scipy.interpolate import CubicSpline
+
+sys.path.insert(0,str(Path(__file__).resolve().parent/"survey"))
+from forecourt import threshold
 
 # Segment, title, duration in seconds, control points of the eye and the
 # point of interest, focal length on a 36 mm horizontal sensor.
@@ -48,12 +52,6 @@ def terrain_height(grid,x,y):
     z=grid["z"]
     if a>=b:return z[j,i]*(1-a)+z[j,i+1]*(a-b)+z[j+1,i+1]*b
     return z[j,i]*(1-b)+z[j+1,i]*(b-a)+z[j+1,i+1]*a
-
-
-def threshold(y):
-    # Continuous eye filter across individual 15.5 cm risers.
-    return (-2.71+1.005*max(0,min(1,(y+18.12)/2.95))+
-            1.705*max(0,min(1,(y+8.31)/4.41)))
 
 
 def path(root,scene,fps):

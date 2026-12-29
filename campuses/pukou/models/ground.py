@@ -279,9 +279,7 @@ class Site:
         self.road("南二门通道",[(-781,-320),(-652,-319)],6.3,offset=.085)
         self.road("北场网球场",[(-470,289),(-416,310),(-348,334)],4.4,offset=.079)
         self.road("球场外路",[(-387,306),(-414,336),(-559,288)],5.24,offset=.082)
-        for j in range(8):self.paths.top(0,-30.95+j*1.74,LOW+.121,.65,1.68,"slate")
-        for j in range(15):self.paths.top(0,-31.68+j*.94,LOW+.112,43.72,.019,"seam")
-        for j in range(-21,22):self.paths.top(j*1.01,-25.11,LOW+.11,.023,14.62,"seam")
+        # The hall asset owns its 600 mm grid and off-axis inlay.
         self.free(0,-274,66,42)
         self.free(0,-72,29,82)
         self.free(0,-121,22,61)

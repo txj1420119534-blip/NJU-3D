@@ -69,7 +69,7 @@ def elevation(grid,key,x,y):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
     if key=="AvenueWalk":
-        if -18.34<=y<0:return threshold(y)
+        if -17.1<=y<0:return threshold(y)
         if y>=0:return -.12*float(np.clip((y-22.88)/1.57,0,18))
         if -79.22<y<-62.78:return max(base,-3.063)
     if key=="StageWalk":

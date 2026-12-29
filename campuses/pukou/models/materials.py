@@ -36,6 +36,11 @@ COLORS = {
     "flag0":"88807c","flag1":"837b76","flag2":"89847f","flag3":"7c7873",
     "marble_warm":"ded9ce","marble_cap":"eae5da","foundation":"827766",
     "ochre_type":"98512b","carving":"8f7967","aggregate":"93897b",
+    "curtain":"638b93","clerestory":"accdd0","lintel":"c0bcb4","weatherbar":"958f87",
+    "brushed":"ccd2d0","shadowline":"505352","chrome_edge":"62665f","mirror":"f1f3ed",
+    "pink_granite":"b8a18e","brown_granite":"a08d7d","tactile_gray":"88847f",
+    "terrace_sand":"a29182","terrace_rose":"a69281","terrace_tan":"a18e80",
+    "charcoal":"474741","oxblood":"8f2d30","felt":"823634","fawn":"c7b3a1",
     "far":"adb0a8", "far_shade":"929c9c", "grid":"a3a59d", "shade":"696e64",
 }
 LEAVES = (
@@ -58,6 +63,11 @@ for j,leaf in enumerate(LEAVES):
 
 
 def style(label):
+    if label=="curtain":return "curtain"
+    if label=="clerestory":return "window"
+    if label in {"brushed","mirror","chrome_edge"}:return "alloy"
+    if label.startswith("terrace_") or label in {"pink_granite","brown_granite","tactile_gray","fawn"}:
+        return "paver"
     if label.startswith("leaf") or label in {"hedge","hedge2","pine","lily","reed","bamboo"}:
         return "leaf"
     if label.startswith("pane") or label in {"reflect","frost","sky_glass"}:
