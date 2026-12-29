@@ -102,3 +102,20 @@ take="$WORK/film"
 "$py" -I "$s/develop6.py" "$WORK" "$take" "$WORK/avenue" --size 2048 864 \
     --lights "$WORK/front.light" --leaves "$WORK/autumn/drop.txt" --only arch canopy avenue
 ```
+
+## 相邻像素的批量求交
+
+把同一行的八条主光线分成一组，送入 Embree 4。只对首个不透明表面合并太阳阴影求交。玻璃后的二次求交、反射和落叶仍逐条处理。光圈、采样时刻、视锥和每条光线的深度范围保持一致。行末余数保持逐条计算。要全部逐条运行，可在编译 film6.cpp 时加 `-DNJU_SCALAR`。
+
+在同一 F 总装、同一太阳和相位下，对九个 624 × 263 画面各跑三次。试验路径依次为逐条求交、只合并主光线、同时合并主光线和太阳阴影。单线程 CPU 用时合计 17.88、17.35、16.10 秒，主机同时有别的负载。某些林荫镜头第二种和第三种更慢。末种相对逐条计算的线性 RGB 差向量长度均值为 0.000071，1477008 个像素中 657 个大于 0.025，7 个深度差大于 1 厘米。极细边线附近仍可能选中不同的三角面。
+
+```bash
+# F 版的 sprig north aerial avenue lintel redmaple math threshold reading 各取 proof 中间位置。
+# 后续分镜先按名称重查行号，保留完整时间轴。
+awk 'NR==2||NR==8||NR==11||NR==23||NR==38||NR==71||NR==110||NR==137||NR==143' \
+  "$take/proof.txt" > "$take/compare.txt"
+g++ -std=c++17 -O3 -fopenmp -march=native -ffast-math -I"$WORK/includes/usr/include" \
+  "$s/lensbench6.cpp" -l:libembree4.so.4 -o "$WORK/lensbench6"
+OMP_NUM_THREADS=1 "$WORK/lensbench6" "$WORK/survey.geo" "$WORK/maps.bin" \
+  "$take/compare.txt" "$WORK/light.field" "$WORK/front.light" 624
+```

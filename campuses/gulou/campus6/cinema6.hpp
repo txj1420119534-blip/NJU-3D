@@ -7,6 +7,7 @@
 #include "vignette6.hpp"
 #include "wind6.hpp"
 #include "leaffall6.hpp"
+#include "packet6.hpp"
 
 struct Gate6{
     Shot pose{};
@@ -169,8 +170,9 @@ struct Frame6{
         footprint=1/lens.focal;
     }
 
-    Pixel sample(V o,V d,float ax,float ay,MotionTag *motion=nullptr,float lag=0)const{
-        auto q=trace(o,d,FAR06);
+    Pixel sample(V o,V d,float ax,float ay,MotionTag *motion=nullptr,float lag=0,
+                 const RTCRayHit* primary=nullptr,float visibility=-1.f)const{
+        auto q=primary?*primary:trace(o,d,FAR06);
         if(motion)*motion={};
         if(airLayer.layer){
             RTCRayHit a;
@@ -210,7 +212,7 @@ struct Frame6{
         if(dot(n,sun)>.0f||m.mode==1||m.mode==18){
             V start=p+n*(dot(n,sun)>0?.00149f:-.00149f);
             V ray=unit(sun+V{.0071f*ax,.0071f*ay,.0031f*(ax+ay)});
-            lit=shadow(start,ray,t<143?246.f:545.f);
+            lit=visibility>=0.f?visibility:shadow(start,ray,t<143?246.f:545.f);
             if(airLayer.layer&&lit>0.f&&airLayer.blocks(start,ray,41.f))lit=0.f;
         }
         Finish6::shade(q,m,n,p,d,t);
@@ -230,6 +232,11 @@ struct Frame6{
         c=mix(c,backlight6(d)*.747f,factor);
         return {p,n,c,t};
     }
+#ifdef NJU_SCALAR
+    template<int lanes=0>
+#else
+    template<int lanes=2>
+#endif
     void expose(float dx,float dy,float ax,float ay,float px,float py,
                 vector<Pixel>& buf,vector<History>& light,int temporal=-1,
                 MotionTag* motion=nullptr,float lag=0)const{
@@ -239,20 +246,38 @@ struct Frame6{
         #pragma omp parallel for schedule(dynamic,4)
         for(int y=0;y<h;++y){
             V row=lens.fwd+lens.up*((h*.5f-y-.5f-dy)*scale)-shift*(1.f/camera.focus);
-            for(int x=0;x<w;++x){
+            auto ray=[&](int x,V& o,V& d,float& u,float& v){
                 V dir=row+lens.right*((x+.5f+dx-w*.5f)*scale);
-                if(temporal>=0){
-                    // Per pixel, decorrelate phase of the solar disc and
-                    // the pupil so out-of-focus regions do not orbit in sync.
+                if(temporal<0){
+                    o=origin;d=unit(dir);u=ax;v=ay;
+                }else{
+                    // Independent per-pixel solar and pupil phases.
                     float seed=fract(52.982f*fract(.06711056f*x+.00583715f*y));
-                    float k=fract(seed+float(temporal%61)*.61803399f);
-                    float a=6.2831853f*k;
+                    float a=6.2831853f*fract(seed+float(temporal%61)*.61803399f);
                     float ca=cosf(a),sa=sinf(a);
-                    V Delta=lens.right*(pupil*(px*ca-py*sa))+lens.up*(pupil*(py*ca+px*sa));
-                    V r=dir+(shift-Delta)*(1.f/camera.focus);
-                    buf[y*w+x]=sample(lens.eye+Delta,unit(r),ax*ca+ay*sa,-ax*sa+ay*ca,
-                                      motion?motion+y*w+x:nullptr,lag);
-                }else buf[y*w+x]=sample(origin,unit(dir),ax,ay);
+                    V delta=lens.right*(pupil*(px*ca-py*sa))+lens.up*(pupil*(py*ca+px*sa));
+                    o=lens.eye+delta;
+                    d=unit(dir+(shift-delta)*(1.f/camera.focus));
+                    u=ax*ca+ay*sa;v=-ax*sa+ay*ca;
+                }
+            };
+            int x=0;
+            if constexpr(lanes>0)for(;x+8<=w;x+=8){
+                Fan6 fan;
+                for(int k=0;k<8;k++)ray(x+k,fan.origin[k],fan.dir[k],fan.ax[k],fan.ay[k]);
+                fan.probe();
+                if constexpr(lanes>1)fan.sunlight();
+                for(int k=0;k<8;k++){
+                    auto q=fan.at(k);
+                    int i=y*w+x+k;
+                    buf[i]=sample(fan.origin[k],fan.dir[k],fan.ax[k],fan.ay[k],
+                                  motion?motion+i:nullptr,lag,&q,fan.visible(k));
+                }
+            }
+            for(;x<w;++x){
+                V o,d;float u,v;
+                ray(x,o,d,u,v);
+                buf[y*w+x]=sample(o,d,u,v,motion?motion+y*w+x:nullptr,lag);
             }
         }
         #pragma omp parallel for
