@@ -339,7 +339,7 @@ class Nursery:
             self.shrub(-41-.7*j,-113.4,.81)
             self.shrub(22,-109+j*1.7,.79)
         for x in range(-202,-143,3):
-            if x not in range(-197,-161):self.shrub(x,-12.1,.69)
+            if x not in range(-197,-161):self.shrub(0,0,plant=False)
 
     def groves(self):
         # Along roads the centre line is buffered once; if a tree would block an
@@ -418,7 +418,9 @@ class Nursery:
                 self.tree(x,y,k,0 if t<0 else 2,True,False,True)
         for t in range(14):
             self.shrub(-408.37+t*1.62,178.74,.49)
-        for x,y,k in [(-150,-10,1.15),(-141,-12,.98),(-141,-17,1.12),(-151,-9,.87)]:
+        from siyuan import world
+        for u,v,k in [(-3.47,-3.57,.579),(-7.69,-4.51,.536),(-10.87,-4.29,.544),(-7.36,-9.12,.611)]:
+            x,y=world(u,v)
             self.tree(x,y,k,1,True,True,True)
         for x,y,k in [(-627,-224,1.07),(-633,-221,1.25),(-629,-212,1.39),(-620,-207,1.09),
                       (-636,-213,1.14),(-626,-208,1.26),(-624,-264,.91),(-487.1,-211,1.07)]:
@@ -523,4 +525,14 @@ def plants(c,s):
                    n.r.uniform(.87,1.32),(j+2)%3,False,True,True)
     from training import plants as sports_grove
     sports_grove(n)
+    # The grove visible beyond the western tangent and the strip of
+    # trees between the service road and the two-storey annex.
+    from siyuan import world
+    n.r=Random(2267)
+    for i,(u,v) in enumerate([(-90.76,-.74),(-96.81,1.84),(-101.54,4.78),
+                              (-103.27,11.5),(-109.82,14.73),(-112.02,22.39),
+                              (-115.24,32.45),(-115.33,40.59),(-115.06,50.8)]):
+        n.tree(*world(u,v),n.r.uniform(.976,1.32),i%3,True,True,True)
+    for i in range(14):
+        n.tree(*world(20.47,-30.24+6.354*i),n.r.uniform(.73,.89),i%3,True,False,True)
     print("Plant groups:",dict(n.counts),flush=True)

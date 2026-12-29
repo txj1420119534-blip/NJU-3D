@@ -50,6 +50,7 @@ COLORS = {
     "court_table":"287399","court_floor":"b67543","court_boards":"ad6836",
     "court_wood":"bf7f43","court_red":"962947","blue_rubber":"424849",
     "runoff":"354e42","track_a":"a95345","track_b":"b25948",
+    "bright_gold":"f1cf65", "tube_light":"f1f4ee",
 }
 LEAVES = (
     ("304f32","415f37","4d6c35","739447","789e4a"),
@@ -73,7 +74,8 @@ for j,leaf in enumerate(LEAVES):
 def style(label):
     if label=="curtain":return "curtain"
     if label=="clerestory":return "window"
-    if label in {"brushed","mirror","chrome_edge","sign_gold"}:return "alloy"
+    if label in {"brushed","mirror","chrome_edge","sign_gold","bright_gold"}:return "alloy"
+    if label=="tube_light":return "beam"
     if label in {"court_floor","court_boards","court_wood"}:return "wood"
     if label in {"shell","cap_warm","cap_cold","roof_rust","bleached","roof_dark","wheat"}:
         return "wall"

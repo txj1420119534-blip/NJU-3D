@@ -164,6 +164,17 @@ def lights(scene):
         obj.location=(*grid(ax,ay),az)
         obj.rotation_euler=(pi,0,radians(ANGLE))
         scene.collection.objects.link(obj)
+    # Temporary reading room and classroom lamps under the suspended grid.
+    import siyuan
+    for j in range(24):
+        x,y,z=siyuan.world(-43.19+(j%6)*7.63,34.34+(j//6)*7.53,9.036)
+        area=bpy.data.lights.new(f"Reading {j}","AREA")
+        area.shape="RECTANGLE";area.energy=184.;area.size=6.18;area.size_y=5.47
+        area.color=(.976,.97,.946)
+        obj=bpy.data.objects.new(f"pukou_library_light_{j:02}",area)
+        obj.location=(*grid(x,y),z)
+        obj.rotation_euler.z=radians(ANGLE+siyuan.AZ)
+        scene.collection.objects.link(obj)
     # Diffuse light through the low side windows in the school's 1-22 front
     # panorama. The illumination is an artistic approximation.
     for side in (-1,1):
@@ -331,7 +342,9 @@ FACADES={
     "StarOrtho":("star",("apron",)),
     "StarFrontOrtho":("star",("apron",)),
     "StarBackOrtho":("star",("apron",)),
-    "HallOrtho":("hall",()),"LibraryOrtho":("siyuan",()),"YuhuiOrtho":("yuhui",()),
+    "HallOrtho":("hall",()),"YuhuiOrtho":("yuhui",()),
+    **{k:("siyuan",("parking","paving","court"))
+       for k in ("LibraryOrtho","LibraryBackOrtho","LibrarySideOrtho","LibraryEastOrtho")},
     "HallEastOrtho":("hall",()),"HallBackOrtho":("hall",()),
     "TeachingOrtho":("teaching",()),
     **{k:("gym",("island","palm","parking","verge","boxwood0","boxwood1","boxwood2"))

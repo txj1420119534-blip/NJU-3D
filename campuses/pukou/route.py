@@ -9,6 +9,7 @@ from scipy.interpolate import CubicSpline
 
 sys.path.insert(0,str(Path(__file__).resolve().parent/"survey"))
 from forecourt import threshold
+import siyuan
 
 # Segment, title, duration in seconds, control points of the eye and the
 # point of interest, focal length on a 36 mm horizontal sensor.
@@ -25,8 +26,8 @@ SHOTS=[
     [(39,-256,7.41),(44,-256,6.6),(49,-255,5.21)],21),
  ("Pond","明湖 · 荷塘",3.5,[(-101,-378,0),(-97,-378.25,0),(-91,-378.42,0)],
     [(-123,-330,.81),(-114,-332,1.1),(-108,-334,1.09)],30),
- ("HallOfBooks","思源图书馆",3.5,[(-152,-40,-1.11),(-147,-40,-1.11),(-141,-40,-1.11)],
-    [(-181,-2,8.79),(-179,-2,8.73),(-176,-2,8.71)],24),
+ ("HallOfBooks","思源图书馆",3.5,[siyuan.world(x,-30.74,1.66) for x in (-27.,-24.,-21.)],
+    [siyuan.world(x,0.,10.547) for x in (-22.,-20.7,-19.4)],20),
  ("Courts","田径场与左涤江体育馆",4.5,[(-228,83,59),(-237,101,53),(-254,117,45)],
     [(-322,222,3.3),(-332,231,4.26),(-341,242,5.05)],29),
  ("Homes","金陵大道 · 宿舍",3.5,[(-647,-71,12.41),(-646,-64,11.7),(-645,-57,11.1)],

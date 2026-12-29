@@ -13,6 +13,7 @@ from scipy.interpolate import CubicSpline, PchipInterpolator
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from route import audit
+import siyuan
 
 
 def route(scene,walks,fps=24):
@@ -56,7 +57,7 @@ def route(scene,walks,fps=24):
          [(-400.83,171.23,1.11),(-398.62,171.22,1.19),(-396.31,171.183,1.19)],
          [(-397.04,212,5.904),(-396.73,212,5.71),(-396.02,212.12,5.569)],23)
     shot("Colonnade","思源图书馆 · 柱廊",3.5,walking("BookWalk",0.,7.21),
-         [(-178.7,1.,6.82),(-178.8,.63,6.62),(-178.9,.21,6.28)],20.35)
+         [siyuan.world(u,1.38,h)for u,h in ((-21.26,11.17),(-21.74,10.1),(-22.19,9.13))],18.68)
     shot("Dais","科学会堂 · 登台推定",3.75,walking("StageWalk",10.04,17.924),
          [(7.4,64.2,1.124),(7.17,65.31,1.296),(6.78,66.29,1.49)],21)
     shot("Audience","科学会堂 · 回望观众席推定",3.75,

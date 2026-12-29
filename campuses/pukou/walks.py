@@ -14,6 +14,7 @@ from service import landing
 import aster
 import vault
 import fields
+import siyuan
 
 
 def lap():
@@ -59,9 +60,18 @@ WALKS=[
  ("CourtWalk","教学楼大平台至内院",1.54,[
    (-24.35,-272),(-36.1,-272),(-53.39,-272),(-63,-272),(-71,-272),
    (-78.3,-272),(-85,-272),(-92,-272),(-105,-272),(-118.6,-272)]),
- ("BookWalk","思源图书馆三柱门廊",1.49,[
-   (-174.2,-32.3),(-173.61,-22),(-173.95,-12),(-175.06,-5),
-   (-175.33,2.5),(-176.2,8.8),(-178.3,13.51),(-182.32,15.04)]),
+ ("BookWalk","思源广场经 35 级台阶至阅览区",1.39,[
+   (-26.85,-30.98),(-25.93,-21.84),(-25.01,-10.53),(-24.96,-4.58),
+   (-24.97,2.66),(-25.,9.51),(-25.01,15.13),(-25.04,21.74),(-25.,28.11),
+   (-24.97,31.29),(-24.98,34.86),(-25.19,36.8),(-27.3,39.38),(-30.95,39.866),
+   (-34.9,39.91),(-36.41,40.88),(-36.62,42.68),(-36.56,46.74),(-36.565,50.38),
+   (-36.58,55.57),(-36.39,57.66),(-35.41,58.41),(-32.11,58.57),(-28.11,58.54),(-26.26,58.54)]),
+ ("LibraryClass","阅览区至改造教室推定",1.26,[
+   (-26.26,58.54),(-25.14,57.),(-25.08,54.),(-25.,49.5),(-24.38,47.43),
+   (-22.126,46.77),(-20.67,46.72),(-20.04,47.86),(-20.04,50.53),
+   (-20.04,54.97),(-19.99,57.31),(-18.924,58.126),(-16.,58.113),
+   (-14.74,57.95),(-14.335,56.91),(-14.335,55.23),(-14.335,51.91),
+   (-14.335,47.71),(-14.335,44.76),(-14.34,42.81)]),
  ("BambooWalk","竹山石径",1.29,[
    (-535,-57.8),(-534.75,-51),(-534.28,-41),(-534.01,-34),
    (-534,-27),(-534,-19),(-534,-13.75)]),
@@ -135,7 +145,9 @@ def elevation(grid,key,x,y):
         return -.12*float(np.clip((y-22.88)/1.57,0,18))+1.22*ramp(y,57.19,59.59)
     if key=="CourtWalk":
         return -3.38+2.98*min(ramp(-x,64.31,70.4),ramp(x,-88.9,-83.1))
-    if key=="BookWalk" and y>-10.88:return -2.83+2.19*ramp(y,-10.88,-5.49)
+    if key in ("BookWalk","LibraryClass"):
+        _,v=siyuan.local(x,y)
+        return siyuan.Z+siyuan.rise(v)+.012*ramp(v,siyuan.DOOR-.28,siyuan.DOOR+.14)
     if key=="BambooWalk":return base+.05
     if key=="ArtWalk":
         return base+.021+.375*ramp(-x,253.461,254.46)*ramp(x,-262.639,-261.64)
@@ -156,6 +168,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if scene["metadata"]["variant"]=="art" and key!="ArtWalk":continue
         if key in ("GymWalk","GymWing"):
             control=[vault.place(*point) for point in control]
+        if key in ("BookWalk","LibraryClass"):
+            control=[siyuan.world(*point) for point in control]
         control=np.asarray(control)
         knots=np.r_[0,np.linalg.norm(np.diff(control,axis=0),axis=1).cumsum()]
         path=CubicSpline(knots,control,bc_type="natural")
@@ -191,6 +205,32 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             z=elevation(grid,key,x,y)+1.66
             u,v=ahead_xy
             h=elevation(grid,key,u,v)+1.89
+            if key=="BookWalk":
+                h+=1.07*blend(s[j],-4.,12.)*blend(s[j],32.,18.)
+                h+=.89*blend(s[j],43.,48.)*blend(s[j],59.,52.)
+                h-=.43*blend(s[j],62.,66.)
+                # Leave the viewer facing the aisle to the converted room.
+                b=blend(s[j],length[-1]-6.54,length[-1])
+                tx,ty,tz=siyuan.world(-24.31,50.06,siyuan.LEVEL+1.49)
+                u+=b*(tx-u)
+                v+=b*(ty-v)
+                h+=b*(tz-h)
+            if key=="LibraryClass":
+                h-=.395
+                b=1.-blend(s[j],.24,4.01)
+                tx,ty,tz=siyuan.world(-24.31,50.06,siyuan.LEVEL+1.49)
+                u+=b*(tx-u)
+                v+=b*(ty-v)
+                h+=b*(tz-h)
+                b=blend(s[j],15.14,19.55)*blend(s[j],29.44,25.12)
+                tx,ty=siyuan.world(-13.84,53.47)
+                u+=b*(tx-u)
+                v+=b*(ty-v)
+                b=blend(s[j],length[-1]-8.5,length[-1])
+                tx,ty,tz=siyuan.world(-11.52,39.34,siyuan.LEVEL+1.927)
+                u+=b*(tx-u)
+                v+=b*(ty-v)
+                h+=b*(tz-h)
             if key=="AvenueWalk":
                 # Follow the narrow paved eastern edge rather than traversing
                 # the central lawn. Glance toward the sculpture as we pass.

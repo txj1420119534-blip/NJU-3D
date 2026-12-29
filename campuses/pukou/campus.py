@@ -16,7 +16,9 @@ import fields
 from forms import Campus
 from axis import hall,star,gate,GATE,LOW,ENTRY
 from ground import Site
-from quads import teaching,yuhui,humanities,library
+from quads import teaching,yuhui,humanities
+from library import library
+import siyuan
 
 
 def cameras(c):
@@ -67,7 +69,6 @@ def cameras(c):
     cam("HallOrtho","科学会堂 · 南立面",(8.1,-52,6.97),(8.1,0,6.97),ortho=82.)
     cam("Inside","会堂门厅 · 方案推定",(.9,2.83,1.54),(-1.16,14.2,3.3),21)
     cam("Seats","观众席 · 方案推定",(5,21,1.95),(7.5,64,4.6),22)
-    cam("Library","思源图书馆 · 柱廊",(-137,-44,-1.06),(-178,9,10.11),22)
     cam("Homes","金陵大道 · 学生公寓",(-650,-333,17),(-649,-126,10),35)
     cam("Sport","运动区 · 北望",(-269,76,63),(-331,220,3),29)
     cam("Dorm","公寓连廊 · 金陵大道",(-646,-61,13.1),(-700,-61,7.1),21)
@@ -95,9 +96,6 @@ def cameras(c):
     cam("Temple","百年纪念亭",(-363,-252,3.73),(-376,-233,5.31),31)
     cam("West","西侧生活区",(-813,-503,153),(-586,-89,7),32)
     cam("Rear","会堂北面与东北门",(42,147,29),(-2,39,5),40)
-    cam("LibraryEye","图书馆 · 三柱门廊",(-174,-35.1,-1.17),(-176,0,6.42),20)
-    cam("LibraryEast","思源图书馆 · 东侧",(-118,-42,16.63),(-147,13,5.64),25)
-    cam("LibraryCourt","思源图书馆 · 附楼",(-123.15,-20.3,3.26),(-134.41,11.12,1.62),24)
     cam("AuditoriumEast","科学会堂 · 东立面",(53.1,40.1,16.78),(33,42,5.78),15)
     cam("Roof","科学会堂 · 屋面",(-43,-38,47.72),(8,29,10.22),30)
     cam("Experiment","实验大楼 · 正门",(-3,-229.57,-1.75),(34,-229.48,3.79),23)
@@ -118,8 +116,6 @@ def cameras(c):
     cam("GymFitness","运动馆 · 健身空间推定",(-384.06,215.19,1.337),(-377.39,215.52,1.062),20)
     cam("GymReverse","运动馆 · 由内望南",(-394.39,226.33,1.329),(-394.55,214.22,1.562),23)
     cam("GymSquare","运动器材区 · 训练地坪",(-381.56,116.31,10.43),(-403.21,139.21,.814),21)
-    cam("LibraryDoors","思源图书馆 · 门厅边",(-174.8,4.8,1.09),(-182.6,22.65,4.26),19)
-    cam("LibraryOrtho","思源图书馆 · 南立面",(-183,-58,9.13),(-183,-3,9.13),ortho=136.)
     cam("GateOrtho","南一门 · 双塔立面",(0,-417,1.17),(0,-394,1.17),ortho=34.)
     mid=SZ+TIP/2
     cam("StarOrtho","南京大学星 · 东立面",(SX+26,SY,mid),(SX,SY,mid),ortho=30.5)
@@ -150,7 +146,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
     terrain.mesh()
     terrain.paths_main()
     if layout!="art":
-        for build in (hall,star,gate,teaching,yuhui,humanities,library):build(c)
+        for build in (hall,star,gate,teaching,yuhui,humanities):build(c)
+        library(c,terrain)
     if layout in ("blocks","campus"):
         from neighborhoods import neighborhoods
         from sport import stadium
@@ -195,6 +192,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     metadata={"gate_era":gate_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
+              "siyuan":siyuan.META if layout!="art" else None,
               "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,
               "gym_scale":vault.SCALE if layout in ("campus","blocks") else None,
               "track":fields.TRACK_META if layout in ("campus","blocks") else None,

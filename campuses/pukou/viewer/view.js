@@ -335,7 +335,15 @@ function grounds(scene,buffer,offset){
    h=-3.4;
    if(Math.abs(y+272)<11.1)h+=2.98*Math.min(smooth(-x,64.31,70.4),smooth(x,-88.9,-83.1));
   }
-  if(y>=-10.88&&y<22&&x>-204&&x<-158)h=-2.83+2.19*smooth(y,-10.88,-5.49);
+  if(scene.metadata.siyuan){
+   const [tx,ty,tz,az,east,going,rise,steps,depth,left,[toe,knee,turn],foot,fin,entry]=scene.metadata.siyuan;
+   const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
+   const side=toe+(knee-toe)*smooth(v,foot,turn)+(left-knee)*smooth(v,turn,fin);
+   if(v<depth&&v>=-32.8&&u>=side&&u<=(v>=entry?0:-east)){
+    h=tz+.012*smooth(v,entry-.28,entry+.14);
+    for(const [start,,n] of steps)h+=rise*clamp((v-start)/going+.5,0,n);
+   }
+  }
   if(Math.abs(y+255)<12&&x>30&&x<34)h=-3.45+.65*smooth(x,30,31.6);
   if(scene.metadata.track){
    const [tx,ty,tz,az,span,r,cx,cy,cz,ca,pitch]=scene.metadata.track;

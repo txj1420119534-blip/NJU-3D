@@ -202,7 +202,12 @@ struct Source {
         float u=p.x+.46f*p.z,v=p.y+.76f*p.z;
         float pix=dist*footprint;
         bool lecture=fabsf(p.x+160)<10.42f&&fabsf(p.y+217)<10.49f&&p.z>-3.46f&&p.z<6.23f;
-        bool indoor=lecture||(p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82);
+        // Working frame in survey/siyuan.py, including the small turn of
+        // the sign pier. Keep the edge of the room inside its own walls.
+        float bx=.99999713f*(p.x+136.2487f)-.00239581f*(p.y+8.56459f);
+        float by=.00239581f*(p.x+136.2487f)+.99999713f*(p.y+8.56459f);
+        bool reading=bx> -47.66f&&bx<-.54f&&by>30.26f&&by<61.94f&&p.z>4.43f&&p.z<8.59f;
+        bool indoor=lecture||reading||(p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82);
         float nl=clip(dot(n,sun));
         bool lit=!indoor&&nl>0&&!blocked(px,sun,265);
         float direct=lit?nl:0;
@@ -236,7 +241,8 @@ struct Source {
         // Ground joints are already modelled on two forecourts. A second
         // shader grid there produced interference lines on the approach.
         bool foyer=(fabsf(p.x)<31.84f&&p.y> -32.76f&&p.y< -.02f);
-        bool jointed=foyer||
+        bool library=bx> -82.6f&&bx<18.68f&&by> -32.96f&&by<30.35f;
+        bool jointed=foyer||library||
                      (p.x> -88.92f&&p.x< -25.1f&&fabsf(p.y+272)<22.f);
         bool art=p.x> -298.f&&p.x< -232.f&&fabsf(p.y+355.f)<21.f;
         bool sculpture=p.x> -7.31f&&p.x<12.31f&&p.y> -95.43f&&p.y< -65.94f;
@@ -281,6 +287,11 @@ struct Source {
             if(lecture)d0=.023f*fabsf(p.x+160);
             float light=.765f+.093f*n.z+.137f*clip(1-d0)+.069f*cosf(p.y*.61f);
             color=albedo*V{1.14f,1.07f,1.001f}*light;
+            if(reading){
+                float skylight=edge(by,52.f,61.7f);
+                float lanterns=.851f+.066f*n.z+.061f*skylight;
+                color=albedo*V{1.031f,1.023f,1.006f}*lanterns;
+            }
             if(lecture){
                 float rim=edge(fabsf(p.x+160),3.94f,10.02f)*edge(p.y,-216,-210);
                 color=color*(.907f+.337f*rim);
@@ -322,7 +333,7 @@ struct Source {
         }
         // Distinguish an actual covered outdoor passage from a glass facade.
         // Four sky directions, local in position and invariant to camera motion.
-        bool covered=(p.x> -203.4f&&p.x< -161.51f&&p.y> -3.05f&&p.y<36.f&&p.z<15.97f)
+        bool covered=(!reading&&bx> -65.f&&bx< -12.5f&&by> -.25f&&by<30.51f&&p.z<16.9f)
                  ||(p.x> -83.41f&&p.x< -70.20f&&fabsf(p.y+272.f)<22.66f&&p.z<7.56f)
                  ||(p.x> -262.12f&&p.x< -253.96f&&fabsf(p.y+354.25f)<11.22f&&p.z<5.31f)
                  ||(fabsf(p.x+241.f)<2.47f&&p.y> -340.03f&&p.y< -334.76f&&p.z<1.58f);

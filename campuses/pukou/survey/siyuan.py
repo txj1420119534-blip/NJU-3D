@@ -71,3 +71,21 @@ def reading(j,inset=0.,shape=TURN):
     t=radians(start+j*pitch+k*f*f+cubic*f**3)
     r=RADIUS-bias-taper*f-quad*f*f-inset
     return -EAST-BEND-r*sin(t),RADIUS-r*cos(t)
+
+# Provisional cross-section beyond the last visible riser.
+LEFT=-47.68
+DOOR=30.25
+AISLE=(POSTS[0]+POSTS[1])*.5
+CLEAR=3.46
+FACADE=16.58
+WING=18.12
+TAIL=59.42
+EDGE=(-61.47,-51.59,4.43)
+META=(X,Y,Z,ANGLE,EAST,GO,RISE,FLIGHTS,DEPTH,LEFT,EDGE,FOOT,FY,DOOR)
+
+
+def margin(y):
+    x,u,v=EDGE
+    if y<v:return x+(u-x)*max(0.,(y-FOOT)/(v-FOOT))
+    if y<FY:return u+(LEFT-u)*(y-v)/(FY-v)
+    return LEFT
