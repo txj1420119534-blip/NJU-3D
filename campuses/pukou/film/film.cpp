@@ -384,7 +384,7 @@ struct Source {
         // Four sky directions, local in position and invariant to camera motion.
         bool covered=(!reading&&bx> -65.f&&bx< -12.5f&&by> -.25f&&by<30.51f&&p.z<16.9f)
                  ||(p.x> -83.41f&&p.x< -70.20f&&fabsf(p.y+272.f)<22.66f&&p.z<7.56f)
-                 ||(p.x> -262.12f&&p.x< -253.96f&&fabsf(p.y+354.25f)<11.22f&&p.z<5.31f)
+                 ||(p.x> -262.12f&&p.x< -253.96f&&fabsf(p.y+353.869f)<11.68f&&p.z<5.31f)
                  ||(fabsf(p.x+241.f)<2.47f&&p.y> -340.03f&&p.y< -334.76f&&p.z<1.58f);
         if(covered&&!lit&&m!=BEAM&&pix<.24f){
             float skyOcclusion=0.f;

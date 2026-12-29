@@ -25,6 +25,7 @@ import lake_routes
 import xinghu
 import minghu
 import ming_walks
+import atelier
 
 
 def entrance(i,reverse=False):
@@ -165,10 +166,7 @@ WALKS=[
    (-4.166,-7.294),(-3.875,-6.336),(-3.83,-4.82),(-3.835,-4.16),
    (-3.812,-2.864),(-3.681,-1.582),(-3.213,-.75),(-2.317,-.171),
    (-1.146,-.031),(1.457,.073),(4.167,.031),(8.712,.0)]),
- ("ArtWalk","艺术楼门楼至原道为美廊",1.34,[
-   (-241,-381.91),(-241,-376.1),(-241,-372.1),(-241,-366.52),(-241,-360.33),
-   (-241.32,-356.68),(-243.5,-354.36),(-248.32,-354.25),(-253.65,-354.25),
-   (-260.49,-354.25),(-264.58,-354.25),(-273.22,-354.25),(-282.7,-354.25)]),
+ *atelier.WALKS,
  ("GymWalk","器材区经绿岛入运动馆 · 馆内推定",1.51,[
    (-381.61,157.44),(-374.21,157.57),(-367.86,157.93),(-364.63,158.84),
    (-362.37,161.65),(-361.97,168.49),(-361.91,184.45),(-361.94,194.37),
@@ -265,8 +263,9 @@ def elevation(grid,key,x,y):
         _,v=siyuan.local(x,y)
         return siyuan.Z+siyuan.rise(v)+.012*ramp(v,siyuan.DOOR-.28,siyuan.DOOR+.14)
     if key=="BambooWalk":return base+.05
-    if key=="ArtWalk":
-        return base+.021+.375*ramp(-x,253.461,254.46)*ramp(x,-262.639,-261.64)
+    if key.startswith("Art"):
+        level=atelier.height(x,y)
+        if level is not None:return level
     if key.startswith("Xinghu"):
         level=xinghu.height(x,y)
         if level is not None:return level
@@ -294,7 +293,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
     for key,title,speed,control in WALKS:
         if only and only!=key:continue
         if pace is not None:speed=pace
-        if scene["metadata"]["variant"]=="art" and key!="ArtWalk":continue
+        if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
         if key in ("GymWalk","GymWing"):
             control=[vault.place(*point) for point in control]
         if key in ("BookWalk","LibraryClass"):
@@ -522,9 +521,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key.startswith("Xinghu"):u,v,h=lake_routes.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Minghu"):u,v,h=ming_walks.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="BambooWalk":h-=.65
-            if key=="ArtWalk":
-                h+=.436*blend(y,-382,-364)*blend(x,-254,-249)
-                h+=.345*blend(y,-371,-363)*blend(y,-356,-359)
+            if key.startswith("Art"):u,v,h=atelier.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in ("GymWalk","GymWing"):
                 # Guiding landmarks below are in the original block.
                 x,y=vault.unplace(x,y)

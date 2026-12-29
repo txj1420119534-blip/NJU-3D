@@ -442,10 +442,19 @@ function grounds(scene,buffer,offset){
      h=z+(end-z)*smooth(t,l+(n+.5)*d,l+.5*d);
    }
   }
-  if(Math.abs(y+354.25)<2.08&&x<-253.46&&x>-262.64)
-   h=-1.937+.375*smooth(-x,253.461,254.46)*smooth(x,-262.639,-261.64);
-  if(Math.abs(x+241)<3.01&&y>-343.23&&y<-339.54)h=-1.937+.576*smooth(y,-343.229,-341.837);
-  if(Math.abs(x+241)<2.37&&y>=-339.54&&y< -334.66)h=-1.361;
+  const yard=scene.metadata.atelier;
+  if(yard&&x>-298&&x<-225&&y>-376&&y< -334){
+   const d=Math.abs(x-yard.x),s=Math.abs(y-yard.y),p=Math.abs(x-yard.x0);
+   if(s<2.03&&d<yard.toe+.18)
+    h=yard.z+.021+(yard.platform-.021)*smooth(yard.toe-d,-.5*yard.tread,2.5*yard.tread);
+   else if(s<1.787&&x>-297.51&&x<-243.94)h=yard.z+.021;
+   else if(Math.abs(y-yard.ramp)<yard.half+.045&&x>=yard.start&&x<=yard.end+1.691)
+    h=yard.z+yard.deck+(yard.sill-yard.deck)*smooth(x,yard.start,yard.end);
+   else if(p<3.311&&y>yard.foot-.5*yard.step&&y<yard.moon)
+    h=yard.z+yard.deck*smooth(y,yard.foot-.5*yard.step,yard.foot+4.5*yard.step);
+   else if(p<2.377&&y>=yard.moon&&y< -334.68)h=yard.z+yard.deck;
+   else if(p<2.82&&y>-375&&y<yard.foot)h=yard.z+.003;
+  }
   if(Math.abs(x+160)<10.48&&Math.abs(y+217)<10.47)h=-3.378;
   if(scene.metadata.yu&&x>7&&x<113&&y>-281&&y<-202){
    const [tx,ty,tz,az,patches]=scene.metadata.yu;
@@ -563,8 +572,9 @@ function mapLayer(scene){
  const canvas=el('plan'),base=document.createElement('canvas');
  base.width=canvas.width;base.height=canvas.height;
  const ctx=base.getContext('2d'),draw=canvas.getContext('2d');
- const unit=.482;
- function xy([x,y]){return [407+x*unit,222-y*unit];}
+ const detail=scene.metadata.variant==='art';
+ const unit=detail?2.61:.482,ox=detail?260+281*unit:407,oy=detail?225-354*unit:222;
+ function xy([x,y]){return [ox+x*unit,oy-y*unit];}
  function poly(points,color,width=0){
   ctx.beginPath();points.map(xy).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
   if(width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
@@ -586,7 +596,7 @@ function mapLayer(scene){
  ctx.beginPath();ctx.moveTo(475,43);ctx.lineTo(464,73);ctx.lineTo(475,63);ctx.lineTo(486,73);ctx.fill();
  return {render(camera){
   draw.clearRect(0,0,canvas.width,canvas.height);draw.drawImage(base,0,0);
-  const mark=camera.eye[2]>340?plus(camera.eye,scale(camera.direction,
+  const mark=camera.eye[2]>(detail?24:340)?plus(camera.eye,scale(camera.direction,
    camera.eye[2]/Math.max(.12,-camera.direction[2]))):camera.eye;
   const [x,y]=xy(mark);
   draw.save();draw.translate(clamp(x,13,507),clamp(y,15,435));
@@ -598,8 +608,8 @@ function mapLayer(scene){
   el('coords').textContent='E '+(a*m-b*n).toFixed(1)+'  N '+(a*n+b*m).toFixed(1)+'  Z '+c.toFixed(1)+' m';
  },unproject(event){
   const r=canvas.getBoundingClientRect();
-  return [((event.clientX-r.left)*canvas.width/r.width-407)/unit,
-          (222-(event.clientY-r.top)*canvas.height/r.height)/unit];
+  return [((event.clientX-r.left)*canvas.width/r.width-ox)/unit,
+          (oy-(event.clientY-r.top)*canvas.height/r.height)/unit];
  }};
 }
 async function main(){
@@ -612,11 +622,28 @@ async function main(){
  canvas.dataset.setupMs=(performance.now()-decoded).toFixed(1);
  let track=scene.track,trail=null;
  const body={eye:[],direction:[],lens:30,span:0},look={target:[],yaw:0,pitch:-.5,r:590};
- let mode='orbit',current='Whole',playing=false,paused=false,playhead=0,dirty=true,settle=0;
+ const courtyard=scene.metadata.variant==='art',home=courtyard?'Arts':'Whole';
+ let mode='orbit',current=home,playing=false,paused=false,playhead=0,dirty=true,settle=0;
  let last=performance.now();const keys=new Set(),pointers=new Map();
  el('attribution').textContent=scene.metadata.notice;
  el('trailCount').textContent=scene.walking.shots.length;
- const choices=[['Stone','南一门'],['Cross','中央大道'],['Platform','大平台'],['Yuhui','玉辉楼'],
+ if(courtyard){
+  el('reset').textContent='东庭';el('reset').title='回到东庭 [R]';
+  document.querySelector('header small').textContent='PUKOU   /   艺术院';
+  document.querySelector('.maphead span').textContent='艺术院索引';
+  el('outside').closest('label').hidden=true;
+  el('query').placeholder='输入院落、门名或步行路线';
+  const help=el('help');
+  help.querySelector('h2').textContent='浦口艺术院 · 分区导览';
+  const ps=help.querySelectorAll('p');
+  ps[0].textContent='拖动画面环视。滚轮或两指缩放，右键拖动平移。点索引图定位，按 G 转换鸟瞰和步行，按 R 返回东庭。';
+  ps[1].textContent='按空格从门楼出发，经红廊和西庭前往孔子路。再次按下暂停。步行时用 W A S D 或方向键移动。';
+  ps[3].textContent='本分区以校方全景 2-15 和 2-04 的可见外形估建。室内、背面、柱联文字和坡度含推定。通行检查限于模型。';
+  ps[4].hidden=true;
+ }
+ const choices=courtyard?[['ArtLane','门楼'],['ArtMoon','月洞门'],['Arts','红廊'],['ArtWest','西庭'],
+            ['ArtSalon','沙龙'],['ArtKiln','陶艺'],['ArtRoof','鸟瞰']]:
+            [['Stone','南一门'],['Cross','中央大道'],['Platform','大平台'],['Yuhui','玉辉楼'],
                 ['Lake','明湖'],['Axis','南大之星'],['Hall','科学会堂'],['Library','图书馆'],['Sport','运动场'],['Dorm','公寓']];
  const spots=el('spots');
  for(const [key,name]of choices){
@@ -680,7 +707,7 @@ async function main(){
   if(mode==='orbit'){
    let [x,y]=body.eye;
    if(body.eye[2]-ground.height(x,y)>14){[x,y]=look.target;}
-   if(!ground.valid(x,y)||body.eye[2]>385){[x,y]=[2.3,-381.5];look.yaw=0;}
+   if(!ground.valid(x,y)||body.eye[2]>385){[x,y]=courtyard?[-241,-375.2]:[2.3,-381.5];look.yaw=0;}
    body.eye=[x,y,ground.height(x,y)+1.66];look.pitch=clamp(look.pitch,-.13,.21);
    body.lens=23;look.r=18;mode='walk';
   }else{
@@ -722,6 +749,12 @@ async function main(){
  }
  function play(){
   if(playing){playing=false;paused=true;status(el('place').textContent,'漫游已暂停');dirtyNow();return;}
+  if(!paused&&courtyard){
+   track=scene.walking;trail=track.shots.find(s=>s.key==='ArtNorth');
+   playhead=trail.first/track.fps;
+   playing=true;mode='orbit';current='';last=performance.now();pose(playhead);
+   canvas.focus({preventScroll:true});dirtyNow(true);return;
+  }
   if(!paused){track=scene.track;playhead=0;trail=null;}
   playing=true;paused=false;mode='orbit';current='';last=performance.now();status('出发');
   canvas.focus({preventScroll:true});dirtyNow();
@@ -732,7 +765,7 @@ async function main(){
    const title=trail.title;
    walk();status(title,'步行到达    /    可自由环视');return;
   }
-  if(n>=track.frames.length){go('Whole');return;}
+  if(n>=track.frames.length){go(home);return;}
   const shot=track.shots.find(s=>n>=s.first&&n<s.first+s.count);
   const a=track.frames[n],b=track.frames[Math.min(n+1,shot.first+shot.count-1)];
   const v=a.map((x,i)=>x+(b[i]-x)*(frame-n));
@@ -761,7 +794,7 @@ async function main(){
   const s=e.key.toLowerCase(),key=keyMap[s]||s;
   if(key===' '){e.preventDefault();if(!e.repeat)play();return;}
   if(['w','a','s','d','shift'].includes(key)){e.preventDefault();exit();press(key);}
-  else if(key==='g'&&!e.repeat)walk();else if(key==='r')go('Whole');else if(key==='escape')exit();
+  else if(key==='g'&&!e.repeat)walk();else if(key==='r')go(home);else if(key==='escape')exit();
  });
  window.addEventListener('keyup',e=>{const s=e.key.toLowerCase();release(keyMap[s]||s);});
  window.addEventListener('blur',()=>{keys.clear();pointers.clear();});
@@ -794,11 +827,11 @@ async function main(){
  };
  canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
  el('zoomIn').onclick=()=>zoom(.75);el('zoomOut').onclick=()=>zoom(1.33);
- el('play').onclick=play;el('mode').onclick=walk;el('reset').onclick=()=>go('Whole');
+ el('play').onclick=play;el('mode').onclick=walk;el('reset').onclick=()=>go(home);
  el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
  const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||['star','lion','south2','ballpark','xinghu','minghu'].includes(a.key));
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
- const places={atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtRoof',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
+ const places={atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtSalon',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
                gym:'GymRoad',sportAnnex:'GymSquare',track:'Sport',dining15:'Dining',home15:'Dorm15',home16:'Dorm16',home17:'Dorm17',home18:'Dorm18',
                home19:'Dorm19',home20:'DormEast',home21:'DormBack',home22:'Dorm22',home23:'Dorm',
                home24:'Dorm24',home25:'Dorm25',xiping:'Xiping',services:'XipingUtilities',south2:'SouthTwo',ballpark:'WestField',xinghu:'XinghuAir',minghu:'MinghuAir',music:'Music',century:'Temple'};
@@ -840,7 +873,7 @@ async function main(){
   }
   el('matches').textContent=el('buildings').children.length?
     el('buildings').children.length+' 个地点    /    楼宇与标志物':
-    el('paths').hidden?'未找到相符地点，试试「玉辉楼」或「19 幢」':'';
+    el('paths').hidden?(courtyard?'试试「艺术楼」或「月洞门」':'未找到相符地点，试试「玉辉楼」或「19 幢」'):'';
  }
  el('guide').onclick=()=>{
   if(playing)play();
@@ -888,7 +921,7 @@ async function main(){
   }
   requestAnimationFrame(loop);
  }
- go('Whole');loop(performance.now());el('loading').hidden=true;
+ go(home);loop(performance.now());el('loading').hidden=true;
 }
 if(typeof document==='undefined'&&typeof module!=='undefined')module.exports={grounds};
 else main().catch(e=>{console.error(e);el('loading').querySelector('strong').textContent='场景加载失败';el('loading').querySelector('em').textContent=e.message;});

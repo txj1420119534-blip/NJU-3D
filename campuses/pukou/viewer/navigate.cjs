@@ -150,6 +150,28 @@ if(scene.metadata.xiping){
   if(base.valid(...eye(u,v)))throw new Error('Missing west obstruction '+[u,v]);
  }
 }
+if(scene.metadata.atelier){
+ const a=scene.metadata.atelier;
+ const eye=(x,y,z)=>[x,y,a.z+z+1.66];
+ for(const offset of [-.411,0,.411]){
+  const rows=[eye(a.x0+offset,a.foot-.47,0)];
+  for(let k=0;k<5;k++)rows.push(eye(a.x0+offset,a.foot+(k+.46)*a.step,a.deck*(k+1)/5));
+  rows.push(eye(a.x0+offset,a.moon,a.deck),eye(a.x0+offset,a.moon+2.91,a.deck));
+  check('ArtStair/'+offset,rows);
+  check('ArtSlope/'+offset,[eye(a.end+1,a.ramp+offset,a.sill),eye(a.end,a.ramp+offset,a.sill),
+          eye(a.start,a.ramp+offset,a.deck),eye(a.x0,a.ramp+offset,a.deck)]);
+ }
+ for(const offset of [-.951,0,.951]){
+  const span=(q,u,z)=>eye(a.x+q*(a.toe-u),a.y+offset,z);
+  const steps=q=>[span(q,-.42,.02),...[0,1,2].map(k=>span(q,(k+.5)*a.tread,(k+1)*.125))];
+  check('ArtGallery/'+offset,[...steps(1),...steps(-1).reverse()]);
+ }
+ for(const [x,y] of [[a.x0+1.07,a.moon-.33],[a.x0-1.21,a.moon-.33],
+      [a.start+3,a.ramp-a.half],[a.end-2,a.ramp+a.half],[a.x0+2.343,-373],
+      [a.x+3.441,a.y+1.637],[a.x-3.441,a.y-1.637]]){
+  if(base.valid(x,y))throw new Error('Missing art barrier '+[x,y]);
+ }
+}
 fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
 console.log(report.paths.length,'paths',report.samples,'positions',report.issues.length,'issues');
 if(report.issues.length)process.exitCode=1;

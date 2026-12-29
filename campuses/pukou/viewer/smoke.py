@@ -177,8 +177,61 @@ def lakes(page,shot,report):
         raise RuntimeError("Check the Minghu path")
 
 
+def arts(page,shot,report):
+    """Both the district and whole-campus bundles must support this walk."""
+    def advance(key,condition):
+        page.keyboard.down(key)
+        try:
+            page.wait_for_function("""() => {
+              const text=document.querySelector('#coords').innerText;
+              const [e,n,z]=text.match(/-?[0-9]+[.][0-9]+/g).map(Number);
+              return """+condition+""";
+            }""",timeout=102000)
+        finally:
+            page.keyboard.up(key)
+
+    if page.locator("#reset").inner_text()=="东庭":
+        shot("eastCourt")
+        page.locator("#play").click()
+        page.wait_for_timeout(1290)
+        page.keyboard.press("Space")
+        shot("artStart")
+        if "孔子路" not in report["views"]["artStart"]["place"]:
+            raise RuntimeError("District starts outside the art compound")
+        page.locator("#reset").click()
+    page.keyboard.press("/")
+    page.locator("#query").fill("沙龙")
+    page.locator('#buildings [data-key="salon"]').click()
+    shot("salonVisit")
+    if "沙龙" not in report["views"]["salonVisit"]["place"]:
+        raise RuntimeError("Wrong building for the art salon")
+    for key in ("ArtWest","ArtPass","ArtGate","ArtRamp"):
+        page.locator("#all").select_option(key)
+        shot(key)
+    page.locator("#mode").click()
+    advance("w","e< -230.25 && z>=.38")
+    shot("rampTop")
+    advance("s","e> -220.2 && z<=-.18")
+    shot("rampBack")
+    page.locator("#all").select_option("ArtMoon")
+    shot("moonFront")
+    page.locator("#mode").click()
+    advance("w","n> -344.61 && z>=.38")
+    shot("enterMoon")
+    advance("s","n< -350 && z<=-.18")
+    shot("exitMoon")
+    page.keyboard.press("/")
+    page.locator("#query").fill("西庭")
+    page.locator('#paths [data-key="ArtReturn"]').click()
+    page.wait_for_timeout(1330)
+    page.keyboard.press("Space")
+    shot("westReturn")
+    if "西庭" not in report["views"]["westReturn"]["place"]:
+        raise RuntimeError("Missing west return route")
+
+
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
-         content=True):
+         content=True, art=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -210,8 +263,9 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds:
-            (lakes if ponds else west if western else courts if apartments else precinct)(page,shot,report)
+        if district or apartments or western or ponds or art:
+            (arts if art else lakes if ponds else west if western else
+             courts if apartments else precinct)(page,shot,report)
             browser.close()
             (out / "test.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
             if report["errors"] or [q for q in report["console"] if q[0] == "error"]:
@@ -350,6 +404,7 @@ if __name__ == "__main__":
     group.add_argument("--courts", action="store_true", help="Run the Jinling Avenue and apartment test")
     group.add_argument("--west", action="store_true", help="Gate, Xiping directory and stair walk")
     group.add_argument("--lakes", action="store_true", help="Lake, bank walk and lookout stairs")
+    group.add_argument("--arts",action="store_true",help="Art salon, gate, portico and ramp")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file)
+         not args.local_file,args.arts)

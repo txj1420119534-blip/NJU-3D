@@ -51,6 +51,8 @@ COLORS = {
     "court_wood":"bf7f43","court_red":"962947","blue_rubber":"424849",
     "runoff":"354e42","track_a":"a95345","track_b":"b25948",
     "bright_gold":"f1cf65", "tube_light":"f1f4ee",
+    "red_lacquer":"b54b38", "lacquer_shadow":"883629", "weathered_ink":"372e32",
+    "pale_script":"b6d9df", "cyan_pottery":"417894", "blue_stone":"717372",
 }
 LEAVES = (
     ("304f32","415f37","4d6c35","739447","789e4a"),
@@ -109,7 +111,7 @@ def style(label):
     if label=="clerestory":return "window"
     if label in {"brushed","mirror","chrome_edge","sign_gold","bright_gold"}:return "alloy"
     if label=="tube_light":return "beam"
-    if label in {"court_floor","court_boards","court_wood"}:return "wood"
+    if label in {"court_floor","court_boards","court_wood","red_lacquer","lacquer_shadow"}:return "wood"
     if label in {"shell","cap_warm","cap_cold","roof_rust","bleached","roof_dark","wheat"}:
         return "wall"
     if label.startswith("terrace_") or label in {"pink_granite","brown_granite","tactile_gray","fawn"}:

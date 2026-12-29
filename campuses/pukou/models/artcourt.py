@@ -1,4 +1,4 @@
-"""Art compound, based on school VR 2-15 and the footprints in survey/art.py.
+"""Art compound, based on school VR 2-15, 2-04_b and survey/atelier_fit.py.
 
 The east garden and through gallery can be crossed on foot. The western
 court, kiln and auxiliary façades rely on lower-confidence generalizations.
@@ -8,13 +8,12 @@ from random import Random
 
 from details import stairs,sign
 
-GRADE=-2.02
-PAVING=-1.937
-CENTER=-354.25
-GALLERY=-258.05
+from atelier import GRADE,PAVING,CENTER,GALLERY
+from arts_gallery import gallery
+from arts_moon import moon
 
 
-def roof(p,t,x,y,z,w,d,h,detail=False):
+def roof(p,t,x,y,z,w,d,h,detail=False,lift=.103):
     """Gabled grey tile roof with rolled ridges and curved eaves."""
     w2=w*.5;d2=d*.5
     def crest(v):return z+h*(1-v)**1.42
@@ -25,7 +24,7 @@ def roof(p,t,x,y,z,w,d,h,detail=False):
             # Segment near ends so raised eaves do not pull the roof centre.
             for u,v in zip([-w2,-w2*.90,-w2*.8,w2*.8,w2*.90],
                            [-w2*.9,-w2*.8,w2*.8,w2*.90,w2]):
-                coords=[(x+k,y+side*q*d2,crest(q)+.103*q*turn(k))
+                coords=[(x+k,y+side*q*d2,crest(q)+lift*q*turn(k))
                         for k,q in ((u,t0),(v,t0),(v,t1),(u,t1))]
                 p.panel(coords if side>0 else coords[::-1],"slate")
                 low=[(a,b,c-.108) for a,b,c in coords]
@@ -33,21 +32,32 @@ def roof(p,t,x,y,z,w,d,h,detail=False):
                 if j==4:
                     p.tube(coords[2],coords[3],.086,"dark",6)
             for u in (-w2,w2):
-                a=(x+u,y+side*d2*t0,crest(t0)+.103*t0)
-                b=(x+u,y+side*d2*t1,crest(t1)+.103*t1)
+                a=(x+u,y+side*d2*t0,crest(t0)+lift*t0)
+                b=(x+u,y+side*d2*t1,crest(t1)+lift*t1)
                 p.tube(a,b,.113,"ink",7)
         count=max(6,round(w/(.214 if detail else .379)))
         # Ribs follow each slope instead of intersecting a horizontal plane.
         for i in range(count):
             u=w*((i+.5)/count-.5)
-            points=[(x+u,y+side*d2*q,crest(q)+.103*q*turn(u)+.008)
+            points=[(x+u,y+side*d2*q,crest(q)+lift*q*turn(u)+.008)
                     for q in (0,.4,.8,1)]
             for a,b in zip(points,points[1:]):
                 t.tube(a,b,.052 if detail else .073,"rail" if i%5==1 else "dark",5)
             if detail:
                 a=points[-1]
                 t.tube(a,(a[0],a[1]+side*.056,a[2]-.01),.075,"slate",7)
-        p.box(x,y+side*(d2-.12),z-.108,w,.155,.159,"wood")
+        for u,v in zip((-1,-.92,-.8,.8,.92),(-.92,-.8,.8,.92,1)):
+            a,b=u*w2,v*w2
+            t0=(x+a,y+side*(d2-.12),z+lift*turn(a)-.108)
+            t1=(x+b,y+side*(d2-.12),z+lift*turn(b)-.108)
+            p.tube(t0,t1,.102,"wood",8)
+        if lift>.25:
+            for q in (-1,1):
+                # A returned edge, not a straight ridge across the wings.
+                points=[(x+q*(w2+.17*(v-.7)),y+side*d2*v,
+                        crest(v)+lift*v+.16+.33*max(0.,(v-.8)/.2)**2)
+                        for v in (0,.24,.6,.83,.9,.96,1.)]
+                for a,b in zip(points,points[1:]):t.tube(a,b,.08,"slate",9)
     p.box(x,y,z+h+.055,w+.23,.238,.227,"dark")
     p.tube((x-w2-.14,y,z+h+.203),(x+w2+.14,y,z+h+.203),.087,"rail",7)
     for i in (-1,1):
@@ -65,7 +75,8 @@ def window(p,t,u,z,b=1.97,height=1.62):
     t.box(u,-.109,z+height/2+.071,b+.23,.427,.089,"shade")
 
 
-def wing(c,key,x,y,w,d,z=GRADE,h=7.34,n=2,office=False,salon=False,side=True):
+def wing(c,key,x,y,w,d,z=GRADE,h=7.34,n=2,office=False,salon=False,side=True,
+         flat=False,oculus=False,covered=False):
     p=c.part(key,"body")
     t=c.part(key,"fittings",1)
     if not office:c.obstacle(key,x,y,w,d,z,h)
@@ -80,17 +91,29 @@ def wing(c,key,x,y,w,d,z=GRADE,h=7.34,n=2,office=False,salon=False,side=True):
                 p.box((u+v)*.5,0,.628,v-u,d+.15,1.268,"shade")
                 p.box((u+v)*.5,0,1.244,v-u,d+.23,.095,"stone")
                 c.obstacle(key,x+(u+v)*.5,y,v-u,d,z,h)
-            p.block(centre-2.369,centre+2.369,-d*.5,d*.5,3.62,h,"pearl")
-            p.block(centre-2.369,centre+2.369,-d*.5,d*.5,-.03,.659,"stone")
-            p.block(centre-2.369,centre+2.369,-.61,d*.5,.659,3.62,"interior")
-            c.obstacle(key,-241,y+2.361,4.738,d/2+.61,z,3.62)
-            t.box(centre,-.685,1.967,1.95,.108,2.617,"wood")
+            p.block(centre-2.369,centre+2.369,-d*.5,d*.5,3.816,h,"pearl")
+            p.block(centre-2.369,centre+2.369,-d*.5,d*.5,-.03,.803,"stone")
+            p.block(centre-2.369,centre+2.369,-.61,d*.5,.803,3.816,"interior")
+            c.obstacle(key,-241,y+2.361,4.738,d/2+.61,z,3.816)
+            t.box(centre,-.685,2.113,1.95,.108,2.617,"wood")
             for i in (-1,1):
-                t.box(centre+i*.46,-.749,1.963,.868,.078,2.412,"mahogany")
-                t.box(centre+i*.46,-.797,2.213,.611,.049,.486,"pane0")
+                t.box(centre+i*.46,-.749,2.109,.868,.078,2.412,"mahogany")
+                t.box(centre+i*.46,-.797,2.359,.611,.049,.486,"pane0")
                 t.cyl(centre+i*.123,-.867,1.79,.023,.519,"chrome",6)
-                t.cyl(centre+i*.781,-2.762,3.568,.142,.079,"beam",9)
-            for j in range(6):t.box(centre,-5.31+j*.749,.668,4.67,.024,.014,"smoke")
+                t.cyl(centre+i*.781,-2.762,3.763,.142,.079,"beam",9)
+            for j in range(7):
+                t.box(centre,-5.31+j*.749,.806,4.67,.014,.009,"smoke")
+            for side0 in (-1,1):
+                t.box(centre+side0*2.303,-2.97,.907,.127,4.67,.208,"slate")
+                # Side panels and a pair of benches in the unmeasured vestibule.
+                t.box(centre+side0*2.326,-3.057,2.703,.071,2.48,.878,"wood")
+                t.box(centre+side0*2.275,-3.057,2.703,.05,2.377,.769,"wheat")
+                for i in range(3):
+                    t.box(centre+side0*2.224,-3.81+i*.765,2.75,.035,.48,.566,"shell")
+                t.box(centre+side0*2.027,-2.911,1.247,.498,2.023,.079,"wood")
+                for i in (-1,1):
+                    t.box(centre+side0*2.027,-2.91+i*.842,1.014,.384,.086,.41,"iron")
+                c.obstacle(key,-241+side0*2.039,y-2.91,.46,2.02,z+.802,.49)
         else:
             p.box(0,0,h*.5,w,d,h,"pearl")
             p.box(0,0,.628,w+.15,d+.15,1.268,"shade")
@@ -102,8 +125,8 @@ def wing(c,key,x,y,w,d,z=GRADE,h=7.34,n=2,office=False,salon=False,side=True):
         else:
             a,b=w,d
         with p.at(0,0,0,pi/2 if turn else 0),t.at(0,0,0,pi/2 if turn else 0):
-            rise=min(2.69,b*.217)
-            for side0 in (-1,1):
+            rise=3.813 if office else 3.602 if salon else min(2.91,b*.223)
+            for side0 in (() if flat else (-1,1)):
                 def gable(v):return h+rise*(1-abs(v)/(b*.5+.592))**1.42
                 for i in range(-4,4):
                     u=b*i/8;v=b*(i+1)/8
@@ -112,26 +135,71 @@ def wing(c,key,x,y,w,d,z=GRADE,h=7.34,n=2,office=False,salon=False,side=True):
                     coords=[(side0*a/2,k,q) for k,q in
                             ((u,h-.021),(v,h-.021),(v,gable(v)),(u,gable(u)))]
                     p.panel(coords if side0>0 else coords[::-1],"pearl")
-            roof(p,t,0,0,h+.058,a+1.1,b+1.19,rise,office or salon)
+                if oculus:
+                    for depth,radius,mat in ((.082,.488,"pale"),(.139,.416,"ink")):
+                        t.tube((side0*a*.5,0,h+1.042),(side0*(a*.5+depth),0,h+1.042),
+                               radius,mat,24)
+                    for j in (-1,0,1):
+                        t.box(side0*(a*.5+.153),j*.193,h+1.042,.041,.026,.785-.08*abs(j),"wood")
+                    t.box(side0*(a*.5+.156),0,h+1.042,.044,.784,.039,"wood")
+            if not flat:roof(p,t,0,0,h+.058,a+1.1,b+1.19,rise,office or salon)
+            else:
+                p.box(0,0,h+.048,a,b,.096,"smoke")
+                for q in (-1,1):
+                    p.box(0,q*(b*.5-.1),h+.312,a,.203,.633,"pale")
+                    p.box(q*(a*.5-.1),0,h+.312,.203,b,.633,"pale")
+                    t.box(0,q*(b*.5-.1),h+.647,a+.099,.301,.07,"stone")
+                    t.box(q*(a*.5-.1),0,h+.647,.301,b+.099,.07,"stone")
+                p.box(3.052,-.966,h+.514,2.95,1.706,.947,"wall")
+                for i in (-1,1):t.cyl(3.052+i*.883,-.966,h+.941,.178,.267,"slate",9)
         for edge in range(4):
             span,r=(d,w) if edge%2 else (w,d)
             angle=edge*pi/2
             with p.at(sin(angle)*r*.5,-cos(angle)*r*.5,0,angle),t.at(sin(angle)*r*.5,-cos(angle)*r*.5,0,angle):
                 if salon and edge==3:
-                    window(p,t,0,5.38,1.86)
+                    window(p,t,.121,5.592,1.648,1.872)
+                    roof(p,t,.121,-.341,6.786,2.223,.917,.262,True)
                     p.box(0,-.146,1.674,2.018,.253,2.705,"mahogany")
                     p.box(0,-.297,1.69,1.697,.104,2.43,"dark")
-                    for q in (-1,1):p.cyl(q*1.379,-1.338,.407,.154,2.646,"rust",9)
+                    for q in (-1,1):
+                        p.cyl(q*1.128,-1.338,.407,.129,2.646,"red_lacquer",12)
+                        t.cyl(q*1.128,-1.338,.348,.184,.219,"slate",10)
                     with p.at(0,-.882,0,pi/2),t.at(0,-.882,0,pi/2):
                         roof(p,t,0,0,3.057,2.21,3.767,.67,True)
                     stairs(t,0,-2.257,.061,3.46,3,tread=.26,rise=.122,curbs=False)
                     continue
                 if not side and edge in (1,3):continue
+                if office and edge==0:
+                    # Wider middle light above the porch, then a paired
+                    # narrow bay to either side. No window across the entrance.
+                    window(p,t,centre,5.856,2.419,1.404)
+                    for offset in (-29.271,-25.26,-21.16,-17.06,-12.96,-8.94,-5.084,5.084,8.94,12.96):
+                        for k in range(2):
+                            window(p,t,centre+offset,2.625+3.201*k,1.569,1.348)
+                    continue
+                if salon and edge==2:
+                    for i in range(6):
+                        for k in range(2):
+                            window(p,t,10.371-i*4.184,2.613+3.291*k,1.324,1.523)
+                    p.box(11.324,-.279,4.413,.692,.052,.498,"red")
+                    sign(t,"C",11.17,-.31,4.428,.233,"ivory",thick=.012)
+                    continue
+                if covered and edge==2:
+                    for k in (0,1):
+                        for j in range(4):
+                            u=((j+.5)*.25-.5)*w
+                            window(p,t,u,.047+k*3.41+2.084,1.869,1.782)
+                        p.box(0,-.805,k*3.41+.443,w,1.69,.25,"stone")
+                        p.box(0,-1.576,k*3.41+.902,w,.13,.641,"pearl")
+                        t.box(0,-1.582,k*3.41+1.241,w,.257,.118,"lacquer_shadow")
+                    for j in range(5):
+                        p.cyl((j*.25-.5)*(w-.29),-1.48,.424,.144,h-.508,"red_lacquer",10)
+                    roof(p,t,0,-.696,h-.261,w+.16,2.869,.502)
+                    continue
                 count=max(2,round(span/4.478))
                 for j in range(count):
                     u=((j+.5)/count-.5)*span
                     for k in range(n):
-                        if office and edge==0 and k==0 and abs(x+u+241)<4.71:continue
                         window(p,t,u,2.183+k*3.362,min(span/count*.566,2.16))
                 for q in (-1,1):
                     u=q*(span/2-.617)
@@ -143,19 +211,6 @@ def wing(c,key,x,y,w,d,z=GRADE,h=7.34,n=2,office=False,salon=False,side=True):
                 p.box(-9.8,q*(d/2+.332),.986,.827,.506,1.883,"pale")
                 for k in range(10):
                     t.box(-9.8,q*(d/2+.594),.51+k*.128,.731,.042,.047,"shade")
-
-
-def meander(t,x,y,z,w,h,mat):
-    # Narrow repeated fret under the upper gallery beam.
-    count=max(1,round(w/.51))
-    b=w/count
-    for i in range(count):
-        u=x-w/2+b*(i+.5)
-        t.box(u,y,z+.366*h,b,.068,.047,mat)
-        t.box(u,y,z-.35*h,b,.068,.047,mat)
-        for q in (-1,1):
-            t.box(u+q*b*.235,y,z+q*h*.103,.046,.069,h*.451,mat)
-            t.box(u+q*b*.34,y,z-q*h*.104,.263*b,.069,.043,mat)
 
 
 def lion(p,x,y,z,side):
@@ -170,114 +225,33 @@ def lion(p,x,y,z,side):
         p.oval(0,-.187,.89,.112,.082,.069,"stone",7,3)
 
 
-def gallery(c,key):
-    """Two-storey open breezeway connecting the A and B wings."""
-    p=c.part(key,"gallery")
-    t=c.part(key,"fretwork",1)
-    with p.at(GALLERY,CENTER,PAVING,pi/2),t.at(GALLERY,CENTER,PAVING,pi/2):
-        p.box(0,0,.177,22.11,7.188,.395,"granite")
-        p.box(0,0,3.719,22.023,7.187,.326,"stone")
-        p.box(0,0,.377,22.07,7.176,.006,"joint")
-        for j in range(9):
-            for i in range(-13,14):
-                t.top(i*.815,(j-4)*.797,.386,.806,.788,"flag"+str((i*i+5*j)%4))
-        roof(p,t,0,0,7.004,23.81,8.71,1.559,True)
-        stations=(-10.642,-7.227,-3.891,-2.399,2.399,3.891,7.227,10.642)
-        for q in (-1,1):
-            with p.at(0,0,0,0 if q<0 else pi),t.at(0,0,0,0 if q<0 else pi):
-                p.box(0,-3.385,3.597,21.94,.36,.431,"rust")
-                p.box(0,-3.42,6.829,21.98,.297,.379,"mahogany")
-                for u in stations:
-                    central=abs(u)<3
-                    p.cyl(u,-3.328,.392,.185 if not central else .232,6.551,"rust",14)
-                    p.cyl(u,-3.328,.241,.259,.437,"slate",10)
-                    p.cyl(u,-3.328,.661,.256,.074,"stone",10)
-                    for h in (3.247,6.448):
-                        t.box(u,-3.291,h,.517,.517,.116,"brick")
-                        t.box(u,-3.343,h+.145,.706,.683,.139,"mahogany")
-                        t.box(u,-3.36,h+.248,.884,.81,.089,"rust")
-                    x,y,_=p.pos(u,-3.328,0)
-                    c.obstacle(key,x,y,.414,.414,PAVING+.372,6.617)
-                for u,v in zip(stations,stations[1:]):
-                    k=(u+v)/2
-                    p.box(k,-3.34,4.062,v-u-.16,.158,.361,"stone")
-                    t.box(k,-3.369,4.773,v-u-.203,.193,.096,"rust")
-                    if abs(k)>1.7:
-                        meander(t,k,-3.38,4.49,v-u-.269,.589,"rust")
-                        p.box(k,-3.38,.676,v-u-.161,.216,.14,"wood")
-                        t.box(k,-3.379,1.135,v-u-.166,.107,.087,"mahogany")
-                        for j in range(5):
-                            t.box(k+(j-2)*(v-u-.35)/5,-3.379,.919,.051,.069,.439,"rust")
-                    for level in (3.17,6.516):
-                        meander(t,k,-3.389,level,v-u-.244,.411,"mahogany")
-                for i in range(-31,32):
-                    t.box(i*.34,-3.784,6.917,.129,1.013,.157,"rust")
-                stairs(p,0,-4.589,0,4.076,3,tread=.333,rise=.125,curbs=False)
-                for i in (-1,1):lion(t,i*2.143,-4.109,.005,i)
-                p.box(0,-3.616,4.129,4.371,.133,1.077,"mahogany")
-                p.box(0,-3.689,4.129,4.199,.063,.943,"wood")
-                sign(t,"美為道原",0,-3.728,4.117,.709,"frost",spacing=1.36,serif=True,thick=.025)
-                for u in (-2.406,2.406):
-                    p.box(u,-3.537,1.997,.247,.095,2.219,"iron")
-        for u in stations:
-            t.box(u,0,6.862,.182,7.896,.194,"rust")
-            t.box(u,0,3.471,.211,6.886,.214,"mahogany")
-        for j in range(-7,8):
-            t.box(0,j*.437,3.539,21.111,.066,.162,"timber")
-
-
-def moon(c,key):
-    """Circular facing and recessed doorway, porch with carved side screens."""
-    p=c.part(key,"portal")
-    t=c.part(key,"portal_trim",1)
-    with p.at(-241,-339.54,PAVING),t.at(-241,-339.54,PAVING):
-        # Model the recess as a real circular surround with a deep centre.
-        # A semicircle sprung from a straight threshold. The inside is
-        # geometrically open. Narrow, dark cheeks imply the lower arc.
-        p.arch(0,-.191,.508,6.349,.406,3.214,1.291,2.921,"pale",36,rise=1.322)
-        for i in range(48):
-            a=2*pi*i/48;b=2*pi*(i+1)/48
-            x,z=1.454*cos(a),1.804+1.327*sin(a)
-            u,v=1.454*cos(b),1.804+1.327*sin(b)
-            t.tube((x,-.426,z),(u,-.426,v),.043,"leather",6)
-        # A pair of dark radial cheeks with an open central rectangle.
-        for i in range(-11,11):
-            z=1.803+i*.11
-            def span(h):return max(.819,1.448*max(0.,1.-((h-1.805)/1.323)**2)**.5)
-            for sign0 in (-1,1):
-                coords=[(sign0*k,-.409,h) for k,h in
-                        ((.812,z),(span(z),z),(span(z+.11),z+.11),(.812,z+.11))]
-                t.panel(coords if sign0>0 else coords[::-1],"ink")
-        p.box(0,-.454,3.045,1.853,.129,.292,"ink")
-        c.obstacle(key,-239.417,-339.749,1.504,.424,PAVING+.51,2.96)
-        c.obstacle(key,-242.583,-339.749,1.504,.424,PAVING+.51,2.96)
-        for i in (-1,1):
-            p.cyl(i*2.453,-2.113,.607,.18,3.16,"rust",14)
-            p.cyl(i*2.453,-2.113,.586,.252,.223,"slate",10)
-            for j in range(5):
-                t.box(i*(2.662+.147*j),-2.104,1.949,.039,.067,2.642,"rust")
-            for j in range(13):t.box(i*2.958,-2.115,.68+j*.221,.799,.061,.033,"rust")
-            p.box(i*3.422,-1.249,2.097,.237,2.121,2.934,"rust")
-            for j in range(8):t.box(i*3.393,-.337-.22*j,2.041,.126,.046,2.69,"mahogany")
-            p.box(i*.859,-.58,1.613,.133,.104,2.26,"wood")
-            t.box(i*.782,-.634,1.524,.038,.049,.529,"chrome")
-        p.box(0,-2.181,3.489,7.145,.29,.229,"mahogany")
-        p.box(0,-2.332,3.211,3.129,.154,.639,"mahogany")
-        sign(t,"正公行德",0,-2.422,3.195,.477,"sky_glass",serif=True,spacing=1.4,thick=.024)
-        p.box(-1.967,-.448,2.727,.706,.107,.528,"red")
-        sign(t,"A", -1.96,-.507,2.747,.346,"ivory",thick=.022)
-        roof(p,t,0,-1.271,3.667,7.746,3.59,.849,True)
-        stairs(p,0,-3.689,0,5.796,4,tread=.348,rise=.144)
-        p.box(0,-1.173,.247,6.74,2.387,.658,"slate")
-        # Long access ramp indicated at the right in 2-15_l.
-        a=(3.393,-1.05,.574);b=(10.27,-1.05,.011)
-        p.panel([(a[0],-1.902,a[2]),(b[0],-1.902,b[2]),
-                 (b[0],-.198,b[2]),(a[0],-.198,a[2])],"stair")
-        for y in (-1.902,-.198):
-            t.tube((a[0],y,1.413),(b[0],y,.85),.042,"rail")
-            t.tube((a[0],y,.942),(b[0],y,.379),.036,"rail")
-            p.panel([(a[0],y,-.116),(b[0],y,-.116),(b[0],y,b[2]),(a[0],y,a[2])],"slate")
-            for j in range(10):t.cyl(a[0]+j*.7641,y,.573-j*.0625,.031,.863,"rail",6)
+def boundary(c,key,p,t,x0,x1,y,width,height):
+    """Tiled garden wall with openwork panels. Leave the lane west of it open."""
+    n=max(1,round((x1-x0)/width))
+    span=(x1-x0)/n
+    with p.at(x0,y,PAVING),t.at(x0,y,PAVING):
+        for i in range(n):
+            x=(i+.5)*span
+            p.box(x,0,.243,span,.35,.692,"blue_stone")
+            p.box(x,0,.812,span,.293,.496,"pearl")
+            p.block(x-span/2,x-.332,-.14,.14,1.048,height,"pearl")
+            p.block(x+.332,x+span/2,-.14,.14,1.048,height,"pearl")
+            p.block(x-.332,x+.332,-.14,.14,1.719,height,"pearl")
+            for q in (-1,1):
+                t.box(x,0,1.389+q*.341,.799,.361,.079,"slate")
+                t.box(x+q*.34,0,1.389,.077,.361,.676,"slate")
+            for j in (-1,1):
+                for k in (-1,1):
+                    a=(x+j*.279,0,1.391)
+                    b=(x,0,1.391+k*.279)
+                    t.tube(a,b,.032,"blue_stone",5)
+                    t.tube((a[0],0,1.391+k*.278),((a[0]+b[0])*.5,0,(a[2]+b[2])*.5),.031,"slate",5)
+            t.box(x,0,height+.047,span+.011,.498,.096,"slate")
+            for j in range(max(4,round(span/.204))):
+                u=i*span+(j+.5)*span/max(4,round(span/.204))
+                for q in (-1,1):t.tube((u,0,height+.166),(u,q*.341,height+.076),.063,"dark",6)
+            p.box(x,0,height+.164,span,.171,.097,"ink")
+    c.obstacle(key,(x0+x1)*.5,y,x1-x0,.355,PAVING,height+.173)
 
 
 def south_gate(c):
@@ -286,19 +260,20 @@ def south_gate(c):
     t=c.part(key,"cap_tiles",1)
     with p.at(-241,-373,PAVING),t.at(-241,-373,PAVING):
         for sign0 in (-1,1):
-            u=2.562*sign0
-            p.box(u,0,2.096,1.086,3.768,4.241,"shade")
-            p.box(u,0,.274,1.269,3.976,.62,"slate")
-            p.box(u,0,3.904,1.249,3.961,.308,"granite")
-            c.obstacle(key,u-241,-373,1.169,3.961,PAVING,4.139)
-            for j in range(19):
-                for k in (-1,1):t.wall(u,k*1.894,.663+j*.169,1.091,.021,"slate")
-            for j in range(5):
-                t.box(u+sign0*(1.389+j*1.614),0,1.21,1.608,.327,2.39,"wall")
-                t.box(u+sign0*(1.389+j*1.614),0,2.427,1.619,.569,.172,"dark")
-        p.box(0,0,3.788,6.178,3.758,.768,"shade")
-        p.box(0,0,4.143,6.763,4.167,.173,"slate")
-        roof(p,t,0,0,4.294,7.007,4.65,.919,True)
+            u=2.323*sign0
+            p.box(u,0,1.844,.887,3.506,3.97,"blue_stone")
+            p.box(u,0,3.637,1.025,3.615,.178,"granite")
+            c.obstacle(key,u-241,-373,.94,3.604,PAVING,3.871)
+            for j in range(32):
+                for k in (-1,1):
+                    t.box(u,k*1.757,.083+j*.106,.893,.009,.009,"seam")
+                    t.box(u+(j%2-.5)*.303,k*1.758,.136+j*.106,.009,.009,.103,"seam")
+                    t.box(u+k*.445,0,.083+j*.106,.009,3.503,.009,"seam")
+        p.box(0,0,3.416,4.826,3.543,.382,"pale")
+        p.box(0,0,3.695,5.946,3.881,.223,"stone")
+        roof(p,t,0,0,3.911,6.489,4.437,.852,True,.033)
+    boundary(c,key,p,t,-254.394,-243.717,-372.666,3.337,2.213)
+    boundary(c,key,p,t,-238.283,-227.96,-372.666,3.439,2.213)
 
 
 def path(c,s,key):
@@ -306,11 +281,11 @@ def path(c,s,key):
     t=c.part(key,"brickwork",1)
     s.free(-268,-354,137,53)
     # Map tie w593198432 wraps around the western wing. The east through
-    # axis uses the better-fitting panorama hypothesis from survey/art.py.
+    # axis uses the five-face adjustment in survey/atelier_fit.py.
     s.road("艺术楼西庭", [(-325.45,-321.88),(-325.61,-333.78),(-318.03,-341.63),
                         (-312.34,-345.86),(-302.45,-350.13),(-298.55,-351.36),
                         (-292.53,-351.41),(-291.01,-348.42),(-285.26,-344.88),
-                        (-269.02,-345.31),(-264.86,-351.32),(-262.83,-354.25)],
+                        (-269.02,-345.31),(-264.86,-351.32),(-262.83,CENTER)],
            1.717,"walk",False,offset=.08)
     s.road("陶艺工作室东", [(-325.61,-333.78),(-326.13,-370.23),(-326.27,-387.90)],
            2.13,"walk",False,offset=.083)
@@ -321,18 +296,29 @@ def path(c,s,key):
     # working hypothesis from the visible ends, not a measured brick size.
     module=.045
     diagonal=module/2**.5
-    start=1.335
-    rows=48
+    start=.992
+    rows=54
     outer=start+rows*diagonal
     brick=["bluebrick"+str(i) for i in range(5)]
     flag=["flag"+str(i) for i in range(4)]
     with p.at(-241,-375,PAVING),t.at(-241,-375,PAVING):
         p.box(0,16.81,-.083,2*outer+.138,33.67,.158,"joint")
-        for j in range(46):
-            for i in range(3):
-                p.top((i-1)*.838,(j+.5)*.725,.001,.829,.716,r.choice(flag))
+        # Centre slabs run diagonally, including the clipped edges.
+        from shapely.geometry import Polygon,box
+        limit=box(-.924,0,.924,33.52)
+        half=.3633
+        for j in range(92):
+            for i in range(-3,4):
+                if (i+j)%2:continue
+                x,y=i*half,(j+.74)*half
+                panel=Polygon([(x,y-half+.006),(x+half-.006,y),
+                               (x,y+half-.006),(x-half+.006,y)])
+                piece=limit.intersection(panel)
+                if piece.area<.00071:continue
+                points=[(u,v,.001) for u,v in list(piece.exterior.coords)[:-1]]
+                p.panel(points if piece.exterior.is_ccw else points[::-1],r.choice(flag))
         for q in (-1,1):
-            p.box(q*1.293,16.718,.007,.067,33.391,.016,"bluebrick3")
+            p.box(q*.958,16.718,.007,.059,33.391,.016,"bluebrick3")
             p.box(q*(outer+.035),16.718,.007,.061,33.391,.019,"granite_wet")
             # Each group of ten diagonals accommodates five horizontal
             # runs and five vertical runs. All seams stay in the same plane.
@@ -374,14 +360,15 @@ def path(c,s,key):
             if j in (5,9,10,19):continue
             with t.at(x,y,-.111,-.215+r.uniform(-.049,.056)):
                 t.box(0,0,r.uniform(-.008,.008),.443,.251,.079,r.choice(brick))
-    for x,y,span in ((-247.946,CENTER,8.01),(-280.02,CENTER,35.04)):
+    for x,y,span in ((-248.704,CENTER,9.916),(-280.02,CENTER,35.04)):
         p.box(x,y,PAVING-.073,span,3.519,.171,"joint")
         count=round(span/.287)
         for j in range(count):
             for i in range(13):
                 t.top(x-span/2+(j+.5)*span/count,y+(i-6)*.268,PAVING+.021,
                       span/count-.011,.258,r.choice(brick))
-    for x,y,yaw in [(-229.5,-361.2,-.218),(-271.7,-348.9,-.17)]:
+    for x,y,yaw in [(-229.161,-362.694,-.218),(-271.7,-348.9,-.17)]:
+        c.obstacle(key,x,y,2.047,2.054,PAVING,.773)
         t.cyl(x,y,PAVING-.078,.284,.669,"slate",9)
         t.cyl(x,y,PAVING+.557,.659,.098,"granite",14)
         for j in range(4):
@@ -389,14 +376,11 @@ def path(c,s,key):
             u=x+.883*cos(a);v=y+.883*sin(a)
             t.cyl(u,v,PAVING-.081,.167,.413,"shade",8)
             t.cyl(u,v,PAVING+.315,.259,.087,"granite",11)
-    for x,y,k in [(-234.1,-360.4,.57),(-232.8,-359.1,.22),(-231.17,-356.48,1.04),(-245.7,-362.06,.283),
+    for x,y,k in [(-235.92,-357.63,.269),(-235.71,-355.09,.58),(-245.04,-365.13,.244),
                   (-266.4,-358.72,.62),(-289.76,-344.14,1.1)]:
         t.oval(x,y,GRADE+.348*k,.367*k,.321*k,.707*k,"rock",7,4,r,.286)
-    for x,y in [(-249.11,-349.64),(-225.64,-351.2),(-234.92,-344.44),(-286.69,-363)]:
-        t.frustum(x,y,GRADE,.229,.184,.841,"porcelain",12)
-        t.cyl(x,y,GRADE+.791,.206,.103,"blue",12)
-        t.frustum(x,y,GRADE+.853,.145,.114,.337,"frost",12)
-        t.oval(x,y,GRADE+1.226,.411,.36,.37,"hedge",7,4,r,.22)
+    from arts_yard import yard
+    yard(c,key)
 
 
 def maple(p,r):
@@ -449,9 +433,9 @@ def plant(n):
     original=n.r
     r=n.r=Random(22211)
     for i,(x,y,k) in enumerate([
-        (-247.27,-365.79,.838),(-249.13,-361.44,.659),(-249.28,-364.49,.714),
-        (-247.92,-348.85,.918),(-235.97,-349.08,.893),(-238.0,-365.42,.773),
-        (-235.26,-366.8,.672),(-230.36,-368.59,.627),(-226.26,-349.28,.986),
+        (-245.07,-365.398,.901),(-244.86,-367.75,.738),(-249.28,-364.49,.714),
+        (-245.82,-349.936,1.071),(-234.26,-346.62,.969),(-236.94,-362.63,.813),
+        (-235.26,-366.8,.672),(-231.568,-364.326,.649),(-226.26,-349.28,.986),
         (-283.18,-360.99,1.147),(-272.43,-347.06,.793),(-293.32,-346.81,1.08),
     ]):
         if i in (0,1,3,4,5,6,7):
@@ -466,28 +450,39 @@ def plant(n):
         n.use(p,x,y,n.s.z(x,y),r.uniform(.84,1.39))
     for i in range(20):
         n.shrub(-223.153+r.uniform(-.172,.096),-359.38+i*.883,r.uniform(.669,.802))
-    for i in range(9):
-        n.shrub(-251.37 if i%2 else -250.61,-359.1-.991*i,.938)
-        n.shrub(-251.19 if i%2 else -250.43,-350.23+.833*i,.837)
+    for i in range(8):
+        n.shrub(-251.37 if i%2 else -250.61,-359.1-.991*i,r.uniform(.425,.705))
+        n.shrub(-251.19 if i%2 else -250.43,-350.23+.833*i,r.uniform(.317,.621))
+    from arts_yard import plant as garden
+    garden(n)
     n.r=original
 
 
 def precinct(c,s):
     key=c.group("atelier","艺术楼 · 院落",ref="w89782164 · VR 2-04_b / 2-15",xy=(-269,-356))
-    wing(c,key,-248.81,-334.19,48.13,10.681,office=True)
-    wing(c,key,-273.48,-337.579,22.857,10.802)
-    wing(c,key,-286.98,-372.556,65.19,14.193)
-    wing(c,key,-311.659,-358.729,15.69,13.624)
+    wing(c,key,-248.81,-334.19,48.13,10.681,h=7.032,office=True)
+    wing(c,key,-278.89,-337.579,12.027,10.802,oculus=True)
+    # Infill south of the office and a short flat return at the north
+    # end of the gallery. Leave the covered opening and both stair flights.
+    wing(c,key,-267.469,-341.421,10.812,3.778,h=7.142,flat=True,side=False)
+    wing(c,key,-257.724,-341.421,8.672,3.778,h=7.012,flat=True)
+    wing(c,key,-311.659,-365.877,15.69,27.92,h=7.246,oculus=True)
+    for a,b,h in ((-303.814,-286.47,7.353),(-286.47,-271.123,7.093),(-271.123,-254.38,7.34)):
+        wing(c,key,(a+b)*.5,-372.556,b-a,14.193,h=h,covered=b<-262,side=b>-262)
     wing(c,key,-300.899,-360.509,6.61,10.288,h=4.12,n=1)
     gallery(c,key)
+    boundary(c,key,c.part(key,"backwall"),c.part(key,"backwall_trim",1),
+             -322.556,-284.455,-328.857,3.945,2.089)
     moon(c,key)
     path(c,s,key)
     south_gate(c)
     key=c.group("salon","艺术沙龙",ref="w473604010 · VR 2-15_f",xy=(-206.581,-370.209))
-    wing(c,key,-206.581,-370.209,24.076,16.64,salon=True)
+    wing(c,key,-206.581,-370.209,24.076,12.577,h=7.591,salon=True)
+    from arts_yard import salon
+    salon(c,key)
     key=c.group("kiln","陶艺工作室",ref="w593198423",xy=(-349,-367))
     wing(c,key,-346.61,-373.54,29.759,12.413)
     wing(c,key,-355.72,-361.339,11.585,12.02)
     wing(c,key,-349.94,-356.58,15.019,11.263)
     key=c.group("power","配电附房",ref="w593198424",xy=(-349,-336))
-    wing(c,key,-349.0,-336.348,37.04,20.217,h=4.21,n=1)
+    wing(c,key,-349.0,-336.348,37.04,20.217,h=4.21,n=1,flat=True)

@@ -452,6 +452,13 @@ FACADES={
     **{k:("south2",("concourse","paving_joints","rail_fence","shade0","shade1","fir0","fir1"))
        for k in ("SouthTwoOrtho","SouthTwoRearOrtho")},
     "Dorm15Ortho":("home15",()),
+    **{k:("atelier",("body","fittings","portal","portal_trim","screens","backwall","backwall_trim",
+                    "garden_walk","brickwork","garden_stone"))
+       for k in ("ArtGalleryOrtho","ArtReverseOrtho")},
+    "ArtMoonOrtho":("atelier",("body","fittings","gallery","fretwork","inscriptions","backwall",
+                              "backwall_trim","garden_walk","brickwork","garden_stone")),
+    "ArtSalonOrtho":("salon",("court","ground_trim")),
+    "ArtGateOrtho":("porch",()),
     "Dorm25Ortho":("home25",()),
     **{k:("home23",("street_apron","parking",*(f"rotunda_hedge{j}" for j in range(3)),
                    *(f"student_bike_{col}" for col in ("chrome","teal","car_red","blue"))))

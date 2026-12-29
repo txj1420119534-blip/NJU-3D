@@ -24,6 +24,7 @@ import residence
 import xiping
 import xinghu
 import minghu
+import atelier
 import refectory
 from academy import teaching,cameras as teaching_views
 import plaza
@@ -96,10 +97,21 @@ def cameras(c):
     cam("HoopsEast","篮球场 · 图书馆北侧",(-274.43,88.72,1.0),(-230,79.25,.9),24)
     cam("CourtsWest","西侧篮球场",(-452.14,171.57,3.073),(-448,140,3.716),22)
     cam("NorthGames","北场 · 网排球区",(-422.46,269.33,65.37),(-486,332,2.77),32)
-    cam("Arts","艺术楼 · 院落",(-236.87,-355.68,-.264),(-254.6,-354.25,1.22),23)
-    cam("ArtInside","艺术楼 · 门内推定",(-241,-341.192,.304),(-241,-335.31,.21),19)
-    cam("ArtMoon","艺术楼 · 月洞门",(-241.34,-354.61,-.198),(-241,-339.77,.827),24)
-    cam("ArtPass","艺术楼 · 门廊下",(-255.06,-354.22,.124),(-283,-354.23,.69),19)
+    for (name,_,e,v,lens),label,title in zip(atelier.views(),("ArtMoon","Arts","ArtGate","ArtSalon"),
+             ("月洞门","原道为美廊","门楼内侧","艺术沙龙")):
+        cam(label,"艺术楼 · "+title,e,v,lens)
+    cam("ArtInside","艺术楼 · 门内推定",(-241,-339.046,.448),(-241,-335.31,.31),17)
+    cam("ArtSill","艺术楼 · 圆门向外",(-241,-337.223,.448),(-240.98,-355.2,.074),17)
+    cam("ArtRamp","艺术楼 · 东侧坡道",(-227.597,atelier.RAMP,-.27),(-241,atelier.RAMP,.207),23)
+    cam("ArtSteps","艺术楼 · 石狮与三阶",(-249.634,-354.253,-.317),(-254.59,-353.866,.448),17)
+    cam("ArtPass","艺术楼 · 门廊下",(-255.06,-353.85,.124),(-283,-353.87,.69),19)
+    cam("ArtWest","艺术楼 · 红廊背向推定",(-276.47,-353.319,-.284),(-259,-353.87,1.34),22)
+    cam("ArtNorth","艺术楼 · 后墙与山墙",(-297.879,-308.173,5.61),(-297.86,-354.13,1.91),23)
+    cam("ArtGalleryOrtho","艺术楼 · 红廊东立面",(-198,-354.312,2.501),(-258,-354.312,2.501),ortho=26.38)
+    cam("ArtReverseOrtho","艺术楼 · 红廊西立面",(-315,-354.312,2.501),(-258,-354.312,2.501),ortho=26.38)
+    cam("ArtMoonOrtho","艺术楼 · 门廊与坡道",(-236.62,-376.41,.511),(-236.62,-338,.511),ortho=22.2)
+    cam("ArtSalonOrtho","艺术沙龙 · 西山墙",(-254,-370.21,3.252),(-218,-370.21,3.252),ortho=27.33)
+    cam("ArtGateOrtho","艺术院 · 南门楼",(-241,-413,.485),(-241,-373,.485),ortho=30.8)
     cam("ArtRoof","艺术区 · 鸟瞰",(-256,-428,41),(-259,-355,.03),28)
     cam("ArtLane","艺术区 · 门楼",(-241,-382.07,-.264),(-241,-371,.66),22)
     cam("ArtKiln","陶艺工作室",(-325.74,-348.54,-.21),(-352.27,-363,1.93),23)
@@ -208,6 +220,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
+              "atelier":atelier.META if layout in ("art","blocks","campus") else None,
               "siyuan":siyuan.META if layout!="art" else None,
               "plaza":plaza.META if layout!="art" else None,
               "yu":yu.META if layout!="art" else None,
