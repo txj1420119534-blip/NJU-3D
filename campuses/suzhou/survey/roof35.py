@@ -26,8 +26,13 @@ BEAM=[(2541,1441),(2563,1437),(2584,1435),(2606,1432),(2628,1430),(2649,1427),
       (2671,1424),(2692,1421),(2713,1419),(2734,1416),(2754,1414),(2775,1411),
       (2796,1408),(2817,1406)]
 TARGETS=(SOUTH,NORTH,BEAM)
-PRIOR=np.array([99.53,-192.81,4.137,16.83,-174.92,18.88,96.67,-196.21,4.173,18.41])
-DEV=[1.911,2.17,.084,.71,2.285,.73,.79,1.21,.146,.711]
+from conference_frame import LOW_GATE
+
+# The last low eave abuts the face of the high lantern in F10–12.
+# The south corner of the glazed ground floor is well ahead of it.
+PRIOR=np.array([99.53,-192.81,4.137,16.83,-174.92,18.88,LOW_GATE[1],
+                LOW_GATE[2]+2*LOW_GATE[4]+LOW_GATE[5],4.24,17.65])
+DEV=[1.911,2.17,.084,.71,2.285,.73,.43,.23,.21,.573]
 
 
 def folds(q):

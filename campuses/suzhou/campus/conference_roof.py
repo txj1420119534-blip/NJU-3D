@@ -3,16 +3,19 @@
 Standing seam spacing, skylights, joints and vents are interpretation.
 The glazed slot between the two wings is interrupted by three short ties.
 """
-from conference_frame import FOLDS
+from conference_frame import FOLDS,LOW_GATE
 from conference import piece
 from facade import glazed
 
-LEFT,FRONT,BAY,LOW,BACK,HIGH,CAP,START,GAP,PEAK=FOLDS
+LEFT,FRONT,BAY,LOW,BACK,HIGH,EAST,START,GAP,PEAK=FOLDS
+WEST=76.068
+CAP=96.68247986
 LENGTH=14*BAY
 RIGHT=LEFT+LENGTH
 NORTH=-126.381
 INNER=-181.627
 END=START+14*GAP
+TAIL=-93.60828844
 LOBBY=74.073
 SOFFIT=11.137
 
@@ -87,6 +90,7 @@ def plate(m,mat,x,X,y,Y,h,k,d):
 
 
 def ridges(m):
+    LOBBY,CAP=WEST,EAST
     trough=PEAK-2.206
     half=GAP*.5
     for j in range(14):
@@ -111,50 +115,68 @@ def ridges(m):
     for y in (START,END):
         glazed(m,(LOBBY,y),(CAP,y),SOFFIT-.043,PEAK-.29,1.34,'jade','iron')
         m.box('alum',(LOBBY+CAP)*.5,y,PEAK-.206,CAP-LOBBY,.237,.37)
-    # Long roof light at the north end of the original glass gallery.
-    for j in range(9):
-        y=END+4.86*j
+
+
+def connection(m):
+    # Offset between the columns at street level and the clerestory above.
+    for x,X in ((LOBBY-.187,WEST+.162),(EAST-.195,CAP+.3)):
+        m.slab('titanium',x,START,X,END,SOFFIT-.217,SOFFIT+.154)
+        for j in range(14):
+            m.box('paper',(x+X)*.5,START+(j+.5)*GAP,SOFFIT-.253,X-x,.457,.236)
+    m.slab('paper',LOBBY,-190.9,CAP,START,SOFFIT-.187,SOFFIT+.148)
+    # Shorter low roof beyond the rear fold.
+    pitch=(TAIL-END)/7
+    for j in range(7):
+        y=END+pitch*j
         h=12.493
         plate(m,'steel',LOBBY-1.421,CAP+.887,y,y+3.99,h-.854,h,.254)
-        plate(m,'vision',LOBBY-1.421,CAP+.887,y+3.99,y+4.86,h,h-.854,.173)
+        plate(m,'vision',LOBBY-1.421,CAP+.887,y+3.99,y+pitch,h,h-.854,.173)
         for x in (LOBBY-1.363,CAP+.839):
-            m.slab('iron',x-.113,y,x+.137,y+4.86,10.918,12.396)
+            m.slab('iron',x-.113,y,x+.137,y+pitch,10.918,12.396)
 
 
 def canopy(m):
-    left,right=74.382,96.764
-    # F10 and F12 show three tapering folds set below the fourteen
-    # eaves. Across their depth an opening interrupts each lower face.
-    a0=-209.732
-    b=START+.124
-    h=14.285
+    # A continuous sloped pan each time, with the next one overlapping
+    # it in plan. The daylight slot is open through the two side ribs.
+    left,right,front,h,pitch,span,drop=LOW_GATE
     for j in range(3):
-        a=a0+j*4.217
-        y=a+2.177
-        for k,(t,u) in enumerate(((a,y),(y,a+4.217))):
-            z,Z=(h,h-1.672) if not k else (h-1.672,h)
-            mats=('alloy','titanium') if not k else ('steel','graphite')
-            for x,X in ((left,left+1.447),(right-1.224,right),(left+1.447,right-1.224)):
-                edge=x<left+1.44 or X>right-1.22
-                plate(m,mats[0],x,X,t,u,z,Z,.375 if not edge else .659)
-                if edge:
-                    m.beam('pearl',(X,t,z-.037),(X,u,Z-.037),.101,.08)
-        m.box('charcoal',(left+right)*.5,y,h-1.861,right-left-.06,.199,.279)
+        y=front+j*pitch
+        a=y+span
+        z=h-drop
+        plate(m,'alloy',left,right,y,a,h,h-drop,.146)
+        plate(m,'carbon',left+.47,right-.47,y+.012,a-.032,h-.146,z-.137,.228)
+        for x,X in ((left,left+.536),(right-.536,right)):
+            plate(m,'alum',x,X,y,a,h,z,.553)
+            # A short diagonal web and a horizontal return frame the slot.
+            if j<2:
+                p=y+pitch-.346
+                m.beam('alum',((x+X)*.5,p,z-.269),((x+X)*.5,p+.847,h-.298),.536,.51)
+                plate(m,'alum',x,X,p+.756,a+.08,h-.257,h-.923,.352)
+            else:
+                plate(m,'titanium',x,X,a-1.756,a,z+.795,z+.621,.412)
+        m.box('pearl',(left+right)*.5,y+.07,h-.218,right-left,.14,.436)
+        if j:
+            plate(m,'pearl',left+.364,right-.364,y-1.734,y,h-1.588,h-.288,.214)
+            m.box('steel',(left+right)*.5,y-.04,h-.398,right-left-.615,.211,.612)
         for i in range(3):
-            m.box('opal',left+4.+i*6.872,y,h-2.019,4.621,.116,.041)
-    plate(m,'veilglass',left,right,a0+3*4.217,b,h,h+.24,.14)
+            m.box('opal',left+3.213+i*5.354,a-.864,z-.129,3.943,.094,.05)
+    x0=left+1.593
     for k in range(5):
-        x=77.064+k*4.244
-        m.beam('pearl',(x,START,15.846),(x,-201.819,13.511),.087)
-        m.box('iron',x,START-.043,15.196,.119,.126,1.529)
-    for i in (-1,1):
-        x=85.562+i*10.267
-        m.box('carbon',x,-196.312,6.371,.648,.702,12.651)
+        x=x0+k*3.456
+        m.beam('pearl',(x,START+.102,15.475),(x,front+pitch*2-.197,h-.174),.108)
+        m.box('iron',x,START-.043,15.136,.146,.168,1.217)
+        m.box('steel',x,front+pitch*2-.037,h-.21,.227,.416,.512)
+    # The rear edge bears on two bracket lines over the glazed entrance.
+    for x in (left+1.283,right-.452):
+        m.beam('titanium',(x,START,SOFFIT),(x,-190.553,h-1.731),.546,.538)
+        m.box('carbon',x,-190.318,11.174,.581,.633,.935)
 
 
 def build(s):
     two_rows(s)
     m=piece(s,'zenith','入口三折悬挑、上部折板与天窗')
     ridges(m)
+    connection(m)
     canopy(m)
-    s.meta['forum_halls']=dict(fold_m=FOLDS,front_roof=14,rear_roof=14,atrium=14)
+    s.meta['forum_halls']=dict(fold_m=FOLDS,entry_m=LOW_GATE,
+                               front_roof=14,rear_roof=14,atrium=14)

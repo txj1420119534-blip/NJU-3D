@@ -82,7 +82,7 @@ def endwall(m,east):
         for r,t in spans:
             short=j in (0,37)
             void=east and t==FIN and 10<=j<28
-            glaze='veilglass' if short else 'graphite' if void else 'jade' if t==3.5 or j%6!=2 else 'vision'
+            glaze='veilglass' if short else 'jade' if void or t==3.5 or j%6!=2 else 'vision'
             band(glaze,a,b,level(SHAPE,t),level(SHAPE,r)-.082,.294,.345)
             indices=[-1,0,1,2,3,3.5] if r==-1 else list(range(4,FIN+1))
             for i,k in zip(indices,indices[1:]):
@@ -118,7 +118,7 @@ def nameplate(s):
     m=piece(s,'letters','东面独立校名与可替换色板')
     x=X1+.473
     relief(m,'lilac','stone',x,-160.116,58.76,.318,3.273,4.927)
-    for mat,w,h,d in [('pearl',1.891,2.453,.358),('lilac',1.778,2.302,.408)]:
+    for mat,w,h,d in [('white',1.891,2.453,.358),('lilac',1.532,1.624,.408)]:
         path=[(w,h),(-w,h),(-w,-.29*h)]+[(w*cos(pi+j*pi/16),
               -.29*h+.71*h*sin(pi+j*pi/16)) for j in range(1,17)]
         n=len(path)

@@ -8,15 +8,12 @@ from math import sin,cos,pi
 from geometry import rect
 from facade import glazed
 from conference import piece,X0,X1,Y0,Y1,WELL0,WELL1,BASE,FLOOR
-from conference_roof import (LEFT,FRONT,BACK,BAY,RIGHT,NORTH,INNER,START,END,
-                             SOFFIT,CAP,LOBBY,GAP)
+from conference_roof import (LEFT,FRONT,BACK,BAY,RIGHT,NORTH,INNER,END,TAIL,
+                             SOFFIT,CAP,LOBBY)
 AX=85.918
-TAIL=END+4.86*9
 DOOR=-190.641
 HALL=-154.419
 UP=5.774
-FOLD1=START+GAP*5
-FOLD2=START+GAP*11
 LOWER=FLOOR-.01
 LATERAL=[.5*(a+b) for a,b in ((Y0+2.313,WELL0),(WELL1,Y1-2.313))]
 SOUTH=HALL-12.96
@@ -142,10 +139,9 @@ def lobby_walls(m):
         for sign in (-1,1):
             m.box('oak',CAP-.211,y+sign*(d+.222),2.607,.43,.43,5.141)
         m.box('opal',CAP-.392,y,4.576,.083,d*2+.513,.071)
-    glazed(m,(LOBBY,END),(CAP,END),SOFFIT,16.211,1.614,'vision','iron')
     m.slab('paper',LOBBY,END,CAP,TAIL,SOFFIT-.179,SOFFIT)
-    for j in range(11):
-        y=END+4.263*j
+    for j in range(8):
+        y=END+4.174*j
         for x in (LOBBY+4.373,CAP-4.317):
             m.box('opal',x,y,SOFFIT-.221,5.271,.119,.088)
 
