@@ -99,8 +99,7 @@ def broad(m,levels,north):
     pitch=(hi-lo)/12
     def panel(mat,x,X,z,Z,d0,d1):
         m.slab(mat,x,y+D*d0,X,y+D*d1,z,Z)
-    glazed(m,(lo,y-D*.22),(hi,y-D*.22),5.25,9.143,1.62,
-           ('graphite','vision','bronze','graphite') if north else 'clear','iron',cross=1)
+    glazed(m,(lo,y-D*.22),(hi,y-D*.22),5.25,9.143,1.62,'clear','iron',cross=1)
     panel('charcoal',lo,hi,9.117,9.52,-.33,.41)
     panel('iron',lo-.04,hi+.04,9.188,9.262,.41,.47)
     panel('light',lo+.07,hi-.07,9.1,9.135,.28,.34)

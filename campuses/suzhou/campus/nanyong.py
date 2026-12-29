@@ -77,7 +77,10 @@ def wings(s):
             if not skywalk.transversal(x, y, X, Y, side, LEVELS, stories, f, i):
                 skywalk.two_low(f,a,b,LEVELS,i)
             t=5.25
-            glazed(g,a,b,.02,t-.29,1.63,('graphite','vision','graphite','jade'),'iron',cross=2)
+            tier=(x==18.2 and a[1]==b[1] and a[1] in (-22,-76,-94,-148))
+            welcome=x==42 and y==-148
+            tint='clear' if tier or welcome else ('graphite','vision','graphite','jade')
+            glazed(g,a,b,.006,t-.29,1.63,tint,'iron',cross=2)
             p.wall('coalbrick',a,b,4.66,t,.55)
         top=LEVELS[stories]
         k.box('base',(x+X)/2,(y+Y)/2,top+.74,min(14,(X-x)*.68),5.6,1.48)
@@ -129,6 +132,8 @@ def wings(s):
     import lab_frame,south_labs
     lab_frame.views(s)
     south_labs.build(s,LEVELS)
+    import tier_frame
+    tier_frame.views(s)
     s.meta["courts"]=[]
     for (name,x,y,h),(u,v) in zip(COURTS,YARDS_UV):
         X,Y=(u-210)*.385,(387-v)*.385

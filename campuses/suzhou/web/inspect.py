@@ -93,6 +93,9 @@ def tests(cameras,walk=None,parts=()):
     if 'meet_shell' in keys:
         from meetwalk import cases as meeting_cases
         cases.extend(meeting_cases(track))
+    if 'tier_seats' in keys:
+        from tierwalk import cases as tier_cases
+        cases.extend(tier_cases(track))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))

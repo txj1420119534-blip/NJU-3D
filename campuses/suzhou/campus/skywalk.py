@@ -154,7 +154,7 @@ def cap(m,p,q,z):
 
 
 def two_low(m,a,b,levels,seed):
-    lab=((a[1]==b[1]==-130. and min(a[0],b[0])>0) or
+    lab=((a[1]==b[1] and a[1] in (-76.,-94.,-130.) and min(a[0],b[0])>0) or
          (a[0]==b[0]==59.7 and max(a[1],b[1])<=-94.))
     glazed(m,a,b,5.25,9.14,1.53,'clear' if lab else ('graphite','vision','jade'),'iron')
     m.wall('coalbrick',a,b,9.14,9.52,.532)

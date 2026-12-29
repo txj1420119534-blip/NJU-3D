@@ -165,15 +165,17 @@ def equipment(s,levels):
                 k.box('teak',b-side*.478,-d,z+.6,.024,.219,.034)
                 k.box('grey_tile' if (n+2*j)%3 else 'slate',b-side*.146,-d,z+1.728,
                       .132,.923,1.233)
-    return shell
+    return shell,lectern
 
 
 def build(s,levels):
     skin(s,levels)
-    chairs=equipment(s,levels)
+    chairs,lectern=equipment(s,levels)
     seminars(s,levels,chairs)
     import south_meet
     south_meet.build(s,levels,chairs)
+    import tier_room
+    tier_room.build(s,lectern)
 
 
 def seminars(s,levels,chairs):
