@@ -11,6 +11,9 @@
 #include "projection6.hpp"
 #include "rider6.hpp"
 #include "granite6.hpp"
+#ifdef NJU_IRIS6
+#include "iris6.hpp"
+#endif
 
 struct Gate6{
     Shot pose{};
@@ -279,7 +282,11 @@ struct Frame6{
 #endif
     void expose(float dx,float dy,float ax,float ay,float px,float py,
                 vector<Pixel>& buf,vector<History>& light,int temporal=-1,
-                MotionTag* motion=nullptr,float lag=0)const{
+                MotionTag* motion=nullptr,float lag=0
+#ifdef NJU_IRIS6
+                ,int strata=1
+#endif
+                )const{
         V shift=lens.right*(px*pupil)+lens.up*(py*pupil);
         V origin=lens.eye+shift;
         float scale=1.f/lens.focal;
@@ -296,6 +303,9 @@ struct Frame6{
                     float a=6.2831853f*fract(seed+float(temporal%61)*.61803399f);
                     float ca=cosf(a),sa=sinf(a);
                     V delta=lens.right*(pupil*(px*ca-py*sa))+lens.up*(pupil*(py*ca+px*sa));
+#ifdef NJU_IRIS6
+                    if(camera.cut==25)delta=delta*Iris6::radiusRatio(x,y,temporal,strata,px,py);
+#endif
                     o=lens.eye+delta;
                     d=unit(dir+(shift-delta)*(1.f/camera.focus));
                     u=ax*ca+ay*sa;v=-ax*sa+ay*ca;

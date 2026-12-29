@@ -72,7 +72,9 @@ ffprobe -v error -count_frames -show_entries stream=nb_read_frames,duration "$ta
 以 2048 × 864 试拍叶面 24 帧和路上 18 帧。逐段写入 H.264 4:4:4 镜头文件，编码时显式设置色彩原色、传递曲线和矩阵为 BT.709。第一次 24 帧试拍缺少前两项，检查脚本拒收，重新标记后单独复解通过。第二次 18 帧试拍直接通过。两段各核对首、中、末画面。先画关键帧，使用随当前场景生成的 light.field。场景或光照版本不同时，不能沿用先前的场缓存。
 
 ```bash
-.venv/bin/python -I "$s/reflectors6.py" "$WORK/interior.light" "$WORK/front.light"
+if [[ ! -f "$WORK/front.light" ]]; then
+    .venv/bin/python -I "$s/reflectors6.py" "$WORK/interior.light" "$WORK/front.light"
+fi
 .venv/bin/python -I "$s/develop6.py" "$WORK" "$WORK/test" "$WORK/clips" \
     --size 2048 864 --passes 2 --lights "$WORK/front.light"
 ```
@@ -197,3 +199,34 @@ FILE="$ASSEMBLY/Gulou-Film.blend"
 ```
 
 打包器校验库树和工程摘要，写入资产索引、机位、资料、说明和 SHA256SUMS.txt，再从包内分别回读每个条目。供引擎导入的[静态 GLB 单独生成及验证](exchange-06.md)。
+
+## 从已交付的 Blender 包重拍
+
+[北大楼、骑行、大礼堂、门阶和阅览室的五次重拍](../../../docs/evidence/campus-06/replay.jpg)采用包内摄影机、树叶、人物和幻灯，分别对应从零起算的第 246、795、4230、4575、5445 帧。这里的 F 编号比在 Blender 时间轴上小一。实测重拍分辨率 896 × 378，每像素四次采样。取景来自新解压的 47 个文件，布景、材质库、反光板和光场沿用 H 版工作区。重拍器核对清单、库的场景摘要、镜头、轨迹、动画和几何测量版本。它只接受随包的原始轨迹。编辑后的新机位需要另做测量。
+
+在新机器上要先准备本项目的两个 Python 环境、所需头文件和有使用权的采样库。解压 Gulou-06-Blender.zip，将 ASSEMBLY 设为含 campus.blend 的目录。WORK 指向尚未创建的临时目录。stock6.sh 也接受解压包内的「数据」目录结构。已有匹配的工作区时，跳过第一条构建命令，按当前工作区路径传入 --exe、--maps 和 --field。首次生成光场需要额外时间和空间。
+
+```bash
+s=campuses/gulou/campus6
+py=.venv/bin/python
+bash "$s/stock6.sh" "$ASSEMBLY" "$WORK"
+"$py" -I "$s/replay6.py" "$ASSEMBLY" "$WORK" "$WORK/check" --verify
+"$py" -I "$s/replay6.py" "$ASSEMBLY" "$WORK" "$WORK/five" \
+    --frames 246 795 4230 4575 5445 --width 896 --samples 4
+```
+
+### 自行车停放处的焦外高光
+
+原片第 26 镜中，车把上方的梧桐树冠有亮点跳动。保留机位、焦距和 f/1.86 光圈，按面积把光瞳切成同心环，每像素分别错开环内半径。在镜头响应曲线之前，依据视轴深度与焦面距离，取焦后弥散半径超过 1.65 像素的部分，在 5 × 5 像素内综合相近焦外光。篮筐、车把和辐条需要保留原有的边缘。编译开关只供这一镜复拍使用。
+
+```bash
+headers=${EMBREE_INCLUDE:-"$WORK/includes/usr/include"}
+g++ -std=c++17 -O3 -march=native -ffast-math -fopenmp -I"$headers" \
+    -DNJU_IRIS6 "$s/film6.cpp" -l:libembree4.so.4 -o "$WORK/iris"
+"$py" -I "$s/replay6.py" "$ASSEMBLY" "$WORK" "$WORK/iris-test" \
+    --exe "$WORK/iris" --only basket --samples 3 --width 2048 --crf 12
+# ORIGINAL 指向原先的 26-basket.mp4，旁边需有同名 JSON。
+"$py" -I "$s/rack6.py" "$ORIGINAL" "$WORK/iris-test/clips/26-basket.mp4" "$WORK/iris-test/check.json"
+```
+
+[左右对照图](../../../docs/evidence/campus-06/iris.png)截取两次试拍的相同区域，保留 2048 × 864 画面原始像素。前一版每像素两次采样，后一版三次。复解全部 84 帧，各取一半宽高，用两次试拍的平均灰阶图定位角点，比较两组素材在同一运动轨迹上的中心帧与前后平均灰度的绝对差。通过双向运动检查的轨迹点共 31,929 个。逐组三帧取 95 分位数，再取全镜中位数，原片为 8.26，新片为 5.58。第 2518 帧从 15.70 降至 5.20。第 2556 帧篮筐和辐条区域的高频残差均方根从 13.92 和 5.99 降至 10.29 和 4.71，部分细节也有软化。复看高光、车把、车篮和钢丝交错位置后选用复拍。取样数、积分方式同时变化，不能据此分别量化两者的贡献。

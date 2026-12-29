@@ -23,6 +23,9 @@ struct Motion6{
     vector<V> hdr;
     vector<std::array<float,2>> velocity;
     vector<MotionTag> motion;
+#ifdef NJU_IRIS6
+    Iris6::Field field;
+#endif
     float priorWind=.5f;
     Motion6(int w,int h):w(w),h(h),raw(w*h),light(w*h),next(w*h),
                             hdr(w*h),velocity(w*h),motion(w*h){}
@@ -39,7 +42,14 @@ struct Motion6{
             float ax=cosf(2.39996f*j)*t,ay=sinf(2.39996f*j)*t;
             float px=pupil*cosf(1.381303f*j),py=pupil*sinf(1.381303f*j);
             camera.expose(rx,ry,ax,ay,px,py,raw,light,j,motion.data(),
-                          previous.empty()?0:priorWind-breeze);
+                          previous.empty()?0:priorWind-breeze
+#ifdef NJU_IRIS6
+                          ,passes
+#endif
+                          );
+#ifdef NJU_IRIS6
+            if(gate.cut==25)field.measure(raw,w,h,camera.lens,camera.pupil,gate.focus);
+#endif
             #pragma omp parallel for schedule(static)
             for(int y=0;y<h;y++)for(int x=0;x<w;x++){
                 int i=y*w+x;
@@ -68,6 +78,9 @@ struct Motion6{
                     float area=.087f+.327f*fade(d/(.081f+luma6(observation)));
                     observation=mix(observation,mean,area*mixArea);
                 }
+#ifdef NJU_IRIS6
+                if(gate.cut==25)observation=field.reconstruct(light,w,h,x,y,observation);
+#endif
                 V color=observation;
                 if(!previous.empty()&&z>0.f&&u>=0&&v>=0&&u<w-1&&v<h-1){
                     const int ix=int(u),iy=int(v);
