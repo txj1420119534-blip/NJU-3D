@@ -46,6 +46,7 @@ b=.venv-bpy/bin/python
 "$p" -I "$z/survey/field.py" --model "$r/site" --report "$r/field.json"
 "$p" -I "$z/survey/lakes.py" "$r/site" --report "$r/hill.json"
 "$p" -I "$z/survey/food.py" "$r/site" --report "$r/dining.json"
+"$p" -I "$z/survey/hall.py" "$r/site" --report "$r/hall.json"
 "$p" -I "$z/web/inspect.py" "$r/site" --report "$r/walk.json"
 "$b" -I "$z/campus/blender.py" "$r/site" "$r/Suzhou.blend"
 "$b" -I "$z/campus/render.py" "$r/Suzhou.blend" "$r/views" \
@@ -86,7 +87,7 @@ bash "$m/compile.sh" "$r/ray" "$inc"
 | `run-focus02/Suzhou.blend`、`run-focus02/campus.json`、`run-focus02/mesh.bin` | 第一版完整总装和 1980 帧相机，保留原版供对照 |
 | `run-focus03/Suzhou-d.html`、`run-focus03/all-glb/` | 首版离线沙盘、整校 GLB 和 47 个单体 GLB，已做浏览器及 Blender 初验 |
 | `run-side05/`、`run-daylight01/`、`run-pu02/`、`run-sport03/`、`run-food03/` | 近期分区试装、实渲和通行记录，精度高于第一版部分区域 |
-| `movie-01/`、`watch04/` | 初版 19 段影片正在分批渲染。此前 12 段 1200 帧已完整解码并查看。未核对合片前不作成片交付 |
+| `movie-01/`、`watch04/` | 初版 19 段影片正在分批渲染。此前 12 段 1200 帧已完整解码并查看。11:14 UTC 会话刷新时第 7、19 章渲染中断，首试目录保留，已改在各自第二个试次续渲。未核对合片前不作成片交付 |
 | `private-proof/` | 本地参考照片与模型小图，只供内审，不可混入公开分发包 |
 
-望湖亭西侧阶梯与山坡高差、丽泽湖岸和两湖桥台已在 `run-shore03` 分区重查。脚下检测见 `walk.json`，实际梯面与地形的高差见 `hill.json`。旧版 `Shore` 在水上，`LakeWide` 也落在水面边缘，不能作为可步行机位。新版已移至东岸小台和北岸草坡。下一步优先复核丽泽湖畔大礼堂的屋檐跨度和下部展墙。再按最新源码合装、复做全路线、分区资产读回和 WebGL 桌面及移动视口验收。后期短片要和第一版漫游分开。Unity、UE5 导入尚无实机证据。最终列明实际 GitHub 提交、可靠归档及仅 Cloud 可见的文件，附校验摘要。
+望湖亭西侧阶梯与山坡高差、丽泽湖岸和两湖桥台已在 `run-shore03` 分区重查。脚下检测见 `walk.json`，实际梯面与地形的高差见 `hill.json`。旧版 `Shore` 在水上，`LakeWide` 也落在水面边缘，不能作为可步行机位。新版已移至东岸小台和北岸草坡。大礼堂的主屋面、展墙、台阶和西侧弧廊已在 `run-hall02` 复核。主檐跨度改为约 57.8 m。下一步优先核对魁星湖岸线、山径和合装后的天际线。再按最新源码合装、复做全路线、分区资产读回和 WebGL 桌面及移动视口验收。后期短片要和第一版漫游分开。Unity、UE5 导入尚无实机证据。最终列明实际 GitHub 提交、可靠归档及仅 Cloud 可见的文件，附校验摘要。

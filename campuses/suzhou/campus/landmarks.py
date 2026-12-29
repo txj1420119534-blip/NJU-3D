@@ -241,54 +241,8 @@ def tower(s,park):
         park.local(t,'human',sin(j*3.37)*5.73,-25.-3.62*j,.026,j*.38)
 
 
-def auditorium(s,park):
-    m=s.site('03_central','auditorium','大礼堂 | 深远挑檐、舞台及临水展墙',636,749,tags=(2,))
-    s.avoid(m,rect(0,0,82,83))
-    m.slab('stone',-35.3,-35,35.3,34,-.15,.51)
-    m.slab('limestone',-31.,-28.61,31.,28.1,.44,7.89)
-    m.slab('cloud',-21.3,-23.35,21.3,26.35,7.72,23.98)
-    m.slab('roof',-23.,-24,23.,27.12,23.86,24.34)
-    for j in (-1,1):
-        x=27.74*j
-        m.box('ivory',x,-1.95,15.03,6.92,53.22,15.56)
-        m.box('white',x,-28.91,15.97,7.34,2.69,16.5)
-        m.box('slate',x,-28.91,23.56,7.29,2.73,.45)
-        p=33.62*j
-        glazed(m,(p,-23.3),(p,25.4),.46,19.48,1.8,'jade','charcoal',cross=4)
-        m.box('slate',p,1.1,19.66,8.04,51.2,.28)
-        for k in range(16):
-            m.box('sand',p+.47*j,-22.7+3.07*k,10.42,1.73,.3,18.17)
-    glazed(m,(-19.31,-27.21),(19.31,-27.21),10.43,22.7,1.25,'screen','charcoal',cross=3)
-    for i in range(8):
-        m.box('graphite',-17.51+5*i,-28.66,8.71,1.85,.258,2.06)
-        m.box('sand',-17.51+5*i,-28.91,9.86,2.12,.795,.297)
-    m.box('charcoal',0,-27.2,10.32,39.2,1.5,.45)
-    m.box('teak',0,-27.19,22.91,46.45,4.72,.59)
-    m.box('charcoal',0,0,24.12,74.8,66.16,.52)
-    m.box('slate',0,0,24.56,77.74,68.36,.39)
-    hip(m,0,0,71.,62.1,24.91,2.55,1.6,'roof',False)
-    # Independent plinth and relief, no reproduction of commissioned artwork.
-    m.box('stone',0,-34.91,3.39,41.87,1.49,6.81)
-    m.box('cloud',0,-35.74,3.41,39.27,.26,6.21)
-    for j in range(42):
-        x=-18.5+j*37./41
-        z=3.23+.59*sin(j*.43)
-        m.box('clay',x,-35.89,z,.89,.44+.21*sin(j**1.3),2.47+sin(j*.5))
-    for side in (-1,1):
-        x=24.7*side
-        m.stair('step',x,-37.42,-.074,8.1,7.49,.574,4,pi/2,'walk')
-        for i in range(3):
-            park.local(m,'tree',x+side*5.33,-35.+i*7.7,.51,i*.88,k=1.02,mode=0)
-    m.slab('walk',-36.,24.3,36.,37.,-.14,.038)
-    glazed(m,(-22.53,28.57),(22.53,28.57),.24,14.26,1.85,'vision','steel',cross=4)
-    m.box('slate',0,31.13,6.17,43.81,6.2,.43)
-    for x in (-19.97,-13.6,13.6,19.97):
-        m.box('iron',x,33.57,3.14,.268,.292,6.2)
-    for i in range(5):
-        park.local(m,'human',sin(i*1.47)*14.,35.27+i*.42,.044,i*1.1)
-
-
 def build(s,park):
     library(s,park)
     tower(s,park)
-    auditorium(s,park)
+    import auditorium
+    auditorium.build(s,park)

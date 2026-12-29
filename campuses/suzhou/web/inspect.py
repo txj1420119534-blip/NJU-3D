@@ -8,7 +8,7 @@ import sys
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pack import pack_assets,terse,BASE
-from geometry import wing,mapxy,AXIS,GRID,rotate
+from geometry import wing,mapxy,AXIS,GRID,rotate,arc
 from ridge import height,trail
 from dining import CENTRE,DEG
 
@@ -99,6 +99,12 @@ def tests(cameras,walk=None):
                                               (-59.1,6.64,3.54),(-62.72,6.64,3.54)]),
                           field('tribune_rear',[(-72.5,52.15,0.),(-71.16,52.15,.012),
                                                 (-63.92,52.15,3.57),(-61.9,52.15,3.57)])])
+    if 'HallPlaza' in cameras:
+        from auditorium import CENTRE as hall,PLINTH
+        a=[(-3.41,-51.28,.007),(-3.41,-43.61,.047),(-3.41,-38.06,PLINTH),(-3.41,-35.03,PLINTH)]
+        cases.extend([at('hall_plinth',*hall,0,a),at('hall_return',*hall,0,list(reversed(a))),
+                      at('hall_west',*hall,0,[(x,y,.097) for x,y in
+                           arc(-32.82,0.,9.30,26.97,1.464*pi,.536*pi,48)])])
     if walk:
         cases.extend([
             at('hill_down',951,828,0,walk),

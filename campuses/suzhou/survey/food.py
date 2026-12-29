@@ -6,13 +6,12 @@ so this is an internal consistency check. No image bytes are distributed.
 """
 from pathlib import Path
 from math import pi,cos,sin
-import argparse,json,subprocess,sys
+import argparse,json,sys
 import numpy as np
-from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'campus'))
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'film'))
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from geometry import GRID,SCALE,read_model,rotate,uv
-from frame import prepare
+from shifted import shifted
 
 # M1 reading of the dark roof edge on the full 3308 x 3544 school map.
 M1=(980,1110,1076,1225)
@@ -65,20 +64,7 @@ def check(model,tool=None,out=None,spp=3):
                 projected=proj.round(1).tolist(),point_errors_px=delta.round(2).tolist())
     if report['point_rms_px']>6:raise ValueError(report)
     if tool:
-        # Same ray tracer. Generate a larger symmetric field at the required
-        # physical scale, then select the shifted film gate. No warping.
-        out.mkdir(parents=True,exist_ok=False)
-        layout=out/'layout.txt'
-        prepare(model,layout,meta)
-        w,h=2*max(CX,W-CX),2*max(CY,H-CY)
-        cam=out/'camera.txt'
-        with cam.open('x') as dst:print(*eye,*target,36*FX/w,0,file=dst)
-        with (out/'renderer.log').open('x') as log:
-            proc=subprocess.run([tool,model/'mesh.bin',layout,cam,str(w),str(h),str(spp),
-                                 '1','1','1','1'],stdout=subprocess.PIPE,stderr=log,check=True)
-        img=Image.frombytes('RGB',(w,h),proc.stdout)
-        u,v=w//2-CX,h//2-CY
-        img.crop((u,v,u+W,v+H)).save(out/'DiningShift.png')
+        shifted(tool,model,meta,out,'DiningShift.png',eye,target,(W,H),(CX,CY),FX,spp)
     return report
 
 
