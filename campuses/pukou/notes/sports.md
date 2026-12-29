@@ -85,3 +85,9 @@ E 版已目视看过上列九张 864 × 486、每像素 5 采样的 Cycles 图�
 .venv/bin/python -I "$p/film/section.py" "$run/model/scene.pk4" "$run/fields" fields --compact
 node "$p/viewer/navigate.cjs" "$run/Guide.html" "$run/nav.json"
 ```
+
+### 场区 E 版的 Blender 与交换复验
+
+2026-12-29 UTC。3 线程，日照同上，800 × 450，每像素 4 采样。目视看过田径场 `SportsEye`、`Oval`、`OvalHigh`、`Bleacher`、`WingGoal`，篮球场 `Hoops`、`HoopsEast`，运动馆 `GymEntry`、`GymAisle`、`GymFitness`、`GymBackOrtho`、`GymOrtho` 和 `GymEastOrtho`。看台护栏和球门在近景完整，远处球网仍有锯齿。南、北、东立面最小留边 4.92%。室内可见器械和侧窗，健身区的漫射亮度仍为艺术估计。太阳角度随制作设定，不能据此推断校方照片的日期。
+
+`exchange.py export` 加 `--only track ball sportAnnex gym`，用 `verify --all` 逐组另起干净场景。四组原三角形数为 38,194、62,726、386 和 238,160，合计 339,466，GLB 和导回一致。读回 366 个网格、93 种材质，轴向误差 0，最坏边界差小于 0.002 毫米。四个独立 Blender 资产的组合边界误差均小于 0.001 毫米。该试验目录 229 MiB，含 25 MiB 交换包。下一步在不同视角核对图书馆后端与球场南侧的总高和树列。
