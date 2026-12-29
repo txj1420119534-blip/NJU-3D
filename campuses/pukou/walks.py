@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import json
 import sys
-from math import hypot
+from math import cos,hypot,sin
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter1d
@@ -64,7 +64,7 @@ WALKS=[
    (3.6,2.71),(7.16,2.64),(10.66,2.691),(12.78,2.91),(14.06,3.92),
    (14.296,5.884),(14.29,9.31),(14.31,12.793),(14.29,15.151),(14.07,18.87),
    (13.383,21.19),(12.212,24.8),(10.39,26.387),(7.1,26.61),(3.912,26.631),
-   (1.412,27.018),(.243,28.427),(0.,30.98),(0.,34.191)]),
+   (1.412,27.018),(.243,28.427),(0.,31.043)]),
  ("CourtSouth","内院南侧下行口回望中央大道",1.31,[
    (-6.053,26.59),(-9.686,26.641),(-11.707,26.05),(-12.534,24.361),
    (-12.61,21.587),(-13.526,19.122),(-14.071,16.861),(-14.185,13.417),
@@ -73,7 +73,8 @@ WALKS=[
    (0.,-.419),(0.,-3.32),(0.,-7.11),(0.,-11.58),(0.,-16.),(0.,-22.),(0.,-32.)]),
  ("CourtNorth","大平台经北侧旁梯至 A 区",1.227,[
    (-4.109,-32.201),(.0,-32.1),(5.41,-32.028),(7.29,-32.028),(9.21,-32.028),
-   (11.603,-32.028),(16.38,-32.028),(19.421,-32.028),(21.06,-32.028),(22.723,-32.028)]),
+   (11.603,-32.028),(16.38,-32.028),(19.421,-32.028),(21.06,-32.028),(21.83,-32.028),
+   (22.26,-31.98),(22.54,-31.75),(22.626,-31.411),(22.64,-30.79),(22.59,-30.13)]),
  ("CourtWest","穿过教学楼西侧两条底层通道",1.39,[
    (-14.494,73.607),(-14.494,66.163),(-14.459,62.622),(-13.878,60.294),
    (-11.868,58.798),(-7.94,58.487),(-1.308,58.56),(7.067,58.48),(11.312,58.677),
@@ -215,6 +216,13 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             x=np.clip(local/ease,0,1)
             d=speed*(np.maximum(local-ease,0)+ease*.5*(x-np.sin(np.pi*x)/np.pi))
             s=np.where(time<duration/2,d,length[-1]-d)
+        if key=="CourtNorth":
+            # Slow the final four metres as we step onto the landing.
+            # Retiming the same arc preserves both feet on the last step.
+            t=np.arange(len(s))/fps+.25*np.maximum(0.,s-length[-1]+4.13)**2
+            n=round(t[-1]*fps)+1
+            s=np.interp(np.linspace(0,t[-1],n),t,s)
+            cuts[-1].update(count=n,duration=round(n/fps,3))
         u=np.interp(s,length,u)
         pos=path(u)
         forward=path(u,1)
@@ -288,14 +296,25 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                     h+=.845*blend(r,-64.,-39.)*blend(r,-3.57,-14.)
                     h+=.343*blend(r,-17.,-9.)*blend(r,1.58,-4.)
                     h-=.503*blend(r,6.131,11.014)*blend(r,20.,14.)
-                    h+=.847*blend(r,27.,34.2)
+                    h+=.84*blend(r,26.,31.)
                 elif key=="CourtNorth":
                     h-=.681*blend(q,.0,6.321)*blend(q,14.41,9.987)
                     h+=.311*blend(q,14.,20.)
+                    # Turn on the landing instead of looking into the
+                    # closed glass at a range of less than one metre.
+                    turn=blend((n-1-j)/fps,7.58,.21)
+                    # Look across the landing, away from the near jamb.
+                    u,v=plaza.world(q+4.2*cos(2.879*turn),r-4.2*sin(2.879*turn))
+                    h-=.93*turn
                 elif key=="CourtSouth":
                     h+=.161*blend(r,18.,12.)-.985*blend(r,-1.,-7.)*blend(r,-15.,-9.378)
                 elif key=="CourtFlag":
                     h+=.526*blend(q,-11.,-16.)
+                    flag=blend(s[j],10.029,2.63)
+                    tx,ty=plaza.world(-20.77,-31.26)
+                    u+=flag*(tx-u)
+                    v+=flag*(ty-v)
+                    h+=flag*(z+6.92-h)
             if key=="HoopsWalk":
                 v-=3.1*blend(x,-277,-264)*blend(x,-221,-232)
                 h+=.297

@@ -36,6 +36,8 @@ def test(target, out, chromium):
             print(name, current, flush=True)
 
         shot("campus")
+        if page.locator("#phase").is_visible():
+            raise RuntimeError("Temporary controls outside the plaza")
         page.locator('[data-id="Axis"]').click()
         shot("axis")
         page.locator("#guide").click()
