@@ -4,7 +4,7 @@ osm_way,name,family,levels,level_evidence,facade_evidence,tier
 88778554,南大药业,gray,2,estimate,estimate,C
 88778614,蒙民伟楼,meng,26,estimate,W98/VR45,A
 88778617,南京大学图书馆（鼓楼）,stacks,4,estimate,A10631/W67/VR35,A
-88778622,教学楼,lecture,4,OSM,W69/VR25,B
+88778622,教学楼,lecture,5,JJC4,W69/VR25/JJC4,B
 88778623,新教学楼,annex,5,OSM,estimate,B
 88779103,吕志和游泳健身馆,pool,3,estimate,VR56,B
 88779104,逸夫管理科学楼,management,20,T17,W76/VR66,B
@@ -22,7 +22,7 @@ osm_way,name,family,levels,level_evidence,facade_evidence,tier
 88779169,何应钦公馆旧址,gray,2,estimate,estimate,B
 99978634,陶园3舍,taoyuan,11,T17,VR19,C
 99978637,外教公寓,residence,6,estimate,estimate,C
-99978638,南苑宾馆,hotel,3,estimate,VR01,C
+99978638,南苑宾馆,hotel,3,JJC4,VR01/JJC4,C
 99978639,南园14舍,terracotta,5,estimate,estimate,C
 99978640,陶园1舍,taoyuan,12,estimate,VR18,C
 99978642,南园6舍,dorm,6,T17,VR06,C
@@ -36,7 +36,7 @@ osm_way,name,family,levels,level_evidence,facade_evidence,tier
 99978653,南园教学楼,school,2,estimate,VR12,C
 99978654,南园15舍,terracotta,6,estimate,estimate,C
 99978655,南园7舍,dorm,6,estimate,estimate,C
-99978657,南园8舍,dorm,6,estimate,VR05,C
+99978657,南园8舍,dorm,7,JJC4,VR05/JJC4,B
 99978659,南园12舍,dorm,4,T17,estimate,C
 99978661,南园16舍,terracotta,6,estimate,estimate,C
 99978664,陶园2舍,taoyuan,12,T17,VR19,C
@@ -50,10 +50,10 @@ osm_way,name,family,levels,level_evidence,facade_evidence,tier
 100954797,教工食堂,service,2,T17,estimate,C
 100954798,南苑会议中心,hotel,4,estimate,estimate,C
 100954800,南大招待所,residence,5,estimate,VR17,C
-101178673,中山楼,villa_yellow,2,VR04,VR04,B
+101178673,中山楼,villa_yellow,2,JJC4,VR04/JJC4,B
 101472503,科学楼,science,14,T17,estimate,C
 156050889,中美文化交流中心,court,6,estimate,VR62,C
-156050898,健忠楼,archive,2,estimate,estimate,C
+156050898,健忠楼,archive,2,JJC4,JJC4,B
 156050903,南京大学医院,school,4,estimate,estimate,C
 156050909,南秀村1幢,flats,18,T17,estimate,C
 156050911,南秀村2幢,flats,18,T17,estimate,C
@@ -72,7 +72,7 @@ osm_way,name,family,levels,level_evidence,facade_evidence,tier
 156205218,南秀村7幢,residence,5,estimate,estimate,C
 156205220,南秀村8幢,residence,4,T17,estimate,C
 156205223,南秀村9幢,residence,4,T17,estimate,C
-156205227,天文学系,observatory,2,T17,VR51,B
+156205227,天文学系,observatory,2,JJC4,VR51/VR64/JJC4,B
 156205232,华龙楼1号,flats,7,T17,estimate,C
 156205236,未署名建筑 156205236,school,3,estimate,estimate,C
 156205241,伯明楼,flats,6,estimate,estimate,C
@@ -87,8 +87,8 @@ osm_way,name,family,levels,level_evidence,facade_evidence,tier
 156205264,光通信工程研究中心,science,10,T17,estimate,C
 156205265,未署名建筑 156205265,school,2,estimate,estimate,C
 156205266,工程管理学院北楼,archive,2,T17,estimate,C
-156229061,陶园南楼,gray,2,VR07,VR07,C
-156229064,拉贝故居,gray,2,estimate,VR08,B
+156229061,陶园南楼,gray,2,JJC4,VR07/JJC4,C
+156229064,拉贝故居,gray,2,JJC4,VR08/JJC4,B
 156231216,未署名建筑 156231216,street,2,estimate,estimate,C
 156231217,未署名建筑 156231217,street,2,estimate,estimate,C
 156563541,南楼,gray,2,estimate,estimate,B
@@ -106,7 +106,7 @@ osm_way,name,family,levels,level_evidence,facade_evidence,tier
 187708735,国有资产管理处,gray,2,T17,estimate,C
 187708737,未署名建筑 187708737,school,2,estimate,estimate,C
 187708740,美术研究院,gray,2,T17,estimate,C
-187808012,小礼堂,chapel,1,T17,W32,B
+187808012,小礼堂,chapel,1,T17,W32/JJC4,B
 187808013,未署名建筑 187808013,gray,1,T17,estimate,C
 187815902,东苑宿舍,dorm,6,estimate,estimate,C
 187815915,菜鸟驿站,service,1,estimate,estimate,C

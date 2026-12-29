@@ -52,6 +52,18 @@ def build(b,scene,palette):
         o['tier'] = b['tier']
         o['component'] = label
         result[label] = mesh_check(o.data)
+    if b['family']=='lecture':
+        for i,(x,y,z,w,d,power) in enumerate(((0,1.884,3.82,5.,2.1,129.),(0,8.073,4.14,2.41,2.12,83.),
+                        (-10.026,6.627,3.86,6.629,1.6,288.),(-10.026,8.992,3.86,6.629,1.32,202.))):
+            light=bpy.data.lights.new('Gulou06 studio '+str(i),'AREA')
+            light.energy=power
+            light.color=(1,.867,.677)
+            light.shape='RECTANGLE'
+            light.size=w
+            light.size_y=d
+            o=bpy.data.objects.new('gulou_lgt_lecture_'+str(i)+'_06',light)
+            collection.objects.link(o)
+            o.location=(x,y,z)
     if b['family']=='villa':
         # Physical lamp within the six-shade chandelier, and a hall fitting.
         for label,location,power,size in (('parlour',(-.109,-3.981,3.409),101.,.36),
@@ -78,7 +90,7 @@ def build(b,scene,palette):
     return dict(way=b['id'],name=b['name'],family=b['family'],tier=b['tier'],
                 pose=[x,y,b['grade'],a],collection=collection.name,object=instance.name,
                 z_local=[round(zmin,4),round(zmax,4)],triangles=result,
-                level_basis=b['level_evidence'],levels=b['levels'],facade=b['facade_evidence'],
+                level_basis=b['level_evidence'],levels=b['levels'],osm_levels=b['osm_levels'],facade=b['facade_evidence'],
                 observations=data)
 
 
@@ -149,10 +161,12 @@ def preview(scene,report,sun,spec,palette,folder,w,samples):
     target.normalize()
     lightdir=Vector((target.x*.88-.52*target.y,target.y*.88+.52*target.x,-.88))
     sun.rotation_euler=(matrix.to_3x3()@lightdir).to_track_quat('-Z','Y').to_euler()
-    scene.view_settings.exposure=1.64 if name in ('room','lounge','foyer') else 0
+    scene.view_settings.exposure={'room':1.55,'lounge':1.34,'foyer':1.51,'class':.77,
+                                  'hallway':1.53,'midLanding':1.34}.get(name,0.)
     aim(scene,matrix@Vector(eye),matrix@Vector(look),lens,bool(extras))
     floor=Batch()
-    floor.box('concrete',0,0,-.249,340,340,.48)
+    level=-1.428 if key=='lecture' and eye[1]<-9. else -.009
+    floor.box('concrete',0,0,level-.24,340,340,.48)
     stage=floor.build('Temporary inspection ground',palette,scene.collection)
     stage.matrix_world=matrix
     if extras:stage.hide_render=True

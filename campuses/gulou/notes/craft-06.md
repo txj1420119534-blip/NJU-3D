@@ -26,3 +26,19 @@
 - 图书馆西侧 25 跨、三层格栅共 4,200 片遮阳构件。后部书库、连桥、采光顶和机组可从高机位检查。各分部为 4、5、6 层的估计，索引层数指西翼。立面窗后未建完整阅览空间。试样尚未复核 Unity、UE5。下一步为整校替换与联查，尤其关注下沉台地、树木与檐口。
 
 照片只在本地参考，发布图为本轮模型生成。未以规划效果图替代建成依据。
+
+## 第二组单体与剖面
+
+```bash
+.venv/bin/python -I campuses/gulou/campus6/siting.py "$V5" "$SITE"
+.venv-bpy/bin/python -I campuses/gulou/campus6/district.py "$SITE/metric.json" "$NEW" \
+    --only lecture villa chapel physics observatory --width 625 --samples 6 \
+    --views zheng zhengArc hallway class northernCourt tianwen sciencePark dome bell physics
+.venv-bpy/bin/python -I campuses/gulou/campus6/clearance.py "$NEW"
+```
+
+[教学楼剖面实渲与其他单体](../../../docs/evidence/campus-06/section.jpg)。教学楼在校准地形参数下单独拍摄，其余机位从同批较早的 560 px、4 样本单体复核中选取，均为 Cycles。实测五座集合重开、位置、UV0 和三角面。625 px 工作样渲染器峰值约 80 MiB，非全部进程常驻内存。下一阶段需要在真实地坪查看门廊、临路树和地下室收口，尚未在游戏引擎运行。
+
+- 教学楼由两侧镜像门廊改成南侧下行十级、北侧高台和采光井，打通首层中央门厅，内设十五级转接与一间阶前教室。检查南门、入口近景、南北通道、讲台与北平台。早期临时地面遮没南阶，相机穿入门扇，模型腰线还横跨了实际入口。分段处理门缘后重拍。教材、钟、灯、桌椅、扶手是按功能推定的三维家具。
+- [净空检查](../campus6/clearance.py)在重开后的实际网格上向下、向上、四侧投射。通道采样 398 处，教室 67 处，故居 93 处。方向固定，侧向半宽分别约 0.29、0.23、0.23 m。只代表所取折线的可达性，不是消防或无障碍认证。
+- 天文楼重做临路圆塔的窗框朝向并加入侧窗。高机位发现平台发黑，拆开重叠基层和踏面，复看阳台、花盆和三座分瓣穹顶。物理楼检查五层柱间节奏、入口与室外机栏杆。小礼堂按卡片和 W32 补钟亭及拱门。除教学楼中央局部外不含可用室内，背面与庭园陈设待测。
