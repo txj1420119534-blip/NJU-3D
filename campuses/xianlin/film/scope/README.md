@@ -1,0 +1,88 @@
+# 仙林一日
+
+在已有的仙林校区上重新布光、设机位和做声音。全片 55 秒，15 镜，1,320 帧。默认横向 36 毫米片门、2048 × 858、每秒 24 帧。另有 15 秒、6 镜的公开样片。两份剪辑都从早到晚跨越多个地点，不能据此计算步行时间。
+
+## 从工程开始
+
+如果手头有便携版的 `Scope.blend`，先看下文的[本机出图](#本机出图)。要重建短片，在仓库根目录按[构建说明](../../BUILD.md#漫游与分段续算)先完成 `tour.sh prepare`，无需先渲染长片。保留完整的 `$movie` 目录，其中有 Blender 求值后的网格、贴图、光照缓存、相机和演员动作。首选用同一套代码生成整套工程。
+
+```bash
+fx=campuses/xianlin/film/scope
+cut="$work/film-day"
+export OMP_NUM_THREADS=4
+bash "$fx/run.sh" prepare "$movie" "$cut"
+bash "$fx/run.sh" stills  "$movie" "$cut" --width 1536 --samples 12
+bash "$fx/run.sh" control "$movie" "$cut" --width 1536 --samples 12
+bash "$fx/run.sh" album   "$movie" "$cut" "$cut/Review.html"
+```
+
+在本机浏览器打开 `Review.html`。先看清晨的逆光、杜厦入口的透光和荷花对焦。移动分界线检查静帧的投影位置。查看完整分镜时两次静帧命令都不指定帧号。只需检查某几帧时两边都加上相同的 `--frames 137 531 871 1047`。每次生成静帧均使用新目录。为同一剪辑另拍高采样照片可直接运行下节的 `stills.py`。
+
+- `prepare` 只写新建的剪辑目录。它从 [sequence.json](sequence.json) 或指定的镜头表生成相机与每帧变换，扫查视线、相机净空、运动区间，另外写入高细节网格和原创立体声。各帧使用源时间线的动作时刻，保留时钟、喷泉、列车和行人间的对应关系。相机净空只能检出采样射线碰到的障碍。
+- 如果原漫游目录没有 `print`，脚本会在新目录中编译。原编译器下载过的头文件包可以离线复用，或通过 `EMBREE_HEADERS_DEB` 给出本地路径。仍会检查包的 SHA-256。需要匹配的 Debian 13 amd64 Embree 4 运行库，或已安装的 Embree 4 开发头文件。更换 CPU 指令集后重新编译。
+- 公开项目用未启用题字输入的独立底图构建。题名石、匾额和标志的形态会与带题字的本地研究版不同。生成物和实景参考按[总装约定](../../BUILD.md#题字与内部复核)分别保管。影片内嵌了[地图与地形署名](../../survey/NOTICE.txt)，转发时保留来源与使用限制。
+
+## 渲染、续算和输出
+
+```bash
+# 先拍第 0 镜。检查薄雾、列车位置和节奏，保留缓存继续。
+bash "$fx/run.sh" render "$movie" "$cut" --select 0
+bash "$fx/run.sh" render "$movie" "$cut"
+bash "$fx/run.sh" publish "$movie" "$cut"
+bash "$fx/run.sh" album "$movie" "$cut" "$cut/Xianlin.html" --film "$cut/publish/Scope.mp4"
+
+# 直接出 4096 宽的 16 位 RGB 近景，另用新目录
+.venv/bin/python -I "$fx/stills.py" "$movie" "$cut/edit" "$cut/Large" \
+  --engine "$movie/compiler/bin/print" --geometry "$cut/close.xl" \
+  --width 4096 --samples 28 --frames 137 531 871 1047
+```
+
+旧漫游自动补编时，上例的打印程序换成 `$cut/compiler/print`。独立图沿用该时刻的镜头和光圈，不读前一帧，不做运镜模糊。漫游对照图用原渲染器和旧照明重新计算。两边用相同的传感器位姿、视野、动画采样时刻、人物姿势、像素尺寸与采样数。光圈、焦点、材质、光线、荷花细分和输出处理可变。相册验证输入、相机和姿势的摘要后才接受一对图。网页使用 JPEG 阅读副本。
+
+默认影片每像素采样 4 次。金字、竖梃和荷花提高至 8 次，镜头第一帧至少 12 次。每段单独起算。中断后用完全相同的设置重跑 `render`，已有片段逐个核对哈希，未完片段从该段起点重新拍。只有不加 `--select` 的完整命令才会合并全片。切换剪辑、修改输入或采样设置时换新目录。留出数 GiB 可用存储，CPU 渲染完整短片要按小时安排。剪辑工作区可与原漫游共用输入，避免另存整份贴图。
+
+| 位置 | 用途 |
+| --- | --- |
+| `edit/bounds.json`、`edit/rays.csv` | 每镜与逐帧的净空和视线检查 |
+| `track/music.flac` | 48 kHz、24 位立体声。钢琴、拨弦、弓弦、列车、脚步、翻页和湖岸声由代码合成 |
+| `publish/Scope-10.mp4` | 10 位 H.264，保留原始画面数据包。需要支持 High 10 的播放器 |
+| `publish/Scope.mp4` | 8 位 H.264，误差扩散量化，浏览器与手机优先用这一份 |
+| `publish/Xianlin.srt`、`Xianlin.vtt` | 可选中文镜头名。两份视频另有内嵌章节，不烧字 |
+| `publish/release.json`、`screen/` | 帧数、时间戳、音画包哈希、转码记录、曝光与跳变筛查及联系表。需要结合画面复核 |
+
+负片在内存中以线性光计算，经 AgX 显示变换和镜头调色后输出全范围 RGB48，再转为有限范围 BT.709。成片是 SDR。10 位文件还经过 4:2:0 采样和有损编码。要深入调色，建议另出原生 Cycles 的线性 EXR。
+
+## 先做短样片
+
+```bash
+brief="$work/film-brief"
+bash "$fx/run.sh" prepare "$movie" "$brief" "$fx/brief.json"
+bash "$fx/run.sh" render "$movie" "$brief" --width 1536 --height 644 --spp 2 --crf 16
+bash "$fx/run.sh" publish "$movie" "$brief"
+```
+
+镜头源由 `from` 和 `first` 共同指定，源帧与成片帧均从 1 起。每个片段须处于同一个源镜头内。镜头名唯一。相机可沿用原轨迹或设置局部滑轨，`track` 以相机中线的右、前、上为轴，单位米。`pan`、`tilt` 用度，`lens` 用毫米，`focus` 用米，`stop` 用光圈值。朝向、焦距和焦点可填首末值数组。更改镜头表时重新做净空和构图检查。同步维护 [album.py](album.py) 的中文镜头名及 [music.py](music.py) 的音效提示。
+
+## 本机出图
+
+`Scope.blend`、`Xianlin.blend`、`libraries.json` 与 `Libraries/` 保持同级。打开 `Scope.blend`，在 `NJU · Xianlin / Scope` 的视频序列编辑器中查看全片、章节标记和嵌入音轨。每个编号场景可单独调灯、调焦点和合成，帧号沿用原漫游时间线。例如全片第 531 帧对应门厅镜头的源帧 4704。编辑时留存原件，用同级副本保存。
+
+- 如果只有[便携漫游工程](../../BUILD.md#带时间线的便携工程)，在对应版本的剪辑上执行 `bash "$fx/run.sh" blender "$movie" "$cut" "$dest"` 生成链接工程。勿将不同版本的主文件和分库拼在一起。
+- 以下命令只需便携工程、仓库中的脚本和 Blender 4.5 LTS。用安装的 Blender 命令替代 `.venv-bpy/bin/python -I "$fx/proof.py"` 时，使用 `blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$fx/proof.py"`，保留后面的 `--`。设备选择见[本机续拍](../LOCAL.md)。
+- 回读检查覆盖原始工程、六个相对链接、已打包的资源、镜头帧段、完整的相机动画数据、对焦、太阳和曝光。每帧渲染后单独检查相机位置，重读图片并写入凭据。默认按镜头场景渲染。通过 `--sequence` 可检验剪辑时间线。加 `--freeze` 可关闭运动模糊。换参数用新输出目录。同一目录用 `--resume` 验证已有帧后继续。
+
+```bash
+.venv-bpy/bin/python -I "$fx/proof.py" -- "$dest" --report "$work/reopen.json"
+.venv-bpy/bin/python -I "$fx/proof.py" -- "$dest" --frames 531 871 \
+    --output "$work/proof" --width 512 --samples 4 --threads 3
+.venv-bpy/bin/python -I "$fx/proof.py" -- "$dest" --span 531 534 \
+    --output "$work/negative" --width 2048 --samples 64 --exr --threads 3
+```
+
+## 光线与材质
+
+[print.cpp](print.cpp) 使用 Blender 导出的实际场景及 Embree 光线追踪。每帧重算像素。180° 快门在单镜头内围绕中心时刻插值相机，运动物体和风使用快门中点。薄透镜采样产生焦外光斑，深度与亮度方差控制重建滤波，切镜时清空历史。体积光使用相机空间的 32 层单次散射近似。近景增加一次间接光采样，远景继续使用原漫游的漫反射缓存。阳光可穿过多层门廊玻璃。
+
+[macro.py](macro.py) 在衍生副本中细分荷塘的四个原型，保留控制网格位置，增加花瓣与叶脉参数，并修正早期缓存中的玻璃透光率。安装位置、演员编号及原校园不动。布面书脊、题字金漆、石面凿痕、潮湿地砖各有独立反射处理。原生 Cycles 场景复用光源方向、相机、几何与焦点，天空、间接光、喷泉粒子、荷叶材质和后期会随渲染器而异。
+
+缺乏实测的光度、薄雾密度、行人和陈设均为画面设计。可用同机位比较视觉变化，实景配准误差仍见[校区记录](../../notes/campus-01.md)。

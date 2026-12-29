@@ -1,0 +1,8 @@
+[
+    {"name": "Sunrise", "from": "RailAbove", "first": 61, "frames": 60, "day": 1.741, "bearing": 70.2, "elevation": 7.76, "ev": 0.47, "haze": 0.832, "focus": 236, "stop": 5.6, "pan": -0.18, "tilt": -2.85, "lens": 49.3},
+    {"name": "Morning", "from": "JinDaWalk", "first": 628, "frames": 60, "day": 1.05, "bearing": 77, "elevation": 18, "ev": 0.934, "haze": 1.76, "focus": [4.27, 7.01], "stop": 2.0, "damp": true, "camera": {"eye": [30.65, -408.31, -3.08], "aim": [28.9, -396.0, -2.63], "lens": 48}, "rig": "slider", "track": [0.744, 0.802, 0.038], "actors": true, "pan": [-0.827, 1.61], "lens": 53.13},
+    {"name": "Planet", "from": "Astro", "first": 8640, "frames": 60, "day": 1.21, "bearing": 196, "elevation": 21, "ev": 0.568, "haze": 1.12, "focus": 72, "stop": 3.6, "tilt": 1.75, "lens": 41.1},
+    {"name": "Canal", "from": "LotusBank", "first": 9559, "frames": 60, "day": 1.58, "bearing": 265.66, "elevation": 12.67, "ev": 0.723, "haze": 1.6, "focus": [1.49, 1.519], "stop": 3.54, "camera": {"eye": [97.2964, -11.7272, -1.296], "aim": [95.8777, -12.1722, -1.502], "lens": 58}, "rig": "slider", "track": [0.10684799999999998, 0.031164, 0.034131999999999996]},
+    {"name": "Magic", "from": "Afterglow", "first": 9715, "frames": 60, "day": 1.88, "bearing": 285.4, "elevation": 7.3, "ev": 0.672, "haze": 1.55, "focus": 82, "stop": 2.8, "tilt": -2.21, "lens": 28.53},
+    {"name": "Water", "from": "FountainShore", "first": 10323, "frames": 60, "day": 2.96, "bearing": 263, "elevation": 4, "ev": 1.473, "haze": 1.33, "focus": 44, "stop": 2.5, "lens": 25.3, "tilt": 2.942}
+]

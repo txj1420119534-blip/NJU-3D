@@ -40,9 +40,14 @@ def probe(path, settings, n):
         '-count_frames', '-show_streams', '-of', 'json', str(path)
     ]))
     track = meta['streams'][0]
-    expected = [settings.width, settings.height, n, 'h264', 'yuv420p', str(settings.fps)+'/1']
+    fmt = 'yuv420p10le' if getattr(settings, 'deep', False) else 'yuv420p'
+    expected = [settings.width, settings.height, n, 'h264', fmt, str(settings.fps)+'/1']
     actual = [track['width'], track['height'], int(track['nb_read_frames']),
               track['codec_name'], track['pix_fmt'], track['avg_frame_rate']]
+    if getattr(settings, 'deep', False):
+        tags = [track.get(k) for k in ('color_range','color_space','color_transfer','color_primaries')]
+        if tags != ['tv', 'bt709', 'bt709', 'bt709']:
+            raise ValueError(f'Unlabelled or inconsistent BT.709 master {tags}')
     if actual != expected:
         raise RuntimeError(f'{path}: {actual} != {expected}')
     return actual
@@ -74,13 +79,18 @@ def encode(a, job, folder):
     if a.plume:
         render.append(str(a.plume))
     # Convert full-range AgX display RGB to limited-range BT.709 once.
+    rgb, yuv = ('rgb48le','yuv420p10le') if getattr(a,'deep',False) else ('rgb24','yuv420p')
     video = ['ffmpeg', '-hide_banner', '-nostdin', '-v', 'warning', '-y', '-f', 'rawvideo',
-             '-pix_fmt', 'rgb24', '-video_size', f'{a.width}x{a.height}', '-framerate', str(a.fps),
+             '-pix_fmt', rgb, '-video_size', f'{a.width}x{a.height}', '-framerate', str(a.fps),
              '-i', 'pipe:0', '-vf', f'trim=start_frame={warm},setpts=PTS-STARTPTS,'
-             'scale=out_color_matrix=bt709:in_range=full:out_range=limited:flags=lanczos+accurate_rnd,format=yuv420p',
+             f'scale=out_color_matrix=bt709:in_range=full:out_range=limited:flags=lanczos+accurate_rnd,format={yuv}',
              '-an', '-fps_mode', 'cfr', '-r', str(a.fps), '-c:v', 'libx264', '-crf', str(a.crf), '-preset', 'medium', '-threads', '2',
              '-g', str(a.fps*2), '-colorspace', 'bt709', '-color_trc', 'bt709', '-color_primaries', 'bt709',
              '-movflags', '+faststart', str(part)]
+    if getattr(a, 'deep', False):
+        # Explicit VUI. Some 10-bit libx264 builds only honour the matrix
+        # on the generic ffmpeg path and leave transfer/primaries unset.
+        video[-1:-1] = ['-x264-params', 'colorprim=bt709:transfer=bt709:colormatrix=bt709']
     start = time.monotonic()
     used = cpu()
     print(f'{utc()} render {name} frame {job["start"]+1} to {job["stop"]} + {warm}', flush=True)
@@ -152,6 +162,8 @@ def main():
     for name, default in dict(width=1920, height=1080, spp=2, crf=15, threads=4, chunk=192,
                               overlap=16, fps=24).items():
         p.add_argument('--'+name, type=int, default=default)
+    p.add_argument('--deep',action='store_true',default=argparse.SUPPRESS,
+                   help='Receive RGB48LE from the scope renderer and encode a 10-bit H.264 master')
     p.add_argument('--temporal', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--double', nargs='+', default=[], metavar='SHOT[=SECONDS]',
                    help='Use twice the samples on selected shots or on their first chunks')
@@ -160,6 +172,15 @@ def main():
     if a.chunk<=0 or a.spp<=0 or a.width%2 or a.height%2 or min(a.threads,a.width,a.height)<=0 or a.overlap<0:
         p.error('Invalid render parameters')
     manifest = json.loads(a.manifest.read_text())
+    if (manifest.get('format')=='RGB48LE') != getattr(a,'deep',False):
+        p.error('The scope manifest requires --deep and the matching 16-bit renderer')
+    if getattr(a, 'deep', False):
+        # H.264 4:2:0 requires an even raster. Round the height to its nearest
+        # even integer, e.g. 1536 x 643.5 becomes 1536 x 644.
+        w, h = manifest['aspect']
+        if (a.height != 2 * round(a.width*h/(w*2)) or a.fps != manifest['fps'] or
+                min(a.width, a.height) < 64 or a.spp > 256):
+            p.error('Keep the Scope cadence and nearest even height. Check size and sample count.')
     jobs = list(ranges(manifest['cuts'],a.chunk,a.overlap if a.temporal else 0))
     extra_samples(jobs, manifest, a.double, a.fps, a.spp)
     total = jobs[-1]['stop']

@@ -78,6 +78,7 @@ stamp(){
         "$d"/{garden,residence,east,avenue}/cameras.json "$d/registered.json" "$d/south/view.json" \
         "$b"/buildings/{library/library,library/service}.json "$x/campus/views.json" \
         "$x"/{people/support,campus/actions,campus/hydraulics,campus/alignment}.py \
+        "$src"/scope/*.{cpp,hpp} \
         "$src"/{*.cpp,*.hpp,compiler.sh,cinema.py,director.py,reel.py,export.py,titles.json,chapters.py,check.py,maps.py,grade.py,plume.py}
     find "$b/buildings" "$d/approaches" -name '*.blend' -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
     if [[ -n $edition ]];then

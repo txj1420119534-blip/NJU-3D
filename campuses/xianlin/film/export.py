@@ -70,6 +70,11 @@ def appearance(mat):
             elif detail in ('quartz','quartz2','marble','step','tile','tile2','tile3','granite',
                             'granite2','granite3','apron','riser','riser2','riser3','wall','render'):
                 mode = MASON
+        elif dx and mat.diffuse_color[3]<.99999 and mat.node_tree and any(
+                node.type=='BSDF_TRANSPARENT' for node in mat.node_tree.nodes):
+            # library/surface.finish stores the weight of its transparent
+            # closure in alpha. Test before matching timber by substring.
+            mode,transmission = SHEET,1.-mat.diffuse_color[3]
         elif name in ('clear','window','frost','mist'):
             mode = SHEET
             transmission = dict(clear=.96,window=.66,frost=.46,mist=.43)[name]

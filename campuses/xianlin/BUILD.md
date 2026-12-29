@@ -104,6 +104,10 @@ bash "$tool" finish "$movie" "$work/Xianlin.mp4"
 
 [校门交换](inscription/gate/README.md)单独提取南门四石与西门内外题名，核对字槽的 UV、材质和角点法线。七个门区物体的局部原点及恢复步骤见[总装修订](humanities/records/README.md)。
 
+### 拍摄宽银幕短片
+
+保留上面 `prepare` 生成的整个 `$movie`，按[《仙林一日》的拍摄步骤](film/scope/README.md)另建剪辑目录。可以直接拍摄，省去长片的渲染和拼接。完整的 15 镜剪辑沿用了本地研究版的题字机位。公开样片改用未输入题字的校区和 [6 镜剪辑表](film/scope/brief.json)，将该文件路径追加在短片 `prepare` 命令末尾。只复核便携工程可跳到[本机出图](film/scope/README.md#本机出图)。
+
 ### 从成片剪出 104 秒导览
 
 已有匹配同一剪辑表的 448 秒正片时，可跳过重渲。工作目录、成片和下方新建目录按顺序传入。

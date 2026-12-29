@@ -81,7 +81,9 @@ def main():
     page=0
     last=None
     measures=[]
-    for i,rgb in enumerate(video(a.video,256,144),1):
+    # Preserve the wider cinema frame in the sheets and image statistics.
+    height = round(256 * main_track['height'] / main_track['width'])
+    for i,rgb in enumerate(video(a.video,256,height),1):
         gray=cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY)
         step=None if i in starts else float(cv2.absdiff(gray,last).mean())
         exposure=None if i in starts else float(gray.mean()-last.mean())

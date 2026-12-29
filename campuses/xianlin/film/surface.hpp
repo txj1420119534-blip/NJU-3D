@@ -4,6 +4,9 @@
 #include "light.hpp"
 #include "streetlights.hpp"
 #include "spray.hpp"
+#include "scope/rebound.hpp"
+#include "scope/specular.hpp"
+#include "scope/linen.hpp"
 
 struct Sample {
     V colour;
@@ -45,8 +48,10 @@ struct Transport {
     Stage stage;
     Daylight sun;
     StreetLights lanterns;
+    bool photographic=false;
     void light(const Frame &f){
         sun.set(f);
+        if(photographic)scope::set_light(sun);
         if(sun.twilight>.0f)lanterns.setup(stage);
     }
     Spray fountain;
@@ -155,6 +160,11 @@ struct Transport {
             V twist{noise(u*.32f,v*.4f)-.5f,noise(.62f*u,v*.37f)-.5f,noise(u*.34f,v*.641f)-.5f};
             out.normal=unit(n+twist*w);
         }
+        if(photographic){
+            V anchor=hit.proto->motion&&mat.kind==Leaf&&width<.073f?hit.rest_point():p;
+            if(!scope::linen(hit,mat,n,width,out)&&!scope::blush(hit,mat,n,width,out))
+                scope::micro(mat,anchor,n,width,out);
+        }
         return out;
     }
     V sky(V d,float blur=.0f)const{return sun.sky(stage,d,blur);}
@@ -179,7 +189,10 @@ struct Transport {
                 fill=cache.indirect(sun,p,n);
             V value=albedo*(fill+white*(m.emission*sun.electric));
             float lit=max(0.f,dot(n,sun.sun));
-            if(lit>.031f&&!stage.occluded(p+n*.0034f,sun.sun,460.f)) value+=sun.solar*albedo*lit;
+            if(lit>.031f&&!stage.occluded(p+n*.0034f,sun.sun,460.f)){
+                if(photographic)lit*=scope::cover(sun,p);
+                value+=sun.solar*albedo*lit;
+            }
             if(m.kind==Glaze||m.kind==Pond)value=mix(value,sky(reflect(d,n),.24f),.339f);
             return sun.mist(value,p,d,t)*trans;
         }
@@ -207,13 +220,37 @@ struct Transport {
         bool leaf=mat.kind==Leaf;
         if(leaf&&gslope<0)origin=p-geometric*.00291f;
         V ambient=cache.indirect(sun,p,n);
+        if(photographic&&sun.lens.indoor()){
+            if(scope::window(sun.lens))ambient*=.633f;
+            else ambient=ambient*V{1.237f,1.147f,1.017f};
+        }
         if(leaf)ambient=mix(ambient,sun.dome,.34f);
+        bool petal=photographic&&leaf&&h.proto->petalUV&&h.texcoord().u>=-.001f;
+        if(petal){
+            // The thin sheet has a much smaller offset than tree leaves.
+            origin=p+geometric*(gslope<0?-.00041f:.00041f);
+            ambient=ambient*V{1.282f,1.136f,1.043f}+sun.solar*.036f;
+        }
         V direct{};
         if((slope>.001f&&gslope>.0f)||leaf){
-            bool clear=!stage.occluded(origin,key,950.f);
+            // A translucent sheet admits incident light from a wider
+            // solid angle. Only broaden its visibility, retaining the
+            // changing normal and specular lobe of each real petal.
+            V shadow=key;
+            if(petal){
+                float phi=tau*rand01(seq+3921u);
+                float r=.113f*sqrtf(rand01(seq+5183u));
+                V x=perpendicular(key),y=cross(key,x);
+                shadow=unit(key+(x*sinf(phi)+y*cosf(phi))*r);
+            }
+            V transmitted=scope::visibility(stage,origin,shadow,photographic&&
+                        (sun.lens.indoor()||leaf||len<62.f),950.f);
+            bool clear=luminance(transmitted)>.0001f;
             if(clear){
                 float lambert=leaf?(slope>0?.21f+slope*.862f:.123f-.398f*slope):max(0.f,slope);
-                direct=sun.solar*lambert;
+                if(petal)lambert=.123f+.689f*abs(slope);
+                if(photographic)lambert*=scope::cover(sun,p);
+                direct=sun.solar*lambert*transmitted;
             }
         }
         // Small-radius hemisphere visibility. Alternate with colour samples
@@ -222,7 +259,9 @@ struct Transport {
             float u=rand01(seq+9184),r=sqrtf(u),phi=tau*rand01(seq+541287);
             V tangent=perpendicular(geometric);
             V ray=geometric*sqrtf(1.f-u)+tangent*(r*cosf(phi))+cross(geometric,tangent)*(r*sinf(phi));
-            if(stage.occluded(p+geometric*.003f,ray,sun.lens.indoor()?1.91f:2.23f))
+            if(photographic&&len<76.f&&mat.kind!=Glaze&&mat.metal<.44f)
+                ambient=scope::bounce(*this,ambient,origin,ray,key,width);
+            else if(stage.occluded(p+geometric*.003f,ray,sun.lens.indoor()?1.91f:2.23f))
                 ambient*=sun.lens.indoor()?.706f:.672f;
         }
         if(sun.twilight>.0f&&!sun.lens.indoor()){
@@ -232,20 +271,59 @@ struct Transport {
         if(mat.emission>0.f){
             result+=alb*(mat.emission*sun.electric*(sun.lens.indoor()?1.26f:1.f));
         }
-        if(leaf)return result;
+        if(leaf){
+            if(photographic)return scope::foliage(direct,ambient,alb,key,d,n,slope,surface.rough);
+            return result;
+        }
+        if(photographic&&mat.kind==Aggregate)
+            return scope::hammer(ambient,direct,alb,key,d,n,unit(V{0.f,-1.f,.26115f}));
+        if(photographic&&mat.kind==Gold&&len<74.f)
+            return scope::gilding(*this,ambient,direct,alb,origin,d,n,geometric,surface.rough,width,seq);
         V reflected=reflect(d,n);
         float glint=power5(1.f-fg);
         float rough=surface.rough;
+        if(photographic&&scope::damp(sun.lens)&&geometric.z>.78f&&len<152.f&&
+                (mat.kind==Paver||mat.kind==Masonry||mat.kind==Aggregate||mat.kind==Polished)){
+            float amount=scope::dampness(p,width);
+            float film=.024f+.862f*glint;
+            if(amount>.054f){
+                float blur=.021f+(1.f-amount)*.155f;
+                V normal=unit(mix(n,geometric,.157f+.604f*amount));
+                V ray=unit(reflect(d,normal)+V{rand01(seq+1101)-.5f,rand01(seq+465)-.5f,
+                                           rand01(seq+711)-.5f}*blur);
+                V mirror=dot(ray,geometric)>0?reflection(origin,ray,blur,width):sun.dome;
+                float shimmer=highlight(normal,d,.16f+blur);
+                V water=mix(result*.715f,mirror,film)+direct*(shimmer*.119f);
+                result=mix(result,water,amount);
+            }
+        }
+        if(photographic&&h.proto->bindings){
+            // Softbox sheen on the roll of a cloth book. Large sources
+            // are already present in the indirect-light volume.
+            if(mat.kind==Alloy||mat.kind==Gold)
+                return result+ambient*V{.134f,.069f,.027f}+sun.dome*.21f;
+            float satin=.042f+.207f*sq(1.f-fg);
+            return result+ambient*(satin*(.27f+.73f*sat(n.z+.5f)));
+        }
         if(mat.kind==Glaze){
             if(sun.twilight>.0f&&!sun.lens.indoor()&&h.instance<stage.refs.size())
                 result+=lanterns.occupancy(h,p,geometric,len)*(1.96f*sun.twilight);
             V image=len<311.f?reflection(origin,reflected,.085f,width):sky(reflected,.183f);
+            if(photographic){
+                // Opaque proxies away from the central halls. Keep the darker
+                // inner face and let reflections build at grazing angles.
+                float edge=.265f+.657f*glint;
+                V tint={.826f,.967f,1.013f};
+                return mix(result*.534f+alb*.064f,image*tint,edge)
+                     +direct*(.099f*highlight(n,d,.126f));
+            }
             return mix(result*.53f+alb*(.097f+.062f*sun.sunset),image,.213f+.714f*glint)
                  +direct*(.047f*highlight(n,d,.154f));
         }
         if(mat.kind==Gold||mat.kind==Alloy||mat.metal>.26f){
             float metal=sat(mat.metal),strength=.081f+.63f*metal;
-            V shape=(mat.kind==Gold||(rough<.201f&&len<77.f))
+            bool nearMetal=photographic&&rough<.462f&&len<118.f;
+            V shape=(mat.kind==Gold||(rough<.201f&&len<77.f)||nearMetal)
                 ?reflection(origin,reflected,rough,width):sky(reflected,max(.32f,rough));
             V fresnel=mix(white,alb,metal);
             V extra=shape*strength+direct*highlight(n,d,rough)*(.08f+.66f*metal);
@@ -259,6 +337,8 @@ struct Transport {
                     result=result*mix(V{.62f,.397f,.201f},V{1.071f,1.04f,1.f},rim);
                 }
             }
+            if(photographic&&mat.kind==Gold)
+                result=result*V{1.f,.938f,.843f}+direct*V{.143f,.091f,.021f}*highlight(n,d,.191f);
             return result;
         }
         if(mat.kind==Polished&&len<68.f){
@@ -314,11 +394,16 @@ struct Transport {
                 V image=reflection(origin,unit(r),.029f,t*footprint,&limit);
                 if(fountain.active)
                     image=fountain.integrate(origin,unit(r),limit,image,opacity,rand01(seed+10913u));
-                float fresnel=.104f+.863f*power5(1-v);
+                float fresnel=photographic?.048f+.921f*power5(1-v):.104f+.863f*power5(1-v);
                 float spec=sq(max(0.f,dot(r,sun.sun)));
                 V back=V{.014f,.053f,.051f}*(.636f+.493f*noise(.083f*p.x,.049f*p.y));
                 back=back*(sun.dome*2.24f+white*.183f);
+                if(photographic)back=back*V{1.18f,.911f,.92f};
                 V colour=mix(back,image*V{.867f,.954f,.98f},fresnel)+sun.solar*(powf(spec,638.f)*2.621f);
+                if(photographic){
+                    float spark=7.44f*powf(spec,3783.f)*scope::cover(sun,p);
+                    colour+=sun.solar*spark;
+                }
                 return {accumulated+uptake*sun.mist(colour,p,d,t),depth,.481f};
             }
             if(m.kind==Sheet&&pass<12){

@@ -1,0 +1,158 @@
+"""Pack matched travel/Scope stills and an optional H.264 print in a local web page."""
+
+import argparse
+import base64
+from io import BytesIO
+import json
+from pathlib import Path
+import subprocess as sp
+import sys
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from program import digest
+
+TITLES = {
+    'Sunrise': ('列车进站', '地铁二号线 · 南大仙林校区站', '清晨的薄雾拉开站台、树冠和山脊的距离。'),
+    'Morning': ('林荫道上的早课', '金大路', '焦点从车把移向林荫道深处，行人从一排树影中穿过。'),
+    'Stroke': ('一笔金色', '南门 · 题名石', '看金色笔画边缘的高光和下方的投影，再看粗糙的石面。'),
+    'Gate': ('入校', '南门', '镜头沿花带移动。前景的花、题名石和后方教学楼以不同速度掠过。'),
+    'Axis': ('沿中轴向北', '二源广场', '清晨的斜影压低树冠亮度，让广场另一端的馆舍显出来。'),
+    'Steel': (
+        '光掠过格栅',
+        '杜厦图书馆 · 外墙',
+        '镜头沿立面移动。金属立梃映出天光，玻璃后面还能看见楼板。',
+    ),
+    'Letter': ('窗影与墨迹', '杜厦图书馆 · 门厅', '斜阳穿过门廊，窗棂的影子从地面延伸至题字。'),
+    'Shelves': ('书脊', '杜厦图书馆 · 藏书区', '暖色灯光照出布面磨损、金属标签和书架的进深。'),
+    'Planet': ('山上的穹顶', '天文台', '三座穹顶迎着阳光，山林外侧的楼群隐入雾中。'),
+    'Song': ('松风水月', '香雪海园', '斜射光扫过廊下的木格、翘角和石栏。'),
+    'Canal': ('叶间', '藜照湖 · 荷塘', '近看花瓣透光、叶脉和水波。焦点留在花上，远处的反光散成光斑。'),
+    'Reflection': ('一段水光', '藜照湖', '傍晚的天光在涟漪间聚散。'),
+    'Magic': ('最后一束光', '藜照湖 · 杜厦图书馆', '低角度夕阳绕过屋顶，西侧幕墙和水面仍留着暖光。'),
+    'Water': ('暮色中的喷泉', '藜照湖 · 湖岸', '天色转蓝。喷泉的灯光照亮水柱和溅起的细雾。'),
+    'Quiet': ('灯火渐远', '二源广场上空', '镜头升高，路灯、阅览室和远山留在画面里。'),
+}
+
+
+def uri(mime, data):
+    return 'data:' + mime + ';base64,' + base64.b64encode(data).decode('ascii')
+
+
+def still(root, row, bits, size):
+    f = root / f'{row["frame"]:06d}.png'
+    if f.is_symlink() or digest(f) != row['sha256'] or row['bits'] != bits:
+        raise ValueError('Changed plate ' + str(f))
+    with f.open('rb') as stream:
+        if stream.read(25)[24] != bits:
+            raise ValueError('Unexpected PNG sample depth')
+    with Image.open(f) as image:
+        if list(image.size) != size or image.mode != 'RGB':
+            raise ValueError('Size or colour channels changed')
+        # Web copies only. Leave the 16-bit full-range print masters intact.
+        out = BytesIO()
+        image.save(out, 'JPEG', quality=95, subsampling=0, optimize=True)
+        return uri('image/jpeg', out.getvalue())
+
+
+def movie(path, sheet):
+    if not path:
+        return ''
+    probe = sp.check_output(
+        ['ffprobe', '-v', 'error', '-of', 'json', '-show_streams', '-count_frames', path]
+    )
+    streams = json.loads(probe)['streams']
+    (v,) = [s for s in streams if s['codec_type'] == 'video']
+    (a,) = [s for s in streams if s['codec_type'] == 'audio']
+    if (
+        v['codec_name'] != 'h264'
+        or v['pix_fmt'] != 'yuv420p'
+        or v['avg_frame_rate'] != '24/1'
+        or int(v['nb_read_frames']) != len(sheet['frames'])
+        or a['codec_name'] != 'aac'
+        or a['channels'] != 2
+        or int(a['sample_rate']) != 48000
+        or abs(float(a['duration']) - len(sheet['frames']) / 24) > 0.025
+        or v['height'] != 2 * round(v['width'] * 858 / 4096)
+    ):
+        raise ValueError('Use the matching full-length 8-bit browser edition')
+    return uri('video/mp4', path.read_bytes())
+
+
+def assemble(cut, control, scope, film, out):
+    if out.exists():
+        raise FileExistsError(out)
+    sheet = json.loads(cut.read_bytes())
+    path = digest(cut)
+    before, after = [json.loads((p / 'stills.json').read_bytes()) for p in (control, scope)]
+    if (
+        before['edit'] != path
+        or after['edit'] != path
+        or before['mode'] != 'travel'
+        or after['mode'] != 'scope'
+    ):
+        raise ValueError('Expected the two matching contact sheets')
+    if any(before[k] != after[k] for k in ['samples', 'size']):
+        raise ValueError('Use identical dimensions and sampling')
+    items = []
+    seen = set()
+    for a, b in zip(before['frames'], after['frames'], strict=True):
+        n = b['frame']
+        shot = b['shot']
+        start = sheet['cuts'][sheet['frames'][n - 1]['cut']]
+        if (
+            start['name'] != shot
+            or n in seen
+            or n != a['frame']
+            or a['shot'] != shot
+            or a['registration'] != b['registration']
+        ):
+            raise ValueError('Unregistered pair at ' + str(n))
+        seen.add(n)
+        cam = b['camera']
+        title, place, note = TITLES[shot]
+        items.append(
+            dict(
+                title=title,
+                location=place,
+                note=note,
+                shot=shot,
+                frame=n,
+                start=start['start'],
+                lens=round(cam['lens'], 1),
+                focus=round(cam['focus'], 2),
+                stop=round(0.0005 * cam['lens'] / cam['aperture'], 1),
+                old=still(control, a, 8, before['size']),
+                new=still(scope, b, 16, after['size']),
+            )
+        )
+    if not items:
+        raise ValueError('Missing images')
+    if film and sorted(j['start'] for j in items) != [c['start'] for c in sheet['cuts']]:
+        raise ValueError('Film navigation requires one matched pair per shot')
+    items.sort(key=lambda item: item['frame'])
+    data = dict(
+        size=before['size'],
+        samples=before['samples'],
+        images=items,
+        length=len(sheet['frames']) / 24,
+        movie=movie(film, sheet),
+        credit=(Path(__file__).resolve().parents[2] / 'survey/NOTICE.txt').read_text(encoding='utf8'),
+    )
+    template = Path(__file__).with_name('screen.html').read_text(encoding='utf8')
+    packed = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':')).replace(
+        '<', r'\u003c'
+    )
+    with out.open('x', encoding='utf8') as h:
+        h.write(template.replace('__PROGRAMME__', packed))
+    print(len(items), 'pairs', out.name, out.stat().st_size, digest(out))
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    for key in ('cut', 'control', 'scope', 'output'):
+        p.add_argument(key, type=Path)
+    p.add_argument('--film', type=Path)
+    a = p.parse_args()
+    assemble(a.cut, a.control, a.scope, a.film, a.output)

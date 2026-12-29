@@ -132,10 +132,12 @@ struct Normal {
 struct Prototype {
     RTCScene scene=nullptr;
     Triangle *tri=nullptr;
+    const V *rest=nullptr;
     vector<Normal> normal;
     vector<u32> slots;
     vector<UV> uv;
     u32 motion=0;
+    bool petalUV=false,bindings=false;
 };
 struct Mipmap {
     vector<vector<Texel>> levels;
@@ -191,6 +193,12 @@ struct Ray {
         }
         return unit(ref->basis.normal(n));
     }
+    V rest_point()const{
+        const auto& h=raw.hit;
+        const auto& tri=proto->tri[h.primID];
+        const auto& p=proto->rest;
+        return ref->mat.point(p[tri.a]*(1.f-h.u-h.v)+p[tri.b]*h.u+p[tri.c]*h.v);
+    }
     V plane()const{
         auto &h=raw.hit;
         return unit(ref->basis.normal({h.Ng_x,h.Ng_y,h.Ng_z}));
@@ -230,6 +238,13 @@ struct Stage {
         if(!nv||!nt)throw std::runtime_error("Empty Blender mesh");
         unique_count+=nt;
         m.motion=flags&255;
+        m.petalUV=flags&1024u;
+        m.bindings=flags&65536u;
+        if(m.bindings&&(m.motion||nv%8||nt!=nv/8*12))
+            throw std::runtime_error("Unexpected binding geometry");
+        if(m.petalUV&&(!(flags&256u)||m.motion!=2))
+            throw std::runtime_error("Missing macro UVs");
+        u32 windSeed=m.petalUV?((flags>>11)&31u):nv%17u;
         RTCGeometry g=rtcNewGeometry(dev,RTC_GEOMETRY_TYPE_TRIANGLE);
         // The flag travels downwind from an anchored edge, including the
         // stars. All keys repeat over a wind interval. Tree motion falls to
@@ -238,6 +253,7 @@ struct Stage {
         if(m.motion)rtcSetGeometryTimeStepCount(g,samples);
         V* base=(V*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,12,nv);
         in.read(base,nv*12);
+        m.rest=base;
         if(m.motion){
             float angle=28.09f*pi/180;
             V along{cosf(angle),sinf(angle),0},left{-along.y,along.x,0};
@@ -263,7 +279,7 @@ struct Stage {
                     }else{
                         float h=m.motion==1?sq(sat(p.z/8.f))*.153f:
                                 m.motion==3?sq(sat(p.z/1.053f))*.029f:sq(sat(p.z/.88f))*.071f;
-                        float seed=1.743f*(nv%17u)+p.z*.251f;
+                        float seed=1.743f*windSeed+p.z*.251f;
                         float q=sinf(phase+seed)-sinf(seed);
                         float s=cosf(phase+.51f*seed)-cosf(.51f*seed);
                         float flutter=cosf(phase*2.f)-1.f;
