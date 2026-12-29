@@ -1,7 +1,7 @@
 """Drive the browser's actual collision code along several measured local walks."""
 import argparse
 import json
-from math import hypot
+from math import hypot,sin,pi
 from pathlib import Path
 import subprocess
 import sys
@@ -22,6 +22,11 @@ def tests():
                 poses.append([*wing(*p[:2]),p[2]+1.63])
         poses.append([*wing(*points[-1][:2]),points[-1][2]+1.63])
         return dict(key=key,poses=poses,stop=stop)
+    curved=[]
+    for i in range(69):
+        f=i/68
+        z=5.25*min(1,i/32)+4.27*max(0,min(1,(i-38)/26))
+        curved.append((9.01+1.65*sin(f*2*pi-.4),-96.9+38.4*f,z))
     return [
         track('threshold',[(0,2.,.015),(0,-29.,0)]),
         track('colonnade',[(-16.8,16.,0),(-16.8,33.,0)]),
@@ -32,12 +37,17 @@ def tests():
         track('field_return',[(-4.1,-138.,height(138)),(-4.1,-165.,0)]),
         track('roof',[(trail(d),-d,height(d)+.055) for d in np.arange(137.8,5.,-.67)]),
         track('classroom',[(8.44,-33.4,0),(8.44,-32.77,0),(8.44,-20.,5.25),(8.44,-15.1,5.25)]),
+        track('av_studio',[(-11.42,-49.66,5.2),(-.33,-49.66,5.25),(10.55,-49.66,4.55)]),
+        track('curved_stair',curved),
+        track('lower_garden',[(14.43,-67.45,0),(14.43,-70,0),(14.43,-80.3,-4.91),
+                              (14.43,-85.9,-4.91)]),
+        track('moon_gate',[(-6.08,-21.44,0),(-6.08,-34.21,0)]),
         track('east_wall',[(0,-6.,0),(20.,-6.,0)],True),
         track('mirror_pool',[(31.,48.,.025),(17.,48.,.025)],True)]
 
 
 def main(args):
-    meta,raw=pack_assets(args.model)
+    meta,raw=pack_assets(args.model,contacts_only=True)
     spec=terse(dict(meta=meta,tests=tests())).encode('utf8')
     src='\n'.join((BASE/(n+'.js')).read_text() for n in ('draw','walk','inspect'))
     out=subprocess.run(['node','-e',src],input=len(spec).to_bytes(4,'little')+spec+raw,

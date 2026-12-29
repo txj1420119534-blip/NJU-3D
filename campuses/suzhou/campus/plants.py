@@ -156,6 +156,44 @@ def human(m,conf):
             m.tube('iron',(-.176,.105*side,1.27),(.072,.129*side,1.383),.018,n=4)
 
 
+def seated(m,conf):
+    """Study and conversation poses. Seat surface at 0.50 m, facing +X."""
+    top=('ivory','denim','shirt','lilac','slate','redwood')[conf%6]
+    trousers=('iron','slate','denim')[conf%3]
+    read=conf%3!=1
+    torso=.136 if read else .043
+    for side in (-1,1):
+        ankle=(.465+.061*side,side*.123,.115)
+        hip=(0,side*.078,.587)
+        knee=(.419,side*.108,.541)
+        m.tube(trousers,hip,knee,.103,.085,8)
+        m.tube(trousers,knee,ankle,.085,.061,7)
+        m.tube('white',ankle,(ankle[0]+.139,ankle[1],.064),.067,.058,8)
+        m.box('white',ankle[0]+.069,ankle[1],.034,.242,.13,.043)
+        shoulder=(torso,side*.17,1.052)
+        elbow=(.227+side*.052,side*.215,.792)
+        fingers=(.454,side*.132,.769) if read else (.358,side*.124,.643)
+        m.tube(top,shoulder,elbow,.074,.058,7)
+        m.tube('peach' if conf%2 else top,elbow,fingers,.056,.038,6)
+        bulb(m,'peach',*fingers,.059,.042,.045,7,3)
+        if read:
+            pages=[(.344,0,.754),(.34,side*.174,.807),(.572,side*.17,.847),(.575,0,.803)]
+            m.poly('paper',pages)
+            m.beam('brass',pages[1],pages[2],.012)
+    m.tube(top,(.004,0,.588),(torso,0,1.064),.168,.18,9)
+    bulb(m,top,torso,0,1.051,.159,.211,.113)
+    m.tube('peach',(torso,0,1.119),(torso+.019,0,1.23),.071,.069,8)
+    turn=.044 if read else -.013
+    bulb(m,'peach',torso+.053,turn,1.297,.124,.114,.157,8,5)
+    bulb(m,'hair',torso+.011,turn,1.387,.144,.115,.112,8,5)
+    if conf%2:
+        bulb(m,'hair',torso-.075,turn,1.246,.08,.121,.198,8,4)
+    if not conf%3:
+        m.box('slate',.047,-.432,.715,.219,.331,.39)
+        m.box('denim',.16,-.43,.66,.077,.304,.181)
+        m.beam('iron',(.037,-.51,.933),(.037,-.368,.933),.028)
+
+
 def cycle(m):
     for j in (-1,1):
         x=.566*j
@@ -236,6 +274,9 @@ class Park:
         elif what=='human':
             q=self.rng.randint(0,7) if conf is None else conf
             p=self.proto(f'person_{q}','行人',1,human,q)
+        elif what=='seated':
+            q=self.rng.randint(0,5) if conf is None else conf
+            p=self.proto(f'sitting_{q}','阅读与交谈',1,seated,q)
         elif what=='shrub':
             q=self.rng.choice([0,1,3,4]) if conf is None else conf
             spec=mode=='spec'

@@ -2,7 +2,7 @@
 from math import pi, sin, cos
 from geometry import rect, wing, AXIS, lerp, arc
 from nanyong import COURTS
-from ridge import height
+from ridge import height,west as roof_edge,trail
 from facade import glazed
 
 
@@ -36,6 +36,30 @@ def garden(s,park):
             park.local(p,'light',x1-1.56,a,0,pi)
         park.local(p,"human",(x0+x1)/2+3.44,y,.019,i*.88)
     east=s.east("ridge_furniture","南雍楼 | 空中步道花池与树池护栏",level=1)
+    park.local(east,"tree",8.73,-79.72,-4.766,1.18,k=.88,conf=3,mode='spec')
+    for j in range(12):
+        x=7.41+(j%2)*2.1+.39*sin(.91*j);y=-72.63-2.37*(j//2)
+        park.local(east,"shrub",x,y,-4.76,j*.51,k=.85,conf=(j%3)*2,mode='spec')
+        park.local(east,"reed",x+.74,y-.49,-4.763,j*.43,k=.7)
+    park.local(east,'seated',11.98,-83.91,-4.907,0,conf=4)
+    for i,(x,y,z) in enumerate(s.meta.get('atrium_trees',[])):
+        if i in (0,1,3):
+            park.local(east,'seated',x+2.27,y+.14,.002,-.12,conf=i*2%5)
+            if i==0:park.local(east,'seated',x+2.27,y-1.09,.002,.198,conf=1)
+        if i in (2,4):park.local(east,'seated',x-2.31,y+1.13,0,pi,conf=i)
+
+        park.local(east,"tree",x,y,z,i*.71,k=.405 if i<5 else .35,conf=i%3,mode='spec')
+        for j in range(8):
+            a=j*pi/4
+            park.local(east,"shrub",x+1.053*cos(a),y+1.926*sin(a),z,.8+j,
+                       k=.705,conf=(i+j)%4,mode='spec')
+    # Inhabit the lobby and gallery with small groups at the side of paths.
+    for x,y,z,t,c in [(-8.68,-16.19,.007,-.38,2),(-8.77,-17.38,.007,.16,1),
+                      (-8.54,-18.38,.007,.49,3)]:
+        park.local(east,'seated',x,y,z,t,conf=c)
+    for x,y,z,t,c in [(-4.12,-12.18,.001,-1.01,7),(-3.43,-13.32,.001,2.14,1),
+                      (-5.87,-49.25,5.26,.02,5),(9.31,-27.63,2.137,1.57,4)]:
+        park.local(east,'human',x,y,z,t,conf=c)
     for i,(x,y,z,id) in enumerate(s.meta.get('roof_trees',[])):
         for j in range(6):
             a=j*pi/3
@@ -44,12 +68,14 @@ def garden(s,park):
         if y==-46:scale=.47
         park.local(east,"tree",x,y,z-.06,i*.46,k=scale,conf=i%4,mode='spec')
     for i,d in enumerate((19,27,44,56,75,92,112,119,134)):
-        x=2.81 if i%2 else -11.21
+        x=2.81 if i%2 else roof_edge(d)+1.24
+        if abs(x-trail(d))<1.58:x=.15
+        if any(abs(x-X)<2.1 and abs(d+Y)<3.08 for X,Y,Z,K in s.meta['roof_trees']):continue
         z=height(d)
         if i in (1,2,3,6):park.local(east,"bench",x,-d,z+.066,pi/2)
         else:park.local(east,"light",x,-d,z,0,k=.78)
         east.cylinder("slate",x,-d,z-.38,z+.052,.25,9)
-    for u,v,z,t in [(2.48,-26,0,1.8),(-.42,-17,0,2.4),(.6,-51,0,-1.2),
+    for u,v,z,t in [(2.48,-26,0,1.8),(-3.51,-19.7,0,2.4),(.6,-51,0,-1.2),
                     (-.07,-53,0,2.3),(1.5,-93,0,1.8),(-5.2,-38.6,0,1.7),
                     (33,-85,4.06,2.4),(-4.21,-119,height(119)+.08,pi/2),
                     (-3.42,-62,height(62)+.08,pi/2)]:

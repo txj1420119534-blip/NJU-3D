@@ -102,7 +102,7 @@ def draw_data(raw,p,v,t,m,ins,palette,far=0):
                 bounds=[v.min(0).tolist(),v.max(0).tolist()],proxy=far)
 
 
-def pack_assets(model):
+def pack_assets(model,contacts_only=False):
     data,read=read_model(model)
     pal=np.array([[int(color[j:j+2],16) for j in (0,2,4)]+[KINDS.index(kind)]
                    for _,color,r,kind in data['materials']],dtype='u1')
@@ -132,6 +132,8 @@ def pack_assets(model):
             area=sh.convex_hull(sh.multipoints(a[a[:,2]>4,:2]))
             if area.area<150:continue
             footprints.append(np.array(area.simplify(2).exterior.coords).round(1).tolist())
+    if contacts_only:
+        return dict(parts=draws,cameras=data['cameras']),payload.getvalue()
     marks=[]
     for i,p in PLACES.items():
         marks.append(dict(id=i,name=p['name'],kind=p['kind'],grade=p['confidence'],

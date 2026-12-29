@@ -97,6 +97,7 @@ MATS = {
     'distant_window': ('788690',.66,'plain'), 'estate': ('a7aaa0',.85,'plain'),
     'crop': ('78945f',.96,'lawn'), 'meadow': ('8b9e6e',.88,'lawn'),
     'ochre_grass': ('a6a472',.92,'lawn'), 'fallow': ('b59d74',.89,'soil'),
+    'amber': ('e95c27',.49,'plain'), 'terrazzo': ('d5d6d3',.27,'stone'),
     'cloud': ('e9e8e3',.62,'stone'), 'white': ('f8f7f0',.5,'plain'),
     'ivory': ('dfd8cd',.60,'stone'), 'limestone': ('c5b7a9',.63,'stone'),
     'sand': ('b5a494',.65,'stone'), 'slate': ('515660',.61,'stone'),

@@ -56,9 +56,9 @@ def shade(params):
         noise.inputs['Roughness'].default_value=.67
         link(tc.outputs['Object'],noise.inputs['Vector'])
         val=noise.outputs['Fac']
-        if kind in ("brick","tile","paving"):
+        if kind in ("brick","tile","paving") or key=='terrazzo':
             brick=node('TexBrick',-865,485)
-            width,height={'brick':(.53,.17),'tile':(.36,.42),'paving':(1.04,.59)}[kind]
+            width,height={'brick':(.53,.17),'tile':(.36,.42),'paving':(1.04,.59),'stone':(1.2,1.2)}[kind]
             brick.inputs['Scale'].default_value=1.
             brick.inputs['Brick Width'].default_value=width
             brick.inputs['Row Height'].default_value=height
@@ -67,6 +67,14 @@ def shade(params):
             brick.inputs['Color1'].default_value=tint(.71)
             brick.inputs['Color2'].default_value=tint(1.36)
             brick.inputs['Mortar'].default_value=tint(.38)
+            if key=='terrazzo':
+                body.inputs['Roughness'].default_value=.192
+                body.inputs['Coat Weight'].default_value=.34
+                body.inputs['Coat Roughness'].default_value=.172
+                brick.inputs['Mortar Size'].default_value=.00162
+                brick.inputs['Color1'].default_value=tint(.91)
+                brick.inputs['Color2'].default_value=tint(1.06)
+                brick.inputs['Mortar'].default_value=tint(.42)
             brick.offset=.5 if kind=='brick' else 0.
             link(tc.outputs['UV'],brick.inputs[0])
             link(brick.outputs['Color'],body.inputs['Base Color'])
@@ -92,7 +100,10 @@ def shade(params):
         bump=node("Bump",-435,-208)
         bump.inputs['Distance'].default_value=.023 if kind in ("lawn","leaf") else .008
         bump.inputs['Strength'].default_value=.34 if kind!='water' else .26
-        bump.invert=kind in ("brick","tile","paving")
+        bump.invert=kind in ("brick","tile","paving") or key=='terrazzo'
+        if key=='terrazzo':
+            bump.inputs['Distance'].default_value=.0011
+            bump.inputs['Strength'].default_value=.132
         link(val,bump.inputs['Height']);link(bump.outputs['Normal'],body.inputs['Normal'])
     return mat
 
@@ -183,16 +194,29 @@ def hall_light(scene,anchor=DEFAULT):
     from ridge import height
     rig=bpy.data.collections.new("91_interior")
     scene.collection.children.link(rig)
-    def area(name,x,y,z,w,d,energy):
+    def area(name,x,y,z,w,d,energy,target=None):
         light=bpy.data.lights.new(name,"AREA")
         light.shape="RECTANGLE";light.size=w;light.size_y=d
         light.energy=energy;light.color=(1.,.876,.737)
         obj=bpy.data.objects.new(name,light)
         obj.location=local_point((*wing(x,y),z),anchor)
         obj.rotation_euler.z=AXIS-anchor[3]
+        if target:
+            u,v,h=target
+            to=Vector(local_point((*wing(u,v),h),anchor))
+            obj.rotation_euler=(to-obj.location).to_track_quat('-Z','Y').to_euler()
         rig.objects.link(obj)
-    area("入口",0,-5.21,4.45,10,8,1250.)
-    for i,d in enumerate(range(15,124,12)):
+    # Keep sources under the folded ceiling and the suspended classroom.
+    # A low, wide bounce illuminates the curve without a hot specular spot.
+    area("入口",0,-5.21,4.24,10,8,1260.)
+    area("木格屏",-.7,-14.69,4.83,9.,6.7,2350.)
+    area("前厅",.42,-23.4,6.46,8.3,7.2,2620.)
+    area("吊顶尽头",.35,-33.3,7.84,8.5,8.,1850.)
+    area("弧墙洗光",3.8,-33.69,6.27,10.6,3.9,740.,(4.6,-40.,6.45))
+    area("架空层",4.05,-49.5,3.93,11.3,14.5,5160.)
+    area("视听室",5.16,-49.69,8.79,10.3,14.09,3360.)
+    area("西廊",-8.46,-42.48,4.55,7.2,17.1,2080.)
+    for i,d in enumerate(range(63,124,12)):
         area(f"光廊.{i+1:02d}",-.1,-d,height(d)-1.25,8.,9.,2450.)
     for i in range(4):
         area(f"报告厅.{i+1:02d}",.1,-135-7*i,height(135+7*i)-1.13,19,4,1830.)

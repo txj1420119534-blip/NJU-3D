@@ -8,10 +8,12 @@ from random import Random
 
 from geometry import wing,ring,arc,rect,lerp
 from facade import glazed
+import interior
 
-PROFILE=[(0,8.97),(13,9.05),(23,9.38),(38,10.73),(49,12.68),(58,14.13),
-         (62,14.37),(70,13.57),(83,11.22),(98,8.54),(113,5.77),(119,5.42),
-         (130,5.43),(138,4.74),(146,3.42),(155,1.82),(164,.03)]
+# Smoothed NS trace. Each pair is station from the entrance and top profile.
+PROFILE=[(0,9.78),(15,9.81),(26,10.08),(35,10.24),(39,10.65),(45,11.58),
+         (51,12.48),(58,13.99),(60.2,14.03),(68,12.81),(79,10.92),(98,7.67),
+         (113,5.16),(120,5.12),(130,5.48),(138,4.62),(146,3.29),(155,1.75),(164,.03)]
 
 
 def height(d):
@@ -30,6 +32,18 @@ def height(d):
 def trail(d):
     t=max(0,min(1,(138-d)/10))
     return (-4.35-2*sin((d-60)*.076)+.8*sin(d*.129))*t-4.1*(1-t)
+
+
+def west(d):
+    """The left edge of the planted roof recedes from the glazed teaching bar.
+
+    Widths are estimated from the open slot and railing in completion view 20.
+    Maintain clear width along the stepping stones when the path bends west.
+    """
+    def smooth(t):
+        t=max(0.,min(1.,t))
+        return t*t*(3-2*t)
+    return -13.2+4.41*smooth((d-17)/25)*smooth((127-d)/25)
 
 
 def slope(m,material,L,R,d,D,z,Z,t):
@@ -86,14 +100,14 @@ def plant_walk(s,planters):
     for j in range(6900):
         d=rng.uniform(5.2,135.5);side=rng.choice((-1,1));t=trail(d)
         x=t+side*(1.16+5.1*rng.random()**2)
-        if x< -12.8 or x>3.98 or (x>1.3 and 81.88<d<88.12): continue
+        if x<west(d)+.81 or x>3.98 or (x>1.3 and 81.88<d<88.12):continue
         if any(((x-X)/1.9)**2+((d+Y)/2.49)**2<1.04 for X,Y,Z,key in planters):continue
         z=level(d)
         tuft(x,d,z,.012,.105*rng.uniform(.56,1.38),7)
     for j in range(3030):
         d=rng.uniform(5.,124.)
         side=rng.randrange(2)
-        x=3.72 if side else -12.6
+        x=3.72 if side else west(d)+1.04
         if side and 81.<d<88.8:continue
         tuft(x+rng.uniform(-.27,.24),d,level(d),.023,.42,6)
     for x,y,z,k in planters:
@@ -107,7 +121,9 @@ def plant_walk(s,planters):
     for x in (-12.33,3.19):
         for d in range(6,125,2):
             if x>0 and 80<=d<90:continue
-            bed.beam("joint",(x,-d,level(d)+.006),(x,-d-2,level(d+2)+.006),.046,.055)
+            u=west(d)+.78 if x<0 else x
+            v=west(d+2)+.78 if x<0 else x
+            bed.beam("joint",(u,-d,level(d)+.006),(v,-d-2,level(d+2)+.006),.046,.055)
     for d in (47,58,83,98,122):
         x=trail(d)+2.67
         z=level(d)
@@ -122,6 +138,7 @@ def roof(s):
     glazing=s.east('ridge_glass','南雍楼 | 斜玻璃及折线龙骨')
     screen=s.east('ridge_veil','南雍楼 | 采光廊垂直玻璃鳍')
     stair=s.east('ridge_stand','运动场北看台 | 平台与大台阶')
+    reveal=s.east("ridge_slot","南雍楼 | 西侧采光狭院、板边与层间玻璃")
     # The grass plate tapers out north of the last bridge. A glazed strip
     # lights the upper gallery and rises to a saw-tooth return.
     for i in range(82):
@@ -135,23 +152,42 @@ def roof(s):
                 t=trail((a+b)/2)
                 slope(lawn,'step',t-1.07,t+1.07,a,b,height(a)+.055,height(b)+.055,.083)
         if d<138:
-            slope(deck,"stone",-13.2,xr,d,D,z-.13,Z-.13,.43)
-            slope(lawn,"lawn",-13.1,xr-.10,d,D,z,Z,.165)
+            A,B=west(d),west(D)
+            deck.inclined("stone",[(B,-D),(xr,-D),(xr,-d),(A,-d)],
+                          [Z-.13,Z-.13,z-.13,z-.13],.43)
+            lawn.inclined("lawn",[(B+.1,-D),(xr-.1,-D),(xr-.1,-d),(A+.1,-d)],[Z,Z,z,z],.165)
             if d<128:
-                deck.beam('limestone',(-12.9,-d,z+.06),(-12.9,-D,Z+.06),.29,.32)
-                deck.rail((-12.93,-d,z+.09),(-12.93,-D,Z+.09),1.07,2.2,glass=True)
+                deck.beam('limestone',(A+.27,-d,z+.06),(B+.27,-D,Z+.06),.29,.32)
+                deck.rail((A+.25,-d,z+.09),(B+.25,-D,Z+.09),1.07,2.2,glass=True)
+                reveal.beam("steel",(A+.22,-d,z+1.16),(B+.22,-D,Z+1.16),.141,.093)
+                reveal.inclined("gravel",[(B+.4,-D),(B+.79,-D),(A+.79,-d),(A+.4,-d)],
+                                [Z+.025,Z+.025,z+.025,z+.025],.067)
+                if 18<=d<110:
+                    lo=7.91 if 48<=d<52 else 5.19
+                    reveal.poly("clear",[(A,-d,lo),(B,-D,lo),(B,-D,Z-.46),(A,-d,z-.46)])
+                    reveal.beam("charcoal",(A,-d,(7.91 if d==50 else 5.11)),(A,-d,z-.36),.082,.135)
+                    reveal.beam("iron",(A,-d,z-.51),(B,-D,Z-.51),.146,.183)
+                    if not 48<=d<52:
+                        reveal.beam("steel",(A,-d,5.65),(B,-D,5.65),.095,.127)
+                    if 30<=d<104:
+                        reveal.beam("light",(A+.09,-d,z-.63),(B+.09,-D,Z-.63),.038,.039)
                 if d>=1 and not 82<=d<88:
                     deck.beam('steel',(4.19,-d,z+.03),(4.19,-D,Z+.03),.18,.25)
                     deck.rail((4.04,-d,z),(4.04,-D,Z),1.13,2.1)
             # The ceiling battens follow the walking gradient.
             if d<121:
                 for j in range(14):
-                    x=-12.46+j*1.19
-                    deck.beam('oak',(x,-d,z-.71),(x,-D,Z-.71),.14,.25)
+                    a=A+.4+j*(3.87-A)/14
+                    b=B+.4+j*(3.87-B)/14
+                    deck.beam('oak',(a,-d,z-.71),(b,-D,Z-.71),.14,.25)
             if 20<=d<130:
                 # x=5 to 17.7, right edge drops towards the basin. Keep at
                 # least head + handrail clearance over the suspended stair.
-                h0=max(5.36,z-2.24);h1=max(5.36,Z-2.24)
+                # Lift the local lateral return over the suspended AV room.
+                h0=max(5.36,z-2.24,10.09-max(0,40-d)*.24)
+                h1=max(5.36,Z-2.24,10.09-max(0,40-D)*.24)
+                if d>=60:h0=max(5.36,z-2.24)
+                if D>=60:h1=max(5.36,Z-2.24)
                 R=17.94;L=4.45
                 if 82<=d<88:continue
                 for j in range(5):
@@ -165,8 +201,10 @@ def roof(s):
                     glazing.beam('steel',r,w,.082,.139)
                     if (i+j)%2==0:glazing.beam('alum',u,w,.047,.081)
                 glazing.beam('iron',(L,-d,z-.12),(R,-d,h0-.13),.12,.21)
-                if i%3==0 and d not in (60,78):
-                    glazing.cylinder('white',4.82,-d,0,z-.23,.24,12)
+                if i%3==0 and d not in (42,48,54,60,78):
+                    x=14.56 if d<42 else 4.82
+                    top=z+(h0-z)*(x-L)/(R-L)-.107
+                    glazing.cylinder('white',x,-d,0,top,.24,12)
                 # Vertical diagonal fins and inset clerestory on the ridge side.
                 if 76<=d<94:continue
                 h=19.52 if d<109 else max(10.9,19.52-(d-109)*.31)
@@ -189,7 +227,7 @@ def roof(s):
                     slope(deck,"tar",17.91,26.51,d,D,z,Z,.39)
                     deck.beam("steel",(26.43,-d,z-.18),(26.43,-D,Z-.18),.25,.56)
     for d in (17,46,76,91,110,125):
-        x=1.3 if d in (76,110) else -9.9
+        x=1.3 if d in (76,91,110) else -6.62 if d==46 else -9.9
         z=height(d)
         lawn.circlewall('step',x,-d,1.8,2.4,.22,z-.49,z+.39,n=30)
         lawn.prism('moss',ring(x,-d,1.66,2.2,24),z-.45,z+.31)
@@ -213,6 +251,8 @@ def roof(s):
         deck.wall('bluebrick',(16.8,y),(39.3,y),0,4.2,.39)
         deck.rail((17.3,y,4.22),(39.3,y,4.22),1.04,1.5)
         stair.beam('scarlet',(39.3,y,4.5),(60.2,y,.61),.5,1.05)
+    # First approach at grade also supports the detached building asset.
+    stair.slab('step',60.175,-92.49,65.24,-77.91,-.272,.018)
     stair.stair("step",60.2,-85.2,0,20.9,14.52,4.05,25,pi,'walk')
     stair.slab('walk',17.9,-92.56,39.3,-77.85,3.68,4.05)
     for x in (19.,25.,35.5):
@@ -242,7 +282,7 @@ def void_and_hall(s):
     """Basement openings, clear lobby passage, stepped seats and a low stage."""
     m=s.east('hall_floor','南雍楼 | 入口门厅与下沉庭院')
     # The plaza / ceiling is deliberately cut around the lower garden and hall.
-    m.slab('walk',-13.25,-67,18.2,0,-.26,0)
+    m.slab('terrazzo',-13.25,-67,18.2,0,-.26,0)
     m.slab('walk',-13.25,-121,6.0,-67,-.26,0)
     m.slab('step',16.45,-121,18.2,-67,-.26,0)
     m.slab('walk',6.,-121,16.45,-88,-.26,0)
@@ -259,31 +299,30 @@ def void_and_hall(s):
     m.stair('walk',14.43,-80.3,-4.91,10.3,3.3,4.91,30,pi/2,'steel')
     m.rail((12.75,-80.3,-4.88),(12.75,-70,0))
     m.slab('fern',6.3,-86.5,11.86,-71.4,-4.91,-4.74)
-    m.cylinder('bark',9,-80,-4.75,1.9,.16)
-    for i in range(13):
-        x=9+1.4*cos(i*2.4);y=-80+1.85*sin(i*2.4)
-        m.tube("bark",(9,-80,-2.6),(x,y,1+i*.16),.095,.04,6)
-        m.tube(("green","gan","leaf")[i%3],(x,y,.67+i*.16),(x,y,1.7+i*.16),1.1,.46,7)
+    # The tree in the lower court shares the branch and leaf library. Seats
+    # face the garden and keep the east-side stair and landing clear.
+    for y in (-73.8,-83.97):
+        m.box('cedar',11.94,y,-4.452,.69,2.97,.089)
+        for b in (-1.17,1.17):
+            m.box('slate',11.96,y+b,-4.715,.50,.127,.419)
     # Floor to floor shopfronts are transparent and leave access slots.
     for x in (-13.05,17.95):
         for start,end in ((4.5,20),(24,46),(50,67),(70,77),(96,105),(109,122)):
             glazed(m,(x,-start),(x,-end),0,5.09,1.67,'clear','steel',cross=1)
     for L,R in ((-13.28,-3.4),(3.4,18.1)):
         glazed(m,(L,-.12),(R,-.12),0,5.06,1.47,'clear','iron',cross=1)
-        m.slab('bluebrick',L,-.2,R,.22,5.07,8.92)
-    glazed(m,(-3.4,-.12),(3.4,-.12),3.54,8.93,1.6,'clear','iron',cross=2)
+        m.slab('bluebrick',L,-.2,R,.22,5.07,9.36)
+    glazed(m,(-3.4,-.12),(3.4,-.12),3.54,9.38,1.6,'clear','iron',cross=2)
     m.slab('iron',-4.1,-.35,4.1,3.2,3.45,3.69)
     m.slab('step',-7,0,7,10,-.19,.015)
-    # A partial level hung under the crest and projected lecture room.
-    m.slab('ivory',-12.93,-52,1.8,-39,5.,5.31)
-    m.slab('cloud',-12.93,-50,1.78,-39.1,5.32,9.01)
-    m.slab('paper',-12.94,-50,1.79,-39,8.96,9.22)
-    m.slab('vision',1.8,-49.9,1.88,-39.22,6.04,8.24)
+    # Accessible west gallery, with a break at the AV door.
+    interior.studio(s)
     m.slab('ivory',-13.2,-119,-8.7,-22,4.88,5.2)
-    m.rail((-8.69,-119,5.2),(-8.69,-22,5.2),1.11,1.58,glass=True)
+    for south,north in [(-119,-51.48),(-47.84,-22)]:
+        m.rail((-8.69,south,5.2),(-8.69,north,5.2),1.11,1.58,glass=True)
     m.slab('white',-13,-83,-9.6,-55,9.23,9.54)
     m.rail((-9.62,-83,9.54),(-9.62,-55,9.54),1.10,1.4,glass=True)
-    for i in range(12):
+    for i in range(1,12):
         y=-18-i*8.9
         m.cylinder('white',-8.94,y,.01,4.91,.21)
         m.cylinder('alum',-8.94,y,.01,.155,.246)
@@ -332,7 +371,7 @@ def concept(s):
         m.cylinder('lightbrick',25.63,y,-.024,5.06,.35,12)
         m.cylinder('lightbrick',18.79,y,-.025,5.06,.31,12)
         m.box('steel',22.29,y,4.84,8.03,.37,.43)
-    for x in (5.32,12.23,17.5):
+    for x in (6.51,12.23,17.5):
         m.cylinder('white',x,-19.45,.002,5.11,.23,12)
     glazed(m,(18.03,-.12),(26.23,-.12),.03,4.88,1.52,'vision','steel',cross=1)
     glazed(m,(26.24,-14),(26.24,-.12),.03,4.88,1.71,'graphite','steel',cross=1)
@@ -411,8 +450,8 @@ def furniture(s):
     m=s.east("atrium_study","南雍楼 | 月门、格栅、座榻与阅览角",level=1)
     # Moon openings run across the near-dimensional field of view. Each
     # quadrant is tessellated to a rectangle so the circle is genuinely open.
-    for y in (-19,-108):
-        x=-5.2;H=4.28;r=1.52;mid=1.565
+    for y,x in [(-30.,-6.08),(-108.,-5.2)]:
+        H=4.28;r=1.52;mid=1.565
         for i in range(48):
             a=2*pi*i/48;b=2*pi*(i+1)/48
             def rim(t):
@@ -424,37 +463,20 @@ def furniture(s):
             m.solid("paper",[(u,Y,z) for Y in (y+.13,y-.13) for (u,z) in pts])
             m.beam('oak',(rim(a)[0],y+.15,rim(a)[1]),(rim(b)[0],y+.15,rim(b)[1]),.09,.085)
         m.box("paper",x,y,(H+3.13)/2,4.76,.26,H-3.13)
-    for x1,x2 in [(-12.9,-5.1),(4.8,17.8)]:
-        n=int((x2-x1)/.21)
-        for i in range(n):
-            m.box("oak",x1+(i+.5)*(x2-x1)/n,-10.5,2.31,.065,.158,4.62)
-        for z in (.3,1.7,3.1,4.5):
-            m.box('oak',(x1+x2)/2,-10.5,z,x2-x1,.16,.066)
-    m.box('cloud',1,-5.65,4.99,29.78,10.82,.14)
-    for i in range(42):
-        x=-5.91+i*.295
-        m.box('cedar',x,-5.7,4.77,.137,10.7,.32)
-    for a in (-1,1):
-        m.box('light',6.21*a,-5.66,4.85,.15,10.58,.08)
-        m.box('cloud',9.30*a,-5.65,4.76,5.78,10.82,.33)
-    for j in range(4):
-        for x in range(-9,15,4):
-            m.cylinder("light",x,-2.21-j*2.1,4.54,4.58,.105,10)
-    for i in range(6):
+    interior.portal(s)
+    for i in range(1,6):
         y=-26.1-i*12.33
-        x=-3.12
-        m.box('teak',x,y,.31,3.4,5.6,.61)
-        m.box('oak',x,y,.67,3.64,5.87,.15)
-        m.box('fern',x,y,.817,2.35,4.5,.235)
-        m.cylinder('bark',x,y,.72,3.21,.071)
-        for j in range(7):
-            a=j*2.4
-            m.tube('gan' if j%2 else 'flax',(x+.46*cos(a),y+.43*sin(a),2.09+.13*j),
-                   (x+.51*cos(a),y+.51*sin(a),2.82+.13*j),.72,.36,7)
+        x=-3.75
+        m.box('charcoal',x,y,.101,3.47,5.69,.204)
+        m.box('graphite',x,y,.431,3.44,5.64,.69)
+        m.box('charcoal',x,y,.863,3.37,5.6,.232)
+        m.box('cloud',x,y,.969,3.64,5.87,.105)
+        m.box('earth',x,y,1.026,3.41,5.58,.072)
+        s.meta.setdefault('atrium_trees',[]).append((x,y,1.055))
         for j in (-1,1):
             m.box("oak",x+j*2.18,y,.46,.87,4.81,.092)
             m.box("teak",x+j*2.18,y,.205,.58,4.61,.41)
-    for y in (-22,-37,-58,-107):
+    for y in (-33.5,-47.17,-58,-107):
         for x in (-7.25,2.67):
             m.cylinder('base',x,y,0,.68,.108)
             m.cylinder('oak',x,y,.68,.755,.71,24)
