@@ -64,3 +64,25 @@ for(let n=0;n<24000;n++){
 }
 assert.ok(hit>2000&&hit<18000);
 console.log(JSON.stringify({cases:24000,orientations:2,intersections:hit}));
+
+// Compare the ordered candidates against a full bounds scan, including
+// points exactly on grid boundaries and walls overlapping adjacent cells.
+const Grid=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'walk.js'),'utf8')+'\nContactGrid');
+let tests=0,pairs=0;
+for(const [pad,tolerance] of [[.00003,.00002],[.386,.18],[.386,.385]]){
+  const x=-680.1,y=305.1;
+  const index=new Grid(x,y,pad);
+  const items=Array.from({length:1200},(_,i)=>{
+    const a=x+(i%5?sample(6):i%9-4), b=y+(i%7?sample(6):i%8-4);
+    return {i,minX:a,minY:b,maxX:a+Math.abs(sample(i%10?1:24)),maxY:b+Math.abs(sample(i%9?.8:18))};
+  });
+  items.forEach(q=>index.push(q));
+  for(let j=0;j<648;j++){
+    const u=x+(j%5?sample(4.2):j%9-4),v=y+(j%6?sample(4.2):j%8-4);
+    const near=q=>u>=q.minX-tolerance&&u<=q.maxX+tolerance&&v>=q.minY-tolerance&&v<=q.maxY+tolerance;
+    const found=Array.from(index.at(u,v)).filter(near);
+    assert.deepEqual(found,items.filter(near));
+    tests++;pairs+=found.length;
+  }
+}
+console.log(JSON.stringify({grid:tests,ordered_hits:pairs}));

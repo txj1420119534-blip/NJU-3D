@@ -44,6 +44,26 @@ function bodyHit(T,x,y,base,top,R){
   const z=A[2]+r*(B[2]-A[2])+s*(C[2]-A[2]);
   return z>=base&&z<=top;
 }
+// The local cache survives several steps. Query just one one-metre cell
+// per contact, keeping the original triangle order within each cell.
+// Candidate walls are expanded by the widest contact radius.
+class ContactGrid{
+  constructor(x,y,padding){
+    this.x=x-5;this.y=y-5;this.padding=padding;
+    this.cells=Array.from({length:100},()=>[]);
+  }
+  push(a){
+    const p=this.padding;
+    const l=Math.max(0,Math.floor(a.minX-p-this.x));
+    const r=Math.min(9,Math.floor(a.maxX+p-this.x));
+    const b=Math.max(0,Math.floor(a.minY-p-this.y));
+    const t=Math.min(9,Math.floor(a.maxY+p-this.y));
+    for(let j=b;j<=t;j++)for(let i=l;i<=r;i++)this.cells[i+10*j].push(a);
+  }
+  at(x,y){
+    return this.cells[Math.floor(x-this.x)+10*Math.floor(y-this.y)];
+  }
+}
 class Surface{
   constructor(groups){
     this.groups=groups;
@@ -70,8 +90,13 @@ class Surface{
   }
   refresh(x,y,z){
     if(this.cache&&Math.hypot(x-this.cache[0],y-this.cache[1])<4.2&&Math.abs(z-this.cache[2])<5)return;
-    this.cache=[x,y,z];this.floors=[];this.walls=[];this.trunks=[];
-    const R=6.7;
+    this.cache=[x,y,z];
+    this.floors=new ContactGrid(x,y,.00003);
+    this.walls=new ContactGrid(x,y,.386);
+    this.trunks=[];
+    // Keep at least .385 m outside the 4.2 m reuse radius, and 2.35 m
+    // above/below the 5 m vertical range (including the snap operation).
+    const R=4.82,H=7.65;
     for(const g of this.groups){
       const {p,ids,vertices:v,spheres,transforms:h}=g;
       if(p.proxy||p.group==='12_context'||p.key==='ridge_grass'||p.key==='reed')continue;
@@ -82,27 +107,27 @@ class Surface{
         const q=j*4,b=j*5;
         const rad=spheres[q+3];
         if(Math.abs(spheres[q]-x)>rad+R||Math.abs(spheres[q+1]-y)>rad+R||
-           Math.abs(spheres[q+2]-z)>rad+17)continue;
+           Math.abs(spheres[q+2]-z)>rad+H)continue;
         const X=h[b],Y=h[b+1],Z=h[b+2],C=h[b+3],S=h[b+4],scale=Math.hypot(C,S);
         if(g.tree||p.key==='light'){
           if(Z<z+2.7&&Z+5>z)this.trunks.push([X,Y,g.tree?.33:.25]);
           continue;
         }
         const lx=((x-X)*C+(y-Y)*S)/(scale*scale),ly=(-(x-X)*S+(y-Y)*C)/(scale*scale);
-        const lz=(z-Z)/scale,d=R*1.5/scale;
+        const lz=(z-Z)/scale,d=R*1.5/scale,dh=H/scale;
         const convert=a=>[X+v[a]*C-v[a+1]*S,Y+v[a]*S+v[a+1]*C,Z+scale*v[a+2]];
         const {runs,stride}=this.ranges(g);
         for(let i=0,r=0;i<ids.length;i+=3){
           if(i%stride===0){
             const skip=runs[r]>lx+d||runs[r+3]<lx-d||runs[r+1]>ly+d||runs[r+4]<ly-d||
-                       runs[r+2]>lz+16||runs[r+5]<lz-15;
+                       runs[r+2]>lz+dh||runs[r+5]<lz-dh;
             r+=6;
             if(skip){i+=stride-3;continue;}
           }
           const a=ids[i]*4,b0=ids[i+1]*4,c=ids[i+2]*4;
           if(Math.min(v[a],v[b0],v[c])>lx+d||Math.max(v[a],v[b0],v[c])<lx-d||
              Math.min(v[a+1],v[b0+1],v[c+1])>ly+d||Math.max(v[a+1],v[b0+1],v[c+1])<ly-d||
-             Math.min(v[a+2],v[b0+2],v[c+2])>lz+16||Math.max(v[a+2],v[b0+2],v[c+2])<lz-15)continue;
+             Math.min(v[a+2],v[b0+2],v[c+2])>lz+dh||Math.max(v[a+2],v[b0+2],v[c+2])<lz-dh)continue;
           const kind=byte[a*4+15];
           if(kind===12||kind===15)continue;
           const A=convert(a),B=convert(b0),D=convert(c);
@@ -123,7 +148,7 @@ class Surface{
   floor(x,y,h,range=.48,step=.296){
     this.refresh(x,y,h);
     let best=-Infinity,water=-Infinity,limit=Infinity,source='';
-    for(const a of this.floors){
+    for(const a of this.floors.at(x,y)){
       if(x<a.minX-.00002||x>a.maxX+.00002||y<a.minY-.00002||y>a.maxY+.00002||
           a.maxZ<h-range||a.minZ>h+2.35)continue;
       const dx=x-a.A[0],dy=y-a.A[1];
@@ -142,7 +167,7 @@ class Surface{
     const R=this.stepFree ? .385 : .18;
     for(const q of this.trunks)if((q[0]-x)**2+(q[1]-y)**2<(q[2]+R-.18)**2)return true;
     const base=h+(this.stepFree ? .034 : .316),top=h+EYE+.075;
-    for(const a of this.walls){
+    for(const a of this.walls.at(x,y)){
       if(a.maxZ<base||a.minZ>top||a.maxX<x-R||a.minX>x+R||a.maxY<y-R||a.minY>y+R)continue;
       if(bodyHit(a.T,x,y,base,top,R))return true;
     }
