@@ -23,6 +23,7 @@ from frame import avenue
 
 SERIES=json.loads((HERE/"sentinel-series.json").read_text())
 BANDS=dict(red="B04",nir="B08",visual="TCI",scl="SCL")
+EXTRA=dict(green="B03",swir="B11")
 # Central windows in local metres. The sensitivity check shifts each window
 # half a 10 m pixel in both dimensions, including diagonal shifts.
 WINDOWS={
@@ -61,7 +62,7 @@ def url(scene,band):
         raise ValueError("Unexpected Sentinel item")
     day=scene.split("_")[2]
     return ("https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/"
-            f"50/S/PA/{day[:4]}/{int(day[4:6])}/{scene}/{BANDS[band]}.tif")
+            f"50/S/PA/{day[:4]}/{int(day[4:6])}/{scene}/{(BANDS|EXTRA)[band]}.tif")
 
 
 def fetch_range(target,start,end):
@@ -86,7 +87,7 @@ def read_tile(scene,band,folder):
         with Image.open(BytesIO(header)) as im:
             t=im.tag_v2
             step=t[33550][0]
-            if step!=(20 if band=="scl" else 10) or t[33922][3:5]!=(600000.,3600000.):
+            if step!=(20 if band in ("scl","swir") else 10) or t[33922][3:5]!=(600000.,3600000.):
                 raise ValueError("Grid changed")
             def tile(e,n):
                 return int((3600000-n)/step/t[323])*((im.width+t[322]-1)//t[322])+int((e-600000)/step/t[322])
@@ -112,7 +113,7 @@ def read_band(item,band,folder,retrieve):
     if path.is_file():a=np.load(path,allow_pickle=False)
     elif retrieve:a=read_tile(item["id"],band,folder)
     else:raise FileNotFoundError(path)
-    shape=(1,54,63) if band=="scl" else (3 if band=="visual" else 1,108,126)
+    shape=(1,54,63) if band in ("scl","swir") else (3 if band=="visual" else 1,108,126)
     if a.shape!=shape or sha256(a.tobytes()).hexdigest()!=item["sha256"][band]:
         raise ValueError(f"Review changed image data separately: {path.name}")
     if not path.exists():
