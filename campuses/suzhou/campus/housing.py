@@ -80,17 +80,11 @@ def build_west(s,park):
 
 
 def build_east(s,park):
-    for id,rows in [
-            (22,[(1109,604,22.,26.,8,0.),(1153,649,29.,19.,8,-31.)]),
-            (23,[(726,154,49.,16.7,7,0),(746,189,41.5,17.1,7,0),
-                 (770,229,47.5,17.,7,0),(812,216,38.4,16.,7,90),
-                 (775,177,34.4,16.,7,90),(771,139,33.,16.,7,90)]),
-            (24,[(669,135,49.,16.4,7,34),(714,117,47.4,16.1,7,15)])]:
-        for i,(u,v,w,d,h,angle) in enumerate(rows):
-            tower(s,park,id,chr(97+i),u,v,w,d,h,angle,'cloud' if i%2 else 'lightbrick')
-    p=s.site('05_housing','east_service','勇园 | 门诊、快递与宿舍商业街',731,120,deg=12,tags=(7,42,43))
-    for id,x,y,w,d in ((7,13,0,15.8,14.2),(42,18,-57.,13.6,9.),(43,-60.,-22.,20,14)):
-        block(p,x,y,w,d,-.012,2,3.97,'glass','lightbrick','jade',2.1)
-        s.avoid(p,rect(x,y,w,d))
-    p=s.site('05_housing','canteen_17','十七食堂',805,170,deg=-13,tags=(37,))
-    lab(s,p,0,0,28.4,36.2,3,4.47,'lightbrick','vision','plain',end=False)
+    for i,(u,v,w,d,h,angle) in enumerate([(1109,604,22.,26.,8,0.),(1153,649,29.,19.,8,-31.)]):
+        tower(s,park,22,chr(97+i),u,v,w,d,h,angle,'cloud' if i%2 else 'lightbrick')
+    northern(s,park)
+
+
+def northern(s,park):
+    import ren
+    ren.build(s,park)

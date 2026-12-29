@@ -23,8 +23,10 @@ NAMES={
     44:'east_gate',45:'southeast_gate',46:'south_gate',47:'west_gate',48:'north_gate',
     49:'tram_1',50:'tram_2',57:'lookout'}
 OWNERS={'east_forecourt':9,'east_basketball':33,'east_housing_court':23,
-        'west_basketball':32,'west_tennis':32,'residence_courts':25,'innovation_cafe':21}
+        'west_basketball':32,'west_tennis':32,'residence_courts':25,'innovation_cafe':21,
+        'yong_post':24,'post_letters':24}
 EAST_PIVOTS={8:(0.,0.),9:(-17.65,57.),10:(2.8875,124.04),11:(-29.,158.),44:(58.,57.)}
+NORTH_PIVOTS={23:(0.,2.03),24:(-82.21,122.26),37:(54.91,42.83)}
 FORWARD={8:(0,1),9:(1,0),11:(1,0),44:(1,0),30:(-1,0),32:(1,0),33:(0,1),35:(0,-1)}
 DEFAULT=(0.,0.,0.,0.)
 
@@ -47,6 +49,7 @@ def world_pose(t,anchor):
 
 
 def bundles(data,streams):
+    from ren_frame import site, ANGLE
     grouped=defaultdict(list)
     for p in data['parts']:
         tags=p['tags']
@@ -58,6 +61,7 @@ def bundles(data,streams):
         if not parts:raise ValueError(name)
         anchor=tuple(map(float,streams(parts[0])[-1][0,:4]))
         if n in EAST_PIVOTS:anchor=(*wing(*EAST_PIVOTS[n]),0.,AXIS)
+        if n in NORTH_PIVOTS:anchor=(*site(*NORTH_PIVOTS[n]),0.,AXIS+ANGLE)
         fw=FORWARD.get(n,(0,-1))
         label=PLACES[n]['name']
         boxes=[];pieces=[];tris=0;maximum=0

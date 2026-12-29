@@ -1,0 +1,232 @@
+{
+  "shared_node": [
+    "west_loop",
+    "east_inner",
+    "east_loop"
+  ],
+  "join_gap_m": 6e-06,
+  "join_surface_delta_m": 0.00127,
+  "bodies": [
+    {
+      "key": "dorm_23_a",
+      "nearest": "upper2",
+      "gap_m": 1.555,
+      "water_m": 71.338
+    },
+    {
+      "key": "dorm_23_b",
+      "nearest": "upper2",
+      "gap_m": 1.555,
+      "water_m": 30.887
+    },
+    {
+      "key": "dorm_23_c",
+      "nearest": "east_inner",
+      "gap_m": 1.977,
+      "water_m": 83.144
+    },
+    {
+      "key": "dorm_23_d",
+      "nearest": "east_loop",
+      "gap_m": 23.628,
+      "water_m": 40.005
+    },
+    {
+      "key": "dorm_23_e",
+      "nearest": "upper",
+      "gap_m": 7.428,
+      "water_m": 69.273
+    },
+    {
+      "key": "dorm_23_f",
+      "nearest": "upper",
+      "gap_m": 4.215,
+      "water_m": 38.351
+    },
+    {
+      "key": "dorm_24_a",
+      "nearest": "east_inner",
+      "gap_m": 2.322,
+      "water_m": 27.295
+    },
+    {
+      "key": "dorm_24_b",
+      "nearest": "east_loop",
+      "gap_m": 5.627,
+      "water_m": 30.504
+    },
+    {
+      "key": "dorm_24_c",
+      "nearest": "east_loop",
+      "gap_m": 4.736,
+      "water_m": 23.266
+    },
+    {
+      "key": "ren_street",
+      "nearest": "east_inner",
+      "gap_m": 8.851,
+      "water_m": 101.982
+    },
+    {
+      "key": "ren_street",
+      "nearest": "east_inner",
+      "gap_m": 10.688,
+      "water_m": 95.169
+    },
+    {
+      "key": "ren_street",
+      "nearest": "east_inner",
+      "gap_m": 33.974,
+      "water_m": 87.767
+    },
+    {
+      "key": "ren_street",
+      "nearest": "upper",
+      "gap_m": 37.128,
+      "water_m": 90.285
+    },
+    {
+      "key": "east_service",
+      "nearest": "upper",
+      "gap_m": 4.758,
+      "water_m": 37.226
+    },
+    {
+      "key": "yong_post",
+      "nearest": "upper",
+      "gap_m": 4.221,
+      "water_m": 42.708
+    },
+    {
+      "key": "canteen_17",
+      "nearest": "east_loop",
+      "gap_m": 7.849,
+      "water_m": 24.826
+    },
+    {
+      "key": "canteen_17",
+      "nearest": "east_loop",
+      "gap_m": 7.293,
+      "water_m": 26.658
+    },
+    {
+      "key": "yong_edges",
+      "nearest": "upper",
+      "gap_m": 1.479,
+      "water_m": 51.754
+    },
+    {
+      "key": "yong_edges",
+      "nearest": "upper",
+      "gap_m": 2.291,
+      "water_m": 53.086
+    },
+    {
+      "key": "yong_edges",
+      "nearest": "upper",
+      "gap_m": 1.34,
+      "water_m": 48.981
+    },
+    {
+      "key": "east_housing_court",
+      "nearest": "upper2",
+      "gap_m": 2.745,
+      "water_m": 73.769
+    },
+    {
+      "key": "wenzheng",
+      "nearest": "east_loop",
+      "gap_m": 3.914,
+      "water_m": 19.066
+    },
+    {
+      "key": "yuanhe",
+      "nearest": "upper2",
+      "gap_m": 26.073,
+      "water_m": 62.257
+    },
+    {
+      "key": "yuanhe_fan",
+      "nearest": "upper2",
+      "gap_m": 1.265,
+      "water_m": 34.857
+    },
+    {
+      "key": "yuanhe_dining",
+      "nearest": "east_inner",
+      "gap_m": 13.42,
+      "water_m": 83.681
+    },
+    {
+      "key": "yuanhe_verge",
+      "nearest": "east_inner",
+      "gap_m": 4.422,
+      "water_m": 101.841
+    }
+  ],
+  "routes": [
+    {
+      "key": "west_loop",
+      "length_m": 27.77,
+      "distance_to_water_m": 23.604,
+      "overlap_water_m2": 0.0,
+      "hill_axis_m": 0.0,
+      "lowest_m": -0.109,
+      "highest_m": -0.109
+    },
+    {
+      "key": "east_inner",
+      "length_m": 210.07,
+      "distance_to_water_m": 35.46,
+      "overlap_water_m2": 0.0,
+      "hill_axis_m": 0.0,
+      "lowest_m": -0.109,
+      "highest_m": -0.109
+    },
+    {
+      "key": "east_loop",
+      "length_m": 494.15,
+      "distance_to_water_m": 1.221,
+      "overlap_water_m2": 0.0,
+      "hill_axis_m": 2.719,
+      "lowest_m": -0.109,
+      "highest_m": -0.109
+    },
+    {
+      "key": "upper",
+      "length_m": 136.78,
+      "distance_to_water_m": 46.551,
+      "overlap_water_m2": 0.0,
+      "hill_axis_m": 0.0,
+      "lowest_m": -0.109,
+      "highest_m": -0.109
+    },
+    {
+      "key": "upper2",
+      "length_m": 130.13,
+      "distance_to_water_m": 8.026,
+      "overlap_water_m2": 0.0,
+      "hill_axis_m": 0.0,
+      "lowest_m": -0.109,
+      "highest_m": -0.109
+    },
+    {
+      "key": "upper3",
+      "length_m": 32.3,
+      "distance_to_water_m": 55.353,
+      "overlap_water_m2": 0.0,
+      "hill_axis_m": 0.0,
+      "lowest_m": -0.109,
+      "highest_m": -0.109
+    },
+    {
+      "key": "east_wood",
+      "length_m": 176.43,
+      "distance_to_water_m": 62.387,
+      "overlap_water_m2": 0.0,
+      "hill_axis_m": 13.159,
+      "lowest_m": -0.109,
+      "highest_m": -0.109
+    }
+  ]
+}

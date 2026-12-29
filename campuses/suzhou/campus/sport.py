@@ -87,10 +87,11 @@ def track(s,park,east=False):
         estimated_lane1=2*84.39+2*pi*36.8,axis_rad=p.transforms[0][3]))
 
 
-def court(s,park,key,u,v,cols,rows,angle=0,tennis=False):
+def court(s,park,key,u,v,cols,rows,angle=0,tennis=False,*,side_allowance=None):
     p=s.site("06_sport",key,"网球场" if tennis else "篮球场",u,v,deg=angle)
     a=11.0 if tennis else 15.; b=23.77 if tennis else 28.
     dx=a+(6.41 if tennis else 4.45);dy=b+5.5
+    if side_allowance is not None:dx=a+2*side_allowance
     W=cols*dx;H=rows*dy
     s.avoid(p,rect(0,0,W+.94,H+.94))
     p.box('blue',0,0,-.09,W,H,.116)
@@ -118,9 +119,19 @@ def court(s,park,key,u,v,cols,rows,angle=0,tennis=False):
                     p.circlewall('scarlet',x,Y-.31*k,.26,.26,.046,3.05,3.11,n=12)
             line_loop(p,ring(x,y,1.82,1.82,22),ring(x,y,1.74,1.74,22),-.007)
     edge=rect(0,0,W+.4,H+.4)
-    for a,b in zip(edge,edge[1:]+edge[:1]):
-        p.rail((*a,-.058),(*b,-.058),3.41,3.25,'jade')
-        p.wall('clear',a,b,.11,3.1,.014)
+    # Leave a gate off the centre line, away from the backboard or net.
+    # Both the visible net and contact geometry follow the opening.
+    u=(1-cols)*dx/2+3.61
+    v=edge[0][1]
+    for i,(a,b) in enumerate(zip(edge,edge[1:]+edge[:1])):
+        spans=[(a,b)] if i else [(a,(u-1.19,v)),((u+1.19,v),b)]
+        for A,B in spans:
+            p.rail((*A,-.058),(*B,-.058),3.41,3.25,'jade')
+            p.wall('clear',A,B,.11,3.1,.014)
+    for off in (-1.19,1.19):
+        p.box('iron',u+off,v,1.68,.092,.097,3.49)
+        p.box('pearl',u+off,v-.084,1.016,.047,.08,.382)
+    p.box('jade',u,v,3.318,2.47,.093,.106)
 
 
 def gym(s,park):
@@ -162,4 +173,13 @@ def west(s,park):
 def east(s,park):
     track(s,park,True)
     court(s,park,'east_basketball',1087,683,4,2,30.)
-    court(s,park,'east_housing_court',774,249,1,1,90.)
+    ren_court(s,park)
+
+
+def ren_court(s,park):
+    from geometry import uv
+    from ren_frame import site,ANGLE
+    center=site(15.09,-25.79)
+    court(s,park,'east_housing_court',*uv(*center),1,1,90+(AXIS+ANGLE-GRID)*180/pi,
+          side_allowance=.54)
+    s.meta['ren_court']=dict(center=center,playing_area=[28.,15.],side_strip=.54)

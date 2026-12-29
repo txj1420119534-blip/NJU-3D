@@ -67,6 +67,9 @@ def tests(cameras,walk=None):
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))
+    if 'RenPhoto' in cameras:
+        from renwalk import cases as housing_cases
+        cases.extend(housing_cases(track))
     def at(key,u,v,deg,line):
         x,y=mapxy(u,v)
         pts=[]

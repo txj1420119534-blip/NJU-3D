@@ -1,7 +1,7 @@
 """Optional recreation of typeset signs, in pixels and millimetres.
 
 No photograph, handwritten stroke, badge or external typeface is loaded in
-the campus builder. Only the finished two lines of print are needed there.
+the campus builder. Only the finished typeset signs are needed there.
 This optional source uses the system Noto Serif CJK SC Bold (SIL OFL 1.1).
 """
 import argparse
@@ -42,7 +42,7 @@ def compose(font, text, spacing, em):
     return outlines
 
 
-def build(ttc, output, dining=False):
+def build(ttc, output, dining=False, housing=False):
     font = ImageFont.truetype(str(ttc), 256, index=2)
     assert font.getname() == ('Noto Serif CJK SC', 'Bold')
     lines = {'type': 'Noto Serif CJK SC Bold • SIL OFL 1.1',
@@ -55,6 +55,13 @@ def build(ttc, output, dining=False):
         for key,text in [('mains','自选餐'),('snacks','小吃'),('noodles','面点'),('daily','特色菜')]:
             positions=[(2*j+1-len(text))*128 for j in range(len(text))]
             lines[key]=compose(font,text,positions,214)
+    if housing:
+        del lines['motto'], lines['stone']
+        for char in '仁园乙':
+            lines[char]=compose(font,char,[0],904)
+        for key,text in [('post','快递网点'),('clinic','校区门诊部'),('food','十七食堂')]:
+            positions=[(2*j+1-len(text))*287 for j in range(len(text))]
+            lines[key]=compose(font,text,positions,499)
     with output.open('x') as f:
         f.write(json.dumps(lines, ensure_ascii=False, separators=(',', ':')) + '\n')
 
@@ -63,6 +70,8 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('font', type=Path)
     ap.add_argument('output', type=Path)
-    ap.add_argument('--dining', action='store_true')
+    group=ap.add_mutually_exclusive_group()
+    group.add_argument('--dining', action='store_true')
+    group.add_argument('--housing', action='store_true')
     args = ap.parse_args()
-    build(args.font, args.output, args.dining)
+    build(args.font, args.output, args.dining, args.housing)

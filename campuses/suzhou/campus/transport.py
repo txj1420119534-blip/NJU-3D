@@ -24,11 +24,17 @@ def adjusted(id,axis=None,plan=None):
     return a
 
 
-def station_points(points,step):
+def station_points(points,step,pins=()):
     """Arc length along the untrimmed centreline. Tangents by symmetric chord."""
     path=sh.LineString(points)
     length=path.length
-    n=max(2,ceil(length/step));d=np.linspace(0,length,n+1)
+    stations=[0.,*(path.project(sh.Point(p)) for p in pins),length]
+    chunks=[]
+    for lo,hi in zip(stations,stations[1:]):
+        assert hi>lo
+        n=max(2,ceil((hi-lo)/step))
+        chunks.extend(np.linspace(lo,hi,n,endpoint=False))
+    d=np.array([*chunks,length])
     A=sh.get_coordinates(sh.line_interpolate_point(path,d))
     delta=np.gradient(A,axis=0)
     delta/=np.maximum(.0001,np.linalg.norm(delta,axis=1))[:,None]
@@ -52,14 +58,21 @@ class Network:
         if edits:self.adjustments.append(dict(osm=id,corrections=edits))
         self.add(key,label,a,width,kind,source=id,**kw)
 
-    def add(self,key,label,pts,width,kind='walk',smooth=1,source=None,lamps=0,trees=False):
+    def add(self,key,label,pts,width,kind='walk',smooth=1,source=None,lamps=0,trees=False,pins=()):
         s,t=self.s,self.t
         self.count+=1
-        way=chaikin(pts,smooth)
+        # Chaikin cuts through internal shared nodes. Fair each interval
+        # separately, then also include the node in the sampled road mesh.
+        indices=[0,*pins,len(pts)-1]
+        way=[]
+        for i,j in zip(indices,indices[1:]):
+            way.extend(chaikin(pts[i:j+1],smooth)[:-1])
+        way.append(pts[-1])
         shoulder=1.57 if kind=='drive' else 2.4 if kind=='main' else .31
         vehicle=kind in ('drive','main','lane')
         hill=kind in ('slope','trail')
-        path,d,A,N=station_points(way,1.49 if hill else 3.61 if vehicle else 3.09)
+        controls=[pts[i] for i in pins]
+        path,d,A,N=station_points(way,1.49 if hill else 3.61 if vehicle else 3.09,controls)
         p=s.part('09_roads','link_'+key,label)
         material={'drive':'asphalt','main':'asphalt','lane':'slate','slope':'walk',
                   'walk':'walk','trail':'earth','bridge':'step','rail':'base'}[kind]
@@ -82,6 +95,10 @@ class Network:
         length=path.length
         data=dict(key=key,label=label,source=source,width=width,kind=kind,
                   length=round(length,2),points=np.round(center[::3],3).tolist())
+        if controls:
+            keep=set(range(0,len(center),3))
+            keep.update(int(np.argmin(np.linalg.norm(A-p,axis=1))) for p in controls)
+            data['points']=np.round(center[sorted(keep)],3).tolist()
         if data['points'][-1]!=center[-1].tolist():data['points'].append(center[-1].tolist())
         self.info.append(data)
         self.mask.append(path.buffer(lw+shoulder+.18,quad_segs=3))
@@ -127,8 +144,14 @@ class Network:
         return self.add(key,title,pts(points),w,kind,**kw)
 
     def roads(self):
+        from ren_frame import east,site
+        def north(points):return {i:east(*p) for i,p in points.items()}
+        # The three OSM routes share a single junction below Yong A. Keep its
+        # three occurrences coincident when moving the road off the building.
+        join=(-145.42,64.94)
         # Western perimeter and drainage drive follow the frozen OSM survey.
-        self.from_road(1596831415,'west_loop','西区环路',7.1,lamps=31,trees=True)
+        self.from_road(1596831415,'west_loop','西区环路',7.1,lamps=31,trees=True,
+                       axis=north({0:join,1:(-156.8,61.51)}))
         self.from_road(1597405505,'north_service','北苑路',6.2)
         self.from_road(1597405509,'west_avenue','西门主路',8.1,lamps=26,trees=True)
         self.from_road(1596831423,'west_wood','庄里山西麓步道',3.58,kind='walk')
@@ -136,10 +159,15 @@ class Network:
         self.from_road(1596831418,'east_wood','庄里山东麓步道',3.79,kind='walk',axis={7:(-88,202),8:(-93,163),9:(-91,117),10:(-86,67)})
         self.from_road(1597405504,'east_inner','东区沿山路',6.72,lamps=32,trees=True,
             axis={14:(-79,-139),15:(-79,-130),16:(-77,-92),17:(-77,5),
-                  18:(-76,55),19:(-81,118),20:(-83,169),21:(-75,221)})
-        self.from_road(1596831414,'east_loop','东区环路与科创外环',6.23,lamps=31,trees=True,
+                  18:(-76,55),19:(-81,118),20:(-83,169),
+                  **north({21:(-25.5,-30.5),22:(-36.8,2.6),23:(-58.14,34.2),
+                           24:(-69.1,47.8),25:(-87.65,57.3),26:(-108.1,62.5),
+                           27:(-127.,64.1),28:join})})
+        self.from_road(1596831414,'east_loop','东区环路与科创外环',6.23,lamps=31,trees=True,pins=(59,),
             axis={26:(44,-347),27:(40,-336),28:(43,-326),29:(50,-304),
-                  40:(64,7),41:(59,27),42:(38,104),47:(64,245),48:(68,265)})
+                  40:(64,7),41:(59,27),42:(38,104),47:(64,245),48:(68,265),
+                  **north({53:(-13.6,156.8),54:(-53.2,153.3),55:(-91.,140.28),
+                           56:(-127.28,119.6),57:(-151.62,99.14),58:(-158.4,78.31),59:join})})
         self.from_road(1596831419,'southeast_path','科创西南通道',4.05,kind='lane')
         self.from_road(1596831420,'southeast_arc','科创南段',4.8,kind='lane',
                        plan={5:(1192,861),6:(1198,862),7:(1273,861)})
@@ -189,9 +217,6 @@ class Network:
         for key,title,a,w,k in western:
             self.sampled(key,title,a,w,k,lamps=33 if len(a)>2 else 0,trees=k=='lane')
         eastern=[
-            ('upper','东区生活路',[(653,169),(716,170),(748,170),(759,174)],4.04,'walk'),
-            ('upper2','仁园支路',[(756,265),(793,261),(828,251),(843,240)],3.56,'walk'),
-            ('upper3','勇园支路',[(695,136),(697,158),(704,169)],3.93,'walk'),
             ('lower','知园支路',[(1094,623),(1113,634),(1135,672)],3.5,'walk'),
             ('forum_e','交流中心东路',[(1307,974),(1347,968),(1349,912),(1331,878)],3.65,'walk'),
             ('forum_w','交流中心西路',[(1198,967),(1201,898),(1224,889),(1319,882)],4.2,'walk'),
@@ -203,6 +228,13 @@ class Network:
             ('crest','山脊支径',[(1087,934),(991,946),(890,957),(876,927),(903,852),(934.4,828)],2.22,'trail'),
         ]
         for key,title,a,w,k in eastern:self.sampled(key,title,a,w,k,smooth=3 if k=='trail' else 1)
+        self.add('upper2','焕庸路 | 元和楼北侧',[site(-32.33,-11.),site(97.8,-11.)],
+                 6.45,'lane',smooth=0)
+        self.add('upper','诒徵路 | 勇园南侧',[site(x,y) for x,y in
+                 [(-134.,64.8),(-121.,71.23),(-95.16,94.42),(-69.22,107.88),
+                  (-42.14,116.62),(-11.81,116.62)]],4.04,'walk')
+        self.add('upper3','勇园支路',[site(x,y) for x,y in
+                 [(-95.,63.97),(-91.7,77.53),(-91.7,95.93)]],3.93,'walk')
         self.add('east_gate_bridge','东门桥', [wing(54,57),wing(75,57),wing(93,57)],13.2,'drive')
         # Trams and arterial roads frame the two public approaches.
         self.sampled('south_main','太湖大道',[(13,1060),(355,1084),(648,1084),(905,1059),(1220,1029),(1453,1014)],23.6,'main',smooth=2)

@@ -142,13 +142,20 @@ def cameras(s):
 def create(which='all'):
     s=Scene()
     park=plants.Park(s)
-    if which in ('north','east','east_zone','district','dry','all'):
+    if which in ('north','ren','east','east_zone','district','dry','all'):
         import entrance
         entrance.build(s, park)
         nanyong.entry(s,park)
-    if which=='north':
+    if which in ('north','ren'):
         north_views(s)
-        s.meta['study']='north'
+        s.meta['study']=which
+    if which in ('ren','east_zone','district','dry','all'):
+        import ren_frame
+        ren_frame.views(s)
+    if which=='ren':
+        import housing, sport
+        housing.northern(s,park)
+        sport.ren_court(s,park)
     if which in ('east','east_zone','district','dry','all'):
         nanyong.wings(s)
         ridge.build(s)
@@ -190,6 +197,6 @@ def create(which='all'):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("out",type=Path)
-    ap.add_argument("--part",default="all",choices=["north","east","east_zone","west","district","dry","all","lakes"])
+    ap.add_argument("--part",default="all",choices=["north","ren","east","east_zone","west","district","dry","all","lakes"])
     args=ap.parse_args()
     create(args.part).save(args.out)

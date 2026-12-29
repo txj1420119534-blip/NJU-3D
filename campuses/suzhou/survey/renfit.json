@@ -1,0 +1,771 @@
+{
+  "F51": {
+    "width": 970,
+    "height": 546,
+    "camera": "RenPhoto",
+    "fit": [
+      44.184,
+      -35.44,
+      22.311,
+      107.974,
+      -0.276,
+      499.772,
+      485.0,
+      273.0
+    ],
+    "count": 11,
+    "rms_px": 10.206,
+    "visible_rms_px": 8.873,
+    "max_px": 18.93,
+    "blocked": 1,
+    "rows": [
+      {
+        "feature": "a_se",
+        "part": "dorm_23_a",
+        "local": [
+          25.206,
+          -5.54,
+          27.24
+        ],
+        "mark": [
+          366,
+          189
+        ],
+        "px": [
+          356.31,
+          198.72
+        ],
+        "error_px": 13.721,
+        "sight": {
+          "distance_m": 35.754,
+          "foreground_m": 0.0,
+          "part": "dorm_23_a",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "a_base",
+        "part": "dorm_23_a",
+        "local": [
+          25.206,
+          -5.54,
+          4.58
+        ],
+        "mark": [
+          355,
+          532
+        ],
+        "px": [
+          356.72,
+          528.33
+        ],
+        "error_px": 4.053,
+        "sight": {
+          "distance_m": 39.603,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "a_ne",
+        "part": "dorm_23_a",
+        "local": [
+          25.2,
+          9.599,
+          27.24
+        ],
+        "mark": [
+          431,
+          212
+        ],
+        "px": [
+          442.3,
+          219.98
+        ],
+        "error_px": 13.834,
+        "sight": {
+          "distance_m": 49.123,
+          "foreground_m": 0.396,
+          "part": "dorm_23_a",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "b_sw",
+        "part": "dorm_23_b",
+        "local": [
+          46.55,
+          -5.54,
+          34.62
+        ],
+        "mark": [
+          688,
+          45
+        ],
+        "px": [
+          692.45,
+          48.11
+        ],
+        "error_px": 5.432,
+        "sight": {
+          "distance_m": 32.422,
+          "foreground_m": 0.007,
+          "part": "dorm_23_b",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "b_glass",
+        "part": "dorm_23_b",
+        "local": [
+          50.2,
+          -5.522,
+          34.62
+        ],
+        "mark": [
+          763,
+          39
+        ],
+        "px": [
+          766.59,
+          38.82
+        ],
+        "error_px": 3.592,
+        "sight": {
+          "distance_m": 32.907,
+          "foreground_m": 0.446,
+          "part": "dorm_23_b",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "b_sign_axis",
+        "part": "dorm_23_b",
+        "local": [
+          56.961,
+          -5.689,
+          34.615
+        ],
+        "mark": [
+          915,
+          14
+        ],
+        "px": [
+          923.82,
+          17.51
+        ],
+        "error_px": 9.493,
+        "sight": {
+          "distance_m": 34.639,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "d_sw",
+        "part": "dorm_23_d",
+        "local": [
+          20.96,
+          36.529,
+          33.98
+        ],
+        "mark": [
+          490,
+          194
+        ],
+        "px": [
+          485.78,
+          193.42
+        ],
+        "error_px": 4.26,
+        "sight": {
+          "distance_m": 76.517,
+          "foreground_m": 0.0,
+          "part": "dorm_23_d",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "d_se",
+        "part": "dorm_23_d",
+        "local": [
+          35.1,
+          36.529,
+          33.98
+        ],
+        "mark": [
+          582,
+          191
+        ],
+        "px": [
+          580.23,
+          188.69
+        ],
+        "error_px": 2.911,
+        "sight": {
+          "distance_m": 73.472,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "d_base_w",
+        "part": "dorm_23_d",
+        "local": [
+          20.96,
+          36.529,
+          4.58
+        ],
+        "mark": [
+          485,
+          375
+        ],
+        "px": [
+          485.78,
+          387.64
+        ],
+        "error_px": 12.666,
+        "sight": {
+          "distance_m": 77.673,
+          "foreground_m": 0.11,
+          "part": "ren_yard",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "d_base_e",
+        "part": "dorm_23_d",
+        "local": [
+          35.1,
+          36.529,
+          4.58
+        ],
+        "mark": [
+          575,
+          388
+        ],
+        "px": [
+          580.04,
+          394.8
+        ],
+        "error_px": 8.467,
+        "sight": {
+          "distance_m": 74.675,
+          "foreground_m": 0.105,
+          "part": "ren_yard",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "d_ne",
+        "part": "dorm_23_d",
+        "local": [
+          35.091,
+          77.136,
+          33.973
+        ],
+        "mark": [
+          611,
+          235
+        ],
+        "px": [
+          603.72,
+          217.53
+        ],
+        "error_px": 18.93,
+        "sight": {
+          "distance_m": 113.543,
+          "foreground_m": 2.548,
+          "part": "room_23_fan",
+          "blocked": true
+        }
+      }
+    ],
+    "initial_height_fit_m": [
+      27.878,
+      34.725,
+      33.634
+    ]
+  },
+  "F53": {
+    "width": 1010,
+    "height": 568,
+    "camera": "RenBend",
+    "fit": [
+      33.357,
+      3.138,
+      42.536,
+      114.806,
+      -10.301,
+      446.236,
+      505.0,
+      284.0
+    ],
+    "count": 19,
+    "rms_px": 8.822,
+    "visible_rms_px": 8.822,
+    "max_px": 17.443,
+    "blocked": 0,
+    "rows": [
+      {
+        "feature": "23_c_sw",
+        "part": "dorm_23_c",
+        "local": [
+          -50.826,
+          36.29,
+          27.24
+        ],
+        "mark": [
+          76,
+          306
+        ],
+        "px": [
+          89.27,
+          306.3
+        ],
+        "error_px": 13.268,
+        "sight": {
+          "distance_m": 91.759,
+          "foreground_m": 0.12,
+          "part": "dorm_23_c_roof",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_c_se",
+        "part": "dorm_23_c",
+        "local": [
+          -0.394,
+          36.29,
+          27.24
+        ],
+        "mark": [
+          351,
+          356
+        ],
+        "px": [
+          343.69,
+          352.81
+        ],
+        "error_px": 7.974,
+        "sight": {
+          "distance_m": 49.721,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_c_ne",
+        "part": "dorm_23_c",
+        "local": [
+          -0.4,
+          51.429,
+          27.24
+        ],
+        "mark": [
+          416,
+          332
+        ],
+        "px": [
+          427.53,
+          318.91
+        ],
+        "error_px": 17.443,
+        "sight": {
+          "distance_m": 60.873,
+          "foreground_m": 0.0,
+          "part": "dorm_23_c",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_d_sw",
+        "part": "dorm_23_d",
+        "local": [
+          20.961,
+          36.535,
+          33.98
+        ],
+        "mark": [
+          543,
+          306
+        ],
+        "px": [
+          538.75,
+          309.29
+        ],
+        "error_px": 5.371,
+        "sight": {
+          "distance_m": 36.637,
+          "foreground_m": 0.0,
+          "part": "dorm_23_d",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_d_se",
+        "part": "dorm_23_d",
+        "local": [
+          35.1,
+          36.529,
+          33.98
+        ],
+        "mark": [
+          730,
+          330
+        ],
+        "px": [
+          732.13,
+          329.58
+        ],
+        "error_px": 2.169,
+        "sight": {
+          "distance_m": 34.514,
+          "foreground_m": 0.0,
+          "part": "dorm_23_d",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_d_ne",
+        "part": "dorm_23_d",
+        "local": [
+          35.1,
+          77.151,
+          33.98
+        ],
+        "mark": [
+          718,
+          262
+        ],
+        "px": [
+          722.64,
+          260.89
+        ],
+        "error_px": 4.768,
+        "sight": {
+          "distance_m": 74.526,
+          "foreground_m": 0.174,
+          "part": "dorm_23_d_roof",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_d_nw",
+        "part": "dorm_23_d",
+        "local": [
+          20.961,
+          77.145,
+          33.98
+        ],
+        "mark": [
+          631,
+          255
+        ],
+        "px": [
+          626.44,
+          256.24
+        ],
+        "error_px": 4.725,
+        "sight": {
+          "distance_m": 75.524,
+          "foreground_m": 0.177,
+          "part": "dorm_23_d_roof",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_e_sw",
+        "part": "dorm_23_e",
+        "local": [
+          -76.616,
+          77.57,
+          27.24
+        ],
+        "mark": [
+          236,
+          262
+        ],
+        "px": [
+          237.9,
+          263.43
+        ],
+        "error_px": 2.379,
+        "sight": {
+          "distance_m": 133.672,
+          "foreground_m": 0.118,
+          "part": "dorm_23_e_roof",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_e_se",
+        "part": "dorm_23_e",
+        "local": [
+          -26.244,
+          77.57,
+          27.24
+        ],
+        "mark": [
+          402,
+          265
+        ],
+        "px": [
+          396.2,
+          276.85
+        ],
+        "error_px": 13.192,
+        "sight": {
+          "distance_m": 96.573,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_e_ne",
+        "part": "dorm_23_e",
+        "local": [
+          -26.25,
+          92.489,
+          27.24
+        ],
+        "mark": [
+          428,
+          258
+        ],
+        "px": [
+          435.78,
+          267.65
+        ],
+        "error_px": 12.393,
+        "sight": {
+          "distance_m": 108.493,
+          "foreground_m": 0.119,
+          "part": "dorm_23_e_roof",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_f_sw",
+        "part": "dorm_23_f",
+        "local": [
+          -4.895,
+          77.585,
+          33.98
+        ],
+        "mark": [
+          482,
+          246
+        ],
+        "px": [
+          486.43,
+          249.2
+        ],
+        "error_px": 5.463,
+        "sight": {
+          "distance_m": 84.135,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_f_se",
+        "part": "dorm_23_f",
+        "local": [
+          9.055,
+          77.579,
+          33.98
+        ],
+        "mark": [
+          553,
+          252
+        ],
+        "px": [
+          557.44,
+          252.62
+        ],
+        "error_px": 4.484,
+        "sight": {
+          "distance_m": 78.773,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "23_f_ne",
+        "part": "dorm_23_f",
+        "local": [
+          9.055,
+          118.821,
+          33.98
+        ],
+        "mark": [
+          608,
+          238
+        ],
+        "px": [
+          607.84,
+          236.68
+        ],
+        "error_px": 1.333,
+        "sight": {
+          "distance_m": 118.517,
+          "foreground_m": 0.277,
+          "part": "dorm_23_f_roof",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "24_a_sw",
+        "part": "dorm_24_a",
+        "local": [
+          -136.463,
+          72.311,
+          45.34
+        ],
+        "mark": [
+          81,
+          189
+        ],
+        "px": [
+          79.98,
+          193.22
+        ],
+        "error_px": 4.339,
+        "sight": {
+          "distance_m": 183.389,
+          "foreground_m": 0.077,
+          "part": "dorm_24_a",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "24_a_se",
+        "part": "dorm_24_a",
+        "local": [
+          -106.294,
+          99.618,
+          45.34
+        ],
+        "mark": [
+          250,
+          194
+        ],
+        "px": [
+          236.32,
+          194.02
+        ],
+        "error_px": 13.681,
+        "sight": {
+          "distance_m": 169.761,
+          "foreground_m": 0.0,
+          "part": "dorm_24_a",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "24_b_sw",
+        "part": "dorm_24_b",
+        "local": [
+          -97.93,
+          107.131,
+          45.34
+        ],
+        "mark": [
+          281,
+          194
+        ],
+        "px": [
+          275.0,
+          194.22
+        ],
+        "error_px": 6.001,
+        "sight": {
+          "distance_m": 167.507,
+          "foreground_m": 0.078,
+          "part": "dorm_24_b",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "24_b_se",
+        "part": "dorm_24_b",
+        "local": [
+          -60.477,
+          124.183,
+          45.34
+        ],
+        "mark": [
+          412,
+          196
+        ],
+        "px": [
+          400.13,
+          194.21
+        ],
+        "error_px": 12.009,
+        "sight": {
+          "distance_m": 153.182,
+          "foreground_m": 0.0,
+          "part": "dorm_24_b",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "24_c_sw",
+        "part": "dorm_24_c",
+        "local": [
+          -50.301,
+          128.38,
+          45.34
+        ],
+        "mark": [
+          435,
+          196
+        ],
+        "px": [
+          433.44,
+          194.18
+        ],
+        "error_px": 2.396,
+        "sight": {
+          "distance_m": 150.639,
+          "foreground_m": 0.084,
+          "part": "dorm_24_c",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "24_c_se",
+        "part": "dorm_24_c",
+        "local": [
+          -8.939,
+          128.38,
+          45.34
+        ],
+        "mark": [
+          562,
+          197
+        ],
+        "px": [
+          554.02,
+          193.02
+        ],
+        "error_px": 8.912,
+        "sight": {
+          "distance_m": 132.221,
+          "foreground_m": 0.0,
+          "part": "dorm_24_c",
+          "blocked": false
+        }
+      }
+    ]
+  }
+}
