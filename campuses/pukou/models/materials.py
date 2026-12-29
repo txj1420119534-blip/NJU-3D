@@ -26,6 +26,7 @@ COLORS = {
     "ginger":"b06737", "poppy":"b33326", "skin":"b17856", "hair":"302a27", "ivory":"f2f0e4",
     "oak":"c99656", "desk_edge":"a4723b", "paper":"d5dfe0", "drape":"7f1719",
     "silver":"727471", "chalk":"eef1eb", "algae":"263d39", "duct":"7f807d",
+    "outer":"818964","woodland":"6d805d","ridge":"526a55",
     "far":"adb0a8", "far_shade":"929c9c", "grid":"a3a59d", "shade":"696e64",
 }
 LEAVES = (
@@ -37,6 +38,11 @@ LEAVES = (
     ("604730","815733","9e6c3d","c68652","d99a64"),
     ("583729","704035","893830","a55331","bf6840"),
 )
+for j in range(12):
+    colors=zip((129,137,100),(82,106,85))
+    COLORS[f"terrain{j}"]="".join(f"{round(a+(b-a)*j/11):02x}" for a,b in colors)
+
+
 for j,leaf in enumerate(LEAVES):
     for k,col in enumerate(leaf):
         COLORS[f"leaf{j}_{k}"] = col
@@ -51,12 +57,16 @@ def style(label):
         return "glass"
     if label in {"iron","chrome","brass","metal","gold","rail","logo","bronze","silver"}:
         return "alloy"
-    if label.startswith("turf") or label in {"grass","soil","dirt","peat"}:
+    if label.startswith(("terrain","turf")) or label in {"grass","soil","dirt","peat","outer","woodland","ridge"}:
         return "grass"
     if label in {"plaza","plaza2","stair","walk","pitch","light_walk"}:
         return "paver"
     if label in {"clad","wall","porcelain","pearl","pale","cool","sand","stone"}:
         return "wall"
+    if label in {"wood","timber","oak","desk_edge","mahogany"}:
+        return "wood"
+    if label in {"concrete","service","tar","cinder"}:
+        return "concrete"
     if label in {"water","asphalt","beam"}:
         return label
     return "matte"

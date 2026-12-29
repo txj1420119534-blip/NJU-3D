@@ -6,6 +6,7 @@ import sys
 from math import hypot
 import numpy as np
 from scipy.interpolate import CubicSpline
+from scipy.ndimage import gaussian_filter1d
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from route import terrain_height, threshold, audit
@@ -16,10 +17,13 @@ WALKS=[
  ("AvenueWalk","南一门至科学会堂观众席",1.83,[
    (-5.5,-441),(-8.45,-435),(-9.14,-428.5),(-7.81,-421),
    (-4.04,-411.2),(-2.21,-402.2),(-1.94,-393),(-1.86,-373),
-   (-1.46,-338),(-1.12,-299),(-1.49,-256),(-1.27,-213),(-.35,-173),
-   (.8,-141),(1.19,-114),(1.12,-93),(2.31,-83),(6.04,-76),
-   (7.42,-71),(6.98,-67.74),(3.27,-62.87),(1.51,-56.01),
-   (.84,-42.2),(.68,-29.23),(.45,-20.4),(.21,-11.07),(.2,-1.77),
+   (-1.46,-338),(-1.12,-299),(-1.49,-256),(-1.27,-213),(-.63,-197),
+   (1.54,-184),(6.01,-172.21),(9.69,-163.16),(10.33,-154.32),
+   (10.32,-143),(10.31,-117),(10.39,-93),(10.33,-81),
+   (9.67,-77),(8.08,-73.4),(7.99,-70.11),(8.82,-66.4),
+   (10.31,-63.3),(10.37,-57.5),(10.36,-47.5),(10.29,-38),
+   (9.98,-34.15),(8.1,-31.41),(4.11,-28.1),(1.95,-25.13),
+   (.45,-20.4),(.21,-11.07),(.2,-1.77),
    (-.31,6.32),(-1.86,10.6),(-2.29,14.31),(-2.15,16.85),
    (-.38,19.19),(2.37,19.68),(5.57,19.88),(7.29,21.16),(7.5,23.45),
    (7.51,27.1),(7.49,33.1),(7.5,42.31)]),
@@ -57,14 +61,15 @@ def elevation(grid,key,x,y):
     if key=="AvenueWalk":
         if -18.34<=y<0:return threshold(y)
         if y>=0:return -.12*float(np.clip((y-22.88)/1.57,0,18))
-        if -84<y<-58:return max(base,-3.074)
+        if -79.22<y<-62.78:return max(base,-3.063)
     if key=="CourtWalk":
         return -3.38+2.98*min(ramp(-x,64.31,70.4),ramp(x,-88.9,-83.1))
     if key=="BookWalk" and y>-10.88:return -2.83+2.19*ramp(y,-10.88,-5.49)
     if key=="BambooWalk":return base+.05
     if key=="DiningWalk" and x>-624.7:
         return 2.673+.09*ramp(x,-624.7,-623.9)+1.48*ramp(x,-623.87,-619.99)
-    if key=="GymWalk" and y>194:return -.746
+    if key=="GymWalk" and y>194:
+        return -.746+.122*ramp(y,205.94,206.91)+.45*ramp(y,206.91,208.26)
     return base
 
 
@@ -85,6 +90,10 @@ def compose(scene,root,fps=8):
         pos=path(u)
         forward=path(u,1)
         forward/=np.linalg.norm(forward,axis=1)[:,None]
+        def blend(value,lo,hi):
+            t=max(0.,min(1.,(value-lo)/(hi-lo)))
+            return t*t*(3-2*t)
+        first=len(records)
         for j,(x,y) in enumerate(pos):
             # Look ahead along the travelled arc, transitioning to the endpoint
             # tangent at the end of the walk. Elevation follows actual grades.
@@ -94,13 +103,28 @@ def compose(scene,root,fps=8):
             u,v=ahead_xy
             h=elevation(grid,key,u,v)+1.89
             if key=="AvenueWalk":
-                if -127<y<-86:h+=.33
-                if -56<y<2:h+=.23
-                if y>21:h+=.24
-            if key=="CourtWalk" and x<-105:h+=.27
+                # Follow the narrow paved eastern edge rather than traversing
+                # the central lawn. Glance toward the sculpture as we pass.
+                turn=blend(y,-139,-95)*blend(y,-65,-74)*.95
+                u+=turn*(x-max(3.74,min(10.,x))-u)
+                v+=turn*(max(y+2.,min(-71,y+26.))-v)
+                h+=turn*(.88+blend(y,-91,-83)*1.27)
+                h+=.33*blend(y,-131,-122)*blend(y,-82,-91)
+                h+=.23*blend(y,-60,-53)*blend(y,5,-1)
+                h+=.24*blend(y,19,23)
+            if key=="CourtWalk":h+=.27*blend(x,-102,-108)
             if key=="BambooWalk":h-=.65
-            if key=="GymWalk":u,v,h=-394,214,5.04
+            if key=="GymWalk":
+                # Allow the roof to leave frame when approaching the low canopy.
+                arrival=min(1.,max(0.,(y-191)/14.9))
+                u,v,h=-394,213.2,5.04-3.42*arrival*arrival*(3-2*arrival)
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,22)])
+        # Smooth vertical changes at the foot and head of flights. Leave the
+        # measured path in plan intact. Never smooth across distinct walks.
+        motion=np.asarray(records[first:])
+        for axis,seconds in ((2,.214),(5,.329)):
+            motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
+        records[first:]=np.round(motion,5).tolist()
     return dict(fps=fps,frames=records,shots=cuts)
 
 

@@ -31,6 +31,9 @@ class Limits:
         pad={"grove":.25,"copse":.21,"bamboo":1.24,"garden":.42,"bikes":.53,
              "cars":1.01,"lighting":.14,"walkers":.26}[group]*scale
         if "bench" in name:pad=.71
+        if group in {"grove","garden","cars"}:
+            if 2<x<31 and -244.66<y<-214.33:return "experiment_steps"
+            if group!="cars" and -136.51<x<-123 and -32<y<11:return "siyuan_parking"
         if group in STREET:
             hits=self.traffic.query(center,predicate="dwithin",distance=pad)
             if len(hits):return self.lanes[hits[0]]["name"]
@@ -84,4 +87,19 @@ def place(c,s):
         else:
             del c.parts[name]
             c.groups[group]["parts"].remove(name)
+    # Keep readers and their bench together even when one was moved to
+    # clear an aisle. Both use exactly the same local origin and yaw.
+    if 'lighting_bench' in c.parts:
+        benches=c.parts['lighting_bench'][1]
+        for name,(part,points) in list(c.parts.items()):
+            if not name.startswith('walkers_reader_'):continue
+            x,y,z,a,scale=points[0]
+            nearby=[q for q in benches if abs(q[3]-a)<.02 and hypot(q[0]-x,q[1]-y)<5.3]
+            nearby=[q for q in nearby if not limits.conflict('walkers',name,q)]
+            if nearby:
+                points[0]=min(nearby,key=lambda q:hypot(q[0]-x,q[1]-y))
+            else:
+                del c.parts[name]
+                c.groups['walkers']['parts'].remove(name)
+                removed['walkers']+=1
     return dict(moved=dict(moved),omitted=dict(removed))

@@ -70,6 +70,11 @@ def teaching(c):
                 q.box(u,-5.93,8.22,8.83,.048,.06,"rail")
             p.box(u,0,14.67,8.88,13.1,.11,"smoke")
             for s in (-1,1):p.box(u,s*6.38,14.91,8.87,.19,.54,"stone")
+        # The intermediate balcony behind the five open bays leaves the
+        # platform and the central sight line usable from the stairs.
+        p.box(0,2.96,6.574,44.61,3.81,.328,"sand")
+        p.box(0,1.121,7.116,44.67,.247,1.142,"porcelain")
+        p.box(0,1.047,7.702,44.84,.314,.074,"stone")
         for j in range(6):
             q.box((j-2.5)*8.84,0,14.74,.086,12.21,.077,"dark")
         p.box(-20.15,-13.48,.26,4.1,8,.65,"stone")
@@ -115,10 +120,21 @@ def teaching(c):
                 q.box(-d*.31,-.2,.8,d*.32,.34,.14,"stone")
         c.obstacle(key,x,y,w,d,z,h)
     with p.at(-129,-272,z):
-        p.box(0,0,-.15,55.7,37,.382,"turf1")
-        p.top(0,0,.06,57,1.73,"cinder")
-        p.top(0,0,.064,2.23,38,"cinder")
-        p.top(13.7,0,.066,2.76,38,"cinder")
+        # 1-02_f shows turf between the east stair and the cross path,
+        # then a worn narrow strip through grass leading to the sculpture.
+        p.box(5.84,0,-.15,68.25,37,.382,"turf1")
+        p.box(-1.73,0,.029,52.22,1.51,.062,"cinder")
+        p.box(0,0,.035,2.23,38,.064,"cinder")
+        p.box(23.74,0,.033,2.76,38,.066,"cinder")
+        p.box(5.81,0,.057,24.44,.108,.012,"turf0")
+        for j in range(28):
+            u=-26.84+j*1.848
+            p.top(u,0,.069,.029,1.48,"smoke")
+            if j%3==1:p.top(u+.32,.56,.071,.61,.21,"turf0")
+        for j in range(21):p.top(23.732,-18.67+j*1.86,.071,2.738,.029,"smoke")
+        for t in (-1,1):
+            p.box(5.84,18.43*t,.071,68.25,.22,.194,"stone")
+            p.box(5.84,17.644*t,.031,68.25,1.496,.067,"walk")
         # Only the profile and scale of this bronze monument are studied.
         # Avoid attributing the sculpture or inventing an inscription.
         with p.at(yaw=pi/2):
@@ -198,7 +214,19 @@ def yuhui(c):
         p.box(0,-.241,8.52,4.1,.59,7.47,"porcelain")
         sign(q,"实验大楼",0,-.562,8.56,1.032,"gold",spacing=1.55,vertical=True,serif=True)
         p.box(0,-.17,12.31,28.62,.69,.47,"stone")
+        # Temporary red cloth visible in the 1-23 photograph. No conjectural
+        # slogans, logos or permanent signs on the parapet.
+        q.box(-.94,-.59,12.05,20.62,.049,1.087,"red")
+        q.box(-.94,-.622,12.603,20.68,.062,.045,"rail")
+        q.box(-.94,-.619,11.493,20.68,.072,.043,"leather")
+        for i in range(4):q.tube((-11.16+i*6.81,-.611,12.6),(-11.16+i*6.81,.38,12.75),.031,"rail",5)
         stairs(p,0,-4.43,-.08,26.85,6,.394,.143,base=-.79)
+        for side in (-1,1):
+            for x in (side*3.83,side*11.94):
+                q.tube((x,-4.52,.914),(x,-2.09,1.764),.048,"rail",7)
+                q.tube((x,-4.44,.164),(x,-2.11,1.03),.031,"metal",7)
+                for k in range(3):
+                    q.cyl(x,-4.36+1.11*k,.058+.395*k,.038,.91,"rail",7)
         p.box(0,3.91,.217,26.9,11.94,1.129,"plaza")
         for k in range(-4,5):p.top(k*3.21,3.91,.789,.133,11.93,"smoke")
         for side in (-1,1):
@@ -318,12 +346,36 @@ def library(c):
                     trim.wall(xx,-.042,1.81+4.03*j,.086,2.59,"metal")
                     trim.wall(xx,-.054,2.34+4.03*j,3.22,.096,"metal")
                     p.box(xx+1.92,-.16,1.96+4.03*j,.34,.42,4.01,"stone")
-    glass_wall(p,-181.4,22.38,z,38.7,15.62,4,14,"pane0")
-    for j in range(1,4):p.box(-181.4,21.83,z+j*3.95,38.7,1.12,1.28,"cool")
-    for i in range(8):p.box(-200.16+5.41*i,21.56,z+7.74,.74,1.43,15.61,"stone")
-    # Opaque lintel and shadow gap above the rear glazing.
-    p.box(-181,18.95,z+11.45,38.6,5.39,9.47,"shade")
-    p.box(-181,7.41,z+15.98,38.3,2.36,.18,"frost")
+    # 1-19_f reveals two rows of high lights behind the front columns.
+    # Lift the over-deep lintel and separate the luminous roof panels.
+    glass_wall(p,-181.4,22.16,z+.07,38.7,15.62,4,16,"sky_glass")
+    for j in range(1,4):p.box(-181.4,21.86,z+j*3.91,38.7,.76,.83,"cool")
+    for i in range(9):
+        p.box(-200.16+4.81*i,21.73,z+7.74,.56,.81,15.61,"stone")
+    p.box(-181,18.95,z+15.45,38.6,5.39,1.47,"cool")
+    for i in range(15):
+        u=-198.78+2.53*i
+        for j in range(2):
+            trim.box(u,5.74+1.36*j,z+15.943,2.446,1.286,.154,"beam")
+            trim.box(u+1.248,5.74+1.36*j,z+15.916,.073,1.38,.224,"slate")
+    for i in range(3):trim.box(-181,5.06+1.36*i,z+15.91,38.12,.081,.26,"slate")
+    # Door leaves, kicks, handles, mullions and skylight-like transoms.
+    for j in range(8):
+        x=-198.05+j*4.81
+        for k in range(3):
+            trim.box(x-1.53+1.53*k,21.897,z+1.75,.099,.101,3.54,"rail")
+        trim.box(x,21.93,z+2.56,3.16,.12,.13,"metal")
+        trim.box(x,21.94,z+.19,3.16,.12,.32,"metal")
+        trim.box(x,21.91,z+1.21,3.13,.134,.091,"cool")
+        for k in (-1,1):
+            trim.cyl(x+k*.154,21.72,z+.73,.036,.86,"rail",7)
+            for h in (.74,1.58):trim.tube((x+k*.154,21.71,z+h),(x+k*.154,21.96,z+h),.033,"rail",7)
+    for j in range(4):
+        trim.box(-181.36,20.81,z+.023+j*.011,10.83-2.64*j,.11,.026,"seam")
+    for j in range(12):
+        trim.box(-200.11+3.47*j,9.34,z+.043,.014,23.67,.01,"seam")
+    for j in range(9):
+        trim.box(-181,20.99-j*2.72,z+.046,38.23,.014,.01,"seam")
     for h in (-33.55,-32.85,-18.3,-17.93):p.top(-180,h,z-2.153,77,.225,"smoke")
     for x in (-191.77,-191.19,-169.58,-169.1):
         p.top(x,-23,z-2.154,.19,24,"smoke")

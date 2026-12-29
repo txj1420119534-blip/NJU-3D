@@ -199,6 +199,15 @@ class Site:
         self.hard(0,-394,61,23,"concrete",.083)
         self.hard(0,-267,56,46,"concrete",.078)
         self.hard(30,-280,78,29,"concrete",.085)
+        # 1-23 shows bare jointed concrete between the avenue and the
+        # experiment building. No lawn between its flights and the road.
+        self.hard(14.66,-229.5,28.66,30.51,"concrete",.116)
+        for j in range(6):
+            x=2.91+j*4.62
+            self.strip(self.grades,(x,-244.5),(x,-214.5),.031,"smoke",.128)
+        for j in range(7):
+            y=-243.14+j*4.63
+            self.strip(self.grades,(.34,y),(28.72,y),.031,"smoke",.129)
         for s in (-1,1):
             self.road("中央大道侧道",[(s*15.2,-162),(s*15.2,-30)],9.4,"concrete",offset=.072)
             self.road("南段步道",[(s*14.9,-379),(s*14.9,-289)],3.1,"walk",False,offset=.075)
@@ -212,6 +221,9 @@ class Site:
         self.hard(0,-87,12.6,16,"plaza2",.12)
         self.hard(2,-21,51.6,22,"plaza",.098)
         self.hard(0,-3.8,55,12.2,"plaza2",.102)
+        self.hard(8.3,89.03,51.87,12.42,"concrete",.097)
+        # The service apron and the link to the eastern lane are estimates.
+        self.road("会堂北侧暂定通道",[(-16,93.67),(34,93.67),(60,85)],4.96,"service",offset=.113)
         self.road("文科北支",[(-161,-53),(-87,-53),(-15.1,-53)],6.2,"service",offset=.085)
         self.road("会堂前横道",[(-15.4,-32),(14,-32),(38,-32),(57,7),(60,85)],6.22,"walk",offset=.093)
         self.road("文科东侧",[(-26,-155),(-26,-53)],4.5,"walk",offset=.096)

@@ -38,8 +38,8 @@ inline float frac(float x){return x-floorf(x);}
 inline float edge(float x,float a,float b){float k=clip((x-a)/(b-a));return k*k*(3-2*k);}
 
 constexpr V up{0,0,1};
-const V sun=unit({.48f,-.86f,.79f});
-enum Class { OPAQUE,GRASS,WALL,ALLOY,GLASS,WINDOW,WATER,LEAF,PAVERS,BEAM,ASPHALT };
+V sun=unit({.48f,-.86f,.79f});
+enum Class { OPAQUE,GRASS,WALL,ALLOY,GLASS,WINDOW,WATER,LEAF,PAVERS,BEAM,ASPHALT,WOOD,CONCRETE };
 
 inline float lattice(int x,int y){
     uint32_t u=static_cast<uint32_t>(x)*1597334677u+static_cast<uint32_t>(y)*3812015801u;
@@ -56,7 +56,10 @@ inline V sky(V d){
     V color=mix({.93f,.924f,.872f},{.305f,.605f,.852f},sqrtf(clip(d.z*1.73f)));
     float glow=clip(dot(sun,d));
     glow*=glow;glow*=glow;glow*=glow;
-    return color+V{.16f,.136f,.11f}*glow;
+    float h=max(.145f,d.z+.183f),x=d.x/h,y=d.y/h;
+    float strands=.59f*noise(1.47f*x,2.81f*y)+.24f*noise(3.1f*x,7.9f*y)+.17f*noise(8.8f*x,20.3f*y);
+    float high=edge(strands,.57f,.82f)*.41f*edge(d.z,.06f,.28f);
+    return mix(color,{.986f,.972f,.929f},high)+V{.16f,.136f,.11f}*glow;
 }
 struct Source {
     RTCDevice device{};
@@ -177,12 +180,37 @@ struct Source {
             float grout=(1-edge(g,.01f,.018f+pix*.66f))*(1-edge(pix,.011f,.18f));
             albedo=albedo*(1-grout*.165f+.042f*(noise(u*3.11f,v*4.13f)-.5f));
         }
-        V color=albedo*(V{.951f,.99f,1.06f}*hemi+V{.532f,.493f,.411f}*direct);
+        if((m==ASPHALT||m==CONCRETE)&&pix<1.61f){
+            // The same world-space flecks and slab joints remain fixed as
+            // the camera moves. Fade fine detail at its sampling limit.
+            float a=noise(.38f*u,.61f*v)-.5f;
+            float b=noise(3.19f*u,3.34f*v)-.5f;
+            float c=noise(u*45.32f,v*42.57f)-.5f;
+            float cut=min(abs(frac(u*.24f)-.5f),abs(frac(v*.23f)-.5f));
+            float seam=(1-edge(cut,.002f,.005f+pix*.28f))*(1-edge(pix,.021f,.26f));
+            float wear=(1-edge(cut,.015f,.084f))*(.39f+.57f*b);
+            float stipple=(.26f*c)*(1-edge(pix,.009f,.076f));
+            albedo=albedo*(1+.15f*a+.092f*b+stipple-(m==CONCRETE?.16f:0.f)*(seam+.42f*wear));
+        }
+        if(m==WOOD&&pix<.17f){
+            float close=1-edge(pix,.017f,.19f);
+            float grain=noise(1.16f*u,33.69f*(p.y+.61f*p.z))-.5f;
+            albedo=albedo*(1+.206f*grain*close);
+        }
+        float warmth=1-edge(sun.z,.24f,.68f);
+        V beam=mix({.532f,.493f,.411f},{.629f,.491f,.328f},warmth);
+        V color=albedo*(V{.951f,.99f,1.06f}*hemi+beam*direct);
         if(indoor){
             float d0=p.y<16?abs(p.x-1)*.021f:abs(p.x-7)*.0116f;
             if(lecture)d0=.023f*fabsf(p.x+160);
             float light=.765f+.093f*n.z+.137f*clip(1-d0)+.069f*cosf(p.y*.61f);
             color=albedo*V{1.14f,1.07f,1.001f}*light;
+            if(lecture){
+                float rim=edge(fabsf(p.x+160),3.94f,10.02f)*edge(p.y,-216,-210);
+                color=color*(.907f+.337f*rim);
+                if(m==WOOD)color=color*(.942f+.103f*n.z);
+                if(m==WINDOW&&p.z<0&&p.y>-217)color=mix(color,{.927f,.937f,.871f},.62f);
+            }
             V q=unit(n+V{.48f,.26f,.71f});
             if(blocked(px,q,2.13f))color=color*.873f;
             V b=unit(n+V{-.66f,-.52f,.44f});
@@ -318,7 +346,12 @@ int main(int argc,char **argv){
             Closest{source}.scan();
             return 0;
         }
-        if(argc!=9)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS");
+        if(argc!=9&&argc!=12)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS [SUN_X SUN_Y SUN_Z]");
+        if(argc==12){
+            sun=unit({stof(argv[9]),stof(argv[10]),stof(argv[11])});
+            if(!(sun.z>.069f))throw runtime_error("Use a daytime sun above four degrees");
+            cerr<<"sun "<<sun.x<<" "<<sun.y<<" "<<sun.z<<"\n";
+        }
         int width=stoi(argv[2]),height=stoi(argv[3]),spp=stoi(argv[4]),threads=stoi(argv[5]);
         int first=stoi(argv[6]),end=stoi(argv[7]);float fps=stof(argv[8]);
         if(width<8||width>8192||height<8||height>4096||spp<1||spp>4||threads<1||threads>32||fps<1)throw runtime_error("range");

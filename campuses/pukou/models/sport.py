@@ -130,6 +130,26 @@ def gym(c,s):
                 f.box(0,-2.8,4.71,11.53,6.11,.62,"stone")
                 f.box(0,-2.78,5.1,11.82,6.38,.28,"metal")
                 stairs(f,0,-7.1,.016,11.9,3,.45,.15)
+                f.box(0,-2.953,.176,11.92,5.398,.579,"plaza")
+                # The covered entrance is visible in 3-03. Its hardware and
+                # underside are estimates for the pedestrian arrival.
+                for j in range(7):
+                    f.box(0,-.32-j*.824,4.381,11.32,.036,.067,"rail")
+                for j in (-1,1):
+                    for k in (1.49,3.46):
+                        f.cyl(j*3.72,-k,4.293,.236,.078,"metal",10)
+                        f.cyl(j*3.72,-k,4.26,.167,.055,"beam",10)
+                    for x in (1.39,4.78):
+                        u=x*j
+                        f.box(u,-.693,1.68,2.41,.125,2.39,"green_glass")
+                        for k in (-1,0,1):
+                            f.box(u+k*1.14,-.773,1.65,.079,.146,2.45,"rail")
+                        for h in (.571,1.436,2.733):f.box(u,-.777,h,2.39,.128,.101,"metal")
+                        for k in (-1,1):
+                            f.cyl(u+k*.14,-.926,1.27,.037,.79,"chrome",7)
+                            for h in (1.28,2.04):
+                                f.tube((u+k*.14,-.93,h),(u+k*.14,-.777,h),.031,"chrome",7)
+                    f.box(j*4.68,-3.74,.469,1.94,1.17,.016,"tread")
         sign(f,"左涤江", -8.97,-.54,14.58,.93,"brass",spacing=2.07,serif=True)
         sign(f,"体育馆", 8.97,-.54,14.58,.93,"brass",spacing=2.07,serif=True)
         f.box(18.31,-2.08,2.11,9.47,5.57,4.78,"wall")

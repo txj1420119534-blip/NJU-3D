@@ -330,8 +330,11 @@ def gate(c):
                             (.54,-2.139,9.89),(.74,-2.139,10.23),(.74,-2.139,11.23)]
                     p.panel(points,"bronze")
                     for a,b in zip(points,points[1:]+points[:1]):p.tube(a,b,.035,"brass",5)
-                    p.box(0,-2.17,10.46,.08,.05,.95,"brass")
-                    p.box(0,-2.17,10.6,.83,.05,.073,"brass")
+                    for k in range(-2,3):
+                        p.box(k*.21,-2.162,10.61-.076*abs(k),.056,.047,.54+.057*abs(k),"brass")
+                    p.box(0,-2.17,10.9,1.16,.05,.057,"brass")
+                    for k in (-1,1):
+                        p.tube((0,-2.155,9.79),(.44*k,-2.155,10.092),.029,"brass",6)
         c.obstacle(key,x,GATE,4.5,4.5,ENTRY,12.8)
         with q.at(x,GATE,ENTRY):
             sign(q,"南京大学浦口校区" if side>0 else "南京大学",side*1.42,-2.31,3.71,.56,"logo",spacing=1.17,vertical=True,serif=True,thick=.022)
@@ -357,6 +360,20 @@ def gate(c):
             for h,w in [(4.58,14.65),(4.8,14.97),(5.08,15.23)]:
                 p.box(0,0,h,w,8+(w-14),.18,"pearl")
             p.box(0,0,5.19,13.8,8,.21,"slate")
+            for b in (-1,1):
+                with p.at(4.35*b,1.36,1.844,b*pi/2):
+                    p.wall(0,-.04,0,3.72,1.821,"pane1")
+                    for k in range(5):p.box(-1.79+.895*k,-.087,0,.048,.069,1.831,"metal")
+                p.box(b*4.29,-.941,1.89,.088,.132,3.13,"metal")
+                p.box(b*3.74,-1.34,2.75,.423,.811,.084,"metal")
+                p.cyl(b*3.74,-1.65,2.61,.109,.145,"dark",9)
+                p.box(b*2.31,-1.44,.469,2.29,.62,.534,"stone")
+                for k in range(5):
+                    p.oval(b*2.31+(k-2)*.412,-1.44,.797,.363,.296,.407,"hedge",8,4)
+            p.box(0,-1.42,.251,3.45,.714,.112,"tread")
+            for b in (-1,1):
+                p.box(b*.547,-1.014,1.43,1.048,.061,2.37,"glass")
+                p.cyl(b*.111,-1.132,1.01,.034,.73,"chrome",8)
         c.obstacle(key,side*29,GATE,14,8,ENTRY,5.3)
     # Triangular sign at the centre of the turning island.
     with p.at(0,STONE,ENTRY):
@@ -380,6 +397,16 @@ def gate(c):
     # Exact gate opening varies by year. Leave pedestrian approach clear.
     with q.at(0,GATE,ENTRY):
         q.top(0,-50.3,.098,75,.442,"paint")
+        q.top(0,-48.87,.093,75,.323,"paint")
+        for side in (-1,1):
+            for j in range(5):
+                q.box(side*(7.17+j*.532),-3.88,.421,.44,.338,.527,"stone")
+                q.oval(side*(7.17+j*.532),-3.88,.778,.334,.302,.287,"hedge2",8,4)
+            q.box(side*16.341,-.94,.927,.159,5.021,1.835,"slate")
+            for j in range(10):q.box(side*16.444,-3.24+j*.506,.948,.078,.043,1.848,"metal")
+        for t in (-1,1):
+            for j in range(7):
+                q.top(t*9.02,1.58*j+2.07,.099,.138,.851,"paint")
         for s in (-1,1):
             with q.at(s*5.87,-3.87,0,s*.074):
                 for a in (-.34,.34):

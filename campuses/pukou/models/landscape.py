@@ -9,14 +9,14 @@ from shapely.affinity import rotate
 from axis import LOW,PARK
 
 
-def broadleaf(p,r,shade,tall,close):
+def distant(p,r,shade,tall):
     h=r.uniform(3.04,4.13)
     radial=r.uniform(2.21,2.84)
     if tall:radial*=.61;h+=.95
-    p.frustum(0,0,-.32,.27,.212,1.56,"whitewash" if close else "bark",8)
+    p.frustum(0,0,-.32,.27,.212,1.56,"bark",8)
     p.frustum(0,0,1.24,.214,.141,h-1.14,"bark",8)
     p.tube((0,0,h-.09),(.12,.09,h+2.6),.157,"bark",7,end=.046)
-    branches=10 if close else 7
+    branches=7
     for i in range(branches):
         a=i*2.399+r.uniform(-.42,.42)
         u,v=cos(a),sin(a);t=i/(branches-1)
@@ -28,25 +28,64 @@ def broadleaf(p,r,shade,tall,close):
         p.tube((.72*x,.72*y,z-.59),(1.02*x,y,z+.03),.062,"bark",5,end=.028)
         width=1.25+(.42 if not tall else 0)+r.uniform(-.25,.18)
         color=f"leaf{shade}_{r.randint(1,2) if t<.58 else r.randint(2,3)}"
-        p.oval(x,y,z,width*1.08,width,1.87 if tall else 1.46,color,7 if close else 6,4 if close else 3,r,.61)
-        if close:
-            for j in range(5):
-                b=j*2.399+r.uniform(-.71,.71)
-                dz=r.uniform(-.72,.88)
-                xx=x+width*cos(b)*.84;yy=y+width*sin(b)*.84
-                zz=z+dz
-                side=int(min(4,max(0,r.uniform(.32,2.6)+t+dz)))
-                color=f"leaf{shade}_{side}"
-                p.oval(xx,yy,zz,r.uniform(.52,.94),r.uniform(.52,.87),r.uniform(.47,1.12),color,5,3,r,.79)
-                # Uneven tufts beyond the crown silhouette.
-                for k in range(29):
-                    a0=b+k*1.618;w=r.uniform(.07,.236)
-                    cx=xx+r.uniform(.69,1.04)*cos(a0);cy=yy+r.uniform(.69,1.09)*sin(a0);cz=zz+r.uniform(-.66,.92)
-                    p.panel([(cx-w,cy,cz),(cx+.02,cy-w,cz+.12),(cx+w,cy,cz+.22),(cx-.09,cy+w,cz+.07)],f"leaf{shade}_{max(0,min(4,side+r.choice((-1,0,1))))}")
-    if close:
-        for j in range(5):
-            a=j*tau/5
-            p.tube((0,0,.48),(.54*sin(a),.54*cos(a),-.1),.121,"bark",5,end=.06)
+        p.oval(x,y,z,width*1.08,width,1.87 if tall else 1.46,color,6,3,r,.61)
+
+
+def broadleaf(p,r,shade,tall,close):
+    if not close:return distant(p,r,shade,tall)
+    # The same tree is seen from the gate, across the lawn, and from
+    # immediately underneath. Build a leaning bole and forked scaffold.
+    def shift(o,d,t):
+        return tuple(x+u*t for x,u in zip(o,d))
+    def mix(a,b,t):
+        return tuple(u+t*(v-u) for u,v in zip(a,b))
+    h=r.uniform(2.78,3.9)+(.95 if tall else 0)
+    crown=r.uniform(2.35,3.18)*(.63 if tall else 1)
+    k=r.uniform(.182,.254)
+    origin=(0,0,-.34)
+    fork=(r.uniform(-.33,.24),r.uniform(-.18,.27),h)
+    top=(r.uniform(-.74,.74),r.uniform(-.74,.74),h+(4.4 if tall else 3.5))
+    wash=mix(origin,fork,r.uniform(1.37,1.71)/(h+.34))
+    p.tube(origin,wash,k*1.42,'whitewash',10,end=k)
+    p.tube(wash,fork,k,'bark',10,end=k*.81)
+    p.tube(fork,top,k*.82,'bark',8,end=.037)
+    for j in range(6):
+        a=j*tau/6
+        p.tube(mix(origin,wash,.49),(.59*sin(a),.59*cos(a),-.13),.109,'whitewash',5,end=.032)
+    # The understorey needs to transmit light between limbs. Narrow inner
+    # tufts and stagger fork heights, keeping the main crown just above users.
+    for i in range(9):
+        t=i/8
+        a=i*2.399+r.uniform(-.49,.36)
+        reach=crown*r.uniform(.79,1.21)*(1-.57*t)
+        start=mix(fork,top,-.147+t*.85)
+        bend=(fork[0]+cos(a-.18)*reach*.51,fork[1]+sin(a-.18)*reach*.51,start[2]+r.uniform(.35,.89))
+        head=(fork[0]+cos(a)*reach,fork[1]+sin(a)*reach,start[2]+r.uniform(1.37,1.99))
+        p.tube(start,bend,k*(.544-.193*t),"bark",6,end=.072)
+        p.tube(bend,head,.075,"bark",6,end=.039)
+        shade0=r.randint(1,2) if i<4 else r.randint(2,3)
+        p.oval(*head,1.04,1.13,1.53 if tall else 1.01,f"leaf{shade}_{shade0}",6,4,r,.81)
+        for j in range(6):
+            b=a+(j-2.5)*1.031+r.uniform(-.41,.41)
+            w=r.uniform(.92,1.44)*(.68 if tall else 1.)
+            offset=(cos(b)*w,sin(b)*w,r.uniform(-.8,1.32))
+            tip=shift(head,offset,1.)
+            side=int(min(4,max(0,r.uniform(.36,2.37)+1.35*t+offset[2])))
+            if j%2==0:p.tube(mix(bend,head,.74),tip,.039,"bark",4,end=.014)
+            p.oval(*tip,r.uniform(.52,.83),r.uniform(.47,.76),r.uniform(.44,.79),f"leaf{shade}_{side}",5,3,r,.89)
+            # Leaf sprays radiate out past the hull and bend down under
+            # their own weight. Each folded blade has its own orientation.
+            for rj in range(11):
+                az=b+2.399*rj
+                base=shift(tip,(cos(az),sin(az),r.uniform(-1.24,1.42)),r.uniform(.34,.72))
+                for k0 in range(4):
+                    th=az+(k0-1.5)*1.05+r.uniform(-.33,.32)
+                    axis=(cos(th),sin(th),r.uniform(-.92,.48))
+                    normal=(-sin(th),cos(th),r.uniform(-.56,.51))
+                    span=r.uniform(.17,.405)
+                    mid=shift(shift(base,axis,span*.42),(0,0,1),span*.16)
+                    leaf=f"leaf{shade}_{max(0,min(4,side+r.choice((-1,0,0,1))))}"
+                    p.panel([base,shift(mid,normal,-span*.42),shift(base,axis,span),shift(mid,normal,span*.33)],leaf)
 
 
 def willow(p,r):
@@ -307,6 +346,15 @@ class Nursery:
                       (-636,-213,1.14),(-626,-208,1.26),(-624,-264,.91),(-487.1,-211,1.07)]:
             self.tree(x,y,k,1,True,True,True)
 
+    def school_edge(self):
+        # Trunk positions beyond the paired halls remain provisional.
+        for j in range(7):
+            for y in (-72,-29):
+                self.tree(-750-(j%2)*4.8,y+j*3.55,1.37+(j%3)*.088,2,True,False,True)
+        for j in range(10):
+            self.shrub(-150+j*5.85,-287.85,.82)
+            self.shrub(-149+j*5.96,-256.18,.85)
+
     def alley(self):
         # Vary stem heights without blocking the centre of the 2.66 m path.
         for j in range(23):
@@ -353,5 +401,5 @@ class Nursery:
 
 def plants(c,s):
     n=Nursery(c,s)
-    n.avenue();n.groves();n.banks();n.courts();n.alley();n.background()
+    n.avenue();n.groves();n.banks();n.courts();n.alley();n.background();n.school_edge()
     print("Plant groups:",dict(n.counts),flush=True)

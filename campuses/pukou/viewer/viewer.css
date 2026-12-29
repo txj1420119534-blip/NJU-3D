@@ -98,6 +98,8 @@ pre{font:10px/1.53 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;color:#
 #buildings button{display:grid;width:100%;border-bottom:1px solid #e5e7de;border-radius:0}
 .context{display:flex;gap:8px;align-items:center;font-size:12px;margin-top:16px;cursor:pointer}
 .context input{accent-color:var(--ink)}
+.context+.context{margin-top:6px}
+#daylight{padding:5px 9px;border-radius:7px;background:#e2eadf;color:#144e3f}
 @media(max-width:590px){
  #guide{font-size:11px;gap:4px;padding:0 7px}
  #guide svg{width:15px}

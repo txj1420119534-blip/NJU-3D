@@ -39,6 +39,11 @@ def audit(root):
     assert unique==scene["unique_triangles"] and evaluated==scene["evaluated_triangles"]
     assert len({a["id"] for a in assets.values()})==len(assets)
     if whole:assert sum(g.startswith("home") for g in assets)==29
+    benches={tuple(p) for part in scene["parts"] if part["name"]=="lighting_bench" for p in part["instances"]}
+    for part in scene["parts"]:
+        if part["name"].startswith("walkers_reader_"):
+            if any(tuple(p) not in benches for p in part["instances"]):
+                errors.append([part["name"],"missing bench"])
     limits=Limits(scene["lanes"],scene["barriers"])
     for part in scene["parts"]:
         for q in part["instances"]:

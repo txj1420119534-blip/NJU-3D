@@ -47,6 +47,18 @@ def facade(part,trim,w,h,count,n,sill,style,seed,raised):
                 if k and j%2==0:
                     trim.box(a+ww*.27,-.28,center-wh*.5-.33,.79,.48,.48,"stone")
                     trim.wall(a+ww*.27,-.53,center-wh*.5-.33,.6,.36,"slate")
+            if style=="dorm_band":
+                # 3-04_l shows flush bays, thin red bands and condensers,
+                # not continuous projecting balconies facing the lobby.
+                part.box(a,-.066,k*h+h-.127,bay,.168,.221,"rust")
+                part.box(a,-.087,center-wh*.5-.083,ww+.23,.221,.122,"stone")
+                for side in (-1,1):
+                    trim.wall(a+side*ww*.241,-.099,center,.051,wh,"metal")
+                trim.box(a+bay*.44,-.151,center-.323,.67,.337,.523,"metal")
+                trim.wall(a+bay*.44,-.336,center-.323,.51,.417,"slate")
+                trim.tube((a+bay*.44,-.346,center-.323),(a+bay*.44,-.38,center-.323),.188,"rail",8)
+                if j%2:
+                    trim.cyl(a-bay*.438,-.163,k*h,.042,h,"metal",6)
             if style=="dorm" and k and j%3==0:
                 trim.wall(a+ww*.7,-.085,center-.52,.58,.43,"smoke")
             if style=="dorm_round":
@@ -65,7 +77,7 @@ def facade(part,trim,w,h,count,n,sill,style,seed,raised):
 
 
 def wing(c,key,x,y,z,w,d,n,style="neutral",h=3.65,mat="wall",angle=0,
-         lift=0,roof="flat",bay=4.25,sides=(0,1,2,3),foundation=True,supports=True):
+         lift=0,roof="flat",bay=4.25,sides=(0,1,2,3),foundation=True,supports=True,facades=None):
     """A wing may sit on real columns, allow two passages, or have a tiled roof."""
     body=c.part(key,"body")
     trim=c.part(key,"fittings",1)
@@ -90,7 +102,8 @@ def wing(c,key,x,y,z,w,d,n,style="neutral",h=3.65,mat="wall",angle=0,
             a=s*pi/2
             u,v=sin(a)*R*.5,-cos(a)*R*.5
             with body.at(u,v,lift,a),trim.at(u,v,lift,a):
-                facade(body,trim,L,h,n,max(2,round(L/bay)),.73 if h<3.6 else .86,style,rng.randrange(0,2**30),bool(lift))
+                face=(facades or {}).get(s,style)
+                facade(body,trim,L,h,n,max(2,round(L/bay)),.73 if h<3.6 else .86,face,rng.randrange(0,2**30),bool(lift))
         z0=height+lift+.39
         if roof in ("tile","dark"):
             pitch_roof(body,trim,0,0,z0,w+.91,d+.91,min(w,d)*.145,"terra" if roof=="tile" else "slate")

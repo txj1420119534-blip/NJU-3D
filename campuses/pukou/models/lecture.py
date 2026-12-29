@@ -4,7 +4,7 @@ The room can be moved as a whole. Its parent in the teaching district,
 orientation, heights and seat count are estimated independently of the
 building survey. No room plan was available.
 """
-from math import sin, cos, pi, tau
+from math import pi
 
 
 def room109(c,z):
@@ -50,6 +50,22 @@ def room109(c,z):
                     w.box(door+j*1.052,.01,1.25,.08,.39,2.55,"wood")
                 w.box(door,.01,2.55,2.22,.41,.14,"wood")
                 w.box(door,.161,2.78,.6,.12,.18,"teal")
+                # Pale doors are closed in the left and right reference faces.
+                for j in (-1,1):
+                    w.box(door+j*.498,.067,1.216,.983,.164,2.43,"cloth")
+                    w.box(door+j*.136,.176,1.12,.13,.056,.38,"metal")
+                    w.box(door+j*.19,.225,1.224,.21,.039,.038,"rail")
+                c.obstacle(key,cx+side*10.32,cy-4.72,2.01,.173,z,2.42,pi/2)
+                for j in range(6):
+                    u=(2.61+j*1.331)*side
+                    w.wall(u,.216,1.89,1.256,2.59,"sky_glass")
+                    w.box(u,.282,1.44,1.318,.061,.081,"wood")
+                    w.box(u,.285,2.88,1.326,.067,.71,"timber")
+                    w.box(u,.337,2.18,.096,.069,1.33,"stone")
+                    w.box(u,.286,3.414,1.326,.201,.232,"wood")
+                w.box(6.12*side,.283,4.93,8.02,.198,1.76,"timber")
+                for j in range(26):
+                    w.box((2.24+j*.31)*side,.396,4.87,.026,.041,1.68,"wood")
                 w.box(door+1.7,.211,1.19,.53,.21,.71,"red")
                 for j in range(14):
                     u=-9.67+1.48*j
@@ -106,37 +122,60 @@ def room109(c,z):
         c.obstacle(key,cx,cy-8.65,18.34,3.43,z,.526)
         for j in range(187):d.box((j-93)*.095,-6.897,.203,.043,.052,.289,"dark")
         for j in range(21):w.box((j-10)*.963,-10.07,4.95,.959,.33,9.55,"timber")
-        w.box(0,-9.73,4.55,10.82,.24,6.32,"dark")
-        w.box(0,-9.56,4.55,10.46,.105,6.08,"paper")
+        # Recovered roughly from the same eye in 1-22_b. The screen spans
+        # 183/476 of a 90 degree face. Given ~5 m depth this is ~3.85 m.
+        w.box(-.49,-9.73,3.17,4.24,.24,3.152,"dark")
+        w.box(-.49,-9.56,3.17,3.976,.105,2.963,"paper")
         for side in (-1,1):
-            for j in range(9):
-                d.cyl(side*(5.65+j*.191),-9.4+.082*(-1)**j,.547,.17,7.21,"poppy" if j%2 else "drape",9)
-        d.box(0,-9.52,7.88,15.02,.56,.83,"red")
-        for j in range(77):d.cyl(-7.21+j*.19,-9.23,7.51,.111,.72,"poppy" if j%3 else "drape",7)
-        d.box(1.19,-7.75,1.04,1.77,.88,1.05,"clad")
-        d.box(1.19,-7.75,1.61,1.93,.96,.13,"metal")
-        d.box(1.19,-7.22,1.78,1.94,.076,.27,"smoke")
-        for j in range(23):d.box(.48+j*.064,-7.29,.74,.016,.03,.153,"iron")
-        d.tube((.88,-7.63,1.63),(.88,-7.53,1.97),.021,"iron")
-        d.tube((.88,-7.53,1.97),(.88,-7.31,2.054),.027,"dark")
+            w.box(-.49+side*2.29,-9.65,3.04,.611,.14,2.08,"algae")
+            for j in range(8):
+                d.cyl(-.49+side*(2.69+j*.09),-9.351+.058*(-1)**j,.52,.083,4.423,
+                      "poppy" if j%2 else "drape",8)
+            with w.at(side*7.14,-8.51,0,side*.446):
+                for i in range(8):
+                    w.box((i-3.5)*.846,0,3.383,.839,.193,5.79,"oak")
+                w.box(0,-.085,6.333,6.84,.21,.17,"mahogany")
+        for j in range(16):
+            d.box(0,-6.974-j*.201,.524,18.21,.192,.019,"mahogany" if j%3 else "wood")
+        d.box(-.49,-9.44,5.017,6.81,.34,.423,"red")
+        for j in range(73):
+            d.cyl(-3.796+j*.092,-9.244,4.81,.051,.437,"poppy" if j%3 else "drape",7)
+        d.box(-.74,-7.61,1.019,1.479,.88,.984,"chalk")
+        d.box(-.74,-7.61,1.54,1.605,.96,.114,"metal")
+        d.box(-.74,-7.139,1.724,1.61,.046,.329,"smoke")
+        d.box(-.74,-7.113,1.714,.033,.022,.326,"metal")
+        for j in range(17):d.box(-1.109+j*.043,-7.157,.706,.009,.036,.104,"iron")
+        d.tube((-.42,-7.55,1.62),(-.42,-7.53,1.929),.017,"iron")
+        d.tube((-.42,-7.53,1.929),(-.61,-7.32,2.05),.018,"iron")
+        d.tube((-.61,-7.32,2.05),(-.714,-7.28,2.086),.039,"dark")
 
-        # Individual fold-down seats and continuous conference desks.
+        # 13 short rows. Keep the original estimated seat total, adjusting
+        # the central bank and depth until the front desk matches 1-22_f.
         for row in range(13):
-            y=-4.16+1.01*row
-            for x in (-5.59,0,5.59):
-                d.box(x,y-.36,.735,4.46,.331,.064,"oak")
-                d.box(x,y-.49,.613,4.46,.071,.215,"oak")
-                c.obstacle(key,cx+x,cy+y,4.56,.946,z,1.1)
-                for i in range(7):
-                    u=x+(i-3)*.626
-                    d.box(u,y,.444,.53,.42,.084,"oak")
-                    d.box(u,y+.199,.743,.535,.084,.579,"oak")
-                    d.box(u,y+.19,.983,.508,.099,.085,"desk_edge")
+            y=-1.59+.837*row
+            for x,seats in ((-5.87,6),(0,9),(5.87,6)):
+                width=seats*.619
+                d.box(x,y-.36,.735,width,.331,.064,"oak")
+                d.box(x,y-.49,.613,width,.071,.215,"oak")
+                d.box(x,y-.518,.524,width,.029,.034,"desk_edge")
+                c.obstacle(key,cx+x,cy+y,width+.08,.815,z,1.1)
+                for i in range(seats):
+                    u=x+(i-(seats-1)*.5)*.618
+                    d.box(u,y,.444,.531,.42,.084,"oak")
+                    d.box(u,y+.193,.706,.531,.078,.521,"oak")
+                    d.box(u,y+.193,.979,.428,.078,.047,"oak")
                     for side in (-1,1):
-                        v=u+side*.22
+                        v=u+side*.219
                         d.box(v,y-.057,.26,.057,.081,.47,"iron")
                         d.box(v,y-.052,.054,.083,.542,.079,"rail")
                         d.box(v,y-.331,.359,.056,.072,.64,"rail")
+                        d.box(v,y+.152,.606,.046,.077,.297,"metal")
+                        d.oval(v,y+.193,.954,.046,.039,.052,"oak",6,3)
+        # Darker acoustic timber behind the projection wall.
+        for j in range(8):
+            t.box(-8.44+2.41*j,9.52,3.53,2.37,.206,1.093,"wood")
+        for j in range(47):
+            t.box(-9.27+.404*j,9.399,3.53,.024,.031,1.07,"timber")
 
         # Offset diamond coffers, thin luminous seams and a projector bridge.
         for i in range(-4,5):

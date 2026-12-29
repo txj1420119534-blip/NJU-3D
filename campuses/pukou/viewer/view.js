@@ -57,7 +57,7 @@ in highp vec3 P;
 flat in uint id;
 out vec4 outColor;
 uniform vec3 eye,sun;
-uniform vec4 palette[160];
+uniform vec4 palette[196];
 uniform mat4 light;
 uniform sampler2DShadow shadowMap;
 float random2(vec2 q){return fract(52.982*fract(dot(q,vec2(.06711056,.00583715))));}
@@ -85,6 +85,12 @@ void main(){
   col+=.204*pow(max(0.,dot(refl,sun)),34.)*sunlit;
  }
  if(style==9)col=vec3(1.,.926,.786);
+ if(style==11&&dist<53.)col*=1.+.083*(random2(floor(vec2(P.x*1.6,P.z*46.+P.y*31.)))-.5);
+ if(style==12||style==10){
+  vec2 slab=abs(fract(P.xy*vec2(.24,.23))-.5);
+  float band=1.-smoothstep(.002,.011,min(slab.x,slab.y));
+  col*=1.+.083*(random2(floor(P.xy*3.6))-.5)-.118*band*(1.-smoothstep(25.,68.,dist));
+ }
  if(style==1||style==7)col*=1.+.092*(random2(floor(P.xy*4.+P.z*2.))-.5);
  if(style==8&&dist<54.&&abs(N.z)>.86){
   vec2 grid=abs(fract(P.xy*.92)-.5);
@@ -144,10 +150,10 @@ function renderer(canvas,scene,buffer,offset){
   items.push({...m,vao,inst,original,center,radius:Math.hypot(...m.span)*.51,tmp:new Float32Array(original.length)});
  }
  gl.bindVertexArray(null);
- const sun=unit([.52,-.84,.77]);
+ scene.daytime=1;
  gl.useProgram(lit.program);
  gl.uniform4fv(lit['palette[0]'],new Float32Array(scene.materials.flatMap(([r,g,b,k])=>[r/255,g/255,b/255,k])));
- gl.uniform3fv(lit.sun,sun);gl.uniform1i(lit.shadowMap,0);
+ gl.uniform1i(lit.shadowMap,0);
  gl.enable(gl.DEPTH_TEST);
  function batch(p,eye,shadow,transit,camera=null){
   const forward=camera?.direction;
@@ -166,6 +172,7 @@ function renderer(canvas,scene,buffer,offset){
   }
   for(const m of items){
    if(!scene.outside&&((m.group==='city'&&m.name!=='city_hills')||m.group==='copse'))continue;
+   if(software&&shadow&&(m.views===3||['city','copse','walkers','bikes','lighting'].includes(m.group)))continue;
    let count=m.n;
    const d=sub(m.center,eye);
    const near=Math.hypot(...d)-m.radius;
@@ -214,17 +221,19 @@ function renderer(canvas,scene,buffer,offset){
  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
  gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('WebGL 阴影缓冲不可用');
- const light=product(projection(1,1,1,3300,1380),view(plus([-311,-40,0],scale(sun,1650)),scale(sun,-1)));
  scene.outside=true;
- let shadowState=null;
+ let shadowState=null,dayState=null;
  function bake(){
+ const sun=scene.suns[scene.daytime].working;
+ const light=product(projection(1,1,1,3300,1380),view(plus([-311,-40,0],scale(sun,1650)),scale(sun,-1)));
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
  gl.viewport(0,0,shadowSize,shadowSize);gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.useProgram(sh.program);gl.uniformMatrix4fv(sh.clip,false,light);
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.36,2);batch(sh,[-55,-101,0],true,false);gl.disable(gl.POLYGON_OFFSET_FILL);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.useProgram(lit.program);gl.uniformMatrix4fv(lit.light,false,light);
- shadowState=scene.outside;
+ gl.uniform3fv(lit.sun,sun);
+ shadowState=scene.outside;dayState=scene.daytime;
  }
  // Never queue an unbounded stream of frames on an overloaded GPU. Keep
  // input and camera motion live, and submit the most recent pose when ready.
@@ -235,7 +244,7 @@ function renderer(canvas,scene,buffer,offset){
    if(state===gl.TIMEOUT_EXPIRED)return false;
    gl.deleteSync(pending);pending=null;
   }
-  if(scene.outside!==shadowState)bake();
+  if(scene.outside!==shadowState||scene.daytime!==dayState)bake();
   const ratio=Math.min(devicePixelRatio,1.6,(software?(transit?480:900):(transit?790:1600))/Math.max(canvas.clientWidth,canvas.clientHeight));
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -285,6 +294,7 @@ function grounds(scene,buffer,offset){
   if(y>=-10.88&&y<22&&x>-204&&x<-158)h=-2.83+2.19*smooth(y,-10.88,-5.49);
   if(Math.abs(y+255)<12&&x>30&&x<34)h=-3.45+.65*smooth(x,30,31.6);
   if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
+  if(Math.abs(x+394)<5.93&&y>205.94&&y<214)h=-.746+.122*smooth(y,205.94,206.91)+.45*smooth(y,206.91,208.26);
   if(Math.hypot(x,y+71)<6.6)h=-2.73;
   return h;
  }
@@ -573,6 +583,10 @@ async function main(){
   if(playing)play();
   keys.clear();el('query').value='';match();el('directory').showModal();el('query').focus();
  };
+ const time=el('daylight');
+ scene.suns.forEach((p,i)=>time.add(new Option(p.iso.slice(11,16)+'  ·  太阳高度 '+Math.round(p.altitude_deg)+'°',i)));
+ time.value=String(scene.daytime);
+ time.onchange=()=>{scene.daytime=Number(time.value);dirtyNow();};
  el('outside').onchange=e=>{scene.outside=e.target.checked;dirtyNow();};
  el('query').oninput=match;
  el('query').onkeydown=e=>{

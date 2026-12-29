@@ -13,8 +13,9 @@ sys.path[:0]=[str(HERE.parent/x) for x in ("models","survey")]
 from forms import Part
 from frame import shapes
 from materials import MAT
+from sun import direction
 
-STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt"]
+STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete"]
 
 
 def far_tree(name):
@@ -57,6 +58,8 @@ def web_scene(root,shots,walks):
         meshes.append(desc)
 
     materials=[[*bytes.fromhex(m["srgb"]),STYLES.index(m["style"])] for m in scene["materials"]]
+    if len(materials)>196:
+        raise ValueError("Update the fragment shader palette and its WebGL2 uniform budget")
     meshes=[];grid={}
     with np.load(root/"meshes.npz",allow_pickle=False) as file:
         for part in scene["parts"]:
@@ -108,6 +111,7 @@ def web_scene(root,shots,walks):
         walking=json.loads(walks.read_text())
     if walking["obstacleCheck"]:raise ValueError("Check walking route conflicts")
     data["walking"]=walking
+    data["suns"]=[direction(f"2026-09-24T{time}") for time in ("08:24","09:38","15:45")]
     js=json.dumps(data,ensure_ascii=False,separators=(",",":")).encode("utf8")
     buf=struct.pack("<I",len(js))+js+bytes(-len(js)%4)+bytes(body)
     print(len(meshes),"batches",sum(p["ni"]//3 for p in meshes),"packed unique triangles",

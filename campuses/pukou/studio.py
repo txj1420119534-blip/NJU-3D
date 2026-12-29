@@ -13,6 +13,7 @@ from mathutils import Euler, Vector
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/"survey"))
 from frame import grid, load, ANGLE
+from sun import direction
 ZERO=(0,0,0)
 
 
@@ -32,7 +33,7 @@ def material(m):
     shader.inputs["Base Color"].default_value=color
     shader.inputs["Roughness"].default_value={
         "alloy":.32,"glass":.136,"water":.155,"window":.265,"leaf":.75,
-        "wall":.635,"paver":.777,"grass":.895}.get(style,.76)
+        "wall":.635,"paver":.777,"grass":.895,"wood":.456,"concrete":.823}.get(style,.76)
     shader.inputs["Specular IOR Level"].default_value=.32
     if style=="alloy":
         shader.inputs["Metallic"].default_value=.56
@@ -52,15 +53,26 @@ def material(m):
     elif style=="beam":
         shader.inputs["Emission Color"].default_value=color
         shader.inputs["Emission Strength"].default_value=3.1
-    if style in ("leaf","wall","grass","paver","asphalt","water"):
+    if style=="wood":
+        shader.inputs["Coat Weight"].default_value=.187
+        shader.inputs["Coat Roughness"].default_value=.335
+    if style in ("leaf","wall","grass","paver","asphalt","water","wood","concrete"):
         coords=n.new("ShaderNodeTexCoord");coords.location=(-1020,80)
         noise=n.new("ShaderNodeTexNoise");noise.location=(-795,80)
-        noise.inputs["Scale"].default_value={"wall":5,"leaf":3.8,"water":1.73,"grass":1.95,"asphalt":36}.get(style,12)
+        noise.inputs["Scale"].default_value={"wall":5,"leaf":3.8,"water":1.73,"grass":1.95,"asphalt":36,"wood":3.54,"concrete":6.41}.get(style,12)
         noise.inputs["Detail"].default_value=4
         noise.inputs["Roughness"].default_value=.72
-        link(coords.outputs["Object"],noise.inputs["Vector"])
+        if style=="wood":
+            # Stretched grain in local coordinates. Narrower along the boards,
+            # wide variation across edges and along the depth of the stage.
+            axis=n.new("ShaderNodeVectorMath");axis.operation="MULTIPLY";axis.location=(-1011,-294)
+            axis.inputs[1].default_value=(.71,13.2,19.4)
+            link(coords.outputs["Object"],axis.inputs[0])
+            link(axis.outputs[0],noise.inputs["Vector"])
+        else:
+            link(coords.outputs["Object"],noise.inputs["Vector"])
         if style!="water":
-            variation={"grass":.48,"wall":.086,"paver":.15,"leaf":.36}.get(style,.25)
+            variation={"grass":.48,"wall":.086,"paver":.15,"leaf":.36,"concrete":.137,"wood":.177}.get(style,.25)
             ramp=n.new("ShaderNodeValToRGB");ramp.location=(-486,200)
             a1,a2=ramp.color_ramp.elements
             a1.position=.29;a2.position=.69
@@ -69,7 +81,7 @@ def material(m):
             link(noise.outputs["Fac"],ramp.inputs["Fac"]);link(ramp.outputs["Color"],shader.inputs["Base Color"])
         if style!="leaf" or m["name"].startswith("leaf"):
             bump=n.new("ShaderNodeBump");bump.location=(-430,-124)
-            bump.inputs["Distance"].default_value={"wall":.003,"grass":.035,"water":.064,"leaf":.11}.get(style,.009)
+            bump.inputs["Distance"].default_value={"wall":.003,"grass":.035,"water":.064,"leaf":.11,"concrete":.005,"wood":.0011}.get(style,.009)
             bump.inputs["Strength"].default_value=.58 if style=="leaf" else .27
             link(noise.outputs["Fac"],bump.inputs["Height"])
             link(bump.outputs["Normal"],shader.inputs["Normal"])
@@ -104,11 +116,37 @@ def lights(scene):
         (-167,-217,4.52,3,10,660)]):
         label="109" if i>=7 else "hall"
         area=bpy.data.lights.new(f"Room {label} {i}","AREA")
-        area.shape="RECTANGLE";area.energy=power;area.size=w;area.size_y=d
-        area.color=(1,.83,.64)
+        area.shape="RECTANGLE";area.energy=power*(.54 if label=="109" else 1);area.size=w;area.size_y=d
+        area.color=(1,.903,.784) if label=="109" else (1,.83,.64)
         o=bpy.data.objects.new(f"pukou_{label}_light_{i:02}",area)
         o.location=(*grid(x,y),z);o.rotation_euler.z=radians(ANGLE)
         scene.collection.objects.link(o)
+    # Diffuse light through the low side windows in the school's 1-22 front
+    # panorama. The illumination is an artistic approximation.
+    for side in (-1,1):
+        area=bpy.data.lights.new("109 lateral daylight","AREA")
+        area.shape="RECTANGLE";area.energy=459;area.size=2.28;area.size_y=6.8
+        area.color=(.751,.851,1.)
+        obj=bpy.data.objects.new("pukou_109_side_window",area)
+        obj.location=(*grid(-160+side*9.79,-211.23),-1.583)
+        obj.rotation_euler=(0,side*pi*.5,radians(ANGLE))
+        scene.collection.objects.link(obj)
+
+
+def daylight(scene,when):
+    if not when:return
+    sun=direction(when,ANGLE)
+    source=bpy.data.objects["pukou_sun"]
+    source.rotation_euler=(-Vector(sun["grid"])).to_track_quat("-Z","Y").to_euler()
+    high=max(0,min(1,(sun["altitude_deg"]-12)/42))
+    source.data.energy=2.32+1.91*high
+    source.data.color=(1,.762+.163*high,.53+.337*high)
+    node=next(n for n in scene.world.node_tree.nodes if n.type=="TEX_SKY")
+    node.sun_elevation=radians(sun["altitude_deg"])
+    # In 4.5 Nishita 0 is north (+Y) and +90 degrees is east (+X).
+    node.sun_rotation=radians(sun["azimuth_grid_deg"])
+    scene["sun_approximation"]=json.dumps(sun)
+    print("Daylight",sun,flush=True)
 
 
 def meshdata(name,v,f,ids,materials):
@@ -131,7 +169,7 @@ def meshdata(name,v,f,ids,materials):
     layer=m.uv_layers.new(name="UV0",do_init=False)
     layer.data.foreach_set("uv",uv.ravel())
     # Bulk polygon allocations default to smooth shading, even on disconnected boxes.
-    if not name.startswith(("pukou_veg_", "pukou_prop_copse_")):
+    if not name.startswith(("pukou_veg_", "pukou_prop_copse_", "pukou_prop_city_01_hills")):
         m.polygons.foreach_set("use_smooth",np.zeros(len(f),dtype=np.bool_))
     m.update(calc_edges=True)
     m["source_vertices"]=len(v);m["source_triangles"]=len(f)
@@ -175,7 +213,7 @@ def settings(scene,width,samples,threads):
     scene.view_settings.exposure=0.05
 
 
-def assemble(root,output,threads):
+def assemble(root,output,threads,when=None):
     desc=load(root/"scene.json")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
@@ -221,6 +259,7 @@ def assemble(root,output,threads):
                 obj.location=(u-x,t-y,z);obj.rotation_euler.z=angle;obj.scale=(scale,)*3
                 obj["part"]=part["name"];obj["detail"]=part["detail"]
     lights(scene)
+    daylight(scene,when)
     col=bpy.data.collections.new("08 · Viewpoints");scene.collection.children.link(col)
     for key,cfg in desc["cameras"].items():camera(scene,col,key,cfg)
     scene.camera=bpy.data.objects.get("pk_view_Orbit")
@@ -239,10 +278,11 @@ def assemble(root,output,threads):
     print("Saved",output,len(bpy.data.objects),"objects",flush=True)
 
 
-def render(path,folder,views,width,samples,threads):
+def render(path,folder,views,width,samples,threads,when=None):
     bpy.ops.wm.open_mainfile(filepath=str(path.resolve()),load_ui=False,use_scripts=False)
     scene=bpy.context.scene
     settings(scene,width,samples,threads)
+    daylight(scene,when)
     folder.mkdir(parents=True,exist_ok=False)
     scene.render.use_persistent_data=True
     results=[]
@@ -275,7 +315,8 @@ if __name__=="__main__":
     ap.add_argument("-w","--width",type=int,default=640)
     ap.add_argument("-s","--samples",type=int,default=4)
     ap.add_argument("--threads",type=int,default=2)
+    ap.add_argument("--sun",help="Local China time for daylight YYYY-MM-DDTHH:MM")
     a=ap.parse_args()
-    if a.mode=="build":assemble(a.input,a.output,a.threads)
+    if a.mode=="build":assemble(a.input,a.output,a.threads,a.sun)
     elif not a.views:ap.error("specify camera names")
-    else:render(a.input,a.output,a.views,a.width,a.samples,a.threads)
+    else:render(a.input,a.output,a.views,a.width,a.samples,a.threads,a.sun)

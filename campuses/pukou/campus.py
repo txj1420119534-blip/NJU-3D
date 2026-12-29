@@ -28,7 +28,7 @@ def cameras(c):
     cam("Yuhui","玉辉楼 · 架空层",(1.8,-277,-1.87),(42,-261,6.4),24)
     cam("Platform","教学楼 · 大平台",(-34.6,-272,-1.67),(-74,-272,3.97),27)
     cam("Quad","教学楼 · 阳光内庭",(-94,-266.3,-1.74),(-143,-276,3.25),22)
-    cam("Lake","明湖 · 北岸教学楼",(-94,-378,-3.22),(-115,-302,2.61),30)
+    cam("Lake","明湖 · 北岸教学楼",(-87.6,-378,-3.22),(-113,-302,2.61),30)
     cam("Axis","草坪 · 南京大学星",(.2,STAR-38,PARK+1.73),(0,STAR,1.6),32)
     cam("Orbit","星与会堂 · 鸟瞰",(-4.5,STAR-41,8.87),(0,STAR+8,4),31)
     cam("Star","南京大学星 · 3901",(-10.9,STAR-21,PARK+1.66),(0,STAR,3.81),29)
@@ -52,16 +52,26 @@ def cameras(c):
     cam("Rear","会堂北面与东北门",(42,147,29),(-2,39,5),40)
     cam("LibraryEye","图书馆 · 三柱门廊",(-174,-35.1,-1.17),(-176,0,6.42),20)
     cam("LibraryEast","思源图书馆 · 东侧",(-118,-42,16.63),(-147,13,5.64),25)
-    cam("LibraryCourt","思源图书馆 · 附楼",(-126.56,-21.44,2.93),(-138.82,12.13,2.31),24)
-    cam("AuditoriumEast","科学会堂 · 东立面",(90,31,10.34),(33,42,5.55),21)
+    cam("LibraryCourt","思源图书馆 · 附楼",(-123.15,-20.3,3.26),(-134.41,11.12,1.62),24)
+    cam("AuditoriumEast","科学会堂 · 东立面",(53.1,40.1,16.78),(33,42,5.78),15)
     cam("Roof","科学会堂 · 屋面",(-43,-38,47.72),(8,29,10.22),30)
     cam("Experiment","实验大楼 · 正门",(-3,-229.57,-1.75),(34,-229.48,3.79),23)
-    cam("ExperimentWalk","实验大楼 · 架空大厅",(27.22,-229.5,-1.51),(69,-228,2.72),20)
+    cam("ExperimentWalk","实验大楼 · 架空大厅",(27.17,-227.41,-1.51),(69,-228,1.21),20)
     cam("Bamboo","竹山北坡 · 石径",(-534.5,-40.25,9.62),(-531.87,-18.2,9.36),23)
     cam("AvenueAir","中央大道 · 横向看平台",(-3.63,-272,16.75),(-78,-272,3.21),20)
     cam("Flag","教学院落 · 旗杆与林带",(-36,-282,-1.63),(-57.3,-300.28,.2),21)
     cam("Dorm15","公寓南区 · 15 幢",(-425,-238,9.44),(-455,-216,11.1),21)
     cam("GymRoad","体育馆入口 · 道路与绿岛",(-400.3,171,1.03),(-399.4,218,2.82),20)
+    cam("GymEntry","体育馆 · 雨棚下",(-393.85,207.61,1.16),(-394.5,213.81,1.59),19)
+    cam("LibraryDoors","思源图书馆 · 门厅边",(-174.8,4.8,1.09),(-182.6,22.65,4.26),19)
+    cam("LibraryOrtho","思源图书馆 · 南立面",(-181,-47,9.13),(-181,-3,9.13),ortho=108.)
+    cam("GateOrtho","南一门 · 双塔立面",(0,-417,1.97),(0,-394,1.97),ortho=61.)
+    cam("StarOrtho","南京大学星 · 东立面",(17,-71,3.19),(0,-71,3.19),ortho=24.)
+    cam("YuhuiOrtho","玉辉楼 · 西立面",(0,-229.5,4.71),(31,-229.5,4.71),ortho=80.)
+    cam("FrontRow","109 报告厅 · 后排",(-163.39,-210,-1.72),(-160.51,-226.56,-.21),19)
+    cam("Study","明湖畔 · 课间",(-96.51,-338.56,-3.51),(-98,-334,-4.32),32)
+    cam("PlatformWalk","大平台 · 栏板下",(-69.1,-272,1.28),(-130,-272,.81),24)
+    cam("DormSide","宿舍内院 · 空调与排水管",(-694,-57,8.22),(-710,-74,10.11),22)
     cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
 
 
@@ -82,20 +92,21 @@ def main(out,layout,step):
     if layout=="campus":
         from features import gardens
         from landscape import plants
-        from life import populate
+        from life import populate,fallen
         from paving import paving
         gardens(c,terrain)
         plants(c,terrain)
         populate(c,terrain)
+        fallen(c,terrain)
         paving(c,terrain)
         from siting import place
         counts=place(c,terrain)
         print("Siting",counts,flush=True)
     cameras(c)
-    c.camera("LectureSeats","109 报告厅 · 观众席",(-160,-223,-1.84),(-160,-210,.58),17)
-    c.camera("LectureStage","109 报告厅 · 讲台",(-161.5,-213,-1.88),(-160,-226,.32),18)
-    c.camera("LectureLight","109 报告厅 · 天花",(-158.3,-222,-1.89),(-160,-217,4.25),17)
-    c.camera("LectureSide","109 报告厅 · 楼梯",(-160,-222.56,-1.8),(-169.43,-217,.13),19)
+    c.camera("LectureSeats","109 报告厅 · 观众席",(-160,-221.56,-1.79),(-160,-210,-.62),17)
+    c.camera("LectureStage","109 报告厅 · 讲台",(-160,-221.56,-1.79),(-160.52,-226.56,-1.26),16)
+    c.camera("LectureLight","109 报告厅 · 天花",(-159.7,-221.73,-1.81),(-160,-217,4.25),17)
+    c.camera("LectureSide","109 报告厅 · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
     metadata={"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}

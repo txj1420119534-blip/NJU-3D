@@ -15,7 +15,7 @@ lock=/workspace/scratch/nju-heavy.lock
 .venv/bin/python -I "$p/survey/control.py" "$run/control"
 .venv/bin/python -I "$p/campus.py" "$run/model" --layout campus --step 4
 .venv/bin/python -I "$p/check.py" "$run/model" "$run/geometry.json"
-flock "$lock" .venv-bpy/bin/python -I "$p/studio.py" build "$run/model" "$run/Pukou.blend"
+flock "$lock" .venv-bpy/bin/python -I "$p/studio.py" build "$run/model" "$run/Pukou.blend" --sun 2026-09-24T09:38
 flock "$lock" .venv-bpy/bin/python -I "$p/studio.py" render "$run/Pukou.blend" "$run/proof" Gate Axis Hall Inside Dorm Gym -w 640 -s 4
 ```
 
@@ -109,11 +109,11 @@ P08a 从 42 个机位里选出全部 40 个透视站点做快速全校复看。�
 
 ### 六条不剪切步行线路
 
-在三维空间按平面弧长推进，逐帧插值场地网格高度并在两段上楼梯和观众席坡度处修正眼高。按 1.66 米人眼基准计算，路线速度约 1.29 至 1.83 m/s。在沙盘里用「导览」或斜杠键搜索地点，选择一条连续漫游路线。空格暂停或恢复，G 尝试在就近可行走位置接管。勾选框可关闭推定的校外建筑和部分背景植被。路径共 3,745 个采样点，每秒 8 个，显示时在采样点间插值，实际播放速度受设备帧率影响。
+在三维空间按平面弧长推进，逐帧插值场地网格高度并在两段上楼梯和观众席坡度处修正眼高。按 1.66 米人眼基准计算，路线速度约 1.29 至 1.83 m/s。在沙盘里用「导览」或斜杠键搜索地点，选择一条连续漫游路线。空格暂停或恢复，G 尝试在就近可行走位置接管。勾选框可关闭推定的校外建筑和部分背景植被。路径共 3,759 个采样点，每秒 8 个，显示时在采样点间插值，实际播放速度受设备帧率影响。
 
 | 连续路线 | 估计长度 | 时长 |
 | --- | ---: | ---: |
-| 学府路经南一门、中央大道、星雕塑、会堂台阶、门厅至观众席 | 495.48 m | 270.88 s |
+| 学府路经南一门、中央大道、星雕塑、会堂台阶、门厅至观众席 | 498.78 m | 272.63 s |
 | 教学楼大平台至内院 | 94.25 m | 61.38 s |
 | 思源图书馆三柱门廊 | 50.89 m | 34.25 s |
 | 竹山石径 | 44.07 m | 34.25 s |
@@ -145,3 +145,27 @@ flock "$lock" "$run/cpu/pukou-film" "$run/compare/rig.pk4" 544 544 2 2 0 18 24 |
 ```
 
 P09 重新查看 20 个透视机位、18 组带参考机位、13 个离线 Chromium 操作结果。思源东侧、实验大楼入口的近景主视线较前清楚，附楼近看和科学会堂东侧仍落入树冠，实验大楼架空层中央有柱遮挡，思源后梁过厚，109 讲台与课桌距离有待按同一摄影点复核。浏览器用单核运行 SwiftShader，切换校外背景需重绘阴影，耗时较长。尚未测试真实移动终端或游戏引擎。
+
+### P10 至 P12 · 视线、日照和连续镜头
+
+同一套近似摄影站点复核了实验大楼铺地、入口柱网、109 报告厅的前后视野、思源附楼、宿舍空调与体育馆入口。增加细分的校外起伏、沿路行人、自习物件、落叶、座椅与林下细节。P12 记录 70 组资产、285 个网格分件和原型、5,071 个网格对象、61 个固定机位。实例展开共 5,928,420 个三角形，含校外背景。同一物件可按楼名、用途或独立网格修改，人员与车辆均为静态。
+
+P06 留作对照的实片对应代码 `864b031a`。1,280 × 720，24 fps，15 段共 1,644 帧，68.5 秒。解码后逐段查看起点、中间和末帧共 45 帧。抽查发现开头的外围道路收尾突兀，荷塘段短暂接近树干，西区远景楼群的形体和层次单薄。复检总帧数与时间戳只说明文件完整。改用新代码复建得到的是更新后的模型。
+
+第二条路线重用第一条步行路径，在草坪东侧沿铺装绕开南京大学星的基座。全程约 499 米。从学府路到观众席连续推进，不作镜头切换。使用 [longtake.py](film/longtake.py) 生成变速版，最高速度约 11.67 米每秒，时长 112.5 秒。正常步行版耗时约 273 秒。P12 的 2,700 个镜心位置到网格的最短距离约 0.79 米，最短中心视线约 2.64 米。人物身高、入座和楼梯踏步过渡需继续结合实景复核。
+
+下列命令接在建模、双环境复建、影片和六段步行命令之后。时间轴把 15 个摄影镜头、6 条步行和变速长镜头串在同一份可编辑工程内。导览和步行每三帧一个位置、四元数和焦距控制点，短镜头与长镜头逐帧记录。回读会检查控制点和每段开头、中间、末尾真正生效的相机。
+
+```bash
+.venv/bin/python -I "$p/film/checkvideo.py" "$run/film/Pukou-tour.mp4" "$run/shots.json" "$run/film-check"
+.venv/bin/python -I "$p/film/sight.py" "$run/model" "$run/cpu/pukou-film" "$run/sight"
+.venv/bin/python -I "$p/film/longtake.py" "$run/model" "$run/walks.json" "$run/arrival.json"
+.venv/bin/python -I "$p/film/export.py" "$run/model" "$run/arrival.json" "$run/arrival.pk4"
+.venv/bin/python -I "$p/film/scan.py" "$run/cpu/pukou-film" "$run/arrival.pk4" "$run/arrival.json" "$run/arrival-check.json"
+flock "$lock" .venv-bpy/bin/python -I "$p/motion.py" build "$run/Pukou.blend" "$run/Tour.blend" "$run/shots.json" "$run/walks.json" "$run/arrival.json"
+flock "$lock" .venv-bpy/bin/python -I "$p/motion.py" verify "$run/Tour.blend" "$run/tour-check.json" "$run/shots.json" "$run/walks.json" "$run/arrival.json"
+.venv/bin/python -I "$p/film/render.py" "$run/cpu/pukou-film" "$run/arrival.pk4" "$run/arrival.json" "$run/arrival" --width 960 --height 540 --spp 2 --threads 2 --batch 84 --sun 2026-09-24T09:38 --lock "$lock"
+.venv/bin/python -I "$p/film/checkvideo.py" "$run/arrival/Pukou-tour.mp4" "$run/arrival.json" "$run/arrival-decode" --samples 54
+```
+
+沙盘的「导览」可切换同一天 08:24、09:38、15:45 三种近似太阳方向。软件 WebGL 渲染时，局部小件和校外建筑不参与阴影贴图。真实图像、对照底片和大型可交付文件保留在工程工作区，未收录到 Git。

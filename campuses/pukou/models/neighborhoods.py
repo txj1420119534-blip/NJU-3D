@@ -37,10 +37,14 @@ def dorms(c,s):
         keys[i]=key
         height=3.13 if n==6 else 3.22
         style=("dorm_round" if 16<=i<=25 else "dorm" if 12<=i<=15 else "neutral")
-        roof="tile" if 16<=i<=25 else "flat"
+        # 22/23 face each other across the courtyard shown in 3-04_l.
+        # 24/25 are the matching pair to the north, lower confidence.
+        paired=22<=i<=25
+        roof="tile" if 16<=i<=21 else "flat"
         a=.094 if i==7 else -.059 if i==8 else 0
         wing(c,key,x,y,z,w,d,n,style,h=height,mat="porcelain" if i>=12 else "wall",
-             bay=3.65,roof=roof,sides=(0,2),angle=a)
+             bay=3.65,roof=roof,sides=(0,2),angle=a,
+             facades={2 if i%2==0 else 0:"dorm_band"} if paired else None)
         p=c.part(key,"stairwell")
         for side in (-1,1):
             with p.at(x,y,z,a),p.at(w*.5*side,0,0,side*pi/2):
@@ -51,23 +55,42 @@ def dorms(c,s):
                         for t in (-1,1):p.wall(t*(d*.42),-.082,1.4+height*k,1.17,1.6,"pane3")
                 else:
                     # Projecting semicircular stair tower and an open gallery at the end.
-                    p.cyl(-4.5,-.19,-.2,2.94,height*n+1.1,"porcelain",22)
-                    p.box(2,-.065,9.32,4.8,.18,18.9,"smoke")
+                    mirror=(-1 if i in (23,25) else 1)*side if paired else 1
+                    stair=-4.5*mirror
+                    gallery=1.91*mirror
+                    p.cyl(stair,-.19,-.2,2.94,height*n+1.1,"porcelain",22)
+                    p.box(gallery,-.065,9.32,4.8,.18,18.9,"smoke")
                     for k in range(n):
                         zz=height*k
-                        p.cyl(-4.5,-.19,zz+height-.17,3.06,.34,"rust",22)
+                        p.cyl(stair,-.19,zz+height-.17,3.06,.29,"rust",22)
                         for j in range(-3,4):
                             angle=j*pi/11
-                            with p.at(-4.5+2.955*sin(angle),-.19-2.955*cos(angle),zz+1.47,angle):
+                            with p.at(stair+2.955*sin(angle),-.19-2.955*cos(angle),zz+1.47,angle):
                                 p.wall(0,-.016,0,.79,1.35,"reflect" if (j+k)%3 else "pane1")
-                        p.box(1.91,-1.3,zz+.08,5.84,2.67,.18,"brick")
-                        p.box(1.91,-2.55,zz+.6,5.84,.18,.78,"stone")
-                        p.box(1.91,-2.56,zz+1.04,5.9,.12,.083,"iron")
-                    for u in (-.67,4.49):p.box(u,-2.38,n*height/2,.34,.39,n*height,"pale")
-                    pitch_roof(p,p,1.91,-1.38,n*height,6.55,4.37,1.55,"terra")
+                                p.wall(0,-.033,.337,.79,.055,"metal")
+                                p.wall(.25,-.04,0,.043,1.34,"rail")
+                        p.box(gallery,-1.3,zz+.08,5.84,2.67,.18,"brick")
+                        p.box(gallery,-2.55,zz+.33,5.84,.18,.36,"stone")
+                        p.box(gallery,-2.56,zz+1.079,5.9,.112,.067,"iron")
+                        p.box(gallery,-2.56,zz+.65,5.9,.082,.036,"rail")
+                        p.wall(gallery,-.217,zz+1.206,1.53,2.42,"pane0")
+                        p.wall(gallery,-.241,zz+1.081,1.364,2.147,"wood")
+                        for j in range(17):
+                            u=gallery+(j-8)*.323
+                            p.box(u,-2.58,zz+.773,.038,.052,.57,"iron")
+                            if j%2:
+                                for t in (-1,1):
+                                    p.tube((u,-2.568,zz+.672),(u+t*.319,-2.568,zz+1.043),.016,"rail",4)
+                    for u in (-.67,4.49):p.box(u*mirror,-2.38,n*height/2,.34,.39,n*height,"pale")
+                    pitch_roof(p,p,gallery,-1.38,n*height,6.55,4.37,1.55,"terra")
+                    if paired:
+                        p.cyl(stair,-.19,height*n+.743,2.997,.147,"stone",22)
+                        for j in range(3):
+                            p.cyl(stair+j*.533,-.41,height*n+.91,.038,1.48+(j%2)*1.04,"rail",6)
                 if side==(1 if x<-650 else -1):
-                    p.box(d*.32,-.3,10.87,2.05,.69,2.05,"tile")
-                    sign(p,str(i),d*.32,-.69,10.85,1.04,"white",spacing=.62)
+                    offset=d*.374*(-1 if i in (23,25) else 1)
+                    p.box(offset,-.3,10.87,1.71,.69,1.71,"tile")
+                    sign(p,str(i),offset,-.69,10.85,.831,"white",spacing=.62)
         if i<=11:
             with p.at(x,y,z,a):
                 for j in range(max(1,round(w/22))):
@@ -89,8 +112,14 @@ def dorms(c,s):
             p.cyl(0,-3.61,1.24,7.77,.19,"plaza",36)
             p.cyl(0,-3.61,4.63,7.88,.61,"stone",36)
             p.cyl(0,-3.61,4.47,7.93,.21,"cool",36)
-            for j in range(-4,5):
-                a=j*pi/8;p.cyl(7.27*sin(a),-3.61-7.27*cos(a),1.39,.21,3.35,"porcelain",8)
+            for j in range(-5,6):
+                a=j*pi/10;p.cyl(7.27*sin(a),-3.61-7.27*cos(a),1.39,.196,3.35,"porcelain",10)
+            for side in (-1,1):
+                for j in range(6):
+                    u=side*(7.77+j*.57)
+                    p.box(u,-4.871,1.349,.584,.972,.44,"stone")
+                    p.oval(u,-4.85,1.787,.49,.463,.411,"hedge",8,4)
+                for k in range(2):p.box(side*(1.91+.14*k),-9.27,2.54,.05,.069,.87,"metal")
             p.box(0,-6.17,2.95,9.87,5.73,3.34,"cool")
             glass_wall(p,0,-9.07,1.39,9.71,2.96,1,7,"reflect")
             p.box(0,-9.29,4.11,8.91,.21,.68,"red")
@@ -107,6 +136,9 @@ def dorms(c,s):
                 for j in range(7):p.box(xx-4.55+j*1.5,-4.47,2.22,.083,.114,2.43,"metal")
             for j in range(23):p.top(-15.33+1.39*j,-.13,5.59,.031,8.41,"slate")
         s.free(x+facing*3,y,22,19)
+        if source in (22,24):
+            s.hard(x+facing*15.71,y,21.51,29.21,"concrete",.106)
+            s.hard(x-34,y,59.2,26.14,"service",.086)
         c.obstacle(keys[source],x+facing*2.1,y,11.27,22.54,2.6,5.6)
     for x in (-426,-479):
         p=c.part(keys[14],"skybridge")

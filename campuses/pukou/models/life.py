@@ -41,6 +41,12 @@ def pedestrian(p,shirt,trouser,bag,step,long):
     p.oval(0,-.022,1.61,.116,.114,.099,"hair",9,5)
     p.oval(0,-.078,1.538,.099,.064,.095 if not long else .17,"hair",8,4)
     if long:p.oval(0,-.116,1.403,.104,.069,.141,"hair",8,4)
+    for side in (-1,1):
+        p.oval(side*.041,.099,1.557,.012,.009,.009,"hair",7,3)
+        p.oval(side*.103,0,1.528,.017,.028,.041,c,6,4)
+    p.oval(0,.102,1.529,.017,.021,.024,c,6,4)
+    p.tube((-.031,.09,1.497),(.031,.09,1.497),.005,"leather",5)
+    p.oval(0,.012,1.375,.087,.094,.028,shirt,9,4)
     p.cyl(0,.009,1.366,.062,.112,c,7)
     p.frustum(0,0,.87,(.164,.124),(.178,.109),.471,shirt,10)
     p.oval(0,0,1.316,.208,.123,.09,shirt,10,4)
@@ -62,6 +68,38 @@ def pedestrian(p,shirt,trouser,bag,step,long):
         p.tube(elbow,wrist,.053,c if not long else shirt,7,end=.035)
         p.oval(*wrist,.041,.041,.064,c,6,4)
         if bag:p.tube((t*.126,-.043,1.381),(t*.13,.086,1.083),.026,bag,5)
+
+
+def reader(p,coat,short):
+    # Seated at the existing bench. Local +Y faces out from its timber back.
+    p.frustum(0,-.028,.566,(.172,.113),(.179,.124),.443,coat,9)
+    p.oval(0,-.014,1.011,.204,.126,.089,coat,9,4)
+    p.cyl(0,.015,1.04,.067,.112,"skin",8)
+    p.oval(0,.046,1.228,.11,.113,.136,"skin",10,6)
+    p.oval(0,.016,1.289,.113,.128,.093,"hair",10,5)
+    p.oval(0,-.042,1.207,.107,.079,.101 if short else .186,"hair",8,4)
+    for t in (-1,1):
+        p.oval(t*.043,.147,1.212,.011,.009,.008,"hair",6,4)
+        p.oval(t*.106,.018,1.206,.018,.026,.031,"skin",6,4)
+        p.tube((t*.073,.146,1.234),(t*.028,.156,1.237),.006,"hair",6)
+        p.tube((t*.081,.146,1.204),(t*.105,.026,1.224),.005,"iron",5)
+        for j in range(10):
+            a=tau*j/10;b=tau*(j+1)/10
+            p.tube((t*.049+.039*cos(a),.157,1.211+.024*sin(a)),
+                   (t*.049+.039*cos(b),.157,1.211+.024*sin(b)),.004,"iron",4)
+    p.oval(0,.153,1.192,.019,.024,.021,"skin",6,4)
+    p.tube((-.026,.141,1.169),(.026,.141,1.169),.005,"leather",5)
+    for t in (-1,1):
+        p.tube((.09*t,-.027,.581),(.134*t,.399,.533),.099,"denim",8,end=.077)
+        p.tube((.134*t,.397,.561),(.15*t,.376,.094),.079,"denim",8,end=.052)
+        p.oval(.15*t,.439,.066,.071,.131,.065,"ivory",9,4)
+        p.tube((.163*t,-.006,1.012),(.214*t,.046,.805),.073,coat,7,end=.063)
+        p.tube((.214*t,.046,.811),(.152*t,.274,.842),.059,"skin",7,end=.038)
+        p.oval(.157*t,.287,.844,.039,.058,.062,"skin",8,5)
+        p.panel([(0,.211,.808),(.151*t,.197,.852),(.151*t,.358,.986),(0,.374,.928)],"paper")
+        p.tube((0,.216,.806),(.146*t,.197,.844),.009,"red",5)
+    p.oval(.392,-.066,.728,.166,.105,.226,"leather",9,4)
+    p.box(.394,.029,.686,.249,.085,.108,"timber")
 
 
 def car(p,paint):
@@ -152,6 +190,10 @@ def populate(c,s):
     for x,y,d,a in [(-98,-334,8,pi),(-148,-19,2,pi),(-366,-281,5,.36),(-637,-210,4,-pi/2),
                     (28,-112,7,pi/2),(-83,-118,7,pi),(-123,78,4,0),(-95,-394,5,0)]:
         for i in range(d):spawn(b,x+cos(a)*4.38*i,y+sin(a)*4.38*i,a)
+    for j,(x,y,a) in enumerate([(-98,-334,pi),(-148,-19,pi),(28,-112,pi/2),(-83,-118,pi),(-95,-394,0)]):
+        p=c.part(people,f"reader_{j}")
+        reader(p,("teal","ginger","white","lemon","slate")[j],j%2)
+        spawn(p,x,y,a)
     p=c.part(street,"roadlines",1)
     for y in (-391,-328,-305,-246,-166):
         for j in range(-8,9):s.strip(p,(j*1.17,y-1.98),(j*1.17,y+1.98),.57,"paint",.147)
@@ -200,6 +242,9 @@ def populate(c,s):
         for j in range(n):
             if rng.random()<.22:continue
             spawn(rng.choice(park),x+cos(a)*j*2.96,y+sin(a)*j*2.96,a+rng.uniform(-.04,.04))
+    for j in (0,2,3):
+        spawn(park[(0,1,2,6)[j]],-127.74,-10.3+2.57*j,-1.566,1,-2.794)
+    spawn(park[3],-139.34,-286.24,-1.946,1.,-3.349)
     figures=[]
     for j,col in enumerate(("ginger","blue","white","ivory","teal","slate","rose",
                             "brick","red","sand","ink","lemon")):
@@ -208,7 +253,7 @@ def populate(c,s):
                    rng.uniform(.074,.285)*(-1)**j,j%3==1)
         figures.append(p)
     for ix,(x,y,a,n) in enumerate([
-        (-3.1,-35,.21,2),(10,-61,.12,1),(-14.6,-74,.27,1),(13.8,-109,pi,2),
+        (-3.1,-35,.21,2),(13.8,-61,.12,1),(-14.6,-74,.27,1),(13.8,-109,pi,2),
         (-14.8,-135,.39,1),(10.32,-24.5,1.37,2),(-11.41,-316,.05,2),(-12,-280,.31,2),
         (-51.3,-277,1.5,2),(-33,-286,-1.51,2),(10.1,-274,1.74,2),(18,-272,.73,1),
         (32,-273,.16,2),(-132,-267,-.17,1),(-113,-269,-1.38,2),(-177,-17,.54,2),
@@ -224,3 +269,31 @@ def populate(c,s):
                     (-3.09,6.31,pi,.013),(6.24,8.15,.32,.016),(5.55,9.31,2.67,.013),
                     (-72,-274,1.33,-.401),(-80,-267,-1.54,-.401)]:
         spawn(rng.choice(figures),x,y,a,1.005,z)
+
+
+def fallen(c,s):
+    # Sparse early-autumn leaves. Individual fan veins and folded corners
+    # avoid flat texture cards. Use only level lawn, plaza or draped road.
+    p=c.part("garden","leaf_litter",1)
+    r=Random(88113)
+    for i in range(3204):
+        side=r.choice([-1,1])
+        if i<1218:
+            x=side*r.uniform(7.24,11.14);y=r.uniform(-375,-309)
+            z=s.z(x,y)+.068
+        elif i<2100:
+            x=side*r.uniform(7.6,12.16);y=r.uniform(-142,-96)
+            z=s.z(x,y)+(.087 if abs(x)>9.77 else .026)
+        elif i<2480:
+            x=r.uniform(-60,-29);y=-272+side*r.uniform(10.42,19.4)
+            z=-3.364
+        else:
+            x=r.uniform(-149,-99);y=-272+side*r.uniform(5.1,13.77)
+            z=-3.352
+        a=r.uniform(0,tau)
+        d=r.uniform(.068,.193)
+        with p.at(x,y,z,a):
+            col=r.choice(("leaf5_3","leaf3_3","leaf5_2","leaf4_3","leaf3_2"))
+            for t in (-1,1):
+                p.panel([(0,-d*.31,.003),(t*d*.24,-d*.14,.017),(t*d*.31,d*.244,.013),(0,d*.68,.011)],col)
+            p.panel([(-.003,-d*.614,0),(.003,-d*.61,0),(.004,-d*.24,.017)],"timber")

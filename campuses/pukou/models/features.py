@@ -269,26 +269,10 @@ def context(c,s):
     for x,y,w,d in [(-119,238,96,17),(-66,208,17,62),(-43,269,104,23),(-121,294,152,18),
                     (-20,322,82,18),(-417,-551,171,114),(315,-153,77,28),(318,-251,71,18)]:
         block(c,p,x,y,s.z(x,y),w,d,rng.randrange(4,7),rng)
-    # Extend the model with a low skirt and a broad colour field. No black border in aerial views.
-    p=c.part(key,"hills")
-    x0=float(s.X[0]);y0=float(s.Y[0]);x1=float(s.X[-1]);y1=float(s.Y[-1])
-    for a,b in [((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x1,y1),(x0,y1)),((x0,y1),(x0,y0))]:
-        n=round(hypot(b[0]-a[0],b[1]-a[1])/s.step)
-        for i in range(n):
-            u=a[0]+(b[0]-a[0])*i/n;v=a[1]+(b[1]-a[1])*i/n
-            x=a[0]+(b[0]-a[0])*(i+1)/n;y=a[1]+(b[1]-a[1])*(i+1)/n
-            p.panel([(u,v,-23),(x,y,-23),(x,y,s.z(x,y)),(u,v,s.z(u,v))],"turf0")
-    p.top(-304,0,-22.8,6000,6500,"turf1")
-    # Profile of the long low ridge behind the track.
-    for j in range(8):
-        x=-790+145*j
-        p.oval(x,952+rng.randrange(-61,80),-72,rng.uniform(236,372),rng.uniform(235,322),
-               143+39*sin(j*.59),"leaf2_2" if j%2 else "shade",24,7,rng,.14)
-    for j in range(28):
-        a=tau*j/28
-        x=-304+1450*cos(a);y=1510*sin(a)
-        p.oval(x,y,-91,rng.uniform(389,661),rng.uniform(270,580),rng.uniform(105,198),
-               rng.choice(["shade","leaf2_3","leaf0_2"]),16,6,rng,.34)
+    # Extend the low skyline from the original DEM, keeping it removable.
+    from horizon import outside
+    outside(c.part(key,"hills"),s)
+    p=c.part(key,"antenna")
     # Lattice radio mast west of the hall, retained as an estimate from the school photograph.
     for j in range(3):
         a=tau*j/3;x=-38+cos(a)*.61;y=33+sin(a)*.61
