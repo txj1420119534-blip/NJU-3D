@@ -51,3 +51,9 @@ bash tools/storage.sh --list
 | survey/portal.json | 7a55f51bb2897951da3943ac6d09099a4fc3896d0741cff106762c146d0a822d |
 | run-mirrorB/site/mesh.bin | 553e66e5eaf85406c2c28921e260b67029115697ac936170acc65d1ee29f3637 |
 | run-mirrorB/Suzhou.html | 9a36df492476646eddc8c2e1de65b68582b0844aee37530e1feb44a7713587f7 |
+
+## 同机位第二次复验 · 天枢室内
+
+![同一几何、材质及镜头，左为仅有室外光与吊灯，右为补充间接照明。上为顶厅，下为北翼回旋梯](../evidence/tianshu-hall.jpg)
+
+在 086bd6a 上，按顶部天窗和阅读区、梯厅布置可关闭的 Blender 面光组 `92_tianshu`。读回后重新布光也按分栋编号选择。补光为低采样近似，未测现场照度。上图 `TianshuHall`、`TianshuStair` 使用同一份几何、768 × 432、8 样本 Cycles CPU 复渲。初次补光后地面偏白，顶厅暖光从 2,540 W 降至 1,390 W，冷光从 3,100 W 降至 1,560 W，保留浅色铺装接缝。顶厅、回旋梯、阅览区均已目检，楼梯后半段仍有低样本噪点。玻璃反射与透射在不同渲染器有差异。该次东区 Blender 进程峰值约 949 MiB，构建树 2,795 MiB。引擎内灯光未经 Unity、UE 测试。下一步为复核北侧元和楼的场地和通行。

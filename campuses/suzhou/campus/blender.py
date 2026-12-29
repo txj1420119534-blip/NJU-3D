@@ -199,14 +199,13 @@ def studio(scene):
     links.new(mix.outputs[0],ns.get('World Output').inputs[0])
 
 
-def hall_light(scene,anchor=DEFAULT):
-    from ridge import height
-    rig=bpy.data.collections.new("91_interior")
+def area_rig(scene,anchor,label):
+    rig=bpy.data.collections.new(label)
     scene.collection.children.link(rig)
     def area(name,x,y,z,w,d,energy,target=None,sky=False):
         light=bpy.data.lights.new(name,"AREA")
         light.shape="RECTANGLE";light.size=w;light.size_y=d
-        light.energy=energy*(.73 if not sky and y>-62. else 1.)
+        light.energy=energy
         light.color=(.951,.982,1.) if sky else (1.,.876,.737)
         obj=bpy.data.objects.new(name,light)
         obj.location=local_point((*wing(x,y),z),anchor)
@@ -216,6 +215,17 @@ def hall_light(scene,anchor=DEFAULT):
             to=Vector(local_point((*wing(u,v),h),anchor))
             obj.rotation_euler=(to-obj.location).to_track_quat('-Z','Y').to_euler()
         rig.objects.link(obj)
+    return area
+
+
+def hall_light(scene,anchor=DEFAULT,number=None):
+    if number in (None,9):
+        tianshu_light(area_rig(scene,anchor,"92_tianshu"))
+    if number not in (None,8):return
+    from ridge import height
+    emit=area_rig(scene,anchor,"91_interior")
+    def area(name,x,y,z,w,d,energy,target=None,sky=False):
+        emit(name,x,y,z,w,d,energy*(.73 if not sky and y>-62. else 1.),target,sky)
     # Approximate bounce from the sky opening. Keep these separate from
     # the warm fixtures and expose each fill in the editable collection.
     for name,x,d in [('石溪',-40.5,31.),('西中',-40.5,67.),('西南',-40.5,103.),
@@ -249,6 +259,21 @@ def hall_light(scene,anchor=DEFAULT):
     for i in range(4):
         area(f"报告厅.{i+1:02d}",.1,-135-7*i,height(135+7*i)-1.13,19,4,1830.)
     area("银幕",.1,-159,-1.39,10,2,755.)
+
+
+def tianshu_light(area):
+    for side,label in ((-1,'南'),(1,'北')):
+        for i,z in enumerate((4.52,10.04)):
+            y=57.+side*30.82
+            area('天枢回梯.'+label+str(i+1),-30.43,y,z,5.42,5.7,812.)
+            area('天枢阅览.'+label+str(i+1),-30.72,57.+side*20.4,z,12.,12.,2183.)
+            area('天枢静读.'+label+str(i+1),-43.18,57.+side*20.4,z,7.,11.,1450.)
+        area('天枢楼梯天窗.'+label,-30.16,57.+side*31.25,14.18,5.19,4.28,1274.,sky=True)
+    for n,y in enumerate((35.9,46.43,57.,67.57,78.1)):
+        for x,label in ((-39.95,'西'),(-27.02,'东')):
+            area('天枢顶厅.'+label+str(n+1),x,y,17.29,7.7,8.7,1390.)
+        area('天枢天光.'+str(n+1),-33.44,y,21.1,7.2,9.3,1560.,sky=True)
+    area('天枢柱廊',-33.86,57.,7.97,13.12,12.42,2010.)
 
 
 def camera(collection,key,info):
@@ -342,7 +367,8 @@ def compile_file(data,streams,file,args,asset=None):
             obj["label"]=p["label"];obj["asset_id"]=p['asset_id']
             obj["lod"]=p["lod"]
     if not groups: raise RuntimeError("No geometry selected")
-    if '01_nanyong' in groups or (asset and asset['map_id']==8):hall_light(sc,anchor)
+    if '01_nanyong' in groups:
+        hall_light(sc,anchor,asset['map_id'] if asset else None)
     rig=bpy.data.collections.new('90_views')
     sc.collection.children.link(rig)
     for k,v in (viewset(asset) if asset else data['cameras']).items():

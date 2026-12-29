@@ -119,7 +119,7 @@ def verify(file,asset,data,read,preview=None):
         for key,c in (viewset(asset) if asset else data['cameras']).items():
             obj=camera(rig,key,c)
             if scene.camera is None or key=='All':scene.camera=obj
-        if not asset or asset['map_id']==8:hall_light(scene,anchor)
+        hall_light(scene,anchor,asset['map_id'] if asset else None)
         bpy.context.preferences.filepaths.save_version=0
         if preview.exists():raise FileExistsError(preview)
         bpy.ops.wm.save_as_mainfile(filepath=str(preview.resolve()),compress=True)
