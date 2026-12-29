@@ -2,7 +2,7 @@
 
 Input is the portable tree containing Gallery/<key>.png and its render
 receipt. This does not copy photos from any reference cache. The optional
-study numbers in album.csv refer to the 30-pair private research edition.
+study numbers in album.csv refer to the 48-pair private research edition.
 """
 
 import argparse
@@ -20,24 +20,25 @@ LEADS = {
     'library': (
         11,
         'AxisToLibrary',
-        'L10 du_fins du_scroll du_mezzanine du_mahogany du_studyline du_lending du_air L23H du_dusk',
+        'L10 du_fins du_scroll du_mezzanine du_mahogany du_studyline du_lending du_air L23R L23H du_dusk Twilight',
     ),
-    'teach1': (23, 'Teach_S1', 'Teach_S1 Teach_S3 Teach_court Axis'),
+    'teach1': (23, 'Teach_S1', 'Sishan SishanWalk Teach_S3 Teach_S1 Teach_P27 Teach_court Axis'),
     'teach2': (26, 'StairsToLecture', 'Teach_S3 Teach_lecture Teach_lectern Teach_court'),
     'gym': (31, 'Gym2025', 'Gym2025 GymSW2025 Athletics'),
     'jingwen': (32, 'JingwenRise', 'JingwenRise JingwenAtrium JingwenTheatre Athletics'),
     'museum': (34, 'MuseumDetail', 'Museum MuseumHall'),
     'office': (36, 'OfficeWide', 'OfficeWide Xingyun2025'),
-    'conference': (38, 'Xingyun2025', 'Xingyun2025 OfficeWide'),
+    'conference': (38, 'Xingyun2025', 'Xingyun2025 WestStep HotelSouth HotelEast OfficeWide'),
     'chemistry': (48, 'Science', 'ChemistryWest ChemistrySign CubeChem CubeStair Science'),
     'environment': (49, 'Science', 'EnvName EnvGlass CubeStair Science'),
     'observatory': (50, 'Astro', 'Observatory North_24'),
     'astronomy': (51, 'North_24', 'North_24 Observatory'),
-    'chunpu': (71, 'FountainShore', 'Chunpu L23H Mist LakeBlue'),
+    'chunpu': (71, 'FountainShore', 'Chunpu L23R L23H Mist LakeBlue'),
     'letters': (52, 'Humanities', 'Humanities All'),
+    'archive': (52, 'Humanities', 'HuaianEntry HuaianWalk Humanities All'),
 }
 PICKS = (
-    'Inscription L10 Gold2 du_scroll du_mahogany L23H Gym2025 JingwenRise West2013 XXH_Quay LakeBlue All'
+    'Inscription L10 Gold2 du_scroll du_mahogany L23R Gym2025 JingwenRise West2013 XXH_Quay LakeBlue All'
 )
 PLACES = [
     ['藜照湖', [95, 14]],
@@ -57,7 +58,7 @@ def parse():
     keys = {s['key'] for s in rows}
     if not rows or len(rows) != len(keys):
         raise ValueError('Ambiguous picture keys')
-    if sorted(int(r['study']) for r in rows if r['study']) != list(range(1, 31)):
+    if sorted(int(r['study']) for r in rows if r['study']) != list(range(1, 49)):
         raise ValueError('Study references need exactly one matching picture per observation')
     for r in rows:
         if (
@@ -124,7 +125,15 @@ def build(args):
         catalog['study'] = 'Study.html'
     if (root / 'Campus.html').is_file() and (root / 'Locations.json').is_file():
         catalog.update(miniature='Campus.html', locations='Locations.json')
-    for tag, path in [('drawing', 'Plan.pdf'), ('guide', 'Guide.html'), ('stone', 'Stone.html')]:
+    for tag, path in [
+        ('drawing', 'Plan.pdf'),
+        ('guide', 'Guide.html'),
+        ('stone', 'Stone.html'),
+        ('reliefs', 'Letters.html'),
+        ('visits', 'Ink.html'),
+        ('gates', 'Gates.html'),
+        ('solar', 'Sun.html'),
+    ]:
         if (root / path).is_file():
             catalog[tag] = path
     table = parse()

@@ -16,7 +16,7 @@
 
 由仙林大道进南门，沿二源广场前往杜厦图书馆，穿过风斗进入二层大厅和阅览空间。整校场景还包括教学楼、方肇周体育馆、生活区、南雍山、香雪海园和藜照湖。近景细化集中在部分建筑、入口与水岸。高程及若干建筑尺寸仍待现场测量。
 
-[一分钟影片](docs/evidence/xianlin-campus-01/Minute.mp4) · [下载离线沙盘](docs/evidence/xianlin-campus-01/Campus.html) · [下到地面，走进杜厦五层](docs/evidence/xianlin-campus-01/README.md)
+[一分钟影片](docs/evidence/xianlin-campus-01/Minute.mp4) · [校区地图与 14 张实渲图](docs/evidence/xianlin-campus-01/Xianlin.html) · [下载离线沙盘](docs/evidence/xianlin-campus-01/Campus.html) · [下到地面，走进杜厦五层](docs/evidence/xianlin-campus-01/README.md)
 
 ![仙林校区 · 藜照湖岸的三维步行视点](docs/evidence/xianlin-campus-01/Walk.png)
 

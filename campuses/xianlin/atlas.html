@@ -68,8 +68,8 @@ figure{margin:0}
 #related button{font-size:13px}
 #more{padding:20px 0;margin-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 dialog{background:var(--paper);color:var(--pine);border:none;max-height:94dvh;max-width:min(94vw,1440px);border-radius:8px;padding:14px}
-#photoStudy{display:inline-block;color:#164739;font-weight:600;padding:4px 0 9px;text-underline-offset:3px}
-#photoStudy[hidden]{display:none}
+#photoStudy,#photoInk,#photoPair{display:inline-block;color:#164739;font-weight:600;padding:4px 0 9px;margin-right:16px;text-underline-offset:3px}
+#photoStudy[hidden],#photoInk[hidden],#photoPair[hidden]{display:none}
 dialog::backdrop{background:#071e1cce}
 dialog img{display:block;max-width:calc(94vw - 28px);max-height:74dvh;object-fit:contain;margin:0 auto}
 .bar{display:flex;align-items:center;gap:8px;padding-top:12px}
@@ -151,6 +151,12 @@ main.playing #measure,main.measuring .legend{display:none}
   main.playing .stage.aerial .zoom{display:grid;grid-template-columns:34px 34px;gap:5px}
   main.playing .stage.aerial .zoom button{width:34px}
 }
+#openIn{margin-top:13px;color:#456259}
+#openIn summary{cursor:pointer;font-weight:bold;color:var(--pine);width:fit-content}
+#openIn a{color:var(--pine);text-decoration:underline;text-underline-offset:3px}
+#openIn p{font-size:13px;line-height:1.65;margin:.65em 0}
+#openIn code{display:block;user-select:all;overflow-wrap:anywhere;font:13px/1.5 monospace}
+#openIn a+a{margin-left:18px}
 #returnProfile{border-left:2px solid #d19148;padding-left:12px;margin:16px 0 0}
 #returnProfile b{font-weight:600;color:var(--pine)}
 #returnProfile summary{cursor:pointer}
@@ -207,22 +213,27 @@ main.playing #measure,main.measuring .legend{display:none}
   <div class="bar"><button id="undo">撤销</button><button id="clear">清空</button><span class="spacer"></span><button id="saveProfile">保存 CSV</button></div>
   <p class="small">模型地表每 4 米取样，剖面已纵向放大。高程使用校区相对基准，不含建筑、树冠和桥面。</p>
 </section>
-<nav id="editions" aria-label="关联图册"><a target="_blank" rel="noopener" id="miniatureLink" hidden>三维沙盘 ↗</a><a target="_blank" rel="noopener" id="drawingLink" hidden>总图与剖面 ↗</a><a target="_blank" rel="noopener" id="walkLink" hidden>环看校园 ↗</a><a target="_blank" rel="noopener" id="studyLink" hidden>实景比对 ↗</a><a target="_blank" rel="noopener" id="stoneLink" hidden>校名石 ↗</a><a target="_blank" rel="noopener" id="guideLink" hidden>工程指南 ↗</a></nav>
+<nav id="editions" aria-label="关联图册"><a target="_blank" rel="noopener" id="miniatureLink" hidden>三维沙盘 ↗</a><a target="_blank" rel="noopener" id="drawingLink" hidden>总图与剖面 ↗</a><a target="_blank" rel="noopener" id="walkLink" hidden>环看校园 ↗</a><a target="_blank" rel="noopener" id="studyLink" hidden>实景比对 ↗</a><a target="_blank" rel="noopener" id="stoneLink" hidden>校名石 ↗</a><a target="_blank" rel="noopener" id="gatesLink" hidden>校门题名 ↗</a><a target="_blank" rel="noopener" id="reliefsLink" hidden>建筑题名 ↗</a><a target="_blank" rel="noopener" id="visitsLink" hidden>题字双视点 ↗</a><a target="_blank" rel="noopener" id="solarLink" hidden>一日光影 ↗</a><a target="_blank" rel="noopener" id="guideLink" hidden>工程指南 ↗</a></nav>
 <form id="find"><input type="search" id="query" autocomplete="off" placeholder="搜索建筑、片区或 OSM 编号" aria-label="搜索"><button type="submit" class="solid">定位</button></form>
 <select id="list" aria-label="建筑目录"></select>
 <section id="feature" aria-live="polite"><div id="kicker" class="overline"></div><h1 id="title"></h1>
 <p id="caption"></p><div id="metrics"></div><div id="related"></div>
+<details id="openIn" class="small" hidden>
+<summary>在 Blender 里定位</summary>
+<div id="mount"></div><div id="tables"></div>
+</details>
 <details hidden id="returnProfile" class="small"><summary><b id="beamTitle"></b></summary><p id="beamNote"></p></details></section>
 <div id="gtBar"><h2 id="gt">镜头选录</h2><select aria-label="选择相册" id="albums"></select></div>
 <div id="gallery"></div>
 <div id="more"></div>
 </div>
-<footer>底图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · ODbL 1.0 <br>项目独立制作，供三维重建复核。<a href="NOTICE.txt">完整数据署名</a></footer>
+<footer>底图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · ODbL 1.0 <br>项目独立制作，供三维重建复核。<a id="credits" href="NOTICE.txt">完整数据署名</a></footer>
 </aside>
 </main>
-<dialog id="photo"><a href="" target="_blank" rel="noopener" id="original" title="打开原图"><img id="full" alt=""></a><div class="bar"><b id="photoName"></b><span class="spacer"></span><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button><button id="close">关闭</button></div><a id="photoStudy" target="_blank" rel="noopener" hidden>看对应实景 ↗</a><div id="photoInfo" class="small"></div></dialog>
+<dialog id="photo"><a href="" target="_blank" rel="noopener" id="original" title="打开原图"><img id="full" alt=""></a><div class="bar"><b id="photoName"></b><span class="spacer"></span><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button><button id="close">关闭</button></div>
+<a id="photoStudy" target="_blank" rel="noopener" hidden>看对应实景 ↗</a><a id="photoInk" target="_blank" rel="noopener" hidden>近看题字 ↗</a><a id="photoPair" target="_blank" rel="noopener" hidden>地面对照 ↗</a><div id="photoInfo" class="small"></div></dialog>
 <dialog id="notes"><h1>读图说明</h1>
-<p>拖拽平移，滚轮、双击或加减号缩放。点击建筑查看底图轮廓、近景和资料等级。绿色圆点为镜头位置，箭头表示光轴的水平朝向。相册中可用左右键翻页。点击“看影片”，可跟随镜头或在章节菜单中选取一段路线。</p>
+<p>拖拽平移，滚轮、双击或加减号缩放。点击建筑查看底图轮廓、近景和资料等级。绿色圆点为镜头位置，箭头表示光轴的水平朝向。相册中可用左右键翻页。<span id="filmHelp">点击“看影片”，可跟随镜头或在章节菜单中选取一段路线。</span></p>
 <p>坐标使用 UTM 50N，东为 X 正向，北为 Y 正向。原点沿用空间研究的图书馆旧入口锚点。等高距 5 米。地表读数按 4 米网格插值，为模型相对高程，无法反映单级台阶与室内地面。选择杜厦图书馆、南门、敬文塔前台阶、28 至 30 幢可查看新旧平面的相对位置，其中深青描边为局部建模结果。</p>
 <p hidden id="orthoHelp">选择“正射”从正上方看三维模型。放大可辨屋顶和树冠，“叠图”显示建筑底图和道路线。点击建筑可对照原轮廓。画面由模型计算，不能当作实地航拍。坐标与剖面栏仍显示地表，未叠加楼高。</p>
 <p>选择“剖面”，沿途依次点选，支持逐点撤销和保存本地坐标 CSV。移动至图线上或按方向键可定位取样点。4 米指模型网格的采样间距，原始高程数据的分辨率较低。</p>
@@ -467,6 +478,12 @@ function openPhoto(i,ids){
   const at=$('photoStudy');
   at.hidden=!v.observation;
   if(v.observation)at.href=A.study+'#'+v.observation;else at.removeAttribute('href');
+  const ink=$('photoInk');
+  ink.hidden=!v.ink;
+  if(v.ink)ink.href=A.miniature+'#ink-'+v.ink;else ink.removeAttribute('href');
+  const pair=$('photoPair');
+  pair.hidden=!v.ink||!A.visits;
+  if(!pair.hidden)pair.href=A.visits+'#'+v.ink+'-street';else pair.removeAttribute('href');
   $('prev').disabled=$('next').disabled=ids.length<2;
   if(!$('photo').open)$('photo').showModal()
 }
@@ -478,8 +495,29 @@ function populate(){
   if(chosen&&hits.includes(chosen))S.value=chosen.id;
   return hits
 }
+function editHint(building){
+  if(!A.editing)return;
+  const {objects,count,views}=A.editing,slot=$('mount');
+  $('openIn').hidden=false;
+  $('tables').replaceChildren();
+  for(const [file,label] of [['Places.csv',count+' 处定位'],['Views.csv',views+' 个机位']]){
+    const a=el('a',label+' ↓');a.href=file;a.download=file;$('tables').append(a)
+  }
+  slot.replaceChildren();
+  if(!building){
+    slot.append(el('p','选择建筑查看源库和挂载物体。定位表合并了 28 至 30 幢公寓的两条底图记录。'));
+    return
+  }
+  const item=objects[building.id];
+  const lines=el('p','在主场景大纲中搜索');
+  lines.append(el('code',item.mount));
+  const file=el('p','源文件');
+  file.append(el('code',item.source));
+  slot.append(lines,file);
+  if(item.refs.length>1)slot.append(el('p','两个编号共用同一组。另见 '+item.refs.find(k=>k!==building.id)+'。'))
+}
 function select(b=undefined,focus=false){
-  chosen=b||null;populate();showRoof(chosen);
+  chosen=b||null;populate();showRoof(chosen);editHint(chosen);
   $('title').textContent=b?b.name:A.title;
   $('kicker').textContent=b?b.zone+' / '+b.id+' / '+b.level:'南京大学 · 仙林校区';
   $('caption').textContent=b?b.note:A.caption;
@@ -512,6 +550,27 @@ function select(b=undefined,focus=false){
       const model=el('a','沙盘定位 ↗','panorama');
       model.target='_blank';model.rel='noopener';model.href=A.miniature+'#'+b.miniature;
       $('related').append(model)
+    }
+    if(A.gates&&b.group==='gate'){
+      const title=el('a','金字与刻槽 ↗','panorama');
+      title.target='_blank';title.rel='noopener';title.href=A.gates+'#south';
+      $('related').append(title)
+    }
+    const plaque={teach1:'hall',teach2:A.ink?.includes('teaching')?'teaching':null,
+                  archive:'archive',pan:'pan',zhu:'zhu',south:'south',
+                  kunshan:'kunshan',gym:'gym',society:'society'}[b.group];
+    const detail=plaque||{gate:'stone1',library:'du',environment:'environment_end',
+                          chemistry:'chemistry_west'}[b.group];
+    if(detail&&A.ink?.includes(detail)){
+      const name=el('a','近看题字 ↗','panorama');
+      name.target='_blank';name.rel='noopener';name.href=A.miniature+'#ink-'+detail;
+      $('related').append(name)
+    }
+    if((A.reliefs&&plaque)||(A.stone&&b.group==='gate')){
+      const name=el('a',plaque?'题名校样 ↗':'校名石 ↗','panorama');
+      name.target='_blank';name.rel='noopener';
+      name.href=plaque?A.reliefs+'#'+plaque:A.stone;
+      $('related').append(name)
     }
     $('related').append(link);
     locate(...b.center)
@@ -648,7 +707,7 @@ $('profile').onkeydown=e=>{
   e.preventDefault();const i=Math.max(0,trace.indexOf(highlight));
   showStation(e.key==='End'?trace.length-1:e.key==='Home'?0:i+(e.key==='ArrowRight'?1:-1))
 };
-for(const name of ['study','walk','miniature','drawing','stone','guide'])if(A[name]){
+for(const name of ['study','walk','miniature','drawing','stone','guide','solar','reliefs','gates','visits'])if(A[name]){
   const a=$(name+'Link');a.href=A[name];a.hidden=false;
   if(name==='walk')a.textContent=A.stops.length+' 站全景 ↗'
 }
@@ -809,7 +868,25 @@ if(tour){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('photo').open&&!$('notes').open&&!document.fullscreenElement)leaveFilm()})
 }
 const hill=new Image();hill.onload=invalidate;if(A.hill)hill.src=A.hill;
-$('film').href=A.film;$('project').href=A.model;
+if(A.notice){
+  // Blob URLs permit offline full-size viewing, including with file://.
+  const make=(content,type)=>URL.createObjectURL(new Blob([content],{type}));
+  for(const shot of A.images){
+    for(const key of ['file','thumb'])if(shot[key]){
+      const raw=atob(shot[key]),bytes=new Uint8Array(raw.length);
+      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+      shot[key]=make(bytes,'image/webp')
+    }
+  }
+  $('film').hidden=true;$('filmHelp').hidden=true;
+  const code=$('project');
+  code.textContent='复建说明';code.rel='noopener';code.target='_blank';
+  code.href='https://github.com/txj1420119534-blip/NJU-3D/tree/dev/xianlin/campus-01/campuses/xianlin';
+  $('credits').href=make(A.notice,'text/plain;charset=utf-8');
+  $('credits').target='_blank';$('credits').rel='noopener';
+} else {
+  $('film').href=A.film;$('project').href=A.model;
+}
 select();locate(viewX,viewY);new ResizeObserver(()=>{invalidate();if(playing)requestAnimationFrame(tick)}).observe(C.parentElement)
 </script>
 </body></html>

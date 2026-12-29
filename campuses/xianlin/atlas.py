@@ -6,6 +6,7 @@ refer to source polygons. Preserve the attribution file next to this page.
 """
 import argparse
 import base64
+from hashlib import sha256
 import json
 import re
 from pathlib import Path
@@ -163,6 +164,30 @@ def pictures(root,photos):
     if not out:
         raise ValueError('Include one or more stills')
     return out
+
+
+def embed(root,info):
+    """Build one offline reading copy from a deliberately curated gallery."""
+    from io import BytesIO
+    from PIL import Image
+    for shot in info['images']:
+        if 'observation' in shot:
+            raise ValueError('Use a separate local edition for photo comparisons')
+        for key in ('file','thumb'):
+            if key not in shot:
+                continue
+            path=root/shot[key]
+            if not path.resolve().is_relative_to(root.resolve()):
+                raise ValueError('Gallery image outside of archive')
+            with Image.open(path) as im:
+                if im.format not in ('WEBP','PNG') or im.is_animated or max(im.size)>8192:
+                    raise ValueError('Expected a static render')
+                data=BytesIO()
+                im.convert('RGB').save(data,format='WEBP',method=4,quality=92 if key=='file' else 85)
+                shot[key]=base64.b64encode(data.getvalue()).decode('ascii')
+    info['notice']=(root/'NOTICE.txt').read_text(encoding='utf-8')
+    info['caption']='从地图选取建筑，查阅渲染图和定位依据。可以沿步道画出剖面，比较山地、生活区与湖岸的模型高度。'
+    info['more']='图集由独立场景渲染，部分题字和标志留白或采用通用字体。楼高、杆件和植被按资料推演。'
 
 
 def closest(spot,photos):
@@ -376,22 +401,58 @@ def tour_index(edit,chapters):
     return dict(count=count,fps=fps,chapters=names,paths=rows)
 
 
+def editing(root,info):
+    """Show only local mounts checked against the portable 01 edition."""
+    import csv
+
+    def table(name):
+        path=root/safe(root,name)
+        with path.open('r',encoding='utf-8-sig',newline='') as stream:
+            return list(csv.DictReader(stream))
+
+    targets={}
+    places=table('Places.csv')
+    views=table('Views.csv')
+    if not places or not views or len({v['key'] for v in views})!=len(views):
+        raise ValueError('Incomplete editing tables')
+    for p in places:
+        keys=p['map_refs'].split()
+        if p['ref'] not in keys or not p['mount'] or not p['source']:
+            raise ValueError('Missing scene object')
+        record=dict(source=safe(root,p['source']),mount=p['mount'],refs=keys)
+        for ref in keys:
+            if ref in targets:
+                raise ValueError('Duplicate Blender mount '+ref)
+            targets[ref]=record
+    if set(targets)!={b['id'] for b in info['buildings']}:
+        raise ValueError('Working outlines do not match the map')
+    info['editing']=dict(objects=targets,count=len(places),views=len(views))
+
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     for k in ('vectors','library','groups','grid','catalogue','dest'):
         cli.add_argument(k,type=Path)
     cli.add_argument('--cut',type=Path,nargs=2,metavar=('EDIT','CHAPTERS'))
+    cli.add_argument('--single',action='store_true',help='Embed the map, credits and stills only')
     opt=cli.parse_args()
     cfg=read(opt.catalogue)
     root=opt.dest
-    model=safe(root,cfg['model'])
-    companion=cfg.get('companion',False)
-    if companion:
-        if cfg['film']!='Xianlin.mp4' or not opt.cut:
-            raise ValueError('A companion movie requires Xianlin.mp4 and --cut')
-        film=cfg['film']
+    if opt.single:
+        separate=('walk','study','guide','stone','drawing','miniature','solar','reliefs','gates')
+        if opt.cut or any(cfg.get(key) for key in separate) or (root/'Nadir').exists():
+            cli.error('--single requires an independent stills directory')
+        model=film=None
+        companion=False
     else:
-        film=safe(root,cfg['film'])
+        model=safe(root,cfg['model'])
+        companion=cfg.get('companion',False)
+        if companion:
+            if cfg['film']!='Xianlin.mp4' or not opt.cut:
+                raise ValueError('A companion movie requires Xianlin.mp4 and --cut')
+            film=cfg['film']
+        else:
+            film=safe(root,cfg['film'])
     safe(root,'NOTICE.txt')
     site=Site(opt.vectors,opt.library,opt.groups,opt.grid)
     shots=pictures(root,cfg['images'])
@@ -437,6 +498,25 @@ def main():
         targets={entry['id'] for entry in links}
         if len(targets)!=len(links) or not all(re.fullmatch(r'[a-zA-Z0-9_-]+',a) for a in targets):
             raise ValueError('Invalid 3D locations')
+        # Check the locations of this particular edition. A public GLB and
+        # earlier signed models can both have the ordinary 96 stops only.
+        lettering=sorted(a[4:] for a in targets if a.startswith('ink-'))
+        if lettering:
+            info['ink']=lettering
+            details={
+                'stone1':'GateDec SouthVR Inscription Inscription_cool','stone4':'Gold2',
+                'outside':'West2013 CubeGround CubeGate','inside':'West2011',
+                'du':'L5 L25 L10 L10_diffuse du_front du_fins','gym':'Gym2025 GymSW2025',
+                'hall':'Sishan SishanWalk Teach_S3','teaching':'Teach_P27',
+                'archive':'HuaianEntry','eaves':'HuaianWalk',
+                'environment_end':'EnvGlass','environment_roof':'EnvName',
+                'chemistry_west':'ChemistryWest ChemistrySign CubeChem',
+            }
+            focus={key:tag for tag,keys in details.items() if tag in lettering for key in keys.split()}
+            for shot in shots:
+                key=Path(shot['file']).stem
+                if key in focus:
+                    shot['ink']=focus[key]
         fixed=dict(gate='name',library='du',jingwen='jw',museum='museum',observatory='look',
                    weather='weather',chunpu='chunpu',parcel='parcel')
         for b in buildings:
@@ -447,9 +527,16 @@ def main():
             if tag not in targets:
                 raise ValueError('Unknown 3D location '+tag)
             b['miniature']=tag
-    for edition in ('drawing','study','stone','guide'):
+    for edition in ('drawing','study','stone','guide','solar','reliefs','gates','visits'):
         if cfg.get(edition):
             info[edition]=safe(root,cfg[edition])
+    if info.get('visits'):
+        if len(info.get('ink',[]))!=21:
+            raise ValueError('Ink.html requires the corresponding 21 miniature camera stops')
+        digest=sha256((root/safe(root,cfg['locations'])).read_bytes()).hexdigest()
+        with (root/info['visits']).open('rb') as book:
+            if ('data-locations="'+digest+'"').encode() not in book.read(512):
+                raise ValueError('Rebuild Ink.html with the locations for this edition')
     if any('observation' in shot for shot in shots):
         if not info.get('study'):
             raise ValueError('Gallery observations need a private comparison book')
@@ -468,6 +555,12 @@ def main():
                 if len(found)!=1 or not 0<=offset<len(found[0]['path']):
                     raise ValueError('Unresolved shot or offset '+key)
                 item['frame']=found[0]['first']+offset
+    if (root/'Places.csv').exists() or (root/'Views.csv').exists():
+        if opt.single:
+            raise ValueError('Keep the Blender index in the editable edition')
+        editing(root,info)
+    if opt.single:
+        embed(root,info)
     data=json.dumps(info,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<','\\u003c')
     page=(HERE/'atlas.html').read_text().replace('/*ATLAS*/null',data)
     with (root/'index.html').open('x',encoding='utf-8') as stream:

@@ -4,7 +4,7 @@
 
 工程基于 `9f0061e` 的[杜厦定位研究](du_xia_01/README.md)。本轮按同一个校区场景建设，重点覆盖 2025 至 2026 年可辨认的空间关系。西门、早期馆舍等局部同时参考历史照片。植被、各栋内装及照明取自不同时期的资料和设计推断，不能据此断定某一天的校内状态。
 
-[总装记录](notes/campus-01.md) · [构建与续算](BUILD.md) · [建筑与机位定位](edit/README.md) · [摄影测量](registration/README.md) · [地理底图](survey/README.md) · [署名与数据许可](survey/NOTICE.txt)
+[交互地图、沙盘与短片](../../docs/evidence/xianlin-campus-01/README.md) · [总装记录](notes/campus-01.md) · [构建与续算](BUILD.md) · [建筑与机位定位](edit/README.md) · [摄影测量](registration/README.md) · [地理底图](survey/README.md) · [署名与数据许可](survey/NOTICE.txt)
 
 ## 打开工程
 
