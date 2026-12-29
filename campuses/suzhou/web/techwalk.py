@@ -49,7 +49,34 @@ def cases(track,buildings,ball):
             both(f'steps{i}',path)
         both('terrace',[site(x,Y0+18.634,PLAZA) for x in (-14.319,14.335)],True)
         both('beneath',[site(x,34.562,.051) for x in (-13.616,13.616)],True)
-        stop('rail',site(0.,Y0+2.,PLAZA),site(0.,Y0-1.,PLAZA),site(0.,Y0+.142,.56))
+        stop('rail',site(5.,Y0+2.,PLAZA),site(5.,Y0-1.,PLAZA),site(5.,Y0+.142,.56))
+        both('roof',[site(x,y,PLAZA) for x,y in
+              [(0.,Y0+3.),(0.,0.),(68.32,0.),(-67.91,0.)]],True)
+        both('covered',[site(x,0.,.047) for x in (-78.,79.)],True)
+        from tech_ab import AX,AY,AD,BX,BY,BD
+        for key,x,y,d in (('a',AX,AY,AD),('b',BX,BY,BD)):
+            both(key+'_court',[site(x,y-2.983,.04),site(x,y-.21,.043),
+                 site(x,y+.13,.063),site(x,y+d-.18,.063),site(x,y+d+.331,-.021),
+                 site(x,y+d+1.416,-.021)])
+            stop(key+'_partition',site(x,y+6.17,.063),site(x-4.2,y+6.17,.063),
+                 site(x-2.886,y+6.17,.49))
+        both('north_south',[site(0.,y,.05) for y in (67.235,13.23,-12.53,-76.132)],True)
+        both('cafe',[site(x,0.,.051) for x in (77.12,106.188,115.026)],True)
+        from tech_west import DOCK,DECK
+        both('pond',[site(x,0.,z) for x,z in ((DOCK+1.109,DECK),(-80.,DECK),
+             (-76.,.047),(78.,.047),(83.,.051),(115.026,.038))],True)
+        stop('pier',site(-102.,0.,DECK),site(DOCK-1.286,0.,DECK),site(DOCK,0.,.489))
+        both('shade',[site(AX,y,h) for y,h in ((-99.014,.048),(AY-.131,.048),
+              (AY+.133,.063),(AY+4.,.063))],True)
+        both('bridge',[site(x,0.,PLAZA) for x in (-81.938,-69.72,-66.2)],True)
+        stop('west_guard',site(-79.,.18,PLAZA),site(-83.735,.18,PLAZA),site(-82.687,.18,.47))
+        from tech_crossing import LIMIT
+        stop('east_guard',site(LIMIT-2.86,.18,PLAZA),site(LIMIT+2.,.18,PLAZA),
+             site(LIMIT-.114,.18,.47))
+        for j in (-1,1):
+            both('counter'+str(j),[site(87.672,y*j,.051) for y in (0.,31.86)],True)
+            stop('pane'+str(j),site(100.719,7.392*j,.051),site(107.241,7.392*j,.051),
+                 site(104.659,7.392*j,.459))
     if ball:
         both('across',[field(LEFT-2.286,0.,-.121),field(LEFT+.5,0.),
              field(-7.735,0.),field(7.419,0.),field(RIGHT-.5,0.),field(RIGHT+2.028,0.,-.121)])

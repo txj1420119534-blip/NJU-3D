@@ -118,8 +118,12 @@ def outer(w,face,block):
         if block=='d' and face=='N' and r in (2,3):start=5
         if block=='d' and face=='N' and r in (5,6,7):end=5
         if block=='d' and face=='W' and r in (5,6,7):start=6
-        course(w,r,start=start,end=end,sign=sign if r==0 else 0,
-               accent=accent if r>=2 or face=='W' else 0)
+        if block=='d' and r in (4,5):
+            if face=='E':start=5
+            if face=='S':end=4
+        color=accent if r>=2 or face=='W' else 0
+        if block=='d' and face=='E':color=-1
+        course(w,r,start=start,end=end,sign=sign if r==0 else 0,accent=color)
     if block=='c' and face=='N':
         room(w,0.,16.321,HEIGHT-3*PITCH,1.756,2*PITCH)
     if block=='c' and face=='W':
@@ -132,6 +136,12 @@ def outer(w,face,block):
     if block=='d' and face=='W':
         room(w,0.,21.799,BASE+3*PITCH,.412,2*PITCH,raised=True,corner=True)
         w.screen(0.,21.799,BASE,BASE+PITCH,-.559,'graphite')
+    # The projecting corner is around the back from G18. The telephoto V195
+    # sees the slim lip of its canopy and a two-storey cut in both façades.
+    if block=='d' and face=='S':
+        room(w,w.length-12.531,w.length+.938,HEIGHT-4*PITCH,1.043,2*PITCH)
+    if block=='d' and face=='E':
+        room(w,-.968,15.589,HEIGHT-4*PITCH,1.056,2*PITCH,corner=True)
     # Utility coping and a row of short brackets discernible against the sky.
     w.band('carbon',0.,w.length,HEIGHT-.113,HEIGHT+.034,-.76,-.061)
     for i in range(19):
