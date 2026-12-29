@@ -13,6 +13,8 @@ def point(u,v,z):
 
 
 def cameras(s):
+    import civic
+    civic.office_cameras(s)
     stations=[
         ('Library','中轴草坪望图书馆',(424,992,1.61),(424,838,21.1),31),
         ('LibrarySide','图书馆东南',(451,956,1.68),(419,839,21),25),

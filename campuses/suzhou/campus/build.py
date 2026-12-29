@@ -142,6 +142,11 @@ def cameras(s):
 def create(which='all'):
     s=Scene()
     park=plants.Park(s)
+    if which=='office':
+        import landmarks,civic
+        landmarks.tower(s,park)
+        civic.office_cameras(s)
+        s.meta['study']=which
     if which in ('north','ren','east','east_zone','district','dry','all'):
         import entrance
         entrance.build(s, park)
@@ -197,6 +202,6 @@ def create(which='all'):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("out",type=Path)
-    ap.add_argument("--part",default="all",choices=["north","ren","east","east_zone","west","district","dry","all","lakes"])
+    ap.add_argument("--part",default="all",choices=["north","ren","office","east","east_zone","west","district","dry","all","lakes"])
     args=ap.parse_args()
     create(args.part).save(args.out)

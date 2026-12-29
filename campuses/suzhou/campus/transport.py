@@ -151,7 +151,7 @@ class Network:
         join=(-145.42,64.94)
         # Western perimeter and drainage drive follow the frozen OSM survey.
         self.from_road(1596831415,'west_loop','西区环路',7.1,lamps=31,trees=True,
-                       axis=north({0:join,1:(-156.8,61.51)}))
+                       axis=north({0:join,1:(-156.8,61.51)}),pins=(24,))
         self.from_road(1597405505,'north_service','北苑路',6.2)
         self.from_road(1597405509,'west_avenue','西门主路',8.1,lamps=26,trees=True)
         self.from_road(1596831423,'west_wood','庄里山西麓步道',3.58,kind='walk')
@@ -191,7 +191,9 @@ class Network:
             ('platform','公共科研平台西路',[(324,885),(324,826),(324,785),(317,741),(317,575)],4.1,'lane'),
             ('library_n','图书馆北庭',[(197,783),(309,783),(456,783),(544,783),(580,800)],5.62,'lane'),
             ('lecture_w','西教学楼环路',[(192,737),(341,737),(467,737),(538,737)],5.05,'lane'),
-            ('admin','行政楼南路',[(589,702),(649,702),(711,702)],5.01,'lane'),
+            ('admin','行政楼南路',[(575.39,682.74),(575.18,699.31),(580.04,704.26),
+                (608.61,708.39),(637.54,708.81),(669.1,708.62),(698.58,706.74),
+                uv(*observed(1596831415)[24])],5.01,'lane'),
             ('hall_e','大礼堂东缘',[(709,699),(676,757),(678,811)],3.25,'walk'),
             ('yard_n','科研院北横街',[(187,650),(366,650),(439,649)],3.55,'walk'),
             ('clinic','门诊步道',[(418,181),(475,194),(533,197),(549,197),(569,223)],3.39,'walk'),
@@ -215,7 +217,9 @@ class Network:
             ('sportswalk','球场环路',[(302,367),(420,367)],3.1,'walk'),
         ]
         for key,title,a,w,k in western:
-            self.sampled(key,title,a,w,k,lamps=33 if len(a)>2 else 0,trees=k=='lane')
+            # Keep the low, signed lawn visible across the carriageway.
+            self.sampled(key,title,a,w,k,lamps=33 if len(a)>2 and key!='admin' else 0,
+                         trees=k=='lane' and key!='admin')
         eastern=[
             ('lower','知园支路',[(1094,623),(1113,634),(1135,672)],3.5,'walk'),
             ('forum_e','交流中心东路',[(1307,974),(1347,968),(1349,912),(1331,878)],3.65,'walk'),

@@ -59,13 +59,13 @@ def shade(params):
         if kind in ("brick","tile","paving") or key=='terrazzo':
             brick=node('TexBrick',-865,485)
             width,height={'brick':(.53,.17),'tile':(.36,.42),'paving':(1.04,.59),'stone':(1.2,1.2)}[kind]
-            if key in ('lightbrick','coalbrick'):
+            if key in ('lightbrick','coalbrick','dovebrick'):
                 width,height=.264,.087
             brick.inputs['Scale'].default_value=1.
             brick.inputs['Brick Width'].default_value=width
             brick.inputs['Row Height'].default_value=height
             brick.inputs['Mortar Size'].default_value=.0079 if kind!='paving' else .0058
-            if key in ('lightbrick','coalbrick'):
+            if key in ('lightbrick','coalbrick','dovebrick'):
                 brick.inputs['Mortar Size'].default_value=.0032
             brick.inputs['Mortar Smooth'].default_value=.49
             brick.inputs['Color1'].default_value=tint(.71)
@@ -199,7 +199,11 @@ def studio(scene):
     links.new(mix.outputs[0],ns.get('World Output').inputs[0])
 
 
-def area_rig(scene,anchor,label,root):
+def area_rig(scene,anchor,label,root,center=None):
+    def point(x,y,z):
+        if center is None:return (*wing(x,y),z)
+        from civic import xyz
+        return xyz(center,x,y,z)
     rig=bpy.data.collections.new(label)
     scene.collection.children.link(rig)
     def area(name,x,y,z,w,d,energy,target=None,sky=False):
@@ -210,17 +214,26 @@ def area_rig(scene,anchor,label,root):
         obj=bpy.data.objects.new(name,light)
         obj.parent=root
         obj['interior_rig']=label
-        obj.location=local_point((*wing(x,y),z),anchor)
-        obj.rotation_euler.z=AXIS-anchor[3]
+        obj.location=local_point(point(x,y,z),anchor)
+        from geometry import GRID
+        obj.rotation_euler.z=(AXIS if center is None else GRID)-anchor[3]
         if target:
             u,v,h=target
-            to=Vector(local_point((*wing(u,v),h),anchor))
+            to=Vector(local_point(point(u,v,h),anchor))
             obj.rotation_euler=(to-obj.location).to_track_quat('-Z','Y').to_euler()
         rig.objects.link(obj)
     return area
 
 
 def hall_light(scene,anchor=DEFAULT,number=None,root=None):
+    if number in (None,1):
+        from civic import OFFICE
+        area=area_rig(scene,anchor,"95_office",root,OFFICE)
+        for n,y in enumerate((-7.42,-3.31,.85,5.27)):
+            for j,x in enumerate((-2.631,2.631)):
+                area(f'接待厅.{n+1}.{j+1}',x,y,5.138,4.32,3.27,264.)
+        area('门廊反射',0.,-13.41,4.73,3.81,2.34,596.,(0.,-5.22,2.19),True)
+        area('门廊',0.,-17.29,5.012,9.95,5.71,377.)
     if number in (None,9):
         tianshu_light(area_rig(scene,anchor,"92_tianshu",root))
     if number in (None,10):
@@ -402,9 +415,11 @@ def compile_file(data,streams,file,args,asset=None):
     if not groups: raise RuntimeError("No geometry selected")
     if asset:
         hall_light(sc,anchor,asset['map_id'],parents[asset['id']])
-    elif '01_nanyong' in groups:
-        for n in sorted({t for p in data['parts'] if p['group']=='01_nanyong' for t in p['tags']}):
-            hall_light(sc,anchor,n,parents['01_nanyong'])
+    else:
+        for g in ('01_nanyong','03_central'):
+            if g not in groups:continue
+            for n in sorted({t for p in data['parts'] if p['group']==g for t in p['tags']}):
+                hall_light(sc,anchor,n,parents[g])
     rig=bpy.data.collections.new('90_views')
     sc.collection.children.link(rig)
     for k,v in (viewset(asset) if asset else data['cameras']).items():

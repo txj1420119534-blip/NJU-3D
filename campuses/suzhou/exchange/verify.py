@@ -72,7 +72,7 @@ def verify(file,asset,data,read,preview=None):
         raise ValueError(('missing root',file.name))
     lights=[o for o in scene.objects if o.type=='LIGHT' and o.get('interior_rig')]
     if not glb:
-        rigs={8:'91_interior',9:'92_tianshu',10:'93_wenzheng',11:'94_yuanhe'}
+        rigs={1:'95_office',8:'91_interior',9:'92_tianshu',10:'93_wenzheng',11:'94_yuanhe'}
         expected={rigs[asset['map_id']]} if asset and asset['map_id'] in rigs else set()
         if not asset:expected=set(rigs.values())
         if {o['interior_rig'] for o in lights}!=expected:

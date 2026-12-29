@@ -42,7 +42,7 @@ def compose(font, text, spacing, em):
     return outlines
 
 
-def build(ttc, output, dining=False, housing=False):
+def build(ttc, output, dining=False, housing=False, civic=False):
     font = ImageFont.truetype(str(ttc), 256, index=2)
     assert font.getname() == ('Noto Serif CJK SC', 'Bold')
     lines = {'type': 'Noto Serif CJK SC Bold • SIL OFL 1.1',
@@ -62,6 +62,13 @@ def build(ttc, output, dining=False, housing=False):
         for key,text in [('post','快递网点'),('clinic','校区门诊部'),('food','十七食堂')]:
             positions=[(2*j+1-len(text))*287 for j in range(len(text))]
             lines[key]=compose(font,text,positions,499)
+    if civic:
+        del lines['motto'], lines['stone']
+        lines['library']=compose(font,'图书馆',[-5150,0,5150],1650)
+        name='NANJING UNIVERSITY'
+        letters=''.join(name.split())
+        points=[(2*i+1-len(name))*477 for i,c in enumerate(name) if c!=' ']
+        lines['english']=compose(font,letters,points,1040)
     with output.open('x') as f:
         f.write(json.dumps(lines, ensure_ascii=False, separators=(',', ':')) + '\n')
 
@@ -73,5 +80,6 @@ if __name__ == '__main__':
     group=ap.add_mutually_exclusive_group()
     group.add_argument('--dining', action='store_true')
     group.add_argument('--housing', action='store_true')
+    group.add_argument('--civic', action='store_true')
     args = ap.parse_args()
-    build(args.font, args.output, args.dining, args.housing)
+    build(args.font, args.output, args.dining, args.housing, args.civic)
