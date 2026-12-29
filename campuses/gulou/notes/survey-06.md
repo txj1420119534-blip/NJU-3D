@@ -64,3 +64,7 @@ OSM 101178673 的 10.62 × 5.74 m 外包框位于 JJC4 30b 所示门廊一带。
 .venv/bin/python -I campuses/gulou/campus6/neighbours.py "$SITE/metric.json" "$SITE/apron.json"
 .venv-bpy/bin/python -I campuses/gulou/campus6/horizon.py "$SITE/apron.json" "$CONTEXT" --render
 ```
+
+### 教学楼地坪修订 E
+
+按 JJC4 58a 对南北端底步附近 35 处插值约束复算。南端踏步第十级在旧预览中有的部分低于室外地面。改后在横向 −5.829、0、+5.829 m 三个点处分别高出原生地面 76、97、92 mm，未计附加路面。求解时 4,512 个地面顶点改变量超过 0.001 mm，进 Blender 单精度网格后有 4,478 个超过 0.01 mm，642 个独立植物实例跟随。八点复核平均绝对误差 0.320 m，最大 0.502 m。quad_mid、south、avenue_w 变差，后两点有符号残差分别为 −0.345 m 和 −0.410 m 左右。对照用的校外库在插值前构建。复算时 649 个校外体量中有一处地面基准变了 0.0001 m，后续总装使用重建库。

@@ -105,6 +105,43 @@ def constraints(raw,base):
     return P,pins
 
 
+def foyer_grid(raw,base):
+    """Section 58a, local working grade. Inferred slopes beyond the last step.
+
+    Read the road band as ~19 m, not as a centimetre-accurate spot height.
+    Solve relative rises as residuals to the same unknown building pad.
+    """
+    house=next(b for b in raw['buildings'] if b['id']==88778622)
+    x,y,a=house['frame'][:3]
+    rotation=np.array([[np.cos(a),np.sin(a)],[-np.sin(a),np.cos(a)]])
+    code=[];data=[]
+    # Leave bedding below the last tread for the stone apron in the assembly.
+    for name,v,rel,width,w in [('front_step',-13.654,-1.557,5.90,68.),
+                               ('forecourt',-15.533,-1.625,5.73,12.),
+                               ('road',-18.756,-6.459,7.48,6.),
+                               ('north_step',37.348,.887,3.49,38.),
+                               ('back_walk',39.652,.924,3.94,7.)]:
+        for u in np.linspace(-width,width,7):
+            code.append((name,u,v,rel,w))
+            data.append([u,v])
+    xy=np.array(data)@rotation+[x,y]
+    W=base.sample(xy,True)[0]
+    C=base.sample(np.repeat([[x,y]],len(xy),axis=0),True)[0]
+    # Avoid a two-stage datum: the edition 05 ground lies 6 mm below the slab.
+    rel=np.array([k!='road' for k,*_ in code])
+    K=W-diags(rel.astype(float))@C
+    H=np.array([entry[3] for entry in code])+rel*(house['grade']-base.sample([[x,y]])[0])
+    weights=np.array([entry[4] for entry in code])
+    def report(z):
+        out={}
+        for k in dict.fromkeys(t[0] for t in code):
+            ids=np.array([t[0]==k for t in code])
+            err=(K@z-H)[ids]
+            out[k]=[round(float(q),4) for q in err]
+        return out
+    return K,H,weights,report
+
+
 def solve(raw,base,targets,points):
     P,pins=constraints(raw,base)
     W,_=base.sample(points,True)
@@ -135,6 +172,11 @@ def solve(raw,base,targets,points):
     A+=P.T@diags(spread)@P
     fit=9.
     rhs=fit*(obs.T@error)+P.T@offset
+    section,observed,importance,report=foyer_grid(raw,base)
+    residual=observed-section@base.z
+    anchor=section@P
+    A+=anchor.T@diags(importance)@anchor
+    rhs+=anchor.T@(residual*importance)
     old=np.hypot(dx@base.z,dy@base.z)
     weight+=4*np.clip((old-.108)/.10,0,1)
     for _ in range(7):
@@ -160,6 +202,7 @@ def solve(raw,base,targets,points):
         return dict(p95=float(np.percentile(z,95)),p99=float(np.percentile(z,99)),
                     steep_area_m2=float(area[z>.2].sum()),maximum=float(z.max()))
     return dz,dict(gradient_before=stats(old),gradient_after=stats(total),gradient_shift=stats(grad),
+                   approach=dict(before=report(base.z),after=report(base.z+dz)),
                    changed_pads=shifts,changed_vertices=int(np.count_nonzero(abs(dz)>1.e-6)),
                    free_variables=int(P.shape[1]))
 
