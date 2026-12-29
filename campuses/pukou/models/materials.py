@@ -85,9 +85,18 @@ COLORS.update(turf_pale="b8a87c",turf_summer="b0a174",turf_straw="a49a6a",
 
 
 COLORS.update(pond_brown="77513d",pond_mud="534c37",pond_mosaic="9f9786",pond_foliage="47492a")
+COLORS.update(lotus_deep="40734c",lotus_mid="769451",lotus_light="89a960",
+              lotus_olive="6a833e",lotus_warm="bd9b4e",lotus_pale="ecc5cb",
+              lotus_rose="ed86a1",lotus_pink="d75278",lotus_vein="bfcc76",
+              pebble_path="bbae94",deck_brick="ad7966",deck_tile="646058",
+              lake_green="51694f",deck_seam="57524d",lake_rail="594640")
 
 
 def style(label):
+    if label.startswith("lotus_"):return "leaf"
+    if label=="lake_green":return "water"
+    if label in {"pebble_path","deck_brick","deck_tile"}:return "paver"
+    if label=="lake_rail":return "alloy"
     if label in ("rose_band","claret_band","ivory_tile","facade_grey","pale_band"):return "ceramic"
     if label in ("rose_eave","muted_eave","gable_red"):return "wall"
     if label=="bay_glass":return "window"

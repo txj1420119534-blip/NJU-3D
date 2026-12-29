@@ -12,6 +12,7 @@ from forecourt import threshold
 import siyuan
 import plaza
 import yu
+import minghu
 
 # Segment, title, duration in seconds, control points of the eye and the
 # point of interest, focal length on a 36 mm horizontal sensor.
@@ -65,6 +66,11 @@ def path(root,scene,fps):
         grid=dict(x=float(x),y=float(y),step=float(step),z=v[:,2].reshape((-1,len(np.unique(v[:,0])))))
     result=[];cuts=[]
     for key,title,duration,eye,target,lens in SHOTS:
+        floating=key=="Pond" and scene["metadata"].get("minghu")
+        if floating:
+            eye=[(-130.884,-338.216,0.),(-128.624,-339.178,0.),(-126.335,-338.714,0.)]
+            target=[(-120.75,-356.66,-4.716),(-114.24,-353.16,-4.636),(-109.92,-350.7,-4.281)]
+            lens=24.5
         n=round(fps*duration)
         u=np.arange(n)/n
         eyes=CubicSpline(np.linspace(0,1,len(eye)),eye,bc_type="natural")(u)
@@ -73,7 +79,7 @@ def path(root,scene,fps):
         for p,q in zip(eyes,look):
             x,y,z=p
             if key=="Entrance":p[2]=threshold(y)+1.665
-            if key=="Pond":p[2]=terrain_height(grid,x,y)+1.67
+            if key=="Pond":p[2]=(minghu.LANDING if floating else terrain_height(grid,x,y))+1.67
             result.append([round(float(k),5) for k in (*p,*q,lens)])
     return dict(fps=fps,frames=result,shots=cuts)
 

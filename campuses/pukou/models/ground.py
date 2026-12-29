@@ -106,6 +106,9 @@ class Site:
         if getattr(c,"xinghu",False):
             from lake_edges import lower_bank
             lower_bank(self)
+        if getattr(c,"minghu",False):
+            from lotus_garden import drain
+            drain(self)
         self.root=c.group("land","地形、湖岸与道路","terrain","GLO-30 · OSM · 2024 map",
                           (-300,-50),"graded")
         self.p=c.part(self.root,"tracks")
@@ -160,6 +163,7 @@ class Site:
         p=self.c.part(self.root,"water")
         for k,(g,z) in self.lakes.items():
             if k=="w1525414332" and getattr(self.c,"xinghu",False):continue
+            if k in ("w89782241","w593198433") and getattr(self.c,"minghu",False):continue
             for a in getattr(g,"geoms",[g]):
                 p.prism(a.buffer(.39,quad_segs=2),z-.23,z,"water")
                 coords=list(a.exterior.coords)
@@ -298,12 +302,17 @@ class Site:
         self.road("东北通道",[(-161,-44),(-136,-41.4),(-107,-36),(-35,-36),(16,-36)],6.5,"concrete",offset=.086)
         self.road("育英路",[(-388,-127),(-322,-123),(-242,-160),(-180,-160),(0,-163),(118,-165)],10,"service",offset=.097)
         # w89782185. A straight approximation cut through the substation.
+        east=((-183.49,-322.52),(-4.03,-326.53),(114,-325))
+        if getattr(self.c,"minghu",False):
+            import minghu
+            east=minghu.CROSS
         self.road("孔子路",[(-652.93,-318.88),(-493.10,-322.14),(-415.56,-322.02),
                           (-325.45,-321.88),(-314.30,-321.86),(-276.57,-321.80),
-                          (-183.49,-322.52),(-4.03,-326.53),(114,-325)],7.66,"service",offset=.086)
+                          *east],7.66,"service",offset=.086)
         self.road("东环路",[(0,-393),(95,-393),(119,-324),(119,-166),(164,-53),(173,23)],5.4,offset=.063)
         self.road("翠坪路",[(-493,-322),(-493,-388),(-350,-389),(-249,-390),(-183,-390),(0,-393)],7.4,offset=.083)
-        self.road("明湖小径",[(-152,-326),(-112,-332),(-74,-332),(-33,-345),(-21,-365)],2.52,"walk",False,offset=.084)
+        if not getattr(self.c,"minghu",False):
+            self.road("明湖小径",[(-152,-326),(-112,-332),(-74,-332),(-33,-345),(-21,-365)],2.52,"walk",False,offset=.084)
         self.road("名人园",[(17,-111),(43,-104),(57,-78),(45,-31),(20,-24)],2.95,"walk",False,offset=.091)
         self.road("共青亭",[(17,-36),(-67,-24),(-89,-4),(-91,29),(-106,55)],2.31,"walk",False,offset=.078)
         self.road("思源东", [(-113,-37.35),(-111.62,4),(-111.52,34),(-114.9,55),

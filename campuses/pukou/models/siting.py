@@ -31,6 +31,7 @@ class Limits:
         self.dining=any(b[0]=="dining15" for b in barriers)
         self.xiping=any(b[0]=="xiping" for b in barriers)
         self.xinghu=any(b[0]=="xinghu" for b in barriers)
+        self.minghu=any(b[0]=="minghu" for b in barriers)
         self.residence=any(b[0]=="jinling" for b in barriers)
         self.traffic = STRtree([LineString(q["points"]).buffer(q["width"]*.5) for q in lanes])
         walls = [rotate(box(x-w/2,y-d/2,x+w/2,y+d/2),a,use_radians=True)
@@ -41,6 +42,8 @@ class Limits:
         if group not in TESTED or "lotus" in name:
             return None
         x,y,z,a,scale=instance
+        if self.minghu and -173.<x<-17.65 and -384.75<y<-320.:
+            return "minghu"
         center=Point(x,y)
         pad={"grove":.25,"copse":.21,"bamboo":1.24,"garden":.42,"bikes":.53,
              "cars":1.01,"lighting":.14,"walkers":.26}[group]*scale
@@ -118,6 +121,11 @@ def place(c,s):
         if group not in TESTED or not points:continue
         good=[]
         for q in points:
+            # Replace all illustrative stock in the measured garden,
+            # including the old loop of willows. Do not shift it into the road.
+            if limits.minghu and -173.<q[0]<-17.65 and -384.75<q[1]<-320.:
+                removed[group]+=1
+                continue
             if not limits.conflict(group,name,q):
                 good.append(q)
                 continue

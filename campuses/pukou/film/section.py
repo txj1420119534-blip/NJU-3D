@@ -99,6 +99,7 @@ def east_views(prefix,camera,faces,frame=yu):
 
 SECTIONS={
     "minghu":((1312,1312),east_views("1-10",minghu.FLIGHT,("ff","ll","rr","bb","dd"),None)),
+    "mingwing":((2208,2208),plaza_views("1-11",plaza.AIR,("lw",))),
     "mingcheck":((1376,1376),plaza_views("1-11",plaza.AIR,("bs",))+
                              plaza_views("1",plaza.AXIS,("bs",))+
                              east_views("1-07",yu.HILL,("bb",))+

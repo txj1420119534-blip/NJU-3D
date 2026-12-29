@@ -23,6 +23,8 @@ import xiping
 import west_routes
 import lake_routes
 import xinghu
+import minghu
+import ming_walks
 
 
 def entrance(i,reverse=False):
@@ -128,6 +130,7 @@ WALKS=[
    (-534,-27),(-534,-19),(-534,-13.75)]),
  *west_routes.WALKS,
  *lake_routes.WALKS,
+ *ming_walks.WALKS,
  ("ResidenceCross","宿舍区 · 从西圆厅经金陵大道进入东圆厅",1.086,
   entrance(23,True)[:-1]+entrance(20)[1:]),
  ("ResidenceSouth","南侧公寓 · 穿过 16 与 17 幢门厅",1.12,entrance(16,True)),
@@ -266,6 +269,9 @@ def elevation(grid,key,x,y):
         return base+.021+.375*ramp(-x,253.461,254.46)*ramp(x,-262.639,-261.64)
     if key.startswith("Xinghu"):
         level=xinghu.height(x,y)
+        if level is not None:return level
+    if key.startswith("Minghu"):
+        level=minghu.height(x,y)
         if level is not None:return level
     if key.startswith("Xiping"):
         level=xiping.height(x,y)
@@ -514,6 +520,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                     h+=1.97*blend(a,-8.,-22.)
             if key.startswith(("West","Xiping")):u,v,h=west_routes.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Xinghu"):u,v,h=lake_routes.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key.startswith("Minghu"):u,v,h=ming_walks.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="BambooWalk":h-=.65
             if key=="ArtWalk":
                 h+=.436*blend(y,-382,-364)*blend(x,-254,-249)
@@ -550,7 +557,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu")):
+        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

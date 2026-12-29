@@ -17,6 +17,11 @@ NINETY=pi/2
 BAY=PITCH*1.5
 FRONT=8.426
 APRON=GROUND-.373
+# Outer elevation above Minghu, 1-10 front and left. The base storey
+# behind the foliage and the continuation west of the willow are estimates.
+LAKE_LIGHTS=[(1.901+3.994*k,3.9+3.994*k) for k in range(4)]
+LAKE_RISE=(4.863,8.877,12.869)
+LAKE_CUT=(4.047,8.078)
 
 
 def post(c,p,u,v,w,d,b,h,m="white_tile"):
@@ -225,15 +230,27 @@ def wings(c,walls):
             by=13.365 if side<0 else 14.638
             a,b=sorted((side*by,side*FAR))
             ext=[(GROUND+1.44+3.834*i,GROUND+3.435+3.834*i) for i in range(5)]
-            walls.face(p,edge,0.,side*NINETY,a,b,APRON,h,ext,
-                       windows(a,b,9,.748,8),skirting=GROUND+.877,sash="iron",seed=33)
+            if side<0:
+                # Pairs of four-light windows with alternating wide and
+                # narrow piers. Preserve the courtyard face independently.
+                pattern=windows(a,b,16,.731,4)
+                pattern=[(x+(.081 if k%2==0 else -.081),w,n)
+                         for k,(x,w,n) in enumerate(pattern)]
+                walls.face(p,edge,0.,side*NINETY,a,b,APRON,h,LAKE_LIGHTS,
+                           pattern,skirting=GROUND+.933,sash="iron",seed=33)
+            else:
+                walls.face(p,edge,0.,side*NINETY,a,b,APRON,h,ext,
+                           windows(a,b,9,.748,8),skirting=GROUND+.877,sash="iron",seed=33)
             walls.face(p,0.,FAR,pi,-r,-l,APRON,h,ext,
                        windows(-r,-l,2,.714,6),skirting=GROUND+.877,sash="iron",seed=25)
             coping(f,edge-side*.149,(by+FAR)*.5,h+.034,FAR-by,NINETY)
             for j in range(3):
                 for k in ((1,6) if j==1 else (3,5) if j==2 else (2,4,7)):
                     mid=by+(k+.076)*(FAR-by)/9
-                    walls.ac(f,edge,mid,ext[j][1]+.133,side*NINETY)
+                    if side<0:
+                        if j<2 and k>=3:
+                            walls.ac(f,edge,mid,LAKE_LIGHTS[j][1]+.106,-NINETY)
+                    else:walls.ac(f,edge,mid,ext[j][1]+.133,side*NINETY)
             for j in (0,3,6):
                 y=alpha+(j-.5)*SPAN
                 x1=x-side*.148
@@ -403,6 +420,47 @@ def yard(c,walls):
             walls.repeat(f,"bike_"+str(i%3),(x,v,LAWN+.015,a),bicycle,("red","yellow","chrome")[i%3])
             obstacle(c,x,v,.634,1.741,LAWN,1.109,a)
 
+def lake_return(p,f,walls,x,t,h):
+    """The south end has recessed utility landings behind three beams."""
+    d,e=LAKE_CUT
+    back=-WALL+2.714
+    p.block(-WALL,-WALL+.39,.17,d,APRON,t,"cool_tile")
+    p.block(-WALL,-WALL+.39,e,10.014,APRON,t,"cool_tile")
+    # Short bay next to the service tower, set back from the tiled blade.
+    walls.face(p,-WALL+.119,0.,-NINETY,-13.365,-10.014,APRON,h,LAKE_LIGHTS,
+               [(-11.341,1.897,3)],skirting=GROUND+.933,sash="iron",seed=47)
+    p.block(-WALL+.353,back,d-.273,d,GROUND,t,"cool_tile")
+    p.block(-WALL+.353,back,e,e+.241,GROUND,t,"cool_tile")
+    p.block(-WALL,back,d,e,APRON,LAKE_RISE[0],"cool_tile")
+    p.block(-WALL,back,d,e,16.788,t,"cool_tile")
+    p.block(-WALL+.115,-WALL+.389,10.014,13.365,h,t,"cool_tile")
+    spans=[]
+    for i,z in enumerate(LAKE_RISE):
+        up=LAKE_RISE[i+1] if i+1<len(LAKE_RISE) else 16.788
+        p.block(-WALL,back,d,e,z+3.047,up,"white_tile")
+        p.block(-WALL+.29,back,d,e,z-.225,z+.016,"stone")
+        spans.append((z+1.874,z+2.924))
+    walls.face(p,back,0.,-NINETY,-e,-d,GROUND,t,spans,
+               [(-6.137,1.19,2)],colour="cool_tile",sash="iron",guard=False)
+    walls.ac(f,back,6.711,LAKE_RISE[1]+1.092,-NINETY)
+    f.cyl(back-.135,e-.146,LAKE_RISE[0],.053,11.374,"smoke",8)
+    # Service door and two top lights above the east parapet, 1-11_l.
+    p.block(x-.362,x,.166,13.365,GROUND,h,"white_tile")
+    p.block(x-.362,x,.166,1.399,h,t,"white_tile")
+    p.block(x-.362,x,2.402,2.858,h,t,"white_tile")
+    p.block(x-.362,x,1.399,2.402,h+2.136,t,"white_tile")
+    p.block(x-.362,x,2.858,4.092,h,h+.663,"white_tile")
+    p.block(x-.362,x,2.858,4.092,h+1.981,t,"white_tile")
+    p.block(x-.362,x,4.092,13.365,h,t,"white_tile")
+    f.block(x-.211,x-.155,1.399,2.402,h-.089,h+2.136,"iron")
+    f.box(x-.147,1.9,h+.466,.042,.907,1.019,"oxblood")
+    with f.at(x,0.,0.,NINETY):
+        walls.window(f,1.903,h+1.029,.907,1.048,panels=2,sash="iron",seed=37)
+        walls.window(f,3.475,h+.663,1.234,1.318,panels=2,sash="iron",seed=5)
+    coping(f,-WALL+.115,5.035,t,9.723,NINETY)
+    coping(f,x+.271,4.49,h+.032,8.326,NINETY)
+
+
 def towers(c,walls):
     """Stepped silhouettes at the two ends of the street elevation."""
     with local(c,"end_towers") as p,local(c,"parapets",1) as f:
@@ -413,14 +471,15 @@ def towers(c,walls):
         p.block(-INSIDE,-END,.433,.897,GROUND,h,"white_tile")
         p.block(-INSIDE,-END,.887,LIP,BEAM,h,"white_tile")
         p.block(y,x,0.,.397,APRON,2.819,"white_tile")
+        # The east roof room is closed above the highest beam (1-11_l).
+        p.block(y,x,.018,.493,16.684,t,"white_tile")
         p.block(-WALL,y,0.,.415,APRON,t,"white_tile")
-        p.block(-WALL,-WALL+.39,.17,13.365,APRON,t,"cool_tile")
+        lake_return(p,f,walls,x,t,h)
         p.block(-WALL,x,13.019,13.365,h,t,"white_tile")
-        p.block(x-.362,x,.166,13.365,GROUND,t,"white_tile")
         p.block(y-.367,y,.23,4.52,APRON,t,"cool_tile")
         for j in range(4):
-            z=5.247+j*3.55
-            p.block(y,x,.018,.493,z,z+.64,"white_tile")
+            z=4.041+j*3.942
+            p.block(y,x,.018,.493,z,z+.817,"white_tile")
             p.block(y,x,.476,4.671,z,z+.264,"pearl")
         p.block(y,x,4.655,4.994,GROUND,t,"cool_tile")
         for j in range(5):
@@ -690,7 +749,7 @@ def ring(c,walls):
 def teaching(c):
     from lecture import room109
     key=c.group("teaching","教学楼 · 大平台与内院",
-                ref="校方 VR 1-15 / 1-11 / 1 / 1-02，校图，w89782170",
+                ref="校方 VR 1-15 / 1-11 / 1 / 1-02 / 1-10，校图，w89782170",
                 xy=s.world(0.,0.),confidence="measured images / estimated wings")
     walls=SchoolWalls(c,key)
     frontage(c)
@@ -719,6 +778,9 @@ def cameras(c):
         ("EastTower","北塔 · 蓝玻璃采光面",(14.307,-16.206,14.476),(27.68,2.391,20.4),19),
         ("TeachingAerial","教学楼 · 北侧院落",(130.3,-112.337,89.16),(26.6,10.71,3.75),30),
         ("TeachingLake","教学楼 · 湖岸面",(-79.51,24.24,22.33),(-31.3,31.163,6.37),21),
+        ("SouthService","教学楼 · 南端设备凹廊",(-51.22,8.21,11.73),(-32.98,6.64,9.28),30),
+        ("TowerBeams","教学楼 · 东南角横梁",(-5.13,-29.776,23.15),(-29.6,1.64,12.535),42),
+        ("LakeWindows","教学楼 · 临湖窗列",(-61.117,10.21,14.011),(-34.7,28.63,8.911),29),
         ("TeachingRear","教学楼 · 西北回望",(94.54,149.8,49.371),(29.,38.73,6.357),24),
         ("FlagGarden","大平台 · 南边旗台",(-13.284,-52.03,s.MID+1.66),(-18.33,-26.,8.738),15.47),
     ]:c.camera(key,title,s.world(*eye),s.world(*target),lens)

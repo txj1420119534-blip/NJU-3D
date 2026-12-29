@@ -23,6 +23,7 @@ import dining
 import residence
 import xiping
 import xinghu
+import minghu
 import refectory
 from academy import teaching,cameras as teaching_views
 import plaza
@@ -47,7 +48,7 @@ def cameras(c):
     cam("Cross","大平台与玉辉楼",(0,-287,20),(0,-185,1),26)
     yuhui_views(c)
     teaching_views(c)
-    cam("Lake","明湖 · 北岸教学楼",(-87.6,-378,-3.22),(-113,-302,2.61),30)
+    cam("Lake","明湖 · 北岸教学楼",(-87.6,-374.271,-3.446),(-106,-305,2.61),30)
     cam("HallPhoto","科学会堂 · 校方照片试配",(7.02,-46.6,12.61),(7.41,.1,3.73),27.5)
     cam("StarPhoto","星 · 校方航拍近似",(DRONE[0],-DRONE[1],DRONE[2]),(2.218,-73.9,7.212),DRONE[6]*36/1280)
     cam("District","校区与周边 · 城市衔接",(-1344,-2049,1426),(-310,-24,4),29)
@@ -134,11 +135,12 @@ def cameras(c):
     cam("GymEastOrtho","左涤江运动馆 · 东立面推定",(-310,248.66,11.21),(-390,248.66,11.21),ortho=86.)
     cam("Dorm15Ortho","十五幢 · 南立面",(-451,-265,11.53),(-451,-215,11.53),ortho=67.)
     cam("FrontRow","109 "+("候选" if getattr(c,"lecture","vr")=="review" else "旧景")+" · 后排",(-163.39,-210,-1.72),(-160.51,-226.56,-.21),19)
-    cam("Study","明湖畔 · 课间",(-96.51,-338.56,-3.51),(-98,-334,-4.32),32)
+    cam("Study","明湖畔 · 课间",(-97.67,-337.672,-3.147),(-98.13,-332.471,-3.91),32)
     cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
 
 
-def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="review"):
+def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="review",
+         ming_season="late"):
     started=time.time()
     vec=shapes()
     c=Campus()
@@ -147,9 +149,15 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     c.gym_era=gym_era
     c.west_era=west_era
     c.xinghu=layout in ("blocks","campus")
+    c.minghu=layout in ("blocks","campus")
+    c.ming_season=ming_season
     terrain=Site(c,vec,step=step)
     terrain.mesh()
     terrain.paths_main()
+    if c.minghu:
+        import lotus_garden
+        lotus_garden.build(c,terrain)
+        lotus_garden.cameras(c)
     if layout!="art":
         for build in (hall,star,gate,teaching,yuhui,humanities):build(c)
         library(c,terrain)
@@ -206,6 +214,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "dining":dining.META if layout in ("campus","blocks") else None,
               "xiping":xiping.META if layout in ("campus","blocks") else None,
               "xinghu":xinghu.META if c.xinghu else None,
+              "minghu":dict(minghu.META,season=ming_season) if c.minghu else None,
               "residence":residence.META if layout in ("campus","blocks") else None,
               "works":hoarding.views(c) if layout!="art" else None,
               "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,
@@ -234,5 +243,7 @@ if __name__=="__main__":
                     help="Estimated recent light roof or orange cladding in 3_f")
     ap.add_argument("--west-era",choices=["review","vr"],default="review",
                     help="Provisional sparse ground or the baseball lines, quilts and temporary gate shelter in VR")
+    ap.add_argument("--ming-season",choices=["late","june"],default="late",
+                    help="Ming Lake only. Late-season cube or June flowering study")
     a=ap.parse_args()
-    main(a.output,a.layout,a.step,a.lecture,a.gate_era,a.gym_era,a.west_era)
+    main(a.output,a.layout,a.step,a.lecture,a.gate_era,a.gym_era,a.west_era,a.ming_season)

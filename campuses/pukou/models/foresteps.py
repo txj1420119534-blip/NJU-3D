@@ -275,13 +275,16 @@ def flag_walk(c,p,f):
             p.box(0.,0.,z+h/2,w,d,h,"oxblood" if i%2 else "mahogany")
         p.cyl(0.,0.,1.13,.437,.212,"silver",16)
         p.cyl(0.,0.,1.34,.229,.559,"chrome",16)
-        p.frustum(0.,0.,1.89,.126,.073,15.864,"chrome",16)
-        p.oval(0.,0.,17.804,.125,.125,.167,"bright_gold",12,6)
-        p.tube((-.144,0.,1.58),(-.081,0.,17.69),.013,"smoke",6)
+        # Top centre fitted independently in 1-10_f and 1-11_b.
+        # Keep the garden base surveyed with the east front unchanged.
+        tip=17.42-s.Z-MID
+        p.frustum(0.,0.,1.89,.126,.073,tip-1.94,"chrome",16)
+        p.oval(0.,0.,tip,.125,.125,.167,"bright_gold",12,6)
+        p.tube((-.144,0.,1.58),(-.081,0.,tip-.114),.013,"smoke",6)
         def pos(u,v,offset=0.):
             t=u/3.08
             return (-u-.072,.22*sin(t*8.+v*.61)+.07*t+offset,
-                    17.581-v-.71*t+.12*sin(t*8.-v*.61))
+                    tip-.223-v-.71*t+.12*sin(t*8.-v*.61))
         for i in range(32):
             a,b=i*3.08/32,(i+1)*3.08/32
             for j in range(7):

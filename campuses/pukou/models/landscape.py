@@ -110,15 +110,16 @@ def hedge(p,r,shade):
     p.oval(0,0,.85,.92,.93,.54,shade,8,4,r,.31)
 
 
-def palm(p,r):
+def palm(p,r,extension=0.):
     """Ringed trunk, arched petioles, individually pleated fan segments."""
-    p.frustum(0,0,-.15,.226,.133,2.57,"bark",11)
-    for j in range(23):
-        radius=.221-j*.0039
+    p.frustum(0,0,-.15,.226,.133,2.57+extension,"bark",11)
+    rings=23+round(extension/.105)
+    for j in range(rings):
+        radius=.221-j*.0039*23/rings
         p.frustum(0,0,.105*j,radius+.022,radius-.009,.067,
                   "wood" if j%3 else "timber",10,.3*j)
     for i in range(14):
-        with p.at(yaw=i*2.399):
+        with p.at(z=extension,yaw=i*2.399):
             tip=(.26+r.random()*.11,.04,1.51+r.random()*.5)
             p.panel([(.05,-.092,2.28),tip,(.15,.104,2.29)],"leaf5_1" if i%3 else "bark")
     for i in range(35):
@@ -127,7 +128,7 @@ def palm(p,r):
         angle=-.56+1.99*t+r.uniform(-.12,.16)
         length=r.uniform(.68,1.06)
         span=r.uniform(.75,1.04)
-        with p.at(yaw=a):
+        with p.at(z=extension,yaw=a):
             root=(0,0,2.147+.36*t)
             x=length*cos(angle)
             z=root[2]+length*sin(angle)
