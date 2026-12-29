@@ -4,13 +4,17 @@ Checks geometry matching including UV existence, material links, public source
 instance matrices and complete local vertex sets before the world comparison.
 """
 from pathlib import Path
+from contextlib import contextmanager
 import argparse
 import hashlib
 import json
 from math import sin,cos
+import os
 import resource
+import shutil
 import sys
 import time
+from zipfile import ZipFile
 import bpy
 import numpy as np
 HERE=Path(__file__).resolve().parent
@@ -94,9 +98,32 @@ def check_views(scene,asset):
     return result
 
 
-def verify(file,asset,data,read,preview=None):
+@contextmanager
+def member(src,name):
+    if not src.is_file() or src.suffix.lower()!='.zip':
+        file=src/name
+        with file.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
+        yield str(file.resolve()),digest,None
+        return
+    if not name.endswith('.glb') or not hasattr(os,'memfd_create'):
+        raise ValueError('ZIP readback uses Linux memfd for GLB. Unpack to a directory on other systems.')
+    with ZipFile(src,'r') as archive:
+        members=archive.namelist()
+        if len(members)!=len(set(members)):raise ValueError('duplicate names in ZIP')
+        doc=json.loads(archive.read('manifest.json'))
+        entry,=[e for e in doc['entries'] if e['name']==name]
+        if archive.getinfo(name).file_size!=entry['bytes']:raise ValueError(('size',name))
+        with os.fdopen(os.memfd_create(name),'w+b') as f:
+            with archive.open(name) as raw:shutil.copyfileobj(raw,f,1024*1024)
+            f.seek(0)
+            digest=hashlib.file_digest(f,'sha256').hexdigest()
+            if digest!=entry['sha256']:raise ValueError(('digest',name))
+            yield '/proc/self/fd/'+str(f.fileno()),digest,entry
+
+
+def verify(file,asset,data,read,preview=None,*,path=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    path=str(file.resolve())
+    if path is None:path=str(file.resolve())
     glb=file.suffix=='.glb'
     if glb:
         result=bpy.ops.import_scene.gltf(filepath=path,merge_vertices=False,import_shading='NORMALS',
@@ -210,8 +237,13 @@ def main(args):
         name='Suzhou' if not asset else asset['id']
         file=args.src/(name+('.blend' if args.blend else '.glb'))
         preview=args.out/(name+'.blend') if args.relight else None
-        q=verify(file,asset,data,read,preview)
-        with file.open('rb') as src:q['sha256']=hashlib.file_digest(src,'sha256').hexdigest()
+        with member(args.src,file.name) as (path,digest,entry):
+            q=verify(file,asset,data,read,preview,path=path)
+            q['sha256']=digest
+            if entry:
+                for field in ('instances','meshes','triangles','materials','packed_images'):
+                    expected=entry['maps' if field=='packed_images' else field]
+                    if q[field]!=expected:raise ValueError((file.name,field,q[field],expected))
         with (args.out/(name+'.json')).open('x') as f:json.dump(q,f,ensure_ascii=False,indent=1)
         q.pop('local_attributes')
         entries.append(q)

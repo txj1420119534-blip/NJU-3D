@@ -45,3 +45,17 @@ Blender 4.5.16 逐批创建顶点和面后，旧生成器未显式关闭砖柱�
 2026-12-29 检查东区运动场单体时，旧 33 mm 斜视裁掉了近端跑道。[现取景](../campus/catalog.py)旋转两座运动场的斜视方向，按实际实例顶点投影范围选择焦距和移轴量，保存到 `catalog.json` 的 `perspective`。保持物体轴、比例和定位锚点不变。首遍在 Blender 4.5.16 内生成 47 组 282 个机位，以相机矩阵复投影，最小画边余量 5.75%。[回读脚本](verify.py)另对磁盘重开的原生单体执行同一检查，要求所有顶点在纵深范围内，四边各留 5% 以上，至少一个方向覆盖画幅 84% 以上。可在每项 `framing` 查看。带 `--relight` 的 GLB 单体按同样方式检查新加的机位。
 
 灯组清单包括南雍楼默认关闭的沿山路暮景灯、日常室内灯和东区运动场小看台 10 盏面光。检查能量、父子关系与灯组名。GLB 原件无灯，回读参数 `--relight` 会另生成带灯的 Blender 文件。
+
+## 在同一 ZIP 中交付整校与单体
+
+把 GLB 命令的输出目录替换为新文件名 `$r/Suzhou-GLB.zip`，会边写入边复读压缩后的数据，每一项仍是标准 GLB。文件还包括每组的局部坐标与锚点、几何/贴图清单及许可。复制归档后应先按外部校验表核对 ZIP 的 SHA-256。内部清单用来核对每一件，不能单独证明来源。Windows 和 macOS 请先解压，按目录方式回读。Cloud Linux 可用以下命令，逐项从压缩包读入内存文件，交给 Blender 的 glTF 导入器。
+
+```bash
+.venv/bin/python -I "$x/glb.py" "$r/site" "$r/Suzhou-GLB.zip"
+.venv-bpy/bin/python -I "$x/verify.py" "$r/site" "$r/Suzhou-GLB.zip" "$r/checked_glb"
+.venv-bpy/bin/python -I "$x/verify.py" "$r/site" "$r/Suzhou-GLB.zip" "$r/checked_site" --keys campus
+```
+
+![左为 Blender 原生材质，右为 ZIP 中 GLB 重新布光的实渲。透视、俯视和左侧](../evidence/exchange-zip.jpg)
+
+用 `--only-individual --keys east_sport` 试装。GLB 解压为 4,223,132 字节，18 个网格、297 个实例、70,349 个三角面、34 种材质、10 张嵌入贴图。Blender 4.5.16 回读的全局位置误差上界为 0.0088 毫米。同取景的 Cycles 实渲（632 × 356、4 采样）可见白线、跑道终点延伸段、篮球场和高杆保留。回读的球场绿地和跑道比原生的稍亮。GLB 保留基础色与法线，未复刻整个 Blender 节点树。尚未在 Unity 或 UE 实测。

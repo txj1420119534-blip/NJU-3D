@@ -15,6 +15,8 @@ import resource
 import struct
 import sys
 import time
+from types import SimpleNamespace
+from zipfile import ZIP_DEFLATED,ZipFile
 
 import numpy as np
 HERE=Path(__file__).resolve().parent
@@ -237,26 +239,56 @@ def publish(data,read,target,asset=None):
     return report
 
 
+class Member:
+    """Exclusive write, then reopen the actual compressed bytes to check them."""
+    def __init__(self,archive,name):
+        self.archive=archive
+        self.name=name
+
+    def open(self,mode):
+        if mode=='rb':return self.archive.open(self.name,'r')
+        if mode not in ('x','xb'):raise ValueError(mode)
+        if self.name in self.archive.namelist():raise FileExistsError(self.name)
+        stream=self.archive.open(self.name,'w')
+        return stream if mode=='xb' else io.TextIOWrapper(stream,encoding='utf-8')
+
+    def stat(self):
+        return SimpleNamespace(st_size=self.archive.getinfo(self.name).file_size)
+
+    def write_text(self,s):
+        with self.open('x') as f:f.write(s)
+
+
+def delivery(args,data,read,groups,target):
+    entries=[]
+    if not args.only_individual:
+        a=publish(data,read,target('Suzhou.glb'))
+        print(a,flush=True);entries.append(a)
+    if not args.only_campus:
+        save(target('catalog.json'),groups)
+        for k,g in groups.items():
+            a=publish(data,read,target(g['id']+'.glb'),g)
+            print(k,a['bytes'],a['triangles'],flush=True);entries.append(a)
+    jsonout(target('manifest.json'),dict(entries=entries,metric_repeat=PITCH,
+        texture_space='sRGB base, linear tangent-space normals. Analytic local UV tangents.',
+        anchor='Blender +X east +Y north +Z up. GLB +X east -Z north +Y up. Unit metres.'))
+    target('NOTICE.txt').write_text((SURVEY/'NOTICE.txt').read_text())
+    return len(entries)
+
+
 def main(args):
     started=time.monotonic()
     data,read=read_model(args.model)
     groups=bundles(data,read)
     if args.keys:groups={k:groups[k] for k in args.keys}
-    args.out.mkdir(exist_ok=False,parents=True)
-    entries=[]
-    if not args.only_individual:
-        a=publish(data,read,args.out/'Suzhou.glb')
-        print(a,flush=True);entries.append(a)
-    if not args.only_campus:
-        save(args.out/'catalog.json',groups)
-        for k,g in groups.items():
-            a=publish(data,read,args.out/(g['id']+'.glb'),g)
-            print(k,a['bytes'],a['triangles'],flush=True);entries.append(a)
-    jsonout(args.out/'manifest.json',dict(entries=entries,metric_repeat=PITCH,
-        texture_space='sRGB base, linear tangent-space normals. Analytic local UV tangents.',
-        anchor='Blender +X east +Y north +Z up. GLB +X east -Z north +Y up. Unit metres.'))
-    (args.out/'NOTICE.txt').write_text((SURVEY/'NOTICE.txt').read_text())
-    print(len(entries),'files, seconds',round(time.monotonic()-started,2),'peak MiB',
+    if args.out.suffix.lower()=='.zip':
+        args.out.parent.mkdir(exist_ok=True,parents=True)
+        with ZipFile(args.out,'x',compression=ZIP_DEFLATED,compresslevel=5) as archive:
+            count=delivery(args,data,read,groups,lambda name:Member(archive,name))
+    else:
+        args.out.mkdir(exist_ok=False,parents=True)
+        count=delivery(args,data,read,groups,lambda name:args.out/name)
+    print(count,'files, seconds',round(time.monotonic()-started,2),'peak MiB',
           round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1))
 
 
