@@ -58,19 +58,95 @@ V interiorLight(Material m,V pos,V n){
 }
 
 constexpr float FAR06=7600.f;
-Pixel urbanRay(V eye,V dir,float ax,float ay){
-    auto q=trace(eye,dir,FAR06);
-    if(q.hit.geomID==RTC_INVALID_GEOMETRY_ID){
-        V c=sky(dir);
-        if(dir.z<.02f)c=mix(c,mist*.945f,fade((.02f-dir.z)*15));
-        return {eye+dir*FAR06,{},c,FAR06};
-    }
-    float t=q.ray.tfar;
-    V p=eye+dir*t;
+inline V worldNormal(const RTCRayHit& q,V dir){
     auto &inst=refs[q.hit.instID[0]];
     V g={q.hit.Ng_x,q.hit.Ng_y,q.hit.Ng_z};
     V n=unit({dot(g,inst.norm[0]),dot(g,inst.norm[1]),dot(g,inst.norm[2])});
-    if(dot(n,dir)>0)n=n*(-1);
+    return dot(n,dir)>0?n*(-1):n;
+}
+
+// Additional surface responses, in linear light. All use the actual sun
+// visibility and the same probe field as the earlier architecture palette.
+V publicSurface(Material m,V p,V n,float t,V d,float direct){
+    if(m.mode<20)return surface(m,p,n,t,d,direct);
+    float a=.98743f*p.x+.15805f*p.y;
+    float b=.98743f*p.y-.15805f*p.x;
+    float h=sat(dot(unit(sun-d),n)),view=1.f+dot(n,d);
+    V c=m.color;
+    if(m.mode==20){
+        float bloom=noise(7.f*a+2.13f*b,8.12f*p.z-4.6f*b);
+        float rough=noise(22.f*b-1.7f*a,26.f*p.z+4.f*a);
+        float oxide=fade(4.3f*(bloom+.23f*rough-.625f));
+        m.color=mix(c,V{.11f,.175f,.14f},.32f*oxide);
+        V l=surface(m,p,n,t,d,direct);
+        float edge=.053f+.233f*sq(view);
+        V gloss=V{.093f,.127f,.154f};
+        if(t<56)gloss=mix(gloss,reflection(p,n,d),.674f);
+        return l*1.14f+m.color*(.095f+.046f*rough)+gloss*edge+
+               V{1,.911f,.77f}*(.315f*direct*powf(h,59.f));
+    }
+    if(m.mode==21){
+        float seam=noise(a*5.3f+p.z,b*5.3f-p.z),grit=noise(a*58.f,b*58.f);
+        return surface(m,p,n,t,d,direct)*(.92f+.089f*seam+.076f*grit)
+              +V{1.f,.92f,.86f}*(.063f*powf(h,27.f)*direct);
+    }
+    if(m.mode==22){
+        float grain=noise(a*6.57f-p.z,b*5.23f+p.z*4.731f);
+        float scab=noise(a*15.f+b*7.f+p.z,p.z*12.f-b*24.f);
+        float cast=fade((grain+.21f*scab-.56f)*9);
+        m.color=m.color*((c.x>.48f?.83f:.686f)+.432f*cast+.115f*scab);
+        return surface(m,p,n,t,d,direct);
+    }
+    if(m.mode==23){
+        float damp=fade(2.16f*(noise(a*.317f,b*.285f)+noise(a*.77f,b*1.56f)*.16f-.39f));
+        float tracks=.88f+.142f*noise(a*4.73f,b*.47f)+.137f*(noise(a*39.f,b*51.f)-.5f);
+        // Narrow near-specular lobes in the damp tree shadow.
+        V color=surface(m,p,n,t,d,direct)*(tracks*(1.13f-.292f*damp));
+        if(damp>.015f && t<37.f){
+            float amount=(.009f+.127f*sq(view))*damp*fade((37.f-t)*.096f);
+            V normal=unit(n+V{noise(a*43,b*49)-.5f,noise(b*16,a*21)-.5f,0}*.039f);
+            color=mix(color,reflection(p,normal,d),amount);
+        }
+        return color;
+    }
+    if(m.mode==24){
+        // Fired square brick faces are already laid out in the mesh.
+        return surface(m,p,n,t,d,direct)*(1.17f+.14f*noise(a*18,p.z*11))+c*.024f;
+    }
+    if(m.mode==25){
+        V base=surface(m,p,n,t,d,direct);
+        return t>98?base:mix(base,reflection(p,n,d),.104f+.38f*sq(view));
+    }
+    if(m.mode==26){
+        return surface(m,p,n,t,d,direct)+c*V{.312f,.153f,.112f}
+                          +V{1,.68f,.53f}*(.71f*direct*powf(h,33.f));
+    }
+    return surface(m,p,n,t,d,direct);
+}
+
+Pixel urbanRay(V eye,V dir,float ax,float ay){
+    auto q=trace(eye,dir,FAR06);
+    V reflected{};
+    float offset=0,through=1.f;
+    // Thin transparent glazing, e.g. the library portal, transmits straight
+    // sight lines. Glass/water reflections use the same 3D geometry.
+    for(int layer=0;layer<8 && q.hit.geomID!=RTC_INVALID_GEOMETRY_ID && mat(q).mode==19;++layer){
+        offset+=q.ray.tfar;
+        V pos=eye+dir*offset,n=worldNormal(q,dir);
+        float a=.023f+.223f*sq(1+dot(n,dir));
+        reflected=reflected+reflection(pos,n,dir)*(through*a);
+        through*=.989f-a;
+        offset+=.002f;
+        q=trace(eye+dir*offset,dir,FAR06);
+    }
+    if(q.hit.geomID==RTC_INVALID_GEOMETRY_ID){
+        V c=sky(dir);
+        if(dir.z<.02f)c=mix(c,mist*.945f,fade((.02f-dir.z)*15));
+        return {eye+dir*FAR06,{},c*through+reflected,FAR06};
+    }
+    float t=q.ray.tfar+offset;
+    V p=eye+dir*t;
+    V n=worldNormal(q,dir);
     auto m=mat(q);
     float lit=0;
     if(dot(n,sun)>0||m.mode==1){
@@ -78,7 +154,7 @@ Pixel urbanRay(V eye,V dir,float ax,float ay){
         V ray=unit(sun+V{.0081f*ax,.0081f*ay,.0039f*(ax+ay)});
         lit=shadow(origin,ray,t<160?206.f:582.f);
     }
-    V c=surface(m,p,n,t,dir,lit);
+    V c=publicSurface(m,p,n,t,dir,lit);
     if(m.mode==1){
         // Transmitted sunlight filters through the canopy at grazing angles.
         float rim=powf(sat(dot(dir,sun)),5.f);
@@ -90,7 +166,7 @@ Pixel urbanRay(V eye,V dir,float ax,float ay){
         float band=noise(.044f*p.x,.045f*p.y+.93f*p.z);
         c=c*(.958f+.097f*band);
     }
-    return {p,n,c,t};
+    return {p,n,c*through+reflected,t};
 }
 
 V ambient(const vector<Pixel>& buf,int w,int h,int x,int y,const Lens& a){

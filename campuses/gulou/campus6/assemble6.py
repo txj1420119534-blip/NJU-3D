@@ -185,6 +185,9 @@ def package(args):
     for folder,base in ((args.district,'district'),(args.surround,'context')):
         sources.extend(folder/(base+ext) for ext in ('.blend','.json'))
     sources.extend(args.site/name for name in ('metric.json','contour.json','siting.json'))
+    if args.garden:
+        from garden6 import CIVIC_FILES
+        sources.extend(args.garden/name for name in CIVIC_FILES)
     for src in sources:
         if args.draft and src.suffix=='.blend':
             (here/src.name).symlink_to(src.resolve())
@@ -201,7 +204,7 @@ def package(args):
     scene['edition']='campus-06'
     scene['source']='Built from campus-05. Surface incidence and study alignment preserved.'
     scene['attribution']=data['report']['attribution']
-    scene['paths']='Metric data in metric.json. Geometry in eight relative libraries.'
+    scene['paths']='Metric data in metric.json. See campus.json for relative geometry libraries.'
     scene['draft']=args.draft
     scene.render.filepath='//frames/gulou6_'
     if args.garden:
@@ -222,6 +225,11 @@ def audit(here,export=False):
     if missing:raise ValueError(('Missing collections',missing))
     libs={l.filepath for l in bpy.data.libraries}
     want={'//'+k+'.blend' for k in (*HEROES,'district','context')}
+    garden={}
+    if (here/'garden.json').exists():
+        import garden6
+        garden=garden6.audit(scene,here)
+        want.update({'//street.blend','//public.blend'})
     if want!=libs:raise ValueError((want,libs))
     for b in db:
         obj=scene.objects[b['object']]
@@ -246,10 +254,10 @@ def audit(here,export=False):
         raise ValueError('Reopened terrain')
     if bpy.data.filepath!=str((here/'campus.blend').resolve()):raise ValueError('Wrong version')
     if export:
-        from export5 import export as motion_geometry
+        from stream6 import export as motion_geometry
         motion_geometry(here/'survey.geo')
     facts=dict(edition=scene['edition'],draft=scene['draft'],libraries=sorted(libs),buildings=len(bld),
-               objects=len(scene.objects),polygons=len(data['surface']['faces']),
+               objects=len(scene.objects),polygons=len(data['surface']['faces']),garden=garden,
                attribution=scene['attribution'],urban=load(here/'context.json')['ways'])
     print('Reopened',facts,flush=True)
     return facts

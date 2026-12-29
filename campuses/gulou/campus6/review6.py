@@ -1,0 +1,51 @@
+"""Typeset pairs of untouched frames using their native aspect ratios."""
+import sys
+from pathlib import Path
+from PIL import Image,ImageDraw
+from pairs import font
+
+
+def comparisons(out,topic,code,columns,rows,note,width=540):
+    margin,gap=18,7
+    W=margin*2+width*2+gap
+    items=[]
+    y=104
+    for label,left,right in rows:
+        group=[]
+        for src in (left,right):
+            a=Image.open(src)
+            h=round(width*a.height/a.width)
+            group.append(a.convert('RGB').resize((width,h),Image.Resampling.LANCZOS))
+        y+=38
+        items.append((label,y,group))
+        y+=max(r.height for r in group)
+    dst=Image.new('RGB',(W,y+72),'#f8f6f0')
+    draw=ImageDraw.Draw(dst)
+    def text(x,y,line,size,colour='#203d38',anchor='ls',maxwidth=None):
+        while draw.textlength(line,font=font(size))>(maxwidth or W-2*margin):
+            size-=1
+        draw.text((x,y),line,font=font(size),anchor=anchor,fill=colour)
+    text(margin,47,topic,31,maxwidth=W-260)
+    text(W-margin,47,'NJU    /    06    ·    '+code,18,'#526e69','rs')
+    draw.line((margin,64,W-margin,64),fill='#bcc1ba')
+    for j,title in enumerate(columns):text(margin+(width+gap)*j,96,title,20,maxwidth=width)
+    for label,pos,group in items:
+        text(margin,pos-10,label,17,'#934d2d')
+        for j,a in enumerate(group):dst.paste(a,(margin+(width+gap)*j,pos))
+    text(margin,dst.height-40,note,16)
+    text(margin,dst.height-15,'© OpenStreetMap contributors    /    openstreetmap.org/copyright     ·     ODbL 1.0',14,'#526e69')
+    with out.open('xb') as f:dst.save(f,'JPEG',quality=90,optimize=True,subsampling=0)
+
+
+def leaves(d,out):
+    cols=['第一轮    /    原树冠与新梧桐混用','第二轮    /    同机位复查']
+    rows=[(name,d/'roadU1'/f'{a:03}.jpg',d/'roadU2'/f'{b:03}.jpg') for name,a,b in (
+        ('01    汉口路校门    /    横道上的路缘石',1,1),
+        ('02    二源壁    /    主干与匾额的关系',19,13),
+        ('03    南大鼎    /    范纹与广场铺地的反射',21,15),
+        ('04    郑钢楼    /    门廊前的树冠',36,26))]
+    comparisons(out,'鼓楼  /  路上所见','B',cols,rows,
+        '来自两次独立总装。视点和镜头参数固定，成片长宽比相差约千分之二。右列仍需复核题刻背光。')
+
+
+if __name__=='__main__':leaves(*map(Path,sys.argv[1:]))
