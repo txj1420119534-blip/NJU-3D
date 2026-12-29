@@ -95,7 +95,8 @@ def publish(cut, roll, dest, quality):
     if not 12 <= quality <= 24:
         raise ValueError('Keep a high quality viewing copy')
     names = [[s['name'], title(s['name'])] for s in sheet['cuts']]
-    generate(sheet, names, dest, comment='仙林一日 · 南京大学仙林校区三维重建。画面与声景均为合成。')
+    series = sheet.get('series', '仙林一日')
+    generate(sheet, names, dest, comment=series + ' · 南京大学仙林校区三维重建。画面与声景均为合成。')
     report = dict(edit=digest(cut), original=check)
     deep = dest / 'Scope-10.mp4'
     web = dest / 'Scope.mp4'
@@ -123,7 +124,7 @@ def publish(cut, roll, dest, quality):
         '-map_chapters',
         '1',
         '-metadata',
-        'title=仙林一日',
+        'title=' + series,
         '-c:a',
         'copy',
         '-movflags',

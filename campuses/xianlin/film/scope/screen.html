@@ -182,7 +182,7 @@ body:has(#magnifier[open]){overflow:hidden}
 </footer>
 <div id="facts" hidden>
   <p id="size"></p>
-  <p>同一场景按两套方案重新渲染。相机位置、朝向、焦距、画幅和人物动作保持一致。漫游版沿用原有的照明与渲染方式。电影版重设了光照、材质、光圈、对焦距离和色彩，并替换了荷花与荷叶的近景网格。静帧单独采样，关闭运镜模糊和跨帧混合。</p>
+  <p>同一场景按两套方案重新渲染。相机位置、朝向、焦距、画幅和人物动作保持一致。漫游版沿用原有的照明与渲染方式。电影版重设了光照、材质、光圈、对焦距离和色彩<span id="lotus" hidden>，近景的荷花与荷叶另做了细分</span>。静帧单独采样，关闭运镜模糊和跨帧混合。</p>
   <p>在同机位对比中拖动分界线，左边看漫游版，右边看电影版。按左右方向键切换镜头，按空格切换对比。在支持全屏的浏览器中，按 F 放大剧照，按 Esc 返回。滑块获得焦点时，方向键只移动分界线。</p>
   <p>按 Z 或点击“细看”放大局部。拖动画面移动观察点，用滚轮或双指缩放。按空格切换两版，保持观察范围一致。双击可在适屏和原像素间切换。读数按屏幕物理像素估算，下载的 JPEG 为浏览副本。</p>
   <p>这是基于测绘资料、照片和建模推断的模拟影像。光照时刻、室内布置和行人均为创作设定。未经授权请勿再分发带题字的素材。</p>
@@ -215,7 +215,10 @@ body:has(#magnifier[open]){overflow:hidden}
 'use strict';
 const data=__PROGRAMME__;
 const el=id=>document.getElementById(id);
+document.querySelector('h1').textContent=data.title;
+document.title=data.title+' · 南京大学仙林校区';
 const shots=data.images,video=el('film'),rail=el('rail'),handle=el('slide');
+el('lotus').hidden=!shots.some(s=>s.shot==='Canal');
 const modes=[...document.querySelectorAll('[data-mode]')];
 const pad=n=>String(n).padStart(2,'0');
 const clock=f=>pad(Math.floor(f/1440))+':'+pad(Math.floor(f/24)%60)+':'+pad(f%24);
@@ -449,7 +452,7 @@ glass.addEventListener('keydown',e=>{
   e.preventDefault();
 });
 wipe();
-pick(Math.max(0,shots.findIndex(item=>item.shot==='Magic')));
+pick(Math.max(0,shots.findIndex(item=>item.shot===data.cover)));
 </script>
 </body>
 </html>

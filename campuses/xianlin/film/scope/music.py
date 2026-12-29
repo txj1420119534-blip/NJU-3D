@@ -51,13 +51,17 @@ def pin(rng, note):
     return env(t, 0.0042, 0.67) * x
 
 
-def music(rng, mix):
+def music(rng, mix, *, after_class=False):
     # Four-bar statement for the short public extract. Keep the cadence
     # and the final two-beat release, even for a significantly shorter cut.
     duration = len(mix) / HZ
     bars = tuple(range(16))
     if duration < 22:
         bars = (0, 9, 14, 15)
+    elif after_class:
+        # Answer the first film's open fifth from B minor. Leave a rest at
+        # the window before the cadence resolves over the last train.
+        bars = (6, 2, 5, 8, 10, 7, 14, 15)
     elif duration < 40:
         bars = (0, 1, 2, 3, 11, 12, 14, 15)
     pulse = duration / (4 * len(bars) + 2)
@@ -98,7 +102,12 @@ def music(rng, mix):
             if bar in (9, 10, 11, 12):
                 panmix(mix, t + 3.13 * pulse, pin(rng, anchor + 7), 0.07, 0.017 * lift)
         for beat, note in notes:
-            key(t + beat * pulse, note, lift * rng.uniform(0.040, 0.057))
+            when = t + beat * pulse
+            if after_class and bar in (6, 2, 8, 10, 15):
+                panmix(mix, when, pin(rng, note), 0.197, lift * 0.038)
+                key(when + 0.027, note - 12, lift * 0.024)
+            else:
+                key(when, note, lift * rng.uniform(0.040, 0.057))
         if bar not in (0, 6, 7):
             for j, note in enumerate((low + 12, anchor, colour)):
                 if j == 2 and lift < 0.87:
@@ -134,7 +143,7 @@ def environment(rng, mix, cuts, fps):
     for k in range(2):
         room = np.zeros(length, dtype='f')
         for name, t, d in labels:
-            inside = name in {'Letter', 'Shelves', 'Stacks', 'Main', 'Ink'}
+            inside = name in {'Letter', 'Shelves', 'Stacks', 'Main', 'Ink', 'Blackboard'}
             room[int(t * HZ) : round((t + d) * HZ)] = 0.12 if inside else 0.94
         kernel = signal.windows.hann(HZ, sym=False).astype('f')
         level = signal.oaconvolve(room, kernel / kernel.sum(), mode='same')
@@ -146,13 +155,15 @@ def environment(rng, mix, cuts, fps):
     for name, t, d in labels:
         if name in {'FirstLight', 'Sunrise'}:
             train(rng, mix, t - 3.38, 15.33, 55.0, 0.00265)
-        if name in {'Passage', 'Bag', 'Wheels', 'Morning'}:
+        if name == 'Await':
+            train(rng, mix, t + 0.19, -16.9, 9.2, 0.0078)
+        if name in {'Passage', 'Bag', 'Wheels', 'Morning', 'Practice'}:
             panmix(mix, t + 0.17 * d, bells(rng), -0.558, 0.0044)
             for i in range(int(d / 0.565)):
                 q = seconds(0.26)
                 shoe = 0.5 * noise(rng, len(q), 99, 283) + 0.18 * noise(rng, len(q), 880, 2980)
                 panmix(mix, t + 0.29 + 0.565 * i, shoe * env(q, 0.023, 0.2), -0.1 + 0.28 * (i % 2), 0.005)
-        if name in {'Gate', 'Song', 'Chambers', 'Canal', 'Morning', 'Autumn', 'Magic'}:
+        if name in {'Gate', 'Song', 'Chambers', 'Canal', 'Morning', 'Autumn', 'Magic', 'Atrium', 'Grove'}:
             pan = rng.uniform(-0.78, 0.78)
             base = rng.uniform(1753, 2598)
             for j in range(rng.integers(2, 5)):
@@ -163,7 +174,7 @@ def environment(rng, mix, cuts, fps):
                     pan,
                     0.0029 * (1.0 - 0.14 * j),
                 )
-        if name in {'Shelves', 'Read', 'Stacks'}:
+        if name in {'Shelves', 'Read', 'Stacks', 'Blackboard'}:
             panmix(mix, t + d * 0.4, leaf(rng), -0.28, 0.003)
             panmix(mix, t + d * 0.4 + 0.414, leaf(rng), 0.21, 0.00158)
         if name in {
@@ -176,6 +187,8 @@ def environment(rng, mix, cuts, fps):
             'FarSide',
             'Shore',
             'Spring',
+            'Crane',
+            'Window',
         }:
             splash = name in {'Fountain', 'Water'}
             q = seconds(d + 1.32)
@@ -199,7 +212,8 @@ def render(doc, path, solo):
         raise ValueError('Expected a 24 fps Scope montage')
     mix = np.zeros((len(doc['frames']) * (HZ // rate), 2), dtype='f')
     if solo != 'air':
-        music(np.random.default_rng(78620), mix)
+        after = doc['cuts'][0]['name'] == 'Blackboard'
+        music(np.random.default_rng(78620), mix, after_class=after)
     if solo != 'keys':
         environment(np.random.default_rng(63208), mix, doc['cuts'], rate)
     if not np.all(np.isfinite(mix)):

@@ -1,6 +1,6 @@
 # 仙林一日
 
-在已有的仙林校区上重新布光、设机位和做声音。全片 55 秒，15 镜，1,320 帧。默认横向 36 毫米片门、2048 × 858、每秒 24 帧。另有 15 秒、6 镜的公开样片。两份剪辑都从早到晚跨越多个地点，不能据此计算步行时间。
+在已有的仙林校区上重新布光、设机位和做声音。《仙林一日》全片 55 秒，15 镜，1,320 帧。默认横向 36 毫米片门、2048 × 858、每秒 24 帧。还有 28 秒的《下课以后》和 15 秒的公开样片。影片在不同时间地点间切换，不能据此计算步行时间。
 
 ## 从工程开始
 
@@ -91,6 +91,22 @@ bash "$fx/run.sh" publish "$movie" "$brief"
 ```
 
 镜头源由 `from` 和 `first` 共同指定，源帧与成片帧均从 1 起。每个片段须处于同一个源镜头内。镜头名唯一。相机可沿用原轨迹或设置局部滑轨，`track` 以相机中线的右、前、上为轴，单位米。`pan`、`tilt` 用度，`lens` 用毫米，`focus` 用米，`stop` 用光圈值。朝向、焦距和焦点可填首末值数组。更改镜头表时重新做净空和构图检查。同步维护 [album.py](album.py) 的中文镜头名及 [music.py](music.py) 的音效提示。
+
+## 下课以后
+
+[第二组分镜](after.json)沿用原场景和动画时钟，为公教楼、思善堂、敬文剧场、方肇周体育馆、香雪海园和生活区重设镜头。全片 15 镜、672 帧。黑板前的焦点从后排桌面移向讲台。走过体育馆的红色竖片后，回头从树下看墙面的颜色如何改变。香舟的方窗先对焦窗框，再看清约 46 米外的水榭。蓝调时分回到诚园，结尾在同一组列车的连续动作中从站台切到高架外侧。配乐从 B 小调进入，以钢琴和拨弦回应主片。
+
+```bash
+after="$work/film-after"
+bash "$fx/run.sh" prepare "$movie" "$after" "$fx/after.json"
+bash "$fx/run.sh" control "$movie" "$after" --width 1536 --samples 12
+bash "$fx/run.sh" stills "$movie" "$after" --width 1536 --samples 12
+bash "$fx/run.sh" render "$movie" "$after" --width 2048 --height 858 --spp 4 --double Crane Window --crf 14
+bash "$fx/run.sh" publish "$movie" "$after"
+bash "$fx/run.sh" album "$movie" "$after" "$after/After.html" --film "$after/publish/Scope.mp4"
+```
+
+`series` 在镜头表第一行指定片名，`cover` 指定相册打开时先看的镜头。采用自定义 `camera` 的镜头只从原片取动作时刻，地点取决于新坐标。各片的生成文件使用相同的默认文件名，存放在独立目录中。交付时可将本片的播放版和字幕另存为 `After.mp4` 和 `After.srt`。
 
 ## 本机出图
 

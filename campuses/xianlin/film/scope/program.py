@@ -110,6 +110,14 @@ def build(edit, cache, dest, plan, boards):
     spec = reel.read(plan)
     cut = reel.read(edit / 'cut.json')
     cuts, rows, source = programme(cut, spec)
+    series = spec[0].get('series')
+    covers = [s['name'] for s in spec if s.get('cover')]
+    if series is not None and (
+        not isinstance(series, str) or not series.strip() or len(series) > 32 or not series.isprintable()
+    ):
+        raise ValueError('Choose a short single-line title')
+    if len(covers) > 1 or any('series' in s for s in spec[1:]):
+        raise ValueError('Give the first shot the title and choose at most one cover')
     model = reel.read(cache / 'stage.json')
     with (edit / 'cut.xl').open('rb') as f:
         marker, n, components = struct.unpack('<8sII', f.read(16))
@@ -145,6 +153,10 @@ def build(edit, cache, dest, plan, boards):
         plan=digest(plan),
         cache=digest(cache / 'stage.json'),
     )
+    if series:
+        sheet['series'] = series
+    if covers:
+        sheet['cover'] = covers[0]
     with (dest / 'cut.json').open('x', encoding='utf8') as out:
         json.dump(sheet, out, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
     print('Seconds', len(rows) / FPS, 'shots', len(cuts), 'resolution', GATE)
