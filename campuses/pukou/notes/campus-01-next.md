@@ -63,3 +63,28 @@ bash "$p/film/pairs.sh" "$r/south.jpg" '01    浦口校区  /  学府路与南�
   GateElevation GateOrtho StarOrtho HallOrtho LibraryOrtho YuhuiOrtho TeachingOrtho \
   Dorm15Ortho DiningOrtho GymOrtho -w 960 -s 5 --threads 3 --sun 2026-09-24T09:38
 ```
+
+## P18 · 科学会堂前场的两个摄影站
+
+用[校方全景](https://vr.nju.edu.cn/)浦口 1-18 的前面和两侧接缝、[南大科学会堂条目](https://www.nju.edu.cn/info/4051/421611.htm)中的正面高机位互校。原片仅作辨识，不随工程分发。按 640 × 640 和 1280 × 720 取坐标分量，控制目标包括檐口、挑出墙脚、幕墙首末竖框、横梁、柱心、两跑各自的坡脚和上沿。前 43 项、后 45 项参与拟合，题字两端另外留出。1-18 第一级左角跨立方体缝，按较低权重估算。保留 P16 南墙总宽 50.60 米的尺度假设。未取得竣工测绘。
+
+[估算脚本](../survey/hall_fit.py)用同一投影函数比较三种情形。单位为每个坐标分量的像素均方根差。全景按水平视场 90°，高机位另拟合等效焦距。两台相机各自拟合方位、仰俯和滚转。
+
+| 情形 | 1-18 前面 | 高机位 |
+| --- | ---: | ---: |
+| P17 尺寸，各自重拟相机 | 9.49 | 8.59 |
+| P17 尺寸，固定到新机位 | 16.07 | 15.78 |
+| P18 取整尺寸，同一新机位 | 2.96 | 3.70 |
+
+高机位用于确定题字跨度与基线，正面全景只用于检查题字位置，留出 4 个分量的均方根差 2.02 像素。读图确认上跑 9 级、下跑 7 级，替换先前上跑 11 级。以主门槛为零，两跑之间的平台 −1.458 米，门前广场 −2.592 米。平均踢面 0.162 米、踏步前后距 0.39 和 0.35 米、总进深、花池、铺地和雨棚均为推定，可在 [forecourt.py](../survey/forecourt.py) 及建模模块调整。回望保留同一立方体姿态，现有星雕塑在反面画幅明显偏低，另作多站复核。
+
+```bash
+.venv/bin/python -I "$p/survey/hall_fit.py" "$r/fit.json"
+.venv/bin/python -I "$p/survey/treads.py" "$m" "$r/steps.json"
+# 下式返回宽、高、机位数，另一个组名为 terrace
+read -r w h n < <(.venv/bin/python -I "$p/film/section.py" "$m/scene.pk4" "$r/hall" hall)
+"$cpu" "$r/hall/rig.pk4" "$w" "$h" 4 3 0 "$n" 24 |
+  ffmpeg -loglevel error -n -f rawvideo -pixel_format rgb24 -video_size "${w}x$h" -framerate 24 -i pipe:0 -c:v png -threads 1 -start_number 0 "$r/hall/v%02d.png"
+```
+
+首轮在本机看过会堂高机位、全景正反向、台阶、雨棚下、门内回望和会场内外图，另看 9 幅 Cycles。试作 A 约 348 MiB。尚未核定东翼树池、前后坡向与背立面。下一步由实渲修改绿化、铺地和台基，并核对交换与通行。
