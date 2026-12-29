@@ -91,3 +91,24 @@ done
 ![高值附近的前、中、后三帧](../../../docs/evidence/campus-06/triplets.jpg)
 
 按行看 F0928、F1652、F3223 和 F3615 附近的三帧缩图。二源壁有树影移动，蒙民伟楼前的树冠掠过远楼窗格。黑板上曲线和后排课桌在三帧里连续，回廊最近的门框比远处的灯具移得快。这里没有发现丢帧或镜位突然改变。F2518 则在车把后面的散焦树冠上出现了亮点跳动，列为补拍对象。
+
+## 从底片追到播放器
+
+![前三镜试剪的局部比较](../../../docs/evidence/campus-06/encode-proof.jpg)
+
+每一行按原始帧号标记。左边指出取样位置，第二列是经色度转换的参考，第三列是 H.264 试剪片解码后的同一块。后两列对照时请用原尺寸查看。最右列将 RGB 通道绝对差放大六倍。每镜按 SSIM 选最低的一帧，再以 RGB 均方差找出差异最大的 320 × 160 像素窗口。图版为 JPEG，仅供人眼复核。FFmpeg 的全帧测量在制作图版前完成，使用 BT.709、8 位 YUV 4∶2∶0。
+
+- 2026-12-29 试剪包含叶片、红星、北大楼三个镜头，共 312 帧，另有 126 帧片尾。三镜全画幅 SSIM 均值 0.98236，按逐帧平均 MSE 汇总为 PSNR 42.26 dB，最低单帧 SSIM 0.96864 在 F0190。叶脉和窗格边线仍可见，北大楼前密集的树冠损失了部分纹理。试剪参数 veryfast，CRF 17.4。
+- 另将这段试剪按正片观看版的设置压到 1024 × 432。以母版解码后经 Lanczos 缩小的画面为参考。上述 312 帧 SSIM 均值 0.97951，PSNR 40.44 dB。该版的低点在 F0275，主要是细叶的边缘。两次测量的参考和尺寸不同，不可直接用分数比较分辨率。
+- 两个 MP4 的 AAC 包摘要相同，包含片尾的 438 帧均测得 −18.0 LUFS、1.9 LU 和 −2.0 dBTP。以上数值只属于这两段试装。完整影片另行测量。
+
+使用同一份选片记录，依次运行下面四步。master 指带片尾的 MP4，proxy 是由 printmovie6.py 输出的观看版，card 是给 edit6.py 的原片尾 PNG。每个输出目录单独保存全帧记录，在 transfer.json 中区分实拍模型的镜头、片尾和两者合计的结果。两段程序均要求旁边有同名的 JSON 版次记录。
+
+~~~bash
+"$py" -I "$s/transfer6.py" "$master" "$take" "$out/full" --negative "${rolls[@]}" --card "$card"
+"$py" -I "$s/projecttest6.py" "$out/full/transfer.json" "$master" "$take" "$out/full.jpg" --negative "${rolls[@]}"
+"$py" -I "$s/transfer6.py" "$master" "$take" "$out/small" --proxy "$proxy"
+"$py" -I "$s/projecttest6.py" "$out/small/transfer.json" "$proxy" "$take" "$out/small.jpg" --master "$master"
+~~~
+
+原尺寸与减小尺寸均独立复查。按每秒 24 帧设置解码定位，在目标前先解码至少两帧，淡出则至少从第一帧渐暗处开始。前三镜试装的定位读取与从片头顺序读取所得整张图版的 SHA-256 均为 `c39bd9e91660527e45bb69e0f733c24ad06028d5ec53050c237e0dab039f186a`。两种测量合计约 37 CPU 秒，另用约 11 CPU 秒提取定位图版。结构相似不代表与实景的形状相符，仍需回看原始资料。
