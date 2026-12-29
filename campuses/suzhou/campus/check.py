@@ -115,10 +115,12 @@ def check(model):
         v0,v1,v2=(v[t[:,i]] for i in range(3))
         areas=np.linalg.norm(np.cross(v1-v0,v2-v0),axis=1)*.5
         if areas.min()<1.e-9:raise ValueError((p['key'],np.sum(areas<1.e-9),v[t[np.argmin(areas)]]))
+        if p['group']=='01_nanyong':
+            # Furniture and piers may have rotated, translated or scaled
+            # instances. Probe each at its actual location in the wing.
+            pts,idx,_=wing_mesh((v,f,ma,ins))
+            local.append(pts[tri(idx)].astype(np.float64,copy=False))
         for a in ins:
-            if p['group']=='01_nanyong':
-                assert abs(a[3]-AXIS)<.000001 and abs(a[4]-1)<.000001
-                local.append(v[t].astype(np.float64))
             if len(ins)<32:
                 world=apply(v,a)
                 boxes.extend([world.min(0),world.max(0)])

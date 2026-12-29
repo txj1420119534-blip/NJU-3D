@@ -340,6 +340,7 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
     area("中庭候梯区",15.12,-86.63,4.47,2.32,5.11,479.)
     from skywalk import LINKS
     from nanyong import LEVELS
+    classroom_lights(area,LEVELS[1:-1])
     for i, (y, level) in enumerate(LINKS):
         for side, x in (('西', -16.55), ('东', 21.33)):
             area(f"桥头.{i+1}.{side}",x,y,LEVELS[level]+3.14,3.2,3.46,510.)
@@ -382,6 +383,20 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
             area(f"停车排反射.{i+1}.{j+1}",x,-d,-2.631,19.765,8.892,483.,sky=True)
 
 
+def classroom_lights(area,floors):
+    from lab_frame import ROOMS,SEMINARS
+    for j,z in enumerate(floors,2):
+        for i,(a,b,_) in enumerate(ROOMS):
+            for n in range(4):
+                x=a+(b-a)*(n+.5)/4
+                area(f'南翼教学.{j}.{i}.{n}',x,-143.312,z+3.321,3.036,6.196,517.)
+        for i,(a,b,_) in enumerate(SEMINARS):
+            area(f'南翼研讨.{j}.{i}',(a+b)/2,-132.617,z+3.073,b-a-.785,3.776,76.*(b-a))
+        area(f'南翼内廊.{j}',33.24,-137.226,z+3.417,26.71,1.266,1173.)
+        area(f'南翼西端.{j}',21.427,-140.683,z+3.37,3.083,12.174,482.)
+        area(f'端墙反射.{j}',15.391,-145.743,z+3.385,2.241,3.251,286.)
+
+
 def field_lights(scene,anchor,root):
     from lane_frame import ground
     area=area_rig(scene,anchor,"89_east_track",root)
@@ -395,6 +410,11 @@ def field_lights(scene,anchor,root):
 def road_dusk(area):
     """Optional light study for A12. Keep the daylight rig unchanged."""
     from road_frame import line
+    from nanyong import LEVELS
+    for j,z in enumerate(LEVELS[1:-1]):
+        for k,x in enumerate((26.048,35.756,45.774,54.328)):
+            area(f'南翼反照.{j}.{k}',x,-145.597,z+2.12,7.934,2.512,392.,
+                 (x,-145.091,z+3.633))
     for i,d in enumerate((13.2,49.2,85.2)):
         for j,z in enumerate((12.917,17.181,21.47)):
             # Two independent bays on each floor. A few rooms dimmer.

@@ -53,7 +53,7 @@ def wings(s):
             circulation.floor(p, surface, x, y, X, Y, j + 1, z)
         # The side wings are divided by teaching rooms and corridors.
         # Clear the longitudinal galleries and the actual stair openings.
-        if x == -49.25 or x == 42:
+        if x == -49.25 or (x == 42 and y != -148):
             for j in range(1, stories):
                 z = LEVELS[j]
                 for side in (-1, 1):
@@ -69,7 +69,9 @@ def wings(s):
                         k.box('iron', xc, yc+.47, z+.225, .059, .27, .45)
         for ix in (x+.52,X-.52):
             for iy in (y+.52,Y-.52):
-                p.box('bluebrick',ix,iy,2.66,.66,.67,5.52)
+                # End inside the first suspended slab. A 5.42 m pier
+                # formerly pierced its walking surface by 170 mm.
+                p.slab('bluebrick',ix-.33,iy-.335,ix+.33,iy+.335,-.10,LEVELS[1]-.018)
         for side,(a,b) in enumerate(zip(foot,foot[1:]+foot[:1])):
             if side not in sides: continue
             if not skywalk.transversal(x, y, X, Y, side, LEVELS, stories, f, i):
@@ -122,6 +124,9 @@ def wings(s):
     southwest.build(s,LEVELS)
 
     skywalk.links(s, LEVELS)
+    import lab_frame,south_labs
+    lab_frame.views(s)
+    south_labs.build(s,LEVELS)
     s.meta["courts"]=[]
     for (name,x,y,h),(u,v) in zip(COURTS,YARDS_UV):
         X,Y=(u-210)*.385,(387-v)*.385

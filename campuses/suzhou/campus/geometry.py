@@ -157,6 +157,7 @@ MATS = {
     'veilglass': ('8ba6b6',.077,'clear'),
     'perforated': ('76787a',.49,'clear'),
     'lane_blue': ('216092',.78,'sport'), 'infield': ('3288ad',.8,'sport'),
+    'display': ('1b303d',.44,'plain'), 'lcd': ('408ca7',.47,'plain'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

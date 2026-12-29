@@ -6,7 +6,7 @@ between stairs, landings or bridges. Stop tests must hit the indicated object.
 from arcwalk import exits
 
 
-def cases(track):
+def cases(track,keys=()):
     levels = (0., 5.25, 9.52, 13.79, 18.06)
     links = []
     def both(name, points):
@@ -38,7 +38,12 @@ def cases(track):
             both('high_gallery_'+str(int(z))+'_'+str(i),[(x,-23.34,z),(x,-146.63,z)])
             for q in links[-2:]:q['stepFree']=True
         for d in [31.,67.,103.,139.]:
-            both('high_room_'+str(int(z))+'_'+str(int(d)),[(15.37,-d,z),(23.71,-d,z)])
+            path=[(15.37,-d,z)]
+            if d==139. and 'lab_station' in keys:
+                # A30: turn into the east-west passage before the shared lab.
+                path.extend([(22.493,-d,z),(22.493,-137.263,z),(23.71,-137.263,z)])
+            else:path.append((23.71,-d,z))
+            both('high_room_'+str(int(z))+'_'+str(int(d)),path)
             for q in links[-2:]:q['stepFree']=True
     for y,z in [(-31.,13.79),(-68.5,18.06),(-102.5,13.79)]:
         links.append(track('old_bridge_'+str(y),[(-16.,y,z),(-9.,y,z)],True))

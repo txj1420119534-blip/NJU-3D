@@ -48,7 +48,9 @@ def recesses(m,p,q,z,j,seed,full=False):
             if (i+seed+2*j)%9==3:
                 strip('lightbrick',last,a,sill+.001,sill+.231,.232,.237)
         last=b
-        if p[0]==-49.25 and p[1]==q[1] and p[1]>=-95:
+        if ((p[0]==-49.25 and p[1]==q[1] and p[1]>=-95) or
+                (p[1]==q[1]==-130. and min(p[0],q[0])>0) or
+                (p[0]==q[0]==59.7 and max(p[1],q[1])<=-94.)):
             mat='clear'
         else:
             mat=('vision','graphite','bronze','vision','graphite','sky')[(i+j*5+seed)%6]
@@ -91,7 +93,7 @@ def broad(m,levels,north):
     def panel(mat,x,X,z,Z,d0,d1):
         m.slab(mat,x,y+D*d0,X,y+D*d1,z,Z)
     glazed(m,(lo,y-D*.22),(hi,y-D*.22),5.25,9.143,1.62,
-           ('graphite','vision','bronze','graphite'),'iron',cross=1)
+           ('graphite','vision','bronze','graphite') if north else 'clear','iron',cross=1)
     panel('charcoal',lo,hi,9.117,9.52,-.33,.41)
     panel('iron',lo-.04,hi+.04,9.188,9.262,.41,.47)
     panel('light',lo+.07,hi-.07,9.1,9.135,.28,.34)
@@ -112,7 +114,7 @@ def broad(m,levels,north):
             L,M=mid-1.067,mid+1.067
             panel('bluebrick' if (i+3*j)%7 else 'lightbrick',last,L,h,H,-.32,.33)
             mat=('graphite','vision','graphite','sky')[(i+2*j)%4]
-            panel(mat,L,M,h,H,-.296,-.246)
+            panel(mat if north else 'clear',L,M,h,H,-.296,-.246)
             panel('charcoal',L,M,h+.054,h+.126,-.24,-.057)
             for a in (.64,.81):
                 panel('iron',L,M,h+a*(H-h),h+a*(H-h)+.057,-.25,-.13)
@@ -170,7 +172,7 @@ def terminal(m,north):
         if D>0:pts=pts[::-1]
         m.solid(mat,pts+[(p-1.095,q,HEAD-.358) for p,q,_ in pts])
     strip('bluebrick',17.831,20.86,13.28,13.871,.03,1.516)
-    strip('graphite',12.275,18.27,.03,HEAD-.561,1.004,1.089)
+    strip('graphite' if north else 'clear',12.275,18.27,.03,HEAD-.561,1.004,1.089)
     for x in (12.371,13.87,15.331,16.87,18.188):
         strip('iron',x-.035,x+.035,.086,HEAD-.651,.91,1.056)
     for z in (5.17,9.54,13.77,18.04,22.33):

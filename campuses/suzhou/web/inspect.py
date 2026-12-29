@@ -65,7 +65,7 @@ def tests(cameras,walk=None,parts=()):
         cases.append(track('colonnade',[(-16.8,16.,0),(-16.8,33.,0)]))
     if 'WalkLink' in cameras:
         from links import cases as link_cases
-        cases.extend(link_cases(track))
+        cases.extend(link_cases(track,keys))
     if 'FieldA13' in cameras:
         from standwalk import cases as stand_cases
         cases.extend(stand_cases(track))
@@ -87,6 +87,9 @@ def tests(cameras,walk=None,parts=()):
     if 'garage_shell' in keys:
         from garagewalk import cases as garage_cases
         cases.extend(garage_cases(track))
+    if 'lab_station' in keys:
+        from labwalk import cases as teaching_cases
+        cases.extend(teaching_cases(track))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))
