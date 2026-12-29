@@ -146,7 +146,10 @@ class Container:
         tiled=kind in PITCH and self.textured
         m=dict(name='suzhou_mat_'+name+'_01',doubleSided=True,
                extras=dict(kind=kind,metric_repeat=PITCH.get(kind,(1,1))))
-        pbr=dict(baseColorFactor=linear(color,1.13 if tiled else 1.)+[.245 if kind=='clear' else 1.],
+        opacity=.245 if kind=='clear' else 1.
+        if name=='veilglass':
+            opacity,metal=.515,.625
+        pbr=dict(baseColorFactor=linear(color,1.13 if tiled else 1.)+[opacity],
                  roughnessFactor=r,metallicFactor=metal)
         if tiled:
             base,normal,strength=self.texture(kind)

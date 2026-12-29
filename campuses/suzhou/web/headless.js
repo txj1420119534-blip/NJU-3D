@@ -143,6 +143,16 @@ async function inspect(){
       const lake=await sample('pond');
       check(lake.mirror?.kind===9&&lake.mirror.z===.108,'water after stone');
     }
+    if(part==='ridge'||part==='ridge-touch'){
+      for(const name of ['LinkA19','LinkG08','LinkNorth','LinkDrop','SpineLong','EastFloor','ArcShift']){
+        await camera(name);
+        const a=await sample(name);
+        check(a.triangles>0&&a.eye.every(Number.isFinite),name+' empty frame');
+        if(['LinkA19','LinkG08','ArcShift'].includes(name)){
+          check(a.offset?.length===2&&a.mode==='fly',name+' film offset');
+        }
+      }
+    }
     if(part==='optics'){
       for(const key of ['WaterShift','WestShift','HallShift','DiningShift']){
         await camera(key);

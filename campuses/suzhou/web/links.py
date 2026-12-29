@@ -15,7 +15,7 @@ def cases(track):
 
     for key, x, y, d, top in (
         ('wn', -28.16, -42.47, -1, 5), ('ws', -28.16, -85.08, -1, 5),
-        ('en', 27.92, -66.52, 1, 5), ('es', 27.92, -104.98, -1, 4)
+        ('en', 27.92, -66.52, 1, 5), ('es', 27.92, -104.98, -1, 5)
     ):
         route = [(x - 1, y - d * 1.31, 0.)]
         for z, high in zip(levels, levels[1:top]):
@@ -27,9 +27,27 @@ def cases(track):
                       (x + 1, y - d * 1.31, high), (x - 1, y - d * 1.31, high)]
         both(key + '_tower', route)
 
-    for key, y, z in [('north', -31., 13.79), ('high', -68.5, 18.06), ('south', -102.5, 13.79)]:
-        both(key + '_link', [(-17., y, z), (23.68, y, z)])
-    both('south_return', [(-16.37, -127., 9.52), (-16.37, -138.8, 9.52), (23.39, -138.8, 9.52)])
+    for key, y in [('north',-40.94),('south',-112.1)]:
+        for i,d in enumerate((-.842,0.,.817)):
+            both(key + '_link_' + str(i), [(-16.84,y+d,13.79),(23.71,y+d,13.79)])
+            for q in links[-2:]:q['stepFree']=True
+        both(key+'_east_corner',[(14.99,y,13.79),(23.71,y,13.79),
+                                  (23.71,y+7.81,13.79)])
+    for z in [13.79,18.06]:
+        for i,x in enumerate((14.81,15.91)):
+            both('high_gallery_'+str(int(z))+'_'+str(i),[(x,-23.34,z),(x,-146.63,z)])
+            for q in links[-2:]:q['stepFree']=True
+        for d in [31.,67.,103.,139.]:
+            both('high_room_'+str(int(z))+'_'+str(int(d)),[(15.37,-d,z),(23.71,-d,z)])
+            for q in links[-2:]:q['stepFree']=True
+    for y,z in [(-31.,13.79),(-68.5,18.06),(-102.5,13.79)]:
+        links.append(track('old_bridge_'+str(y),[(-16.,y,z),(-9.,y,z)],True))
+    links.append(track('old_return',[(-16.37,-127.,9.52),(-16.37,-138.8,9.52)],True))
+    for x,y,z,id in [(-1.,-40.94,13.79,'north'),(4.,-112.1,13.79,'south'),
+                     (14.78,-69.1,13.79,'corridor'),(14.62,-84.85,18.06,'upper')]:
+        if x<10:pts=[(x,y,z),(x,y+3.2,z)]
+        else:pts=[(x,y,z),(x-5.3,y,z)]
+        links.append(track('guard_'+id,pts,True))
     both('east_court_link', [(49.28, -70.84, 9.52), (49.28, -100.71, 9.52)])
     both('av_to_terrace', [(-1.42, -49.66, 5.25), (-47., -49.66, 5.25),
                            (-51., -49.24, 5.25)])

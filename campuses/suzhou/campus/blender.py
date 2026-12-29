@@ -42,6 +42,22 @@ def shade(params):
         glass.inputs['Color'].default_value=(.89,.961,.989,1.)
         mix=node("MixShader",410,372);mix.inputs[0].default_value=.76
         body.inputs['Metallic'].default_value=.64
+        if key=='veilglass':
+            # Thin silver control layer. Keep skylight shadows transmissive
+            # and separate the bright exterior from views out of the hall.
+            geo=node("NewGeometry",-840,745)
+            path=node("LightPath",-840,360)
+            inner=node("Math",-584,749);inner.operation='MAXIMUM'
+            link(geo.outputs["Backfacing"],inner.inputs[0])
+            link(path.outputs["Is Shadow Ray"],inner.inputs[1])
+            factor=node("Math",-337,734);factor.operation='MULTIPLY_ADD'
+            factor.inputs[1].default_value=.546
+            factor.inputs[2].default_value=.238
+            link(inner.outputs[0],factor.inputs[0])
+            link(factor.outputs[0],mix.inputs[0])
+            body.inputs["Metallic"].default_value=.81
+            body.inputs["Coat Weight"].default_value=.56
+            body.inputs["Coat Roughness"].default_value=.047
         link(body.outputs[0],mix.inputs[1]);link(glass.outputs[0],mix.inputs[2])
         link(mix.outputs[0],ns.get("Material Output").inputs[0])
     if kind=="leaf":

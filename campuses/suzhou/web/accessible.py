@@ -18,10 +18,13 @@ WELL = (15.37, -86.22)
 # Tuples are local XY. A string specifies a destination by landing name.
 ROUTE = [
     (0, 3.81), (0, -24.17), (-10.31, -24.17), (-10.31, -31.06), (-16.76, -31.06), (-16.76, -46.12), WEST, 'west/4',
-    (-16.76, -46.12), (-16.76, -31.), (44.63, -31.), (44.63, -68.5),
-    (23.73, -68.5), NORTH, 'north/5', (23.73, -68.5), (-16.76, -68.5),
-    (-16.76, -46.12), WEST, 'west/4', (-16.76, -46.12), (-16.76, -102.5),
-    (23.73, -102.5), SOUTH, 'south/3', (23.73, -102.5), (49.28, -102.5),
+    (-16.76, -46.12), (-16.76, -40.94), (23.73, -40.94), (23.73, -31.),
+    (44.63, -31.), (44.63, -68.5), (23.73, -68.5), NORTH, 'north/5',
+    (23.73, -67.), (15.37, -67.), (15.37, -103.), (23.73, -103.), SOUTH, 'south/4',
+    (23.73, -112.1), (-16.76, -112.1), (-16.76, -46.12), WEST, 'west/5',
+    (-16.76, -46.12), (-16.76, -14.42), (-16.76, -46.12), WEST, 'west/4',
+    (-16.76, -46.12), (-16.76, -112.1), (23.73, -112.1), SOUTH, 'south/3',
+    (23.73, -102.5), (49.28, -102.5),
     (49.28, -68.5), (23.73, -68.5), NORTH, 'north/1',
     (23.73, -68.5), (44.63, -68.5), (44.63, -49.), (14.7, -49.),
     (14.7, -64.1), (1.31, -64.1), (1.31, -97.86), (15.09, -97.86), (15.09, -86.22),
@@ -39,7 +42,7 @@ def run(model, out, library=False, platforms=False):
     if not meta['lifts']:
         raise ValueError('Model does not contain lifts')
     route, transform = ROUTE, wing
-    target = dict(label='garden', car='west', rides=8, height=5.435)
+    target = dict(label='garden', car='west', rides=10, height=5.435)
     if library or platforms:
         from librarywalk import lift_route
         from library_frame import CENTER

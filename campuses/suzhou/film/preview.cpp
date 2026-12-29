@@ -51,13 +51,13 @@ struct Seed {
     V normal(){float z=2*rand()-1,phi=2*PI*rand(),w=std::sqrt(std::max(0.f,1-z*z));return {w*std::cos(phi),w*std::sin(phi),z};}
 };
 struct Material {V color;float r;int type;};
-enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL,TERRAZZO};
+enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL,TERRAZZO,COATED};
 struct Tri {uint32_t a,b,c;};
 struct Face {uint32_t a,b,c,d;};
 struct Transform {float x,y,z,a,s;};
 struct Surface {vector<Tri> faces;vector<uint16_t> mats;};
 struct Cam {V p,q;float lens,ortho;float dx=0,dy=0;};
-struct Hit {V n;float dist;unsigned mat,idx;};
+struct Hit {V n;float dist;unsigned mat,idx;bool outside;};
 constexpr V UP={0,0,1};
 static V sun=unit({1.f,-.21f,.82f});
 static V tintSun={1.,.881f,.696f};
@@ -89,6 +89,7 @@ void load(const char *bin,const char *layout){
     for(int i=0;i<nm;++i){
         int color,kind;float r;ls>>key>>color>>r>>kind;
         if(key=="terrazzo")kind=TERRAZZO;
+        if(key=="veilglass")kind=COATED;
         material.push_back({{raw(color>>16),raw(color>>8),raw(color)},r,kind});
     }
     for(int i=0;i<np;++i){
@@ -114,7 +115,8 @@ void load(const char *bin,const char *layout){
             for(V p:leaf)soft.push_back({int8_t(p.x*u-p.y*v),int8_t(p.x*v+p.y*u),int8_t(p.z)});
             for(int j=0;j<f;++j){
                 auto face=faces[j];uint32_t m=mat[j];
-                auto &out=surfaces[material.at(m).type==CLEAR?1:0];
+                int k=material.at(m).type;
+                auto &out=surfaces[k==CLEAR||k==COATED?1:0];
                 out.faces.push_back({face.a+b,face.b+b,face.c+b});out.mats.push_back(m);
                 if(face.d!=face.c){out.faces.push_back({face.a+b,face.c+b,face.d+b});out.mats.push_back(m);}
             }
@@ -155,7 +157,8 @@ inline bool hit(V o,V d,Hit &h,unsigned mask=3,float lim=9500){
         V v=unpack(f.a)*(1-r.hit.u-r.hit.v)+unpack(f.b)*r.hit.u+unpack(f.c)*r.hit.v;
         h.n=unit(h.n*.085f+v*.0072f);
     }
-    if(dot(h.n,d)>0)h.n=-h.n;
+    h.outside=dot(h.n,d)<=0;
+    if(!h.outside)h.n=-h.n;
     return true;
 }
 inline bool blocked(V o,V d,float t){
@@ -234,9 +237,13 @@ V trace(V p,V d,Seed &rng){
         const int kind=m.type;
         float ndo=clamp(-dot(n,d));
         float fr=std::pow(1.f-ndo,5);
-        if(kind==CLEAR){
+        if(kind==CLEAR||kind==COATED){
             V R=reflected(at+n*.009f,reflect(d,n));
             float f=.075f+.58f*fr;
+            if(kind==COATED&&hit0.outside){
+                f=.689f+.21f*fr;
+                R=R*V{.869f,.931f,.974f}+V{.037f,.05f,.057f};
+            }
             a=R*f;tr=V{.91f,.952f,.975f}*(1-f);p=at+d*.005f;
             continue;
         }

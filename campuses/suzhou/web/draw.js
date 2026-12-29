@@ -135,7 +135,10 @@ void main(){
   vec3 ref=reflect(-v,n);
   vec3 dome=mix(vec3(.32,.395,.425),vec3(.749,.862,.95),smoothstep(-.26,.47,ref.z));
   float alpha=1.;
-  if(k==7||k==8){
+  if(k==20){
+    c=mix(c,dome,.568+.29*fres);
+    alpha=(gl_FrontFacing != mirrorPass) ? .643+.24*fres : .21+.48*fres;
+  }else if(k==7||k==8){
     c=mix(c,dome,.19+.495*fres);
     if(k==8)alpha=.21+.48*fres;
   }else if(k==6){
@@ -179,7 +182,10 @@ void main(){
   }
   vec3 c=tint.rgb*(vec3(.59,.65,.72)*(.8+.2*n.z)+vec3(.615,.56,.475)*max(0.,d));
   float t=length(eye-point);
-  if(k==7||k==8){
+  if(k==20){
+    c=mix(c,vec3(.543,.703,.797),.65);
+    a=gl_FrontFacing!=mirrorPass?.681:.248;
+  }else if(k==7||k==8){
     c=mix(c,vec3(.58,.724,.813),.26);
     if(k==8)a=.27;
   }

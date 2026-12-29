@@ -6,23 +6,22 @@ The same open shafts, landings and door leaves are used for all exports.
 """
 from math import pi
 from geometry import wing, AXIS
-from facade import glazed
 from lift_panel import numeral, indicator
 
 
 # x, y of first riser, direction of the first flight, highest served level.
-# The east north stair has a small headhouse to receive the high link.
+# Both wings rise to the fifth level, including the two eastern cores.
 STAIRS = {
     'wn': (-28.16, -42.47, -1, 5),
     'ws': (-28.16, -85.08, -1, 5),
     'en': (27.92, -66.52, 1, 5),
-    'es': (27.92, -104.98, -1, 4),
+    'es': (27.92, -104.98, -1, 5),
 }
 # x, y, level labels. All doors face local +X. Use the browser to call a car.
 LIFTS = {
     'west': (-23.55, -46.12, ('1', '2', '3', '4', '5')),
     'north': (20.57, -64.11, ('1', '2', '3', '4', '5')),
-    'south': (20.57, -109.24, ('1', '2', '3', '4')),
+    'south': (20.57, -109.24, ('1', '2', '3', '4', '5')),
     'well': (12.45, -86.22, ('B1', '1')),
 }
 RUN = 4.64
@@ -209,17 +208,6 @@ def build(s, levels):
     part.box('pearl',x,y-1.503,3.057,2.696,.149,.235)
     part.box('light',x,y-1.559,2.907,2.465,.051,.029)
     part.slab('white',x-1.371,y-1.552,x-1.305,y+1.397,-.146,3.156)
-    # Enclose the high-level landing. All other rooms of the east wings
-    # stay at four storeys. A small clear strip looks across the roof.
-    house = s.east('link_headhouse', '南雍楼 | 高位连桥的屋面梯厅')
-    house.slab('roof', 18.09, -71.44, 31.07, -58.79, 21.49, 21.86)
-    for a, b in (((18.23, -71.25), (30.89, -71.25)),
-                 ((30.89, -71.25), (30.89, -58.95)),
-                 ((30.89, -58.95), (18.23, -58.95)),
-                 ((18.23, -58.95), (18.23, -66.48)),
-                 ((18.23, -70.52), (18.23, -71.25))):
-        house.wall('slate', a, b, 18.06, 18.82, .23)
-        glazed(house, a, b, 18.81, 21.51, 1.45, 'vision', 'iron')
 
 
 def finishes(s, levels):
@@ -228,6 +216,8 @@ def finishes(s, levels):
     for col in (-19.7, -13.92):
         for d in (6.52, 15.52, 24.52, 36.12, 41.45, 54.55, 63.52,
                   72.52, 81.52, 90.52, 99.52, 108.52, 117.52, 126.52):
+            # Return column behind the jamb of the north bridge.
+            if d==41.45 and col==-13.92:d=43.526
             hall.box('cloud', col, -d, 11.0, .51, .47, 22.21)
     for j, (z, high) in enumerate(zip(levels, levels[1:])):
         # Use a thin suspended ceiling only above the circulation bands.

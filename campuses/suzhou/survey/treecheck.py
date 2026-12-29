@@ -18,18 +18,26 @@ from geometry import read_model,uv,category
 from check import tri,apply
 
 
-def bridge_crowns(meta,read):
-    """Conservative canopy projection in the height band of the six decks."""
-    from library_frame import MEZZ,DECK
-    z0,z1=MEZZ-.64,DECK+1.34
+def bridge_crowns(meta,read,ridge=False):
+    """Conservative canopy projection in the height band of each bridge group."""
+    if ridge:
+        from link_frame import SOFFIT,PARAPET
+        floor=13.79+.019
+        z0,z1=13.79-SOFFIT-.01,13.79+PARAPET
+    else:
+        from library_frame import MEZZ,DECK
+        floor=MEZZ
+        z0,z1=MEZZ-.64,DECK+1.34
     decks=[]
     walk=next(i for i,m in enumerate(meta['materials']) if m[0]=='walk')
     for p in meta['parts']:
-        if p['key']!='library_bridges' and not p['key'].startswith('platform_link_'):continue
+        if ridge:
+            if p['key']!='ridge_links':continue
+        elif p['key']!='library_bridges' and not p['key'].startswith('platform_link_'):continue
         v,f,ma,poses=read(p)
         for pose in poses:
             xyz=apply(v,pose)[tri(f[ma==walk])]
-            sel=(np.abs(xyz[:,:,2]-MEZZ)<.001).all(axis=1)
+            sel=(np.abs(xyz[:,:,2]-floor)<.001).all(axis=1)
             decks.extend(sh.polygons(xyz[sel,:,:2]))
     if not decks:return None
     # Read actual deck edges. The extra strip includes the projecting sill.
@@ -124,6 +132,8 @@ def scan(meta,read):
     result=dict(trees=len(roots),overlap=[],overhead=[])
     spans=bridge_crowns(meta,read)
     if spans is not None:result['bridges']=spans
+    spans=bridge_crowns(meta,read,ridge=True)
+    if spans is not None:result['ridge']=spans
     for (i,k),roof in sorted(hits.items()):
         x,y,z,h=roots[i]
         item=dict(tree=labels[i][0],index=labels[i][1],part=k,
@@ -145,8 +155,12 @@ if __name__=='__main__':
     print('Trees',result['trees'],'intersections',len(result['overlap']),
           'high overhangs',len(result['overhead']))
     if 'bridges' in result:print('Bridge canopies',result['bridges'])
+    if 'ridge' in result:print('Nanyong',result['ridge'])
     if args.strict:
         assert not result['overlap']
         if 'bridges' in result:
             assert result['bridges']['decks']==6
             assert not result['bridges']['intrusions']
+        if 'ridge' in result:
+            assert result['ridge']['decks']==2
+            assert not result['ridge']['intrusions']

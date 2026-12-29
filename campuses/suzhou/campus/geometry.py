@@ -153,6 +153,7 @@ MATS = {
     'roof_plant': ('457b55',.79,'lawn'),
     'green_sward': ('53812f',.93,'lawn'), 'meadow': ('568430',.94,'lawn'),
     'yellow': ('ffdd13',.53,'plain'),
+    'veilglass': ('8ba6b6',.077,'clear'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

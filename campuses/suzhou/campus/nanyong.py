@@ -27,7 +27,7 @@ def entry(s,park):
 
 
 def wings(s):
-    # Alternating 18 m rooms / gardens. West block is five levels, east four.
+    # Alternating 18 m rooms / gardens. The three red courses sit over two recessed storeys.
     # Keep slabs separate from envelope for edits and section views.
     p=s.east("nanyong_slabs","南雍楼 | 楼板与架空通道")
     f=s.east("nanyong_windows","南雍楼 | 青砖立面与灰红窗")
@@ -40,9 +40,9 @@ def wings(s):
         north=-4.2-36*j
         blocks.append((-49.25,north-18,-31.25,north,5,[0,2]))
     for start in (-22,-94):
-        blocks.append((42,start-54,59.7,start,4,[0,1,2]))
+        blocks.append((42,start-54,59.7,start,5,[0,1,2]))
         for j in (0,1):
-            blocks.append((18.2,start-18-36*j,42,start-36*j,4,[0,2]))
+            blocks.append((18.2,start-18-36*j,42,start-36*j,5,[0,2]))
     for i,(x,y,X,Y,stories,sides) in enumerate(blocks):
         foot=rect((x+X)/2,(y+Y)/2,X-x,Y-y)
         s.avoid(p,foot)
@@ -72,13 +72,11 @@ def wings(s):
         for side,(a,b) in enumerate(zip(foot,foot[1:]+foot[:1])):
             if side not in sides: continue
             if not skywalk.transversal(x, y, X, Y, side, LEVELS, stories, f, i):
-                red_bays(f,a,b,LEVELS[1],stories-1,2.8,4.27,.695,'bluebrick',seed=i)
+                skywalk.two_low(f,a,b,LEVELS,i)
             t=5.25
             glazed(g,a,b,.02,t-.29,1.63,('graphite','vision','graphite','jade'),'iron',cross=2)
             p.wall('coalbrick',a,b,4.66,t,.55)
         top=LEVELS[stories]
-        if x == 18.2 and Y == -58:
-            continue  # The roof is occupied by the upper bridge lobby here.
         k.box('base',(x+X)/2,(y+Y)/2,top+.74,min(14,(X-x)*.68),5.6,1.48)
         for j in range(4):
             k.box('alum',(x+X)/2-3.1+j*2,(y+Y)/2,top+1.63,1.43,2.8,.27)
@@ -102,7 +100,7 @@ def wings(s):
         p.slab('walk',-31.415,end-10.78,-13.12,end-7.22,-.117,.014)
     for j in [0,1]:
         y=-40-72*j
-        red_bays(f,(42,y),(42,y-18),5.25,3,2.8,4.27,.7)
+        skywalk.two_low(f,(42,y),(42,y-18),LEVELS,j)
     skywalk.ridge_sides(s, f, g, LEVELS)
     circulation.build(s, LEVELS)
     circulation.finishes(s, LEVELS)

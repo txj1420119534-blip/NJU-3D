@@ -47,9 +47,8 @@ def gallery(s):
             m.box('bluebrick',20.247,y,z+1.856,4.31,.134,3.72)
         for k in range(6):
             m.cylinder('light',20.13,-77.5-3*k,z-.504,z-.457,.082,12)
-    m.slab('white',14.788,-94.41,22.65,-75.61,13.302,13.782)
-    m.slab('roof',14.79,-94.41,22.65,-75.61,13.779,13.897)
-    glazed(m,(17.955,-94.),(17.955,-76.),13.807,18.024,1.83,'clear','steel')
+    # The two upper floors are continuous with the east spine.
+    m.slab('white',17.994,-94.,22.65,-76.,13.302,13.48)
     for y in (-92.86,-89.634,-80.228,-77.078):
         m.box('bluebrick',22.26,y,2.454,.611,.568,4.922)
         m.box('slate',22.26,y,.103,.662,.633,.206)
