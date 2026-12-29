@@ -90,11 +90,25 @@ def passage(a):
                           aperture=2.712,chroma=.935,haze=1.046,floor=True,space='north'))
 
 
+class Numerals(Track):
+    # Centroid of the cut-out numerals on the south stone (study/walls.py).
+    # The optical focus plane is normal to the viewing ray. Keep the date
+    # in focus throughout the lateral move even though it is not centred.
+    def samples(self,rig,start,idx):
+        rows=super().samples(rig,start,idx)
+        anchor=np.array(rig['frames']['north'])@[-31.9485,-9.717,.809,1.]
+        a,b=np.radians(rows[:,3:5]).T
+        v=np.c_[-np.sin(a)*np.cos(b),np.cos(a)*np.cos(b),np.sin(b)]
+        rows[:,6]=np.sum((anchor[:3]-rows[:,:3])*v,axis=1).round(8)
+        return rows
+
+
 def end(a):
     a.dolly('date','一九一九',3.5,'north_cornerstone',2.239,
             [(-.419,-.309,-.044),(-.111,-.124,.021),(.15,.033,.059)],
             follow=[(-.353,0,.017),(-.114,0,-.016)],
-            zoom=38.78,ev=1.127,kelvin=.191,aperture=2.29,focus=[2.64,2.41,2.156])
+            zoom=38.78,ev=1.178,kelvin=.234,aperture=3.42)
+    a.tracks[-1]=Numerals(**vars(a.tracks[-1]))
     passage(a)
     a.dolly('corridor','走廊',3.75,'north_corridor',9.641,
             [(.114,-.41,-.063),(.056,.647,-.003),(-.121,2.021,.043)],

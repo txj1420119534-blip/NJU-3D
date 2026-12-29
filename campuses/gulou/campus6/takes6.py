@@ -2,7 +2,7 @@
 Absolute tripod readings use the sixth-edition grid. Relative rails are
 aligned to the local architecture or to the chief ray of an existing lens.
 """
-from suites6 import timeline,reach,campus,auditorium
+from suites6 import timeline,reach,campus,auditorium,spoke,basket
 from northpath6 import passage,end
 
 
@@ -55,6 +55,11 @@ def boulevard(a):
             aperture=2.46,floor=True)
 
 
+def cycles(a):
+    spoke(a)
+    basket(a)
+
+
 def film(a):
     opening(a)
     boulevard(a)
@@ -66,4 +71,4 @@ def film(a):
 
 
 edits={'film':film,'opening':opening,'boulevard':boulevard,'timeline':timeline,'reach':reach,
-       'campus':campus,'auditorium':auditorium,'passage':passage,'end':end}
+       'campus':campus,'auditorium':auditorium,'passage':passage,'end':end,'cycles':cycles}

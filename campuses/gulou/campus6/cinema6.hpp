@@ -8,6 +8,8 @@
 #include "wind6.hpp"
 #include "leaffall6.hpp"
 #include "packet6.hpp"
+#include "projection6.hpp"
+#include "granite6.hpp"
 
 struct Gate6{
     Shot pose{};
@@ -163,8 +165,9 @@ struct Frame6{
     float pupil;
     int w,h;
     Flight::Air airLayer;
+    Projection6::Beam beam;
     Frame6(const Gate6& g,int width,int height):camera(g),lens(g.pose,width),
-        pupil(g.aperture>0?g.pose.lens*.0005f/g.aperture:0.f),w(width),h(height),airLayer(g.clock){
+        pupil(g.aperture>0?g.pose.lens*.0005f/g.aperture:0.f),w(width),h(height),airLayer(g.clock),beam(g.clock){
         illuminate(g.pose,g.clock);
         cloud*=g.hard;
         footprint=1/lens.focal;
@@ -217,8 +220,21 @@ struct Frame6{
         }
         Finish6::shade(q,m,n,p,d,t);
         V c=coat6(m,p,n,t,d,lit);
+        if(t<6.28f&&(m.mode==9||m.mode==0||m.mode==10)){
+            V local=uvw(p);
+            if(Mason6::nearStone(local,t))c=Mason6::weather(p,local,n,t,c);
+        }
         if(t<46.f && m.mode!=1 && m.mode!=8 && !fixtures.empty() && camera.fill>0)
             c=c+interiorLight(m,p,n)*(camera.fill*fade((46.f-t)*.067f));
+        if(beam.on>0){
+            V front{},prop{};
+            if(beam.housing(o,d,t,front,prop)){
+                if(motion)*motion={};
+                return {o+d*t,front,prop+beam.scatter(o,d,t),t};
+            }
+            if(int(q.hit.instID[0])==beam.a.index)c=beam.onScreen(c,p,n);
+            c=c+beam.scatter(o,d,t);
+        }
         c=c*through+ref;
         // Beer-Lambert extinction. Close faces remain clear. The integral
         // excludes the high-altitude portion of a downward-looking shot.

@@ -152,8 +152,19 @@ def bicycle(object_test,street,out):
         '左列前三张为 Cycles 部件试拍，其余来自第六稿增补街具后的总装。车辆款式、数量及色彩按日常使用情景设定。',600)
 
 
+def auditorium(blank,show,out):
+    cols=['第一次试拍    /    空幕','复拍    /    楼座放映']
+    rows=[('01    从门厅望进池座',blank/'068.png',show/'001.png'),
+          ('02    舞台上的北大楼',blank/'071.png',show/'002.png'),
+          ('03    反打楼座与放映机',blank/'074.png',show/'003.png'),
+          ('04    从楼座看西南角勒石',blank/'077.png',show/'004.png')]
+    comparisons(out,'大礼堂  /  放映前后','M',cols,rows,
+        '两张幻灯取自本工程的北大楼渲染。放映活动为影片设想，楼座视向、光源和曝光做过调整。',600)
+
+
 if __name__=='__main__':
     if sys.argv[1]=='bicycle':bicycle(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='auditorium':auditorium(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='library':library(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='interior':interior(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='crest':crest(*map(Path,sys.argv[2:]))

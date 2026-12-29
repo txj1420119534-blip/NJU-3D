@@ -122,6 +122,7 @@ def main():
     p.add_argument('--field',type=Path)
     p.add_argument('--lights',type=Path)
     p.add_argument('--leaves',type=Path)
+    p.add_argument('--projection',type=Path)
     p.add_argument('--size',type=int,nargs=2,default=[2048,864])
     p.add_argument('--passes',type=int,choices=range(1,17),default=2)
     p.add_argument('--format',choices=['yuv444p','yuv420p'],default='yuv444p')
@@ -146,6 +147,13 @@ def main():
     inputs=dict(camera=digest(exe),maps=digest(maps),field=digest(field),rig=edit['rig'],
         geometry=digest(work/'survey.geo'),emulsion=digest(work/'film.bin'),lighting=digest(lights))
     os.environ.pop('NJU_LEAVES',None)
+    os.environ.pop('NJU_PROJECTION',None)
+    if options.projection:
+        data=json.loads(options.projection.with_name('projection.json').read_text())
+        inputs['slides']=digest(options.projection)
+        if data['projection']!=inputs['slides'] or data['track']!=edit['hash']:
+            raise ValueError('Check the timing and source of the slides')
+        os.environ['NJU_PROJECTION']=str(options.projection.resolve())
     if options.leaves:
         inputs['leaves']=digest(options.leaves)
         os.environ['NJU_LEAVES']=str(options.leaves.resolve())
