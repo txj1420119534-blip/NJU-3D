@@ -16,6 +16,7 @@ import vault
 import fields
 import siyuan
 import plaza
+import yu
 
 
 def lap():
@@ -133,6 +134,31 @@ WALKS=[
    (37.83,93.601),(32.14,93.41),(29.83,93.112),(27.642,92.244),
    (27.03,90.883),(27.01,88.337),(27.01,85.751),(27.01,84.014)]),
  ("StarWalk","南京大学星 · 登阶绕行四拱",1.04,star_path()),
+ ("YuPortal","玉辉楼 · 穿过两道廊桥至南院东端",1.344,[
+   (87.42,-.35),(91.05,.003),(96.754,.55),(104.3,.767),(111.629,.819),(117.07,.881),
+   (125.428,.882),(130.197,.878),(135.09,.86),(138.14,.873),(142.57,.859),
+   (145.578,.815),(147.41,.612),(150.218,-.244),(153.061,-1.529),(156.55,-1.978),
+   (159.546,-1.966),(163.578,-1.123),(166.343,.031),(169.568,.686),(171.26,.815),
+   (174.27,.874),(177.483,.853),(180.542,.88),(181.88,1.011),(182.53,1.585),(182.61,2.317)]),
+ ("YuReturn","玉辉楼 · 由南院沿北侧绿地回大道",1.312,[
+   (181.734,1.799),(178.442,1.652),(175.095,1.539),(171.67,1.447),(168.742,1.521),
+   (165.863,2.388),(162.541,3.288),(157.751,3.63),(154.473,3.453),(151.883,2.845),
+   (149.526,1.91),(147.98,1.434),(146.16,1.336),(142.501,1.245),(138.24,1.154),
+   (135.458,1.009),(129.775,.91),(122.13,.71),(113.609,.821),(104.36,.79),(89.866,.72)]),
+ ("YuShade","玉辉楼 · 西端架空区",1.187,[
+   (104.194,1.541),(109.874,1.739),(115.512,3.211),(119.321,6.328),
+   (121.193,9.168),(121.557,11.31),(122.069,13.692),(123.957,14.807),
+   (126.617,14.894),(129.027,14.617),(130.311,13.409),(130.786,11.339),
+   (130.814,7.573),(131.137,5.314),(132.338,3.373),(133.789,2.562)]),
+ ("YuLab","实验大楼 · 穿过前场上十五级台阶",1.212,[
+   (90.655,47.287),(94.169,47.129),(99.93,46.971),(106.671,46.909),
+   (114.556,46.852),(118.701,46.822),(121.871,46.822),(124.211,46.811),
+   (126.011,46.855),(126.85,46.945),(127.213,47.21),(127.337,47.822),
+   (127.324,48.573),(127.171,49.198)]),
+ ("YuLabDown","实验大楼 · 从门厅外下行至大道",1.116,[
+   (127.281,45.267),(126.617,45.291),(125.432,45.351),(124.291,45.39),
+   (121.86,45.36),(118.89,45.282),(112.58,45.212),(106.26,45.454),
+   (98.211,46.14),(90.736,46.78)]),
  ("TrackLap","田径场 · 第一道中心完整一圈",1.72,lap()),
  ("HoopsWalk","图书馆北侧五片篮球场",1.37,[
      fields.rotate(fields.CX,fields.CY,fields.CA,u,1.14*np.cos(u*.171))
@@ -170,6 +196,9 @@ def elevation(grid,key,x,y):
     if key.startswith("Court"):
         level=plaza.height(x,y)
         if level is not None:return level
+    if key.startswith("Yu"):
+        level=yu.height(x,y)
+        if level is not None:return level
     if key in ("BookWalk","LibraryClass"):
         _,v=siyuan.local(x,y)
         return siyuan.Z+siyuan.rise(v)+.012*ramp(v,siyuan.DOOR-.28,siyuan.DOOR+.14)
@@ -197,6 +226,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             control=[siyuan.world(*point) for point in control]
         if key.startswith("Court"):
             control=[plaza.world(*point) for point in control]
+        if key.startswith("Yu"):
+            control=[yu.world(*point) for point in control]
         control=np.asarray(control)
         knots=np.r_[0,np.linalg.norm(np.diff(control,axis=0),axis=1).cumsum()]
         path=CubicSpline(knots,control,bc_type="natural")
@@ -216,7 +247,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             x=np.clip(local/ease,0,1)
             d=speed*(np.maximum(local-ease,0)+ease*.5*(x-np.sin(np.pi*x)/np.pi))
             s=np.where(time<duration/2,d,length[-1]-d)
-        if key=="CourtNorth":
+        if key in ("CourtNorth","YuPortal","YuLab"):
             # Slow the final four metres as we step onto the landing.
             # Retiming the same arc preserves both feet on the last step.
             t=np.arange(len(s))/fps+.25*np.maximum(0.,s-length[-1]+4.13)**2
@@ -315,6 +346,33 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                     u+=flag*(tx-u)
                     v+=flag*(ty-v)
                     h+=flag*(z+6.92-h)
+            if key.startswith("Yu"):
+                q,r=yu.local(x,y)
+                h=z+.034
+                if key in ("YuLab","YuPortal"):
+                    # Blend to the reverse axis on level stone. Do not
+                    # run through the glass, or back down the cheek wall.
+                    turn=blend((n-1-j)/fps,8.43,.31)
+                    if key=="YuPortal":
+                        h+=.758*blend(q,80.,109.)*blend(q,134.,116.)
+                        h-=.538*blend(q,139.,144.)*blend(q,149.,145.5)
+                        h+=.641*blend(q,150.,156.)*blend(q,172.,163.)
+                        h+=.26*turn
+                        if q<173.:turn=None
+                    else:
+                        h+=.661*blend(q,71.,103.)*blend(q,121.,113.)
+                        h+=.854*blend(q,116.,122.)*blend(q,127.49,124.929)
+                        h-=.852*turn
+                    if turn is not None:
+                        u,v=yu.world(q+4.118*cos(2.841*turn),r-4.118*sin(2.841*turn))
+                elif key=="YuReturn":
+                    h+=.38*blend(q,181.,170.)*blend(q,151.,158.)
+                    h-=.381*blend(q,143.,139.)*blend(q,134.,137.)
+                elif key=="YuLabDown":
+                    h-=1.332*blend(q,116.,123.14)
+                    h+=.237*blend(q,116.,103.)
+                elif key=="YuShade":
+                    h+=.347*blend(q,112.,105.)
             if key=="HoopsWalk":
                 v-=3.1*blend(x,-277,-264)*blend(x,-221,-232)
                 h+=.297
@@ -361,7 +419,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith("Court"):
+        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

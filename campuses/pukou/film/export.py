@@ -6,7 +6,7 @@ import struct
 
 import numpy as np
 
-STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete","curtain","ceramic"]
+STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete","curtain","ceramic","courses"]
 
 
 def pack(root,route,path):

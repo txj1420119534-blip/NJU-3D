@@ -12,6 +12,7 @@ from shapely.affinity import rotate
 from fields import apron
 import siyuan
 import plaza
+import yu
 
 STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
 TESTED = STREET | {"cars", "walkers"}
@@ -24,6 +25,7 @@ class Limits:
         self.oval=any(b[0]=="track" for b in barriers)
         self.library=any(b[0]=="siyuan" for b in barriers)
         self.teaching=any(b[0]=="teaching" for b in barriers)
+        self.yuhui=any(b[0]=="yuhui" for b in barriers)
         self.traffic = STRtree([LineString(q["points"]).buffer(q["width"]*.5) for q in lanes])
         walls = [rotate(box(x-w/2,y-d/2,x+w/2,y+d/2),a,use_radians=True)
                  for k,x,y,w,d,z,h,a in barriers]
@@ -49,8 +51,10 @@ class Limits:
             if -84.<u<-.27 and -32.91<v<1.1 and group in ("cars","lighting"):return "siyuan_apron"
             if -65.<u<-12.27 and -2.1<v<32.18:return "siyuan_steps"
             if -109.48<u<17.94 and 9.58<v<61.96:return "siyuan_rooms"
-        if group in {"grove","garden","cars"}:
-            if 2<x<31 and -244.66<y<-214.33:return "experiment_steps"
+        if self.yuhui and 2.<x<114. and -307.<y<-168.:
+            u,v=yu.local(x,y)
+            if 92.-pad<u<196.+pad and -31.-pad<v<98.+pad:
+                return "yuhui_courts"
         if group in STREET:
             hits=self.traffic.query(center,predicate="dwithin",distance=pad)
             if len(hits):return self.lanes[hits[0]]["name"]

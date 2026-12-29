@@ -72,9 +72,11 @@ for j,leaf in enumerate(LEAVES):
 
 # Preserve historic compact material indices for comparisons against P22.
 COLORS.update(white_tile="e7e0d1",cool_tile="d6d3cb",site_mesh="39bcdc",membrane="797773")
+COLORS.update(running_tile="deddd9")
 
 
 def style(label):
+    if label=="running_tile":return "courses"
     if label in ("white_tile","cool_tile"):return "ceramic"
     if label=="curtain":return "curtain"
     if label=="clerestory":return "window"

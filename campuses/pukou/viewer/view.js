@@ -85,10 +85,11 @@ void main(){
   col+=.204*pow(max(0.,dot(refl,sun)),34.)*sunlit;
  }
  if(style==9)col=vec3(1.,.926,.786);
- if(style==14&&abs(N.z)<.56){
-  vec2 tc=vec2(dot(P.xy,normalize(vec2(N.y,-N.x))),P.z)/vec2(.063,.133);
+ if((style==14||style==15)&&abs(N.z)<.56){
+  vec2 course=style==15?vec2(.215,.066):vec2(.063,.133);
+  vec2 tc=vec2(dot(P.xy,normalize(vec2(N.y,-N.x))),P.z)/course;
   vec2 df=max(fwidth(tc),vec2(.001));
-  vec2 joints=abs(fract(tc+.5)-.5), width=vec2(.0365,.0173);
+  vec2 joints=abs(fract(tc+.5)-.5), width=vec2(.0023)/course;
   vec2 coverage=1.-smoothstep(width-.5*df,width+.5*df,joints);
   coverage=mix(coverage*min(3.*width/df,vec2(1.)),width*2.,smoothstep(vec2(.1),vec2(.54),df));
   col*=.98-.21*max(coverage.x,coverage.y);
@@ -337,7 +338,13 @@ function grounds(scene,buffer,offset){
   if(Math.abs(x+241)<3.01&&y>-343.23&&y<-339.54)h=-1.937+.576*smooth(y,-343.229,-341.837);
   if(Math.abs(x+241)<2.37&&y>=-339.54&&y< -334.66)h=-1.361;
   if(Math.abs(x+160)<10.48&&Math.abs(y+217)<10.47)h=-3.378;
-  if(x>=27.62&&x<=42&&Math.abs(y+229.5)<13.3)h=-3.5+.834*smooth(x,27.67,30.02);
+  if(scene.metadata.yu&&x>7&&x<113&&y>-281&&y<-202){
+   const [tx,ty,tz,az,patches]=scene.metadata.yu;
+   const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
+   for(const [l,r,b,t,a,d,h0,h1] of patches){
+    if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp((u-a)/(d-a),0,1);
+   }
+  }
   if(Math.abs(y+147)<4.3&&x>-624.7&&x<-614.3){
    h=2.673+.09*smooth(x,-624.7,-623.9)+1.48*smooth(x,-623.87,-619.99);
   }
@@ -357,7 +364,6 @@ function grounds(scene,buffer,offset){
     for(const [start,,n] of steps)h+=rise*clamp((v-start)/going+.5,0,n);
    }
   }
-  if(Math.abs(y+255)<12&&x>30&&x<34)h=-3.45+.65*smooth(x,30,31.6);
   if(scene.metadata.track){
    const [tx,ty,tz,az,span,r,cx,cy,cz,ca,pitch]=scene.metadata.track;
    const c=Math.cos(az*rad),s=Math.sin(az*rad),w=x-tx,t=y-ty;

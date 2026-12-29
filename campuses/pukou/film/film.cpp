@@ -39,7 +39,7 @@ inline float edge(float x,float a,float b){float k=clip((x-a)/(b-a));return k*k*
 
 constexpr V up{0,0,1};
 V sun=unit({.48f,-.86f,.79f});
-enum Class { OPAQUE,GRASS,WALL,ALLOY,GLASS,WINDOW,WATER,LEAF,PAVERS,BEAM,ASPHALT,WOOD,CONCRETE,CURTAIN,CERAMIC };
+enum Class { OPAQUE,GRASS,WALL,ALLOY,GLASS,WINDOW,WATER,LEAF,PAVERS,BEAM,ASPHALT,WOOD,CONCRETE,CURTAIN,CERAMIC,COURSES };
 
 inline float lattice(int x,int y){
     uint32_t u=static_cast<uint32_t>(x)*1597334677u+static_cast<uint32_t>(y)*3812015801u;
@@ -238,7 +238,7 @@ struct Source {
             if(lit)albedo=albedo*V{1.06f,1.021f,.96f};
         }
         if(m==WALL&&pix<.18f)albedo=albedo*(.976f+.044f*noise(u*2.3f,v*2.4f));
-        if(m==CERAMIC&&fabsf(n.z)<.56f){
+        if((m==CERAMIC||m==COURSES)&&fabsf(n.z)<.56f){
             float a=dot(p,unit(cross(n,V{0.f,0.f,1.f}))),b=p.z;
             auto seam=[&](float t,float step){
                 float z=fabsf(frac(t/step+.5f)-.5f)*step;
@@ -246,8 +246,9 @@ struct Source {
                 float amount=1.f-edge(z,.0023f-blur,.0023f+blur);
                 return mix(amount*.0023f/max(blur*.5f,.0023f),.0046f/step,edge(pix,.32f*step,step));
             };
-            float grout=max(seam(a,.063f),seam(b,.133f));
-            float variation=lattice(int(floorf(a/.063f)),int(floorf(b/.133f)))-.5f;
+            float w=m==COURSES?.215f:.063f,h=m==COURSES?.066f:.133f;
+            float grout=max(seam(a,w),seam(b,h));
+            float variation=lattice(int(floorf(a/w)),int(floorf(b/h)))-.5f;
             float dirt=noise(a*1.75f,b*.64f)-.5f;
             float stain=noise(a*.55f,b*.39f)-.5f;
             albedo=albedo*(.982f+.046f*variation*(1.f-edge(pix,.018f,.085f))+

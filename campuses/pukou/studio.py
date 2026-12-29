@@ -71,7 +71,7 @@ def material(m):
     elif style=="beam":
         shader.inputs["Emission Color"].default_value=color
         shader.inputs["Emission Strength"].default_value=3.1
-    if style=="ceramic":
+    if style in ("ceramic","courses"):
         # The tile course follows the wall, even on rotated towers and
         # instanced window returns. Horizontals share world-Z datums.
         def node(kind,x,y,op=None):
@@ -94,9 +94,10 @@ def material(m):
         tile=node("TexBrick",-573,180)
         link(uv.outputs[0],tile.inputs["Vector"])
         tile.offset=0
+        w,h=(.215,.066) if style=="courses" else (.063,.133)
         for title,value in [("Color1",color),("Color2",(*(x*.937 for x in color[:3]),1.)),
                             ("Mortar",(*(x*.566 for x in color[:3]),1.)),
-                            ("Brick Width",.063),("Row Height",.133),("Scale",1.),
+                            ("Brick Width",w),("Row Height",h),("Scale",1.),
                             ("Mortar Size",.0023),("Mortar Smooth",.87)]:
             tile.inputs[title].default_value=value
         # Merge the mortar into its average colour as it goes subpixel.
@@ -400,7 +401,10 @@ FACADES={
     "StarOrtho":("star",("apron",)),
     "StarFrontOrtho":("star",("apron",)),
     "StarBackOrtho":("star",("apron",)),
-    "HallOrtho":("hall",()),"YuhuiOrtho":("yuhui",()),
+    "HallOrtho":("hall",()),
+    **{k:("yuhui",("apron","grooves","planting","yard_accents","yu_willow","yu_elm",
+                   "yu_palm","yu_cycle0","yu_cycle1",*(f"shrub{j}" for j in range(10))))
+       for k in ("YuhuiOrtho","YuhuiBackOrtho","YuhuiNorthOrtho","YuhuiSouthOrtho")},
     **{k:("siyuan",("parking","paving","court"))
        for k in ("LibraryOrtho","LibraryBackOrtho","LibrarySideOrtho","LibraryEastOrtho")},
     "HallEastOrtho":("hall",()),"HallBackOrtho":("hall",()),

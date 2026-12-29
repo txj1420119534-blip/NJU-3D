@@ -15,7 +15,7 @@ from frame import shapes
 from materials import MAT
 from sun import direction
 
-STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete","curtain","ceramic"]
+STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete","curtain","ceramic","courses"]
 
 
 def far_tree(name):

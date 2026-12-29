@@ -11,6 +11,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent/"survey"))
 from forecourt import threshold
 import siyuan
 import plaza
+import yu
 
 # Segment, title, duration in seconds, control points of the eye and the
 # point of interest, focal length on a 36 mm horizontal sensor.
@@ -23,8 +24,8 @@ SHOTS=[
     [(-4,-205,5),(-3,-178,4),(0,-141,4),(0,-107,4)],28),
  ("Terrace","教学楼 · 大平台",4,[plaza.world(u,v,1.66) for u,v in [(-2.63,-38.126),(-1.23,-35.11),(0.,-32.13)]],
     [plaza.world(u,0.,h) for u,h in [(-.41,5.82),(-.14,5.596),(0.,5.34)]],19.2),
- ("East","玉辉楼 · 架空层",4,[(1.8,-285.2,-1.79),(6.27,-284.1,-1.79),(10.9,-282.8,-1.79)],
-    [(39,-256,7.41),(44,-256,6.6),(49,-255,5.21)],21),
+ ("East","玉辉楼 · 架空层",4,[yu.world(q,v,-.44) for q,v in [(86.73,-1.86),(90.05,-.68),(93.29,.56)]],
+    [yu.world(yu.BRIDGE,v,h) for v,h in [(1.34,5.89),(1.027,5.257),(.885,4.578)]],20.1),
  ("Pond","明湖 · 荷塘",3.5,[(-101,-378,0),(-97,-378.25,0),(-91,-378.42,0)],
     [(-123,-330,.81),(-114,-332,1.1),(-108,-334,1.09)],30),
  ("HallOfBooks","思源图书馆",3.5,[siyuan.world(x,-30.74,1.66) for x in (-27.,-24.,-21.)],

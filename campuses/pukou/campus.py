@@ -16,7 +16,9 @@ import fields
 from forms import Campus
 from axis import hall,star,gate,GATE,LOW,ENTRY
 from ground import Site
-from quads import yuhui,humanities
+from quads import humanities
+from yuhui import yuhui,cameras as yuhui_views
+import yu
 from academy import teaching,cameras as teaching_views
 import plaza
 import hoarding
@@ -38,7 +40,7 @@ def cameras(c):
     cam("MainGate","两座门楼",(-.22,-416,ENTRY+1.67),(-.27,-393,ENTRY+3.68),20)
     cam("South","入校北望",(2.3,-381.5,ENTRY+1.79),(0,-218,3.8),31)
     cam("Cross","大平台与玉辉楼",(0,-287,20),(0,-185,1),26)
-    cam("Yuhui","玉辉楼 · 架空层",(1.8,-277,-1.87),(42,-261,6.4),24)
+    yuhui_views(c)
     teaching_views(c)
     cam("Lake","明湖 · 北岸教学楼",(-87.6,-378,-3.22),(-113,-302,2.61),30)
     cam("HallPhoto","科学会堂 · 校方照片试配",(7.02,-46.6,12.61),(7.41,.1,3.73),27.5)
@@ -100,8 +102,6 @@ def cameras(c):
     cam("Rear","会堂北面与东北门",(42,147,29),(-2,39,5),40)
     cam("AuditoriumEast","科学会堂 · 东立面",(53.1,40.1,16.78),(33,42,5.78),15)
     cam("Roof","科学会堂 · 屋面",(-43,-38,47.72),(8,29,10.22),30)
-    cam("Experiment","实验大楼 · 正门",(-3,-229.57,-1.75),(34,-229.48,3.79),23)
-    cam("ExperimentWalk","实验大楼 · 架空大厅",(27.17,-227.41,-1.51),(69,-228,1.21),20)
     cam("Bamboo","竹山北坡 · 石径",(-534.5,-40.25,9.62),(-531.87,-18.2,9.36),23)
     cam("Flag","教学院落 · 旗杆与林带",(-36,-282,-1.63),(-57.3,-300.28,.2),21)
     cam("Dorm15","公寓南区 · 15 幢",(-425,-238,9.44),(-455,-216,11.1),21)
@@ -122,7 +122,6 @@ def cameras(c):
     cam("StarOrtho","南京大学星 · 东立面",(SX+26,SY,mid),(SX,SY,mid),ortho=30.5)
     cam("StarFrontOrtho","南京大学星 · 南立面",(SX,SY-26,mid),(SX,SY,mid),ortho=30.5)
     cam("StarBackOrtho","南京大学星 · 北立面",(SX,SY+26,mid),(SX,SY,mid),ortho=30.5)
-    cam("YuhuiOrtho","玉辉楼 · 西立面",(-15,-246,9.36),(31,-246,9.36),ortho=145.)
     cam("GymOrtho","左涤江运动馆 · 南立面",(-394.55,142,11.21),(-394.55,235,11.21),ortho=65.)
     cam("GymBackOrtho","左涤江运动馆 · 北立面推定",(-394.55,334,11.21),(-394.55,235,11.21),ortho=65.)
     cam("GymEastOrtho","左涤江运动馆 · 东立面推定",(-310,248.66,11.21),(-390,248.66,11.21),ortho=86.)
@@ -193,6 +192,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
     metadata={"gate_era":gate_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
               "siyuan":siyuan.META if layout!="art" else None,
               "plaza":plaza.META if layout!="art" else None,
+              "yu":yu.META if layout!="art" else None,
               "works":hoarding.views(c) if layout!="art" else None,
               "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,
               "gym_scale":vault.SCALE if layout in ("campus","blocks") else None,
