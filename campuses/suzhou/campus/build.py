@@ -33,7 +33,7 @@ def cameras(s):
         ('Foyer','入口序列',(0,1.8,1.57),(0,-24,3.16),25),
         ('Moon','月门与座榻',(-4.1,-12.3,1.56),(-5.1,-23,1.89),25),
         ('Light','光廊与悬梯',(.29,-112,1.64),(7.5,-78,4.46),24),
-        ('Stair','弧形悬梯',(1.9,-85.73,1.67),(10,-73,4.8),23),
+        ('Stair','弧形悬梯',(2.31,-88.,7.11),(9.61,-72.,4.18),21),
         ('Sunken','报告厅',(-3.156,-132.05,1.34),(0,-158,-2.85),29),
         ('CourtEast','院落',(25,-48.5,1.67),(44,-49,8.51),22),
         ('WestRoad','沿山界面',(-72.3,-61.3,1.6),(-47,-14,11.1),31),
@@ -47,28 +47,34 @@ def cameras(s):
     s.camera('Elevation','东立面',point(252,47,10),point(-8,47,10),35,144)
 
 
-def create(which='east'):
+def create(which='all'):
     s=Scene()
     park=plants.Park(s)
-    if which in ('east','east_zone','district','all'):
+    if which in ('east','east_zone','district','dry','all'):
         nanyong.entry(s)
         nanyong.wings(s)
         ridge.build(s)
         courts.garden(s,park)
         courts.field_canopy(s,park)
         cameras(s)
-    if which in ('east_zone','district','all'):
+    if which in ('east_zone','district','dry','all'):
         import housing, sport, southeast
         housing.build_east(s,park)
         sport.east(s,park)
         southeast.build(s,park)
-    if which in ("west","district","all"):
+    if which in ("west","district","dry","all"):
         import west
         west.build(s,park)
-    if which in ('district','all'):
+    if which in ('district','dry','all'):
         import gates
         gates.build(s,park)
-    if which!="all":
+    if which in ('dry','all'):
+        import landscape
+        landscape.build(s,park,which=='all')
+        if which=='all':
+            import travel
+            travel.build(s)
+    else:
         pad=s.part("00_study","sample_base","试装底板",theta=AXIS)
         # The temporary test ground has physical openings for both basements.
         for column in [(-1400,-13.03,-1400,1400),(16.5,1400,-1400,1400),
@@ -83,6 +89,6 @@ def create(which='east'):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("out",type=Path)
-    ap.add_argument("--part",default="east",choices=["east","east_zone","west","district"])
+    ap.add_argument("--part",default="all",choices=["east","east_zone","west","district","dry","all"])
     args=ap.parse_args()
     create(args.part).save(args.out)

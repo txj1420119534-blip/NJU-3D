@@ -39,6 +39,7 @@ def run(args):
         for c in cc:print(*c,file=camfile)
     full=[args.tool,model/"mesh.bin",job,args.out/"camera.txt",str(w),str(h),
           str(args.samples),str(args.threads),str(args.sun),str(args.ambient),str(args.exposure)]
+    if args.motion:full.append('motion')
     video=None
     if args.movie:
         video=subprocess.Popen(['ffmpeg','-nostdin','-loglevel','error','-n','-f','rawvideo',
@@ -65,7 +66,7 @@ def run(args):
         if video:
             video.stdin.close()
             if video.wait():raise RuntimeError("failed to encode film")
-    (args.out/"run.json").write_text(json.dumps(dict(width=w,height=h,frames=frames,spp=args.samples,
+    (args.out/"run.json").write_text(json.dumps(dict(width=w,height=h,frames=frames,spp=args.samples,motion=args.motion,
         threads=args.threads,sun=args.sun,ambient=args.ambient,exposure=args.exposure,
         source_sha256=hashlib.sha256((model/"campus.json").read_bytes()).hexdigest())))
 
@@ -83,5 +84,6 @@ if __name__=='__main__':
     ap.add_argument("--ambient",type=float,default=1.)
     ap.add_argument("--exposure",type=float,default=1.)
     ap.add_argument("--movie",action="store_true")
+    ap.add_argument("--motion",action="store_true")
     ap.add_argument("--crf",type=int,default=16)
     run(ap.parse_args())

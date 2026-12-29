@@ -66,16 +66,17 @@ def trunk(m,conf,mode):
                 p=(x+j*.45*cos(phi+1.3),y+j*.45*sin(phi+1.3),z-.7)
                 m.tube('bark',lerp(branch,q,.46),p,.044,.014,4,False)
         colours=(a,b,b) if i<count*.37 else (a,b,c) if i<count*.8 else (b,c,c)
-        bulb(m,colours,x,y,z,1.15+.45*rng.random(),1.46,1.52,6,3,rng,.276)
+        bulb(m,colours,x,y,z,1.04+.39*rng.random(),1.28,1.32,7,4,rng,.207)
         if not mode:
             alpha=rng.random()*pi
             bulb(m,colours,x+.52*cos(alpha),y+.52*sin(alpha),
                  z-.51,1.04,.86,.87,5,3,rng,.34)
             # Isolated outer leaf sprays break up the silhouette.
-            for j in range(9):
+            for j in range(38):
                 angle=2*pi*rng.random()
-                u=x+cos(angle)*1.18;v=y+sin(angle)*1.17;w=z+rng.uniform(-.82,.92)
-                l=.19+rng.random()*.22
+                sigma=1.27+rng.uniform(-.19,.24)
+                u=x+cos(angle)*sigma;v=y+sin(angle)*sigma;w=z+rng.uniform(-.92,1.08)
+                l=.131+rng.random()*.23
                 m.poly(rng.choice(colours),[(u,v,w),(u-l*.5,v-l*.45,w+.17),
                                             (u+l*.59,v-l,w+.25),(u+l,v-l*.2,w+.11)])
 

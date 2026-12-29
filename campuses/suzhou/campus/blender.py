@@ -99,6 +99,10 @@ def to_mesh(p,v,f,ma,materials):
     slots,idx=np.unique(ma,return_inverse=True)
     for j in slots: mesh.materials.append(materials[int(j)])
     mesh.polygons.foreach_set("material_index",idx.astype(np.int32))
+    if p['asset_id'].startswith('suzhou_veg_'):
+        from geometry import MATS, NAMES
+        smooth=np.array([MATS[n][2]=='leaf' for n in NAMES],dtype=bool)[ma]
+        mesh.polygons.foreach_set('use_smooth',smooth)
     mesh.update(calc_edges=True)
     if mesh.validate(verbose=False):raise ValueError("invalid faces "+p["key"])
     # Metric dominant-plane UV0. Not a packed light map. No implicit camera projection.

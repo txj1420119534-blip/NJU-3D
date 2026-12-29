@@ -58,3 +58,28 @@ bash "$m/compile.sh" "$r/ray" /usr/include
 - 西区第五次试装 64 种网格、254 次放置、511376 个三角形。核看 512 × 288 的 10 个 Cycles 机位，峰值约 688 MiB。图书馆参考校方图集草坪正视、空中后侧的采光井与两翼平台。行政楼参考三层双翼、青砖入口塔和深出檐。体育馆参考放射形红肋、金属屋顶与西运动场对侧的红色筛墙。大礼堂临水浮雕为独立色块方案。照片以外的布局、背墙和机电层均为估算。
 - 东区含东南片第二次试装 79 种网格、383 次放置、768416 个三角形。核看 520 × 292 的 Roof、Garden、Light、Steps、EastField、Science、Forum、Innovation 与 SouthEast，峰值约 766 MiB。东南四院的位置由总图、卫星和照片交叉估读。食堂与宿舍以成排体量、窗带、出入口和屋顶为主，未逐间复刻。交叉检查出知园北栋与跑道、仁园南翼与球场相交，已分开。西北三期宿舍仍不建模。
 - 两区合并试装出现 128 种网格、665 次放置、1301644 个三角形。运行 `check.py` 及 7 处真实射线预览，确认双坡顶社区、南草坪、体育设施和东区屋脊未在合并时丢失。两跑道采用 36.5 m 内缘半径、84.39 m 直段、1.22 m 道宽，测量线估算为 400.001 m。属于标准尺寸建模假设，不代表田径场通过认证。
+
+## 整校地形与相机
+
+不传 `--part` 时合装整校。使用 `--part dry` 检查地形、水边、铺地和道路，暂不布置路树、山林与摄影轨道。西区南门为 `SouthGate`，全校鸟瞰为 `All`，正射为 `Both`。`campus.json` 的 `meta` 内保存编号、里程线、经改动的 OSM 节点编号与偏移、地形峰顶、湖岸、两跑道轴向和摄影段落。脚本可在新输出目录复跑。
+
+```bash
+s=campuses/suzhou/campus
+m=campuses/suzhou/film
+mkdir -p build/suzhou
+r=$(mktemp -d build/suzhou/run-XXXXXX)
+.venv/bin/python -I "$s/build.py" "$r/site"
+.venv/bin/python -I "$s/check.py" "$r/site" --report "$r/check.json"
+.venv-bpy/bin/python -I "$s/blender.py" "$r/site" "$r/Campus.blend"
+.venv-bpy/bin/python -I "$s/render.py" "$r/Campus.blend" "$r/views" \
+  All Both Shore Library Office EastAir Court Steps Roof Stair -w 768 -s 6 -j 2
+bash "$m/compile.sh" "$r/ray" /usr/include
+.venv/bin/python -I "$m/probe.py" "$r/ray" "$r/site" "$r/probes"
+.venv/bin/python -I "$m/frame.py" "$r/ray" "$r/site" "$r/stills" \
+  $(cat "$r/probes/samples.txt") -w 480 -s 2 --motion
+```
+
+- 本阶段 `terrain.py` 用 GLO-30 采样，5 m 格点三角化仅为插值，主峰相对门槛约 50.82 m。山体边缘向建设场坪平滑收束，中央山路和树根按相同三角平面采高。水岸、亭址和相对水位为估读。场坪留出门厅天井、地下厅、湖与河的真实开口。
+- 根据校图与地物补道路，并在 `transport.py` 单列环路局部改点，原始位置始终可从 `survey/roads.json` 取回。本阶段矢量化 54 条道路及步道折线，其中 OSM 派生段约 9658 m，最大节点调整 22.47 m。总量包括校外道路、桥梁与站台关联段，不能作为校园路网长度。车道、步道、桥栏、灯杆、岸线和林下穿行另看实景。
+- 59 个编号均有对应的几何或组合体，不表示 59 栋独立精测建筑。第一遍总装检查发现地形外沿覆盖较低湖面、越岭路近景树冠堵镜和部分道路挤入运动场。按湖面挖空、树木避让和局部路幅调整后复查。19 段相机轨道覆盖 1980 帧、24 fps，片长 82.5 秒。`probe.py` 对每帧做 96 向邻近、35 视锥方向和上下探测，再实看各段首、中、尾帧。高空、低空、水面、室内高位和正常步行分别标明。首轮弧梯镜头被扶手挡住，已改用廊内高位。
+- 第三次合装 212 种网格、11927 实例、4020880 展开三角形。使用 Embree 单线程测试 832 × 468 的 10 张帧，子进程工作集峰值约 475 MiB。此为工程中间检查。远景道路截断、居住区天际线、树冠与地表细节仍在修正。

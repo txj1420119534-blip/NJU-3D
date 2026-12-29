@@ -1,0 +1,202 @@
+"""Structured groves, planted streets and hill cover. No billboard cut-outs."""
+from math import sin,cos,pi,sqrt,hypot,atan2
+import random
+import numpy as np
+import shapely as sh
+from geometry import mapxy,uv,wing,GRID,AXIS,rect,rotate,ring
+from plants import bulb,COLOURS
+from terrain import GRADE,chaikin,pts,fill
+from nanyong import hedge
+
+
+def grove(m,conf,compact):
+    """Distant crowns share a trunk and three to five overlapping leaf masses."""
+    rng=random.Random(219+conf*7)
+    a,b,c=COLOURS[conf]
+    h=7.61+rng.uniform(-.93,1.42)
+    m.tube('bark',(0,0,-.61),(.07,.13,.61*h),.22,.123,5,False)
+    count=3 if compact else 5
+    for i in range(count):
+        t=2*pi*(i+.2)/count
+        x=1.89*cos(t);y=1.89*sin(t)
+        z=h*(.53+rng.random()*.27)
+        bulb(m,(a,a,b),x,y,z,2.49,2.48,2.33,5,3,rng,.212)
+    bulb(m,(a,b,b),.05,.12,h*.89,2.67,2.51,2.18,5,3,rng,.231)
+
+
+def glades(s,t,park):
+    # Raised over the base by a few centimetres, flush with the paths.
+    p=s.part('08_land','lawns','西区中轴花园与分区草坪')
+    for u,v,w,d in [(474,763,94,32),(386,763,57,32),(330,763,53,32),
+                    (284,761,36,35),(367,208,70,44),(258,219,62,51),
+                    (263,752,17,21),(556,719,22,21)]:
+        polygon=sh.Polygon([mapxy(*xy) for xy in rect(u,v,w,d)])
+        fill(p,'lawn',polygon,GRADE+.032)
+    q=s.site('08_land','garden_axis','西区中轴 | 半圆草坪与竖向细部',424,759)
+    q.prism('lawn',ring(0,0,36,23,44),GRADE+.034,GRADE+.051)
+    # The axis stays open from the library towards the teaching buildings.
+    s.avoid(q,rect(0,0,137,54))
+    for x in (-9.1,9.1):
+        q.box('stone',x,0,.09,3.51,5.58,.35)
+        q.box('fern',x,0,.283,3.29,5.29,.08)
+        for y in (-1.46,1.46):park.local(q,'shrub',x,y,.31,0,k=1.12,conf=3)
+    for x in (-37.06,37.06):
+        for y in (-14,0,14):
+            park.local(q,'tree',x,y,GRADE,.62,k=.87,conf=1,mode=0)
+    p=s.site('10_places','poles','中轴礼仪广场 | 旗杆',424,904)
+    p.box('step',0,-1.02,.11,18.7,6.33,.21)
+    for x in (-5.16,0,5.16):
+        p.cylinder('charcoal',x,-1,.21,.55,.383,10)
+        p.tube('alum',(x,-1,.54),(x,-1,12.63+(not x)*1.22),.099,.071,10)
+    # A single course of low planted borders around the library lawn.
+    for side in (-1,1):
+        for y in (-12,-35,-62,-94,-113):
+            hedge(p,side*36.67,y,2.22,4.97,.025)
+    m=s.east('nanyong_yard','南雍楼 | 外缘花台与台阶',tags=(8,))
+    # Shallow tiers present the foot of the red elevations to the eastern lane.
+    for i in range(2):
+        y=-46.8-i*72
+        for j in range(3):
+            m.box('step',60.4+j*.595,y,.054-.041*j,.64,46.97,.15+.029*j)
+        for j in (-1,1):
+            m.box('fern',63.3,y+14.45*j,-.025,3.07,15.82,.14)
+            for n in range(4):
+                park.local(m,'shrub',63.3,y+14.45*j-5.81+n*3.51,.037,j+n,k=1.33,conf=1+n%2)
+            park.local(m,'tree',63.37,y+13.6*j,.019,i+j,k=.89,conf=(i+j)%3,mode=0)
+
+
+def add_vegetation(s,t,net,park):
+    rng=random.Random(12714)
+    glades(s,t,park)
+    def poly(group):
+        return sh.union_all([sh.Polygon(v).buffer(0) for v in group])
+    built=poly(s.exclusion)
+    roads=sh.union_all(net.mask)
+    exclusion=sh.union_all([built,roads,t.all_water])
+    clipped=exclusion.buffer(1.48,quad_segs=3)
+    wide=exclusion.buffer(2.91,quad_segs=3)
+    for g in [exclusion,clipped,wide,t.hill,built,t.all_water,roads]:
+        sh.prepare(g)
+    sights=[]
+    for k in ['Court','Library','Steps','Arcade','Office','AdminCorner','Hall','HallFront',
+              'Shore','Gate','Dining','Village','Gym','Science','KUI','Midway','Roof','EastField','Forum','SouthGate']:
+        c=s.cameras.get(k)
+        if not c:continue
+        a,b=np.array(c['eye'][:2]),np.array(c['target'][:2])
+        m=b-a;d=np.linalg.norm(m)
+        if d<.01:continue
+        n=np.array([-m[1],m[0]])/d
+        w=min(24,d*.235) if k!='Shore' else 8.
+        sights.append(sh.Polygon([a+n*3,a-n*3,b-n*w,b+n*w]))
+    open_space=sh.union_all([*sights,
+        sh.Polygon(pts(rect(425,766,123,39))),
+        sh.Polygon(pts(rect(424,952,69,146))),
+        sh.Polygon(pts(rect(635,665,69,76))),
+        sh.Polygon(pts(rect(242,446,147,37))),
+        sh.Polygon(pts(rect(635,800,72,27))),
+        sh.Polygon(pts(rect(478,482,72,19))),
+        sh.Polygon(pts(rect(1187,774,29,197)))])
+    sh.prepare(open_space)
+    reserve=set()
+    def permit(x,y,policy,space=4):
+        if sh.contains_xy(policy,x,y) or sh.contains_xy(open_space,x,y):return False
+        idx=(round(x/space),round(y/space))
+        if idx in reserve:return False
+        reserve.add(idx)
+        return True
+
+    # Street trees are regular only where a sequence of tree pits is reasonable.
+    count=0
+    for key,path,width,kind,_,align in net.routes:
+        if not align:continue
+        gap=9.7 if kind=='drive' else 12.7
+        for d in np.arange(7.4,path.length-4,gap):
+            X,Y=path.interpolate(d).coords[0];u,v=path.interpolate(d+.92).coords[0]
+            a=atan2(v-Y,u-X)
+            for sign in (-1,1):
+                if rng.random()<.141:continue
+                shift=(width/2+3.79+rng.uniform(-.24,.24))*sign
+                x=X-sin(a)*shift;y=Y+cos(a)*shift
+                if not permit(x,y,clipped):continue
+                h=t.ground(x,y)
+                park.put('tree',x,y,h-.02,a+rng.random()*2,k=rng.uniform(.64,.94),
+                         conf=rng.choice([0,0,1,2,3]),mode=0 if count%5==0 else 1)
+                count+=1
+                if rng.random()<.27:
+                    park.put('shrub',x,y,h-.03,a,k=1.31,conf=rng.choice([0,1,4]))
+    s.meta['street_trees']=count
+    # Character areas, intervening open lawns and mixed framing canopies.
+    areas=[
+        [(167,213),(402,171),(578,184),(545,304),(609,413),(665,590),
+         (713,633),(682,788),(690,935),(623,1038),(196,1021)],
+        [(634,155),(738,92),(787,107),(895,292),(999,408),(1041,514),
+         (1103,607),(1167,686),(1234,689),(1297,776),(1349,961),
+         (1271,991),(1113,928),(1051,778),(977,642),(886,535),(753,301)]]
+    regions=sh.union_all([sh.Polygon(pts(a)) for a in areas])
+    sh.prepare(regions)
+    lo,bot,hi,top=regions.bounds
+    for x,y in zip(np.random.default_rng(710).uniform(lo,hi,7000),
+                   np.random.default_rng(971).uniform(bot,top,7000)):
+        if not sh.contains_xy(regions,x,y):continue
+        if not permit(x,y,wide):continue
+        z=t.ground(x,y)-.021
+        if rng.random()<.56:
+            park.put('tree',x,y,z,a=rng.random()*6.28,k=rng.uniform(.47,1.12),
+                     conf=rng.choice([1,0,2,3,4,0,2,6,0,1,3]),mode=1)
+        else:
+            for j in range(3):
+                park.put('shrub',x+1.27*sin(j*3.14),y+1.12*cos(j*3.14),z,
+                         a=rng.random()*pi,k=rng.uniform(.74,1.56),conf=rng.choice([0,1,3,4,6]))
+    # Separate crown prototypes for the two ridges. Keep walking characters
+    # out of the crowns even where old elevation samples have steep fall-off.
+    hill_count=0
+    for j,y in enumerate(np.arange(t.y[0],t.y[-1],6.62)):
+        for x in np.arange(t.x[0],t.x[-1],6.98):
+            X=x+rng.uniform(-2.6,2.6);Y=y+rng.uniform(-2.6,2.6)
+            if not sh.contains_xy(t.hill,X,Y):continue
+            if not permit(X,Y,wide):continue
+            if rng.random()<.128:continue
+            h=t.ground(X,Y)
+            u,v=uv(X,Y)
+            cluster=sin(X*.054)*cos(Y*.047)+.33*sin(.14*X+.07*Y)
+            if abs(830-u)<51 and abs(822-v)<40 and rng.random()>.15:continue
+            c=1 if cluster<-.37 else 4 if cluster<.12 else 0 if cluster<.66 else 3
+            if rng.random()<.058:c=5 if rng.random()>.46 else 7
+            pr=park.proto(f'leaf_grove_{c}','庄里山 | 混交树冠',2,grove,c,False)
+            pr.add(X,Y,h-.14,rng.random()*2*pi,rng.uniform(.74,1.37))
+            hill_count+=1
+    s.meta['grove_instances']=hill_count
+
+    # Surrounding planted verges and a distant tree line, not new campuses.
+    count=0
+    for j in range(7200):
+        u=rng.uniform(-97.,1709);v=rng.uniform(-175.,1231)
+        X,Y=mapxy(u,v)
+        if sh.contains_xy(regions,X,Y) or sh.contains_xy(t.hill,X,Y):continue
+        if 130<u<1430 and 67<v<1042 and rng.random()<.64:continue
+        if not permit(X,Y,wide):continue
+        if rng.random()<.49 and v<1077 and u>124:continue
+        c=rng.choice([0,1,3,4])
+        pr=park.proto(f'leaf_context_{c}','远景林缘',3,grove,c,True)
+        pr.add(X,Y,GRADE-.07,rng.random()*pi*2,rng.uniform(.73,1.39))
+        count+=1
+    s.meta['outer_groves']=count
+    # Frosted shade and seating at the Shiliu dining plaza.
+    p=s.east('yuanhe_seats','元和楼 | 院落舒展平台',tags=(11,36))
+    X,Y=rotate(*s.meta['yuanhe_center'][:2],-AXIS)
+    p.cylinder('walk',X,Y,GRADE-.031,-.017,19.61,44)
+    for j in range(6):
+        park.local(p,'human',X+sin(j*5.11)*4.32,Y+cos(1.7*j)*4.31,.021,j*.7)
+    for j in range(5):
+        park.local(p,'tree',X+14.14,Y-4.11+j*7.2,GRADE,j*.5,k=.746,mode=0)
+
+    for key,path,width,kind,spacing,trees in net.routes:
+        if not spacing or kind=='slope':continue
+        for d in np.arange(12.,path.length-4.,46.15):
+            if rng.random()<.32:continue
+            x,y=path.interpolate(d).coords[0];X,Y=path.interpolate(d+.36).coords[0]
+            a=atan2(Y-y,X-x); offset=1 if rng.random()<.5 else -1
+            h=width*.5+.713
+            x-=sin(a)*h*offset;y+=cos(a)*h*offset
+            if sh.contains_xy(built,x,y) or sh.contains_xy(t.all_water,x,y):continue
+            park.put('human',x,y,t.ground(x,y)+.145,a+pi*(offset>0),k=rng.uniform(.93,1.07))

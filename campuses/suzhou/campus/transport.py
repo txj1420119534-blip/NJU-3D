@@ -1,0 +1,228 @@
+"""Road geometry, sidewalk grades, visible bridges and calibrated path links.
+
+Base road alignments © OpenStreetMap contributors. Coordinates and inferred
+adjustments are licensed under ODbL 1.0, see ../survey/NOTICE.txt.
+"""
+from math import sin,cos,pi,hypot,atan2,ceil
+import json
+import numpy as np
+import shapely as sh
+from geometry import mapxy,rotate,uv,GRID,AXIS,wing,rect,lerp,FIT,SURVEY
+from terrain import GRADE,chaikin,pts
+
+WAYS=json.loads((SURVEY/'roads.json').read_text())['ways']
+
+
+def observed(id):
+    return [(x-FIT['E0'],y-FIT['N0']) for x,y in WAYS[str(id)]['p']]
+
+
+def adjusted(id,axis=None,plan=None):
+    a=observed(id)
+    for i,p in (axis or {}).items():a[i]=wing(*p)
+    for i,p in (plan or {}).items():a[i]=mapxy(*p)
+    return a
+
+
+def station_points(points,step):
+    """Arc length along the untrimmed centreline. Tangents by symmetric chord."""
+    path=sh.LineString(points)
+    length=path.length
+    n=max(2,ceil(length/step));d=np.linspace(0,length,n+1)
+    A=sh.get_coordinates(sh.line_interpolate_point(path,d))
+    delta=np.gradient(A,axis=0)
+    delta/=np.maximum(.0001,np.linalg.norm(delta,axis=1))[:,None]
+    return path,d,A,np.column_stack((-delta[:,1],delta[:,0]))
+
+
+class Network:
+    def __init__(self,s,t,park):
+        self.s=s;self.t=t;self.park=park
+        self.routes=[]
+        self.mask=[]
+        self.count=0
+        self.adjustments=[]
+        self.info=[]
+
+    def from_road(self,id,key,label,width,axis=None,plan=None,kind='drive',**kw):
+        a=adjusted(id,axis,plan)
+        b=observed(id)
+        edits=[(i,round(hypot(p[0]-q[0],p[1]-q[1]),2))
+               for i,(p,q) in enumerate(zip(a,b)) if p!=q]
+        if edits:self.adjustments.append(dict(osm=id,corrections=edits))
+        self.add(key,label,a,width,kind,source=id,**kw)
+
+    def add(self,key,label,pts,width,kind='walk',smooth=1,source=None,lamps=0,trees=False):
+        s,t=self.s,self.t
+        self.count+=1
+        way=chaikin(pts,smooth)
+        shoulder=1.57 if kind=='drive' else 2.4 if kind=='main' else .31
+        vehicle=kind in ('drive','main','lane')
+        hill=kind in ('slope','trail')
+        path,d,A,N=station_points(way,1.49 if hill else 3.61 if vehicle else 3.09)
+        p=s.part('09_roads','link_'+key,label)
+        material={'drive':'asphalt','main':'asphalt','lane':'slate','slope':'walk',
+                  'walk':'walk','trail':'earth','bridge':'step','rail':'base'}[kind]
+        grade=.066+.00127*(self.count%7)
+        if not vehicle:grade-=.021
+        if kind=='main':grade+=.019
+        if hill:grade=.136
+        lw=width*.5
+
+        def sample(X):
+            z=np.array([t.ground(x,y) for x,y in X])
+            return np.c_[X,z+grade]
+        left=sample(A+N*lw)
+        right=sample(A-N*lw)
+        center=sample(A)
+        water=sh.contains_xy(t.all_water,A[:,0],A[:,1])
+        side={}
+        for sign in (-1,1):
+            side[sign]=sample(A+N*(lw+shoulder)*sign)
+        length=path.length
+        data=dict(key=key,label=label,source=source,width=width,kind=kind,
+                  length=round(length,2),points=np.round(center[::3],3).tolist())
+        if data['points'][-1]!=center[-1].tolist():data['points'].append(center[-1].tolist())
+        self.info.append(data)
+        self.mask.append(path.buffer(lw+shoulder+.18,quad_segs=3))
+        self.routes.append((key,path,width,kind,lamps,trees))
+        for j in range(len(d)-1):
+            # Left and right ribbons split at the centre so a curved road
+            # follows the same height surface as the environmental samples.
+            a,b,c,d0=left[j],left[j+1],right[j],right[j+1]
+            e,f=center[j],center[j+1]
+            over_water=water[j] or water[j+1]
+            p.poly(material,[c,d0,f,e]);p.poly(material,[e,f,b,a])
+            for sign,u,v in [(-1,c,d0),(1,a,b)]:
+                x,y=side[sign][j:j+2]
+                lift=np.array([0.,0.,.083 if vehicle else .035])
+                line=[u+lift,v+lift,y+lift,x+lift]
+                if sign<0:line.reverse()
+                p.poly('step' if vehicle else 'stone',line)
+                p.poly('base',[u-[0,0,.17],v-[0,0,.17],v+lift,u+lift])
+                p.poly('base',[x-[0,0,.16],y-[0,0,.16],y+lift,x+lift])
+                if over_water:
+                    p.rail(x+lift,y+lift,1.12,1.7,'steel')
+                    p.beam('base',x-[0,0,.23],y-[0,0,.23],.32,.62)
+            if over_water:
+                p.beam('base',e-[0,0,.43],f-[0,0,.43],width+2*shoulder,.62)
+                if j%4==1:p.box('base',*e[:2],-1.,1.35,1.35,1.61)
+            if vehicle and width>5.48:
+                if j%3==1:
+                    p.beam('line' if kind!='main' else 'ochre',e+[0,0,.012],f+[0,0,.012],.105,.009)
+                if kind=='main':
+                    p.beam('ochre',e+[0,0,.015],f+[0,0,.015],.231,.009)
+                    for k in (1,-1):
+                        D=np.r_[N[j]*(width*.35*k),.019]
+                        p.beam('line',e+D,f+D,.111,.009)
+            if kind=='rail':
+                for k in (-1,1):
+                    for z in (-1,1):
+                        L=np.r_[N[j]*(k*4.12+z*.717),.091]
+                        H=np.r_[N[j+1]*(k*4.12+z*.717),.091]
+                        p.beam('steel',e+L,f+H,.136,.13)
+        return p
+
+    def sampled(self,key,title,points,w,kind='walk',**kw):
+        return self.add(key,title,pts(points),w,kind,**kw)
+
+    def roads(self):
+        # Western perimeter and drainage drive follow the frozen OSM survey.
+        self.from_road(1596831415,'west_loop','西区环路',7.1,lamps=31,trees=True)
+        self.from_road(1597405505,'north_service','北苑路',6.2)
+        self.from_road(1597405509,'west_avenue','西门主路',8.1,lamps=26,trees=True)
+        self.from_road(1596831423,'west_wood','庄里山西麓步道',3.58,kind='walk')
+        self.from_road(1596831422,'cross_hill','两区山腰联络道',5.19,kind='slope',lamps=26)
+        self.from_road(1596831418,'east_wood','庄里山东麓步道',3.79,kind='walk',axis={7:(-88,202),8:(-93,163),9:(-91,117),10:(-86,67)})
+        self.from_road(1597405504,'east_inner','东区沿山路',6.72,lamps=32,trees=True,
+            axis={14:(-79,-139),15:(-79,-130),16:(-77,-92),17:(-77,5),
+                  18:(-76,55),19:(-81,118),20:(-83,169),21:(-75,221)})
+        self.from_road(1596831414,'east_loop','东区环路与科创外环',6.23,lamps=31,trees=True,
+            axis={26:(44,-347),27:(40,-336),28:(43,-326),29:(50,-304),
+                  40:(64,7),41:(59,27),42:(38,104),47:(64,245),48:(68,265)})
+        self.from_road(1596831419,'southeast_path','科创西南通道',4.05,kind='lane')
+        self.from_road(1596831420,'southeast_arc','科创南段',4.8,kind='lane',
+                       plan={5:(1192,861),6:(1198,862),7:(1273,861)})
+        self.from_road(1596831421,'court_link','内院十字通道',3.31,kind='walk')
+        self.from_road(1596831416,'north_track','东区看台前步道',4.03,kind='walk',
+                       axis={0:(-83,-168),1:(66,-168)})
+        self.from_road(1596831417,'north_science','科创北段',4.07,kind='lane',
+                       axis={0:(57,-440),1:(-69,-437)})
+        self.from_road(1596831413,'se_gate_link','东南门入口',5.4,
+                       plan={0:(1313,1024),1:(1307,974)})
+        self.from_road(1597405506,'north_gate_link','北门入口',6.66,plan={1:(418,205)})
+        self.from_road(1597405510,'south_gate_e','南门东侧入口',6.15,plan={0:(442,1083),1:(442,1026)})
+        self.from_road(1597405511,'south_gate_w','南门西侧入口',6.15,plan={0:(406,1026),1:(406,1083)})
+        # North-south axis, laboratory streets and foot links are inferred
+        # independently of the map labels. Keep drives out of the main lawn.
+        western=[
+            ('quad','图书馆北草坪步道',[(424,787),(424,695),(424,632),(424,577)],5.4,'walk'),
+            ('dorm','商业水街通道',[(424,576),(424,453),(424,286),(424,239)],6.13,'lane'),
+            ('gym_w','文体中心东路',[(304,569),(304,458),(304,281),(304,240)],4.32,'walk'),
+            ('south','科研综合体北路',[(330,887),(364,887),(543,887),(599,887)],5.3,'lane'),
+            ('platform','公共科研平台西路',[(324,885),(324,826),(324,785),(317,741),(317,575)],4.1,'lane'),
+            ('library_n','图书馆北庭',[(197,783),(309,783),(456,783),(544,783),(580,800)],5.62,'lane'),
+            ('lecture_w','西教学楼环路',[(192,737),(341,737),(467,737),(538,737)],5.05,'lane'),
+            ('admin','行政楼南路',[(589,702),(649,702),(711,702)],5.01,'lane'),
+            ('hall_e','大礼堂东缘',[(709,699),(676,757),(678,811)],3.25,'walk'),
+            ('yard_n','科研院北横街',[(187,650),(366,650),(439,649)],3.55,'walk'),
+            ('clinic','门诊步道',[(418,181),(475,194),(533,197),(549,197),(569,223)],3.39,'walk'),
+            ('dorm_n','宿舍北径',[(425,326),(529,326),(563,326)],3.2,'walk'),
+            ('dorm_mid','水街北径',[(425,380),(488,380),(504,391),(593,391)],3.2,'walk'),
+            ('dorm_s','水街南径',[(425,483),(513,482),(549,492)],3.2,'walk'),
+            ('food','社区步道',[(504,567),(500,533),(514,456),(514,407),(511,327)],3.5,'walk'),
+            ('dining_e','湖岸西路',[(551,814),(551,885),(577,886)],3.8,'walk'),
+            ('southwalk','南门中轴',[(424,1090),(424,998)],10.8,'walk'),
+            ('sportswalk','球场环路',[(302,367),(420,367)],3.1,'walk'),
+        ]
+        for key,title,a,w,k in western:
+            self.sampled(key,title,a,w,k,lamps=33 if len(a)>2 else 0,trees=k=='lane')
+        eastern=[
+            ('upper','东区生活路',[(653,169),(716,170),(748,170),(759,174)],4.04,'walk'),
+            ('upper2','仁园支路',[(756,265),(793,261),(828,251),(843,240)],3.56,'walk'),
+            ('upper3','勇园支路',[(695,136),(697,158),(704,169)],3.93,'walk'),
+            ('lower','知园支路',[(1094,623),(1113,634),(1135,672)],3.5,'walk'),
+            ('forum_e','交流中心东路',[(1307,974),(1347,968),(1349,912),(1331,878)],3.65,'walk'),
+            ('forum_w','交流中心西路',[(1198,967),(1201,898),(1224,889),(1319,882)],4.2,'walk'),
+            ('axis','科创大道',[(1187,683),(1188,853)],5.6,'walk'),
+            ('east_court','科创园环路',[(1107,859),(1091,792),(1116,718),(1156,686)],3.15,'walk'),
+            ('n_lake','望湖亭山径',[(886,539),(847,591),(796,653),(809,732),(855,785),(811,841),(824,899),(785,936)],2.12,'trail'),
+            ('s_lake','庄里山南径',[(702,894),(732,844),(800,804),(849,792),(904,811),(945,828),(992,836),(1044,877)],2.24,'trail'),
+            ('n_forest','庄里山北径',[(589,277),(651,272),(693,339),(727,388),(776,375),(816,402),(793,454),(702,484),(700,522),(736,571),(768,597)],2.28,'trail'),
+            ('crest','山脊支径',[(1087,934),(991,946),(890,957),(876,927),(903,852),(945,828)],2.22,'trail'),
+        ]
+        for key,title,a,w,k in eastern:self.sampled(key,title,a,w,k,smooth=3 if k=='trail' else 1)
+        self.add('east_gate_bridge','东门桥', [wing(54,48),wing(75,48),wing(93,48)],13.2,'drive')
+        # Trams and arterial roads frame the two public approaches.
+        self.sampled('south_main','太湖大道',[(-951,981),(-10,1056),(355,1084),(648,1084),(905,1059),(1220,1029),(1533,999),(2241,940)],23.6,'main',smooth=2)
+        self.sampled('north_main','北侧道路',[(-890,335),(55,204),(400,149),(612,88),(709,29),(887,-88),(1444,-541)],17.2,'main',smooth=2)
+        self.sampled('west_main','西侧道路',[(188,1844),(159,1167),(147,479),(155,142),(191,-599)],17.4,'main')
+        self.sampled('east_main','东门外道路',[(949,305),(1052,244),(1228,138),(1447,7),(1974,-308)],16.5,'main')
+        self.sampled('tram_a','太湖大道有轨电车',[(-763,1001),(87,1068),(253,1074),(513,1083),(849,1057),(2059,952)],12.3,'rail')
+        self.sampled('tram_b','东门站有轨电车',[(937,304),(978,280),(1099,209),(1956,-302)],12.3,'rail')
+        self.s.meta.update(routes_xy=self.info,road_edits=self.adjustments)
+
+    def paint(self):
+        p=self.s.part('10_places','crosswalks','人行横道与导向柱')
+        for u,v,deg in [(425,575,0),(317,575,0),(221,575,0),(543,575,0),(388,887,0),
+                        (458,887,0),(575,887,0),(320,737,0),(425,737,0),
+                        (424,783,0),(425,429,90),(710,709,71),(1245,977,0)]:
+            base=mapxy(u,v);a=GRID+deg*pi/180.
+            for j in range(8):
+                x,y=rotate(0,.91*j-3.16,a)
+                p.box('line',base[0]+x,base[1]+y,-.009,4.22,.377,.012,a)
+        # Keep highway furniture simple at this stage.
+        for key,path,w,k,spacing,trees in self.routes:
+            if not spacing:continue
+            count=round(path.length/spacing)
+            if count<1:continue
+            for j in range(count):
+                d=(j+.5)*path.length/count
+                x,y=path.interpolate(d).coords[0];u,v=path.interpolate(d+.8).coords[0]
+                a=atan2(v-y,u-x)
+                side=(-1 if j%2 else 1)
+                x-=sin(a)*side*(w/2+1.18);y+=cos(a)*side*(w/2+1.18)
+                if sh.contains_xy(self.t.all_water,x,y):continue
+                if abs(uv(x,y)[0]-913)<16 and abs(uv(x,y)[1]-321)<16:continue
+                z=self.t.ground(x,y)+(.141 if k=='drive' else .044)
+                self.park.put('light',x,y,z,a-side*pi/2,k=1.33 if k=='drive' else .91)

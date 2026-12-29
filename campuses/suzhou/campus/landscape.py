@@ -1,0 +1,49 @@
+"""Combined two-precinct terrain and circulation."""
+from terrain import Terrain
+from transport import Network
+from geometry import mapxy,wing
+
+
+def shots(s,t,net):
+    def point(u,v,z):return (*mapxy(u,v),z)
+    views=[
+        ('All','全校鸟瞰',(751,1742,1050),(748,686,3),26.6),
+        ('EastHills','庄里山与东区',(408,1045,326),(1006,503,8),35),
+        ('NorthAir','两区北望',(720,-448,705),(724,605,8),25),
+        ('Hilltop','峰顶望西区',(841,744,104),(431,772,4),39),
+        ('Shore','丽泽湖东岸',(666,888,1.72),(621,738,12.3),39),
+        ('LakeWide','丽泽湖北岸',(654,808,1.65),(608,906,6.61),21),
+
+        ('KUI','魁星湖',(1067,922,1.76),(951,826,33.1),26),
+        ('River','九曲河岸',(1021,371,2.41),(876,409,10.21),29),
+        ('SouthGate','南门外',(424,1070,1.61),(424,842,29.8),22),
+        ('WestGate','西门外',(151,577,1.71),(418,577,34.8),24),
+        ('SouthEastGate','东南门外',(1319,1020,1.71),(1291,891,26.16),24),
+        ('NorthGate','北门外',(416,151,1.67),(418,332,25.7),21),
+        ('SportLake','文体与北渠',(334,244,35.1),(253,448,5),34)]
+    for key,label,eye,target,lens in views:
+        s.camera(key,label,point(*eye),point(*target),lens)
+    path=next(path for key,path,*params in net.routes if key=='cross_hill')
+    def at(d,h):
+        x,y=path.interpolate(d).coords[0]
+        return x,y,t.ground(x,y)+h
+    s.camera('Midway','越岭路',at(115,1.78),at(144,3.09),27)
+    x,y,z=s.meta['lookout_xyz']
+    s.camera('Pavilion','望湖亭眺望科创大厦',(x+.32,y-1.24,z+1.57),point(1198,865,6.45),31)
+    s.camera('Both','整校正射',point(775,571,1692),point(775,571,0),36,2290)
+    s.camera('Gate','东门正向',(*wing(89,48),1.67),(*wing(-17,48),7.6),29)
+
+
+def build(s,park,plant=True):
+    t=Terrain()
+    t.terrain(s)
+    t.lakes(s,park)
+    t.hill_sites(s,park)
+    net=Network(s,t,park)
+    net.roads()
+    net.paint()
+    shots(s,t,net)
+    if plant:
+        from greenery import add_vegetation
+        add_vegetation(s,t,net,park)
+    return t,net

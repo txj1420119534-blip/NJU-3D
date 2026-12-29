@@ -67,6 +67,7 @@ static vector<V> verts;
 static RTCScene world;
 static RTCDevice device;
 static int spp,threads,W,H;
+static bool motion=false;
 static inline float raw(unsigned c){return std::pow(float(c&255)/255.f,2.2f);}
 template<class T>
 vector<T> read(std::ifstream &in,int count){
@@ -181,7 +182,7 @@ inline V albedo(const Material &m,V p,V n,unsigned face,float t){
 }
 inline V reflect(V d,V n){return d-n*(2*dot(d,n));}
 inline V fog(V c,V d,float t){
-    float f=1-std::exp(-.000246f*t);
+    float f=1-std::exp(-.000092f*t);
     return mix(c,mix({.85,.86,.87},{.57,.72,.91},clamp(d.z)),f);
 }
 inline V reflected(V p,V d){
@@ -210,18 +211,18 @@ V trace(V p,V d,Seed &rng){
         }
         V A=albedo(m,at,n,hit0.idx,total);
         V origin=at+n*.0045f;
-        V L=unit(sun+rng.normal()*.012f);
+        V L=motion?sun:unit(sun+rng.normal()*.011f);
         float ndl=dot(n,L);
         if(kind==LEAF)ndl=.73f*std::abs(ndl)+.23f;
         float lit=ndl>0&&!blocked(origin,L,1420.f)?1.f:0.f;
         float ndsky=.72f+.28f*n.z;
-        int num=total<125.f?3:1;
+        int num=motion?((kind==GLASS||kind==WATER||kind==METAL||total>250.f)?0:1):total<125.f?3:1;
         float ao=1.f;
         for(int j=0;j<num;++j){
             V dir=unit(n+rng.normal());
-            if(blocked(origin,dir,j==0?2.2f:(j==1?5.9f:13.f)))ao-=.64f/num;
+            if(blocked(origin,dir,motion?4.f:j==0?2.2f:(j==1?5.9f:13.f)))ao-=(motion?.41f:.64f)/num;
         }
-        if(kind==LEAF)ao=.36f+.64f*ao;
+        if(kind==LEAF)ao=.471f+.529f*ao;
         V amb=mix({.391f,.342f,.29f},{.409f,.507f,.635f},.55f+.45f*n.z);
         V c=A*(amb*(ndsky*ao*hemi)+tintSun*(1.28f*bright*lit*std::max(0.f,ndl)));
         if(kind==GLASS||kind==WATER||kind==METAL){
@@ -231,7 +232,7 @@ V trace(V p,V d,Seed &rng){
             }
             V R=reflected(origin,reflect(d,n));
             if(kind==GLASS){
-                c=mix(A*(.37f*ao+.1f),R*V{.65f,.795f,.94f},.236f+.47f*fr);
+                c=mix(A*(.37f*ao+.1f),R*V{.65f,.795f,.94f},.201f+.47f*fr);
                 c=c+R*(.04f*lit);
             }else if(kind==WATER){
                 c=mix(c*.72f,R*V{.76f,.89f,.97f},.31f+.58f*std::sqrt(fr));
@@ -265,7 +266,8 @@ void frame(const Cam &cam, vector<uint8_t> &out){
         for(int j=0;j<spp;++j){
             float ox=spp==1?.5f:((j%grid)+r.rand())/grid;
             float oy=spp==1?.5f:((j/grid)+r.rand())/grid;
-            if(grid*grid!=spp){ox=fract(0.5f+j*.754877666f);oy=fract(0.5f+j*.56984029f);}
+            if(grid*grid!=spp){ox=fract(.5f+(j+.5f)*.754877666f);oy=fract(.5f+(j+.5f)*.56984029f);}
+            if(spp==2){ox=.25f+.5f*j;oy=.75f-.5f*j;}
             float u=(x+ox-W*.5f)*s/W,v=(H*.5f-y-oy)*s/W;
             V a=right*u+up*v;
             c=c+(cam.ortho>0?trace(cam.p+a,f,r):trace(cam.p,unit(f+a),r));
@@ -274,8 +276,37 @@ void frame(const Cam &cam, vector<uint8_t> &out){
         out[i*3]=channel(c.x);out[i*3+1]=channel(c.y);out[i*3+2]=channel(c.z);
     }
 }
+int probes(char **argv){
+    threads=1;
+    load(argv[2],argv[3]);
+    std::ifstream f(argv[4]);Cam c;int count=0;
+    std::cout<<"frame,front,front_min,near,down,up,closest_material\n";
+    while(f>>c.p.x>>c.p.y>>c.p.z>>c.q.x>>c.q.y>>c.q.z>>c.lens>>c.ortho){
+        V d=unit(c.q-c.p),right=unit(cross(d,UP)),up=unit(cross(right,d));
+        float range=20000,nearest=20000,down=20000,above=20000,centre=20000;
+        Hit h;int mat=-1;
+        for(int i=0;i<96;i++){
+            float a=2*PI*.61803399f*i,z=1-2*(i+.5f)/96;
+            float t=std::sqrt(1-z*z);
+            V u={std::cos(a)*t,std::sin(a)*t,z};
+            if(hit(c.p,u,h)&&h.dist<nearest){nearest=h.dist;mat=h.mat;}
+        }
+        for(int y=-2;y<=2;y++)for(int x=-3;x<=3;x++){
+            V u=unit(d+(right*(x/3.f)+up*(y*9/32.f))*(17.6f/c.lens));
+            if(hit(c.p,u,h,1))range=std::min(range,h.dist);
+        }
+        if(hit(c.p,-UP,h))down=h.dist;
+        if(hit(c.p,UP,h))above=h.dist;
+        if(hit(c.p,d,h,1))centre=h.dist;
+        std::cout<<++count<<","<<centre<<","<<range<<","<<nearest<<","<<down<<","<<above<<","<<mat<<"\n";
+    }
+    rtcReleaseScene(world);rtcReleaseDevice(device);
+    return 0;
+}
 int main(int argc,char **argv){
-    if(argc!=11)return 2;
+    if(argc==5 && std::string(argv[1])=="--inspect")return probes(argv);
+    if(argc!=11 && argc!=12)return 2;
+    if(argc==12)motion=std::string(argv[11])=="motion";
     W=std::atoi(argv[4]);H=std::atoi(argv[5]);spp=std::atoi(argv[6]);threads=std::atoi(argv[7]);
     bright=std::atof(argv[8]);hemi=std::atof(argv[9]);exposure=std::atof(argv[10]);
     if(W<=0||H<=0||spp<=0||threads<=0)return 3;
