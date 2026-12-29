@@ -54,6 +54,46 @@ def inspect_mesh(mesh,v,f,p):
                 imported_vertices=len(q),radius=float(np.max(np.linalg.norm(found,axis=1))))
 
 
+def check_views(scene,asset):
+    """Project the reopened vertices through the actual Blender cameras."""
+    depsgraph=bpy.context.evaluated_depsgraph_get()
+    w=scene.render.resolution_x;h=scene.render.resolution_y
+    if w*9!=h*16:raise ValueError(('asset frame aspect ratio',w,h))
+    views={}
+    for name,info in viewset(asset).items():
+        cam=scene.objects[name]
+        if ('ortho' in info)!=(cam.data.type=='ORTHO'):
+            raise ValueError(('projection',name,cam.data.type))
+        mat=cam.calc_matrix_camera(depsgraph,x=w,y=h)@cam.matrix_world.inverted()
+        views[name]=(np.asarray(mat),np.full(3,np.inf),np.full(3,-np.inf))
+    coords={}
+    for obj in scene.objects:
+        if obj.type!='MESH':continue
+        mesh=obj.data
+        if mesh not in coords:
+            xyz=np.empty(len(mesh.vertices)*3,np.float32)
+            mesh.vertices.foreach_get('co',xyz)
+            coords[mesh]=xyz.reshape(-1,3)
+        transform=np.asarray(obj.matrix_world)
+        for name,(m,lo,hi) in views.items():
+            t=m@transform
+            p=coords[mesh]@t[:,:3].T+t[:,3]
+            if p[:,3].min()<=0:raise ValueError(('behind view',asset['id'],name,obj.name))
+            q=p[:,:3]/p[:,3:]
+            np.minimum(lo,q.min(0),out=lo)
+            np.maximum(hi,q.max(0),out=hi)
+    result={}
+    for name,(_,lo,hi) in views.items():
+        if np.any(lo>=hi) or lo[2]<-1. or hi[2]>1.:
+            raise ValueError(('depth clips',asset['id'],name,lo,hi))
+        margins=np.r_[lo[:2]+1,1-hi[:2]]*.5
+        fill=(hi[:2]-lo[:2])*.5
+        if margins.min()<.05 or fill.max()<.84:
+            raise ValueError(('framing',asset['id'],name,margins,fill))
+        result[name]=dict(min_margin=float(margins.min()),fill_xy=fill.tolist())
+    return result
+
+
 def verify(file,asset,data,read,preview=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     path=str(file.resolve())
@@ -71,16 +111,24 @@ def verify(file,asset,data,read,preview=None):
     if asset and (not root or root.get('asset_id')!=asset['id']):
         raise ValueError(('missing root',file.name))
     lights=[o for o in scene.objects if o.type=='LIGHT' and o.get('interior_rig')]
+    framing=None
     if not glb:
         rigs={1:'95_office',3:'96_teaching',4:'97_library',8:'91_interior',
-              9:'92_tianshu',10:'93_wenzheng',11:'94_yuanhe'}
+              9:'92_tianshu',10:'93_wenzheng',11:'94_yuanhe',33:'89_east_track'}
         expected={rigs[asset['map_id']]} if asset and asset['map_id'] in rigs else set()
         if not asset:expected=set(rigs.values())
+        if not asset or asset['map_id']==8:
+            expected.add('98_road_dusk')
+            if not bpy.data.collections['98_road_dusk'].hide_render:
+                raise ValueError(('dusk enabled during daylight',file.name))
+        if '89_east_track' in expected and sum(o['interior_rig']=='89_east_track' for o in lights)!=10:
+            raise ValueError(('light count',file.name))
         if {o['interior_rig'] for o in lights}!=expected:
             raise ValueError(('interior light sets',file.name,expected))
         for obj in lights:
             if not obj.parent or (root and obj.parent!=root) or obj.data.energy<=0:
                 raise ValueError(('detached interior light',obj.name))
+        if asset:framing=check_views(scene,asset)
     summaries={}
     by_id={}
     for obj in scene.objects:
@@ -125,7 +173,8 @@ def verify(file,asset,data,read,preview=None):
     if glb and not all(mat.use_nodes for mat in bpy.data.materials):
         raise ValueError('non-node material')
     if preview:
-        from blender import setup,camera,hall_light,studio
+        if not glb:raise ValueError('--relight requires GLB')
+        from blender import setup,camera,hall_light,studio,field_lights
         setup(scene)
         if asset:studio(scene)
         rig=bpy.data.collections.new('90_views')
@@ -133,12 +182,16 @@ def verify(file,asset,data,read,preview=None):
         for key,c in (viewset(asset) if asset else data['cameras']).items():
             obj=camera(rig,key,c)
             if scene.camera is None or key=='All':scene.camera=obj
-        if glb:hall_light(scene,anchor,asset['map_id'] if asset else None,root)
+        if not asset:root=scene.objects['root_suzhou_bld_campus_01']
+        hall_light(scene,anchor,asset['map_id'] if asset else None,root)
+        if not asset or asset['map_id']==33:field_lights(scene,anchor,root)
+        bpy.context.view_layer.update()
+        if asset:framing=check_views(scene,asset)
         bpy.context.preferences.filepaths.save_version=0
         if preview.exists():raise FileExistsError(preview)
         bpy.ops.wm.save_as_mainfile(filepath=str(preview.resolve()),compress=True)
     return dict(filename=file.name,instances=count,meshes=len(summaries),materials=len(bpy.data.materials),
-                interior_lights=len(lights),
+                interior_lights=len(lights),framing=framing,
                 local_attributes=summaries,triangles=total,packed_images=len(media),missing=missing,
                 translation_error=delta_translation,max_world_error_bound=float(maximum),worst_instance=ex)
 

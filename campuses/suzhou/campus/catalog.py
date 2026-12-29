@@ -64,7 +64,7 @@ def bundles(data,streams):
         if n in NORTH_PIVOTS:anchor=(*site(*NORTH_PIVOTS[n]),0.,AXIS+ANGLE)
         fw=FORWARD.get(n,(0,-1))
         label=PLACES[n]['name']
-        boxes=[];pieces=[];tris=0;maximum=0
+        boxes=[];pieces=[];tris=0;maximum=0;placed=[]
         for p in parts:
             v,f,m,ins=streams(p)
             for pose in ins:
@@ -72,6 +72,7 @@ def bundles(data,streams):
                 rebuilt=world_pose(q,anchor)
                 maximum=max(maximum,max(abs(float(x)-y) for x,y in zip(pose,rebuilt)))
                 vs=apply(v,q)
+                placed.append(vs)
                 boxes.extend([vs.min(0),vs.max(0)])
                 pieces.append(dict(key=p['key'],lod=p['lod'],pose=q))
                 tris+=p['triangles']
@@ -79,24 +80,54 @@ def bundles(data,streams):
         if maximum>1e-5:raise ValueError((name,maximum))
         assets[name]=dict(id=f'suzhou_bld_{name}_01',title=label,map_id=n,
             anchor=anchor,forward=[*fw,0],bounds_m=[a.tolist(),b.tolist()],
-            pieces=pieces,triangles=tris,max_pose_roundtrip=maximum)
+            pieces=pieces,triangles=tris,max_pose_roundtrip=maximum,
+            perspective=framing(a,b,fw,n,placed))
     return assets
 
 
+def framing(a,b,fw,n,placed):
+    """Focus the perspective on the projected geometry. Fit a 16:9 gate."""
+    center=(a+b)*.5
+    fw=np.array([*fw,0.])
+    side=np.array([fw[1],-fw[0],0.])
+    # Both sports grounds extend back along their presentation axis.
+    front,lateral=(.596,.936) if n in (32,33) else (.89,.59)
+    eye=center+np.linalg.norm(b-a)*(front*fw+lateral*side+[0.,0.,.736])
+    forward=center-eye
+    forward/=np.linalg.norm(forward)
+    right=np.cross(forward,[0.,0.,1.])
+    right/=np.linalg.norm(right)
+    basis=np.stack([right,np.cross(right,forward),forward],axis=1)
+    lo=np.full(2,np.inf);hi=-lo
+    for points in placed:
+        p=(points-eye)@basis
+        if np.min(p[:,2])<=.07:raise ValueError(('behind camera',n))
+        uv=p[:,:2]/p[:,2:]
+        lo=np.minimum(lo,uv.min(0));hi=np.maximum(hi,uv.max(0))
+    width,height=hi-lo
+    k=.875/max(width,height*16/9)
+    shift=(hi+lo)*.5*k
+    return dict(eye=eye.tolist(),target=center.tolist(),lens=float(k*36),
+                offset=[-float(shift[0]),float(shift[1])])
+
+
 def viewset(asset):
-    # Use the transformed box and a stable three-quarter view, not a UI zoom.
     a,b=np.array(asset['bounds_m']);center=(a+b)*.5
     fw=np.array(asset['forward'],float);right=np.array([fw[1],-fw[0],0.])
     size=float(np.linalg.norm(b-a))
-    front=center+fw*size*1.19
     top=center+np.array([0,0,1.4])*size
-    hero=center+size*(.89*fw+.59*right+np.array([0.,0.,.736]))
     span=b-a
-    front_width=max(abs(right[0])*span[0]+abs(right[1])*span[1],span[2]*16/9)
     top_width=max(span[0],span[1]*16/9)
-    return {'Asset_View':dict(label=asset['title'],eye=hero.tolist(),target=center.tolist(),lens=33),
-            'Asset_Front':dict(label='正视',eye=front.tolist(),target=center.tolist(),lens=35,ortho=float(front_width*1.16)),
-            'Asset_Plan':dict(label='俯视',eye=top.tolist(),target=center.tolist(),lens=35,ortho=float(top_width*1.13))}
+    views={'Asset_View':dict(label=asset['title'],**asset['perspective'])}
+    for key,label,direction in [('Front','正视',fw),('Back','背视',-fw),
+                                ('Left','正视图左侧',right),('Right','正视图右侧',-right)]:
+        width=max(abs(direction[1])*span[0]+abs(direction[0])*span[1],span[2]*16/9)
+        eye=center+direction*size*1.19
+        views['Asset_'+key]=dict(label=label,eye=eye.tolist(),target=center.tolist(),
+                                 lens=35,ortho=float(width*1.16))
+    views['Asset_Plan']=dict(label='俯视',eye=top.tolist(),target=center.tolist(),
+                             lens=35,ortho=float(top_width*1.13))
+    return views
 
 
 def save(path,assets):
