@@ -59,10 +59,14 @@ def shade(params):
         if kind in ("brick","tile","paving") or key=='terrazzo':
             brick=node('TexBrick',-865,485)
             width,height={'brick':(.53,.17),'tile':(.36,.42),'paving':(1.04,.59),'stone':(1.2,1.2)}[kind]
+            if key in ('lightbrick','coalbrick'):
+                width,height=.264,.087
             brick.inputs['Scale'].default_value=1.
             brick.inputs['Brick Width'].default_value=width
             brick.inputs['Row Height'].default_value=height
             brick.inputs['Mortar Size'].default_value=.0079 if kind!='paving' else .0058
+            if key in ('lightbrick','coalbrick'):
+                brick.inputs['Mortar Size'].default_value=.0032
             brick.inputs['Mortar Smooth'].default_value=.49
             brick.inputs['Color1'].default_value=tint(.71)
             brick.inputs['Color2'].default_value=tint(1.36)
@@ -101,6 +105,9 @@ def shade(params):
         bump.inputs['Distance'].default_value=.023 if kind in ("lawn","leaf") else .008
         bump.inputs['Strength'].default_value=.34 if kind!='water' else .26
         bump.invert=kind in ("brick","tile","paving") or key=='terrazzo'
+        if key=='pond':
+            bump.inputs['Distance'].default_value=.00096
+            bump.inputs['Strength'].default_value=.114
         if key=='terrazzo':
             bump.inputs['Distance'].default_value=.0011
             bump.inputs['Strength'].default_value=.132
@@ -123,10 +130,12 @@ def to_mesh(p,v,f,ma,materials):
     slots,idx=np.unique(ma,return_inverse=True)
     for j in slots: mesh.materials.append(materials[int(j)])
     mesh.polygons.foreach_set("material_index",idx.astype(np.int32))
-    if p['asset_id'].startswith('suzhou_veg_'):
-        from geometry import MATS, NAMES
-        smooth=np.array([MATS[n][2]=='leaf' for n in NAMES],dtype=bool)[ma]
-        mesh.polygons.foreach_set('use_smooth',smooth)
+    # Direct foreach mesh creation defaults to smooth shading in 4.5. This
+    # bent even the normals of the pond into the four sides of the water slab.
+    # Match the exchange rule explicitly on every mesh, including mixed parts.
+    from geometry import MATS, NAMES
+    smooth=np.array([MATS[n][2]=='leaf' for n in NAMES],dtype=bool)[ma]
+    mesh.polygons.foreach_set('use_smooth',smooth)
     mesh.update(calc_edges=True)
     if mesh.validate(verbose=False):raise ValueError("invalid faces "+p["key"])
     # Metric dominant-plane UV0. Not a packed light map. No implicit camera projection.
@@ -246,6 +255,10 @@ def camera(collection,key,info):
     cam=bpy.data.cameras.new(key)
     cam.clip_start=.068;cam.clip_end=11000
     cam.lens=info['lens'];cam.sensor_width=36
+    if 'offset' in info:
+        dx,dy=info['offset']
+        cam.sensor_fit='HORIZONTAL'
+        cam.shift_x=-dx;cam.shift_y=dy
     if info.get('ortho'):
         cam.type='ORTHO';cam.ortho_scale=info['ortho']
     o=bpy.data.objects.new(key,cam)

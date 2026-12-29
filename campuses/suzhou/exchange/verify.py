@@ -37,6 +37,14 @@ def inspect_mesh(mesh,v,f,p):
     uv=np.empty(2*len(mesh.loops),np.float32)
     mesh.uv_layers.active.data.foreach_get('uv',uv)
     if not np.all(np.isfinite(uv)):raise ValueError(('UV coordinates',p['key']))
+    if p['key']=='east_forecourt':
+        # Test the actual corner normals, including normals imported from glTF.
+        # Smooth interpolation on the slab produced a false curved reflection.
+        water=[i for i,m in enumerate(mesh.materials) if '_pond_' in m.name]
+        corners=[k for poly in mesh.polygons
+                 if poly.material_index in water and poly.normal.z>.9999 for k in poly.loop_indices]
+        if len(corners)<4 or min(mesh.corner_normals[k].vector.z for k in corners)<.9999:
+            raise ValueError(('reflecting plane normals',p['key'],water,len(corners)))
     source=canonical(v[np.unique(f)])
     found=canonical(q)
     if len(found)!=len(source):raise ValueError(('vertices',p['key'],len(found),len(source)))
@@ -76,6 +84,12 @@ def verify(file,asset,data,read,preview=None):
         if len(rows)!=len(tr):raise ValueError(('instances',p['key'],len(rows),len(tr)))
         rows=sorted(rows,key=(lambda obj:obj.get('id',0)) if glb else (lambda obj:obj.name))
         summary=inspect_mesh(rows[0].data,v,f,p)
+        if not glb:
+            mesh=rows[0].data
+            smooth=np.empty(len(mesh.polygons),dtype=bool)
+            mesh.polygons.foreach_get('use_smooth',smooth)
+            if not np.array_equal(smooth,np.array([q[3]=='leaf' for q in data['materials']])[m]):
+                raise ValueError(('face shading',p['key']))
         summaries[p['key']]=summary
         total+=summary['triangles']*len(rows)
         for a,obj in zip(tr,rows):
