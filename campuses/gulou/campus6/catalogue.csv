@@ -1,0 +1,121 @@
+osm_way,name,family,levels,level_evidence,facade_evidence,tier
+88778541,网络信息中心,archive,4,VR55,VR55,B
+88778553,东北楼,gray,3,estimate,estimate,B
+88778554,南大药业,gray,2,estimate,estimate,C
+88778614,蒙民伟楼,meng,26,estimate,W98/VR45,A
+88778617,南京大学图书馆（鼓楼）,stacks,4,estimate,A10631/W67/VR35,A
+88778622,教学楼,lecture,4,OSM,W69/VR25,B
+88778623,新教学楼,annex,5,OSM,estimate,B
+88779103,吕志和游泳健身馆,pool,3,estimate,VR56,B
+88779104,逸夫管理科学楼,management,20,T17,W76/VR66,B
+88779105,文科楼,archive,6,estimate,estimate,C
+88779106,苏富特大楼,science,10,estimate,estimate,C
+88779107,化学楼,science,6,estimate,VR61,B
+88779108,体育馆,gym,2,T17,VR56,B
+88779109,田家炳楼,archive,5,estimate,VR54,C
+88779110,逸夫馆Ⅱ区,gallery,10,T17,W83/VR67,B
+88779111,安中楼,court,4,estimate,estimate,B
+88779165,知行楼,school,3,estimate,VR28,C
+88779166,声学楼,science,5,estimate,VR30,C
+88779167,物理楼,physics,5,estimate,W70/VR29,B
+88779168,未署名建筑 88779168,science,3,T17,estimate,C
+88779169,何应钦公馆旧址,gray,2,estimate,estimate,B
+99978634,陶园3舍,taoyuan,11,T17,VR19,C
+99978637,外教公寓,residence,6,estimate,estimate,C
+99978638,南苑宾馆,hotel,3,estimate,VR01,C
+99978639,南园14舍,terracotta,5,estimate,estimate,C
+99978640,陶园1舍,taoyuan,12,estimate,VR18,C
+99978642,南园6舍,dorm,6,T17,VR06,C
+99978643,南园13舍,terracotta,4,T17,estimate,C
+99978644,未署名建筑 99978644,residence,3,estimate,estimate,C
+99978647,南园4舍,dorm,5,estimate,estimate,C
+99978648,南园17舍,terracotta,4,T17,estimate,C
+99978649,南园1舍,dorm,5,estimate,estimate,C
+99978650,南园11舍,dorm,4,T17,estimate,C
+99978651,南园5舍,dorm,6,T17,estimate,C
+99978653,南园教学楼,school,2,estimate,VR12,C
+99978654,南园15舍,terracotta,6,estimate,estimate,C
+99978655,南园7舍,dorm,6,estimate,estimate,C
+99978657,南园8舍,dorm,6,estimate,VR05,C
+99978659,南园12舍,dorm,4,T17,estimate,C
+99978661,南园16舍,terracotta,6,estimate,estimate,C
+99978664,陶园2舍,taoyuan,12,T17,VR19,C
+99978665,南园3舍,dorm,4,estimate,estimate,C
+99988072,费彝民楼,archive,8,estimate,VR54,C
+100950657,校园卡管理中心,service,2,T17,estimate,C
+100950659,未署名建筑 100950659,service,2,T17,estimate,C
+100950662,校园报警中心,service,2,T17,estimate,C
+100950663,南园18舍,terracotta,7,estimate,estimate,C
+100950704,树华楼,archive,3,T17,VR28,C
+100954797,教工食堂,service,2,T17,estimate,C
+100954798,南苑会议中心,hotel,4,estimate,estimate,C
+100954800,南大招待所,residence,5,estimate,VR17,C
+101178673,中山楼,villa_yellow,2,VR04,VR04,B
+101472503,科学楼,science,14,T17,estimate,C
+156050889,中美文化交流中心,court,6,estimate,VR62,C
+156050898,健忠楼,archive,2,estimate,estimate,C
+156050903,南京大学医院,school,4,estimate,estimate,C
+156050909,南秀村1幢,flats,18,T17,estimate,C
+156050911,南秀村2幢,flats,18,T17,estimate,C
+156050913,唐仲英楼,science,7,estimate,VR63,C
+156050915,开闭所,service,2,estimate,estimate,C
+156050917,曾宪梓楼,science,13,T17,estimate,C
+156050918,西苑,residence,13,estimate,estimate,C
+156050920,赛珍珠故居,villa,2,A10661,A10661/VR23,A
+156066576,中国工商银行自助银行,service,1,estimate,estimate,C
+156087239,南京大学就业中心,school,4,estimate,estimate,C
+156087240,大学生活动中心,archive,4,estimate,VR10,C
+156205208,南秀村3幢,residence,5,T17,estimate,C
+156205210,南秀村4幢,residence,4,T17,estimate,C
+156205214,南秀村5幢,residence,5,estimate,estimate,C
+156205215,南秀村6幢,residence,5,T17,estimate,C
+156205218,南秀村7幢,residence,5,estimate,estimate,C
+156205220,南秀村8幢,residence,4,T17,estimate,C
+156205223,南秀村9幢,residence,4,T17,estimate,C
+156205227,天文学系,observatory,2,T17,VR51,B
+156205232,华龙楼1号,flats,7,T17,estimate,C
+156205236,未署名建筑 156205236,school,3,estimate,estimate,C
+156205241,伯明楼,flats,6,estimate,estimate,C
+156205247,芬姿楼,flats,6,estimate,estimate,C
+156205248,乙楼,residence,4,T17,estimate,C
+156205251,甲楼,residence,4,T17,estimate,C
+156205253,华龙楼2号,flats,7,T17,estimate,C
+156205255,未署名建筑 156205255,school,2,T17,estimate,C
+156205257,丙楼,residence,5,estimate,estimate,C
+156205258,华龙楼3号,flats,7,T17,estimate,C
+156205260,未署名建筑 156205260,school,2,T17,estimate,C
+156205264,光通信工程研究中心,science,10,T17,estimate,C
+156205265,未署名建筑 156205265,school,2,estimate,estimate,C
+156205266,工程管理学院北楼,archive,2,T17,estimate,C
+156229061,陶园南楼,gray,2,VR07,VR07,C
+156229064,拉贝故居,gray,2,estimate,VR08,B
+156231216,未署名建筑 156231216,street,2,estimate,estimate,C
+156231217,未署名建筑 156231217,street,2,estimate,estimate,C
+156563541,南楼,gray,2,estimate,estimate,B
+187682909,南教学楼,school,3,estimate,estimate,C
+187682914,南园19舍,terracotta,7,estimate,estimate,C
+187695624,大米草楼,service,2,estimate,estimate,C
+187695626,松林楼,school,2,estimate,VR03,C
+187702734,低温实验楼,service,2,T17,estimate,C
+187702735,低温车间,service,2,T17,estimate,C
+187702737,印刷厂,service,2,T17,estimate,C
+187702739,声学西楼,science,4,estimate,estimate,C
+187702740,工程管理学院,school,2,T17,VR22,C
+187702742,逸夫馆Ⅰ区,gallery,9,estimate,VR67,C
+187702745,逸夫馆Ⅲ区,gallery,8,estimate,VR67,C
+187708735,国有资产管理处,gray,2,T17,estimate,C
+187708737,未署名建筑 187708737,school,2,estimate,estimate,C
+187708740,美术研究院,gray,2,T17,estimate,C
+187808012,小礼堂,chapel,1,T17,W32,B
+187808013,未署名建筑 187808013,gray,1,T17,estimate,C
+187815902,东苑宿舍,dorm,6,estimate,estimate,C
+187815915,菜鸟驿站,service,1,estimate,estimate,C
+187815917,荟萃楼,hotel,3,estimate,estimate,C
+187954202,南园2舍,dorm,5,estimate,VR16,C
+191930714,未署名建筑 191930714,service,2,estimate,estimate,C
+191930715,未署名建筑 191930715,service,1,estimate,estimate,C
+191939409,未署名建筑 191939409,service,2,T17,estimate,C
+191942633,未署名建筑 191942633,service,2,estimate,estimate,C
+316474426,教育超市,service,2,estimate,estimate,C
+462455227,南园20舍,terracotta,7,T17,estimate,C
+1191601260,南园教学楼 / 食堂,court,5,estimate,estimate,B
