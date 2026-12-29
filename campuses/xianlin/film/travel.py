@@ -80,6 +80,24 @@ def conform(edit,spec):
     return dict(fps=fps,cuts=cuts,frames=frames),blocks
 
 
+def entrance(edit):
+    """Keep the whole approach, including the quiet turn inside the entrance."""
+    key='AxisToLibrary'
+    source=[c for c in edit['cuts'] if c['name']==key]
+    if (edit['fps']!=24 or len(source)!=1 or
+            source[0]['end']-source[0]['start']+1!=3600):
+        raise ValueError('Use the single 150-second AxisToLibrary shot in the full tour')
+    return conform(edit,[(key,0,150)])
+
+
+def entrance_titles(cut,folder):
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    import chapters
+    titles=json.loads(Path(__file__).with_name('titles.json').read_text(encoding='utf8'))
+    names=[(key,label) for key,label in titles if key.partition('+')[0]=='AxisToLibrary']
+    chapters.generate(cut,names,folder,comment='沿中轴进入杜厦图书馆 · 连续步行 150 秒')
+
+
 def check_edit(movie,edit):
     raw=subprocess.check_output(['ffprobe','-hide_banner','-v','error',
         '-of','json','-select_streams','v:0','-show_streams',str(movie)])
@@ -96,17 +114,19 @@ def main():
     p.add_argument('movie',type=Path)
     p.add_argument('edit',type=Path)
     p.add_argument('output',type=Path)
-    p.add_argument('--list',type=Path,help='JSON list of name, start, length rows')
+    selection=p.add_mutually_exclusive_group()
+    selection.add_argument('--list',type=Path,help='JSON list of name, start, length rows')
+    selection.add_argument('--axis',action='store_true',help='Extract the continuous 150 s walk instead')
     p.add_argument('--width',type=int,help='Optional smaller delivery width')
     p.add_argument('--crf',type=int,default=15)
-    p.add_argument('--chapters', action='store_true', help='Write place names for the default selection')
+    p.add_argument('--chapters', action='store_true', help='Write place names for the digest or walk')
     a=p.parse_args()
     if a.chapters and a.list:
         p.error('For a custom edit, pass its own chapter list to chapters.py')
     edit=json.loads(a.edit.read_text())
     spec=json.loads(a.list.read_text()) if a.list else SELECTION
     stream=check_edit(a.movie,edit)
-    short,blocks=conform(edit,spec)
+    short,blocks=entrance(edit) if a.axis else conform(edit,spec)
     dest=a.output
     dest.mkdir(exist_ok=False,parents=True)
     fps=short['fps']
@@ -128,7 +148,9 @@ def main():
          '-threads','3','-movflags','+faststart',str(path)]
     subprocess.run(cmd,check=True)
     check_edit(path,short)
-    if a.chapters:
+    if a.chapters and a.axis:
+        entrance_titles(short,dest/'chapters')
+    elif a.chapters:
         sys.path.insert(0,str(Path(__file__).resolve().parent))
         import chapters
         chapters.generate(short,CHAPTERS,dest/'chapters',comment='仙林选段 · 三维重建研究影像')

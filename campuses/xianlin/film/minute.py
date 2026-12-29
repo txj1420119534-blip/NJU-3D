@@ -1,4 +1,4 @@
-"""Render a one-minute edit without having to produce the 448 s feature first.
+"""Render the minute or a continuous walk without producing the 448 s feature first.
 
 The film's original pose cache keeps people, traffic and fountain cues in
 sync with their cameras. Only the shot indices used for TAA are renumbered.
@@ -71,7 +71,7 @@ def cache(path, edit):
     return keys.tolist(), np.memmap(path, dtype='<f4', mode='r', offset=offset, shape=(count, actors, 3, 4))
 
 
-def prepare(src, out, public):
+def prepare(src, out, public, axis=False):
     if not all((src / (k + '.ok')).is_file() for k in ['compiler', 'resources', 'scene', 'edit']):
         raise ValueError('Complete tour.sh prepare first')
     if public is not None:
@@ -85,11 +85,11 @@ def prepare(src, out, public):
     actors = reel.read(src / 'scene/cache/stage.json')['actors']
     if Counter(keys) != Counter(actors.values()):
         raise ValueError('Actor prototypes do not match the prepared stage')
-    cut, spans = travel.conform(timing, CUTS)
+    cut, spans = travel.entrance(timing) if axis else travel.conform(timing, CUTS)
     cut.update(aspect=timing['aspect'], sensor_mm=timing['sensor_mm'])
     chosen = np.array([i for start, stop in spans for i in range(start, stop)])
     frames = cut['frames']
-    if len(chosen) != 1440 or any(
+    if len(chosen) != (3600 if axis else 1440) or any(
         fr['frame'] != int(i) + 1 or fr['source_frame'] != fr['frame']
         for i, fr in zip(chosen, frames, strict=True)
     ):
@@ -106,11 +106,14 @@ def prepare(src, out, public):
     keys2, pairs = cache(target, reel.read(folder / 'cut.json'))
     if keys != keys2 or not np.array_equal(pairs, poses_out):
         raise ValueError('Actor transforms failed readback')
-    names = [
-        (('GymVR' if key == 'Gym2025' and not any(c['name'] == key for c in cut['cuts']) else key), label)
-        for key, label in CHAPTERS
-    ]
-    chapters.generate(cut, names, folder / 'chapters', comment='仙林一分钟 · 三维重建研究影像')
+    if axis:
+        travel.entrance_titles(cut, folder / 'chapters')
+    else:
+        names = [
+            (('GymVR' if key == 'Gym2025' and not any(c['name'] == key for c in cut['cuts']) else key), label)
+            for key, label in CHAPTERS
+        ]
+        chapters.generate(cut, names, folder / 'chapters', comment='仙林一分钟 · 三维重建研究影像')
     (out / 'edit.ok').write_text(digest(target) + '  edit/cut.xl\n')
 
 
@@ -118,8 +121,9 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('film', type=Path)
     cli.add_argument('output', type=Path)
+    cli.add_argument('--axis', action='store_true', help='Keep the full 150 s approach to the library')
     cli.add_argument(
         '--require-public', type=Path, metavar='BUILD', help='Check the parent build and film stamp'
     )
     a = cli.parse_args()
-    prepare(a.film, a.output, a.require_public)
+    prepare(a.film, a.output, a.require_public, a.axis)

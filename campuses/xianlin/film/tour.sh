@@ -17,6 +17,7 @@ Usage from the repository root
   bash campuses/xianlin/film/tour.sh sound FILM
   bash campuses/xianlin/film/tour.sh finish FILM NEW.mp4
   bash campuses/xianlin/film/tour.sh digest FILM COMPLETED.mp4 NEW_DIRECTORY
+  bash campuses/xianlin/film/tour.sh axis FILM COMPLETED.mp4 NEW_DIRECTORY
 BUILD is a finished directory produced by campuses/xianlin/build.sh.
 The optional portable edition replaces the source geometry while retaining
 the camera stations, paths and actors from that exact BUILD.
@@ -142,14 +143,20 @@ case $command in
     sound)
         mixdown "$edit/cut.json" "$track"
         ;;
-    digest)
+    digest|axis)
         [[ $# -eq 2 ]] || { usage; exit 2; }
         clip=$2
-        "${py[@]}" "$src/travel.py" "$1" "$edit/cut.json" "$clip" --width 1280 --crf 17 --chapters
+        name=Xianlin-104.mp4
+        selection=(--crf 17)
+        if [[ $command == axis ]];then
+            name=Xianlin-Axis.mp4
+            selection=(--axis --crf 18)
+        fi
+        "${py[@]}" "$src/travel.py" "$1" "$edit/cut.json" "$clip" --width 1280 "${selection[@]}" --chapters
         mixdown "$clip/digest.json" "$clip/sound"
         "${py[@]}" "$src/chronicle.py" "$clip/digest.mp4" "$clip/digest.json" "$clip/sound/master.wav" \
-            "$clip/Xianlin-104.mp4" --chapters "$clip/chapters"
-        "${py[@]}" "$src/screen.py" "$clip/Xianlin-104.mp4" "$clip/digest.json" "$clip/playback"
+            "$clip/$name" --chapters "$clip/chapters"
+        "${py[@]}" "$src/screen.py" "$clip/$name" "$clip/digest.json" "$clip/playback"
         ;;
     finish)
         "${py[@]}" "$src/chronicle.py" "$film/show.mp4" "$edit/cut.json" "$track/master.wav" "$1" --chapters "$edit/chapters"
