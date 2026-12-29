@@ -84,7 +84,7 @@ def build(opt):
         row['xyz_yaw'] = [*frame[:2], garden.water+z, frame[2]]
         bits.append(row)
 
-    item('lake_room', arch.hall, arch.HALL, 1.502, 'Lake room and balustraded terrace.', ink)
+    item('lake_room', arch.hall, arch.HALL, 1.502, 'Lake room and balustraded terrace.', ink, close_up=opt.joinery)
     item('ribbon', arch.gallery, (0., 0.), 1.508, 'Twelve linked spans. Open bridge over the north-west shore.', ink)
     item('west', arch.pavilion, arch.WEST, 1.522, 'Square turn in the gallery.', 4, 3.155, np.pi/4, 3.094, 1.111)
     item('east', arch.pavilion, arch.EAST, 1.817, 'Pentagonal estimate from the visible eave tips.',
@@ -116,6 +116,8 @@ def build(opt):
               sh.box(-31., -20., 34., 29.)).area, 'infill_area_m2': garden.fill.area,
               'offset': list(ORIGIN), 'z_water': garden.water, 'z_lab': site.level[RED], 'boat_setout_offset_m': garden.shift,
               'contours': bool(ink), 'batches': bits}
+    if opt.joinery:
+        report['joinery'] = True
     write(out/'garden.json', report)
     print(f"{len(bits)} Garden batches, {sum(b.get('triangles',0) for b in bits):,} direct triangles, "
           f"{sum(sum(b.get('points',dict()).values()) for b in bits):,} plants / rocks", flush=True)
@@ -126,4 +128,5 @@ if __name__ == '__main__':
     p.add_argument('surface', type=Path)
     p.add_argument('dst', type=Path)
     p.add_argument('--contours', type=Path, help='Private, licensed local contour sidecar, omitted by default.')
+    p.add_argument('--joinery', action='store_true', help='Detailed woodwork and eaves for the lake room')
     build(p.parse_args())

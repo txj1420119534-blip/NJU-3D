@@ -17,6 +17,7 @@ Usage: bash campuses/xianlin/build.sh WORKDIR [OPTIONS]
   --maps DIR       Reuse the SHA-checked CC0 texture cache at DIR
   --fetch          Download missing cache files from documented sources
   --private DIR    Derive lettering from authorised local private materials
+  --joinery        Use the detailed lake room lattice and tiled eaves
   --through STEP   Finish after inputs, buildings, landscape, campus or render
   --resume         Reuse finished stages of the identical revision and options
 The default build leaves externally supplied inscription art blank.
@@ -30,12 +31,14 @@ owner=
 fetch=()
 stop=campus
 resume=0
+joinery=0
 while [[ $# -gt 0 ]]; do
     case $1 in
         --maps) maps=$(realpath -m -- "$2"); shift 2 ;;
         --fetch) fetch=(--fetch); shift ;;
         --private) owner=$(realpath -e -- "$2"); shift 2 ;;
         --through) stop=$2; shift 2 ;;
+        --joinery) joinery=1; shift ;;
         --resume) resume=1; shift ;;
         *) usage >&2; exit 2 ;;
     esac
@@ -69,6 +72,7 @@ if [[ -n $owner ]]; then
 fi
 version(){
     echo 'XL01 / 1.0'
+    echo "joinery $joinery"
     printf 'root %s\nmaps %s\nprivate %s\n' "$out" "$maps" "$owner"
     find "$x" -path "$x/film" -prune -o -type f \( -name '*.py' -o -name '*.json' -o -name '*.csv' -o -name '*.npz' -o -name '*.sh' \) \
         -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
@@ -131,6 +135,7 @@ if [[ -n $owner ]]; then
     jw+=(--plaque "$owner/jingwen")
     garden=(--contours "$owner/garden.json")
 fi
+if (( joinery )); then garden+=(--joinery); fi
 inputs(){
     # Survey is frozen. No live geocoder or map service is needed.
     "${py[@]}" "$x/survey/build.py" "$a/map"

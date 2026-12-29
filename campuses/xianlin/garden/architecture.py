@@ -152,7 +152,9 @@ def flush_board(g, data, mark, w, h, x, y, base, slope, ink, field, edge):
     script(g, data, mark, 0, (x, y-.009, base), h, .011, slope=slope, mat=ink)
 
 
-def hall(g, data):
+def hall(g, data, *, close_up=False):
+    if close_up:
+        import joinery
     # Origin at the primary ridge's plan projection; south is the long facade.
     deck(g, .03, -.74, 9.61, 8.75, -.16, piles=(4, 4, .432))
     deck(g, 0, 0, 6.2, 4.38, piles=(3, 3, .418))
@@ -182,43 +184,54 @@ def hall(g, data):
         g.box(WALL, sx, 0., 2.314, .31, 2.321, .662)
         g.box('stone', sx, 0., 0., .575, 2.32, .065)
         g.box(WOOD, sx, 0., 2.266, .335, 2.34, .076)
-        g.box(WALL, 2.263*side, -1.938, 0., 1.359, .228, .681)
-        g.box(ASHTRIM, 2.263*side, -1.97, .664, 1.392, .33, .063)
+        if close_up:
+            # Leave 3.34 m clear between the faces of the outer doorway.
+            g.box(WALL, 2.291*side, -1.938, 0., 1.242, .228, .681)
+            g.box(ASHTRIM, 2.31*side, -1.97, .664, 1.305, .33, .063)
+        else:
+            g.box(WALL, 2.263*side, -1.938, 0., 1.359, .228, .681)
+            g.box(ASHTRIM, 2.263*side, -1.97, .664, 1.392, .33, .063)
         for x in [2.069, 2.541]:
             g.box(BASALT, x*side, -2.058, .158, .406, .026, .298)
         g.box('stone_bcaba6', 2.315*side, -2.064, .148, .862, .023, .021)
-        for x in [1.784, 2.816]:
+        for x in [1.803 if close_up else 1.784, 2.816]:
             g.box(WALL, x*side, -1.943, .71, .253, .235, 2.199)
         for j in [-1, 1]:
             sx = side*2.302+j*.199
-            screen(g, sx, -1.995, .963, .39, 1.751, detailed=True)
+            if close_up:
+                joinery.sash(g, sx, .398, depth=-2.027)
+            else:
+                screen(g, sx, -1.995, .963, .39, 1.751, detailed=True)
             g.box(TRIM, sx, -1.97, .727, .39, .121, .233)
             g.box(WOOD, sx, -2.036, .762, .298, .014, .164)
-        g.box(LACQUER, 1.675*side, -2., 0., .176, .21, 2.85)
+        g.box(LACQUER, (1.724 if close_up else 1.675)*side, -2., 0., .103 if close_up else .176, .21, 2.85)
         flush_board(g, data, 'right' if side>0 else 'left', .222, 1.777,
                     1.815*side, -2.146, .826, 0., WOOD, 'ivory', 'satin')
-    for i in range(6):
-        x = .521*(i-2.5)
-        g.box(LACQUER, x, -1.964, .06, .515, .089, .637)
-        g.box(TRIM, x, -2.016, .131, .399, .029, .489, taper=(.97, 1.))
-        g.box(TRIM, x, -1.968, .689, .519, .076, .271)
-        g.box(WOOD, x, -2.016, .767, .421, .025, .165)
-        g.box(LACQUER, x, -2.031, .779, .382, .021, .136)
-        screen(g, x, -1.99, .963, .519, 1.747, detailed=True)
-        if 0<i<5:
-            g.tube('brass_old', (x-.241, -2.034, .805), (x-.241, -2.034, .94), .014)
-    g.box(WOOD, 0., -1.967, .01, 3.22, .2, .107)
-    # Brass pull plates, key block and bolts at the meeting rails.
-    for x in [-1.03, -.081, .081, 1.03]:
-        g.box('brass_old', x, -2.058, .794, .056, .013, .124)
-        g.sphere('bronze', (x, -2.078, .876), (.014, .018, .014), 8, 4)
-        g.tube('brass_old', (x, -2.087, .802), (x, -2.092, .87), .011, n=8)
+    if close_up:
+        joinery.doors(g)
+    else:
+        for i in range(6):
+            x = .521*(i-2.5)
+            g.box(LACQUER, x, -1.964, .06, .515, .089, .637)
+            g.box(TRIM, x, -2.016, .131, .399, .029, .489, taper=(.97, 1.))
+            g.box(TRIM, x, -1.968, .689, .519, .076, .271)
+            g.box(WOOD, x, -2.016, .767, .421, .025, .165)
+            g.box(LACQUER, x, -2.031, .779, .382, .021, .136)
+            screen(g, x, -1.99, .963, .519, 1.747, detailed=True)
+            if 0<i<5:
+                g.tube('brass_old', (x-.241, -2.034, .805), (x-.241, -2.034, .94), .014)
+        g.box(WOOD, 0., -1.967, .01, 3.22, .2, .107)
+        # Brass pull plates, key block and bolts at the meeting rails.
+        for x in [-1.03, -.081, .081, 1.03]:
+            g.box('brass_old', x, -2.058, .794, .056, .013, .124)
+            g.sphere('bronze', (x, -2.078, .876), (.014, .018, .014), 8, 4)
+            g.tube('brass_old', (x, -2.087, .802), (x, -2.092, .87), .011, n=8)
     g.box(WOOD, 0., -1.976, 2.703, 5.73, .246, .216)
     flush_board(g, data, 'plaque', 2.017, .525, 0., -2.302, 2.523, -.445,
                 'leaf_gold', 'tint_1c2748', 'brass_old')
     for t in (-1, 1):
         g.bar('bronze', (t*.852, -2.494, 2.993), (t*.852, -2.024, 3.216), .036)
-    hipped(g, 3.058, 4.034, 3.264, 1.509, 1.055, 1.841, fancy=True)
+    hipped(g, 3.058, 4.034, 3.264, 1.509, 1.055, 1.841, fancy=True, close_up=close_up)
 
 
 def pavilion(g, corners=5, radius=3.157, theta=.442, h=3.8, lift=1.34, *, crane=False):

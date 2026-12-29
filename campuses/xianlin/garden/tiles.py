@@ -32,7 +32,7 @@ def grid(g, mat, nodes, smooth=True, *, invert=False):
     g.batch(mat, verts, triangles[keep], smooth)
 
 
-def panel(g, surf, width, run, pitch=.193, fancy=False):
+def panel(g, surf, width, run, pitch=.193, fancy=False, *, close_up=False):
     """A swept backing, rounded overlapping covers and a lobed drip edge.
 
     'surf(u,v)' maps vectors in [0,1]^2 to world or local xyz. Along the
@@ -40,7 +40,7 @@ def panel(g, surf, width, run, pitch=.193, fancy=False):
     the caps over skewed gallery bays and hips even at changes of direction.
     """
     n = max(3, round(width / pitch))
-    m = max(5, ceil(run/.34))
+    m = max(5, ceil(run/(.126 if close_up else .34)))
     u = np.linspace(0., 1., n+1)
     v = np.linspace(0., 1., m+1)
     v[np.argmin(abs(v-.455))] = .455
@@ -49,13 +49,32 @@ def panel(g, surf, width, run, pitch=.193, fancy=False):
     grid(g, WOOD, backing - (0., 0., .125), False, invert=True)
     # Curved tile caps. Fold a semicircle into each tile joint and adapt its
     # width towards a hip ridge. At a pointed roof keep the apex under the cap.
-    k = 6 if fancy else 4
+    k = 12 if close_up else (6 if fancy else 4)
     t = np.linspace(0, np.pi, k+1)
     s = .215*np.cos(t)/n
     ucap = (u[1:-1, None]+s).ravel()[None, :]
     vcap = v[:, None]
     tops = surf(ucap, vcap).reshape(m+1, n-1, k+1, 3)
     tops[:, :, :, 2] += .002+.039*np.sin(t)
+    if close_up:
+        # Short overlapping cover courses, including the lip across each cap.
+        # One folded band, shared vertices. Individual short tubes along
+        # the fold would be much denser than the relief requires.
+        middle = tops[1:-1].astype('d')
+        tangent = tops[2:]-tops[:-2]
+        tangent *= .006/np.maximum(np.linalg.norm(tangent, axis=-1)[..., None], 1.e-7)
+        crown = middle+(0., 0., .0057)
+        strip = np.stack([middle-tangent, crown, middle+tangent], axis=2)
+        p, r = np.indices((2, k))
+        a = (p*(k+1)+r).reshape(-1)
+        facets = np.concatenate([np.stack([a,a+1,a+k+1],1), np.stack([a+1,a+k+2,a+k+1],1)])
+        facets = facets[None]+np.arange((m-1)*(n-1))[:, None, None]*3*(k+1)
+        verts = strip.reshape(-1,3)
+        facets = facets.reshape(-1,3)
+        u1, v1, w1 = np.moveaxis(verts[facets], 1, 0)
+        if np.sum(np.cross(v1-u1,w1-u1)[:, 2])<0:
+            facets = facets[:, ::-1]
+        g.batch(ROOF, verts, facets, True)
     j, i, a = np.indices((m, n-1, k))
     start = ((j*(n-1)+i)*(k+1)+a).ravel()
     jump = (n-1)*(k+1)
@@ -81,6 +100,21 @@ def panel(g, surf, width, run, pitch=.193, fancy=False):
             g.bar(LIME, a-(0, 0, .088), b-(0, 0, .088), .079, .016)
             continue
         # Every tile on the main facade has a deep scallop, as in raw014.
+        if close_up:
+            top = surf((i+np.linspace(0, 1, 19))/n, 0.)
+            angle = np.linspace(0., np.pi, len(top))
+            pale = top-.08*normal
+            pale[:, 2] -= .055+.134*np.power(np.sin(angle), .47)
+            grid(g, ROOF, np.stack((pale+.003*normal, top-.073*normal, top+.013*normal)), False)
+            path(g, LIME, pale, .0067, n=8)
+            # Recessed circular terminal at the top of each drip. The tiny
+            # concentric lips stand in for the indistinct impressed motif.
+            g.tube(EDGE, a-.078*normal, a+.048*normal, .044, n=18)
+            g.tube('grit_8f8777', a-.079*normal, a-.077*normal, .029, n=16)
+            g.tube(ROOF, a-.082*normal, a-.078*normal, .024, n=16)
+            g.tube(CAP, a-.084*normal, a-.081*normal, .008, n=12)
+            path(g, CAP, pale*.75+(top-.076*normal)*.25, .0043, n=6)
+            continue
         top = surf((i+np.linspace(0, 1, 7))/n, 0.)
         pale = top-.079*normal
         pale[:, 2] -= .024+.111*np.sin(np.linspace(0, np.pi, 7))**.54
@@ -118,6 +152,65 @@ def crest(g, nodes, thick=.1, circles=False):
             path(g, LIME, [base+.066*v*cos(a)+(0., 0., .047*sin(a)) for a in t], .012, 5)
 
 
+def carved_crest(g, nodes, radius, *, spine=False):
+    """Five courses of ridge tile, the light line and relief on each cheek.
+
+    Keep the registered trace. Small paired scrolls and lobes interpret the
+    oblique winter view. The source does not resolve the carved motifs.
+    """
+    count = len(nodes)
+    delta = np.gradient(nodes, axis=0)
+    u = delta / np.linalg.norm(delta, axis=1)[:, None]
+    v = np.column_stack([-u[:, 1], u[:, 0], np.zeros(count)])
+    v /= np.linalg.norm(v, axis=1)[:, None]
+    wz = np.array([0., 0., 1.])
+    # Sweep a stepped profile about the rising centreline. The longitudinal
+    # elevation is vertical, including at the steep upswept end.
+    course = np.array([(-.995, -.88), (1., -.88), (1., -.405), (.83, -.302),
+                       (.817, .958), (1.041, 1.019), (1.096, 1.248), (.841, 1.303),
+                       (.753, 1.442), (.472, 1.541), (-.472, 1.541), (-.753, 1.442),
+                       (-.841, 1.303), (-1.096, 1.248), (-1.041, 1.019), (-.817, .958),
+                       (-.83, -.302), (-.995, -.405)])
+    p = nodes[:, None] + radius*(v[:, None]*course[:, 0, None]+wz*course[:, 1, None])
+    # Close this concave profile strip by strip. Sharing the vertices keeps
+    # both the caps and the soffit outward, unlike a top-oriented roof grid.
+    faces, slots = [], []
+    n = len(course)
+    for row in range(count-1):
+        for j in range(n):
+            a, b = row*n+j, row*n+(j+1)%n
+            faces.extend([(a, b, a+n), (b, b+n, a+n)])
+            slots.extend([g.id(CAP if 5<=j<=12 else ROOF)]*2)
+    for i in range(n//2-1):
+        left, right = (-i)%n, i+1
+        for triangle in [(left, right, right+1), (right+1, left-1 if i else n-1, left)]:
+            faces.extend([triangle[::-1], tuple(k+(count-1)*n for k in triangle)])
+            slots.extend([g.id(EDGE)]*2)
+    g.batch(np.asarray(slots), p.reshape(-1, 3), faces)
+    # The side strip is level across each moulding and follows the rise in z.
+    for sign in (-1., 1.):
+        for tag, offset, z, r in [(EDGE, 1., -.44, .016), (LIME, .887, -.328, .0088),
+                                  (EDGE, .874, .863, .013), (LIME, 1.067, 1.061, .0082)]:
+            line = nodes+radius*(sign*v*offset+wz*z)
+            path(g, tag, line, r, n=7)
+        # Low relief of paired spirals and restrained five-lobed bosses.
+        ids = np.linspace(1, count-2, 7 if spine else 5).round().astype(int)
+        for j, i in enumerate(ids):
+            base = nodes[i]+radius*(v[i]*.844*sign+wz*.227)
+            axis = u[i]
+            if j in (0,len(ids)-1):
+                t = np.linspace(0., tau, 25)
+                loops = [base+.124*axis*sin(a)+.052*wz*sin(a*2.) for a in t]
+                path(g, LIME, loops, .0104, n=6)
+            else:
+                g.sphere('grit_8f8777', base, (.032, .032, .033), 8, 5)
+                for k in range(5):
+                    a = tau*k/5
+                    petal = base+.037*axis*sin(a)+.029*wz*cos(a)+sign*.008*v[i]
+                    g.sphere(LIME, petal, (.019, .019, .017), 7, 4)
+    path(g, EDGE, nodes+wz*(radius*1.54), .019, n=8)
+
+
 def ridge_end(g, p, dx, dy):
     """Small split hook at the top of a plastered gable."""
     x, y, z = p
@@ -129,7 +222,7 @@ def ridge_end(g, p, dx, dy):
     g.sphere(EDGE, pt(.035, .32), (.07, .07, .08), 9, 5)
 
 
-def hipped(g, eave, a, b, height, lift, upper, *, fancy=False):
+def hipped(g, eave, a, b, height, lift, upper, *, fancy=False, close_up=False):
     """歇山. A half gable above the hip; raised diagonals sweep to lifted tips.
 
     a,b denote half widths, upper is half of the short primary ridge.
@@ -149,8 +242,8 @@ def hipped(g, eave, a, b, height, lift, upper, *, fancy=False):
         bend = curve*(.37+.63*np.abs(u)**2.8)
         return stack(x, u*b*(1-d)*(1+.042*curve), eave+height*d**1.68+lift*bend)
     for s in (-1, 1):
-        panel(g, lambda u, v: main(u, v, s), 2*a, b, .188, fancy)
-        panel(g, lambda u, v: hip(u, v, s), 2*b, a-upper, .185, fancy)
+        panel(g, lambda u, v: main(u, v, s), 2*a, b, 2*a/38 if close_up else .188, fancy, close_up=close_up)
+        panel(g, lambda u, v: hip(u, v, s), 2*b, a-upper, .2156 if close_up else .185, fancy, close_up=close_up)
         # Inset gable panel and twin edged barges.
         P = main(1 if s>0 else 0, split, -1)
         R = main(1 if s>0 else 0, split, 1)
@@ -165,12 +258,19 @@ def hipped(g, eave, a, b, height, lift, upper, *, fancy=False):
             wing = main(1 if s>0 else 0, np.linspace(split, 0., 13), t)
             wing[-3:, 2] += (.015, .084, .205)
             wing[-1, :2] += (s*.081, t*.081)
-            crest(g, wing+(0, 0, .075), .092, fancy)
+            if close_up:
+                carved_crest(g, wing+(0, 0, .075), .096)
+            else:
+                crest(g, wing+(0, 0, .075), .092, fancy)
             if fancy:
                 ridge_end(g, wing[1]+(0, 0, .068), s, t*.31)
         ridge_end(g, Q+(0., 0., .14), s, 0.)
     spine = np.linspace(-upper, upper, max(8, round(upper*10))+1)
-    crest(g, stack(spine, 0., eave+height+.097+.058*(spine/upper)**4), .111, fancy)
+    ridge = stack(spine, 0., eave+height+.097+.058*(spine/upper)**4)
+    if close_up:
+        carved_crest(g, ridge, .121, spine=True)
+    else:
+        crest(g, ridge, .111, fancy)
 
 
 def finial(g, x, y, z, h, crane):
