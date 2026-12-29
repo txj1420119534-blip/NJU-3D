@@ -42,15 +42,22 @@ def web_scene(root,shots,walks):
         # Attributes use a part-specific 16-bit range. No per-face colour merging
         # across material boundaries. Indexed sharing remains intact elsewhere.
         if m.min()<0 or m.max()>=len(materials):raise ValueError("Unknown material on "+key)
-        tokens=(f.astype(np.int64)<<8)|m.astype(np.int64)[:,None]
+        # The fourth UNSIGNED_SHORT component already stores the full
+        # palette ID. Use the same bit width when welding corners, or
+        # material 256 aliases the next vertex on a shared edge.
+        tokens=(f.astype(np.int64)<<16)|m.astype(np.int64)[:,None]
         codes,indices=np.unique(tokens,return_inverse=True)
         indices=indices.ravel()
-        v=v[codes>>8].astype(float)
+        v=v[codes>>16].astype(float)
         lower=v.min(0)
         span=np.maximum(1e-5,v.max(0)-lower)
-        attrib=np.c_[np.rint((v-lower)/span*65535),codes&255].astype("<u2")
+        attrib=np.c_[np.rint((v-lower)/span*65535),codes&65535].astype("<u2")
         itype=2 if len(v)<65536 else 4
         indices=indices.astype("<u2" if itype==2 else "<u4")
+        corners=indices.reshape(f.shape)
+        if (not np.array_equal(codes[corners]>>16,f)
+                or np.any(attrib[corners,3]!=m[:,None])):
+            raise ValueError("Corner or palette mismatch on "+key)
         instances=np.asarray(instances or [[0,0,0,0,1]],dtype=float)
         ins=np.c_[instances[:,:3],instances[:,4],np.cos(instances[:,3]),np.sin(instances[:,3])].astype("<f4")
         glazing=key.endswith("_glazing")
@@ -64,8 +71,8 @@ def web_scene(root,shots,walks):
         meshes.append(desc)
 
     materials=[[*bytes.fromhex(m["srgb"]),STYLES.index(m["style"])] for m in scene["materials"]]
-    if not 0<len(materials)<=256:
-        raise ValueError("Packed material index must fit the unsigned 8-bit key")
+    if not 0<len(materials)<=65536:
+        raise ValueError("Packed material index must fit the unsigned 16-bit key")
     meshes=[];grid={}
     with np.load(root/"meshes.npz",allow_pickle=False) as file:
         for part in scene["parts"]:
@@ -82,7 +89,7 @@ def web_scene(root,shots,walks):
                 if group=="copse":continue
                 detail=1
             elif group in ("garden","bamboo","walkers","bikes","lighting"): detail=2
-            elif part["detail"] and group not in ("hall","south","yuhui","teaching","star","siyuan","gym","sportAnnex"):
+            elif part["detail"] and group not in ("hall","south","yuhui","teaching","star","siyuan","gym","sportAnnex","dining15"):
                 detail=3
             # Keep the planted silhouettes. Leaf-tip ribbons are the highest geometric
             # frequency and are culled in the browser at all but architectural scale.

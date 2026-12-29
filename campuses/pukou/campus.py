@@ -19,6 +19,8 @@ from ground import Site
 from quads import humanities
 from yuhui import yuhui,cameras as yuhui_views
 import yu
+import dining
+import refectory
 from academy import teaching,cameras as teaching_views
 import plaza
 import hoarding
@@ -76,7 +78,7 @@ def cameras(c):
     cam("Homes","金陵大道 · 学生公寓",(-650,-333,17),(-649,-126,10),35)
     cam("Sport","运动区 · 北望",(-269,76,63),(-331,220,3),29)
     cam("Dorm","公寓连廊 · 金陵大道",(-646,-61,13.1),(-700,-61,7.1),21)
-    cam("Dining","第十五食堂 · 西立面",(-656,-147,5.1),(-611,-147,12.34),23)
+    refectory.cameras(c)
     cam("Gym","左涤江运动馆 · 南侧",(-386.58,168.21,.91),(-394.55,217.68,10.72),27)
     cam("SportsEye","环形跑道 · 看台",(-311,148,1.013),(-281,241,5.4),26)
     cam("Pitch","足球场 · 中线",(-284.68,206.34,1.011),(-285,276.34,1.443),24)
@@ -126,7 +128,6 @@ def cameras(c):
     cam("GymBackOrtho","左涤江运动馆 · 北立面推定",(-394.55,334,11.21),(-394.55,235,11.21),ortho=65.)
     cam("GymEastOrtho","左涤江运动馆 · 东立面推定",(-310,248.66,11.21),(-390,248.66,11.21),ortho=86.)
     cam("Dorm15Ortho","十五幢 · 南立面",(-451,-265,11.53),(-451,-215,11.53),ortho=67.)
-    cam("DiningOrtho","十五食堂 · 西立面",(-690,-147,12.32),(-590,-147,12.32),ortho=72.)
     cam("FrontRow","109 "+("候选" if getattr(c,"lecture","vr")=="review" else "旧景")+" · 后排",(-163.39,-210,-1.72),(-160.51,-226.56,-.21),19)
     cam("Study","明湖畔 · 课间",(-96.51,-338.56,-3.51),(-98,-334,-4.32),32)
     cam("DormSide","宿舍内院 · 空调与排水管",(-694,-57,8.22),(-710,-74,10.11),22)
@@ -193,6 +194,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
               "siyuan":siyuan.META if layout!="art" else None,
               "plaza":plaza.META if layout!="art" else None,
               "yu":yu.META if layout!="art" else None,
+              "dining":dining.META if layout in ("campus","blocks") else None,
               "works":hoarding.views(c) if layout!="art" else None,
               "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,
               "gym_scale":vault.SCALE if layout in ("campus","blocks") else None,

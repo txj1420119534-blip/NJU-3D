@@ -73,9 +73,13 @@ for j,leaf in enumerate(LEAVES):
 # Preserve historic compact material indices for comparisons against P22.
 COLORS.update(white_tile="e7e0d1",cool_tile="d6d3cb",site_mesh="39bcdc",membrane="797773")
 COLORS.update(running_tile="deddd9")
+COLORS.update(dining_ceramic="c8662e",dining_reveal="ae5027",marble_buff="e4d3b6",
+              bitumen="48474d",tray_green="387d67",menu_brown="6d4131",buff_glass="908f7b")
 
 
 def style(label):
+    if label in {"dining_ceramic","dining_reveal","marble_buff"}:return "wall"
+    if label=="buff_glass":return "window"
     if label=="running_tile":return "courses"
     if label in ("white_tile","cool_tile"):return "ceramic"
     if label=="curtain":return "curtain"
@@ -104,7 +108,7 @@ def style(label):
         return "wall"
     if label in {"wood","timber","oak","desk_edge","mahogany","birch","maple","oak_light"}:
         return "wood"
-    if label in {"concrete","aggregate","service","tar","cinder","membrane"}:
+    if label in {"concrete","aggregate","service","tar","cinder","membrane","bitumen"}:
         return "concrete"
     if label in {"water","asphalt","beam"}:
         return label

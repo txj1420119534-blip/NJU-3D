@@ -113,12 +113,7 @@ def curb(c,site):
                 z=site.z(a,y)
                 p.box(a,y,z+.102,.51,.89,.058,"rail")
                 for k in range(9):p.top(a,y-.364+k*.091,z+.14,.37,.046,"dark")
-    # Service covers and small setbacks at the canteen entrance, VR 2-03.
-    for x,y in [(-636,-152),(-641,-154),(-644,-151),(-637,-143),(-652,-140)]:
-        z=site.z(x,y)
-        p.box(x,y,z+.099,.69,1.12,.024,"smoke")
-        for k in range(3):
-            p.top(x,y-.34+k*.34,z+.115,.59,.29,"slate")
+    # Dining Hall 15 service covers now belong to its measured apron.
     # Lines south of Kongzi Road are generated in Site.paths_main.
     # 1_d shows asymmetric ends of two more rows closer to the plaza.
     for side,y0,n in [(-1,-275.38,15),(1,-279.72,14)]:
@@ -138,9 +133,6 @@ def lots(c,s):
             s.strip(p,(x,a),(x,b),.016,"smoke",.094)
     for y in (-424.68,-420.5,-414.2,-407.9):
         s.strip(p,(-36.9,y),(36.9,y),.019,"smoke",.095)
-    # Two expansion bands frame the approach to the canteen.
-    for x in (-634.1,-633.82,-641.2,-641.43):
-        s.strip(p,(x,-175.6),(x,-121.4),.089,"smoke",.114)
 
 
 def paving(c,s):

@@ -104,7 +104,7 @@ struct Source {
         auto h=read<uint32_t>(f,4);
         // PKER adds an optional signed roll in radians for each survey view.
         const bool tilted=!memcmp(h.data(),"PKER",4);
-        if((!tilted&&memcmp(h.data(),"PKE2",4))||h[1]>256||h[3]>10000)throw runtime_error("invalid header");
+        if((!tilted&&memcmp(h.data(),"PKE2",4))||!h[1]||h[1]>65536||h[3]>10000)throw runtime_error("invalid header");
         for(auto raw:read<array<unsigned char,4>>(f,h[1])){
             materials.push_back({V{float(raw[0]),float(raw[1]),float(raw[2])}*(1.f/255.f),raw[3]});
         }
@@ -207,7 +207,10 @@ struct Source {
         float bx=.99999713f*(p.x+136.2487f)-.00239581f*(p.y+8.56459f);
         float by=.00239581f*(p.x+136.2487f)+.99999713f*(p.y+8.56459f);
         bool reading=bx> -47.66f&&bx<-.54f&&by>30.26f&&by<61.94f&&p.z>4.43f&&p.z<8.59f;
-        bool indoor=lecture||reading||(p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82);
+        float dx=.99997467f*(p.x+618.182f)+.007117f*(p.y+147.461f);
+        float dy=-.007117f*(p.x+618.182f)+.99997467f*(p.y+147.461f);
+        bool dining=dx> -2.41f&&dx<26.04f&&fabsf(dy)<22.68f&&p.z>4.174f&&p.z<7.791f;
+        bool indoor=dining||lecture||reading||(p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82);
         float nl=clip(dot(n,sun));
         bool lit=!indoor&&nl>0&&!blocked(px,sun,265);
         float direct=lit?nl:0;
@@ -307,6 +310,13 @@ struct Source {
                 float skylight=edge(by,52.f,61.7f);
                 float lanterns=.851f+.066f*n.z+.061f*skylight;
                 color=albedo*V{1.031f,1.023f,1.006f}*lanterns;
+            }
+            if(dining){
+                float pass=edge(dx,21.76f,23.37f);
+                float unit=.895f+.068f*n.z+.039f*cosf(dx*1.74533f)*cosf(dy*1.74533f);
+                color=albedo*mix(V{1.013f,1.005f,1.028f},V{1.228f,1.072f,.886f},pass)*unit;
+                if(m==ALLOY&&p.z>4.91f&&p.z<5.314f)
+                    color=color+V{.077f,.072f,.064f}*clip(n.z)*pass;
             }
             if(lecture){
                 float rim=edge(fabsf(p.x+160),3.94f,10.02f)*edge(p.y,-216,-210);

@@ -217,6 +217,23 @@ def lights(scene):
         obj.location=(*grid(x,y),z)
         obj.rotation_euler.z=radians(ANGLE+siyuan.AZ)
         scene.collection.objects.link(obj)
+    # Dining hall ambient panels are aligned to the Jinling grid.
+    # The light levels are representative and are not photometry.
+    import dining
+    for i,x in enumerate((.84,6.117,13.221,20.177,24.37)):
+        for j,y in enumerate((0.,6.97,-6.97,14.21,-14.21,20.623,-20.623)):
+            if not i and j:continue
+            area=bpy.data.lights.new(f"Canteen {i} {j}","AREA")
+            area.shape="RECTANGLE"
+            area.size=3.647 if i in (0,4) else 6.352
+            area.size_y=5.144 if j>=5 else 6.363
+            area.energy=151. if i==4 else 205.
+            area.color=(1.,.887,.716) if i==4 else (.976,.992,1.)
+            obj=bpy.data.objects.new(f"pukou_dining_light_{i:02}_{j:02}",area)
+            a,b,k=dining.world(x,y,dining.TOP+3.248)
+            obj.location=(*grid(a,b),k)
+            obj.rotation_euler.z=radians(ANGLE)+dining.ANGLE
+            scene.collection.objects.link(obj)
     # Diffuse light through the low side windows in the school's 1-22 front
     # panorama. The illumination is an artistic approximation.
     for side in (-1,1):
@@ -412,7 +429,9 @@ FACADES={
        for k in ("TeachingOrtho","TeachingBackOrtho","TeachingNorthOrtho","TeachingSouthOrtho")},
     **{k:("gym",("island","palm","parking","verge","boxwood0","boxwood1","boxwood2"))
        for k in ("GymOrtho","GymBackOrtho","GymEastOrtho")},
-    "Dorm15Ortho":("home15",()),"DiningOrtho":("dining15",()),
+    "Dorm15Ortho":("home15",()),
+    **{k:("dining15",("forecourt","drains","fork_lamp","cycle_chrome","cycle_blue","cycle_black"))
+       for k in ("DiningOrtho","DiningRearOrtho","DiningSouthOrtho","DiningNorthOrtho")},
 }
 
 

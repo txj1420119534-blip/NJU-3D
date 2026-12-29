@@ -80,9 +80,9 @@ class SchoolWalls:
             p.box((u1+u2)/2,y,h-.26,u2-u1-.099,.209,.473,"cool_tile")
 
 
-def roof(p,l,r,b,t,z):
+def roof(p,l,r,b,t,z,finish="membrane"):
     """Separate felt joins and patched areas behind the parapet."""
-    p.block(l+.14,r-.14,b+.14,t-.14,z-.34,z,"membrane")
+    p.block(l+.14,r-.14,b+.14,t-.14,z-.34,z,finish)
     along_u=r-l>t-b
     w,d=(t-b,r-l) if along_u else (r-l,t-b)
     with p.at((l+r)/2,(t+b)/2,z,pi/2 if along_u else 0.):

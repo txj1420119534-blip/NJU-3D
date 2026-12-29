@@ -1,0 +1,95 @@
+"""Read the actual packed HTML without running JS. Compare every visible
+source material ID against its three indexed corners, including road tiles.
+
+Cross-check the 16-bit path separately from walk/collision and UI smoke
+tests. Coarse trees have no serialized source and are checked for index
+and palette validity only.
+"""
+from pathlib import Path
+import argparse
+import base64
+import gzip
+import hashlib
+import json
+import struct
+import sys
+import numpy as np
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from pack import STYLES
+
+
+def payload(file):
+    data=file.read_bytes()
+    open_tag=b'<script id="data" type="application/octet-stream">'
+    if data.count(open_tag)!=1:raise ValueError("Expected one offline scene")
+    start=data.index(open_tag)+len(open_tag)
+    stop=data.index(b'</script>',start)
+    block=gzip.decompress(base64.b64decode(data[start:stop],validate=True))
+    size=struct.unpack_from("<I",block)[0]
+    return json.loads(block[4:4+size]),memoryview(block)[(size+7)&~3:],hashlib.sha256(data).hexdigest()
+
+
+def check(model,file):
+    src=json.loads((model/"scene.json").read_text())
+    guide,buf,sha=payload(file)
+    palette=guide["materials"]
+    expected=[[*bytes.fromhex(q["srgb"]),STYLES.index(q["style"])] for q in src["materials"]]
+    if palette!=expected:raise ValueError("Changed material palette")
+    hist=np.zeros(len(palette),dtype=np.int64)
+    meshes={}
+    for q in guide["mesh"]:
+        name=q["name"]
+        if name in meshes:raise ValueError("Repeated batch "+name)
+        attr=np.frombuffer(buf,dtype="<u2",count=q["nv"]*4,offset=q["v"]).reshape((-1,4))
+        idx=np.frombuffer(buf,dtype="<u"+str(q["word"]),count=q["ni"],offset=q["i"]).reshape((-1,3))
+        if not len(idx) or idx.max()>=len(attr):raise ValueError("Bad triangle "+name)
+        m=attr[idx,3]
+        if m.max()>=len(palette) or not np.all(m==m[:,:1]):
+            raise ValueError("Mixed material on a face in "+name)
+        hist+=np.bincount(m[:,0],minlength=len(palette))
+        meshes[name]=m[:,0].copy()
+    checked=wide=0
+
+    def verify(name,m):
+        nonlocal checked,wide
+        if not len(m):return
+        if not np.array_equal(meshes.pop(name),m):raise ValueError("Changed index "+name)
+        checked+=len(m)
+        wide+=int(np.count_nonzero(m>255))
+    with np.load(model/"meshes.npz",allow_pickle=False) as data:
+        for p in src["parts"]:
+            key,name,group=p["key"],p["name"],p["group"]
+            if name=="fences_wall" or group=="copse":continue
+            m=data[key+"m"]
+            if group=="grove":
+                tri=data[key+"v"][data[key+"f"]]
+                m=m[np.ptp(tri,axis=1).max(axis=1)>.37]
+            if group in ("land","city") and len(m)>5000:
+                size=192 if group=="land" else 480
+                xy=data[key+"v"][data[key+"f"],:2].mean(1)
+                cells=np.floor(xy/size).astype(np.int32)@np.array([1,128])
+                if name=="city_hills":cells[-2:]=-30000
+                for i in np.unique(cells):verify(name+"_"+str(i),m[cells==i])
+            else:verify(name,m)
+    screen=src["metadata"].get("works")
+    if screen:
+        with np.load(model/screen["file"],allow_pickle=False) as stage:
+            verify("october_screen",stage["m"])
+    far={m["name"] for m in guide["mesh"] if m["far"] and m["group"] in ("copse","grove")}
+    if set(meshes)!=far:raise ValueError("Unexpected auxiliary layer")
+    if checked+sum(map(len,meshes.values()))!=hist.sum():raise ValueError("Face count mismatch")
+    return dict(html_sha256=sha,palette=len(palette),batches=len(guide["mesh"]),
+                total_faces=int(hist.sum()),source_compared=checked,auxiliary_trees=len(far),
+                indices_over_255=wide,face_counts={q["name"]:int(hist[i]) for i,q in enumerate(src["materials"])})
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("model",type=Path)
+    parser.add_argument("html",type=Path)
+    parser.add_argument("out",type=Path)
+    args=parser.parse_args()
+    result=check(args.model,args.html)
+    with args.out.open("x") as stream:json.dump(result,stream,indent=2)
+    print({k:d for k,d in result.items() if k!="face_counts"})

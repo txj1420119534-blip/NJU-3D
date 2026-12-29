@@ -3,7 +3,7 @@ and mapped footprints, storeys and circulation reconstructed from photographs.
 """
 from math import cos, sin, pi, tau, radians
 from blocks import wing, pitch_roof
-from details import canopy, sign, handrail, stairs, glass_wall, gridded
+from details import canopy, sign, handrail, stairs, glass_wall
 
 # The four northwestern buildings are located and numbered from the
 # 2024 map alone. 29 and 27 lie west of 28 and 26, respectively.
@@ -152,73 +152,14 @@ def dorms(c,s):
     s.road("公寓西口",[(-772,145),(-771,184),(-647,184)],4.7,"service")
     s.road("公寓南区",[(-608,-236),(-551,-236)],4.7,"service")
     s.road("公寓南区",[(-608,-279),(-551,-279)],4.7,"service")
-    s.hard(-632,-149,31,82)
     s.hard(-442,-232,61,7)
     s.hard(-449,-273,61,11)
     s.road("西生活区",[(-407,-250),(-402,-269),(-402,-284)],3.7,"walk")
 
 
 def food(c,s):
-    # Two long side wings. The main facade is set back under a 3-storey portal.
-    key=c.group("dining15","第十五食堂",ref="w89782173 · VR 2-03 / 2-06",xy=(-588,-147))
-    p=c.part(key,"portal");d=c.part(key,"louvres",1)
-    z=2.72
-    for a in (-1,1):
-        wing(c,key,-587,-147+a*25,z+1.17,51.2,11.2,3,"science",mat="sand",h=4.95,bay=5.31)
-    wing(c,key,-569,-147,z+1.17,15,40,3,"science",mat="sand",h=4.95,bay=4.7,sides=(1,2,3))
-    with p.at(-614,-147,z,-pi/2),d.at(-614,-147,z,-pi/2):
-        p.box(0,24,1.04,40,51,1.83,"slate")
-        p.box(0,23,8.55,40.1,44,13.55,"cool")
-        p.box(0,24,16.11,56,50,.48,"slate")
-        p.box(0,24.5,7.05,40.24,46,1.87,"dark")
-        for a in (-1,1):
-            gridded(d,a*24,.1,8.77,10,14.81,13,6,"sand")
-            p.box(a*22,.88,8.77,14.99,1.47,14.86,"sand")
-            glass_wall(p,a*18.3,-.025,1.53,9.2,14.1,6,5,"reflect")
-            p.box(a*15,-.65,7.92,1.13,1.4,13.35,"brick")
-            for j in range(9):p.box(a*18.55,-.26,2.37+j*1.57,7.6,.52,.21,"stone")
-        glass_wall(p,0,.57,1.56,28.95,13.74,5,12,"frost")
-        p.box(0,-.61,14.77,31.14,1.48,1.08,"brick")
-        for t in (-1,1):
-            for j in range(4):
-                xx=t*(16.6+j*1.83)
-                p.box(xx,-.42,8.48,.177,.69,13.65,"cool")
-                for layer in range(4):
-                    p.wall(xx-.16,-.87,3.23+3.41*layer,1.32,1.91,"pane1")
-                    p.wall(xx-.16,-.88,3.32+3.41*layer,1.34,.115,"metal")
-            for j in range(5):
-                p.box(t*19.11,-.68,1.61+3.31*j,7.31,.58,.332,"clad")
-        for j in range(3):
-            p.box(0,-.224,6.2+3.39*j,29,.68,.51,"clad")
-        for j in (-2,-1,0,1):
-            d.box(2.8+j*5.6,.28,9.66,.11,.57,8.69,"metal")
-        p.box(0,-6.05,6.85,21.47,.29,.72,"stone")
-        p.box(0,-6.11,7.4,12.34,.44,1.01,"slate")
-        sign(p,"第十五食堂",0,-6.35,7.45,.92,"gold",spacing=2.26,serif=True)
-        for j in (-4,-2,0,2,4):p.box(4.32*j,22.61,16.38,.41,51,.73,"metal")
-        p.box(0,-4.58,19.61,50.58,.72,.71,"clad")
-        for j in range(-2,3):p.box(5*j,-.17,9.81,.28,1.14,9.14,"clad")
-        canopy(d,0,-3.19,6.36,21.5,6.3,"reflect",15)
-        p.box(0,.1,3.83,11,.96,4.3,"dark")
-        glass_wall(p,0,-.43,1.6,10.8,3.43,1,6,"reflect")
-        p.box(0,-.56,5.17,11.32,.32,.72,"red")
-        for j in range(-7,8):
-            p.wall(j*.612,-.731,5.17,.26,.29,"gold")
-        for j in range(-10,11):
-            p.box(2.49*j,3.49,19.61,.42,16,.66,"clad")
-        for j in range(11):p.box(0,.42+4.82*j,18.86,51.21,.48,.69,"clad")
-        for i in (-1,1):
-            p.box(i*24.7,23.8,19.58,.6,55,.64,"stone")
-            for j in range(-3,4):
-                p.box(6.62*j,23.7+i*23,17.41,.42,.56,4.37,"clad")
-        p.box(0,-2.1,.24,36,8,2.55,"plaza")
-        # Transition from the pavement to the three flights. The landing
-        # sits 96 mm above the paving, ahead of the first stone nosing.
-        p.block(-14.96,14.96,-10.74,-9.84,-.23,.047,"sandstone")
-        for j in (-1,0,1):stairs(p,j*10.37,-9.87,.047,8.63,9,.431,.164)
-        for j in (-1,1):p.box(5.19*j,-8.72,1.04,1.33,3.85,1.27,"hedge")
-    c.obstacle(key,-595,-147,42,39,z,16.3)
-    s.free(-588,-147,70,67)
+    from refectory import refectory
+    refectory(c,s)
     # Older dining and commercial blocks use approximate footprints. No current tenant inferred.
     key=c.group("diningOld","原七食堂地段 · 生活服务",ref="w89782127 · VR 2-18 · 2024 guide",xy=(-446,-139),confidence="historical")
     wing(c,key,-448,-124,4.28,39,24,2,"office",h=4.6,mat="sand")

@@ -13,6 +13,7 @@ from fields import apron
 import siyuan
 import plaza
 import yu
+import dining
 
 STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
 TESTED = STREET | {"cars", "walkers"}
@@ -26,6 +27,7 @@ class Limits:
         self.library=any(b[0]=="siyuan" for b in barriers)
         self.teaching=any(b[0]=="teaching" for b in barriers)
         self.yuhui=any(b[0]=="yuhui" for b in barriers)
+        self.dining=any(b[0]=="dining15" for b in barriers)
         self.traffic = STRtree([LineString(q["points"]).buffer(q["width"]*.5) for q in lanes])
         walls = [rotate(box(x-w/2,y-d/2,x+w/2,y+d/2),a,use_radians=True)
                  for k,x,y,w,d,z,h,a in barriers]
@@ -55,6 +57,10 @@ class Limits:
             u,v=yu.local(x,y)
             if 92.-pad<u<196.+pad and -31.-pad<v<98.+pad:
                 return "yuhui_courts"
+        if self.dining and -658.<x<-555. and -188.<y<-109.:
+            u,v=dining.local(x,y)
+            if -29.924-pad<u<56.+pad and -35.7-pad<v<35.51+pad:
+                return "dining15"
         if group in STREET:
             hits=self.traffic.query(center,predicate="dwithin",distance=pad)
             if len(hits):return self.lanes[hits[0]]["name"]

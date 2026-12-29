@@ -5,7 +5,40 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def test(target, out, chromium):
+def precinct(page,shot,report):
+    """Exercise the packed 16-bit palette, three interior views and two walk modes."""
+    for key in ("YuBridge","ExperimentWalk"):
+        page.locator("#all").select_option(key)
+        shot(key)
+    page.keyboard.press("/")
+    page.locator("#query").fill("第十五食堂")
+    page.locator('#buildings [data-key="dining15"]').click()
+    shot("Dining")
+    for key in ("DinnerVisor","DinnerAisle","DinnerCounter","DinnerHall","DinnerShop","DinnerGate"):
+        page.locator("#all").select_option(key)
+        shot(key)
+    page.locator("#mode").click()
+    page.keyboard.down("w")
+    page.wait_for_timeout(2250)
+    page.keyboard.up("w")
+    shot("gateWalk")
+    page.keyboard.press("/")
+    page.locator("#query").fill("一楼档口")
+    page.locator('#paths [data-key="DiningWalk"]').click()
+    page.wait_for_timeout(1130)
+    page.keyboard.press("Space")
+    shot("diningPause")
+    page.keyboard.press("g")
+    shot("diningResume")
+    views=report["views"]
+    if ("第十五食堂" not in views["Dining"]["place"] or "档口" not in views["diningPause"]["place"]
+            or views["DinnerGate"]["coords"]==views["gateWalk"]["coords"]):
+        raise RuntimeError("Check dining hall, manual walk or route")
+    if len({v["coords"] for v in views.values()})<len(views)-1:
+        raise RuntimeError("Unexpected repeat positions")
+
+
+def test(target, out, chromium, district=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -35,6 +68,13 @@ def test(target, out, chromium):
             report["views"][name] = current
             print(name, current, flush=True)
 
+        if district:
+            precinct(page,shot,report)
+            browser.close()
+            (out / "test.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
+            if report["errors"] or [q for q in report["console"] if q[0] == "error"]:
+                raise RuntimeError("See test.json and images")
+            return
         shot("campus")
         if page.locator("#phase").is_visible():
             raise RuntimeError("Temporary controls outside the plaza")
@@ -162,5 +202,6 @@ if __name__ == "__main__":
     parser.add_argument("file", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--chromium", default="/usr/bin/chromium")
+    parser.add_argument("--precinct", action="store_true", help="Run the east and west neighbourhood test")
     args = parser.parse_args()
-    test(args.file, args.out, args.chromium)
+    test(args.file, args.out, args.chromium, args.precinct)

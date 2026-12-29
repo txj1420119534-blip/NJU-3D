@@ -17,6 +17,7 @@ import fields
 import siyuan
 import plaza
 import yu
+import dining
 
 
 def lap():
@@ -100,9 +101,32 @@ WALKS=[
  ("BambooWalk","竹山石径",1.29,[
    (-535,-57.8),(-534.75,-51),(-534.28,-41),(-534.01,-34),
    (-534,-27),(-534,-19),(-534,-13.75)]),
- ("DiningWalk","金陵大道至第十五食堂",1.42,[
-   (-652.64,-147),(-645,-147.14),(-637.24,-147.22),
-   (-629.56,-147.1),(-624.5,-147),(-619.9,-147),(-617,-147)]),
+ ("DiningWalk","金陵大道至学生餐厅一楼档口 · 室内推定",1.298,[
+   (-36.267,1.185),(-32.1,1.079),(-26.84,.801),(-19.81,.467),
+   (-14.852,.366),(-11.01,.15),(-8.91,.103),(-5.44,.028),(-3.06,-.02),
+   (-1.12,0.),(2.48,.047),(5.88,.033),(9.79,.089),(13.21,.071),
+   (16.68,-.138),(18.71,-.51),(20.006,-.934),(21.23,-1.286)]),
+ ("DiningNorth","学生餐厅 · 沿餐窗走向教育超市位置推定",1.163,[
+   (19.411,-18.698),(19.796,-15.577),(20.197,-11.869),(20.413,-6.118),
+   (20.396,-2.736),(20.109,1.25),(19.842,4.928),(19.838,10.777),
+   (19.837,14.33),(19.643,15.861),(19.003,17.229),(18.281,18.202),
+   (17.059,18.514),(15.469,18.512),(14.274,18.346),(13.722,18.312)]),
+ ("DiningTables","第十五食堂 · 用餐区穿行推定",1.177,[
+   (10.71,20.878),(10.477,17.641),(10.42,13.45),(10.473,10.011),
+   (10.516,6.576),(10.463,1.66),(10.405,-2.751),(10.548,-7.931),
+   (10.559,-11.106),(10.389,-15.084),(10.366,-17.488),(10.467,-18.763)]),
+ ("DiningReturn","从餐厅经北侧梯段回到金陵大道",1.101,[
+   (20.154,-.697),(16.951,-.489),(13.58,-.42),(7.179,-.309),(2.614,-.089),
+   (-.67,.031),(-2.26,.117),(-3.192,.482),(-3.64,1.132),(-3.808,2.105),
+   (-3.829,3.873),(-3.835,4.612),(-3.894,5.937),(-4.28,7.12),
+   (-5.087,7.914),(-6.251,8.311),(-8.048,8.383),(-10.681,8.431),
+   (-14.691,8.353),(-19.885,8.201),(-23.74,7.849),(-29.705,7.347),(-35.047,6.951)]),
+ ("DiningSouth","学生餐厅 · 南侧梯段至门廊",1.041,[
+   (-32.617,-9.063),(-26.782,-8.777),(-20.113,-8.409),(-14.61,-8.559),
+   (-11.184,-8.693),(-8.561,-8.719),(-6.167,-8.609),(-5.016,-8.274),
+   (-4.166,-7.294),(-3.875,-6.336),(-3.83,-4.82),(-3.835,-4.16),
+   (-3.812,-2.864),(-3.681,-1.582),(-3.213,-.75),(-2.317,-.171),
+   (-1.146,-.031),(1.457,.073),(4.167,.031),(8.712,.0)]),
  ("ArtWalk","艺术楼门楼至原道为美廊",1.34,[
    (-241,-381.91),(-241,-376.1),(-241,-372.1),(-241,-366.52),(-241,-360.33),
    (-241.32,-356.68),(-243.5,-354.36),(-248.32,-354.25),(-253.65,-354.25),
@@ -205,8 +229,9 @@ def elevation(grid,key,x,y):
     if key=="BambooWalk":return base+.05
     if key=="ArtWalk":
         return base+.021+.375*ramp(-x,253.461,254.46)*ramp(x,-262.639,-261.64)
-    if key=="DiningWalk" and x>-624.7:
-        return 2.673+.09*ramp(x,-624.7,-623.9)+1.48*ramp(x,-623.87,-619.99)
+    if key.startswith("Dining"):
+        level=dining.height(x,y)
+        if level is not None:return level
     if key in ("GymWalk","GymWing"):
         level=vault.ground(x,y)
         if level is not None:return level
@@ -228,6 +253,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             control=[plaza.world(*point) for point in control]
         if key.startswith("Yu"):
             control=[yu.world(*point) for point in control]
+        if key.startswith("Dining"):
+            control=[dining.world(*point) for point in control]
         control=np.asarray(control)
         knots=np.r_[0,np.linalg.norm(np.diff(control,axis=0),axis=1).cumsum()]
         path=CubicSpline(knots,control,bc_type="natural")
@@ -383,6 +410,29 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 u+=a*(7.4 if x<0 else -7.4)
                 v-=b*9.15
                 h+=2.*a+2.71*b
+            if key.startswith("Dining"):
+                a,b=dining.local(x,y)
+                if key=="DiningWalk":
+                    h+=2.64*blend(a,-7.,-23.)
+                    h-=.517*blend(a,15.,20.)
+                elif key=="DiningNorth":
+                    u+=2.365*blend(b,-16.,-8.)*blend(b,15.,7.)
+                    h-=.55*blend(b,18.,14.)
+                    t=blend(s[j],length[-1]-7.337,length[-1])
+                    wx,wy=dining.world(12.27,22.27)
+                    u+=t*(wx-u)
+                    v+=t*(wy-v)
+                    h+=.285*t
+                elif key=="DiningTables":
+                    # Look past the last row toward the serving area.
+                    t=blend(s[j],length[-1]-9.827,length[-1])
+                    yaw=.513*sin(b*.314)*(1.-t)-t*1.88
+                    u,v=dining.world(a-4.117*sin(yaw),b-4.117*cos(yaw))
+                    h-=.681-.524*t
+                elif key=="DiningReturn":
+                    h-=.375*blend(a,-1.,-4.)*blend(a,-19.,-11.)
+                elif key=="DiningSouth":
+                    h+=1.97*blend(a,-8.,-22.)
             if key=="BambooWalk":h-=.65
             if key=="ArtWalk":
                 h+=.436*blend(y,-382,-364)*blend(x,-254,-249)
@@ -419,7 +469,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu")):
+        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu","Dining")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

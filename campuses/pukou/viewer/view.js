@@ -52,6 +52,7 @@ void main(){
 }`;
 const fragment=`#version 300 es
 precision highp float;
+precision highp int;
 precision highp sampler2DShadow;
 in highp vec3 P;
 flat in uint id;
@@ -65,7 +66,8 @@ void main(){
  vec3 N=normalize(cross(dFdx(P),dFdy(P)));
  vec3 V=eye-P;float dist=length(V);V=normalize(V);
  if(dot(N,V)<0.)N=-N;
- uvec4 mat=texelFetch(palette,ivec2(int(id),0),0);vec3 col=vec3(mat.rgb)/255.;
+ int stride=textureSize(palette,0).x;
+ uvec4 mat=texelFetch(palette,ivec2(int(id)%stride,int(id)/stride),0);vec3 col=vec3(mat.rgb)/255.;
  int style=int(mat.a);
  vec3 L=(light*vec4(P+N*.055,1.)).xyz*.5+.5;
  float sunlit=1.;
@@ -78,6 +80,9 @@ void main(){
  bool indoors=P.x> -16.75&&P.x<33.&&P.y>.15&&P.y<82.2&&P.z<12.&&P.z>-2.6;
  indoors=indoors||(abs(P.x+160.)<10.42&&abs(P.y+217.)<10.49&&P.z>-3.46&&P.z<6.23);
  if(indoors)col=vec3(mat.rgb)/255.*(.918+.112*N.z)*vec3(1.06,1.,.94);
+ vec2 eat=mat2(.99997467,-.007117,.007117,.99997467)*(P.xy+vec2(618.182,147.461));
+ if(eat.x> -2.41&&eat.x<26.04&&abs(eat.y)<22.68&&P.z>4.174&&P.z<7.791)
+  col=vec3(mat.rgb)/255.*(.924+.08*N.z)*mix(vec3(1.02,1.01,1.),vec3(1.117,1.062,.95),smoothstep(21.76,23.37,eat.x));
  if(style==4||style==5||style==6||style==3||style==13){
   vec3 refl=reflect(-V,N);
   vec3 sky=mix(vec3(.258,.434,.476),vec3(.78,.879,.922),clamp(refl.z*.62+.47,0.,1.));
@@ -170,8 +175,11 @@ function renderer(canvas,scene,buffer,offset){
  // vectors. Keep the exact 8-bit colour channels and the raw style index.
  const palette=gl.createTexture();
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,palette);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8UI,scene.materials.length,1,0,
-   gl.RGBA_INTEGER,gl.UNSIGNED_BYTE,new Uint8Array(scene.materials.flat()));
+ const columns=Math.min(scene.materials.length,gl.getParameter(gl.MAX_TEXTURE_SIZE));
+ const rows=Math.ceil(scene.materials.length/columns),texels=new Uint8Array(4*columns*rows);
+ texels.set(scene.materials.flat());
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8UI,columns,rows,0,
+   gl.RGBA_INTEGER,gl.UNSIGNED_BYTE,texels);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
  gl.uniform1i(lit.palette,1);
@@ -345,8 +353,12 @@ function grounds(scene,buffer,offset){
     if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp((u-a)/(d-a),0,1);
    }
   }
-  if(Math.abs(y+147)<4.3&&x>-624.7&&x<-614.3){
-   h=2.673+.09*smooth(x,-624.7,-623.9)+1.48*smooth(x,-623.87,-619.99);
+  if(scene.metadata.dining&&x>-655&&x<-560&&y>-184&&y<-112){
+   const [tx,ty,tz,az,patches]=scene.metadata.dining;
+   const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
+   for(const [l,r,b,t,a,d,h0,h1] of patches){
+    if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp((u-a)/(d-a),0,1);
+   }
   }
   if(scene.metadata.plaza&&x>-171&&x<-1&&y>-305&&y<-239){
    const [tx,ty,tz,az,patches]=scene.metadata.plaza;
