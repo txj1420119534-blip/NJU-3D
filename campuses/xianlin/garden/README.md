@@ -97,3 +97,25 @@ mkdir -p "$out"
 ```
 
 安装器在新目录中保留原链接结构，核对整套输入摘要、旧场景的顶点与面、材质顺序和 UV，再保存和重新打开验证。检测到不同的 UV 时会拒绝更新。手工修改过的工程应另存为独立版本后以人工比对方式合并。
+
+### 雪中推镜与构件检查
+
+从已复核的校区 `Xianlin.blend` 提取榭、两岸配景、造型松和近处树阵。原点、相机及周围物体保持校区格网坐标。保留局部物体便于调试反射与木作，远景和相邻街区以整校为准。推荐先用 `--joinery` 构建。已有便携工程时也可把下例的输入替换为 `"$dest/Xianlin.blend"`。公开场景的匾联底板仍然留白。
+
+```bash
+close="$work/porch"
+"$b" -I "$x/garden/winter_study.py" -- "$out/campus/Xianlin.blend" "$close"
+```
+
+生成的 `LakeRoom.blend` 不依赖外链库，`LakeRoom.json` 记录重新打开后的物体、关键帧机位、焦距设置和工程摘要。第 1 至 144 帧是 24 fps 的连续推镜。镜头从约 7.4 米外对焦至约 3.2 米处。雪分成四组，共 7,721 个立体颗粒，分别按下落、侧风和轻微摆动设置位置关键帧。通过重选贴近镜头的雪花起点来避开遮住题字的大光斑。雪量和风场属摄影设定，没有逐帧反算现场天气。
+
+预览范围默认停在第 144 帧。关闭时间线的预览范围后，第 145 至 150 帧依次是正立面、东岸斜面、楹联笔画、门环与锁、横匾和瓦头。后六帧不显示飞雪，便于对照。用本机 Blender 4.5 LTS 可分别出图。请让每一轮使用独立目录。
+
+```bash
+frames=$(mktemp -d "$work/flurry-XXXXXX")
+blender -b "$close/LakeRoom.blend" -o "$frames/f_####" -F PNG -s 1 -e 144 -a
+ffmpeg -v error -n -framerate 24 -start_number 1 -i "$frames/f_%04d.png" \
+  -frames:v 144 -c:v libx264 -pix_fmt yuv420p -crf 16 -movflags +faststart \
+  "$frames/Flurry.mp4"
+blender -b "$close/LakeRoom.blend" -o "$frames/detail_####" -F PNG -f 145..150
+```

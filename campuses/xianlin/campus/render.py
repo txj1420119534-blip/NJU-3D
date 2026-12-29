@@ -32,6 +32,12 @@ def render(args):
         if args.air_depth or args.plain or any(v.casefold() not in ('inscription','gold2','gatedec') for v in args.views):
             raise ValueError('The December study uses the full composite and gate views only')
         args.winter = True
+    lake_note = None
+    if args.lake_room:
+        if (args.mood or args.plaza_sun or args.winter or args.sun_time or args.entry_sun is not None
+                or args.tree_radius is not None or args.fountain or args.scout or
+                any(v.casefold() not in ('xxh_entry', 'xxh_lacquer', 'xxh_april', 'xxh_hall') for v in args.views)):
+            raise ValueError('Use --lake-room with the lake room cameras on their own')
     exhibit_note = None
     if args.art_entry is not None or args.installation is not None:
         expected = 'weststep' if args.art_entry is not None else 'xingyun2025'
@@ -69,6 +75,12 @@ def render(args):
         # the horizon the daylight model fails, so use the evening preset.
         if not (args.mood or args.sun_time or args.plaza_sun or args.winter or args.fountain):
             clock = shot['clock']
+    if args.boardwalk is not None:
+        if (args.views != ['L23R'] or args.aspect is not None or args.mood or args.winter or args.lantern
+                or args.entry_sun is not None or args.fountain or args.tree_radius is not None):
+            raise ValueError('Use --boardwalk with L23R alone, at its calibrated aspect')
+        if not args.sun_time:
+            args.plaza_sun = True
     if args.frame is None:
         args.frame = 580 if shot else 1
     if args.sun_time is not None:
@@ -102,9 +114,24 @@ def render(args):
     if shot:
         scout = xianlin_views.import_frame(scene, shot)
         index['scout'] = 'Scout'
+    shore = None
+    if args.boardwalk is not None:
+        import lake_frame
+        if 'l23r' in index:
+            raise ValueError('Use an unmodified assembly for the rail comparison')
+        shore=lake_frame.camera(scene, args.boardwalk)
+        shore['plants']=lake_frame.focus(scene)
+        index['l23r']='L23R'
     unknown = [tag for tag in args.views if tag.casefold() not in index]
     if unknown:
         raise ValueError(f'Unknown camera {unknown}. Choices: {sorted(index.values())}')
+    raised=None
+    if args.station:
+        if (len(args.views)!=1 or args.aspect is not None or args.scout or args.winter or
+                args.lantern or args.uplights or args.court or args.terrace or args.teaching_2010):
+            raise ValueError('--station needs one named, leaf-on exterior view at its original aspect')
+        import canopy
+        raised=canopy.panorama_eye(scene, scene.objects['xl_view_'+index[args.views[0].casefold()]])
     trees=None
     if args.teaching_2010:
         if (args.views != ['Teach_P27'] or args.tree_radius is not None or args.plaza_sun
@@ -156,6 +183,16 @@ def render(args):
                 light.select(scene,mood)
                 beam=light.align_entrance(scene,args.entry_sun)
             scene.view_settings.exposure = .633 if args.ev is None else args.ev
+        elif args.lake_room:
+            if lake_note is None:
+                sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'garden'))
+                import lake_lacquer
+                light.select(scene,'day')
+                lake_note=lake_lacquer.weather(scene)
+                if args.ev is not None:
+                    scene.view_settings.exposure=args.ev
+            lake_lacquer.focus(obj)
+            mood='overcast'
         elif args.teaching_2010:
             import winter
             light.select(scene,'day')
@@ -228,12 +265,19 @@ def render(args):
             stats['air_depth_m'] = node.inputs[1].default_value
             if abs(stats['air_depth_m']-args.air_depth) > .01:
                 raise ValueError('Air depth changed by scene evaluation')
+        if shore is not None:
+            stats['boardwalk']=shore
+        if lake_note is not None:
+            stats['lake_room']=lake_note
+            stats['focus_m']=obj.data.dof.focus_distance if obj.data.dof.use_dof else None
         if trees:
             stats['canopy']=trees
         if exhibit_note:
             stats['museum']=exhibit_note
         if lantern_note:
             stats['lantern']=lantern_note
+        if raised:
+            stats['panorama_eye']=raised
         if court_note:
             stats['court']=court_note
         if shot:
@@ -280,6 +324,11 @@ if __name__ == '__main__':
     p.add_argument('--terrace', action='store_true',
                    help='Dusk sky, doorway and paving on the east platform. For Gym2025 alone.')
     variant=p.add_mutually_exclusive_group()
+    variant.add_argument('--station',action='store_true',
+                          help='Use the opening view and offset from an exterior panorama station')
+    variant.add_argument('--lake-room', action='store_true', help='The lake room under overcast light')
+    variant.add_argument('--boardwalk', type=Path, metavar='POSE',
+                          help='L23R composition from registration/boardwalk.py with local reed and tree study')
     variant.add_argument('--art-entry',type=Path,help='WestStep sunset from the graded court directory')
     variant.add_argument('--installation',type=Path,help='Historical prints for the Xingyun2025 study only')
     p.add_argument('--uplights',type=Path,metavar='FOLDER',

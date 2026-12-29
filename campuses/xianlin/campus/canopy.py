@@ -133,3 +133,39 @@ def early_planting(scene, camera):
         modified=len(changed),
         median_upright_height_m=np.median(np.array(changed), axis=0).round(4).tolist(),
     )
+
+
+def panorama_eye(scene, camera):
+    """Render a wide still at the tree-safe offset specified for a named station."""
+    import json
+    from math import atan2, sin, cos, radians, tan
+    from mathutils import Vector
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parents[1] / 'film' / 'globe' / 'stops.json'
+    rows = json.loads(source.read_bytes())
+    tag = camera.name.removeprefix('xl_view_')
+    matches = [r for v in rows.values() for r in v if r[0] == tag and len(r) == 4 and 'offset_m' in r[3]]
+    if len(matches) != 1 or camera.data.sensor_fit != 'HORIZONTAL' or camera.parent:
+        raise ValueError('Choose an offset exterior station with its original landscape camera')
+    offset = matches[0][3]
+    v = Vector(offset['offset_m'])
+    fov = offset.get('fov', 80)
+    if len(v) != 3 or not np.isfinite(v).all() or not 34 <= fov <= 110:
+        raise ValueError('Check the panorama field of view and offset')
+    eye = camera.location + v
+    aim = Vector(camera['aim']) - eye
+    yaw = radians(offset['yaw']) if 'yaw' in offset else atan2(aim.x, aim.y)
+    pitch = radians(offset['pitch']) if 'pitch' in offset else atan2(aim.z, aim.xy.length)
+    direction = Vector((sin(yaw) * cos(pitch), cos(yaw) * cos(pitch), sin(pitch)))
+    if aim.xy.length <= 0.01 or camera.get('aspect', 0) < 1:
+        raise ValueError('Use a landscape view with a horizontal bearing')
+    camera.location = eye
+    camera['aim'] = list(eye + aim.length * direction)
+    camera.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
+    optics = camera.data
+    optics.lens = optics.sensor_width / (2 * tan(radians(fov / 2)))
+    optics.shift_x = optics.shift_y = 0
+    optics.dof.focus_distance = aim.length
+    bpy.context.view_layer.update()
+    return dict(station=tag, offset_m=list(offset['offset_m']), fov=fov)
