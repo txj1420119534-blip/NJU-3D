@@ -1,6 +1,49 @@
 // Local contact tests in metre coordinates. Rendering LOD has no effect on
 // these queries. Foot samples use the real decks, stairs and terrain triangles.
 const EYE=1.63;
+function nearSegment(x,y,a,b,c,d,r2){
+  const dx=c-a,dy=d-b;
+  const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
+  return (x-a-t*dx)**2+(y-b-t*dy)**2<r2;
+}
+// Intersect the triangle with a finite vertical cylinder. When a tall or
+// oblique panel spans the whole body, clipping introduces two more edges
+// across the triangle. Checking the original edges alone leaves holes.
+function bodyHit(T,x,y,base,top,R){
+  let x0=NaN,y0=0,x1=NaN,y1=0;
+  const r2=R*R;
+  for(let i=0;i<3;i++){
+    let p=T[i],q=T[(i+1)%3];
+    if(p[2]>q[2]){const v=p;p=q;q=v;}
+    if(q[2]<base||p[2]>top)continue;
+    const dz=q[2]-p[2],dx=q[0]-p[0],dy=q[1]-p[1];
+    let a=p[0],b=p[1],c=q[0],d=q[1];
+    if(p[2]<base){
+      const t=(base-p[2])/dz;
+      a+=dx*t;b+=dy*t;
+      if(x0===x0&&nearSegment(x,y,x0,y0,a,b,r2))return true;
+      x0=a;y0=b;
+    }
+    if(q[2]>top){
+      const t=(top-p[2])/dz;
+      c=p[0]+dx*t;d=p[1]+dy*t;
+      if(x1===x1&&nearSegment(x,y,x1,y1,c,d,r2))return true;
+      x1=c;y1=d;
+    }
+    if(nearSegment(x,y,a,b,c,d,r2))return true;
+  }
+  // The cylinder axis itself can pierce a sloping face while all four or
+  // five projected edges are farther away than the test radius.
+  const A=T[0],B=T[1],C=T[2];
+  const u=B[0]-A[0],v=B[1]-A[1],m=C[0]-A[0],n=C[1]-A[1];
+  const det=u*n-v*m;
+  if(Math.abs(det)<1e-12)return false;
+  const r=((x-A[0])*n-(y-A[1])*m)/det;
+  const s=(u*(y-A[1])-v*(x-A[0]))/det;
+  if(r<0||s<0||r+s>1)return false;
+  const z=A[2]+r*(B[2]-A[2])+s*(C[2]-A[2]);
+  return z>=base&&z<=top;
+}
 class Surface{
   constructor(groups){
     this.groups=groups;
@@ -101,17 +144,7 @@ class Surface{
     const base=h+(this.stepFree ? .034 : .316),top=h+EYE+.075;
     for(const a of this.walls){
       if(a.maxZ<base||a.minZ>top||a.maxX<x-R||a.minX>x+R||a.maxY<y-R||a.minY>y+R)continue;
-      // Clip the triangle edges to the body. Horizontal projections of a
-      // vertical face are segments, including the edge of an inclined rail.
-      for(let i=0;i<3;i++){
-        const p=a.T[i],q=a.T[(i+1)%3],dz=q[2]-p[2];
-        if(Math.min(p[2],q[2])>top||Math.max(p[2],q[2])<base)continue;
-        const r=dz?clamp((base-p[2])/dz,0,1):0;
-        const s=dz?clamp((top-p[2])/dz,0,1):1;
-        const dx=q[0]-p[0],dy=q[1]-p[1];
-        const t=clamp(((x-p[0])*dx+(y-p[1])*dy)/(dx*dx+dy*dy||1),Math.min(r,s),Math.max(r,s));
-        if((x-p[0]-t*dx)**2+(y-p[1]-t*dy)**2<R*R)return true;
-      }
+      if(bodyHit(a.T,x,y,base,top,R))return true;
     }
     return false;
   }
