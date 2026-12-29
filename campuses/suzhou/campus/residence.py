@@ -434,6 +434,10 @@ def community(s,park):
         gate.box('oak',sign*5.03,.1,2.87,3.39,.158,.169)
         gate.box('iron',sign*5.03,.1,.15,3.39,.176,.143)
     gate.box('step',0,0,-.047,18.78,8.86,.191)
+    gate.slab('walk',-3.77,-20.84,3.77,-4.22,-.164,.047)
+    gate.slab('walk',-3.14,4.31,3.14,8.92,-.164,.046)
+    for j in range(14):
+        gate.box('stone',0.,-20.33+1.178*j,.047,7.47,.023,.008)
     hip(gate,0,0,18.85,6.82,4.092,1.53,1.03,detail=False)
     s.avoid(gate,rect(0,0,19.03,6.93))
     for sign in (-1,1):
@@ -466,3 +470,5 @@ def build(s,park):
         hip(q,x,y,w,d,10.91,2.42,.74,detail=False)
         s.avoid(q,rect(x,y,w,d))
     community(s,park)
+    import puyuan
+    puyuan.build(s,park)

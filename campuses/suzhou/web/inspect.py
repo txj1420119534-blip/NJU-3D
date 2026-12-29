@@ -87,6 +87,9 @@ def tests(cameras):
             cases.append(at('dining_stair_'+('n' if k>0 else 's'),*CENTRE,DEG,
                        [(-7.71*k,6.24*k,.028),(-5.319*k,6.24*k,.036),
                         (5.319*k,6.24*k,5.44),(7.87*k,6.24*k,5.44)]))
+        if 'PuYard' in cameras:
+            cases.extend([west('pu_lodge',[(446.41,439.4),(537.04,439.4)]),
+                          west('pu_edge',[(475.74,422.09),(475.74,454.44)])])
         if 'WestPass' in cameras:
             def field(key,pts):
                 return at(key,366,452,0,pts)

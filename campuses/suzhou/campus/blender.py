@@ -194,10 +194,11 @@ def hall_light(scene,anchor=DEFAULT):
     from ridge import height
     rig=bpy.data.collections.new("91_interior")
     scene.collection.children.link(rig)
-    def area(name,x,y,z,w,d,energy,target=None):
+    def area(name,x,y,z,w,d,energy,target=None,sky=False):
         light=bpy.data.lights.new(name,"AREA")
         light.shape="RECTANGLE";light.size=w;light.size_y=d
-        light.energy=energy*(.73 if y>-62. else 1.);light.color=(1.,.876,.737)
+        light.energy=energy*(.73 if not sky and y>-62. else 1.)
+        light.color=(.951,.982,1.) if sky else (1.,.876,.737)
         obj=bpy.data.objects.new(name,light)
         obj.location=local_point((*wing(x,y),z),anchor)
         obj.rotation_euler.z=AXIS-anchor[3]
@@ -206,6 +207,14 @@ def hall_light(scene,anchor=DEFAULT):
             to=Vector(local_point((*wing(u,v),h),anchor))
             obj.rotation_euler=(to-obj.location).to_track_quat('-Z','Y').to_euler()
         rig.objects.link(obj)
+    # Approximate bounce from the sky opening. Keep these separate from
+    # the warm fixtures and expose each fill in the editable collection.
+    for name,x,d in [('石溪',-40.5,31.),('西中',-40.5,67.),('西南',-40.5,103.),
+                     ('东北',30.5,49.),('东南',30.5,121.)]:
+        area('院落天光.'+name,x,-d,15.6,13.2,14.1,4300.,sky=True)
+        side=1 if x<0 else -1
+        area('院落反射.'+name,x-side*2.9,-d,6.25,8.5,7.3,639.,
+             (x+side*6.71,-d,2.14),sky=True)
     # Keep sources under the folded ceiling and the suspended classroom.
     # A low, wide bounce illuminates the curve without a hot specular spot.
     area("入口",0,-5.21,4.24,10,8,1260.)

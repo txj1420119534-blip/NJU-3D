@@ -253,6 +253,7 @@ def forecourt(s,p,park):
 
 def build(s,park):
     p=s.site('05_housing','canteen_18','十八食堂 | 圆角玻璃翼与交叉梯',*CENTRE,deg=DEG,tags=(38,))
+    s.meta['food_body']=[spot(x,y,0.)[:2] for x,y in rect(0,0,62.01,48.16)]
     cap(s.site('05_housing','canteen_wave','十八食堂 | 玻璃冠与波形红檐',*CENTRE,deg=DEG,tags=(38,)))
     for sign in (-1,1):booth(p,park,sign)
     centre(p)

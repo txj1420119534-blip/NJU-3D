@@ -45,7 +45,7 @@ def brook(p,park,y):
     # A shaded reading edge with narrow leaves and softly layered boulders.
     p.slab('gravel',-48.25,y-7.54,-32.42,y-1.664,-.037,.039)
     for i,x in enumerate((-44.45,-40.03,-35.17)):
-        park.local(p,'tree',x,y-4.86+sin(i*4),.041,.65*i,k=.73,conf=(i*2+3)%5,mode='spec')
+        park.local(p,'tree',x,y-4.86+sin(i*4),.041,.65*i,k=.73,conf=(i*2+3)%5,mode='sapling' if i!=1 else 'spec')
         for j in range(7):
             angle=j*2.4
             rock(p,rng,x+1.18*cos(angle),y-4.46+1.38*sin(angle),.082,.273+.352*rng.random())
@@ -54,7 +54,7 @@ def brook(p,park,y):
     for x in (-45.81,-34.61):
         park.local(p,'bench',x,y-1.62,.045,0)
         park.local(p,'light',x-1.73,y-2.53,.054,.52,k=.68)
-    park.local(p,'tree',-44.49,y+6.74,.054,2.11,k=.83,conf=4,mode='spec')
+    park.local(p,'tree',-44.49,y+6.74,.054,2.11,k=.83,conf=4,mode='sapling')
 
 
 def bamboo(p,rng,x,y,n=13):
@@ -85,7 +85,7 @@ def planted(p,park,id,x0,x1,y):
         p.prism('moss',ring(*a,5.12,1.91,24),.03,.114)
         j=(id+(sign+1)//2)%4
         park.local(p,'tree',a[0]+.51,a[1],.079,.81*j,k=.94 if sign==1 else .67,
-                   conf=4 if j==3 else j,mode='spec')
+                   conf=4 if j==3 else j,mode='sapling')
         # Three timber braces meet each newly planted trunk above head height.
         for k in range(3):
             t=k*2*pi/3+.19
@@ -136,7 +136,7 @@ def study(p,park,x0,x1,y):
                 x=X+6.28*(k-1)
                 p.circlewall('stone',x,Y,2.16,2.14,.348,.12,.544,n=22)
                 p.prism('fern',ring(x,Y,1.91,1.86,21),.127,.413)
-                park.local(p,'tree',x,Y,.391,.74*k,k=.72,conf=k+1,mode='spec')
+                park.local(p,'tree',x,Y,.391,.74*k,k=.72,conf=k+1,mode='sapling' if k%2==0 else 'spec')
                 for h in range(7):
                     park.local(p,'shrub',x+1.43*cos(h*.89),Y+1.41*sin(h*.89),.382,h*.84,
                                k=.49,mode='spec',conf=rng.choice([0,1,3,6]))
@@ -151,7 +151,7 @@ def leisure(p,park,x0,x1,y):
         p.circlewall('step',x,a,3.92,2.78,.452,.021,.391,n=30)
         p.circlewall('cedar',x,a,3.97,2.826,.567,.391,.487,lo=-.22,hi=pi*1.21,n=20)
         p.prism('moss',ring(x,a,3.53,2.33,29),.024,.303)
-        park.local(p,'tree',x,a,.261,side*.37,k=.82,conf=5 if side<0 else 1,mode='spec')
+        park.local(p,'tree',x,a,.261,side*.37,k=.82,conf=5 if side<0 else 1,mode='sapling')
         for h in range(10):
             park.local(p,'shrub',x+2.85*cos(h*.629),a+1.73*sin(h*.629),.287,h*.55,
                        k=.653,mode='spec',conf=4 if h%2 else 0)
