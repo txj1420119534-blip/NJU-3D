@@ -32,8 +32,9 @@ def pads(p,v,f,m,names):
         centers=f[m==i,0]
         key,count=np.unique(centers,return_counts=True)
         for base in key[count==11]:
-            ring=v[int(base)+np.arange(2,23,4)]
-            if len(ring)!=6:continue
+            rim=int(base)+np.arange(2,23,4)
+            if rim[-1]>=len(v):continue
+            ring=v[rim]
             p.add(ring.tolist(),[(0,1,2,3,4,5)],names[i])
 
 
@@ -71,16 +72,22 @@ def distant_plant(key,v,f,m,palette):
     return p,(83 if size[2]>3 else 48)
 
 
-def distant_faces(key,group,v,tri):
+def distant_faces(key,group,v,tri,styles):
     """Cull subpixel facets by projected area, preserving original indices.
 
     Floor tiles and land joins have to stay watertight. Always keep those
     layers together with their support, even at the low resolution.
     """
-    if (len(tri)<120 or group in {"land","city","grove","copse"} or
+    if (len(tri)<72 or group in {"land","city","grove","copse"} or
             key.endswith(("_glazing","_tiles","_deck","_floor","_paving","_bed","_water","_terrain",
-                          "_basin","_paths","_bank","_slopes","_court","_platform","_discs"))):return
+                          "_basin","_paths","_bank","_slopes","_court","_platform","_discs"))):
+        return None,None
     a,b,c=v[tri].transpose(1,0,2)
     area2=np.linalg.norm(np.cross(b-a,c-a),axis=1)
     keep=area2>.115
-    if keep.sum()<.52*len(tri):return tri[keep].ravel()
+    low=tri[keep].ravel() if keep.sum()<.52*len(tri) else None
+    # At the campus scale, a 70 cm object covers less than a pixel.
+    # Keep window and curtain infills so facade openings stay glazed.
+    visible=(area2>1.12)|((area2>.115)&np.isin(styles,(4,5,13)))
+    wide=tri[visible].ravel() if visible.sum()<.58*(keep.sum() if low is not None else len(tri)) else None
+    return low,wide

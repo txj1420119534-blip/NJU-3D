@@ -66,16 +66,18 @@ def web_scene(root,shots,walks):
             raise ValueError("Transparent panes require a separate glazing batch")
         if glazing and not np.all(np.asarray(materials)[np.unique(m),3]==13):
             raise ValueError("Opaque elements in curtain glass batch")
-        low=None if plant or far else distant_faces(key,group,v,corners)
-        stored=indices if low is None else np.concatenate((indices,low))
+        low,wide=((None,None) if plant or far else distant_faces(key,group,v,corners,styles[m]))
+        stored=np.concatenate([a for a in (indices,low,wide) if a is not None])
         desc=dict(name=key,group=group,views=detail,far=far,glazing=glazing,origin=lower.tolist(),span=span.tolist(),
                   v=append(attrib),nv=len(attrib),i=append(stored),ni=len(indices),word=itype,
                   inst=append(ins),n=len(ins))
         if low is not None:desc["nlo"]=len(low)
+        if wide is not None:desc["nwide"]=len(wide)
         if plant:desc["plant"]=plant
         meshes.append(desc)
 
     materials=[[*bytes.fromhex(m["srgb"]),STYLES.index(m["style"])] for m in scene["materials"]]
+    styles=np.array([m[3] for m in materials])
     if not 0<len(materials)<=65536:
         raise ValueError("Packed material index must fit the unsigned 16-bit key")
     meshes=[];grid={}

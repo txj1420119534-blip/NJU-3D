@@ -27,9 +27,13 @@ function inside(pt,ring){
  return hit;
 }
 async function decode(){
- const raw=atob(el('data').textContent.trim());el('data').remove();
- const bytes=new Uint8Array(raw.length);
- for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ const encoded=el('data').textContent.trim();el('data').remove();
+ let bytes;
+ if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(encoded);
+ else{
+  const raw=atob(encoded);bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ }
  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
  const buffer=await new Response(stream).arrayBuffer();
  const length=new DataView(buffer).getUint32(0,true);
@@ -170,7 +174,7 @@ function renderer(canvas,scene,buffer,offset){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   upload(gl.ARRAY_BUFFER,new Uint16Array(buffer,offset+m.v,m.nv*4));
   gl.vertexAttribIPointer(0,4,gl.UNSIGNED_SHORT,8,0);gl.enableVertexAttribArray(0);
-  const length=m.ni+(m.nlo||0);
+  const length=m.ni+(m.nlo||0)+(m.nwide||0);
   upload(gl.ELEMENT_ARRAY_BUFFER,m.word===2?new Uint16Array(buffer,offset+m.i,length):new Uint32Array(buffer,offset+m.i,length));
   const original=new Float32Array(buffer,offset+m.inst,6*m.n);
   const inst=upload(gl.ARRAY_BUFFER,original,gl.DYNAMIC_DRAW);
@@ -198,13 +202,16 @@ function renderer(canvas,scene,buffer,offset){
  gl.uniform1i(lit.shadowMap,0);
  gl.enable(gl.DEPTH_TEST);
  function batch(p,eye,shadow,transit,camera=null){
-  let drawn=0;
+  let drawn=0,draws=0;
   const forward=camera?.direction;
   const side=forward&&Math.abs(forward[2])<.999?unit(cross(forward,[0,0,1])):[1,0,0];
   const vertical=forward?cross(side,forward):[0,0,1];
   const ratio=canvas.width/canvas.height;
   const a=camera?18/lensFor(camera,ratio):1;
   const b=a/ratio;
+  const scaleByLens=camera&&!camera.span?Math.max(.7,lensFor(camera,ratio)/25):1;
+  const cut=(software?127:285)*(transit ? .45 : 1)*scaleByLens;
+  const wideCut=(software?291:690)*(transit ? .43 : 1)*scaleByLens;
   function visible(x,y,z,r){
    if(!camera||camera.span||shadow)return true;
    const depth=x*forward[0]+y*forward[1]+z*forward[2];
@@ -219,7 +226,7 @@ function renderer(canvas,scene,buffer,offset){
   for(const m of items.filter(m=>!m.glazing).concat(shadow?[]:sheets)){
    if(m.group==='works'&&!scene.works)continue;
    if(!scene.outside&&((m.group==='city'&&!m.name.startsWith('city_hills'))||m.group==='copse'))continue;
-   if(software&&shadow&&(m.views===3||['city','copse','walkers','bikes','lighting'].includes(m.group)))continue;
+   if(software&&shadow&&(m.views===3||['city','copse','walkers','bikes','lighting','land'].includes(m.group)))continue;
    if(software&&m.views===3&&(shadow||eye[2]>52))continue;
    if(software&&transit&&m.views===2&&eye[2]>26)continue;
    let count=m.n;
@@ -231,6 +238,8 @@ function renderer(canvas,scene,buffer,offset){
     if(software&&!m.name.startsWith('city_hills')&&near>(eye[2]>95?2560:1350))continue;
     if(software&&m.name.startsWith('city_roadside')&&near>1100)continue;
     if(software&&eye[2]<95&&m.name.startsWith('city_streets')&&near>710)continue;
+    if(software&&m.name.startsWith('city_roadside')&&near>(eye[2]>95?945:435))continue;
+    if(software&&transit&&!m.name.startsWith('city_hills')&&near>670)continue;
    }
    if(m.views===3&&near>(transit?34:184))continue;
    if(transit&&m.views===1&&eye[2]>30)continue;
@@ -241,10 +250,13 @@ function renderer(canvas,scene,buffer,offset){
    if(m.group==='room109'&&m.name!=='room109_octagon'&&near>28)continue;
    if(m.group==='hall'&&(m.name==='hall_interior'||m.name==='hall_finish')&&near>52)continue;
    if(m.group==='city'&&m.name.startsWith('city_hills')&&shadow)continue;
-   const cut=(software?172:285)*(transit ? .46 : 1);
-   let reduced=m.nlo!==undefined&&(shadow||near>cut);
+   // Vertical viewing distance is immaterial in an orthographic view.
+   const extent=camera?.span||near;
+   let reduced=m.nlo!==undefined&&(shadow||extent>cut);
+   let wide=m.nwide!==undefined&&((shadow&&software)||(!shadow&&extent>wideCut));
    if(m.plant||m.n>1||m.original[0]!==0||m.original[1]!==0){
     reduced=m.nlo!==undefined;
+    wide=m.nwide!==undefined&&(!shadow||software);
     let a=m.original,placed=0;
     for(let i=0;i<a.length;i+=6){
      const x=a[i]-eye[0],y=a[i+1]-eye[1],z=a[i+2]-eye[2],dist=x*x+y*y+z*z;
@@ -256,23 +268,26 @@ function renderer(canvas,scene,buffer,offset){
       if(shadow&&!m.far)continue;
       if(!shadow&&(m.far?dist<r*r:dist>=r*r))continue;
      }else if(m.views===2&&dist>(transit?12100:84100))continue;
-     if(!shadow&&dist<cut*cut)reduced=false;
+     const measure=camera?.span?camera.span**2:dist;
+     if(!shadow&&measure<cut*cut)reduced=false;
+     if(!shadow&&measure<wideCut*wideCut)wide=false;
      m.tmp.set(a.subarray(i,i+6),placed*6);placed++;
     }
     if(!placed)continue;
     gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.tmp,0,placed*6);count=placed;
    }
-   const indices=reduced?m.nlo:m.ni;
+   const indices=wide?m.nwide:reduced?m.nlo:m.ni;
    if(!indices)continue;
    gl.bindVertexArray(m.vao);
    gl.uniform3fv(p.origin,m.origin);gl.uniform3fv(p.span,m.span);
    if(m.glazing){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
-   gl.drawElementsInstanced(gl.TRIANGLES,indices,m.word===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,
-                            reduced?m.ni*m.word:0,count);
-   drawn+=indices*count/3;
+   const start=wide?m.ni+(m.nlo||0):reduced?m.ni:0;
+   gl.drawElementsInstanced(gl.TRIANGLES,indices,m.word===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,start*m.word,count);
+   drawn+=indices*count/3;draws++;
    if(m.glazing){gl.depthMask(true);gl.disable(gl.BLEND);}
   }
   canvas.dataset[shadow?'shadowFaces':'drawnFaces']=String(drawn);
+  canvas.dataset[shadow?'shadowDraws':'drawnDraws']=String(draws);
   gl.bindVertexArray(null);
  }
  const debug=gl.getExtension('WEBGL_debug_renderer_info');
@@ -304,12 +319,17 @@ function renderer(canvas,scene,buffer,offset){
  // Never queue an unbounded stream of frames on an overloaded GPU. Keep
  // input and camera motion live, and submit the most recent pose when ready.
  let pending=null;
- return (camera,transit)=>{
+ function complete(){
   if(pending){
    const state=gl.clientWaitSync(pending,0,0);
    if(state===gl.TIMEOUT_EXPIRED)return false;
+   if(state===gl.WAIT_FAILED)throw Error('GPU fence failure');
    gl.deleteSync(pending);pending=null;
   }
+  return true;
+ }
+ function paint(camera,transit){
+  if(!complete())return false;
   if(scene.outside!==shadowState||scene.daytime!==dayState||scene.works!==stageState)bake();
   const ratio=Math.min(devicePixelRatio,1.6,(software?(transit?440:800):(transit?790:1600))/Math.max(canvas.clientWidth,canvas.clientHeight));
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
@@ -324,7 +344,9 @@ function renderer(canvas,scene,buffer,offset){
   batch(lit,camera.eye,false,transit,camera);
   pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
   return true;
- };
+ }
+ paint.complete=complete;
+ return paint;
 }
 
 function grounds(scene,buffer,offset){
@@ -581,9 +603,13 @@ function mapLayer(scene){
  }};
 }
 async function main(){
+ const started=performance.now();
  const [scene,buffer,offset]=await decode();
+ const decoded=performance.now();
  const canvas=el('campus'),map=mapLayer(scene),ground=grounds(scene,buffer,offset);
  const paint=renderer(canvas,scene,buffer,offset);
+ canvas.dataset.decodeMs=(decoded-started).toFixed(1);
+ canvas.dataset.setupMs=(performance.now()-decoded).toFixed(1);
  let track=scene.track,trail=null;
  const body={eye:[],direction:[],lens:30,span:0},look={target:[],yaw:0,pitch:-.5,r:590};
  let mode='orbit',current='Whole',playing=false,paused=false,playhead=0,dirty=true,settle=0;
@@ -855,7 +881,10 @@ async function main(){
   if(dirty){
    const done=paint(body,Boolean(settle));
    map.render(body);dirty=!done;
-   canvas.dataset.pending=dirty||Boolean(settle)?'1':'0';
+   canvas.dataset.pending='1';
+  }else if(!settle&&canvas.dataset.pending==='1'&&paint.complete()){
+   if(!canvas.dataset.firstMs)canvas.dataset.firstMs=(performance.now()-started).toFixed(1);
+   canvas.dataset.pending='0';
   }
   requestAnimationFrame(loop);
  }

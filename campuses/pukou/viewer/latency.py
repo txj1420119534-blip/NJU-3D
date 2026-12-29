@@ -35,7 +35,10 @@ def measure(source,out,chromium,content=True):
             canvas=page.locator("#campus")
             faces=canvas.get_attribute("data-drawn-faces")
             shadow=canvas.get_attribute("data-shadow-faces")
+            if key=="Whole":
+                report["in_page_ms"]={k:canvas.get_attribute("data-"+k+"-ms") for k in ("decode","setup","first")}
             report["shots"][key]=dict(seconds=elapsed,place=place,faces=faces,shadow=shadow)
+            report["shots"][key]["draws"]=canvas.get_attribute("data-drawn-draws")
             print(key,elapsed,place,faces,shadow,flush=True)
         begin=perf_counter()
         if content:page.set_content(data.decode(),wait_until="load")

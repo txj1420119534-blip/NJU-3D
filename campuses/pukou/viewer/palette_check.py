@@ -51,9 +51,11 @@ def check(model,file):
         m=attr[idx,3]
         if m.max()>=len(palette) or not np.all(m==m[:,:1]):
             raise ValueError("Mixed material on a face in "+name)
-        if "nlo" in q:
-            low=np.frombuffer(buf,dtype=idx.dtype,count=q["nlo"],
-                              offset=q["i"]+q["ni"]*q["word"]).reshape((-1,3))
+        offset=q["i"]+q["ni"]*q["word"]
+        for detail in ("nlo","nwide"):
+            if detail not in q:continue
+            low=np.frombuffer(buf,dtype=idx.dtype,count=q[detail],offset=offset).reshape((-1,3))
+            offset+=q[detail]*q["word"]
             def keys(rows):
                 return rows.astype(np.uint64)@np.array([q["nv"]**2,q["nv"],1],dtype=np.uint64)
             if len(low) and (low.max()>=q["nv"] or not np.isin(keys(low),keys(idx)).all()):
