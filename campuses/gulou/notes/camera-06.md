@@ -1,0 +1,48 @@
+# 鼓楼 06 · 宽银幕摄影记录
+
+本组画面从鼓楼总装中求交生成，拍摄时固定北大楼的局部原点、室外地坪和既有门窗尺度。十一栋重点建筑使用各自可编辑的 Blender 库，镜头侧另有一份三角网格缓存。所有数值以米计。静帧用 64:27 画幅，电影采用每秒 24 帧。制作手册与交接范围见[建模记录](craft-06.md)和[测绘记录](survey-06.md)。
+
+## 重新拍摄
+
+在仓库根目录准备已完成的总装文件夹 ASSEMBLY 和一个新目录名 WORK。请使用项目锁定的 Blender 和 GIS Python。系统的 Embree 4 动态库可直接使用。EMBREE_INCLUDE 可指向含 embree4/rtcore.h 的头文件目录，NJU_MAP_ATLAS 可指向由第四稿 optics.py 生成并校验过的采样库。资源的署名、再分发限制和获取位置沿用[第四稿文件](../campus4/optics.py)。不要将原始下载件提交到 Git。
+
+```bash
+s=campuses/gulou/campus6
+bash "$s/stock6.sh" "$ASSEMBLY" "$WORK"
+.venv/bin/python -I "$s/travelling6.py" "$WORK" "$WORK/test"
+"$WORK/negative_check" "$WORK/survey.geo" "$WORK/test/camera.txt" "$WORK/test/measures.csv"
+.venv/bin/python -I "$s/negative_report.py" "$WORK" "$WORK/test" \
+    "$WORK/test/measures.csv" "$WORK/test/clearance.json"
+```
+
+摄影与复查读取完全相同的 camera.txt。每行是眼点 XYZ、偏航角、仰角、按横宽 36 mm 标定的镜头焦距、合焦距离、光圈、曝光补偿、冷暖偏移、饱和度、时刻、雾量、太阳系数、室内灯系数和剪辑号。头三个坐标和合焦距离单位为米，焦距单位为毫米，角度单位为度，时刻单位为秒。角度以本地格网北为零，正偏航朝西。镜头朝向由独立注视曲线确定。变焦与焦点移动分开计算，调焦以屈光度过渡。
+
+```bash
+set -euo pipefail
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
+take="$WORK/test"
+mkdir "$take/stills"
+cam=("$WORK/film6" "$WORK/survey.geo" "$WORK/maps.bin")
+light=("$WORK/light.field" "$WORK/interior.light")
+"${cam[@]}" "$take/proof.txt" 1280 540 6 "${light[@]}" \
+    2>"$take/stills/render.log" | ffmpeg -nostdin -loglevel error -n \
+    -f rawvideo -pixel_format rgb24 -video_size 1280x540 -i - \
+    -threads 1 -compression_level 4 "$take/stills/%03d.png"
+"${cam[@]}" "$take/camera.txt" 864 364 0 "${light[@]}" \
+    2>"$take/preview.log" | ffmpeg -nostdin -loglevel error -n \
+    -f rawvideo -pixel_format rgb24 -video_size 864x364 -r 24 -i - \
+    -filter_threads 1 -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p \
+    -colorspace bt709 -color_trc bt709 -color_primaries bt709 \
+    -threads 1 -c:v libx264 -preset veryfast -g 24 -crf 13 -movflags faststart "$take/preview.mp4"
+ffprobe -v error -count_frames -show_entries stream=nb_read_frames,duration "$take/preview.mp4"
+```
+
+静帧命令的 6 是每像素曝光次数，使用不同的像素内落点、入瞳位置和太阳圆盘采样。设为 0 时输出运动画面，每个时间点都重新计算三维射线和相交表面。运动模式的相邻帧间，可以沿投影追踪缓存的照明，深度、表面方向及局部范围不符的样本会降权或剔除。快门拖影由三维点的投影速度近似。剪辑切换清空历史。光照探针缓存 light.field 仅可在几何、采样库和计算代码均相同时共用。换版本或换场景要用新工作目录。阴影、透射、反射、空气和色彩还原均是美术近似。Blender 工程内直接用 Cycles 重渲，色调和玻璃表现会有差异。
+
+## 第一次试映
+
+试装草稿 A 的拍摄次序为藤蔓近景 72 帧、北大楼 96 帧和梧桐大道 72 帧。H.264 无声工作样整段复解为 240 帧、10 秒。该次摄影发生在近景叶面、天际线和六栋附楼继续修订之前。重建当前工程会拍到新版本。
+
+每帧在镜头周围采 70 个方向，画幅内采 33 × 15 个方向，沿相邻帧镜头中心和左右肩宽走线查穿越，切镜时跳过跨段连线。步行镜头另查眼高和相邻地面变化。试拍三段的最近物体采样距离为 2.494、1.957、1.690 米。第三段眼高为 1.690 至 1.754 米。抽样未检出近裁面、穿越或肩部碰撞，结果仅适用于相应路径。窄栏杆和帧间小物体仍需通过画面复查。
+
+检查运动时发现，低分辨率下细树枝、草坪亮部和深色门框仍有少量跳动。近焦的黄叶呈折纸状，左后方的高楼高度也偏低，分别进入几何复核。

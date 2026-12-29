@@ -1,0 +1,223 @@
+// Gulou 06 | cinematic camera and light transport.
+// Single entrance pupil for every exposure, focal distance in metres.
+// The geometry is the evaluated campus frame, including the surrounding city.
+#pragma once
+#include "sunlight.hpp"
+#include "print6.hpp"
+#include "vignette6.hpp"
+
+struct Gate6{
+    Shot pose{};
+    float focus=80.f,aperture=0.f,stop=0.f,white=0.f,density=1.f,clock=0.f;
+    float haze=1.f,hard=1.f,fill=1.f;
+    int cut=0;
+};
+bool camera6(std::istream& src,Gate6& g){
+    std::string row;
+    while(std::getline(src,row)){
+        if(row.empty()||row[0]=='#')continue;
+        std::istringstream in(row);g=Gate6{};
+        auto& p=g.pose;
+        if(!(in>>p.eye.x>>p.eye.y>>p.eye.z>>p.yaw>>p.pitch>>p.lens))
+            throw std::runtime_error("Malformed view");
+        in>>std::ws;
+        if(!in.eof()&&!(in>>g.focus>>g.aperture>>g.stop>>g.white>>g.density>>
+                         g.clock>>g.haze>>g.hard>>g.fill>>g.cut))
+            throw std::runtime_error("Malformed photographic parameters");
+        in>>std::ws;
+        if(!in.eof()||p.lens<9||p.lens>310||g.focus<=.09||g.aperture<0||
+                g.haze<0||g.hard<0||g.fill<0)throw std::runtime_error("Camera range");
+        return true;
+    }
+    return false;
+}
+
+namespace Negative6 {
+inline V uvw(V p){
+    return {.98743f*p.x+.15805f*p.y,.98743f*p.y-.15805f*p.x,p.z};
+}
+inline V normal6(V p,V n,float d,float frequency,float amplitude){
+    if(d>63)return n;
+    V g={noise((p.x+p.y)*frequency,p.z*frequency)-.5f,
+         noise((p.y+p.z)*frequency,p.x*frequency)-.5f,
+         noise((p.z+p.x)*frequency,p.y*frequency)-.5f};
+    return unit(n+g*(amplitude*fade((63.f-d)*.03125f)));
+}
+inline V backlight6(V d){
+    float mu=sat(dot(d,sun));
+    float sunward=sq(sq(mu));
+    V cast=mix(V{.607f,.723f,.871f},V{1.154f,.842f,.556f},sunward);
+    return cast*(1+.453f*powf(mu,35));
+}
+inline V skylight6(V d){
+    V q=sky(d)*V{.84f,.912f,1.05f};
+    float mu=1.f-dot(d,sun);
+    float halo=.046f/(.024f+mu*1.865f)+.018f/(.0007f+38*mu);
+    V a=q+V{1.f,.785f,.468f}*min(18.f,halo);
+    return mix(a,backlight6(d),.85f*fade((.087f-d.z)*7.33f));
+}
+inline V coat6(Material m,V p,V n,float t,V d,float lit){
+    V r=uvw(p);
+    // Rough glazing, old grey stone, exposed ceramic ridge and shafts of ivy.
+    float near=fade((76.f-t)*.020f);
+    float h=sat(dot(unit(sun-d),n));
+    float view=sat(1.f+dot(d,n));
+    V c;
+    if(m.mode==1||m.mode==18){
+        float patch=noise(p.x*.901f+p.z,p.y*.714f);
+        float edge=powf(sat(dot(d,sun)),4.f);
+        float pigment=noise(63*p.x+8*p.z,57*p.y-42*p.z);
+        // The blade transmits more in the amber band than the blue.
+        V base=surface(m,p,n,t,d,lit);
+        float trans=.217f+.751f*edge;
+        c=base*(.785f+.284f*patch+.155f*near*(pigment-.55f));
+        c=c+m.color*V{1.12f,.903f,.517f}*(.043f+trans*lit);
+        c=c+V{.139f,.145f,.093f}*(lit*powf(h,31.f));
+        return c;
+    }
+    if(m.mode==2){
+        n=normal6(p,n,t,.635f,.031f);
+        V r=d-n*(2*dot(n,d));
+        auto q=trace(p+n*.005f,r,212);
+        V refl;
+        if(q.hit.geomID==RTC_INVALID_GEOMETRY_ID){
+            refl=r.z<-.015f?V{.142f,.105f,.067f}:skylight6(r);
+        }else{
+            auto b=mat(q);
+            V norm=worldNormal(q,r);
+            float facing=sat(dot(norm,sun));
+            refl=b.color*V{.71f,.808f,.927f}*(.432f+.512f*facing+.137f*norm.z);
+            if(b.mode==8)refl=b.color*2.637f;
+            refl=mix(refl,backlight6(r),.245f*fade(q.ray.tfar*.005f));
+        }
+        float f=.132f+.45f*sq(view);
+        return mix(m.color*V{.42f,.54f,.61f},refl,f)
+                +V{1,.751f,.47f}*(2.65f*powf(h,495.f)*lit);
+    }
+    if(m.mode==10||m.mode==3||m.mode==9||m.mode==12||m.mode==21||m.mode==24){
+        const bool upright=fabsf(n.z)<.48f;
+        float u=upright?(fabsf(n.y)>fabsf(n.x)?r.x:r.y):r.x;
+        float v=upright?p.z:r.y;
+        float lime=noise(.575f*u,.287f*v);
+        float wash=noise(4.71f*u,.82f*v);
+        float pits=near>0?noise(41.7f*u,42.31f*v):.5f;
+        n=normal6(p,n,t,31.41f,m.mode==10?.039f:.085f);
+        float soot=fade((.716f*wash+.431f*lime+.211f*pits-.731f)*3.12f);
+        float fleck=near*(pits-.451f);
+        V tint={1-.17f*soot,1-.145f*soot,1-.128f*soot};
+        m.color=m.color*tint*(.861f+.139f*lime+.255f*fleck);
+        c=publicSurface(m,p,n,t,d,lit);
+        float spec=powf(sat(dot(unit(sun-d),n)),m.mode==10?74.f:28.f);
+        c=c+V{1,.872f,.736f}*(spec*lit*(m.mode==10?.22f:.055f)*(.741f+fleck));
+        if(m.mode==10&&n.z>.306f)c=c+V{.061f,.088f,.135f}*sq(view);
+        return c;
+    }
+    if(m.mode==14){
+        // Keep the contextual towers behind the historic zone in a cooler
+        // lower contrast air mass. No extra surface goes into the distance map.
+        c=publicSurface(m,p,n,t,d,lit);
+        return mix(c,gray6(luma6(c)),.39f)*V{.861f,.924f,.988f};
+    }
+    c=publicSurface(m,p,n,t,d,lit);
+    if(m.mode==5)c=c*V{.854f,.902f,.773f};
+    if(m.mode==6||m.mode==15||m.mode==20||m.mode==26){
+        float glint=powf(h,64.f)*lit*2.12f;
+        c=c+V{1.f,.69f,.363f}*glint;
+    }
+    if(m.mode==0&&near>.01f){
+        float patch=noise(1.42f*r.x+1.786f*p.z,1.263f*r.y+1.619f*p.z);
+        c=c*(.963f+.084f*patch);
+    }
+    return c;
+}
+
+struct Frame6{
+    const Gate6& camera;
+    Lens lens;
+    float pupil;
+    int w,h;
+    Frame6(const Gate6& g,int width,int height):camera(g),lens(g.pose,width),
+        pupil(g.aperture>0?g.pose.lens*.0005f/g.aperture:0.f),w(width),h(height){
+        illuminate(g.pose,g.clock);
+        cloud*=g.hard;
+        footprint=1/lens.focal;
+    }
+
+    Pixel sample(V o,V d,float ax,float ay)const{
+        auto q=trace(o,d,FAR06);
+        float offset=0,through=1.f;
+        V ref{};
+        for(int a=0;a<8 && q.hit.geomID!=RTC_INVALID_GEOMETRY_ID && mat(q).mode==19;a++){
+            offset+=q.ray.tfar;
+            V p=o+d*offset,n=worldNormal(q,d);
+            float f=.026f+.247f*sq(sat(1+dot(n,d)));
+            ref=ref+reflection(p,n,d)*(f*through);
+            through*=.992f-f;
+            offset+=.0012f;
+            q=trace(o+d*offset,d,FAR06);
+        }
+        if(q.hit.geomID==RTC_INVALID_GEOMETRY_ID)return {o+d*FAR06,{},skylight6(d)*through+ref,FAR06};
+        float t=q.ray.tfar+offset;
+        V p=o+d*t,n=worldNormal(q,d);
+        Material m=mat(q);
+        float lit=0;
+        if(dot(n,sun)>.0f||m.mode==1||m.mode==18){
+            V start=p+n*(dot(n,sun)>0?.00149f:-.00149f);
+            V ray=unit(sun+V{.0071f*ax,.0071f*ay,.0031f*(ax+ay)});
+            lit=shadow(start,ray,t<143?246.f:545.f);
+        }
+        Finish6::shade(q,m,n,p,d,t);
+        V c=coat6(m,p,n,t,d,lit);
+        if(t<46.f && m.mode!=1 && m.mode!=8 && !fixtures.empty() && camera.fill>0)
+            c=c+interiorLight(m,p,n)*(camera.fill*fade((46.f-t)*.067f));
+        c=c*through+ref;
+        // Beer-Lambert extinction. Close faces remain clear. The integral
+        // excludes the high-altitude portion of a downward-looking shot.
+        float length=max(0.f,t-max(0.f,o.z-p.z)*.59f);
+        float air=length*(.000118f+.000584f*fade((length-44.f)*.006f));
+        air*=1.f-.67f*fade((o.z-64.f)*.0059f);
+        if(m.mode==14)air+=.175f*fade((length-39.f)*.007f);
+        air+=2.1f*fade((length-936.f)*.0011f);
+        float factor=1.f-expf(-air*camera.haze);
+        c=mix(c,backlight6(d)*.747f,factor);
+        return {p,n,c,t};
+    }
+    void expose(float dx,float dy,float ax,float ay,float px,float py,
+                vector<Pixel>& buf,vector<History>& light,int temporal=-1)const{
+        V shift=lens.right*(px*pupil)+lens.up*(py*pupil);
+        V origin=lens.eye+shift;
+        float scale=1.f/lens.focal;
+        #pragma omp parallel for schedule(dynamic,4)
+        for(int y=0;y<h;++y){
+            V row=lens.fwd+lens.up*((h*.5f-y-.5f-dy)*scale)-shift*(1.f/camera.focus);
+            for(int x=0;x<w;++x){
+                V dir=row+lens.right*((x+.5f+dx-w*.5f)*scale);
+                if(temporal>=0){
+                    // Per pixel, decorrelate phase of the solar disc and
+                    // the pupil so out-of-focus regions do not orbit in sync.
+                    float seed=fract(52.982f*fract(.06711056f*x+.00583715f*y));
+                    float k=fract(seed+float(temporal%61)*.61803399f);
+                    float a=6.2831853f*k;
+                    float ca=cosf(a),sa=sinf(a);
+                    V Delta=lens.right*(pupil*(px*ca-py*sa))+lens.up*(pupil*(py*ca+px*sa));
+                    V r=dir+(shift-Delta)*(1.f/camera.focus);
+                    buf[y*w+x]=sample(lens.eye+Delta,unit(r),ax*ca+ay*sa,-ax*sa+ay*ca);
+                }else buf[y*w+x]=sample(origin,unit(dir),ax,ay);
+            }
+        }
+        #pragma omp parallel for
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            int i=y*w+x;
+            const auto& p=buf[i];
+            // Keep contact shadows in the nearest 90 m only. Restore haze
+            // already accounted for by the ray above.
+            V c=p.c;
+            if(p.dist<90.f){
+                V z=ambient(buf,w,h,x,y,lens);
+                c=mix(c,z,.906f*fade((90.f-p.dist)*.028f));
+            }
+            light[i]={c,p.dist};
+        }
+    }
+};
+}
