@@ -14,3 +14,9 @@ The provider, licensor and Copernicus programme do not endorse this work. Subseq
 https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf
 
 Campus guides and VR photographs © their respective owners. Only factual observations and citations were used. No reference imagery, school emblems or photographic textures are included.
+
+Change estimates in survey/sentinel.py and associated notes only
+Contains modified Copernicus Sentinel data 2024–2026.
+Sentinel-2 Level-2A via Earth Search and the AWS Open Data archive
+https://registry.opendata.aws/sentinel-2-l2a-cogs/
+https://dataspace.copernicus.eu/terms-and-conditions

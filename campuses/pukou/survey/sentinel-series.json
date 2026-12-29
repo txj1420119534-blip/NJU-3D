@@ -1,0 +1,289 @@
+{
+  "credit": "Contains modified Copernicus Sentinel data 2024–2026",
+  "collection": "sentinel-2-l2a",
+  "source": "https://earth-search.aws.element84.com/v1/",
+  "crs": "EPSG:32650",
+  "bbox": [
+    659700,
+    3561100,
+    660960,
+    3562180
+  ],
+  "items": [
+    {
+      "id": "S2A_50SPA_20240823_0_L2A",
+      "utc": "2024-08-23T02:58:52.949000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "2478ef49ef15f9c8355ab8b44f763a0fa8765a5e8638a1d95198ab03776bda75",
+        "nir": "cb6ed42bd9f7e5ded0322ef9e3960d607b60d79e23d0e06d4ee937d2837ec91b",
+        "visual": "42d678678151577725d0f105df9c2885e5d6daf251a112c26d5f0126bc5edf72",
+        "scl": "9cabefe51d746fe4831e0a4f6c510e639135c2bb605db6c150902c89cd8d44d9"
+      }
+    },
+    {
+      "id": "S2A_50SPA_20241002_0_L2A",
+      "utc": "2024-10-02T02:58:57.501000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "07245ad9129bbce67482e8adf75bc023aad6823d7c54c1eb6d1c3059b5ac1a4e",
+        "nir": "1723272a2d49f6e575bf3797aeac3818c756f4370f260d7f487e059c97ce2832",
+        "visual": "590c8da153e55e41df0870c4e44c4daabb2369fc472866968960110c9a02b453",
+        "scl": "9acd64c99fa127f86bb17f26ee235554437ac8474d75daa24dff56c92e96b483"
+      }
+    },
+    {
+      "id": "S2B_50SPA_20250105_0_L2A",
+      "utc": "2025-01-05T02:58:55.929000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "037526ac9411721279724f94242ed63ba5f52332a9d066e89fd4aaf237ace541",
+        "nir": "0d6aef4d46534e5ff9581991feb50ef11b3f719c996eb99143af884915c0fb7e",
+        "visual": "29e67073aeb97416df2ebbf4379d040c10f1c6bd984203f68c13b7c5af359e80",
+        "scl": "c1372266097c5ac98af86aefe49f330dbc8c0ed509d29048084e692d8b06aafc"
+      }
+    },
+    {
+      "id": "S2A_50SPA_20250502_1_L2A",
+      "utc": "2025-05-02T02:59:09.585000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "d8ab2cc308c57a33e5c0200830d49ccec3f7750ae9fb304df74154fd8463c1aa",
+        "nir": "242f56225e2bbcd1934808e1264267ea1abd32b9e377f3755f4895605cf3d0c5",
+        "visual": "84940f49186d63e36d31a08002474639bdb3f1ef02cefb339688db68f85c1ffc",
+        "scl": "383ad00bcb93f4c499a18389481f27674bcda37e5adcafd296a05dd8c08f0d25"
+      }
+    },
+    {
+      "id": "S2B_50SPA_20250525_0_L2A",
+      "utc": "2025-05-25T02:58:56.971000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "755c239ff1428ee17c68db26c40c11e7dcffe1f2aa250fc41193628250e96660",
+        "nir": "f0166d2f99496cf69d77e7412291da123db4d7a4cbfb91caedb72f4ebe677dc4",
+        "visual": "eae3ab97961f2c9ea382e0433dd2469cb795256f467ed44e30159362fb46d563",
+        "scl": "5d448c3d497d124111d20b402c9f1025e6d0c7332fa41be73ee3dee1b2f508b5"
+      }
+    },
+    {
+      "id": "S2C_50SPA_20250530_0_L2A",
+      "utc": "2025-05-30T02:59:11.967000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "71e19219bcb3d22cc95b0a4212d8684db7eefc298efd2cec764e4232a79cad67",
+        "nir": "ef22ea35c8650f301dce095522ea0ee0149b5d80f5fe306de4cc232cf48db281",
+        "visual": "c13fc6f64a2a6a3181ae25e5e557107ebfa49feee864c1a9ed0f182ef4ba78aa",
+        "scl": "8a10b6904e7cca00426576526e7bc58977f1a5a481e80699bc83dd607725ec98"
+      }
+    },
+    {
+      "id": "S2B_50SPA_20250604_0_L2A",
+      "utc": "2025-06-04T02:58:56.089000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "b62179473b4e66c162523d63caa82b690e3b042224717cbf13d4d0ea13b267ba",
+        "nir": "d25689aadbf3debd45f02f0ca5456fcde32aadb72a17fa50d9a122f2542777c1",
+        "visual": "4f4600f35e632cbe3021427d060dcbe9ebc81bb3f74a3eb288d094cea01ed778",
+        "scl": "6b3f5ce06a3e5fb8d1fa09ba575c24ff80aa5a9ac2a2eab0fc763d02a59322c2"
+      }
+    },
+    {
+      "id": "S2B_50SPA_20250624_0_L2A",
+      "utc": "2025-06-24T02:58:57.159000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "047b39618df4803a2c078d5538666aa5b838646b2787634396c3d17f51a54a29",
+        "nir": "57bb848ccd2f1ff58588d8ff1569f375b26d2062d31529c16e881a8e8a096af1",
+        "visual": "2e488c12384802982bddb25e06176225c50d05a7b1af671ab3a84501c0c7bcb1",
+        "scl": "5fc00062f5b31efd79f0c7e99ab3b6d95b0536ff4bb335ff2f58adfc97edb1bb"
+      }
+    },
+    {
+      "id": "S2C_50SPA_20250629_0_L2A",
+      "utc": "2025-06-29T02:59:16.910000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "37081d82cf73bd25770d73377c21a51960ae6296f0d18d25387929b13c5f5da9",
+        "nir": "b8481e309270f50fbe22e4f0d2cb0a9d1df8314ae36a9c10ffdc93992dea7c7a",
+        "visual": "81c881b806dd86d0041a5d80f194e0228b32fbfa62b92879ef5e472ee466afe7",
+        "scl": "2a464232b2d18816e1dc6ba90764b6bd60e3c13f58addd4b21b0eb0f64df5c94"
+      }
+    },
+    {
+      "id": "S2A_50SPA_20250701_1_L2A",
+      "utc": "2025-07-01T02:59:12.932000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "88e1ca92e94cec7af456bb458d7c35aaec6af345b38eaa25b545f59a5a18746e",
+        "nir": "8bbe537822ae56fe874f2a9af788377abccc6fddaa94e475cccfa301dd73d73e",
+        "visual": "1750dcedd71f7e863e016c22d628b9d42711ed67afefd0a81dae69b9deec1617",
+        "scl": "992e400b74b3ca2d442f71aa3857f6f93ee92299b56d139f66538579f0e07383"
+      }
+    },
+    {
+      "id": "S2B_50SPA_20250704_0_L2A",
+      "utc": "2025-07-04T02:58:58.995000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "0113e299c1772c8f4c2fd28d7cb97ce471aae254685dbc27c877dfc59ed43aa8",
+        "nir": "badc59117ba1bde76df38593d743388efac21d1a2909753f482f1c61b17a5bd6",
+        "visual": "1ea49ecbac3c8da1cffcbe1527617e9a1922007d69a2ec3df6df2195adc03827",
+        "scl": "7f13efb3a8b63c55707e61339305c9967da487711c61c8b52ccd7c9acea46750"
+      }
+    },
+    {
+      "id": "S2B_50SPA_20250724_0_L2A",
+      "utc": "2025-07-24T02:58:57.846000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "d537d63ea4bd150446d5a57b0d96b44e7805a10dcc432cd25227a5d5cb686331",
+        "nir": "74e121e1862f4e87a7678ca0021959f893efc16807c9dafaeeb8e769604ce41a",
+        "visual": "da654912679cf27a130788086143c123a3089d9639449d579f96cdd7070fc152",
+        "scl": "4ea99f7ed435752a0892819b3cfb86dbe12302115842fca3a953dfaad42513ec"
+      }
+    },
+    {
+      "id": "S2C_50SPA_20250818_0_L2A",
+      "utc": "2025-08-18T02:59:15.208000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "58bd93609775eaf3cbbae2da3c32780a7337e9bd358526dc1a9beb2c4dcedac0",
+        "nir": "5795f68023a0e61933b89fadf6829c787832c5939bcead7f09a4a0549b56d4be",
+        "visual": "2c561d0473b3c9d18e5ea75209481078c7557a65bc139cfba910a55637e3049a",
+        "scl": "f93086883c6b50230d8a5971790f90d2beba4e928282bb62e02a382fe2c7810a"
+      }
+    },
+    {
+      "id": "S2A_50SPA_20251009_1_L2A",
+      "utc": "2025-10-09T02:59:10.903000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "98e25ac99977417a3246e3f67014d479622eb86a3c66f54a3fb618825b088c57",
+        "nir": "25b20291b7dff99beb9aa1e32ba7540674cc6e295b1bf1d69e20e8bdac4d9be6",
+        "visual": "8331378b93aca6f1940b3926681af5861857f8abd4b90536c0a3a74ad698efe7",
+        "scl": "ce7dad83750dc09fee57fabe4f1c7dae736395d77bcf964a3f6cd16b3e1065c0"
+      }
+    },
+    {
+      "id": "S2C_50SPA_20251116_0_L2A",
+      "utc": "2025-11-16T02:59:05.104000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "e3640dc401bf4e1cad81b391093deb63bde0f8d10eecbf36a8e73aad2cb0754b",
+        "nir": "8cd24a1fa2cb490afff7f1c6185a2ffdcd96d30a6ad013d849132565768d865d",
+        "visual": "e190f26239cad1d27342064afcc1af71200cba58beb43f535d447643086d5b0b",
+        "scl": "6c0884abff5f9a761dd35657eeda39e3169fa373c55461fda0123b58fc31786f"
+      }
+    },
+    {
+      "id": "S2A_50SPA_20251228_1_L2A",
+      "utc": "2025-12-28T02:59:16.129000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "51e887ba47389424c0f8f41894e3ae35bd3473e3abf9f2b642710b8373f96099",
+        "nir": "26339158c5d683c9f866d8527e2eb3a9942da75ebec5afd11416cf8a8427a1a4",
+        "visual": "8a26c24c97eb131d8f8c05da2ab598878f9ad36cc7f24b1c79f57e48fee64619",
+        "scl": "e98291a561306170bf55e234376aac1f688cef3db4f9b110f6d0e3e19f47ddc5"
+      }
+    },
+    {
+      "id": "S2C_50SPA_20260214_0_L2A",
+      "utc": "2026-02-14T02:58:57.469000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "cf8defd1a5c2cf4a7ce06d064df9f6ffb1d0a188f4f15186753506bb7a5d496e",
+        "nir": "be4d79e24f109881f58f16ff02e5d331ffa75677f98bf85a2b842e1587239bd1",
+        "visual": "4fa2c2fbb5538a0d12673900b7a120c27a517c08fb2d5fb545f38d1f21a6b7d2",
+        "scl": "c5536dfac49b419057b1b67bc7d9214e5982c828bde29a802643c5a275da76f1"
+      }
+    },
+    {
+      "id": "S2B_50SPA_20260410_0_L2A",
+      "utc": "2026-04-10T02:58:54.063000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "bff93af209911540b69982675d828d7fe6c00fded87f3babc6f528ddb6a943b1",
+        "nir": "ce225ed14609f64a577fe72ab2827d0e3e5cb63c0b7df2a6505a10e797d9b41b",
+        "visual": "fa99be79fc8c5c533e9e643bd9050fab3f93c6368d094964429bac3956882330",
+        "scl": "93191c3af45d6c8d0175c52f52087188f3e0cc51dcd860fd95f2612a91d83462"
+      }
+    },
+    {
+      "id": "S2C_50SPA_20260505_0_L2A",
+      "utc": "2026-05-05T02:58:56.401000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "97fc29b3dd5f3d03ba7d54612c922f453cb078dbacdf7a03c2c8b4a3cea4645e",
+        "nir": "ec2286ee63a8739e342bf042844292c7ace9c5340d3911212aaf871d79194b10",
+        "visual": "01612f1d231b3d0d14af454e192af97b70e48c54c55824b43d89cd37432b7461",
+        "scl": "f1bfc8151db057556ed068830c10ca65ded55f1c6daf099631446804c2666bbf"
+      }
+    },
+    {
+      "id": "S2C_50SPA_20260803_1_L2A",
+      "utc": "2026-08-03T02:58:54.984000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "176cf794648323bcafa2d49638e321b7b0dc7e0c2bb3960c30ee0f1a9a688891",
+        "nir": "2dc8c42bfe65e4e20eaa091711e98c8496fe75f830a46d86bc2271d0da16cddf",
+        "visual": "d3c4206f7a4b4062d553a89fa723fa5bffcb4abee799f6d2d2fbc9ffac2e6d14",
+        "scl": "1eb3174402dabd4ce178c8190407fee9a6a116b13f1558f65c1faf144b85a274"
+      }
+    },
+    {
+      "id": "S2C_50SPA_20260823_0_L2A",
+      "utc": "2026-08-23T02:58:52.779000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "aa7ef08c11292c343fc346d355424b28252825aba315ff4d9e7d85ba34729710",
+        "nir": "1145522d9488970fe6dfbe27bfd2dd4da889fafcbd261d5dd55c5021b704d4f2",
+        "visual": "0d35ad3dd541fd5bda370b3b591b5822f1d2a3b1364c46a9f176b771e4025b49",
+        "scl": "cc5a33e28038d59090abebc0edc1367f850467da6f74dc5e769d31263443d6f0"
+      }
+    },
+    {
+      "id": "S2B_50SPA_20260907_0_L2A",
+      "utc": "2026-09-07T02:58:52.818000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "acb49c71cb39405c8575216e64620989a93f9fe38ee743595fea0a623b0b5d98",
+        "nir": "884e7b5d8e908d1425c8761cc75e4f1e3cef12a407b3690ad58d0fdf9c8ad1ce",
+        "visual": "b59293279489953493c7b7455e244794ede06199d69cad50aca64300ab30ac20",
+        "scl": "17fc41621c683e341211930114d347ab9c75adb9bb551c423f2cb28e9ae29635"
+      }
+    },
+    {
+      "id": "S2C_50SPA_20261121_0_L2A",
+      "utc": "2026-11-21T02:58:54.653000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "a606a385d89679c6c39ce0695cc339d1295362f17bd6e640784e29604aea18ae",
+        "nir": "384bc4b019d0f417a2269f553e60da5c755123bf0df86e45cdc4cc208b57ccfd",
+        "visual": "1ff55a810a5552417609b294ef2a558e7410345954e2d8bdc7cdd5157601e40e",
+        "scl": "a2d9d0f3aa2cae4f4f6a074d49e426583d1ca69c597f57c25ac2db9e2fbb0f5d"
+      }
+    },
+    {
+      "id": "S2C_50SPA_20261201_0_L2A",
+      "utc": "2026-12-01T02:58:55.192000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "99fec19397f640c72c9b7206d4da70f8e144bceb9e019e8ab0c92bf39dcd60c2",
+        "nir": "1193eba3e871c52cb7f129e9296817b40ecbe7d9975c9d327f90b1e973fd3bc6",
+        "visual": "a0baf6cf3848a36c6e1e4680b0ce3dd99e270b58950a1d1b7384e96d90863844",
+        "scl": "34e1d207294f34fa56348d8cdd165350720981e7585f4ab458797a9a279bb3a2"
+      }
+    },
+    {
+      "id": "S2B_50SPA_20261226_0_L2A",
+      "utc": "2026-12-26T02:58:57.673000Z",
+      "offset_applied": true,
+      "sha256": {
+        "red": "91234f3319df5a46de5098434a73df8229281651e2fab4dcf524fd06b5e9399a",
+        "nir": "c54469cf6876f36831e1b211653c0d024cd7cc3aca094a977d17fe553682f2fd",
+        "visual": "b70b7c9dcee708d45066978619300036b7cd8d11ea0619f3e23496d7dcdad7db",
+        "scl": "79eec9198d5f5b8d9c7626236b9550134fc04df5159bbeb8c41f83a6cc9ffa1f"
+      }
+    }
+  ]
+}
