@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>梧桐深处 · 鼓楼三十幅</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f4eee2;--grass:#182625;--muted:#b7c0b8;--amber:#e8bf82;--line:#31403e;--pad:clamp(12px,2.3vw,44px);--space:12px;--serif:"Noto Serif CJK SC","Songti SC",STSong,serif}
+body{background:#0b1111;color:var(--paper);font:14px/1.45 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+button{font:inherit;background:transparent;border:1px solid transparent;color:inherit;border-radius:2px;min-height:40px;padding:5px 11px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;line-height:1.2;touch-action:manipulation}
+button:hover,button:focus-visible{color:var(--amber);background:#23312f}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+button[aria-pressed=true]{border-color:#967646;color:var(--amber)}
+body{grid-template-columns:minmax(0,1fr)}
+header,#caption,footer,.cluster{display:flex;align-items:center;gap:var(--space)}
+header{height:68px;padding:0 var(--pad);border-bottom:1px solid var(--line);justify-content:space-between}
+.identity{display:flex;gap:14px;align-items:center}
+h1,h2,p{margin:0}h1{font:600 clamp(19px,2vw,28px)/1.15 var(--serif);letter-spacing:.08em}
+.mono{font:12px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--amber);white-space:nowrap}
+main{position:relative;min-height:0;background:#080c0c;display:flex;justify-content:center;align-items:center}
+#stage{position:absolute;inset:0;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;outline-offset:-4px;cursor:zoom-in}
+#stage.grab{cursor:grab}#stage.grab:active{cursor:grabbing}
+#image{position:absolute;top:0;left:0;pointer-events:none;display:block;transform-origin:0 0;max-width:none}
+#notice{position:absolute;color:var(--muted);padding:14px;max-width:72vw;pointer-events:none}
+#vignette{display:none;pointer-events:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column}
+#vignette p{width:min(83%,340px);font-size:13px;line-height:1.8;color:#b9c5bf;margin-top:8px}
+#vignette .mono{color:#d5af73;letter-spacing:.075em;font-size:11px;width:min(83%,340px)}
+#bearing,#location{width:100%;height:144px;display:block;pointer-events:none;object-fit:contain}
+#bearing{display:none;position:absolute;left:50%;width:min(83%,340px);transform:translate(-50%,-50%)}
+#location{margin-top:13px}
+#status{display:flex;gap:8px;align-items:center}
+#count{font-size:15px;color:var(--amber)}
+#caption{justify-content:space-between;padding:10px var(--pad) 8px;background:#0d1515;gap:10px}
+h2{font:600 clamp(16px,1.68vw,26px)/1.4 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#place{min-width:0;flex:1;display:flex;gap:22px;align-items:center}
+#prev,#next,#minus,#plus{font-size:22px;min-width:39px;padding:3px}
+#prev,#next{border:1px solid var(--line)}
+#place span{font-size:12px;color:var(--muted)}
+#caption .cluster{gap:5px}
+#zoom{font-size:13px;min-width:72px}
+#reel{display:flex;gap:7px;padding:5px var(--pad) 9px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#455953 #152020;background:#0d1515}
+#reel button{position:relative;min-height:0;min-width:96px;padding:2px;border-radius:0;line-height:0;flex:0 0 auto;touch-action:auto}
+#reel img{height:51px;width:96px;object-fit:cover;opacity:.69}
+#reel button[aria-current=true]{border-color:var(--amber)}
+#reel button[aria-current=true] img,#reel button:hover img{opacity:1}
+#reel span{position:absolute;bottom:3px;left:3px;background:#0a1415e0;font:11px/1 monospace;padding:3px 4px}
+footer{justify-content:space-between;padding:8px var(--pad) max(10px,env(safe-area-inset-bottom));color:#b2bdb5;font-size:11px}
+aside{position:absolute;right:var(--pad);bottom:16px;max-height:calc(100% - 32px);overflow:auto;background:#12201ff7;width:min(421px,calc(100vw - 2 * var(--pad)));border-top:2px solid var(--amber);padding:20px 24px 19px;box-shadow:0 14px 60px #0005;line-height:1.86}
+aside #close{position:absolute;top:9px;right:8px;padding:0 12px;font-size:22px}
+aside h2{margin:9px 0 11px}
+#story{line-height:1.92;color:#d9ddd4}
+dl{margin:16px 0 15px;display:grid;grid-template-columns:4.9em auto;gap:4px 9px;border-block:1px solid #485251;padding:14px 0;font-size:13px}
+dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
+.small{color:var(--muted);font-size:12px}
+#show{position:absolute;right:var(--pad);top:14px;background:#0e1b19ce;color:#ecebe5;border-color:#d0ccbd44;opacity:.4}
+#show:hover,#show:focus-visible{opacity:1}
+body.clean>header,body.clean>#base{display:none}
+body.clean{grid-template-rows:1fr}
+body.clean main{grid-row:1}
+body.blind #place,body.blind h1{visibility:hidden}
+[hidden]{display:none!important}
+@media(max-width:920px){
+ :root{--space:4px}#place span,.extra,.identity .mono{display:none}
+ header{height:55px}
+ button{padding:4px 8px}
+ footer{font-size:10px}
+ #reel img{width:80px;height:43px}#reel button{min-width:80px}
+}
+@media(max-width:630px){
+ #caption{display:grid;grid-template-columns:auto minmax(0,1fr);padding-block:6px 5px;gap:3px 10px}
+ #place{grid-column:1 / -1;grid-row:1;justify-content:center}
+ #caption .cluster{justify-self:end}
+ #prev,#next,#minus,#plus{min-width:34px}#status{gap:4px}
+ #ratio,#screen,#noticebar{display:none}
+ #zoom{min-width:51px;padding:2px}
+ #count{font-size:12px;letter-spacing:0}
+ #reel{padding-block:2px 4px}
+ #reel img{width:71px;height:36px}#reel button{min-width:71px}
+ footer{padding-top:3px;justify-content:center}
+ header{height:49px;gap:2px}
+ h1{font-size:17px;letter-spacing:0}
+ #action{font-size:12px;gap:1px}
+ #action button{padding:3px 6px}
+ aside{padding:18px}
+}
+@media(max-width:355px){
+ #caption{gap:3px}#caption button{padding:1px 4px}
+ #prev,#next,#minus,#plus{min-width:30px}
+ #zoom{font-size:11px;min-width:41px}
+ #action button{padding:3px}
+ #bearing{height:124px}
+ #vignette p{font-size:12px}
+}
+@media(max-width:630px) and (orientation:portrait){
+ body:not(.blind):not(.clean) #stage.fitted~#vignette{display:flex;top:calc(50% + var(--half-image));bottom:4px}
+ body:not(.blind):not(.clean) #stage.fitted~#bearing{display:block;top:calc(25% - var(--half-image)*.5)}
+}
+@media(max-height:510px){
+ header{height:41px}#reel,footer,#place span{display:none}
+ #caption{padding-block:2px;display:flex}
+ #place{justify-content:flex-start}#count{font-size:13px}
+ #caption button{min-height:35px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="identity"><h1>梧桐深处</h1><div class="mono" id="series"></div></div>
+ <div class="cluster" id="action">
+  <button id="blind" aria-pressed="false" title="隐藏地名，按 H 恢复">认一认</button>
+  <button id="info" aria-expanded="false" aria-controls="panel" title="镜头与来源（I）">看说明</button>
+  <button id="quiet" title="收起操作栏（空格）">只看图</button>
+  <button id="screen" title="切换全屏（F）">全屏</button>
+ </div>
+</header>
+<main>
+ <div id="stage" tabindex="0" aria-label="图像。双击放大，拖动查看，方向键换图。"><img id="image" alt="" draggable="false"></div>
+ <p id="notice" role="status"></p>
+ <canvas id="bearing" hidden aria-label="机位与镜头朝向，图上方为北"></canvas>
+ <div id="vignette"><span id="vname" class="mono"></span><p id="vtext"></p></div>
+ <aside id="panel" hidden aria-label="拍摄与资料">
+  <button id="close" aria-label="关闭说明">×</button><p class="mono" id="placeid"></p>
+  <h2 id="heading"></h2><p id="story"></p>
+  <canvas id="location" hidden aria-label="机位与镜头朝向，图上方为北"></canvas>
+  <dl id="data"></dl>
+  <p class="small">画面由三维模型渲染。场地、内装和天气含推定。资料编号见鼓楼六稿来源表。</p>
+  <p class="small">© OpenStreetMap contributors · ODbL 1.0</p>
+ </aside>
+ <button id="show" hidden>操作栏</button>
+</main>
+<div id="base">
+ <div id="caption">
+  <div id="status">
+   <button id="prev" aria-label="上一幅">←</button>
+   <span class="mono" id="count"></span>
+   <button id="next" aria-label="下一幅">→</button>
+  </div>
+  <div id="place" aria-live="polite"><h2 id="title"></h2><span id="optics"></span></div>
+  <div class="cluster">
+   <button id="minus" title="缩小" aria-label="缩小">−</button>
+   <button id="zoom" class="mono" title="切换原大和完整取景" aria-label="切换原大和完整取景"></button>
+   <button id="plus" title="放大" aria-label="放大">+</button>
+   <button id="fit" title="还原完整画幅（0）">适屏</button>
+   <button id="ratio" title="每个照片像素对应一个屏幕物理像素（1）">1∶1</button>
+  </div>
+ </div>
+ <nav id="reel" aria-label="三十幅底片"></nav>
+ <footer><span id="noticebar">左右键换图　·　双击放大　·　拖动或双指缩放<span class="extra">　·　按 H 隐藏地名</span></span>
+   <span>© OpenStreetMap contributors　·　ODbL 1.0</span>
+ </footer>
+</div>
+<script type="application/json" id="edition">/*DATA*/</script>
+<script>/*PLAYER*/</script>
+</body>
+</html>

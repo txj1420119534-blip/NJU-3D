@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image,ImageCms
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from stills6 import read,sheet,digest,SHEET
+from loupe6 import assemble,topography
 
 ATTRIBUTION='© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright'
 
@@ -95,8 +96,12 @@ def pack(o):
             catalog['files'].append(dict(jpeg=data,negative=plate))
             store(data['file'],raw)
             print(data['file'],data['bytes'],data['rgb_psnr_db'],flush=True)
+        if o.plan:catalog['plan']=topography(catalog,o.plan)
         store('index.json',json.dumps(catalog,ensure_ascii=False,allow_nan=False,indent=2).encode())
+        store('Gulou.html',assemble(catalog,z.read))
         store('说明.txt',('梧桐深处 · 南京大学鼓楼校区第六稿\n\n'
+            '请完整解压本册并打开 Gulou.html。点按底片切换，双击放大，拖动查看细部。\n'
+            '按 H 可隐藏地名，按 I 查看镜头和推定依据。也可以直接打开每幅 JPEG。\n'
             '本册为建模工程的独立静帧。每幅按相应机位重新曝光，保留全画幅。\n'
             'JPEG 采用 sRGB 和 4∶4∶4 色度取样。index.json 中 jpeg 指本包图像，negative 指生成它的摄影记录。\n'
             'frame 从零计，空值表示独立机位。第七幅为另设的逆光机位，人物为虚构。\n'
@@ -104,7 +109,7 @@ def pack(o):
             '底图及衍生数据 '+ATTRIBUTION+'\nhttps://opendatacommons.org/licenses/odbl/1-0/\n').encode('utf-8-sig'))
         store('SHA256SUMS.txt',''.join(f'{v}  {k}\n' for k,v in index.items()).encode())
     with zipfile.ZipFile(o.out) as z:
-        if len(z.infolist())!=33 or set(z.namelist())!=set(index):raise ValueError('Incomplete zip')
+        if len(z.infolist())!=34 or set(z.namelist())!=set(index):raise ValueError('Incomplete zip')
         for name,expected in index.items():
             if hashlib.sha256(z.read(name)).hexdigest()!=expected:raise ValueError(('Archive',name))
     print('Verified',len(sources),'pictures',o.out.stat().st_size,digest(o.out),flush=True)
@@ -116,6 +121,7 @@ if __name__=='__main__':
     p.add_argument('out',type=Path)
     p.add_argument('album',nargs='+',type=Path)
     p.add_argument('--quality',default=96,type=int)
+    p.add_argument('--plan',type=Path)
     p.add_argument('--proof',action='store_true')
     a=p.parse_args()
     if not 93<=a.quality<=99:raise ValueError('JPEG quality')
