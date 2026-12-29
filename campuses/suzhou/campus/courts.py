@@ -2,12 +2,15 @@
 from math import pi, sin, cos
 from geometry import rect, wing, AXIS, lerp, arc
 from nanyong import COURTS
+import mountain
+import court_plants
 from ridge import height,west as roof_edge,trail
 from facade import glazed
 
 
 def garden(s,park):
     p=s.east("court_paths","南雍楼 | 三园两庭及学院座凳")
+    mountain.planting(p,park)
     # The central daylit and stair courts are surfaced in ridge.py. The five open
     # planted courts are individually modelled to keep through-walks clear.
     for i,(key,x,y,z) in enumerate(COURTS[:5]):
@@ -17,24 +20,15 @@ def garden(s,park):
         p.slab("walk",x0,y0,x1,y1,-.18,-.009)
         p.slab("stone",x0,y-.97,x1,y+.97,-.03,.017)
         s.avoid(p,rect((x0+x1)/2,y,x1-x0,18))
-        if i==0:x0=-44
-        if i==2:x1=-33
-        for j in (-1,1):
-            center=(x0+x1)/2+j*1.5
-            a=y+j*4.36
-            if i in (1,3):
-                p.circlewall('stone',center,a,4.4,2.43,.16,-.04,.36,n=22)
-                p.prism('fern',arc(center,a,4.27,2.32,0,2*pi,22)[:-1],-.04,.22)
-            else:
-                p.box("step",center,a,.18,8.53,4.72,.42)
-                p.box("lawn",center,a,.418,8.15,4.4,.11)
-                p.box("cedar",center,a-j*2.39,.425,6.81,.48,.088)
-            z=.22 if i in (1,3) else .473
-            park.local(p,"tree",center,a,z,i*.65+j,k=.82,conf=(i*3+j)%7,mode='spec')
-            for h in (-1,1):
-                park.local(p,'shrub',center+h*2.65,a,z,h*.73,k=1.35,mode='spec')
-            park.local(p,'light',x1-1.56,a,0,pi)
-        park.local(p,"human",(x0+x1)/2+3.44,y,.019,i*.88)
+        if i==0:
+            court_plants.brook(p,park,y)
+        elif i in (1,3):
+            court_plants.planted(p,park,i,x0,x1,y)
+        elif i==2:
+            court_plants.leisure(p,park,x0,x1,y)
+        elif i==4:
+            court_plants.study(p,park,x0,x1,y)
+        park.local(p,"human",(x0+x1)/2+3.44,y+.694,.019,i*.88)
     east=s.east("ridge_furniture","南雍楼 | 空中步道花池与树池护栏",level=1)
     park.local(east,"tree",8.73,-79.72,-4.766,1.18,k=.88,conf=3,mode='spec')
     for j in range(12):

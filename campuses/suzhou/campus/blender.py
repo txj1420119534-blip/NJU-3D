@@ -197,7 +197,7 @@ def hall_light(scene,anchor=DEFAULT):
     def area(name,x,y,z,w,d,energy,target=None):
         light=bpy.data.lights.new(name,"AREA")
         light.shape="RECTANGLE";light.size=w;light.size_y=d
-        light.energy=energy;light.color=(1.,.876,.737)
+        light.energy=energy*(.73 if y>-62. else 1.);light.color=(1.,.876,.737)
         obj=bpy.data.objects.new(name,light)
         obj.location=local_point((*wing(x,y),z),anchor)
         obj.rotation_euler.z=AXIS-anchor[3]
@@ -215,6 +215,8 @@ def hall_light(scene,anchor=DEFAULT):
     area("弧墙洗光",3.8,-33.69,6.27,10.6,3.9,740.,(4.6,-40.,6.45))
     area("架空层",4.05,-49.5,3.93,11.3,14.5,5160.)
     area("视听室",5.16,-49.69,8.79,10.3,14.09,3360.)
+    area("西侧阶梯北厅",-56.96,-23.71,6.42,7.4,13.7,2950.)
+    area("西侧阶梯南厅",-58.88,-88.18,6.42,7.5,13.8,2160.)
     area("西廊",-8.46,-42.48,4.55,7.2,17.1,2080.)
     for i,d in enumerate(range(63,124,12)):
         area(f"光廊.{i+1:02d}",-.1,-d,height(d)-1.25,8.,9.,2450.)

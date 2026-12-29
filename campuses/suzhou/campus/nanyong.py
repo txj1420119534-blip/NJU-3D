@@ -6,6 +6,8 @@ Floor / stair rises are estimates from published sections, not surveyed FFL.
 from math import floor, ceil, sin,cos,tan,atan2,hypot,pi
 from random import Random
 
+import mountain
+
 from geometry import arc, rect, ring, lerp, wing, AXIS, rotate
 from facade import block, glazed, red_bays, ribbon, local
 
@@ -156,7 +158,7 @@ def wings(s):
     blocks.append((-31.25,-130.2,-13.25,-4.2,5,[0,2]))
     for j in range(4):
         north=-4.2-36*j
-        blocks.append((-49.25,north-18,-31.25,north,5,[0,2,3]))
+        blocks.append((-49.25,north-18,-31.25,north,5,[0,2]))
     for start in (-22,-94):
         blocks.append((42,start-54,59.7,start,4,[0,1,2]))
         for j in (0,1):
@@ -194,8 +196,21 @@ def wings(s):
     # Yard backs are recessed. Long faces on either side of the ridge are glazed.
     for j in range(3):
         end=-22.2-36*j
-        red_bays(f,(-31.25,end),(-31.25,end-18),5.25,4,2.8,4.27,.7)
-        glazed(g,(-31.25,end),(-31.25,end-18),.02,5.04,1.8,'jade','iron')
+        # Courtyard elevations end in glazing, rather than repeating the
+        # red masonry of the side walls. A ground-level doorway faces east.
+        if j in (0,1):
+            glazed(g,(-31.27,end),(-31.27,end-18),5.08,22.38,1.64,
+                   ('sky','vision','sky','vision','jade'),'alum',cross=7)
+            for u in range(12):
+                g.box('alum',-31.49,end-u*18/11,13.81,.164,.063,17.45)
+            for y in (end-.32,end-17.68):f.box('lightbrick',-31.51,y,13.76,.68,.64,17.94)
+            g.box('steel',-31.4,end-9,5.12,.45,18,.27)
+        else:
+            red_bays(f,(-31.25,end),(-31.25,end-18),5.25,4,2.8,4.27,.7)
+        for U,V in [(end,end-7.23),(end-10.77,end-18)]:
+            glazed(g,(-31.25,U),(-31.25,V),.02,5.04,1.8,'clear','iron')
+        glazed(g,(-31.25,end-7.23),(-31.25,end-10.77),3.24,5.06,1.8,'clear','iron')
+        p.slab('walk',-31.415,end-10.78,-13.12,end-7.22,-.117,.027)
     for j in [0,1]:
         y=-40-72*j
         red_bays(f,(42,y),(42,y-18),5.25,3,2.8,4.27,.7)
@@ -212,24 +227,11 @@ def wings(s):
             z=5.4+j*4.18
             g.beam('alum',(-13.15,y,z),(-13.15,y+3.14,z+4.16),.086,.105)
             g.beam('alum',(-13.15,y+3.14,z),(-13.15,y,z+4.16),.086,.105)
-    # Tiered western lecture theatres, roof walks and a pair of red light scoops.
-    m=s.east("nanyong_lecture","南雍楼 | 西向报告教室与退台")
-    for i,y in enumerate((-23,-87)):
-        a=arc(-49.2,y,16,13,pi*.5,pi*1.5,26)
-        for j,(u,v) in enumerate(zip(a,a[1:])):
-            glazed(m,u,v,.15,5.37,1.65,'graphite','charcoal',cross=1)
-            m.wall('rouge',u,v,4.89,6.17,.48)
-            m.wall('steel',u,v,6.19,6.27,.56)
-        m.prism('roof',a,5.65,6.12)
-        m.prism('lawn',arc(-49.3,y,15.45,12.5,pi*.5,pi*1.5,26),6.12,6.16)
-        for j in range(9):
-            m.box('oak',-51.05-j*1.27,y,.15+j*.22,1.26,15-j*.49,.28+j*.41)
-        m.cylinder('vermilion',-49,y+10.8,0,9.7,2.9,16)
-        m.circlewall('scarlet',-49,y+10.8,3.2,3.2,.11,9.6,10.4,n=20)
+    mountain.build(s,LEVELS)
+    m=s.east("nanyong_lecture","南雍楼 | 西南阶梯教室")
     # West end extension to the stairs.
     block(m,-56.8,-121.2,14.8,17.5,0,2,3.97,'glass','slate','vision')
     s.avoid(m,rect(-57,-121,15,18))
-    for y in (-23,-87): s.avoid(m,rect(-55.25,y,20,27))
 
     m=s.east("nanyong_bridges","南雍楼 | 跨院连桥与屋面栏杆")
     for i,(y,z) in enumerate([(-31,13.79),(-68.5,18.06),(-102.5,13.79),(-138.8,9.52)]):

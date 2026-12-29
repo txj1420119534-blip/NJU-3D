@@ -307,7 +307,10 @@ def void_and_hall(s):
             m.box('slate',11.96,y+b,-4.715,.50,.127,.419)
     # Floor to floor shopfronts are transparent and leave access slots.
     for x in (-13.05,17.95):
-        for start,end in ((4.5,20),(24,46),(50,67),(70,77),(96,105),(109,122)):
+        spans=(((4.5,20),(24,29.27),(33.14,46),(50,65.21),(69.13,77),
+                (96,101.17),(105.23,122)) if x<0 else
+               ((4.5,20),(24,46),(50,67),(70,77),(96,105),(109,118.31),(123.48,128)))
+        for start,end in spans:
             glazed(m,(x,-start),(x,-end),0,5.09,1.67,'clear','steel',cross=1)
     for L,R in ((-13.28,-3.4),(3.4,18.1)):
         glazed(m,(L,-.12),(R,-.12),0,5.06,1.47,'clear','iron',cross=1)
@@ -326,7 +329,11 @@ def void_and_hall(s):
         y=-18-i*8.9
         m.cylinder('white',-8.94,y,.01,4.91,.21)
         m.cylinder('alum',-8.94,y,.01,.155,.246)
-    m.slab('paper',-12.74,-39,-11.98,-4,.02,4.93)
+    # The outer reception partition has to align with the court threshold.
+    for a,b in [(-39,-33.13),(-29.27,-4)]:
+        m.slab('paper',-12.74,a,-11.98,b,.02,4.93)
+    m.slab('paper',-12.74,-33.13,-11.98,-29.27,3.24,4.93)
+    for y in (-33.13,-29.27):m.box('oak',-12.36,y,1.63,.86,.161,3.26)
     m.slab('stone',-11.8,-22,-9.5,-7,.015,1.03)
     m.slab('oak',-11.94,-22.18,-9.34,-6.81,1.03,1.12)
     # Below grade 500-seat brief. Local model uses 20 rows of 25 shells.
