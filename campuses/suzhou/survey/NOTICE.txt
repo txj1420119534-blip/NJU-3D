@@ -1,7 +1,7 @@
 NJU-3D · Suzhou 01. Local metric survey and presentation.
 
 Map data © OpenStreetMap contributors · https://www.openstreetmap.org/copyright
-OSM data in roads.json and map database derivatives are offered under the Open
+OSM data in roads.json, city.json and map database derivatives are offered under the Open
 Database License 1.0. https://opendatacommons.org/licenses/odbl/1-0/
 Collection: w887836372 and selected reference roads and points. Trimmed
 attributes. WGS84 longitude/latitude projected to EPSG:32651 in metres.
@@ -16,7 +16,8 @@ on redistribution. Local crop, reprojection, filtering and grading of
 COP-DEM-GLO-30-F for a model of relative terrain.
 https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf
 
-Checked against USGS SRTM and Copernicus Sentinel-2 (2026). No original
+Checked against USGS SRTM. Contains modified Copernicus Sentinel data (2026).
+No original
 satellite imagery or original campus maps, photos, logos or film frames in
 this distribution. See survey/README.md for the independent observations.
 The model is an approximation, not an official survey or a navigation service.

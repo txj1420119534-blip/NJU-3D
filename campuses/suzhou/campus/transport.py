@@ -194,12 +194,12 @@ class Network:
         for key,title,a,w,k in eastern:self.sampled(key,title,a,w,k,smooth=3 if k=='trail' else 1)
         self.add('east_gate_bridge','东门桥', [wing(54,48),wing(75,48),wing(93,48)],13.2,'drive')
         # Trams and arterial roads frame the two public approaches.
-        self.sampled('south_main','太湖大道',[(-951,981),(-10,1056),(355,1084),(648,1084),(905,1059),(1220,1029),(1533,999),(2241,940)],23.6,'main',smooth=2)
-        self.sampled('north_main','北侧道路',[(-890,335),(55,204),(400,149),(612,88),(709,29),(887,-88),(1444,-541)],17.2,'main',smooth=2)
-        self.sampled('west_main','西侧道路',[(188,1844),(159,1167),(147,479),(155,142),(191,-599)],17.4,'main')
-        self.sampled('east_main','东门外道路',[(949,305),(1052,244),(1228,138),(1447,7),(1974,-308)],16.5,'main')
-        self.sampled('tram_a','太湖大道有轨电车',[(-763,1001),(87,1068),(253,1074),(513,1083),(849,1057),(2059,952)],12.3,'rail')
-        self.sampled('tram_b','东门站有轨电车',[(937,304),(978,280),(1099,209),(1956,-302)],12.3,'rail')
+        self.sampled('south_main','太湖大道',[(13,1060),(355,1084),(648,1084),(905,1059),(1220,1029),(1453,1014)],23.6,'main',smooth=2)
+        self.sampled('north_main','北侧道路',[(59,199),(400,149),(612,88),(709,29),(887,-88)],17.2,'main',smooth=2)
+        self.sampled('west_main','西侧道路',[(159,1104),(147,479),(155,170)],17.4,'main')
+        self.sampled('east_main','东门外道路',[(949,305),(1052,244),(1228,138),(1409,37)],16.5,'main')
+        self.sampled('tram_a','太湖大道有轨电车',[(87,1068),(253,1074),(513,1083),(849,1057),(1452,1014)],12.3,'rail')
+        self.sampled('tram_b','东门站有轨电车',[(937,304),(978,280),(1099,209),(1381,41)],12.3,'rail')
         self.s.meta.update(routes_xy=self.info,road_edits=self.adjustments)
 
     def paint(self):

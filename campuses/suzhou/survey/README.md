@@ -36,3 +36,15 @@ w=$(mktemp -d build/sz-check-XXXXXX)
 | S | [Earth Search · Sentinel-2 L2A TCI](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a) | 51RTQ，2026-07-31、11-10、11-30、12-28，10 m/像素。复核两运动场、庄里山、科创院落、科研楼及南门轴。校图标出的三期宿舍在西北部未见对应成排屋顶，暂保留空地。影像本身不能断定施工阶段。 |
 
 校友会所述 2022 年 [VR 虚拟景观地图](https://alumni.nju.edu.cn/2e/f0/c52479a601840/page.htm)只作早期布局线索。学校新旧页面与实际建成位置冲突时，优先看照片与卫星，在后续笔记中保留旧名。
+
+## 远景控制
+
+南北向鸟瞰、山脊向东和中央大道远望使用同一米制原点。为减少道路截断，补取 [OSM map 窗口](https://api.openstreetmap.org/api/0.6/map?bbox=120.344,31.325,120.415,31.385) 和相同的 Copernicus DEM 瓦片。若已有原始文件，将两者分别命名为 `outskirts.osm`、`glo.tif`，在仓库根运行以下命令并检查几何差异。在线数据和服务可用性会改变。
+
+```bash
+.venv/bin/python -I campuses/suzhou/survey/context.py "$SOURCE_DIR" "$NEW_DIR"
+```
+
+- `city.json` 留存坐标、方式、OSM way 编号与修订序号。按道路、水系、有轨电车、用地与建筑筛选，裁到 x −3450…3380、y −3300…3350，线简化容差 1.3 m，面 0.95 m。此处不解析多边形关系。保留署名和 [ODbL](NOTICE.txt)。
+- `south.json` 以 35 m 格点采样高程、滤波并减 6 m。依据 2026-11-30 的 Sentinel-2 图像，使用左上 E247320 N3475400、向右和向下 10 m/px 的 700 × 700 窗口估读太湖岸线、大块农地边缘、东侧住区、南面丘陵与若干河汊。建模只使用少量观测值。
+- 校外是远景层，桥跨、住区高度与栋间距、农田划分、树丛、部分水面和道路衔接均为估计。可隐藏 `12_context` 检查。更远处仍有未建模的地平线。不得由此推断实际交通和地籍。

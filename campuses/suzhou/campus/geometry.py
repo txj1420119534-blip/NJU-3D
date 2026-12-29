@@ -92,6 +92,11 @@ def cross(a,b):
 # sRGB, roughness, material response. Stone and brick dimensions are metres.
 # Source observations concern hue groups. Colour values are authored.
 MATS = {
+    'mist': ('c2beb6',.77,'plain'), 'dust': ('97999a',.78,'plain'),
+    'shell': ('d7d3cc',.73,'plain'), 'alloy': ('bec5ca',.81,'plain'),
+    'distant_window': ('788690',.66,'plain'), 'estate': ('a7aaa0',.85,'plain'),
+    'crop': ('78945f',.96,'lawn'), 'meadow': ('8b9e6e',.88,'lawn'),
+    'ochre_grass': ('a6a472',.92,'lawn'), 'fallow': ('b59d74',.89,'soil'),
     'cloud': ('e9e8e3',.62,'stone'), 'white': ('f8f7f0',.5,'plain'),
     'ivory': ('dfd8cd',.60,'stone'), 'limestone': ('c5b7a9',.63,'stone'),
     'sand': ('b5a494',.65,'stone'), 'slate': ('515660',.61,'stone'),
@@ -140,6 +145,9 @@ FACES = ((0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7))
 
 
 def category(group,key):
+    if group.startswith('12_'):
+        if key=='city_routes':return 'road'
+        if key in ('fields','south_hills','yards'):return 'terrain'
     if group.startswith('07_'):
         return 'veg' if key.startswith(('leaf','shrub','reed')) else 'prop'
     if group.startswith('08_') or key in ('sample_base','court_paths','gate_garden','ridge_garden'):

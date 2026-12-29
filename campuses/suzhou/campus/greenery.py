@@ -87,6 +87,9 @@ def add_vegetation(s,t,net,park):
         if d<.01:continue
         n=np.array([-m[1],m[0]])/d
         w=min(24,d*.235) if k!='Shore' else 8.
+        if k=='KUI':
+            b=a+m*min(1,39./d)
+            w=6.66
         sights.append(sh.Polygon([a+n*3,a-n*3,b-n*w,b+n*w]))
     open_space=sh.union_all([*sights,
         sh.Polygon(pts(rect(425,766,123,39))),
@@ -168,11 +171,14 @@ def add_vegetation(s,t,net,park):
     s.meta['grove_instances']=hill_count
 
     # Surrounding planted verges and a distant tree line, not new campuses.
+    from surroundings import skyline
+    city=skyline(s,t,net,park)
     count=0
     for j in range(7200):
         u=rng.uniform(-97.,1709);v=rng.uniform(-175.,1231)
         X,Y=mapxy(u,v)
         if sh.contains_xy(regions,X,Y) or sh.contains_xy(t.hill,X,Y):continue
+        if sh.contains_xy(city,X,Y):continue
         if 130<u<1430 and 67<v<1042 and rng.random()<.64:continue
         if not permit(X,Y,wide):continue
         if rng.random()<.49 and v<1077 and u>124:continue
