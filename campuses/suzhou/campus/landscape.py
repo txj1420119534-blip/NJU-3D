@@ -54,4 +54,7 @@ def build(s,park,plant=True):
     if plant:
         from greenery import add_vegetation
         add_vegetation(s,t,net,park)
+    if 'north_colonnade' in s.meta:
+        import river_ground
+        river_ground.build(s,t,park,net,plant)
     return t,net

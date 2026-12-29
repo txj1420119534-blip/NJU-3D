@@ -46,6 +46,7 @@ class Network:
     def __init__(self,s,t,park):
         self.s=s;self.t=t;self.park=park
         self.routes=[]
+        self.placement=[]
         self.mask=[]
         self.count=0
         self.adjustments=[]
@@ -54,10 +55,14 @@ class Network:
     def from_road(self,id,key,label,width,axis=None,plan=None,kind='drive',**kw):
         a=adjusted(id,axis,plan)
         b=observed(id)
+        self.add(key,label,a,width,kind,source=id,**kw)
+        if key=='east_loop':
+            path=self.routes[-1][1]
+            for i in range(38,43):
+                a[i]=path.interpolate(path.project(sh.Point(b[i]))).coords[0]
         edits=[(i,round(hypot(p[0]-q[0],p[1]-q[1]),2))
                for i,(p,q) in enumerate(zip(a,b)) if p!=q]
         if edits:self.adjustments.append(dict(osm=id,corrections=edits))
-        self.add(key,label,a,width,kind,source=id,**kw)
 
     def add(self,key,label,pts,width,kind='walk',smooth=1,source=None,lamps=0,trees=False,pins=()):
         s,t=self.s,self.t
@@ -77,6 +82,10 @@ class Network:
         hill=kind in ('slope','trail')
         controls=[pts[i] for i in pins]
         path,d,A,N=station_points(way,1.49 if hill else 3.61 if vehicle else 3.09,controls)
+        # Preserve the planting sampler outside the local adjustment. Its
+        # random draws are shared by all four quadrants of the site.
+        self.placement.append((key,path,width,kind,lamps,trees))
+        self.mask.append(path.buffer(width*.5+shoulder+.18,quad_segs=3))
         p=s.part('09_roads','link_'+key,label)
         material={'drive':'asphalt','main':'asphalt','lane':'slate','slope':'walk',
                   'walk':'walk','trail':'earth','bridge':'step','rail':'base'}[kind]
@@ -86,6 +95,16 @@ class Network:
         if mountain:grade=.066
         if hill:grade=.136
         lw=width*.5
+        curb_z=.009 if mountain or redway else .083 if vehicle else .035
+        paving=adjustment=None
+        if key=='east_loop':
+            from river_ground import realign,road_profile
+            unadjusted=len(A)
+            path,d,A,N,span=realign(path,d,A,N)
+            grade,edge_z,paving,adjustment=road_profile(A,span,grade,curb_z)
+            self.s.meta['lawn_road']={'range':list(span),'spacing':1.171,
+                'nodes':[list(rotate(x,y,-AXIS))+[float(z+GRADE),float(e)]
+                         for (x,y),z,e,on in zip(A,grade,edge_z,adjustment) if on]}
 
         def uphill(X):
             # The OSM crossing here is at grade. Drop the raised edges
@@ -112,10 +131,9 @@ class Network:
             data['points']=np.round(center[sorted(keep)],3).tolist()
         if data['points'][-1]!=center[-1].tolist():data['points'].append(center[-1].tolist())
         self.info.append(data)
-        self.mask.append(path.buffer(lw+shoulder+.18,quad_segs=3))
         self.routes.append((key,path,width,kind,lamps,trees))
-        curb_z=.009 if mountain or redway else .083 if vehicle else .035
-        edge_z=.009+.026*uphill(A) if key=='cross_hill' else np.full(len(A),curb_z)
+        if key!='east_loop':
+            edge_z=.009+.026*uphill(A) if key=='cross_hill' else np.full(len(A),curb_z)
         for j in range(len(d)-1):
             # Left and right ribbons split at the centre so a curved road
             # follows the same height surface as the environmental samples.
@@ -124,8 +142,9 @@ class Network:
             over_water=water[j] or water[j+1]
             # A11 looks south. OSM's east_wood also runs southward so
             # the red strip is the right (hill) half of that path.
-            p.poly('jog' if redway else material,[c,d0,f,e])
-            p.poly('asphalt' if redway else material,[e,f,b,a])
+            surface='walk' if paving is not None and paving[j] else material
+            p.poly('jog' if redway else surface,[c,d0,f,e])
+            p.poly('asphalt' if redway else surface,[e,f,b,a])
             for sign,u,v in [(-1,c,d0),(1,a,b)]:
                 x,y=side[sign][j:j+2]
                 lift=np.array([0.,0.,edge_z[j]])
@@ -141,16 +160,22 @@ class Network:
             if over_water:
                 p.beam('base',e-[0,0,.43],f-[0,0,.43],width+2*shoulder,.62)
                 if j%4==1:p.box('base',*e[:2],-1.,1.35,1.35,1.61)
-            if mountain or redway:
+            if adjustment is not None and adjustment[j] and paving[j]:
+                if j%2==0:
+                    p.beam('base',a+[0,0,.004],c+[0,0,.004],.016,.004)
+            elif mountain or redway or (adjustment is not None and adjustment[j]):
                 # One asymmetric continuous white line (A11, A12).
                 # Share the boundary station coordinates around each bend.
-                for k,r in [(0 if redway else SIDE/lw-1,.053),(.978,.042),(-.978,.042)]:
+                marks=[(.978,.042),(-.978,.042)]
+                if mountain or redway:marks.insert(0,(0 if redway else SIDE/lw-1,.053))
+                for k,r in marks:
                     def edge(U,V,t):return (U+V)*.5+(U-V)*.5*t+[0.,0.,.006]
                     h=r/lw
                     p.poly('line',[edge(a,c,k-h),edge(b,d0,k-h),
                                    edge(b,d0,k+h),edge(a,c,k+h)])
             elif vehicle and width>5.48:
-                if j%3==1:
+                original=j+unadjusted-len(A) if adjustment is not None and j>span[1] else j
+                if original%3==1:
                     p.beam('line' if kind!='main' else 'ochre',e+[0,0,.012],f+[0,0,.012],.105,.009)
                 if kind=='main':
                     p.beam('ochre',e+[0,0,.015],f+[0,0,.015],.231,.009)
@@ -292,7 +317,7 @@ class Network:
                 x,y=rotate(0,.91*j-3.16,a)
                 p.box('line',base[0]+x,base[1]+y,-.009,4.22,.377,.012,a)
         # Keep highway furniture simple at this stage.
-        for key,path,w,k,spacing,trees in self.routes:
+        for key,path,w,k,spacing,trees in self.placement:
             if not spacing:continue
             count=round(path.length/spacing)
             if count<1:continue

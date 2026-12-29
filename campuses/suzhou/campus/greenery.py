@@ -64,9 +64,10 @@ def glades(s,t,park):
         for j in (-1,1):
             m.box('fern',63.3,y+14.45*j,-.025,3.07,15.82,.14)
             for n in range(4):
-                park.local(m,'shrub',63.3,y+14.45*j-5.81+n*3.51,.037,j+n,k=1.33,conf=1+n%2)
-            park.local(m,'tree',63.37,y+13.6*j,.019,i+j,k=.716 if i and j<0 else .89,
-                       conf=(i+j)%3,mode=0)
+                park.local(m,'shrub',63.3,y+14.45*j-5.81+n*3.51,.037,j+n,
+                           k=1.33 if i else 1.091,conf=1+n%2,mode=1 if i else 'spec')
+            park.local(m,'tree',63.37,y+13.6*j,.019,i+j,k=.716 if i and j<0 else .89 if i else .845,
+                       conf=(i+j)%3,mode=0 if i else 'shore')
 
 
 def add_vegetation(s,t,net,park):
@@ -174,7 +175,7 @@ def add_vegetation(s,t,net,park):
     count=0
     from geometry import AXIS,wing,rotate
     in_bed=avoided=0
-    for key,path,width,kind,_,align in net.routes:
+    for key,path,width,kind,_,align in net.placement:
         if not align:continue
         gap=9.7 if kind=='drive' else 12.7
         for d in np.arange(7.4,path.length-4,gap):
@@ -275,7 +276,7 @@ def add_vegetation(s,t,net,park):
         count+=1
     s.meta['outer_groves']=count
 
-    for key,path,width,kind,spacing,trees in net.routes:
+    for key,path,width,kind,spacing,trees in net.placement:
         if not spacing or kind=='slope':continue
         for d in np.arange(12.,path.length-4.,46.15):
             if rng.random()<.32:continue

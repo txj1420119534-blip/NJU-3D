@@ -111,6 +111,9 @@ def tests(cameras,walk=None,parts=()):
     if 'welcome_desk' in keys:
         from welcomewalk import cases as river_cases
         cases.extend(river_cases(track,'link_east_loop' in keys))
+    if 'lawn_terraces' in keys:
+        from lawnwalk import cases as lawn_cases
+        cases.extend(lawn_cases(track))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))

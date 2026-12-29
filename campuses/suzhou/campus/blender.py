@@ -274,7 +274,7 @@ def area_rig(scene,anchor,label,root,center=None):
     return area
 
 
-def hall_light(scene,anchor=DEFAULT,number=None,root=None):
+def hall_light(scene,anchor=DEFAULT,number=None,root=None,land=None):
     if number in (None,1):
         from civic import OFFICE
         area=area_rig(scene,anchor,"95_office",root,OFFICE)
@@ -298,7 +298,7 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
     if number not in (None,8):return
     from ridge import height
     dusk=area_rig(scene,anchor,"98_road_dusk",root)
-    road_dusk(dusk)
+    road_dusk(dusk,land)
     bpy.data.collections["98_road_dusk"].hide_render=True
     bpy.data.collections["98_road_dusk"].hide_viewport=True
     emit=area_rig(scene,anchor,"91_interior",root)
@@ -424,10 +424,33 @@ def field_lights(scene,anchor,root):
             area(f'小看台.{i+1}.{j+1}',*ground(x,y,h),.88,2.72,148.)
 
 
-def road_dusk(area):
-    """Optional light study for A12. Keep the daylight rig unchanged."""
+def road_dusk(area,land=None):
+    """Optional light study for A12 and A14. The daylight rig is separate."""
     from road_frame import line
     from nanyong import LEVELS
+    from north_front import BLADE,PITCH,EAVE
+    # Individual grazers on the return of each brick pier and spill
+    # from the occupied rooms behind the three window courses.
+    for j in range(11):
+        x=BLADE-PITCH*j
+        area(f'北廊洗墙.{j}',x-.228,EAVE[1]+.183,.548,.254,.096,21.7,
+             (x-.228,EAVE[1]-.255,2.813))
+        if j<10:
+            area(f'北廊顶灯.{j}',x-2.176,2.182,9.225,2.819,.238,117.)
+    for j,z in enumerate((12.811,17.29,21.872)):
+        for i,x in enumerate((28.12,36.11,44.32,52.436,57.42)):
+            if (i+2*j)%4!=3:
+                area(f'北翼窗灯.{j}.{i}',x,-24.737,z,5.71,3.189,835.,
+                     (x,-24.138,z+.671))
+    for j,x in enumerate((7.196,14.124,22.987)):
+        area(f'门厅反照.{j}',x,-3.421,3.918,4.76,2.32,453.,(x,-6.34,4.736))
+    if land:
+        for i,(x,y,z,h,d) in enumerate(land['river_lamps']):
+            a=(-2.303,.892,-.424)[i]
+            area(f'北岸灯杆.{i}',x+.712*math.cos(a),y+.712*math.sin(a),h-.13,.446,.118,75.)
+        for i,(x,y,z) in enumerate(land['lawn_terraces']['lamp_xyz']):
+            area(f'草阶引灯.{i}',x+.146,y-.104,z+.244,.142,.068,2.73,
+                 (x+.372,y-.316,z+.02))
     # Long roof lights throw a shallow wash over the first several courses.
     from south_front import GABLES,RIMS
     for n,(x,X,d,*_) in enumerate(GABLES):
@@ -642,7 +665,8 @@ def compile_file(data,streams,file,args,asset=None):
         for g in ('01_nanyong','02_library','03_central','04_science'):
             if g not in groups:continue
             for n in sorted({t for p in data['parts'] if p['group']==g for t in p['tags']}):
-                hall_light(sc,anchor,n,parents[g])
+                land=data['meta'] if '08_land' in groups and 'lawn_terraces' in data['meta'] else None
+                hall_light(sc,anchor,n,parents[g],land)
     rig=bpy.data.collections.new('90_views')
     sc.collection.children.link(rig)
     for k,v in (viewset(asset) if asset else data['cameras']).items():

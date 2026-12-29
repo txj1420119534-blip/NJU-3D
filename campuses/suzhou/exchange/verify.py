@@ -210,7 +210,8 @@ def verify(file,asset,data,read,preview=None,*,path=None):
             obj=camera(rig,key,c)
             if scene.camera is None or key=='All':scene.camera=obj
         if not asset:root=scene.objects['root_suzhou_bld_campus_01']
-        hall_light(scene,anchor,asset['map_id'] if asset else None,root)
+        land=data['meta'] if not asset and 'lawn_terraces' in data['meta'] else None
+        hall_light(scene,anchor,asset['map_id'] if asset else None,root,land)
         if not asset or asset['map_id']==33:field_lights(scene,anchor,root)
         bpy.context.view_layer.update()
         if asset:framing=check_views(scene,asset)

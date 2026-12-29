@@ -125,6 +125,9 @@ class Terrain:
         domain=sh.box(-4500,-4500,4500,4500)
         cuts=[sh.Polygon([wing(*q) for q in s.meta['well']]),
               sh.Polygon([wing(*q) for q in rect(.155,-141.165,25.95,45.73)])] if 'well' in s.meta else []
+        if 'north_colonnade' in s.meta:
+            from river_ground import footprint
+            cuts.append(footprint())
         for lift in s.meta.get('lifts',[]):
             cuts.append(sh.Polygon(rect(*lift['xy'],2.36,2.68,lift['angle'])))
         field=domain.difference(sh.union_all([*cuts,self.all_water]))
