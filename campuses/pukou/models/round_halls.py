@@ -96,9 +96,12 @@ class Rotunda:
                 p.block(-.48,.061,a,b,self.grade-.169,z,"white_tile")
 
     def forecourt(self):
+        # Keep the level support for the staircase visible when the
+        # exterior ramp and parking strip are hidden for a flat elevation.
+        with self.part("step_bed") as bed:
+            bed.block(-.071,r.APRON,-r.HALF,r.HALF,-.288,self.grade,"concrete")
         with self.part("street_apron") as p,self.part("parking",1) as q:
             z=self.grade
-            p.block(-.071,r.APRON,-r.HALF,r.HALF,-.288,z,"concrete")
             wedge(p,r.APRON,self.edge,-r.HALF,r.HALF,-.289,-.289,z,0.,"concrete")
             gradient=z/(self.edge-r.APRON)
             def dh(x):

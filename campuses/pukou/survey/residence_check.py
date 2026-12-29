@@ -23,7 +23,7 @@ def entry(i,parts,mats,material):
     _,x,y,s,n,rise,grade,edge,toe,top=r.layout(i)
     # Exclude the 3 mm graphic on the lobby tile joints.
     floor=parts["lobby"][mats["lobby"]==material["granite"]]
-    approach=np.concatenate((parts["nosing"],parts["street_apron"],floor))
+    approach=np.concatenate((parts["nosing"],parts["step_bed"],parts["street_apron"],floor))
     theta=np.linspace(-r.THETA+.021,r.THETA-.021,61)
     ray=np.stack((np.cos(theta),np.sin(theta)),1)
     for j in range(n):
@@ -99,6 +99,7 @@ def check(model):
                 parts[label]=v[f]
                 mats[label]=source[k+"m"]
                 if label=="nosing":stats["stone"]=solid(label,v,f)
+                if label=="step_bed":stats["bed"]=solid(label,v,f)
             def amount(*labels):
                 return sum(n for name,n in qty.items() if name.startswith(labels))
             windows=amount("pair_bay","end_bay","blue_panel")

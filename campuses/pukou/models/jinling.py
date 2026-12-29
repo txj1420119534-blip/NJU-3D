@@ -167,10 +167,10 @@ def cameras(c):
         ("RoundLaundry","19 幢 · 洗衣房位置与陈设推定",19,(-3.874,-3.48,3.042),(-2.5,-7.55,2.966),16.5),
         ("RoundCycles","西侧停车带 · 示意",23,(13.083,7.537,2.113),(3.62,9.535,1.911),24.)):
         c.camera(key,title,g.world(*r.centre(i,*eye)),g.world(*r.centre(i,*aim)),lens)
-    pos=(-92.04,117.03,13.578)
+    pos=(-92.04,118.97,14.948)
     for key,title,eye,w in (
-        ("DormOrtho","公寓 23 幢 · 临街东面及门厅",(54.,pos[1],pos[2]),59.81),
-        ("DormRearOrtho","公寓 23 幢 · 背面推定",(-203.,pos[1],pos[2]),59.81),
+        ("DormOrtho","公寓 23 幢 · 临街东面及门厅",(54.,pos[1],pos[2]),61.63),
+        ("DormRearOrtho","公寓 23 幢 · 背面推定",(-203.,pos[1],pos[2]),61.63),
         ("DormNorthOrtho","公寓 23 幢 · 北面",(pos[0],223.,pos[2]),78.71),
         ("DormSouthOrtho","公寓 23 幢 · 南面",(pos[0],-12.,pos[2]),78.71)):
         c.camera(key,title,g.world(*eye),g.world(*pos),ortho=w)
