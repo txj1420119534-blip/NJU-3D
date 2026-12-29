@@ -19,6 +19,7 @@ import fields
 import siyuan
 import plaza
 import yu
+import dining
 
 
 def pose(key,camera,back=False,width=640):
@@ -86,14 +87,17 @@ def plaza_views(prefix,camera,faces):
     return [cube_pose(prefix+"_"+letter,e,*directions[face]) for letter,face in faces]
 
 
-def east_views(prefix,camera,faces):
+def east_views(prefix,camera,faces,frame=yu):
     from fields_fit import axes
-    e,r,f,u=axes(yu.campus(camera),False)
+    e,r,f,u=axes(frame.campus(camera),False)
     d={"f":(f,r,u),"r":(r,-f,u),"b":(-f,-r,u),"l":(-r,f,u),"d":(-u,r,f)}
     return [cube_pose(prefix+"_"+name,e,*d[k]) for name,k in faces]
 
 
 SECTIONS={
+    "dining":((1408,1408),east_views("2-03",dining.EYE,("ff","ll","rr","bb"),dining)),
+    "jinling":((1056,1056),east_views("2-06",dining.AIR,("rr","dd","ff","bb","ll"),dining)),
+    "bamboo":((1088,1088),east_views("2-17",dining.HILL,("dd","bb","ff"),dining)),
     "yuhui":((1312,1312),east_views("1-04",yu.ROAD,("fb","bf","lr","rl"))),
     "atrium":((1056,1056),east_views("1-06",yu.SKY,("dd","ff","bb","ll","rr"))),
     "laboratory":((1280,1280),east_views("1-23",yu.LAB,("ff","bb","ll","rr"))),
