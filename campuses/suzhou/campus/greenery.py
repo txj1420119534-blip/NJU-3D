@@ -1,11 +1,11 @@
 """Structured groves, planted streets and hill cover. No billboard cut-outs."""
-from math import sin,cos,pi,sqrt,hypot,atan2
+from math import sin,cos,pi,hypot,atan2
 import random
 import numpy as np
 import shapely as sh
-from geometry import mapxy,uv,wing,GRID,AXIS,rect,rotate,ring
+from geometry import mapxy,uv,rect,ring
 from plants import bulb,COLOURS
-from terrain import GRADE,chaikin,pts,fill
+from terrain import GRADE,pts,fill
 
 
 def hedge(m,x,y,w,d,z):
@@ -199,14 +199,6 @@ def add_vegetation(s,t,net,park):
         pr.add(X,Y,GRADE-.07,rng.random()*pi*2,rng.uniform(.73,1.39))
         count+=1
     s.meta['outer_groves']=count
-    # Frosted shade and seating at the Shiliu dining plaza.
-    p=s.east('yuanhe_seats','元和楼 | 院落舒展平台',tags=(11,36))
-    X,Y=rotate(*s.meta['yuanhe_center'][:2],-AXIS)
-    p.cylinder('walk',X,Y,GRADE-.031,-.017,19.61,44)
-    for j in range(6):
-        park.local(p,'human',X+sin(j*5.11)*4.32,Y+cos(1.7*j)*4.31,.021,j*.7)
-    for j in range(5):
-        park.local(p,'tree',X+14.14,Y-4.11+j*7.2,GRADE,j*.5,k=.746,mode=0)
 
     for key,path,width,kind,spacing,trees in net.routes:
         if not spacing or kind=='slope':continue

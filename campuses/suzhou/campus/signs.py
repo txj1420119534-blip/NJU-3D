@@ -1,12 +1,12 @@
-"""Raised lettering. The input contains two original typeset lines in mm."""
+"""Raised lettering. The input contains original typeset lines in mm."""
 from math import cos, sin, pi
 import json
 from pathlib import Path
 import shapely as sh
 
 
-def relief(m, mat, line, x, y, z, depth, width=1., height=1.):
-    printed = json.loads(Path(__file__).with_name('reliefs.json').read_text())
+def relief(m, mat, line, x, y, z, depth, width=1., height=1., *, source='reliefs.json'):
+    printed = json.loads(Path(__file__).with_name(source).read_text())
     for rings in printed[line]:
         poly = sh.orient_polygons(sh.Polygon(rings[0], rings[1:]))
         if not poly.is_valid:

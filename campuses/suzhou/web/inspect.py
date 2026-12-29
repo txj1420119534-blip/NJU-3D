@@ -64,6 +64,9 @@ def tests(cameras,walk=None):
     if 'WalkLink' in cameras:
         from links import cases as link_cases
         cases.extend(link_cases(track))
+    if 'ForumPhoto' in cameras:
+        from forum import cases as forum_cases
+        cases.extend(forum_cases(track))
     def at(key,u,v,deg,line):
         x,y=mapxy(u,v)
         pts=[]

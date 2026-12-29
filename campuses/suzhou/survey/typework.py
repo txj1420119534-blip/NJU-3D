@@ -1,4 +1,4 @@
-"""Optional recreation of the two typeset reliefs, in pixels and millimetres.
+"""Optional recreation of typeset signs, in pixels and millimetres.
 
 No photograph, handwritten stroke, badge or external typeface is loaded in
 the campus builder. Only the finished two lines of print are needed there.
@@ -42,7 +42,7 @@ def compose(font, text, spacing, em):
     return outlines
 
 
-def build(ttc, output):
+def build(ttc, output, dining=False):
     font = ImageFont.truetype(str(ttc), 256, index=2)
     assert font.getname() == ('Noto Serif CJK SC', 'Bold')
     lines = {'type': 'Noto Serif CJK SC Bold • SIL OFL 1.1',
@@ -50,6 +50,11 @@ def build(ttc, output):
              'motto': compose(font, '誠樸雄偉勵學敦行',
                               [-6450, -4820, -3190, -1560, 1560, 3190, 4820, 6450], 1390),
              'stone': compose(font, '南京大学', [-1830, -610, 610, 1830], 903)}
+    if dining:
+        del lines['motto'], lines['stone']
+        for key,text in [('mains','自选餐'),('snacks','小吃'),('noodles','面点'),('daily','特色菜')]:
+            positions=[(2*j+1-len(text))*128 for j in range(len(text))]
+            lines[key]=compose(font,text,positions,214)
     with output.open('x') as f:
         f.write(json.dumps(lines, ensure_ascii=False, separators=(',', ':')) + '\n')
 
@@ -58,5 +63,6 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('font', type=Path)
     ap.add_argument('output', type=Path)
+    ap.add_argument('--dining', action='store_true')
     args = ap.parse_args()
-    build(args.font, args.output)
+    build(args.font, args.output, args.dining)

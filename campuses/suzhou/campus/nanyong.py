@@ -3,15 +3,12 @@
 Local dimensions from the two plan scales and their staggered 18-m grid.
 Floor / stair rises are estimates from published sections, not surveyed FFL.
 """
-from math import floor, ceil, sin,cos,tan,atan2,hypot,pi
-from random import Random
-
 import mountain
 import circulation
 import skywalk
 
-from geometry import arc, rect, ring, lerp, wing, AXIS, rotate
-from facade import block, glazed, red_bays, ribbon, local
+from geometry import rect, wing
+from facade import block, glazed, red_bays
 
 LEVELS=(0,5.25,9.52,13.79,18.06,22.33)
 # Local positions of the seven number 10 labels in the 436 x 895 E1 plan.
@@ -22,37 +19,11 @@ COURTS=[("west_north",-40,-31,0),("west_mid",-40,-67,0),("west_south",-40,-103,0
         ("ridge_light",6,-67,0),("east_steps",41.81,-85,3.57)]
 
 
-def entry(s):
-    # North crossbar: Wenzheng, in front of Yuanhe.
-    m=s.east("wenzheng","文正楼 | 东门北侧")
-    block(m,2.6,123.5,52,21,0,3,4.37,'glass','bluebrick','jade',1.67)
-    m.slab('stone',-20,111,23,112,.02,4.55)
-    m.slab('tar',-24,100.3,30,113,4.85,5.3)
-    for x in (-18,-9,0,9,18,27):
-        m.box('bluebrick',x,105,2.46,.65,.74,5.12)
-    s.avoid(m,rect(2.6,118,55,35))
-
-    m=s.east("yuanhe","元和楼 | 中央露天广场与十六食堂")
-    # Curving glazed dining arc, open east side; bowl falls below the rim.
-    cx,cy=-33.8,145.3
-    for i in range(21):
-        a,b=[radians_(-104+k*9.6) for k in (i,i+1)]
-        def pt(r,t):return cx-r*cos(t),cy+r*sin(t)
-        m.prism('roof',[pt(19,a),pt(39,a),pt(39,b),pt(19,b)],12.12,12.6)
-        m.prism('stone',[pt(19,a),pt(39,a),pt(39,b),pt(19,b)],5.8,6.14)
-        for r,mat in [(19,'vision'),(38.8,'jade')]:
-            glazed(m,pt(r,a),pt(r,b),0,12.1,1.65,mat,'charcoal',cross=5)
-        m.wall('pearl',pt(39,a),pt(39,b),11.3,12.8,.42)
-    for i in range(11):
-        m.circlewall('walk',cx,cy,9+i*.81,9+i*.81,.817,0,.33*(i+1),pi*.55,pi*1.43,30)
-    m.cylinder('step',cx,cy,-.11,.02,8.3,48)
-    m.circlewall('screen',cx,cy,10.3,10.3,.25,.06,6.3,-.68,.67,21)
-    s.avoid(m,rect(cx-14,cy,49,68))
-    s.meta['yuanhe_center']=(*wing(cx,cy),.026)
-
-
-def radians_(a):
-    return a*pi/180
+def entry(s,park):
+    import wenzheng
+    import yuanhe
+    wenzheng.build(s,park)
+    yuanhe.build(s,park)
 
 
 def wings(s):

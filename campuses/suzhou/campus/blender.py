@@ -223,6 +223,10 @@ def area_rig(scene,anchor,label,root):
 def hall_light(scene,anchor=DEFAULT,number=None,root=None):
     if number in (None,9):
         tianshu_light(area_rig(scene,anchor,"92_tianshu",root))
+    if number in (None,10):
+        wenzheng_light(area_rig(scene,anchor,"93_wenzheng",root))
+    if number in (None,11):
+        yuanhe_light(area_rig(scene,anchor,"94_yuanhe",root))
     if number not in (None,8):return
     from ridge import height
     emit=area_rig(scene,anchor,"91_interior",root)
@@ -276,6 +280,33 @@ def tianshu_light(area):
             area('天枢顶厅.'+label+str(n+1),x,y,17.29,7.7,8.7,1390.)
         area('天枢天光.'+str(n+1),-33.44,y,21.1,7.2,9.3,1560.,sky=True)
     area('天枢柱廊',-33.86,57.,7.97,13.12,12.42,2010.)
+
+
+def wenzheng_light(area):
+    for y,label in ((111.51,'檐廊'),(121.53,'内廊')):
+        for i,x in enumerate((-16.41,-3.04,10.2,22.61)):
+            area('文正'+label+str(i+1),x,y,3.93,10.1,2.53,343.)
+            if y>119.:
+                for j,z in enumerate((8.18,12.52)):
+                    area(f'文正内廊.{j+2}.{i+1}',x,y,z,10.1,2.47,408.)
+    for x in (-14.47,16.23):
+        for z in (6.2,10.8):
+            area('文正梯厅',x,128.5,z,3.,3.5,251.)
+
+
+def yuanhe_light(area):
+    for j in range(11):
+        a=math.radians(147.1+j*5.81)
+        def point(r):
+            return 12.876+r*math.cos(a),148.296+r*math.sin(a)
+        area(f'十六食堂.窗边.{j+1}',*point(72.81),8.602,4.51,5.11,142.)
+        area(f'十六食堂.窗口.{j+1}',*point(66.21),8.465,4.33,4.81,221.,sky=True)
+        area(f'十六食堂.底层.{j+1}',*point(69.27),4.666,8.62,5.41,544.)
+        area(f'十六食堂.幕墙.{j+1}',*point(75.79),7.756,5.12,2.46,321.,
+             (*point(69.13),6.419),sky=True)
+    area('十六食堂.扶梯',-53.74,125.11,8.23,4.36,6.27,346.)
+    area('中央广场.天光',-29.35,157.9,12.78,15.,16.,1670.,sky=True)
+    area('中央广场.屏幕',-40.47,157.87,8.82,7.96,4.84,376.,(-29.,158.,1.18),True)
 
 
 def camera(collection,key,info):
@@ -372,7 +403,8 @@ def compile_file(data,streams,file,args,asset=None):
     if asset:
         hall_light(sc,anchor,asset['map_id'],parents[asset['id']])
     elif '01_nanyong' in groups:
-        hall_light(sc,anchor,root=parents['01_nanyong'])
+        for n in sorted({t for p in data['parts'] if p['group']=='01_nanyong' for t in p['tags']}):
+            hall_light(sc,anchor,n,parents['01_nanyong'])
     rig=bpy.data.collections.new('90_views')
     sc.collection.children.link(rig)
     for k,v in (viewset(asset) if asset else data['cameras']).items():

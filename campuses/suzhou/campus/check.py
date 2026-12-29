@@ -111,7 +111,12 @@ def check(model):
         assert np.linalg.norm(np.array(c['eye'])-c['target'])>.001 and c['lens']>0
     out=dict(summary=data["summary"],buffer_bytes=cost,
              major_bounds=[np.min(boxes,0).tolist(),np.max(boxes,0).tolist()])
-    if local:
+    if data['meta'].get('study')=='north':
+        assert local and 'yuanhe_center' in data['meta']
+        assert {'wenzheng','yuanhe','tianshu','east_arcade'} <= {p['key'] for p in data['parts']}
+        assert all(set(p['tags']) <= {9,10,11,36,44} for p in data['parts'])
+        assert 'courts' not in data['meta']
+    elif local:
         courts=data['meta']['courts']
         assert len({p['name'] for p in courts})==7
         out['courts']={p['name']:round(hypot(*p['delta_xy_m']),3) for p in courts}

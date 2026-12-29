@@ -1,0 +1,899 @@
+{
+  "plan": {
+    "m2_crop_origin_px": [
+      1783.385,
+      1845.081
+    ],
+    "basis_px_m": [
+      [
+        5.4642,
+        -3.4247
+      ],
+      [
+        -3.4247,
+        -5.4642
+      ]
+    ],
+    "court_reference": [
+      -28.84,
+      157.911
+    ],
+    "wenzheng_arcade": [
+      [
+        -23.296,
+        109.232
+      ],
+      [
+        28.81,
+        109.15
+      ]
+    ],
+    "outer": {
+      "centre": [
+        -28.971,
+        157.99
+      ],
+      "radius": 16.697,
+      "radial_rms_m": 0.295,
+      "n": 12
+    },
+    "inner": {
+      "centre": [
+        -29.152,
+        157.85
+      ],
+      "radius": 13.221,
+      "radial_rms_m": 0.219,
+      "n": 4
+    },
+    "west": {
+      "centre": [
+        12.876,
+        148.296
+      ],
+      "radius": 76.642,
+      "radial_rms_m": 0.121,
+      "n": 24
+    },
+    "east": {
+      "centre": [
+        -26.174,
+        156.797
+      ],
+      "radius": 41.683,
+      "radial_rms_m": 0.193,
+      "n": 6
+    }
+  },
+  "inferred": {
+    "north_lip": 120.001,
+    "south_lip": 242.967,
+    "south_LED": 210.121,
+    "north_LED": 155.199,
+    "radius": 13.124,
+    "upper": 14.846,
+    "lower": 2.992,
+    "cap": 15.651,
+    "LED_base": 5.505,
+    "LED_top": 11.823,
+    "seat_height": 2.769,
+    "seat_south": -84.346,
+    "seat_north": 53.209,
+    "first_row": 6.698,
+    "canopy": 4.577,
+    "east_tip_angle": 51.699,
+    "east_tip_height": 7.303,
+    "backing": 14.745,
+    "trim_width": 1.01
+  },
+  "views": {
+    "G16": {
+      "width": 799,
+      "height": 533,
+      "camera": "ForumPhoto",
+      "eye": [
+        -117.36788638162912,
+        130.26187928672377,
+        1.708
+      ],
+      "fit": [
+        -1.965,
+        14.582,
+        1.708,
+        -94.121,
+        17.946,
+        397.941,
+        401.129,
+        267.786
+      ],
+      "rms_px": 9.118,
+      "max_px": 24.373,
+      "count": 16,
+      "blocked": 0,
+      "rows": [
+        {
+          "feature": "lip_top",
+          "part": "yuanhe_wall",
+          "xyz": [
+            -34.956,
+            146.31,
+            14.85
+          ],
+          "mark": [
+            431,
+            208
+          ],
+          "px": [
+            429.6,
+            208.74
+          ],
+          "error_px": 1.581,
+          "sight": {
+            "distance_m": 29.646,
+            "foreground_m": 0.337,
+            "part": "yuanhe_wall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "lip_bottom",
+          "part": "yuanhe_wall",
+          "xyz": [
+            -34.956,
+            146.31,
+            2.99
+          ],
+          "mark": [
+            430,
+            375
+          ],
+          "px": [
+            433.67,
+            375.72
+          ],
+          "error_px": 3.738,
+          "sight": {
+            "distance_m": 26.604,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "recess",
+          "part": "yuanhe_windows",
+          "xyz": [
+            -37.313,
+            145.116,
+            16.812
+          ],
+          "mark": [
+            459,
+            204
+          ],
+          "px": [
+            456.8,
+            193.85
+          ],
+          "error_px": 10.389,
+          "sight": {
+            "distance_m": 31.981,
+            "foreground_m": 0.095,
+            "part": "yuanhe_windows",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "base",
+          "part": "yuanhe_wall",
+          "xyz": [
+            -37.047,
+            145.632,
+            0.09
+          ],
+          "mark": [
+            468,
+            430
+          ],
+          "px": [
+            465.6,
+            423.22
+          ],
+          "error_px": 7.191,
+          "sight": {
+            "distance_m": 27.675,
+            "foreground_m": 0.086,
+            "part": "yuanhe_wall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "south_LED_low",
+          "part": "yuanhe_panel",
+          "xyz": [
+            -40.296,
+            151.447,
+            5.5
+          ],
+          "mark": [
+            537,
+            318
+          ],
+          "px": [
+            542.89,
+            324.11
+          ],
+          "error_px": 8.49,
+          "sight": {
+            "distance_m": 23.412,
+            "foreground_m": 0.019,
+            "part": "yuanhe_panel",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "south_LED_high",
+          "part": "yuanhe_panel",
+          "xyz": [
+            -40.296,
+            151.447,
+            11.82
+          ],
+          "mark": [
+            537,
+            218
+          ],
+          "px": [
+            531.3,
+            219.01
+          ],
+          "error_px": 5.794,
+          "sight": {
+            "distance_m": 25.219,
+            "foreground_m": 0.074,
+            "part": "yuanhe_panel",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "north_LED_low",
+          "part": "yuanhe_panel",
+          "xyz": [
+            -40.855,
+            163.478,
+            5.5
+          ],
+          "mark": [
+            752,
+            249
+          ],
+          "px": [
+            750.72,
+            245.37
+          ],
+          "error_px": 3.849,
+          "sight": {
+            "distance_m": 13.967,
+            "foreground_m": 0.04,
+            "part": "yuanhe_panel",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "north_LED_high",
+          "part": "yuanhe_panel",
+          "xyz": [
+            -40.855,
+            163.478,
+            11.82
+          ],
+          "mark": [
+            697,
+            57
+          ],
+          "px": [
+            695.96,
+            56.41
+          ],
+          "error_px": 1.2,
+          "sight": {
+            "distance_m": 16.821,
+            "foreground_m": 0.048,
+            "part": "yuanhe_panel",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "inner_row",
+          "part": "yuanhe_seats",
+          "xyz": [
+            -27.664,
+            151.435,
+            0.055
+          ],
+          "mark": [
+            297,
+            430
+          ],
+          "px": [
+            302.07,
+            432.44
+          ],
+          "error_px": 5.63,
+          "sight": {
+            "distance_m": 21.467,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "upper_row",
+          "part": "yuanhe_seats",
+          "xyz": [
+            -27.789,
+            145.76,
+            2.761
+          ],
+          "mark": [
+            326,
+            378
+          ],
+          "px": [
+            321.8,
+            379.44
+          ],
+          "error_px": 4.442,
+          "sight": {
+            "distance_m": 27.03,
+            "foreground_m": 0.053,
+            "part": "yuanhe_seats",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "end_wall",
+          "part": "yuanhe_seats",
+          "xyz": [
+            -27.789,
+            145.76,
+            0.055
+          ],
+          "mark": [
+            327,
+            423
+          ],
+          "px": [
+            319.12,
+            424.64
+          ],
+          "error_px": 8.046,
+          "sight": {
+            "distance_m": 27.06,
+            "foreground_m": 0.053,
+            "part": "yuanhe_seats",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "eave_east",
+          "part": "yuanhe_gallery",
+          "xyz": [
+            -27.688,
+            144.734,
+            4.618
+          ],
+          "mark": [
+            321,
+            350
+          ],
+          "px": [
+            323.73,
+            351.75
+          ],
+          "error_px": 3.245,
+          "sight": {
+            "distance_m": 28.191,
+            "foreground_m": 0.107,
+            "part": "yuanhe_gallery",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "eave_west",
+          "part": "yuanhe_gallery",
+          "xyz": [
+            -35.052,
+            146.122,
+            4.618
+          ],
+          "mark": [
+            426,
+            353
+          ],
+          "px": [
+            434.06,
+            350.36
+          ],
+          "error_px": 8.482,
+          "sight": {
+            "distance_m": 26.931,
+            "foreground_m": 0.225,
+            "part": "yuanhe_wall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "distant_east",
+          "part": "tianshu_pleats",
+          "xyz": [
+            -20.288,
+            85.637,
+            23.107
+          ],
+          "mark": [
+            322,
+            300
+          ],
+          "px": [
+            325.03,
+            295.37
+          ],
+          "error_px": 5.532,
+          "sight": {
+            "distance_m": 90.174,
+            "foreground_m": 0.038,
+            "part": "tianshu_fins",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "distant_middle",
+          "part": "tianshu_pleats",
+          "xyz": [
+            -33.256,
+            86.626,
+            23.15
+          ],
+          "mark": [
+            395,
+            304
+          ],
+          "px": [
+            383.59,
+            295.13
+          ],
+          "error_px": 14.451,
+          "sight": {
+            "distance_m": 88.62,
+            "foreground_m": 0.111,
+            "part": "tianshu_pleats",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "wenzheng_nw",
+          "part": "wenzheng_bays",
+          "xyz": [
+            -23.1,
+            134.867,
+            13.161
+          ],
+          "mark": [
+            271,
+            284
+          ],
+          "px": [
+            292.82,
+            273.13
+          ],
+          "error_px": 24.373,
+          "sight": {
+            "distance_m": 40.193,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        }
+      ]
+    },
+    "F49": {
+      "width": 947,
+      "height": 533,
+      "camera": "ForumFlight",
+      "eye": [
+        -93.52284736901372,
+        101.60831590471403,
+        22.561
+      ],
+      "fit": [
+        3.171,
+        -22.34,
+        22.561,
+        97.705,
+        -11.215,
+        467.223,
+        474.196,
+        267.0
+      ],
+      "rms_px": 11.389,
+      "max_px": 32.312,
+      "count": 14,
+      "blocked": 1,
+      "rows": [
+        {
+          "feature": "near_tip",
+          "part": "yuanhe_wall",
+          "xyz": [
+            -34.956,
+            146.31,
+            14.85
+          ],
+          "mark": [
+            199,
+            456
+          ],
+          "px": [
+            201.54,
+            455.76
+          ],
+          "error_px": 2.547,
+          "sight": {
+            "distance_m": 16.006,
+            "foreground_m": 0.0,
+            "part": "yuanhe_wall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "near_trim",
+          "part": "yuanhe_wall",
+          "xyz": [
+            -35.41,
+            145.419,
+            14.85
+          ],
+          "mark": [
+            164,
+            475
+          ],
+          "px": [
+            161.86,
+            474.29
+          ],
+          "error_px": 2.258,
+          "sight": {
+            "distance_m": 15.7,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "far_tip",
+          "part": "yuanhe_wall",
+          "xyz": [
+            -35.56,
+            169.362,
+            14.85
+          ],
+          "mark": [
+            403,
+            277
+          ],
+          "px": [
+            406.83,
+            277.71
+          ],
+          "error_px": 3.89,
+          "sight": {
+            "distance_m": 35.916,
+            "foreground_m": 0.021,
+            "part": "yuanhe_wall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "far_trim",
+          "part": "yuanhe_wall",
+          "xyz": [
+            -35.56,
+            169.362,
+            2.99
+          ],
+          "mark": [
+            415,
+            423
+          ],
+          "px": [
+            410.93,
+            420.67
+          ],
+          "error_px": 4.687,
+          "sight": {
+            "distance_m": 40.169,
+            "foreground_m": 0.338,
+            "part": "yuanhe_wall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "far_base",
+          "part": "yuanhe_wall",
+          "xyz": [
+            -37.368,
+            170.153,
+            0.09
+          ],
+          "mark": [
+            398,
+            457
+          ],
+          "px": [
+            393.47,
+            445.9
+          ],
+          "error_px": 11.983,
+          "sight": {
+            "distance_m": 42.753,
+            "foreground_m": 0.098,
+            "part": "yuanhe_wall",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "south_LED",
+          "part": "yuanhe_panel",
+          "xyz": [
+            -40.296,
+            151.447,
+            11.82
+          ],
+          "mark": [
+            172,
+            441
+          ],
+          "px": [
+            178.95,
+            438.94
+          ],
+          "error_px": 7.248,
+          "sight": {
+            "distance_m": 23.956,
+            "foreground_m": 6.887,
+            "part": "yuanhe_wall",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "north_LED_high",
+          "part": "yuanhe_panel",
+          "xyz": [
+            -40.855,
+            163.478,
+            11.82
+          ],
+          "mark": [
+            306,
+            337
+          ],
+          "px": [
+            306.56,
+            338.84
+          ],
+          "error_px": 1.922,
+          "sight": {
+            "distance_m": 33.391,
+            "foreground_m": 0.02,
+            "part": "yuanhe_panel",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "north_LED_low",
+          "part": "yuanhe_panel",
+          "xyz": [
+            -40.855,
+            163.478,
+            5.5
+          ],
+          "mark": [
+            315,
+            416
+          ],
+          "px": [
+            312.93,
+            425.69
+          ],
+          "error_px": 9.905,
+          "sight": {
+            "distance_m": 35.926,
+            "foreground_m": 0.122,
+            "part": "yuanhe_panel",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "rim_inner",
+          "part": "yuanhe_gallery",
+          "xyz": [
+            -30.776,
+            171.125,
+            4.58
+          ],
+          "mark": [
+            475,
+            395
+          ],
+          "px": [
+            472.42,
+            396.12
+          ],
+          "error_px": 2.816,
+          "old_vertex_rule": {
+            "xyz": [
+              -29.0,
+              171.25,
+              4.58
+            ],
+            "px": [
+              493.96,
+              396.77
+            ],
+            "error_px": 19.046
+          },
+          "sight": {
+            "distance_m": 40.07,
+            "foreground_m": 0.023,
+            "part": "yuanhe_gallery",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "rim_outer",
+          "part": "yuanhe_gallery",
+          "xyz": [
+            -31.199,
+            174.253,
+            4.58
+          ],
+          "mark": [
+            475,
+            377
+          ],
+          "px": [
+            472.55,
+            379.66
+          ],
+          "error_px": 3.62,
+          "old_vertex_rule": {
+            "xyz": [
+              -29.0,
+              174.34,
+              4.486
+            ],
+            "px": [
+              497.19,
+              381.66
+            ],
+            "error_px": 22.67
+          },
+          "sight": {
+            "distance_m": 42.913,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "rim_floor",
+          "part": "yuanhe",
+          "xyz": [
+            -30.767,
+            171.059,
+            0.058
+          ],
+          "mark": [
+            475,
+            449
+          ],
+          "px": [
+            472.45,
+            446.16
+          ],
+          "error_px": 3.815,
+          "old_vertex_rule": {
+            "xyz": [
+              -28.994,
+              174.31,
+              0.056
+            ],
+            "px": [
+              496.76,
+              427.4
+            ],
+            "error_px": 30.657
+          },
+          "sight": {
+            "distance_m": 42.236,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "lowest_step",
+          "part": "yuanhe_seats",
+          "xyz": [
+            -24.987,
+            163.366,
+            0.055
+          ],
+          "mark": [
+            523,
+            517
+          ],
+          "px": [
+            542.32,
+            517.98
+          ],
+          "error_px": 19.34,
+          "sight": {
+            "distance_m": 35.705,
+            "foreground_m": 0.065,
+            "part": "yuanhe_seats",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "parapet",
+          "part": "yuanhe_seats",
+          "xyz": [
+            -21.578,
+            167.743,
+            3.301
+          ],
+          "mark": [
+            562,
+            425
+          ],
+          "px": [
+            589.93,
+            441.25
+          ],
+          "error_px": 32.312,
+          "sight": {
+            "distance_m": 37.661,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "east_roof",
+          "part": "yuanhe_fan",
+          "xyz": [
+            -19.097,
+            170.731,
+            7.239
+          ],
+          "mark": [
+            625,
+            376
+          ],
+          "px": [
+            621.05,
+            376.05
+          ],
+          "error_px": 3.951,
+          "sight": {
+            "distance_m": 38.859,
+            "foreground_m": 0.038,
+            "part": "yuanhe_fan",
+            "blocked": false
+          }
+        }
+      ]
+    }
+  }
+}

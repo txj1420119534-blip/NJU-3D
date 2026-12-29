@@ -24,7 +24,7 @@ NAMES={
     49:'tram_1',50:'tram_2',57:'lookout'}
 OWNERS={'east_forecourt':9,'east_basketball':33,'east_housing_court':23,
         'west_basketball':32,'west_tennis':32,'residence_courts':25,'innovation_cafe':21}
-EAST_PIVOTS={8:(0.,0.),9:(-17.65,57.),10:(2.6,123.5),11:(-33.8,145.3),44:(58.,57.)}
+EAST_PIVOTS={8:(0.,0.),9:(-17.65,57.),10:(2.8875,124.04),11:(-29.,158.),44:(58.,57.)}
 FORWARD={8:(0,1),9:(1,0),11:(1,0),44:(1,0),30:(-1,0),32:(1,0),33:(0,1),35:(0,-1)}
 DEFAULT=(0.,0.,0.,0.)
 

@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse
 import sys
-from math import pi
+from math import pi, radians, cos, sin, tan
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 
 from geometry import Scene, wing, GRID, mapxy, AXIS
@@ -20,7 +20,41 @@ def plan(u,v,z):
     return (*mapxy(u,v),z)
 
 
+def north_views(s):
+    # Camera and principal point in the source image gate. 3:2 photographs
+    # are cropped vertically in the film, with the same horizontal framing.
+    for name,label,gate,eye,angles,focal,u,v in [
+        ('ForumPhoto','元和楼 · 露天广场南望',(799,533),(-30.965,172.582,1.708),
+         (-94.121,17.946),397.941,401.129,267.786),
+        ('ForumFlight','元和楼 · 穿越机北望',(947,533),(-25.829,135.66,22.561),
+         (97.705,-11.215),467.223,474.196,267.)]:
+        x,y,z=eye
+        az,el=map(radians,angles)
+        width,height=gate
+        s.camera(name,label,point(*eye),point(x+25*cos(az),y+25*sin(az),z+25*tan(el)),
+                 36*focal/width,offset=(u/width-.5,(v-height/2)/width))
+    for key,label,here,there,lens in [
+        ('ForumAir','元和楼 · 露天广场',(-2.62,93.67,39.3),(-39.14,146.,5.89),30.5),
+        ('ForumStep','元和楼 · 屏墙与台地',(-46.75,136.75,1.68),(-28.18,149.92,5.01),19.6),
+        ('Sixteen','十六食堂 · 弧形窗',(-60.2,139.71,7.86),(-60.91,156.81,7.93),22),
+        ('YuanheRoof','元和楼 · 两片曲面屋盖',(-34.37,100.18,36.12),(-26.92,164.4,4.13),23.5),
+        ('ForumSeats','中央露天广场 · 向东看座阶',(-39.62,161.75,1.69),(-18.,155.,2.16),21.6),
+        ('ForumScreen','中央露天广场 · 屏墙',(-19.53,155.8,3.09),(-41.5,158.,7.92),21.6),
+        ('DineArc','十六食堂 · 窗边餐厅',(-56.71,132.24,6.89),(-58.84,150.36,6.52),19.6),
+        ('YuanheWest','元和楼 · 弧形幕墙',(-72.4,94.19,16.28),(-48.31,146.,7.52),27.),
+        ('Wenzheng','文正楼 · 廊下',(-18.81,111.68,1.65),(19.74,111.76,3.23),19.3),
+        ('WenzhengNorth','文正楼 · 北面',(21.53,154.51,5.68),(1.24,131.41,6.82),19.25),
+        ('ForumCanopy','元和楼 · 跨路雨廊',(-7.1,207.46,1.66),(-18.63,189.22,2.4),23.8),
+        ('DineLobby','十六食堂 · 扶梯口',(-46.62,119.41,1.681),(-54.72,125.67,3.46),20.),
+        ('DineBooth','十六食堂 · 窗边卡座',(-58.27,146.19,6.905),(-56.58,167.14,6.66),20.1),
+        ('DineOrder','十六食堂 · 候餐区',(-53.4,136.84,6.89),(-50.2,150.7,7.04),21.8),
+        ('WenzhengHall','文正楼 · 内廊',(-17.45,121.48,1.665),(23.88,121.19,1.94),22.3),
+        ('WenzhengCorner','文正楼 · 北翼转角',(32.62,146.72,5.63),(3.32,126.4,5.85),24.2)]:
+        s.camera(key,label,point(*here),point(*there),lens)
+
+
 def cameras(s):
+    north_views(s)
     views=[
         ('Court','东门镜池',(29.36,57,1.63),(-16,57,4.26),17.2),
         ('Facade','天枢楼折板',(34.06,57,1.72),(-15,57,9.56),24),
@@ -78,9 +112,6 @@ def cameras(s):
         ('CoreTurn','西北梯间 · 休息平台',(-29.27,-47.96,4.28),(-27.31,-42.26,5.32),22.8),
         ('Terrace','东侧教学楼 · 三层过街廊',(40.25,-92.91,11.15),(39.52,-73.15,10.93),24),
         ('RidgeCorner','东南角 · 屋脊与端墙',(3.04,-153.6,3.22),(20.12,-135.2,10.46),22.4),
-        ('ForumAir','元和楼 · 露天广场',(-2.62,93.67,39.3),(-39.14,146.,5.89),30.5),
-        ('ForumStep','元和楼 · 屏墙与台地',(-46.75,136.75,1.68),(-28.18,149.92,5.01),19.6),
-        ('Sixteen','十六食堂 · 弧形窗',(-60.2,139.71,7.86),(-60.91,156.81,7.93),22),
         ('EastGate','东门 · 来校步道',(82.32,56.1,1.75),(-12.4,57.5,8.22),31.4),
         ('WaterAxis','天枢楼 · 水面中轴',(26.64,57,.68),(-20.4,57,3.08),16),
         ('WaterNorth','羲和广场 · 镜池北端',(27.86,79.25,1.62),(-8.85,55.82,5.73),21),
@@ -111,10 +142,14 @@ def cameras(s):
 def create(which='all'):
     s=Scene()
     park=plants.Park(s)
-    if which in ('east','east_zone','district','dry','all'):
+    if which in ('north','east','east_zone','district','dry','all'):
         import entrance
         entrance.build(s, park)
-        nanyong.entry(s)
+        nanyong.entry(s,park)
+    if which=='north':
+        north_views(s)
+        s.meta['study']='north'
+    if which in ('east','east_zone','district','dry','all'):
         nanyong.wings(s)
         ridge.build(s)
         courts.garden(s,park)
@@ -155,6 +190,6 @@ def create(which='all'):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("out",type=Path)
-    ap.add_argument("--part",default="all",choices=["east","east_zone","west","district","dry","all","lakes"])
+    ap.add_argument("--part",default="all",choices=["north","east","east_zone","west","district","dry","all","lakes"])
     args=ap.parse_args()
     create(args.part).save(args.out)
