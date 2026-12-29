@@ -64,6 +64,9 @@ def tests(cameras,walk=None,parts=()):
     if 'FieldA13' in cameras:
         from standwalk import cases as stand_cases
         cases.extend(stand_cases(track))
+    if 'mountain_screen' in keys:
+        from westroom import cases as westroom_cases
+        cases.extend(westroom_cases(track))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))

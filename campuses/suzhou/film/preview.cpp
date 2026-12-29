@@ -51,7 +51,7 @@ struct Seed {
     V normal(){float z=2*rand()-1,phi=2*PI*rand(),w=std::sqrt(std::max(0.f,1-z*z));return {w*std::cos(phi),w*std::sin(phi),z};}
 };
 struct Material {V color;float r;int type;};
-enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL,TERRAZZO,COATED};
+enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL,TERRAZZO,COATED,SCREEN};
 struct Tri {uint32_t a,b,c;};
 struct Face {uint32_t a,b,c,d;};
 struct Transform {float x,y,z,a,s;};
@@ -90,6 +90,7 @@ void load(const char *bin,const char *layout){
         int color,kind;float r;ls>>key>>color>>r>>kind;
         if(key=="terrazzo")kind=TERRAZZO;
         if(key=="veilglass")kind=COATED;
+        if(key=="perforated")kind=SCREEN;
         material.push_back({{raw(color>>16),raw(color>>8),raw(color)},r,kind});
     }
     for(int i=0;i<np;++i){
@@ -116,7 +117,7 @@ void load(const char *bin,const char *layout){
             for(int j=0;j<f;++j){
                 auto face=faces[j];uint32_t m=mat[j];
                 int k=material.at(m).type;
-                auto &out=surfaces[k==CLEAR||k==COATED?1:0];
+                auto &out=surfaces[k==CLEAR||k==COATED||k==SCREEN?1:0];
                 out.faces.push_back({face.a+b,face.b+b,face.c+b});out.mats.push_back(m);
                 if(face.d!=face.c){out.faces.push_back({face.a+b,face.c+b,face.d+b});out.mats.push_back(m);}
             }
@@ -237,6 +238,21 @@ V trace(V p,V d,Seed &rng){
         const int kind=m.type;
         float ndo=clamp(-dot(n,d));
         float fr=std::pow(1.f-ndo,5);
+        if(kind==SCREEN){
+            // Circular 37.15% radius perforations. Integrate the open area
+            // when an individual slot becomes too small to sample stably.
+            float u=fract((1.495f*at.x-.293f*at.y)/.038f)-.5f;
+            float v=fract(at.z/.038f)-.5f;
+            float f=blend(smoothstep(std::sqrt(u*u+v*v),.349f,.394f),
+                          .5664f,smoothstep(total,3.f,12.f));
+            V R=sky(reflect(d,n),false);
+            float direct=std::max(0.f,dot(n,sun));
+            V color=m.color*(.46f+bright*.96f*direct);
+            a=mix(color,R,.122f+.319f*fr)*f;
+            tr=V{1,1,1}*(1-f);
+            p=at+d*.004f;
+            continue;
+        }
         if(kind==CLEAR||kind==COATED){
             V R=reflected(at+n*.009f,reflect(d,n));
             float f=.075f+.58f*fr;

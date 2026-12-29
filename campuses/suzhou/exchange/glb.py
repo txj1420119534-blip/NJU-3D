@@ -149,6 +149,8 @@ class Container:
         opacity=.245 if kind=='clear' else 1.
         if name=='veilglass':
             opacity,metal=.515,.625
+        elif name=='perforated':
+            opacity,metal=.5664,.634
         pbr=dict(baseColorFactor=linear(color,1.13 if tiled else 1.)+[opacity],
                  roughnessFactor=r,metallicFactor=metal)
         if tiled:

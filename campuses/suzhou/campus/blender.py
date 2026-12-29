@@ -42,6 +42,39 @@ def shade(params):
         glass.inputs['Color'].default_value=(.89,.961,.989,1.)
         mix=node("MixShader",410,372);mix.inputs[0].default_value=.76
         body.inputs['Metallic'].default_value=.64
+        if key=='perforated':
+            # Coordinates in the architectural mesh, before placement.
+            # A 38 mm pitch at close range, open area at longer distances.
+            tc=node("TexCoord",-1850,1060)
+            radial=node("CombineXYZ",-896,1190)
+            for i,v in enumerate([(1.115,-1.038,0.),(0.,0.,1.)]):
+                y=1320-348*i
+                dot=node("VectorMath",-1640,y);dot.operation='DOT_PRODUCT'
+                link(tc.outputs['Object'],dot.inputs[0])
+                dot.inputs[1].default_value=tuple(x/.038 for x in v)
+                phase=node('Math',-1440,y);phase.operation='FRACT'
+                link(dot.outputs['Value'],phase.inputs[0])
+                delta=node('Math',-1220,y);delta.operation='SUBTRACT'
+                delta.inputs[1].default_value=.5
+                link(phase.outputs[0],delta.inputs[0])
+                link(delta.outputs[0],radial.inputs[i])
+            radius=node("VectorMath",-671,1190);radius.operation='LENGTH'
+            link(radial.outputs[0],radius.inputs[0])
+            hole=node("MapRange",-433,1240)
+            hole.clamp=True;hole.interpolation_type='SMOOTHSTEP'
+            link(radius.outputs['Value'],hole.inputs['Value'])
+            for pin,value in [('From Min',.349),('From Max',.394),('To Min',1.),('To Max',0.)]:
+                hole.inputs[pin].default_value=value
+            cam=node('CameraData',-428,797)
+            coverage=node('MapRange',-183,1051)
+            coverage.clamp=True;coverage.interpolation_type='SMOOTHSTEP'
+            link(cam.outputs['View Distance'],coverage.inputs['Value'])
+            coverage.inputs['From Min'].default_value=3.
+            coverage.inputs['From Max'].default_value=12.
+            link(hole.outputs[0],coverage.inputs['To Min'])
+            coverage.inputs['To Max'].default_value=.4336
+            link(coverage.outputs[0],mix.inputs[0])
+            glass.inputs['Color'].default_value=(1.,1.,1.,1.)
         if key=='veilglass':
             # Thin silver control layer. Keep skylight shadows transmissive
             # and separate the bright exterior from views out of the hall.
@@ -286,6 +319,11 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
     area("视听室",5.16,-49.69,8.79,10.3,14.09,3360.)
     area("西侧阶梯北厅",-56.96,-23.71,6.42,7.4,13.7,2950.)
     area("西侧阶梯南厅",-58.88,-88.18,6.42,7.5,13.8,2160.)
+    # The southwest hall has its own folded ceiling above the raked seats.
+    for i in range(4):
+        area(f"西南阶梯教室.{i+1}",-51.87-4.124*i,-121.16,7.61+.172*i,3.27,15.46,607.)
+    area("西南讲台反射",-50.097,-121.16,3.514,6.69,3.77,244.,(-59.,-121.16,2.18),True)
+    area("西南前室",-46.294,-121.16,4.293,4.73,11.21,765.)
     area("西廊",-8.46,-42.48,4.55,7.2,17.1,2080.)
     area("梯厅候梯区",-20.08,-46.12,3.93,3.9,3.1,414.)
     area("西北梯段",-28.13,-45.35,5.04,3.44,3.0,375.)

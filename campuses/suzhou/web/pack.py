@@ -22,7 +22,7 @@ from geometry import read_model,PLACES,mapped,SURVEY,wing
 from check import tri,apply
 
 KINDS=['plain','stone','brick','paving','paint','timber','metal','glass','clear',
-       'water','asphalt','lawn','leaf','roof','tile','lamp','sport','turf','soil','terrazzo','veilglass']
+       'water','asphalt','lawn','leaf','roof','tile','lamp','sport','turf','soil','terrazzo','veilglass','perforated']
 THRESHOLDS=np.array([0,.0025,.033,.19,1.2,6.5],float)
 
 
@@ -81,7 +81,7 @@ def draw_data(raw,p,v,t,m,ins,palette,far=0,indicator=None):
     io_size=2 if len(pos)<65536 else 4
     ids=reindex.reshape(-1,3).astype('<u2' if io_size==2 else '<u4')
     area=.5*np.linalg.norm(np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]),axis=1)
-    clear=(palette[m,3]==8)|(palette[m,3]==20)
+    clear=(palette[m,3]==8)|(palette[m,3]==20)|(palette[m,3]==21)
     slices=[]
     for marked in (False,True):
         eligible=np.flatnonzero(marked==clear)
@@ -128,7 +128,7 @@ def polished(floors,xyz):
 def pack_assets(model,contacts_only=False):
     data,read=read_model(model)
     pal=np.array([[int(color[j:j+2],16) for j in (0,2,4)]+
-                  [KINDS.index(key if key in ('terrazzo','veilglass') else kind)]
+                  [KINDS.index(key if key in ('terrazzo','veilglass','perforated') else kind)]
                    for key,color,r,kind in data['materials']],dtype='u1')
     bark=next(i for i,row in enumerate(data['materials']) if row[0]=='bark')
     payload=io.BytesIO()

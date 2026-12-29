@@ -6,9 +6,10 @@ Floor / stair rises are estimates from published sections, not surveyed FFL.
 import mountain
 import circulation
 import skywalk
+import southwest
 
 from geometry import rect, wing
-from facade import block, glazed, red_bays
+from facade import glazed, red_bays
 
 LEVELS=(0,5.25,9.52,13.79,18.06,22.33)
 # Local positions of the seven number 10 labels in the 436 x 895 E1 plan.
@@ -105,10 +106,7 @@ def wings(s):
     circulation.build(s, LEVELS)
     circulation.finishes(s, LEVELS)
     mountain.build(s,LEVELS)
-    m=s.east("nanyong_lecture","南雍楼 | 西南阶梯教室")
-    # West end extension to the stairs.
-    block(m,-56.8,-121.2,14.8,17.5,0,2,3.97,'glass','slate','vision')
-    s.avoid(m,rect(-57,-121,15,18))
+    southwest.build(s,LEVELS)
 
     skywalk.links(s, LEVELS)
     s.meta["courts"]=[]

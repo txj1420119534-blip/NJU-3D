@@ -25,7 +25,8 @@ EDGE=[(-64.17,-9.86),(-66.26,-14.83),(-67.95,-20.42),(-68.46,-26.27),
 def balconies(s,levels):
     slab=s.east('mountain_balconies','南雍楼 | 观山退台、金属遮阳片与红色竖梃')
     f=s.east('mountain_vitrines','南雍楼 | 观山教室、玻璃门与窗台')
-    for i in range(4):
+    # The last bay has the southwest lecture room and screen instead.
+    for i in range(3):
         a=-4.2-36*i;b=a-18
         # On the ground floor galleries between the first two lecture rooms
         # and the main teaching bar open at their centre.

@@ -153,6 +153,16 @@ async function inspect(){
         }
       }
     }
+    if(part==='westroom'||part==='westroom-touch'){
+      for(const name of ['FieldA13','FieldV127','FieldRise','ScreenClass','ScreenRail','ScreenGap']){
+        await camera(name);
+        const a=await sample(name);
+        check(a.triangles>0&&a.eye.every(Number.isFinite),name+' empty frame');
+        if(['FieldA13','FieldV127'].includes(name)){
+          check(a.offset?.length===2&&a.mode==='fly',name+' missing film gate');
+        }else check(a.mode==='walk',name+' floor contact');
+      }
+    }
     if(part==='optics'){
       for(const key of ['WaterShift','WestShift','HallShift','DiningShift']){
         await camera(key);

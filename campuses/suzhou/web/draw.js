@@ -69,6 +69,15 @@ void main(){
   gl_Position=vp*vec4(point,1.0);
 }`;
 
+const perforations=`
+float screenAlpha(vec3 p){
+  vec2 uv=vec2(dot(p.xy,vec2(1.495,-.293)),p.z)/.038;
+  vec2 footprint=fwidth(uv);
+  float r=length(fract(uv)-.5),w=max(.014,length(footprint)*.39);
+  float cov=smoothstep(.3715-w,.3715+w,r);
+  return mix(cov,.5664,smoothstep(.17,.91,max(footprint.x,footprint.y)));
+}`;
+
 const frag=`#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
@@ -77,6 +86,7 @@ flat in vec4 tint;
 uniform mat4 light;
 uniform sampler2DShadow shadow;
 uniform bool useShadow;
+${perforations}
 ${mirrorShader}
 uniform vec3 eye,sun;
 out vec4 outColor;
@@ -135,7 +145,10 @@ void main(){
   vec3 ref=reflect(-v,n);
   vec3 dome=mix(vec3(.32,.395,.425),vec3(.749,.862,.95),smoothstep(-.26,.47,ref.z));
   float alpha=1.;
-  if(k==20){
+  if(k==21){
+    c=mix(c,dome,.105+.312*fres);
+    alpha=screenAlpha(point);
+  }else if(k==20){
     c=mix(c,dome,.568+.29*fres);
     alpha=(gl_FrontFacing != mirrorPass) ? .643+.24*fres : .21+.48*fres;
   }else if(k==7||k==8){
@@ -165,6 +178,7 @@ uniform vec3 eye,sun;
 uniform mat4 light;
 uniform sampler2DShadow shadow;
 uniform bool useShadow;
+${perforations}
 ${mirrorShader}
 out vec4 outColor;
 void main(){
@@ -182,7 +196,10 @@ void main(){
   }
   vec3 c=tint.rgb*(vec3(.59,.65,.72)*(.8+.2*n.z)+vec3(.615,.56,.475)*max(0.,d));
   float t=length(eye-point);
-  if(k==20){
+  if(k==21){
+    c=mix(c,vec3(.543,.703,.797),.096);
+    a=screenAlpha(point);
+  }else if(k==20){
     c=mix(c,vec3(.543,.703,.797),.65);
     a=gl_FrontFacing!=mirrorPass?.681:.248;
   }else if(k==7||k==8){
