@@ -4,7 +4,7 @@
 
 工程基于 `9f0061e` 的[杜厦定位研究](du_xia_01/README.md)。本轮按同一个校区场景建设，重点覆盖 2025 至 2026 年可辨认的空间关系。西门、早期馆舍等局部同时参考历史照片。植被、各栋内装及照明取自不同时期的资料和设计推断，不能据此断定某一天的校内状态。
 
-[构建与续算](BUILD.md) · [摄影测量](registration/README.md) · [地理底图](survey/README.md) · [署名与数据许可](survey/NOTICE.txt)
+[总装记录](notes/campus-01.md) · [构建与续算](BUILD.md) · [建筑与机位定位](edit/README.md) · [摄影测量](registration/README.md) · [地理底图](survey/README.md) · [署名与数据许可](survey/NOTICE.txt)
 
 ## 打开工程
 
@@ -48,7 +48,7 @@ bash campuses/xianlin/build.sh "$work/site" --maps "$work/cc0" --fetch --through
 
 ## 题字与署名
 
-同一校名按安装位置区分字样、朝向、反光和背板。南门四块石和西门外侧用校方横排轮廓，西门内侧按实景从右向左读“國立中央大學”。杜厦玻璃上的简体印字、[六处建筑题名](inscription/README.md)、理科楼的屋面金属字和题壁分别复核。低分辨率影像中无法确定原字体的地方在各单体记录中注明。
+同一校名按安装位置区分字样、朝向、反光和背板。[校门题名](inscription/gate/README.md)可以逐字看侧光和刻槽。南门四块石和西门外侧用校方横排轮廓，西门内侧按实景从右向左读“國立中央大學”。杜厦玻璃上的简体印字、[九处建筑题名](inscription/README.md)和[公教二区两幅题字](teaching/README.md#公教二区的两面字牌)、理科楼的屋面金属字和题壁分别复核。低分辨率影像中无法确定原字体的地方在各单体记录中注明。
 
 底图及派生数据库按 [© OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)和 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 使用。高程、校方资料、作者摄影及标识适用各自条件。复用前核对[测图许可](survey/NOTICE.txt)、[纹理清单](campus/maps.json)和各单体的来源说明。请勿将私有资料、构建缓存和未获公开分发许可的成品加入公开提交。
 
