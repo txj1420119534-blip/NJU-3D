@@ -47,32 +47,82 @@ def library(g,t,b):
         main.box('porcelain',mid,.17,z,83.12,.531,.51)
     main.box('white',mid,.188,15.32,83.24,.63,1.33)
     main.box('silvery',mid,.26,16.04,83.31,.76,.143)
-    # Central light canopy, vestibule and two side screens. The two doors are open.
-    main.box('steel',mid,1.43,5.17,16.91,4.31,.61)
-    main.box('silvery',mid,1.54,5.42,17.13,4.55,.32)
-    main.box('white',mid,1.61,5.73,17.26,4.68,.39)
+    # VR35 right face. The silvery fascia is just below the first band of
+    # louvres. The screen is recessed behind a shallow rain canopy. Keep a
+    # pedestrian-height view of the bottom of the three gold letters.
+    main.box('steel',mid,1.683,4.336,16.82,4.382,.558)
+    main.box('silvery',mid,1.728,4.595,16.967,4.371,.32)
+    main.box('white',mid,1.84,4.838,17.04,4.293,.19)
+    main.box('silvery',mid,3.893,4.352,16.961,.086,.254)
+    main.box('zinc',mid,3.887,4.093,16.877,.071,.052)
+    main.box('porcelain',mid,1.301,4.023,16.72,4.728,.089)
+    for j in range(-7,8):
+        det.box('steel',mid+j*1.087,3.945,4.523,.014,.024,.402)
+        det.box('zinc',mid+j*1.087,2.08,3.971,.019,3.153,.014)
+        if j%3==0:det.box('lampglass',mid+j*1.087,3.178,3.955,.366,.102,.018)
+    # Column wraps, low glazing, slender mullions, upper strip and transom.
     for s in (-1,1):
-        main.box('steel',mid+s*7.7,1.43,2.66,.76,3.64,4.54)
-        main.box('glass',mid+s*7.68,3.277,2.66,.85,.097,4.49)
-        bay(main,mid+s*5.03,2.68,4.58,4.43,4,'glass','silvery',2.88,True)
-        main.box('lightstone',mid+s*2.39,3.29,1.91,.25,.61,2.91)
-        main.box('silvery',mid+s*2.165,2.54,1.87,.066,1.53,2.88)
-        main.box('lampglass',mid+s*4.38,3.01,4.846,.57,.4,.06)
-    main.box('glass',mid,2.881,4.138,5.42,.16,1.45)
-    main.box('lightstone',mid,3.29,3.36,5.06,.61,.25)
-    main.box('lampglass',mid,3.01,4.846,.57,.4,.06)
+        u=mid+s*7.61
+        main.box('steel',u,1.164,2.191,.917,3.627,3.638)
+        main.box('sky_glass',u,3.003,2.242,.906,.086,3.568)
+        for j in range(3):
+            det.box('silvery',u,3.049,1.332+j*.872,.937,.039,.022)
+        for j in (-1,1):det.box('silvery',u+j*.455,3.048,2.237,.03,.045,3.549)
+        for j in range(3):
+            v=mid+s*(4.566+j*1.038)
+            main.box('glass',v,2.723,1.606,1.033,.045,2.127)
+            main.box('glass',v,2.723,3.341,1.033,.045,1.229)
+            det.box('silvery',v,2.758,1.417,1.013,.032,.024)
+            det.box('silvery',v+s*.514,2.741,2.25,.047,.167,3.609)
+        main.box('limestone',mid+s*3.964,2.673,2.194,.221,.478,3.721)
+        main.box('zinc',mid+s*3.965,2.91,2.319,.125,.034,3.288)
+        # Paired sliding leaves, one clear, level route at the centre.
+        for j in range(3):
+            v=mid+s*(1.457+.956*j)
+            det.box('clear_glass',v,2.58,1.626,.906,.025,2.15)
+            det.box('silvery',v-s*.466,2.606,1.629,.056,.123,2.246)
+            det.box('silvery',v,2.627,.613,.928,.103,.135)
+            det.box('silvery',v,2.637,1.404,.918,.044,.046)
+            det.box('brass',v,2.657,1.414,.887,.016,.011)
+        for j in range(6):
+            v=mid+s*(.321+.64*j)
+            det.box('sky_glass',v,2.607,3.405,.633,.071,1.067)
+            det.box('silvery',v+s*.321,2.658,3.386,.031,.12,1.096)
+        det.box('rail',mid+s*1.031,2.757,1.635,.041,.03,.518)
+        for z in (1.409,1.862):det.box('zinc',mid+s*1.031,2.71,z,.048,.143,.048)
+    for z in (2.733,3.958):
+        det.box('silvery',mid,2.797,z,14.544,.147,.08)
+    main.box('zinc',mid,2.705,2.814,7.81,.299,.169)
+    det.box('silvery',mid,2.875,2.828,7.841,.062,.103)
+    for s in (-1,1):det.box('silvery',mid+4.121*s,2.797,.53,6.233,.147,.08)
+    det.box('rubber',mid,2.016,.501,4.784,1.07,.016)
     main.box('granite',mid,-1.97,.379,15.94,11.68,.228)
     for j in range(3):
-        main.box('granite',mid,4.06+j*.375,.207-.082*j,16.50+.24*j,.49,.482-.164*j)
+        main.box('granite',mid,4.048+j*.372,.185-.083*j,16.5+.24*j,.383,.532-.166*j)
+        det.box('zinc',mid,4.192+j*.372,.453-.166*j,16.453+.24*j,.038,.008)
     for u in (-5.81,5.81):
         main.box('wood',mid+u,-4.08,1.005,3.42,1.39,1.036)
         main.box('white',mid+u,-4.08,1.57,3.58,1.5,.115)
-    for x in range(-3,4):
-        main.box('zinc',mid+1.835*x,-11.516,2.57,.101,.224,4.24)
-    for z in (4.59,):
-        for j in range(4):
-            main.box('lampglass',mid,-1.12-2.6*j,z,10.72,.23,.059)
-    letters(det,'圖書館',mid,6.73,.791,1.34,width)
+        for j in (-1,1):
+            v=mid+u+.721*j
+            det.box('rail',v,-4.29,1.894,.055,.056,.567)
+            det.box('steel',v,-4.2,2.047,.678,.087,.396)
+            det.box('ink',v,-4.246,2.047,.65,.025,.353)
+        for j in range(12):
+            det.box('oak',mid+u-1.577+.287*j,-3.369,1.037,.234,.04,.915)
+    # An additional inner screen and open passage interrupt the blank wall.
+    for j in range(-5,6):
+        if j:
+            v=mid+1.178*j
+            main.box('glass',v,-8.02,1.765,1.168,.064,2.544)
+            det.box('silvery',v,-7.931,1.429,1.16,.042,.047)
+        det.box('glass',mid+1.178*j,-8.022,3.714,1.16,.058,1.212)
+        det.box('zinc',mid+1.178*j+.588,-7.988,2.419,.08,.112,3.914)
+    for z in (3.024,4.374):det.box('silvery',mid,-7.902,z,13.12,.149,.084)
+    main.box('granite',mid,-10.103,.402,15.94,4.59,.18)
+    for j in range(6):
+        main.box('lampglass',mid,-.976-1.918*j,4.563,11.231,.159,.057)
+    letters(det,'圖書館',mid,6.475,.641,1.254,width)
     # South and east faces. Central-stack link is a raised bridge, not infill.
     for i,e in enumerate(edges(g,rectangle(24.7,82.96,-30.95,axis))[:3]):
         count=round(e.length/3.63)
@@ -125,4 +175,4 @@ def library(g,t,b):
             for j in range(-4,5):
                 t.box('concrete',x+j*3.12,y,height+3.73,.076,10.53,.22)
     return {'reference':'A10631 + W67 + VR35r','bays_west':25,'storeys':[4,5,6],
-            'louvres':25*2*3*28,'vestibule':True,'front_local':[west,axis,0]}
+            'louvres':25*2*3*28,'vestibule':True,'portal06':'VR35r revised','fascia_m':4.933,'clear_m':1.96,'front_local':[west,axis,0]}

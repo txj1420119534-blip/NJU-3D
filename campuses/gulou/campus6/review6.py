@@ -131,6 +131,17 @@ def court(trial,retake,out):
         '两次完整总装，均为 784 × 330 的取景样片。前四组检查遮挡，第五组检查修剪后对立面的影响。树高和冠幅为推定。',612)
 
 
+def library(street,square,out):
+    cols=['中大路初拍','复核 VR35 后重拍']
+    rows=[('01    对面车道    /    检查中心视线、树位和过道',street/'009.png',square/'007.png'),
+          ('02    路边仰视    /    雨篷与馆名的间距',street/'010.png',square/'008.png'),
+          ('03    南边斜看    /    树干遮挡仍然存在',street/'011.png',square/'009.png'),
+          ('04    修正后    /    正面门廊和字牌',square/'012.png',square/'013.png'),
+          ('05    修正后    /    对照全景取向和门扇近看',square/'010.png',square/'014.png')]
+    comparisons(out,'图书馆  /  穿过中大路','L',cols,rows,
+        '前三组逐一固定机位。末两组均为二次试拍。尺寸根据全景和入口间距估算。树位、季节和门扇开度为情景设定。',608)
+
+
 def bicycle(object_test,street,out):
     cols=['零件、轮廓与摆放间距','中大路实景机位估计']
     rows=[('01    网篮、挡泥板和车灯    /    郑钢楼一带',object_test/'001.png',street/'005.png'),
@@ -143,6 +154,7 @@ def bicycle(object_test,street,out):
 
 if __name__=='__main__':
     if sys.argv[1]=='bicycle':bicycle(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='library':library(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='interior':interior(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='crest':crest(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='salon':salon(*map(Path,sys.argv[2:]))

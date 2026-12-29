@@ -61,7 +61,8 @@ def finish(m):
     elif 'enamel_star' in name:mode=26
     elif name.startswith('gulou_zifeng06_') and 'curtain_glass' in name:mode=27
     elif name.startswith('gulou_street06_'):
-        if name.endswith(('rim_bright','alloy','silvery')):mode=25
+        # A cable clamp contains the substring 'lamp' but never emits.
+        if name.endswith(('rim_bright','alloy','silvery','clamp')):mode=25
         if 'pad_' in name:mode=4
     if mode==2 and min(color)>.4:color=(.075,.102,.118)
     return (*color,mode)
