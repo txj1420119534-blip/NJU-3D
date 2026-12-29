@@ -50,7 +50,13 @@ def cameras(c):
     cam("Dining","第十五食堂 · 西立面",(-656,-147,5.1),(-611,-147,12.34),23)
     cam("Gym","左涤江体育馆 · 南侧",(-394,170,1.08),(-396,233,6.4),23)
     cam("SportsEye","环形跑道 · 看台",(-311,148,1.08),(-281,241,5.4),26)
-    cam("Arts","艺术区 · 内院",(-267,-346,-.24),(-302,-369,1.62),25)
+    cam("Arts","艺术楼 · 院落",(-236.87,-355.68,-.264),(-254.6,-354.25,1.22),23)
+    cam("ArtInside","艺术楼 · 门内推定",(-241,-341.192,.304),(-241,-335.31,.21),19)
+    cam("ArtMoon","艺术楼 · 月洞门",(-241.34,-354.61,-.198),(-241,-339.77,.827),24)
+    cam("ArtPass","艺术楼 · 门廊下",(-255.06,-354.22,.124),(-283,-354.23,.69),19)
+    cam("ArtRoof","艺术区 · 鸟瞰",(-256,-428,41),(-259,-355,.03),28)
+    cam("ArtLane","艺术区 · 门楼",(-241,-382.07,-.264),(-241,-371,.66),22)
+    cam("ArtKiln","陶艺工作室",(-325.74,-348.54,-.21),(-352.27,-363,1.93),23)
     cam("Music","音乐台 · 三拱",(-143,72,4.9),(-129,103,.85),26)
     cam("Willow","明湖 · 荷塘",(-86,-376,-3.49),(-123,-331,-1.16),28)
     cam("Temple","百年纪念亭",(-363,-252,3.73),(-376,-233,5.31),31)
@@ -74,7 +80,7 @@ def cameras(c):
     cam("GateOrtho","南一门 · 双塔立面",(0,-417,1.97),(0,-394,1.97),ortho=61.)
     cam("StarOrtho","南京大学星 · 东立面",(17,-71,3.19),(0,-71,3.19),ortho=24.)
     cam("YuhuiOrtho","玉辉楼 · 西立面",(0,-229.5,4.71),(31,-229.5,4.71),ortho=80.)
-    cam("FrontRow","109 报告厅 · 后排",(-163.39,-210,-1.72),(-160.51,-226.56,-.21),19)
+    cam("FrontRow","109 "+("候选" if getattr(c,"lecture","vr")=="review" else "旧景")+" · 后排",(-163.39,-210,-1.72),(-160.51,-226.56,-.21),19)
     cam("Study","明湖畔 · 课间",(-96.51,-338.56,-3.51),(-98,-334,-4.32),32)
     cam("PlatformWalk","大平台 · 栏板下",(-69.1,-272,1.28),(-130,-272,.81),24)
     cam("DormSide","宿舍内院 · 空调与排水管",(-694,-57,8.22),(-710,-74,10.11),22)
@@ -89,13 +95,21 @@ def main(out,layout,step,lecture):
     terrain=Site(c,vec,step=step)
     terrain.mesh()
     terrain.paths_main()
-    for build in (hall,star,gate,teaching,yuhui,humanities,library):build(c)
-    if layout!="axis":
+    if layout!="art":
+        for build in (hall,star,gate,teaching,yuhui,humanities,library):build(c)
+    if layout in ("blocks","campus"):
         from neighborhoods import neighborhoods
         from sport import stadium
         neighborhoods(c,terrain)
         stadium(c,terrain)
     counts={}
+    if layout=="art":
+        from artcourt import precinct,plant
+        from landscape import Nursery
+        from siting import place
+        precinct(c,terrain)
+        plant(Nursery(c,terrain))
+        counts=place(c,terrain)
     if layout=="campus":
         from features import gardens
         from landscape import plants
@@ -113,11 +127,13 @@ def main(out,layout,step,lecture):
     label="109 候选" if lecture=="review" else "109 旧景"
     c.camera("LectureSeats",label+" · 观众席",(-160,-221.56,-1.79),(-160,-210,-.62),17)
     c.camera("LectureStage",label+" · 讲台",(-160,-221.56,-1.79),(-160.52,-226.56,-1.26),16)
-    c.camera("LectureFront",label+" · 讲台远景",(-159.91,-209.43,-1.67),(-160,-226.83,-.76),30.8)
-    c.camera("LectureCross",label+" · 侧阶",(-152.98,-223.52,-1.59),(-157.64,-217.31,-.94),17.4)
+    c.camera("LectureFront",label+" · 讲台远景",(-159.96,-209.08,-1.55),(-160,-226.83,-.777),26.7)
+    c.camera("LectureCross",label+" · 侧阶",(-154.02,-221.49,-1.62),(-165.07,-219.39,-.83),17.4)
     c.camera("AuditoriumView","科学会堂 · 观众区推定",(-5.61,31.92,.987),(8.97,65.28,4.34),24)
     c.camera("LectureLight",label+" · 天花",(-159.7,-221.73,-1.81),(-160,-217,4.25),17)
     c.camera("LectureSide",label+" · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
+    if layout=="art":
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     metadata={"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
@@ -129,7 +145,7 @@ def main(out,layout,step,lecture):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("output",type=Path)
-    ap.add_argument("--layout",choices=["axis","blocks","campus"],default="campus")
+    ap.add_argument("--layout",choices=["axis","blocks","campus","art"],default="campus")
     ap.add_argument("--step",type=int,choices=[4,8],default=4)
     ap.add_argument("--lecture",choices=("vr","review"),default="review",
                     help="Room study based on VR 1-22 or the provisional April 2025 match")

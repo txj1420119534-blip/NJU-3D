@@ -48,6 +48,17 @@ def revise(c,key,cx,cy,z,w,d,t,h):
         w.box(x,-6.352,6.683,.763,.095,1.335,"ink")
         w.box(x-side*.456,-6.67,3.246,.17,.193,.192,"pearl")
         w.box(x-side*.456,-6.553,3.246,.123,.069,.093,"dark")
+        # Angled vestibule return. Leaves stay closed during interactive use.
+        x=9.441*side
+        with w.at(x,-6.142,0,side*.706):
+            w.box(0,0,3.581,2.049,.181,7.031,"birch")
+            w.box(0,.153,1.189,1.776,.168,2.377,"wood")
+            w.box(0,.167,2.566,.564,.108,.183,"teal")
+            for i in (-1,1):
+                w.box(i*.423,.239,1.15,.798,.105,2.292,"mahogany")
+                w.box(i*.44,.307,1.783,.386,.036,.441,"pane0")
+                w.box(i*.11,.343,1.057,.046,.077,.301,"chrome")
+        c.obstacle(key,cx+x,cy-6.142,2.06,.324,z,7.021,side*.706)
         for j in range(2):
             rise=.163*(j+1)
             d.box(6.142*side,-6.345-j*.343,rise*.5,.974,.338,rise,"maple")

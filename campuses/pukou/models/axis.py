@@ -46,8 +46,23 @@ def hall(c):
     p.block(-17.2,-7.84,-1.2,0,2.65,13.85,"cool")
     p.block(7.84,33.4,-1.2,0,2.65,13.85,"cool")
     fa=c.part(key,"panelwork")
-    gridded(fa,-12.52,-1.35,8.25,9.36,11.2,15,7,line="shade",size=.031)
-    gridded(fa,20.62,-1.35,8.25,25.56,11.2,15,21,line="shade",size=.031)
+    # The two flanks of the curtain wall are stone, with shallow inset
+    # joints. The calibrated screen-left and screen-right widths differ.
+    stone=c.part(key,"stonework",1)
+    for x,w,n in ((-12.52,9.36,7),(20.62,25.56,21)):
+        fa.box(x,-1.257,8.25,w,.119,11.2,"seam")
+        for j in range(15):
+            h=2.65+(j+.5)*11.2/15
+            for i in range(n):
+                u=x+((i+.5)/n-.5)*w
+                color=("ash1","ash2","ash3","clad","ash3")[(i*7+j*3+j*i*11)%5]
+                stone.box(u,-1.328,h,w/n-.018,.053,11.2/15-(.024 if j%3==0 else .014),color)
+        fa.box(x,-1.261,13.898,w+.059,.311,.109,"metal")
+        fa.box(x,-1.275,2.657,w+.078,.213,.072,"rail")
+        for side in (-1,1):
+            for j in range(15):
+                stone.box(x+side*(w*.5-.022),-.71,2.65+(j+.5)*11.2/15,.076,1.248,
+                          11.2/15-.021,"ash3" if j%3 else "ash2")
     # Roof panels and a raised central block visible in 1-07_l. Rear service
     # doors/vents are a plausible fit-out, isolated from the measured front.
     rear=c.part(key,"service")
@@ -113,7 +128,7 @@ def hall(c):
         fa.box(x,-.18,1.12,.032,.036,2.16,"chrome")
         fa.box(x+.12,-.21,1.05,.025,.07,.54,"metal")
     lettering=c.part(key,"lettering",1)
-    sign(lettering,"科学会堂",20.1,-1.39,7.54,2.02,"silver",spacing=1.42,serif=True,thick=.085)
+    sign(lettering,"科学会堂",20.1,-1.39,7.54,2.02,"metal",spacing=1.42,serif=True,thick=.085)
     sign(lettering,"周亦卿楼",-16.05,-1.39,11.29,.68,"logo",spacing=1.32,vertical=True,serif=True)
     f=c.part(key,"steps")
     # 18 risers, first 7 stop on the broad intermediate landing.
@@ -148,7 +163,31 @@ def hall(c):
         f.top(0,-14.8+j*.82,-1.697,23,.02,"smoke")
     f.top(0,-11.72,-1.693,.57,7.05,"slate")
     # Lay larger square joints towards the foot of the first step.
-    f.top(0,-24.86,LOW+.118,.61,13.51,"slate")
+    f.top(0,-24.86,LOW+.118,.614,13.51,"shade")
+    for i in range(22):
+        y=-18.426-i*.613
+        f.top(0,y,LOW+.125,.579,.579,("smoke","seam","slate","stone")[i%4])
+        f.top(0,y,LOW+.128,.453,.473,("slate","seam","cool")[i%3])
+    for sign0 in (-1,1):
+        for i in range(7):
+            y=-14.7+i*.913
+            for j in (-1,1):
+                u=13.38*sign0+j*.716
+                f.oval(u,y,-1.199+.037*(i%3),.938,.619,.457,
+                       ("leaf0_2","leaf1_2","leaf0_3")[(i+j)%3],8,4)
+        for i in range(6):
+            u=13.1*sign0+(i-2.5)*.635
+            f.oval(u,-7.723,.323,.492,.513,.387,
+                   "leaf1_2" if i%2 else "leaf0_2",8,4)
+    # The upper landing has a low planted bank behind a grey coping.
+    for j in range(15):
+        u=16.116+j*.983
+        f.oval(u,-12.399,.217,.831,.673,.623+(.17 if j%5 else .629),
+               ("leaf1_1","leaf0_1","leaf2_2","leaf0_2")[(j*3)%4],9,4)
+    for i in range(7):
+        u=-15.89-i*.821
+        f.oval(u,-15.057,-1.844,.711,.896,.629+(.117*(i%3)),
+               "leaf0_2" if i%3 else "leaf1_3",9,4)
     for i in range(-21,22):
         if i:f.top(i,-24.76,LOW+.112,.017,13.4,"socle")
     for j in range(13):f.top(0,-18.63-j,LOW+.113,43,.022,"smoke")

@@ -175,7 +175,11 @@ struct Source {
             if(lit)albedo=albedo*V{1.06f,1.021f,.96f};
         }
         if(m==WALL&&pix<.18f)albedo=albedo*(.976f+.044f*noise(u*2.3f,v*2.4f));
-        if(m==PAVERS&&pix<.19f&&n.z>.66f){
+        // Ground joints are already modelled on two forecourts. A second
+        // shader grid there produced interference lines on the approach.
+        bool jointed=(abs(p.x)<21.42f&&p.y> -31.81f&&p.y< -8.18f)||
+                     (p.x> -88.92f&&p.x< -25.1f&&fabsf(p.y+272)<22.f);
+        if(m==PAVERS&&pix<.19f&&n.z>.66f&&!jointed){
             float g=min(abs(frac(p.x*1.2f)-.5f),abs(frac(p.y*1.2f)-.5f));
             float grout=(1-edge(g,.01f,.018f+pix*.66f))*(1-edge(pix,.011f,.18f));
             albedo=albedo*(1-grout*.165f+.042f*(noise(u*3.11f,v*4.13f)-.5f));
@@ -231,6 +235,19 @@ struct Source {
                 color=mix(color,refl,clip(weight+.24f*b*b));
             }
             if(lit)color=color+V{1.f,.93f,.86f}*(.3f*powf(clip(dot(sun,bounced)),72.f));
+        }
+        // Distinguish an actual covered outdoor passage from a glass facade.
+        // Four sky directions, local in position and invariant to camera motion.
+        bool covered=(p.x> -203.4f&&p.x< -161.51f&&p.y> -3.05f&&p.y<36.f&&p.z<15.97f)
+                 ||(p.x> -83.41f&&p.x< -70.20f&&fabsf(p.y+272.f)<22.66f&&p.z<7.56f)
+                 ||(p.x> -262.12f&&p.x< -253.96f&&fabsf(p.y+354.25f)<11.22f&&p.z<5.31f)
+                 ||(fabsf(p.x+241.f)<2.47f&&p.y> -340.03f&&p.y< -334.76f&&p.z<1.58f);
+        if(covered&&!lit&&m!=BEAM&&pix<.24f){
+            float skyOcclusion=0.f;
+            for(V q:{V{.48f,.51f,.77f},V{-.46f,.58f,.75f},V{.43f,-.67f,.52f},V{-.37f,-.76f,.53f}}){
+                skyOcclusion+=blocked(px,unit(q),27.f)?.127f:0.f;
+            }
+            color=color*(1.f-skyOcclusion);
         }
         // Local contact rays darken joints and tree roots, independent of camera angle.
         if(pix<.078f&&!indoor&&m!=LEAF&&m!=BEAM&&m!=WATER){

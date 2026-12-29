@@ -27,6 +27,7 @@ COLORS = {
     "oak":"c99656", "desk_edge":"a4723b", "paper":"d5dfe0", "drape":"7f1719",
     "silver":"727471", "chalk":"eef1eb", "algae":"263d39", "duct":"7f807d",
     "birch":"dfc8a4", "maple":"dcb47b", "screen_idle":"39394b", "oak_light":"e4bc70",
+    "ash1":"c3c3c1","ash2":"c9c8c5","ash3":"c6c5c1","granite_wet":"72736c",
     "outer":"818964","woodland":"6d805d","ridge":"526a55",
     "far":"adb0a8", "far_shade":"929c9c", "grid":"a3a59d", "shade":"696e64",
 }
@@ -62,7 +63,7 @@ def style(label):
         return "grass"
     if label in {"plaza","plaza2","stair","walk","pitch","light_walk"}:
         return "paver"
-    if label in {"clad","wall","porcelain","pearl","pale","cool","sand","stone"}:
+    if label in {"ash1","ash2","ash3","clad","wall","porcelain","pearl","pale","cool","sand","stone"}:
         return "wall"
     if label in {"wood","timber","oak","desk_edge","mahogany","birch","maple","oak_light"}:
         return "wood"

@@ -1,5 +1,6 @@
 """Athletics, court markings, stand seating and ribbed arch sports hall."""
 from math import cos,sin,pi,tau,radians,atan2,hypot
+from random import Random
 from blocks import wing
 from details import sign, glass_wall, handrail, stairs, canopy
 
@@ -171,11 +172,36 @@ def gym(c,s):
             f.box(x,y,-.694,.135,.258,.24,"stone",-a*i)
         f.box(-395.3+i*15.67,185,-.69,.196,14.61,.26,"stone")
     f.box(-395,176.2,-.7,29.2,.185,.26,"stone")
-    f.box(-397.4,178.8,-.48,22.4,.9,.62,"hedge")
-    f.box(-386.4,181.4,-.48,.94,5.75,.62,"hedge")
-    f.box(-399.1,181.23,-.71,5.64,4.01,.27,"soil")
-    f.oval(-398.82,181.14,-.21,1.05,.87,.65,"rock",11,5)
-    f.oval(-397.53,180.55,-.38,.58,.66,.51,"granite",9,4)
+    # 3-03_f. The projected island has a continuous round curb, a low
+    # L-shaped box hedge, two garden stones and an offset lawn. Individual
+    # clumps vary in height and shade; keep the east crossing unobstructed.
+    r=Random(303)
+    b=c.part(key,"island",1)
+    for q in (-1,1):
+        x=-395.3+q*14.2
+        for j in range(12):
+            a=pi*j/24.;u=pi*(j+1)/24.
+            v=(x+1.48*cos(a)*q,177.8-1.59*sin(a),-.593)
+            t=(x+1.48*cos(u)*q,177.8-1.59*sin(u),-.593)
+            b.tube(v,t,.071,"stone",7)
+    f.box(-397.4,178.8,-.531,22.4,1.123,.538,"hedge")
+    f.box(-386.4,181.4,-.531,1.113,5.75,.547,"hedge")
+    f.box(-398.3,181.23,-.76,5.64,4.01,.217,"soil")
+    for x,y,dx,dy,n in ((-408.46,178.83,.376,0,60),(-386.4,179.22,0,.379,14),
+                         (-407.63,184.39,.392,0,53),(-400.4,181.29,.343,0,15)):
+        for i in range(n):
+            h=r.uniform(.233,.331)
+            u=x+i*dx;v=y+i*dy
+            b.oval(u+r.uniform(-.089,.089),v+r.uniform(-.089,.089),-.247,
+                   .663 if not dx else .488,.679 if not dy else .491,h,
+                   r.choice(("hedge","leaf0_2","leaf0_3","leaf1_2","leaf1_3")),7,4,r,.16)
+    b.oval(-399.82,181.14,-.145,1.132,.876,.862,"rock",11,5,r,.22)
+    b.oval(-398.534,180.557,-.32,.596,.682,.526,"granite",9,4,r,.17)
+    for i in range(57):
+        x=r.uniform(-407.73,-388.02);y=r.uniform(177.54,184.57)
+        j=i%5
+        b.frustum(x,y,-.823,.091,.019,.162,"grass",4)
+        if j==0:b.oval(x,y,-.67,.074,.056,.046,"honey",5,3)
     s.road("体育馆东",[(-366,128),(-365,210),(-365,283),(-382,310)],6.8)
     key=c.group("lixing","力行馆",ref="2024 guide",xy=(-407,72))
     wing(c,key,-414,72,4.94,23.7,35.2,2,"school",h=3.91,roof="flat",mat="sand")

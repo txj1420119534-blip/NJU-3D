@@ -19,7 +19,12 @@ from siting import Limits
 
 def audit(root):
     scene=load(root/"scene.json")
-    assets=scene["assets"]; whole=scene["metadata"]["variant"]!="axis"
+    assets=scene["assets"]; mode=scene["metadata"]["variant"]
+    if mode not in ("axis","campus","blocks","art"):raise ValueError("Unknown construction scope")
+    whole=mode in ("campus","blocks")
+    if mode=="art":
+        assert {"atelier","porch","salon","kiln","power","land"}<=assets.keys()
+        assert {"atelier_gallery","atelier_portal","porch_posts"}<={p["name"] for p in scene["parts"]}
     errors=[];counts={};overlap=[];conflicts=[];unique=0;evaluated=0;zero={}
     with np.load(root/"meshes.npz",allow_pickle=False) as bundle:
         for part in scene["parts"]:

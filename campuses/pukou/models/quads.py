@@ -33,9 +33,14 @@ def teaching(c):
         p.box(0,0,1.41,44,12,2.9,"cool")
         p.box(0,0,2.88,45.2,12.7,.22,"plaza")
         p.box(0,0,10.8,45,13,.51,"pearl")
-        p.box(0,0,12.5,45,13.2,3.17,"porcelain")
-        p.box(0,0,14.31,45.5,13.5,.45,"stone")
-        p.top(0,0,14.55,44.8,12.87,"slate")
+        p.box(0,0,14.381,45,13.2,6.843,"porcelain")
+        p.box(0,0,17.921,45.5,13.5,.333,"stone")
+        p.top(0,0,18.091,44.8,12.87,"slate")
+        p.box(0,-6.139,6.481,44.56,.688,1.391,"porcelain")
+        p.box(0,-6.486,7.201,44.72,.105,.083,"stone")
+        p.box(0,5.762,9.793,44.886,.713,2.496,"stone")
+        for j in range(6):
+            q.box(-22.15+j*8.86,5.71,7.483,.656,.661,6.65,"stone")
         for i in (-1,1):
             p.box(i*17.95,-5.9,4.14,8.9,.42,2.45,"porcelain")
             p.box(i*17.95,0,5.27,8.9,11.9,.37,"stone")
@@ -48,7 +53,7 @@ def teaching(c):
                 p.box(i*8.86-22.15,y,6.95,.82,.96,8.32,"pearl")
         for y in (-3,1,4):
             for i in range(5):q.box(i*8.86-17.72,y,10.46,6.8,.26,.17,"metal")
-        for i in range(15):q.box((i-7)*2.93,-6.67,12.52,.018,.03,3.1,"stone")
+        for i in range(15):q.box((i-7)*2.93,-6.618,14.37,.012,.023,6.8,"stone")
         stairs(p,0,-12.4,0,22.2,18,.334,.165,base=-.5)
         p.box(0,-31.8,-.134,42,39,.30,"plaza")
         for i in range(12):p.top((i-5.5)*3.52,-31.85,.026,.17,38.91,"smoke")
@@ -68,15 +73,15 @@ def teaching(c):
                 p.box(u,y,7.17,8.84,.39,1.43,"porcelain")
                 p.box(u,y,6.61,8.86,3.61,.22,"sand")
                 q.box(u,-5.93,8.22,8.83,.048,.06,"rail")
-            p.box(u,0,14.67,8.88,13.1,.11,"smoke")
-            for s in (-1,1):p.box(u,s*6.38,14.91,8.87,.19,.54,"stone")
+            p.box(u,0,18.168,8.88,13.1,.11,"smoke")
+            for s in (-1,1):p.box(u,s*6.38,18.412,8.87,.19,.54,"stone")
         # The intermediate balcony behind the five open bays leaves the
         # platform and the central sight line usable from the stairs.
-        p.box(0,2.96,6.574,44.61,3.81,.328,"sand")
-        p.box(0,1.121,7.116,44.67,.247,1.142,"porcelain")
-        p.box(0,1.047,7.702,44.84,.314,.074,"stone")
+        p.box(0,2.96,6.392,44.61,3.81,.328,"sand")
+        p.box(0,1.121,6.954,44.67,.247,1.142,"porcelain")
+        p.box(0,1.047,7.54,44.84,.314,.074,"stone")
         for j in range(6):
-            q.box((j-2.5)*8.84,0,14.74,.086,12.21,.077,"dark")
+            q.box((j-2.5)*8.84,0,18.206,.086,12.21,.077,"dark")
         p.box(-20.15,-13.48,.26,4.1,8,.65,"stone")
         p.oval(-20.07,-13.61,1.49,3.65,3.3,2.48,"leaf0_2",19,8)
         for j in range(14):
@@ -275,12 +280,22 @@ def library(c):
     key=c.group("siyuan","思源图书馆",ref="w89782158 · VR 1-09 / 1-19",xy=(-186,28))
     p=c.part(key,"portico");trim=c.part(key,"relief",1);z=-.64
     # Northeast slab, inner court and diagonal west lecture wing.
-    wing(c,key,-186,40,z,98,35,5,"office",h=4.03,mat="clad",bay=4.63)
+    # 1-19_f and the oblique view 1-09_f show a much deeper shadow than
+    # the old, solid north slab allowed. Recess the centre while preserving
+    # the east and west extents. The interior depth is an estimate.
+    wing(c,key,-219.56,40,z,30.88,35,5,"office",h=4.03,mat="clad",bay=4.63)
+    wing(c,key,-149.48,40,z,24.96,35,5,"office",h=4.03,mat="clad",bay=4.63)
+    wing(c,key,-183.04,46.62,z,42.16,21.76,5,"office",h=4.03,mat="clad",bay=4.63,sides=(1,2,3))
+    p.block(-204.12,-161.96,22.41,35.81,z+12.31,z+19.88,"slate")
+    p.block(-202.66,-161.74,19.48,36.4,z-.389,z+.017,"plaza")
     wing(c,key,-149.1,12.4,z,21.4,21,4,"office",h=4.15,mat="clad")
     wing(c,key,-220.1,13.5,z,49,18,4,"office",h=4.15,angle=-.64,mat="clad")
     p.box(-147.7,11,z-1.51,20.81,28.1,3.04,"stone")
     p.box(-183.1,10.11,z-.27,58,27,.59,"plaza")
-    p.box(-186,28,z+20.32,105.7,60,1.04,"slate")
+    # Leave an actual slot through both upper slabs at the light well.
+    for u,v,lo,hi in [(-238.85,-133.15,-2,3.32),(-238.85,-133.15,9.16,58),
+                      (-238.85,-200.4,3.32,9.16),(-161.8,-133.15,3.32,9.16)]:
+        p.block(u,v,lo,hi,z+19.8,z+20.84,"slate")
     p.box(-203,33,z+22.3,39,29,3.15,"clad")
     p.box(-203,33,z+23.98,39.75,29.63,.31,"stone")
     # The east annex is lower, recessed, and faced in a darker material.
@@ -326,7 +341,12 @@ def library(c):
         p.cyl(x,-1.25,z+16.31,1.26,.34,"metal",28)
         c.obstacle(key,x,-1.25,2.14,2.14,z,16.7)
     gridded(p,-183,-3.1,z+18.96,91.4,5.55,4,58)
-    p.block(-228.7,-137.3,-2.98,24,z+16.36,z+21.55,"cool")
+    for u,v,lo,hi in [(-228.7,-137.3,-2.98,3.32),(-228.7,-137.3,9.16,24),
+                      (-228.7,-200.4,3.32,9.16),(-161.8,-137.3,3.32,9.16)]:
+        p.block(u,v,lo,hi,z+16.36,z+21.55,"cool")
+    for x in (-200.44,-161.76):
+        p.box(x,6.24,z+21.697,.347,6.43,.521,"stone")
+    for y in (3.33,9.17):p.box(-181.1,y,z+21.697,38.93,.327,.521,"stone")
     p.block(-161.76,-137.3,-3,22,z,z+16.48,"clad")
     gridded(p,-149.53,-3.19,z+8.25,24.42,16.5,12,13)
     sign(trim,"思源图书馆",-155.21,-3.31,z+13.44,1.43,"gold",spacing=2.01,vertical=True,serif=True)
@@ -346,37 +366,58 @@ def library(c):
                     trim.wall(xx,-.042,1.81+4.03*j,.086,2.59,"metal")
                     trim.wall(xx,-.054,2.34+4.03*j,3.22,.096,"metal")
                     p.box(xx+1.92,-.16,1.96+4.03*j,.34,.42,4.01,"stone")
-    # 1-19_f reveals two rows of high lights behind the front columns.
-    # Lift the over-deep lintel and separate the luminous roof panels.
-    glass_wall(p,-181.4,22.16,z+.07,38.7,15.62,4,16,"sky_glass")
-    for j in range(1,4):p.box(-181.4,21.86,z+j*3.91,38.7,.76,.83,"cool")
-    for i in range(9):
-        p.box(-200.16+4.81*i,21.73,z+7.74,.56,.81,15.61,"stone")
-    p.box(-181,18.95,z+15.45,38.6,5.39,1.47,"cool")
+    # Lateral columns and deep lintel seen through the first row. Keep
+    # the sight lines from the elevated walk and west door unobstructed.
+    for x in (-191.5,-180.5,-169.5):
+        p.cyl(x,10.47,z,1.016,16.31,"cool",24)
+        p.cyl(x,10.47,z,1.118,.357,"stone",24)
+        p.cyl(x,10.47,z+15.944,1.172,.361,"seam",24)
+        c.obstacle(key,x,10.47,2.045,2.045,z,16.3)
+    p.box(-181.1,10.48,z+15.711,38.51,1.92,1.238,"stone")
+    # Light well slots cast actual shadows into the intercolumniation.
     for i in range(15):
         u=-198.78+2.53*i
         for j in range(2):
-            trim.box(u,5.74+1.36*j,z+15.943,2.446,1.286,.154,"beam")
-            trim.box(u+1.248,5.74+1.36*j,z+15.916,.073,1.38,.224,"slate")
-    for i in range(3):trim.box(-181,5.06+1.36*i,z+15.91,38.12,.081,.26,"slate")
-    # Door leaves, kicks, handles, mullions and skylight-like transoms.
+            trim.box(u,4.77+2.89*j,z+16.261,2.294,2.47,.146,"sky_glass")
+            trim.box(u+1.248,4.77+2.89*j,z+16.219,.097,2.964,.224,"slate")
+            trim.box(u,4.77+2.89*j,z+16.119,2.491,.057,.061,"metal")
+    for i in range(3):trim.box(-181,3.32+2.893*i,z+16.179,38.12,.106,.221,"slate")
+    for y in (2.61,11.98,16.92,20.76):
+        for i in (-2,-1,0,1,2):
+            trim.cyl(-181+i*7.27,y,z+16.031,.128,.126,"beam",10)
+    # Recess the smaller doors well behind the last pair of beams.
+    p.block(-200.01,-161.799,21.96,23.61,z+8.19,z+16.37,"slate")
     for j in range(8):
-        x=-198.05+j*4.81
+        x=-197.651+j*4.766
+        for y in (22.36,29.53):
+            p.box(x-2.19,y,z+4.164,.566,.849,8.27,"shade")
+            c.obstacle(key,x-2.19,y,.565,.847,z,8.27)
+        p.box(x,22.34,z+4.461,4.78,1.046,.514,"slate")
+        p.box(x,29.51,z+7.897,4.78,.849,.711,"shade")
+        p.box(x,34.84,z+6.38,4.759,1.066,12.73,"iron")
         for k in range(3):
-            trim.box(x-1.53+1.53*k,21.897,z+1.75,.099,.101,3.54,"rail")
-        trim.box(x,21.93,z+2.56,3.16,.12,.13,"metal")
-        trim.box(x,21.94,z+.19,3.16,.12,.32,"metal")
-        trim.box(x,21.91,z+1.21,3.13,.134,.091,"cool")
+            v=x-1.528+1.528*k
+            trim.box(v,34.22,z+3.24,.108,.241,6.41,"slate")
+            for u,h,tone in ((1.844,2.517,"pane1"),(3.455,.48,"frost"),(5.811,1.936,"pane2")):
+                trim.wall(v+.027,34.293,z+u,1.297,h,tone)
+        for u in (.31,1.21,3.131,3.787,4.464,6.883):
+            trim.box(x,34.179,z+u,4.727,.216,.077,"rail")
         for k in (-1,1):
-            trim.cyl(x+k*.154,21.72,z+.73,.036,.86,"rail",7)
-            for h in (.74,1.58):trim.tube((x+k*.154,21.71,z+h),(x+k*.154,21.96,z+h),.033,"rail",7)
+            trim.cyl(x+k*.163,34.123,z+.728,.035,.861,"rail",7)
+            for h in (.742,1.576):
+                trim.tube((x+k*.163,34.094,z+h),(x+k*.163,34.231,z+h),.033,"rail",7)
+    c.obstacle(key,-181.1,34.66,38.51,.81,z,8.64)
+    p.box(-181.3,21.2,z+.075,38.41,.283,.106,"slate")
+    for i in range(6):
+        p.box(-181.03,21.84+i*1.9,z+.018,38.149,.034,.019,"seam")
     for j in range(4):
         trim.box(-181.36,20.81,z+.023+j*.011,10.83-2.64*j,.11,.026,"seam")
     for j in range(12):
         trim.box(-200.11+3.47*j,9.34,z+.043,.014,23.67,.01,"seam")
     for j in range(9):
         trim.box(-181,20.99-j*2.72,z+.046,38.23,.014,.01,"seam")
-    for h in (-33.55,-32.85,-18.3,-17.93):p.top(-180,h,z-2.153,77,.225,"smoke")
+    for h in (-32.54,-32.13,-21.32,-20.95,-12.64,-12.351):
+        p.top(-180,h,z-2.153,73,.127,"slate")
     for x in (-191.77,-191.19,-169.58,-169.1):
         p.top(x,-23,z-2.154,.19,24,"smoke")
     for s in (-1,1):

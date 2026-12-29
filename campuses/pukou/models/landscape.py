@@ -413,4 +413,6 @@ class Nursery:
 def plants(c,s):
     n=Nursery(c,s)
     n.avenue();n.groves();n.banks();n.courts();n.alley();n.background();n.school_edge()
+    from artcourt import plant
+    plant(n)
     print("Plant groups:",dict(n.counts),flush=True)

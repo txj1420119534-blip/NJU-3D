@@ -39,6 +39,10 @@ WALKS=[
  ("DiningWalk","金陵大道至第十五食堂",1.42,[
    (-652.64,-147),(-645,-147.14),(-637.24,-147.22),
    (-629.56,-147.1),(-624.5,-147),(-619.9,-147),(-617,-147)]),
+ ("ArtWalk","艺术楼门楼至原道为美廊",1.34,[
+   (-241,-381.91),(-241,-376.1),(-241,-372.1),(-241,-366.52),(-241,-360.33),
+   (-241.32,-356.68),(-243.5,-354.36),(-248.32,-354.25),(-253.65,-354.25),
+   (-260.49,-354.25),(-264.58,-354.25),(-273.22,-354.25),(-282.7,-354.25)]),
  ("GymWalk","体育馆前路与绿岛",1.63,[
    (-400,171.07),(-392,171.12),(-384,171.3),(-379,171.92),
    (-376.37,174.68),(-375.36,179.4),(-375.12,188.6),(-375.91,196.4),
@@ -66,6 +70,8 @@ def elevation(grid,key,x,y):
         return -3.38+2.98*min(ramp(-x,64.31,70.4),ramp(x,-88.9,-83.1))
     if key=="BookWalk" and y>-10.88:return -2.83+2.19*ramp(y,-10.88,-5.49)
     if key=="BambooWalk":return base+.05
+    if key=="ArtWalk":
+        return base+.021+.375*ramp(-x,253.461,254.46)*ramp(x,-262.639,-261.64)
     if key=="DiningWalk" and x>-624.7:
         return 2.673+.09*ramp(x,-624.7,-623.9)+1.48*ramp(x,-623.87,-619.99)
     if key=="GymWalk" and y>194:
@@ -77,6 +83,7 @@ def compose(scene,root,fps=8):
     grid=terrain(root,scene)
     records=[];cuts=[]
     for key,title,speed,control in WALKS:
+        if scene["metadata"]["variant"]=="art" and key!="ArtWalk":continue
         control=np.asarray(control)
         knots=np.r_[0,np.linalg.norm(np.diff(control,axis=0),axis=1).cumsum()]
         path=CubicSpline(knots,control,bc_type="natural")
@@ -114,6 +121,9 @@ def compose(scene,root,fps=8):
                 h+=.24*blend(y,19,23)
             if key=="CourtWalk":h+=.27*blend(x,-102,-108)
             if key=="BambooWalk":h-=.65
+            if key=="ArtWalk":
+                h+=.436*blend(y,-382,-364)*blend(x,-254,-249)
+                h+=.345*blend(y,-371,-363)*blend(y,-356,-359)
             if key=="GymWalk":
                 # Allow the roof to leave frame when approaching the low canopy.
                 arrival=min(1.,max(0.,(y-191)/14.9))

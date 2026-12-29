@@ -262,7 +262,7 @@ def assemble(root,output,threads,when=None):
     daylight(scene,when)
     col=bpy.data.collections.new("08 · Viewpoints");scene.collection.children.link(col)
     for key,cfg in desc["cameras"].items():camera(scene,col,key,cfg)
-    scene.camera=bpy.data.objects.get("pk_view_Orbit")
+    scene.camera=bpy.data.objects.get("pk_view_Orbit") or bpy.data.objects.get("pk_view_ArtRoof")
     for s in bpy.data.screens:
         for area in s.areas:
             if area.type=="VIEW_3D":

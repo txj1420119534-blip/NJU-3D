@@ -296,35 +296,8 @@ def clinic(c,s):
 
 
 def atelier(c,s):
-    key=c.group("atelier","艺术楼 · 院落",ref="w89782164 · VR 2-15",xy=(-278,-356))
-    for x,y,w,d,n in [(-278,-337,58,10,2),(-315,-350,10,39,2),(-282,-371,62,12,2),
-                      (-257,-356,9,29,1),(-299,-350,10,12,1)]:
-        wing(c,key,x,y,-1.86,w,d,n,"neutral",mat="pearl",h=3.8,roof="dark",bay=4.2)
-    p=c.part(key,"verandah")
-    for y in (-365,-342):
-        p.box(-279,y,-1.78,57,3.63,.24,"stone")
-        for j in range(15):
-            x=-307+j*4
-            p.cyl(x,y,-1.72,.21,3.2,"rust",8)
-            p.cyl(x,y,-1.86,.32,.57,"slate",8)
-        pitch_roof(p,p,-279,y,1.4,59,3.81,.9,"slate")
-    s.free(-280,-355,78,55)
-    s.hard(-279,-354,50,17,"walk")
-    key=c.group("porch","艺术区门楼",ref="w593198422 · VR 2-15",xy=(-241,-373))
-    p=c.part(key,"posts")
-    with p.at(-241,-373,-1.83):
-        for a in (-1,1):
-            p.box(2.81*a,0,1.84,.91,1.6,3.85,"pale")
-            p.box(2.81*a,0,.14,1.27,1.92,.56,"dark")
-        p.box(0,0,3.5,7.25,1.6,.51,"timber")
-        pitch_roof(p,p,0,0,3.79,8.4,3.09,.8,"slate")
-    s.road("艺术楼入口",[(-241,-389),(-241,-360),(-251,-356)],3,"walk",False)
-    for token,label,x,y,w,d,n,way in [
-        ("salon","艺术沙龙",-207,-370,25,16,2,473604010),
-        ("kiln","陶艺工作室",-349,-367,26,25,2,593198423),
-        ("power","配电附房",-349,-336,32,14,1,593198424)]:
-        key=c.group(token,label,ref="w"+str(way),xy=(x,y))
-        wing(c,key,x,y,-1.87,w,d,n,"neutral",mat="wall",roof="dark")
+    from artcourt import precinct
+    precinct(c,s)
     key=c.group("nursery","实训大棚",ref="w593198425",xy=(-453,-350))
     p=c.part(key,"hotbeds")
     for j in range(6):

@@ -21,6 +21,10 @@ def upland(c, site):
         b = line.interpolate(max(0,v-.027))
         x,y = line.interpolate(min(line.length,max(0,v))).coords[0]
         norm = max(.00001,hypot(a.y-b.y,a.x-b.x))
+        # Measured appearance is an uneven edge against the grass. Keep
+        # the central strip intact while tapering and flaring the margins.
+        u*=1.+.049*sin(v*.817)+.031*sin(v*2.093)+.018*sin(v*3.719)
+        u+=.036*sin(v*1.336)
         x += (a.y-b.y)/norm*u
         y -= (a.x-b.x)/norm*u
         return x,y,site.z(x,y)
@@ -51,16 +55,29 @@ def upland(c, site):
         points = [(x,y,z+dz) for x,y,z in points]
         n=len(rim)
         p.add(points,[(0,i+1,(i+1)%n+1) for i in range(n)],
-              r.choice(("granite","smoke","rock","cinder","slate","socle","stone")))
+              r.choice(("granite","smoke","rock","granite_wet","slate","granite_wet","rock")))
         skirt = points[1:] + [(x,y,z-.074) for x,y,z in points[1:]]
         p.add(skirt,[(i,n+i,n+(i+1)%n,(i+1)%n) for i in range(n)],"rock")
+    # The pale, pebbled path branches from the left in 2-11_f.
+    site.strip(p,(-540.2,-59.1),(-536.3,-55.91),1.287,"stone",.103,.613)
+    for i in range(268):
+        k=r.random();a=r.uniform(-.49,.49)
+        x=-540.2+k*3.91-.622*a;y=-59.1+k*3.19+.77*a
+        z=site.z(x,y)
+        p.oval(x,y,z+.107,.091,.064,.03,r.choice(("rock","granite","seam")),5,3)
     for side in banks:
         for j in range(int(line.length/.75)):
             a,b = [xy(side*1.33,v) for v in (j*.75,(j+1)*.75)]
-            p.tube((*a[:2],a[2]+.109),(*b[:2],b[2]+.109),.062,"granite",5)
+            if j%9 not in (1,5,8):
+                p.tube((*a[:2],a[2]+.084),(*b[:2],b[2]+.084),.036,"rock",5)
+            for _ in range(4):
+                x,y,z=xy(side*r.uniform(1.238,1.794),j*.75+r.uniform(0,.698))
+                p.oval(x,y,z+r.uniform(.035,.094),r.uniform(.071,.143),
+                       r.uniform(.105,.288),r.uniform(.048,.132),
+                       r.choice(("soil","peat","rock","hedge","reed")),6,3,r,.17)
         # Marker posts and sparse groundcover. Keep the walking width clear.
-        for j in range(6):
-            x,y,z=xy(side*1.76,j*17+4.75)
+        for j in range(4):
+            x,y,z=xy(side*1.765,j*24.63+4.56+(14.3 if side>0 else 0))
             p.box(x,y,z+.19,.18,.19,.48,"honey")
             p.box(x,y,z+.438,.19,.2,.06,"sand")
         for j in range(449):

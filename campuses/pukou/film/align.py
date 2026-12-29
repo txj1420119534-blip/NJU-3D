@@ -3,6 +3,7 @@
 from the entrance, column spacings, horizon and skyline in each image.
 """
 import argparse
+from math import radians, sin, cos
 from pathlib import Path
 import json
 import struct
@@ -29,7 +30,15 @@ CUBES=[
  ("1-22_f","109 报告厅 · 观众席",(-160,-221.56,-1.79),(-160,-210,-1.79),18),
  ("1-22_b","109 报告厅 · 讲台",(-160,-221.56,-1.79),(-160,-228,-1.79),18),
  ("1-09_f","思源图书馆 · 附楼",(-138,-33,9.43),(-140,14,9.43),18),
+ ("3-03_f","体育馆 · 绿岛转角",(-381,165.8,.953),(-404.4,214.9,.953),18),
+ ("1-19_f","图书馆 · 柱间与深廊",(-177.55,-32.74,-1.204),(-178.13,7.06,-1.204),18),
 ]
+# Same station for all four cube faces. See survey/art.py for the fit.
+for direction,angle,title in [("f",0,"艺术沙龙"),("b",180,"双层连廊"),("l",-90,"办公区月洞门"),("r",90,"南侧门楼")]:
+    az=radians(126.981+angle)
+    x,y,z=-241.294,-354.993,-.327
+    CUBES.append(("2-15_"+direction,title,(x,y,z),(x+sin(az)*25,y+cos(az)*25,z),18))
+
 
 
 def write_cases(source,target,rig):
