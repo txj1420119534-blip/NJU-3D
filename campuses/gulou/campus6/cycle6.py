@@ -27,7 +27,10 @@ def poly(g,mat,ps,r,n=6):
     for p,q in zip(ps,ps[1:]):g.rod(mat,p,q,r,1.,n)
 
 
-def wheel(g,x,mat,back,rng,index):
+def wheel(g,x,mat,back,rng,index,moving=None):
+    frame=g
+    if moving is not None:
+        g=moving['rear' if back else 'front']=Batch()
     c=(x,0,R)
     g.ring('rubber',c,R-.021,.021,60,AXIS,12)
     g.ring('alloy',c,R-.049,.012,48,AXIS,8)
@@ -50,6 +53,7 @@ def wheel(g,x,mat,back,rng,index):
         if j in (5,21):
             p,q=radial(.161,0),radial(.221,0)
             g.rod('amber_reflector',p,q,.0083,1.,6)
+    g=frame
     # Rolled edge to each curved mudguard, two steel stays.
     if index==7 and not back:return
     edge=pi*.868 if not back else pi*.989
@@ -66,7 +70,7 @@ def wheel(g,x,mat,back,rng,index):
     g.rod('gasket',(x,-.071,R),(x,.071,R),.007,.96,8)
 
 
-def driving(g,rng,mat):
+def driving(g,rng,mat,moving=None):
     base=(-.094,0,.294)
     g.rod('clamp',(-.094,-.084,.294),(-.094,.084,.294),.022,1,12)
     g.ring('alloy',(-.094,-.063,.294),.087,.008,36,AXIS,6)
@@ -74,20 +78,27 @@ def driving(g,rng,mat):
     for s in (-1,1):
         g.rod('gasket',(-H,-.063,R+s*.039),(-.094,-.063,.294+s*.089),.004,1.,5)
     a=rng.uniform(-.73,1.18)
+    crank=g
+    if moving is not None:
+        moving['phase']=a
+        crank=moving['crank']=Batch()
     for j in range(5):
         v=a+j*tau/5
-        g.rod('alloy',(-.094,-.063,.294),(-.094+.084*cos(v),-.063,.294+.084*sin(v)),.012,.53,6)
+        crank.rod('alloy',(-.094,-.063,.294),(-.094+.084*cos(v),-.063,.294+.084*sin(v)),.012,.53,6)
     for s in (-1,1):
         k=a+(0 if s==1 else pi)
         u,v=-.094+.163*cos(k),.294+.163*sin(k)
-        g.rod('alloy',(-.094,s*.081,.294),(u,s*.083,v),.017,.533,7)
-        g.rod('steel',(u,.078*s,v),(u,.192*s,v),.008,1.,5)
-        g.box('rubber',u,.145*s,v,.063,.088,.021)
-        for z in (-1,1):g.box('amber_reflector',u+.031*z,.146*s,v,.004,.064,.011)
+        crank.rod('alloy',(-.094,s*.081,.294),(u,s*.083,v),.017,.533,7)
+        crank.rod('steel',(u,.078*s,v),(u,.192*s,v),.008,1.,5)
+        pedal=g
+        if moving is not None:pedal=moving['pedal_l' if s>0 else 'pedal_r']=Batch()
+        pedal.box('rubber',u,.145*s,v,.063,.088,.021)
+        for z in (-1,1):pedal.box('amber_reflector',u+.031*z,.146*s,v,.004,.064,.011)
         g.rod(mat,(-H,.05*s,R),(-.094,.019*s,.294),.0081,1.42,7)
     # Triangulated side stand is independent of wheel and pedal rotation.
-    g.rod('clamp',(-.25,-.035,.307),(-.312,-.177,.011),.0075,.84,8)
-    g.box('gasket',-.312,-.177,.011,.043,.025,.019)
+    if moving is None:
+        g.rod('clamp',(-.25,-.035,.307),(-.312,-.177,.011),.0075,.84,8)
+        g.box('gasket',-.312,-.177,.011,.043,.025,.019)
     return base
 
 
@@ -106,13 +117,13 @@ def crate(g):
     g.box('basket',x,0,.713,.244,.282,.009)
 
 
-def cycle(i):
+def cycle(i,moving=None):
     mat='bicycle_'+STYLES[i]
     rng=Random(887710+i)
     g=Batch()
-    wheel(g,-H,mat,True,rng,i)
-    wheel(g,H,mat,False,rng,i)
-    base=driving(g,rng,mat)
+    wheel(g,-H,mat,True,rng,i,moving)
+    wheel(g,H,mat,False,rng,i,moving)
+    base=driving(g,rng,mat,moving)
     seat=(-.232,0,.737)
     low=(.446,0,.701)
     upper=(.395,0,.872)
@@ -131,6 +142,7 @@ def cycle(i):
         g.rod(mat,base,low,.028,.843,12)
         g.rod(mat,seat,(.41,0,.82),.018,.927,10)
     stem=(-.267,0,rng.uniform(.837,.942))
+    if moving is not None:moving['saddle']=stem[2]+.082
     g.rod('alloy',seat,stem,.0137,1,10)
     g.ring('clamp',(-.232,0,.737),.023,.004,15)
     for s in [-1,1]:
@@ -147,6 +159,7 @@ def cycle(i):
     g.box('tail',-.802,0,.592,.023,.072,.033)
     g.rod('clamp',(-.79,0,.596),(-.68,0,.735) if i!=7 else (-.727,0,.635),.006,.9,6)
     h=1.008+(.06 if step else -.029)+rng.uniform(-.03,.032)
+    if moving is not None:moving['bar']=h
     g.rod('alloy',upper,(.366,0,h-.052),.015,1,9)
     for s in (-1,1):
         poly(g,'alloy',[(.366,0,h-.052),(.365,s*.093,h-.043),(.311,s*.18,h-.006),(.245,s*.278,h)],.011,9)

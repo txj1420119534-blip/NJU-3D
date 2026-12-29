@@ -9,6 +9,7 @@
 #include "leaffall6.hpp"
 #include "packet6.hpp"
 #include "projection6.hpp"
+#include "rider6.hpp"
 #include "granite6.hpp"
 
 struct Gate6{
@@ -166,8 +167,9 @@ struct Frame6{
     int w,h;
     Flight::Air airLayer;
     Projection6::Beam beam;
+    Riding6::Pass rider;
     Frame6(const Gate6& g,int width,int height):camera(g),lens(g.pose,width),
-        pupil(g.aperture>0?g.pose.lens*.0005f/g.aperture:0.f),w(width),h(height),airLayer(g.clock),beam(g.clock){
+        pupil(g.aperture>0?g.pose.lens*.0005f/g.aperture:0.f),w(width),h(height),airLayer(g.clock),beam(g.clock),rider(g.clock){
         illuminate(g.pose,g.clock);
         cloud*=g.hard;
         footprint=1/lens.focal;
@@ -177,9 +179,11 @@ struct Frame6{
                  const RTCRayHit* primary=nullptr,float visibility=-1.f)const{
         auto q=primary?*primary:trace(o,d,FAR06);
         if(motion)*motion={};
+        RTCRayHit person;
+        bool occupied=rider.layer&&rider.test(o,d,q.ray.tfar,person);
         if(airLayer.layer){
             RTCRayHit a;
-            if(airLayer.test(o,d,q.ray.tfar,a)){
+            if(airLayer.test(o,d,occupied?person.ray.tfar:q.ray.tfar,a)){
                 float dist=a.ray.tfar;
                 auto& hit=a.hit;
                 V p=o+d*dist,n=unit({hit.Ng_x,hit.Ng_y,hit.Ng_z});
@@ -188,9 +192,24 @@ struct Frame6{
                 V ray=unit(sun+V{.0071f*ax,.0071f*ay,.0031f*(ax+ay)});
                 V start=p+n*(dot(n,ray)>0?.0016f:-.0016f);
                 float lit=shadow(start,ray,237.f);
+                if(rider.layer&&lit>0&&rider.blocks(start,ray))lit=0;
                 V colour=coat6(leaf,p,n,dist,d,lit);
                 return {p,n,colour,dist};
             }
+        }
+        if(occupied){
+            float t=person.ray.tfar;
+            auto& a=person.hit;
+            V p=o+d*t,n=unit({a.Ng_x,a.Ng_y,a.Ng_z});
+            if(dot(n,d)>0)n=n*-1.f;
+            Material m=rider.shade(a,motion);
+            V ray=unit(sun+V{.0071f*ax,.0071f*ay,.0031f*(ax+ay)});
+            V start=p+n*.00078f;
+            float lit=0;
+            if(dot(n,ray)>0&&!rider.blocks(start,ray)&&(!airLayer.layer||!airLayer.blocks(start,ray,41.f)))
+                lit=shadow(start,ray,246.f);
+            V colour=coat6(m,p,n,t,d,lit);
+            return {p,n,colour,t};
         }
         float offset=0,through=1.f;
         V ref{};
@@ -217,6 +236,7 @@ struct Frame6{
             V ray=unit(sun+V{.0071f*ax,.0071f*ay,.0031f*(ax+ay)});
             lit=visibility>=0.f?visibility:shadow(start,ray,t<143?246.f:545.f);
             if(airLayer.layer&&lit>0.f&&airLayer.blocks(start,ray,41.f))lit=0.f;
+            if(rider.layer&&lit>0.f&&rider.blocks(start,ray))lit=0.f;
         }
         Finish6::shade(q,m,n,p,d,t);
         V c=coat6(m,p,n,t,d,lit);

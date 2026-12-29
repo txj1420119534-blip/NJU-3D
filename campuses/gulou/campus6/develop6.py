@@ -123,6 +123,7 @@ def main():
     p.add_argument('--lights',type=Path)
     p.add_argument('--leaves',type=Path)
     p.add_argument('--projection',type=Path)
+    p.add_argument('--rider',type=Path)
     p.add_argument('--size',type=int,nargs=2,default=[2048,864])
     p.add_argument('--passes',type=int,choices=range(1,17),default=2)
     p.add_argument('--format',choices=['yuv444p','yuv420p'],default='yuv444p')
@@ -148,6 +149,13 @@ def main():
         geometry=digest(work/'survey.geo'),emulsion=digest(work/'film.bin'),lighting=digest(lights))
     os.environ.pop('NJU_LEAVES',None)
     os.environ.pop('NJU_PROJECTION',None)
+    os.environ.pop('NJU_RIDER',None)
+    if options.rider:
+        data=json.loads(options.rider.with_suffix('.json').read_text())
+        inputs['rider']=digest(options.rider)
+        if data['rider']!=inputs['rider'] or data['track']!=edit['hash']:
+            raise ValueError('Rider belongs to a different camera route')
+        os.environ['NJU_RIDER']=str(options.rider.resolve())
     if options.projection:
         data=json.loads(options.projection.with_name('projection.json').read_text())
         inputs['slides']=digest(options.projection)

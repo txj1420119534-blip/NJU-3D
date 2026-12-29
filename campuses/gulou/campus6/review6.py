@@ -162,8 +162,19 @@ def auditorium(blank,show,out):
         '两张幻灯取自本工程的北大楼渲染。放映活动为影片设想，楼座视向、光源和曝光做过调整。',600)
 
 
+def rider(a,out):
+    cols=['正片机位    /    向北','动作复核    /    侧面与前侧']
+    rows=[('01    门洞外侧与车把高度',a/'006.png',a/'003.png'),
+          ('02    路中初见，右后方    /    第 738 帧',a/'001.png',a/'002.png'),
+          ('03    进入树荫    /    第 804 帧',a/'004.png',a/'010.png'),
+          ('04    朝图书馆骑远    /    第 869 帧',a/'005.png',a/'012.png')]
+    comparisons(out,'中大路  /  骑过梧桐树下','N',cols,rows,
+        '同一组 21 个部件和同一条路面轨迹。后三行按时刻对应。车、衣物、人物和路径为本片原创情景，未取用行人照片。',584)
+
+
 if __name__=='__main__':
     if sys.argv[1]=='bicycle':bicycle(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='rider':rider(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='auditorium':auditorium(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='library':library(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='interior':interior(*map(Path,sys.argv[2:]))

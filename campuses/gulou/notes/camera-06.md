@@ -98,10 +98,21 @@ take="$WORK/film"
 "$WORK/negative_check" "$WORK/survey.geo" "$take/camera.txt" "$take/rays.csv"
 "$py" -I "$s/negative_report.py" "$WORK" "$take" "$take/rays.csv" "$take/sweep.json"
 "$py" -I "$s/fall6.py" "$WORK" "$take" "$WORK/autumn"
+"$py" -I "$s/track_bike6.py" "$WORK" "$take" "$WORK/bike" --context
+.venv-bpy/bin/python -I "$s/rider6.py" "$WORK/bike/route.json" "$WORK/bike/rider.bin"
 # 仍需按前文预热光场。保持完整剪接时间轴，只选需要拍摄的镜头。
 "$py" -I "$s/develop6.py" "$WORK" "$take" "$WORK/avenue" --size 2048 864 \
-    --lights "$WORK/front.light" --leaves "$WORK/autumn/drop.txt" --only arch canopy avenue
+    --lights "$WORK/front.light" --leaves "$WORK/autumn/drop.txt" --passes 2 --crf 14 \
+    --rider "$WORK/bike/rider.bin" --only arch canopy avenue
 ```
+
+## 沿中大路骑行
+
+先试了只有末段 132 帧的骑车背影。入校镜头已经能透过校门望见树下，故把同一辆车的运动向前延伸两个镜头。以胶片 0 起算，539 帧保存速度参考，540 至 869 帧出画。第一张从门外向北看，切到抬头镜头时学生逐渐离开下画缘，换成 41.16 毫米镜头时摄影机跟进。左侧道路消失点留给建筑。[门内外、侧面和正片试拍](../../../docs/evidence/campus-06/rider.jpg)。
+
+路线取自 T17 道路曲线。按 1.07 米轴距求前后轮所在沥青三角面的高度，左右各扩 0.475 米复核路面类型。出画部分行程 47.883 米，车速 11.60 至 13.69 公里每小时，按轮半径 0.331 米和 20/39 传动比计算踩踏。按曲率和踏频小幅侧倾。纵坡拟合时两轮支点与采样点的最大分量差 0.146 毫米，数值不含胎面多边形、路面测绘和软组织形变误差。
+
+21 件组件，29,468 个三角面。手握点随车把，踝关节随脚踏，腿部两节长 0.431 与 0.426 米。膝内角在 67 至 138 度间，肘内角在 102 至 108 度间。外套、头盔、书包和人物均为原创近似几何，面部只满足远处背侧视点。骑车经过和放映活动为叙事情境。车轮按实走长度旋转，交给同一束主光线计算车身、叶片和校园的遮挡，人物投影与跨帧速度使用三角形交点。各镜头有输入哈希，剪接时复核三段骑行动作及落叶序列相同。可用 `plates6.py "$take" "$WORK/bike" "$WORK/plates"` 生成一组独立剧照机位。
 
 ## 相邻像素的批量求交
 

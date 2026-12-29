@@ -30,7 +30,7 @@ else
     "$py" -I "$p/optics.py" atlas "$dest/maps" "$dest/maps.bin"
 fi
 # Use a separate camera scratch area. Link to editorial files read-only.
-for file in district.json north.blend metric.json;do ln -s -- "$scene/$file" "$dest/$file";done
+for file in district.json north.blend metric.json garden.json;do ln -s -- "$scene/$file" "$dest/$file";done
 "$bp" -I "$s/lamplight.py" "$scene" "$scene" "$dest/rig.json"
 "$py" -I "$s/rooms6.py" "$dest/rig.json" "$dest/interior"
 "$bp" -I "$s/stream6.py" "$scene/campus.blend" "$dest/survey.geo"

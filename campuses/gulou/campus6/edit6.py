@@ -53,6 +53,11 @@ def gather(negative,cut,count):
             raise ValueError(('Unexpected format',name))
         if title in {'arch','canopy','avenue'} and 'leaves' not in source['inputs']:
             raise ValueError(('Missing leaf pass',name))
+        if title in {'arch','canopy','avenue'}:
+            if 'rider' not in source['inputs']:raise ValueError(('Missing cyclist',name))
+            if title!='arch' and any(source['inputs'][k]!=selection[-1][1]['source']['inputs'][k]
+                                     for k in ('leaves','rider')):
+                raise ValueError(('Discontinuous avenue',name))
         if title in {'foyer','stalls','lectern','balcony'} and 'slides' not in source['inputs']:
             raise ValueError(('Missing projection',name))
         selection.append((clip.resolve(),meta))
