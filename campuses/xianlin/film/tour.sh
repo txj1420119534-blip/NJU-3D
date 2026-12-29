@@ -137,7 +137,9 @@ fi
 if [[ ! -s $film/edit.ok ]];then echo 'Prepare and verify the movie first.' >&2;exit 2;fi
 case $command in
     render)
-        "${py[@]}" "$src/encode.py" "$stage/stage.xl" "$tex/layers.xl" "$tex/look.xl" "$stage/fill.xl" \
+        # The renderer can run for days. Pass it the process so that an
+        # edit of this launcher cannot change what Bash reads on return.
+        exec "${py[@]}" "$src/encode.py" "$stage/stage.xl" "$tex/layers.xl" "$tex/look.xl" "$stage/fill.xl" \
             "$edit/cut.xl" "$edit/cut.json" "$film/picture" --engine "$bin/motion" \
             --plume "$tex/spray.xl" --dest "$film/show.mp4" "$@"
         ;;

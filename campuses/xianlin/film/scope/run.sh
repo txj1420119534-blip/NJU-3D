@@ -91,7 +91,9 @@ case $mode in
         if cmp -s -- "$cut/plan.json" "$here/sequence.json";then
             samples=(--double Stroke Steel Canal)
         fi
-        "${py[@]}" "$src/encode.py" "$stage" "$maps/layers.xl" "$maps/look.xl" "$cache/fill.xl" \
+        # The renderer can run for days. Pass it the process so that an
+        # edit of this launcher cannot change what Bash reads on return.
+        exec "${py[@]}" "$src/encode.py" "$stage" "$maps/layers.xl" "$maps/look.xl" "$cache/fill.xl" \
             "$edit/cut.xl" "$edit/cut.json" "$cut/picture" --engine "$bin/print" --plume "$maps/spray.xl" \
             --width 2048 --height 858 --threads "$OMP_NUM_THREADS" --chunk 129 --overlap 8 \
             --deep --spp 4 --crf 14 "${samples[@]}" --sound "$song/master.wav" --dest "$cut/Scope.mp4" "$@"
