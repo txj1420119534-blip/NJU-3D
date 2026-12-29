@@ -92,7 +92,10 @@ def create(which='all'):
     if which in ('district','dry','all'):
         import gates
         gates.build(s,park)
-    if which in ('dry','all'):
+    if which=='lakes':
+        import landmarks
+        landmarks.build(s,park)
+    if which in ('dry','all','lakes'):
         import landscape
         landscape.build(s,park,which=='all')
         if which=='all':
@@ -113,6 +116,6 @@ def create(which='all'):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("out",type=Path)
-    ap.add_argument("--part",default="all",choices=["east","east_zone","west","district","dry","all"])
+    ap.add_argument("--part",default="all",choices=["east","east_zone","west","district","dry","all","lakes"])
     args=ap.parse_args()
     create(args.part).save(args.out)

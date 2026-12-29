@@ -44,6 +44,7 @@ b=.venv-bpy/bin/python
 "$p" -I "$z/survey/sections.py" "$r/site" "$r/sections.json"
 "$p" -I "$z/survey/village.py" --model "$r/site" --report "$r/village.json"
 "$p" -I "$z/survey/field.py" --model "$r/site" --report "$r/field.json"
+"$p" -I "$z/survey/lakes.py" "$r/site" --report "$r/hill.json"
 "$p" -I "$z/survey/food.py" "$r/site" --report "$r/dining.json"
 "$p" -I "$z/web/inspect.py" "$r/site" --report "$r/walk.json"
 "$b" -I "$z/campus/blender.py" "$r/site" "$r/Suzhou.blend"
@@ -55,7 +56,7 @@ bash tools/storage.sh --list
 printf '%s\n' "$r"
 ```
 
-若整校检查失败，保留报告并查明是哪一处合装冲突，不能自动跳过。分区试装使用 `--part east`、`--part east_zone`、`--part west`、`--part district` 或 `--part dry`。上述各项检查有对应区域要求。整校 GLB 与独立 Blender、GLB 的空场景导入和复验详见 [exchange/README.md](exchange/README.md)。[web/README.md](web/README.md)包含浏览器实测、触屏及离线使用说明。自动化通行测试需 Node.js，浏览器图像实测还需 Playwright、Chromium。
+若整校检查失败，保留报告并查明是哪一处合装冲突，不能自动跳过。分区试装使用 `--part east`、`--part east_zone`、`--part west`、`--part lakes`、`--part district` 或 `--part dry`。上述各项检查有对应区域要求。整校 GLB 与独立 Blender、GLB 的空场景导入和复验详见 [exchange/README.md](exchange/README.md)。[web/README.md](web/README.md)包含浏览器实测、触屏及离线使用说明。自动化通行测试需 Node.js，浏览器图像实测还需 Playwright、Chromium。
 
 ## 影片续作与保存
 
@@ -78,14 +79,14 @@ bash "$m/compile.sh" "$r/ray" "$inc"
 
 ## 存放与待办
 
-截至此次接力，GitHub 保存苏州源码、手工读数和开放地理数据、可复建脚本、文档与 `evidence/` 内自渲对照图。下列项目只在原 Cloud 主机的 `/workspace/NJU-3D-suzhou/build/suzhou/`，未上传 GitHub，也没有外部永久归档。新实例未必可见。
+截至本次更新，GitHub 保存苏州源码、手工读数和开放地理数据、可复建脚本、文档与 `evidence/` 内自渲对照图。下列项目只在原 Cloud 主机的 `/workspace/NJU-3D-suzhou/build/suzhou/`，未上传 GitHub，也没有外部永久归档。新实例未必可见。
 
 | 相对路径 | 当时用途 |
 | --- | --- |
 | `run-focus02/Suzhou.blend`、`run-focus02/campus.json`、`run-focus02/mesh.bin` | 第一版完整总装和 1980 帧相机，保留原版供对照 |
 | `run-focus03/Suzhou-d.html`、`run-focus03/all-glb/` | 首版离线沙盘、整校 GLB 和 47 个单体 GLB，已做浏览器及 Blender 初验 |
 | `run-side05/`、`run-daylight01/`、`run-pu02/`、`run-sport03/`、`run-food03/` | 近期分区试装、实渲和通行记录，精度高于第一版部分区域 |
-| `movie-01/`、`watch03/` | 初版 19 段影片正在分批渲染。此前 10 段 1008 帧已完整解码并查看。未核对合片前不作成片交付 |
+| `movie-01/`、`watch04/` | 初版 19 段影片正在分批渲染。此前 12 段 1200 帧已完整解码并查看。未核对合片前不作成片交付 |
 | `private-proof/` | 本地参考照片与模型小图，只供内审，不可混入公开分发包 |
 
-下一步优先修正望湖亭西侧阶梯与坡地高差、丽泽湖东岸落脚点、临水水亭出入口和魁星湖步道。旧 `Shore` 在水上，`LakeWide` 也落在水面边缘。老版本恰能渲染，不能当作可步行机位。再按最新源码合装、复做全路线、分区资产读回和 WebGL 桌面及移动视口验收。后期短片要和第一版漫游分开。Unity、UE5 导入尚无实机证据。最终列明实际 GitHub 提交、可靠归档及仅 Cloud 可见的文件，附校验摘要。
+望湖亭西侧阶梯与山坡高差、丽泽湖岸和两湖桥台已在 `run-shore03` 分区重查。脚下检测见 `walk.json`，实际梯面与地形的高差见 `hill.json`。旧版 `Shore` 在水上，`LakeWide` 也落在水面边缘，不能作为可步行机位。新版已移至东岸小台和北岸草坡。下一步优先复核丽泽湖畔大礼堂的屋檐跨度和下部展墙。再按最新源码合装、复做全路线、分区资产读回和 WebGL 桌面及移动视口验收。后期短片要和第一版漫游分开。Unity、UE5 导入尚无实机证据。最终列明实际 GitHub 提交、可靠归档及仅 Cloud 可见的文件，附校验摘要。

@@ -13,7 +13,7 @@ from ridge import height,trail
 from dining import CENTRE,DEG
 
 
-def tests(cameras):
+def tests(cameras,walk=None):
     def track(key,points,stop=False):
         poses=[]
         for i,(a,b) in enumerate(zip(points,points[1:])):
@@ -57,17 +57,17 @@ def tests(cameras):
         track('east_wall',[(0,-6.,0),(20.,-6.,0)],True),
         track('mirror_pool',[(31.,48.,.025),(17.,48.,.025)],True)]
     if 'Court' not in cameras:cases=[]
+    def at(key,u,v,deg,line):
+        x,y=mapxy(u,v)
+        pts=[]
+        for U,V,z in line:
+            X,Y=rotate(U,V,GRID+deg*pi/180)
+            pts.append((*rotate(x+X,y+Y,-AXIS),z))
+        return track(key,pts)
     if 'Village' in cameras:
         def west(name,uv,stop=False):
             points=[(*rotate(*mapxy(u,v),-AXIS),0.) for u,v in uv]
             return track(name,points,stop)
-        def at(key,u,v,deg,line):
-            x,y=mapxy(u,v)
-            pts=[]
-            for U,V,z in line:
-                X,Y=rotate(U,V,GRID+deg*pi/180)
-                pts.append((*rotate(x+X,y+Y,-AXIS),z))
-            return track(key,pts)
         cases.extend([
             west('village_gate',[(511.19,493.46),(525.35,493.46)]),
             west('village_north',[(520.44,493.46),(528.09,493.46),(530.26,484.16),
@@ -99,13 +99,23 @@ def tests(cameras):
                                               (-59.1,6.64,3.54),(-62.72,6.64,3.54)]),
                           field('tribune_rear',[(-72.5,52.15,0.),(-71.16,52.15,.012),
                                                 (-63.92,52.15,3.57),(-61.9,52.15,3.57)])])
+    if walk:
+        cases.extend([
+            at('hill_down',951,828,0,walk),
+            at('hill_up',951,828,0,list(reversed(walk))),
+            at('west_pier',628,870,0,[(-19.79,-16.08,-.109),(-17.28,-14.04,.08),
+                                      (-4.13,-3.36,.089),(0.,0.,.296)]),
+            at('east_pier',680,884,0,[(13.9,0,.006),(8.41,0,.096),(-7.7,0,.096)]),
+            at('north_bridge',584,793,35,[(-13.13,0.,-.109),(0,0,.04),(13.13,0.,-.109)]),
+            at('kui_pier',1073,922,0,[(14.63,0.,-.109),(10.83,0.,.112),(-10.33,0.,.112)])])
     if not cases:raise ValueError('No test area available in model')
     return cases
 
 
 def main(args):
     meta,raw=pack_assets(args.model,contacts_only=True)
-    spec=terse(dict(meta=meta,tests=tests(meta['cameras']))).encode('utf8')
+    walk=json.loads((args.model/'campus.json').read_text())['meta'].get('lookout_walk')
+    spec=terse(dict(meta=meta,tests=tests(meta['cameras'],walk))).encode('utf8')
     src='\n'.join((BASE/(n+'.js')).read_text() for n in ('draw','walk','inspect'))
     out=subprocess.run(['node','-e',src],input=len(spec).to_bytes(4,'little')+spec+raw,
                        stdout=subprocess.PIPE,check=True)

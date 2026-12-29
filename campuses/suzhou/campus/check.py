@@ -18,11 +18,11 @@ def apply(v,t):
     return (v*s) @ np.array([[cos(a),sin(a),0],[-sin(a),cos(a),0],[0,0,1]]) + [x,y,z]
 
 
-def shaft(tris):
-    """Return heights intersected by a vertical ray in the Nanyong frame."""
+def shaft(tris,bounds=(-10.,-165.,1.,0.)):
+    """Return ray heights in the mesh frame. Default window follows Nanyong."""
     lo,hi=tris.min(1),tris.max(1)
-    # Only triangles near the possible roof path can cross probes.
-    keep=(hi[:,0]>-10)&(lo[:,0]<1)&(hi[:,1]>-165)&(lo[:,1]<0)
+    x,y,X,Y=bounds
+    keep=(hi[:,0]>x)&(lo[:,0]<X)&(hi[:,1]>y)&(lo[:,1]<Y)
     tris,lo,hi=tris[keep],lo[keep],hi[keep]
     def at(x,y):
         sel=(lo[:,0]<=x)&(hi[:,0]>=x)&(lo[:,1]<=y)&(hi[:,1]>=y)

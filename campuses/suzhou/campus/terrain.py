@@ -1,11 +1,11 @@
 """GLO-30 x guide grade, water edges, physical cuts for sunken rooms."""
-from math import ceil,sin,cos,pi,hypot
+from math import sin,cos,pi
 import json
 import numpy as np
 import shapely as sh
-from scipy.ndimage import map_coordinates,spline_filter
-from geometry import SURVEY,wing,mapxy,PLACES,GRID,ring,rect,arc,ccw,rotate
-from gates import pavilion
+from scipy.ndimage import map_coordinates
+from geometry import SURVEY,wing,mapxy,ring,rect,ccw
+import waterside
 
 GRADE=-.109
 LAKE=-.738
@@ -124,7 +124,7 @@ class Terrain:
         m=s.part('08_land','ground','校园地面 | 场坪与地下开口')
         domain=sh.box(-4500,-4500,4500,4500)
         cuts=[sh.Polygon([wing(*q) for q in s.meta['well']]),
-              sh.Polygon([wing(*q) for q in rect(.155,-146.84,25.95,34.38)])]
+              sh.Polygon([wing(*q) for q in rect(.155,-146.84,25.95,34.38)])] if 'well' in s.meta else []
         field=domain.difference(sh.union_all([*cuts,self.all_water]))
         fill(m,'moss',field,GRADE)
         p=s.part('08_land','zhuangli','庄里山 | 双峰与山腰洼地',tags=(58,))
@@ -157,35 +157,14 @@ class Terrain:
                         allrings.append(dict(key=key,z=level,pts=coords[:-1]))
                     for a,b in zip(coords,coords[1:]):
                         p.poly('base' if i==0 else 'earth',[(*a,level-.13),(*b,level-.13),(*b,GRADE+.011),(*a,GRADE+.011)])
-                        if i==0:p.wall('stone',a,b,GRADE-.19,GRADE+.096,.34,.106)
+                    if i==0:waterside.bank(p,coords)
                     if i<2:
                         for d in np.arange(0,curve.length,.89):
                             if .25<sin(d*.067)+.4*sin(d*.31)<1.42:
                                 x,y=curve.interpolate(d).coords[0]
                                 park.put('reed',x,y,level+.05,k=1.07+.21*cos(d*.96))
         s.meta['shores']=allrings
-        q=s.site('10_places','lakeside','丽泽湖 | 水亭与桥',628,870,tags=(52,))
-        pavilion(q,0,0,-.014,5.13)
-        for i in range(6):
-            x=4.61*cos(pi*i/3);y=4.61*sin(pi*i/3)
-            q.cylinder('slate',x,y,-1.42,.02,.373,8)
-        q.wall('cedar',(-16,-13),(0,0),-.28,.088,3.54)
-        for i in (-1,1):q.rail((-16-i,-13+i,.084),(-i,i,.084),1.08,2.21,'teak')
-        k=s.site('10_places','kui_pier','魁星湖 | 木栈道',1073,922,tags=(53,))
-        k.box('teak',0,0,-.11,22.,4.91,.21)
-        for j in range(80):
-            k.box('cedar',-10.91+j*.276,0,.052,.261,4.81,.11)
-        for i in (-1,1):
-            k.rail((-10.98,i*2.29,.126),(10.89,i*2.29,.126),1.04,1.59,'teak')
-            for x in (-9.8,-2.6,4.6,8.9):
-                k.cylinder('teak',x,2.11*i,-1.1,.114,.16,7)
-        s.avoid(k,rect(0,0,23.,5.62))
-        # The narrow end can also be crossed on foot.
-        q=s.site('10_places','lize_bridge','丽泽湖南北两汊间小桥',584,793,deg=35,tags=(52,))
-        q.box('walk',0,0,-.146,24.31,4.38,.37)
-        for i in (-1,1):
-            q.rail((-11.01,2.04*i,.04),(11.01,2.04*i,.04),1.1,1.67,'steel')
-        for x in (-5.55,5.55):q.box('base',x,0,-.553,.81,3.85,.92)
+        waterside.piers(s,park)
 
     def hill_sites(self,s,park):
         for id,key,u,v,title in [(51,'scholars',817,830,'院士林'),(57,'lookout',951,828,'望湖亭')]:
@@ -193,14 +172,7 @@ class Terrain:
             z=self.ground(x,y)
             p=s.site('10_places',key,title,u,v,z,tags=(id,))
             if id==57:
-                # A short retained terrace allows the shelter to stand plumb.
-                heights=[self.ground(x+7*cos(i*pi/16),y+7*sin(i*pi/16)) for i in range(32)]
-                pad=max(heights)+.06-z
-                p.cylinder('stone',0,0,min(heights)-z-.17,pad,6.61,28)
-                pavilion(p,0,0,pad,4.83,8)
-                p.stair('walk',-12.,0,-.18,6.03,3.4,pad+.44,max(2,ceil((pad+.44)/.18)))
-                s.avoid(p,ring(0,0,8.,8.,24))
-                s.meta['lookout_xyz']=(x,y,z+pad+.31)
+                waterside.lookout(s,p,self,park)
             else:
                 for j in range(24):
                     x1,y1=mapxy(u-27+(j%8)*7.54,v-11.+(j//8)*8.51)
