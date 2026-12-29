@@ -79,7 +79,7 @@ def tests(cameras,walk=None,parts=()):
         cases.extend(teaching_cases(track,'TeachingGate' in cameras,'teaching_crossing' in keys))
     if 'LibraryShade' in cameras:
         from librarywalk import cases as library_cases
-        cases.extend(library_cases(track,'library_bridges' in keys))
+        cases.extend(library_cases(track,'library_bridges' in keys,'SouthHigh' in cameras))
     def at(key,u,v,deg,line):
         x,y=mapxy(u,v)
         pts=[]

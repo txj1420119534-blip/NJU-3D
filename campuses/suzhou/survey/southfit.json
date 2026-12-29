@@ -1,0 +1,555 @@
+{
+  "booths": [
+    2.86633,
+    -231.69744,
+    32.24273,
+    13.33212,
+    7.40117,
+    3.80588
+  ],
+  "views": {
+    "V125": {
+      "camera": "LibraryFlight",
+      "width": 1920,
+      "height": 1080,
+      "pose": [
+        177.52,
+        -1139.762,
+        399.586,
+        98.716,
+        -17.896,
+        4106.027,
+        961.0,
+        540.218
+      ],
+      "fit": {
+        "count": 11,
+        "blocked": 1,
+        "rms_px": 1.546,
+        "visible_rms_px": 1.6,
+        "max_px": 2.634
+      },
+      "other": {
+        "count": 8,
+        "blocked": 2,
+        "rms_px": 2.417,
+        "visible_rms_px": 2.489,
+        "max_px": 4.31
+      },
+      "rows": [
+        {
+          "feature": "guard_0",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            659.5,
+            918.5
+          ],
+          "mesh_local": [
+            -36.043,
+            -235.398,
+            3.806
+          ],
+          "snap_m": 0.0,
+          "px": [
+            657.88,
+            916.78
+          ],
+          "error_px": 2.364,
+          "sight": {
+            "distance_m": 1010.012,
+            "foreground_m": 0.022,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "guard_1",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            711.5,
+            921.5
+          ],
+          "mesh_local": [
+            -22.711,
+            -235.398,
+            3.806
+          ],
+          "snap_m": 0.0,
+          "px": [
+            711.34,
+            920.05
+          ],
+          "error_px": 1.456,
+          "sight": {
+            "distance_m": 1007.277,
+            "foreground_m": 0.0,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "guard_2",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            717.0,
+            909.0
+          ],
+          "mesh_local": [
+            -22.711,
+            -227.997,
+            3.806
+          ],
+          "snap_m": 0.0,
+          "px": [
+            717.63,
+            908.27
+          ],
+          "error_px": 0.964,
+          "sight": {
+            "distance_m": 1013.928,
+            "foreground_m": 0.101,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "guard_3",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            664.0,
+            905.5
+          ],
+          "mesh_local": [
+            -36.043,
+            -227.997,
+            3.806
+          ],
+          "snap_m": 0.0,
+          "px": [
+            664.52,
+            905.05
+          ],
+          "error_px": 0.692,
+          "sight": {
+            "distance_m": 1016.644,
+            "foreground_m": 0.265,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "guard_4",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            918.5,
+            933.0
+          ],
+          "mesh_local": [
+            28.443,
+            -235.398,
+            3.806
+          ],
+          "snap_m": 0.0,
+          "px": [
+            918.4,
+            932.71
+          ],
+          "error_px": 0.305,
+          "sight": {
+            "distance_m": 998.368,
+            "foreground_m": 0.022,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "guard_5",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            973.5,
+            935.5
+          ],
+          "mesh_local": [
+            41.775,
+            -235.398,
+            3.806
+          ],
+          "snap_m": 0.0,
+          "px": [
+            972.87,
+            936.04
+          ],
+          "error_px": 0.834,
+          "sight": {
+            "distance_m": 996.465,
+            "foreground_m": 6.482,
+            "part": "leaf_1_lsapling",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "guard_6",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            977.5,
+            922.5
+          ],
+          "mesh_local": [
+            41.775,
+            -227.997,
+            3.806
+          ],
+          "snap_m": 0.0,
+          "px": [
+            977.4,
+            924.04
+          ],
+          "error_px": 1.547,
+          "sight": {
+            "distance_m": 1003.187,
+            "foreground_m": 0.148,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "guard_7",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            922.0,
+            919.0
+          ],
+          "mesh_local": [
+            28.443,
+            -227.997,
+            3.806
+          ],
+          "snap_m": 0.0,
+          "px": [
+            923.3,
+            920.76
+          ],
+          "error_px": 2.185,
+          "sight": {
+            "distance_m": 1005.078,
+            "foreground_m": 0.262,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "guard_8",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            660.5,
+            931.5
+          ],
+          "mesh_local": [
+            -35.326,
+            -234.313,
+            0.054
+          ],
+          "snap_m": 0.443,
+          "px": [
+            662.07,
+            929.38
+          ],
+          "error_px": 2.634,
+          "sight": {
+            "distance_m": 1012.307,
+            "foreground_m": 0.095,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "guard_9",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            936.5,
+            946.0
+          ],
+          "mesh_local": [
+            32.474,
+            -234.313,
+            0.054
+          ],
+          "snap_m": 0.436,
+          "px": [
+            935.58,
+            946.23
+          ],
+          "error_px": 0.948,
+          "sight": {
+            "distance_m": 1000.251,
+            "foreground_m": 0.138,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "guard_10",
+          "fit": true,
+          "part": "gate_46",
+          "mark": [
+            971.0,
+            948.0
+          ],
+          "mesh_local": [
+            41.42,
+            -234.313,
+            0.054
+          ],
+          "snap_m": 0.454,
+          "px": [
+            972.07,
+            948.48
+          ],
+          "error_px": 1.172,
+          "sight": {
+            "distance_m": 998.993,
+            "foreground_m": 0.147,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "island_0",
+          "fit": false,
+          "part": "gate_46",
+          "mark": [
+            754.5,
+            922.5
+          ],
+          "mesh_local": [
+            -13.914,
+            -226.903,
+            0.068
+          ],
+          "snap_m": 0.489,
+          "px": [
+            753.91,
+            922.73
+          ],
+          "error_px": 0.634,
+          "sight": {
+            "distance_m": 1014.679,
+            "foreground_m": 0.0,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "island_1",
+          "fit": false,
+          "part": "gate_46",
+          "mark": [
+            889.5,
+            930.0
+          ],
+          "mesh_local": [
+            19.646,
+            -226.903,
+            0.068
+          ],
+          "snap_m": 0.489,
+          "px": [
+            888.55,
+            930.96
+          ],
+          "error_px": 1.353,
+          "sight": {
+            "distance_m": 1008.886,
+            "foreground_m": 0.0,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "island_2",
+          "fit": false,
+          "part": "gate_46",
+          "mark": [
+            761.5,
+            908.5
+          ],
+          "mesh_local": [
+            -13.155,
+            -217.788,
+            0.218
+          ],
+          "snap_m": 0.789,
+          "px": [
+            764.22,
+            907.96
+          ],
+          "error_px": 2.778,
+          "sight": {
+            "distance_m": 1022.687,
+            "foreground_m": 1.104,
+            "part": "gate_46",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "island_3",
+          "fit": false,
+          "part": "gate_46",
+          "mark": [
+            895.0,
+            915.5
+          ],
+          "mesh_local": [
+            18.887,
+            -217.788,
+            0.218
+          ],
+          "snap_m": 0.789,
+          "px": [
+            891.73,
+            915.69
+          ],
+          "error_px": 3.28,
+          "sight": {
+            "distance_m": 1017.2,
+            "foreground_m": 0.0,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "island_4",
+          "fit": false,
+          "part": "gate_46",
+          "mark": [
+            745.0,
+            947.0
+          ],
+          "mesh_local": [
+            -13.442,
+            -241.126,
+            0.218
+          ],
+          "snap_m": 0.789,
+          "px": [
+            744.14,
+            945.23
+          ],
+          "error_px": 1.966,
+          "sight": {
+            "distance_m": 1001.753,
+            "foreground_m": 0.0,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "island_5",
+          "fit": false,
+          "part": "gate_46",
+          "mark": [
+            880.5,
+            955.5
+          ],
+          "mesh_local": [
+            19.174,
+            -241.126,
+            0.218
+          ],
+          "snap_m": 0.789,
+          "px": [
+            876.71,
+            953.45
+          ],
+          "error_px": 4.31,
+          "sight": {
+            "distance_m": 996.05,
+            "foreground_m": 0.0,
+            "part": "gate_46",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "island_6",
+          "fit": false,
+          "part": "gate_46",
+          "mark": [
+            748.0,
+            932.5
+          ],
+          "mesh_local": [
+            -13.914,
+            -232.646,
+            0.068
+          ],
+          "snap_m": 0.303,
+          "px": [
+            749.23,
+            931.93
+          ],
+          "error_px": 1.361,
+          "sight": {
+            "distance_m": 1009.515,
+            "foreground_m": 1.336,
+            "part": "shrub_0",
+            "blocked": true
+          }
+        },
+        {
+          "feature": "island_7",
+          "fit": false,
+          "part": "gate_46",
+          "mark": [
+            885.0,
+            939.0
+          ],
+          "mesh_local": [
+            19.646,
+            -232.646,
+            0.068
+          ],
+          "snap_m": 0.303,
+          "px": [
+            884.58,
+            940.25
+          ],
+          "error_px": 1.317,
+          "sight": {
+            "distance_m": 1003.692,
+            "foreground_m": 0.0,
+            "part": "gate_46",
+            "blocked": false
+          }
+        }
+      ]
+    }
+  },
+  "junctions": [
+    {
+      "links": [
+        "west_loop",
+        "south_gate_e"
+      ],
+      "gap_m": 4e-05,
+      "surface_difference_m": 0.00127
+    },
+    {
+      "links": [
+        "west_loop",
+        "south_gate_w"
+      ],
+      "gap_m": 2e-05,
+      "surface_difference_m": 0.00254
+    }
+  ]
+}

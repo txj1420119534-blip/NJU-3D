@@ -4,7 +4,7 @@ from library_frame import CENTER,Z,MEZZ,DECK
 from library_access import STOPS,STAIR,BEGIN,RUN,REST
 
 
-def cases(track,bridges=False):
+def cases(track,bridges=False,gate=False):
     paths=[('library_through',[(0.,-69.,.051),(0.,-38.,.047),(0.,-31.,Z),
             (0.,31.,Z),(0.,44.,.039)],False,True),
            ('library_sidelight',[(0.,-25.237,Z),(9.,-25.237,Z)],True,False),
@@ -48,7 +48,7 @@ def cases(track,bridges=False):
                   ('library_cab_post',[(-17.537,-8.695,Z),(-20.773,-8.695,Z)],True,False)])
     if bridges:
         from platformwalk import loop
-        loop(paths)
+        loop(paths,gate)
     return routes(track,CENTER,paths)
 
 

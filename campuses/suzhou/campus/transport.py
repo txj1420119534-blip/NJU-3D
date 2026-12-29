@@ -145,6 +145,7 @@ class Network:
 
     def roads(self):
         from crossing import school
+        from south_frame import PLAN,INDEX
         school(self.s)
         from ren_frame import east,site
         def north(points):return {i:east(*p) for i,p in points.items()}
@@ -153,7 +154,7 @@ class Network:
         join=(-145.42,64.94)
         # Western perimeter and drainage drive follow the frozen OSM survey.
         self.from_road(1596831415,'west_loop','西区环路',7.1,lamps=31,trees=True,
-                       axis=north({0:join,1:(-156.8,61.51)}),pins=(24,))
+                       axis=north({0:join,1:(-156.8,61.51)}),plan=PLAN,pins=(24,44,45))
         self.from_road(1597405505,'north_service','北苑路',6.2)
         self.from_road(1597405509,'west_avenue','西门主路',8.1,lamps=26,trees=True,pins=(2,))
         self.from_road(1596831423,'west_wood','庄里山西麓步道',3.58,kind='walk')
@@ -181,8 +182,10 @@ class Network:
         self.from_road(1596831413,'se_gate_link','东南门入口',5.4,
                        plan={0:(1313,1024),1:(1307,974)})
         self.from_road(1597405506,'north_gate_link','北门入口',6.66,plan={1:(418,205)})
-        self.from_road(1597405510,'south_gate_e','南门东侧入口',6.15,plan={0:(442,1083),1:(442,1026)})
-        self.from_road(1597405511,'south_gate_w','南门西侧入口',6.15,plan={0:(406,1026),1:(406,1083)})
+        self.from_road(INDEX[44],'south_gate_e','南门东侧入口',6.15,
+                       plan={0:(PLAN[44][0],1083),1:PLAN[44]})
+        self.from_road(INDEX[45],'south_gate_w','南门西侧入口',6.15,
+                       plan={0:PLAN[45],1:(PLAN[45][0],1083)})
         # North-south axis, laboratory streets and foot links are inferred
         # independently of the map labels. Keep drives out of the main lawn.
         western=[

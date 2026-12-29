@@ -59,12 +59,15 @@ def booth(p,x,y,w=5.72,d=6.1,high=3.3,roof='roof'):
 
 
 def gate(s,park,id,u,v,angle,half):
-    p=s.site('10_places','gate_'+str(id),{45:'东南门',46:'南门',47:'西门',48:'北门'}[id],u,v,deg=angle,tags=(id,))
+    if id==46:
+        import south_gate
+        return south_gate.build(s,park)
+    p=s.site('10_places','gate_'+str(id),{45:'东南门',47:'西门',48:'北门'}[id],u,v,deg=angle,tags=(id,))
     p.box('step',0,0,-.054,half*2+15.,12.65,.14)
     p.box('asphalt',0,0,.023,half*2-5.7,14.11,.045)
     for side in (-1,1):
         x=side*half
-        booth(p,x,0,w=7.96 if id==46 else 4.2,d=5.98)
+        booth(p,x,0,w=4.2,d=5.98)
         p.box('cloud',x-side*1.5,-.3,3.81,11.3,6.83,.21)
         for j in (-1,1):p.box('steel',x-6.44*side,j*2.45,1.9,.169,.168,3.78)
         for j in range(5):
