@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark">
+<title>梧桐深处 · 南京大学鼓楼校区</title>
+<style>
+*{box-sizing:border-box}
+:root{--cream:#f7f3e9;--paper:#dfe4d9;--line:#495650;--gold:#e6bb7c;--dim:#b1bcb2;--ground:#101b18;--serif:"Songti SC","Noto Serif CJK SC",STSong,serif;--pad:clamp(22px,6vw,96px)}
+body{background:var(--ground);margin:0;font:16px/1.75 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;color:var(--cream);padding:0 0 max(40px,env(safe-area-inset-bottom))}
+main{max-width:1776px;margin:auto}a{color:inherit;text-decoration:none}a:hover,summary:hover{color:var(--gold)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+h1,h2,h3,p{margin:0}
+.mono{font:12px/1.5 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.095em;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:20px;padding:17px var(--pad);justify-content:space-between;border-bottom:1px solid #e7ebe236;font-size:14px}
+header .mono{margin-right:13px;color:var(--gold)}nav{display:flex;align-items:center;gap:26px;font-size:13px}
+header a{display:inline-block;padding:4px;white-space:nowrap}
+.hero{position:relative;isolation:isolate;min-height:clamp(510px,44vw,720px);display:flex;align-items:flex-end;padding:var(--pad);padding-bottom:clamp(38px,4.7vw,90px);overflow:hidden}
+.hero>img,.still>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero>img{z-index:-2;object-position:center 39%}
+.hero:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#0b1513f0,transparent 79%),linear-gradient(85deg,#081310bb,transparent 64%)}
+.hero .mono{color:var(--gold);font-size:13px;letter-spacing:.17em}
+h1{font:600 clamp(66px,7vw,124px)/1.32 var(--serif);letter-spacing:.105em;margin:7px 0 12px -4px;text-shadow:0 2px 26px #0d241a55}
+.lead{font-size:clamp(15px,1.32vw,20px);max-width:25em;color:#eff3ec;line-height:1.9}
+.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-top:28px}
+.play{display:inline-flex;justify-content:center;align-items:center;gap:16px;font-size:16px;font-weight:600;background:var(--cream);color:#0b1711;min-height:55px;padding:10px 26px;border-radius:40px}
+.play:before{content:"";display:block;border:7px solid transparent;border-left:11px solid #13241b;margin-right:-11px}
+.play .mono{color:#4a594d;font-size:12px;letter-spacing:.06em}
+.play:hover{background:#efd2a2;color:#17231a}
+.other{border-bottom:1px solid #fcf3df77;font-size:14px;padding:7px 0}
+.strip{color:#e4c787;font-size:12px;background:#192923;border-top:1px solid #fff2;padding:8px var(--pad)}
+#visit{display:grid;grid-template-columns:1.18fr 1fr 1fr 1fr;gap:36px;padding:46px var(--pad) 54px;border-bottom:1px solid var(--line)}
+#visit a{border-top:1px solid var(--line);padding-top:12px}
+#visit p{color:var(--dim);font-size:14px;line-height:1.8}
+h2{font:600 clamp(24px,2.4vw,40px)/1.45 var(--serif);letter-spacing:.055em}
+h3{font:600 clamp(18px,1.45vw,24px)/1.5 var(--serif);letter-spacing:.055em}
+#visit .mono{color:var(--gold)}
+#visit h3{margin:8px 0}
+#visit h3 span{color:var(--gold);float:right;font-size:18px}
+section:not(#visit),footer{padding:50px var(--pad)}
+#rain{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(24px,6vw,105px);align-items:center;background:#0e191e}
+#rain img{display:block;width:100%;height:auto}
+#rain p{max-width:22em;font-size:16px;color:#d1dde0;line-height:2;margin:10px 0 25px}
+#rain .mono{color:#b2cad7}
+#rain h2{font-size:clamp(34px,4vw,63px);margin-top:9px}
+#rain .play .mono{color:#34474a}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:25px}
+.heading p{max-width:26em;font-size:14px;color:var(--dim)}
+.heading .mono{color:var(--gold);display:block;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 20px}
+article{min-width:0}
+.still{position:relative;display:block;isolation:isolate;overflow:hidden;aspect-ratio:1.96;background:#091511}
+.still>img{transition:transform .4s;z-index:-1}
+.still:hover>img{transform:scale(1.03)}
+.still .mono{color:var(--cream);position:absolute;left:12px;top:12px;display:block;background:#08130fc9;padding:4px 10px;border-radius:22px;font-size:11px}
+.line{display:flex;align-items:center;gap:13px;margin-top:14px}
+.line .mono{font-size:13px;color:var(--gold)}
+.hot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.hot a{color:var(--paper);padding:3px 0}
+.hot a:hover{color:var(--gold)}
+.hot .mono{font-size:12px;color:var(--gold);margin-left:6px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:13px;display:grid;gap:18px;grid-template-columns:3fr 2fr}
+footer a{color:var(--cream);border-bottom:1px solid #fff3}
+footer p{max-width:40em}
+summary{color:var(--cream);cursor:pointer;padding-bottom:6px}
+footer .tiny{line-height:1.8;text-align:right;font-size:12px}
+@media(max-width:1020px){
+ #visit{grid-template-columns:1fr 1fr;gap:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:540px}
+ #rain{grid-template-columns:1.2fr 1fr}
+}
+@media(max-width:745px){
+ header{font-size:13px;padding-block:14px;gap:4px}header .mono,.extra{display:none}nav{font-size:12px;gap:11px}
+ .hero{min-height:530px}.hero>img{object-position:48% 35%}.hero:after{background:linear-gradient(0deg,#09150ff5,#09150f85 42%,transparent 77%)}
+ .hero .mono{font-size:11px}.lead{font-size:14px;max-width:23em}
+ h1{font-size:clamp(49px,11vw,77px);margin-left:-1px;letter-spacing:.07em}
+ .play{min-height:48px;padding:7px 20px;gap:12px;font-size:15px}.buttons{gap:18px;margin-top:20px}.other{font-size:13px}
+ section:not(#visit),footer{padding-block:35px}#visit{padding-block:32px;gap:19px 17px}
+ #visit p{font-size:13px}#visit h3{font-size:18px;margin:2px 0 8px}#visit .mono{font-size:10px}
+ #rain,footer{grid-template-columns:1fr}#rain .mono{font-size:11px}#rain p{font-size:14px;max-width:none}
+ .heading{display:block}.heading p{margin-top:8px;font-size:13px}
+ footer .tiny{text-align:left}.grid{gap:25px 14px}
+}
+@media(max-width:560px){
+ .grid{grid-template-columns:1fr}
+ .still{aspect-ratio:2.16}.hot{gap:18px}.line{margin-top:11px}
+}
+@media(max-width:367px){
+ :root{--pad:16px}header{font-size:12px}nav{gap:6px;font-size:11px}.buttons{gap:14px}
+ #visit h3{font-size:16px}.hot{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.still>img{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div><span class="mono">NJU / 06</span>南京大学 · 鼓楼校区</div><nav><a href="#places">十二机位</a><a href="#rain" class="extra">雨歇</a><a href="#guide">放映说明</a></nav></header>
+<div class="hero">
+ <img src="__COVER__" alt="枝叶与城市之间的北大楼">
+ <div><span class="mono">GULOU　/　AUTUMN</span>
+ <h1>梧桐深处</h1>
+ <p class="lead">从汉口路走进秋天的校园。沿中大路北行，到礼堂看一场放映，再登上北大楼的台阶。</p>
+ <div class="buttons"><a class="play" href="Screen.html">看正片 <span class="mono">__RUNTIME__</span></a><a class="other" href="__MOVIE__">直接播放 ↗</a></div>
+ </div>
+</div>
+__TEST__
+<section id="visit">
+ <a href="Gulou-360.html"><span class="mono">01　/　360°</span><h3>转身看鼓楼 <span>↗</span></h3><p>在十二个机位停下，抬头看飞檐，转身找来路。</p></a>
+ <a href="Gulou-06.html"><span class="mono">02　/　3D</span><h3>校园沙盘 <span>↗</span></h3><p>从鸟瞰切到地面，在校园里自己选一条路走。</p></a>
+ <a href="Gulou-Prints.html"><span class="mono">03　/　30</span><h3>静帧图册 <span>↗</span></h3><p>放大看叶脉与砖缝，隐藏地名猜一猜地点。</p></a>
+ <a href="Gulou-06-Compare.html"><span class="mono">04　/　V–VI</span><h3>重建前后 <span>↗</span></h3><p>在同一个角度试着拉动分界线，比较两稿。</p></a>
+</section>
+<section id="rain">
+ <a href="__RAIN__"><img alt="入夜后，灯光倒映在湿润的汉口路上" src="__DUSK__" loading="lazy"></a>
+ <div><span class="mono">GULOU　/　AFTER RAIN</span><h2>雨歇</h2>
+ <p>雨后再走一次。看门楣上的灯光落到路面，沿梧桐下的倒影，一直走到北园。</p>
+ <a class="play" href="__RAIN__">看短片 <span class="mono">__DURATION__</span></a>
+ </div>
+</section>
+<section id="places">
+ <div class="heading"><div><span class="mono">LOCATION INDEX</span><h2>回到镜头所在的位置</h2></div>
+ <p>点图片环顾四周，或从相同的机位进入正片。图册与对照页会打开同一地点的相关视角。时间码依次为分、秒、帧，每秒 24 帧。</p></div>
+ <div class="grid">__NODES__</div>
+</section>
+<footer>
+ <div><details id="guide" open><summary>放映说明</summary>
+ <p>完整解压后打开本页，保留文件之间的相对位置。放映版含立体声、地点提示和同步机位图。可在播放器内另选已下载的 2048 × 864 原片。按空格播放或暂停，按逗号和句号逐帧查看。</p></details>
+ <p>本册为三维模型渲染。内装、城市远景和季节气候含推定。对照页与沙盘保留基础总装，影片及全景中的拉贝旧居另有修订。</p></div>
+ <div class="tiny">南京大学鼓楼校区 · 第六稿<br>底图及衍生数据 © OpenStreetMap contributors · ODbL 1.0<br>www.openstreetmap.org/copyright<br>__SRT__<a href="SHA256SUMS.txt">文件校验表</a></div>
+</footer>
+</main>
+</body>
+</html>

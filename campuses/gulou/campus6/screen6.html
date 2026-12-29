@@ -657,8 +657,26 @@ $('choice').onchange=async e=>{
    $('fileError').hidden=false
  }finally{$('pick').disabled=false}
 }
+// Absolute frame bookmarks stay meaningful for both the feature and a
+// contiguous excerpt. Opening a link must never start audio automatically.
+function bookmark(){
+ const match=/^#F(\d{1,5})$/i.exec(location.hash)
+ if(!match)return null
+ const at=Number(match[1])
+ if(at<start||at>=stop)return null
+ return at-start
+}
+addEventListener('hashchange',()=>{
+ const k=bookmark()
+ if(k===null)return
+ video.pause()
+ pending=null
+ seek(k)
+})
 video.poster=data.poster
-show(0)
+const entry=bookmark()
+if(entry!==null)pending={k:entry,play:false}
+show(entry??0)
 size()
 printURL=exhibition()
 load(printURL,false)

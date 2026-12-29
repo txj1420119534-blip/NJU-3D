@@ -16,6 +16,8 @@ async function examine(browser,mobile){
  page.on('pageerror',e=>{errors.push(e.message);console.error(e)})
  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text().slice(0,175));console.error(errors.at(-1))}})
  const snap=async name=>page.screenshot({path:path.join(out,tag+'-'+name+'.png'),fullPage:true,timeout:240000})
+ const seed=mobile?JSON.parse(fs.readFileSync(master.slice(0,-4)+'.json','utf8')).start||0:0
+ if(mobile)await page.evaluate(n=>{location.hash='#F'+n},seed+31)
  await page.setContent(fs.readFileSync(html,'utf8'),{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>document.querySelector('#film').dataset.loaded||
     !document.querySelector('#notice').hidden)
@@ -35,7 +37,20 @@ async function examine(browser,mobile){
  assert(Math.abs(qa.dur*qa.fps-1-Number(qa.seek))<.5)
  assert.equal(qa.n,qa.meta.length)
  assert(qa.n>=3)
+ if(mobile){
+   assert.equal(qa.from,seed)
+   await page.waitForFunction(n=>!video.seeking&&video.paused&&
+      Math.floor(video.currentTime*fps)===31&&Number($('plan').dataset.frame)===n,seed+31)
+   qa.startBookmark=seed+31
+ }
  await snap('entry')
+ const anchor=Math.floor((qa.meta[1][0]+qa.meta[1][1])/2)
+ await page.evaluate(k=>{location.hash='#F'+String(k).padStart(4,'0')},anchor)
+ await page.waitForFunction(k=>!video.seeking&&video.paused&&
+     Math.floor(video.currentTime*fps)===k-start&&Number($('plan').dataset.frame)===k,anchor)
+ await page.evaluate(k=>{location.hash='#F'+k},qa.from)
+ await page.waitForFunction(()=>video.paused&&!video.seeking&&video.currentTime<1/fps)
+ qa.anchor=anchor
  await page.locator('#cc').click()
  await page.locator('#play').click()
  await page.waitForFunction(()=>video.currentTime>.35&&!video.paused)
