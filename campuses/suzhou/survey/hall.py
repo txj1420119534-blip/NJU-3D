@@ -3,6 +3,8 @@
 Manual outline observations, school guide M1 and gallery photograph G02.
 Read at 672 x 448. 28 mm is in the image metadata. Full-frame gate, camera
 height, lens shift and the relative heights of the facade are inferred.
+Retain the standalone legacy test for earlier builds. The current model
+also tests two oblique cameras and points excluded from the fit.
 """
 from pathlib import Path
 from math import cos,sin
@@ -31,7 +33,7 @@ READINGS=[
     (-11.6,-34.05,1.89,224,348),(11.6,-34.05,1.89,436,348)]
 
 
-def check(model,tool=None,out=None,spp=3,previous=False):
+def legacy(model,tool=None,out=None,spp=3,previous=False):
     meta,data=read_model(model)
     p=next(a for a in meta['parts'] if a['key']=='auditorium')
     v,_,_,ins=data(p)
@@ -72,6 +74,40 @@ def check(model,tool=None,out=None,spp=3,previous=False):
     return report
 
 
+def check(model,tool=None,out=None,spp=3,previous=False):
+    meta,data=read_model(model)
+    keys={p['key']:p for p in meta['parts']}
+    if previous or 'hall_roof' not in keys:
+        if not previous and 'HallLens' in meta['cameras']:
+            raise ValueError('Missing separate roof')
+        return legacy(model,tool,out,spp,previous)
+    import auditoriumfit as fitter
+    from hall_frame import CENTRE as here,WIDTH,DEPTH,HEIGHT
+    if tool:out.mkdir(exist_ok=False,parents=True)
+    params,cams=fitter.solve()
+    checks=fitter.actual(model,params,cams,out,tool,spp)
+    assert np.allclose([WIDTH,DEPTH,HEIGHT],params[2:5],atol=.0001,rtol=0.)
+    q=checks['G02']
+    roof=data(keys['hall_roof'])[0]
+    actual=np.ptp(roof[roof[:,2]>HEIGHT-.001,:2],axis=0)
+    result=dict(width_px=W,height_px=H,nominal_mm=28,fx_px=FX,
+                principal_px=[CX,params[13]],centre_uv=here,eye_z=params[12],
+                map_eave_m=fitter.MAP_SPAN.round(3).tolist(),
+                mesh_eave_m=actual.astype(float).round(3).tolist(),
+                calibrated_eave_m=params[2:4].round(3).tolist(),
+                max_vertex_distance_m=max(r['snap_m'] for r in q['rows']),
+                point_rms_px=q['total']['rms_px'],previous=False,
+                point_errors_px=[r['error_px'] for r in q['rows']],
+                raised_roof={k:{label:v[label] for label in ('total','fit','other','eave')}
+                             for k,v in checks.items()})
+    for view in ('V124','V125'):
+        assert checks[view]['total']['rms_px']<6.
+        assert checks[view]['other']['rms_px']<6.
+        assert max(r['snap_m'] for r in checks[view]['rows'])<.015
+    assert q['other']['rms_px']<4.
+    return result
+
+
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('model',type=Path)
@@ -89,4 +125,6 @@ if __name__=='__main__':
     if not a.previous:
         assert result['max_vertex_distance_m']<.16
         assert result['point_rms_px']<4.
-        assert max(abs(i-j) for i,j in zip(result['map_eave_m'],result['mesh_eave_m']))<1.2
+        target=result.get('calibrated_eave_m',result['map_eave_m'])
+        limit=.28 if 'calibrated_eave_m' in result else 1.2
+        assert max(abs(i-j) for i,j in zip(target,result['mesh_eave_m']))<limit

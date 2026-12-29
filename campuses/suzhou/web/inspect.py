@@ -116,11 +116,8 @@ def tests(cameras,walk=None):
                           field('tribune_rear',[(-72.5,52.15,0.),(-71.16,52.15,.012),
                                                 (-63.92,52.15,3.57),(-61.9,52.15,3.57)])])
     if 'HallPlaza' in cameras:
-        from auditorium import CENTRE as hall,PLINTH
-        a=[(-3.41,-51.28,.007),(-3.41,-43.61,.047),(-3.41,-38.06,PLINTH),(-3.41,-35.03,PLINTH)]
-        cases.extend([at('hall_plinth',*hall,0,a),at('hall_return',*hall,0,list(reversed(a))),
-                      at('hall_west',*hall,0,[(x,y,.097) for x,y in
-                           arc(-32.82,0.,9.30,26.97,1.464*pi,.536*pi,48)])])
+        from hallwalk import cases as hall_cases
+        cases.extend(hall_cases(track))
     if walk:
         cases.extend([
             at('hill_down',951,828,0,walk),

@@ -118,15 +118,16 @@ def solve():
 def hall_check():
     from civic import PODIUM
     from auditorium import CENTRE
+    from hall_frame import WIDTH, DEPTH, HEIGHT
     out=[[],[]]
     for label,(x,y),a,b in zip(
         ('sw','se','ne','nw'),
-        [(-28.83,-32.56),(28.83,-32.56),(28.83,32.56),(-28.83,32.56)],
+        [(-WIDTH/2,-DEPTH/2),(WIDTH/2,-DEPTH/2),(WIDTH/2,DEPTH/2),(-WIDTH/2,DEPTH/2)],
         [(846,421),(1044,361),(855,282),(666,344)],
         [(885,413),(1111,423),(1104,362),(886,351)]):
-        q=(x+(CENTRE[0]-OFFICE[0])*SCALE,y-(CENTRE[1]-OFFICE[1])*SCALE,22.5-PODIUM)
+        q=(x+(CENTRE[0]-OFFICE[0])*SCALE,y-(CENTRE[1]-OFFICE[1])*SCALE,HEIGHT-PODIUM)
         for j,mark in enumerate((a,(round(990+b[0]/1.28,3),round(208+b[1]/1.28,3)))):
-            out[j].append(('hall_'+label,'auditorium',q,mark))
+            out[j].append(('hall_'+label,'hall_roof',q,mark))
     return out
 
 
