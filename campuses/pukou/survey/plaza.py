@@ -48,3 +48,106 @@ def campus(camera):
     u,s,h,hdg,p,r=camera
     x,y,z=world(u,-s,h)
     return x,-y,z,hdg-90.-AZ,p,r
+
+# Modelled breaks are measured at the nose. q-lo is the eastern/southern
+# end. Width bounds are on the perpendicular coordinate. Monotone patches
+# are also sent to the viewer, so it follows the same graded profiles.
+from typing import NamedTuple
+
+INNER=3*OFFSET
+FAR=REAR+12.14
+WALL=34.31
+SIDE=EDGE+.287
+DOCK=-32.028
+NORTH_WALL=19.415
+# Landing at the recessed door. Side road profile between the two flights
+# remains an estimate. Do not propagate this z offset to the main axis.
+LANE=-1.338
+A_SILL=-.414
+RIGHT=DECK-.628
+RAMP=19.38
+INNER_EDGE=INNER+.352
+UPPER=TOE-U
+CENTRE=TOE-M
+EAST=TOE-L
+LOWER=TOE-B
+BAND=-12.32
+SOUTH_TOE=BAND-1.68
+PLANT=(-36.706,-22.615)
+
+
+class Flight(NamedTuple):
+    key:str
+    axis:int
+    left:float
+    right:float
+    lo:float
+    hi:float
+    n:int
+    z1:float
+    z2:float
+
+    @property
+    def tread(self):return (self.hi-self.lo)/(self.n-1)
+
+    @property
+    def rise(self):return (self.z2-self.z1)/self.n
+
+    def bounds(self):
+        limits=(self.left,self.right,self.lo,self.hi)
+        return limits if self.axis else limits[2:]+limits[:2]
+
+    def height(self,t):
+        return self.z1+self.rise*max(0.,min(self.n,(t-self.lo)/self.tread+.5))
+
+    def patch(self):
+        a,b=self.lo-.5*self.tread,self.hi+.5*self.tread
+        uv=(self.left,self.right,a,b)
+        if not self.axis:uv=uv[2:]+uv[:2]
+        return (*uv,self.axis,a,b,self.z1,self.z2)
+
+
+BOTTOM=Flight("road",1,-6.35,EDGE,LOWER,EAST,9,GROUND,MID)
+MIDDLE=Flight("grid",1,SOUTH_TOE,EDGE,CENTRE,UPPER,6,MID,0.)
+MAIN=Flight("entrance",1,-HALF,HALF,TOE,TOE+14*GO,15,0.,DECK)
+SIDEWAY=Flight("block_a",0,DOCK-3.41,DOCK+3.41,SIDE,SIDE+14*.307,15,0.,GROUND)
+DOOR=Flight("a_lobby",0,DOCK-2.87,DOCK+2.87,NORTH_WALL+1.13,NORTH_WALL+2.705,6,LANE,A_SILL)
+SOUTH_GARDEN=Flight("gardens",0,UPPER,PLANT[0],SOUTH_TOE,BAND,6,MID,0.)
+NORTH_GARDEN=Flight("beds",0,PLANT[1],TOE,SOUTH_TOE,BAND,6,MID,0.)
+EXITS=tuple(Flight(k,1,*sorted([sign*INNER_EDGE,sign*INSIDE]),
+                   LIP+.045,LIP+1.086,4,DECK,RIGHT)
+            for sign,k in [(-1,"south_return"),(1,"north_return")])
+FLIGHTS=(BOTTOM,MIDDLE,MAIN,SIDEWAY,DOOR,SOUTH_GARDEN,NORTH_GARDEN,*EXITS)
+
+
+def patches():
+    def flat(u,t,v,w,z):return (u,t,v,w,1,v,w,z,z)
+    # Outer lower promenade wraps around the south edge of the upper one.
+    out=[flat(-6.35,EDGE,LOWER-26.,LOWER,GROUND),
+         flat(-29.15,EDGE,EAST,UPPER,MID),
+         flat(-29.15,BAND,UPPER,TOE,MID),
+         flat(BAND,EDGE,UPPER,TOE,0.),
+         flat(-HALF,HALF,TOE,0.,DECK),
+         flat(-INSIDE,INSIDE,0.,LIP+.051,DECK),
+         flat(-INSIDE,INSIDE,LIP+.051,FAR+.38,LAWN),
+         flat(EDGE,SIDE,DOCK-3.41,DOCK+3.41,0.),
+         (SIDEWAY.hi,NORTH_WALL,LOWER,0.,0,SIDEWAY.hi,NORTH_WALL,GROUND,LANE),
+         flat(NORTH_WALL,DOOR.lo,DOCK-3.11,DOCK+3.11,LANE),
+         flat(DOOR.hi,NORTH_WALL+4.,DOOR.left,DOOR.right,A_SILL)]
+    for a in EXITS:out.append((a.left,a.right,a.hi,RAMP,1,a.hi,RAMP,RIGHT,LAWN))
+    return out+[a.patch() for a in FLIGHTS]
+
+
+PATCHES=patches()
+META=(X,Y,Z,ANGLE,PATCHES)
+
+
+def level(u,v):
+    for l,r,b,t,axis,x1,x2,h,k in reversed(PATCHES):
+        if l<=u<=r and b<=v<=t:
+            return h+(k-h)*max(0.,min(1.,((v if axis else u)-x1)/(x2-x1)))
+
+
+def height(x,y):
+    h=level(*local(x,y))
+    if h is not None:return Z+h
