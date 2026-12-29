@@ -97,7 +97,52 @@ def specimen(m,conf,rng,spec):
                 spray(m,arm,t0,shade,rng,9 if spec else 5,.45 if spec else .38)
 
 
+def sapling(m,conf):
+    """Young street tree with an open, multi-stem crown and visible twig tips."""
+    rng=random.Random(8721+149*conf)
+    a,b,c=COLOURS[conf]
+    h=7.22+rng.uniform(-.31,.59)
+    joints=[(0,0,-.197),(.093,.039,1.86),(.164,-.071,2.784)]
+    for i,(A,B) in enumerate(zip(joints,joints[1:])):
+        m.tube('bark',A,B,.125-i*.031,.093-i*.027,7,False)
+    for k in range(4):
+        t=k*pi/2+rng.uniform(-.31,.25)
+        r=.238 if k==0 else rng.uniform(.773,1.294)
+        Z=h if k==0 else h*rng.uniform(.707,.952)
+        a0=lerp(*joints[1:],rng.uniform(.153,.825))
+        a1=(r*.66*cos(t),r*.66*sin(t),.537*Z+.633)
+        a2=(r*cos(t),r*sin(t),Z)
+        m.tube('bark',a0,a1,.067,.039,6,False)
+        m.tube('bark',a1,a2,.039,.009,5,False)
+        for j in range(8):
+            f=(.2+j)/7.5
+            start=lerp(a0,a1,.61+f) if f<.33 else lerp(a1,a2,1.477*(f-.33))
+            u=t+j*2.363+rng.uniform(-.48,.37)
+            l=rng.uniform(.763,1.56)*(1.23-.42*f)
+            mid=(start[0]+.62*l*cos(u),start[1]+.62*l*sin(u),start[2]+.315*l)
+            end=(start[0]+l*cos(u),start[1]+l*sin(u),start[2]+.691*l)
+            m.tube('bark',start,mid,.025,.016,5,False)
+            m.tube('bark',mid,end,.016,.006,4,False)
+            shade=(a,a,b) if end[2]<h*.62 else (a,b,c)
+            for q in range(6):
+                B=lerp(mid,end,(q+.5)/6)
+                v=u+(-1)**q*rng.uniform(.521,1.36)
+                tip=(B[0]+.376*cos(v),B[1]+.376*sin(v),B[2]+rng.uniform(-.013,.48))
+                m.tube('bark',B,tip,.009,.003,4,False)
+                if q%3==2:bulb(m,shade,*tip,.199,.151,.143,5,3,rng,.283)
+                for n in (-1,0,1):
+                    w=v+n*.747
+                    p=lerp(B,tip,.63+.17*n)
+                    r=.22+rng.random()*.169
+                    branch=(p[0]+r*cos(w),p[1]+r*sin(w),p[2]+r*.21)
+                    m.tube('bark',p,branch,.004,.0027,3,False)
+                    spray(m,p,w,shade,rng,9,r)
+
+
 def trunk(m,conf,mode):
+    if mode=='sapling':
+        sapling(m,conf)
+        return
     if mode==0 or mode=='spec':
         specimen(m,conf,random.Random(7117+conf*81+(mode==0)*151),mode=='spec')
         return
@@ -270,7 +315,7 @@ class Park:
         if a is None:a=self.rng.random()*2*pi
         if what=='tree':
             q=self.rng.choice([0,1,2,3,4]) if conf is None else conf
-            p=self.proto(f'leaf_{q}_l{mode}','乔木',0 if mode=='spec' else mode,trunk,q,mode)
+            p=self.proto(f'leaf_{q}_l{mode}','乔木',0 if mode in ('spec','sapling') else mode,trunk,q,mode)
         elif what=='human':
             q=self.rng.randint(0,7) if conf is None else conf
             p=self.proto(f'person_{q}','行人',1,human,q)

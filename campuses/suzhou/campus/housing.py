@@ -1,8 +1,8 @@
 """Student residences, food and service buildings. Podium roofs follow the guide."""
-from math import pi,sin,cos,exp
-from geometry import rect,arc,mapxy,rotate,GRID
-from facade import block,glazed,hip,ribbon
-from research import lab,link
+from math import pi
+from geometry import rect
+from facade import block,glazed,hip
+from research import lab
 
 
 def tower(s,park,id,code,u,v,w,d,floors=9,angle=0,front='ivory'):
@@ -56,80 +56,13 @@ def tower(s,park,id,code,u,v,w,d,floors=9,angle=0,front='ivory'):
     return p
 
 
-def student_village(s,park):
-    p=s.site('05_housing','community','一站式学生社区 | 三座木色山墙',542,474,tags=(34,))
-    for x,y in ((-15.2,3.),(15.2,1.56)):
-        w=12.91; d=19.71
-        block(p,x,y,w,d,.03,2,3.74,'glass','charcoal','bronze',1.4)
-        for g in (-1,1):
-            # A full-depth ridge, extended eave and triangular clerestory.
-            top=12.52
-            p.inclined('roof',[(x,y-d*.61),(x+g*(w/2+1.05),y-d*.61),
-                       (x+g*(w/2+1.05),y+d*.61),(x,y+d*.61)],[top,7.94,7.94,top],.38)
-            for a in (-1,1):
-                Y=y+d*.5*a
-                p.poly('graphite',[(x,Y,7.56),(x+g*w/2,Y,7.56),(x,Y,12.31)])
-                p.beam('teak',(x,y+d*.61*a,12.21),(x+g*(w/2+1.05),y+d*.61*a,7.71),.39)
-        p.box('steel',x,y,12.57,.387,d*1.23,.174)
-        s.avoid(p,rect(x,y,w+1.6,d+2.6))
-    block(p,0,7.41,14.62,14.51,0,2,4.02,'glass','slate','vision',1.64)
-    p.box('iron',0,-1.2,4.02,14.62,3.12,.24)
-    s.avoid(p,rect(0,7.41,14.74,14.67))
-    p.box('walk',0,-6.,-.082,49.,20.61,.183)
-    for i in range(4):
-        park.local(p,'human',sin(i*2.36)*8.,-13.6,.015,i+.4)
-    for i in (-1,1):
-        park.local(p,'tree',10.72*i,-14.31,.01,i*.43,k=.81,mode=0)
-
-
-def food18(s,park):
-    p=s.site('05_housing','canteen_18','十八食堂 | 玻璃悬檐与波形红线',466,530,tags=(38,))
-    s.avoid(p,rect(0,0,63.42,55.72))
-    p.box('walk',0,-1.,-.053,66.,63.,.143)
-    # Twin glazed dining sides with a through-axis. Elevators at the rear.
-    for i in (-1,1):
-        block(p,i*20.78,0,17.56,44.86,.02,3,4.68,'glass','steel','jade',1.42)
-        for j in range(6):
-            p.box('brass',i*29.79,-22.33+8.81*j,7.24,.57,.32,14.49)
-        p.box('rouge',i*11.2,-1.83,2.76,2.04,36.52,5.57)
-        p.beam('scarlet',(i*9.8,9.8,.02),(-i*9.8,9.8,5.53),1.98,1.03)
-    for z in (5.51,10.01,14.48):
-        p.box('iron',0,0,z,57.21,43.38,.31)
-    for y in (-22.81,22.81):
-        glazed(p,(-12.,y),(12.,y),5.53,14.67,1.54,'clear','charcoal',cross=3)
-        p.box('steel',0,y,5.51,32.7,.81,.81)
-    for i in (-1,1):
-        y=i*24.18
-        for j in range(46):
-            x=-31.5+j*63/46;X=x+63/46
-            z=14.5+2.36*exp(-x*x/39.)
-            Z=14.5+2.36*exp(-X*X/39.)
-            p.poly('sky',[(x,y,z),(X,y,Z),(X,y,22.71),(x,y,22.71)])
-            p.box('charcoal',x,y,(z+22.71)/2,.121,.44,22.71-z)
-            p.beam('scarlet',(x,y,z),(X,y,Z),1.44,.63)
-        p.box('iron',0,y,22.76,63.25,.52,.32)
-        p.box('steel',31.5*i,0,18.68,.17,1.04,8.19)
-        glazed(p,(31.39*i,-24.1),(31.39*i,24.1),14.51,22.63,1.41,'jade','iron',cross=0)
-    p.box('roof',0,0,22.94,63.47,48.9,.21)
-    p.box('tar',0,0,23.32,39.47,24.91,.72)
-    for i in range(6):
-        park.local(p,'human',sin(i*2.37)*14,-26.+i*.56,.025,i*.62)
-
-
 def build_west(s,park):
     # The rows of the planned third phase across the canal west of zhen
     # are absent in Nov and Dec 2026 satellite scenes, kept unbuilt.
-    for id,rows in [
-            (28,[(468,228,61,19,10)]),
-            (27,[(466,305,62,19,10),(530,310,49,19,10),(466,347,63,17,10),
-                 (538,374,52,19,10)]),
-            (26,[(469,403,63,19,10),(469,466,63,19,10),(566,441,52,19,10)]),
-            (25,[(591,487,47,19,10),(535,530,56,18,10)])]:
-        for i,(u,v,w,d,h) in enumerate(rows):
-            tower(s,park,id,chr(97+i),u,v,w,d,h,front='cloud' if i%2 else 'ivory')
-    # The gable court occupies the gap between the staggered high blocks.
-    student_village(s,park)
-    food18(s,park)
+    import residence
+    residence.build(s,park)
+    import dining
+    dining.build(s,park)
     p=s.site('05_housing','retail_water','商业水街 | 沿街一层小铺',435,435,tags=(41,))
     # Ground-level shopping and a narrow pool parallel to the central path.
     p.slab('stone',-5.5,-27,7.3,26.4,-.15,.062)

@@ -8,11 +8,11 @@ import sys
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pack import pack_assets,terse,BASE
-from geometry import wing
+from geometry import wing,mapxy,AXIS,GRID,rotate
 from ridge import height,trail
 
 
-def tests():
+def tests(cameras):
     def track(key,points,stop=False):
         poses=[]
         for i,(a,b) in enumerate(zip(points,points[1:])):
@@ -27,7 +27,7 @@ def tests():
         f=i/68
         z=5.25*min(1,i/32)+4.27*max(0,min(1,(i-38)/26))
         curved.append((9.01+1.65*sin(f*2*pi-.4),-96.9+38.4*f,z))
-    return [
+    cases=[
         track('threshold',[(0,2.,.015),(0,-29.,0)]),
         track('colonnade',[(-16.8,16.,0),(-16.8,33.,0)]),
         track('east_stair',[(64.,-85.,0),(60.2,-85.,0),(39.3,-85.,4.05),(17.56,-85.,4.05)]),
@@ -55,11 +55,43 @@ def tests():
                            (-51.46,-58.54,5.25),(-58.21,-58.54,5.25)]),
         track('east_wall',[(0,-6.,0),(20.,-6.,0)],True),
         track('mirror_pool',[(31.,48.,.025),(17.,48.,.025)],True)]
+    if 'Court' not in cameras:cases=[]
+    if 'Village' in cameras:
+        def west(name,uv,stop=False):
+            points=[(*rotate(*mapxy(u,v),-AXIS),0.) for u,v in uv]
+            return track(name,points,stop)
+        def at(key,u,v,deg,line):
+            x,y=mapxy(u,v)
+            pts=[]
+            for U,V,z in line:
+                X,Y=rotate(U,V,GRID+deg*pi/180)
+                pts.append((*rotate(x+X,y+Y,-AXIS),z))
+            return track(key,pts)
+        cases.extend([
+            west('village_gate',[(511.19,493.46),(525.35,493.46)]),
+            west('village_north',[(520.44,493.46),(528.09,493.46),(530.26,484.16),
+                                  (533.47,483.88),(537.65,485.73),(542.66,486.63),(544.5,490.77),
+                                  (544.89,493.54),(558.37,493.54)]),
+            west('village_south',[(520.44,493.46),(525.55,493.46),(529.87,498.26),
+                                  (538.51,501.09),(543.22,500.46),(545.1,496.32),
+                                  (545.11,493.54),(558.37,493.54)]),
+            west('village_desk',[(554.81,493.54),(561.48,493.54)],True),
+            west('cheng_b',[(596.51,516.4),(596.51,500.1)]),
+            west('cheng_a',[(532.35,548.5),(532.35,531.01)]),
+            west('canteen',[(466.,568.3),(466.,511.61)]),
+            at('cafe_door',466,530,0,[(.3,-14.041,0),(13.62,-14.041,0)]),
+            at('village_wings',555,493.54,-90,[(-7.74,-1.61,0),(7.86,-1.61,0)])])
+        for k in (-1,1):
+            cases.append(at('dining_stair_'+('n' if k>0 else 's'),466,530,0,
+                       [(-7.71*k,6.24*k,.028),(-5.319*k,6.24*k,.036),
+                        (5.319*k,6.24*k,5.44),(7.87*k,6.24*k,5.44)]))
+    if not cases:raise ValueError('No test area available in model')
+    return cases
 
 
 def main(args):
     meta,raw=pack_assets(args.model,contacts_only=True)
-    spec=terse(dict(meta=meta,tests=tests())).encode('utf8')
+    spec=terse(dict(meta=meta,tests=tests(meta['cameras']))).encode('utf8')
     src='\n'.join((BASE/(n+'.js')).read_text() for n in ('draw','walk','inspect'))
     out=subprocess.run(['node','-e',src],input=len(spec).to_bytes(4,'little')+spec+raw,
                        stdout=subprocess.PIPE,check=True)
