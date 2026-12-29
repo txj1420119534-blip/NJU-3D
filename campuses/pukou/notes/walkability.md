@@ -15,3 +15,13 @@
 p=campuses/pukou
 .venv/bin/python -I "$p/film/stride.py" "$cpu" "$m" "$r/walks.json" "$r/stride.json"
 ```
+
+## 斑马线与车道线
+
+`run-P17-release` 的门内视角暴露出标线边缘有阴影。检查 1,874 个路面标线顶面三角形，南一门 68 面离路面 52 毫米，另有 115 面中心在铺地以外。模板误将宽标线按道路挤出，产生 1,776 个竖向三角形。改为最后将 323 根标线按真实铺装面裁切投影，312 根至少有部分落在铺装上。其余 11 根暂不落模，避免在无路处画线。
+
+在 `run-P17-road` 查看 GatePiers 同机位前后对照和 MainGate、South、Platform、Dining、GymRoad。对 6,499 面重新检测，竖边为零，中心全部有铺装支承。与各自路层的最大间距约 3.61 毫米，留量为防表面闪烁。此测试覆盖地面生成器绘制的白线和黄线，体育场线、门口立杆和建筑不在计数内。八条线的三轨检测同样通过。临时文件约 125 MiB。尚未验收真实引擎中的远景精度。
+
+```bash
+.venv/bin/python -I "$p/survey/mark_check.py" "$m" "$r/strokes.json"
+```

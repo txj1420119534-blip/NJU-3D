@@ -131,6 +131,8 @@ def main(out,layout,step,lecture,gate_era="review"):
         from siting import place
         counts=place(c,terrain)
         print("Siting",counts,flush=True)
+    from markings import project
+    painted=project(terrain)
     cameras(c)
     label="109 候选" if lecture=="review" else "109 旧景"
     c.camera("LectureSeats",label+" · 观众席",(-160,-221.56,-1.79),(-160,-210,-.62),17)
@@ -144,7 +146,8 @@ def main(out,layout,step,lecture,gate_era="review"):
     c.camera("LectureSide",label+" · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
-    metadata={"gate_era":gate_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
+    metadata={"gate_era":gate_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
+              "markings":painted,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
     c.write(out,metadata)

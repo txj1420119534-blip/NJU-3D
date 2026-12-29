@@ -50,6 +50,7 @@ class Site:
     def __init__(self,c,vec,step=4):
         self.c=c;self.vec=vec;self.boundary=vec[89782182][1]
         self.water=[];self.lakes={};self.reserve=[];self.routes=[];self.zones=[]
+        self.markings=[]
         self.grid=load(HERE/"elevation.json")
         self.step=step
         self.X=np.arange(-1024,416+1,step,dtype=float);self.Y=np.arange(-640,640+1,step,dtype=float)
@@ -138,6 +139,11 @@ class Site:
     def strip(self,p,a,b,width,mat,offset=.052,spacing=2.5):
         x0,y0=a;x1,y1=b
         length=hypot(x1-x0,y1-y0)
+        if mat in {"paint","yellow"}:
+            # Defer stripes until all underlying road surfaces are present.
+            # A wide zebra stripe should never acquire a vertical skirt.
+            self.markings.append((p,LineString([a,b]).buffer(width/2,cap_style="flat"),mat))
+            return
         steps=max(1,ceil(length/spacing))
         across=max(1,ceil(width/spacing))
         ux=(x1-x0)/length;uy=(y1-y0)/length
@@ -153,7 +159,7 @@ class Site:
                     q=len(v)-1
                     f.append((q-across-2,q-1,q,q-across-1))
         # Fold the exposed four edges into the ground to avoid floating aprons.
-        # Paint is below 0.24 m and intentionally has no raised edge.
+        # Narrow ground joints intentionally have no raised edge.
         if width>.245:
             stride=across+1
             ring=([i*stride for i in range(steps+1)]+[steps*stride+i for i in range(1,stride)]+
