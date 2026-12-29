@@ -210,7 +210,7 @@ void main(){
 function bindPart(gl,p,raw){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
-  gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(raw,p.offset,p.n*16),gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(raw,p.offset,p.n*16),p.indicator?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
   const indexType=p.idx===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT;
   const ids=p.idx===2?new Uint16Array(raw,p.offset+p.n*16,p.bytes/2):
                        new Uint32Array(raw,p.offset+p.n*16,p.bytes/4);
@@ -239,7 +239,7 @@ function bindPart(gl,p,raw){
   const tree=p.key.startsWith('leaf_');
   const detail=p.key.startsWith('shrub_')||p.key==='reed'||p.key==='ridge_grass';
   const prop=p.group.startsWith('07_')&&!tree&&!detail;
-  return {p,vao,mbo,indexType,transforms,spheres,ids,tree,detail,prop,
+  return {p,vao,vbo,mbo,indexType,transforms,spheres,ids,tree,detail,prop,
           buf:new Float32Array(transforms.length),vertices:new Float32Array(raw,p.offset,p.n*4)};
 }
 
@@ -329,6 +329,12 @@ class Renderer{
     for(const g of this.groups){
       if(!selectMesh(g,cam,view,pixels,shadow,this.soft))continue;
       visible.push(g);
+      if(g.recolour){
+        const spans=g.p.indicator.spans,lo=spans[0][1]*16,end=spans[spans.length-1][2]*16;
+        gl.bindBuffer(gl.ARRAY_BUFFER,g.vbo);
+        gl.bufferSubData(gl.ARRAY_BUFFER,lo,new Uint8Array(g.vertices.buffer,g.vertices.byteOffset+lo,end-lo));
+        g.recolour=false;
+      }
       if(g.p.instances>1){
         gl.bindBuffer(gl.ARRAY_BUFFER,g.mbo);
         gl.bufferSubData(gl.ARRAY_BUFFER,0,g.buf,0,g.number*5);

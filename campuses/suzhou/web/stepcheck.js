@@ -6,7 +6,7 @@ if (!referenceCar) throw Error('Missing lift '+circuit.car);
 surface.stepFree = true;
 let eye = surface.snap([...tests[0], EYE+.015]);
 const info = {walk_m:0, ascent_m:0, descent_m:0, max_step_m:0, steps:0, rides:0, calls:0,
-              locked_doors:0, move_samples:0, segments:0, events:[]};
+              locked_doors:0, move_samples:0, display_changes:0, segments:0, events:[]};
 let section=0;
 const round = a=>Math.round(a*10000)/10000;
 const localPosition = p=>{
@@ -18,6 +18,33 @@ function check(valid, label) {
   if(!valid)throw Error(JSON.stringify({section, label, steps:info.steps,
                                          eye:eye&&localPosition(eye), next:tests[section]}));
 }
+// Compare the packed colours with a digit table independent of the mesh
+// builder. During travel use the car's actual transform, not the target.
+const digitBars=['','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg'];
+const lastDisplay=new Map();
+function panel(car,dir){
+  const spec=car.spec,g=groups.find(q=>q.p.key===spec.car);
+  const p=g.p.indicator;
+  check(p&&car.display,'missing indicator vertices');
+  const h=g.transforms[2]+spec.levels[0];
+  const nearest=Math.min(...spec.levels.map(z=>Math.abs(z-h)));
+  const i=car.display.floor;
+  const label=spec.labels[i];
+  check(Math.abs(spec.levels[i]-h)<nearest+.0001&&label===car.display.label,'display height');
+  check(car.display.direction===dir,'display direction');
+  const id=label+'/'+dir;
+  if(lastDisplay.get(car)===id)return;
+  lastDisplay.set(car,id);
+  info.display_changes++;
+  const lit=(label==='B1'?'B':'')+digitBars[+label.slice(-1)]+i+(dir===1?'U':dir===-1?'D':'');
+  const bytes=new Uint8Array(g.vertices.buffer,g.vertices.byteOffset,g.vertices.byteLength);
+  for(const key of lit)check(p.spans.some(r=>r[0]===key),'missing segment '+key);
+  for(const [key,a,b] of p.spans){
+    const colour=lit.includes(key)?p.on:p.off;
+    for(let j=a;j<b;j++)check(colour.every((c,k)=>bytes[16*j+12+k]===c),['segment',label,key]);
+  }
+}
+for(const car of bank.cars)panel(car,0);
 function travel(q) {
   const n=Math.max(1,Math.ceil(Math.hypot(q[0]-eye[0],q[1]-eye[1])/.135));
   const a=[...eye];
@@ -43,6 +70,8 @@ function motion(car,to,riding) {
   let last=eye[2];
   for(let i=0;i<=n;i++){
     bank.advance(eye,t0+job.duration*i/n+Number(i===n));
+    const t=job.duration*i/n;
+    panel(car,t>=job.door&&t<job.door+job.ride?Math.sign(distance):0);
     check(Math.abs(eye[2]-last)<.27,'height discontinuity');
     check(riding||eye[2]===z,'visitor moved on call');
     if(riding&&(i===0||i===n||i%Math.ceil(n/4)===0)){

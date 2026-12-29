@@ -66,7 +66,7 @@ def canopy(v,ma,bark,tier):
     return np.array(vertices,'<f4'),np.array(faces,'<u4'),np.array(cols,'<u4')
 
 
-def draw_data(raw,p,v,t,m,ins,palette,far=0):
+def draw_data(raw,p,v,t,m,ins,palette,far=0,indicator=None):
     # Index a vertex once for each material it carries. A continuous prefix
     # of each index stream retains the largest faces at each distance.
     if len(palette)>255:raise ValueError('material palette exceeds 255')
@@ -97,9 +97,19 @@ def draw_data(raw,p,v,t,m,ins,palette,far=0):
     raw.write(bytes(-raw.tell()%4))
     poses=raw.tell()
     raw.write(ins.astype('<f4').tobytes())
-    return dict(key=p['key'],group=p['group'],offset=offset,n=len(pos),idx=io_size,
-                slices=slices,bytes=index_bytes,poses=poses,instances=len(ins),
-                bounds=[v.min(0).tolist(),v.max(0).tolist()],proxy=far)
+    part=dict(key=p['key'],group=p['group'],offset=offset,n=len(pos),idx=io_size,
+              slices=slices,bytes=index_bytes,poses=poses,instances=len(ins),
+              bounds=[v.min(0).tolist(),v.max(0).tolist()],proxy=far)
+    if indicator:
+        # Vertices are sorted by (source vertex, material) in the packed
+        # stream. Preserve all material duplicates of each source segment.
+        spans=[]
+        for ch,a,b in indicator['spans']:
+            lo,hi=np.searchsorted(unique>>8,[a,b]).tolist()
+            if lo>=hi:raise ValueError((p['key'],'empty indicator segment',ch))
+            spans.append([ch,lo,hi])
+        part['indicator']=dict(indicator,spans=spans)
+    return part
 
 
 def polished(floors,xyz):
@@ -125,11 +135,15 @@ def pack_assets(model,contacts_only=False):
     draws=[]
     footprints=[]
     floors={}
+    lifts=data['meta'].get('lifts',[])
+    codes={row[0]:pal[i].tolist() for i,row in enumerate(data['materials'])}
+    indicators={item['car']:dict(item.pop('indicator'),on=codes['light'],off=codes['inside'])
+                for item in lifts if 'indicator' in item}
     for p in data['parts']:
         v,f,ma,ins=read(p)
         t=tri(f)
         m=np.r_[ma,ma[f[:,2]!=f[:,3]]]
-        draws.append(draw_data(payload,p,v,t,m,ins,pal))
+        draws.append(draw_data(payload,p,v,t,m,ins,pal,indicator=indicators.get(p['key'])))
         if not contacts_only and len(ins)==1:
             receiver=t[pal[m,3]==19]
             if len(receiver):polished(floors,apply(v,ins[0])[receiver])
@@ -150,7 +164,6 @@ def pack_assets(model,contacts_only=False):
             area=sh.convex_hull(sh.multipoints(a[a[:,2]>4,:2]))
             if area.area<150:continue
             footprints.append(np.array(area.simplify(2).exterior.coords).round(1).tolist())
-    lifts = data['meta'].get('lifts', [])
     if contacts_only:
         return dict(parts=draws,cameras=data['cameras'],lifts=lifts),payload.getvalue()
     marks=[]

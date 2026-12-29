@@ -34,6 +34,7 @@ async function inspect(){
       await page.waitForFunction(()=>!redraw,undefined,{timeout:48000});
       const data=await page.evaluate(()=>({
         mode,eye:camera.eye,active,title:document.getElementById("title").textContent,frame,
+        panel:(lifts.job?.car??lifts.nearby(camera.eye)?.car)?.display?.label,
         mirror:renderer.mirror.last,offset:camera.offset,triangles:renderer.last,error:renderer.gl.getError(),software:renderer.soft,detail:renderer.detailed,shadows:renderer.shadows,width:innerWidth,height:innerHeight
       }));
       check(!data.error,'WebGL error '+data.error);
@@ -89,12 +90,17 @@ async function inspect(){
         }
       };
       await go('w',true);
-      await sample('cabin');
+      const boarded=await sample('cabin');
+      check(boarded.panel==='1','boarding display');
       const index=library?7:3;
       if(mobile)await page.locator('#liftActions button').nth(index).tap();
       else await page.keyboard.press(String(index+1));
+      await page.waitForFunction(()=>lifts.job?.car.display?.direction===1&&lifts.job.car.display.floor>0);
+      log.riding=await page.evaluate(()=>[lifts.job.car.display.label,lifts.job.car.display.direction,camera.eye[2]]);
+      await page.screenshot({path:path.join(out,'riding.png'),timeout:40000});
       await page.waitForFunction(i=>!lifts.job&&lifts.nearby(camera.eye)?.floor===i,index);
       const b=await sample(library?'eight':'four');
+      check(b.panel===String(index+1),'arrival display');
       check(Math.abs(b.eye[2]-a.eye[2]-(library?33.981:13.79))<.018,'floor height');
       await go('s',false);
       await sample('exit');
@@ -104,6 +110,7 @@ async function inspect(){
       else await page.keyboard.press('l');
       await page.waitForFunction(()=>!lifts.job&&lifts.nearby(camera.eye)?.car.at===0);
       const c=await sample('called');
+      check(c.panel==='1','recall display');
       check(Math.abs(c.eye[2]-a.eye[2])<.001,'call moved visitor');
     }
     if(part==='film'){

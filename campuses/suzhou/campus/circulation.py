@@ -7,6 +7,7 @@ The same open shafts, landings and door leaves are used for all exports.
 from math import pi
 from geometry import wing, AXIS
 from facade import glazed
+from lift_panel import numeral, indicator
 
 
 # x, y of first riser, direction of the first flight, highest served level.
@@ -58,20 +59,6 @@ def floor(p, material, x, y, X, Y, level, z):
         tiles = [(a, b, A, B) for a, b, A, B in rest if A - a > .0001 and B - b > .0001]
     for a, b, A, B in tiles:
         p.slab(material, a, b, A, B, z - .31, z)
-
-
-def numeral(m, x, y, z, digit, size=.44, material='white'):
-    # Original seven-segment floor indicator on a vertical, east-facing face.
-    parts = {'1': 'bc', '2': 'abged', '3': 'abcdg', '4': 'fgbc',
-             '5': 'afgcd', '6': 'afgecd', '7': 'abc', '8': 'abcdefg', 'B': 'fgcde'}
-    for ch in parts[digit]:
-        if ch in 'agd':
-            dz = .46 * (1 - 'agd'.index(ch))
-            m.box(material, x, y, z + dz * size, .015, .455 * size, .075 * size)
-        else:
-            dy = .196 if ch in 'bc' else -.196
-            dz = .226 if ch in 'bf' else -.226
-            m.box(material, x, y + dy * size, z + dz * size, .015, .074 * size, .407 * size)
 
 
 def dogleg(scene, key, floors):
@@ -144,6 +131,7 @@ def install_lift(scene, make, key, label, building, x, y, levels, labels, xy, an
     car.box('bronze', x - .982, y, bottom + 1.628, .055, 1.946, 1.117)
     car.tube('alum', (x - .909, y - 1.04, bottom + .91),
              (x - .909, y + 1.04, bottom + .91), .034)
+    display = indicator(car, x, y, bottom, labels)
     leaves = []
     for side in (-1, 1):
         car.box('pearl', x, y + 1.198 * side, bottom + 1.24, 2.15, .074, 2.48)
@@ -192,7 +180,8 @@ def install_lift(scene, make, key, label, building, x, y, levels, labels, xy, an
         doors.append(panels)
     scene.meta.setdefault('lifts', []).append(dict(
         key=key, label=label, xy=xy, angle=angle, levels=levels, labels=labels,
-        car=car.key, leaves=leaves, doors=doors, travel=.635, front=1.157, clear_width=1.24))
+        car=car.key, leaves=leaves, doors=doors, travel=.635, front=1.157,
+        clear_width=1.24, indicator=display))
 
 
 def build(s, levels):

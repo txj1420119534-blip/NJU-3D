@@ -1,5 +1,26 @@
 // All state is local to the offline scene. One camera can use one lift at a
 // time. The cab and doors are part of the same scene stream as the stairs.
+function cabDisplay(g,spec) {
+  const p=g.p.indicator;
+  if(!p)return null; // Previously exported cars have no segment vertices.
+  const bytes=new Uint8Array(g.vertices.buffer,g.vertices.byteOffset,g.vertices.byteLength);
+  return {floor:0, direction:0, label:spec.labels[0], update(height,direction){
+    let floor=0;
+    for(let i=1;i<spec.levels.length;i++){
+      if(height<.5*(spec.levels[i-1]+spec.levels[i]))break;
+      floor=i;
+    }
+    if(this.floor===floor&&this.direction===direction)return;
+    const active=p.glyphs[floor]+(direction>0?'U':direction<0?'D':'');
+    for(const [key,lo,hi] of p.spans){
+      const tint=active.includes(key)?p.on:p.off;
+      for(let v=lo;v<hi;v++)bytes.set(tint,v*16+12);
+    }
+    this.floor=floor;this.direction=direction;this.label=spec.labels[floor];
+    g.recolour=true;
+  }};
+}
+
 class LiftBank {
   constructor(specs, surface) {
     this.surface = surface;
@@ -21,7 +42,8 @@ class LiftBank {
           surface.cache = null;
         };
       }
-      return {spec, c, s, at:0, move:moving(spec.car), inner:spec.leaves.map(moving),
+      return {spec, c, s, at:0, move:moving(spec.car), display:cabDisplay(index.get(spec.car),spec),
+              inner:spec.leaves.map(moving),
               gates:spec.doors.map(pair=>pair.map(moving))};
     });
   }
@@ -63,6 +85,8 @@ class LiftBank {
     const change = (j.to-j.from)*ease((t-j.door)/j.ride);
     const rise = j.from+change-d.levels[0];
     car.move(0, rise);
+    const moving=t>=j.door&&t<j.door+j.ride;
+    car.display?.update(j.from+change,moving?Math.sign(j.to-j.from):0);
     for (let side=0; side<2; ++side) {
       const distance = (2*side-1)*d.travel;
       car.inner[side](distance*(arrive-leave),rise);
