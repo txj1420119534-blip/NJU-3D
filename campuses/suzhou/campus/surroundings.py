@@ -246,7 +246,7 @@ def skyline(s,t,net,park):
          inferred_other=industrial,reference='OSM and Sentinel-2 2026-11-30')
     # Southern woodland outside the gated site. Wider, lightweight masses on
     # the high horizon. Suppress crowns around the approach to Taihu Avenue.
-    margin=sh.union_all([roads_mask,blocks,t.all_water,fields,site])
+    margin=sh.union_all([roads_mask,blocks,t.all_water,fields,site,known_mask.buffer(5.43)])
     sh.prepare(margin);sh.prepare(south)
     for j in range(4300):
         u=rng.uniform(275,475);v=rng.uniform(421,623)

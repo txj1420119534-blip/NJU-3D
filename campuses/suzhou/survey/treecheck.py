@@ -1,0 +1,90 @@
+"""Vertical centres of tree instances versus building slabs and overhangs.
+
+A planning diagnostic, not a solid model of every crown. Project each
+root onto all built faces using actual placements. Use a separate list
+for roofs high above the specimen and distinguish low planting boxes.
+"""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+import shapely as sh
+
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'campus'))
+from geometry import read_model,uv,category
+from check import tri,apply
+
+
+def scan(meta,read):
+    roots=[]
+    labels=[]
+    for p in meta['parts']:
+        if p['key'].startswith('leaf_'):
+            v,_,_,transforms=read(p)
+            high=float(v[:,2].max())
+            for j,(x,y,z,a,k) in enumerate(transforms):
+                roots.append((x,y,z,z+k*high))
+                labels.append((p['key'],j))
+    if not roots:return dict(trees=0,overlap=[],overhead=[])
+    roots=np.array(roots,dtype=float)
+    tree=sh.STRtree(sh.points(roots[:,0],roots[:,1]))
+    hits={}
+    for part in meta['parts']:
+        name=part['key']
+        if category(part['group'],name)!='bld' or name.endswith('_seat'):continue
+        v,f,ma,poses=read(part)
+        # Ignore foliage leaves, plants and trees authored in a building part.
+        mask=np.array([row[3]!='leaf' for row in meta['materials']])[ma]
+        triangles=tri(f[mask])
+        if not len(triangles):continue
+        for pose in poses:
+            p=apply(v,pose)
+            x,y,z=p.min(axis=0)
+            X,Y,Z=p.max(axis=0)
+            ids=tree.query(sh.box(x,y,X,Y))
+            ids=ids[roots[ids,2]<Z-.38]
+            if not len(ids):continue
+            faces=p[triangles]
+            lo,hi=faces.min(axis=1),faces.max(axis=1)
+            for i in ids:
+                x,y,z,h=roots[i]
+                keep=(lo[:,0]<=x)&(hi[:,0]>=x)&(lo[:,1]<=y)&(hi[:,1]>=y)&(hi[:,2]>z+.38)
+                if not keep.any():continue
+                a,b,c=faces[keep].transpose(1,0,2)
+                e=b-a
+                g=c-a
+                u=x-a[:,0]
+                w=y-a[:,1]
+                area=e[:,0]*g[:,1]-e[:,1]*g[:,0]
+                inv=1/np.where(abs(area)>1.e-10,area,np.nan)
+                s=(u*g[:,1]-w*g[:,0])*inv
+                t=(w*e[:,0]-u*e[:,1])*inv
+                H=a[:,2]+e[:,2]*s+g[:,2]*t
+                above=H[(s>=-1.e-7)&(t>=-1.e-7)&(s+t<=1.+1.e-7)&(H>z+.38)]
+                if len(above):
+                    hits[i,name]=min(float(above.min()),hits.get((i,name),float('inf')))
+    result=dict(trees=len(roots),overlap=[],overhead=[])
+    for (i,k),roof in sorted(hits.items()):
+        x,y,z,h=roots[i]
+        item=dict(tree=labels[i][0],index=labels[i][1],part=k,
+                  uv=np.round(uv(x,y),3).tolist(),base=round(z,3),top=round(h,3),face=round(roof,3))
+        result['overlap' if h>roof else 'overhead'].append(item)
+    return result
+
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser()
+    ap.add_argument('model',type=Path)
+    ap.add_argument('output',type=Path)
+    ap.add_argument('--strict',action='store_true')
+    args=ap.parse_args()
+    result=scan(*read_model(args.model))
+    with args.output.open('x') as f:
+        json.dump(result,f,indent=2,ensure_ascii=False)
+        f.write('\n')
+    print('Trees',result['trees'],'intersections',len(result['overlap']),
+          'high overhangs',len(result['overhead']))
+    if args.strict:assert not result['overlap']

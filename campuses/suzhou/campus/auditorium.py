@@ -113,7 +113,8 @@ def support(m,x,y):
         a=.288+k*2*pi/3
         m.tube('teak',(x+1.159*cos(a),y+1.159*sin(a),-.107),
                (x+.11*cos(a),y+.11*sin(a),2.61),.067,.048,7)
-    m.cylinder('bark',x,y,2.56,2.72,.216,8)
+    # Hollow collar around the sapling. A solid cap blocked the trunk.
+    m.circlewall('bark',x,y,.216,.216,.067,2.56,2.72,n=12)
 
 
 def build(s,park):

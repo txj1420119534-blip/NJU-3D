@@ -161,9 +161,8 @@ def garden(s,park):
             if i%3==0:park.local(p,'reed',x,Y,.074,t,k=.511+.44*rng.random())
         curve(p,-1.11,y*.143,10.47,10.51,.139*side,3.01*side,1.25,.562,
               733+side,0 if side>0 else 3,.044,n=31)
-        for j in range(3):
-            x=-9.171+7.33*j
-            park.local(p,'tree',x,(8.14+.886*j)*side,.017,.94*j,
+        for j,(x,offset) in enumerate(((-8.844,7.091),(-1.841,10.122),(5.676,7.931))):
+            park.local(p,'tree',x,offset*side,.017,.94*j,
                        k=.921+.083*j,conf=j,mode='sapling')
         park.local(p,'bench',9.41,6.16*side,.043,-pi*.5)
         park.local(p,'light',10.31,8.73*side,.022,.27,k=.813)
