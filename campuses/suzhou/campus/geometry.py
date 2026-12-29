@@ -136,6 +136,7 @@ MATS = {
     'ginkgo': ('c59c40',.87,'leaf'), 'reed': ('8da373',.88,'leaf'),
     'bloom': ('e2afc4',.84,'leaf'), 'flower': ('9e6b93',.81,'leaf'),
     'grass': ('539a5a',.84,'turf'), 'turf': ('4b9456',.84,'turf'),
+    'field_green': ('6e9d32',.86,'turf'), 'field_lawn': ('739f38',.86,'turf'),
     'blue': ('5684ae',.8,'sport'), 'track': ('7c79b1',.8,'sport'),
     'court': ('419e89',.81,'sport'), 'rust': ('a55749',.8,'sport'),
     'light': ('ffe1ac',.38,'lamp'), 'opal': ('d5ecf2',.28,'lamp'),

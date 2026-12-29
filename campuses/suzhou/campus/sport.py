@@ -6,7 +6,7 @@ The guide and the satellite scenes constrain heading and approximate extent.
 from math import pi,sin,cos,hypot
 from geometry import rect,arc,ring,rotate,lerp,mapxy,AXIS,GRID,wing
 from facade import glazed,block
-from research import lab,shade_bank
+import stadium
 
 
 def capsule(r):
@@ -38,9 +38,10 @@ def track(s,park,east=False):
         for i in range(8):
             x=side*(37.11+1.22*i)
             p.box('line',x,-side*(42.195-i*1.41),level+.01,1.2,.087,.01)
-        p.box('grass',0,side*53.5,-.046,68.,1.85,.029)
+        p.box('grass' if east else 'field_lawn',0,side*53.5,-.046,68.,1.85,.029)
     for i in range(14):
-        p.box('grass' if i%2 else 'turf',0,-52.5+(i+.5)*7.5,-.043,68.01,7.49,.036)
+        tone=(('turf','grass') if east else ('field_green','field_lawn'))[i%2]
+        p.box(tone,0,-52.5+(i+.5)*7.5,-.043,68.01,7.49,.036)
     p.path('line',rect(0,0,67.89,104.87),.113,.009,-.014,True)
     p.box('line',0,0,-.019,68,.119,.009)
     line_loop(p,ring(0,0,9.21,9.21,48),ring(0,0,9.09,9.09,48),-.012)
@@ -75,16 +76,13 @@ def track(s,park,east=False):
         p.box('roof',-50.6,0,5.08,8.69,34.6,.29)
         for j in range(5):p.box('steel',-53.31,-14.3+7.15*j,2.53,.23,.31,5.)
     else:
-        # A low exhibition passage separates the track from the sports hall.
-        p.box('walk',-53.1,0,-.075,13.,104,.15)
-        p.stair('step',-46.93,0,.02,13.,104.,5.16,18,pi)
-        p.box('white',-53.3,0,8.26,15.31,110,.42)
-        for j in range(20):
-            p.box('pearl',-59.6,-50.51+5.33*j,4.12,.231,.183,8.12)
-        for y in (-45,-15,15,45):
-            p.box('step',-53.3,y,1.39,13.44,2.41,2.82)
+        stadium.tribune(s,park)
     for j in range(13):
-        park.local(p,'human',-27.41+((j*19)%54),-39.+((j*43)%79),-.02,j*.31,conf=3 if j%2 else 4)
+        x=-27.41+((j*19)%54)
+        y=-39.+((j*43)%79)
+        if not east and abs(y)<12.5:
+            y=41.65-.42*j if j%2 else -41.23+.36*j
+        park.local(p,'human',x,y,-.02,j*.31,conf=3 if j%2 else 4)
     s.meta.setdefault('tracks',[]).append(dict(key=p.key,center=p.transforms[0][:2],
         estimated_lane1=2*84.39+2*pi*36.8,axis_rad=p.transforms[0][3]))
 
@@ -126,51 +124,9 @@ def court(s,park,key,u,v,cols,rows,angle=0,tennis=False):
 
 
 def gym(s,park):
-    p=s.site('06_sport','gym','文体中心 | 体育馆与倾斜红肋',253,447,tags=(30,))
-    s.avoid(p,rect(0,0,104.71,133.41))
-    p.box('walk',0,0,-.057,105,131,.17)
-    # Span runs north–south. East elevation addresses the west field;
-    # end panels are kept independently adjustable.
-    p.box('graphite',-4.,0,9.72,69.,102.,19.33)
-    p.box('slate',-4.,0,19.57,71.,104.,.54)
-    p.box('tar',-4.,0,24.33,72.54,106.7,.29)
-    for i in range(18):
-        p.box('pearl',-4.,-51.+i*6,24.64,72.68,.71,.58)
-    for side in (-1,1):
-        y=side*51.
-        glazed(p,(-38.5,y),(30.5,y),.01,18.41,1.68,'jade','iron',cross=6)
-        for j in range(35):
-            x=-38.5+69*j/34;u=(x+4)/34.5
-            p.beam('vermilion',(x,y,1.28),(x+8.69*u,y+side*(6.8-3.1*u*u),18.17),.46,1.07)
-            p.beam('rouge',(x,y,18.07),(x+8.69*u,y+side*(6.8-3.1*u*u),18.27),.26,.59)
-            p.box('pearl',x,y+side*.42,21.44,1.03,1.04,6.39)
-        x=-38.51 if side<0 else 30.56
-        glazed(p,(x,-51),(x,51),.03,18.63,2.42,'graphite','iron',cross=5)
-        p.box('stone',x,0,21.38,.81,103,6.44)
-        for j in range(59):
-            y=-50.9+j*101.8/58;t=y/50.9
-            p.beam('scarlet',(x,y,1.41),(x+side*(7.34-2.1*t*t),y+9.86*t,18.11),.63,1.17)
-            p.box('pearl',x+side*.913,y,21.58,1.19,.64,6.42)
-            if j>0:
-                prev=y-101.8/58
-                old=(x+side*(7.34-2.1*(prev/50.9)**2),prev+9.86*prev/50.9,18.11)
-                p.beam('rouge',old,(x+side*(7.34-2.1*t*t),y+9.86*t,18.11),.58,.4)
-        if side<0:
-            p.box('cloud',x-6.75,0,4.12,12.,22.3,.49)
-            p.box('jade',x-3.11,0,2.04,6.,21.91,4.09)
-            for y in (-9.61,-3.41,3.41,9.61):
-                p.box('steel',x-11.91,y,2.05,.21,.241,4.13)
-    # Suspended perforated red veil overlooking the grandstand.
-    for j in range(69):
-        y=-61.2+j*1.8
-        x=44.27-8.4*exp_veil(y)
-        p.box('winery',x,y,13.56,1.46,.38,15.63)
-        for k in range(7):
-            if ((j*7+k*5)%11)<4:continue
-            p.box('scarlet' if k%2 else 'rouge',x+.42,y,6.79+2.23*k,.58,1.65,1.66)
-    p.box('winery',44.26,0,21.49,.96,123.24,.28)
-    for j in range(8):
-        for side in (-1,1):park.local(p,'tree',side*47.,-39.37+11.41*j,.021,j*.3,k=.91)
+    stadium.hall(s,park)
+    stadium.screen(s)
+    stadium.cameras(s)
     q=s.site('06_sport','pool','游泳馆',254,539,tags=(29,))
     s.avoid(q,rect(0,0,84,48))
     q.box('walk',0,0,-.067,83.,48.13,.16)
@@ -193,10 +149,6 @@ def gym(s,park):
         t=2*pi*j/52
         r.box('alum',27*cos(t),-5+27*sin(t),6.59,.62,.37,12.29,t)
     block(r,0,31.,67,11.,0,3,4.24,'glass','stone','sky')
-
-
-def exp_veil(y):
-    return max(0,1-abs(y)/12.)**2
 
 
 def west(s,park):

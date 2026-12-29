@@ -85,6 +85,15 @@ def tests(cameras):
             cases.append(at('dining_stair_'+('n' if k>0 else 's'),466,530,0,
                        [(-7.71*k,6.24*k,.028),(-5.319*k,6.24*k,.036),
                         (5.319*k,6.24*k,5.44),(7.87*k,6.24*k,5.44)]))
+        if 'WestPass' in cameras:
+            def field(key,pts):
+                return at(key,366,452,0,pts)
+            cases.extend([field('tunnel_centre',[(-44.,0.,0.),(-82.,0.,0.)]),
+                          field('tunnel_side',[(-43.,18.18,0.),(-75.,18.18,0.)]),
+                          field('tribune_up',[(-46.22,6.64,0.),(-47.55,6.64,0.),
+                                              (-59.1,6.64,3.54),(-62.72,6.64,3.54)]),
+                          field('tribune_rear',[(-72.5,52.15,0.),(-71.16,52.15,.012),
+                                                (-63.92,52.15,3.57),(-61.9,52.15,3.57)])])
     if not cases:raise ValueError('No test area available in model')
     return cases
 
