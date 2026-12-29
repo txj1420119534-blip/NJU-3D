@@ -16,6 +16,7 @@ from forecourt import PHOTO,VANTAGE
 from aster import LAWN,DRONE,AVENUE,EAST,X,Y,Z,COLLAR
 import vault
 import fields
+import siyuan
 
 
 def pose(key,camera,back=False,width=640):
@@ -61,7 +62,24 @@ def toward(key,camera,height,lens):
     return ((key,key,(x,-south,z),vault.place(vault.X,vault.Y,vault.Z+height),lens),0.)
 
 
+def books(name,camera):
+    from fields_fit import axes
+    station=siyuan.campus(camera)
+    e,r,f,u=axes(station,False)
+    return [pose(name+"_f",station),cube_pose(name+"_l",e,-r,f,u)]
+
+
+def roof():
+    from fields_fit import axes
+    e,r,f,u=axes(fields.MUSIC,False)
+    return [pose("3-12_r",siyuan.campus(siyuan.DORM)),pose("3-05_b",fields.MUSIC,True),
+            cube_pose("3-05_d",e,-u,r,f),cube_pose("3-05_r",e,r,-f,u)]
+
+
 SECTIONS={
+    "books":((1216,1216),books("1-19",siyuan.STREET)),
+    "reading":((1680,1680),books("1-09",siyuan.AIR)),
+    "spine":((1280,1280),roof()),
     "fields":((1024,1024),sports()),
     "gymfront":((640,640),[pose("3-03_f",vault.campus(vault.EYE))]),
     "gymroof":((1024,1024),[pose("3_f",vault.campus(vault.AIR)),down("3_d",vault.AIR)]),
