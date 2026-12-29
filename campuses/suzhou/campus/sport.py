@@ -21,23 +21,25 @@ def line_loop(m,pts,inner,level,mat='line'):
 def track(s,park,east=False):
     level=-.04
     if east:
+        import athletics as run
+        from lane_frame import CX,CD,HEADING
         p=s.part('06_sport','east_field','东区运动场 | 足球场、跑道与看台',
-                 (*wing(-4.5,-261.45),0),AXIS,tags=(33,))
-        lane='blue'
+                 (*wing(CX,-CD),0),HEADING,tags=(33,))
+        run.oval(s,p)
     else:
         p=s.site('06_sport','west_field','西区运动场 | 足球场和八道环跑',366,452,tags=(32,))
-        lane='track'
-    p.prism('step',capsule(47.51),-.158,-.061)
-    p.prism(lane,capsule(46.71),-.059,level)
+        p.prism('step',capsule(47.51),-.158,-.061)
+        p.prism('track',capsule(46.71),-.059,level)
+        # Regulated 36.5 m curb radius, 0.30 m measuring line and 1.22 m lane.
+        for i in range(9):
+            radius=36.5+1.22*i
+            line_loop(p,capsule(radius+.05),capsule(radius),level+.008)
+        for side in (-1,1):
+            for i in range(8):
+                x=side*(37.11+1.22*i)
+                p.box('line',x,-side*(42.195-i*1.41),level+.01,1.2,.087,.01)
     s.avoid(p,capsule(49.63))
-    # Regulated 36.5 m curb radius, 0.30 m measuring line and 1.22 m lane.
-    for i in range(9):
-        radius=36.5+1.22*i
-        line_loop(p,capsule(radius+.05),capsule(radius),level+.008)
     for side in (-1,1):
-        for i in range(8):
-            x=side*(37.11+1.22*i)
-            p.box('line',x,-side*(42.195-i*1.41),level+.01,1.2,.087,.01)
         p.box('grass' if east else 'field_lawn',0,side*53.5,-.046,68.,1.85,.029)
     for i in range(14):
         tone=(('turf','grass') if east else ('field_green','field_lawn'))[i%2]
@@ -62,6 +64,7 @@ def track(s,park,east=False):
             p.beam('pearl',(x,y,2.37),(x,y+i*1.89,.042),.012)
         for j in range(7):
             p.beam('pearl',(-3.63,y+i*j*.314,2.38-j*.39),(3.63,y+i*j*.314,2.38-j*.39),.011)
+        if east:continue
         for side in (-1,1):
             x=side*36.83;y=i*69.73
             p.tube('steel',(x,y,-.11),(x,y,21.21),.197,.129,8)
@@ -71,10 +74,7 @@ def track(s,park,east=False):
                     p.box('opal',x-.95+j*.956,y-i*.177,20.62+.86*k,.87,.154,.683)
     # Stadium service areas and the short eastern stand along the hillside.
     if east:
-        p.box('walk',-51.,0,-.06,9.21,79,.15)
-        p.stair('step',-48.55,0,.018,5.05,32.,2.84,9,pi)
-        p.box('roof',-50.6,0,5.08,8.69,34.6,.29)
-        for j in range(5):p.box('steel',-53.31,-14.3+7.15*j,2.53,.23,.31,5.)
+        run.trackside(s,park)
     else:
         stadium.tribune(s,park)
     for j in range(13):
@@ -171,6 +171,8 @@ def west(s,park):
 
 
 def east(s,park):
+    import lane_frame
+    lane_frame.views(s)
     track(s,park,True)
     court(s,park,'east_basketball',1087,683,4,2,30.)
     ren_court(s,park)

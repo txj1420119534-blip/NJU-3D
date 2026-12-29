@@ -70,7 +70,40 @@ def add_vegetation(s,t,net,park):
     glades(s,t,park)
     def poly(group):
         return sh.union_all([sh.Polygon(v).buffer(0) for v in group])
-    built=poly(s.exclusion)
+    # A changed permit decision used to shift the random stream for the
+    # rest of the campus. Keep the original field mask for candidate
+    # sampling alone. Cull those candidates against the real, turned
+    # footprint. The dedicated track-side trees predate this pass.
+    track=[v for key,v in s.coverage if key=='east_field' or key.startswith('lane_')]
+    if track:
+        from geometry import wing
+        from sport import capsule
+        legacy=[wing(x-4.5,y-261.45) for x,y in capsule(49.63)]
+        ids={id(v) for v in track}
+        built=poly([v for v in s.exclusion if id(v) not in ids]+[legacy])
+        track_buffer=poly(track).buffer(1.48,quad_segs=3)
+        sh.prepare(track_buffer)
+        previous={key:len(m.transforms) for key,m in park.kind.items()}
+    else:
+        built=poly(s.exclusion)
+    def clear_track():
+        if not track:return 0
+        trees=0
+        for key,m in park.kind.items():
+            if key.startswith('leaf_') and key.endswith(('_l0','_l1')):kind='tree'
+            elif key.startswith('shrub_'):kind='shrub'
+            elif key.startswith('person_'):kind='human'
+            else:continue
+            a=previous.get(key,0)
+            n=len(m.transforms)
+            m.transforms[a:]=[p for p in m.transforms[a:]
+                              if not sh.contains_xy(track_buffer,p[0],p[1])]
+            removed=n-len(m.transforms)
+            previous[key]=len(m.transforms)
+            if removed:
+                park.count[kind]-=removed
+                if kind=='tree':trees+=removed
+        return trees
     roads=sh.union_all(net.mask)
     exclusion=sh.union_all([built,roads,t.all_water])
     clipped=exclusion.buffer(1.48,quad_segs=3)
@@ -152,7 +185,7 @@ def add_vegetation(s,t,net,park):
                 count+=1
                 if rng.random()<.27:
                     park.put('shrub',x,y,h-.03,a,k=1.31,conf=rng.choice([0,1,4]))
-    s.meta['street_trees']=count-short
+    s.meta['street_trees']=count-short-clear_track()
     # Character areas, intervening open lawns and mixed framing canopies.
     areas=[
         [(167,213),(402,171),(578,184),(545,304),(609,413),(665,590),
@@ -230,3 +263,4 @@ def add_vegetation(s,t,net,park):
             x-=sin(a)*h*offset;y+=cos(a)*h*offset
             if sh.contains_xy(built,x,y) or sh.contains_xy(t.all_water,x,y):continue
             park.put('human',x,y,t.ground(x,y)+.145,a+pi*(offset>0),k=rng.uniform(.93,1.07))
+    clear_track()

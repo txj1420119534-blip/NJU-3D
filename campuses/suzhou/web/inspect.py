@@ -69,6 +69,9 @@ def tests(cameras,walk=None,parts=()):
     if 'FieldA13' in cameras:
         from standwalk import cases as stand_cases
         cases.extend(stand_cases(track))
+    if 'lane_stripes' in keys:
+        from lanewalk import cases as lane_cases
+        cases.extend(lane_cases(track,'link_east_inner' in keys))
     if 'mountain_screen' in keys:
         from westroom import cases as westroom_cases
         cases.extend(westroom_cases(track))

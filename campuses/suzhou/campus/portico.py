@@ -193,7 +193,10 @@ def build(s,park):
     flanks(s)
     m=s.east('field_rooms','运动场北 | 两端玻璃亭与平台',tags=TAGS)
     detail=s.east('field_lockers','运动场北 | 亭内家具与灯',level=1,tags=TAGS)
-    m.slab('walk',-52.54,-171.39,52.54,-163.969,-.171,.001)
+    m.slab('walk',-52.54,-169.296,52.54,-163.969,-.171,.001)
+    m.inclined('walk',[(-52.54,-169.913),(52.54,-169.913),
+                       (52.54,-169.296),(-52.54,-169.296)],
+               [-.039,-.039,.001,.001],.148)
     for side in (-1,1):
         # Flared end of the 4.03 m north_track walkway. Let the apron
         # rise from its actual street grade, on both sides of the stand.

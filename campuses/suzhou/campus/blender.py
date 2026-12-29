@@ -382,6 +382,16 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
             area(f"停车排反射.{i+1}.{j+1}",x,-d,-2.631,19.765,8.892,483.,sky=True)
 
 
+def field_lights(scene,anchor,root):
+    from lane_frame import ground
+    area=area_rig(scene,anchor,"89_east_track",root)
+    for i in range(5):
+        for j,x in enumerate((-54.466,-51.12)):
+            y=(i-2)*5.18
+            h=5.922+(x+59.59)*.0748-.503
+            area(f'小看台.{i+1}.{j+1}',*ground(x,y,h),.88,2.72,148.)
+
+
 def road_dusk(area):
     """Optional light study for A12. Keep the daylight rig unchanged."""
     from road_frame import line
@@ -575,7 +585,11 @@ def compile_file(data,streams,file,args,asset=None):
     if not groups: raise RuntimeError("No geometry selected")
     if asset:
         hall_light(sc,anchor,asset['map_id'],parents[asset['id']])
+        if asset['map_id']==33:
+            field_lights(sc,anchor,parents[asset['id']])
     else:
+        if '06_sport' in groups and any(p['key']=='lane_canopy' for p in data['parts']):
+            field_lights(sc,anchor,parents['06_sport'])
         for g in ('01_nanyong','02_library','03_central','04_science'):
             if g not in groups:continue
             for n in sorted({t for p in data['parts'] if p['group']==g for t in p['tags']}):
