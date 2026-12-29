@@ -72,6 +72,17 @@ def observations(x,which):
     return rows
 
 
+def as_built(rows):
+    # Preserve the original canopy/camera solution for comparison. Target
+    # the top of the projecting stone coping when reading the final mesh.
+    from south_front import RIMS
+    for key,part,pt,*other in rows:
+        if key.startswith('coping'):
+            x,y,z=pt
+            pt=(x,y-.446,RIMS[int(x<0)])
+        yield (key,part,pt,*other)
+
+
 def residual(x,which,fit=True):
     rows=[m for m in observations(x,which) if m[-1]==fit]
     pose=x[19:] if which else x[:8]
@@ -132,7 +143,7 @@ def run(model,out=None,tool=None,spp=6):
     cams=np.r_[x[:8],x[19:]]
     assert np.allclose(np.ravel([a[-1] for a in VIEWS]),cams,atol=.00001)
     def pick(used):
-        return [[row for row in observations(x,i) if row[-1]==used] for i in (0,1)]
+        return [[row for row in as_built(observations(x,i)) if row[-1]==used] for i in (0,1)]
     data=assess(model,VIEWS,cams,pick(True),pick(False),None,pad=.24,
                 out=out,tool=tool,spp=spp,features={'field_posts':caps})
     # The unused posts are 2, 4 and 6 in each image. V127 in the same

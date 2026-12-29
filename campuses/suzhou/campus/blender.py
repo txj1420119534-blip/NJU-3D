@@ -395,6 +395,9 @@ def classroom_lights(area,floors):
         area(f'南翼内廊.{j}',33.24,-137.226,z+3.417,26.71,1.266,1173.)
         area(f'南翼西端.{j}',21.427,-140.683,z+3.37,3.083,12.174,482.)
         area(f'端墙反射.{j}',15.391,-145.743,z+3.385,2.241,3.251,286.)
+        for n,x in enumerate((-33.11,-27.31,-21.02)):
+            area(f'南翼会议.{j}.{n}',x,-126.889,z+3.178,4.286,3.263,288.)
+        area(f'南翼候场.{j}',-42.029,-126.038,z+3.198,9.718,4.236,431.)
 
 
 def field_lights(scene,anchor,root):
@@ -411,10 +414,22 @@ def road_dusk(area):
     """Optional light study for A12. Keep the daylight rig unchanged."""
     from road_frame import line
     from nanyong import LEVELS
+    # Long roof lights throw a shallow wash over the first several courses.
+    from south_front import GABLES,RIMS
+    for n,(x,X,d,*_) in enumerate(GABLES):
+        for i in range(10):
+            u=x+(X-x)*(i+.5)/10.
+            area(f'南檐.{n}.{i}',u,-d-.573,RIMS[n]-.222,(X-x)*.097,.179,32.,
+                 (u,-d-.326,RIMS[n]-.637))
     for j,z in enumerate(LEVELS[1:-1]):
         for k,x in enumerate((26.048,35.756,45.774,54.328)):
             area(f'南翼反照.{j}.{k}',x,-145.597,z+2.12,7.934,2.512,392.,
                  (x,-145.091,z+3.633))
+        for k,x in enumerate((-44.3,-38.71,-32.05,-26.14,-20.89,-15.69)):
+            area(f'西翼南窗.{j}.{k}',x,-126.685,z+3.33,4.937,4.879,343.)
+            area(f'西翼南窗反照.{j}.{k}',x,-128.156,z+2.422,4.038,2.616,84.,
+                 (x,-127.334,z+3.656))
+        area(f'西翼侧面.{j}',-16.437,-118.12,z+3.257,3.81,9.182,421.)
     for i,d in enumerate((13.2,49.2,85.2)):
         for j,z in enumerate((12.917,17.181,21.47)):
             # Two independent bays on each floor. A few rooms dimmer.

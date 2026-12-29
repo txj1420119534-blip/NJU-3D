@@ -70,6 +70,9 @@ def envelope(m, a, b, levels, stories, doors, seed=0, glass_second=False, core=F
 
 def transversal(x, y, X, Y, side, levels, stories, m, seed):
     """Short ends opening onto the east gallery and the overpass."""
+    if x<0 and y==-130.2 and side==0:
+        # Continuous facade across the seam between the two west bars.
+        return True
     if x>0 and ((side==0 and y==-148) or (side==2 and Y==-22)):
         # The two broad gables span the seam between the teaching bars.
         if x<42:

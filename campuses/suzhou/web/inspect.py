@@ -90,6 +90,9 @@ def tests(cameras,walk=None,parts=()):
     if 'lab_station' in keys:
         from labwalk import cases as teaching_cases
         cases.extend(teaching_cases(track))
+    if 'meet_shell' in keys:
+        from meetwalk import cases as meeting_cases
+        cases.extend(meeting_cases(track))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))

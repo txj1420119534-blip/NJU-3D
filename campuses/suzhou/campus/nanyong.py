@@ -53,7 +53,7 @@ def wings(s):
             circulation.floor(p, surface, x, y, X, Y, j + 1, z)
         # The side wings are divided by teaching rooms and corridors.
         # Clear the longitudinal galleries and the actual stair openings.
-        if x == -49.25 or (x == 42 and y != -148):
+        if (x == -49.25 and y != -130.2) or (x == 42 and y != -148):
             for j in range(1, stories):
                 z = LEVELS[j]
                 for side in (-1, 1):
@@ -118,6 +118,8 @@ def wings(s):
         y=-40-72*j
         skywalk.two_low(f,(42,y),(42,y-18),LEVELS,j)
     skywalk.ridge_sides(s, f, g, LEVELS)
+    import south_front
+    south_front.build(s,f,LEVELS)
     circulation.build(s, LEVELS)
     circulation.finishes(s, LEVELS)
     mountain.build(s,LEVELS)

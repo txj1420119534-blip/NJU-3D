@@ -14,7 +14,7 @@ from scipy.optimize import least_squares
 
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE),str(HERE.parent/'campus')]
-from canopyfit import observations
+from canopyfit import observations,as_built
 from field_frame import PORTICO,VIEWS
 from forumfit import project
 from geometry import AXIS,wing,read_model
@@ -199,8 +199,8 @@ def run(model):
         tangent_m=round(float(axis),5),lane1_m=round(float(2*axis+2*np.pi*first),5))
     # Use the camera named in the model. Retain the earlier V127 camera
     # as a comparison without changing the projection after the fact.
-    controls=[[a for a in PILLARS if a[-1]]]
-    held=[[a for a in PILLARS if not a[-1]]]
+    controls=[[a for a in as_built(PILLARS) if a[-1]]]
+    held=[[a for a in as_built(PILLARS) if not a[-1]]]
     def caps(v,*_):
         return v.reshape(8,2,24,3).mean(axis=2).reshape(-1,3)
     facade_report=assess(model,ADJUSTED,camera,controls,held,None,pad=.24,

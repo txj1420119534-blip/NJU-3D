@@ -172,6 +172,8 @@ def build(s,levels):
     skin(s,levels)
     chairs=equipment(s,levels)
     seminars(s,levels,chairs)
+    import south_meet
+    south_meet.build(s,levels,chairs)
 
 
 def seminars(s,levels,chairs):

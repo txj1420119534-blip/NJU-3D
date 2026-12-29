@@ -39,16 +39,23 @@ def recesses(m,p,q,z,j,seed,full=False):
     for i in range(n):
         a=(i+.179)*w+offset
         b=(i+.821)*w+offset
-        strip('lightbrick' if (i+j*5+seed)%11==7 else 'bluebrick',
-              last,a,sill,head,-.302,.232)
-        if full:
+        corner=(p[0]==q[0] and (p==(59.7,-148.) or p==(-13.25,-130.2)))
+        if corner and not i:
+            strip('clear',last,a,sill,head,-.261,-.217)
+            strip('vermilion',last,a,head-.596,head,-.263,.36)
+            for dz in (.935,1.984):
+                strip('iron',last,a,sill+dz,sill+dz+.066,-.294,-.161)
+        else:
+            strip('lightbrick' if (i+j*5+seed)%11==7 else 'bluebrick',
+                  last,a,sill,head,-.302,.232)
+        if full and not (corner and not i):
             for k in range(1,15):
                 u=sill+(head-sill)*k/15.
                 strip('iron',last,a,u,u+.011,.231,.238)
             if (i+seed+2*j)%9==3:
                 strip('lightbrick',last,a,sill+.001,sill+.231,.232,.237)
         last=b
-        if ((p[0]==-49.25 and p[1]==q[1] and p[1]>=-95) or
+        if (corner or (p[0]==-49.25 and p[1]==q[1] and p[1]>=-95) or
                 (p[1]==q[1]==-130. and min(p[0],q[0])>0) or
                 (p[0]==q[0]==59.7 and max(p[1],q[1])<=-94.)):
             mat='clear'
@@ -102,6 +109,7 @@ def broad(m,levels,north):
     panel('scarlet',18.14,lo,13.911,23.105,.052,.164)
     panel('bluebrick',lo-.23,lo+.052,9.26,RIM,-.38,.428)
     panel('iron',18.186,lo,23.095,23.168,-.445,.181)
+    if not north:return
     for j in range(3):
         z,Z=levels[2+j:4+j]
         h,H=z+.38,Z-.406
