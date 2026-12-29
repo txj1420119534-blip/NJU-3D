@@ -42,7 +42,7 @@ def tests(cameras,walk=None,parts=()):
         track('curved_stair',curved),
         track('lower_garden',[(14.43,-67.45,0),(14.43,-70,0),(14.43,-80.3,-4.91),
                               (14.43,-85.9,-4.91)]),
-        track('moon_gate',[(-6.08,-21.44,0),(-6.08,-34.21,0)]),
+        track('foyer_west',[(-6.08,-21.44,0),(-6.08,-34.21,0)]),
         track('west_1',[(-7.58,-31.,0),(-47.7,-31.,0)]),
         track('west_2',[(-7.58,-67.,0),(-47.7,-67.,0)]),
         track('west_3',[(-7.58,-103.,0),(-47.7,-103.,0)]),
@@ -57,6 +57,9 @@ def tests(cameras,walk=None,parts=()):
         track('east_wall',[(0,-6.,0),(20.,-6.,0)],True),
         track('mirror_pool',[(31.,48.,.025),(17.,48.,.025)],True)]
     if 'Court' not in cameras:cases=[]
+    if 'MoonShift' in cameras:
+        from atriumwalk import cases as atrium_cases
+        cases.extend(atrium_cases(track))
     if 'WaterShift' in cameras:
         from gateway import cases as gateway_cases
         cases.extend(gateway_cases(track))

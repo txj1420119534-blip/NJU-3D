@@ -47,6 +47,8 @@ def garden(s,park):
             a=j*pi/4
             park.local(east,"shrub",x+1.053*cos(a),y+1.926*sin(a),z,.8+j,
                        k=.705,conf=(i+j)%4,mode='spec')
+    import moon
+    moon.populate(east,park,s.meta)
     # Inhabit the lobby and gallery with small groups at the side of paths.
     for x,y,z,t,c in [(-8.68,-16.19,.007,-.38,2),(-8.77,-17.38,.007,.16,1),
                       (-8.54,-18.38,.007,.49,3)]:

@@ -1,0 +1,1677 @@
+{
+  "views": {
+    "A23": {
+      "camera": "MoonShift",
+      "width": 1080,
+      "height": 602,
+      "pose": [
+        2.5,
+        -61.374,
+        1.33,
+        -114.736,
+        0.015,
+        513.657,
+        538.42,
+        467.426
+      ],
+      "fit": {
+        "count": 16,
+        "blocked": 0,
+        "rms_px": 1.287,
+        "visible_rms_px": 1.287,
+        "max_px": 2.47
+      },
+      "other": {
+        "count": 3,
+        "blocked": 0,
+        "rms_px": 3.202,
+        "visible_rms_px": 3.202,
+        "max_px": 4.019
+      },
+      "rows": [
+        {
+          "feature": "screen1.0",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            705,
+            271
+          ],
+          "mesh_local": [
+            -4.579,
+            -69.068,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            704.13,
+            270.85
+          ],
+          "error_px": 0.881,
+          "sight": {
+            "distance_m": 11.128,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen1.1",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            824,
+            279
+          ],
+          "mesh_local": [
+            -7.061,
+            -68.372,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            823.83,
+            278.56
+          ],
+          "error_px": 0.468,
+          "sight": {
+            "distance_m": 12.446,
+            "foreground_m": 0.009,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen1.2",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            705,
+            535
+          ],
+          "mesh_local": [
+            -4.579,
+            -69.068,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            704.16,
+            536.22
+          ],
+          "error_px": 1.485,
+          "sight": {
+            "distance_m": 10.54,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen1.3",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            824,
+            534
+          ],
+          "mesh_local": [
+            -7.061,
+            -68.372,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            823.87,
+            533.53
+          ],
+          "error_px": 0.491,
+          "sight": {
+            "distance_m": 11.923,
+            "foreground_m": 0.008,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen1.4",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            719,
+            477
+          ],
+          "mesh_local": [
+            -4.904,
+            -68.977,
+            1.106
+          ],
+          "snap_m": 0.0,
+          "px": [
+            720.36,
+            479.06
+          ],
+          "error_px": 2.47,
+          "sight": {
+            "distance_m": 10.615,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen1.5",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            765,
+            432
+          ],
+          "mesh_local": [
+            -5.82,
+            -68.72,
+            2.057
+          ],
+          "snap_m": 0.0,
+          "px": [
+            765.2,
+            430.76
+          ],
+          "error_px": 1.258,
+          "sight": {
+            "distance_m": 11.123,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen2.0",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            545,
+            317
+          ],
+          "mesh_local": [
+            -3.176,
+            -73.216,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            546.24,
+            318.49
+          ],
+          "error_px": 1.938,
+          "sight": {
+            "distance_m": 13.674,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen2.1",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            648,
+            306
+          ],
+          "mesh_local": [
+            -4.888,
+            -71.29,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            647.15,
+            305.76
+          ],
+          "error_px": 0.885,
+          "sight": {
+            "distance_m": 12.94,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen2.2",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            545,
+            520
+          ],
+          "mesh_local": [
+            -3.176,
+            -73.216,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            546.24,
+            519.59
+          ],
+          "error_px": 1.309,
+          "sight": {
+            "distance_m": 13.199,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen2.3",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            648,
+            524
+          ],
+          "mesh_local": [
+            -4.888,
+            -71.29,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            647.16,
+            524.03
+          ],
+          "error_px": 0.841,
+          "sight": {
+            "distance_m": 12.437,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen3.0",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            478,
+            362
+          ],
+          "mesh_local": [
+            -3.21,
+            -78.895,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            478.22,
+            360.61
+          ],
+          "error_px": 1.405,
+          "sight": {
+            "distance_m": 18.818,
+            "foreground_m": 0.01,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen3.1",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            532,
+            350
+          ],
+          "mesh_local": [
+            -4.246,
+            -76.535,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            531.7,
+            349.59
+          ],
+          "error_px": 0.51,
+          "sight": {
+            "distance_m": 17.026,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen3.2",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            478,
+            503
+          ],
+          "mesh_local": [
+            -3.21,
+            -78.895,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            478.22,
+            504.89
+          ],
+          "error_px": 1.9,
+          "sight": {
+            "distance_m": 18.476,
+            "foreground_m": 0.01,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen3.3",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            532,
+            510
+          ],
+          "mesh_local": [
+            -4.246,
+            -76.535,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            531.7,
+            508.73
+          ],
+          "error_px": 1.302,
+          "sight": {
+            "distance_m": 16.647,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.0",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            468,
+            387
+          ],
+          "mesh_local": [
+            -4.556,
+            -84.571,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            467.89,
+            386.07
+          ],
+          "error_px": 0.934,
+          "sight": {
+            "distance_m": 24.544,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.2",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            468,
+            496
+          ],
+          "mesh_local": [
+            -4.556,
+            -84.571,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            467.89,
+            496.0
+          ],
+          "error_px": 0.112,
+          "sight": {
+            "distance_m": 24.283,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen1.6",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            810,
+            477
+          ],
+          "mesh_local": [
+            -6.736,
+            -68.463,
+            1.106
+          ],
+          "snap_m": 0.0,
+          "px": [
+            808.74,
+            478.73
+          ],
+          "error_px": 2.137,
+          "sight": {
+            "distance_m": 11.645,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen1.7",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            742,
+            535
+          ],
+          "mesh_local": [
+            -5.407,
+            -68.836,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            745.15,
+            535.3
+          ],
+          "error_px": 3.169,
+          "sight": {
+            "distance_m": 10.953,
+            "foreground_m": 0.008,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen1.8",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            781,
+            534
+          ],
+          "mesh_local": [
+            -6.233,
+            -68.604,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            785.0,
+            534.4
+          ],
+          "error_px": 4.019,
+          "sight": {
+            "distance_m": 11.415,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        }
+      ]
+    },
+    "F99": {
+      "camera": "MoonIn",
+      "width": 756,
+      "height": 425,
+      "pose": [
+        -5.529,
+        -69.142,
+        0.799,
+        -95.188,
+        0.127,
+        350.651,
+        373.354,
+        212.748
+      ],
+      "fit": {
+        "count": 9,
+        "blocked": 0,
+        "rms_px": 1.504,
+        "visible_rms_px": 1.504,
+        "max_px": 2.437
+      },
+      "other": {
+        "count": 3,
+        "blocked": 0,
+        "rms_px": 1.671,
+        "visible_rms_px": 1.671,
+        "max_px": 2.598
+      },
+      "rows": [
+        {
+          "feature": "screen4.0",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            321,
+            113
+          ],
+          "mesh_local": [
+            -4.556,
+            -84.571,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            319.12,
+            113.93
+          ],
+          "error_px": 2.099,
+          "sight": {
+            "distance_m": 16.058,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.1",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            377,
+            119
+          ],
+          "mesh_local": [
+            -7.084,
+            -85.069,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            375.74,
+            118.44
+          ],
+          "error_px": 1.384,
+          "sight": {
+            "distance_m": 16.581,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.2",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            318,
+            232
+          ],
+          "mesh_local": [
+            -4.556,
+            -84.571,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            319.08,
+            231.87
+          ],
+          "error_px": 1.088,
+          "sight": {
+            "distance_m": 15.481,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.3",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            375,
+            231
+          ],
+          "mesh_local": [
+            -7.084,
+            -85.069,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            375.74,
+            231.04
+          ],
+          "error_px": 0.739,
+          "sight": {
+            "distance_m": 16.022,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.4",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            326,
+            206
+          ],
+          "mesh_local": [
+            -4.886,
+            -84.636,
+            1.106
+          ],
+          "snap_m": 0.0,
+          "px": [
+            326.8,
+            206.52
+          ],
+          "error_px": 0.955,
+          "sight": {
+            "distance_m": 15.511,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.5",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            347,
+            186
+          ],
+          "mesh_local": [
+            -5.82,
+            -84.82,
+            2.057
+          ],
+          "snap_m": 0.0,
+          "px": [
+            348.07,
+            185.31
+          ],
+          "error_px": 1.272,
+          "sight": {
+            "distance_m": 15.731,
+            "foreground_m": 0.0,
+            "part": null,
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen2.2",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            126,
+            284
+          ],
+          "mesh_local": [
+            -3.176,
+            -73.216,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            125.9,
+            286.43
+          ],
+          "error_px": 2.437,
+          "sight": {
+            "distance_m": 4.772,
+            "foreground_m": 0.033,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen2.3",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            233,
+            349
+          ],
+          "mesh_local": [
+            -4.888,
+            -71.29,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            232.98,
+            348.25
+          ],
+          "error_px": 0.745,
+          "sight": {
+            "distance_m": 2.38,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen3.3",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            279,
+            254
+          ],
+          "mesh_local": [
+            -4.246,
+            -76.535,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            279.14,
+            252.2
+          ],
+          "error_px": 1.809,
+          "sight": {
+            "distance_m": 7.546,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.6",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            368,
+            206
+          ],
+          "mesh_local": [
+            -6.754,
+            -85.004,
+            1.106
+          ],
+          "snap_m": 0.0,
+          "px": [
+            368.62,
+            206.76
+          ],
+          "error_px": 0.981,
+          "sight": {
+            "distance_m": 15.912,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.7",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            336,
+            232
+          ],
+          "mesh_local": [
+            -5.399,
+            -84.737,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            338.56,
+            231.58
+          ],
+          "error_px": 2.598,
+          "sight": {
+            "distance_m": 15.616,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.8",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            357,
+            232
+          ],
+          "mesh_local": [
+            -6.241,
+            -84.903,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            357.42,
+            231.3
+          ],
+          "error_px": 0.813,
+          "sight": {
+            "distance_m": 15.797,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        }
+      ]
+    },
+    "F100": {
+      "camera": "MoonPass",
+      "width": 756,
+      "height": 425,
+      "pose": [
+        -5.925,
+        -71.869,
+        0.958,
+        -90.547,
+        -0.765,
+        346.916,
+        379.224,
+        212.521
+      ],
+      "fit": {
+        "count": 7,
+        "blocked": 0,
+        "rms_px": 1.117,
+        "visible_rms_px": 1.117,
+        "max_px": 1.981
+      },
+      "other": {
+        "count": 3,
+        "blocked": 0,
+        "rms_px": 1.59,
+        "visible_rms_px": 1.59,
+        "max_px": 1.879
+      },
+      "rows": [
+        {
+          "feature": "screen4.0",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            340,
+            92
+          ],
+          "mesh_local": [
+            -4.556,
+            -84.571,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            338.29,
+            93.0
+          ],
+          "error_px": 1.981,
+          "sight": {
+            "distance_m": 13.443,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.1",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            406,
+            98
+          ],
+          "mesh_local": [
+            -7.084,
+            -85.069,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            406.48,
+            97.55
+          ],
+          "error_px": 0.655,
+          "sight": {
+            "distance_m": 13.895,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.2",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            340,
+            234
+          ],
+          "mesh_local": [
+            -4.556,
+            -84.571,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            338.51,
+            234.06
+          ],
+          "error_px": 1.491,
+          "sight": {
+            "distance_m": 12.812,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.3",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            406,
+            233
+          ],
+          "mesh_local": [
+            -7.084,
+            -85.069,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            406.33,
+            233.03
+          ],
+          "error_px": 0.336,
+          "sight": {
+            "distance_m": 13.285,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.4",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            347,
+            204
+          ],
+          "mesh_local": [
+            -4.886,
+            -84.636,
+            1.106
+          ],
+          "snap_m": 0.0,
+          "px": [
+            347.66,
+            203.86
+          ],
+          "error_px": 0.672,
+          "sight": {
+            "distance_m": 12.811,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.5",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            372,
+            179
+          ],
+          "mesh_local": [
+            -5.82,
+            -84.82,
+            2.057
+          ],
+          "snap_m": 0.0,
+          "px": [
+            373.09,
+            178.39
+          ],
+          "error_px": 1.248,
+          "sight": {
+            "distance_m": 12.998,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen3.3",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            251,
+            279
+          ],
+          "mesh_local": [
+            -4.246,
+            -76.535,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            250.96,
+            279.18
+          ],
+          "error_px": 0.185,
+          "sight": {
+            "distance_m": 5.051,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.6",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            398,
+            205
+          ],
+          "mesh_local": [
+            -6.754,
+            -85.004,
+            1.106
+          ],
+          "snap_m": 0.0,
+          "px": [
+            397.79,
+            203.98
+          ],
+          "error_px": 1.04,
+          "sight": {
+            "distance_m": 13.161,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.7",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            360,
+            233
+          ],
+          "mesh_local": [
+            -5.399,
+            -84.737,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            361.74,
+            233.71
+          ],
+          "error_px": 1.879,
+          "sight": {
+            "distance_m": 12.915,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.8",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            386,
+            233
+          ],
+          "mesh_local": [
+            -6.241,
+            -84.903,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            384.32,
+            233.36
+          ],
+          "error_px": 1.723,
+          "sight": {
+            "distance_m": 13.073,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        }
+      ]
+    },
+    "F101": {
+      "camera": "MoonLine",
+      "width": 756,
+      "height": 425,
+      "pose": [
+        -5.929,
+        -75.259,
+        1.277,
+        -87.484,
+        -2.567,
+        344.153,
+        378.484,
+        211.44
+      ],
+      "fit": {
+        "count": 6,
+        "blocked": 0,
+        "rms_px": 0.693,
+        "visible_rms_px": 0.693,
+        "max_px": 0.847
+      },
+      "other": {
+        "count": 3,
+        "blocked": 0,
+        "rms_px": 1.619,
+        "visible_rms_px": 1.619,
+        "max_px": 2.398
+      },
+      "rows": [
+        {
+          "feature": "screen4.0",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            343,
+            51
+          ],
+          "mesh_local": [
+            -4.556,
+            -84.571,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            342.38,
+            51.03
+          ],
+          "error_px": 0.62,
+          "sight": {
+            "distance_m": 10.175,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.1",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            435,
+            57
+          ],
+          "mesh_local": [
+            -7.084,
+            -85.069,
+            5.141
+          ],
+          "snap_m": 0.0,
+          "px": [
+            435.5,
+            56.86
+          ],
+          "error_px": 0.516,
+          "sight": {
+            "distance_m": 10.606,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.2",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            343,
+            242
+          ],
+          "mesh_local": [
+            -4.556,
+            -84.571,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            343.26,
+            242.75
+          ],
+          "error_px": 0.798,
+          "sight": {
+            "distance_m": 9.499,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.3",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            435,
+            241
+          ],
+          "mesh_local": [
+            -7.084,
+            -85.069,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            434.16,
+            240.92
+          ],
+          "error_px": 0.847,
+          "sight": {
+            "distance_m": 9.96,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.4",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            355,
+            202
+          ],
+          "mesh_local": [
+            -4.886,
+            -84.636,
+            1.106
+          ],
+          "snap_m": 0.0,
+          "px": [
+            355.45,
+            202.27
+          ],
+          "error_px": 0.524,
+          "sight": {
+            "distance_m": 9.437,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.5",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            389,
+            168
+          ],
+          "mesh_local": [
+            -5.82,
+            -84.82,
+            2.057
+          ],
+          "snap_m": 0.0,
+          "px": [
+            389.73,
+            167.74
+          ],
+          "error_px": 0.774,
+          "sight": {
+            "distance_m": 9.593,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.6",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            423,
+            202
+          ],
+          "mesh_local": [
+            -6.754,
+            -85.004,
+            1.106
+          ],
+          "snap_m": 0.0,
+          "px": [
+            422.91,
+            202.09
+          ],
+          "error_px": 0.128,
+          "sight": {
+            "distance_m": 9.781,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.7",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            372,
+            242
+          ],
+          "mesh_local": [
+            -5.399,
+            -84.737,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            374.39,
+            242.12
+          ],
+          "error_px": 2.398,
+          "sight": {
+            "distance_m": 9.579,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.8",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            406,
+            241
+          ],
+          "mesh_local": [
+            -6.241,
+            -84.903,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            404.65,
+            241.51
+          ],
+          "error_px": 1.447,
+          "sight": {
+            "distance_m": 9.733,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        }
+      ]
+    },
+    "F102": {
+      "camera": "MoonOut",
+      "width": 756,
+      "height": 425,
+      "pose": [
+        -6.24,
+        -79.8,
+        0.921,
+        -83.219,
+        -2.106,
+        344.144,
+        379.467,
+        211.995
+      ],
+      "fit": {
+        "count": 4,
+        "blocked": 0,
+        "rms_px": 1.173,
+        "visible_rms_px": 1.173,
+        "max_px": 1.588
+      },
+      "other": {
+        "count": 3,
+        "blocked": 0,
+        "rms_px": 2.923,
+        "visible_rms_px": 2.923,
+        "max_px": 3.833
+      },
+      "rows": [
+        {
+          "feature": "screen4.2",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            303,
+            263
+          ],
+          "mesh_local": [
+            -4.556,
+            -84.571,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            302.63,
+            263.19
+          ],
+          "error_px": 0.418,
+          "sight": {
+            "distance_m": 5.143,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.3",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            478,
+            260
+          ],
+          "mesh_local": [
+            -7.084,
+            -85.069,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            476.83,
+            260.78
+          ],
+          "error_px": 1.406,
+          "sight": {
+            "distance_m": 5.415,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.4",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            325,
+            187
+          ],
+          "mesh_local": [
+            -4.886,
+            -84.636,
+            1.106
+          ],
+          "snap_m": 0.0,
+          "px": [
+            325.74,
+            186.48
+          ],
+          "error_px": 0.91,
+          "sight": {
+            "distance_m": 5.026,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.5",
+          "fit": true,
+          "part": "atrium_moon",
+          "mark": [
+            390,
+            121
+          ],
+          "mesh_local": [
+            -5.82,
+            -84.82,
+            2.057
+          ],
+          "snap_m": 0.0,
+          "px": [
+            391.58,
+            120.9
+          ],
+          "error_px": 1.588,
+          "sight": {
+            "distance_m": 5.164,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.6",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            456,
+            187
+          ],
+          "mesh_local": [
+            -6.754,
+            -85.004,
+            1.106
+          ],
+          "snap_m": 0.0,
+          "px": [
+            455.4,
+            186.84
+          ],
+          "error_px": 0.621,
+          "sight": {
+            "distance_m": 5.232,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.7",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            359,
+            262
+          ],
+          "mesh_local": [
+            -5.399,
+            -84.737,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            362.23,
+            262.36
+          ],
+          "error_px": 3.248,
+          "sight": {
+            "distance_m": 5.092,
+            "foreground_m": 0.007,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        },
+        {
+          "feature": "screen4.8",
+          "fit": false,
+          "part": "atrium_moon",
+          "mark": [
+            424,
+            261
+          ],
+          "mesh_local": [
+            -6.241,
+            -84.903,
+            0.0
+          ],
+          "snap_m": 0.0,
+          "px": [
+            420.21,
+            261.56
+          ],
+          "error_px": 3.833,
+          "sight": {
+            "distance_m": 5.185,
+            "foreground_m": 0.0,
+            "part": "atrium_moon",
+            "blocked": false
+          }
+        }
+      ]
+    }
+  },
+  "panels": [
+    [
+      -5.82,
+      -68.72,
+      15.662
+    ],
+    [
+      -4.032,
+      -72.253,
+      48.362
+    ],
+    [
+      -3.728,
+      -77.715,
+      66.31
+    ],
+    [
+      -5.82,
+      -84.82,
+      -11.12
+    ]
+  ],
+  "panel_dimensions": [
+    2.577,
+    5.141,
+    1.106,
+    0.9515,
+    0.429
+  ],
+  "column_rows": [
+    0.3988,
+    -8.7581,
+    -70.8975,
+    7.9825
+  ],
+  "post_observations": 12
+}

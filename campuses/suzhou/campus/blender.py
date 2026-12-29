@@ -281,6 +281,11 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
             area(f"桥头.{i+1}.{side}",x,y,LEVELS[level]+3.14,3.2,3.46,510.)
     for i,d in enumerate(range(63,124,12)):
         area(f"光廊.{i+1:02d}",-.1,-d,height(d)-1.25,8.,9.,2450.)
+    for i,d in enumerate((60.,73.45,83.71)):
+        area(f"狭院天光.{i+1}",-10.43,-d,6.81,6.02,10.63,1970.,
+             (-5.11,-d,1.89),sky=True)
+    area("报告厅前室",-.51,-125.,3.54,16.6,5.3,2160.)
+    area("折屏",-4.,-116.68,3.575,12.8,1.22,487.,(-4.,-119.68,2.36))
     for i in range(4):
         area(f"报告厅.{i+1:02d}",.1,-135-7*i,height(135+7*i)-1.13,19,4,1830.)
     area("银幕",.1,-159,-1.39,10,2,755.)

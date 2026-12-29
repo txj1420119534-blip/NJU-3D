@@ -6,8 +6,8 @@ import shapely as sh
 from terrain import polygons
 
 
-def extrude(m,mat,shape,bottom,top,*,base=None,edge=None):
-    """Shared indices on the caps and walls. Allow islands and through holes."""
+def extrude(m,mat,shape,bottom,top,*,base=None,edge=None,place=None):
+    """Shared cap/wall indices. Optional placement must preserve handedness."""
     assert isfinite(bottom) and isfinite(top) and bottom<top
     for piece in polygons(sh.orient_polygons(sh.set_precision(shape,.0001))):
         if piece.area<1e-6:continue
@@ -17,7 +17,9 @@ def extrude(m,mat,shape,bottom,top,*,base=None,edge=None):
         nodes=list(dict.fromkeys(p for ring in loops for p in ring))
         lookup={v:i for i,v in enumerate(nodes)}
         n=len(nodes)
-        start=m.verts([(x,y,z) for z in (bottom,top) for x,y in nodes])
+        points=[(x,y,z) for z in (bottom,top) for x,y in nodes]
+        if place:points=[place(*p) for p in points]
+        start=m.verts(points)
         caps=[]
         for tri in sh.get_parts(sh.constrained_delaunay_triangles(poly)):
             caps.append(tuple(lookup[q] for q in list(sh.orient_polygons(tri).exterior.coords)[:-1]))

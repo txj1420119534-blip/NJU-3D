@@ -176,7 +176,7 @@ def roof(s):
                     deck.beam('steel',(4.19,-d,z+.03),(4.19,-D,Z+.03),.18,.25)
                     deck.rail((4.04,-d,z),(4.04,-D,Z),1.13,2.1)
             # The ceiling battens follow the walking gradient.
-            if d<121:
+            if d<54:
                 for j in range(14):
                     a=A+.4+j*(3.87-A)/14
                     b=B+.4+j*(3.87-B)/14
@@ -204,7 +204,7 @@ def roof(s):
                     glazing.beam('steel',r,w,.082,.139)
                     if (i+j)%2==0:glazing.beam('alum',u,w,.047,.081)
                 glazing.beam('iron',(L,-d,z-.12),(R,-d,h0-.13),.12,.21)
-                if i%3==0 and d not in (42,48,54,60,78):
+                if i%3==0 and d not in (42,48) and not 54<=d<98:
                     x=14.56 if d<42 else 4.82
                     top=z+(h0-z)*(x-L)/(R-L)-.107
                     glazing.cylinder('white',x,-d,0,top,.24,12)
@@ -312,7 +312,7 @@ def void_and_hall(s):
     m=s.east('hall_floor','南雍楼 | 入口门厅与下沉庭院')
     # The plaza / ceiling is deliberately cut around the lower garden and hall.
     m.slab('terrazzo',-13.25,-67,18.2,0,-.26,0)
-    m.slab('walk',-13.25,-121,6.0,-67,-.26,0)
+    m.slab('terrazzo',-13.25,-121,6.0,-67,-.26,0)
     m.slab('step',16.45,-121,18.2,-67,-.26,0)
     m.slab('walk',6.,-121,16.45,-88,-.26,0)
     m.slab('walk',-13.25,-129.7,18.2,-121,-.26,0)
@@ -350,13 +350,13 @@ def void_and_hall(s):
     m.slab('step',-7,0,7,10,-.19,.015)
     # Accessible west gallery, with a break at the AV door.
     interior.studio(s)
-    m.slab('ivory',-13.2,-119,-8.7,-22,4.88,5.2)
-    for south,north in [(-119,-51.48),(-47.84,-22)]:
+    for a,b in ((-119,-91.78),(-54.,-22)):
+        m.slab('ivory',-13.2,a,-8.7,b,4.88,5.2)
+    for south,north in [(-119,-91.78),(-54.,-51.48),(-47.84,-22)]:
         m.rail((-8.69,south,5.2),(-8.69,north,5.2),1.11,1.58,glass=True)
-    m.slab('white',-13,-83,-9.6,-55,9.23,9.54)
-    m.rail((-9.62,-83,9.54),(-9.62,-55,9.54),1.10,1.4,glass=True)
     for i in range(1,12):
         y=-18-i*8.9
+        if -91.78<y<-54.:continue
         m.cylinder('white',-8.94,y,.01,4.91,.21)
         m.cylinder('alum',-8.94,y,.01,.155,.246)
     # The outer reception partition has to align with the court threshold.
@@ -493,24 +493,11 @@ def curved_stair(s):
 
 
 def furniture(s):
-    m=s.east("atrium_study","南雍楼 | 月门、格栅、座榻与阅览角",level=1)
-    # Moon openings run across the near-dimensional field of view. Each
-    # quadrant is tessellated to a rectangle so the circle is genuinely open.
-    for y,x in [(-30.,-6.08),(-108.,-5.2)]:
-        H=4.28;r=1.52;mid=1.565
-        for i in range(48):
-            a=2*pi*i/48;b=2*pi*(i+1)/48
-            def rim(t):
-                return (x+r*cos(t),mid+r*sin(t))
-            def edge(t):
-                k=1/max(abs(cos(t))/2.38,abs(sin(t))/1.565)
-                return (x+k*cos(t),mid+k*sin(t))
-            pts=[rim(a),edge(a),edge(b),rim(b)]
-            m.solid("paper",[(u,Y,z) for Y in (y+.13,y-.13) for (u,z) in pts])
-            m.beam('oak',(rim(a)[0],y+.15,rim(a)[1]),(rim(b)[0],y+.15,rim(b)[1]),.09,.085)
-        m.box("paper",x,y,(H+3.13)/2,4.76,.26,H-3.13)
+    import moon
+    moon.build(s,height)
+    m=s.east("atrium_study","南雍楼 | 前厅座榻与阅览角",level=1)
     interior.portal(s)
-    for i in range(1,6):
+    for i in range(1,3):
         y=-26.1-i*12.33
         x=-3.75
         m.box('charcoal',x,y,.101,3.47,5.69,.204)
@@ -522,7 +509,7 @@ def furniture(s):
         for j in (-1,1):
             m.box("oak",x+j*2.18,y,.46,.87,4.81,.092)
             m.box("teak",x+j*2.18,y,.205,.58,4.61,.41)
-    for y in (-33.5,-47.17,-58,-107):
+    for y in (-33.5,-47.17,-107):
         for x in (-7.25,2.67):
             m.cylinder('base',x,y,0,.68,.108)
             m.cylinder('oak',x,y,.68,.755,.71,24)

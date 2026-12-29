@@ -1,8 +1,8 @@
 """Check the actual vertices, built-in camera poses and foreground surfaces.
 
-The frame used for these western buildings is aligned to the guide. Gate
-coordinates increase rightward and downward. Both principal-point offsets in
-the renderer and Blender are normalised by the full image width.
+West building frames are aligned to the guide. Use centre None for the east
+spine. Gate coordinates increase rightward and downward. Both principal-point
+offsets in the renderer and Blender are normalised by the full image width.
 """
 from math import cos, sin, radians, tan
 from pathlib import Path
@@ -14,7 +14,7 @@ import numpy as np
 
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE.parent/'campus'),str(HERE)]
-from geometry import read_model, GRID, rotate
+from geometry import read_model, GRID, AXIS, wing, rotate
 from check import apply
 from civic import xyz
 from visibility import hits
@@ -35,17 +35,21 @@ def assess(model,views,fit,controls,heldout,center,pad=.33,*,out=None,tool=None,
     meta,read=read_model(model)
     lookup={p['key']:p for p in meta['parts']}
     vertices={}
-    origin=np.array(xyz(center,0.,0.,0.))
+    axis=GRID if center is not None else AXIS
+    def world_point(x,y,z):
+        if center is not None:return xyz(center,x,y,z)
+        return *wing(x,y),z
+    origin=np.array(world_point(0.,0.,0.))
     data={}
     for i,(name,key,(width,height),*_) in enumerate(views):
         camera=meta['cameras'][key]
         pos=np.round(fit[i*8:i*8+8],3).tolist()
         x,y,z,yaw,alt,f,cx,cy=pos
-        eye=xyz(center,x,y,z)
+        eye=world_point(x,y,z)
         delta=np.subtract(camera['target'],camera['eye'])
         assert np.allclose(camera['eye'],eye,atol=.002,rtol=0.)
         assert np.allclose(delta/np.linalg.norm(delta[:2]),
-                           [cos(GRID+radians(yaw)),sin(GRID+radians(yaw)),tan(radians(alt))],
+                           [cos(axis+radians(yaw)),sin(axis+radians(yaw)),tan(radians(alt))],
                            atol=.00005)
         assert abs(camera['lens']*width/36-f)<.01
         offset=camera.get('offset',[0.,0.])
@@ -60,10 +64,10 @@ def assess(model,views,fit,controls,heldout,center,pad=.33,*,out=None,tool=None,
                         v=features[part](v,faces,ma)
                     vertices[part]=np.vstack([apply(v,t) for t in transforms])
                 V=vertices[part]
-                world=xyz(center,*q)
+                world=world_point(*q)
                 near=V[np.argmin(np.linalg.norm(V-world,axis=1))]
                 u,v,w=near-origin
-                local=[*rotate(u,v,-GRID),w]
+                local=[*rotate(u,v,-axis),w]
                 px=project(pos,[local])[0]
                 rows.append(dict(feature=label,fit=used,part=part,mark=observed,
                     mesh_local=np.round(local,3).tolist(),
