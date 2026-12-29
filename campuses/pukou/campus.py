@@ -25,6 +25,8 @@ import xiping
 import xinghu
 import minghu
 import atelier
+import orchard
+import four_wings
 import refectory
 from academy import teaching,cameras as teaching_views
 import plaza
@@ -35,6 +37,7 @@ import siyuan
 
 def cameras(c):
     cam=c.camera
+    four_wings.cameras(c)
     cam("Whole","全校 · 西南鸟瞰",(-741,-1264,759),(-303,-18,0),40)
     cam("Nadir","正射 · 建筑与水体",(-302,-20,1080),(-302,-20,0),ortho=1636)
     cam("Avenue","中央大道 · 序曲",(43,-526,88),(-14,-167,0),40)
@@ -147,7 +150,7 @@ def cameras(c):
     cam("GymOrtho","左涤江运动馆 · 南立面",(-394.55,142,11.21),(-394.55,235,11.21),ortho=65.)
     cam("GymBackOrtho","左涤江运动馆 · 北立面推定",(-394.55,334,11.21),(-394.55,235,11.21),ortho=65.)
     cam("GymEastOrtho","左涤江运动馆 · 东立面推定",(-310,248.66,11.21),(-390,248.66,11.21),ortho=86.)
-    cam("Dorm15Ortho","十五幢 · 南立面",(-451,-265,11.53),(-451,-215,11.53),ortho=67.)
+    cam("Dorm15Ortho","十五幢 · 南立面",(-454.42,-265,13.53),(-454.42,-215,13.53),ortho=67.)
     cam("FrontRow","109 "+("候选" if getattr(c,"lecture","vr")=="review" else "旧景")+" · 后排",(-163.39,-210,-1.72),(-160.51,-226.56,-.21),19)
     cam("Study","明湖畔 · 课间",(-97.67,-337.672,-3.147),(-98.13,-332.471,-3.91),32)
     cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
@@ -156,6 +159,7 @@ def cameras(c):
 def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="review",
          ming_season="late"):
     started=time.time()
+    partial=layout in ("art","orchard")
     vec=shapes()
     c=Campus()
     c.lecture=lecture
@@ -172,7 +176,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         import lotus_garden
         lotus_garden.build(c,terrain)
         lotus_garden.cameras(c)
-    if layout!="art":
+    if not partial:
         for build in (hall,star,gate,teaching,yuhui,humanities):build(c)
         library(c,terrain)
     if layout in ("blocks","campus"):
@@ -184,6 +188,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         lake_edges.build(c,terrain)
         lake_edges.cameras(c)
     counts={}
+    if layout=="orchard":
+        four_wings.build(c,terrain)
     if layout=="art":
         from artcourt import precinct,plant
         from landscape import Nursery
@@ -221,22 +227,25 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     c.camera("LectureSide",label+" · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
+    if layout=="orchard":
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15"))}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
               "atelier":atelier.META if layout in ("art","blocks","campus") else None,
-              "siyuan":siyuan.META if layout!="art" else None,
-              "plaza":plaza.META if layout!="art" else None,
-              "yu":yu.META if layout!="art" else None,
+              "orchard":orchard.META if layout in ("orchard","blocks","campus") else None,
+              "siyuan":siyuan.META if not partial else None,
+              "plaza":plaza.META if not partial else None,
+              "yu":yu.META if not partial else None,
               "dining":dining.META if layout in ("campus","blocks") else None,
               "xiping":xiping.META if layout in ("campus","blocks") else None,
               "xinghu":xinghu.META if c.xinghu else None,
               "minghu":dict(minghu.META,season=ming_season) if c.minghu else None,
               "residence":residence.META if layout in ("campus","blocks") else None,
-              "works":hoarding.views(c) if layout!="art" else None,
+              "works":hoarding.views(c) if not partial else None,
               "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,
               "gym_scale":vault.SCALE if layout in ("campus","blocks") else None,
               "track":fields.TRACK_META if layout in ("campus","blocks") else None,
-              "star":(SX,SY,SZ,RINGS) if layout!="art" else None,
-              "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if layout!="art" else [],
+              "star":(SX,SY,SZ,RINGS) if not partial else None,
+              "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if not partial else [],
               "crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
@@ -249,7 +258,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("output",type=Path)
-    ap.add_argument("--layout",choices=["axis","blocks","campus","art"],default="campus")
+    ap.add_argument("--layout",choices=["axis","blocks","campus","art","orchard"],default="campus")
     ap.add_argument("--step",type=int,choices=[4,8],default=4)
     ap.add_argument("--lecture",choices=("vr","review"),default="review",
                     help="Room study based on VR 1-22 or the provisional April 2025 match")

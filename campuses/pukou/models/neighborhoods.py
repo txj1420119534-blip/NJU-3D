@@ -3,7 +3,7 @@ and mapped footprints, storeys and circulation reconstructed from photographs.
 """
 from math import cos, sin, pi, tau, radians
 from blocks import wing, pitch_roof
-from details import canopy, sign, handrail, stairs, glass_wall
+from details import canopy, sign, stairs, glass_wall
 
 # The four northwestern buildings are located and numbered from the
 # 2024 map alone. 29 and 27 lie west of 28 and 26, respectively.
@@ -15,24 +15,19 @@ RESIDENCE = (
     (7,-323,6,68,15,5,89782148,2.54), (8,-346,47,67,14,5,89782142,3.53),
     (9,-455,38,43,12,5,89782147,3.73), (10,-454,72,45,14,5,89782156,3.53),
     (11,-453,108,45,14,5,89782134,3.63),
-    (12,-379,-295,53,16,6,89782166,2.16), (13,-452,-296,59,18,6,89782178,2.16),
-    (14,-452,-252,59,18,6,89782150,2.16), (15,-451,-215,59,18,6,89782187,2.16),
     (27,-738,166,48,11,5,0,2.92), (26,-676,166,48,11,5,0,2.92),
     (29,-738,202,48,11,5,0,2.92), (28,-676,202,48,11,5,0,2.92),
 )
 
 
 def dorms(c,s):
-    keys={}
     for i,x,y,w,d,n,mapped,z in RESIDENCE:
         origin="w"+str(mapped) if mapped else "2024 guide · approximate location"
         key=c.group(f"home{i:02}","学生公寓 · "+str(i)+" 幢",ref=origin,xy=(x,y),
                     confidence="estimate" if mapped else "provisional")
-        keys[i]=key
-        height=3.13 if n==6 else 3.22
-        style="dorm" if 12<=i<=15 else "neutral"
+        height=3.22
         a=.094 if i==7 else -.059 if i==8 else 0
-        wing(c,key,x,y,z,w,d,n,style,h=height,mat="porcelain" if i>=12 else "wall",
+        wing(c,key,x,y,z,w,d,n,"neutral",h=height,mat="porcelain" if i>=12 else "wall",
              bay=3.65,roof="flat",sides=(0,2),angle=a)
         p=c.part(key,"stairwell")
         for side in (-1,1):
@@ -56,17 +51,9 @@ def dorms(c,s):
         s.free(x,y,w+6,d+3,a)
     from jinling import houses
     houses(c,s)
-    for x in (-426,-479):
-        p=c.part(keys[14],"skybridge")
-        p.box(x,-254,6.66,4.23,89,.41,"pale")
-        for y in (-235,-275):
-            for b in (-1,1):
-                handrail(p,(x+2*b,y-11),(x+2*b,y+11),6.88)
-            p.box(x,y,4.42,1.37,2,4.16,"stone")
+    import four_wings
+    four_wings.build(c,s)
     s.road("公寓西口",[(-772,145),(-771,184),(-647,184)],4.7,"service")
-    s.hard(-442,-232,61,7)
-    s.hard(-449,-273,61,11)
-    s.road("西生活区",[(-407,-250),(-402,-269),(-402,-284)],3.7,"walk")
 
 
 def food(c,s):

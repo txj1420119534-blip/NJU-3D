@@ -148,6 +148,23 @@ def material(m):
     return a
 
 
+def orchard_lights(scene):
+    import orchard
+    for i,(cy,z,_) in orchard.ANNEX.items():
+        for j in range(3):
+            for side in (-1,1):
+                lamp=bpy.data.lights.new("Annex","AREA")
+                lamp.shape="RECTANGLE"
+                lamp.size=.274
+                lamp.size_y=1.225
+                lamp.energy=55.
+                lamp.color=(1.,.973,.911)
+                obj=bpy.data.objects.new(f"pukou_lobby_light_{i}_{j}_{side}",lamp)
+                obj.location=(*grid(orchard.FRONT-1.613-j*2.353,cy+1.915*side),z+3.233)
+                obj.rotation_euler.z=radians(ANGLE)
+                scene.collection.objects.link(obj)
+
+
 def atelier_lights(scene):
     # Two existing ceiling discs at -334.19 - 2.762 m. Position area
     # sources just below the diffusers, inside the estimated vestibule.
@@ -423,6 +440,8 @@ def assemble(root,output,threads,when=None):
     lights(scene)
     if desc["metadata"].get("atelier"):
         atelier_lights(scene)
+    if desc["metadata"].get("orchard"):
+        orchard_lights(scene)
     daylight(scene,when)
     col=bpy.data.collections.new("08 · Viewpoints");scene.collection.children.link(col)
     for key,cfg in desc["cameras"].items():camera(scene,col,key,cfg)
@@ -468,6 +487,9 @@ FACADES={
     **{k:("south2",("concourse","paving_joints","rail_fence","shade0","shade1","fir0","fir1"))
        for k in ("SouthTwoOrtho","SouthTwoRearOrtho")},
     "Dorm15Ortho":("home15",()),
+    **{"Orchard"+side+"Ortho":(asset,()) for side,asset in
+       (("South","home13"),("Court","home14"),("North","home12"),
+        ("West","home12"),("East","home15"),("Door","lobby14"))},
     **{k:("atelier",("body","fittings","portal","portal_trim","screens","backwall","backwall_trim",
                     "garden_walk","brickwork","garden_stone"))
        for k in ("ArtGalleryOrtho","ArtReverseOrtho")},

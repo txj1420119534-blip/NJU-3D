@@ -26,6 +26,7 @@ import xinghu
 import minghu
 import ming_walks
 import atelier
+import orchard
 
 
 def entrance(i,reverse=False):
@@ -167,6 +168,7 @@ WALKS=[
    (-3.812,-2.864),(-3.681,-1.582),(-3.213,-.75),(-2.317,-.171),
    (-1.146,-.031),(1.457,.073),(4.167,.031),(8.712,.0)]),
  *atelier.WALKS,
+ *orchard.WALKS,
  ("GymWalk","器材区经绿岛入运动馆 · 馆内推定",1.51,[
    (-381.61,157.44),(-374.21,157.57),(-367.86,157.93),(-364.63,158.84),
    (-362.37,161.65),(-361.97,168.49),(-361.91,184.45),(-361.94,194.37),
@@ -238,6 +240,9 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key.startswith("Orchard"):
+        level=orchard.height(x,y)
+        if level is not None:return level
     if key in ("TrackLap","HoopsWalk"):
         level=fields.ground(x,y)
         if level is not None:return level
@@ -294,6 +299,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if only and only!=key:continue
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
+        if scene["metadata"]["variant"]=="orchard" and not key.startswith("Orchard"):continue
         if key in ("GymWalk","GymWing"):
             control=[vault.place(*point) for point in control]
         if key in ("BookWalk","LibraryClass"):
@@ -522,6 +528,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key.startswith("Minghu"):u,v,h=ming_walks.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="BambooWalk":h-=.65
             if key.startswith("Art"):u,v,h=atelier.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key.startswith("Orchard"):u,v,h=orchard.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in ("GymWalk","GymWing"):
                 # Guiding landmarks below are in the original block.
                 x,y=vault.unplace(x,y)

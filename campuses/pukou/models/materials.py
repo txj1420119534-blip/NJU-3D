@@ -94,7 +94,13 @@ COLORS.update(lotus_deep="40734c",lotus_mid="769451",lotus_light="89a960",
               lake_green="51694f",deck_seam="57524d",lake_rail="594640")
 
 
+COLORS.update(awning_wine="74383b",awning_lip="673636",dorm_sign="394849",door_ochre="815044")
+
+
 def style(label):
+    if label=="door_ochre":return "wood"
+    if label=="dorm_sign":return "alloy"
+    if label in ("awning_wine","awning_lip"):return "ceramic"
     if label.startswith("lotus_"):return "leaf"
     if label=="lake_green":return "water"
     if label in {"pebble_path","deck_brick","deck_tile"}:return "paver"

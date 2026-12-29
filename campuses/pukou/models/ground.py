@@ -96,6 +96,8 @@ class Site:
         # Preserve a continuous grade on the south approach to Jinling
         # Avenue, following the measured seaming instead of the DEM dip.
         level(-666,-636,-389,-306,1.076+1.524*ramp((y+382.)/70.),7.)
+        import orchard
+        orchard.grade(self,level)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -325,7 +327,9 @@ class Site:
                            (-205,105.37),(-218.7,115),(-219.9,225)],4.81,"walk",offset=.091)
         for y in (-111,-45,-4,43):
             self.road("宿舍支路",[(-392,y-12),(-316,y-13),(-266,y-16)],3.43,"walk",False,offset=.066)
-        self.road("宿舍环道",[(-380,100),(-392,97),(-396,75),(-397,-22),(-402,-111),(-414,-138),(-416,-321)],7.3,offset=.083)
+        self.road("宿舍环道",[(-380,100),(-392,97),(-396,75),(-397,-22),(-402,-111),
+                         (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
+                         (-417.43,-322.04)],7.3,offset=.083)
         self.road("力行馆北",[(-487,122.63),(-435,122.19),(-429,120.24),
                   (-425,115.46),(-420,106.55),(-413,103.48),(-402,102),(-380,100)],6.3,offset=.088)
         self.road("西山路",[(-493,-322),(-490,-198),(-489,-44),(-487,108),(-489,252)],7.2,offset=.098)
