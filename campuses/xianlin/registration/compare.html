@@ -24,9 +24,20 @@ h1{font:500 clamp(25px,2.6vw,40px)/1.35 var(--serif);letter-spacing:.02em;margin
 .row{flex-wrap:wrap}
 #ordinal{font:14px monospace;color:var(--sun);padding:.3em .4em 0 0;letter-spacing:.04em}
 #method{font:500 13px/1.48 system-ui;color:var(--moss)}
+#choice{border:1px solid var(--line);padding:6px 9px;background:#162724}
+#revision{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--quiet);margin-top:13px}
+#revision[hidden]{display:none}
+#change{margin:0;max-width:76ch}
+#compare{display:flex;gap:10px;align-items:center;color:var(--sun);white-space:nowrap}
+@media(max-width:880px){#revision{flex-wrap:wrap;gap:6px}#compare{width:100%}#choice{flex:1}}
 #stage{margin:16px 0;display:grid;place-items:center;position:relative;isolation:isolate}
 #stage.dual{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
 figure{display:flex;justify-content:center;align-items:center;position:relative;background:#0b1616;margin:0;width:100%;overflow:hidden}
+#zoom{padding:6px;min-width:60px;max-width:91px}
+#stage[data-detail="yes"]{cursor:grab;touch-action:none}
+#stage[data-detail="yes"]:active{cursor:grabbing}
+#tips{font-size:12px;color:var(--quiet);margin:9px 0 0}
+.row nav{flex-wrap:wrap}
 img{display:block;width:100%;height:100%;object-fit:contain;max-height:61vh;user-select:none;-webkit-user-drag:none}
 figcaption{position:absolute;bottom:12px;left:12px;padding:.2em .78em;font-size:12px;letter-spacing:.05em;color:var(--cream);background:#0b151dd9;border-left:2px solid var(--sun)}
 #right figcaption{border-color:var(--moss)}
@@ -61,18 +72,29 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}
 </header>
 <main>
   <div class="row"><span id="ordinal"></span><h1 id="title"></h1><span class="space"></span>
-    <nav aria-label="查看方式"><button id="dual">并排</button><button id="swipe">滑动对照</button><button id="alpha">叠影</button></nav>
+    <nav aria-label="查看方式"><button id="dual">并排</button><button id="swipe">滑动对照</button><button id="alpha">叠影</button>
+      <select aria-label="两图同步放大" id="zoom"><option value="1">全图</option><option value="2">2 倍</option><option value="4">4 倍</option><option value="6">6 倍</option></select>
+    </nav>
   </div>
-  <section id="stage" class="dual" aria-label="照片与模型">
+  <div id="revision" hidden>
+    <label id="compare">版本对照<select id="choice">
+      <option value="current">实景和复拍</option>
+      <option value="then">实景和旧稿</option>
+      <option value="versions">旧稿和复拍</option>
+    </select></label>
+    <p id="change"></p>
+  </div>
+  <p id="tips" hidden>拖动两图查看同一处细节。滑动对照时，在分隔线附近拖动可调位置。双击还原。</p>
+  <section id="stage" class="dual" aria-label="观察点对照">
     <figure id="left"><img id="before" draggable="false" alt=""><figcaption id="tag1">实景</figcaption></figure>
     <figure id="right"><img id="after" draggable="false" alt=""><figcaption id="tag2">模型</figcaption></figure>
   </section>
-  <div id="controls" hidden><span id="leftTag"></span><input id="range" min="0" max="100" type="range" value="50" aria-label="画面分隔位置或模型浓度"><span id="readout"></span><span id="rightTag"></span></div>
+  <div id="controls" hidden><span id="leftTag"></span><input id="range" min="0" max="100" type="range" value="50" aria-label="画面分隔位置或右图浓度"><span id="readout"></span><span id="rightTag"></span></div>
   <div class="caption">
     <div><h2>画面观察</h2><p id="observe"></p><div class="source" id="origin"></div></div>
     <aside><h2 id="method"></h2><p id="limit"></p><div class="source" id="meta"></div></aside>
   </div>
-  <footer>仅供项目内部复核。实景与题字资料权利归各自权利方，未经授权请勿转载。标为“配准”的画面使用同一投影或拟合机位，只能检查该画面中的相对偏差。滑动竖线可比较轮廓，叠影可调整模型不透明度。只提供并排的画面存在视角差异。按左右方向键切换观察点，在滑杆上可作微调。</footer>
+  <footer>仅供项目内部复核。实景与题字资料权利归各自权利方，未经授权请勿转载。标为“配准”的画面使用同一投影或拟合机位，只能检查该画面中的相对偏差。滑动竖线可比较轮廓，叠影可调整模型不透明度。只提供并排的画面存在视角差异。双击放大细节，拖动可同步查看两侧画面。按左右方向键切换观察点，在滑杆上可作微调。</footer>
 </main>
 <script>
 'use strict';
@@ -80,6 +102,28 @@ const items=/*PAIRS*/[];
 const $=k=>document.getElementById(k);
 let selected=0,mode='dual',preferred='dual';
 const modes=['dual','swipe','alpha'];
+const center=[.5,.5],stage=$('stage');
+let gesture=null;
+function size(im){
+  const w=im.clientWidth,h=im.clientHeight;
+  if(mode!=='dual'||!im.naturalWidth)return [w,h];
+  const ratio=im.naturalWidth/im.naturalHeight;
+  return [Math.min(w,h*ratio),Math.min(h,w/ratio)]
+}
+function magnify(){
+  const z=Number($('zoom').value);
+  stage.dataset.detail=z===1?'no':'yes';
+  $('tips').hidden=z===1;
+  for(let k=0;k<2;k++)center[k]=Math.max(.5/z,Math.min(1-.5/z,center[k]));
+  for(const im of [$('before'),$('after')]){
+    const [w,h]=size(im);
+    im.style.transform=z===1?'':'translate('+(w*z*(.5-center[0]))+'px,'+(h*z*(.5-center[1]))+'px) scale('+z+')'
+  }
+}
+$('zoom').onchange=magnify;
+$('before').onload=$('after').onload=magnify;
+addEventListener('resize',magnify);
+
 const pct=v=>Math.max(0,Math.min(100,Math.round(v)));
 function slide(n){
   const p=pct(Number(n));
@@ -95,19 +139,37 @@ function layout(kind){
   }
   $('stage').className=mode;
   $('controls').hidden=mode==='dual';
-  $('leftTag').textContent=mode==='alpha'?item.a:'← 扩大模型';
-  $('rightTag').textContent=mode==='alpha'?item.b:'模型占比';
-  slide(50)
+  $('leftTag').textContent=mode==='alpha'?$('tag1').textContent:'← 扩大'+$('tag2').textContent;
+  $('rightTag').textContent=mode==='alpha'?$('tag2').textContent:$('tag2').textContent+'占比';
+  slide(50);magnify()
 }
 const ordinal=i=>String(i+1).padStart(2,'0');
+function plates(v,kind){
+  const image=(id,caption,src,tag)=>{
+    $(id).src=src;$(id).alt=tag+' · '+v.title;$(caption).textContent=tag
+  };
+  if(kind==='versions')image('before','tag1',v.draft,'旧稿');
+  else image('before','tag1',v.before,v.a);
+  if(kind==='then')image('after','tag2',v.draft,'旧稿');
+  else image('after','tag2',v.after,v.b);
+}
+$('choice').onchange=()=>{
+  const q=$('range').value;
+  plates(items[selected],$('choice').value);
+  layout(preferred);
+  slide(q)
+};
 function visit(index){
   selected=(index+items.length)%items.length;
   const v=items[selected];
-  const image=(id,src,tag)=>{$(id).src=src;$(id).alt=tag+' · '+v.title};
-  image('before',v.before,v.a);image('after',v.after,v.b);
+  gesture=null;$('zoom').value='1';
+  $('revision').hidden=!v.draft;
+  $('change').textContent=v.revision||'';
+  $('choice').value='current';
+  plates(v,'current');
   $('jump').value=String(selected);
   $('ordinal').textContent=ordinal(selected)+' / '+String(items.length).padStart(2,'0');
-  $('title').textContent=v.title;$('tag1').textContent=v.a;$('tag2').textContent=v.b;
+  $('title').textContent=v.title;
   $('observe').textContent=v.observe;$('limit').textContent=v.limit;
   $('method').textContent=(v.locked?'画面配准':'相近视角')+' · '+v.method;
   $('meta').textContent=v.meta;
@@ -124,7 +186,7 @@ function visit(index){
     try{history.replaceState(null,'','#'+(selected+1))}catch{}
   }
 }
-items.forEach((item,i)=>$('jump').add(new Option(ordinal(i)+'  '+item.title,String(i))));
+items.forEach((item,i)=>$('jump').add(new Option(ordinal(i)+'  '+item.title+(item.draft?' · 两稿':''),String(i))));
 for(const m of modes)$(m).onclick=()=>{preferred=m;layout(m)};
 $('jump').onchange=()=>visit(Number($('jump').value));
 $('next').onclick=()=>visit(selected+1);
@@ -133,13 +195,42 @@ $('range').oninput=()=>slide($('range').value);
 const swipe=e=>{
   const d=$('stage').getBoundingClientRect();slide(100*(e.clientX-d.left)/d.width)
 };
-$('stage').onpointerdown=e=>{
-  if(mode!=='swipe')return;
-  $('stage').setPointerCapture(e.pointerId);swipe(e)
+function plate(e){
+  return mode==='dual'&&e.target.closest('#right')?$('after'):$('before')
+}
+stage.ondblclick=e=>{
+  if(Number($('zoom').value)>1)$('zoom').value='1';
+  else{
+    const im=plate(e),r=im.getBoundingClientRect(),[w,h]=size(im);
+    if(!w||!h)return;
+    center[0]=.5+(e.clientX-r.left-r.width/2)/w;
+    center[1]=.5+(e.clientY-r.top-r.height/2)/h;
+    $('zoom').value='4'
+  }
+  magnify()
 };
-$('stage').onpointermove=e=>{if(mode==='swipe'&&$('stage').hasPointerCapture(e.pointerId))swipe(e)};
+stage.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  const r=stage.getBoundingClientRect(),z=Number($('zoom').value);
+  const split=mode==='swipe'&&(z===1||Math.abs(e.clientX-r.left-r.width*Number($('range').value)/100)<24);
+  if(!split&&z===1)return;
+  const [w,h]=size(plate(e));
+  if(!w||!h)return;
+  gesture={split,z,w,h,x:e.clientX,y:e.clientY,u:center[0],v:center[1]};
+  stage.setPointerCapture(e.pointerId);
+  if(split)swipe(e)
+};
+stage.onpointermove=e=>{
+  if(!gesture||!stage.hasPointerCapture(e.pointerId))return;
+  if(gesture.split){swipe(e);return}
+  const {x,y,u,v,w,h,z}=gesture;
+  center[0]=u+(x-e.clientX)/(z*w);
+  center[1]=v+(y-e.clientY)/(z*h);
+  magnify()
+};
+stage.onlostpointercapture=()=>{gesture=null};
 document.addEventListener('keydown',e=>{
-  if(e.target===document.getElementById('range')||e.target===document.getElementById('jump'))return;
+  if(e.target===document.getElementById('range')||e.target===document.getElementById('jump')||e.target===$('choice')||e.target===$('zoom'))return;
   if(e.key==='ArrowLeft')visit(selected-1);if(e.key==='ArrowRight')visit(selected+1)
 });
 function fromIndex(){

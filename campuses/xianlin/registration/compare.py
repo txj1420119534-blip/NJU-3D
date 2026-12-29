@@ -9,6 +9,7 @@ import argparse
 from io import BytesIO
 import base64
 import json
+import math
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -36,6 +37,39 @@ def source(folder, name, max_edge=0):
     return f'data:{mime};base64,{data}',size
 
 
+def render_pair(folder, item, current_size, max_edge):
+    # Optional third plate. Require adjacent capture records for *both*
+    # renders, including ordinary pairs that differ only by illumination.
+    if not item['locked'] or not isinstance(item.get('revision'), str) or not item['revision'].strip():
+        raise ValueError('An earlier render needs registration and a note on what changed')
+    draft, draft_size = source(folder, item['draft'], max_edge)
+    stats = []
+    for key, size in [('draft', draft_size), ('after', current_size)]:
+        file = folder / item[key]
+        shot = json.loads(file.with_suffix('.json').read_bytes())
+        if (shot['width'], shot['height']) != size or not math.isfinite(shot['aspect']):
+            raise ValueError('Image does not match camera record ' + file.name)
+        if abs(shot['aspect'] * size[1] / size[0] - 1) > .004:
+            raise ValueError('Unexpected render aspect ' + file.name)
+        stats.append(shot)
+    old, new = stats
+    if old['view'] != new['view'] or (folder / item['draft']).samefile(folder / item['after']):
+        raise ValueError('Choose different captures of the same view')
+    for key, threshold in [('eye', .0001), ('aim', .0001), ('lens', .0001), ('aspect', .000001)]:
+        n = 3 if key in ('eye', 'aim') else 1
+        a, b = ([shot[key]] if n == 1 else shot[key] for shot in stats)
+        if (len(a) != n or len(b) != n or not all(math.isfinite(x) for x in a+b)
+                or math.dist(a, b) > threshold):
+            raise ValueError('The two renders differ in ' + key + ' for ' + new['view'])
+    # Camera positions do not contain an optical roll. Match any extra
+    # metadata, and require visual review for older reports without it.
+    for key in ('roll_rad', 'shift', 'sensor_width'):
+        if old.get(key) != new.get(key):
+            raise ValueError('Review ' + key + ' for ' + new['view'])
+    return dict(draft=draft, revision=item['revision'],
+                old_size=f'{draft_size[0]} × {draft_size[1]}')
+
+
 def prepare(folder, item, max_edge=0):
     row={k:item[k] for k in ('title','source','observe','limit','method','locked')}
     before,(wa,ha)=source(folder,item['before'],max_edge)
@@ -54,6 +88,10 @@ def prepare(folder, item, max_edge=0):
                before=before,after=after,meta=f'{wa} × {ha}　/　{wb} × {hb}　'+item.get('label',''))
     if max_edge:
         row['meta']='原始尺寸 '+row['meta']+f' · 预览长边上限 {max_edge} px'
+    if 'draft' in item:
+        row.update(render_pair(folder, item, (wb, hb), max_edge))
+        row['b'] = item.get('b', '复拍')
+        row['meta'] += '　·　旧稿 ' + row['old_size']
     return row
 
 
