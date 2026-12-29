@@ -148,6 +148,7 @@ MATS = {
     'grey_tile': ('656975',.46,'paving'), 'alabaster': ('c5c3bf',.52,'stone'),
     'dovebrick': ('b8afa7',.73,'brick'), 'oxblood': ('842e2c',.47,'paint'),
     'gunmetal': ('41464c',.43,'metal'), 'greyblue': ('41536d',.18,'glass'),
+    'upholstery': ('c52c32',.83,'plain'), 'wine_seam': ('921f2b',.78,'plain'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

@@ -73,6 +73,9 @@ def tests(cameras,walk=None):
     if 'OfficeShift' in cameras:
         from civicwalk import office
         cases.extend(office(track))
+    if 'TeachingLobby' in cameras:
+        from schoolwalk import cases as teaching_cases
+        cases.extend(teaching_cases(track))
     def at(key,u,v,deg,line):
         x,y=mapxy(u,v)
         pts=[]

@@ -74,7 +74,23 @@ def approach_cameras(s):
         s.camera(key,title,absolute(a),absolute(b),lens)
 
 
+def lobby_cameras(s):
+    station(s,SCHOOL,'TeachingLobby','教学楼 · 竖格与木亭',(950,515),
+            (-72.825,1.495,1.686,-.252,.146,631.832,489.199,336.490))
+    for key,title,a,b,lens in [
+        ('TeachingRamp','教学楼 · 内街扶梯',(-62.,11.71,1.691),(-54.986,16.24,3.244),20.87),
+        ('TeachingLevel','教学楼 · 阅览露台',(-57.1,10.445,6.613),(-57.88,1.4,3.94),22.55),
+        ('TeachingRings','教学楼 · 环形座椅',(-66.87,-6.72,1.652),(-63.83,2.48,1.56),23.9),
+        ('TeachingScreen','教学楼 · 竖格仰看',(-50.51,-9.56,1.6),(-42.61,-1.26,10.14),17.6)]:
+        s.camera(key,title,xyz(SCHOOL,*a),xyz(SCHOOL,*b),lens)
+
+
 def teaching_cameras(s):
+    for key,title,a,b,lens in [
+        ('TeachingC','教学楼 C · 玻璃弧廊',(2.53,29.26,1.687),(-10.11,22.67,2.375),20.43),
+        ('TeachingD','教学楼 D · 几何讲堂',(-3.9,-35.8,3.52),(-15.2,-26.38,2.731),21.08),
+        ('TeachingPergola','教学楼 · 弧形花架',(29.83,-17.89,1.67),(25.31,8.77,2.71),23.21)]:
+        s.camera(key,title,xyz(SCHOOL,*a),xyz(SCHOOL,*b),lens)
     for key,title,a,b,lens in [
         ('TeachingFan','教学楼 · 东侧双弧厅',(54.36,-33.23,35.53),(-31.63,-6.,8.41),24.5),
         ('TeachingGate','教学楼 · 东门望弧厅',(32.17,.84,1.642),(-15.63,-.13,4.93),19.41),

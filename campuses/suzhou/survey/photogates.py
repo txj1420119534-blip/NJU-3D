@@ -30,7 +30,8 @@ def summarise(rows):
                 visible_rms_px=rms(visible),max_px=float(err.max()) if len(err) else None)
 
 
-def assess(model,views,fit,controls,heldout,center,pad=.33,*,out=None,tool=None,spp=6):
+def assess(model,views,fit,controls,heldout,center,pad=.33,*,out=None,tool=None,
+           spp=6,features=None):
     meta,read=read_model(model)
     lookup={p['key']:p for p in meta['parts']}
     vertices={}
@@ -54,7 +55,9 @@ def assess(model,views,fit,controls,heldout,center,pad=.33,*,out=None,tool=None,
         for used,samples in [(True,controls[i]),(False,heldout[i])]:
             for label,part,q,observed,*_ in samples:
                 if part not in vertices:
-                    v,_,_,transforms=read(lookup[part])
+                    v,faces,ma,transforms=read(lookup[part])
+                    if features and part in features:
+                        v=features[part](v,faces,ma)
                     vertices[part]=np.vstack([apply(v,t) for t in transforms])
                 V=vertices[part]
                 world=xyz(center,*q)

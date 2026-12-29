@@ -1,0 +1,430 @@
+{
+  "G10": {
+    "camera": "TeachingLobby",
+    "width": 950,
+    "height": 515,
+    "pose": [
+      -72.825,
+      1.495,
+      1.686,
+      -0.252,
+      0.146,
+      631.832,
+      489.199,
+      336.49
+    ],
+    "fit": {
+      "count": 9,
+      "blocked": 0,
+      "rms_px": 1.052,
+      "visible_rms_px": 1.052,
+      "max_px": 1.485
+    },
+    "other": {
+      "count": 5,
+      "blocked": 0,
+      "rms_px": 1.267,
+      "visible_rms_px": 1.267,
+      "max_px": 1.952
+    },
+    "rows": [
+      {
+        "feature": "brace_1",
+        "fit": true,
+        "part": "teaching_lobby",
+        "mark": [
+          406.0,
+          71.5
+        ],
+        "mesh_local": [
+          -43.378,
+          5.259,
+          14.136
+        ],
+        "snap_m": 0.0,
+        "px": [
+          405.7,
+          71.1
+        ],
+        "error_px": 0.497,
+        "sight": {
+          "distance_m": 32.191,
+          "foreground_m": 0.175,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_2",
+        "fit": true,
+        "part": "teaching_lobby",
+        "mark": [
+          447.5,
+          72.0
+        ],
+        "mesh_local": [
+          -43.378,
+          3.32,
+          14.136
+        ],
+        "snap_m": 0.0,
+        "px": [
+          447.3,
+          71.18
+        ],
+        "error_px": 0.844,
+        "sight": {
+          "distance_m": 32.023,
+          "foreground_m": 0.175,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_4",
+        "fit": true,
+        "part": "teaching_lobby",
+        "mark": [
+          529.5,
+          72.5
+        ],
+        "mesh_local": [
+          -43.378,
+          -0.558,
+          14.136
+        ],
+        "snap_m": 0.0,
+        "px": [
+          530.42,
+          71.33
+        ],
+        "error_px": 1.485,
+        "sight": {
+          "distance_m": 32.037,
+          "foreground_m": 0.175,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_5",
+        "fit": true,
+        "part": "teaching_lobby",
+        "mark": [
+          571.5,
+          72.0
+        ],
+        "mesh_local": [
+          -43.378,
+          -2.497,
+          14.136
+        ],
+        "snap_m": 0.0,
+        "px": [
+          571.95,
+          71.41
+        ],
+        "error_px": 0.738,
+        "sight": {
+          "distance_m": 32.219,
+          "foreground_m": 0.176,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_7",
+        "fit": true,
+        "part": "teaching_lobby",
+        "mark": [
+          654.0,
+          72.5
+        ],
+        "mesh_local": [
+          -43.378,
+          -6.376,
+          14.136
+        ],
+        "snap_m": 0.0,
+        "px": [
+          654.92,
+          71.57
+        ],
+        "error_px": 1.314,
+        "sight": {
+          "distance_m": 32.925,
+          "foreground_m": 0.179,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_8",
+        "fit": true,
+        "part": "teaching_lobby",
+        "mark": [
+          695.5,
+          72.0
+        ],
+        "mesh_local": [
+          -43.378,
+          -8.315,
+          14.136
+        ],
+        "snap_m": 0.0,
+        "px": [
+          696.38,
+          71.64
+        ],
+        "error_px": 0.947,
+        "sight": {
+          "distance_m": 33.442,
+          "foreground_m": 0.182,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_10",
+        "fit": true,
+        "part": "teaching_lobby",
+        "mark": [
+          778.5,
+          72.0
+        ],
+        "mesh_local": [
+          -43.378,
+          -12.193,
+          14.136
+        ],
+        "snap_m": 0.001,
+        "px": [
+          779.21,
+          71.8
+        ],
+        "error_px": 0.74,
+        "sight": {
+          "distance_m": 34.778,
+          "foreground_m": 0.19,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_11",
+        "fit": true,
+        "part": "teaching_lobby",
+        "mark": [
+          819.5,
+          72.0
+        ],
+        "mesh_local": [
+          -43.378,
+          -14.132,
+          14.136
+        ],
+        "snap_m": 0.001,
+        "px": [
+          820.59,
+          71.87
+        ],
+        "error_px": 1.101,
+        "sight": {
+          "distance_m": 35.585,
+          "foreground_m": 0.194,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_13",
+        "fit": true,
+        "part": "teaching_lobby",
+        "mark": [
+          902.0,
+          72.5
+        ],
+        "mesh_local": [
+          -43.378,
+          -18.01,
+          14.136
+        ],
+        "snap_m": 0.001,
+        "px": [
+          903.28,
+          72.03
+        ],
+        "error_px": 1.369,
+        "sight": {
+          "distance_m": 37.451,
+          "foreground_m": 0.204,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_0",
+        "fit": false,
+        "part": "teaching_lobby",
+        "mark": [
+          364.0,
+          71.0
+        ],
+        "mesh_local": [
+          -43.378,
+          7.198,
+          14.136
+        ],
+        "snap_m": 0.0,
+        "px": [
+          364.08,
+          71.03
+        ],
+        "error_px": 0.084,
+        "sight": {
+          "distance_m": 32.475,
+          "foreground_m": 0.177,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_3",
+        "fit": false,
+        "part": "teaching_lobby",
+        "mark": [
+          489.0,
+          72.5
+        ],
+        "mesh_local": [
+          -43.378,
+          1.381,
+          14.136
+        ],
+        "snap_m": 0.0,
+        "px": [
+          488.87,
+          71.26
+        ],
+        "error_px": 1.249,
+        "sight": {
+          "distance_m": 31.971,
+          "foreground_m": 0.174,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_6",
+        "fit": false,
+        "part": "teaching_lobby",
+        "mark": [
+          612.5,
+          72.5
+        ],
+        "mesh_local": [
+          -43.378,
+          -4.437,
+          14.136
+        ],
+        "snap_m": 0.0,
+        "px": [
+          613.45,
+          71.49
+        ],
+        "error_px": 1.385,
+        "sight": {
+          "distance_m": 32.516,
+          "foreground_m": 0.177,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_9",
+        "fit": false,
+        "part": "teaching_lobby",
+        "mark": [
+          737.0,
+          72.0
+        ],
+        "mesh_local": [
+          -43.378,
+          -10.254,
+          14.136
+        ],
+        "snap_m": 0.0,
+        "px": [
+          737.81,
+          71.72
+        ],
+        "error_px": 0.854,
+        "sight": {
+          "distance_m": 34.061,
+          "foreground_m": 0.186,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "brace_12",
+        "fit": false,
+        "part": "teaching_lobby",
+        "mark": [
+          860.0,
+          72.0
+        ],
+        "mesh_local": [
+          -43.378,
+          -16.071,
+          14.136
+        ],
+        "snap_m": 0.001,
+        "px": [
+          861.95,
+          71.95
+        ],
+        "error_px": 1.952,
+        "sight": {
+          "distance_m": 36.479,
+          "foreground_m": 0.199,
+          "part": "teaching_lobby",
+          "blocked": false
+        }
+      }
+    ]
+  },
+  "estimated_legs_m": [
+    [
+      -60.242,
+      4.5854
+    ],
+    [
+      -64.6583,
+      -1.0742
+    ],
+    [
+      -58.1442,
+      -0.1931
+    ],
+    [
+      -55.0462,
+      4.881
+    ]
+  ],
+  "local_fit": {
+    "x": -72.825,
+    "y": 1.4948,
+    "z": 1.6857,
+    "az": -0.2524,
+    "el": 0.146,
+    "f": 631.8319,
+    "cx": 489.1994,
+    "cy": 336.4904,
+    "head": 10.7321,
+    "bay": 1.9391,
+    "origin": 8.1676,
+    "cross": 14.1358,
+    "awning": 3.4321
+  }
+}
