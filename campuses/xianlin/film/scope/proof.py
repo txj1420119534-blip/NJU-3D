@@ -19,6 +19,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import local
 
+sys.path.insert(0, str(HERE))
+import practicals
+
 
 def inspect(package, path):
     inventory = local.read(package / 'libraries.json')
@@ -170,6 +173,10 @@ def verify(edit, doc):
     cast = bpy.data.collections.get('XL · Synchronous actors')
     if len(root.all_objects) != edit['xl_sets'] or (cast and len(cast.objects) != edit['xl_actors']):
         raise ValueError('Set or actor count changed')
+    daylight = None
+    if 'xl_practicals' in edit:
+        daylight = bpy.data.collections[edit['xl_practicals']]
+        practicals.verify(root, daylight)
     plants = edit.get('xl_garden_arrays')
     if plants:
         garden = bpy.data.collections['XL · Macro garden']
@@ -220,7 +227,12 @@ def verify(edit, doc):
                 raise ValueError('Check close-range selection')
         rows = doc['frames'][a - 1 : b]
         with_cast = bool(cast and cast.name in scene.collection.children)
-        if root.name not in scene.collection.children or any(
+        chosen = root
+        if daylight:
+            chosen = daylight if rows[0].get('skylight') else root
+            if (root.name in scene.collection.children) == (daylight.name in scene.collection.children):
+                raise ValueError('Choose one library lighting setup per scene')
+        if chosen.name not in scene.collection.children or any(
             r['frame'] != a + j or r['cut'] != i or bool(r.get('actors')) != with_cast
             for j, r in enumerate(rows)
         ):

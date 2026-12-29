@@ -80,6 +80,8 @@ bash "$fx/run.sh" publish "$movie" "$brief"
 
 `Scope.blend`、`Xianlin.blend`、`libraries.json` 与 `Libraries/` 保持同级。打开 `Scope.blend`，在 `NJU · Xianlin / Scope` 的视频序列编辑器中查看全片、章节标记和嵌入音轨。每个编号场景可单独调灯、调焦点和合成，帧号沿用原漫游时间线。例如全片第 531 帧对应门厅镜头的源帧 4704。编辑时留存原件，用同级副本保存。
 
+在剪辑第 531 帧看杜厦门厅题壁。该镜头通过 [practicals.py](practicals.py) 找到图书馆与灯光的两个集合实例。只将门厅场景中的面灯降至原功率的 9.4%，把灯带的自发光强度设为 0.08。保留原网格和灯具位置，通过物体上的材质槽覆盖灯带。晚景继续链接原来的资源。剪辑第 871 帧是湖边逆光荷花，场景里有一盏名为 `XL · Petal bounce` 的柔光灯，单独提亮花瓣，可以关闭比较。这些数值用于摄影，未做照度标定。
+
 - 如果只有[便携漫游工程](../../BUILD.md#带时间线的便携工程)，在对应版本的剪辑上执行 `bash "$fx/run.sh" blender "$movie" "$cut" "$dest"` 生成链接工程。勿将不同版本的主文件和分库拼在一起。
 - 以下命令只需便携工程、仓库中的脚本和 Blender 4.5 LTS。用安装的 Blender 命令替代 `.venv-bpy/bin/python -I "$fx/proof.py"` 时，使用 `blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$fx/proof.py"`，保留后面的 `--`。设备选择见[本机续拍](../LOCAL.md)。
 - 回读检查覆盖原始工程、六个相对链接、已打包的资源、镜头帧段、完整的相机动画数据、对焦、太阳和曝光。每帧渲染后单独检查相机位置，重读图片并写入凭据。默认按镜头场景渲染。通过 `--sequence` 可检验剪辑时间线。加 `--freeze` 可关闭运动模糊。换参数用新输出目录。同一目录用 `--resume` 验证已有帧后继续。

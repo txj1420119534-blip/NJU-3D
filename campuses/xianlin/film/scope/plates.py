@@ -13,13 +13,14 @@ from pathlib import Path
 import sys
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / 'campus'), str(ROOT / 'film')]
 import actions
 import botanical
+import practicals
 import macro
 import light
 import local
@@ -176,6 +177,23 @@ def camera(scene, group, rows, times, name):
 
 
 def relight(scene, group, rows, times, name):
+    if name.endswith(' Canal'):
+        # A small soft bounce across the backlit blossom. Keep its rectangular
+        # highlight out of the water. Anchor it to the world for this take.
+        frame = rows[len(rows) // 2]
+        direction = (Vector(frame['aim']) - Vector(frame['eye'])).normalized()
+        bloom = Vector(frame['eye']) + direction * frame['focus']
+        panel = bpy.data.lights.new('XL · Petal bounce', 'AREA')
+        panel.shape = 'DISK'
+        panel.size = 0.784
+        panel.energy = 2.18
+        panel.color = (1.0, 0.921, 0.862)
+        panel.spread = radians(103.0)
+        card = bpy.data.objects.new(panel.name, panel)
+        group.objects.link(card)
+        card.location = bloom + Vector((0.48, 0.7, 0.45))
+        card.rotation_euler = (bloom - card.location).to_track_quat('-Z', 'Y').to_euler()
+        card.visible_glossy = False
     day = np.array([f['day'] for f in rows])
     bearing = timeline.sun_track(scene, group, rows, times)
     sun = next(o for o in group.objects if o.type == 'LIGHT' and o.data.type == 'SUN')
@@ -242,6 +260,7 @@ def create(doc, journey, common, actors, gardens):
     edit.frame_start = 1
     edit.frame_end = len(doc['frames'])
     editor = edit.sequence_editor_create()
+    daylight = None
     first = 1
     for n, cut in enumerate(doc['cuts']):
         label = f'{n + 1:02d} {cut["name"]}'
@@ -268,7 +287,13 @@ def create(doc, journey, common, actors, gardens):
         scene.frame_end = int(times[-1])
         scene.frame_current = scene.frame_start
         scene.render.filepath = f'//renders/{n + 1:02d}_'
-        scene.collection.children.link(common)
+        if rows[0].get('skylight'):
+            if daylight is None:
+                daylight = practicals.prepare(common)
+                edit['xl_practicals'] = daylight.name
+            scene.collection.children.link(daylight)
+        else:
+            scene.collection.children.link(common)
         if gardens:
             scene.collection.children.link(gardens[int(cut['name'] == 'Canal')])
         if True in mask:
