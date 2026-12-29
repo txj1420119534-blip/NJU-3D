@@ -212,6 +212,9 @@ def food(c,s):
             for j in range(-3,4):
                 p.box(6.62*j,23.7+i*23,17.41,.42,.56,4.37,"clad")
         p.box(0,-2.1,.24,36,8,2.55,"plaza")
+        # Transition from the pavement to the three flights. The landing
+        # sits 96 mm above the paving, ahead of the first stone nosing.
+        p.block(-14.96,14.96,-10.74,-9.84,-.23,.047,"sandstone")
         for j in (-1,0,1):stairs(p,j*10.37,-9.87,.047,8.63,9,.431,.164)
         for j in (-1,1):p.box(5.19*j,-8.72,1.04,1.33,3.85,1.27,"hedge")
     c.obstacle(key,-595,-147,42,39,z,16.3)

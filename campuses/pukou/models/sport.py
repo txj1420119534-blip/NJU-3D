@@ -130,8 +130,9 @@ def gym(c,s):
                 for xx in (-4.92,-2.07,2.07,4.92):f.cyl(xx,-4.42,.11,.244,4.61,"wall",9)
                 f.box(0,-2.8,4.71,11.53,6.11,.62,"stone")
                 f.box(0,-2.78,5.1,11.82,6.38,.28,"metal")
-                stairs(f,0,-7.1,.016,11.9,3,.45,.15)
-                f.box(0,-2.953,.176,11.92,5.398,.579,"plaza")
+                f.block(-5.98,5.98,-8.097,-7.063,-.238,.016,"sandstone")
+                stairs(f,0,-7.1,.016,11.9,3,.45,.15,base=-.21)
+                f.block(-5.96,5.96,-5.785,-.254,-.21,.4655,"plaza")
                 # The covered entrance is visible in 3-03. Its hardware and
                 # underside are estimates for the pedestrian arrival.
                 for j in range(7):
@@ -156,7 +157,11 @@ def gym(c,s):
         f.box(18.31,-2.08,2.11,9.47,5.57,4.78,"wall")
         f.box(18.31,-2.08,4.54,9.72,5.89,.42,"rust")
         for j in range(5):f.wall(14.78+j*1.76,-4.9,2.19,1.16,1.83,"pane1")
-    c.obstacle(key,-394,249,48,76,z,15.08)
+    c.obstacle(key,-394,249,48,71.86,z,15.08)
+    for sign_ in (-1,1):
+        for dx in (-4.92,-2.07,2.07,4.92):
+            c.obstacle(key,-394+dx,249+sign_*39.42,.489,.489,z,4.72)
+    c.obstacle(key,-384,195.52,1.42,16.36,-.82,.91)
     s.free(-394,249,55,80)
     s.hard(-394,205,54,22)
     s.road("体育馆南广场",[(-418,207),(-418,183),(-411,171),(-378,171),(-361,143)],6.3)

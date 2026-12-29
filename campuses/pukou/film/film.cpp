@@ -387,14 +387,44 @@ struct Closest {
         self->material=geometry.index[args->primID];
         return true;
     }
-    float lookup(V eye){
+    float lookup(V eye,float radius=3.f){
         material=-1;
         RTCPointQuery q{};
         RTCPointQueryContext ctx{};
         rtcInitPointQueryContext(&ctx);
-        q.x=eye.x;q.y=eye.y;q.z=eye.z;q.radius=3.f;
+        q.x=eye.x;q.y=eye.y;q.z=eye.z;q.radius=radius;
         rtcPointQuery(scene.scene,&q,&ctx,update,this);
         return q.radius;
+    }
+    // profile.py supplies a dense path with the actual tangent in the aim
+    // field. Measure support at both feet, not across the camera's gaze.
+    void profile(){
+        for(size_t i=0;i<scene.views.size();i++){
+            const View camera=scene.views[i];
+            const V eye=camera.eye;
+            const V side=unit(cross(camera.target-eye,up));
+            cout<<i;
+            for(const float offset:{-.19f,0.f,.19f}){
+                RTCRayHit q{};
+                q.ray=Source::ray(eye+side*offset-up*.76f,up*(-1.f),2.3f);
+                q.ray.tnear=.00001f;
+                q.hit.geomID=RTC_INVALID_GEOMETRY_ID;
+                rtcIntersect1(scene.scene,&q);
+                if(q.hit.geomID==RTC_INVALID_GEOMETRY_ID)cout<<" -9 -1 0";
+                else{
+                    const V normal=unit({q.hit.Ng_x,q.hit.Ng_y,q.hit.Ng_z});
+                    cout<<" "<<q.ray.tfar-.9f<<" "<<scene.index[q.hit.primID]<<" "<<normal.z;
+                }
+            }
+            float closest=.70f,level=0.f;
+            int mat=-1;
+            for(int j=0;j<=10;j++){
+                const float z=.50f+.12f*j;
+                const float d=lookup(eye+up*(z-1.66f),closest);
+                if(d<closest){closest=d;mat=material;level=z;}
+            }
+            cout<<" "<<closest<<" "<<mat<<" "<<level<<" "<<cast(eye,up,4.f)<<"\n";
+        }
     }
     float cast(V eye,V direction,float maxDepth) const {
         RTCRayHit q{};
@@ -427,6 +457,11 @@ struct Closest {
 };
 int main(int argc,char **argv){
     try{
+        if(argc==3&&!strcmp(argv[1],"--profile")){
+            Source source(argv[2],2);
+            Closest{source}.profile();
+            return 0;
+        }
         if(argc==3&&!strcmp(argv[1],"--depth")){
             Source source(argv[2],1);
             Closest{source}.scan();

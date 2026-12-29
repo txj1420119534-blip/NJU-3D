@@ -31,7 +31,9 @@ def teaching(c):
     cx,cy=-76.8,-272
     with p.at(cx,cy,z,pi/2),q.at(cx,cy,z,pi/2):
         p.box(0,0,1.41,44,12,2.9,"cool")
-        p.box(0,0,2.88,45.2,12.7,.22,"plaza")
+        # The first flight ends at y=-6.388. The old slab began at
+        # -6.35, leaving an open 38 mm slot across the whole passage.
+        p.box(0,0,2.88,45.2,12.81,.22,"plaza")
         p.box(0,0,10.8,45,13,.51,"pearl")
         p.box(0,0,14.381,45,13.2,6.843,"porcelain")
         p.box(0,0,17.921,45.5,13.5,.333,"stone")
@@ -114,6 +116,7 @@ def teaching(c):
                 p.oval(4.72,-14.88+j*2.68,.54,.91,.97,.78,"leaf1_1",10,5)
     # Raised passage, stairs down to the quad and to the lower forecourt.
     stairs(p,-88.9,cy,z,15,18,.32,.165,yaw=-pi/2,base=z-.43)
+    p.block(-93.24,-88.88,cy-7.51,cy+7.51,z-.29,z+.009,"light_walk")
     for x,y,w,d,h in [(-71,-244,13,12.8,25.4),(-72,-298,12.7,10.6,15.8)]:
         p.box(x,y,z+h/2,w,d,h,"porcelain")
         p.box(x,y,z+h,w+.35,d+.49,.48,"stone")
