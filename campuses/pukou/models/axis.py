@@ -219,21 +219,24 @@ def hall(c):
     p.box(-2.5,15.88,8,4,.35,10,"wood")
     c.obstacle(key,-10.6,15.88,12.4,.35,0,13)
     c.obstacle(key,16.25,15.88,33.5,.35,0,13)
-    p.box(7.5,68,-.48,41,17,2.48,"timber")
-    p.box(7.5,73,5.92,19,.22,9.2,"ivory")
+    # The previous 2.92 m platform hid the lecterns from the front rows.
+    # Test a 1.20 m riser above the orchestra cross-aisle, with a continuous
+    # plinth reaching the floor. The internal plan remains provisional.
+    p.block(-13,28,59.59,76.51,-2.75,-.96,"timber")
+    p.box(7.5,73,4.20,19,.22,9.2,"ivory")
     p.box(7.5,75,6,44,.8,11.9,"seat")
     for x in (-12.9,27.9):p.box(x,47,6,.45,59,12,"wood")
     for j in range(19):
         y=23.2+j*1.57
         zz=-j*.12
-        p.box(7.5,y,zz-.135,38.7,1.58,.27,"rust")
+        p.block(-11.85,26.85,y-.786,y+.786,-2.749,zz,"rust")
         for i in range(-14,15):
             if abs(i) in [0,8]:continue
             x=7.5+i*1.13
             p.box(x,y,zz+.4,.91,.79,.29,"seat")
             p.box(x,y-.4,zz+.69,.92,.14,.98,"rust")
     p.box(7.5,19.21,-.04,39,6.42,.08,"dark")
-    p.box(7.5,56,-2.2,39,8,.2,"wood")
+    p.block(-12.05,27.05,52.241,59.74,-2.76,-2.16,"wood")
     for i in range(13):
         p.box(7.5,19+i*3.1,11.8,39,.31,.08,"beam")
     finish=c.part(key,"finish",1)
@@ -276,16 +279,35 @@ def hall(c):
         for i in (-16.55,-8,0,8,16.55):
             finish.box(7.5+i*1.13,y,zz+.01,1.13,1.46,.05,"seat")
             finish.box(7.5+i*1.13,y+.65,zz+.046,.83,.047,.012,"brass")
-    for j in range(15):finish.box(7.5,60.14-j*.239,.661-.197*j,7.18,.24,.213,"wood")
-    for a in (-1,1):
-        finish.box(7.5+a*15,66.3,5.57,8.37,.42,9.9,"seat")
-        for j in range(13):
-            finish.cyl(7.5+a*(11.42+j*.58),65.91,.74,.35,9.65,"mahogany",8)
-    finish.box(7.5,72.7,5.98,20.4,.46,10.13,"dark")
-    finish.box(7.5,72.36,6,19.71,.31,9.66,"ivory")
-    for x in (-.93,8.86):
-        finish.box(x,63.42,1.27,.85,.57,1.08,"mahogany")
-        finish.box(x,63.36,1.82,1.08,.76,.15,"wood")
+    for j in range(8):
+        y=57.19+j*.30
+        z=-2.16+.15*(j+1)
+        p.block(3.91,11.09,y,y+.302,-2.317,z,"timber")
+        finish.box(7.5,y+.137,z+.012,7.234,.317,.026,"wood")
+        finish.box(7.5,y-.021,z-.002,7.217,.025,.061,"oak")
+        finish.box(7.5,y+.011,z+.027,7.161,.023,.005,"brass")
+        for side in (-1,1):
+            x=7.5+side*3.641
+            finish.block(x-.074,x+.074,y,y+.302,-2.253,z+.147,"mahogany")
+            finish.box(x-side*.081,y+.092,z+.059,.018,.114,.052,"beam")
+    for side in (-1,1):
+        # Keep both edges of the approach and the lecterns in the walk mask.
+        c.obstacle(key,7.5+side*11.73,59.573,16.003,.233,-2.19,1.35)
+        for j in range(17):
+            finish.box(7.5+side*(4.16+j*.976),59.552,-1.54,.943,.091,1.087,"mahogany")
+        finish.box(7.5+side*11.85,59.506,-.979,16.31,.106,.087,"oak")
+        finish.box(7.5+side*11.85,59.495,-1.038,16.31,.062,.018,"brass")
+    for x in (-.93,8.86):c.obstacle(key,x,63.342,1.09,.824,-.952,1.43)
+    with finish.at(z=-1.72):
+        for a in (-1,1):
+            finish.box(7.5+a*15,66.3,5.57,8.37,.42,9.9,"seat")
+            for j in range(13):
+                finish.cyl(7.5+a*(11.42+j*.58),65.91,.74,.35,9.65,"mahogany",8)
+        finish.box(7.5,72.7,5.98,20.4,.46,10.13,"dark")
+        finish.box(7.5,72.36,6,19.71,.31,9.66,"ivory")
+        for x in (-.93,8.86):
+            finish.box(x,63.42,1.27,.85,.57,1.08,"mahogany")
+            finish.box(x,63.36,1.82,1.08,.76,.15,"wood")
     from seating import auditorium
     auditorium(c,key)
     for x in (-14,-8,-4,4,8,14,20,26,31):

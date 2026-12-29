@@ -177,6 +177,10 @@ def gallery(c,key):
     with p.at(GALLERY,CENTER,PAVING,pi/2),t.at(GALLERY,CENTER,PAVING,pi/2):
         p.box(0,0,.177,22.11,7.188,.395,"granite")
         p.box(0,0,3.719,22.023,7.187,.326,"stone")
+        p.box(0,0,.377,22.07,7.176,.006,"joint")
+        for j in range(9):
+            for i in range(-13,14):
+                t.top(i*.815,(j-4)*.797,.386,.806,.788,"flag"+str((i*i+5*j)%4))
         roof(p,t,0,0,7.004,23.81,8.71,1.559,True)
         stations=(-10.642,-7.227,-3.891,-2.399,2.399,3.891,7.227,10.642)
         for q in (-1,1):
@@ -313,37 +317,70 @@ def path(c,s,key):
     s.road("艺术楼入口",[(-241,-389),(-241,-374.96),(-241,-343.4)],3.72,"walk",False,offset=.069)
     s.road("艺术楼廊下",[(-241,CENTER),(-296.43,CENTER)],3.44,"walk",False,offset=.071)
     r=Random(2047)
-    # Centre strip of large slabs and hand-placed herringbone flanks.
+    # Nadir joint estimate from survey/brick.py. The 5:1 ratio is a
+    # working hypothesis from the visible ends, not a measured brick size.
+    module=.045
+    diagonal=module/2**.5
+    start=1.335
+    rows=48
+    outer=start+rows*diagonal
+    brick=["bluebrick"+str(i) for i in range(5)]
+    flag=["flag"+str(i) for i in range(4)]
     with p.at(-241,-375,PAVING),t.at(-241,-375,PAVING):
-        p.box(0,16.81,-.083,6.29,33.67,.158,"shade")
-        for j in range(32):
-            p.top(0,(j+.5)*1.041,.001,2.398,1.026,"granite" if j%3 else "seam")
+        p.box(0,16.81,-.083,2*outer+.138,33.67,.158,"joint")
+        for j in range(46):
+            for i in range(3):
+                p.top((i-1)*.838,(j+.5)*.725,.001,.829,.716,r.choice(flag))
         for q in (-1,1):
-            p.box(q*1.249,16.718,.008,.076,33.391,.019,"slate")
-            p.box(q*3.084,16.718,.008,.055,33.391,.021,"stone")
-            # Two 2:1 coursing directions. The blocks are shallow planes so
-            # their rough pattern adds detail with very few triangles.
-            def paving(u,v,a,b):
-                x=q*(1.308+(u+v)*.113)
-                y=(u-v)*.113
-                if x*q>2.833 or x*q<1.26 or y<.201 or y>33.191:return
-                col=r.choice(("smoke","shade","seam","slate","rock"))
-                coords=[(q*(1.308+(u+du+v+dv)*.113),(u+du-v-dv)*.113,.007)
-                        for du,dv in ((.046,.035),(a-.046,.035),(a-.046,b-.035),(.046,b-.035))]
-                t.panel(coords[::-1] if q>0 else coords,col)
-            for u in range(157):
-                for v in range(-u,17-u):
-                    if (u-v)%4==0:paving(u,v,2,1)
-                    elif (u-v)%4==3:paving(u,v,1,2)
-        for i in range(4):
-            x=2.677+i*.782
-            for j in range(10):
-                t.box(x,17.148+j*.79,.014,.748,.768,.071,"smoke")
-    # Edges, stone seats and a few pieces of garden stone from the east lawn.
-    for x,y,span in ((-247.46,CENTER,6.12),(-280.02,CENTER,35.04)):
-        p.box(x,y,PAVING-.073,span,3.64,.171,"shade")
-        for j in range(round(span/.834)):
-            p.top(x-span/2+(j+.5)*.834,y,PAVING+.021,.821,3.391,"slate" if j%3 else "smoke")
+            p.box(q*1.293,16.718,.007,.067,33.391,.016,"bluebrick3")
+            p.box(q*(outer+.035),16.718,.007,.061,33.391,.019,"granite_wet")
+            # Each group of ten diagonals accommodates five horizontal
+            # runs and five vertical runs. All seams stay in the same plane.
+            for u in range(554):
+                for v in range(-5-u,rows-u):
+                    phase=(u-v)%10
+                    if phase==0:a,b=5,1
+                    elif phase==9:a,b=1,5
+                    else:continue
+                    y=(u-v)*diagonal
+                    if y<.176 or y>33.176:continue
+                    coords=[(q*(start+(u+du+v+dv)*diagonal),(u+du-v-dv)*diagonal,.007)
+                            for du,dv in ((.044,.044),(a-.044,.044),(a-.044,b-.044),(.044,b-.044))]
+                    # Trim the end bricks against each straight kerb. An
+                    # omitted partial brick leaves a visible sawtooth gap.
+                    if u+v<0 or u+v>rows-6:
+                        for edge,sense in ((start,1),(outer,-1)):
+                            trimmed=[]
+                            for before,after in zip(coords[-1:]+coords,coords):
+                                prev=(q*before[0]-edge)*sense
+                                now=(q*after[0]-edge)*sense
+                                if prev*now<0 and min(abs(prev),abs(now))>1e-7:
+                                    alpha=prev/(prev-now)
+                                    trimmed.append((q*edge,before[1]+(after[1]-before[1])*alpha,.007))
+                                if now>=-1e-7:trimmed.append(after)
+                            coords=trimmed
+                    if len(coords)>=3:t.panel(coords[::-1] if q>0 else coords,r.choice(brick))
+            # A few grass shoots in the shaded mortar around the borders.
+            for j in range(178):
+                u=q*(r.choice((start,outer))+.046*r.uniform(-1,1))
+                v=r.uniform(.27,33.12)
+                h=r.uniform(.019,.079)
+                t.panel([(u,v,.006),(u+.013,v,.006),(u+.041,v+.013,h)],"hedge")
+        # Remnants of inset garden pavers. In the reference these are
+        # broken lines across the lawn, not a broad additional terrace.
+        for j in range(21):
+            x=3.113+j*.53
+            y=17.07-j*.116
+            if j in (5,9,10,19):continue
+            with t.at(x,y,-.111,-.215+r.uniform(-.049,.056)):
+                t.box(0,0,r.uniform(-.008,.008),.443,.251,.079,r.choice(brick))
+    for x,y,span in ((-247.946,CENTER,8.01),(-280.02,CENTER,35.04)):
+        p.box(x,y,PAVING-.073,span,3.519,.171,"joint")
+        count=round(span/.287)
+        for j in range(count):
+            for i in range(13):
+                t.top(x-span/2+(j+.5)*span/count,y+(i-6)*.268,PAVING+.021,
+                      span/count-.011,.258,r.choice(brick))
     for x,y,yaw in [(-229.5,-361.2,-.218),(-271.7,-348.9,-.17)]:
         t.cyl(x,y,PAVING-.078,.284,.669,"slate",9)
         t.cyl(x,y,PAVING+.557,.659,.098,"granite",14)
@@ -362,24 +399,77 @@ def path(c,s,key):
         t.oval(x,y,GRADE+1.226,.411,.36,.37,"hedge",7,4,r,.22)
 
 
+def maple(p,r):
+    """Slender whitewashed courtyard trees with visible forks and branchlets."""
+    low=(.092,-.078,.966)
+    fork=(.073,.178,2.237)
+    p.tube((0,0,-.271),low,.198,"whitewash",8,end=.145)
+    p.tube(low,fork,.146,"bark",8,end=.121)
+    for a in (0,1.263,2.561,4.14,5.05):
+        p.tube((.051,-.048,.278),(.39*sin(a),.386*cos(a),-.11),.116,"whitewash",6,end=.026)
+    def limb(origin,direction,radius,length,angle,depth):
+        u,v,w=origin
+        dx=length*sin(angle)*cos(direction)
+        dy=length*sin(angle)*sin(direction)
+        dz=length*cos(angle)
+        mid=(u+dx*.441+.048,v+dy*.473-.036,w+dz*.548)
+        end=(u+dx,v+dy,w+dz)
+        p.tube(origin,mid,radius,"bark",5,end=.801*radius)
+        p.tube(mid,end,.822*radius,"bark",5,end=.689*radius)
+        if depth>0:
+            limb(end,direction+r.uniform(-.387,.341),radius*.702,length*.756,
+                 r.uniform(.128,.921),depth-1)
+            limb(mid,direction+r.choice((-1,1))*r.uniform(.467,1.873),radius*.584,length*.807,
+                 r.uniform(.55,1.27),depth-1)
+        else:
+            # Open sprays at branch tips rather than an opaque crown. The
+            # VR is leafless and the September lighting study has leaves.
+            for i in range(5):
+                d=direction+i*2.399
+                tip=(end[0]+.344*cos(d),end[1]+.35*sin(d),end[2]+r.uniform(-.056,.497))
+                p.tube(end,tip,.009,"bark",4,end=.004)
+                for j in range(5):
+                    az=d+j*1.34
+                    size=r.uniform(.12,.211)
+                    x=tip[0]+.021*j*cos(d)
+                    y=tip[1]+.027*j*sin(d)
+                    z=tip[2]-.024*j
+                    dx,dy=size*cos(az),size*sin(az)
+                    shade="leaf4_"+str(r.randrange(1,5))
+                    p.panel([(x,y,z),(x+dx*.39+dy*.27,y+dy*.39-dx*.27,z+.056),
+                             (x+dx,y+dy,z-.018),(x+dx*.4-dy*.27,y+dy*.4+dx*.27,z+.038)],shade)
+    for i in range(6):
+        a=i*2.399
+        limb(fork,a,r.uniform(.068,.106),r.uniform(1.593,2.491),r.uniform(.161,1.04),4)
+
+
 def plant(n):
     # A few trees are intentionally anchored inside this reserved courtyard.
-    r=n.r
-    n.r=Random(22211)
+    from landscape import bamboo
+    original=n.r
+    r=n.r=Random(22211)
     for i,(x,y,k) in enumerate([
         (-247.27,-365.79,.838),(-249.13,-361.44,.659),(-249.28,-364.49,.714),
         (-247.92,-348.85,.918),(-235.97,-349.08,.893),(-238.0,-365.42,.773),
         (-235.26,-366.8,.672),(-230.36,-368.59,.627),(-226.26,-349.28,.986),
         (-283.18,-360.99,1.147),(-272.43,-347.06,.793),(-293.32,-346.81,1.08),
     ]):
-        n.tree(x,y,k,i%3,True,False,True)
-    for i in range(17):
-        n.tree(-222.48+i%3*1.21,-359.89+i*1.079,.586+(i%3)*.086,0,False,True,True)
-        n.shrub(-223.153,-359.38+i*1.067,.796)
+        if i in (0,1,3,4,5,6,7):
+            p=n.asset(n.grove,"courtmaple_4_0_0",maple)
+            n.use(p,x,y,n.s.z(x,y)-.024,k)
+        else:n.tree(x,y,k,i%3,True,False,True)
+    for i in range(28):
+        x=-222.14+r.uniform(-.611,2.868)
+        y=-359.89+i*.63+r.uniform(-.541,.48)
+        if i%5==3:n.tree(x,y,r.uniform(.55,.78),0,False,True,True)
+        p=n.asset(n.bamboo,"clump"+str(i%3),bamboo)
+        n.use(p,x,y,n.s.z(x,y),r.uniform(.84,1.39))
+    for i in range(20):
+        n.shrub(-223.153+r.uniform(-.172,.096),-359.38+i*.883,r.uniform(.669,.802))
     for i in range(9):
         n.shrub(-251.37 if i%2 else -250.61,-359.1-.991*i,.938)
         n.shrub(-251.19 if i%2 else -250.43,-350.23+.833*i,.837)
-    n.r=r
+    n.r=original
 
 
 def precinct(c,s):

@@ -71,6 +71,24 @@ def test(target, out, chromium):
         shot("hike")
         page.keyboard.press("g")
         shot("continue")
+        page.keyboard.press("/")
+        page.locator("#query").fill("艺术楼")
+        page.locator('#buildings [data-key="atelier"]').click()
+        shot("atelier")
+        page.keyboard.press("/")
+        page.locator("#query").fill("门楼")
+        page.locator('#paths [data-key="ArtWalk"]').click()
+        page.wait_for_timeout(850)
+        page.keyboard.press("Space")
+        shot("gallery")
+        page.keyboard.press("/")
+        page.locator("#query").fill("登台")
+        page.locator('#paths [data-key="StageWalk"]').click()
+        page.wait_for_timeout(920)
+        page.keyboard.press("Space")
+        shot("onstage")
+        page.locator("#all").select_option("StageBack")
+        shot("back")
         page.locator("#guide").click()
         page.locator("#outside").uncheck()
         page.keyboard.press("Escape")
@@ -89,6 +107,9 @@ def test(target, out, chromium):
         views = report["views"]
         if "19 幢" not in views["residence"]["place"] or "竹山" not in views["hike"]["place"]:
             raise RuntimeError("Check landmark search and route start")
+        if ("艺术" not in views["atelier"]["place"] or "门楼" not in views["gallery"]["place"]
+                or "登台" not in views["onstage"]["place"] or "回望" not in views["back"]["place"]):
+            raise RuntimeError("Check art courtyard and science hall tracks")
         if views["axis"]["coords"] == views["walk"]["coords"]:
             raise RuntimeError("Walk did not move")
 

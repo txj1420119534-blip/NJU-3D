@@ -27,6 +27,11 @@ WALKS=[
    (-.31,6.32),(-1.86,10.6),(-2.29,14.31),(-2.15,16.85),
    (-.38,19.19),(2.37,19.68),(5.57,19.88),(7.29,21.16),(7.5,23.45),
    (7.51,27.1),(7.49,33.1),(7.5,42.31)]),
+ ("StageWalk","科学会堂登台与回望 · 推定",1.106,[
+   (7.5,42.31),(7.5,45.73),(7.5,50.32),(7.5,54.73),
+   (7.5,57.19),(7.5,59.6),(7.39,60.77),(6.659,62.46),
+   (5.72,63.83),(4.68,64.39),(3.19,64.36),(2.04,63.56),
+   (1.68,62.17),(1.68,61.16)]),
  ("CourtWalk","教学楼大平台至内院",1.54,[
    (-24.35,-272),(-36.1,-272),(-53.39,-272),(-63,-272),(-71,-272),
    (-78.3,-272),(-85,-272),(-92,-272),(-105,-272),(-118.6,-272)]),
@@ -66,6 +71,8 @@ def elevation(grid,key,x,y):
         if -18.34<=y<0:return threshold(y)
         if y>=0:return -.12*float(np.clip((y-22.88)/1.57,0,18))
         if -79.22<y<-62.78:return max(base,-3.063)
+    if key=="StageWalk":
+        return -.12*float(np.clip((y-22.88)/1.57,0,18))+1.22*ramp(y,57.19,59.59)
     if key=="CourtWalk":
         return -3.38+2.98*min(ramp(-x,64.31,70.4),ramp(x,-88.9,-83.1))
     if key=="BookWalk" and y>-10.88:return -2.83+2.19*ramp(y,-10.88,-5.49)
@@ -119,6 +126,14 @@ def compose(scene,root,fps=8):
                 h+=.33*blend(y,-131,-122)*blend(y,-82,-91)
                 h+=.23*blend(y,-60,-53)*blend(y,5,-1)
                 h+=.24*blend(y,19,23)
+            if key=="StageWalk":
+                h+=.12*blend(y,45,52)-.764*blend(y,56,58)
+                # On the turn keep looking across the seating rather
+                # than down the nearest monitor enclosure.
+                k=blend(x,5.991,2.373)
+                u+=k*(x+(7.51-x)*.132-u)
+                v+=k*(y-7.311-v)
+                h+=k*(1.061-h)
             if key=="CourtWalk":h+=.27*blend(x,-102,-108)
             if key=="BambooWalk":h-=.65
             if key=="ArtWalk":
@@ -134,6 +149,15 @@ def compose(scene,root,fps=8):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
+        if key=="StageWalk":
+            # At a tight return the look-ahead and the back-wall target
+            # change rapidly. Ease yaw through the branch cut, retaining
+            # eye positions and the complete vertical sight line.
+            axis=motion[:,3:5]-motion[:,:2]
+            distance=np.linalg.norm(axis,axis=1)
+            yaw=np.unwrap(np.arctan2(axis[:,0],axis[:,1]))
+            yaw=gaussian_filter1d(yaw,1.025*fps,mode="nearest")
+            motion[:,3:5]=motion[:,:2]+distance[:,None]*np.c_[np.sin(yaw),np.cos(yaw)]
         records[first:]=np.round(motion,5).tolist()
     return dict(fps=fps,frames=records,shots=cuts)
 

@@ -5,6 +5,7 @@ campus is never overwritten by the simplified interchange materials.
 """
 from __future__ import annotations
 import argparse
+import gc
 import json
 import hashlib
 from pathlib import Path
@@ -19,7 +20,8 @@ import numpy as np
 from mathutils import Matrix
 
 HERE=Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE/"survey"))
+sys.path[:0]=[str(HERE/"survey"),str(HERE)]
+from glbcheck import package
 from frame import grid,ANGLE,dump,load
 
 
@@ -102,7 +104,21 @@ def part_library(root,folder,notice):
     root.location=previous
     local.collection.children.unlink(col)
     bpy.data.scenes.remove(local)
+    # Inspect the serialized library index before moving to the next part.
+    # The independent Blender reread later checks full geometry.
+    with bpy.data.libraries.load(str(file),link=False) as (source,_):
+        if not source.scenes or not source.meshes:raise ValueError(file)
+    gc.collect()
     return file
+
+
+def readback(file,expected,local=False):
+    translation=np.asarray(expected["localToGrid"])[:3,3] if local else (0.,0.,0.)
+    gc.collect()
+    result=package(file,expected,translation)
+    gc.collect()
+    print("Read back",file.name,result["evaluated_triangles"],result["maxGridError_m"],flush=True)
+    return result
 
 
 def export(root,out,subset):
@@ -140,6 +156,7 @@ def export(root,out,subset):
         if a["kind"] in ("bld","prop") and key!="fences":
             file=part_library(r,out/"source",notice)
             info["source"]=str(file.relative_to(out))
+            info["sourceSha256"]=fingerprint(file)
         dossier[key]=info
     # Source libraries keep the richer Cycles node trees and the actual unit scale.
     bpy.context.view_layer.update()
@@ -149,12 +166,14 @@ def export(root,out,subset):
     reference=elements(all_objects)
     combined=out/"Pukou.glb"
     select_export(all_objects,combined)
+    stream_info={"campus":readback(combined,reference)}
     for key,r in roots.items():
         obj=[r,*r.children_recursive]
         loc=r.location.copy();r.location=(0,0,0)
         bpy.context.view_layer.update()
         file=out/"individual"/(assets[key]["id"]+"_lod0.glb")
         select_export(obj,file)
+        stream_info[key]=readback(file,dossier[key],True)
         dossier[key]["asset"]=str(file.relative_to(out))
         dossier[key]["glbSha256"]=fingerprint(file)
         r.location=loc
@@ -167,6 +186,8 @@ def export(root,out,subset):
         select_export(slim,file)
         dossier["hall"]["lod1"]=dict(path=str(file.relative_to(out)),geometry=elements(slim),
                                      omission="lettering, interior finishes and internal partitions")
+        stream_info["hall_lod1"]=readback(file,dossier["hall"]["lod1"]["geometry"])
+        dossier["hall"]["lod1"]["sha256"]=fingerprint(file)
         r.location=loc
     assert before==fingerprint(path)
     report=dict(blender=bpy.app.version_string,sourceHash=before,glbHash=fingerprint(combined),
@@ -179,6 +200,7 @@ def export(root,out,subset):
                 collisionConvention="Grid-space boxes in metres, positive yaw counterclockwise around +Z",
                 sourceGeometry=reference,assets=dossier,materials=materials)
     dump(out/"manifest.json",report)
+    dump(out/"initial-readback.json",stream_info)
     shutil.copyfile(root/"NOTICE.txt",out/"NOTICE.txt")
     print("Manifest",len(dossier),"assets",reference["triangles"],"triangles",flush=True)
 
@@ -203,13 +225,14 @@ def inspect_glb(path):
 
 def fresh(path):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    gc.collect()
     if "FINISHED" not in bpy.ops.import_scene.gltf(filepath=str(path)):
         raise RuntimeError(path)
     bpy.context.view_layer.update()
     return elements(bpy.context.scene.objects)
 
 
-def verify(folder):
+def verify(folder,full=False):
     manifest=load(folder/"manifest.json")
     source=manifest["sourceGeometry"];assets=manifest["assets"]
     file=folder/"Pukou.glb"
@@ -225,6 +248,7 @@ def verify(folder):
         if fingerprint(path)!=asset["glbSha256"]:raise RuntimeError("changed "+key)
         _,n=inspect_glb(path)
         if n!=asset["triangles"]:exceptions.append([key,n,asset["triangles"]])
+    del d,pivots
     result=fresh(file)
     errors={}
     for key,a in assets.items():
@@ -237,7 +261,9 @@ def verify(folder):
         errors[key]=float(np.max(np.abs(np.array(obs["bounds"])-a["bounds"])))
     maximum=max(errors.values())
     tested={}
-    for key in ("hall","star","south","siyuan","yuhui","teaching","gym","dining15","home19","room109"):
+    representatives=("hall","star","south","siyuan","yuhui","teaching","gym","dining15",
+                     "home19","room109","atelier")
+    for key in (assets if full else representatives):
         if key not in assets:continue
         rec=assets[key];path=folder/rec["asset"]
         local=fresh(path)
@@ -246,14 +272,20 @@ def verify(folder):
         tested[key]=dict(error_m=err,triangles=local["triangles"])
         if err>.001 or local["triangles"]!=rec["triangles"]:exceptions.append([key,"local",err])
         if "source" in rec:
+            if "sourceSha256" in rec and rec["sourceSha256"]!=fingerprint(folder/rec["source"]):
+                exceptions.append([key,"source hash"])
             bpy.ops.wm.open_mainfile(filepath=str(folder/rec["source"]),load_ui=False,use_scripts=False)
             bpy.context.view_layer.update()
             blend=elements(bpy.context.scene.objects)
             err2=float(np.max(np.abs(target-blend["bounds"])))
             tested[key]["blendError_m"]=err2
             if err2>.001 or blend["triangles"]!=rec["triangles"]:exceptions.append([key,"local source",err2])
+        print("Clean scene",key,tested[key],flush=True)
+        gc.collect()
     if "hall" in assets:
         obj=assets["hall"]["lod1"]
+        if "sha256" in obj and fingerprint(folder/obj["path"])!=obj["sha256"]:
+            exceptions.append(["hall","lod1 hash"])
         lod=fresh(folder/obj["path"])
         if lod["triangles"]!=obj["geometry"]["triangles"]:exceptions.append(["hall","lod1 triangle count"])
         tested["hall"]["lod1"]=lod["triangles"]
@@ -275,8 +307,9 @@ if __name__=="__main__":
     ap.add_argument("root",type=Path)
     ap.add_argument("output",nargs="?",type=Path)
     ap.add_argument("--only",nargs="+")
+    ap.add_argument("--all",action="store_true",help="Reimport every single GLB and editable source")
     a=ap.parse_args()
     if a.mode=="export":
         if a.output is None:ap.error("supply output directory")
         export(a.root.resolve(),a.output.resolve(),a.only)
-    else:verify(a.root.resolve())
+    else:verify(a.root.resolve(),a.all)

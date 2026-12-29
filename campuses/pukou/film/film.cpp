@@ -129,6 +129,26 @@ struct Source {
         rtcOccluded1(scene,&shadow);
         return shadow.tfar<0.f;
     }
+    // Finite-radius visibility. Near blockers attenuate the skylight
+    // more than distant occluders. The directions are in world space so
+    // motion introduces no sampling jitter on a fixed surface.
+    float localOcclusion(V p,V n,float extent) const {
+        V tangent=unit(cross(fabsf(n.z)>.88f?V{.31f,.976f,0}:up,n));
+        V right=cross(n,tangent);
+        float shade=0;
+        for(V q:{V{.88f,.18f,.444f},V{-.81f,-.28f,.518f},
+                 V{-.13f,.78f,.613f},V{.097f,-.965f,.235f},V{.14f,.122f,.987f}}){
+            V d=unit(tangent*q.x+right*q.y+n*q.z);
+            RTCRayHit hit{};hit.ray=ray(p,d,extent);
+            hit.hit.geomID=RTC_INVALID_GEOMETRY_ID;
+            rtcIntersect1(scene,&hit);
+            if(hit.hit.geomID!=RTC_INVALID_GEOMETRY_ID){
+                float r=clip(hit.ray.tfar/extent);
+                shade+=(1.f-r)*(1.f-.52f*r);
+            }
+        }
+        return shade*.2f;
+    }
     V reflect(V p,V d) const {
         RTCRayHit t{};
         t.ray=ray(p,d,335);t.hit.geomID=RTC_INVALID_GEOMETRY_ID;
@@ -159,11 +179,22 @@ struct Source {
         float nl=clip(dot(n,sun));
         bool lit=!indoor&&nl>0&&!blocked(px,sun,265);
         float direct=lit?nl:0;
+        if(!indoor&&nl>0&&m!=LEAF&&pix<.043f){
+            // Additional rays span the apparent solar disk near branches,
+            // colonnades and railings. Fade to a single ray at distance.
+            V delta=unit(cross(sun,up))*.00371f;
+            float spread=(!blocked(px,unit(sun+delta),265)?nl:0.f)
+                        +(!blocked(px,unit(sun-delta),265)?nl:0.f);
+            direct=mix(direct,(direct+spread)/3.f,1-edge(pix,.013f,.043f));
+        }
         float hemi=.674f+.125f*n.z;
         if(m==GRASS&&pix<1.6f){
             float g=noise(u*.52f,v*.57f)-.5f;
             float h=noise(u*8.23f,v*8.03f)-.5f;
-            albedo=albedo*(1.f+.215f*g+.176f*h*(1-edge(pix,.03f,.35f)));
+            float f=noise(36.31f*u,34.9f*v)-.5f;
+            float soil=noise(.185f*u,.225f*v)*.42f+.83f*h;
+            albedo=mix(albedo,V{.725f,.618f,.383f},edge(soil,.397f,.876f)*.58f);
+            albedo=albedo*(1.f+.273f*g+.17f*h*(1-edge(pix,.03f,.35f))+.226f*f*(1-edge(pix,.01f,.081f)));
         }
         if(m==LEAF){
             float k=(noise(u*2.83f,v*3.3f)-.5f)*.334f;
@@ -179,6 +210,18 @@ struct Source {
         // shader grid there produced interference lines on the approach.
         bool jointed=(abs(p.x)<21.42f&&p.y> -31.81f&&p.y< -8.18f)||
                      (p.x> -88.92f&&p.x< -25.1f&&fabsf(p.y+272)<22.f);
+        bool art=p.x> -298.f&&p.x< -232.f&&fabsf(p.y+355.f)<21.f;
+        jointed=jointed||art;
+        if(m==PAVERS&&pix<.27f&&n.z>.66f){
+            float wear=noise(u*.903f,v*.883f)-.5f;
+            float grain=noise(u*26.96f,v*34.07f)-.5f;
+            float close=1-edge(pix,.009f,.087f);
+            albedo=albedo*(1.f+.16f*wear+.17f*grain*close);
+            if(art){
+                float moss=edge(noise(.62f*u,.91f*v)+.44f*grain,.76f,1.39f);
+                albedo=mix(albedo,V{.369f,.407f,.223f},moss*.334f);
+            }
+        }
         if(m==PAVERS&&pix<.19f&&n.z>.66f&&!jointed){
             float g=min(abs(frac(p.x*1.2f)-.5f),abs(frac(p.y*1.2f)-.5f));
             float grout=(1-edge(g,.01f,.018f+pix*.66f))*(1-edge(pix,.011f,.18f));
@@ -215,10 +258,14 @@ struct Source {
                 if(m==WOOD)color=color*(.942f+.103f*n.z);
                 if(m==WINDOW&&p.z<0&&p.y>-217)color=mix(color,{.927f,.937f,.871f},.62f);
             }
-            V q=unit(n+V{.48f,.26f,.71f});
-            if(blocked(px,q,2.13f))color=color*.873f;
-            V b=unit(n+V{-.66f,-.52f,.44f});
-            if(blocked(px,b,1.77f))color=color*.904f;
+            if(m!=BEAM){
+                float a=localOcclusion(px,n,2.335f);
+                color=color*(1.f-.562f*a);
+                if(m==WOOD){
+                    V halfDir=unit(unit(V{.49f,-.25f,1.02f})-d);
+                    color=color+V{.152f,.139f,.118f}*powf(clip(dot(n,halfDir)),18.f);
+                }
+            }
         }
         if(m==BEAM)color={1,.956f,.861f};
         if(m==WATER||m==GLASS||m==WINDOW||m==ALLOY){
@@ -245,16 +292,17 @@ struct Source {
         if(covered&&!lit&&m!=BEAM&&pix<.24f){
             float skyOcclusion=0.f;
             for(V q:{V{.48f,.51f,.77f},V{-.46f,.58f,.75f},V{.43f,-.67f,.52f},V{-.37f,-.76f,.53f}}){
-                skyOcclusion+=blocked(px,unit(q),27.f)?.127f:0.f;
+                skyOcclusion+=blocked(px,unit(q),27.f)?.092f:0.f;
             }
-            color=color*(1.f-skyOcclusion);
+            float bounce=covered&&p.z<5.f?.119f:0.f;
+            // Soft warm return from the paving beneath the portico.
+            color=color*(1.f-skyOcclusion)+albedo*V{1.f,.932f,.864f}*bounce;
         }
-        // Local contact rays darken joints and tree roots, independent of camera angle.
-        if(pix<.078f&&!indoor&&m!=LEAF&&m!=BEAM&&m!=WATER){
-            V q=unit(n+V{.217f,.699f,.354f});
-            if(blocked(px,q,1.8f))color=color*.90f;
-            V b=unit(n+V{-.59f,-.41f,.17f});
-            if(blocked(px,b,1.31f))color=color*.896f;
+        if(pix<.099f&&!indoor&&m!=LEAF&&m!=BEAM&&m!=WATER){
+            float ao=localOcclusion(px,n,1.73f);
+            float fade=1.f-edge(pix,.039f,.098f);
+            float strength=.594f-.173f*direct;
+            color=color*(1.f-strength*ao*fade);
         }
         float haze=1-expf(-.00064f*max(0.f,dist-25.f));
         if(o.z>80)haze*=.23f;

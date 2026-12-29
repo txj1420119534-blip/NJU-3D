@@ -127,17 +127,42 @@ def yucca(p,r):
 
 
 def bamboo(p,r):
-    for j in range(6):
-        x=r.uniform(-1.15,1.15);y=r.uniform(-1.19,1.19);h=r.uniform(5.87,10.69)
-        b=(x+r.uniform(-.89,.87),y+r.uniform(-.86,.93),h)
-        p.tube((x,y,-.52),b,.061,"bamboo",6,end=.027)
-        for i in range(9):
-            t=.57+i*.049
-            a=(x*(1-t)+b[0]*t,y*(1-t)+b[1]*t,t*h)
-            u,v=cos(i*2.4),sin(i*2.4)
-            l=(a[0]+1.01*u,a[1]+1.01*v,a[2]+.48)
-            p.tube(a,l,.035,"bamboo",4,end=.017)
-            p.oval(*l,.93,.67,.41,r.choice(["leaf1_2","leaf0_2","leaf4_3"]),5,3,r,.75)
+    # Culm spacing, contrasting nodes and open tips are visible in VR 2-11.
+    # Keep the clumps reusable at both the hillside and the art garden.
+    for j in range(7):
+        x=r.uniform(-1.27,1.21);y=r.uniform(-1.31,1.26);h=r.uniform(6.83,10.59)
+        b=(x+r.uniform(-1.01,1.08),y+r.uniform(-1.16,1.054),h)
+        radius=r.uniform(.031,.055)
+        tint=r.choice(("culm","culm","bamboo","culm_dark"))
+        p.tube((x,y,-.52),b,radius,tint,6,end=.014)
+        def axis(t):return (x*(1-t)+b[0]*t,y*(1-t)+b[1]*t,-.52+t*(h+.52))
+        # Short ring segments soften the highlights up the lower stems.
+        for i in range(1,14):
+            t=(.444*i+.103)/(h+.52)
+            p.tube(axis(t),axis(t+.00267),radius*(1-t)+.014*t+.006,"joint_culm",6)
+        for i in range(10):
+            t=.485+i*.049
+            a=axis(t)
+            az=i*2.399+j*.816
+            u,v=cos(az),sin(az)
+            reach=r.uniform(.89,1.447)
+            l=(a[0]+reach*u,a[1]+reach*v,a[2]+.477)
+            p.tube(a,l,.022,tint,4,end=.008)
+            # Five alternating sprays, each divided into separate blades.
+            for k in range(5):
+                f=k*.156+.368
+                dx,dy=(u*.19-v*.349*(-1)**k,v*.19+u*.349*(-1)**k)
+                base=(a[0]+f*reach*u,a[1]+f*reach*v,a[2]+f*.477)
+                tip=(base[0]+dx,base[1]+dy,base[2]+r.uniform(.113,.295))
+                p.tube(base,tip,.009,tint,3,end=.003)
+                shade=r.choice(("leaf1_2","leaf0_2","leaf4_3","leaf1_3","leaf4_2","leaf1_4"))
+                for m in range(5):
+                    th=az+(m-2)*.692-r.uniform(-.29,.254)
+                    a0=cos(th)*.296;b0=sin(th)*.296
+                    u0,v0,z=tip
+                    p.panel([(u0,v0,z),(u0+a0*.458+b0*.093,v0+b0*.458-a0*.093,z+.057),
+                             (u0+a0,v0+b0,z-r.uniform(-.032,.242)),
+                             (u0+a0*.462-b0*.113,v0+b0*.462+a0*.113,z+.03)],shade)
 
 
 def lotus(p,r):
@@ -325,7 +350,7 @@ class Nursery:
                     x=a.x+(a.y-b.y)*side*6.27;y=a.y-(a.x-b.x)*side*6.27
                     if len(self.exclusion.query(Point(x,y),predicate="intersects")):continue
                     p=self.asset(self.bamboo,"clump"+str(r.randrange(3)),bamboo)
-                    self.use(p,x,y,self.s.z(x,y),r.uniform(.8,1.21))
+                    self.near_trail(p,x,y,r.uniform(.8,1.21))
         # Peripheral tree cover just inside the removable city background.
         for x,y,w,d in [(-849,-13,72,570),(-667,247,228,31),(-121,180,227,46),
                         (82,138,127,31),(233,-213,27,467),(31,-485,466,17)]:
@@ -366,6 +391,14 @@ class Nursery:
             self.shrub(-150+j*5.85,-287.85,.82)
             self.shrub(-149+j*5.96,-256.18,.85)
 
+    def near_trail(self,plant,x,y,k):
+        yaw=self.r.random()*tau
+        # Foreground clearing. The broadleaf at the bend and the eastern
+        # saplings, rather than more culms, frame the right half of 2-11_f.
+        if -533.2<x< -520 and -62.11<y< -40.65:return
+        if -541.25<x< -536 and -58.19<y< -51.711:return
+        self.use(plant,x,y,self.s.z(x,y),k,yaw)
+
     def alley(self):
         # Vary stem heights without blocking the centre of the 2.66 m path.
         for j in range(23):
@@ -374,8 +407,26 @@ class Nursery:
             for side in (-1,1):
                 u=x+side*self.r.uniform(3.7,5.33)
                 p=self.asset(self.bamboo,"clump"+str(j%3),bamboo)
-                self.use(p,u,y,self.s.z(u,y),self.r.uniform(1.01,1.49))
+                self.near_trail(p,u,y,self.r.uniform(.884,1.258))
                 if j%3==0:self.shrub(u+side*2.7,y,.61)
+
+        from artcourt import maple
+        original=self.r
+        self.r=Random(51023)
+        sapling=self.asset(self.grove,"courtmaple_4_0_0",maple)
+        for x,y,k in ((-530.03,-54.56,.486),(-527.91,-53.74,.437),(-529.82,-50.84,.691),
+                      (-532.011,-42.983,1.238),(-530.314,-47.043,.704)):
+            self.use(sapling,x,y,self.s.z(x,y)-.024,k)
+        for j in range(12):
+            x=-525.08+self.r.uniform(-1.321,1.277)
+            y=-58.632+1.672*j
+            self.tree(x,y,self.r.uniform(.731,1.083),j%3,True,False,True)
+        for j in range(11):
+            x=-539.224+self.r.uniform(-1.186,.983)
+            y=-49.646+1.421*j
+            p=self.asset(self.bamboo,"clump"+str(j%3),bamboo)
+            self.use(p,x,y,self.s.z(x,y),self.r.uniform(.843,1.166))
+        self.r=original
 
     def background(self):
         # Street canopies, with inexpensive silhouettes in the distant context.

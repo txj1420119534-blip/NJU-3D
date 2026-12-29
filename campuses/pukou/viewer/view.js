@@ -57,7 +57,7 @@ in highp vec3 P;
 flat in uint id;
 out vec4 outColor;
 uniform vec3 eye,sun;
-uniform vec4 palette[196];
+uniform highp usampler2D palette;
 uniform mat4 light;
 uniform sampler2DShadow shadowMap;
 float random2(vec2 q){return fract(52.982*fract(dot(q,vec2(.06711056,.00583715))));}
@@ -65,7 +65,7 @@ void main(){
  vec3 N=normalize(cross(dFdx(P),dFdy(P)));
  vec3 V=eye-P;float dist=length(V);V=normalize(V);
  if(dot(N,V)<0.)N=-N;
- vec4 mat=palette[int(id)];vec3 col=mat.rgb;
+ uvec4 mat=texelFetch(palette,ivec2(int(id),0),0);vec3 col=vec3(mat.rgb)/255.;
  int style=int(mat.a);
  vec3 L=(light*vec4(P+N*.055,1.)).xyz*.5+.5;
  float sunlit=1.;
@@ -77,7 +77,7 @@ void main(){
  col*=ambient*vec3(.95,.99,1.054)+direct*vec3(.465,.431,.365);
  bool indoors=P.x> -16.75&&P.x<33.&&P.y>.15&&P.y<82.2&&P.z<12.&&P.z>-2.6;
  indoors=indoors||(abs(P.x+160.)<10.42&&abs(P.y+217.)<10.49&&P.z>-3.46&&P.z<6.23);
- if(indoors)col=mat.rgb*(.918+.112*N.z)*vec3(1.06,1.,.94);
+ if(indoors)col=vec3(mat.rgb)/255.*(.918+.112*N.z)*vec3(1.06,1.,.94);
  if(style==4||style==5||style==6||style==3){
   vec3 refl=reflect(-V,N);
   vec3 sky=mix(vec3(.258,.434,.476),vec3(.78,.879,.922),clamp(refl.z*.62+.47,0.,1.));
@@ -92,7 +92,10 @@ void main(){
   col*=1.+.083*(random2(floor(P.xy*3.6))-.5)-.118*band*(1.-smoothstep(25.,68.,dist));
  }
  if(style==1||style==7)col*=1.+.092*(random2(floor(P.xy*4.+P.z*2.))-.5);
- if(style==8&&dist<54.&&abs(N.z)>.86){
+ bool tiled=(P.x> -298.&&P.x< -232.&&abs(P.y+355.)<21.)||
+            (abs(P.x)<21.42&&P.y> -31.81&&P.y< -8.18)||
+            (P.x> -88.92&&P.x< -25.1&&abs(P.y+272.)<22.);
+ if(style==8&&dist<54.&&abs(N.z)>.86&&!tiled){
   vec2 grid=abs(fract(P.xy*.92)-.5);
   col*=1.-.127*(1.-smoothstep(.004,.018,min(grid.x,grid.y)))*(1.-smoothstep(25.,54.,dist));
  }
@@ -130,7 +133,7 @@ function renderer(canvas,scene,buffer,offset){
   }
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   const q={program:p};
-  for(const name of ['origin','span','clip','eye','sun','palette[0]','light','shadowMap'])q[name]=gl.getUniformLocation(p,name);
+  for(const name of ['origin','span','clip','eye','sun','palette','light','shadowMap'])q[name]=gl.getUniformLocation(p,name);
   return q;
  };
  const lit=program(vertex,fragment),sky=program(skymesh,skyfrag),sh=program(vertex,'#version 300 es\nprecision highp float;void main(){}');
@@ -153,7 +156,16 @@ function renderer(canvas,scene,buffer,offset){
  gl.bindVertexArray(null);
  scene.daytime=1;
  gl.useProgram(lit.program);
- gl.uniform4fv(lit['palette[0]'],new Float32Array(scene.materials.flatMap(([r,g,b,k])=>[r/255,g/255,b/255,k])));
+ // One integer texel per material avoids consuming fragment uniform
+ // vectors. Keep the exact 8-bit colour channels and the raw style index.
+ const palette=gl.createTexture();
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,palette);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8UI,scene.materials.length,1,0,
+   gl.RGBA_INTEGER,gl.UNSIGNED_BYTE,new Uint8Array(scene.materials.flat()));
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+ gl.uniform1i(lit.palette,1);
+ gl.activeTexture(gl.TEXTURE0);
  gl.uniform1i(lit.shadowMap,0);
  gl.enable(gl.DEPTH_TEST);
  function batch(p,eye,shadow,transit,camera=null){
@@ -287,9 +299,9 @@ function grounds(scene,buffer,offset){
   if(y>=-18.35&&y<.1&&Math.abs(x)<10.86)h=-2.71+1.005*smooth(y,-18.12,-15.17)+1.705*smooth(y,-8.31,-3.9);
   if(x>-16.8&&x<33&&y>=0&&y<82.6){
    h=0;
-   if(y>=22.42&&y<60.4)h=-.12*clamp(Math.floor((y-22.42)/1.57),0,18);
-   if(y>=56.47&&Math.abs(x-7.5)<3.6)h=-2.16+2.92*smooth(y,56.47,60.23);
-   if(y>=60.25)h=.76;
+   if(y>=22.42&&y<59.59)h=-.12*clamp(Math.floor((y-22.42)/1.57),0,18);
+   if(y>=57.19&&Math.abs(x-7.5)<3.6)h=-2.16+1.22*smooth(y,57.19,59.59);
+   if(y>=59.59)h=-.94;
   }
   if(Math.abs(y+354.25)<2.08&&x<-253.46&&x>-262.64)
    h=-1.937+.375*smooth(-x,253.461,254.46)*smooth(x,-262.639,-261.64);
@@ -321,7 +333,7 @@ function grounds(scene,buffer,offset){
    const u=x-a.x,v=y-a.y;
    if(Math.abs(u*a.c+v*a.s)<a.r+.21&&Math.abs(-u*a.s+v*a.c)<a.t+.21)return false;
   }
-  if(x> -13&&x<28&&(y>59.31&&y<60.35)&&Math.abs(x-7.5)>3.24)return false;
+  if(x> -13&&x<28&&(y>59.31&&y<59.86)&&Math.abs(x-7.5)>3.24)return false;
   return true;
  }
  return {height,valid};

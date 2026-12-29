@@ -41,6 +41,7 @@ def web_scene(root,shots,walks):
         if len(f)==0:return
         # Attributes use a part-specific 16-bit range. No per-face colour merging
         # across material boundaries. Indexed sharing remains intact elsewhere.
+        if m.min()<0 or m.max()>=len(materials):raise ValueError("Unknown material on "+key)
         tokens=(f.astype(np.int64)<<8)|m.astype(np.int64)[:,None]
         codes,indices=np.unique(tokens,return_inverse=True)
         indices=indices.ravel()
@@ -58,8 +59,8 @@ def web_scene(root,shots,walks):
         meshes.append(desc)
 
     materials=[[*bytes.fromhex(m["srgb"]),STYLES.index(m["style"])] for m in scene["materials"]]
-    if len(materials)>196:
-        raise ValueError("Update the fragment shader palette and its WebGL2 uniform budget")
+    if not 0<len(materials)<=256:
+        raise ValueError("Packed material index must fit the unsigned 8-bit key")
     meshes=[];grid={}
     with np.load(root/"meshes.npz",allow_pickle=False) as file:
         for part in scene["parts"]:

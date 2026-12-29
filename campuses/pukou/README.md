@@ -215,3 +215,20 @@ P15 全校有 70 个资产组、299 个分件或原型、5,122 个网格对象�
 ```bash
 .venv/bin/python -I "$p/glbcheck.py" "$run/exchange" "$run/glb-check.json"
 ```
+
+### P16 · 入口、转身、竹径和交换试验
+
+[东庭与竹山](survey/README.md)相机不变，校正人字砖边长，沿路缘裁切，减少办公月洞门前的树冠遮挡。竹径调整西侧支路，保留右侧草地，增加真实竹节和细叶。CPU 试片以五个局部方向估算接地阴影，在近处补两束入射光线减轻树影硬边。沙盘用 WebGL 2 整数纹理保留 197 种材质的颜色及类别，材质 ID 在现有 8 位键内。
+
+![艺术楼与竹山的同机位试片](evidence/P15-P16.jpg)
+
+科学会堂的台口按净高差 1.20 米试排 8 级踏步，补齐台下基座、过道照明、后墙和放映窗。推定路线从观众席中间出发，登台转身回望，全长约 28.58 米。两次独立试片各查看 18 个画面，发现转身后的视线落在音箱上。抬高视线、放缓步伐和转头后，最大角速度从每秒 61.18° 降至 36.75°。这套室内设计供动线检验，仍没有现场测绘。全校共八条连续步行、十五段巡游和一条长镜头，累计 8,717 个控制点。含帧间插值的 24 fps 可编辑工程时间轴长 17,463 帧，人工查看片段与实际导出的影片长度另计。
+
+```bash
+.venv/bin/python -I "$p/film/kinematics.py" "$run/walks.json" "$run/walking-motion.json"
+.venv-bpy/bin/python -I "$p/exchange.py" export "$run/model" "$run/exchange"
+.venv-bpy/bin/python -I "$p/exchange.py" verify "$run/exchange" --all
+.venv-bpy/bin/python -I "$p/fbx.py" "$run/exchange" "$run/fbx" star south hall
+```
+
+交换命令之前把上文 `studio.py build` 的输出设为 `"$run/model/Pukou.blend"`。每个导出 GLB 在写入后立即读取二进制流。验证时 `--all` 会在空场景逐件重新导入，同时检查每件带源工程的资产。FBX 只处理分面着色的建筑和装饰。旧版三件试包中，首次导入南京大学星时使用自定义分裂法线，个别角点偏差约 0.408°。改为导出面平滑标记、导入时按原三角形复算法线，三个试验模型共 58,262 个三角形，UV0 数值未变，最大角点位移约 0.004 毫米，最大法线偏差小于 0.000005°。所报误差为 Blender 回读结果，未实测 Unity 或 UE5。

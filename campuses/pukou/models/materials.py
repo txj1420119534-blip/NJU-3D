@@ -19,6 +19,7 @@ COLORS = {
     "turf0":"888f56", "turf1":"7e8f52", "turf2":"6f8650", "turf3":"95a265", "turf4":"9ba468",
     "grass":"8d994f", "hedge":"476236", "hedge2":"6e7337", "bark":"574737", "whitewash":"d5cbb6",
     "reed":"7f8d49", "soil":"67583e", "rock":"807b72", "granite":"aeaca5", "lily":"688636",
+    "culm":"6d7e50","culm_dark":"4b6044","joint_culm":"9f9e72",
     "bamboo":"798644", "lemon":"bfbd6a", "pine":"364f3e", "mint":"7c9f57",
     "rose":"b97c81", "lilac":"968da4", "honey":"bc9363", "yellow":"cf9d39", "blush":"d49c75",
     "car_gray":"5c6567", "car_blue":"364556", "car_green":"445748", "car_red":"842e26",
@@ -29,6 +30,10 @@ COLORS = {
     "birch":"dfc8a4", "maple":"dcb47b", "screen_idle":"39394b", "oak_light":"e4bc70",
     "ash1":"c3c3c1","ash2":"c9c8c5","ash3":"c6c5c1","granite_wet":"72736c",
     "outer":"818964","woodland":"6d805d","ridge":"526a55",
+    "sandbed":"b2ad9b","schist":"89877c","gneiss":"999992",
+    "bluebrick0":"77746f","bluebrick1":"797875","bluebrick2":"83807e",
+    "bluebrick3":"6a6b64","bluebrick4":"7c7c72","joint":"555548",
+    "flag0":"88807c","flag1":"837b76","flag2":"89847f","flag3":"7c7873",
     "far":"adb0a8", "far_shade":"929c9c", "grid":"a3a59d", "shade":"696e64",
 }
 LEAVES = (
@@ -61,6 +66,7 @@ def style(label):
         return "alloy"
     if label.startswith(("terrain","turf")) or label in {"grass","soil","dirt","peat","outer","woodland","ridge"}:
         return "grass"
+    if label.startswith(("flag","bluebrick")):return "paver"
     if label in {"plaza","plaza2","stair","walk","pitch","light_walk"}:
         return "paver"
     if label in {"ash1","ash2","ash3","clad","wall","porcelain","pearl","pale","cool","sand","stone"}:

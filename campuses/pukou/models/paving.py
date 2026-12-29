@@ -29,7 +29,10 @@ def upland(c, site):
         y -= (a.x-b.x)/norm*u
         return x,y,site.z(x,y)
 
-    width = 1.284
+    # A pale bedding layer fills the broad joints between stones.
+    for a,b in zip(list(line.coords),list(line.coords)[1:]):
+        site.strip(p,a,b,2.591,"sandbed",.09,.771)
+    width = 1.263
     surface = box(-width,.03,width,line.length-.03)
     scatter = [(j*.392+r.uniform(-.16,.16),i*.438+r.uniform(-.16,.16))
                for j in range(-4,5) for i in range(-1,int(line.length/.438)+3)]
@@ -38,7 +41,7 @@ def upland(c, site):
         base = patch.intersection(surface)
         if base.is_empty or base.area < .012:
             continue
-        shape = orient_polygons(base.buffer(-.012, join_style="bevel"))
+        shape = orient_polygons(base.buffer(-.018, join_style="bevel"))
         if shape.is_empty or shape.geom_type!="Polygon" or shape.area<.008:
             continue
         # Bevel clipping may introduce sub-millimetre edges whose two XY
@@ -55,19 +58,20 @@ def upland(c, site):
         points = [(x,y,z+dz) for x,y,z in points]
         n=len(rim)
         p.add(points,[(0,i+1,(i+1)%n+1) for i in range(n)],
-              r.choice(("granite","smoke","rock","granite_wet","slate","granite_wet","rock")))
+              r.choice(("granite","smoke","rock","schist","slate","gneiss","schist")))
         skirt = points[1:] + [(x,y,z-.074) for x,y,z in points[1:]]
         p.add(skirt,[(i,n+i,n+(i+1)%n,(i+1)%n) for i in range(n)],"rock")
     # The pale, pebbled path branches from the left in 2-11_f.
-    site.strip(p,(-540.2,-59.1),(-536.3,-55.91),1.287,"stone",.103,.613)
-    for i in range(268):
-        k=r.random();a=r.uniform(-.49,.49)
-        x=-540.2+k*3.91-.622*a;y=-59.1+k*3.19+.77*a
+    site.strip(p,(-541.96,-54.732),(-536.007,-50.53),1.624,"stone",.103,.613)
+    for i in range(1104):
+        k=r.random();a=r.uniform(-.763,.763)
+        x=-541.96+k*5.953-.576*a;y=-54.732+k*4.202+.818*a
         z=site.z(x,y)
-        p.oval(x,y,z+.107,.091,.064,.03,r.choice(("rock","granite","seam")),5,3)
+        p.oval(x,y,z+.107,.054,.039,.011,r.choice(("rock","granite","seam")),5,3)
     for side in banks:
         for j in range(int(line.length/.75)):
             a,b = [xy(side*1.33,v) for v in (j*.75,(j+1)*.75)]
+            if j<26:continue
             if j%9 not in (1,5,8):
                 p.tube((*a[:2],a[2]+.084),(*b[:2],b[2]+.084),.036,"rock",5)
             for _ in range(4):
@@ -83,6 +87,8 @@ def upland(c, site):
         for j in range(449):
             x,y,z=xy(side*r.uniform(1.41,3.01),r.uniform(.17,line.length))
             a=r.uniform(0,tau);h=r.uniform(.17,.57)
+            if y< -40.4 and x> -536.5:continue
+            if -54.86<y< -49.36:continue
             for k in range(4):
                 u=a+k*1.58
                 v=.24*cos(u);w=.24*sin(u)
@@ -91,7 +97,7 @@ def upland(c, site):
                 p.panel(leaf,r.choice(("reed","leaf1_1","leaf0_1","leaf1_2")))
         for j in range(6):
             x,y,z=xy(side*r.uniform(2.21,3.64),r.uniform(3,line.length-3))
-            if side<0 and y < -47:continue
+            if y < -42:continue
             p.oval(x,y,z+.13,.48,.42,.43,"rock",8,4,r,.28)
 
 
