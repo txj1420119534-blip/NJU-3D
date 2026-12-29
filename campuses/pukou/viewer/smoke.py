@@ -67,7 +67,46 @@ def courts(page,shot,report):
         raise RuntimeError("Check the residence directory, step or doorway")
 
 
-def test(target, out, chromium, district=False, apartments=False):
+def west(page,shot,report):
+    """Test the actual local walk controls, including the crest and descent."""
+    for word,key in (("南二门","south2"),("棒球场","ballpark"),("西平教学","xiping")):
+        page.keyboard.press("/")
+        page.locator("#query").fill(word)
+        page.locator(f'#buildings [data-key="{key}"]').click()
+        shot(key+"Visit")
+        if word not in page.locator("#place").inner_text() and key!="ballpark":
+            raise RuntimeError("Check the west directory entry "+key)
+    for key in ("SouthTwoClose","SouthTwoBikes","SouthTwoLodge","SouthTwoBack","XipingAir",
+                "XipingGate","XipingHall","XipingWalk","WestDrying","XipingStair"):
+        page.locator("#all").select_option(key)
+        shot(key)
+    page.locator("#mode").click()
+    def steps(button,condition):
+        page.keyboard.down(button)
+        try:
+            page.wait_for_function("""() => {
+              const z=Number(document.querySelector('#coords').innerText.split('Z ')[1].split(' ')[0]);
+              return """+condition+""";
+            }""",timeout=65000)
+        finally:
+            page.keyboard.up(button)
+    steps("w","z>=6.0")
+    shot("atLanding")
+    steps("s","z<=4.5")
+    shot("downStairs")
+    page.keyboard.press("/")
+    page.locator("#query").fill("南二门")
+    page.locator('#paths [data-key="WestGateWalk"]').click()
+    page.wait_for_timeout(1630)
+    page.keyboard.press("Space")
+    shot("lanePause")
+    page.keyboard.press("g")
+    shot("laneFree")
+    if "十字院" not in report["views"]["lanePause"]["place"]:
+        raise RuntimeError("Wrong west gate route")
+
+
+def test(target, out, chromium, district=False, apartments=False, western=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -97,8 +136,8 @@ def test(target, out, chromium, district=False, apartments=False):
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments:
-            (courts if apartments else precinct)(page,shot,report)
+        if district or apartments or western:
+            (west if western else courts if apartments else precinct)(page,shot,report)
             browser.close()
             (out / "test.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
             if report["errors"] or [q for q in report["console"] if q[0] == "error"]:
@@ -234,5 +273,6 @@ if __name__ == "__main__":
     group=parser.add_mutually_exclusive_group()
     group.add_argument("--precinct", action="store_true", help="Run the east and west neighbourhood test")
     group.add_argument("--courts", action="store_true", help="Run the Jinling Avenue and apartment test")
+    group.add_argument("--west", action="store_true", help="Gate, Xiping directory and stair walk")
     args = parser.parse_args()
-    test(args.file, args.out, args.chromium, args.precinct, args.courts)
+    test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west)
