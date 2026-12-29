@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>南京大学苏州校区 · 漫游地图</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="三维场景，拖动旋转，滚轮缩放，按 W A S D 移动"></canvas>
+<div id="wait"><div><small>N J U &nbsp; / &nbsp; S U Z H O U</small>
+  <h1>南京大学苏州校区</h1><div class="line"><i></i></div>
+  <p id="state">正在读取本地三维地图</p></div></div>
+<main hidden id="ui">
+  <header>
+    <div class="brand panel">
+      <svg class="emblem" width="40" height="38" viewBox="0 0 44 40" aria-hidden="true">
+        <path fill="currentColor" d="M2 31V15l7-5v7l12-8 12 8V9l8 6v16h-5V19L22 13 7 21v10z"/>
+        <path fill="none" stroke="currentColor" stroke-width="2.7" d="M11 30v-8l11-6 10 6v8M2 35c14 0 15-8 27-5 4 1 7 4 12 4"/>
+      </svg>
+      <div><h1>南京大学苏州校区</h1><span>SUZHOU CAMPUS &nbsp; / &nbsp; 01</span></div>
+    </div>
+    <nav class="buttons panel">
+      <button id="places" title="地点和机位" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M18 10c0 5-6 11-6 11S6 15 6 10a6 6 0 1 1 12 0Z"/><circle cx="12" cy="10" r="2"/></svg>地点</button>
+      <button id="chapters" title="摄影分镜" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M3 5h13v14H3zM16 10l5-3v10l-5-3Z"/></svg>路线</button>
+      <button id="help" aria-label="操作与来源" title="操作与来源" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.9"/></svg></button>
+    </nav>
+  </header>
+  <div class="controls">
+    <div class="panel" id="current"><span id="kind">鸟瞰</span><span id="title">全校鸟瞰</span></div>
+    <button class="panel" id="toggleMap" aria-label="打开或收起小地图" title="切换小地图">
+      <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14m6-12v14"/></svg></button>
+  </div>
+  <div class="panel" id="mapBox">
+    <canvas id="map" title="轻点定位，北朝上" aria-label="校区小地图，轻点定位"></canvas>
+    <div><span id="pos"></span><small>格网北 ↑</small></div>
+  </div>
+  <section id="drawer" class="panel" hidden>
+    <div class="head"><h2 id="drawerTitle"></h2><button id="close" aria-label="关闭">×</button></div>
+    <div id="searchBox">
+      <input id="search" type="search" placeholder="搜索地点或机位" autocomplete="off" aria-label="搜索地点或机位">
+      <div class="tabs"><button id="poiTab">校图编号</button><button id="cameraTab">实景机位</button></div>
+    </div>
+    <div id="rows"></div>
+    <div id="instructions" hidden>
+      <h3>旋转与移动</h3>
+      <p>拖动调整视线，滚轮或双指捏合调节远近。鸟瞰时右键拖动平移，双击地面移近。轻点小地图可直接切换区域。</p>
+      <p>W A S D 前后左右移动，按住 Shift 加速。飞行时用 E 或 Q 升降。步行采用 1.63 米眼高，根据场景几何试探台阶与通行空间。</p>
+      <p>高空与水面无法落脚时会切到南雍楼门前。无法穿越的地点可切换到飞行观察。触屏步行或飞行时，左下角操纵杆控制移动。</p>
+      <p>空格播放或暂停，拖动进度查看分镜。Esc 关闭面板或停止播放，H 回到整校视图。</p>
+      <h3>来源与精度</h3>
+      <p>2023–26 年公开资料重建。教学综合体参考中衡公开图纸，场地参考校图、卫星图与 OSM 道路，山体以 GLO-30 插值。其余立面、园景与校外住区含推定。仅供空间研究，不能替代实地导航。</p>
+      <p>图纸、影像、暂定三种等级只标明平面定位依据。校图编号包含共享体量和非建筑地点。图源、拟合与偏差详见交付包说明。</p>
+      <button id="quality" class="choice" aria-pressed="true">表面细节</button>
+      <button id="shade" class="choice" aria-pressed="true">投射阴影</button>
+      <button id="performance" class="choice" aria-pressed="false">降低动态分辨率</button>
+      <h3>地图数据与声明</h3><p id="notice"></p>
+    </div>
+  </section>
+  <div id="jump" class="panel">
+    <button id="home" title="鸟瞰全校 H" aria-label="鸟瞰全校"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8m-16-2v11h5v-6h4v6h5V9"/></svg></button>
+    <button id="north" title="转向格网北" aria-label="转向格网北"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 19 20 12 16 5 20Z"/><path stroke="#fff" d="M12 6v9"/></svg></button>
+    <button id="in" title="拉近" aria-label="拉近">＋</button>
+    <button id="out" title="拉远" aria-label="拉远">−</button>
+  </div>
+  <div id="stick" hidden><div></div></div>
+  <div id="bottom">
+    <div class="panel" id="modes">
+      <button data-mode="orbit">鸟瞰</button>
+      <button data-mode="walk">步行</button>
+      <button data-mode="fly">飞行</button>
+    </div>
+    <div class="panel" id="player">
+      <button id="play" aria-label="播放路线" title="播放或暂停路线">
+        <svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8Z" fill="currentColor"/></svg></button>
+      <div id="rail"><div><span id="shot"></span><span id="time"></span></div>
+        <input type="range" id="seek" aria-label="摄影路线进度" min="1" max="1980" step="1" value="1"></div>
+      <button id="next" aria-label="下一段" title="下一段"><svg viewBox="0 0 24 24"><path d="M5 5l11 7-11 7ZM19 5v14"/></svg></button>
+    </div>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <div id="credit">地图数据 © OpenStreetMap contributors · ODbL 1.0</div>
+</main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script id="buffer" type="application/octet-stream">@@PAYLOAD@@</script>
+<script>
+"use strict";
+@@RENDER@@
+@@STEP@@
+@@APP@@
+</script>
+</body>
+</html>

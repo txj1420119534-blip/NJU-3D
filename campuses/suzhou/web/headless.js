@@ -1,0 +1,101 @@
+// Optional offline integration proof. No remote requests and no browser login.
+const {chromium}=require("playwright");
+const {mkdirSync,writeFileSync,readFileSync}=require("node:fs");
+const path=require("node:path");
+
+const [source,out,part="desktop"]=process.argv.slice(2);
+const check=(ok,what)=>{if(!ok)throw new Error(what);};
+
+async function inspect(){
+  mkdirSync(out);
+  const browser=await chromium.launch({
+    executablePath:process.env.CHROME||undefined,headless:true,
+    args:["--enable-unsafe-swiftshader","--use-angle=swiftshader","--disable-dev-shm-usage","--disable-background-networking"]
+  });
+  const log={source:path.basename(source),browser:browser.version(),part,screens:[],issues:[],network:[]};
+  const start=Date.now();
+  const stamp=()=>+((Date.now()-start)*.001).toFixed(2);
+  try{
+    const mobile=part==="mobile";
+    const page=await browser.newPage({viewport:mobile?{width:390,height:813}:{width:1152,height:720},
+                                      isMobile:mobile,hasTouch:mobile,offline:true});
+    page.setDefaultTimeout(53000);
+    page.on('pageerror',err=>{log.issues.push(err.message);console.error(err.message);});
+    page.on('request',r=>{if(/^https?:/.test(r.url()))log.network.push(r.url());});
+    page.on('console',m=>{if(m.type()==='error'){log.issues.push(m.text());console.error(m.text());}});
+    // Simulate an editor preview of the authored document. No local file URL
+    // or HTTP server is necessary for the offline document test.
+    await page.setContent(readFileSync(path.resolve(source),'utf8'),{timeout:70000,waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>document.documentElement.dataset.ready,undefined,{timeout:75000});
+    console.log('document initialized',stamp());
+    const done=await page.evaluate(()=>[document.documentElement.dataset.ready,document.getElementById('state').textContent]);
+    check(done[0]==='yes',done[1]);log.load=stamp();
+    const sample=async name=>{
+      await page.waitForFunction(()=>!redraw,undefined,{timeout:48000});
+      const data=await page.evaluate(()=>({
+        mode,eye:camera.eye,active,title:document.getElementById("title").textContent,frame,
+        triangles:renderer.last,error:renderer.gl.getError(),software:renderer.soft,detail:renderer.detailed,shadows:renderer.shadows,width:innerWidth,height:innerHeight
+      }));
+      check(!data.error,'WebGL error '+data.error);
+      await page.screenshot({path:path.join(out,name+'.png'),timeout:40000});
+      log.screens.push({name,...data,seconds:stamp()});
+      console.log(name,data.mode,data.title,data.triangles,stamp());
+      return data;
+    };
+    async function camera(name){
+      await page.click('#places');await page.click('#cameraTab');
+      await page.fill('#search',name);await page.locator('#rows button').first().click();
+    }
+    if(part==='basic'||mobile||part==='desktop')await sample('start');
+    if(mobile||part==='desktop'){
+      await page.click('#places');await page.fill('#search','大礼堂');
+      await sample('search');
+      await page.locator('#rows button').first().click();
+      const a=await sample('hall');check(a.title==='大礼堂','bad search');
+      await camera('Foyer');
+      const b=await sample('entry');check(b.mode==='walk','walk mode');
+      if(!mobile){
+        await page.keyboard.down('w');await page.waitForTimeout(1030);await page.keyboard.up('w');
+        const c=await sample('inside');check(Math.hypot(...c.eye.map((x,i)=>x-b.eye[i]))>.005,'W key');
+      }else{
+        const bounds=await page.locator('#stick').boundingBox();
+        check(bounds&&bounds.height>25,'joystick bounds');
+        await page.mouse.move(bounds.x+bounds.width/2,bounds.y+13);
+        await page.mouse.down();await page.waitForTimeout(1100);await page.mouse.up();
+        const moved=await sample('stick');
+        check(Math.hypot(...moved.eye.map((x,i)=>x-b.eye[i]))>.005,'joystick did not move');
+        await page.locator('[data-mode=fly]').tap();
+        const c=await sample('touch');check(c.mode==='fly','mobile mode');
+      }
+    }
+    if(part==='film'){
+      await page.click('#chapters');await page.locator('#rows button').nth(7).click();
+      const a=await sample('startRoof');
+      await page.click('#play');await page.waitForTimeout(1200);await page.click('#play');
+      const b=await sample('play');
+      check(a.mode==='tour'&&b.frame>a.frame,'playback');
+      await page.click('#next');const c=await sample('step');check(c.frame>b.frame,'advance');
+      await page.click('#home');await page.click('#help');await page.click('#shade');await page.click('#close');
+      await sample('simple');
+    }
+    if(part==='detail'){
+      await page.click('#help');
+      for(const id of ['quality','shade']){
+        const control=page.locator('#'+id);
+        if(await control.getAttribute('aria-pressed')!=='true')await control.click();
+      }
+      await page.click('#close');
+      for(const k of ['Steps','Roof','EastAir','Shore','Office']){
+        await camera(k);const a=await sample(k);
+        check(a.detail&&a.shadows,'detailed shader');
+      }
+    }
+    check(log.network.length===0,'unexpected remote request');
+    check(!log.issues.length,'browser errors');
+    log.ok=true;
+  }finally{
+    writeFileSync(path.join(out,'proof.json'),JSON.stringify(log,null,2)+'\n',{flag:'wx'});
+    await browser.close();
+  }
+}
+inspect().catch(e=>{console.error(e);process.exitCode=1;});

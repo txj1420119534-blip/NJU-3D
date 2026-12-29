@@ -51,6 +51,12 @@ def main(args):
                 scene=digest(scene),width=width,height=height,samples=args.samples,
                 frames=len(data['route']),fps=data['meta']['fps'])
     if config['fps']!=24:raise ValueError('only 24 fps supported')
+    chapters=len(data['meta']['chapters'])
+    finish=chapters if args.until is None else args.until
+    if not 1<=args.first_chapter<=finish<=chapters:
+        raise ValueError('invalid chapter range')
+    if args.first_chapter>1 and args.until is None:
+        raise ValueError('--first-chapter after 1 requires an explicit inclusive --until')
     out.mkdir(parents=True,exist_ok=args.resume)
     if (out/'source.json').exists():
         if json.loads((out/'source.json').read_text())!=config:
@@ -67,6 +73,7 @@ def main(args):
         first,last=chapter['first'],chapter['last']
         if first!=prev+1 or last<first:raise ValueError(chapter)
         prev=last
+        if i+1<args.first_chapter:continue
         key=chapter['key']
         if not re.fullmatch(r'[a-z_]+',key):raise ValueError(key)
         prefix=f'{i+1:02}_{key}'
@@ -127,5 +134,6 @@ if __name__=='__main__':
     ap.add_argument('-w','--width',type=int,default=960)
     ap.add_argument('-s','--samples',type=int,default=2)
     ap.add_argument('--resume',action='store_true')
+    ap.add_argument('--first-chapter',type=int,default=1)
     ap.add_argument('--until',type=int)
     main(ap.parse_args())

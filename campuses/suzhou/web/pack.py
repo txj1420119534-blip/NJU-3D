@@ -1,0 +1,175 @@
+"""Package the editable metric geometry into an offline WebGL 2 walk.
+
+The full static meshes stay available to floor probes. Distance selection
+only changes what is drawn. No network, server, JS library or texture files.
+"""
+from pathlib import Path
+import argparse
+import base64
+import gzip
+import hashlib
+import io
+import json
+from math import pi,sin,cos
+import sys
+
+import numpy as np
+import shapely as sh
+
+BASE=Path(__file__).resolve().parent
+sys.path.insert(0,str(BASE.parent/'campus'))
+from geometry import read_model,PLACES,mapped,SURVEY
+from check import tri,apply
+
+KINDS=['plain','stone','brick','paving','paint','timber','metal','glass','clear',
+       'water','asphalt','lawn','leaf','roof','tile','lamp','sport','turf','soil']
+THRESHOLDS=np.array([0,.0025,.033,.19,1.2,6.5],float)
+
+
+def terse(o):
+    return json.dumps(o,ensure_ascii=False,separators=(',',':'))
+
+
+def canopy(v,ma,bark,tier):
+    """Use connected trunks even when a crown occupies only a few pixels."""
+    low,hi=v.min(0),v.max(0)
+    cx,cy,_=(low+hi)*.5
+    sx,sy,_=(hi-low)*.5
+    height=hi[2]-low[2]
+    vertices,faces,cols=[],[],[]
+    # Four faces keep the distant trunk visible against the bright grass.
+    r=min(.176,.026*height)
+    vertices.extend([(r,0,low[2]),(-r,0,low[2]),(0,r,low[2]),(0,-r,low[2]),
+                     (cx*.26,cy*.26,low[2]+height*.65)])
+    faces.extend([(0,2,4),(2,1,4),(1,3,4),(3,0,4)])
+    cols.extend([bark]*4)
+
+    def crown(x,y,z,dx,dy,dz,phase,n):
+        k=len(vertices)
+        vertices.extend([(x,y,z-dz),(x+.093*dx,y-.148*dy,z+dz)])
+        for j in range(n):
+            theta=phase+2*pi*j/n
+            wiggle=1+.133*cos(3*theta+phase)
+            vertices.append((x+dx*cos(theta)*wiggle,y+dy*sin(theta)*wiggle,z+.227*dz*sin(3*theta)))
+        for j in range(n):
+            a,b=k+2+j,k+2+(j+1)%n
+            faces.extend([(k,b,a),(k+1,a,b)])
+            cols.extend([ma[0],ma[(j%2)+1]])
+    if tier==1:
+        crown(cx,cy,low[2]+height*.70,.70*sx,.65*sy,.30*height,1.1,7)
+        for j in range(5):
+            a=1.257*j+.64
+            crown(cx+sx*.51*cos(a),cy+sy*.48*sin(a),low[2]+height*(.56+.08*sin(3*a)),
+                  sx*.48,sy*.52,height*(.22+.04*cos(a)),a+.29,5)
+    else:
+        crown(cx,cy,low[2]+height*.64,sx,sy,.36*height,.52,6)
+    return np.array(vertices,'<f4'),np.array(faces,'<u4'),np.array(cols,'<u4')
+
+
+def draw_data(raw,p,v,t,m,ins,palette,far=0):
+    # Index a vertex once for each material it carries. A continuous prefix
+    # of each index stream retains the largest faces at each distance.
+    if len(palette)>255:raise ValueError('material palette exceeds 255')
+    unique,reindex=np.unique((t<<8)+m[:,None],return_inverse=True)
+    pos=v[unique>>8]
+    rgba=palette[unique&255]
+    packed=np.empty((len(pos),4),'<f4')
+    packed[:,:3]=pos
+    packed.view('u1')[:,12:]=rgba
+    offset=raw.tell()
+    raw.write(packed.tobytes())
+    io_size=2 if len(pos)<65536 else 4
+    ids=reindex.reshape(-1,3).astype('<u2' if io_size==2 else '<u4')
+    area=.5*np.linalg.norm(np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]),axis=1)
+    clear=palette[m,3]==8
+    slices=[]
+    for marked in (False,True):
+        eligible=np.flatnonzero(marked==clear)
+        order=eligible[np.argsort(-area[eligible],kind='stable')]
+        start=raw.tell()
+        if far or p['group']=='08_land':
+            counts=[len(order)*3]*len(THRESHOLDS)
+        else:
+            counts=(3*np.searchsorted(-area[order],-THRESHOLDS,side='right')).tolist()
+        slices.append([start-offset-len(pos)*16,counts])
+        raw.write(ids[order].tobytes())
+    index_bytes=raw.tell()-offset-len(pos)*16
+    raw.write(bytes(-raw.tell()%4))
+    poses=raw.tell()
+    raw.write(ins.astype('<f4').tobytes())
+    return dict(key=p['key'],group=p['group'],offset=offset,n=len(pos),idx=io_size,
+                slices=slices,bytes=index_bytes,poses=poses,instances=len(ins),
+                bounds=[v.min(0).tolist(),v.max(0).tolist()],proxy=far)
+
+
+def pack_assets(model):
+    data,read=read_model(model)
+    pal=np.array([[int(color[j:j+2],16) for j in (0,2,4)]+[KINDS.index(kind)]
+                   for _,color,r,kind in data['materials']],dtype='u1')
+    bark=next(i for i,row in enumerate(data['materials']) if row[0]=='bark')
+    payload=io.BytesIO()
+    draws=[]
+    footprints=[]
+    for p in data['parts']:
+        v,f,ma,ins=read(p)
+        t=tri(f)
+        m=np.r_[ma,ma[f[:,2]!=f[:,3]]]
+        draws.append(draw_data(payload,p,v,t,m,ins,pal))
+        if p['key'].startswith('leaf_'):
+            leaf=ma[pal[ma,3]==12]
+            colors,counts=np.unique(leaf,return_counts=True)
+            colors=np.resize(colors[counts.argsort()[::-1]],3)
+            for tier in (1,2):
+                vf,tf,mf=canopy(v,colors,bark,tier)
+                proxy=draw_data(payload,p,vf,tf,mf,ins,pal,tier)
+                # Match selection spheres at tier changes. A mismatch would
+                # briefly draw two trees or none at the threshold.
+                proxy['bounds']=draws[-1]['bounds']
+                draws.append(proxy)
+        if p['group'][:2] in ('01','02','03','04','05','06','11') and len(ins)==1:
+            a=apply(v,ins[0])
+            if a[:,2].max()<5 or a[:,2].min()>11:continue
+            area=sh.convex_hull(sh.multipoints(a[a[:,2]>4,:2]))
+            if area.area<150:continue
+            footprints.append(np.array(area.simplify(2).exterior.coords).round(1).tolist())
+    marks=[]
+    for i,p in PLACES.items():
+        marks.append(dict(id=i,name=p['name'],kind=p['kind'],grade=p['confidence'],
+                          xy=[round(x,3) for x in mapped(i)]))
+    meta=data['meta']
+    roads=[np.array(a['points'])[:,:2][::2].round(1).tolist() for a in meta['routes_xy']]
+    shores=[np.array(a['pts']).round(1).tolist() for a in meta['shores']]
+    # Explicit poses are shared with both movie and .blend. Do not spline
+    # through a wall at a cut or while moving between bookmarks.
+    route=[[round(x,5) for x in [*r['eye'],*r['target'],r['lens']]] for r in data['route']]
+    header=dict(format=1,materials=KINDS,parts=draws,chapters=meta['chapters'],fps=meta['fps'],
+                cameras=data['cameras'],marks=marks,route=route,summary=data['summary'],
+                shafts=meta['courts'],map=dict(buildings=footprints,roads=roads,shores=shores),
+                notice=(SURVEY/'NOTICE.txt').read_text(),model=hashlib.sha256((model/'mesh.bin').read_bytes()).hexdigest())
+    size=payload.tell()
+    header['bytes']=size
+    return header,payload.getvalue()
+
+
+def generate(args):
+    if args.file.exists():raise FileExistsError(args.file)
+    args.file.parent.mkdir(parents=True,exist_ok=True)
+    meta,raw=pack_assets(args.model)
+    blob=base64.b64encode(gzip.compress(raw,compresslevel=6,mtime=0)).decode()
+    template=(BASE/'index.html').read_text()
+    blocks={'CSS':(BASE/'style.css').read_text(),'DATA':terse(meta).replace('</','<\\/'),
+            'RENDER':(BASE/'draw.js').read_text(),'STEP':(BASE/'walk.js').read_text(),
+            'APP':(BASE/'app.js').read_text(),'PAYLOAD':blob}
+    for k,v in blocks.items():
+        tag='@@'+k+'@@'
+        assert template.count(tag)==1,k
+        template=template.replace(tag,v)
+    with args.file.open('x') as out:out.write(template)
+    print('offline HTML',args.file.stat().st_size,'decoded',len(raw),'drawables',len(meta['parts']))
+
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser()
+    ap.add_argument('model',type=Path)
+    ap.add_argument('file',type=Path)
+    generate(ap.parse_args())

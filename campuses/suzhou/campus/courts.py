@@ -101,7 +101,9 @@ def field_canopy(s,park):
     a=s.east('field_canopy','南雍楼 | 体育场侧门架、休息廊和红墙')
     # Twin ends flank an open axis. The roof should read as a thin datum
     # above the glass edge when viewed from the sports field.
-    a.slab('walk',-55.6,-171.39,56.3,-164.1,-.164,.001)
+    # Extend to the first riser at -164 m. The sunken hall cut ends at
+    # -164.03 m and previously left a 30 mm drop through the podium.
+    a.slab('walk',-55.6,-171.39,56.3,-163.98,-.164,.001)
     a.slab('graphite',-53,-164,54,-148.94,6.19,6.59)
     a.box('steel',.5,-164.,6.55,107.18,.31,.71)
     a.box('base', .5,-156.45,6.76,107,15.08,.248)

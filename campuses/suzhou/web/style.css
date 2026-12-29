@@ -1,0 +1,127 @@
+:root {
+  --wine: #7b243c;
+  --ink: #252933;
+  --muted: #59616b;
+  --line: #dedfdc;
+  --side: max(24px,env(safe-area-inset-left));
+  --foot: max(27px,env(safe-area-inset-bottom));
+  --top: max(23px,env(safe-area-inset-top));
+  font: 15px/1.5 "Noto Sans CJK SC","PingFang SC","Microsoft Yahei",sans-serif;
+  color: var(--ink);background:#e9eef2;
+}
+* {box-sizing:border-box}
+body {margin:0;overflow:hidden;overscroll-behavior:none}
+button,input {font:inherit;color:inherit}
+button {border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:5px 12px;white-space:nowrap;border-radius:8px;user-select:none}
+button:hover {background-color:#ebe9e7;color:var(--wine)}
+button[aria-expanded=true],button.chosen,button[aria-pressed=true] {background:var(--wine);color:white}
+button:focus-visible,input:focus-visible,canvas:focus-visible {outline:2px solid #b68e54;outline-offset:3px}
+button svg {height:20px;width:20px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;fill:none}
+h1,h2,h3,p {margin:0}
+[hidden] {display:none!important}
+.panel {background:rgb(255 255 253 / .957);border:1px solid rgb(255 255 255 / .68);border-radius:13px;box-shadow:0 4px 24px #11162229,0 1px 4px #1516221f}
+#view,main,#wait {position:fixed;inset:0;width:100%;height:100%}
+#view {touch-action:none;outline:none;cursor:grab}
+#view:active {cursor:grabbing}
+body[data-mode=walk] #view,body[data-mode=fly] #view {cursor:crosshair}
+main {pointer-events:none}
+.panel,main button,#stick {pointer-events:auto}
+#wait {display:grid;place-items:center;text-align:center;background:#f5f2ed;color:var(--wine)}
+#wait h1 {font:600 clamp(26px,5vw,44px)/1.58 "Noto Serif CJK SC","Songti SC",serif;letter-spacing:.06em;margin:8px 0 19px}
+#wait p {max-width:min(520px,82vw);margin:18px auto;color:var(--muted);font-size:14px}
+.line {width:190px;height:2px;background:#d3c0b6;margin:auto;overflow:hidden}
+.line i {display:block;background:var(--wine);height:100%;width:47%;animation:load 1.4s ease-in-out infinite alternate}
+@keyframes load {from{transform:translateX(-72%)} to{transform:translateX(179%)}}
+header {position:absolute;inset:var(--top) var(--side) auto;display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+.brand,.buttons,.controls,#modes,#player,#bottom,.head,.tabs {display:flex;align-items:center}
+.brand {padding:12px 18px 11px 14px;gap:11px}
+.emblem {color:var(--wine)}
+.brand h1 {font:600 19px/1.35 "Noto Serif CJK SC","Songti SC",serif;letter-spacing:.035em;color:#511f31}
+.brand span {display:block;font:600 9px/1.6 system-ui;letter-spacing:.18em;color:#796771;margin-top:2px}
+.buttons {gap:2px;padding:5px;font-size:14px}
+.buttons button:last-child {padding:6px 9px}
+.controls {position:absolute;left:var(--side);top:calc(var(--top) + 78px);gap:7px}
+#current {display:flex;align-items:center;padding:9px 14px;gap:10px;font-size:14px;max-width:min(59vw,414px);min-height:41px}
+#kind {font-size:12px;flex:none;color:var(--wine);padding-right:10px;border-right:1px solid #d8d4d3;font-weight:600}
+#title,#shot {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toggleMap {min-width:41px;height:41px;padding:8px}
+#mapBox {position:absolute;bottom:var(--foot);left:var(--side);width:clamp(212px,18.5vw,275px);overflow:hidden;padding:6px;pointer-events:auto}
+#map {display:block;width:100%;aspect-ratio:1.49;background:#e4ecdf;border-radius:8px;cursor:crosshair;touch-action:manipulation}
+#mapBox div {display:flex;justify-content:space-between;padding:6px 4px 0;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#mapBox small {font-size:11px}
+#drawer {position:absolute;right:var(--side);top:calc(var(--top) + 64px);width:min(352px,calc(100vw - 2 * var(--side)));max-height:calc(100% - var(--top) - 173px);padding:13px;display:flex;flex-direction:column;overflow:hidden;z-index:4}
+.head {justify-content:space-between;margin-bottom:8px;padding-left:5px}
+.head h2 {font-size:18px;font-weight:600}
+.head button {font-size:25px;color:var(--muted);width:36px}
+#search {width:100%;padding:10px 13px;border:1px solid #d7d6d2;border-radius:8px;background:#faf9f8;font-size:14px}
+.tabs {gap:6px;margin:10px 0 7px}
+.tabs button {flex:1;min-height:33px;font-size:13px}
+#rows,#instructions {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#rows button {width:100%;text-align:left;border-radius:0;justify-content:flex-start;border-bottom:1px solid #e5e3e2;padding:12px 7px;gap:11px;white-space:normal;font-size:14px}
+#rows button b {font:600 12px system-ui;color:var(--wine);font-variant-numeric:tabular-nums}
+#rows button small {flex:none;color:var(--muted);font-size:12px;margin-left:auto}
+#rows p {font-size:14px;text-align:center;padding:20px}
+#instructions {padding:2px 8px;font-size:14px;color:#454a52}
+#instructions h3 {font-size:15px;margin:5px 0 8px;color:var(--wine)}
+#instructions p {margin-bottom:12px;line-height:1.72}
+#notice {white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.choice {margin-bottom:12px;padding:5px 9px;border:1px solid #d7d6d2;font-size:13px}
+#jump {position:absolute;right:var(--side);bottom:var(--foot);display:flex;flex-direction:column;padding:4px;gap:3px}
+#jump button {width:39px;height:40px;font:500 25px system-ui;padding:5px}
+#north {color:var(--wine)}
+#north svg {transform-origin:50% 50%}
+#bottom {position:absolute;left:50%;bottom:var(--foot);transform:translateX(-50%);gap:10px;justify-content:center}
+#modes {padding:5px;gap:2px;height:55px;font-size:14px}
+#player {height:55px;padding:4px 7px;gap:9px}
+#play {background:var(--wine);color:white;width:38px;height:38px;border-radius:50%;padding:0}
+#play:hover {background:#571c32}
+#rail {width:clamp(192px,18vw,310px);min-width:0}
+#rail div {display:flex;align-items:center;gap:7px;justify-content:space-between;font-size:13px}
+#time {font:500 12px system-ui;flex:none;font-variant-numeric:tabular-nums;color:var(--muted)}
+#seek {display:block;width:100%;height:14px;margin:1px 0 0;accent-color:var(--wine);cursor:pointer}
+#next {width:32px;padding:0}
+#credit {position:absolute;bottom:max(3px,calc(var(--foot) - 23px));right:var(--side);font:11px/1.5 system-ui;color:#fff;text-shadow:0 1px 2px #000,1px 0 3px #000}
+#toast {position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--foot) + 75px);max-width:92vw;border-radius:10px;padding:9px 15px;background:#232833e8;color:#fff;font-size:13px;white-space:nowrap}
+#stick {position:absolute;left:var(--side);bottom:calc(var(--foot) + 82px);width:116px;height:116px;border:2px solid #fff9;background:#35333c57;border-radius:50%;touch-action:none;display:flex;justify-content:center;align-items:center}
+#stick div {width:44px;height:44px;background:#ffffffe6;border-radius:50%;box-shadow:0 1px 9px #14182575}
+@media (max-width:1000px){
+  :root {--side:max(16px,env(safe-area-inset-left));--top:max(16px,env(safe-area-inset-top))}
+  #mapBox {bottom:calc(var(--foot) + 72px)}
+  #rail {width:235px}
+}
+@media (max-width:650px){
+  :root {--side:max(10px,env(safe-area-inset-left));--top:max(10px,env(safe-area-inset-top))}
+  .brand {padding:11px 12px;gap:6px}
+  .brand h1 {font-size:16px;white-space:nowrap}
+  .brand span {font-size:8px}
+  .emblem {width:28px}
+  .buttons {padding:3px;font-size:13px}
+  .buttons button {padding:5px 7px}
+  .buttons button:not(:last-child) svg {display:none}
+  .controls {top:calc(var(--top) + 69px)}
+  #bottom {width:calc(100% - var(--side)*2);flex-direction:column;gap:7px}
+  #modes {height:46px}
+  #modes button {min-height:34px;padding:4px 18px}
+  #player {width:min(420px,100%)}
+  #rail {width:auto;flex:1}
+  #mapBox {width:168px;bottom:calc(var(--foot) + 124px)}
+  #mapBox div {font-size:10px;gap:2px}
+  #mapBox small {font-size:10px}
+  #jump {bottom:calc(var(--foot) + 124px)}
+  #jump button {width:35px;height:35px;min-height:35px}
+  #drawer {max-height:calc(100% - var(--top) - 218px)}
+  #toast,#stick {bottom:calc(var(--foot) + 129px)}
+  #toast {white-space:normal;width:max-content}
+}
+@media (max-width:365px){.emblem{display:none}.brand h1{font-size:15px}.buttons button{padding:4px 5px}}
+@media (max-height:515px){
+  .brand {padding:6px 12px}
+  .controls {top:calc(var(--top) + 59px)}
+  #mapBox {width:163px;bottom:calc(var(--foot) + 69px)}
+  #drawer {top:calc(var(--top) + 54px);bottom:var(--foot);max-height:none}
+  #jump button {height:30px;min-height:30px}
+  #bottom {flex-direction:row}
+  #rail {width:155px}
+  #player {width:auto}
+  #modes button {padding:4px 7px}
+}
