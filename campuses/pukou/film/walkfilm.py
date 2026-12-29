@@ -32,20 +32,43 @@ def direct(path):
         frame[:,6]=20.05
     elif shot["key"]=="AvenueWalk":
         yaw+=np.radians(33.)*weight(13,0)
-        yaw-=np.radians(20.)*weight(49,78)*weight(119,88)
-        yaw-=np.radians(49.)*weight(121,159)*weight(183,164)
-        yaw+=np.radians(45.)*weight(184,202)*weight(238,215)
+        # The path is nearly straight, but looking straight ahead misses
+        # the whole lake and crops the five bays of the platform. Look
+        # along the water, then return to the axis between the two wings.
+        pool=weight(43,78)*weight(125,97)
+        yaw-=np.radians(83.)*pool
+        yaw-=np.radians(81.)*weight(126,155)*weight(196,174)
+        lab=weight(183,205)*weight(246,213)
+        yaw+=np.radians(96.)*lab
         pitch+=np.radians(5.2)*weight(17,31)*weight(62,49)
-        pitch+=np.radians(7.)*weight(131,151)*weight(236,215)
-        pitch+=np.radians(5.1)*weight(324,347)*weight(391,376)
+        pitch-=np.radians(7.95)*pool
+        pitch+=np.radians(3.45)*weight(131,151)*weight(236,215)
+        pitch+=np.radians(5.1)*weight(324,347)*weight(391,376)+np.radians(5.2)*lab
         pitch+=np.radians(6.1)*weight(392,416)*weight(434,417)
-        frame[:,6]=20.26
+        # Keep the top of the star in frame while passing close to the
+        # eastern edge. The hall is offset from the path to the doors.
+        x,y,z=eye.T
+        from walks import aster
+        focus=weight(342,364)*weight(390,371)
+        hall=weight(388,410)*weight(441,427)
+        for influence,cx,cy,cz in [(focus,aster.X,aster.Y,3.03),(hall,9.64,0.,5.84)]:
+            dy=np.maximum(.63,cy-y)
+            angle=np.arctan2(cx-x,dy)
+            yaw+=influence*np.arctan2(np.sin(angle-yaw),np.cos(angle-yaw))
+            pitch+=influence*(np.arctan2(cz-z,np.hypot(cx-x,dy))-pitch)
+        frame[:,6]=20.26-5.69*focus-2.91*hall-2.16*lab
+        # Smooth the changes of direction at the two doors. The position
+        # samples stay byte-for-byte identical, including the stair profile.
+        n=max(2,round(.97*path["fps"]))
+        w=np.exp(-.5*(np.arange(-n,n+1)/(.318*path["fps"]))**2)
+        def smooth(a):return np.convolve(np.pad(a,(n,n),mode="edge"),w/w.sum(),"valid")
+        yaw,pitch=smooth(yaw),smooth(pitch)
     head=np.c_[np.sin(yaw)*np.cos(pitch),np.cos(yaw)*np.cos(pitch),np.sin(pitch)]
     frame[:,3:6]=eye+head*12.
     path["frames"]=frame.round(6).tolist()
     if shot["key"]=="AvenueWalk":
         labels=[(0,"南一门 · 学府路"),(56,"中央大道 · 明湖"),(129,"教学楼 · 大平台"),
-            (184,"玉辉楼 · 实验楼"),(239,"中央大道北段"),(312,"南京大学星 · 3901"),
+            (188,"玉辉楼 · 实验楼"),(239,"中央大道北段"),(312,"南京大学星 · 3901"),
             (392,"科学会堂 · 周亦卿楼"),(445,"前厅 · 室内推定"),(473,"观众席 · 室内推定")]
         bounds=[int(np.searchsorted(s,d)) for d,_ in labels]+[len(s)]
         path["captions"]=[dict(first=i,count=j-i,title=label) for (_,label),i,j in zip(labels,bounds,bounds[1:])]

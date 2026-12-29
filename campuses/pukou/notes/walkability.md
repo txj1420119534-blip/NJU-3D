@@ -48,3 +48,23 @@ Chromium 156 本地离线桌面与移动窄屏合计 22 个界面检查状态，
 [前后同机位图](../evidence/P18-service.jpg)对读东侧、北侧与东北门。P18-B 使用 `a8aba06` 的网格，P18-F 使用本次修正后的网格。三列都借用 P18-F 的摄影站，864 × 486，每像素 3 采样，光照一致。两组镜头 JSON 字节一致。
 
 离线操作复验时，两组已启动对照在文件写完后的容量复查触发了 5 GiB 提醒，该步返回 1。暂停启动新构建，按清单将本机此前 6 批浦口试装版本移入同卷本地历史区，原目录结构、360 个文件的 inode、字节数与 SHA-256 均复核相同。无删除、无异地备份。复查 build 3,622 MiB，可用 26,463 MiB。两批对照图另行核实。首轮验收日志、已交付路径及其他校区目录都未移动。
+
+## P28 主线步行摄影机
+
+2026-12-29 UTC，使用 P28 D 整校和 [walkfilm.py](../film/walkfilm.py)。南一门到科学会堂观众席包含连续 498.71 m 平面路程，三维路程 499.27 m。按 1.80 m/s 巡航，两端各缓入或缓出 1.35 秒，24 fps 共 6,683 个站位，帧长合计 278.46 秒。穿过门区、星雕塑东步道、会堂外梯、玻璃门与前厅，再进观众席。厅内布局推定。该视线不穿过星雕塑中央草坪，单独绕行见 StarWalk。
+
+- A 版看了 49 个站位。大道中段看不到荷塘，教学楼入口被左侧画框裁掉。B 版在相同位置转向明湖、两翼，复看 28 张。近距离题字、星尖和玉辉楼顶仍有裁切。C 版再看 32 张，在星雕塑东侧连续调整焦距，从 20.26 至 14.57 mm，向会堂入口移动时先看偏东的整体立面。侧向旋转经过平滑。树木和灯杆仍会短暂遮挡。三次试走逐帧比较眼位，A 与 C、A 与 B 的 6,683 组 XYZ 全相等。
+- C 版 95 分位转速 13.16°/s，峰值 27.39°/s 位于前厅，第 6,327 帧附近。按 33 × 19 条射线逐帧检查，镜头中心最近 3.72 m。0.8 m 内最大遮幅为零，相邻帧间无表面穿越。另检查身体高度和足下 13,325 处，最小净高 2.239 m，体侧半径 0.343 m，最大单步高度变化 0.161 m，支撑偏差最大 0.128 m。真实步速、动作及路线开放状态需现场验证。
+- 试拍和 C 版轨迹在 Cloud 的 `run-P28-avenue`、`run-P28-avenue-b`、`run-P28-avenue-c`。C 版几何电影包 116,641,244 B，32 张透视预检 656 × 369，双样本单线程约 51 秒。排队进行 1024 × 576，3 样本，48 帧一段的整片光线追踪，尚需逐帧解码复核。批次间释放装配锁。视线渲染保持试拍光向，未模拟某一实拍时刻。
+
+沿用仓库根目录的 `p`、`m`、`cpu`，`r` 为构建区全新目录，`lock` 为同机各项重任务共用的锁文件。
+
+```bash
+.venv/bin/python -I "$p/film/walkfilm.py" "$m" AvenueWalk "$r/camera.json" --fps 24 --pace 1.80
+.venv/bin/python -I "$p/film/kinematics.py" "$r/camera.json" "$r/rates.json"
+.venv/bin/python -I "$p/film/export.py" "$m" "$r/camera.json" "$r/scene.pk4"
+.venv/bin/python -I "$p/film/scan.py" "$cpu" "$r/scene.pk4" "$r/camera.json" "$r/sensor.json"
+.venv/bin/python -I "$p/film/stride.py" "$cpu" "$m" "$r/camera.json" "$r/stride.json"
+.venv/bin/python -I "$p/film/render.py" "$cpu" "$r/scene.pk4" "$r/camera.json" "$r/reel" --width 1024 --height 576 --spp 3 --batch 48 --threads 3 --lock "$lock"
+.venv/bin/python -I "$p/film/checkvideo.py" "$r/reel/Pukou-tour.mp4" "$r/camera.json" "$r/reel/inspection" --samples 48
+```
