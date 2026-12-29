@@ -1,0 +1,23 @@
+let engine,world,tour;
+async function start(){
+    world=await restore();
+    engine=new Engine(canvas,world);
+    tone('描绘街巷与树影',94);
+    await delayDraw();
+    tour=new Navigation(world,engine);
+    tour.attach();
+    engine.check();
+    tone('校区已展开',100);
+    await delayDraw();
+    byId('welcome').hidden=true;
+}
+canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    byId('welcome').hidden=false;
+    tone('已暂停绘制。显卡资源不足，请关闭其他三维页面，再刷新此页。',100);
+});
+start().catch(err=>{
+    console.error(err);
+    tone('场景未能打开。'+err.message,100);
+    document.body.dataset.error=err.message;
+});
