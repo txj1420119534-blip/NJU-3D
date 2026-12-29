@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parent
 sys.path[:0]=[str(ROOT/"models"),str(ROOT/"survey")]
 from frame import ANGLE,ORIGIN,shapes
 from forecourt import FLIGHTS
+from service import EXITS
 from forms import Campus
 from axis import hall,star,gate,STAR,GATE,LOW,PARK,ENTRY
 from ground import Site
@@ -47,9 +48,16 @@ def cameras(c):
     cam("HallThreshold","会堂 · 平台登阶",(-1.27,-13.36,.221),(.18,-.14,4.15),22)
     cam("Canopy","周亦卿楼 · 门楣",(5.727,-5.492,1.097),(-2,-.059,2.837),19)
     cam("HallOut","门厅 · 向校门回望",(.56,7.47,1.661),(-.08,-12.62,1.742),21)
-    cam("HallEast","会堂东翼 · 台基",(48,-16.0,5.4),(24,3,5.9),23)
+    cam("HallEast","会堂东侧 · 疏散踏步推定",(44.66,1.392,-.93),(34.1,11.31,2.821),19)
+    cam("HallWest","会堂西侧 · 疏散踏步推定",(-30,2,1.3),(-16,11,4.2),20)
+    cam("HallNorth","会堂北侧 · 后场推定",(-12.3,96.5,-.9),(0,84,2.7),18)
+    cam("HallNorthStep","会堂北侧 · 登阶推定",(24.354,95.31,-.93),(26.694,83.215,2.57),21)
+    cam("HallCorner","东北门与会堂步道 · 推定",(35.6,74.52,9.53),(45.818,87.65,-1.322),24)
+    cam("HallCornerEye","会堂东北角 · 步道",(43.34,76.5,LOW+1.783),(41.185,88,-.679),21)
+    cam("HallEastOrtho","会堂东立面 · 推定",(78,30.55,6.97),(0,30.55,6.97),ortho=140)
+    cam("HallBackOrtho","会堂北立面 · 推定",(8.1,132,6.97),(8.1,41,6.97),ortho=82.)
     cam("PlazaReturn","台阶下回望星雕塑",(3.17,-28.62,LOW+1.81),(.13,-70,1.53),27)
-    cam("HallOrtho","科学会堂 · 南立面",(7.2,-52,6.97),(7.2,0,6.97),ortho=62.)
+    cam("HallOrtho","科学会堂 · 南立面",(8.1,-52,6.97),(8.1,0,6.97),ortho=82.)
     cam("Inside","会堂门厅 · 方案推定",(.9,2.83,1.54),(-1.16,14.2,3.3),21)
     cam("Seats","观众席 · 方案推定",(5,21,1.95),(7.5,64,4.6),22)
     cam("Library","思源图书馆 · 柱廊",(-137,-44,-1.06),(-178,9,10.11),22)
@@ -153,7 +161,8 @@ def main(out,layout,step,lecture,gate_era="review"):
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     metadata={"gate_era":gate_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
-              "markings":painted,"flights":FLIGHTS,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
+              "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if layout!="art" else [],
+              "crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
     c.write(out,metadata)

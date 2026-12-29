@@ -304,3 +304,75 @@ def terrace(c,key):
         sapling(plants,-.35+s*14.09,-10.868,LANDING+.253,.745,6,302+s)
     for i in range(8):
         plants.oval(-15.77-i*.668,-13.61,-1.97,.76,.86,.69,"leaf0_2" if i%2 else "leaf1_3",9,4)
+
+
+def service(c,key):
+    """Close the gap between inferred side doors and the ground.
+
+    Positions are inferred and deliberately kept distinct from the two
+    measured front flights. No opening into the seating rake is claimed.
+    """
+    from math import atan2
+    from details import stairs
+    from service import EXITS
+    structure=c.part(key,"service_steps")
+    details=c.part(key,"service_rails",1)
+    for i,j,u,v,w,l,n,d,z,top in EXITS:
+        yaw=atan2(i,-j)
+        length=n*d+l
+        rise=(top-z)/n
+        stop=.545 if j else .351
+        c.obstacle(key,u+i*stop*.5,v+j*stop*.5,w,stop,top,2.69,yaw)
+        with structure.at(u,v,0,yaw),details.at(u,v,0,yaw):
+            p=structure
+            stairs(p,0,-length,z,w,n,d,rise,base=GROUND-.37,curbs=False)
+            p.block(-w*.5,w*.5,-l,.111,GROUND-.37,top,"plaza2")
+            # Avoid bright floating sills at the exposed concrete base.
+            p.box(0,-.181,GROUND*.5,w+.21,.311,-GROUND+.015,"slate")
+            rail=details
+            for side in (-1,1):
+                x=side*(w*.5+.089)
+                p.box(x,-l*.5,GROUND*.5+.073,.193,l,-GROUND+.146,"stone")
+                for k in range(n):
+                    y=-length+k*d
+                    p.block(x-.094,x+.094,y,y+d,GROUND-.14,z+(k+1)*rise+.102,"stone")
+                    if k%2==0 or k==n-1:
+                        rail.cyl(x,y+d*.5,z+(k+1)*rise+.063,.028,.909,"rail",8)
+                rail.cyl(x,-.404,top+.123,.028,.881,"rail",8)
+                for h,r,m in ((.478,.016,"chrome"),(.721,.016,"chrome"),(.957,.044,"brushed")):
+                    a=(x,-length+.04,z+h+rise*.65)
+                    b=(x,-l-d*.5,top+h)
+                    rail.tube(a,b,r,m,9)
+                    rail.tube(b,(x,-.328,top+h),r,m,9)
+                c.obstacle(key,u+x*(-j)+i*length*.5,v+x*i+j*length*.5,.19,
+                           length,GROUND,-GROUND+1.,yaw)
+            rail.box(0,-.58,top+.008,2.439,.621,.016,"charcoal")
+            for k in range(n):
+                y=-length+k*d
+                for dx in (.057,.081):
+                    rail.top(0,y+dx,z+(k+1)*rise+.0013,w-.074,.013,"socle")
+            # The approach is a closed emergency exit. Door leaves remain
+            # closed at the landing. Join the landings to the side paths.
+            p.box(0,-length-1.462,z-.111,w+.393,2.956,.222,"stair")
+            for a in (-1,0,1):
+                rail.top(a*w/3,-length-1.478,z+.001,.009,2.925,"seam")
+    # Two paved walks return behind the hall and meet the north lane.
+    # Pull the eastern path inwards at the northeast guardhouse. A straight
+    # line from door to lane used to cross the western wall of the booth.
+    for centers in (((-27.17,-8.344),(-27.17,92.966)),
+                    ((43.36,-8.344),(43.36,76.31),(40.09,83.57),(40.09,92.966))):
+        for (x,y),(u,v) in zip(centers,centers[1:]):
+            structure.prism([(x-1.802,y),(x+1.802,y),(u+1.802,v),(u-1.802,v)],
+                            -2.818,-2.596,"walk")
+            for side in (-1,1):
+                ox=side*1.767
+                details.girder((x+ox,y),(u+ox,v),-2.712,-2.576,.102,"edge")
+            count=round((v-y)/1.51)
+            for k in range(count):
+                f=(k+.39)/count
+                details.top(x+f*(u-x),y+f*(v-y),-2.595,3.445,.014,"seam")
+    structure.box(6.49,92.007,-2.706,70.76,3.328,.227,"walk")
+    for k in range(46):
+        details.top(-27.76+k*1.512,92.007,-2.591, .014,3.312,"seam")
+    # The loading vestibule and its apron cannot be walked through.
+    c.obstacle(key,8.1,85.26,10.28,5.55,GROUND,3.024)

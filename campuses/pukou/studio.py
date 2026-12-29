@@ -305,6 +305,7 @@ FACADES={
                           "inscription_relief","gate_lanes","geometry","guardhouses")),
     "StarOrtho":("star",("apron",)),
     "HallOrtho":("hall",()),"LibraryOrtho":("siyuan",()),"YuhuiOrtho":("yuhui",()),
+    "HallEastOrtho":("hall",()),"HallBackOrtho":("hall",()),
     "TeachingOrtho":("teaching",()),"GymOrtho":("gym",("island",)),
     "Dorm15Ortho":("home15",()),"DiningOrtho":("dining15",()),
 }

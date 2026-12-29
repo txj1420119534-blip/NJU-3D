@@ -10,6 +10,7 @@ from scipy.ndimage import gaussian_filter1d
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from route import terrain_height, threshold, audit
+from service import landing
 
 # Plan controls are in working metres. Each route has a well-defined finish.
 # Do not join distinct walks across buildings in a single cubic spline.
@@ -53,6 +54,17 @@ WALKS=[
    (-376.37,174.68),(-375.36,179.4),(-375.12,188.6),(-375.91,196.4),
    (-378.33,201.51),(-382,204.41),(-388.6,204.8),(-392.88,205.31),
    (-394,206.3),(-394.07,208.5),(-394.04,210.4),(-394,211.77)]),
+ ("HallLoop","会堂东阶经北侧至西阶 · 推定",1.58,[
+   (34.756,7.3),(37.04,7.3),(39.83,7.3),(41.68,7.3),(43.1,8.91),
+   (43.36,12.17),(43.36,20),(43.36,35),(43.36,56.3),(43.36,72.3),
+   (43.213,76.741),(40.21,83.812),(39.97,89.6),(38.84,91.511),(34.26,92.074),(26.94,92.031),
+   (16.37,92.01),(.31,92.012),(-11.86,92.033),(-22.13,92.009),
+   (-25.861,91.551),(-27.057,89.645),(-27.17,84.325),(-27.17,74.69),
+   (-27.17,54.3),(-27.17,22.31),(-27.17,14.251),(-26.95,11.77),
+   (-25.461,10.321),(-23.754,10.296),(-20.049,10.301),(-18.513,10.3)]),
+ ("HallLoading","会堂北侧登阶 · 推定",1.218,[
+   (37.83,93.601),(32.14,93.41),(29.83,93.112),(27.642,92.244),
+   (27.03,90.883),(27.01,88.337),(27.01,85.751),(27.01,84.014)]),
 ]
 
 
@@ -68,6 +80,9 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key in ("HallLoop","HallLoading"):
+        z=landing(x,y)
+        return base+.03 if z is None else z
     if key=="AvenueWalk":
         if -17.1<=y<0:return threshold(y)
         if y>=0:return -.12*float(np.clip((y-22.88)/1.57,0,18))
@@ -136,6 +151,13 @@ def compose(scene,root,fps=8):
                 v+=k*(y-7.311-v)
                 h+=k*(1.061-h)
             if key=="CourtWalk":h+=.27*blend(x,-102,-108)
+            if key=="HallLoop":
+                # Slow glances to the service elevations and loading apron.
+                a=blend(y,13,21)*blend(y,86,78)*blend(abs(x-8),26,31)
+                b=blend(y,90,92)*blend(x,39,29)*blend(x,-21,-12)
+                u+=a*(7.4 if x<0 else -7.4)
+                v-=b*9.15
+                h+=2.*a+2.71*b
             if key=="BambooWalk":h-=.65
             if key=="ArtWalk":
                 h+=.436*blend(y,-382,-364)*blend(x,-254,-249)

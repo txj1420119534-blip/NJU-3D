@@ -1,6 +1,6 @@
 """Central Avenue, its split levels, science auditorium, gate and star."""
 from math import sin,cos,pi,tau,radians
-from details import stairs,handrail,canopy,sign,gridded,glass_wall
+from details import handrail,canopy,sign,gridded,glass_wall
 
 STAR=-71.
 from stations import GATE, ENTRY
@@ -40,7 +40,7 @@ def hall(c):
     for x in (-14,25):
         p.box(x,58,14.128,4,11,1.535,"metal")
         for j in range(6):p.box(x,53+j*1.8,14.957,3.7,.17,.18,"slate")
-    from auditorium import cladding,foyer,terrace
+    from auditorium import cladding,foyer,terrace,service
     cladding(c,key)
     fa=c.part(key,"panelwork")
     # Roof panels and a raised central block visible in 1-07_l. Rear service
@@ -50,11 +50,13 @@ def hall(c):
         gridded(rear,0,-.02,7.98,50.66,10.79,15,39,"clad",size=.026)
         rear.box(0,-.032,1.31,50.67,.47,2.58,"slate")
         for i in (-1,1):
-            rear.box(i*18.95,-.31,1.29,4.06,.31,2.7,"iron")
+            rear.box(i*18.91,-.234,1.29,4.06,.214,2.7,"iron")
             for j in (-1,1):
-                rear.box(i*18.95+j*.884,-.51,1.22,1.722,.163,2.39,"metal")
-                rear.box(i*18.95+j*.079,-.641,1.18,.044,.103,.614,"rail")
-            canopy(rear,i*18.95,-1.48,2.74,5.44,2.62,"stone",6)
+                rear.box(i*18.91+j*.884,-.37,1.22,1.722,.163,2.39,"metal")
+                rear.box(i*18.91+j*.079,-.518,1.18,.044,.04,.614,"rail")
+                for h in (.897,1.46):
+                    rear.box(i*18.91+j*.079,-.479,h,.038,.081,.035,"rail")
+            canopy(rear,i*18.91,-1.48,2.74,5.44,2.62,"stone",6)
             for j in range(3):
                 u=i*(7.32+j*3.62)
                 rear.wall(u,-.064,10.32,2.49,1.36,"dark")
@@ -66,9 +68,6 @@ def hall(c):
         rear.box(0,-.72,1.95,7.77,.26,4.13,"slate")
         for k in range(19):rear.box(0,-.91,.136+k*.207,7.73,.08,.064,"rail")
         rear.box(0,-2.53,-1.38,10.23,5.52,2.72,"stone")
-        for s in (-1,1):
-            stairs(rear,s*18.91,-8.04,-2.71,4.67,17,.339,.1594,base=-3.17)
-            rear.box(s*18.91,-1.24,-1.45,4.86,2.39,2.93,"plaza")
     for j in range(18):
         x=-15.12+j*2.64
         rear.box(x,5.8,13.449,2.44,9.02,.127,"cool" if j%4 else "slate")
@@ -96,6 +95,7 @@ def hall(c):
                 canopy(fa,a,-1.24,2.65,5.45,2.23,n=4)
     foyer(c,key)
     terrace(c,key)
+    service(c,key)
     for x in (-17,33):c.obstacle(key,x,41,.8,82,-3,17)
     c.obstacle(key,8,82.4,50,.4,-3,17)
     c.obstacle(key,-9.2,-.4,15.5,1.1,0,13)

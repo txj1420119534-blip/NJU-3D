@@ -89,6 +89,16 @@ def test(target, out, chromium):
         shot("onstage")
         page.locator("#all").select_option("StageBack")
         shot("back")
+        page.keyboard.press("/")
+        page.locator("#query").fill("东阶")
+        page.locator('#paths [data-key="HallLoop"]').click()
+        page.wait_for_timeout(950)
+        page.keyboard.press("Space")
+        shot("exitWalk")
+        page.keyboard.press("g")
+        shot("exitLanding")
+        page.locator("#all").select_option("HallNorthStep")
+        shot("rearStair")
         page.locator("#guide").click()
         page.locator("#outside").uncheck()
         page.keyboard.press("Escape")
@@ -112,6 +122,8 @@ def test(target, out, chromium):
             raise RuntimeError("Check art courtyard and science hall tracks")
         if views["axis"]["coords"] == views["walk"]["coords"]:
             raise RuntimeError("Walk did not move")
+        if "东阶" not in views["exitWalk"]["place"] or "登阶" not in views["rearStair"]["place"]:
+            raise RuntimeError("Check service walk or rear stair")
 
 
 if __name__ == "__main__":

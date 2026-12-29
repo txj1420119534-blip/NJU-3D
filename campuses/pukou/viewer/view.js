@@ -315,6 +315,13 @@ function grounds(scene,buffer,offset){
    if(y>=57.19&&Math.abs(x-7.5)<3.6)h=-2.16+1.22*smooth(y,57.19,59.59);
    if(y>=59.59)h=-.94;
   }
+  if(x>-30&&x<46&&y>0&&y<92){
+   for(const [nx,ny,ux,uy,w,l,n,d,z,end] of scene.metadata.service_exits||[]){
+    const t=(x-ux)*nx+(y-uy)*ny;
+    if(Math.abs((x-ux)*ny-(y-uy)*nx)<w*.5&&t>=0&&t<=l+(n+.5)*d)
+     h=z+(end-z)*smooth(t,l+(n+.5)*d,l+.5*d);
+   }
+  }
   if(Math.abs(y+354.25)<2.08&&x<-253.46&&x>-262.64)
    h=-1.937+.375*smooth(-x,253.461,254.46)*smooth(x,-262.639,-261.64);
   if(Math.abs(x+241)<3.01&&y>-343.23&&y<-339.54)h=-1.937+.576*smooth(y,-343.229,-341.837);
@@ -402,6 +409,7 @@ async function main(){
  let mode='orbit',current='Whole',playing=false,paused=false,playhead=0,dirty=true,settle=0;
  let last=performance.now();const keys=new Set(),pointers=new Map();
  el('attribution').textContent=scene.metadata.notice;
+ el('trailCount').textContent=scene.walking.shots.length;
  const choices=[['Stone','南一门'],['Cross','中央大道'],['Platform','大平台'],['Yuhui','玉辉楼'],
                 ['Lake','明湖'],['Axis','南大之星'],['Hall','科学会堂'],['Library','图书馆'],['Sport','运动场'],['Dorm','公寓']];
  const spots=el('spots');
@@ -661,4 +669,5 @@ async function main(){
  }
  go('Whole');loop(performance.now());el('loading').hidden=true;
 }
-main().catch(e=>{console.error(e);el('loading').querySelector('strong').textContent='场景加载失败';el('loading').querySelector('em').textContent=e.message;});
+if(typeof document==='undefined'&&typeof module!=='undefined')module.exports={grounds};
+else main().catch(e=>{console.error(e);el('loading').querySelector('strong').textContent='场景加载失败';el('loading').querySelector('em').textContent=e.message;});

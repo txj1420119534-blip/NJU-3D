@@ -124,15 +124,35 @@ def perimeter(c,s):
         with p.at(x,y,z,a):
             for side in (-1,1):
                 p.box(side*w*.43,0,1.96,1.16,1.28,5.16,"stone")
+                for dx,radius,depth,height in ((w*.43,1.17,1.29,5.2),(w*.43-1.68,2.11,.14,1.64)):
+                    u,v,_=p.pos(side*dx,0)
+                    c.obstacle(key,u,v,radius,depth,z-.14,height+.14,a)
                 p.box(side*w*.43,0,4.56,1.73,1.89,.3,"cool")
                 p.box(side*w*.43,0,4.94,1.87,1.94,.42,"pale")
                 for j in range(8):
                     p.box(side*(w*.43-1-j*.23),0,.86,.073,.14,1.53,"rail")
                 for h in (.21,1.36):p.box(side*(w*.43-1.68),0,h,2.11,.14,.11,"rail")
-            p.box(w*.43+4,.52,1.32,5.2,4.32,3.36,"wall")
-            glass_wall(p,w*.43+4,-1.69,.92,5.05,1.86,1,5,"reflect")
-            p.box(w*.43+4,.42,3.07,6.2,5.49,.39,"tile")
-            p.box(w*.43+4,.42,3.32,6.38,5.55,.12,"sand")
+            u,v,_=p.pos(w*.43+4,.52)
+            ground=s.z(u,v)
+            c.obstacle(key,u,v,5.23,4.39,ground-.42,3.82,a)
+            with p.at(w*.43+4,.52,ground-z):
+                corners=[s.z(*p.pos(dx,dy)[:2]) for dx in (-2.6,2.6) for dy in (-2.16,2.16)]
+                p.block(-2.6,2.6,-2.16,2.16,min(corners)-ground-.47,3.0,"wall")
+                glass_wall(p,0,-2.21,.92,5.05,1.86,1,5,"reflect")
+                # Return lights and a closed staff door on the campus side.
+                p.box(1.58,2.177,1.166,1.036,.069,2.35,"iron")
+                p.box(1.58,2.226,1.174,.942,.045,2.24,"metal")
+                p.box(1.58,2.263,1.671,.827,.036,.99,"pane2")
+                p.box(1.217,2.296,1.02,.033,.071,.229,"chrome")
+                with p.at(-.61,2.19,0,pi):
+                    glass_wall(p,0,-.02,.931,2.91,1.39,1,3,"reflect")
+                    p.box(0,-.076,2.404,3.186,.262,.088,"metal")
+                for side in (-1,1):
+                    with p.at(2.622*side,0,0,side*pi/2):
+                        glass_wall(p,0,0,.921,3.34,1.515,1,3,"reflect")
+                        p.box(0,-.056,.91,3.572,.207,.092,"stone")
+                p.box(0,-.10,3.07,6.2,5.49,.39,"tile")
+                p.box(0,-.10,3.32,6.38,5.55,.12,"sand")
         s.free(x,y,w+16,18,a)
     for a,b in zip(s.boundary.exterior.coords,list(s.boundary.exterior.coords)[1:]):
         length=hypot(b[0]-a[0],b[1]-a[1]);n=max(1,round(length/4.84))
@@ -229,4 +249,5 @@ def gardens(c,s):
                           (-392,-239),(-379,-241),(-334,-227)],2.47,"walk",False)
     s.road("名人园东",[(-260,-159),(-236,-194),(-277,-227),(-259,-253),(-262,-298)],2.31,"walk",False)
     s.road("共青亭山路",[(-90,21),(-84,41),(-75,45)],2.27,"walk",False)
-    s.road("东北门",[(-125,53),(-109,70),(-104,121),(43,94),(56,79)],3.32,"walk",False)
+    s.road("东北门",[(-125,53),(-109,70),(-104,121),(43,94),(52,92.4),
+                  (55,90.8),(55,85),(56,79)],3.32,"walk",False)
