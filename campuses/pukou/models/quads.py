@@ -70,11 +70,14 @@ def teaching(c):
             # Through-view from the lower plaza into the court.
             y=2.81
             u=(i-2)*8.86
-            p.box(u,y,7.17,8.84,.39,1.43,"porcelain")
-            p.box(u,y,6.61,8.86,3.61,.22,"sand")
-            p.box(u,-6.07,7.27,8.82,.57,1.49,"porcelain")
-            for k in (-1,1):q.box(u+2.78*k,-5.93,8.13,.06,.05,.24,"rail")
-            q.box(u,-5.93,8.22,8.83,.048,.06,"rail")
+            if abs(i-2)>1:
+                p.box(u,y,7.17,8.84,.39,1.43,"porcelain")
+                p.box(u,y,6.61,8.86,3.61,.22,"sand")
+                q.box(u,-5.93,8.22,8.83,.048,.06,"rail")
+            p.box(u,0,14.67,8.88,13.1,.11,"smoke")
+            for s in (-1,1):p.box(u,s*6.38,14.91,8.87,.19,.54,"stone")
+        for j in range(6):
+            q.box((j-2.5)*8.84,0,14.74,.086,12.21,.077,"dark")
         p.box(-20.15,-13.48,.26,4.1,8,.65,"stone")
         p.oval(-20.07,-13.61,1.49,3.65,3.3,2.48,"leaf0_2",19,8)
         for j in range(14):
@@ -84,10 +87,27 @@ def teaching(c):
         for x in (-14,14):
             p.box(x,-47,.15,5.5,3.2,.67,"stone")
             p.box(x,-47,.68,5.32,3.15,.69,"hedge")
-        p.cyl(18.92,-47,.01,.098,14.35,"chrome",12)
-        p.cyl(18.92,-47,.01,.51,.34,"stone",12)
-        p.cyl(18.92,-47,.31,.22,.37,"metal",12)
-        p.panel([(18.92,-47,13.9),(22.17,-46.65,13.64),(22.1,-46.7,11.55),(18.92,-47,11.8)],"red")
+        # Look south from the hall's upper gallery (1-11_b). A flagpole
+        # stands in a recessed garden south of the square, not on its axis.
+        with p.at(-30.94,-27,-.08):
+            p.box(0,0,-.16,11.83,34.5,.43,"turf1")
+            p.box(0,0,.24,1.88,2.22,.41,"stone")
+            p.cyl(0,0,.32,.47,.34,"stone",12)
+            p.cyl(0,0,.61,.22,.37,"metal",12)
+            p.cyl(0,0,.97,.098,14.35,"chrome",12)
+            p.oval(0,0,15.33,.117,.117,.121,"gold")
+            for j in range(14):
+                def pos(i,h):
+                    d=i/14
+                    return (.14*sin(5.5*d),3.72*d,15.09-h-.27*d+.14*sin(7.46*d))
+                p.panel([pos(j,0),pos(j+1,0),pos(j+1,2.33),pos(j,2.33)],"red")
+            for t in (-1,1):
+                p.box(1.24,t*8.9,.45,1.01,13.82,.79,"hedge")
+                p.box(-1.24,t*8.9,.45,1.06,13.82,.79,"hedge")
+                p.box(0,t*15.67,.45,5.31,.91,.79,"hedge2")
+            for j in range(12):
+                p.oval(-4.72,-14.88+j*2.68,.54,.91,.97,.78,"leaf0_2",10,5)
+                p.oval(4.72,-14.88+j*2.68,.54,.91,.97,.78,"leaf1_1",10,5)
     # Raised passage, stairs down to the quad and to the lower forecourt.
     stairs(p,-88.9,cy,z,15,18,.32,.165,yaw=-pi/2,base=z-.43)
     for x,y,w,d,h in [(-71,-244,13,12.8,25.4),(-72,-298,12.7,10.6,15.8)]:

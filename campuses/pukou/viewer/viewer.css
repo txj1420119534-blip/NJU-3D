@@ -83,3 +83,26 @@ pre{font:10px/1.53 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;color:#
  #destination h2{font-size:22px}
  #coords{font-size:7px}
 }
+#guide{gap:7px;white-space:nowrap;padding:0 10px;background:#e6ebe2;flex-shrink:0}
+#guide:hover{background:#d6e5d6}
+#directory{width:min(570px,94vw);padding:24px}
+#directory h2{font-size:27px;margin:6px 0 12px}
+#query{font:14px system-ui;padding:11px 14px;color:var(--ink);background:#f0f3ea;border:1px solid #b3c8b9;border-radius:8px;width:100%}
+#paths:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0}
+#paths button,#buildings button{display:grid;text-align:left;justify-content:stretch;padding:10px 12px;border-radius:6px;font-size:14px}
+#paths button{background:#184f48;color:#fff}
+#paths button:hover{background:#23685f}
+#paths span+span,#buildings span+span{font-size:11px;margin-top:2px;opacity:.78}
+#matches{font-weight:600;margin:12px 0;font-size:12px;letter-spacing:.06em}
+#buildings{overflow-y:auto;max-height:clamp(110px,26vh,316px)}
+#buildings button{display:grid;width:100%;border-bottom:1px solid #e5e7de;border-radius:0}
+.context{display:flex;gap:8px;align-items:center;font-size:12px;margin-top:16px;cursor:pointer}
+.context input{accent-color:var(--ink)}
+@media(max-width:590px){
+ #guide{font-size:11px;gap:4px;padding:0 7px}
+ #guide svg{width:15px}
+ #directory{padding:18px}
+ #directory h2{font-size:22px}
+ #paths button{font-size:12px;padding:8px}
+ #paths span+span{font-size:10px}
+}

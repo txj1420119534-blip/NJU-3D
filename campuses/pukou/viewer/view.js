@@ -164,6 +164,7 @@ function renderer(canvas,scene,buffer,offset){
    return dx<=a*depth+r*(1.12+a)&&dy<=b*depth+r*(1.12+b);
   }
   for(const m of items){
+   if(!scene.outside&&((m.group==='city'&&m.name!=='city_hills')||m.group==='copse'))continue;
    let count=m.n;
    const d=sub(m.center,eye);
    const near=Math.hypot(...d)-m.radius;
@@ -209,13 +210,20 @@ function renderer(canvas,scene,buffer,offset){
  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
  gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('WebGL 阴影缓冲不可用');
- gl.viewport(0,0,shadowSize,shadowSize);gl.clear(gl.DEPTH_BUFFER_BIT);
  const light=product(projection(1,1,1,3300,1380),view(plus([-311,-40,0],scale(sun,1650)),scale(sun,-1)));
+ scene.outside=true;
+ let shadowState=null;
+ function bake(){
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+ gl.viewport(0,0,shadowSize,shadowSize);gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.useProgram(sh.program);gl.uniformMatrix4fv(sh.clip,false,light);
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.36,2);batch(sh,[-55,-101,0],true,false);gl.disable(gl.POLYGON_OFFSET_FILL);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.useProgram(lit.program);gl.uniformMatrix4fv(lit.light,false,light);
+ shadowState=scene.outside;
+ }
  return (camera,transit)=>{
+  if(scene.outside!==shadowState)bake();
   const ratio=Math.min(devicePixelRatio,1.6,(transit?790:1600)/Math.max(canvas.clientWidth,canvas.clientHeight));
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -251,7 +259,10 @@ function grounds(scene,buffer,offset){
    if(y>=56.47&&Math.abs(x-7.5)<3.6)h=-2.16+2.92*smooth(y,56.47,60.23);
    if(y>=60.25)h=.76;
   }
-  if(Math.abs(y+272)<19.7&&x<-33&&x>-97){
+  if(Math.abs(y+147)<4.3&&x>-624.7&&x<-614.3){
+   h=2.673+.09*smooth(x,-624.7,-623.9)+1.48*smooth(x,-623.87,-619.99);
+  }
+  if(Math.abs(y+272)<19.7&&x<-25.5&&x>-97){
    h=-3.4;
    if(Math.abs(y+272)<11.1)h+=2.98*Math.min(smooth(-x,64.31,70.4),smooth(x,-88.9,-83.1));
   }
@@ -322,7 +333,8 @@ function mapLayer(scene){
 async function main(){
  const [scene,buffer,offset]=await decode();
  const canvas=el('campus'),map=mapLayer(scene),ground=grounds(scene,buffer,offset);
- const paint=renderer(canvas,scene,buffer,offset),track=scene.track;
+ const paint=renderer(canvas,scene,buffer,offset);
+ let track=scene.track,trail=null;
  const body={eye:[],direction:[],lens:30,span:0},look={target:[],yaw:0,pitch:-.5,r:590};
  let mode='orbit',current='Whole',playing=false,paused=false,playhead=0,dirty=true,settle=0;
  let last=performance.now();const keys=new Set(),pointers=new Map();
@@ -366,11 +378,12 @@ async function main(){
  }
  function exit(){
   if(!playing&&!paused)return;
+  trail=null;
   playing=paused=false;
   mode='orbit';current='';status('自由视角');
  }
  function go(key){
-  playing=paused=false;mode='orbit';current=key;
+  trail=null;playing=paused=false;mode='orbit';current=key;
   const v=scene.cameras[key];orient(v.eye,v.target,v.lens,v.ortho);
   status(v.title,v.ortho?'格网正射    /    1 m':'');
   dirtyNow();canvas.focus({preventScroll:true});
@@ -422,18 +435,24 @@ async function main(){
  }
  function play(){
   if(playing){playing=false;paused=true;status(el('place').textContent,'漫游已暂停');dirtyNow();return;}
-  if(!paused)playhead=0;
+  if(!paused){track=scene.track;playhead=0;trail=null;}
   playing=true;paused=false;mode='orbit';current='';last=performance.now();status('出发');
   canvas.focus({preventScroll:true});dirtyNow();
  }
  function pose(t){
   const frame=t*track.fps,n=Math.floor(frame);
+  if(trail&&n>=trail.first+trail.count){
+   const title=trail.title;
+   walk();status(title,'步行到达    /    可自由环视');return;
+  }
   if(n>=track.frames.length){go('Whole');return;}
   const shot=track.shots.find(s=>n>=s.first&&n<s.first+s.count);
   const a=track.frames[n],b=track.frames[Math.min(n+1,shot.first+shot.count-1)];
   const v=a.map((x,i)=>x+(b[i]-x)*(frame-n));
   orient(v.slice(0,3),v.slice(3,6),v[6]);
-  status(shot.title,'漫游    /    '+String(track.shots.indexOf(shot)+1).padStart(2,'0')+'  ·  '+track.shots.length);
+  const progress=trail?Math.round(trail.distance*(frame-trail.first)/trail.count):0;
+  status(shot.title,trail?'步行   '+progress+' / '+Math.round(trail.distance)+' 米':
+         '漫游    /    '+String(track.shots.indexOf(shot)+1).padStart(2,'0')+'  ·  '+track.shots.length);
   dirtyNow(true);
  }
  let inputTime=performance.now();
@@ -450,7 +469,8 @@ async function main(){
  function release(k){advance(performance.now());keys.delete(k);}
  const keyMap={arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'};
  window.addEventListener('keydown',e=>{
-  if(el('help').open||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;
+  if(el('help').open||el('directory').open||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;
+  if(e.key==='/'){e.preventDefault();if(!e.repeat)el('guide').click();return;}
   const s=e.key.toLowerCase(),key=keyMap[s]||s;
   if(key===' '){e.preventDefault();if(!e.repeat)play();return;}
   if(['w','a','s','d','shift'].includes(key)){e.preventDefault();exit();press(key);}
@@ -489,6 +509,62 @@ async function main(){
  el('zoomIn').onclick=()=>zoom(.75);el('zoomOut').onclick=()=>zoom(1.33);
  el('play').onclick=play;el('mode').onclick=walk;el('reset').onclick=()=>go('Whole');
  el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+ const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||a.key==='star'||a.key==='lion');
+ const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
+ const places={hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
+               gym:'GymRoad',track:'Sport',dining15:'Dining',home15:'Dorm15',music:'Music',century:'Temple',atelier:'Arts'};
+ function visit(asset){
+  el('directory').close();
+  if(places[asset.key]){go(places[asset.key]);return;}
+  exit();mode='orbit';current='';
+  const [x,y]=asset.xy,h=ground.height(x,y);
+  const walls=scene.barriers.filter(v=>v[0]===asset.key);
+  const d=clamp(Math.max(61,...walls.map(w=>Math.hypot(w[3],w[4])*1.16)),61,230);
+  orient([x+d*.37,y-d*.82,h+d*.63],[x,y,h+5],29);
+  status(asset.title,evidence[asset.confidence]||'位置参考');dirtyNow();
+ }
+ function hike(path){
+  el('directory').close();track=scene.walking;trail=path;
+  playhead=path.first/track.fps;
+  playing=true;paused=false;mode='orbit';current='';last=performance.now();
+  pose(playhead);canvas.focus({preventScroll:true});dirtyNow(true);
+ }
+ function match(){
+  const q=el('query').value.trim().toLowerCase().replace(/栋/g,'幢').replace(/\s+/g,'');
+  const normal=s=>s.toLowerCase().replace(/[·\s]+/g,'');
+  const groups=[['paths',scene.walking.shots,hike],['buildings',catalogue,visit]];
+  for(const [id,source,run] of groups){
+   const box=el(id);box.replaceChildren();
+   for(const item of source){
+    const title=normal(item.title);
+    const keys=normal([item.key,item.ref||''].join(' '));
+    if(q&&!(title.includes(q)||keys.includes(q)))continue;
+    const b=document.createElement('button');
+    const head=document.createElement('span'),note=document.createElement('span');
+    head.textContent=item.title;
+    b.dataset.key=item.key;
+    note.textContent=id==='paths'?Math.round(item.distance)+' 米 · '+Math.round(item.duration)+' 秒':
+      (evidence[item.confidence]||'估建')+'    '+item.ref;
+    b.append(head,note);b.onclick=()=>run(item);box.appendChild(b);
+   }
+   box.hidden=!box.children.length;
+  }
+  el('matches').textContent=el('buildings').children.length?
+    el('buildings').children.length+' 个地点    /    楼宇与标志物':
+    el('paths').hidden?'未找到相符地点，试试「玉辉楼」或「19 幢」':'';
+ }
+ el('guide').onclick=()=>{
+  if(playing)play();
+  keys.clear();el('query').value='';match();el('directory').showModal();el('query').focus();
+ };
+ el('outside').onchange=e=>{scene.outside=e.target.checked;dirtyNow();};
+ el('query').oninput=match;
+ el('query').onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){
+   const choices=el('directory').querySelectorAll('#paths button,#buildings button');
+   if(choices.length)choices[0].click();
+  }
+ };
  el('about').onclick=()=>{if(playing)play();el('help').showModal();};
  el('fold').onclick=()=>{const compact=el('map').classList.toggle('folded');el('fold').textContent=compact?'+':'−';};
  el('plan').onclick=e=>{

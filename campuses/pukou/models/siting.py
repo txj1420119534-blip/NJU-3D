@@ -1,0 +1,87 @@
+"""Keep illustrative planting and street furniture out of circulation.
+
+This is a layout filter. It tests points and projected clearance radii against
+mapped traffic strips, approximate building boxes and their Z ranges. It
+does not infer exact footpaths, trunk taper, curb heights or vehicle motion.
+"""
+from collections import Counter
+from math import cos, sin, hypot, tau
+from shapely import STRtree
+from shapely.geometry import Point, LineString, box
+from shapely.affinity import rotate
+
+STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
+TESTED = STREET | {"cars", "walkers"}
+
+
+class Limits:
+    def __init__(self, lanes, barriers):
+        self.lanes = lanes
+        self.barriers = barriers
+        self.traffic = STRtree([LineString(q["points"]).buffer(q["width"]*.5) for q in lanes])
+        walls = [rotate(box(x-w/2,y-d/2,x+w/2,y+d/2),a,use_radians=True)
+                 for k,x,y,w,d,z,h,a in barriers]
+        self.walls = STRtree(walls)
+
+    def conflict(self, group, name, instance):
+        if group not in TESTED or "lotus" in name:
+            return None
+        x,y,z,a,scale=instance
+        center=Point(x,y)
+        pad={"grove":.25,"copse":.21,"bamboo":1.24,"garden":.42,"bikes":.53,
+             "cars":1.01,"lighting":.14,"walkers":.26}[group]*scale
+        if "bench" in name:pad=.71
+        if group in STREET:
+            hits=self.traffic.query(center,predicate="dwithin",distance=pad)
+            if len(hits):return self.lanes[hits[0]]["name"]
+        height={"walkers":1.73,"cars":1.5,"bikes":1.19,"garden":1.1,
+                "grove":4.63,"bamboo":5.9,"copse":4.7,"lighting":.85 if "bench" in name else 1.32}[group]
+        for k in self.walls.query(center,predicate="dwithin",distance=pad):
+            key,_,_,_,_,base,h,_=self.barriers[k]
+            if z+height*scale>base+.02 and z<base+h:
+                return key
+        return None
+
+
+def place(c,s):
+    # Preserve the seeded nursery and good locations. Correct only inferred
+    # dressing, never move a surveyed building, plinth, road or water body.
+    limits=Limits(c.lanes,c.barriers)
+    removed=Counter()
+    moved=Counter()
+    used={}
+    for name,(part,points) in list(c.parts.items()):
+        group=part.group
+        if group not in TESTED or not points:continue
+        good=[]
+        for q in points:
+            if not limits.conflict(group,name,q):
+                good.append(q)
+                continue
+            x,y,z,angle,scale=q
+            ok=False
+            # Where the line is measured, prefer dropping an illustrative
+            # sample over inventing another row across an intersection.
+            if group in {"grove","lighting","bikes","walkers","garden"}:
+                radii=(.65,1.34,2.45,3.25,4.81) if group!="bikes" else (.79,1.58,2.31)
+                for r in radii:
+                    for j in (0,4,2,6,1,5,3,7):
+                        a=j*tau/8
+                        u,v=x+r*cos(a),y+r*sin(a)
+                        h=s.z(u,v)
+                        if abs(h-s.z(x,y))>.41 or any(w.covers(Point(u,v)) for w in s.water):continue
+                        if not s.boundary.contains(Point(u,v)):continue
+                        trial=(round(u,4),round(v,4),round(h+z-s.z(x,y),4),angle,scale)
+                        if limits.conflict(group,name,trial):continue
+                        spacing={"grove":3.15,"lighting":.78,"bikes":.62,"walkers":.66,"garden":.79}[group]
+                        if any(hypot(u-b[0],v-b[1])<spacing for b in used.get(group,[])+good+points):continue
+                        ok=True;good.append(trial);moved[group]+=1
+                        break
+                    if ok:break
+            if not ok:removed[group]+=1
+        used.setdefault(group,[]).extend(good)
+        if good:points[:]=good
+        else:
+            del c.parts[name]
+            c.groups[group]["parts"].remove(name)
+    return dict(moved=dict(moved),omitted=dict(removed))

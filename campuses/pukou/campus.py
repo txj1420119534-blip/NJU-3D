@@ -52,6 +52,11 @@ def cameras(c):
     cam("Rear","会堂北面与东北门",(42,147,29),(-2,39,5),40)
     cam("LibraryEye","图书馆 · 三柱门廊",(-174,-35.1,-1.17),(-176,0,6.42),20)
     cam("LibraryEast","思源图书馆 · 东侧",(-99,-17,10),(-184,28,10.24),31)
+    cam("Bamboo","竹山北坡 · 石径",(-534.5,-40.25,9.62),(-531.87,-18.2,9.36),23)
+    cam("AvenueAir","中央大道 · 横向看平台",(-3.63,-272,16.75),(-78,-272,3.21),20)
+    cam("Flag","教学院落 · 旗杆与林带",(-36,-282,-1.63),(-57.3,-300.28,.2),21)
+    cam("Dorm15","公寓南区 · 15 幢",(-425,-238,9.44),(-455,-216,11.1),21)
+    cam("GymRoad","体育馆入口 · 道路与绿岛",(-400.3,171,1.03),(-399.4,218,2.82),20)
     cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
 
 
@@ -68,15 +73,21 @@ def main(out,layout,step):
         from sport import stadium
         neighborhoods(c,terrain)
         stadium(c,terrain)
+    counts={}
     if layout=="campus":
         from features import gardens
         from landscape import plants
         from life import populate
+        from paving import paving
         gardens(c,terrain)
         plants(c,terrain)
         populate(c,terrain)
+        paving(c,terrain)
+        from siting import place
+        counts=place(c,terrain)
+        print("Siting",counts,flush=True)
     cameras(c)
-    metadata={"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
+    metadata={"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
     c.write(out,metadata)

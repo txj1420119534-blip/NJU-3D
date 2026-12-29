@@ -25,6 +25,10 @@
  <div id="hint" aria-live="polite"></div>
 </section>
 <nav aria-label="主要地点">
+ <button id="guide" title="搜寻地点与步行路线 [/]" aria-label="搜寻地点与步行路线">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+   <circle cx="10.4" cy="10.4" r="6.6"/><path d="M15 15L21 21"/>
+  </svg>导览</button>
  <div id="spots"></div>
  <label class="selector" title="选择机位"><select id="all" aria-label="所有机位"><option value="" disabled selected>更多视角</option></select></label>
 </nav>
@@ -35,12 +39,23 @@
  <button id="full" aria-label="全屏">⛶</button>
 </div>
 <div id="pad" hidden><button data-key="w" aria-label="向前">↑</button><button data-key="a" aria-label="向左">←</button><button data-key="s" aria-label="向后">↓</button><button data-key="d" aria-label="向右">→</button></div>
+<dialog id="directory">
+ <form method="dialog"><button aria-label="关闭">×</button></form>
+ <small>NJU-3D &ensp;/&ensp; CAMPUS GUIDE</small>
+ <h2>地点与步行路线</h2>
+ <input id="query" type="search" placeholder="输入楼名、宿舍号，或选择路线" aria-label="搜寻地点与路线">
+ <div id="paths" aria-label="连续步行"></div>
+ <div id="matches" aria-live="polite"></div>
+ <div id="buildings"></div>
+ <label class="context"><input id="outside" type="checkbox" checked>显示校外建筑、道路和行道树（部分推定）</label>
+</dialog>
 <dialog id="help">
  <form method="dialog"><button aria-label="关闭">×</button></form>
  <small>NJU-3D &ensp;/&ensp; PUKOU 01</small>
  <h2>浦口校区导览</h2>
  <p>拖动画面环视。滚轮或两指缩放，右键拖动平移。选择校区索引中的位置跳转。按 G 转换鸟瞰和步行，按 R 返回全校。</p>
  <p>步行时用 W A S D 或方向键移动，按住 Shift 加速。请沿铺地或台阶行进。按空格播放或暂停 15 段三维镜头，拖动画面即可退出。</p>
+ <p>按斜杠键 / 或点「导览」搜索建筑、查看估计来源，或按人眼视高体验六条连续步行路线。按空格暂停。按 G 可在原地接管步行，步行不提供导航建议。</p>
  <p>本场景根据校方 2024 年平面图、公开全景、地理数据及 2026 年改造报道估建。室内、植被、街具与校外背景含推定，非工程测量与实时导航。步行只做主要楼体、入口和湖面的简化碰撞。</p>
  <p>以科学会堂门槛为零点，显示 UTM 50N 格网的局部东、北偏移与相对高程。真北相对格网北向西转约 0.91°。</p>
  <pre id="attribution"></pre>

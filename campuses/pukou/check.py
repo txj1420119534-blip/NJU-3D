@@ -13,6 +13,8 @@ from shapely.ops import unary_union
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/"survey"))
 from frame import dump,load,shapes,grid,avenue,ORIGIN
+sys.path.insert(0,str(ROOT/"models"))
+from siting import Limits
 
 
 def audit(root):
@@ -37,6 +39,11 @@ def audit(root):
     assert unique==scene["unique_triangles"] and evaluated==scene["evaluated_triangles"]
     assert len({a["id"] for a in assets.values()})==len(assets)
     if whole:assert sum(g.startswith("home") for g in assets)==29
+    limits=Limits(scene["lanes"],scene["barriers"])
+    for part in scene["parts"]:
+        for q in part["instances"]:
+            problem=limits.conflict(part["group"],part["name"],q)
+            if problem:errors.append([part["name"],problem,q[:3]])
     angle_error=0
     for x,y in ((0,0),(-785,-431),(161,256),(32,-201)):
         gx,gy=grid(x,y)

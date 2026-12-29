@@ -49,6 +49,24 @@ def test(target, out, chromium):
         page.keyboard.press("Space")
         shot("pause")
         page.locator("#reset").click()
+        page.locator("#guide").click()
+        shot("guide")
+        page.locator("#query").fill("19 幢")
+        page.locator('#buildings [data-key="home19"]').click()
+        shot("residence")
+        page.keyboard.press("/")
+        page.locator("#query").fill("竹山")
+        page.locator('#paths [data-key="BambooWalk"]').click()
+        page.wait_for_timeout(920)
+        page.keyboard.press("Space")
+        shot("hike")
+        page.keyboard.press("g")
+        shot("continue")
+        page.locator("#guide").click()
+        page.locator("#outside").uncheck()
+        page.keyboard.press("Escape")
+        page.locator("#reset").click()
+        shot("nocities")
         page.set_viewport_size({"width": 390, "height": 844})
         page.locator("#all").select_option("Stone")
         shot("mobile")
@@ -60,6 +78,8 @@ def test(target, out, chromium):
         if report["errors"] or [q for q in report["console"] if q[0] == "error"]:
             raise RuntimeError("See test.json and images")
         views = report["views"]
+        if "19 幢" not in views["residence"]["place"] or "竹山" not in views["hike"]["place"]:
+            raise RuntimeError("Check landmark search and route start")
         if views["axis"]["coords"] == views["walk"]["coords"]:
             raise RuntimeError("Walk did not move")
 

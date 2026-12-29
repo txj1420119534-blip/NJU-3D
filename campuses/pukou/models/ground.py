@@ -109,7 +109,9 @@ class Site:
         color=np.clip(np.rint(2+.7*np.sin(tx*.046+ty*.031)+.55*np.sin(ty*.072-tx*.047)
                                +.46*np.cos(tx*.22-ty*.095)),0,4).astype(int)
         color+=MAT["turf0"]
-        color[~contains_xy(self.boundary,tx,ty)]=MAT["turf1"]
+        outside=~contains_xy(self.boundary,tx,ty)
+        fields=np.clip(np.rint(1.63+.91*np.sin(tx*.024-ty*.046)+.47*np.sin(tx*.061+ty*.038)),0,4).astype(int)
+        color[outside]=(MAT["turf0"]+fields)[outside]
         for g in self.water:
             color[contains_xy(g,tx,ty)]=MAT["peat"]
         t.vertices=p

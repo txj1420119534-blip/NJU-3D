@@ -291,20 +291,44 @@ class Nursery:
             for j in range(8):
                 self.shrub(-155.47,-272+t*2.22*j,.55)
             for j in range(4):
-                self.tree(-394+t*18.94,176+j*9.05,1.21,j%3,True,False,True)
-            for j in range(13):
-                self.tree(-665,-319+j*11.42,1.16,0,True,j%2,True) if t<0 else None
-            for x,y,k in [(-661.4,-61+t*12,1.12),(-664.9,-61+t*15.51,1.23),
+                self.tree((-410.9 if t<0 else -380.9),179+j*8.73,1.21,j%3,True,False,True)
+            if t<0:
+                for j in range(13):
+                    self.tree(-665,-319+j*11.42,1.16,0,True,j%2,True)
+            for x,y,k in [(-661.4,-61+t*12,1.12),(-669.21,-61+t*15.51,1.23),
                           (-757,-61+t*7.2,1.3),(-765,-61+t*5,1.41),(-769,-61+t*1.8,1.2),
-                          (-667,29+t*14,1.22),(-629,-62+t*16,1.01)]:
+                          (-668.53,29+t*14,1.22),(-629,-62+t*16,1.01)]:
                 self.tree(x,y,k,0 if t<0 else 2,True,False,True)
         for t in range(14):
             self.shrub(-408.37+t*1.62,178.74,.49)
         for x,y,k in [(-150,-10,1.15),(-141,-12,.98),(-141,-17,1.12),(-151,-9,.87)]:
             self.tree(x,y,k,1,True,True,True)
         for x,y,k in [(-627,-224,1.07),(-633,-221,1.25),(-629,-212,1.39),(-620,-207,1.09),
-                      (-636,-213,1.14),(-626,-208,1.26),(-624,-264,.91),(-488,-213,1.07)]:
+                      (-636,-213,1.14),(-626,-208,1.26),(-624,-264,.91),(-487.1,-211,1.07)]:
             self.tree(x,y,k,1,True,True,True)
+
+    def alley(self):
+        # Vary stem heights without blocking the centre of the 2.66 m path.
+        for j in range(23):
+            y=-57.73+j*2.8
+            x=-535.05+min(1.,(y+58)/24.)
+            for side in (-1,1):
+                u=x+side*self.r.uniform(3.7,5.33)
+                p=self.asset(self.bamboo,"clump"+str(j%3),bamboo)
+                self.use(p,u,y,self.s.z(u,y),self.r.uniform(1.01,1.49))
+                if j%3==0:self.shrub(u+side*2.7,y,.61)
+
+    def background(self):
+        # Street canopies, with inexpensive silhouettes in the distant context.
+        for x,y,x2,y2,n in [(-792,-401,-795,373,78),(-844,-429,-839,399,75),
+                  (-963,19,-962,373,37),(-774,431,-264,431,67),(-751,495,-258,495,54),
+                  (-304,341,-126,219,34),(233,-422,209,66,57),(259,-428,266,341,50),
+                  (-800,-476,-161,-474,60),(-163,124,-51,148,19)]:
+            for i in range(n):
+                a=(i+self.r.uniform(.11,.87))/n
+                u=x+a*(x2-x)+self.r.uniform(-2,2)
+                v=y+a*(y2-y)+self.r.uniform(-2,2)
+                self.tree(u,v,self.r.uniform(.81,1.4),self.r.choice((0,1,2)),anchor=True,off=True)
 
     def banks(self):
         r=self.r
@@ -329,5 +353,5 @@ class Nursery:
 
 def plants(c,s):
     n=Nursery(c,s)
-    n.avenue();n.groves();n.banks();n.courts()
+    n.avenue();n.groves();n.banks();n.courts();n.alley();n.background()
     print("Plant groups:",dict(n.counts),flush=True)

@@ -27,7 +27,7 @@ def far_tree(name):
     return p
 
 
-def web_scene(root,shots):
+def web_scene(root,shots,walks):
     scene=json.loads((root/"scene.json").read_text())
     body=bytearray()
     def append(array):
@@ -99,6 +99,15 @@ def web_scene(root,shots):
               assets=scene["assets"],cameras=scene["cameras"],lanes=scene["lanes"],
               metadata=scene["metadata"],boundary=boundary,water=water,
               track=json.loads(shots.read_text()),triangles=scene["evaluated_triangles"])
+    if walks is None:
+        sys.path.insert(0,str(HERE.parent))
+        from walks import compose,audit
+        walking=compose(scene,root)
+        walking["obstacleCheck"]=audit(root,scene,walking)
+    else:
+        walking=json.loads(walks.read_text())
+    if walking["obstacleCheck"]:raise ValueError("Check walking route conflicts")
+    data["walking"]=walking
     js=json.dumps(data,ensure_ascii=False,separators=(",",":")).encode("utf8")
     buf=struct.pack("<I",len(js))+js+bytes(-len(js)%4)+bytes(body)
     print(len(meshes),"batches",sum(p["ni"]//3 for p in meshes),"packed unique triangles",
@@ -111,8 +120,9 @@ def main():
     ap.add_argument("root",type=Path)
     ap.add_argument("shots",type=Path)
     ap.add_argument("out",type=Path)
+    ap.add_argument("--walks",type=Path)
     a=ap.parse_args()
-    payload=web_scene(a.root,a.shots)
+    payload=web_scene(a.root,a.shots,a.walks)
     template=(HERE/"view.html").read_text()
     out=template.replace("__STYLE__",(HERE/"viewer.css").read_text()).replace("__JS__",(HERE/"view.js").read_text())
     with a.out.open("x",encoding="utf-8") as f:f.write(out.replace("__DATA__",payload))
