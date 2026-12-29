@@ -52,11 +52,13 @@ def radial(a,d,z):
     return [d*cos(a),d*sin(a),z]
 
 
-def project(camera,points,*,trial=False):
+def project(camera,points,*,trial=False,roll=0.):
     x,y,z,az,el,f,u,v=camera
     look=np.array(radial(az,1,tan(radians(el))))*cos(radians(el))
     right=np.array(radial(az-90,1,0))
     up=np.cross(right,look)
+    if roll:
+        right,up=right*cos(roll)+up*sin(roll),up*cos(roll)-right*sin(roll)
     rel=np.array(points)-[x,y,z]
     if not trial:assert (rel@look>0).all()
     return [u,v]+(rel@np.array([right,-up]).T)*f/(rel@look[:,None])
@@ -133,7 +135,8 @@ def render(tool,model,data,out,name,camera,w,h,spp):
     dest=out/(name+'.camera')
     prepare(model,layout,data)
     with dest.open('x') as f:
-        print(*camera['eye'],*camera['target'],camera['lens'],0,*camera['offset'],file=f)
+        print(*camera['eye'],*camera['target'],camera['lens'],0,*camera['offset'],
+              camera.get('roll',0.),file=f)
     with (out/(name+'.log')).open('x') as f:
         q=subprocess.run([tool,model/'mesh.bin',layout,dest,str(w),str(h),str(spp),
                           '2','1','1','1'],stdout=subprocess.PIPE,stderr=f,check=True)

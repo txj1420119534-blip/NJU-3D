@@ -13,7 +13,11 @@ const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 
 function frameBasis(camera,aspect){
   const e=camera.eye,f=V.unit(V.sub(camera.target,e)),sky=Math.abs(f[2])>.999999?[0,1,0]:UP;
-  const r=V.unit(V.cross(f,sky)),u=V.unit(V.cross(r,f));
+  let r=V.unit(V.cross(f,sky)),u=V.unit(V.cross(r,f));
+  if(camera.roll){
+    r=V.add(V.mul(r,Math.cos(camera.roll)),V.mul(u,Math.sin(camera.roll)));
+    u=V.unit(V.cross(r,f));
+  }
   const lens=camera.lens||28,ortho=camera.ortho||0;
   const portrait=!camera.offset&&!ortho&&e[2]<46?Math.min(1,Math.sqrt(aspect/.86)):1;
   const sx=ortho?ortho/2:(18/lens)*portrait,sy=sx/aspect;

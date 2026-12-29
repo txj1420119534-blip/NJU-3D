@@ -32,7 +32,8 @@ def run(args):
     for k in frames:
         src=data["route"][int(k)-1] if k.isnumeric() else data["cameras"][k]
         params=[*src["eye"],*src["target"],src["lens"],src.get("ortho",0)]
-        params.extend(src.get('offset', ()))
+        params.extend(src.get('offset', (0.,0.) if src.get('roll') else ()))
+        if src.get('roll'):params.append(src['roll'])
         cc.append(params)
     w=args.width; h=round(w*9/16)
     h+=h%2

@@ -13,12 +13,12 @@ def xyz(center,x,y,z):
     return (*mapxy(*uv(center,x,y)),z+(PODIUM if center==OFFICE else 0.))
 
 
-def station(s,center,key,title,gate,pose):
+def station(s,center,key,title,gate,pose,*,roll=0.):
     w,h=gate
     x,y,z,a,b,f,u,v=pose
     t=radians(a)
     at=xyz(center,x+60*cos(t),y+60*sin(t),z+60*tan(radians(b)))
-    s.camera(key,title,xyz(center,x,y,z),at,36*f/w,
+    s.camera(key,title,xyz(center,x,y,z),at,36*f/w,roll=roll,
              offset=((u-w/2)/w,(v-h/2)/w))
 
 

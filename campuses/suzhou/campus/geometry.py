@@ -347,7 +347,7 @@ class Scene:
             self.exclusion.append(polygon)
             self.coverage.append((part.key,polygon))
 
-    def camera(self,key,label,p,q,lens=35,ortho=0,*,offset=None):
+    def camera(self,key,label,p,q,lens=35,ortho=0,*,offset=None,roll=0.):
         if key in self.cameras: raise ValueError(key)
         self.cameras[key]=dict(label=label,eye=p,target=q,lens=lens,ortho=ortho)
         # Principal point relative to image centre. Both components use the
@@ -355,6 +355,11 @@ class Scene:
         if offset is not None:
             assert not ortho and len(offset)==2
             self.cameras[key]['offset']=offset
+        # Camera-local +Z in radians. Positive rotates the scene clockwise
+        # on the image, about the optical axis rather than the crop centre.
+        if roll:
+            assert not ortho and -pi<=roll<=pi
+            self.cameras[key]['roll']=roll
 
     def save(self,path):
         path.mkdir(parents=True,exist_ok=False)

@@ -98,6 +98,46 @@ def check_views(scene,asset):
     return result
 
 
+def campus_views(scene,data):
+    """Check all named camera poses, including tilt-shift and banked views."""
+    maxima=np.zeros(4)
+    shifted=rolled=ortho=0
+    for name,c in data['cameras'].items():
+        ob=scene.objects.get(name)
+        if not ob or ob.type!='CAMERA':raise ValueError(('camera',name))
+        cam=ob.data
+        m=np.asarray(ob.matrix_world)
+        eye=np.array(c['eye'])
+        f=c['target']-eye
+        f=f/np.linalg.norm(f)
+        side=np.cross(f,[0,0,1] if abs(f[2])<.999999 else [0,1,0])
+        side=side/np.linalg.norm(side)
+        a=c.get('roll',0.)
+        side=side*cos(a)+np.cross(side,f)*sin(a)
+        expected=np.column_stack([side,np.cross(side,f),-f])
+        if c.get('ortho'):
+            if cam.type!='ORTHO':raise ValueError(('projection',name))
+            size=abs(cam.ortho_scale-c['ortho'])
+            ortho+=1
+        else:
+            if cam.type!='PERSP' or abs(cam.sensor_width-36.)>.0001:
+                raise ValueError(('projection',name))
+            size=abs(cam.lens-c['lens'])
+        if 'offset' in c:
+            shifted+=1
+            if cam.sensor_fit!='HORIZONTAL':raise ValueError(('sensor',name))
+        rolled+=int(bool(a))
+        delta=np.subtract([-cam.shift_x,cam.shift_y],c.get('offset',[0.,0.]))
+        err=np.array([np.linalg.norm(m[:3,3]-eye),abs(m[:3,:3]-expected).max(),
+                      size,abs(delta).max()])
+        if not np.all(err<[.00025,.00015,.00025,.000001]):
+            raise ValueError(('camera pose',name,err))
+        maxima=np.maximum(err,maxima)
+    return dict(count=len(data['cameras']),off_axis=shifted,ortho=ortho,rolled=rolled,
+                max_eye_m=float(maxima[0]),max_basis_component=float(maxima[1]),
+                max_lens_mm_or_scale_m=float(maxima[2]),max_shift=float(maxima[3]))
+
+
 @contextmanager
 def member(src,name):
     if not src.is_file() or src.suffix.lower()!='.zip':
@@ -155,7 +195,7 @@ def verify(file,asset,data,read,preview=None,*,path=None):
         for obj in lights:
             if not obj.parent or (root and obj.parent!=root) or obj.data.energy<=0:
                 raise ValueError(('detached interior light',obj.name))
-        if asset:framing=check_views(scene,asset)
+        framing=check_views(scene,asset) if asset else campus_views(scene,data)
     summaries={}
     by_id={}
     for obj in scene.objects:
@@ -214,7 +254,7 @@ def verify(file,asset,data,read,preview=None,*,path=None):
         hall_light(scene,anchor,asset['map_id'] if asset else None,root,land)
         if not asset or asset['map_id']==33:field_lights(scene,anchor,root)
         bpy.context.view_layer.update()
-        if asset:framing=check_views(scene,asset)
+        framing=check_views(scene,asset) if asset else campus_views(scene,data)
         bpy.context.preferences.filepaths.save_version=0
         if preview.exists():raise FileExistsError(preview)
         bpy.ops.wm.save_as_mainfile(filepath=str(preview.resolve()),compress=True)

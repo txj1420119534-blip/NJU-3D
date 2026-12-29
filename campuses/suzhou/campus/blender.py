@@ -576,7 +576,11 @@ def camera(collection,key,info):
         cam.type='ORTHO';cam.ortho_scale=info['ortho']
     o=bpy.data.objects.new(key,cam)
     o.location=info["eye"]
-    o.rotation_euler=(Vector(info['target'])-o.location).to_track_quat('-Z','Y').to_euler()
+    axis=(Vector(info['target'])-o.location).to_track_quat('-Z','Y')
+    if info.get('roll'):
+        from mathutils import Quaternion
+        axis=axis @ Quaternion((0.,0.,1.),info['roll'])
+    o.rotation_euler=axis.to_euler()
     o["label"]=info["label"]
     collection.objects.link(o)
     return o

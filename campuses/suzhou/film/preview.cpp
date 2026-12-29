@@ -56,7 +56,7 @@ struct Tri {uint32_t a,b,c;};
 struct Face {uint32_t a,b,c,d;};
 struct Transform {float x,y,z,a,s;};
 struct Surface {vector<Tri> faces;vector<uint16_t> mats;};
-struct Cam {V p,q;float lens,ortho;float dx=0,dy=0;};
+struct Cam {V p,q;float lens,ortho;float dx=0,dy=0,roll=0;};
 struct Hit {V n;float dist;unsigned mat,idx;bool outside;};
 constexpr V UP={0,0,1};
 static V sun=unit({1.f,-.21f,.82f});
@@ -356,6 +356,10 @@ void frame(const Cam &cam, vector<uint8_t> &out){
     V f=unit(cam.q-cam.p);
     V right=std::abs(f.z)>.99999f?V{1,0,0}:unit(cross(f,UP));
     V up=unit(cross(right,f));
+    if(cam.roll!=0.f){
+        right=right*std::cos(cam.roll)+up*std::sin(cam.roll);
+        up=unit(cross(right,f));
+    }
     float s=cam.ortho>0?cam.ortho:36.f/cam.lens;
     const int grid=std::max(1,int(std::sqrt(spp)));
     #pragma omp parallel for num_threads(threads) schedule(dynamic,4)
@@ -423,9 +427,12 @@ int main(int argc,char **argv){
         // Optional off-axis lens on a single camera, in sensor-width units.
         std::string rest;
         std::getline(f,rest);
-        c.dx=c.dy=0;
+        c.dx=c.dy=c.roll=0;
         std::istringstream fields(rest);
-        if(fields>>c.dx && !(fields>>c.dy))return 5;
+        if(fields>>c.dx){
+            if(!(fields>>c.dy))return 5;
+            fields>>c.roll; // Optional camera-local roll, radians.
+        }
         frame(c,out);
         if(fwrite(out.data(),1,out.size(),stdout)!=out.size())return 4;
         ++count;

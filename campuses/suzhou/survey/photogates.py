@@ -31,7 +31,7 @@ def summarise(rows):
 
 
 def assess(model,views,fit,controls,heldout,center,pad=.33,*,out=None,tool=None,
-           spp=6,features=None):
+           spp=6,features=None,rolls=None):
     meta,read=read_model(model)
     lookup={p['key']:p for p in meta['parts']}
     vertices={}
@@ -53,6 +53,8 @@ def assess(model,views,fit,controls,heldout,center,pad=.33,*,out=None,tool=None,
                            atol=.00005)
         assert abs(camera['lens']*width/36-f)<.01
         offset=camera.get('offset',[0.,0.])
+        roll=rolls[i] if rolls is not None else 0.
+        assert abs(camera.get('roll',0.)-roll)<.00001
         assert np.allclose(np.multiply(offset,width)+[width/2,height/2],[cx,cy],atol=.01)
         rows=[]
         targets=[]
@@ -68,7 +70,7 @@ def assess(model,views,fit,controls,heldout,center,pad=.33,*,out=None,tool=None,
                 near=V[np.argmin(np.linalg.norm(V-world,axis=1))]
                 u,v,w=near-origin
                 local=[*rotate(u,v,-axis),w]
-                px=project(pos,[local])[0]
+                px=project(pos,[local],roll=roll)[0]
                 rows.append(dict(feature=label,fit=used,part=part,mark=observed,
                     mesh_local=np.round(local,3).tolist(),
                     snap_m=round(float(np.linalg.norm(near-world)),3),
@@ -80,6 +82,7 @@ def assess(model,views,fit,controls,heldout,center,pad=.33,*,out=None,tool=None,
         extra=summarise([r for r in rows if not r['fit']])
         data[name]=dict(camera=key,width=width,height=height,pose=pos,
                         fit=fit_stats,other=extra,rows=rows)
+        if roll:data[name]['roll_rad']=float(roll)
         print(name,'fit',fit_stats,'other',extra)
         print('occluded',[(r['feature'],r['sight']['part']) for r in rows if r['sight']['blocked']])
         if tool:

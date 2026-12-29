@@ -50,6 +50,7 @@ function sync(){
   }
   camera.ortho=0;
   delete camera.offset;
+  delete camera.roll;
   invalidate();
 }
 function stop(){
@@ -71,7 +72,7 @@ function setCamera(k,opt={}){
   stop();selected=null;
   const src=meta.cameras[k];
   camera={...src,eye:[...src.eye],target:[...src.target]};
-  const snap=!src.offset&&src.eye[2]<35?surface.snap(src.eye):null;
+  const snap=!src.offset&&!src.roll&&src.eye[2]<35?surface.snap(src.eye):null;
   mode=opt.mode||(src.eye[2]>55||src.ortho?'orbit':snap?'walk':'fly');
   if(mode==='walk'&&snap)camera.eye=snap;
   orient();setTitle(k==='All'?'两区与庄里山':src.label);invalidate(false);
