@@ -101,6 +101,12 @@ def east_views(prefix,camera,faces,frame=yu):
 
 
 SECTIONS={
+    "hillroads":((1408,1408),east_views("2-09",century.JUNCTION,("ff","bb"),None)+
+                               east_views("2-08",century.COMMERCIAL,("bb","dd"),None)+
+                               east_views("2-04",orchard.ORCHARD,("dd",),None)),
+    "twostairs":((1376,774),[
+        (("street","路口向亭",(-337.089133,-195.885061,8.800278),(-298,-228,13.44),43.),0.),
+        (("slope","双亭园向坡地",(-307.555052,-127.622489,51.558311),(-296,-209,10.3),58.),0.)]),
     "century":((1232,1232),east_views("2-09",century.ROAD,("ff",),None)+
                           east_views("2-04",orchard.ORCHARD,("rr",),None)+
                           east_views("2",orchard.GARDEN,("rr",),None)),

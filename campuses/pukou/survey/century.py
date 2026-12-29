@@ -36,3 +36,8 @@ def views():
         for i,(label,(x,south,z,*_),f) in enumerate([
             ("2-09 路旁",ROAD,70.),("2-04 南侧",orchard.ORCHARD,83.),
             ("2 西北侧",orchard.GARDEN,94.),("2-17 竹山远景",dining.campus(dining.HILL),101.)])]
+
+# Supplemental registration using the line paint. Keep the original
+# ROAD and its render rig for the unchanged before/after camera pair.
+JUNCTION=(-337.089133,195.885061,8.800278,138.340471,.004367,.014967)
+COMMERCIAL=(-307.555052,127.622489,51.558311,-14.113137,.427324,.345101)
