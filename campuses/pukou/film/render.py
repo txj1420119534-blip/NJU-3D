@@ -74,7 +74,7 @@ def run(a):
     if not txt.exists():txt.write_text("".join(f"file '{f}'\n" for f in chunks))
     video=a.out/"Pukou-tour.mp4"
     if not video.exists():
-        title="校园漫游 01"
+        title=traj.get("metadata",{}).get("title","校园漫游 01")
         if traj.get("metadata",{}).get("retimed"):title="南一门至科学会堂 · 变速长镜头"
         sp.run(["ffmpeg","-v","error","-n","-f","concat","-safe","1","-i",str(txt),"-c","copy","-movflags","+faststart",
                 "-metadata","title=NJU-3D | 南京大学浦口校区 | "+title,

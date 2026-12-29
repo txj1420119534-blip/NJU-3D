@@ -116,20 +116,32 @@ def elevation(grid,key,x,y):
     return base
 
 
-def compose(scene,root,fps=8):
+def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
     grid=terrain(root,scene)
     records=[];cuts=[]
     for key,title,speed,control in WALKS:
+        if only and only!=key:continue
+        if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and key!="ArtWalk":continue
         control=np.asarray(control)
         knots=np.r_[0,np.linalg.norm(np.diff(control,axis=0),axis=1).cumsum()]
         path=CubicSpline(knots,control,bc_type="natural")
         u=np.linspace(0,knots[-1],int(knots[-1]*21)+1)
         length=np.r_[0,np.linalg.norm(np.diff(path(u),axis=0),axis=1).cumsum()]
-        n=round(fps*length[-1]/speed)+1
+        # Optional cosine ramps at both ends. Integrating the speed analytically
+        # keeps the route and every corner in the same place at any frame rate.
+        duration=length[-1]/speed+ease
+        n=round(fps*duration)+1
         cuts.append(dict(key=key,title=title,first=len(records),count=n,
                          distance=round(float(length[-1]),2),duration=round(n/fps,3)))
         s=np.linspace(0,length[-1],n)
+        if ease:
+            if ease<0 or 2*ease>=duration:raise ValueError("Invalid ramp duration")
+            time=np.linspace(0,duration,n)
+            local=np.minimum(time,duration-time)
+            x=np.clip(local/ease,0,1)
+            d=speed*(np.maximum(local-ease,0)+ease*.5*(x-np.sin(np.pi*x)/np.pi))
+            s=np.where(time<duration/2,d,length[-1]-d)
         u=np.interp(s,length,u)
         pos=path(u)
         forward=path(u,1)

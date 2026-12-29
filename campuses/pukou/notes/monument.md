@@ -54,3 +54,22 @@ P18 整校的南北近景对读，原单文件 56,044,074 字节，新机位表 
 .venv/bin/python -I "$p/film/stride.py" "$cpu" "$run/model" "$run/walks.json" "$run/stride.json"
 .venv/bin/python -I "$p/film/proof.py" "$run/model/scene.pk4" "$run/walks.json" "$run/arc" --compact --samples 15 --only StarWalk
 ```
+
+## 四拱下的连续实速镜头
+
+2026-12-29 在 `run-P19-four-arches` 使用 99b9683 的 B 版整校几何，独立复建单条眼高 1.66 米的相机。36.26 米平距，起步和收步各 1.35 秒余弦加减速，拱下抬头后转向。870 个三维位置，速度中位 1.040 米每秒、峰值 1.150 米每秒，最大转速 21.094 度每秒。每一帧重新投射三维网格，未作补帧。三线脚底与身体净空复查中，最大地面偏差 0.108 米，单步升高最大 0.152 米，身体余量最小 0.360 米，通高最小 3.425 米。每帧 33 × 19 遮挡采样，全域最近 0.676 米，中心最近 3.994 米。几何测试仅适用于模型。
+
+先在 20 个试帧目视检查阶前、拱下与回望，随后按 15 批各 58 帧、3 线程、本机锁执行。成片为 1024 × 576、每像素 3 采样、24 fps 原生 H.264 4:2:0，36.25 秒，无声，另附中文 VTT。FFmpeg 全解码为 870 帧，最大时间戳误差低于 0.000001 秒。复看成片 20 张抽帧，拱下近景可见编号，转弯后可辨南侧步道，仰望时拱顶局部出画。树冠与远处城市细节仍待提高。影片 SHA-256 为 `ef404d3d74387620ee877ca6a73c8a35b617f0a50f6bbedd5017f8a226294784`。整批约 126 MiB 留在 Cloud，未异地归档。后续继续整校轴线和分区检查。
+
+```sh
+# $root 为过滤前的完整整校模型目录，$out 为新的空目录
+py=.venv/bin/python
+"$py" -I "$p/film/walkfilm.py" "$root" StarWalk "$out/camera.json" --fps 24 --pace 1.04
+"$py" -I "$p/film/kinematics.py" "$out/camera.json" "$out/rates.json"
+"$py" -I "$p/film/export.py" "$root" "$out/camera.json" "$out/scene.pk4"
+"$py" -I "$p/film/scan.py" "$cpu" "$out/scene.pk4" "$out/camera.json" "$out/sensor.json"
+"$py" -I "$p/film/stride.py" "$cpu" "$root" "$out/camera.json" "$out/stride.json"
+"$py" -I "$p/film/render.py" "$cpu" "$out/scene.pk4" "$out/camera.json" "$out/reel" \
+  --width 1024 --height 576 --spp 3 --batch 58 --threads 3 --lock "$lock"
+"$py" -I "$p/film/checkvideo.py" "$out/reel/Pukou-tour.mp4" "$out/camera.json" "$out/reel/inspection" --samples 20
+```
