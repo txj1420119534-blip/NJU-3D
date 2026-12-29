@@ -46,6 +46,47 @@ struct Pass{
     const File& file;
     RTCScene layer=nullptr;
     vector<V> shift;
+#ifdef NJU_PORTRAIT
+    // Optional portrait-lighting pass for the fine panel mesh from
+    // fabrication6.py. Share normals at sewn edges, never across joints.
+    vector<V> silk;
+    void fit(const V* v){
+        silk.assign(file.shape.size(),V{});
+        auto corner=[&](u32 i,u32 j,u32 k,V normal){
+            V a=unit(v[j]-v[i]),b=unit(v[k]-v[i]);
+            float theta=acosf(max(-1.f,min(1.f,dot(a,b))));
+            silk[i]=silk[i]+normal*theta;
+        };
+        for(auto t:file.index){
+            if(file.bone[t.a]<6)continue;
+            V a=v[t.b]-v[t.a],b=v[t.c]-v[t.a];
+            V n=unit({a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x});
+            corner(t.a,t.b,t.c,n);corner(t.b,t.c,t.a,n);corner(t.c,t.a,t.b,n);
+        }
+        for(auto& n:silk)n=unit(n);
+    }
+    V portrait(const RTCHit& hit,V geometric,V direction,Material& fabric)const{
+        auto t=file.index[hit.primID];
+        if(file.bone[t.a]<6)return geometric;
+        V face=unit({hit.Ng_x,hit.Ng_y,hit.Ng_z});
+        auto corner=[&](u32 vertex){
+            V n=silk[vertex];
+            return dot(n,face)>.782f?n:face;
+        };
+        float u=hit.u,v=hit.v,a=1.f-u-v;
+        V n=unit(corner(t.a)*a+corner(t.b)*u+corner(t.c)*v);
+        if(dot(n,geometric)<0.f)n=n*-1.f;
+        if(dot(n,direction)>-.001f)n=geometric;
+        if(file.bone[t.a]!=8){
+            V q=file.shape[t.a]*a+file.shape[t.b]*u+file.shape[t.c]*v;
+            // Subtle two-scale fleck on the fabric, in joint space.
+            float dye=.917f+.105f*noise((q.x+q.y)*148.f,q.z*119.f)
+                             +.061f*noise(q.x*48.f,(q.y+q.z)*67.f);
+            fabric.color=fabric.color*dye;
+        }
+        return n;
+    }
+#endif
     V center;
     float radius2;
     Pass(const Pass&)=delete;
@@ -73,6 +114,9 @@ struct Pass{
             radius2=max(radius2,dot(r,r));
         }
         radius2+=.05f;
+#ifdef NJU_PORTRAIT
+        fit(p);
+#endif
         rtcCommitGeometry(g);
         rtcAttachGeometryByID(layer,g,0);
         rtcReleaseGeometry(g);

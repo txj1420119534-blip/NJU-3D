@@ -208,6 +208,10 @@ struct Frame6{
             float lit=0;
             if(dot(n,ray)>0&&!rider.blocks(start,ray)&&(!airLayer.layer||!airLayer.blocks(start,ray,41.f)))
                 lit=shadow(start,ray,246.f);
+#ifdef NJU_PORTRAIT
+            // The geometric normal above still governs occlusion.
+            n=rider.portrait(a,n,d,m);
+#endif
             V colour=coat6(m,p,n,t,d,lit);
             return {p,n,colour,t};
         }
