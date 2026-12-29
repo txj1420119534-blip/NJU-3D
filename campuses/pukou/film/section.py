@@ -17,6 +17,7 @@ from aster import LAWN,DRONE,AVENUE,EAST,X,Y,Z,COLLAR
 import vault
 import fields
 import siyuan
+import plaza
 
 
 def pose(key,camera,back=False,width=640):
@@ -76,7 +77,19 @@ def roof():
             cube_pose("3-05_d",e,-u,r,f),cube_pose("3-05_r",e,r,-f,u)]
 
 
+def plaza_views(prefix,camera,faces):
+    from fields_fit import axes
+    e,r,f,u=axes(plaza.campus(camera),False)
+    directions={"w":(f,r,u),"n":(r,-f,u),"e":(-f,-r,u),"s":(-r,f,u),
+                "d":(-u,-f,r)}
+    return [cube_pose(prefix+"_"+letter,e,*directions[face]) for letter,face in faces]
+
+
 SECTIONS={
+    "platform":((1280,1280),plaza_views("1-15",plaza.EYE,("fw","rn","be"))),
+    "flag":((1056,1056),plaza_views("1-11",plaza.AIR,("lw","dd","fn","bs","re"))),
+    "crossing":((1312,1312),plaza_views("1",plaza.AXIS,("lw","fn","bs","re","dd"))),
+    "courtyard":((1280,1280),plaza_views("1-02",plaza.YARD,("fw","be","ls","rn"))),
     "books":((1216,1216),books("1-19",siyuan.STREET)),
     "reading":((1680,1680),books("1-09",siyuan.AIR)),
     "spine":((1280,1280),roof()),
