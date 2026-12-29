@@ -1,0 +1,16 @@
+NJU-3D · Pukou campus · baseline 01
+
+Map data © OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+The vector data and derivative databases are available under ODbL 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+The frozen subset omits account information. Coordinates are WGS84 lon,lat.
+Model and placement adjustments are documented in this directory.
+
+Relative terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+
+The provider, licensor and Copernicus programme do not endorse this work. Subsequent users must retain the attribution and disclaimer, avoid implying endorsement and pass on these obligations when distributing or communicating the data. The grid is an adaptation of the public COP-DEM-GLO-30-F dataset.
+https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf
+
+Campus guides and VR photographs © their respective owners. Only factual observations and citations were used. No reference imagery, school emblems or photographic textures are included.
