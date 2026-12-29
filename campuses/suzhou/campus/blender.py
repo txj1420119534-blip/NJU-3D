@@ -1,0 +1,274 @@
+"""Compile the common mesh into fully editable, self-contained Blender files."""
+from pathlib import Path
+import argparse, json, math, sys, time, resource
+import bpy
+from mathutils import Vector, Matrix
+import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from geometry import read_model, SCALE, SURVEY, wing, AXIS
+
+
+def srgb(s):
+    col=tuple(int(s[i:i+2],16)/255 for i in range(0,6,2))
+    return [((a+.055)/1.055)**2.4 if a>.04045 else a/12.92 for a in col]+[1.]
+
+
+def shade(params):
+    key,hexcol,r,kind=params
+    mat=bpy.data.materials.new("suzhou_mat_"+key+"_01")
+    mat.diffuse_color=srgb(hexcol);mat.roughness=r
+    mat.use_nodes=True
+    ns=mat.node_tree.nodes
+    link=mat.node_tree.links.new
+    def node(op,x,y):
+        n=ns.new("ShaderNode"+op);n.location=(x,y);return n
+    def tint(f):
+        return [min(1,c*f) for c in mat.diffuse_color[:3]]+[1]
+    body=ns.get("Principled BSDF")
+    body.inputs["Base Color"].default_value=mat.diffuse_color
+    body.inputs["Roughness"].default_value=r
+    if kind in ("metal","paint","glass","water"):
+        body.inputs["Metallic"].default_value={"metal":.72,"paint":.15,"glass":.54,"water":.23}[kind]
+    if kind=="lamp":
+        body.inputs["Emission Color"].default_value=mat.diffuse_color
+        body.inputs["Emission Strength"].default_value=2.2
+    if kind=="glass":
+        body.inputs["Coat Weight"].default_value=.5
+        body.inputs["Coat Roughness"].default_value=.075
+    if kind=="clear":
+        # Transparent branch keeps low-sample transmission shadows clean.
+        glass=node("BsdfTransparent",-210,380)
+        glass.inputs['Color'].default_value=(.89,.961,.989,1.)
+        mix=node("MixShader",410,372);mix.inputs[0].default_value=.76
+        body.inputs['Metallic'].default_value=.64
+        link(body.outputs[0],mix.inputs[1]);link(glass.outputs[0],mix.inputs[2])
+        link(mix.outputs[0],ns.get("Material Output").inputs[0])
+    if kind=="leaf":
+        body.inputs['Sheen Weight'].default_value=.08
+        body.inputs['Subsurface Weight'].default_value=.055
+    if kind in ('brick','paving','tile','lawn','stone','roof','asphalt','water','timber','turf','soil','leaf'):
+        tc=node("TexCoord",-1280,20)
+        noise=node("TexNoise",-955,-126)
+        size={'lawn':1.2,'leaf':4.,'water':2.2,'stone':9.1,'timber':10,'paving':6,'brick':17.}
+        noise.inputs['Scale'].default_value=size.get(kind,6.)
+        noise.inputs['Detail'].default_value=4
+        noise.inputs['Roughness'].default_value=.67
+        link(tc.outputs['Object'],noise.inputs['Vector'])
+        val=noise.outputs['Fac']
+        if kind in ("brick","tile","paving"):
+            brick=node('TexBrick',-865,485)
+            width,height={'brick':(.53,.17),'tile':(.36,.42),'paving':(1.04,.59)}[kind]
+            brick.inputs['Scale'].default_value=1.
+            brick.inputs['Brick Width'].default_value=width
+            brick.inputs['Row Height'].default_value=height
+            brick.inputs['Mortar Size'].default_value=.0055 if kind!='paving' else .004
+            brick.inputs['Mortar Smooth'].default_value=.49
+            brick.inputs['Color1'].default_value=tint(.71)
+            brick.inputs['Color2'].default_value=tint(1.36)
+            brick.inputs['Mortar'].default_value=tint(.50)
+            brick.offset=.5 if kind=='brick' else 0.
+            link(tc.outputs['UV'],brick.inputs[0])
+            link(brick.outputs['Color'],body.inputs['Base Color'])
+            val=brick.outputs['Fac']
+        elif kind!='water':
+            mix=node('MixRGB',-602,65)
+            a,b=(.57,1.42) if kind in ('lawn','leaf','turf') else (.77,1.19)
+            mix.inputs[1].default_value=tint(a)
+            mix.inputs[2].default_value=tint(b)
+            link(val,mix.inputs[0]);link(mix.outputs[0],body.inputs['Base Color'])
+        bump=node("Bump",-435,-208)
+        bump.inputs['Distance'].default_value=.021 if kind=="lawn" else .008
+        bump.inputs['Strength'].default_value=.34 if kind!='water' else .26
+        bump.invert=kind in ("brick","tile","paving")
+        link(val,bump.inputs['Height']);link(bump.outputs['Normal'],body.inputs['Normal'])
+    return mat
+
+
+def to_mesh(p,v,f,ma,materials):
+    n=len(v); nf=len(f)
+    size=(3+(f[:,2]!=f[:,3])).astype(np.int32)
+    ind=f[np.arange(4)[None,:]<size[:,None]].astype(np.int32)
+    mesh=bpy.data.meshes.new(p['asset_id']+f"_lod{p['lod']}")
+    mesh.vertices.add(n)
+    mesh.vertices.foreach_set("co",np.ascontiguousarray(v).ravel())
+    mesh.loops.add(len(ind))
+    mesh.loops.foreach_set("vertex_index",ind)
+    mesh.polygons.add(nf)
+    mesh.polygons.foreach_set("loop_start",(np.cumsum(size)-size).astype(np.int32))
+    # Every mesh gets a compact material slot list. Many have just one slot.
+    slots,idx=np.unique(ma,return_inverse=True)
+    for j in slots: mesh.materials.append(materials[int(j)])
+    mesh.polygons.foreach_set("material_index",idx.astype(np.int32))
+    mesh.update(calc_edges=True)
+    if mesh.validate(verbose=False):raise ValueError("invalid faces "+p["key"])
+    # Metric dominant-plane UV0. Not a packed light map. No implicit camera projection.
+    nm=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
+    main=np.repeat(np.abs(nm).argmax(1),size)
+    pos=v[ind]
+    u=np.where(main==0,pos[:,1],pos[:,0])
+    vaxis=np.where(main==2,pos[:,1],pos[:,2])
+    uv=mesh.uv_layers.new(name="UV0_m")
+    uv.data.foreach_set("uv",np.column_stack([u,vaxis]).astype('f4').ravel())
+    return mesh
+
+
+def setup(scene):
+    scene.unit_settings.system='METRIC'
+    scene.unit_settings.scale_length=1
+    scene.render.engine='CYCLES';scene.cycles.device='CPU'
+    scene.cycles.samples=32;scene.cycles.use_denoising=True
+    scene.cycles.denoiser='OPENIMAGEDENOISE'
+    scene.cycles.max_bounces=5;scene.cycles.diffuse_bounces=3
+    scene.cycles.glossy_bounces=2;scene.cycles.transparent_max_bounces=8
+    scene.render.resolution_percentage=100
+    scene.render.resolution_x=1600;scene.render.resolution_y=900
+    scene.view_settings.view_transform='AgX'
+    scene.view_settings.look='AgX - Medium High Contrast'
+    scene.view_settings.exposure=.075
+    scene.render.image_settings.file_format='PNG'
+    scene.render.image_settings.color_mode='RGB'
+    scene.render.fps=24
+    world=bpy.data.worlds.new('Suzhou | 太湖春日')
+    world.use_nodes=True;world.color=(.44,.58,.71)
+    scene.world=world
+    n=world.node_tree.nodes;l=world.node_tree.links.new
+    src=n.new('ShaderNodeTexSky');src.location=(-633,12)
+    src.sky_type='NISHITA';src.sun_elevation=math.radians(37)
+    src.sun_rotation=math.radians(44);src.sun_disc=False
+    src.air_density=1.04;src.dust_density=1.4;src.ozone_density=1.35
+    src.altitude=12.
+    l(src.outputs[0],n['Background'].inputs[0])
+    n['Background'].inputs['Strength'].default_value=.41
+    data=bpy.data.lights.new("明照 | 日光","SUN")
+    data.angle=math.radians(2);data.energy=3.7;data.color=(1.,.898,.78)
+    sun=bpy.data.objects.new("Sun | southeast",data)
+    sun.location=(612,-128,499)
+    sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
+    scene.collection.objects.link(sun)
+
+
+def hall_light(scene):
+    from ridge import height
+    rig=bpy.data.collections.new("91_interior")
+    scene.collection.children.link(rig)
+    def area(name,x,y,z,w,d,energy):
+        light=bpy.data.lights.new(name,"AREA")
+        light.shape="RECTANGLE";light.size=w;light.size_y=d
+        light.energy=energy;light.color=(1.,.876,.737)
+        obj=bpy.data.objects.new(name,light)
+        obj.location=(*wing(x,y),z)
+        obj.rotation_euler.z=AXIS
+        rig.objects.link(obj)
+    area("入口",0,-5.21,4.45,10,8,1250.)
+    for i,d in enumerate(range(15,124,12)):
+        area(f"光廊.{i+1:02d}",-.1,-d,height(d)-1.25,8.,9.,2450.)
+    for i in range(4):
+        area(f"报告厅.{i+1:02d}",.1,-135-7*i,height(135+7*i)-1.13,19,4,1830.)
+    area("银幕",.1,-159,-1.39,10,2,755.)
+
+
+def camera(collection,key,info):
+    cam=bpy.data.cameras.new(key)
+    cam.clip_start=.068;cam.clip_end=11000
+    cam.lens=info['lens'];cam.sensor_width=36
+    if info.get('ortho'):
+        cam.type='ORTHO';cam.ortho_scale=info['ortho']
+    o=bpy.data.objects.new(key,cam)
+    o.location=info["eye"]
+    o.rotation_euler=(Vector(info['target'])-o.location).to_track_quat('-Z','Y').to_euler()
+    o["label"]=info["label"]
+    collection.objects.link(o)
+    return o
+
+
+def sequence(scene,rig,route):
+    if not route:return
+    first=route[0]
+    o=camera(rig,"Suzhou_Walk",dict(label="苏州 | 01",**{k:first[k] for k in ("eye","target","lens")}))
+    o.rotation_mode='QUATERNION'
+    prev=None
+    for i,a in enumerate(route):
+        f=i+1
+        o.location=a["eye"]
+        q=(Vector(a["target"])-o.location).to_track_quat('-Z','Y')
+        if prev is not None and q.dot(prev)<0:q.negate()
+        o.rotation_quaternion=q; prev=q.copy()
+        o.data.lens=a["lens"]
+        o.keyframe_insert("location",frame=f)
+        o.keyframe_insert("rotation_quaternion",frame=f)
+        o.data.keyframe_insert("lens",frame=f)
+        if "title" in a:scene.timeline_markers.new(a["title"],frame=f)
+    for a in (o,o.data):
+        for c in a.animation_data.action.fcurves:
+            for k in c.keyframe_points:k.interpolation="LINEAR"
+    scene.frame_start=1;scene.frame_end=len(route)
+    scene.frame_set(1)
+    scene.camera=o
+
+
+def main(args):
+    started=time.monotonic()
+    data,streams=read_model(args.model)
+    if args.file.exists():raise FileExistsError(args.file)
+    args.file.parent.mkdir(parents=True,exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc=bpy.context.scene;sc.name="Suzhou 01"
+    setup(sc)
+    mats=[shade(row) for row in data["materials"]]
+    groups={}
+    parents={}
+    for p in data["parts"]:
+        key,group=p["key"],p["group"]
+        if args.groups and group not in args.groups:continue
+        if group not in groups:
+            c=bpy.data.collections.new(group)
+            sc.collection.children.link(c);groups[group]=c
+            parent=bpy.data.objects.new('suzhou_'+group,None)
+            parent.empty_display_type='PLAIN_AXES'
+            c.objects.link(parent);parents[group]=parent
+        v,f,ma,ins=streams(p)
+        mesh=to_mesh(p,v,f,ma,mats)
+        for j,(x,y,z,a,t) in enumerate(ins):
+            name=p['asset_id']+(f"_{j+1:04}" if len(ins)>1 else "")
+            obj=bpy.data.objects.new(name,mesh);groups[group].objects.link(obj)
+            obj.parent=parents[group]
+            obj.location=(x,y,z);obj.rotation_euler.z=a
+            if t!=1:obj.scale=(t,t,t)
+            obj["label"]=p["label"];obj["asset_id"]=p['asset_id']
+            obj["lod"]=p["lod"]
+    if not groups: raise RuntimeError("No geometry selected")
+    if '01_nanyong' in groups:hall_light(sc)
+    rig=bpy.data.collections.new('90_views')
+    sc.collection.children.link(rig)
+    for k,v in data['cameras'].items():
+        o=camera(rig,k,v)
+        if sc.camera is None or k in ('EastAir','All'):sc.camera=o
+    if not args.groups:sequence(sc,rig,data["route"])
+    if args.active:sc.camera=bpy.data.objects[args.active]
+    for k in ("E0","N0","epsg","frame_degrees"):
+        sc[k]=data["frame"][k]
+    bpy.data.texts.new("README.txt").write(
+        "南京大学苏州校区 01 | 1 unit = 1 m. Grid East +X, North +Y, Z up.\n"
+        "North door of Nanyong at (0,0,0). Estimated heights. No survey warranty.\n\n"
+        +(SURVEY/"NOTICE.txt").read_text())
+    # Set portable, useful opening viewport and clipping range.
+    for ws in bpy.data.screens:
+        for area in ws.areas:
+            if area.type=="VIEW_3D":
+                sp=area.spaces.active
+                sp.clip_end=12000;sp.clip_start=.088
+                sp.shading.color_type='MATERIAL'
+                sp.region_3d.view_distance=945
+                sp.region_3d.view_location=(-216,-182,6)
+                sp.overlay.show_extras=False
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=str(args.file.resolve()),compress=True)
+    print('groups',list(groups),'objects',len(sc.objects),'runtime',
+          round(time.monotonic()-started,2),'peak MiB',round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1))
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser()
+    ap.add_argument('model',type=Path);ap.add_argument('file',type=Path)
+    ap.add_argument('--groups',nargs='+');ap.add_argument('--active')
+    main(ap.parse_args())

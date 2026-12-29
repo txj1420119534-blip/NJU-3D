@@ -1,0 +1,296 @@
+// CPU previews from the same mesh.bin opened by the Blender compiler.
+// Two trace masks let daylight enter the glazed public spine. No image warps.
+#include <embree4/rtcore.h>
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <omp.h>
+
+using std::vector;
+constexpr float PI=3.141592654f;
+struct V{float x,y,z;};
+inline V operator+(V a,V b){return {a.x+b.x,a.y+b.y,a.z+b.z};}
+inline V operator-(V a,V b){return {a.x-b.x,a.y-b.y,a.z-b.z};}
+inline V operator-(V a){return {-a.x,-a.y,-a.z};}
+inline V operator*(V a,float b){return {a.x*b,a.y*b,a.z*b};}
+inline V operator*(V a,V b){return {a.x*b.x,a.y*b.y,a.z*b.z};}
+inline V operator/(V a,float b){return a*(1.f/b);}
+inline V mix(V a,V b,float t){return a+(b-a)*t;}
+inline float dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;}
+inline V cross(V a,V b){return {a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};}
+inline V unit(V a){return a/std::sqrt(std::max(1.e-15f,dot(a,a)));}
+inline float clamp(float x){return std::min(1.f,std::max(0.f,x));}
+inline float fract(float a){return a-std::floor(a);}
+inline float smooth(float x){x=clamp(x);return x*x*(3.f-2.f*x);}
+inline float blend(float a,float b,float t){return a+(b-a)*t;}
+inline float smoothstep(float x,float a,float b){return smooth((x-a)/(b-a));}
+inline unsigned mixhash(unsigned x){
+    x^=x>>16;x*=0x7feb352dU;x^=x>>15;x*=0x846ca68bU;x^=x>>16;return x;
+}
+inline float h(unsigned x){return float(mixhash(x)>>8)*(1.f/16777216.f);}
+inline float noise(float x,float y){
+    const int i=int(std::floor(x)), j=int(std::floor(y));
+    const float u=smooth(x-i),v=smooth(y-j);
+    unsigned r=unsigned(i)*73856093u+unsigned(j)*19349663u;
+    return blend(blend(h(r),h(r+73856093u),u),
+                 blend(h(r+19349663u),h(r+73856093u+19349663u),u),v);
+}
+struct Seed {
+    unsigned n;
+    float rand(){n+=0x9e3779b9u;return h(n);}
+    V normal(){float z=2*rand()-1,phi=2*PI*rand(),w=std::sqrt(std::max(0.f,1-z*z));return {w*std::cos(phi),w*std::sin(phi),z};}
+};
+struct Material {V color;float r;int type;};
+enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL};
+struct Tri {uint32_t a,b,c;};
+struct Face {uint32_t a,b,c,d;};
+struct Transform {float x,y,z,a,s;};
+struct Surface {vector<Tri> faces;vector<uint16_t> mats;};
+struct Cam {V p,q;float lens,ortho;};
+struct Hit {V n;float dist;unsigned mat,idx;};
+constexpr V UP={0,0,1};
+static V sun=unit({1.f,-.21f,.82f});
+static V tintSun={1.,.881f,.696f};
+static float bright=1, hemi=1, exposure=1;
+static vector<Material> material;
+static Surface surfaces[2];
+static vector<V> verts;
+static RTCScene world;
+static RTCDevice device;
+static int spp,threads,W,H;
+static inline float raw(unsigned c){return std::pow(float(c&255)/255.f,2.2f);}
+template<class T>
+vector<T> read(std::ifstream &in,int count){
+    vector<T> v(count);
+    in.read(reinterpret_cast<char*>(v.data()),sizeof(T)*count);
+    if(!in)throw std::runtime_error("bad buffer");
+    return v;
+}
+void load(const char *bin,const char *layout){
+    std::ifstream in(bin,std::ios::binary);
+    std::ifstream ls(layout);
+    std::string key;int nm,np;
+    if(!(ls>>key>>nm>>np)||key!="SJ01")throw std::runtime_error("bad layout");
+    for(int i=0;i<nm;++i){
+        int color,kind;float r;ls>>key>>color>>r>>kind;
+        material.push_back({{raw(color>>16),raw(color>>8),raw(color)},r,kind});
+    }
+    for(int i=0;i<np;++i){
+        long offset;int n,f,c,lod;
+        if(!(ls>>key>>offset>>n>>f>>c>>lod))throw std::runtime_error("missing scene object");
+        in.seekg(offset);
+        auto xyz=read<V>(in,n);auto faces=read<Face>(in,f);
+        auto mat=read<uint32_t>(in,f);auto tr=read<Transform>(in,c);
+        for(auto &t:tr){
+            uint32_t b=verts.size();
+            float cr=std::cos(t.a)*t.s,sr=std::sin(t.a)*t.s;
+            for(V p:xyz)verts.push_back({t.x+p.x*cr-p.y*sr,t.y+p.y*cr+p.x*sr,t.z+p.z*t.s});
+            for(int j=0;j<f;++j){
+                auto face=faces[j];uint32_t m=mat[j];
+                auto &out=surfaces[material.at(m).type==CLEAR?1:0];
+                out.faces.push_back({face.a+b,face.b+b,face.c+b});out.mats.push_back(m);
+                if(face.d!=face.c){out.faces.push_back({face.a+b,face.c+b,face.d+b});out.mats.push_back(m);}
+            }
+        }
+    }
+    device=rtcNewDevice(("threads="+std::to_string(threads)).c_str());
+    if(!device)throw std::runtime_error("Embree unavailable");
+    world=rtcNewScene(device);
+    for(int i=0;i<2;++i){
+        auto &s=surfaces[i];
+        if(s.faces.empty())continue;
+        RTCGeometry g=rtcNewGeometry(device,RTC_GEOMETRY_TYPE_TRIANGLE);
+        rtcSetSharedGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,verts.data(),0,sizeof(V),verts.size());
+        rtcSetSharedGeometryBuffer(g,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,s.faces.data(),0,sizeof(Tri),s.faces.size());
+        rtcSetGeometryMask(g,1u<<i);
+        rtcCommitGeometry(g);rtcAttachGeometryByID(world,g,i);rtcReleaseGeometry(g);
+    }
+    rtcCommitScene(world);
+    if(rtcGetDeviceError(device)!=RTC_ERROR_NONE)throw std::runtime_error("scene build failed");
+    std::cerr<<"vertices "<<verts.size()<<", triangles "<<surfaces[0].faces.size()+surfaces[1].faces.size()<<"\n";
+}
+inline RTCRay ray(V o,V d,float t,unsigned mask){
+    RTCRay r{};
+    r.org_x=o.x;r.org_y=o.y;r.org_z=o.z;
+    r.dir_x=d.x;r.dir_y=d.y;r.dir_z=d.z;
+    r.tnear=.0017f;r.tfar=t;r.mask=mask;
+    return r;
+}
+inline bool hit(V o,V d,Hit &h,unsigned mask=3,float lim=9500){
+    RTCRayHit r{};r.ray=ray(o,d,lim,mask);r.hit.geomID=RTC_INVALID_GEOMETRY_ID;
+    rtcIntersect1(world,&r);
+    if(r.hit.geomID==RTC_INVALID_GEOMETRY_ID)return false;
+    h.n=unit({r.hit.Ng_x,r.hit.Ng_y,r.hit.Ng_z});h.dist=r.ray.tfar;
+    h.idx=r.hit.primID;h.mat=surfaces[r.hit.geomID].mats[r.hit.primID];
+    if(dot(h.n,d)>0)h.n=-h.n;
+    return true;
+}
+inline bool blocked(V o,V d,float t){
+    RTCRay r=ray(o,d,t,1);
+    rtcOccluded1(world,&r);return r.tfar<0;
+}
+inline V sky(V d,bool cloud){
+    float z=std::max(.0f,d.z);
+    V s=mix({.97,.98,1.},{.135f,.373f,.70f},std::pow(z,.57f));
+    if(cloud && z>.016f) {
+        float x=d.x/(z+.065f), y=d.y/(z+.065f);
+        float v=.63f*noise(x*.9f+61,y*.7f-3)+.26f*noise(x*2.9f,y*3.f+4)+.11f*noise(x*9.8f,y*9);
+        s=mix(s,{1.08f,1.07f,1.04f},.73f*smoothstep(v,.53f,.82f)*smoothstep(z,.015f,.095f));
+    }
+    float sp=std::max(0.f,dot(d,sun));
+    return s+tintSun*(.45f*std::pow(sp,10)+1.22f*std::pow(sp,128)+25.f*std::pow(sp,2450));
+}
+inline V albedo(const Material &m,V p,V n,unsigned face,float t){
+    V c=m.color;
+    float u=std::abs(n.z)>.8f?p.x:(n.y*p.x-n.x*p.y);
+    float v=std::abs(n.z)>.8f?p.y:p.z;
+    switch(m.type){
+      case BRICK:case PAVING:case TILE:{
+        float far=1-smoothstep(t,55.f,185.f);
+        float w=m.type==BRICK?.53f:(m.type==PAVING?1.04f:.36f);
+        float r=m.type==BRICK?.174f:(m.type==PAVING?.59f:.42f);
+        int row=int(std::floor(v/r));
+        float x=u/w+((m.type==BRICK && (row&1))?.5f:0.f);
+        float tile=h(unsigned(int(std::floor(x)))*3324319u+unsigned(row)*44267u);
+        float line=std::min(w*(.5f-std::abs(fract(x)-.5f)),r*(.5f-std::abs(fract(v/r)-.5f)));
+        float variation=m.type==BRICK?.25f:.10f;
+        float mortar=.28f*(1-smoothstep(line,.0015f,.009f));
+        return c*(1+far*(variation*(tile-.49f)-mortar));
+      }
+      case STONE:case TIMBER:return c*(.96f+.08f*noise(u*5.f,v*14.f));
+      case LEAF:return c*(.86f+.26f*h(face));
+      case LAWN:case TURF:case SOIL: {
+        float x=p.x,y=p.y;
+        float var=.27f*(noise(x*.083f,y*.083f)-.5f)+.21f*(noise(x*.46f,y*.47f)-.5f);
+        var+=.16f*(noise(x*5.7f,y*5.7f)-.49f)*(1-smoothstep(t,20,90));
+        return c*(1+var);
+      }
+      case ASPHALT:return c*(.94f+.1f*noise(u*12,v*12));
+      case ROOF:return c*(.925f+.09f*noise(u*4,v*4));
+      default:return c;
+    }
+}
+inline V reflect(V d,V n){return d-n*(2*dot(d,n));}
+inline V fog(V c,V d,float t){
+    float f=1-std::exp(-.000246f*t);
+    return mix(c,mix({.85,.86,.87},{.57,.72,.91},clamp(d.z)),f);
+}
+inline V reflected(V p,V d){
+    Hit h;
+    if(!hit(p,d,h,1,955))return sky(d,true);
+    const Material &m=material[h.mat];
+    float nd=std::max(0.f,dot(h.n,sun));
+    V c=m.color*(.46f+.84f*nd*bright);
+    if(m.type==GLASS)c=mix(c,sky(reflect(d,h.n),false),.25);
+    return fog(c,d,h.dist);
+}
+V trace(V p,V d,Seed &rng){
+    Hit hit0;V a{0,0,0},tr{1,1,1};float total=0;
+    while(true){
+        if(!hit(p,d,hit0,total>0?1:3))return a+tr*sky(d,true);
+        total+=hit0.dist;
+        V n=hit0.n;auto &m=material[hit0.mat];V at=p+d*hit0.dist;
+        const int kind=m.type;
+        float ndo=clamp(-dot(n,d));
+        float fr=std::pow(1.f-ndo,5);
+        if(kind==CLEAR){
+            V R=reflected(at+n*.009f,reflect(d,n));
+            float f=.075f+.58f*fr;
+            a=R*f;tr=V{.91f,.952f,.975f}*(1-f);p=at+d*.005f;
+            continue;
+        }
+        V A=albedo(m,at,n,hit0.idx,total);
+        V origin=at+n*.0045f;
+        V L=unit(sun+rng.normal()*.012f);
+        float ndl=dot(n,L);
+        if(kind==LEAF)ndl=.73f*std::abs(ndl)+.23f;
+        float lit=ndl>0&&!blocked(origin,L,1420.f)?1.f:0.f;
+        float ndsky=.72f+.28f*n.z;
+        int num=total<125.f?3:1;
+        float ao=1.f;
+        for(int j=0;j<num;++j){
+            V dir=unit(n+rng.normal());
+            if(blocked(origin,dir,j==0?2.2f:(j==1?5.9f:13.f)))ao-=.64f/num;
+        }
+        if(kind==LEAF)ao=.36f+.64f*ao;
+        V amb=mix({.391f,.342f,.29f},{.409f,.507f,.635f},.55f+.45f*n.z);
+        V c=A*(amb*(ndsky*ao*hemi)+tintSun*(1.28f*bright*lit*std::max(0.f,ndl)));
+        if(kind==GLASS||kind==WATER||kind==METAL){
+            if(kind==WATER){
+                float X=at.x,Y=at.y;
+                n=unit(n+V{.094f*(noise(.7f*X,4.3f*Y)-.5f),.061f*(noise(5.7f*X,1.7f*Y)-.5f),.0f});
+            }
+            V R=reflected(origin,reflect(d,n));
+            if(kind==GLASS){
+                c=mix(A*(.37f*ao+.1f),R*V{.65f,.795f,.94f},.236f+.47f*fr);
+                c=c+R*(.04f*lit);
+            }else if(kind==WATER){
+                c=mix(c*.72f,R*V{.76f,.89f,.97f},.31f+.58f*std::sqrt(fr));
+            }else{
+                c=mix(c,R*A,.23f+.38f*fr);
+            }
+        }
+        if(kind==LAMP)c=A*1.98f;
+        float sp=std::max(0.f,dot(unit(L-d),n));
+        c=c+tintSun*(lit*std::pow(sp,22.f/(.06f+m.r*m.r))*.16f*(1.05f-m.r));
+        return a+tr*fog(c,d,total);
+    }
+}
+inline unsigned char channel(float a){
+    float x=std::max(0.f,a*exposure);
+    // Linear toe preserves dark reveals. Soft shoulder for sunlit masonry.
+    x=x*(1.23f+.12f*x)/(1.f+.80f*x+.12f*x*x);
+    return (unsigned char)std::round(255*std::pow(clamp(x),1/2.21f));
+}
+void frame(const Cam &cam, vector<uint8_t> &out){
+    V f=unit(cam.q-cam.p);
+    V right=std::abs(f.z)>.99999f?V{1,0,0}:unit(cross(f,UP));
+    V up=unit(cross(right,f));
+    float s=cam.ortho>0?cam.ortho:36.f/cam.lens;
+    const int grid=std::max(1,int(std::sqrt(spp)));
+    #pragma omp parallel for num_threads(threads) schedule(dynamic,4)
+    for(int y=0;y<H;y++)for(int x=0;x<W;x++){
+        int i=x+W*y;
+        Seed r{mixhash(10007u+unsigned(i))};
+        V c={};
+        for(int j=0;j<spp;++j){
+            float ox=spp==1?.5f:((j%grid)+r.rand())/grid;
+            float oy=spp==1?.5f:((j/grid)+r.rand())/grid;
+            if(grid*grid!=spp){ox=fract(0.5f+j*.754877666f);oy=fract(0.5f+j*.56984029f);}
+            float u=(x+ox-W*.5f)*s/W,v=(H*.5f-y-oy)*s/W;
+            V a=right*u+up*v;
+            c=c+(cam.ortho>0?trace(cam.p+a,f,r):trace(cam.p,unit(f+a),r));
+        }
+        c=c/float(spp);
+        out[i*3]=channel(c.x);out[i*3+1]=channel(c.y);out[i*3+2]=channel(c.z);
+    }
+}
+int main(int argc,char **argv){
+    if(argc!=11)return 2;
+    W=std::atoi(argv[4]);H=std::atoi(argv[5]);spp=std::atoi(argv[6]);threads=std::atoi(argv[7]);
+    bright=std::atof(argv[8]);hemi=std::atof(argv[9]);exposure=std::atof(argv[10]);
+    if(W<=0||H<=0||spp<=0||threads<=0)return 3;
+    double start=omp_get_wtime();
+    load(argv[1],argv[2]);
+    std::cerr<<"load seconds "<<omp_get_wtime()-start<<"\n";
+    vector<uint8_t> out(size_t(W)*H*3);
+    std::ifstream f(argv[3]);Cam c;int count=0;
+    while(f>>c.p.x>>c.p.y>>c.p.z>>c.q.x>>c.q.y>>c.q.z>>c.lens>>c.ortho){
+        frame(c,out);
+        if(fwrite(out.data(),1,out.size(),stdout)!=out.size())return 4;
+        ++count;
+        if(count%24==0)std::cerr<<count<<" elapsed "<<omp_get_wtime()-start<<"\n";
+    }
+    std::cerr<<"complete "<<count<<" total seconds "<<omp_get_wtime()-start<<"\n";
+    rtcReleaseScene(world);rtcReleaseDevice(device);
+    return 0;
+}
