@@ -1,0 +1,250 @@
+"""Draped lanes, engineered plateaux and retained hills in the avenue frame."""
+from math import pi,cos,sin,hypot,atan2,ceil
+import numpy as np
+from scipy.ndimage import map_coordinates
+from shapely import contains_xy, distance, points
+from shapely.geometry import Point, Polygon, LineString, box
+from shapely.ops import unary_union
+from frame import HERE,load
+from axis import GATE,STAR,LOW,PARK,ENTRY,axis_level
+
+# Limit on-road gradients at each plate. Model z, not absolute elevation.
+PADS=[
+    # x minimum, x maximum, y minimum, y maximum, z, blend width
+    (-45,45,-37,94,LOW,30),(-122,-19,-121,-65,PARK,23),
+    (-171,116,-311,-175,-3.55,17),(-153,140,-460,-365,ENTRY,45),
+    (-245,-132,-33,67,-2.91,25),(-423,-222,97,319,-.82,22),
+    (-383,-252,-122,62,2.37,32),(-477,-420,-61,120,3.72,33),
+    (-618,-560,-313,109,2.6,28),(-744,-678,-112,60,2.6,38),
+    (-744,-682,147,191,2.7,21),(-485,-421,-186,-100,4.13,21),
+    (-485,-351,-312,-199,2.02,26),(-357,-270,-197,-127,1.82,32),
+    (-490,-421,-369,-332,-.23,28),(-780,-676,-393,-186,1.93,46),
+    (-365,-187,-382,-330,-2.02,23),(-560,-375,300,419,2.15,32),
+    (-451,-360,-34,57,3.13,26),
+    (-396,-331,-310,-282,2.02,20),(-482,-410,-46,21,3.13,10),
+    (-384,-207,-95,19,2.39,19),(-459,-350,46,90,3.4,12),
+    (-547,-404,284,385,2.15,19),(-399,-351,329,397,2.15,17),
+    (-484,-429,143,278,1.26,9),(-344,-83,80,121,-.82,22),
+    (-415,-364,130,282,-.82,16),(-483,-423,93,118,3.5,14),
+    (-776,-665,-187,-112,2.32,16),(-758,-644,151,207,2.78,19),
+    (-229,-143,-45,-9,-2.91,17),(-789,-640,-439,-380,1.07,18),
+    (-265,-179,-382,-331,-2.02,20),(-478,-370,210,284,1.26,10),
+    (-425,-365,188,290,-.82,12),
+    (-263,-216,-75,-50,2.39,11),(-249,-137,-14,61,-2.91,16),
+    (-257,-173,-16,22,-2.91,6),(-375,-230,79,314,-.82,16),
+    (-293,-186,68,105,-.82,12),(-490,-426,134,266,1.26,12),
+    (-752,-670,-409,-340,1.91,12),(-711,-638,-309,65,2.6,13),
+]
+
+
+def ramp(x):
+    a=np.clip(x,0.,1.)
+    return a*a*(3-2*a)
+
+
+def flush(points_):
+    return [[round(float(n),4) for n in v] for v in points_]
+
+
+class Site:
+    def __init__(self,c,vec,step=4):
+        self.c=c;self.vec=vec;self.boundary=vec[89782182][1]
+        self.water=[];self.lakes={};self.reserve=[];self.routes=[];self.zones=[]
+        self.grid=load(HERE/"elevation.json")
+        self.step=step
+        self.X=np.arange(-1024,416+1,step,dtype=float);self.Y=np.arange(-640,640+1,step,dtype=float)
+        x,y=np.meshgrid(self.X,self.Y)
+        self.xx,self.yy=x,y
+        idx=np.array([(y-self.grid["y"])/self.grid["step"],(x-self.grid["x"])/self.grid["step"]])
+        self.zz=map_coordinates(np.array(self.grid["z"]),idx,order=3)
+        # Keep the forested spines. Increase only the small hillocks identified by the guide.
+        for a,b,w,d,height in [(-534,84,37,136,3.64),(-227,-227,34,51,5.03),(-219,-115,34,31,3.84),
+                              (89,-94,37,77,4.6),(-75,50,28,62,3.2)]:
+            self.zz+=height*np.exp(-((x-a)/w)**2-((y-b)/d)**2)
+        def level(x0,x1,y0,y1,h,width):
+            d=np.hypot(np.maximum(0,np.maximum(x0-x,x-x1)),np.maximum(0,np.maximum(y0-y,y-y1)))
+            self.zz+=(h-self.zz)*ramp(1-d/width)
+        for spec in PADS:level(*spec)
+        line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
+        level(-30,30,-464,90,line,19)
+        # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
+        for i,z in [(1525414332,-1.96),(89782241,-6.12),(593198433,-6.12),(89782243,1.12)]:
+            g=vec[i][1].intersection(self.boundary.buffer(-1.3)).buffer(0)
+            self.basin(g,z,"w"+str(i))
+        self.basin(Point(-130,96).buffer(12).simplify(.35),-2.18,"stage")
+        self.root=c.group("land","地形、湖岸与道路","terrain","GLO-30 · OSM · 2024 map",
+                          (-300,-50),"graded")
+        self.p=c.part(self.root,"tracks")
+        self.paths=c.part(self.root,"walkways")
+        self.grades=c.part(self.root,"marks",1)
+
+    def basin(self,g,z,key):
+        minx,miny,maxx,maxy=g.bounds
+        use=(self.xx>=minx-25)&(self.xx<=maxx+25)&(self.yy>=miny-25)&(self.yy<=maxy+25)
+        xy=points(self.xx[use],self.yy[use])
+        inside=contains_xy(g,self.xx[use],self.yy[use])
+        d=distance(xy,g.boundary)*np.where(inside,-1.,1.)
+        # A sloping bank and a lower lake bed meet at the input outline.
+        target=z+.19*np.clip(d,-5,5)
+        self.zz[use]+=(target-self.zz[use])*ramp(1-np.maximum(0,d-5)/15)
+        self.water.append(g)
+        self.lakes[key]=(g,z)
+        self.reserve.append(g.buffer(2.9))
+
+    def z(self,x,y):
+        # Exact barycentric interpolation on the rendered grid, same diagonal as mesh().
+        a=(x-self.X[0])/self.step;b=(y-self.Y[0])/self.step
+        i=max(0,min(int(a),len(self.X)-2));j=max(0,min(int(b),len(self.Y)-2))
+        u=a-i;v=b-j;q=self.zz
+        if u>=v:return float(q[j,i]*(1-u)+q[j,i+1]*(u-v)+q[j+1,i+1]*v)
+        return float(q[j,i]*(1-v)+q[j+1,i]*(v-u)+q[j+1,i+1]*u)
+
+    def mesh(self):
+        t=self.c.part(self.root,"terrain")
+        n=len(self.X)
+        p=list(zip(self.xx.ravel().tolist(),self.yy.ravel().tolist(),self.zz.ravel().tolist()))
+        # Broad natural colour bands. Microtexture is a renderer concern.
+        from materials import MAT
+        tx=(self.xx[:-1,:-1]+self.step*.5);ty=(self.yy[:-1,:-1]+self.step*.5)
+        color=np.clip(np.rint(2+.7*np.sin(tx*.046+ty*.031)+.55*np.sin(ty*.072-tx*.047)
+                               +.46*np.cos(tx*.22-ty*.095)),0,4).astype(int)
+        color+=MAT["turf0"]
+        color[~contains_xy(self.boundary,tx,ty)]=MAT["turf1"]
+        for g in self.water:
+            color[contains_xy(g,tx,ty)]=MAT["peat"]
+        t.vertices=p
+        for j in range(len(self.Y)-1):
+            for i in range(n-1):
+                k=j*n+i
+                t.faces.extend([(k,k+1,k+1+n),(k,k+n+1,k+n)])
+        t.materials=color.ravel().repeat(2).tolist()
+        self.pools()
+
+    def pools(self):
+        p=self.c.part(self.root,"water")
+        for k,(g,z) in self.lakes.items():
+            for a in getattr(g,"geoms",[g]):
+                p.prism(a.buffer(.39,quad_segs=2),z-.23,z,"water")
+                coords=list(a.exterior.coords)
+                for v,w in zip(coords,coords[1:]):
+                    p.girder(v,w,z-.18,z+.18,.33,"rock")
+
+    def free(self,x,y,w,d,angle=0,margin=1):
+        from shapely.affinity import rotate
+        self.reserve.append(rotate(box(x-w/2,y-d/2,x+w/2,y+d/2),angle,origin=(x,y),use_radians=True).buffer(margin))
+
+    def strip(self,p,a,b,width,mat,offset=.052,spacing=2.5):
+        x0,y0=a;x1,y1=b
+        length=hypot(x1-x0,y1-y0)
+        steps=max(1,ceil(length/spacing))
+        across=max(1,ceil(width/spacing))
+        ux=(x1-x0)/length;uy=(y1-y0)/length
+        v=[];f=[]
+        for j in range(steps+1):
+            k=j/steps
+            for i in range(across+1):
+                u=(i/across-.5)*width
+                x=x0+(x1-x0)*k-uy*u
+                y=y0+(y1-y0)*k+ux*u
+                v.append((x,y,self.z(x,y)+offset))
+                if i and j:
+                    q=len(v)-1
+                    f.append((q-across-2,q-1,q,q-across-1))
+        p.add(v,f,mat)
+
+    def road(self,name,coords,width=7,mat="service",curb=True,record=True,offset=.061):
+        p=self.p if width>3.8 else self.paths
+        route=LineString(coords)
+        self.reserve.append(route.buffer(width/2+1.15))
+        if record:
+            self.c.lanes.append({"name":name,"width":width,"points":flush(coords)})
+            self.routes.append(route)
+        for a,b in zip(coords,coords[1:]):
+            u=b[0]-a[0];v=b[1]-a[1];n=hypot(u,v)
+            if n<.01:continue
+            self.strip(p,a,b,width,mat,offset,2.13 if width>5 else 1.96)
+            if curb:
+                for i in [-1,1]:
+                    r=i*(width/2-.12)
+                    x,y=-v/n*r,u/n*r
+                    self.strip(self.grades,(a[0]+x,a[1]+y),(b[0]+x,b[1]+y),.24,"edge",offset+.029,2.0)
+        for a in coords[1:-1]:
+            self.paths.cyl(*a,self.z(*a)-.14,width*.5,.14+offset+.019,mat,16)
+
+    def hard(self,x,y,w,d,mat="concrete",offset=.074):
+        self.strip(self.paths,(x-w/2,y),(x+w/2,y),d,mat,offset,2.85)
+        self.free(x,y,w,d)
+
+    def paths_main(self):
+        # Spine derived from w89782137 and guide: the glass entry and the star are aligned.
+        self.road("中央大道",[(-.71,-431),(-.71,-156)],23.93,"concrete",offset=.058)
+        self.road("学府路",[(-1020,-457),(-658,-456),(0,-456),(410,-452)],22,"asphalt",offset=.077)
+        self.hard(0,-414,76,62,"service",.071)
+        self.hard(0,-394,61,23,"concrete",.083)
+        self.hard(0,-267,56,46,"concrete",.078)
+        self.hard(30,-280,78,29,"concrete",.085)
+        for s in (-1,1):
+            self.road("中央大道侧道",[(s*15.2,-162),(s*15.2,-30)],9.4,"concrete",offset=.072)
+            self.road("南段步道",[(s*14.9,-379),(s*14.9,-289)],3.1,"walk",False,offset=.075)
+            self.road("中央花带边",[(s*10.3,-147),(s*10.3,-32)],1.14,"walk",False,offset=.081)
+            for y in range(-375,-310,3):
+                self.strip(self.grades,(s*8.1,y),(s*12.08,y),.067,"paint",.122)
+            self.strip(self.grades,(s*8.1,-375),(s*8.1,-311),.093,"paint",.117)
+        for s in (-1,1):
+            self.strip(self.grades,(s*6.64,-265),(-s*6.64,-250),.16,"yellow",.112)
+        self.hard(0,STAR,21.5,16.44,"plaza",.117)
+        self.hard(0,-87,12.6,16,"plaza2",.12)
+        self.hard(2,-21,51.6,22,"plaza",.098)
+        self.hard(0,-3.8,55,12.2,"plaza2",.102)
+        self.road("文科北支",[(-161,-53),(-87,-53),(-15.1,-53)],6.2,"service",offset=.085)
+        self.road("会堂前横道",[(-15.4,-32),(14,-32),(38,-32),(57,7),(60,85)],6.22,"walk",offset=.093)
+        self.road("文科东侧",[(-26,-155),(-26,-53)],4.5,"walk",offset=.096)
+        self.road("文科西侧",[(-128,-158),(-128,-62),(-155,-62)],6,"service",offset=.067)
+        self.hard(-73,-124,65,12,"plaza",.1)
+        self.hard(-180,-25,91,29,"plaza",.092)
+        self.hard(-127,17,9.6,58,"concrete")
+        self.road("行知路",[(-185,-393),(-184,-322),(-181,-164),(-165,-152),(-161,-39)],8,offset=.073)
+        self.road("东北通道",[(-161,-41),(-136,-36),(-107,-36),(-35,-36),(16,-36)],6.5,"concrete",offset=.086)
+        self.road("育英路",[(-388,-127),(-322,-123),(-242,-160),(-180,-160),(0,-163),(118,-165)],10,"service",offset=.097)
+        self.road("孔子路",[(-655,-320),(-493,-322),(-325,-323),(-184,-324),(-16,-326),(114,-325)],8.4,"service",offset=.086)
+        self.road("东环路",[(0,-393),(95,-393),(119,-324),(119,-166),(164,-53),(173,23)],5.4,offset=.063)
+        self.road("翠坪路",[(-493,-322),(-493,-388),(-350,-389),(-249,-390),(-183,-390),(0,-393)],7.4,offset=.083)
+        self.road("明湖小径",[(-152,-326),(-112,-332),(-74,-332),(-33,-345),(-21,-365)],2.52,"walk",False,offset=.084)
+        self.road("名人园",[(17,-111),(43,-104),(57,-78),(45,-31),(20,-24)],2.95,"walk",False,offset=.091)
+        self.road("共青亭",[(17,-36),(-67,-24),(-89,-4),(-91,29),(-106,55)],2.31,"walk",False,offset=.078)
+        self.road("思源东", [(-125,-36),(-121,16),(-119,54),(-145,73),(-230,77)],6.4,"concrete",offset=.083)
+        self.road("思源南", [(-165,-43),(-215,-29),(-273,22),(-305,79),(-387,121)],7.13,"service",offset=.078)
+        self.road("桃花山小径",[(-181,-143),(-225,-144),(-241,-127),(-220,-110),(-238,-88),(-212,-69),(-208,-44)],2.53,"walk",False)
+        self.road("体育场内环",[(-355,123),(-360,180),(-359,272),(-321,313),(-283,327)],6.1,"service",offset=.097)
+        self.road("东侧看台",[(-228,68),(-224,159),(-221,244)],5.2,"walk",offset=.091)
+        for y in (-111,-45,-4,43):
+            self.road("宿舍支路",[(-392,y-12),(-316,y-13),(-266,y-16)],3.43,"walk",False,offset=.066)
+        self.road("宿舍环道",[(-391,125),(-396,75),(-397,-22),(-402,-111),(-414,-138),(-416,-321)],7.3,offset=.083)
+        self.road("西山路",[(-493,-322),(-490,-198),(-489,-44),(-487,108),(-489,252)],7.2,offset=.098)
+        self.road("竹山径",[(-641,112),(-564,112),(-555,72),(-537,51),(-544,13),(-522,-30),(-537,-56),(-494,-71)],2.66,"walk",False)
+        self.road("竹山径",[(-564,-5),(-540,-62),(-530,-161),(-521,-216),(-524,-311)],2.56,"walk",False)
+        self.road("十五食堂前",[(-650,-194),(-593,-194),(-535,-194),(-491,-195),(-334,-200)],6.07,offset=.087)
+        self.road("世纪雄狮",[(-489,-53),(-397,-112),(-367,-144),(-324,-207),(-275,-273),(-273,-322)],8,offset=.092)
+        self.road("百年亭",[(-414,-258),(-386,-249),(-361,-261),(-329,-231),(-309,-257),(-323,-309)],2.4,"walk",False,offset=.095)
+        self.road("金陵大道",[(-653,-457),(-653,-319),(-653,-187),(-655,94),(-654,141),(-618,224),(-550,259),(-345,329),(-288,344)],11,offset=.077)
+        self.road("西环道",[(-780,143),(-665,143),(-654,142),(-619,121),(-493,123),(-427,123),(-392,125),(-363,105),(-355,83)],6.1,offset=.067)
+        self.road("西门路",[(-782,-185),(-654,-184)],8.6,offset=.082)
+        for y in (-99,-62,-18,27,65):
+            self.road("学生公寓通道",[(-752,y),(-687 if y in (-62,27) else -651,y)],3.8,"walk",False,offset=.074)
+        for y in (-99,-62,-18,27,52):
+            self.road("学生公寓东侧",[(-609 if y in (-62,-18) else -651,y),(-555,y)],3.8,"walk",False,offset=.074)
+        self.road("学生公寓西路",[(-751,-117),(-751,64)],4.22,offset=.084)
+        self.road("学生公寓东路",[(-550,-314),(-550,64)],4.4,offset=.083)
+        self.road("南二门通道",[(-781,-320),(-652,-319)],6.3,offset=.085)
+        self.road("北场网球场",[(-470,289),(-416,310),(-348,334)],4.4,offset=.079)
+        self.road("兰山路",[(-199,623),(-213,423),(-211,294),(-188,231),(-136,180),(-67,145),(74,96),(198,75),(410,57)],13.3,"asphalt",offset=.064)
+        self.road("永固路",[(-798,-623),(-804,-192),(-806,278),(-805,336)],15.3,"asphalt",offset=.073)
+        self.road("侨康路",[(-1008,337),(-739,346),(-601,350),(-504,376),(-328,442),(-154,475),(230,468)],14.46,"asphalt",offset=.09)
+        self.road("球场外路",[(-387,306),(-414,336),(-559,288)],5.24,offset=.082)
+        for j in range(8):self.paths.top(0,-30.95+j*1.74,LOW+.121,.65,1.68,"slate")
+        for j in range(15):self.paths.top(0,-31.68+j*.94,LOW+.112,43.72,.019,"seam")
+        for j in range(-21,22):self.paths.top(j*1.01,-25.11,LOW+.11,.023,14.62,"seam")
+        self.free(0,-274,66,42)
+        self.free(0,-72,29,82)
+        self.free(-49,-271,58,46)
+        self.free(5,-393,81,31)

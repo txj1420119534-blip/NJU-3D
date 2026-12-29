@@ -1,0 +1,64 @@
+"""Short material tokens, sRGB reference colours and shader classes."""
+
+COLORS = {
+    "porcelain":"d4d3cc", "pale":"e3ddce", "pearl":"ebe9e0", "stone":"bcbab1", "slate":"7b8282",
+    "clad":"c5c6c4", "wall":"dbd7c8", "sand":"d8c7ae", "cool":"abaea8",
+    "smoke":"85837d", "socle":"756955", "seam":"727478", "rust":"844335", "brick":"a65a42",
+    "tile":"754333", "terra":"ac5741", "copper":"68564a", "brass":"a48253", "gold":"b79655",
+    "teal":"35656a", "bronze":"595145", "iron":"313c41", "chrome":"9ba6a3", "rail":"666c70",
+    "metal":"c7c8c0", "dark":"2a3235", "ink":"272728", "logo":"403f3f", "reflect":"58787b",
+    "glass":"28535b", "green_glass":"427479", "frost":"779b99", "sky_glass":"8eadaa",
+    "pane0":"314449", "pane1":"41585e", "pane2":"5b7075", "pane3":"6d797a", "pane4":"888a84",
+    "cloth":"f4ebce", "interior":"887567", "timber":"835739", "wood":"6d4c34", "seat":"5f3030",
+    "mahogany":"602e24","red":"a22422","azalea":"c87b90", "black":"202326", "leather":"3c2925",
+    "sandstone":"beb2a1", "plaza":"bdb3a1", "plaza2":"b5aca0", "stair":"b6aaa0", "pitch":"b7ae9e",
+    "walk":"afa693", "light_walk":"c8bea9", "edge":"b4afa0", "cinder":"887d6c", "unlit":"414243",
+    "asphalt":"595b5a","service":"8d897c", "tar":"424343", "concrete":"a49e8f", "paint":"e5ddc4",
+    "clay":"9c5a4d", "track":"a25041","turf":"5c824b", "stripe":"6b9056", "rubber":"4d8677",
+    "dirt":"826d50", "base":"ae9674", "water":"406d70", "foam":"91aca1", "peat":"554936",
+    "turf0":"888f56", "turf1":"7e8f52", "turf2":"6f8650", "turf3":"95a265", "turf4":"9ba468",
+    "grass":"8d994f", "hedge":"476236", "hedge2":"6e7337", "bark":"574737", "whitewash":"d5cbb6",
+    "reed":"7f8d49", "soil":"67583e", "rock":"807b72", "granite":"aeaca5", "lily":"688636",
+    "bamboo":"798644", "lemon":"bfbd6a", "pine":"364f3e", "mint":"7c9f57",
+    "rose":"b97c81", "lilac":"968da4", "honey":"bc9363", "yellow":"cf9d39", "blush":"d49c75",
+    "car_gray":"5c6567", "car_blue":"364556", "car_green":"445748", "car_red":"842e26",
+    "tread":"272728", "beam":"f9edbe", "white":"eeeade", "blue":"385271", "denim":"3b4b62",
+    "ginger":"b06737", "poppy":"b33326", "skin":"b17856", "hair":"302a27", "ivory":"f2f0e4",
+    "far":"adb0a8", "far_shade":"929c9c", "grid":"a3a59d", "shade":"696e64",
+}
+LEAVES = (
+    ("304f32","415f37","4d6c35","739447","789e4a"),
+    ("3b532d","577333","66813a","839c4b","a6b863"),
+    ("304137","3b5543","4f6844","637d47","7d9454"),
+    ("584825","796332","8c8434","b9a944","d9ba66"),
+    ("455728","647033","778638","9b9d3d","b7ae53"),
+    ("604730","815733","9e6c3d","c68652","d99a64"),
+    ("583729","704035","893830","a55331","bf6840"),
+)
+for j,leaf in enumerate(LEAVES):
+    for k,col in enumerate(leaf):
+        COLORS[f"leaf{j}_{k}"] = col
+
+
+def style(label):
+    if label.startswith("leaf") or label in {"hedge","hedge2","pine","lily","reed","bamboo"}:
+        return "leaf"
+    if label.startswith("pane") or label in {"reflect","frost","sky_glass"}:
+        return "window"
+    if label in {"glass","green_glass"}:
+        return "glass"
+    if label in {"iron","chrome","brass","metal","gold","rail","logo","bronze"}:
+        return "alloy"
+    if label.startswith("turf") or label in {"grass","soil","dirt","peat"}:
+        return "grass"
+    if label in {"plaza","plaza2","stair","walk","pitch","light_walk"}:
+        return "paver"
+    if label in {"clad","wall","porcelain","pearl","pale","cool","sand","stone"}:
+        return "wall"
+    if label in {"water","asphalt","beam"}:
+        return label
+    return "matte"
+
+
+MAT = {k:i for i,k in enumerate(COLORS)}
+MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

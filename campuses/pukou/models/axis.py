@@ -1,0 +1,258 @@
+"""Central Avenue, its split levels, science auditorium, gate and star."""
+from math import sin,cos,pi,tau,radians
+from details import stairs,handrail,canopy,sign,gridded,glass_wall
+
+STAR=-71.
+GATE=-394.
+LOW=-2.79
+PARK=-3.18
+ENTRY=-5.15
+
+
+def axis_level(y):
+    if y>=-35:return LOW
+    if y>-58:return LOW+(y+35)*(PARK-LOW)/-23
+    if y>=-150:return PARK
+    if y>-182:return PARK+(y+150)*(-3.55-PARK)/-32
+    if y>=-279:return -3.55
+    if y>-368:return -3.55+(y+279)*(-5.15+3.55)/-89
+    return ENTRY
+
+
+def hall(c):
+    """51 m silver-clad, offset glazed entry bay, two broad flights."""
+    key=c.group("hall","科学会堂 · 周亦卿楼",ref="w89782174 · VR 1-18 · NJU 421611",xy=(8.4,40))
+    p=c.part(key,"shell")
+    # The foyer and auditorium have real openings. Backstage is a coarse estimate.
+    p.block(-17.2,33.4,0,82.6,-3.32,-2.74,"slate")
+    p.block(-17.2,33.4,0,16,-3.12,-.04,"slate")
+    p.block(-17.2,-12.88,16,82.6,-3.12,-.04,"slate")
+    p.block(27.86,33.4,16,82.6,-3.12,-.04,"slate")
+    p.block(-17.2,33.4,74,82.6,-3.12,-.04,"slate")
+    p.block(-17.2,-16.8,0,82.6,-.04,13.6,"clad")
+    p.block(33,33.4,0,82.6,-.04,13.6,"clad")
+    p.block(-17.2,33.4,82.2,82.6,-.04,13.6,"cool")
+    p.block(-17.2,33.4,0,82.6,13.32,13.64,"cool")
+    p.block(-17.36,33.56,-.12,82.78,13.63,13.88,"metal")
+    p.block(-6.6,21.5,11,69,13.84,16.55,"slate")
+    p.block(-6.8,21.7,10.8,69.2,16.52,16.77,"cool")
+    gridded(p,7.45,10.77,15.22,28.1,2.87,4,20)
+    for x in (-14,25):
+        p.box(x,58,14.45,4,11,1.45,"metal")
+        for j in range(6):p.box(x,53+j*1.8,15.23,3.7,.17,.18,"slate")
+    p.block(-17.2,-7.84,-1.2,0,2.65,13.85,"cool")
+    p.block(7.84,33.4,-1.2,0,2.65,13.85,"cool")
+    fa=c.part(key,"panelwork")
+    gridded(fa,-12.52,-1.35,8.25,9.36,11.2,15,7)
+    gridded(fa,20.62,-1.35,8.25,25.56,11.2,15,21)
+    for side,x in [(-1,-17.28),(1,33.48)]:
+        with fa.at(x,41.3,0,side*pi/2):
+            gridded(fa,0,0,8.22,82.7,11.18,15,66,"cool")
+            for a in (-34,-14,13,31):
+                fa.box(a,-.14,1.36,4.5,.14,2.8,"dark")
+                glass_wall(fa,a,-.24,0,4.15,2.58,1,4,"reflect")
+                canopy(fa,a,-1.24,2.65,5.45,2.23,n=4)
+    glass_wall(fa,-12.5,-.18,0,9.35,2.72,1,7,"frost")
+    glass_wall(fa,20.6,-.18,0,25.6,2.72,1,17,"frost")
+    glass_wall(fa,0,-.04,0,15.67,12.76,5,12,"glass","rail",True)
+    for x in (-2.9,2.9):
+        fa.box(x,.5,6.4,.42,.54,12.8,"pearl")
+    for z in (2.57,5.14,7.68,10.22,12.75):
+        fa.box(0,-.14,z,15.78,.26,.21,"metal")
+    fa.box(0,-.28,11.47,15.5,.05,2.29,"sky_glass")
+    for j in range(13):fa.box((j-6)*1.3,-.34,11.47,.051,.08,2.3,"rail")
+    canopy(fa,0,-1.6,2.84,16,3.25,n=16)
+    for x in (-6,-4.5,-3,3,4.5,6):
+        fa.box(x,-.18,1.12,.032,.036,2.16,"chrome")
+        fa.box(x+.12,-.21,1.05,.025,.07,.54,"metal")
+    lettering=c.part(key,"lettering",1)
+    sign(lettering,"科学会堂",20.1,-1.39,7.35,2.08,"logo",spacing=1.42,serif=True,thick=.085)
+    sign(lettering,"周亦卿楼",-16.05,-1.39,11.29,.68,"logo",spacing=1.32,vertical=True,serif=True)
+    f=c.part(key,"steps")
+    # 18 risers, first 7 stop on the broad intermediate landing.
+    stairs(f,0,-18,LOW,23,7,.39,.155,mat="stair",base=-2.96)
+    f.block(-11.5,11.5,-15.27,-8.18,-2.95,-1.705,"plaza")
+    stairs(f,0,-8.18,-1.705,21.7,11,.38,.155,mat="stair",base=-2.93)
+    f.block(-13.2,31.6,-4,0,-2.92,0,"plaza")
+    # Short retaining cheeks and embedded beds.
+    for s in (-1,1):
+        f.box(13.1*s,-6.1,-.87,3.9,4.1,1.77,"stone")
+        f.box(13.1*s,-6.1,.09,3.72,3.95,.24,"hedge")
+        f.box(13.38*s,-11.69,-2.19,3.1,6.88,1.42,"stone")
+        f.box(13.38*s,-11.69,-1.35,2.97,6.6,.31,"hedge2")
+    f.box(23.2,-9.2,-1.12,15.2,10.45,2.31,"plaza2")
+    for i in range(-14,15):
+        f.top(i*.8,-11.7,-1.698,.018,6.98,"smoke")
+    for j in range(9):
+        f.top(0,-14.8+j*.82,-1.697,23,.02,"smoke")
+    f.top(0,-11.72,-1.693,.57,7.05,"slate")
+    for x in [-8,-4,0,4,8]:f.box(x,-18.028,LOW+.24,.27,.06,.106,"beam")
+    for x in (-17,33):c.obstacle(key,x,41,.8,82,-3,17)
+    c.obstacle(key,8,82.4,50,.4,-3,17)
+    c.obstacle(key,-9.2,-.4,15.5,1.1,0,13)
+    c.obstacle(key,17.37,-.4,31.9,1.1,0,13)
+    # A physically open central foyer and an inferred raked auditorium beyond.
+    p=c.part(key,"interior",1)
+    p.block(-16.8,33,0,16,-.05,0,"sandstone")
+    for j in range(1,7):
+        p.box(8,2.25*j,.006,48,.038,.012,"bronze")
+    for x in (-14,-8,-4,4,8,14,20,26,31):
+        for y in (5,13):
+            p.cyl(x,y,0,.31,11.9,"pale",12)
+            p.cyl(x,y,0,.345,.26,"socle",12)
+            p.cyl(x,y,4.3,.34,.12,"brass",12)
+    for z in (4.4,8.58):
+        for x,w in [(-12.5,8.5),(20.5,24.6)]:
+            p.box(x,8,z,w,15.75,.42,"stone")
+            handrail(p,(x-w/2+.15,2),(x+w/2-.15,2),z+.21)
+    p.box(8,8,11.93,49,16,.27,"wall")
+    for x in range(-14,32,4):
+        for y in (4,9,14):
+            p.cyl(x,y,11.71,.34,.1,"beam",10)
+    for x,w in [(-10.6,12.4),(16.25,33.5)]:
+        p.box(x,15.88,6.5,w,.35,13,"timber")
+    p.box(-2.5,15.88,8,4,.35,10,"wood")
+    c.obstacle(key,-10.6,15.88,12.4,.35,0,13)
+    c.obstacle(key,16.25,15.88,33.5,.35,0,13)
+    p.box(7.5,68,-.48,41,17,2.48,"timber")
+    p.box(7.5,73,5.92,19,.22,9.2,"ivory")
+    p.box(7.5,75,6,44,.8,11.9,"seat")
+    for x in (-12.9,27.9):p.box(x,47,6,.45,59,12,"wood")
+    for j in range(19):
+        y=23.2+j*1.57
+        zz=-j*.12
+        p.box(7.5,y,zz-.135,38.7,1.58,.27,"rust")
+        for i in range(-14,15):
+            if abs(i) in [0,8]:continue
+            x=7.5+i*1.13
+            p.box(x,y,zz+.4,.91,.79,.29,"seat")
+            p.box(x,y-.4,zz+.69,.92,.14,.98,"rust")
+    p.box(7.5,19.21,-.04,39,6.42,.08,"dark")
+    p.box(7.5,56,-2.2,39,8,.2,"wood")
+    for i in range(13):
+        p.box(7.5,19+i*3.1,11.8,39,.31,.08,"beam")
+
+
+def star(c):
+    """Four curved fins meet the stacked 3901 pier. Every rib has thickness."""
+    key=c.group("star","南京大学星 · 3901","prop","NJU 421451 · VR 1-03, 1-08",xy=(0,STAR))
+    p=c.part(key,"marble")
+    with p.at(0,STAR,PARK+.04):
+        for z,r,h,m in [(0,7.3,.12,"stone"),(.12,6.42,.16,"pale"),(.28,5.96,.13,"ivory"),
+                        (.41,2.6,.2,"pearl"),(.61,1.77,.25,"ivory"),(.86,1.12,.14,"pale")]:
+            p.cyl(0,0,z,r,h,m,64)
+        # Four inclined stone planes. Side profile is elliptical, not a flat icon.
+        for n in range(4):
+            with p.at(yaw=pi/4+n*pi/2):
+                points=[];faces=[]
+                for k in range(25):
+                    a=k*pi/48
+                    u,v=5.57*cos(a)+.01,4.41*cos(a)+.01
+                    z=.405+6.28*sin(a)
+                    h=.405+5.21*sin(a)
+                    thick=1.08-.23*sin(a)
+                    points.extend([(u,-thick,z),(u,thick,z),(v,thick,h),(v,-thick,h)])
+                    if k:
+                        off=(k-1)*4
+                        for j in range(4):
+                            m=(j+1)%4
+                            faces.append((off+j,off+m,off+m+4,off+j+4))
+                faces.extend([(3,2,1,0),(96,97,98,99)])
+                p.add(points,faces,"ivory")
+                for j in (6,11,16,20):
+                    a=j*pi/48;xx=5.57*cos(a)+.013;zz=.405+6.28*sin(a);t=1.08-.23*sin(a)
+                    p.tube((xx,-t,zz),(xx,t,zz),.009,"stone",5)
+        p.box(0,0,3.6,1.13,1.13,5.2,"pearl")
+        for j in range(7):
+            p.box(0,0,1.44+.77*j,1.24,1.24,.755,"ivory",pi/4)
+        p.box(0,0,6.52,2.86,2.86,1.39,"ivory",pi/4)
+        for j in range(7):
+            r=1.4-.105*j
+            p.box(0,0,7.48+j*.58,r,r,.572,"pearl",pi/4)
+        p.frustum(0,0,11.22,.29,.25,1.5,"metal",12)
+        # An elongated four-point cross with bevelled ridges on the crown.
+        for yaw in (0,pi/2):
+            with p.at(yaw=yaw):
+                tips=[(0,0,13.86),(-.135,0,12.42),(-.61,0,12.28),(-.135,0,12.15),
+                      (0,0,11.48),(.135,0,12.15),(.61,0,12.28),(.135,0,12.42)]
+                faces=[]
+                for i in range(8):
+                    faces.extend([(8,i,(i+1)%8),(9,(i+1)%8,i)])
+                p.add(tips+[(0,-.145,12.28),(0,.145,12.28)],faces,"chrome")
+        sign(p,"3901",0,-.882,3.1,.81,"pale",spacing=1.04,vertical=True,thick=.12)
+        sign(p,"3901",0,.882,3.1,.81,"pale",yaw=pi,spacing=1.04,vertical=True,thick=.12)
+    c.obstacle(key,0,STAR,2.2,2.2,PARK,14)
+    for i in range(4):
+        a=pi/4+i*pi/2
+        c.obstacle(key,4.9*cos(a),STAR+4.9*sin(a),1.5,2.18,PARK,4,a)
+
+
+def gate(c):
+    key=c.group("south","南一门 · 学府路 8 号",ref="VR 1-01 / 1-12 / 1-13",xy=(0,GATE))
+    p=c.part(key,"towers");q=c.part(key,"geometry",1)
+    for side in (-1,1):
+        x=side*12
+        with p.at(x,GATE,ENTRY):
+            # Four corner piers and four arch walls. Light passes through both axes.
+            for j in range(4):
+                with p.at(yaw=j*pi/2):
+                    p.arch(0,-1.64,0,4.18,.9,8.95,6.1,1.7,"wall",20,rise=1.14)
+                    for i in (-1,1):
+                        p.box(i*1.48,-2.12,4.27,1.02,.12,7.88,"pearl")
+                        for b in range(5):
+                            p.cyl(i*1.48+(b-2)*.174,-2.19,.53,.058,7.5,"pale",7)
+                        p.box(i*1.48,-2.2,8.1,1.2,.28,.24,"stone")
+                        p.box(i*1.48,-2.2,.37,1.23,.26,.67,"stone")
+                    for k in range(24):
+                        a=pi*k/24;b=pi*(k+1)/24
+                        p.tube((.88*cos(a),-2.118,6.1+1.18*sin(a)),(.88*cos(b),-2.118,6.1+1.18*sin(b)),.064,"sand",6)
+            for z,w,h,m in [(.08,4.6,.16,"slate"),(8.4,4.42,.18,"stone"),(8.71,4.69,.25,"pale"),
+                              (8.99,4.86,.13,"stone"),(10.49,4.21,2.94,"wall"),(12.0,4.55,.18,"stone"),
+                              (12.2,4.78,.2,"pale"),(12.39,4.96,.13,"pearl"),(12.56,4.14,.2,"sand")]:
+                p.box(0,0,z,w,w,h,m)
+            for j in range(4):
+                with p.at(yaw=j*pi/2):
+                    # Simplified bronze shield mount. The official crest is not reproduced.
+                    points=[(-.74,-2.139,11.23),(-.74,-2.139,10.23),(-.54,-2.139,9.89),(0,-2.139,9.52),
+                            (.54,-2.139,9.89),(.74,-2.139,10.23),(.74,-2.139,11.23)]
+                    p.panel(points,"bronze")
+                    for a,b in zip(points,points[1:]+points[:1]):p.tube(a,b,.035,"brass",5)
+                    p.box(0,-2.17,10.46,.08,.05,.95,"brass")
+                    p.box(0,-2.17,10.6,.83,.05,.073,"brass")
+        c.obstacle(key,x,GATE,4.5,4.5,ENTRY,12.8)
+        with q.at(x,GATE,ENTRY):
+            sign(q,"南京大学浦口校区" if side>0 else "南京大学",side*1.42,-2.31,3.71,.56,"logo",spacing=1.17,vertical=True,serif=True,thick=.022)
+            for row in [-1,1]:
+                # Partially parked sliding lattice gate on each side.
+                y=row*.6
+                for k in range(14):
+                    a=side*(-2.27-.238*k)
+                    q.tube((a,y,.16),(a+side*.22,y,1.44),.026,"rail",5)
+                    q.tube((a,y,1.44),(a+side*.22,y,.16),.026,"rail",5)
+                for h in (.16,.81,1.44):q.box(-3.88*side,y,h,3.5,.08,.075,"chrome")
+            q.box(-5.59*side,0,.78,.53,1.47,1.53,"slate")
+        # Gatehouses on the flanks.
+        with p.at(side*29,GATE,ENTRY):
+            p.box(0,0,.12,14,8,.28,"stone")
+            p.box(0,1.36,1.82,8.65,4.52,3.35,"wall")
+            glass_wall(p,0,-.93,.92,8.56,2.07,1,10,"reflect")
+            for a in (-5.95,-2,2,5.95):
+                for b in (-3.36,3.36):
+                    p.box(a,b,2,.58,.58,4,"pale")
+                    p.box(a,b,.38,.78,.78,.59,"stone")
+            p.box(0,0,4.14,14.25,8,.8,"wall")
+            for h,w in [(4.58,14.65),(4.8,14.97),(5.08,15.23)]:
+                p.box(0,0,h,w,8+(w-14),.18,"pearl")
+            p.box(0,0,5.19,13.8,8,.21,"slate")
+        c.obstacle(key,side*29,GATE,14,8,ENTRY,5.3)
+    # Triangular sign at the centre of the turning island.
+    with p.at(0,GATE-21,ENTRY):
+        p.cyl(0,0,0,6.8,.14,"stone",64)
+        p.cyl(0,0,.14,6.56,.1,"turf2",64)
+        for j in range(3):
+            with p.at(yaw=pi/3+j*tau/3):
+                p.box(0,-2.44,1.32,8.16,.48,1.92,"sandstone")
+                for x in (-3,3):p.box(x,-2.44,.28,.52,.58,.34,"stone")
+                sign(p,"南京大学",0,-2.7,1.43,.91,"rust",spacing=2.14,serif=True,thick=.025)
+                sign(p,"NANJING UNIVERSITY",0,-2.70,.75,.165,"bronze",spacing=1.35,thick=.018)
+    c.obstacle(key,0,GATE-21,8.4,8.4,ENTRY,2.3)

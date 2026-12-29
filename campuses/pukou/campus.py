@@ -1,0 +1,77 @@
+"""Build a deterministic array scene in the GIS environment."""
+import argparse
+from pathlib import Path
+import shutil
+import sys
+import time
+
+ROOT=Path(__file__).resolve().parent
+sys.path[:0]=[str(ROOT/"models"),str(ROOT/"survey")]
+from frame import ANGLE,ORIGIN,shapes
+from forms import Campus
+from axis import hall,star,gate,STAR,GATE,LOW,PARK,ENTRY
+from ground import Site
+from quads import teaching,yuhui,humanities,library
+
+
+def cameras(c):
+    cam=c.camera
+    cam("Whole","全校 · 西南鸟瞰",(-741,-1264,759),(-303,-18,0),40)
+    cam("Nadir","正射 · 建筑与水体",(-302,-20,1080),(-302,-20,0),ortho=1636)
+    cam("Avenue","中央大道 · 序曲",(43,-526,88),(-14,-167,0),40)
+    cam("Gate","学府路 · 南一门",(-10.8,-422,ENTRY+1.68),(0,GATE,ENTRY+4.9),22)
+    cam("Stone","三面校名石",(-4.7,-425,ENTRY+1.55),(0,GATE-3,ENTRY+4.2),23)
+    cam("South","入校北望",(2.3,-381.5,ENTRY+1.79),(0,-218,3.8),31)
+    cam("Cross","大平台与玉辉楼",(0,-287,20),(0,-185,1),26)
+    cam("Yuhui","玉辉楼 · 架空层",(1.8,-277,-1.87),(42,-261,6.4),24)
+    cam("Platform","教学楼 · 大平台",(-34.6,-272,-1.67),(-74,-272,3.97),27)
+    cam("Quad","教学楼 · 阳光内庭",(-94,-266.3,-1.74),(-143,-276,3.25),22)
+    cam("Lake","明湖 · 北岸教学楼",(-94,-378,-3.22),(-115,-302,2.61),30)
+    cam("Axis","草坪 · 南京大学星",(.2,STAR-38,PARK+1.73),(0,STAR,1.6),32)
+    cam("Orbit","星与会堂 · 鸟瞰",(-4.5,STAR-41,8.87),(0,STAR+8,4),31)
+    cam("Star","南京大学星 · 3901",(-10.9,STAR-21,PARK+1.66),(0,STAR,3.81),29)
+    cam("Hall","科学会堂 · 双阶",(3.4,-42,5.34),(6,-.65,5.1),26)
+    cam("HallEye","科学会堂 · 仰望",(1.69,-25.3,LOW+1.68),(2,.5,4.35),19)
+    cam("HallOrtho","科学会堂 · 南立面",(8.1,-52,6.97),(8.1,0,6.97),ortho=60.)
+    cam("Inside","会堂门厅 · 方案推定",(.9,2.83,1.54),(-1.16,14.2,3.3),21)
+    cam("Seats","观众席 · 方案推定",(5,21,1.95),(7.5,64,4.6),22)
+    cam("Library","思源图书馆 · 柱廊",(-164,-41,-1.22),(-188,12,9.1),20)
+    cam("Homes","金陵大道 · 学生公寓",(-650,-333,17),(-649,-126,10),35)
+    cam("Sport","运动区 · 北望",(-269,76,63),(-331,220,3),29)
+    cam("Dorm","公寓连廊 · 金陵大道",(-646,-61,13.1),(-700,-61,7.1),21)
+    cam("Dining","第十五食堂 · 西立面",(-656,-147,5.1),(-611,-147,12.34),23)
+    cam("Gym","左涤江体育馆 · 南侧",(-382,167,1.5),(-395,230,7.3),28)
+    cam("SportsEye","环形跑道 · 看台",(-311,148,1.08),(-281,241,5.4),26)
+    cam("Arts","艺术区 · 内院",(-267,-346,-.24),(-302,-369,1.62),25)
+    cam("Grove","竹山 · 林下",(-531,-59,10.2),(-542,-3,10),28)
+
+
+def main(out,layout,step):
+    started=time.time()
+    vec=shapes()
+    c=Campus()
+    terrain=Site(c,vec,step=step)
+    terrain.mesh()
+    terrain.paths_main()
+    for build in (hall,star,gate,teaching,yuhui,humanities,library):build(c)
+    if layout!="axis":
+        from neighborhoods import neighborhoods
+        from sport import stadium
+        neighborhoods(c,terrain)
+        stadium(c,terrain)
+    cameras(c)
+    metadata={"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
+              "ground":"Science hall threshold = 0 m","variant":layout,
+              "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
+    c.write(out,metadata)
+    shutil.copyfile(ROOT/"survey"/"NOTICE.txt",out/"NOTICE.txt")
+    print(f"Geometry prepared in {time.time()-started:.2f}s",flush=True)
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser()
+    ap.add_argument("output",type=Path)
+    ap.add_argument("--layout",choices=["axis","blocks"],default="blocks")
+    ap.add_argument("--step",type=int,choices=[4,8],default=4)
+    a=ap.parse_args()
+    main(a.output,a.layout,a.step)
