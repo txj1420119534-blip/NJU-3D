@@ -7,15 +7,54 @@
 #include <array>
 #include <cstring>
 #include <cstdlib>
+#include <sstream>
 
-struct Fixture {V pos,rgb; float radius;};
+struct Fixture {
+    V pos,rgb;
+    float radius;
+    V axis={};
+    float cone=-2.f;
+};
 std::vector<Fixture> fixtures;
+// Nearby luminaires only. The light volumes are bounded in metres, and a
+// spatial bin contains exactly the lamps whose bounds touch it.
+namespace Rooms {
+constexpr int nx=132,ny=168,nz=14;
+constexpr float step=8;
+std::vector<std::vector<int>> bins;
+int tile(float q,float base){return int(floorf((q-base)/step));}
+int cell(int i,int j,int k){
+    if((unsigned)i>=nx||(unsigned)j>=ny||(unsigned)k>=nz)return -1;
+    return (k*ny+j)*nx+i;
+}
+int here(V p){return cell(tile(p.x,-528),tile(p.y,-1000),tile(p.z,-24));}
+void index(int id){
+    const Fixture &f=fixtures[id];
+    V p=f.pos; float r=f.radius;
+    for(int k=tile(p.z-r,-24);k<=tile(p.z+r,-24);++k)
+    for(int j=tile(p.y-r,-1000);j<=tile(p.y+r,-1000);++j)
+    for(int i=tile(p.x-r,-528);i<=tile(p.x+r,-528);++i){
+        int idc=cell(i,j,k);
+        if(idc>=0)bins[idc].push_back(id);
+    }
+}
+}
 void lights(const char *file){
     std::ifstream src(file);
     if(!src)throw std::runtime_error("No fixture list");
-    Fixture f;
-    while(src>>f.pos.x>>f.pos.y>>f.pos.z>>f.rgb.x>>f.rgb.y>>f.rgb.z>>f.radius)
+    fixtures.clear(); Rooms::bins.clear(); Rooms::bins.resize(Rooms::nx*Rooms::ny*Rooms::nz);
+    std::string line;
+    while(std::getline(src,line)){
+        if(line.empty()||line.front()=='#')continue;
+        std::istringstream row(line);Fixture f{};
+        if(!(row>>f.pos.x>>f.pos.y>>f.pos.z>>f.rgb.x>>f.rgb.y>>f.rgb.z>>f.radius))
+            throw std::runtime_error("Malformed light");
+        row>>std::ws;
+        if(!row.eof()&&!(row>>f.axis.x>>f.axis.y>>f.axis.z>>f.cone))throw std::runtime_error("Light direction");
+        if(!(f.radius>0&&f.radius<42)||Rooms::here(f.pos)<0)throw std::runtime_error("Fixture bounds");
         fixtures.push_back(f);
+        Rooms::index(int(fixtures.size()-1));
+    }
     fprintf(stderr,"Fixtures %zu\n",fixtures.size());
 }
 
@@ -44,15 +83,24 @@ float shadow(V o,V d,float t){
 
 V interiorLight(Material m,V pos,V n){
     V total{};
-    for(auto &f:fixtures){
+    int cell=Rooms::here(pos);
+    if(cell<0)return total;
+    for(int i:Rooms::bins[cell]){
+        const auto &f=fixtures[i];
         V r=f.pos-pos;
         float r2=dot(r,r);
         if(r2>sq(f.radius))continue;
         float l=sqrtf(max(.001f,r2));V dir=r*(1/l);
-        float intensity=(.062f+.938f*sat(dot(n,dir)))*fade((f.radius-l)*.58f);
+        float incidence=dot(n,dir);
+        float intensity=(.051f+.949f*sat(incidence))*fade((f.radius-l)*.47f);
+        if(f.cone>=-1.f){
+            float aim=-dot(f.axis,dir);
+            float gain=f.cone<0.f?.22f+.78f*sat(aim):.013f+.987f*fade((aim-f.cone)/max(.01f,(1-f.cone)*.66f));
+            intensity*=gain;
+        }
         if(intensity<=.0001f)continue;
-        float view=shadow(pos+n*.004f,dir,max(.003f,l-.338f));
-        total=total+f.rgb*((.18f+.82f*view)*intensity/(.79f+r2));
+        float view=incidence<0?0.f:shadow(pos+n*.004f,dir,max(.003f,l-.338f));
+        total=total+f.rgb*((.117f+.883f*view)*intensity/(.97f+r2));
     }
     return total*m.color;
 }
@@ -161,7 +209,8 @@ Pixel urbanRay(V eye,V dir,float ax,float ay){
         float tint=1.f+.237f*(noise(p.x*1.6f+p.z,p.y*2.47f)-.5f);
         c=c*tint+m.color*V{1.08f,1.f,.55f}*((.09f+.48f*rim)*lit+.041f);
     }
-    if(t<32.f && m.mode!=1 && m.mode!=8 && !fixtures.empty())c=c+interiorLight(m,p,n);
+    if(t<46.f && m.mode!=1 && m.mode!=8 && !fixtures.empty())
+        c=c+interiorLight(m,p,n)*fade((46.f-t)*.067f);
     if(m.mode==14 && t>=58){
         float band=noise(.044f*p.x,.045f*p.y+.93f*p.z);
         c=c*(.958f+.097f*band);
@@ -209,13 +258,17 @@ void illuminate(const Shot& v,float time){
 
 void evaluate(const Lens& a,int w,int h,float jx,float jy,float ax,float ay,
               vector<Pixel>& buf,vector<History>& lit){
-    footprint=1/a.focal;
+    // Negative lens is the horizontal width of an orthographic exposure.
+    // The Blender metric camera and the target remain in the same space.
+    const bool ortho=a.focal<0;
+    float unitPixel=ortho?-36.f*a.focal/(w*w):1.f/a.focal;
+    footprint=ortho?unitPixel/65.f:unitPixel;
     #pragma omp parallel for schedule(dynamic,4)
     for(int y=0;y<h;++y){
-        V row=a.fwd+a.up*((h*.5f-y-.5f-jy)*footprint);
+        V row=(ortho?a.eye:a.fwd)+a.up*((h*.5f-y-.5f-jy)*unitPixel);
         for(int x=0;x<w;++x){
-            V dir=unit(row+a.right*((x+.5f+jx-w*.5f)*footprint));
-            buf[y*w+x]=urbanRay(a.eye,dir,ax,ay);
+            V u=row+a.right*((x+.5f+jx-w*.5f)*unitPixel);
+            buf[y*w+x]=ortho?urbanRay(u,a.fwd,ax,ay):urbanRay(a.eye,unit(u),ax,ay);
         }
     }
     #pragma omp parallel for

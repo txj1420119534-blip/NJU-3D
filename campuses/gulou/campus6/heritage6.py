@@ -68,6 +68,10 @@ def verify(folder,k,before,report,cameras):
         scene=bpy.context.scene
         import auditorium6
         report['covers']=auditorium6.verify(scene)
+        report['screen']=auditorium6.screen(scene)
+    if k in ('east','west','museum'):
+        import halls6
+        report['clearance']=halls6.inspect(scene,k)
     return scene
 
 

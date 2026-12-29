@@ -12,6 +12,7 @@ int main(int argc,char** argv){
     Shot view;
     int i=0;
     while(src>>view.eye.x>>view.eye.y>>view.eye.z>>view.yaw>>view.pitch>>view.lens){
+        if(fabsf(view.lens)<1e-4f)throw std::runtime_error("Invalid projection");
         illuminate(view,0);
         Lens a(view,width);
         auto q=trace(view.eye,a.fwd,FAR06);

@@ -58,6 +58,19 @@ def crest(tests,final,out):
         '上两排保持同一长焦镜头，以毫米记录卷头局部最大修正量。下两排为增加花孔和釉面后的不同机位。')
 
 
+def interior(a,b,c,d,out):
+    cols=['近看构件与陈设','换向复查空间与遮挡']
+    rows=[('01    北大楼    /    南立面上层与藤叶',a/'north-archive.png',a/'north-tendril.png'),
+          ('02    研讨室与走廊    /    新增家具、灯具与墙面陈列',b/'north-seminar.png',b/'north-corridor.png'),
+          ('03    大礼堂典礼状态    /    幕布上的悬空饰条移回楼座前后',c/'hall-stalls+event.png',d/'hall-stalls+event.png'),
+          ('04    日常状态    /    池座与台口反打',d/'hall-stalls.png',d/'hall-lectern.png'),
+          ('05    主入口与门厅    /    东阶至台口的视线',c/'hall-gate.png',d/'hall-foyer.png'),
+          ('06    补充检查    /    修正前可见横线的池座与修正后的楼座视角',c/'hall-stalls.png',d/'hall-balcony.png')]
+    comparisons(out,'北大楼与大礼堂  /  从门外到室内','D',cols,rows,
+        'Cycles  ·  第六稿分库样张。蓝椅与典礼椅套参考不同年份，双状态只供比较。室内陈设和灯具为推断。')
+
+
 if __name__=='__main__':
-    if sys.argv[1]=='crest':crest(*map(Path,sys.argv[2:]))
+    if sys.argv[1]=='interior':interior(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='crest':crest(*map(Path,sys.argv[2:]))
     else:leaves(*map(Path,sys.argv[1:]))
