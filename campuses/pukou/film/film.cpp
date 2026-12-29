@@ -69,6 +69,13 @@ struct Source {
     vector<V> positions;
     vector<Face> faces;
     vector<View> views;
+    vector<float> roll;
+    void orient(size_t i,V &right,V &vert) const {
+        if(roll.empty())return;
+        const float c=cosf(roll[i]),s=sinf(roll[i]);
+        const V u=right*c+vert*s;
+        vert=vert*c-right*s;right=u;
+    }
 
     template<typename T> static vector<T> read(ifstream &f,size_t n) {
         if(n>50000000)throw runtime_error("oversized array");
@@ -81,11 +88,17 @@ struct Source {
         ifstream f(path,ios::binary);
         if(!f)throw runtime_error("cannot open source");
         auto h=read<uint32_t>(f,4);
-        if(memcmp(h.data(),"PKE2",4)||h[1]>256||h[3]>10000)throw runtime_error("invalid header");
+        // PKER adds an optional signed roll in radians for each survey view.
+        const bool tilted=!memcmp(h.data(),"PKER",4);
+        if((!tilted&&memcmp(h.data(),"PKE2",4))||h[1]>256||h[3]>10000)throw runtime_error("invalid header");
         for(auto raw:read<array<unsigned char,4>>(f,h[1])){
             materials.push_back({V{float(raw[0]),float(raw[1]),float(raw[2])}*(1.f/255.f),raw[3]});
         }
         views=read<View>(f,h[2]);
+        if(tilted){
+            roll=read<float>(f,h[2]);
+            for(float a:roll)if(!isfinite(a))throw runtime_error("invalid roll");
+        }
         positions.reserve(3400000);faces.reserve(4800000);index.reserve(4800000);
         for(unsigned j=0;j<h[3];j++){
             auto nh=read<uint32_t>(f,3);
@@ -321,9 +334,11 @@ inline uint8_t channel(float f){
     if(q>.82f)q=.82f+.183f*(1-expf(-5.8f*(q-.82f)));
     return static_cast<uint8_t>(clip(q)*255+.5f);
 }
-vector<unsigned char> frame(const Source&scene,View view,int width,int height,int spp,float t){
+vector<unsigned char> frame(const Source&scene,size_t i,int width,int height,int spp,float t){
+    const View view=scene.views.at(i);
     V forward=unit(view.target-view.eye);
     V right=unit(cross(forward,up)),vert=unit(cross(right,forward));
+    scene.orient(i,right,vert);
     float footprint=36.f/view.f/width;
     vector<unsigned char> rgb(size_t(width)*height*3);
     const float ux[4]={.31f,.76f,.064f,.59f},uy[4]={.122f,.641f,.786f,.38f};
@@ -395,6 +410,7 @@ struct Closest {
             View camera=scene.views[i];
             V eye=camera.eye;
             V dir=unit(camera.target-eye),side=unit(cross(dir,up)),vertical=unit(cross(side,dir));
+            scene.orient(i,side,vertical);
             float nearest=lookup(eye);
             int count=0;
             for(int j=0;j<height;j++)for(int k=0;k<width;k++){
@@ -430,8 +446,7 @@ int main(int argc,char **argv){
         if(first<0||end>int(scene.views.size())||first>=end)throw runtime_error("frames");
         auto start=chrono::steady_clock::now();
         for(int i=first;i<end;i++){
-            View camera=scene.views.at(i);
-            auto img=frame(scene,camera,width,height,spp,i/fps);
+            auto img=frame(scene,i,width,height,spp,i/fps);
             if(fwrite(img.data(),1,img.size(),stdout)!=img.size())throw runtime_error("short output");
             if((i-first)%24==0||i+1==end){
                 double elapsed=chrono::duration<double>(chrono::steady_clock::now()-start).count();

@@ -41,13 +41,17 @@ for direction,angle,title in [("f",0,"艺术沙龙"),("b",180,"双层连廊"),("
 
 
 
-def write_cases(source,target,rig):
+def write_cases(source,target,rig,roll=None):
     with source.open("rb") as f,target.open("xb") as out:
         magic,nm,nf,parts=struct.unpack("<4sIII",f.read(16))
         assert magic==b"PKE2"
-        out.write(struct.pack("<4sIII",magic,nm,len(rig),parts))
+        if roll is not None and len(roll)!=len(rig):
+            raise ValueError("One roll per camera")
+        out.write(struct.pack("<4sIII",magic if roll is None else b"PKER",nm,len(rig),parts))
         out.write(f.read(nm*4));f.seek(nf*28,1)
         for _,_,eye,aim,lens in rig:out.write(struct.pack("<7f",*eye,*aim,lens))
+        if roll is not None:
+            out.write(struct.pack(f"<{len(rig)}f",*roll))
         for block in iter(lambda:f.read(2**20),b""):out.write(block)
 
 
