@@ -22,6 +22,7 @@ import yu
 import dining
 import residence
 import xiping
+import minghu
 
 
 def pose(key,camera,back=False,width=640):
@@ -91,12 +92,17 @@ def plaza_views(prefix,camera,faces):
 
 def east_views(prefix,camera,faces,frame=yu):
     from fields_fit import axes
-    e,r,f,u=axes(frame.campus(camera),False)
+    e,r,f,u=axes(frame.campus(camera) if frame else camera,False)
     d={"f":(f,r,u),"r":(r,-f,u),"b":(-f,-r,u),"l":(-r,f,u),"d":(-u,r,f)}
     return [cube_pose(prefix+"_"+name,e,*d[k]) for name,k in faces]
 
 
 SECTIONS={
+    "minghu":((1312,1312),east_views("1-10",minghu.FLIGHT,("ff","ll","rr","bb","dd"),None)),
+    "mingcheck":((1376,1376),plaza_views("1-11",plaza.AIR,("bs",))+
+                             plaza_views("1",plaza.AXIS,("bs",))+
+                             east_views("1-07",yu.HILL,("bb",))+
+                             east_views("1-05",yu.PARK,("ll",))),
     "xinghu":((1824,1824),east_views("2-20",residence.WINTER,("rr","dd"),dining)+
                           east_views("2-17",dining.HILL,("ff",),dining)),
     "southwest":((1600,1600),east_views("2-16",xiping.STREET,("ff","ll","rr","bb"),dining)),
