@@ -293,13 +293,17 @@ class Scene:
     def __init__(self,seed=202612):
         self.parts=[];self.cameras={};self.rng=random.Random(seed)
         self.seed=seed;self.route=[];self.anchors={};self.text=[]
-        self.meta={}; self.exclusion=[]
+        self.meta={}; self.exclusion=[]; self.coverage=[]
 
     def part(self,group,key,label,base=(0,0,0),theta=0,level=0,tags=(),proto=False):
         p=None if proto else (*base,theta,1.)
         return Part(self,group,key,label,p,level,tags)
 
     def east(self,key,label,**kw):
+        places={"east_forecourt":(44,), "east_arcade":(9,44), "tianshu":(9,),
+                "tianshu_pleats":(9,), "wenzheng":(10,), "yuanhe":(11,36),
+                "field_canopy":(8,33), "gate_garden":(9,44)}
+        kw.setdefault("tags",places.get(key,(8,)))
         return self.part("01_nanyong",key,label,theta=AXIS,**kw)
 
     def site(self,group,key,label,u,v,z=0,deg=0,**kw):
@@ -308,6 +312,7 @@ class Scene:
     def avoid(self,part,xy):
         x,y,z,a,s=part.transforms[0]
         self.exclusion.append([(x+X,y+Y) for X,Y in [rotate(i*s,j*s,a) for i,j in xy]])
+        self.coverage.append((part.key,self.exclusion[-1]))
 
     def camera(self,key,label,p,q,lens=35,ortho=0):
         if key in self.cameras: raise ValueError(key)

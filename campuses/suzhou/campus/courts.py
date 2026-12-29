@@ -101,20 +101,20 @@ def field_canopy(s,park):
     a=s.east('field_canopy','南雍楼 | 体育场侧门架、休息廊和红墙')
     # Twin ends flank an open axis. The roof should read as a thin datum
     # above the glass edge when viewed from the sports field.
-    a.slab('walk',-55.6,-173.7,56.3,-164.1,-.164,.001)
-    a.slab('graphite',-53,-164,54,-145.8,6.19,6.59)
+    a.slab('walk',-55.6,-171.39,56.3,-164.1,-.164,.001)
+    a.slab('graphite',-53,-164,54,-148.94,6.19,6.59)
     a.box('steel',.5,-164.,6.55,107.18,.31,.71)
-    a.box('base',.5,-155.,6.76,107,18,.248)
-    a.box('roof',.5,-155.,6.91,106.6,17.7,.125)
+    a.box('base', .5,-156.45,6.76,107,15.08,.248)
+    a.box('roof',.5,-156.45,6.91,106.6,14.78,.125)
     # Cut-outs for the two ends are open under the shared portico.
     for side in (-1,1):
         x=side*30.8
         a.box('step',x,-155.,-.056,34.8,20.04,.169)
-        a.box('scarlet',16.28*side,-153.5,2.45,5.91,12.6,4.9)
-        a.box('vermilion',16.28*side,-153.5,5.56,5.9,12.51,1.32)
+        a.box('scarlet',16.28*side,-155.89,2.45,5.91,12.6,4.9)
+        a.box('vermilion',16.28*side,-155.89,5.56,5.9,12.51,1.32)
         for u in (22.5,27.5,32.5,37.5,42.5,47.5):
             a.box('steel',side*u,-162.66,3.1,.189,.235,6.25)
-            a.box('charcoal',side*u,-144.89,3.1,.189,.235,6.25)
+            a.box('charcoal',side*u,-149.89,3.1,.189,.235,6.25)
         glazed(a,(side*23,-150),(side*50,-150),-.013,6.281,1.75,'clear','iron',cross=1)
         glazed(a,(side*50,-150),(side*50,-162.91),-.013,6.281,1.75,'clear','iron',cross=1)
         a.box('walk',41.6*side,-140,-.054,25.8,26.48,.16)

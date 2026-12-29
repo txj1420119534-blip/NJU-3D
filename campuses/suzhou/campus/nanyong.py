@@ -113,7 +113,7 @@ def entry(s):
 
     m=s.east("yuanhe","元和楼 | 中央露天广场与十六食堂")
     # Curving glazed dining arc, open east side; bowl falls below the rim.
-    cx,cy=-21,139
+    cx,cy=-33.8,145.3
     for i in range(21):
         a,b=[radians_(-104+k*9.6) for k in (i,i+1)]
         def pt(r,t):return cx-r*cos(t),cy+r*sin(t)
@@ -127,6 +127,7 @@ def entry(s):
     m.cylinder('step',cx,cy,-.11,.02,8.3,48)
     m.circlewall('screen',cx,cy,10.3,10.3,.25,.06,6.3,-.68,.67,21)
     s.avoid(m,rect(cx-14,cy,49,68))
+    s.meta['yuanhe_center']=(*wing(cx,cy),.026)
 
 
 def radians_(a):

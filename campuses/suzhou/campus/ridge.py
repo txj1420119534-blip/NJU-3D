@@ -36,6 +36,32 @@ def slope(m,material,L,R,d,D,z,Z,t):
     m.inclined(material,[(L,-D),(R,-D),(R,-d),(L,-d)],[Z,Z,z,z],t)
 
 
+def diamond(m,d,D,Z0,Z1):
+    """Fold the external veil back from the gallery. The separate low sheet
+    below remains clear where the bridges pass through the outer skin."""
+    def cross(t,base):
+        apex=max(14.23,20.37-max(0,t-101)*.201)
+        return [(4.48,-t,base-.055),(10.74,-t,base+1.42),
+                (13.37,-t,base+.48*(apex-base)),(17.87,-t,apex)]
+    a,b=cross(d,Z0),cross(D,Z1)
+    if 28<=d<34 or 66<=d<72 or 100<=d<106:
+        # Walkable bridges occupy an opening in the sloped outer veil.
+        return
+    for j,count in enumerate((3,2,3)):
+        for k in range(count):
+            x=lerp(a[j],a[j+1],k/count)
+            y=lerp(a[j],a[j+1],(k+1)/count)
+            u=lerp(b[j],b[j+1],k/count)
+            v=lerp(b[j],b[j+1],(k+1)/count)
+            # The inner transom reflects the ceiling; only the middle folded
+            # strip uses continuous clear panels. Outer edges catch blue skylight.
+            m.poly('clear' if j==1 or (k+d//2)%7==0 else 'sky',[u,v,y,x])
+            m.beam('alum',x,u,.074,.085)
+            m.beam('steel',x,y,.073,.104)
+            m.beam('iron',u,y,.052,.094)
+    m.beam('steel',a[-1],b[-1],.26,.35)
+
+
 def roof(s):
     deck=s.east('ridge_deck','南雍楼 | 负一至三层剖面 · 屋面结构')
     lawn=s.east('ridge_garden','南雍楼 | 屋脊花园 · 草坡踏石')
@@ -84,7 +110,8 @@ def roof(s):
                 # Vertical diagonal fins and inset clerestory on the ridge side.
                 if 76<=d<94:continue
                 h=19.52 if d<109 else max(10.9,19.52-(d-109)*.31)
-                screen.poly('vision',[(17.98,-d,h0-.3),(17.98,-D,h1-.3),(17.98,-D,h),(17.98,-d,h)])
+                diamond(screen,d,D,z,Z)
+                screen.poly('clear',[(17.98,-d,h0-.3),(17.98,-D,h1-.3),(17.98,-D,h),(17.98,-d,h)])
                 screen.beam('charcoal',(17.81,-d,h0-.2),(17.81,-d,h+.05),.12,.085)
                 screen.beam('alum',(17.9,-d,h),(17.9,-D,h),.47,.2)
                 n=4

@@ -26,7 +26,7 @@ def cameras(s):
         ('Facade','天枢楼折板',(36,48,1.72),(-15,48,8.35),25),
         ('Arcade','青砖柱廊',(-17.35,16.91,1.64),(-16.9,48,4.81),25),
         ('Threshold','南雍楼北入口',(0,29.8,2.15),(0,-22,6.9),31),
-        ('Bridge','山脊看台',(.2,-202,1.67),(.2,-71,13.5),27),
+        ('Bridge','山脊看台',(-2.3,-248,1.64),(.2,-71,12.93),46),
         ('Steps','红色阶埂',(67,-85.36,1.65),(12,-85.36,10.61),22),
         ('Roof','覆土天街',(-8.2,-98.4,ridge.height(98.4)+1.72),(-1.1,-69,15.7),23),
         ('Garden','空中光庭',(-7.8,-87,ridge.height(87)+1.71),(12,-52,18.1),25),
@@ -50,14 +50,25 @@ def cameras(s):
 def create(which='east'):
     s=Scene()
     park=plants.Park(s)
-    if which in ('east','all'):
+    if which in ('east','east_zone','district','all'):
         nanyong.entry(s)
         nanyong.wings(s)
         ridge.build(s)
         courts.garden(s,park)
         courts.field_canopy(s,park)
         cameras(s)
-    if which=='east':
+    if which in ('east_zone','district','all'):
+        import housing, sport, southeast
+        housing.build_east(s,park)
+        sport.east(s,park)
+        southeast.build(s,park)
+    if which in ("west","district","all"):
+        import west
+        west.build(s,park)
+    if which in ('district','all'):
+        import gates
+        gates.build(s,park)
+    if which!="all":
         pad=s.part("00_study","sample_base","试装底板",theta=AXIS)
         # The temporary test ground has physical openings for both basements.
         for column in [(-1400,-13.03,-1400,1400),(16.5,1400,-1400,1400),
@@ -72,6 +83,6 @@ def create(which='east'):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("out",type=Path)
-    ap.add_argument("--part",default="east",choices=["east"])
+    ap.add_argument("--part",default="east",choices=["east","east_zone","west","district"])
     args=ap.parse_args()
     create(args.part).save(args.out)
