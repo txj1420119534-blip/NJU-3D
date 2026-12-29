@@ -333,6 +333,7 @@ class Park:
                     'bench':(bench,'休憩凳'),'reed':(reed,'水岸草')}[what]
             p=self.proto(what,label,1,fn)
         p.add(x,y,z,a,k)
+        return p
     def local(self,m,what,u,v,h=0,a=0,**kw):
         x,y,z,t,sc=m.transforms[0]
         X,Y=rotate(u,v,t)

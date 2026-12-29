@@ -18,6 +18,61 @@ from geometry import read_model,uv,category
 from check import tri,apply
 
 
+def bridge_crowns(meta,read):
+    """Conservative canopy projection in the height band of the six decks."""
+    from library_frame import MEZZ,DECK
+    z0,z1=MEZZ-.64,DECK+1.34
+    decks=[]
+    walk=next(i for i,m in enumerate(meta['materials']) if m[0]=='walk')
+    for p in meta['parts']:
+        if p['key']!='library_bridges' and not p['key'].startswith('platform_link_'):continue
+        v,f,ma,poses=read(p)
+        for pose in poses:
+            xyz=apply(v,pose)[tri(f[ma==walk])]
+            sel=(np.abs(xyz[:,:,2]-MEZZ)<.001).all(axis=1)
+            decks.extend(sh.polygons(xyz[sel,:,:2]))
+    if not decks:return None
+    # Read actual deck edges. The extra strip includes the projecting sill.
+    zone=sh.set_precision(sh.union_all(decks),.001)
+    grown=sh.buffer(zone,.32)
+    x,y,X,Y=grown.bounds
+    result=dict(decks=len(sh.get_parts(zone)),height_m=[round(z0,3),round(z1,3)],
+                coping_m=.32,nearby=0,intrusions=[])
+    for p in meta['parts']:
+        if not p['key'].startswith('leaf_'):continue
+        v,f,_,poses=read(p)
+        rad=np.linalg.norm(v[:,:2],axis=1).max()
+        u,w,h,a,k=poses.T
+        mask=((u+rad*k>=x)&(u-rad*k<=X)&(w+rad*k>=y)&(w-rad*k<=Y)&
+              (h+k*v[:,2].max()>=z0)&(h+k*v[:,2].min()<=z1))
+        ids=np.flatnonzero(mask)
+        if not len(ids):continue
+        for j in ids:
+            dist=float(sh.distance(sh.Point(float(u[j]),float(w[j])),grown))
+            if dist>float(rad*k[j]):continue
+            result['nearby']+=1
+            xyz=apply(v,poses[j])
+            corners=[xyz[(xyz[:,2]>=z0)&(xyz[:,2]<=z1),:2]]
+            edges=tri(f)
+            A=xyz[edges.reshape(-1)]
+            B=xyz[edges[:,[1,2,0]].reshape(-1)]
+            # A long edge can cross a floor even if both endpoints lie out
+            # of band. Include its intersections with both limiting planes.
+            for z in (z0,z1):
+                crosses=(A[:,2]-z)*(B[:,2]-z)<0
+                a=A[crosses]
+                e=B[crosses]-a
+                corners.append((a+e*((z-a[:,2])/e[:,2])[:,None])[:,:2])
+            hull=sh.convex_hull(sh.multipoints(np.vstack(corners)))
+            if sh.intersects(hull,grown):
+                item=dict(tree=p['key'],index=int(j),
+                          uv=np.round(uv(float(u[j]),float(w[j])),3).tolist(),
+                          gap_to_coping_m=round(dist,3),
+                          envelope_overlap_m2=round(float(sh.intersection(hull,grown).area),3))
+                result['intrusions'].append(item)
+    return result
+
+
 def scan(meta,read):
     roots=[]
     labels=[]
@@ -67,6 +122,8 @@ def scan(meta,read):
                 if len(above):
                     hits[i,name]=min(float(above.min()),hits.get((i,name),float('inf')))
     result=dict(trees=len(roots),overlap=[],overhead=[])
+    spans=bridge_crowns(meta,read)
+    if spans is not None:result['bridges']=spans
     for (i,k),roof in sorted(hits.items()):
         x,y,z,h=roots[i]
         item=dict(tree=labels[i][0],index=labels[i][1],part=k,
@@ -87,4 +144,9 @@ if __name__=='__main__':
         f.write('\n')
     print('Trees',result['trees'],'intersections',len(result['overlap']),
           'high overhangs',len(result['overhead']))
-    if args.strict:assert not result['overlap']
+    if 'bridges' in result:print('Bridge canopies',result['bridges'])
+    if args.strict:
+        assert not result['overlap']
+        if 'bridges' in result:
+            assert result['bridges']['decks']==6
+            assert not result['bridges']['intrusions']

@@ -317,7 +317,7 @@ class Scene:
     def __init__(self,seed=202612):
         self.parts=[];self.cameras={};self.rng=random.Random(seed)
         self.seed=seed;self.route=[];self.anchors={};self.text=[]
-        self.meta={}; self.exclusion=[]; self.coverage=[]
+        self.meta={}; self.exclusion=[]; self.coverage=[]; self.overhangs=[]
 
     def part(self,group,key,label,base=(0,0,0),theta=0,level=0,tags=(),proto=False):
         p=None if proto else (*base,theta,1.)
@@ -333,10 +333,14 @@ class Scene:
     def site(self,group,key,label,u,v,z=0,deg=0,**kw):
         return self.part(group,key,label,(*mapxy(u,v),z),GRID+radians(deg),**kw)
 
-    def avoid(self,part,xy):
+    def avoid(self,part,xy,*,overhead=False):
         x,y,z,a,s=part.transforms[0]
-        self.exclusion.append([(x+X,y+Y) for X,Y in [rotate(i*s,j*s,a) for i,j in xy]])
-        self.coverage.append((part.key,self.exclusion[-1]))
+        polygon=[(x+X,y+Y) for X,Y in [rotate(i*s,j*s,a) for i,j in xy]]
+        if overhead:
+            self.overhangs.append(polygon)
+        else:
+            self.exclusion.append(polygon)
+            self.coverage.append((part.key,polygon))
 
     def camera(self,key,label,p,q,lens=35,ortho=0,*,offset=None):
         if key in self.cameras: raise ValueError(key)

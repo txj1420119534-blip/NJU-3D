@@ -113,6 +113,7 @@ def cross(p,start,end,offset,depth):
     dx,dy=offset
     # The deck uses exactly the same portal coordinates as the side glazing.
     rect=[(x-dx,y-dy),(X-dx,Y-dy),(X+dx,Y+dy),(x+dx,y+dy)]
+    p.scene.avoid(p,rect,overhead=True)
     for h in LEVELS:
         p.inclined('walk',rect,(h,)*4,.387)
     for k in (-1,1):

@@ -75,6 +75,31 @@ def add_vegetation(s,t,net,park):
     exclusion=sh.union_all([built,roads,t.all_water])
     clipped=exclusion.buffer(1.48,quad_segs=3)
     wide=exclusion.buffer(2.91,quad_segs=3)
+    # The ground under a raised bridge is open. Keep the candidate generator
+    # and its random draws intact; only substitute low planting at the bridge.
+    decks=poly(s.overhangs)
+    shade=decks.buffer(1.48,quad_segs=3)
+    sh.prepare(shade)
+    fringe=decks.buffer(7.,quad_segs=4)
+    sh.prepare(fringe)
+    short=smaller=0
+    def tree(x,y,z,a,k,conf,mode):
+        nonlocal short,smaller
+        if sh.contains_xy(shade,x,y):
+            park.put('shrub',x,y,z,a,k=min(k,.72),conf=conf%4)
+            short+=1
+        else:
+            inst=park.put('tree',x,y,z,a,k=k,conf=conf,mode=mode)
+            if sh.contains_xy(fringe,x,y):
+                # Leave the planting spot and seed intact. A low tree can
+                # grow under the sill; a taller one must clear it in plan.
+                pts=np.frombuffer(inst.xyz,dtype='<f4').reshape(-1,3)
+                radius=np.linalg.norm(pts[:,:2],axis=1).max()
+                clearance=decks.distance(sh.Point(x,y))-.46
+                limit=max(clearance/radius,(4.14-z)/pts[:,2].max())
+                if k>limit:
+                    inst.transforms[-1]=(x,y,z,a,float(limit))
+                    smaller+=1
     for g in [exclusion,clipped,wide,t.hill,built,t.all_water,roads]:
         sh.prepare(g)
     sights=[]
@@ -122,12 +147,12 @@ def add_vegetation(s,t,net,park):
                 x=X-sin(a)*shift;y=Y+cos(a)*shift
                 if not permit(x,y,clipped):continue
                 h=t.ground(x,y)
-                park.put('tree',x,y,h-.02,a+rng.random()*2,k=rng.uniform(.64,.94),
-                         conf=rng.choice([0,0,1,2,3]),mode=0 if count%5==0 else 1)
+                tree(x,y,h-.02,a+rng.random()*2,k=rng.uniform(.64,.94),
+                     conf=rng.choice([0,0,1,2,3]),mode=0 if count%5==0 else 1)
                 count+=1
                 if rng.random()<.27:
                     park.put('shrub',x,y,h-.03,a,k=1.31,conf=rng.choice([0,1,4]))
-    s.meta['street_trees']=count
+    s.meta['street_trees']=count-short
     # Character areas, intervening open lawns and mixed framing canopies.
     areas=[
         [(167,213),(402,171),(578,184),(545,304),(609,413),(665,590),
@@ -144,12 +169,14 @@ def add_vegetation(s,t,net,park):
         if not permit(x,y,wide):continue
         z=t.ground(x,y)-.021
         if rng.random()<.56:
-            park.put('tree',x,y,z,a=rng.random()*6.28,k=rng.uniform(.47,1.12),
-                     conf=rng.choice([1,0,2,3,4,0,2,6,0,1,3]),mode=1)
+            tree(x,y,z,a=rng.random()*6.28,k=rng.uniform(.47,1.12),
+                 conf=rng.choice([1,0,2,3,4,0,2,6,0,1,3]),mode=1)
         else:
             for j in range(3):
                 park.put('shrub',x+1.27*sin(j*3.14),y+1.12*cos(j*3.14),z,
                          a=rng.random()*pi,k=rng.uniform(.74,1.56),conf=rng.choice([0,1,3,4,6]))
+    s.meta['bridge_planting']={'decks':len(s.overhangs),'substitutions':short,
+                               'size_adjustments':smaller}
     # Separate crown prototypes for the two ridges. Keep walking characters
     # out of the crowns even where old elevation samples have steep fall-off.
     hill_count=0
