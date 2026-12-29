@@ -125,7 +125,7 @@ def main(args):
     meta,raw=pack_assets(args.model,contacts_only=True)
     walk=json.loads((args.model/'campus.json').read_text())['meta'].get('lookout_walk')
     spec=terse(dict(meta=meta,tests=tests(meta['cameras'],walk))).encode('utf8')
-    src='\n'.join((BASE/(n+'.js')).read_text() for n in ('draw','walk','inspect'))
+    src='\n'.join((BASE/(n+'.js')).read_text() for n in ('draw','walk','test_stream','inspect'))
     out=subprocess.run(['node','-e',src],input=len(spec).to_bytes(4,'little')+spec+raw,
                        stdout=subprocess.PIPE,check=True)
     results=json.loads(out.stdout)

@@ -87,7 +87,7 @@ def ridge_sides(s, f, g, levels):
     for station in (-49., -121.):
         for a, b in ((station + 9, station + 1.61), (station - 1.61, station - 9)):
             glazed(g, (42, a), (42, b), .03, 5.08, 1.51, 'jade', 'charcoal')
-        portal(g, (42, station + 1.61), (42, station - 1.61), .02, 5.11)
+        portal(g, (42, station + 1.61), (42, station - 1.61), .0, 5.11)
 
 
 def glass_corridor(m, a, b, z, width=4.25):

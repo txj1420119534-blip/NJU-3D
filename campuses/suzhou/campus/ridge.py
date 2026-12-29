@@ -292,14 +292,19 @@ def roof(s):
     s.meta['section']=[(d,height(d)) for d in range(165)]
     s.avoid(deck,rect(2,-81.5,33,165))
 
-    # Variable-height landing between the east 2F gallery and the low garden.
-    # Follow the actual profile at each end. Keep the approach free of steps.
+    # The grass falls across the approach. Provide a level turning terrace
+    # across that crossfall, with a short return to the paving on the west.
     landing = s.east('garden_access', '南雍楼 | 东翼二层接花园的缓坡')
-    for start, end in ((131.,132.), (132.,133.), (133.,134.)):
-        landing.inclined('step',[(13.53,-end),(18.23,-end),(18.23,-start),(13.53,-start)],
-                         [height(end)+.012,5.26,5.26,height(start)+.012],.265)
-    for d in (131.,134.):
-        landing.rail((13.54,-d,height(d)+.019),(18.16,-d,5.26),1.12,1.25,glass=True)
+    landing.slab('walk',1.34,-133.81,13.45,-131.21,5.14,5.435)
+    for x, X, z, Z in ((13.45,18.23,5.435,5.26),(-1.32,1.34,5.319,5.435)):
+        landing.inclined('step',[(x,-133.81),(X,-133.81),(X,-131.21),(x,-131.21)],
+                         [z,Z,Z,z],.265)
+    for d in (131.21,133.81):
+        landing.rail((13.45,-d,5.435),(18.16,-d,5.26),1.12,1.25,glass=True)
+    for x in (3.62,7.51,11.4):
+        landing.box('stone',x,-134.15,5.419,3.59,.78,.782)
+        landing.box('oak',x,-134.15,5.86,3.61,.83,.107)
+        landing.box('light',x,-133.744,5.692,3.23,.042,.054)
 
 
 def void_and_hall(s):

@@ -16,7 +16,7 @@ async function inspect(){
   const start=Date.now();
   const stamp=()=>+((Date.now()-start)*.001).toFixed(2);
   try{
-    const mobile=part==="mobile";
+    const mobile=part==="mobile"||part==="lift-touch";
     const page=await browser.newPage({viewport:mobile?{width:390,height:813}:{width:1152,height:720},
                                       isMobile:mobile,hasTouch:mobile,offline:true});
     page.setDefaultTimeout(53000);
@@ -46,8 +46,8 @@ async function inspect(){
       await page.click('#places');await page.click('#cameraTab');
       await page.fill('#search',name);await page.locator('#rows button').first().click();
     }
-    if(part==='basic'||mobile||part==='desktop')await sample('start');
-    if(mobile||part==='desktop'){
+    if(['basic','mobile','desktop'].includes(part))await sample('start');
+    if(part==='mobile'||part==='desktop'){
       await page.click('#places');await page.fill('#search','大礼堂');
       await sample('search');
       await page.locator('#rows button').first().click();
@@ -67,6 +67,42 @@ async function inspect(){
         await page.locator('[data-mode=fly]').tap();
         const c=await sample('touch');check(c.mode==='fly','mobile mode');
       }
+    }
+    if(part==='lift'||part==='lift-touch'){
+      await page.click('#help');
+      await page.click('#stepFree');
+      await page.click('#liftStart');
+      const a=await sample('lobby');
+      check(a.mode==='walk'&&await page.evaluate(()=>surface.stepFree),'level-access profile');
+      const go=async (key,enter)=>{
+        if(mobile){
+          const pad=await page.locator('#stick').boundingBox();
+          await page.mouse.move(pad.x+pad.width/2,pad.y+pad.height*(enter?.12:.88));
+          await page.mouse.down();
+        }else await page.keyboard.down(key);
+        try{
+          await page.waitForFunction(enter?()=>lifts.nearby(camera.eye)?.inside:
+            ()=>lifts.nearby(camera.eye)?.outside,undefined,{timeout:60000});
+        }finally{
+          if(mobile)await page.mouse.up();else await page.keyboard.up(key);
+        }
+      };
+      await go('w',true);
+      await sample('cabin');
+      if(mobile)await page.locator('#liftActions button').nth(3).tap();
+      else await page.keyboard.press('4');
+      await page.waitForFunction(()=>!lifts.job&&lifts.nearby(camera.eye)?.floor===3);
+      const b=await sample('four');
+      check(Math.abs(b.eye[2]-a.eye[2]-13.79)<.018,'floor height');
+      await go('s',false);
+      await sample('exit');
+      // Return on a different floor and call the now absent car.
+      await camera('LiftLobby');
+      if(mobile)await page.locator('#liftActions button').tap();
+      else await page.keyboard.press('l');
+      await page.waitForFunction(()=>!lifts.job&&lifts.nearby(camera.eye)?.car.at===0);
+      const c=await sample('called');
+      check(Math.abs(c.eye[2]-a.eye[2])<.001,'call moved visitor');
     }
     if(part==='film'){
       await page.click('#chapters');await page.locator('#rows button').nth(7).click();

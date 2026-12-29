@@ -132,8 +132,9 @@ def pack_assets(model,contacts_only=False):
             area=sh.convex_hull(sh.multipoints(a[a[:,2]>4,:2]))
             if area.area<150:continue
             footprints.append(np.array(area.simplify(2).exterior.coords).round(1).tolist())
+    lifts = data['meta'].get('lifts', [])
     if contacts_only:
-        return dict(parts=draws,cameras=data['cameras']),payload.getvalue()
+        return dict(parts=draws,cameras=data['cameras'],lifts=lifts),payload.getvalue()
     marks=[]
     for i,p in PLACES.items():
         marks.append(dict(id=i,name=p['name'],kind=p['kind'],grade=p['confidence'],
@@ -144,7 +145,7 @@ def pack_assets(model,contacts_only=False):
     # Explicit poses are shared with both movie and .blend. Do not spline
     # through a wall at a cut or while moving between bookmarks.
     route=[[round(x,5) for x in [*r['eye'],*r['target'],r['lens']]] for r in data['route']]
-    header=dict(format=1,materials=KINDS,parts=draws,chapters=meta['chapters'],fps=meta['fps'],
+    header=dict(format=1,materials=KINDS,parts=draws,chapters=meta['chapters'],fps=meta['fps'],lifts=lifts,
                 cameras=data['cameras'],marks=marks,route=route,summary=data['summary'],
                 shafts=meta['courts'],map=dict(buildings=footprints,roads=roads,shores=shores),
                 notice=(SURVEY/'NOTICE.txt').read_text(),model=hashlib.sha256((model/'mesh.bin').read_bytes()).hexdigest())
@@ -160,7 +161,8 @@ def generate(args):
     blob=base64.b64encode(gzip.compress(raw,compresslevel=6,mtime=0)).decode()
     template=(BASE/'index.html').read_text()
     blocks={'CSS':(BASE/'style.css').read_text(),'DATA':terse(meta).replace('</','<\\/'),
-            'RENDER':(BASE/'draw.js').read_text(),'STEP':(BASE/'walk.js').read_text(),
+            'RENDER':(BASE/'draw.js').read_text(),
+            'STEP':'\n'.join((BASE/f).read_text() for f in ('walk.js','lifts.js')),
             'APP':(BASE/'app.js').read_text(),'PAYLOAD':blob}
     for k,v in blocks.items():
         tag='@@'+k+'@@'

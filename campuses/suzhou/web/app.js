@@ -5,6 +5,7 @@ const modes={orbit:'鸟瞰',walk:'步行',fly:'飞行',tour:'路线'};
 let renderer,surface,frame=1,camera,mode='orbit',yaw=0,pitch=-.53,distance=100,target=null;
 let playing=false,dirty=true,redraw=false,playStarted=0,fromFrame=1,idle=0,hintTimer=0,lastTick=0;
 let active='',tab='poi',lastShot=null,lower=true,stick=[0,0],selected=null,gesture=0,drawMap=true;
+let lifts,liftDisplay='';
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const number=t=>String(t).padStart(2,'0');
 const mapBounds=[-921,654,-813,267];
@@ -65,6 +66,7 @@ function cancelTour(){
   }
 }
 function setCamera(k,opt={}){
+  lifts.leaveScene();
   stop();selected=null;
   const src=meta.cameras[k];
   camera={...src,eye:[...src.eye],target:[...src.target]};
@@ -74,6 +76,7 @@ function setCamera(k,opt={}){
   orient();setTitle(k==='All'?'两区与庄里山':src.label);invalidate(false);
 }
 function switchMode(name){
+  if(lifts.job)return;
   cancelTour();
   if(name===mode)return;
   if(name==='orbit'){
@@ -95,6 +98,7 @@ function switchMode(name){
   mode=name;setTitle($('title').textContent);sync();
 }
 function jumpAt(x,y,title='地图定位',dist=232,z=2.6){
+  lifts.leaveScene();
   stop();selected=null;
   mode='orbit';yaw=-.19;pitch=-.726;
   distance=dist;target=[x,y,z];camera.lens=30;
@@ -108,6 +112,7 @@ function aimRight(dx,dy){
   sync();
 }
 function pan(dx,dy){
+  if(lifts.job)return;
   cancelTour();
   const {R,D}=vectors();
   const k=mode==='orbit'?distance*36/camera.lens/canvas.clientWidth:.018;
@@ -118,6 +123,7 @@ function pan(dx,dy){
   sync();
 }
 function zoom(f){
+  if(lifts.job)return;
   cancelTour();
   const {D,F}=vectors();
   if(mode==='orbit')distance=clamp(distance*Math.exp(f),2.4,5200);
@@ -131,6 +137,7 @@ function placeOnScreen(point,view,w,h){
   return [w*(.5+.5*V.dot(r,view.r)/(z*view.sx)),h*(.5-.5*V.dot(r,view.u)/(z*view.sy))];
 }
 function setPosition(pos){
+  lifts.leaveScene();
   frame=clamp(Math.round(pos),1,meta.route.length);
   mode='tour';const v=meta.route[frame-1];
   camera={eye:v.slice(0,3),target:v.slice(3,6),lens:v[6]};
@@ -152,7 +159,7 @@ function togglePlay(){
   selected=null;invalidate(false);
 }
 function move(dt){
-  if(mode==='tour')return;
+  if(mode==='tour'||lifts.job)return;
   const pressed=k=>+keys.has(k);
   const forward=pressed('KeyW')+pressed('ArrowUp')-pressed('KeyS')-pressed('ArrowDown')-stick[1];
   const side=pressed('KeyD')+pressed('ArrowRight')-pressed('KeyA')-pressed('ArrowLeft')+stick[0];
@@ -207,6 +214,40 @@ function drawMini(){
   c.fillStyle='#7b243c';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();c.restore();
   $('pos').textContent='相对标高 '+(camera.eye[2]-(mode==='walk'?EYE:0)).toFixed(1)+' m';
 }
+function selectLanding(dest){
+  if(mode!=='walk'||!lifts.request(camera.eye,dest,performance.now()))return;
+  keys.clear();stick=[0,0];canvas.focus();invalidate();
+}
+function liftControls(){
+  const panel=$('liftPanel'), q=mode==='walk'?lifts.nearby(camera.eye):null;
+  const job=lifts.job;
+  if((!job&&!q)||active){panel.hidden=true;liftDisplay='';return;}
+  panel.hidden=false;
+  const car=job?job.car:q.car, spec=car.spec;
+  const signature=[spec.key,q?.floor,q?.inside,q?.outside,car.at,job?.phase,job?.dest].join('/');
+  if(signature===liftDisplay)return;
+  liftDisplay=signature;
+  $('liftTitle').textContent=spec.label+'电梯';
+  const label=i=>spec.labels[i]==='B1'?'B1':spec.labels[i]+' 层';
+  const controls=$('liftActions');
+  controls.replaceChildren();
+  function button(text,dest,disabled=false){
+    const b=document.createElement('button');
+    b.textContent=text;b.disabled=disabled;
+    b.onclick=()=>selectLanding(dest);
+    controls.append(b);
+  }
+  let status;
+  if(job)status=(job.passenger?'前往 ':'呼梯至 ')+label(job.dest)+' · '+job.phase;
+  else if(q.inside){
+    status='当前 '+label(q.floor)+' · 选层或倒退出门';
+    spec.labels.forEach((_,i)=>button(label(i),i,i===q.floor));
+  }else if(q.outside&&q.floor!==car.at){
+    status='当前 '+label(q.floor);
+    button('呼梯  L',q.floor);
+  }else status=q.outside?'门已开 · 向前进入轿厢':'请移至轿厢中央或退回门外';
+  $('liftFloor').textContent=status;
+}
 function tick(now){
   const dt=clamp((now-lastTick)*.001,.006,.12);lastTick=now;
   if(playing){
@@ -214,8 +255,15 @@ function tick(now){
     setPosition(targetFrame);
     if(targetFrame>=meta.route.length)stop();
   }
+  if(lifts.job){
+    lifts.advance(camera.eye,now);
+    if(!lifts.job)renderer.cache=null;
+    const {F}=vectors();
+    camera.target=V.add(camera.eye,V.mul(F,14));dirty=true;
+  }
   move(dt);
-  const low=lower&&(now<idle||playing||keys.size>0);
+  const low=lower&&(now<idle||playing||keys.size>0||!!lifts.job);
+  liftControls();
   if(dirty||(!low&&renderer.coarse)){
     renderer.draw(camera,low);renderer.coarse=low;
     $('north').querySelector('svg').style.transform='rotate('+(-yaw/angle)+'deg)';
@@ -223,7 +271,7 @@ function tick(now){
     dirty=false;
   }
   redraw=false;
-  if(playing||keys.size||Math.hypot(...stick)>.002||low){
+  if(playing||keys.size||Math.hypot(...stick)>.002||low||lifts.job){
     redraw=true;requestAnimationFrame(tick);
   }
 }
@@ -231,6 +279,7 @@ function tick(now){
 function closePanel(){
   if(active)$(active).setAttribute('aria-expanded','false');
   drawer.hidden=true;active='';
+  if(lifts)liftControls();
 }
 function fillRows(){
   $('rows').replaceChildren();
@@ -270,6 +319,7 @@ function fillRows(){
 function panel(k){
   if(active===k){closePanel();return;}
   stop();closePanel();drawer.hidden=false;active=k;
+  liftControls();
   $(k).setAttribute('aria-expanded','true');
   $('searchBox').hidden=k!=='places';$('instructions').hidden=k!=='help';
   $('drawerTitle').textContent={places:'探索校园',chapters:'漫游路线',help:'操作与来源'}[k];
@@ -291,6 +341,13 @@ function bind(){
   $('poiTab').onclick=()=>{tab='poi';fillRows();};
   $('cameraTab').onclick=()=>{tab='camera';fillRows();};
   $('home').onclick=()=>setCamera('All');
+  $('liftStart').onclick=()=>{closePanel();setCamera('LiftLobby');canvas.focus();};
+  $('stepFree').onclick=()=>{
+    surface.stepFree=!surface.stepFree;
+    $('stepFree').setAttribute('aria-pressed',String(surface.stepFree));
+    toast(surface.stepFree?'已启用无台阶模式':'已恢复步行模式');
+    invalidate(false);
+  };
   $('north').onclick=()=>{cancelTour();yaw=0;sync();};
   $('in').onclick=()=>zoom(-.29);$('out').onclick=()=>zoom(.29);
   $('play').onclick=togglePlay;
@@ -322,6 +379,14 @@ function bind(){
     if(e.code==='Escape'){closePanel();stop();return;}
     if(e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;
     if(e.code==='KeyH'){setCamera('All');return;}
+    if(mode==='walk'&&!active&&!e.repeat&&/^(KeyL|Digit[0-5]|Numpad[0-5])$/.test(e.code)){
+      const near=lifts.nearby(camera.eye);
+      if(!near)return;
+      const n=e.code.slice(-1);
+      if(e.code==='KeyL'&&near.outside)selectLanding(near.floor);
+      else if(near.inside)selectLanding(near.car.spec.labels.indexOf(n==='0'?'B1':n));
+      return;
+    }
     if(e.code==='Space'){
       if(e.repeat)return;
       e.preventDefault();togglePlay();return;
@@ -393,6 +458,7 @@ async function init(){
   if(raw.byteLength!==meta.bytes)throw new Error('场景文件不完整，请重新解压。');
   $('state').textContent='正在校准视点';
   renderer=new Renderer(canvas,raw,meta);surface=new Surface(renderer.groups);
+  lifts=new LiftBank(meta.lifts,surface);
   bind();setCamera('All');renderer.draw(camera);dirty=false;
   if(renderer.gl.getError()!==renderer.gl.NO_ERROR)throw new Error('设备无法完成首帧，请更换硬件加速环境。');
   $('wait').hidden=true;$('ui').hidden=false;

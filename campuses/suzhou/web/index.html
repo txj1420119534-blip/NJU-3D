@@ -52,6 +52,11 @@
       <p>W A S D 前后左右移动，按住 Shift 加速。飞行时用 E 或 Q 升降。步行采用 1.63 米眼高，根据场景几何试探台阶与通行空间。</p>
       <p>高空与水面无法落脚时会切到南雍楼门前。无法穿越的地点可切换到飞行观察。触屏步行或飞行时，左下角操纵杆控制移动。</p>
       <p>空格播放或暂停，拖动进度查看分镜。Esc 关闭面板或停止播放，H 回到整校视图。</p>
+      <h3>南雍楼电梯</h3>
+      <p>从西廊电梯出发，向前走进轿厢。进入后点楼层或按数字键，抵达后倒退出门。在其他层站按 L 或点呼梯按钮。庭院地下层用 0 键。井道位置及运行方式为建模推定。</p>
+      <button id="liftStart" class="choice">前往西廊电梯</button>
+      <button id="stepFree" class="choice" aria-pressed="false">无台阶模式</button>
+      <p>无台阶模式将通行半径增至 0.385 米，并检查周边落脚面。台阶和部分草坡会受阻。模型无法判断现场无障碍条件。</p>
       <h3>来源与精度</h3>
       <p>2023–26 年公开资料重建。教学综合体参考中衡公开图纸，场地参考校图、卫星图与 OSM 道路，山体以 GLO-30 插值。其余立面、园景与校外住区含推定。仅供空间研究，不能替代实地导航。</p>
       <p>图纸、影像、暂定三种等级只标明平面定位依据。校图编号包含共享体量和非建筑地点。图源、拟合与偏差详见交付包说明。</p>
@@ -82,6 +87,11 @@
       <button id="next" aria-label="下一段" title="下一段"><svg viewBox="0 0 24 24"><path d="M5 5l11 7-11 7ZM19 5v14"/></svg></button>
     </div>
   </div>
+  <section class="panel" id="liftPanel" aria-label="电梯" hidden>
+    <strong id="liftTitle"></strong>
+    <div id="liftFloor" role="status"></div>
+    <div id="liftActions"></div>
+  </section>
   <div id="toast" role="status" hidden></div>
   <div id="credit">地图数据 © OpenStreetMap contributors · ODbL 1.0</div>
 </main>

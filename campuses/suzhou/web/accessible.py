@@ -1,0 +1,75 @@
+"""One continuous browser-surface walk. Only the first location is snapped."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.append(str(Path(__file__).resolve().parent))
+from pack import pack_assets, terse, BASE
+from geometry import wing
+
+# Coordinates are independent of the rendered buffers. A lift command starts
+# outside a doorway. The driver must call, board, ride and exit using that door.
+WEST = (-20.23, -46.12)
+NORTH = (23.73, -64.11)
+SOUTH = (23.73, -109.24)
+WELL = (11.22, -86.22)
+# Tuples are local XY. A string specifies a destination by landing name.
+ROUTE = [
+    (0, 3.81), (0, -24.17), (-10.31, -24.17), (-10.31, -31.06), (-16.76, -31.06), (-16.76, -46.12), WEST, 'west/4',
+    (-16.76, -46.12), (-16.76, -31.), (44.63, -31.), (44.63, -68.5),
+    (23.73, -68.5), NORTH, 'north/5', (23.73, -68.5), (-16.76, -68.5),
+    (-16.76, -46.12), WEST, 'west/4', (-16.76, -46.12), (-16.76, -102.5),
+    (23.73, -102.5), SOUTH, 'south/3', (23.73, -102.5), (40.28, -102.5),
+    (40.28, -68.5), (23.73, -68.5), NORTH, 'north/1',
+    (23.73, -68.5), (44.63, -68.5), (44.63, -49.), (14.7, -49.),
+    (14.7, -64.1), (1.31, -64.1), (1.31, -99.82), (13.73, -99.82), (13.73, -86.22),
+    WELL, 'well/B1', (14.44, -86.22), (14.44, -82.68), (14.44, -86.22), WELL, 'well/1',
+    (13.73, -86.22), (13.73, -99.82), (16.96, -99.82), (16.96, -121.),
+    (44.63, -121.), (44.63, -102.5), (23.73, -102.5), SOUTH, 'south/2', (23.73, -102.5),
+    (44.63, -102.5), (44.63, -132.51), (18., -132.51), (2.5, -132.51)
+]
+
+
+def run(model, out):
+    meta, raw = pack_assets(model, contacts_only=True)
+    if not meta['lifts']:
+        raise ValueError('Model does not contain the Nanyong wings')
+    # Return from the garden along the same polyline. Each outbound trip
+    # records the original landing, independent of where the car was parked.
+    legs = []
+    floor = '1'
+    for q in ROUTE:
+        if isinstance(q, str):
+            car, level = q.split('/')
+            legs[-1] += [q, car + '/' + floor]
+            floor = level
+        else:
+            legs.append([wing(*q)])
+    tests = []
+    for leg in legs:
+        tests.extend(leg[:2])
+    tests.append('garden')
+    for leg in reversed(legs[:-1]):
+        tests.extend(leg[::2])
+    payload = terse(dict(meta=meta, tests=tests)).encode()
+    code = '\n'.join((BASE / (n + '.js')).read_text()
+                     for n in ('draw', 'walk', 'lifts', 'test_stream', 'stepcheck'))
+    result = subprocess.run(['node', '-e', code], input=len(payload).to_bytes(4, 'little') + payload + raw,
+                            check=False, stdout=subprocess.PIPE)
+    if result.returncode:
+        raise SystemExit(result.returncode)
+    info = json.loads(result.stdout)
+    with out.open('x') as f:
+        json.dump(info, f, indent=2, ensure_ascii=False)
+        f.write('\n')
+    print({k: v for k, v in info.items() if k != 'events'})
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('model', type=Path)
+    ap.add_argument('report', type=Path)
+    args = ap.parse_args()
+    run(args.model, args.report)

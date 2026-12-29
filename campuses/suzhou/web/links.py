@@ -43,7 +43,7 @@ def cases(track):
     both('court_well_basin', [(8.22, -86.22, -4.91), (14.44, -86.22, -4.91),
                               (14.44, -80.32, -4.91), (14.44, -69.99, 0.), (14.44, -68.32, 0.)])
     both('east_garden', [(23.15, -132.51, 5.25), (18.22, -132.51, 5.25),
-                         (13.23, -132.51, 5.34), (1.42, -132.51, 5.34)])
+                         (13.23, -132.51, 5.435), (1.42, -132.51, 5.435)])
     # At the two bends: leave the curved stair through a real handrail opening.
     warm = []
     for i in range(69):

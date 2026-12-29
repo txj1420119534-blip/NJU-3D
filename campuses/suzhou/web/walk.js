@@ -5,6 +5,25 @@ class Surface{
   constructor(groups){
     this.groups=groups;
     this.cache=null;
+    this.stepFree=false;
+  }
+  // Original face order groups nearby components. Cache small runs of faces
+  // in mesh coordinates, so instances can share the same conservative bounds.
+  ranges(g){
+    if(g.ranges)return g.ranges;
+    const {ids,vertices:v}=g, stride=48*3;
+    const runs=new Float32Array(6*Math.ceil(ids.length/stride));
+    for(let i=0,j=0;i<ids.length;i+=stride,j+=6){
+      let a=Infinity,b=Infinity,c=Infinity,A=-Infinity,B=-Infinity,C=-Infinity;
+      const end=Math.min(i+stride,ids.length);
+      for(let k=i;k<end;++k){
+        const t=ids[k]*4;
+        a=Math.min(a,v[t]);b=Math.min(b,v[t+1]);c=Math.min(c,v[t+2]);
+        A=Math.max(A,v[t]);B=Math.max(B,v[t+1]);C=Math.max(C,v[t+2]);
+      }
+      runs.set([a,b,c,A,B,C],j);
+    }
+    return g.ranges={stride,runs};
   }
   refresh(x,y,z){
     if(this.cache&&Math.hypot(x-this.cache[0],y-this.cache[1])<4.2&&Math.abs(z-this.cache[2])<5)return;
@@ -29,7 +48,14 @@ class Surface{
         const lx=((x-X)*C+(y-Y)*S)/(scale*scale),ly=(-(x-X)*S+(y-Y)*C)/(scale*scale);
         const lz=(z-Z)/scale,d=R*1.5/scale;
         const convert=a=>[X+v[a]*C-v[a+1]*S,Y+v[a]*S+v[a+1]*C,Z+scale*v[a+2]];
-        for(let i=0;i<ids.length;i+=3){
+        const {runs,stride}=this.ranges(g);
+        for(let i=0,r=0;i<ids.length;i+=3){
+          if(i%stride===0){
+            const skip=runs[r]>lx+d||runs[r+3]<lx-d||runs[r+1]>ly+d||runs[r+4]<ly-d||
+                       runs[r+2]>lz+16||runs[r+5]<lz-15;
+            r+=6;
+            if(skip){i+=stride-3;continue;}
+          }
           const a=ids[i]*4,b0=ids[i+1]*4,c=ids[i+2]*4;
           if(Math.min(v[a],v[b0],v[c])>lx+d||Math.max(v[a],v[b0],v[c])<lx-d||
              Math.min(v[a+1],v[b0+1],v[c+1])>ly+d||Math.max(v[a+1],v[b0+1],v[c+1])<ly-d||
@@ -70,9 +96,9 @@ class Surface{
     return {z:best,key:source};
   }
   blocked(x,y,h){
-    let R=.18;
-    for(const q of this.trunks)if((q[0]-x)**2+(q[1]-y)**2<q[2]*q[2])return true;
-    const base=h+.316,top=h+EYE+.075;
+    const R=this.stepFree ? .385 : .18;
+    for(const q of this.trunks)if((q[0]-x)**2+(q[1]-y)**2<(q[2]+R-.18)**2)return true;
+    const base=h+(this.stepFree ? .034 : .316),top=h+EYE+.075;
     for(const a of this.walls){
       if(a.maxZ<base||a.minZ>top||a.maxX<x-R||a.minX>x+R||a.maxY<y-R||a.minY>y+R)continue;
       // Clip the triangle edges to the body. Horizontal projections of a
@@ -99,7 +125,7 @@ class Surface{
     let [x,y,z]=eye;
     const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.104));
     const contact=(u,v)=>{
-      let h=this.floor(u,v,z-EYE);
+      let h=this.stepFree?this.floor(u,v,z-EYE,.028,.026):this.floor(u,v,z-EYE);
       if(!h)return false;
       // A finite shoe can bridge a narrow expansion joint. Never project
       // across water or a void with no surface immediately below the foot.
@@ -109,6 +135,13 @@ class Surface{
         if(toe&&toe.z>h.z)h=toe;
       }
       if(this.blocked(u,v,h.z))return false;
+      // Sample the contact patch as well as the centre. Reject steps, gaps
+      // and exposed edges in the optional level-access movement profile.
+      if(this.stepFree){
+        for(const [a,b] of [[.285,0],[-.285,0],[0,.285],[0,-.285]]){
+          if(!this.floor(u+a,v+b,h.z,.047,.047))return false;
+        }
+      }
       x=u;y=v;z=h.z+EYE;return true;
     };
     for(let j=0;j<n;j++){

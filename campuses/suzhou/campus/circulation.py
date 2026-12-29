@@ -136,11 +136,16 @@ def lift(scene, key, floors):
     car.box('bronze', x - .982, y, bottom + 1.628, .055, 1.946, 1.117)
     car.tube('alum', (x - .909, y - 1.04, bottom + .91),
              (x - .909, y + 1.04, bottom + .91), .034)
+    leaves = []
     for side in (-1, 1):
         car.box('pearl', x, y + 1.198 * side, bottom + 1.24, 2.15, .074, 2.48)
         car.box('anodized', x + 1.046, y + side * .904, bottom + 1.24, .048, .557, 2.48)
         car.tube('alum', (x - .876, y + side * 1.09, bottom + .91),
                  (x + .797, y + side * 1.09, bottom + .91), .031)
+        leaf = scene.east(prefix + ('_inner_l' if side < 0 else '_inner_r'), name + '轿门')
+        leaf.box('steel', x + 1.097, y + side * .945, bottom + 1.189, .042, .618, 2.342)
+        leaf.box('iron', x + 1.073, y + side * .945, bottom + 1.118, .009, .615, .023)
+        leaves.append(leaf.key)
     car.box('steel', x + .44, y + 1.138, bottom + 1.19, .35, .05, .54)
     for i in range(len(levels)):
         car.box('light', x + .44, y + 1.101, bottom + 1.04 + i * .078, .067, .02, .035)
@@ -179,7 +184,7 @@ def lift(scene, key, floors):
         doors.append(panels)
     scene.meta.setdefault('lifts', []).append(dict(
         key=key, label=NAMES[key], xy=wing(x, y), angle=AXIS, levels=levels, labels=labels,
-        car=car.key, doors=doors, travel=.635, front=1.157, clear_width=1.24))
+        car=car.key, leaves=leaves, doors=doors, travel=.635, front=1.157, clear_width=1.24))
 
 
 def build(s, levels):

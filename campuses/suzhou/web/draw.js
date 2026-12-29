@@ -220,7 +220,8 @@ function bindPart(gl,p,raw){
     spheres.set([x+center[0]*u-center[1]*v,y+center[1]*u+center[0]*v,z+s*center[2],s*radius],4*i);
   }
   const mbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mbo);
-  gl.bufferData(gl.ARRAY_BUFFER,transforms,p.instances>1?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER,transforms,
+                p.instances>1||p.key.startsWith('lift_')?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
   gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,20,0);
   gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.FLOAT,false,20,12);
   gl.vertexAttribDivisor(2,1);gl.vertexAttribDivisor(3,1);
@@ -319,6 +320,10 @@ class Renderer{
       if(g.p.instances>1){
         gl.bindBuffer(gl.ARRAY_BUFFER,g.mbo);
         gl.bufferSubData(gl.ARRAY_BUFFER,0,g.buf,0,g.number*5);
+      }else if(g.moved){
+        gl.bindBuffer(gl.ARRAY_BUFFER,g.mbo);
+        gl.bufferSubData(gl.ARRAY_BUFFER,0,g.transforms);
+        g.moved=false;
       }
     }
     const draw=(g,j)=>{
