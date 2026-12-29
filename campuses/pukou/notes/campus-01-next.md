@@ -51,3 +51,15 @@ bash "$p/film/pairs.sh" "$r/south.jpg" '01    浦口校区  /  学府路与南�
   '固定双站与光线     ·     90° 方形视野     ·     右列自门前反向回望     ·     旧景可见的刻文仅示意位置，未复刻原文' P16 P17 \
   "A   校名石" "$a/v00.png" "$b/v00.png" "B   门楼" "$a/v01.png" "$b/v01.png" "B   环岛背面" "$a/v02.png" "$b/v02.png"
 ```
+
+## P17 · 无遮挡正投影
+
+`studio.py render` 在下列立面视图中按物件所属组暂时隔离。与照片透视图分开，门楼正投影去掉前排岛体和栏栅，双塔近立面再去门房。星的东面去南端引道。中性背景只供相机可见，原天空继续照明。渲染普通场景时复原原有物件的可见性，保存的整校文件无隐藏删减。塔座及地下基础在隔离时可见。逐物件投影包围盒，任一边余量不足 1.2% 报错。
+
+首批 800 × 450 暴露星顶、玉辉楼边翼和思源两侧被截断。改机位后在 `run-P17-release` 目视 10 张 960 × 540、5 采样的 4.5.16 LTS Cycles 渲染，最小四边留白约 3.27%，该批约 133 MiB。星尖与两校舍边翼已完整。图书馆柱后仍显暗，科学会堂幕墙中区及字面待提细，十五幢南面仍有模式化窗列。通用手游和桌面游戏引擎均未验收。
+
+```bash
+.venv-bpy/bin/python -I "$p/studio.py" render "$m/Pukou.blend" "$r/elevations" \
+  GateElevation GateOrtho StarOrtho HallOrtho LibraryOrtho YuhuiOrtho TeachingOrtho \
+  Dorm15Ortho DiningOrtho GymOrtho -w 960 -s 5 --threads 3 --sun 2026-09-24T09:38
+```

@@ -278,6 +278,50 @@ def assemble(root,output,threads,when=None):
     print("Saved",output,len(bpy.data.objects),"objects",flush=True)
 
 
+# A view-only layer for inspecting actual modeled elevations. The saved blend
+# always contains all the geometry. Only the camera sees the neutral background.
+FACADES={
+    "GateElevation":("south",("island","verge","stela","stone_letters",
+                              "inscription_relief","gate_lanes","geometry")),
+    "GateOrtho":("south",("island","verge","stela","stone_letters",
+                          "inscription_relief","gate_lanes","geometry","guardhouses")),
+    "StarOrtho":("star",("apron",)),
+    "HallOrtho":("hall",()),"LibraryOrtho":("siyuan",()),"YuhuiOrtho":("yuhui",()),
+    "TeachingOrtho":("teaching",()),"GymOrtho":("gym",("island",)),
+    "Dorm15Ortho":("home15",()),"DiningOrtho":("dining15",()),
+}
+
+
+def elevation_world(world):
+    paper=world.copy()
+    tree=paper.node_tree
+    camera=tree.nodes.new("ShaderNodeLightPath")
+    plain=tree.nodes.new("ShaderNodeBackground")
+    plain.inputs[0].default_value=(.263,.318,.344,1)
+    plain.inputs[1].default_value=1.21
+    blend=tree.nodes.new("ShaderNodeMixShader")
+    tree.links.new(camera.outputs["Is Camera Ray"],blend.inputs[0])
+    tree.links.new(tree.nodes["Background"].outputs[0],blend.inputs[1])
+    tree.links.new(plain.outputs[0],blend.inputs[2])
+    out=next(n for n in tree.nodes if n.type=="OUTPUT_WORLD" and n.is_active_output)
+    tree.links.new(blend.outputs[0],out.inputs["Surface"])
+    return paper
+
+
+def margin(scene,camera,objects):
+    """Check the four page margins on the visible layer, in image fractions."""
+    from bpy_extras.object_utils import world_to_camera_view
+    points=[world_to_camera_view(scene,camera,obj.matrix_world@Vector(corner))
+            for obj,_,_ in objects if not obj.hide_render for corner in obj.bound_box]
+    if not points or min(v.z for v in points)<camera.data.clip_start:
+        raise ValueError("missing layer or behind camera "+camera.name)
+    x,y,_=np.asarray(points).T
+    margins=[float(x.min()),float(1-x.max()),float(y.min()),float(1-y.max())]
+    if min(margins)<.012:
+        raise ValueError("cropped orthographic view "+camera.name+" "+str(margins))
+    return margins
+
+
 def render(path,folder,views,width,samples,threads,when=None):
     bpy.ops.wm.open_mainfile(filepath=str(path.resolve()),load_ui=False,use_scripts=False)
     scene=bpy.context.scene
@@ -286,23 +330,41 @@ def render(path,folder,views,width,samples,threads,when=None):
     folder.mkdir(parents=True,exist_ok=False)
     scene.render.use_persistent_data=True
     results=[]
+    original=scene.world
+    plain=elevation_world(original) if set(views).intersection(FACADES) else None
+    objects=[(o,o["part"],o.hide_render) for o in scene.objects if "part" in o]
+    prior=None
     for key in views:
         start=time.time()
         cam=bpy.data.objects.get("pk_view_"+key)
         if not cam:raise ValueError(key)
+        layer=FACADES.get(key)
+        if prior!=layer:
+            group,skip=layer or ("",())
+            for obj,part,hidden in objects:
+                owner,_,detail=part.partition("_")
+                obj.hide_render=hidden or bool(layer and (owner!=group or detail in skip))
+            scene.world=plain if layer else original
+            prior=layer
+        if layer and (cam.data.type!="ORTHO" or not any(not o.hide_render for o,_,_ in objects)):
+            raise ValueError("Invalid elevation "+key)
         scene.camera=cam
         scene.render.filepath=str((folder/(key+".png")).resolve())
         bpy.context.view_layer.update()
+        framing=margin(scene,cam,objects) if layer else None
         if "FINISHED" not in bpy.ops.render.render(write_still=True):raise RuntimeError(key)
         image=bpy.data.images.load(scene.render.filepath)
         pixels=np.empty(image.size[0]*image.size[1]*4,dtype=np.float32)
         image.pixels.foreach_get(pixels)
         rgb=pixels.reshape((-1,4))[:,:3]
         if not np.isfinite(rgb).all() or rgb.std()<.008:raise ValueError(key)
-        results.append(dict(camera=key,width=image.size[0],height=image.size[1],samples=samples,
+        results.append(dict(camera=key,elevation_layer=layer,bounds_margins=framing,
+                            width=image.size[0],height=image.size[1],samples=samples,
                             elapsed=round(time.time()-start,3),std=round(float(rgb.std()),4)))
         print("Measured",results[-1],flush=True)
         bpy.data.images.remove(image)
+    scene.world=original
+    for obj,_,hidden in objects:obj.hide_render=hidden
     (folder/"render.json").write_text(json.dumps(results,indent=2))
 
 
