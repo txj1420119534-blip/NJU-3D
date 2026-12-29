@@ -21,6 +21,9 @@ def cameras(c):
     cam("Avenue","中央大道 · 序曲",(43,-526,88),(-14,-167,0),40)
     cam("Gate","学府路 · 南一门",(-8.06,-438.6,ENTRY+1.68),(0,GATE,ENTRY+4.9),22)
     cam("Stone","三面校名石",(-.77,-440.7,ENTRY+1.55),(0,GATE-3,ENTRY+2.42),19)
+    cam("IslandBack","环岛北向刻文 · 内容未核",(.51,-418.73,ENTRY+1.65),(0,-431,ENTRY+1.4),25)
+    cam("GatePiers","南一门 · 门内侧",(-13.84,-384.55,ENTRY+1.72),(-8.71,-394,ENTRY+4.45),18)
+    cam("GateElevation","南一门 · 正立面",(0,-484,ENTRY+6.344),(0,GATE,ENTRY+6.344),ortho=83)
     cam("GateArch","门楼 · 门洞近看",(-4.3,-410,ENTRY+1.69),(8,-393,ENTRY+5.15),24)
     cam("MainGate","两座门楼",(-.22,-416,ENTRY+1.67),(-.27,-393,ENTRY+3.68),20)
     cam("South","入校北望",(2.3,-381.5,ENTRY+1.79),(0,-218,3.8),31)
@@ -40,7 +43,7 @@ def cameras(c):
     cam("Star","南京大学星 · 3901",(-10.9,STAR-21,PARK+1.66),(0,STAR,3.81),29)
     cam("Hall","科学会堂 · 双阶",(3.4,-42,5.34),(6,-.65,5.1),26)
     cam("HallEye","科学会堂 · 仰望",(4.75,-29.6,LOW+1.72),(6.91,.5,5.49),18)
-    cam("HallOrtho","科学会堂 · 南立面",(8.1,-52,6.97),(8.1,0,6.97),ortho=60.)
+    cam("HallOrtho","科学会堂 · 南立面",(7.2,-52,6.97),(7.2,0,6.97),ortho=62.)
     cam("Inside","会堂门厅 · 方案推定",(.9,2.83,1.54),(-1.16,14.2,3.3),21)
     cam("Seats","观众席 · 方案推定",(5,21,1.95),(7.5,64,4.6),22)
     cam("Library","思源图书馆 · 柱廊",(-137,-44,-1.06),(-178,9,10.11),22)
@@ -76,10 +79,14 @@ def cameras(c):
     cam("GymRoad","体育馆入口 · 道路与绿岛",(-400.3,171,1.03),(-399.4,218,2.82),20)
     cam("GymEntry","体育馆 · 雨棚下",(-393.85,207.61,1.16),(-394.5,213.81,1.59),19)
     cam("LibraryDoors","思源图书馆 · 门厅边",(-174.8,4.8,1.09),(-182.6,22.65,4.26),19)
-    cam("LibraryOrtho","思源图书馆 · 南立面",(-181,-47,9.13),(-181,-3,9.13),ortho=108.)
-    cam("GateOrtho","南一门 · 双塔立面",(0,-417,1.97),(0,-394,1.97),ortho=61.)
-    cam("StarOrtho","南京大学星 · 东立面",(17,-71,3.19),(0,-71,3.19),ortho=24.)
-    cam("YuhuiOrtho","玉辉楼 · 西立面",(0,-229.5,4.71),(31,-229.5,4.71),ortho=80.)
+    cam("LibraryOrtho","思源图书馆 · 南立面",(-183,-58,9.13),(-183,-3,9.13),ortho=136.)
+    cam("GateOrtho","南一门 · 双塔立面",(0,-417,1.17),(0,-394,1.17),ortho=34.)
+    cam("StarOrtho","南京大学星 · 东立面",(17,-71,3.8),(0,-71,3.8),ortho=27.5)
+    cam("YuhuiOrtho","玉辉楼 · 西立面",(-15,-246,9.36),(31,-246,9.36),ortho=145.)
+    cam("TeachingOrtho","教学楼 · 东立面",(0,-241.5,8.66),(-76,-241.5,8.66),ortho=147.)
+    cam("GymOrtho","左涤江体育馆 · 南立面",(-394,142,8.87),(-394,235,8.87),ortho=61.)
+    cam("Dorm15Ortho","十五幢 · 南立面",(-451,-265,11.53),(-451,-215,11.53),ortho=67.)
+    cam("DiningOrtho","十五食堂 · 西立面",(-690,-147,12.32),(-590,-147,12.32),ortho=72.)
     cam("FrontRow","109 "+("候选" if getattr(c,"lecture","vr")=="review" else "旧景")+" · 后排",(-163.39,-210,-1.72),(-160.51,-226.56,-.21),19)
     cam("Study","明湖畔 · 课间",(-96.51,-338.56,-3.51),(-98,-334,-4.32),32)
     cam("PlatformWalk","大平台 · 栏板下",(-69.1,-272,1.28),(-130,-272,.81),24)
@@ -87,11 +94,12 @@ def cameras(c):
     cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
 
 
-def main(out,layout,step,lecture):
+def main(out,layout,step,lecture,gate_era="review"):
     started=time.time()
     vec=shapes()
     c=Campus()
     c.lecture=lecture
+    c.gate_era=gate_era
     terrain=Site(c,vec,step=step)
     terrain.mesh()
     terrain.paths_main()
@@ -136,7 +144,7 @@ def main(out,layout,step,lecture):
     c.camera("LectureSide",label+" · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
-    metadata={"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
+    metadata={"gate_era":gate_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
     c.write(out,metadata)
@@ -151,5 +159,6 @@ if __name__=="__main__":
     ap.add_argument("--step",type=int,choices=[4,8],default=4)
     ap.add_argument("--lecture",choices=("vr","review"),default="review",
                     help="Room study based on VR 1-22 or the provisional April 2025 match")
+    ap.add_argument("--gate-era",choices=["review","vr"],default="review")
     a=ap.parse_args()
-    main(a.output,a.layout,a.step,a.lecture)
+    main(a.output,a.layout,a.step,a.lecture,a.gate_era)

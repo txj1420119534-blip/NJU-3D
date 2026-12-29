@@ -50,7 +50,7 @@ def corners(params, face):
     return [(u*cos(a) - v*sin(a), u*sin(a) + v*cos(a), z)
             for z, t in ((z0, rb), (z1, rt))
             for u, v in ((-length*.5, -d-t), (length*.5, -d-t),
-                         (-length*.5, -d+t), (length*.5, -d+t))]
+                         (-length*.5, -d+rb), (length*.5, -d+rb))]
 
 
 def points(params, old=False):

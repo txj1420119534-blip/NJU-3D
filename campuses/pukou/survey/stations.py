@@ -8,7 +8,7 @@ STONE = GATE - SOUTH
 RADIUS = 6.22
 TOP = 12.43
 EAVE = 4.14
-# slab length, base and top elevations above local datum, half thicknesses,
+# slab length, base and top elevations, base half-depth, outer top offset,
 # and horizontal retreat of each internal edge from its ideal corner.
 SLAB = (8.37, .47, 1.74, .24, .118, .074)
 # x, south of towers, z above datum, heading, pitch, roll in degrees.

@@ -34,6 +34,8 @@ COLORS = {
     "bluebrick0":"77746f","bluebrick1":"797875","bluebrick2":"83807e",
     "bluebrick3":"6a6b64","bluebrick4":"7c7c72","joint":"555548",
     "flag0":"88807c","flag1":"837b76","flag2":"89847f","flag3":"7c7873",
+    "marble_warm":"ded9ce","marble_cap":"eae5da","foundation":"827766",
+    "ochre_type":"98512b","carving":"8f7967","aggregate":"93897b",
     "far":"adb0a8", "far_shade":"929c9c", "grid":"a3a59d", "shade":"696e64",
 }
 LEAVES = (
@@ -69,11 +71,11 @@ def style(label):
     if label.startswith(("flag","bluebrick")):return "paver"
     if label in {"plaza","plaza2","stair","walk","pitch","light_walk"}:
         return "paver"
-    if label in {"ash1","ash2","ash3","clad","wall","porcelain","pearl","pale","cool","sand","stone"}:
+    if label in {"marble_warm","marble_cap","ash1","ash2","ash3","clad","wall","porcelain","pearl","pale","cool","sand","stone"}:
         return "wall"
     if label in {"wood","timber","oak","desk_edge","mahogany","birch","maple","oak_light"}:
         return "wood"
-    if label in {"concrete","service","tar","cinder"}:
+    if label in {"concrete","aggregate","service","tar","cinder"}:
         return "concrete"
     if label in {"water","asphalt","beam"}:
         return label

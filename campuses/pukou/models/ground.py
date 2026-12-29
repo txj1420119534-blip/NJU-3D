@@ -196,7 +196,10 @@ class Site:
         self.road("中央大道",[(-.71,-431),(-.71,-156)],23.93,"concrete",offset=.058)
         from regional import frontage
         self.road("学府路",frontage(),22,"asphalt",offset=.077)
-        self.hard(0,-414,76,62,"service",.071)
+        # Keep the OSM Xuefu centreline. Add the asphalt flare crossing
+        # the previous unpaved gap between the sidewalk and the gate plaza.
+        self.hard(0,-410.75,76,55.5,"aggregate",.071)
+        self.hard(0,-443.96,76,11.04,"asphalt",.088)
         self.hard(0,-394,61,23,"concrete",.095)
         self.hard(0,-267,56,46,"concrete",.078)
         self.hard(30,-280,78,29,"concrete",.085)

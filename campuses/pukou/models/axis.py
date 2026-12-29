@@ -3,13 +3,9 @@ from math import sin,cos,pi,tau,radians
 from details import stairs,handrail,canopy,sign,gridded,glass_wall
 
 STAR=-71.
-GATE=-394.
-# 1-01_f: tower centre gap 112/432 px, island half-span 155/432 px.
-# Perspective tangency puts a 6.8 m radius island 11.7 m in front of the eye.
-STONE=GATE-34.5
+from stations import GATE, STONE, ENTRY
 LOW=-2.79
 PARK=-3.18
-ENTRY=-5.15
 
 
 def axis_level(y):
@@ -390,42 +386,16 @@ def star(c):
 
 def gate(c):
     key=c.group("south","南一门 · 学府路 8 号",ref="VR 1-01 / 1-12 / 1-13",xy=(0,GATE))
-    p=c.part(key,"towers");q=c.part(key,"geometry",1)
+    from gateway import portal, island, stela, controls
+    island(c, key)
+    stela(c, key)
+    controls(c, key)
+    p=c.part(key,"guardhouses")
+    q=c.part(key,"geometry",1)
     for side in (-1,1):
         x=side*12
-        with p.at(x,GATE,ENTRY):
-            # Four corner piers and four arch walls. Light passes through both axes.
-            for j in range(4):
-                with p.at(yaw=j*pi/2):
-                    p.arch(0,-1.64,0,4.18,.9,8.95,6.1,1.7,"wall",20,rise=1.14)
-                    for i in (-1,1):
-                        p.box(i*1.48,-2.12,4.27,1.02,.12,7.88,"pearl")
-                        for b in range(5):
-                            p.cyl(i*1.48+(b-2)*.174,-2.19,.53,.058,7.5,"pale",7)
-                        p.box(i*1.48,-2.2,8.1,1.2,.28,.24,"stone")
-                        p.box(i*1.48,-2.2,.37,1.23,.26,.67,"stone")
-                    for k in range(24):
-                        a=pi*k/24;b=pi*(k+1)/24
-                        p.tube((.88*cos(a),-2.118,6.1+1.18*sin(a)),(.88*cos(b),-2.118,6.1+1.18*sin(b)),.064,"sand",6)
-            for z,w,h,m in [(.08,4.6,.16,"slate"),(8.4,4.42,.18,"stone"),(8.71,4.69,.25,"pale"),
-                              (8.99,4.86,.13,"stone"),(10.49,4.21,2.94,"wall"),(12.0,4.55,.18,"stone"),
-                              (12.2,4.78,.2,"pale"),(12.39,4.96,.13,"pearl"),(12.56,4.14,.2,"sand")]:
-                p.box(0,0,z,w,w,h,m)
-            for j in range(4):
-                with p.at(yaw=j*pi/2):
-                    # Simplified bronze shield mount. The official crest is not reproduced.
-                    points=[(-.74,-2.139,11.23),(-.74,-2.139,10.23),(-.54,-2.139,9.89),(0,-2.139,9.52),
-                            (.54,-2.139,9.89),(.74,-2.139,10.23),(.74,-2.139,11.23)]
-                    p.panel(points,"bronze")
-                    for a,b in zip(points,points[1:]+points[:1]):p.tube(a,b,.035,"brass",5)
-                    for k in range(-2,3):
-                        p.box(k*.21,-2.162,10.61-.076*abs(k),.056,.047,.54+.057*abs(k),"brass")
-                    p.box(0,-2.17,10.9,1.16,.05,.057,"brass")
-                    for k in (-1,1):
-                        p.tube((0,-2.155,9.79),(.44*k,-2.155,10.092),.029,"brass",6)
-        c.obstacle(key,x,GATE,4.5,4.5,ENTRY,12.8)
+        portal(c,key,side,c.gate_era=="vr")
         with q.at(x,GATE,ENTRY):
-            sign(q,"南京大学浦口校区" if side>0 else "南京大学",side*1.42,-2.31,3.71,.56,"logo",spacing=1.17,vertical=True,serif=True,thick=.022)
             for row in [-1,1]:
                 # Partially parked sliding lattice gate on each side.
                 y=row*.6
@@ -436,18 +406,21 @@ def gate(c):
                 for h in (.16,.81,1.44):q.box(-3.88*side,y,h,3.5,.08,.075,"chrome")
             q.box(-5.59*side,0,.78,.53,1.47,1.53,"slate")
         # Gatehouses on the flanks.
-        with p.at(side*29,GATE,ENTRY):
+        # In 1-12_f both inboard canopy corners are visible at the edge
+        # of the image. Shift both pavilions behind the line of towers.
+        with p.at(side*31.17,GATE+6.46,ENTRY):
             p.box(0,0,.12,14,8,.28,"stone")
             p.box(0,1.36,1.82,8.65,4.52,3.35,"wall")
             glass_wall(p,0,-.93,.92,8.56,2.07,1,10,"reflect")
             for a in (-5.95,-2,2,5.95):
                 for b in (-3.36,3.36):
-                    p.box(a,b,2,.58,.58,4,"pale")
+                    p.box(a,b,2.59,.61,.61,5.19,"pale")
                     p.box(a,b,.38,.78,.78,.59,"stone")
-            p.box(0,0,4.14,14.25,8,.8,"wall")
-            for h,w in [(4.58,14.65),(4.8,14.97),(5.08,15.23)]:
-                p.box(0,0,h,w,8+(w-14),.18,"pearl")
-            p.box(0,0,5.19,13.8,8,.21,"slate")
+            p.box(0,1.36,4.35,8.65,4.52,1.82,"wall")
+            p.box(0,0,5.43,14.25,8,.8,"wall")
+            for h,w in [(5.87,14.65),(6.09,14.97),(6.37,15.23)]:
+                p.box(0,0,h,w,8+(w-14),.22,"pearl")
+            p.box(0,0,6.49,13.8,8,.21,"slate")
             for b in (-1,1):
                 with p.at(4.35*b,1.36,1.844,b*pi/2):
                     p.wall(0,-.04,0,3.72,1.821,"pane1")
@@ -462,34 +435,16 @@ def gate(c):
             for b in (-1,1):
                 p.box(b*.547,-1.014,1.43,1.048,.061,2.37,"glass")
                 p.cyl(b*.111,-1.132,1.01,.034,.73,"chrome",8)
-        c.obstacle(key,side*29,GATE,14,8,ENTRY,5.3)
-    # Triangular sign at the centre of the turning island.
-    with p.at(0,STONE,ENTRY):
-        p.cyl(0,0,-.09,6.8,.332,"stone",80)
-        p.cyl(0,0,.211,6.57,.062,"turf1",80)
-        for j in range(40):
-            a=tau*j/40
-            with p.at(yaw=a):p.top(0,-6.693,.244,.014,.19,"smoke")
-        for j in range(3):
-            with p.at(yaw=pi/3+j*tau/3):
-                p.box(0,-2.44,1.096,7.94,.48,1.424,"pale")
-                p.box(0,-2.44,1.804,7.96,.49,.028,"pearl")
-                p.box(0,-2.44,.392,7.96,.49,.032,"stone")
-                for t in (-3.65,3.65):
-                    for z in (.65,1.53):p.wall(t,-2.684,z,.04,.046,"smoke")
-                for x in (-3,3):p.box(x,-2.44,.28,.52,.58,.34,"stone")
-                sign(p,"南京大学",0,-2.7,1.22,.736,"rust",spacing=2.48,serif=True,thick=.025)
-                sign(p,"NANJING UNIVERSITY",0,-2.70,.624,.135,"bronze",spacing=1.35,thick=.018)
-    c.obstacle(key,0,STONE,8.4,8.4,ENTRY,1.85)
+        c.obstacle(key,side*31.17,GATE+7.82,8.68,4.56,ENTRY,6.5)
+        for a in (-5.95,-2,2,5.95):
+            for b in (-3.36,3.36):
+                c.obstacle(key,side*31.17+a,GATE+6.46+b,.78,.78,ENTRY,5.19)
     # Pavement joint, sliding gates, warning boards and lane separators.
     # Exact gate opening varies by year. Leave pedestrian approach clear.
     with q.at(0,GATE,ENTRY):
-        q.top(0,-50.3,.098,75,.442,"paint")
-        q.top(0,-48.87,.093,75,.323,"paint")
+        # White street edge at 1-01, about 3.08 m in front of the camera.
+        q.top(0,-44.77,.097,75.8,.568,"paint")
         for side in (-1,1):
-            for j in range(5):
-                q.box(side*(7.17+j*.532),-3.88,.421,.44,.338,.527,"stone")
-                q.oval(side*(7.17+j*.532),-3.88,.778,.334,.302,.287,"hedge2",8,4)
             q.box(side*16.341,-.94,.927,.159,5.021,1.835,"slate")
             for j in range(10):q.box(side*16.444,-3.24+j*.506,.948,.078,.043,1.848,"metal")
         for t in (-1,1):
@@ -511,7 +466,10 @@ def gate(c):
             q.cyl(s*13.79,-2.52,1.31,.05,1.45,"rail",7)
             q.tube((s*13.79,-2.57,2.55),(s*13.79,-2.64,2.55),.31,"red",20)
             q.wall(s*13.79,-2.65,2.55,.41,.089,"white")
-            q.top(s*4.69,-6.85,.113,.11,13.1,"paint")
+            q.top(s*4.69,-4.65,.113,.079,8.91,"edge")
+            for j in range(14):
+                q.box(s*(6.57+j*.245),0,.112,.078,1.073,.057,"dark")
+                q.box(s*(6.57+j*.245),0,1.53,.091,1.34,.044,"chrome")
         for j in range(5):
             u=-1.21-j*1.96
             q.cyl(0,u,.086,.099,.77,"iron",10)

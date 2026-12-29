@@ -466,4 +466,17 @@ def plants(c,s):
     n.avenue();n.groves();n.banks();n.courts();n.alley();n.background();n.school_edge()
     from artcourt import plant
     plant(n)
+    # 1-01 and 1-12 share a dense margin behind the porters’ lodges.
+    # Plant last so the reference adjustment cannot re-seed the old groves.
+    n.r=Random(17121)
+    for side in (-1,1):
+        for j,(x,y,h) in enumerate(((18.87,-397.2,1.04),(20.56,-390.3,1.13),
+                                    (23.1,-381,1.09),(29,-379.16,1.153),
+                                    (35.99,-378.11,1.26),(39.41,-395,1.41),
+                                    (46.09,-399.5,1.18),(49.63,-386.64,1.27),
+                                    (54.07,-397.35,1.26),(63.01,-400.25,1.37))):
+            n.tree(side*x,y,h if side==1 or j else .79,(j+side)%3,True,False,True)
+        for j in range(12):
+            n.tree(side*(17.36+j%2*3.08),-383.41+6.93*j,
+                   n.r.uniform(.87,1.32),(j+2)%3,False,True,True)
     print("Plant groups:",dict(n.counts),flush=True)
