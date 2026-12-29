@@ -91,6 +91,146 @@ def outdoor(stations):
     return points
 
 
+def letter_views(path, card, model):
+    """Aim at the 11 metal installations and the campus names in their own mounting planes.
+
+    The optional relief exchange carries item centres in campus metres. Unrelated
+    or older scenes can have the same object names. Check each cluster against
+    both the dimensions and the actual triangle counts before indexing it.
+    """
+    if card.get('public_campus'):
+        raise ValueError('Keep the local lettering study separate from the public scene')
+    gltf = json.loads(model[20 : 20 + struct.unpack_from('<I', model, 12)[0]])
+    parts = {p['name'].partition('_')[2]: p for p in card['placements']}
+    stations = []
+    floor = {}
+
+    def bounds(names, triangles=None):
+        boxes = []
+        count = 0
+        for name in names:
+            row = parts[name]
+            mesh = gltf['meshes'][row['mesh']]
+            if mesh['name'] != row['name'] or row['n'] != 1:
+                raise ValueError('Ambiguous letter placement ' + name)
+            for prim in mesh['primitives']:
+                count += gltf['accessors'][prim['indices']]['count']
+            boxes.append(row['bounds'])
+        if triangles is not None and count != 3 * triangles:
+            raise ValueError('Rebuild the walk and reliefs from the same lettering edition')
+        return np.min(boxes, axis=(0, 1)), np.max(boxes, axis=(0, 1))
+
+    # Horizontal setback and lateral offset in metres from the mounting.
+    # The browser lands on the same connected 0.4 m field as a regular walk.
+    # Five previous straight approaches ended behind tree crowns at eye level.
+    stand = {
+        'pan': (6.154, 0.206),
+        'zhu': (10.521, -0.011),
+        'gym': (10.694, 0.449),
+        'eaves': (11.695, 0.059),
+        'siyuan': (9.491, 0.031),
+        'south': (7.7, 0.0),
+        'society': (8.6, 0.0),
+        'environment_end': (9.625, 0.0),
+        'environment_roof': (25.418, 0.047),
+        'chemistry_west': (28.539, 3.257),
+    }
+
+    def place(key, name, centre, width, height, heading, tilt, setback=None):
+        x, y, z = map(float, centre)
+        # Centre the sign above the lower controls. Near eye level, preserve
+        # the normal of the masonry face rather than looking straight down.
+        uid = 'ink-' + key
+        if uid in floor or not 0.1 < min(width, height) <= max(width, height) < 40:
+            raise ValueError('Duplicate or unscaled letter view ' + key)
+        distance = max(4.45, width * 1.36, height * 2.44)
+        stations.append(
+            dict(
+                id=uid,
+                name='题字 · ' + name,
+                centre=(x, y, z - distance * 0.075),
+                plate=[round(float(width), 5), round(float(height), 5)],
+                distance=round(distance, 4),
+                azimuth=round(heading, 5),
+                tilt=tilt,
+            )
+        )
+        yaw = math.radians(heading)
+        setback, lateral = stand.get(key, (setback or max(18.0, width * 2.5), 0.0))
+        floor[uid] = [
+            round(x - math.sin(yaw) * setback + math.cos(yaw) * lateral, 3),
+            round(y - math.cos(yaw) * setback - math.sin(yaw) * lateral, 3),
+            round(heading, 5),
+            0,
+        ]
+
+    # South tablets span four separate blocks running along the 9.88 degree
+    # tangent. Frame the individual letters, keeping all four in the overview.
+    a, b = bounds(['xl_NanjingUniversity'])
+    u = np.array([math.cos(math.radians(9.88)), math.sin(math.radians(9.88)), 0.0])
+    for j, name in enumerate('南京大學'):
+        at = (a + b) * 0.5 + u * ((j - 1.5) * 6.52794)
+        place('stone' + str(j + 1), '南门「' + name + '」', at, 2.5, 2.35, -6.5, 12, 8.35)
+    for key, label, mesh, heading, tilt, dist in [
+        ('outside', '西门外侧', 'WestNJU', 71.652, -4, 8.45),
+        ('inside', '西门内侧', 'CentralUniversity', -108.348, -4, 6.24),
+        ('du', '杜厦图书馆', 'DuXiaInscription', -9.88, -6, 16.5),
+    ]:
+        a, b = bounds(['xl_' + mesh])
+        place(key, label, (a + b) * 0.5, np.linalg.norm((b - a)[:2]), b[2] - a[2], heading, tilt, dist)
+
+    plates = json.loads(path.read_text(encoding='utf8'))['plates']
+    required = {
+        'archive',
+        'eaves',
+        'society',
+        'hall',
+        'teaching',
+        'siyuan',
+        'south',
+        'gym',
+        'pan',
+        'zhu',
+        'kunshan',
+    }
+    if len(plates) != len(required) or {p['id'] for p in plates} != required:
+        raise ValueError('Use the eleven-plate version of reliefs.json')
+    for p in plates:
+        key = p['id']
+        names = []
+        for obj in p['names']:
+            prefix, _, suffix = obj.removeprefix('xl_').partition('_sign')
+            names.append(
+                'mesh_' + obj
+                if key in ('archive', 'eaves', 'society')
+                else 'xl_hero_letters_' + prefix + suffix
+            )
+        a, b = bounds(names, p['triangles'])
+        centre, normal = np.array(p['mounting_m']), np.array(p['out'])
+        width, height, depth = p['extent_m']
+        if not (
+            np.linalg.norm(centre - (a + b) * 0.5) < 0.25
+            and np.isclose(np.linalg.norm(normal), 1.0)
+            and abs(normal[2]) < 0.01
+            and abs(height - (b[2] - a[2])) < 0.01
+            and abs(width - np.linalg.norm((b - a)[:2])) < max(0.09, depth)
+        ):
+            raise ValueError('Letter mounting changed ' + key)
+        azimuth = math.degrees(math.atan2(-normal[0], -normal[1]))
+        # The west-facing sign on Pan is behind two tree crowns. Look down
+        # from above their tips, retaining the actual planting and sign plane.
+        tilt = 26 if key == 'pan' else -5
+        place(key, p['title'], centre, width, height, azimuth, tilt)
+    for key, label, size, yaw in [
+        ('environment_end', '环境学院竖题', 4, 72.23),
+        ('environment_roof', '环境学院横题', 4, -17.77),
+        ('chemistry_west', '南京大学化学楼', 7, 72.50),
+    ]:
+        a, b = bounds(['xl_relief_' + key + '_' + str(i + 1) for i in range(size)])
+        place(key, label, (a + b) * 0.5, np.linalg.norm((b - a)[:2]), b[2] - a[2], yaw, -4)
+    return stations, floor
+
+
 def predict_lanes(model, public=False):
     """Reversibly filter the display GLB before gzip. No coordinate quantisation.
 
@@ -269,6 +409,12 @@ def compile_page(args):
         if not args.field:
             raise ValueError('Routes require --field')
         template = routes(template, args, pack, trail)
+    if args.reliefs:
+        special, starts = letter_views(args.reliefs, card, model)
+        pos = next(i for i, view in enumerate(pack['stations']) if view['id'].startswith('g-'))
+        pack['stations'][pos:pos] = special
+        if args.field:
+            pack['ground']['starts'].update(starts)
     encoded = json.dumps(pack, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace(
         '<', '\\u003c'
     )
@@ -298,6 +444,9 @@ if __name__ == '__main__':
     p.add_argument('dest', type=Path)
     p.add_argument('--locations', type=Path, help='Write the same locations for optional atlas links')
     p.add_argument('--field', type=Path, help='Optional camera support grid from trails.py')
+    p.add_argument(
+        '--reliefs', type=Path, help='Add local inscription close-ups from the 11-plate reliefs.json'
+    )
     p.add_argument('--inside', type=Path, help='Optional library connection from guide/library.py')
     p.add_argument('--paths', type=Path, help='Optional walking map from guide/paths.py')
     compile_page(p.parse_args())

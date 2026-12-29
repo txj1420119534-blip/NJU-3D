@@ -126,6 +126,24 @@ progress{appearance:auto;accent-color:#f6bf74;width:200px}
  #stride{bottom:38px}
 }
 /*ROUTE_STYLE*/
+.actions{display:flex;gap:5px}
+.actions:has(>[hidden]+[hidden]+[hidden]){display:none}
+.actions #navigate{flex:1}
+#findInk{border:1px solid #beaa83;background:#fbf4e2;color:#66441c;font-size:13px;white-space:nowrap}
+#letterTools:not([hidden]){display:flex;align-items:center;gap:1px;border:1px solid #cdbc9e;border-radius:4px;background:#fbf4e2;color:#573c1d}
+#letterTools button{padding:1px 6px;font-size:21px;line-height:1.45;min-width:26px}
+#letterTools output{font-size:12px;min-width:35px;text-align:center;font-variant-numeric:tabular-nums}
+.inspecting #places,.inspecting #modelKind{display:none}
+.inspecting .locator{padding:6px;gap:5px}
+.inspecting #navigate{font-size:12px;padding:4px;white-space:nowrap;text-align:center}
+.inspecting #navigate::after{display:none}
+@media(min-width:651px) and (min-height:546px){
+ .inspecting .locator{top:92px}
+}
+@media(max-height:500px){
+ .inspecting .locator{top:66px}
+ .inspecting #navigate{font-size:12px;padding:3px 6px}
+}
 @media(min-height:546px) and (max-height:626px){
  #controller{top:87px;gap:0;padding:4px}
  #controller button{padding:4px .42em}
@@ -145,7 +163,15 @@ progress{appearance:auto;accent-color:#f6bf74;width:200px}
 </header>
 <aside class="slab locator overlay">
 <select id="landmark" aria-label="定位地标或建筑组团"></select>
+<div class="actions">
 <button id="navigate" hidden>规划漫步</button>
+<button id="findInk" hidden>看题字</button>
+<div id="letterTools" role="group" aria-label="切换校园题字" hidden>
+ <button id="prevInk" aria-label="上一处题字" title="上一处题字">‹</button>
+ <output id="whichInk" aria-label="题字序号"></output>
+ <button id="nextInk" aria-label="下一处题字" title="下一处题字">›</button>
+</div>
+</div>
 <div id="journey" hidden>
  <span id="remaining"></span><progress value="0" max="1" aria-label="步行进度"></progress>
  <button id="pause">暂停</button><button id="pace" aria-label="更改步行速度">1×</button><button id="endWalk">结束</button>
@@ -960,12 +986,28 @@ async function makeGL(buffer){
 let state={x:-54,y:2,z:5,distance:740,azimuth:16,tilt:45,hour:15.5,month:5,cut:20000,clay:false,mist:false,trees:true,pan:false,orbit:false};
 const points=A.stations;
 const landmark=$('landmark');
-for(const p of points)landmark.add(new Option(p.name,p.id));
+const inscriptions=points.filter(p=>p.id.startsWith('ink-'));
+function readInk(step){
+ const i=inscriptions.findIndex(p=>p.id===active);
+ const n=inscriptions.length;
+ if(n)choose(points.indexOf(inscriptions[i<0?0:(i+step+n)%n]))
+}
+$('findInk').onclick=()=>readInk(0);
+$('prevInk').onclick=()=>readInk(-1);
+$('nextInk').onclick=()=>readInk(1);
+let group;
+for(const p of points){
+ const label=p.id.startsWith('ink-')?'近看校园题字':p.id.startsWith('g-')?'建筑组团':'全校与沿线';
+ if(group?.label!==label){
+   group=document.createElement('optgroup');group.label=label;landmark.append(group)
+ }
+ group.append(new Option(p.name,p.id))
+}
 for(const [i,p] of points.entries())if(p.short){
  const b=document.createElement('button');b.textContent=p.short;b.dataset.id=p.id;
  b.onclick=()=>choose(i);$('places').append(b)
 }
-let draw=null,frameId=0,motion=null,active=null,spinTime=null;
+let draw=null,frameId=0,motion=null,active=null,spinTime=null,letterPose=null;
 let buffer=null,lastMove=0;
 const held=new Map();
 const limited=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1045,6 +1087,10 @@ function arrivalAt(p){
   if(preset){
     const [x,y,azimuth,tilt]=preset;
     const start=nearest(x,y);
+    if(start&&p.id.startsWith('ink-')){
+      const dx=p.centre[0]-start.x,dy=p.centre[1]-start.y,dz=p.centre[2]+p.distance*.075-start.z;
+      return {...start,azimuth:Math.atan2(dx,dy)/tau,tilt:clamp(-Math.atan2(dz,Math.hypot(dx,dy))/tau,-74,77)}
+    }
     if(start&&Math.hypot(start.x-x,start.y-y)<10)return {...start,azimuth,tilt}
   }
   const [x,y]=p.centre,ang=p.azimuth*tau,r=clamp(.37*p.distance,18,76);
@@ -1161,7 +1207,7 @@ function view(){
    const eye=centre,focus=add(eye,mul(front,9.8));
    return {centre:focus,front,fov:C.width/C.height<.8?79:63+Math.min(7,Math.max(0,-state.tilt-20)),aspect:C.width/C.height,eye,radius:3.,hour:state.hour,month:state.month,trees:state.trees,clay:state.clay,cut:state.cut}
  }
- const fov=innerWidth<650?51:43;
+ const fov=orbitFov();
  return {centre,front,fov,aspect:C.width/C.height,eye:sub(centre,mul(front,state.distance)),radius:state.distance,hour:state.hour,month:state.month,trees:state.trees,clay:state.clay,cut:state.cut}
 }
 function paint(now){
@@ -1208,7 +1254,45 @@ function set(key,yes){
 function stop(){motion=null;if(state.orbit)set('orbit',false)}
 function mark(id){
  active=id;landmark.value=id;
+ const i=inscriptions.findIndex(p=>p.id===id);
+ document.body.classList.toggle('inspecting',i>=0);
+ $('findInk').hidden=!inscriptions.length||i>=0;
+ $('letterTools').hidden=i<0;
+ if(i>=0)$('whichInk').textContent=(i+1)+'/'+inscriptions.length;
  for(const b of $('places').children)b.setAttribute('aria-pressed',String(b.dataset.id===active))
+}
+function orbitFov(){
+ const base=innerWidth<650?51:43;
+ if(!active?.startsWith('ink-'))return base;
+ // Widen the vertical angle on a narrow device to stay near the same
+ // point in front of a sign. The saved camera uses this angle as well.
+ const span=Math.tan(43*tau*.5)*1.35*innerHeight/innerWidth;
+ return clamp(2*Math.atan(span)/tau,base,86)
+}
+function framePlate(p){
+ // Locate a rectangle free of controls around the vertical centreline.
+ // The best band for a tall sign often differs from a row of characters.
+ const W=innerWidth,H=innerHeight,gap=7,f=H*.5/Math.tan(orbitFov()*tau*.5);
+ const [w,h]=p.plate;
+ const boxes=Array.from(document.querySelectorAll('header,.locator,#north,#clock,#credit,#where,#controller'),
+    e=>e.getBoundingClientRect()).filter(b=>b.height>0&&b.width>0);
+ const tops=[gap,...boxes.map(b=>b.bottom+gap)],bottoms=[H-gap,...boxes.map(b=>b.top-gap)];
+ let best;
+ for(const top of tops)for(const bottom of bottoms){
+   if(bottom-top<H*.16)continue;
+   let width=W-2*gap;
+   for(const b of boxes)if(b.top-gap<bottom&&b.bottom+gap>top)
+     width=Math.min(width,2*Math.max(b.left-gap-W/2,W/2-b.right-gap));
+   if(width<W*.16)continue;
+   const d=Math.max(p.distance,f*1.09*w/width,f*1.12*h/(bottom-top));
+   const pad=.56*h*f/d,cy=clamp(H*.431,top+pad,bottom-pad);
+   const value=d*(1+Math.abs(cy/H-.431)*.86);
+   if(!best||best.value>value)best={value,d,cy}
+ }
+ if(!best)return {distance:p.distance,z:p.centre[2]};
+ const v=(H*.5-best.cy)/f,t=p.tilt*tau;
+ const dz=v*best.d/(Math.cos(t)+v*Math.sin(t));
+ return {distance:best.d,z:p.centre[2]+.075*p.distance-dz}
 }
 function choose(i,move=true){
  stop();
@@ -1218,6 +1302,7 @@ function choose(i,move=true){
  if(walking){C.focus({preventScroll:true});return}
  let [x,y,z]=p.centre;
  let distance=p.distance*Math.max(1,Math.min(1.94,1.24*innerHeight/innerWidth));
+ if(p.plate)({z,distance}=framePlate(p));
  if(p.id==='name'){
    const span=2*Math.tan((innerWidth<650?51:43)*tau*.5);
    const available=innerWidth-(innerWidth>650?194:48);
@@ -1226,6 +1311,7 @@ function choose(i,move=true){
  }
  const tilt=p.tilt,azimuth=state.azimuth+wrap(p.azimuth-state.azimuth+180)-180;
  const to={x,y,z,distance,tilt,azimuth};
+ letterPose=p.plate?to:null;
  if(move&&draw&&!limited){
    const arc=Math.min(650,Math.hypot(x-state.x,y-state.y)*.29);
    motion={start:performance.now(),duration:920,from:{...state},to,arc}
@@ -1255,7 +1341,7 @@ function zoom(factor){
 function rotate(da,dt){
  guide?.look();
  stop();state.azimuth=wrap(state.azimuth+da);
- state.tilt=clamp(state.tilt+dt,walking?-75:7,walking?78:89.96);redraw()
+ state.tilt=clamp(state.tilt+dt,walking?-75:active?.startsWith('ink-')?-38:7,walking?78:89.96);redraw()
 }
 function pan(dx,dy){
  if(walking)return;
@@ -1344,7 +1430,12 @@ document.addEventListener('keydown',e=>{
   default:return
  }e.preventDefault()
 });
-addEventListener('resize',redraw);
+addEventListener('resize',()=>{
+ // Fit a preset again on device rotation without changing a hand-framed camera.
+ if(letterPose&&!motion&&!walking&&!state.orbit&&Object.keys(letterPose).every(k=>state[k]===letterPose[k]))
+    choose(landmark.selectedIndex,false);
+ redraw()
+});
 // The WebGL viewer uses +Y up, -Z north. Keep a right-handed matrix
 // in Blender metres, independently of the miniature's display materials.
 function downloadJSON(record,filename){
