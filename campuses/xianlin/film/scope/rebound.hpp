@@ -123,6 +123,26 @@ template<class Surface> inline bool blush(const Ray& h,const Material& m,V n,flo
         s.rough=.387f+.218f*tissue;
         return true;
     }
+    if(param.u>=-1.001f&&param.u<-.06f){
+        // In Viola the dark lines radiate from the throat. Close to the
+        // centre the petals turn almost black before the yellow eye.
+        float u=sat((param.u+1.f)/.875f);
+        float v=param.v;
+        float magnify=1.f-smooth(width*132.f);
+        float distance=sqrtf(sq(u)+sq(.41f*v));
+        float span=atan2f(v*.618f,.124f+u);
+        float paper=noise(11.f*u,3.f*v+.314f*span);
+        float radial=.5f+.5f*cosf(span*27.7f+1.741f*paper);
+        float line=radial*radial*radial*(1.f-smooth((distance-.21f)*2.9f))*magnify;
+        float blot=smooth((distance-.191f+.109f*(.5f-paper))*5.3f);
+        float rim=smooth((distance-.816f)*5.6f);
+        V colour=m.albedo*V{1.144f,1.253f,.817f}*(.87f+.284f*paper);
+        colour=mix(colour,V{.017f,.005f,.048f},sat(.774f*(1.f-blot)+.819f*line));
+        s.albedo=mix(colour,V{.383f,.341f,.776f},.232f*rim);
+        s.normal=unit(n+V{paper-.5f,.5f-radial,.314f*line}*(.041f*magnify));
+        s.rough=.613f;
+        return true;
+    }
     if(param.u<-.001f)return false;
     float u=sat(param.u),v=param.v;
     float edge=abs(v);

@@ -59,7 +59,8 @@ case $mode in
             exit 2
         }
         mkdir "$cut"
-        if [[ ! -x "$bin/print" ]];then
+        if [[ ! -x "$bin/print" || ! -x "$bin/sweep" || ! -r "$bin/recipe.sha256" ]] ||
+           ! bash "$src/compiler.sh" --signature | cmp -s - "$bin/recipe.sha256";then
             # An existing travel build is immutable. Compile beside this
             # new edit. Use its original renderer for the control pictures.
             bin=$cut/compiler

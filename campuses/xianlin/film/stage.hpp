@@ -242,7 +242,7 @@ struct Stage {
         m.bindings=flags&65536u;
         if(m.bindings&&(m.motion||nv%8||nt!=nv/8*12))
             throw std::runtime_error("Unexpected binding geometry");
-        if(m.petalUV&&(!(flags&256u)||m.motion!=2))
+        if(m.petalUV&&(!(flags&256u)||(m.motion!=2&&m.motion!=3)))
             throw std::runtime_error("Missing macro UVs");
         u32 windSeed=m.petalUV?((flags>>11)&31u):nv%17u;
         RTCGeometry g=rtcNewGeometry(dev,RTC_GEOMETRY_TYPE_TRIANGLE);

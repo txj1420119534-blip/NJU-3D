@@ -1,9 +1,20 @@
 #!/usr/bin/env bash
 # Local trusted CPU renderer, Debian 13 amd64. No system package changes.
 set -euo pipefail
+s=$(dirname "$0")
+# A macro stage can use new motion and UV flags. Reuse the same
+# reader only when its sources and compiler recipe are unchanged.
+signature(){
+    (
+        cd "$s"
+        export LC_ALL=C
+        sha256sum compiler.sh *.cpp *.hpp scope/*.cpp scope/*.hpp
+    ) | sha256sum | cut -d' ' -f1
+}
+if [[ $1 == --signature ]];then signature;exit 0;fi
+recipe=$(signature)
 mkdir -p "$1"
 cache=$(realpath "$1")
-s=$(dirname "$0")
 for name in motion bake sweep survey print;do test ! -e "$cache/$name";done
 include=/usr/include
 if [[ ! -f "$include/embree4/rtcore.h" ]]; then
@@ -24,3 +35,5 @@ for name in motion bake sweep survey print;do
     if [[ $name == print ]];then file="$s/scope/print.cpp";fi
     g++ -std=c++17 -O3 -march=native -ffast-math -Wall -Wextra -Wno-unused-parameter -fopenmp -I"$include" "$file" -l:libembree4.so.4 -o "$cache/$name"
 done
+test "$(signature)" = "$recipe"
+printf '%s\n' "$recipe" > "$cache/recipe.sha256"

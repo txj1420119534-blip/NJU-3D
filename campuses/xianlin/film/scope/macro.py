@@ -2,8 +2,8 @@
 
 Operate on a copy of the evaluated stage. The 10 longitudinal cross sections,
 the transverse samples and the colourways come from campus/lotus.py. Keep the
-instance index, seed head, stems, water, library and actor data intact. No
-retessellation is needed outside the four shared prototypes.
+instance index, seed head, stem axes, water, library and actor data intact. The gate
+border has three additional close prototypes with its original placements.
 """
 
 import argparse
@@ -11,8 +11,12 @@ import json
 from pathlib import Path
 import shutil
 import struct
+import sys
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import borders
 
 TIPS = {
     'e76089',
@@ -68,13 +72,51 @@ def patch(positions, factor):
         raise ValueError('Original control net was modified')
     a, b = len(fine), fine.shape[1]
     u, v = np.meshgrid(refine(KNOT, KNOT, factor), np.linspace(-1.0, 1.0, b), indexing='ij')
+    if n == 7:
+        # Mature flowers have a slightly recurved tip. Continue the last
+        # transverse section before narrowing it. Keep a fine ribbon at
+        # the terminal edge to avoid an entire row of triangles at a pole.
+        border = fine[-1]
+        tip = border[b // 2]
+        tangent = border[-1] - border[0]
+        tangent[2] = 0.0
+        span = np.linalg.norm(tangent)
+        tangent /= span
+        growth = tip - fine[-2 * factor - 1, b // 2]
+        growth -= tangent * np.dot(tangent, growth)
+        growth /= np.linalg.norm(growth)
+        reach = 0.50 * span + max(0.0, np.max((border - tip) @ growth))
+        lateral = ((border - tip) @ tangent)[:, None] * tangent
+        curved = border - tip - lateral
+        samples = np.array([0.136, 0.28, 0.42, 0.58, 0.72, 0.84, 0.92, 0.975, 1.0])
+        t = samples[:, None, None]
+        fall = (1.0 - 0.985 * t * t) ** 0.48
+        cap = tip + t * growth * reach + fall * lateral + (1 - t**3.5) * curved
+        cap += (border - fine[-2]) * t * (1.0 - t)
+        fine = np.concatenate((fine, cap))
+        width = reach / np.linalg.norm(tip - fine[0, b // 2])
+        u = np.vstack((u, np.repeat((1 + width * samples)[:, None], b, 1))) / (1 + width)
+        v = np.vstack((v, np.repeat(v[-1:, :], len(cap), 0)))
+        a = len(fine)
     tri = grid(a, b)
     uv = np.stack((u, v), -1).reshape(-1, 2)[tri]
-    normal = np.cross(np.gradient(fine, axis=0), np.gradient(fine, axis=1))
-    norm = np.linalg.norm(normal, axis=2, keepdims=True)
-    if np.min(norm) < 1.0e-14 or not np.isfinite(norm).all():
-        raise ValueError('Singular petal')
-    return fine.reshape(-1, 3), tri, np.rint(32766 * normal / norm).reshape(-1, 3), uv
+    # Use unit face normals. Weighting by area would let the broad faces
+    # drown out the end of the petal and turn the shading inside out.
+    xyz = fine.reshape(-1, 3)
+    x, y, z = xyz[tri].transpose(1, 0, 2)
+    area = np.cross(y - x, z - x)
+    length = np.linalg.norm(area, axis=1, keepdims=True)
+    if not np.isfinite(length).all() or np.min(length) < 1.0e-13:
+        raise ValueError('Degenerate petal')
+    direction = area / length
+    normal = np.zeros_like(xyz)
+    for row in tri.T:
+        np.add.at(normal, row, direction)
+    normal /= np.linalg.norm(normal, axis=1, keepdims=True)
+    agreement = (direction * normal[tri].mean(1)).sum(1)
+    if not np.isfinite(agreement).all() or np.min(agreement) <= 0:
+        raise ValueError('Inverted shading at a petal edge')
+    return xyz, tri, np.rint(32766 * normal), uv
 
 
 def fan(n, rows):
@@ -153,6 +195,94 @@ def pads(verts, triangles, slots, take, far, factor):
         )
 
 
+def join(a, b):
+    """Outward triangles along two loops with a single angular seam."""
+    n, m = len(a), len(b)
+    i = j = 0
+    tri = []
+    while i < n or j < m:
+        u, v = a[i % n], b[j % m]
+        if (i + 1) * m <= (j + 1) * n:
+            i += 1
+            tri.append((u, a[i % n], v))
+        else:
+            j += 1
+            tri.append((u, b[j % m], v))
+    return np.array(tri, int)
+
+
+def collar(points, surface, fan_count, mat):
+    """Flare the 6-sided petiole to the underside of the first few millimetres of the blade.
+
+    The last cylinder was tangent to the central vertex only. End its
+    straight section 4.5 mm earlier, preserving the axis and the outline
+    of the blade. Follow the actual arc, including the tilt of each leaf.
+    """
+    centre = surface[0].astype(float)
+    radius = np.linalg.norm(points - centre, axis=1)
+    tips = np.flatnonzero(np.abs(radius - 0.00511) < 4.0e-7)
+    if len(tips) != 6 or np.any(np.diff(tips) != 1) or tips[0] < 6:
+        raise ValueError('Changed stem at leaf socket')
+    end = points[tips].astype(float)
+    axis = centre - points[tips - 6].astype(float).mean(0)
+    if axis[2] < 0.03 or np.linalg.norm(end.mean(0) - centre) > 1.0e-6:
+        raise ValueError('Unexpected petiole axis')
+    axis /= np.linalg.norm(axis)
+    rim = end - centre
+    cross = np.cross(rim, np.roll(rim, -1, 0))
+    if min(cross @ axis) < 0.00001:
+        raise ValueError('Stem winding')
+    points[tips] = end - 0.0045 * axis
+    rings = surface[1:].reshape(-1, fan_count, 3).astype(float)
+    reach = np.mean(np.linalg.norm(rings[:, :, :2] - centre[:2], axis=2), axis=1)
+    outer = rings[np.flatnonzero(reach > 0.0082)[0]]
+    # The leaf seam and the first point of the cylinder can have
+    # unrelated bearings. Pick the nearest blade sector to the latter.
+    angle = np.arctan2(rim[0, 1], rim[0, 0])
+    delta = np.arctan2(outer[:, 1] - centre[1], outer[:, 0] - centre[0]) - angle
+    outer = np.roll(outer, -int(np.argmax(np.cos(delta))), axis=0)
+    if np.max(np.linalg.norm(outer - centre, axis=1)) > 0.034:
+        raise ValueError('Overlong socket')
+    layers = [points[tips].astype(float)]
+    for t, n in ((0.34, 24), (0.67, 36), (0.89, 48)):
+        u = np.arange(n) * (2 * np.pi / n)
+        # An exact circle in the tilted end plane. The outer rail is
+        # piecewise linear along the deformed lamina.
+        origin = centre - 0.0045 * axis
+        root = origin + np.cos(u[:, None]) * rim[0] + np.sin(u[:, None]) * np.cross(axis, rim[0])
+        location = np.arange(n) * (fan_count / n)
+        j = np.floor(location).astype(int)
+        q = (location - j)[:, None]
+        lid = outer[j] * (1 - q) + outer[(j + 1) % fan_count] * q
+        v = 0.33 * t + 0.67 * t * t
+        surface_ring = root * (1 - v) + lid * v
+        surface_ring[:, 2] = root[:, 2] * (1 - t) + lid[:, 2] * t - 0.0009 * np.sin(np.pi * t)
+        layers.append(surface_ring)
+    layers.append(outer)
+    offsets = np.cumsum([0] + list(map(len, layers)))
+    loops = [np.arange(i, j) for i, j in zip(offsets, offsets[1:])]
+    xyz = np.concatenate(layers)
+    faces = np.concatenate([join(u, v) for u, v in zip(loops, loops[1:])])
+    a, b, c = xyz[faces].transpose(1, 0, 2)
+    area = np.cross(b - a, c - a)
+    length = np.linalg.norm(area, axis=1, keepdims=True)
+    if np.min(length) < 1.0e-10:
+        raise ValueError('Folded petiole')
+    normal = np.zeros_like(xyz)
+    for row in faces.T:
+        np.add.at(normal, row, area / length)
+    normal /= np.linalg.norm(normal, axis=1, keepdims=True)
+    if not np.isfinite(normal).all():
+        raise ValueError('Inconsistent socket normals')
+    return (
+        xyz,
+        faces,
+        np.full(len(faces), SMOOTH | mat, dtype='<u4'),
+        np.rint(normal * 32766.0),
+        np.full((len(faces), 3, 2), -2.0),
+    )
+
+
 def sheets(verts, triangles, normals, slots, per, tips, pinks, veins, factor):
     # Tip pigment identifies the palette of a whole continuous sheet. Verify
     # every single source triangle before interpreting a parametric grid.
@@ -198,7 +328,10 @@ def sheets(verts, triangles, normals, slots, per, tips, pinks, veins, factor):
         [np.full((take.sum(), 3, 2), -2.0)],
     ]
     offset = len(keep)
+    sockets = []
     for v, f, s, no, uv in leaves:
+        sockets.append(collar(out[0][0], v, int(np.count_nonzero(f[:, 0] == 0)), s[0] & ID))
+    for v, f, s, no, uv in leaves + sockets:
         for a, b in zip(out, (v, f + offset, s, no, uv)):
             a.append(b)
         offset += len(v)
@@ -213,7 +346,7 @@ def sheets(verts, triangles, normals, slots, per, tips, pinks, veins, factor):
     return [np.concatenate(v).astype(t) for v, t in zip(out, ('<f4', '<u4', '<u4', '<i2', '<f4'))]
 
 
-def glazing(f, out, materials, count):
+def glazing(f, out, materials):
     # Only migrate legacy entries. New exports use the actual material
     # alpha. Weights follow library/{approach,build,commons,detailing,
     # studyline,visitors}.py. Four panes used fixed defaults in older
@@ -236,10 +369,6 @@ def glazing(f, out, materials, count):
         'mist': (0.43, 0.391, 0.122),
     }
     legacy = {'xianlin_mat_duxia_' + key + '_01': key for key in glazes}
-    tables = f.read(52 * count)
-    if len(tables) != 52 * count:
-        raise EOFError('Truncated instance references')
-    out.write(tables)
     (n,) = struct.unpack('<I', f.read(4))
     if n != len(materials):
         raise ValueError('Material index mismatch')
@@ -290,7 +419,9 @@ def create(source, destination, factor):
         magic, n, k = struct.unpack('<8sII', header)
         if magic != b'XLstage2' or n != len(names) or k != doc['static']:
             raise ValueError('Stage and manifest differ')
-        out.write(header)
+
+        out.write(struct.pack('<8sII', magic, n + len(borders.PLANTS), k))
+        packets = {}
         for name in names:
             raw = f.read(12)
             nv, nt, flags = struct.unpack('<III', raw)
@@ -301,7 +432,7 @@ def create(source, destination, factor):
                 if nv % 8 or nt != nv // 8 * 12 or flags:
                     raise ValueError('Check special collection spine batch')
                 raw = struct.pack('<III', nv, nt, CLOTH)
-            if name not in FLOWER:
+            if name not in FLOWER and name not in borders.PLANTS[1:]:
                 out.write(raw)
                 while size:
                     chunk = f.read(min(size, 8 << 20))
@@ -310,12 +441,18 @@ def create(source, destination, factor):
                     out.write(chunk)
                     size -= len(chunk)
                 continue
-            if flags != NORMAL + 2:
+            if flags != NORMAL + (3 if name in borders.PLANTS[1:] else 2):
                 raise ValueError('Check source vertex data')
             verts = np.fromfile(f, '<f4', nv * 3).reshape(-1, 3)
             faces = np.fromfile(f, '<u4', nt * 3).reshape(-1, 3)
             ids = np.fromfile(f, '<u4', nt)
             nor = np.fromfile(f, '<i2', nv * 3).reshape(-1, 3)
+            if name in borders.PLANTS[1:]:
+                packets[name] = (verts, faces, ids, nor)
+                out.write(raw)
+                for item in packets[name]:
+                    item.tofile(out)
+                continue
             arrays = sheets(verts, faces, nor, ids, FLOWER[name], tips, pinks, veins, factor)
             print(name, nt, 'to', len(arrays[1]), 'triangles')
             out.write(
@@ -323,7 +460,8 @@ def create(source, destination, factor):
             )
             for values in arrays:
                 values.tofile(out)
-        glazing(f, out, doc['materials'], k)
+        borders.install(f, out, names, doc['materials'], packets, k)
+        glazing(f, out, doc['materials'])
         shutil.copyfileobj(f, out, 8 << 20)
 
 

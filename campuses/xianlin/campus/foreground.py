@@ -3,7 +3,6 @@
 Change only an in-memory assembly. Preserve the terrain and all lettering.
 A point attribute selects the detailed prototype only on the front lawn.
 """
-from math import cos, sin, pi
 from pathlib import Path
 import sys
 
@@ -12,36 +11,11 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import studio
+import mown
 
 
 def turf():
-    # The scatter's XYZ scales are ~.7, .7, .33. The tip should be 2-4 cm
-    # above grade and the whole ribbon about 2-5 mm across at its widest.
-    rng=np.random.default_rng(1662026)
-    vertices=[]
-    faces=[]
-    ids=[]
-    for j in range(653):
-        angle=2.39996323*j
-        r=.61*rng.random()**.54
-        stem=np.array([cos(angle)*r,sin(angle)*r,0.])
-        turn=angle+rng.uniform(-2.17,2.17)
-        width=rng.uniform(.0017,.0039)
-        along=np.array([cos(turn),sin(turn),0.])
-        side=np.array([-sin(turn),cos(turn),0.])*width
-        rise=np.array([0.,0.,rng.uniform(.065,.119)*(1.-.24*r)])
-        lean=along*rng.uniform(.01,.059)
-        a=stem-[0.,0.,.039]
-        b=stem+rise*.53+lean*.23
-        bend=side*.78+along*rng.uniform(-.0019,.0019)
-        top=stem+lean+rise
-        idx=len(vertices)
-        vertices.extend([a-side,a+side,b-bend,b+bend,top])
-        faces.extend([(idx,idx+1,idx+2),(idx+1,idx+3,idx+2),(idx+2,idx+3,idx+4)])
-        ids.extend([int(rng.choice([0,1,2,3],p=[.27,.23,.39,.11]))]*3)
-    tags=['tuft_61772d','tuft_455720','tuft_7a9736','tuft_a2a756']
-    part=dict(v=np.asarray(vertices,'f'),f=np.asarray(faces,'i'),mids=np.asarray(ids,'i'),
-              smooth=np.ones(len(faces),bool))
+    part, tags = mown.turf()
     return studio.new_mesh('xl_south_mown',part,lambda s:bpy.data.materials['xl_mat_'+s],
                            dict(materials=tags,note='Gate turf · 653 tapered blades per clump'))
 
@@ -51,11 +25,7 @@ def lawn(scene):
     mesh=cloud.data
     xy=np.empty((len(mesh.vertices),3),'f')
     mesh.vertices.foreach_get('co',xy.ravel())
-    a=9.88*pi/180.
-    u,v=((xy[:,:2]-[71.03,-429.55])@np.array([[cos(a),-sin(a)],[sin(a),cos(a)]])).T
-    keep=(abs(u)<20.)&(v<0.)&(v>-13.)
-    if not 900<keep.sum()<2400:
-        raise ValueError('Unexpected gate lawn point count')
+    keep = mown.selection(xy)
     return substitute(cloud, keep, 'close_grass', turf())
 
 

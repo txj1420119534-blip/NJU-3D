@@ -120,7 +120,13 @@ struct Transport {
                 float drip=noise(p.x*5.9f+p.y*.741f,p.z*.44f);
                 float hair=noise(p.x*18.61f+p.y*5.32f,p.z*.815f);
                 float stain=smooth((drip*.61f+hair*.39f-.364f)*4.26f+(p.z-top)*1.873f);
-                if(p.z<top&&mat.kind!=Aggregate)tone*=1.f-.689f*stain;
+                if(p.z<top&&mat.kind!=Aggregate){
+                    if(photographic){
+                        float fine=noise(50.f*p.x+7.22f*p.y,p.z*3.84f);
+                        float wash=.593f+.47f*fine;
+                        tone*=1.f-.382f*wash*stain;
+                    }else tone*=1.f-.689f*stain;
+                }
             }
             out.albedo*=tone;
         }
@@ -225,7 +231,7 @@ struct Transport {
             else ambient=ambient*V{1.237f,1.147f,1.017f};
         }
         if(leaf)ambient=mix(ambient,sun.dome,.34f);
-        bool petal=photographic&&leaf&&h.proto->petalUV&&h.texcoord().u>=-.001f;
+        bool petal=photographic&&leaf&&h.proto->petalUV&&h.texcoord().u>=-1.001f;
         if(petal){
             // The thin sheet has a much smaller offset than tree leaves.
             origin=p+geometric*(gslope<0?-.00041f:.00041f);
@@ -276,7 +282,7 @@ struct Transport {
             return result;
         }
         if(photographic&&mat.kind==Aggregate)
-            return scope::hammer(ambient,direct,alb,key,d,n,unit(V{0.f,-1.f,.26115f}));
+            return scope::hammer(ambient,direct,scope::mineral(alb,p,width),key,d,n,scope::tabletNormal());
         if(photographic&&mat.kind==Gold&&len<74.f)
             return scope::gilding(*this,ambient,direct,alb,origin,d,n,geometric,surface.rough,width,seq);
         V reflected=reflect(d,n);

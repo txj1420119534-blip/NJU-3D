@@ -4,6 +4,9 @@
 #include "../resolve.hpp"
 #include "air.hpp"
 #include "iris.hpp"
+#ifdef XL_STILL_OIDN
+#include "silver.hpp"
+#endif
 
 namespace scope {
 struct Exposure:Result {
@@ -96,6 +99,10 @@ struct Exposure:Result {
             iris.error[i]=sqrtf(variance/max(1,spp-1))/(avg+.021f);
             raw[i]={c*(t.sun.ev*falloff),z,reactive,norm};
         }
+#ifdef XL_STILL_OIDN
+        if(temporal)throw std::runtime_error("Use the print engine for motion work");
+        Silver::apply(raw,iris,w,h);
+#endif
         glare.build(raw,w,h,threshold);
         #pragma omp parallel for schedule(static)
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){
