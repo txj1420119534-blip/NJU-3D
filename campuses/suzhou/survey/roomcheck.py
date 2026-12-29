@@ -95,9 +95,36 @@ def southwest(data,read):
                  'southwest_chair',pts,aisle,(-67.2,-131.1,-49.,-110.))
 
 
+def ovals(data,read,index):
+    from mountain import ROOMS
+    from oval import KEYS,point_at,FRONT,PITCH,BASE,LINE,RISE,ROWS,perch
+    room=ROOMS[index]
+    x,y,a,b=room
+    face=x+a
+    marks={'centre':perch(room,3.296)}
+    for s in (-1,1):
+        for z,key in [(1.491,'low'),(5.103,'high')]:
+            marks[key+str(s)]=(face-1.311,y+s*4.281,z)
+    aisle=[]
+    for side in (-1,1):
+        for i in range(ROWS*2):
+            h=BASE+max(0,i-1)*RISE/2
+            for t in (.244,.718):
+                r=FRONT+(i+t)*.5*PITCH
+                for off in (-.39,0.,.39):
+                    aisle.append(point_at(room,r,side*LINE+off/r,h))
+        # Check the actual free area between row one and its neighbour.
+        for r in np.linspace(FRONT+.06,FRONT+PITCH-.066,9):
+            for u in (.129,.141,.17,.191):
+                aisle.append(point_at(room,r,u*side,BASE))
+    keys=['mountain_room_'+str(index+1),'mountain_shell','mountain_cheeks','mountain_garden']
+    return audit(data,read,keys,KEYS[index],marks,aisle,(x-a-.1,y-b-.1,x+a+.1,y+b+.1))
+
+
 def run(model):
     data,read=read_model(model)
-    return dict(southwest=southwest(data,read))
+    return dict(southwest=southwest(data,read),
+                north_oval=ovals(data,read,0),south_oval=ovals(data,read,1))
 
 
 def validate(report):
@@ -105,6 +132,11 @@ def validate(report):
     assert room['seats']==room['places_supported']==240 and room['seating_levels']==12
     assert room['errors']==0 and room['minimum_headroom_xy_m'][0]>=2.1
     assert all(a['clear']==240 for a in room['sight'].values())
+    for key in ('north_oval','south_oval'):
+        r=report[key]
+        assert r['seats']==r['places_supported']==159 and r['seating_levels']==8
+        assert r['errors']==0 and r['minimum_headroom_xy_m'][0]>=2.1
+        assert all(a['clear']==159 for a in r['sight'].values())
 
 
 if __name__=='__main__':

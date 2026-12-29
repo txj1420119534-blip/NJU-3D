@@ -70,6 +70,9 @@ def tests(cameras,walk=None,parts=()):
     if 'foothill_107' in keys:
         from hillwalk import cases as hill_cases
         cases.extend(hill_cases(track))
+    if 'oval_north_seats' in keys:
+        from ovalwalk import cases as oval_cases
+        cases.extend(oval_cases(track))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))

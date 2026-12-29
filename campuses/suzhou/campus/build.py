@@ -54,7 +54,8 @@ def north_views(s):
 
 
 def cameras(s):
-    import moon_frame,arc_frame,link_frame,field_frame
+    import moon_frame,arc_frame,link_frame,field_frame,oval
+    oval.views(s)
     link_frame.views(s)
     field_frame.views(s)
     moon_frame.views(s)

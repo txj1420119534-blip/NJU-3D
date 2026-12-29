@@ -81,8 +81,9 @@ def balconies(s,levels):
                 slab.box('steel',xo+.102,a-9,Z+1.058,.211,17.72,.102)
 
 
-def lecture(p,x,y,rx,ry):
+def lecture(s,p,room,index):
     """A stepped fan, thin shell, red ring roof and glazed roof lantern."""
+    x,y,rx,ry=room
     p.prism('teak',ring(x,y,rx+.086,ry+.083,48),-.265,.036)
     for a,b,n in [(-.497,.497,12),(.714,2*pi-.714,40)]:
         p.circlewall('rouge',x,y,rx,ry,.219,.01,6.75,lo=a,hi=b,n=n)
@@ -93,7 +94,7 @@ def lecture(p,x,y,rx,ry):
             p.cylinder('steel',x+rx*cos(theta),y+ry*sin(theta),.014,2.97,.087,8)
     p.circlewall('vermilion',x,y,rx+.105,ry+.114,.143,5.02,6.87,n=50)
     p.circlewall('steel',x,y,rx+.136,ry+.138,.238,6.79,6.965,n=50)
-    p.prism('vision',ring(x,y,rx-.173,ry-.15,48),6.65,6.782)
+    p.prism('clear',ring(x,y,rx-.173,ry-.15,48),6.65,6.782)
     for b in range(-7,8):
         t=b/8
         dy=t*ry
@@ -101,31 +102,8 @@ def lecture(p,x,y,rx,ry):
         p.box('steel',x,y+dy,6.819,w*2-.16,.108,.237)
     for side in (-1,1):
         p.box('steel',x+1.32*side,y,6.92,.156,ry*1.982,.21)
-    # Projector wall at the east edge. Clear side entries are left on both
-    # sides and the rear seating rises away from the screen.
-    p.box('coalbrick',x+rx-1.04,y,3.22,.217,10.,6.41)
-    p.box('white',x+rx-1.183,y,3.26,.11,8.91,3.88)
-    p.box('oak',x+rx-2.05,y,.241,2.18,10.05,.419)
-    count=0
-    stage=x+rx-.08
-    for j in range(8):
-        r=3.93+1.153*j
-        z=.076+j*.227
-        p.circlewall('teak',stage,y,r+.571,r+.571,1.151,.003,z,pi-.667,pi+.667,25)
-        each=max(2,int((.567*r-.435)/.688))
-        for h in (-1,1):
-            for k in range(each):
-                a=h*(.51+(k+.5)*.688)/r
-                c,s=cos(a),sin(a)
-                X,Y=stage-r*c,y+r*s
-                p.box('steel',X,Y,z+.233,.224,.296,.439,-a)
-                p.box('winery',X,Y,z+.448,.468,.561,.114,-a)
-                p.box('rouge',X-.218*c,Y+.218*s,z+.718,.121,.576,.629,-a)
-                count+=1
-    for j in (1,4,7):
-        for h in (-1,1):
-            p.cylinder('light',x+.75*(j-4),y+h*3.55,6.572,6.695,.113,10)
-    return count
+    import oval
+    return oval.fitout(s,p,room,index)
 
 
 def scoop(p,x,y,r,h):
@@ -254,8 +232,8 @@ def build(s,levels):
                 m.cylinder('bluebrick',a[0]+1.11,a[1],-.165,4.984,.27,12)
     for r,(x,y,rx,ry) in enumerate(ROOMS):
         room=s.east(f'mountain_room_{r+1}',f'南雍楼 | 西侧阶梯教室 {r+1}')
-        count=lecture(room,x,y,rx,ry)
-        s.meta.setdefault('western_lecture',[]).append(dict(x=x,y=y,rx=rx,ry=ry,estimate_seats=count))
+        counts=lecture(s,room,ROOMS[r],r)
+        s.meta.setdefault('western_lecture',[]).append(dict(x=x,y=y,rx=rx,ry=ry,rows=counts,estimate_seats=sum(counts),wheelchair_bays=2))
         deck.circlewall('iron',x,y,rx+.228,ry+.236,.151,5.218,5.344,n=48)
         for i in range(3):
             deck.circlewall('rouge',x,y,rx+.138,ry+.138,.177,5.62+i*.39,5.684+i*.39,n=48)

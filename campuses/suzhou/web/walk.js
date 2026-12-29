@@ -101,7 +101,7 @@ class Surface{
       const {p,ids,vertices:v,spheres,transforms:h}=g;
       if(p.proxy||p.group==='12_context'||p.key==='ridge_grass'||p.key==='reed')continue;
       const landscape=p.group.startsWith('07_');
-      if(landscape&&!g.tree&&!['bench','light'].includes(p.key))continue;
+      if(landscape&&!g.tree&&!['bench','light','mountain_lamp','mountain_ties'].includes(p.key))continue;
       const byte=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
       for(let j=0;j<p.instances;j++){
         const q=j*4,b=j*5;
