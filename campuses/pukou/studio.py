@@ -178,7 +178,7 @@ def meshdata(name,v,f,ids,materials):
 
 def camera(scene,collection,key,cfg):
     cam=bpy.data.cameras.new(key)
-    cam.lens=cfg["lens"];cam.sensor_width=36;cam.clip_start=.046;cam.clip_end=4700
+    cam.lens=cfg["lens"];cam.sensor_width=36;cam.clip_start=.046;cam.clip_end=11700
     if cfg["ortho"]:
         cam.type="ORTHO";cam.ortho_scale=cfg["ortho"]
     obj=bpy.data.objects.new("pk_view_"+key,cam)

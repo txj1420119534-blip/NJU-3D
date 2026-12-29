@@ -169,8 +169,9 @@ def populate(c,s):
     for side in (-1,1):
         for j in (-92,-87,-82,-80,-63,-58,-53,-48,-43,-38):
             spawn(p,side*9.41,j)
-        for j in range(5):
-            spawn(poles[0],side*9.24,-139.3+j*23.5,0)
+        # Keep the lit aisle clear along the east edge of the sculpture.
+        for j in (0,1,4):
+            spawn(poles[0],side*8.03,-139.3+j*23.5,0)
         for j in range(7):
             spawn(poles[1],side*12.86,-381+j*14.96,0 if side<0 else pi)
         for j in range(6):spawn(p,side*(18.63+j*3.1),-399.15)

@@ -29,8 +29,8 @@ def cameras(c):
     cam("Platform","教学楼 · 大平台",(-34.6,-272,-1.67),(-74,-272,3.97),27)
     cam("Quad","教学楼 · 阳光内庭",(-94,-266.3,-1.74),(-143,-276,3.25),22)
     cam("Lake","明湖 · 北岸教学楼",(-87.6,-378,-3.22),(-113,-302,2.61),30)
-    cam("HallPhoto","科学会堂 · 校方照片试配",(7.02,-46.6,13.72),(7.41,.1,4.66),30.8)
-    cam("StarPhoto","星 · 校方照片试配",(.35,-141.85,1.73),(.24,-71,6.19),73)
+    cam("HallPhoto","科学会堂 · 校方照片试配",(7.02,-46.6,12.61),(7.41,.1,3.73),27.5)
+    cam("StarPhoto","星 · 校方照片试配",(.35,-141.85,1.73),(.24,-71,5.92),69.7)
     cam("District","校区与周边 · 城市衔接",(-1344,-2049,1426),(-310,-24,4),29)
     cam("Xuefu","学府路 · 门前东望",(-267,-497,52),(-20,-449,1),28)
     cam("Qiaokang","侨康路 · 北界",(-549,593,149),(-364,289,5.62),32)
@@ -81,10 +81,11 @@ def cameras(c):
     cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
 
 
-def main(out,layout,step):
+def main(out,layout,step,lecture):
     started=time.time()
     vec=shapes()
     c=Campus()
+    c.lecture=lecture
     terrain=Site(c,vec,step=step)
     terrain.mesh()
     terrain.paths_main()
@@ -109,11 +110,15 @@ def main(out,layout,step):
         counts=place(c,terrain)
         print("Siting",counts,flush=True)
     cameras(c)
-    c.camera("LectureSeats","109 报告厅 · 观众席",(-160,-221.56,-1.79),(-160,-210,-.62),17)
-    c.camera("LectureStage","109 报告厅 · 讲台",(-160,-221.56,-1.79),(-160.52,-226.56,-1.26),16)
-    c.camera("LectureLight","109 报告厅 · 天花",(-159.7,-221.73,-1.81),(-160,-217,4.25),17)
-    c.camera("LectureSide","109 报告厅 · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
-    metadata={"context":getattr(terrain,"context_stats",{}),"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
+    label="109 候选" if lecture=="review" else "109 旧景"
+    c.camera("LectureSeats",label+" · 观众席",(-160,-221.56,-1.79),(-160,-210,-.62),17)
+    c.camera("LectureStage",label+" · 讲台",(-160,-221.56,-1.79),(-160.52,-226.56,-1.26),16)
+    c.camera("LectureFront",label+" · 讲台远景",(-159.91,-209.43,-1.67),(-160,-226.83,-.76),30.8)
+    c.camera("LectureCross",label+" · 侧阶",(-152.98,-223.52,-1.59),(-157.64,-217.31,-.94),17.4)
+    c.camera("AuditoriumView","科学会堂 · 观众区推定",(-5.61,31.92,.987),(8.97,65.28,4.34),24)
+    c.camera("LectureLight",label+" · 天花",(-159.7,-221.73,-1.81),(-160,-217,4.25),17)
+    c.camera("LectureSide",label+" · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
+    metadata={"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
     c.write(out,metadata)
@@ -126,5 +131,7 @@ if __name__=="__main__":
     ap.add_argument("output",type=Path)
     ap.add_argument("--layout",choices=["axis","blocks","campus"],default="campus")
     ap.add_argument("--step",type=int,choices=[4,8],default=4)
+    ap.add_argument("--lecture",choices=("vr","review"),default="review",
+                    help="Room study based on VR 1-22 or the provisional April 2025 match")
     a=ap.parse_args()
-    main(a.output,a.layout,a.step)
+    main(a.output,a.layout,a.step,a.lecture)

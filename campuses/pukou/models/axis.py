@@ -137,7 +137,7 @@ def hall(c):
         z0=-.255
         z1=-2.619
         f.panel([(x,-17.63,z1),(x+.761,-17.63,z1),(x+.761,-12.76,z0),(x,-12.76,z0)],
-                ["base","turf2","terrain3","turf1","turf0"][k%5])
+                "turf0")
     f.girder((15.49,-17.67),(30.87,-17.67),-2.84,-2.56,.21,"stone")
     for x in (15.49,30.87):
         f.panel([(x,-17.63,-2.81),(x,-12.76,-2.81),(x,-12.76,-.17),(x,-17.63,-2.54)],"stone")
@@ -247,6 +247,8 @@ def hall(c):
     for x in (-.93,8.86):
         finish.box(x,63.42,1.27,.85,.57,1.08,"mahogany")
         finish.box(x,63.36,1.82,1.08,.76,.15,"wood")
+    from seating import auditorium
+    auditorium(c,key)
     for x in (-14,-8,-4,4,8,14,20,26,31):
         for y in (5,13):c.obstacle(key,x,y,.64,.64,0,11.9)
     c.obstacle(key,11.02,12.84,8.33,1.6,0,1.05)

@@ -164,7 +164,7 @@ P06 留作对照的实片对应代码 `864b031a`。1,280 × 720，24 fps，15 �
 .venv/bin/python -I "$p/film/scan.py" "$run/cpu/pukou-film" "$run/arrival.pk4" "$run/arrival.json" "$run/arrival-check.json"
 flock "$lock" .venv-bpy/bin/python -I "$p/motion.py" build "$run/Pukou.blend" "$run/Tour.blend" "$run/shots.json" "$run/walks.json" "$run/arrival.json"
 flock "$lock" .venv-bpy/bin/python -I "$p/motion.py" verify "$run/Tour.blend" "$run/tour-check.json" "$run/shots.json" "$run/walks.json" "$run/arrival.json"
-.venv/bin/python -I "$p/film/render.py" "$run/cpu/pukou-film" "$run/arrival.pk4" "$run/arrival.json" "$run/arrival" --width 960 --height 540 --spp 2 --threads 2 --batch 84 --sun 2026-09-24T09:38 --lock "$lock"
+.venv/bin/python -I "$p/film/render.py" "$run/cpu/pukou-film" "$run/arrival.pk4" "$run/arrival.json" "$run/arrival" --width 960 --height 540 --spp 2 --threads 2 --batch 72 --sun 2026-09-24T09:38
 .venv/bin/python -I "$p/film/checkvideo.py" "$run/arrival/Pukou-tour.mp4" "$run/arrival.json" "$run/arrival-decode" --samples 54
 ```
 
@@ -177,3 +177,23 @@ P12 生成的可编辑机位工程重新载入后，22 条轨迹的 8,103 个控
 ![浦口校园和邻里的三组固定机位前后对照](evidence/P09-P13.jpg)
 
 复核了含西、北、南三侧道路的 20 张实渲。主机位的街路衔接已改善。仍可见近景铺地条带偏整、东北高楼雷同、远眺机位裁切。在共享 CPU 上，软件 WebGL 曾在全校画面截屏时超时，现按地块分区提交校外网格，并将地形底板分离，减少贴路时的坐标量化误差。
+
+### P14 · 会堂、报告厅与沿线复核
+
+P13 使用 Chromium 156 和 SwiftShader，15 项实操记录无异常。包括楼名查找、竹山步行接管、校外图层、下午日照、暂停、109 报告厅和 390 × 844 竖屏交互。P13 再看 Cycles 门塔机位，门前重叠导致的黑面已经消失。P14 在不同住宅区之间区分了屋顶、电梯机房、推定层数和楼组方向，保留有地图记录的外轮廓与高度。在北侧起伏处试加 280 株低精度树木。实际地界、房型、林相需另核。
+
+全校 P14 有 70 个资产组、291 个分件或原型、5,044 个网格对象、70 个固定机位。实例展开后约 627 万个三角形。检查了 64 个透视机位、两套室内的 6 对机位、长镜头的 54 帧低采样实渲。15 段多机位、6 条步行和变速长镜头共 8,103 个镜心通过逐点与相邻帧之间的网格检查。变速长镜头最近处约 0.789 米，中心视线最短约 4.622 米，没发现相邻帧穿面。路灯从长镜头近前移开。艺术区内院仍需按全景复原，109 侧拍需要校准，西侧校外面貌与部分楼宇背面仍较简略。
+
+![南一门、中央大道、科学会堂同机位对比](evidence/P12-P14.jpg)
+
+`campus.py` 默认使用 `--lecture review` 近年候选。另起新目录使用 `--lecture vr` 保留旧全景布置，单独测试报告厅时可同时用 `--layout axis`。依据和未决问题见[两组证据](survey/README.md)。摄影机名称分别为 LectureFront、LectureSeats、LectureStage、LectureSide、LectureCross、LectureLight。
+
+![报告厅旧景与近年候选的同机位比较](evidence/P14-interiors.jpg)
+
+[engines.py](engines.py) 可在 GLB 生成后另行读出根节点，输出 Unity 和 UE5 的实例放置及碰撞框元数据。三件试包的 42 个盒子已做实际 GLB 根节点和八角顶点换算检查。工具不启动引擎，也不代替引擎端的材质、导航、采光或性能测试。
+
+```bash
+.venv/bin/python -I "$p/engines.py" "$run/exchange" "$run/engines"
+```
+
+只在读取原始 glTF 顶点时使用 `rawGltfToEngine`。若导入器已经把顶点和手性处理为约定轴向，只需按 `placement` 放置独立包。独立包保留朝向，不要再次旋转 1.35°。碰撞框尺寸是全长，中心是世界位置，旋转矩阵按行存储并左乘列向量。Unity 使用东、上、北三轴和米，UE5 使用北、东、上三轴和厘米。

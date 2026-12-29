@@ -246,6 +246,11 @@ class Nursery:
             y=-13.52-(j%3)*.79
             z=-.23-(abs(y)-12.76)*.49
             self.shrub(x,y,.81+.08*(j%3),z-.16)
+        # Side trees and the raised east apron persist in the published
+        # oblique photograph. Their absolute trunk positions are inferred.
+        leaf=self.asset(self.grove,"platanus_1_0_0",broadleaf,1,False,True)
+        for x,y,z,k in ((28.4,-11.1,-.033,1.21),(22.81,-12.18,-.06,.63)):
+            self.use(leaf,x,y,z,k,.924)
         p=self.asset(self.garden,"palm",yucca)
         for x,y,z,k in [(13.16,-4.78,.21,1.02),(16.76,-4.47,.04,1.27),(-13.41,-4.88,.19,.79)]:
             self.use(p,x,y,z,k)

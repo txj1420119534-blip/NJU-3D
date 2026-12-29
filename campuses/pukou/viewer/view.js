@@ -260,7 +260,7 @@ function renderer(canvas,scene,buffer,offset){
   gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST);gl.useProgram(sky.program);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
   gl.useProgram(lit.program);
-  const far=4360,near=.094+Math.max(0,camera.eye[2]-57)*.31;
+  const far=11700,near=.094+Math.max(0,camera.eye[2]-57)*.31;
   const proj=projection(w/h,lensFor(camera,w/h),near,far,camera.span);
   gl.uniform3fv(lit.eye,camera.eye);
   gl.uniformMatrix4fv(lit.clip,false,product(proj,view(camera.eye,camera.direction)));

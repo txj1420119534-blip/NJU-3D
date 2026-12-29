@@ -140,7 +140,7 @@ struct Source {
     }
 
     V trace(V o,V d,float footprint,float t) const {
-        RTCRayHit r{};r.ray=ray(o,d,3600);
+        RTCRayHit r{};r.ray=ray(o,d,11700);
         r.hit.geomID=RTC_INVALID_GEOMETRY_ID;
         rtcIntersect1(scene,&r);
         if(r.hit.geomID==RTC_INVALID_GEOMETRY_ID)return sky(d);
@@ -242,7 +242,12 @@ struct Source {
         float haze=1-expf(-.00064f*max(0.f,dist-25.f));
         if(o.z>80)haze*=.23f;
         V fog{.817f,.861f,.86f};
-        return mix(color,fog,haze);
+        // At aerial range a hard primary-ray edge would cut off the hills.
+        // Preserve the street approach while fading the unmeasured horizon.
+        float distant=edge(dist,2260.f,5750.f);
+        if(o.z>80)haze+=distant*(1.f-haze)*.753f;
+        color=mix(color,fog,haze);
+        return dist<3910.f?color:mix(color,sky(d),edge(dist,3910.f,7350.f));
     }
 };
 inline uint8_t channel(float f){

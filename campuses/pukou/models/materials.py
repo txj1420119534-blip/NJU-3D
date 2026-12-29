@@ -26,6 +26,7 @@ COLORS = {
     "ginger":"b06737", "poppy":"b33326", "skin":"b17856", "hair":"302a27", "ivory":"f2f0e4",
     "oak":"c99656", "desk_edge":"a4723b", "paper":"d5dfe0", "drape":"7f1719",
     "silver":"727471", "chalk":"eef1eb", "algae":"263d39", "duct":"7f807d",
+    "birch":"dfc8a4", "maple":"dcb47b", "screen_idle":"39394b", "oak_light":"e4bc70",
     "outer":"818964","woodland":"6d805d","ridge":"526a55",
     "far":"adb0a8", "far_shade":"929c9c", "grid":"a3a59d", "shade":"696e64",
 }
@@ -63,7 +64,7 @@ def style(label):
         return "paver"
     if label in {"clad","wall","porcelain","pearl","pale","cool","sand","stone"}:
         return "wall"
-    if label in {"wood","timber","oak","desk_edge","mahogany"}:
+    if label in {"wood","timber","oak","desk_edge","mahogany","birch","maple","oak_light"}:
         return "wood"
     if label in {"concrete","service","tar","cinder"}:
         return "concrete"

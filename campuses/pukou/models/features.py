@@ -177,25 +177,45 @@ def context(c,s):
 def block(c,p,x,y,z,w,d,n,rng):
     with p.at(x,y,z):
         h=n*2.96
-        p.box(0,0,h/2-2,w,d,h+4,rng.choice(("far","far_shade","cool","sand")))
-        p.box(0,0,h+.16,w+.49,d+.49,.43,"far")
+        a,b,_=p.pos(0,0,0)
+        alt=Random(round(a*131+b*277+n*7.7))
+        tone=rng.choice(("far","far_shade","cool","sand"))
+        spandrel=alt.choice(("far","plaza2","grid","clad","cool"))
+        pane=alt.choice(("slate","pane3","pane4","rail","pane2"))
+        p.box(0,0,h/2-2,w,d,h+4,tone)
+        p.box(0,0,h+.16,w+.49,d+.49,.43,spandrel)
+        p.top(0,0,h+.388,w-.61,d-.59,"slate")
+        opening=alt.uniform(1.23,1.768)
         for j in range(1,n):
-            p.wall(0,-d/2-.026,j*2.96,w-.84,1.67,"slate")
+            p.wall(0,-d/2-.026,j*2.96,w-.84,opening,pane)
             with p.at(0,d/2+.026,j*2.96,pi):
-                p.wall(0,0,0,w-.84,1.57,"slate")
+                p.wall(0,0,0,w-.84,opening-.06,pane)
             with p.at(w/2+.027,0,j*2.96,pi/2):
-                p.wall(0,0,0,d-.91,1.55,"slate")
+                p.wall(0,0,0,d-.91,opening,pane)
             with p.at(-w/2-.027,0,j*2.96,-pi/2):
-                p.wall(0,0,0,d-.91,1.55,"slate")
-        count=max(2,round(w/4.6))
+                p.wall(0,0,0,d-.91,opening,pane)
+        count=max(2,round(w/alt.uniform(3.64,5.31)))
         for j in range(1,count):
-            p.box(-w/2+j*w/count,-d/2-.15,h/2,.64,.36,h,"grid")
+            p.box(-w/2+j*w/count,-d/2-.15,h/2,.64,.36,h,spandrel)
         for j in range(1,max(2,round(d/4.63))):
-            p.box(w/2+.16,-d/2+j*d/max(2,round(d/4.63)),h/2,.44,.72,h,"far")
-        for j in range(0,count,3):
+            p.box(w/2+.16,-d/2+j*d/max(2,round(d/4.63)),h/2,.44,.72,h,spandrel)
+        bays=alt.choice((2,3,4))
+        for j in range(0,count,bays):
             u=-w/2+(j+.53)*w/count
-            p.box(u,-d/2,h/2,3.17,1.17,h+1.4,"far")
-            p.box(u,0,h+1.54,4.73,5,3.28,"far")
+            p.box(u,-d/2,h/2,alt.uniform(1.74,3.33),1.17,h+1.4,tone)
+        for j in (-1,1):
+            x1=w*alt.uniform(.156,.311)*j
+            y1=d*alt.uniform(-.12,.239)
+            h1=alt.uniform(2.23,4.7)
+            b1=alt.uniform(3.45,5.84)
+            p.box(x1,y1,h+.35+h1/2,b1,4.71,h1,spandrel)
+            p.box(x1,y1,h+.45+h1,b1+.39,5.14,.247,tone)
+            p.wall(x1,y1-2.389,h+h1-.421,b1-.84,.792,"rail")
+            p.box(x1+.69,y1-.536,h+.93+h1,1.77,1.84,.818,"chrome")
+        if alt.random()<.53:
+            p.box(0,d*.32,h+1.07,3.37,2.26,1.468,"far")
+            p.cyl(-.86,d*.27,h+1.73,.111,4.58,"slate",6)
+
 
 
 def gardens(c,s):

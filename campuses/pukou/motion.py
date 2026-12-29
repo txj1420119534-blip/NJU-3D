@@ -79,7 +79,7 @@ def curves(owner,prop,values,start,step):
 
 def insert(scene,camera_set,name,title,rows,start,step):
     cam=bpy.data.cameras.new(name)
-    cam.sensor_width=36;cam.sensor_fit="HORIZONTAL";cam.clip_start=.046;cam.clip_end=4700
+    cam.sensor_width=36;cam.sensor_fit="HORIZONTAL";cam.clip_start=.046;cam.clip_end=11700
     obj=bpy.data.objects.new(name,cam)
     camera_set.objects.link(obj)
     obj.rotation_mode="QUATERNION"

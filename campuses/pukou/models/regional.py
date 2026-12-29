@@ -193,8 +193,28 @@ def mapped(c,s,field,items,p,r,block,stats):
                     if close:
                         for j in range(1,max(1,round(d/4.6))):
                             p.box(-d/2+j*d/round(d/4.6),-.12,(top-base)/2,.61,.37,top-base,m)
-            if close and floors>10:
-                p.box(x,y,top+.72,4.2,4.9,1.3,"far")
+            if floors>10:
+                # Retain the mapped outline, bearing and eaves height. The
+                # rooftop detail is synthetic, seeded separately per building.
+                draw=Random(w)
+                corners=list(g.minimum_rotated_rectangle.exterior.coords)
+                a,b,u,v=max([(*a,*b) for a,b in zip(corners,corners[1:])],
+                             key=lambda q:hypot(q[0]-q[2],q[1]-q[3]))
+                bearing=atan2(v-b,u-a)
+                centre=g.buffer(-4)
+                if centre.is_empty:continue
+                core=centre.representative_point()
+                with p.at(core.x,core.y,top+.37,bearing):
+                    w1=draw.uniform(4.2,6.3);height=draw.uniform(2.1,4.3)
+                    p.box(0,0,height*.5,w1,4.01,height,m)
+                    p.box(0,0,height+.14,w1+.47,4.32,.29,"stone")
+                    for k in range(4):p.wall(0,-2.025,height-.5-k*.22,w1*.73,.15,"rail")
+                    if draw.random()<.68:
+                        p.cyl(w1*.24,.88,height+.24,.048,draw.uniform(2.23,4.19),"iron",6)
+                    if close:
+                        p.box(-.68,.416,height+.61,2.17,1.697,.689,"slate")
+                        p.cyl(.48,-1.1,height+.29,.46,.61,"chrome",8)
+
         else:p.prism(g,top,top+.21,"slate")
 
 
@@ -266,14 +286,22 @@ def urban(c,s,group,field,groups,items,lots,avenues,stats,block):
             tower=False;w,d=79,47;stride=(107,81);heights=(3,4,5)
         else:
             tower=False;w,d=57,19;stride=(89,57);heights=(4,5,6)
+        # Housing clusters keep a coherent direction. Small deviations in
+        # unmeasured blocks follow parcel orientation, avoiding a single grid.
         angle=r.uniform(-.047,.042)
+        if land=="residential":
+            corners=list(lot.minimum_rotated_rectangle.exterior.coords)
+            bearing=atan2(corners[1][1]-corners[0][1],corners[1][0]-corners[0][0])
+            angle+=max(-.182,min(.182,((bearing+pi/4)%(pi/2)-pi/4)*.64))
+        draw=Random(way)
         for j in range(1+int((y1-y0)/stride[1])):
             y=y0+d/2+7+j*stride[1]
             for i in range(1+int((x1-x0)/stride[0])):
                 x=x0+w/2+8+i*stride[0]+j%2*9
                 if not close and r.random()<.14:continue
                 add(lot,land,x+r.uniform(-4,4),y+r.uniform(-3,3),w*r.uniform(.81,1.12),d,
-                    angle,r.choice(heights))
+                    angle+(draw.uniform(-.018,.018) if tower else 0),
+                    r.choice(heights)+(draw.choice((-2,-1,0,0,1,2)) if tower else 0))
     tree_line(c,s,group,field,measured+roads+waters+extra,avenues,lots,stats)
 
 
@@ -307,3 +335,14 @@ def tree_line(c,s,group,field,omit,avenues,lots,stats):
         for _ in range(min(int((x-a)*(y-b)/(1700 if low else 192)),360)):
             u=r.uniform(a,x);v=r.uniform(b,y)
             if lot.contains(Point(u,v)):tree(u,v,r.uniform(.84,1.88))
+
+    # Terrain-guided woodland clusters near the northern ridge. Tentative
+    # vegetation only, avoiding mapped water, roads and building outlines.
+    before=stats["exterior_trees"]
+    for j in range(164):
+        x=r.uniform(-1210,-182);y=r.uniform(476,1480)
+        if field.at(x,y)<24:continue
+        for _ in range(r.randrange(3,9)):
+            u=r.gauss(x,18);v=r.gauss(y,14)
+            if field.at(u,v)>20:tree(u,v,r.uniform(1.18,2.1))
+    stats["ridge_trees"]=stats["exterior_trees"]-before
