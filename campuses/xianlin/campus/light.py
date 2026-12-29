@@ -236,7 +236,7 @@ def align_entrance(scene, bearing):
                 gain=1.28, lamp_fraction=.094, strip_emission=.08)
 
 
-def plaza(scene,ev,*,clock=None):
+def plaza(scene,ev,*,clock=None,diffuse=False):
     """Test a clear afternoon on the L10 forecourt. Only for a fresh stills batch.
 
     Bearing and elevation come from registration/plaza.py. The air, thin-pane
@@ -298,6 +298,17 @@ def plaza(scene,ev,*,clock=None):
         m=bpy.data.materials['xianlin_mat_duxia_'+tag+'_01']
         mat=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         mat.inputs['Emission Strength'].default_value*=.19
+    if diffuse:
+        # A thin bright cloud layer: leave the measured direction and time
+        # untouched, soften the solar disc and reflect more sky into the
+        # recesses. These are photographic settings, not photometric data.
+        sun.data.angle=radians(2.32)
+        sun.data.energy*=.407
+        sky.dust_density=1.63
+        tone.inputs[1].default_value=(.671,.836,1.04)
+        bg.inputs['Strength'].default_value=.205
+        scene.node_tree.nodes['Air'].inputs[2].default_value=(.626,.659,.694,1.)
+        scene.view_settings.look='AgX - Medium High Contrast'
     if clock:
         return dict(grid_azimuth_deg=bearing,elevation_deg=height,true_azimuth_deg=clock['true_az'],
                     source=clock['local'],shadow_1m=clock['shadow_m'],gain=sun.data.energy)

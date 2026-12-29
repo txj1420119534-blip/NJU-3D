@@ -140,6 +140,16 @@ def render(args):
         if args.plaza_sun or args.winter or args.mood or args.entry_sun is not None or args.fountain:
             raise ValueError('--sun-time sets the sky and cannot be mixed with other lighting presets')
         clock = sun_at(args.sun_time)
+    if args.diffuse_sky and clock is None:
+        raise ValueError('Use --diffuse-sky with a daylight Scout or --sun-time')
+    levels = {}
+    if args.exposures:
+        if not series or clock is None or args.ev is not None:
+            raise ValueError('Use an exposure sheet with a daylight --scout-set and no global --ev')
+        levels = json.loads(args.exposures.read_text(encoding='utf8'))
+        if not isinstance(levels,dict) or levels.keys()!=series.keys() or not all(
+                type(v) in (int,float) and -5 <= v <= 5 for v in levels.values()):
+            raise ValueError('Provide one EV from -5 through 5 for each named view')
     bpy.ops.wm.open_mainfile(filepath=str(args.blend.resolve()), load_ui=False, use_scripts=False)
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
@@ -247,7 +257,9 @@ def render(args):
         if args.plaza_sun or clock is not None:
             mood='plaza' if clock is None else 'solar'
             if beam is None:
-                beam=light.plaza(scene,args.ev,clock=clock)
+                beam=light.plaza(scene,args.ev,clock=clock,diffuse=args.diffuse_sky)
+            if levels:
+                scene.view_settings.exposure=levels[tag]
             if args.quay is not None:
                 shore['quay']=lake_frame.quay(scene,args.quay,args.boardwalk)
             depth=light.MOODS['day'][-2]+4.4*max(0.,obj.location.z)
@@ -379,6 +391,8 @@ def render(args):
             stats['gate_frame']=depth_cameras[tag][1]
         if winter_note:
             stats['december']=winter_note
+        if args.diffuse_sky:
+            stats['sky_profile']='diffuse'
         if beam is not None:
             key = 'sun_time' if clock else ('plaza_sun' if args.plaza_sun else 'entry_sun')
             stats[key]=beam
@@ -399,6 +413,10 @@ if __name__ == '__main__':
     p.add_argument('--threads', type=int, default=4)
     p.add_argument('--mood', choices=light.MOODS)
     p.add_argument('--ev', type=float)
+    p.add_argument('--diffuse-sky', action='store_true',
+                   help='Keep the incident direction with a veiled key and a brighter sky.')
+    p.add_argument('--exposures', type=Path, metavar='SHEET.json',
+                   help='Per-file exposure in EV for a daylight scout set.')
     p.add_argument('--frame', type=int, help='Defaults to 1, or 580 for a miniature camera')
     cameras = p.add_mutually_exclusive_group()
     cameras.add_argument('--scout', type=Path, metavar='CAMERA.json',

@@ -126,11 +126,17 @@ cams="$PORTABLE/Cameras/Inscriptions"
 mkdir -p private/xianlin
 w=$(mktemp -d private/xianlin/visits-XXXXXX)
 "$b" -I "$x/campus/render.py" "$PORTABLE/Xianlin.blend" "$w/near" Scout \
-  --frame 580 -w 1930 -s 18 --scout-set "$cams"/sign-ink-*.json
+  --frame 580 -w 1440 -s 10 --diffuse-sky --exposures "$x/inscription/near-ev.json" \
+  --scout-set "$cams"/sign-ink-*.json
 "$b" -I "$x/campus/render.py" "$PORTABLE/Xianlin.blend" "$w/street" Scout \
-  --frame 580 -w 1544 -s 14 --scout-set "$cams"/sign-street-ink-*.json
+  --frame 580 -w 1200 -s 9 --diffuse-sky --exposures "$x/inscription/street-ev.json" \
+  --scout-set "$cams"/sign-street-ink-*.json
 "$p" -I "$x/inscription/visits.py" "$PORTABLE/Locations.json" "$cams" \
   "$w/near" "$w/street" "$PORTABLE/NOTICE.txt" "$w/Ink.html"
 ```
+
+档案馆和淮安楼的金属字处于挑檐阴影里。用薄云光源减弱直射，让立面的凹处接到更多天空光。相机坐标、镜头、太阳方向和字体轮廓保持不变。曝光表里的值是每个机位的 Blender EV，未按现场照度标定。南门四石用同一档，便于比较反光和笔画。
+
+曝光表的键是机位文件名去掉 `.json`，必须和本次日光 `--scout-set` 一一对应，值为 −5 到 5 之间的数。若只拍部分视角，另存对应子集，或去掉 `--exposures` 并用 `--ev` 统一曝光。复拍晴天时移除 `--diffuse-sky` 和 `--exposures`。每次复拍使用新输出目录，便于比较原稿。
 
 编页前逐个对应原机位、渲染记录和 PNG，检查模型标识、站位、画幅、镜头、光向和帧号。地面与近景视点间距至少 20 厘米。页面中的图片是 WebP 阅读副本，原始像素和脚本记录留在两组输出目录。左右键换地点，上下键换视点，点击大图再点笔画检查局部。“保存机位”可取回拍摄位置。不要把受限题字、影像或相应的离线页添加到公开构建。
