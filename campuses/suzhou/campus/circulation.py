@@ -23,7 +23,7 @@ LIFTS = {
     'west': (-23.55, -46.12, ('1', '2', '3', '4', '5')),
     'north': (20.57, -64.11, ('1', '2', '3', '4', '5')),
     'south': (20.57, -109.24, ('1', '2', '3', '4')),
-    'well': (8.22, -86.22, ('B1', '1')),
+    'well': (12.45, -86.22, ('B1', '1')),
 }
 RUN = 4.64
 DEPTH = RUN + 1.92
@@ -198,10 +198,17 @@ def build(s, levels):
     # Upper landing above the southern end of the sunken garden. Protected
     # edges terminate at the lift wall and leave a full-width southern approach.
     part = s.east('well_landing', '南雍楼 | 下沉庭院电梯平台')
-    part.slab('walk', 9.43, -88.02, 14.91, -84.47, -.244, .002)
-    part.slab('walk', 7.04, -88.02, 9.58, -87.58, -.244, .002)
-    part.rail((14.91, -88, 0), (14.91, -84.47, 0), glass=True)
-    part.rail((14.91, -84.47, 0), (9.44, -84.47, 0), glass=True)
+    x,y,_=LIFTS['well']
+    part.slab('walk',x+1.21,-88.02,16.45,-84.47,-.244,.002)
+    part.slab('walk',x-1.27,-88.02,x+1.37,y-1.36,-.244,.002)
+    part.rail((16.45,-84.47,0),(x+1.22,-84.47,0),glass=True)
+    # Light stone and a vertical timber reveal under the east gallery.
+    for k in range(15):
+        u=x-1.264+k*.179
+        part.box('oak',u,y-1.495,1.451,.118,.068,2.884)
+    part.box('pearl',x,y-1.503,3.057,2.696,.149,.235)
+    part.box('light',x,y-1.559,2.907,2.465,.051,.029)
+    part.slab('white',x-1.371,y-1.552,x-1.305,y+1.397,-.146,3.156)
     # Enclose the high-level landing. All other rooms of the east wings
     # stay at four storeys. A small clear strip looks across the roof.
     house = s.east('link_headhouse', '南雍楼 | 高位连桥的屋面梯厅')
@@ -249,21 +256,21 @@ def finishes(s, levels):
                 hall.box('oak', x + 2.97, y - 1.44 + i * .192, h - .117, 3.29, .111, .144)
             for off in (-.91, .91):
                 hall.box('light', x + 2.97 + off, y, h - .204, .091, 2.88, .046)
-    # A sheltered bench and a lit, jointed stone return frame the basement
-    # destination. A 2.4 m approach stays clear in front of the doors.
-    court = s.east('well_soffit', '南雍楼 | 下沉庭院座凳与檐下照明')
-    court.slab('pearl', 9.52, -87.91, 14.84, -84.53, -.414, -.244)
-    for j in range(31):
-        court.box('cedar', 9.66 + .165 * j, -86.23, -.458, .093, 3.31, .118)
-    for x in (10.72, 13.49):
-        court.box('light', x, -86.24, -.542, .092, 3.15, .048)
-    court.box('slate', 12.98, -87.48, -4.713, 4.88, .55, .394)
-    court.box('oak', 12.98, -87.446, -4.469, 4.94, .597, .11)
-    for j in range(6):
-        court.box('limestone' if j % 3 else 'ivory', 10.14 + j * 1.137, -87.79, -2.54,
-                  1.116, .157, 3.76)
-    for h in (-3.81, -1.12):
-        court.box('teak', 12.95, -87.676, h, 6.73, .118, .131)
-        court.box('light', 12.95, -87.638, h - .089, 6.69, .076, .045)
+    # Shift the waiting area under the new entrance and keep a bench in
+    # the wider, uncovered recess on the garden side of the shaft.
+    court=s.east('well_soffit','南雍楼 | 下沉庭院座凳与檐下照明')
+    x,y,_=LIFTS['well']
+    court.slab('pearl',x+1.30,-87.91,16.43,-84.53,-.414,-.244)
+    for j in range(16):
+        court.box('cedar',x+1.388+.165*j,-86.23,-.458,.093,3.31,.118)
+    for X in (14.08,15.93):
+        court.box('light',X,-86.24,-.542,.092,3.15,.048)
+    court.box('slate',8.57,-87.48,-4.713,4.54,.55,.394)
+    court.box('oak',8.57,-87.446,-4.469,4.63,.597,.11)
+    for j in range(4):
+        court.box('limestone' if j%3 else 'ivory',6.84+j*1.202,-87.79,-2.54,1.19,.157,3.76)
+    for h in (-3.81,-1.12):
+        court.box('teak',8.59,-87.676,h,4.92,.118,.131)
+        court.box('light',8.59,-87.638,h-.089,4.87,.076,.045)
     for j in range(18):
         court.box('teak', 16.241, -87.62 + j * .38, -2.65, .18, .077, 4.45)

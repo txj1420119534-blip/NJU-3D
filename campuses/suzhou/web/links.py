@@ -33,15 +33,22 @@ def cases(track):
     both('east_court_link', [(49.28, -70.84, 9.52), (49.28, -100.71, 9.52)])
     both('av_to_terrace', [(-1.42, -49.66, 5.25), (-47., -49.66, 5.25),
                            (-51., -49.24, 5.25)])
-    # A direct line under the floating stair hits the soffit. Keep the original
-    # start and end. The usable approach wraps around its lower end to the east.
-    straight = [(4.1, -90.45, 0.), (11.22, -90.45, 0.), (11.22, -86.22, 0.)]
+    # The old low soffit moved south with the first wooden return. Pass
+    # through the old blocking location and test both sides of the new base.
+    original=[(4.1,-90.45,0.),(10.77,-90.45,0.),(10.77,-68.88,0.)]
+    links.append(track('well_edge',original,True))
+    links.append(track('well_edge_back',original[::-1],True))
+    both('high_soffit',[original[0],(15.12,-90.45,0.),(15.12,-86.22,0.),(15.37,-86.22,0.)])
+    straight=[(1.31,-106.62,0.),(13.73,-106.62,0.)]
     links.append(track('low_soffit', straight, True))
     links.append(track('low_soffit_back', straight[::-1], True))
-    both('court_well_rim', [straight[0], (4.1, -99.82, 0.), (13.73, -99.82, 0.),
-                            (13.73, -86.22, 0.), straight[-1]])
-    both('court_well_basin', [(8.22, -86.22, -4.91), (14.44, -86.22, -4.91),
+    both('court_well_rim', [(4.1,-90.45,0.),(4.1,-97.86,0.),(15.12,-97.86,0.),
+                            (15.12,-86.22,0.),(15.37,-86.22,0.)])
+    both('court_well_basin', [(12.45, -86.22, -4.91), (15.12, -86.22, -4.91),
                               (14.44, -80.32, -4.91), (14.44, -69.99, 0.), (14.44, -68.32, 0.)])
+    both('court_well_seats',[(8.66,-86.22,-4.91),(10.24,-86.22,-4.91),
+                             (10.24,-84.03,-4.91),(12.52,-84.04,-4.91),(14.66,-84.04,-4.91)])
+    for q in links[-2:]:q['stepFree']=True
     both('east_garden', [(23.15, -132.51, 5.25), (18.22, -132.51, 5.25),
                          (13.23, -132.51, 5.435), (1.42, -132.51, 5.435)])
     # At the two bends: leave the curved stair through a real handrail opening.
@@ -50,5 +57,5 @@ def cases(track):
                       ('south', 20.57, -109.24)):
         both(key + '_cab', [(x + 3.61, y, 0.), (x, y, 0.)])
         links.append(track(key + '_closed', [(x + 3.61, y, 5.25), (x, y, 5.25)], True))
-    links.append(track('well_closed', [(11.22, -86.22, 0.), (8.22, -86.22, 0.)], True))
+    links.append(track('well_closed', [(15.37, -86.22, 0.), (12.45, -86.22, 0.)], True))
     return links

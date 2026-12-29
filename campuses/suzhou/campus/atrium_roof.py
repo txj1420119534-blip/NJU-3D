@@ -5,6 +5,14 @@ sections, head heights and return under each glazed link remain estimates.
 """
 from geometry import lerp
 from skywalk import LINKS
+from arc_frame import LIGHT
+
+
+def fascia(d,h):
+    # Keep the roof drainage line. Drop the inner steel lip to the
+    # underside of the splayed light well, then rise at the last doorway.
+    t=max(0.,min(1.,(d-58)/6.,(112-d)/6.))
+    return h-.069-t*1.482
 
 
 def edge(d,h):
@@ -15,15 +23,27 @@ def edge(d,h):
         soffit=(13.79 if i==3 else 18.06)-.62
         t=max(0.,min(1.,(distance-4.18)/3.3))
         top=min(top,soffit+(20.-soffit)*t*t*(3-2*t))
-    return [(4.453,-d,h-.069),
-            (10.71,-d,min(h+2.081,top-.94)),
-            (13.16,-d,min(h+2.364,top-.68)),
+    # The third gallery is visible all the way to the turn in A26. The
+    # sloped strip rises above its glass edge and folds back to the facade.
+    w=max(0.,min(1.,(d-54)/8.,(120-d)/8.))
+    shoulder=(1-w)*(h+2.081)+w*max(h+5.19,13.079)
+    inner=(1-w)*(h+2.364)+w*max(h+5.851,13.179)
+    return [(4.453,-d,fascia(d,h)),
+            (10.71,-d,min(shoulder,top-.283)),
+            (13.16,-d,min(inner,top-.163)),
             (17.967,-d,top)]
 
 
-def bay(skin,frame,d,D,z,Z):
+def sconce(m,x,y,z):
+    from math import cos,sin,pi
+    m.tube('alum',(x-.063,y,z),(x-.009,y,z),.079,n=16)
+    base=m.verts([(x,y,z)]+[(x-.009,y+.061*cos(i*pi/8),z+.061*sin(i*pi/8)) for i in range(16)])
+    m.index(base,[(0,1+i,1+(i+1)%16) for i in range(16)],'opal')
+
+
+def bay(skin,frame,d,D,z,Z,profile):
     a,b=edge(d,z),edge(D,Z)
-    for j,n in enumerate((5,2,5)):
+    for j,n in enumerate((8,3,5)):
         for k in range(n):
             x,y=lerp(a[j],a[j+1],k/n),lerp(a[j],a[j+1],(k+1)/n)
             u,v=lerp(b[j],b[j+1],k/n),lerp(b[j],b[j+1],(k+1)/n)
@@ -33,6 +53,18 @@ def bay(skin,frame,d,D,z,Z):
             frame.beam('iron',x,u,.082,.121)
             frame.beam('anodized',x,y,.098,.169)
             if D==130:frame.beam('anodized',u,v,.098,.169)
+            if j==0 and 56<=d<114:
+                m,n0=lerp(x,u,.5),lerp(y,v,.5)
+                frame.beam('steel',m,n0,.064,.122)
+                for P,Q,R,S in [(x,y,m,n0),(m,n0,u,v)]:
+                    frame.beam('anodized',P,S,.086,.142)
+                    foot=lerp(P,S,.06)
+                    toe=lerp(P,S,.956)
+                    l=(foot[0],foot[1]-.06,foot[2]-.147)
+                    r=(toe[0],toe[1]-.27,toe[2]-.523)
+                    frame.poly('alum',[foot,l,r,toe])
+                    frame.beam('iron',l,r,.051,.081)
+                continue
             if j==1:
                 frame.beam('alum',u,y,.063,.117)
                 continue
@@ -65,19 +97,28 @@ def bay(skin,frame,d,D,z,Z):
             frame.beam('steel',y,q,.11,.12)
     if 60<=d<118:
         # Opaque upstand and regularly spaced round lights on the atrium side.
-        def low(h):return min(h-.434,max(4.154,h-2.041))
+        h,H=a[0][2],b[0][2]
+        def low(h):return max(2.871,h-1.47)
         frame.solid('white',[(x,-i,v) for ceiling in (False,True)
-                   for x,i,v in [(4.302,D,Z-.137 if ceiling else low(Z)),
-                                 (4.489,D,Z-.137 if ceiling else low(Z)),
-                                 (4.489,d,z-.137 if ceiling else low(z)),
-                                 (4.302,d,z-.137 if ceiling else low(z))]])
-        frame.beam('iron',(4.453,-d,z-.136),(4.453,-D,Z-.136),.169,.237)
-        for q in (.5,1.5):
-            h=z+(Z-z)*q*.5
-            centre=(h+low(h))*.5
-            frame.tube('alum',(4.485,-d-q,centre),(4.509,-d-q,centre),.092,n=16)
-            frame.tube('opal',(4.5,-d-q,centre),(4.517,-d-q,centre),.07,n=16)
-    if d in (24,30,36,102,108,114,120,126):
+                   for x,i,v in [(4.302,D,H-.102 if ceiling else low(H)),
+                                 (4.459,D,H-.102 if ceiling else low(H)),
+                                 (4.459,d,h-.102 if ceiling else low(h)),
+                                 (4.302,d,h-.102 if ceiling else low(h))]])
+        frame.beam('iron',(4.453,-d,h-.104),(4.453,-D,H-.104),.169,.236)
+        if abs(h-z)>.2 or abs(H-Z)>.2:
+            frame.poly('white',[(4.348,-d,h-.095),(4.348,-D,H-.095),
+                                (4.348,-D,Z-.11),(4.348,-d,z-.11)])
+        x,y,u,drop=LIGHT
+        for k in range(-4,49):
+            Y=y+k*u
+            if d<=-Y<D:
+                if 0<=k<16:
+                    centre=profile(-Y)+drop
+                else:
+                    t=(-Y-d)/(D-d)
+                    centre=h*(1-t)+H*t-.455
+                sconce(frame,x,Y,centre)
+    if d in (24,30,36,114,120,126):
         x=14.56 if d<54 else 4.82
         foot=a[2] if x>10 else a[0]
         adj=a[3] if x>10 else a[1]

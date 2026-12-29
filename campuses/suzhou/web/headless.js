@@ -114,7 +114,8 @@ async function inspect(){
       check(Math.abs(c.eye[2]-a.eye[2])<.001,'call moved visitor');
     }
     if(part==='film'){
-      await page.click('#chapters');await page.locator('#rows button').nth(7).click();
+      await page.click('#chapters');
+      await page.locator('#rows button').filter({hasText:'覆土坡屋顶'}).click();
       const a=await sample('startRoof');
       await page.click('#play');await page.waitForTimeout(1200);await page.click('#play');
       const b=await sample('play');

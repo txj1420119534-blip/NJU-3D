@@ -148,8 +148,8 @@ def islands(s):
     """Rounded ash platforms, dark planting trays, stone/sand and study bays."""
     from geometry import ring
     m=s.east('atrium_islands','南雍楼 | 弧座、白砂与植栽')
-    for j,(y,run) in enumerate(((-69.55,5.56),(-77.51,7.92),(-86.22,6.66),(-93.27,5.47))):
-        x=3.54 if j<3 else -1.29  # keep the low stair bypass at x=4.1 clear
+    for j,(y,run) in enumerate(((-69.55,5.56),(-77.51,7.92),(-86.22,6.66),(-97.46,5.47))):
+        x=3.54 if j<3 else -3.22
         def oval(w,h,r):
             return sh.box(x-w/2+r,y-h/2+r,x+w/2-r,y+h/2-r).buffer(r,quad_segs=8)
         # Warm inlay below an overhanging seat and a shaded plinth.
@@ -179,6 +179,18 @@ def islands(s):
                 m.index(base,[(i,(i+1)%7,(i+1)%7+7,i+7) for i in range(7)]
                         +[(i+7,(i+1)%7+7,14) for i in range(7)]
                         +[(0,i+1,i) for i in range(1,6)],'base' if k%2==0 else 'slate')
+    # Small red seating loop west of the column row in A26. Leave the
+    # southern moon gate open, with a return path around the east end.
+    x,y=-5.655,-91.227
+    c,b=cos(.631),sin(.631)
+    def loop(u,z,d):
+        return x+u*c+b*d,y+u*b-c*d,z
+    back=sh.Point(0.,1.008).buffer(1.071,quad_segs=21).intersection(sh.box(-1.2,.033,1.2,2.2))
+    opening=sh.Point(0.,1.008).buffer(.907,quad_segs=21).intersection(sh.box(-1.2,.429,1.2,2.2))
+    extrude(m,'vermilion',back.difference(opening),-.369,.369,base='rouge',place=loop)
+    extrude(m,'oxblood',sh.box(-.651,.395,.651,.479).buffer(.019),-.352,.358,place=loop)
+    for i in (-1,1):
+        m.cylinder('steel',x+i*.291*c,y+i*.291*b,.003,.044,.144,16)
     # Small independent work surfaces like the one facing the west glazing.
     for x,y in ((-7.32,-63.25),(-6.96,-94.57),(-1.54,-82.46)):
         m.cylinder('steel',x,y,.012,.712,.071,12)
@@ -207,7 +219,7 @@ def populate(m,park,meta):
         for j in range(6):
             park.local(m,'shrub',-11.+.674*(-1)**j,y+(j//2-1)*1.212,.251,
                        .81*j,k=.703,conf=j%4,mode='spec')
-    for j,(x,y) in enumerate(((3.54,-69.55),(-1.29,-93.27))):
+    for j,(x,y) in enumerate(((3.54,-69.55),(-3.22,-97.46))):
         park.local(m,'reed',x+.12,y+.63,.528,1.2*j,k=.53)
         park.local(m,'reed',x-.15,y-.52,.528,2.4*j,k=.87)
 

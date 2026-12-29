@@ -156,7 +156,7 @@ def roof(s):
                     b=B+.4+j*(3.87-B)/14
                     deck.beam('oak',(a,-d,z-.71),(b,-D,Z-.71),.14,.25)
             if 20<=d<130:
-                bay(glazing,screen,d,D,z,Z)
+                bay(glazing,screen,d,D,z,Z,height)
             elif d<20:
                 slope(deck,"tar",4.43,17.93,d,D,z,Z,.39)
                 deck.beam("steel",(17.91,-d,z-.18),(17.91,-D,Z-.18),.23,.56)
@@ -214,23 +214,23 @@ def void_and_hall(s):
     for x in (6.,16.45):
         m.rail((x,-88,0),(x,-70,0),1.16,1.6,glass=True)
         m.box("ivory",x,-79,-2.63,.22,18,4.91)
-    for a,b in ((6.,12.53),(14.91,16.45)):
-        m.rail((a,-88,0),(b,-88,0),1.16,glass=True)
-    m.rail((6,-70,0),(12.3,-70,0),1.16,glass=True)
     from circulation import LIFTS,cut_plate
     cx,cy,_=LIFTS['well']
+    m.rail((6.,-88,0),(cx+1.28,-88,0),1.16,glass=True)
+    m.rail((6,-70,0),(12.3,-70,0),1.16,glass=True)
     cut_plate(m,'walk',6,-88,16.45,-70,-5.24,-4.91,
               [(cx-1.18,cy-1.34,cx+1.18,cy+1.34)])
     m.slab('ivory',5.93,-88.1,16.5,-87.87,-5.06,-.16)
     m.slab('ivory',5.93,-70.15,16.6,-69.93,-5.06,-.16)
     m.stair('walk',14.43,-80.3,-4.91,10.3,3.3,4.91,30,pi/2,'steel')
     m.rail((12.75,-80.3,-4.88),(12.75,-70,0))
-    m.slab('fern',6.3,-84.47,11.86,-71.4,-4.91,-4.74)
+    m.slab('fern',6.3,-83.157,11.86,-71.4,-4.91,-4.74)
+    m.slab('stone',6.228,-83.243,11.88,-83.157,-4.92,-4.703)
     # The tree in the lower court shares the branch and leaf library. Seats
     # face the garden and keep the east-side stair and landing clear.
-    for y in (-73.8,-82.83):
-        m.box('cedar',11.94,y,-4.452,.69,2.97,.089)
-        for b in (-1.17,1.17):
+    for y in (-73.8,-81.693):
+        m.box('cedar',11.94,y,-4.452,.69,2.747,.089)
+        for b in (-1.087,1.087):
             m.box('slate',11.96,y+b,-4.715,.50,.127,.419)
     # Floor to floor shopfronts are transparent and leave access slots.
     for x in (-13.05,17.95):
