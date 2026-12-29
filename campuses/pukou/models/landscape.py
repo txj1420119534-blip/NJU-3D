@@ -240,6 +240,12 @@ class Nursery:
             for i0 in range(8):
                 self.tree(i*19.17,-371.1+i0*9.42,self.r.uniform(.79,1.08),0,True,False,True)
             for i0 in range(38):self.shrub(i*17.36,-371+i0*2,.563)
+        # The elevated east walk falls away into a planted bank (news 421611).
+        for j in range(8):
+            x=16.11+j*1.97
+            y=-13.52-(j%3)*.79
+            z=-.23-(abs(y)-12.76)*.49
+            self.shrub(x,y,.81+.08*(j%3),z-.16)
         p=self.asset(self.garden,"palm",yucca)
         for x,y,z,k in [(13.16,-4.78,.21,1.02),(16.76,-4.47,.04,1.27),(-13.41,-4.88,.19,.79)]:
             self.use(p,x,y,z,k)

@@ -86,10 +86,14 @@ def web_scene(root,shots,walks):
                 use=size>.37
                 f=f[use];m=m[use]
             if key=="fences_wall":continue
-            if group=="land" and len(f)>5000:
+            if group in ("land","city") and len(f)>5000:
                 # Grid bins retain whole triangles, including shared boundary vertices.
-                local=np.floor(v[f][:,:,:2].mean(1)/192).astype(np.int32)
+                tile=192 if group=="land" else 480
+                local=np.floor(v[f][:,:,:2].mean(1)/tile).astype(np.int32)
                 cells=local[:,0]+128*local[:,1]
+                # Keep the distant ground plane separate. A 17 km extent
+                # in a local uint16 tile would lose the 1 cm street joins.
+                if key=="city_hills":cells[-2:]=-30000
                 for cell in np.unique(cells):
                     mask=cells==cell
                     add(key+"_"+str(int(cell)),group,v,f[mask],m[mask],inst,detail)

@@ -46,8 +46,8 @@ def hall(c):
     p.block(-17.2,-7.84,-1.2,0,2.65,13.85,"cool")
     p.block(7.84,33.4,-1.2,0,2.65,13.85,"cool")
     fa=c.part(key,"panelwork")
-    gridded(fa,-12.52,-1.35,8.25,9.36,11.2,15,7)
-    gridded(fa,20.62,-1.35,8.25,25.56,11.2,15,21)
+    gridded(fa,-12.52,-1.35,8.25,9.36,11.2,15,7,line="shade",size=.031)
+    gridded(fa,20.62,-1.35,8.25,25.56,11.2,15,21,line="shade",size=.031)
     # Roof panels and a raised central block visible in 1-07_l. Rear service
     # doors/vents are a plausible fit-out, isolated from the measured front.
     rear=c.part(key,"service")
@@ -127,7 +127,21 @@ def hall(c):
         f.box(13.1*s,-6.1,.09,3.72,3.95,.24,"hedge")
         f.box(13.38*s,-11.69,-2.19,3.1,6.88,1.42,"stone")
         f.box(13.38*s,-11.69,-1.35,2.97,6.6,.31,"hedge2")
-    f.box(23.2,-9.2,-1.12,15.2,10.45,2.31,"plaza2")
+    # Photo 421611 shows a planted bank terminating the east landing.
+    f.box(23.2,-8.35,-1.39,15.2,8.7,2.77,"plaza2")
+    f.box(23.2,-12.72,-.19,15.31,.34,.37,"stone")
+    for i in range(15):f.top(16.1+i,-8.37,.011,.014,8.47,"slate")
+    for j in range(9):f.top(23.2,-4.17-j,.012,15.18,.014,"slate")
+    for k in range(21):
+        x=15.6+k*.76
+        z0=-.255
+        z1=-2.619
+        f.panel([(x,-17.63,z1),(x+.761,-17.63,z1),(x+.761,-12.76,z0),(x,-12.76,z0)],
+                ["base","turf2","terrain3","turf1","turf0"][k%5])
+    f.girder((15.49,-17.67),(30.87,-17.67),-2.84,-2.56,.21,"stone")
+    for x in (15.49,30.87):
+        f.panel([(x,-17.63,-2.81),(x,-12.76,-2.81),(x,-12.76,-.17),(x,-17.63,-2.54)],"stone")
+    for x in (-7.9,-3.91,3.91,7.9):f.top(x,-11.72,-1.692,.39,7.04,"slate")
     for i in range(-14,15):
         f.top(i*.8,-11.7,-1.698,.018,6.98,"smoke")
     for j in range(9):
@@ -294,6 +308,17 @@ def star(c):
         for side in (-1,1):
             for j in range(5):
                 p.box(0,.806*side,1.61+.778*j,1.23,.14,.733,"porcelain")
+    joint=c.part(key,"apron",1)
+    for i in range(-7,8):
+        joint.top(i*.811,-87.09,PARK+.084,.021,15.59,"seam")
+    for j in range(19):
+        joint.top(0,-94.7+j*.814,PARK+.085,12.53,.016,"slate")
+    for side in (-1,1):
+        joint.box(side*6.39,-87.1,PARK+.06,.23,15.99,.115,"stone")
+        for j in range(5):
+            y=-94.4+j*3.24
+            joint.box(6.39*side,y,PARK+.13,.27,.59,.025,"rail")
+            for k in range(7):joint.top(6.39*side,y-.224+k*.071,PARK+.149,.207,.024,"dark")
     c.obstacle(key,0,STAR,2.2,2.2,PARK,14)
     for i in range(4):
         a=pi/4+i*pi/2

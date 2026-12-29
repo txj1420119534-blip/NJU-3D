@@ -97,6 +97,7 @@ void main(){
   col*=1.-.127*(1.-smoothstep(.004,.018,min(grid.x,grid.y)))*(1.-smoothstep(25.,54.,dist));
  }
  float haze=(1.-exp(-.00071*dist))*(eye.z>90.?.22:1.);
+ haze+=.49*smoothstep(2100.,4050.,dist)*(1.-haze);
  col=mix(col,vec3(.846,.88,.873),haze);
  outColor=vec4(col,1.);
 }`;
@@ -171,12 +172,20 @@ function renderer(canvas,scene,buffer,offset){
    return dx<=a*depth+r*(1.12+a)&&dy<=b*depth+r*(1.12+b);
   }
   for(const m of items){
-   if(!scene.outside&&((m.group==='city'&&m.name!=='city_hills')||m.group==='copse'))continue;
+   if(!scene.outside&&((m.group==='city'&&!m.name.startsWith('city_hills'))||m.group==='copse'))continue;
    if(software&&shadow&&(m.views===3||['city','copse','walkers','bikes','lighting'].includes(m.group)))continue;
+   if(software&&m.views===3&&(shadow||eye[2]>52))continue;
+   if(software&&transit&&m.views===2&&eye[2]>26)continue;
    let count=m.n;
    const d=sub(m.center,eye);
    const near=Math.hypot(...d)-m.radius;
    if(m.n===1&&m.original[0]===0&&m.original[1]===0&&!visible(...d,m.radius))continue;
+   if(m.group==='city'){
+    if(shadow&&near>900)continue;
+    if(software&&!m.name.startsWith('city_hills')&&near>(eye[2]>95?2560:1350))continue;
+    if(software&&m.name.startsWith('city_roadside')&&near>1100)continue;
+    if(software&&eye[2]<95&&m.name.startsWith('city_streets')&&near>710)continue;
+   }
    if(m.views===3&&near>(transit?34:184))continue;
    if(transit&&m.views===1&&eye[2]>30)continue;
 
@@ -185,7 +194,7 @@ function renderer(canvas,scene,buffer,offset){
    if(m.name.startsWith('land_')&&near>(transit?490:1120)&&eye[2]<55)continue;
    if(m.group==='room109'&&m.name!=='room109_octagon'&&near>28)continue;
    if(m.group==='hall'&&(m.name==='hall_interior'||m.name==='hall_finish')&&near>52)continue;
-   if(m.group==='city'&&m.name==='city_hills'&&shadow)continue;
+   if(m.group==='city'&&m.name.startsWith('city_hills')&&shadow)continue;
    if(m.n>1||m.original[0]!==0||m.original[1]!==0){
     let a=m.original,placed=0;
     for(let i=0;i<a.length;i+=6){
@@ -245,7 +254,7 @@ function renderer(canvas,scene,buffer,offset){
    gl.deleteSync(pending);pending=null;
   }
   if(scene.outside!==shadowState||scene.daytime!==dayState)bake();
-  const ratio=Math.min(devicePixelRatio,1.6,(software?(transit?480:900):(transit?790:1600))/Math.max(canvas.clientWidth,canvas.clientHeight));
+  const ratio=Math.min(devicePixelRatio,1.6,(software?(transit?440:800):(transit?790:1600))/Math.max(canvas.clientWidth,canvas.clientHeight));
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);

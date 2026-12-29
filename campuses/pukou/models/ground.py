@@ -194,9 +194,10 @@ class Site:
     def paths_main(self):
         # Spine derived from w89782137 and guide: the glass entry and the star are aligned.
         self.road("中央大道",[(-.71,-431),(-.71,-156)],23.93,"concrete",offset=.058)
-        self.road("学府路",[(-1020,-457),(-658,-456),(0,-456),(410,-452)],22,"asphalt",offset=.077)
+        from regional import frontage
+        self.road("学府路",frontage(),22,"asphalt",offset=.077)
         self.hard(0,-414,76,62,"service",.071)
-        self.hard(0,-394,61,23,"concrete",.083)
+        self.hard(0,-394,61,23,"concrete",.095)
         self.hard(0,-267,56,46,"concrete",.078)
         self.hard(30,-280,78,29,"concrete",.085)
         # 1-23 shows bare jointed concrete between the avenue and the
@@ -217,8 +218,8 @@ class Site:
             self.strip(self.grades,(s*8.1,-375),(s*8.1,-311),.093,"paint",.117)
         for s in (-1,1):
             self.strip(self.grades,(s*6.64,-265),(-s*6.64,-250),.16,"yellow",.112)
-        self.hard(0,STAR,21.5,16.44,"plaza",.117)
-        self.hard(0,-87,12.6,16,"plaza2",.12)
+        self.hard(0,STAR,19.5,16.44,"plaza",.084)
+        self.hard(0,-87,12.6,16.31,"plaza2",.076)
         self.hard(2,-21,51.6,22,"plaza",.098)
         self.hard(0,-3.8,55,12.2,"plaza2",.102)
         self.hard(8.3,89.03,51.87,12.42,"concrete",.097)
@@ -265,9 +266,6 @@ class Site:
         self.road("学生公寓东路",[(-550,-314),(-550,64)],4.4,offset=.083)
         self.road("南二门通道",[(-781,-320),(-652,-319)],6.3,offset=.085)
         self.road("北场网球场",[(-470,289),(-416,310),(-348,334)],4.4,offset=.079)
-        self.road("兰山路",[(-199,623),(-213,423),(-211,294),(-188,231),(-136,180),(-67,145),(74,96),(198,75),(410,57)],13.3,"asphalt",offset=.064)
-        self.road("永固路",[(-798,-623),(-804,-192),(-806,278),(-805,336)],15.3,"asphalt",offset=.073)
-        self.road("侨康路",[(-1008,337),(-739,346),(-601,350),(-504,376),(-328,442),(-154,475),(230,468)],14.46,"asphalt",offset=.09)
         self.road("球场外路",[(-387,306),(-414,336),(-559,288)],5.24,offset=.082)
         for j in range(8):self.paths.top(0,-30.95+j*1.74,LOW+.121,.65,1.68,"slate")
         for j in range(15):self.paths.top(0,-31.68+j*.94,LOW+.112,43.72,.019,"seam")

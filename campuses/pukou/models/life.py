@@ -199,9 +199,12 @@ def populate(c,s):
         for j in range(-8,9):s.strip(p,(j*1.17,y-1.98),(j*1.17,y+1.98),.57,"paint",.147)
     for x in (-650,-556,-473,-328,-210,-36,73):
         for i in range(-4,5):s.strip(p,(x-1.48,-323.11+i*.83),(x+1.48,-323.11+i*.83),.37,"paint",.161)
-    for i in range(-40,14):
-        x=19.15*i
-        s.strip(p,(x,-456),(x+8.31,-456),.147,"paint",.17)
+    highway=LineString(next(q["points"] for q in c.lanes if q["name"]=="学府路"))
+    for i in range(1,round(highway.length/19.15)):
+        a=highway.interpolate(19.15*i)
+        b=highway.interpolate(19.15*i+8.31)
+        if a.distance(b)<2:continue
+        s.strip(p,(a.x,a.y),(b.x,b.y),.147,"paint",.17)
     for i in range(-19,25):
         y=17.31*i
         if y>93:continue

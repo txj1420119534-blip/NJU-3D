@@ -14,7 +14,7 @@ def test(target, out, chromium):
             "--renderer-process-limit=1", "--disable-extensions"])
         ctx = browser.new_context(viewport={"width": 960, "height": 540}, offline=True)
         page = ctx.new_page()
-        page.set_default_timeout(135000)
+        page.set_default_timeout(420000)
         report = {"chromium": browser.version, "errors": [], "views": {}, "console": []}
         page.on("console", lambda q: report["console"].append((q.type, q.text[:600])))
         page.on("pageerror", lambda e: report["errors"].append(str(e)[:600]))

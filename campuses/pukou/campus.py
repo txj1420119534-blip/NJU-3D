@@ -29,6 +29,12 @@ def cameras(c):
     cam("Platform","教学楼 · 大平台",(-34.6,-272,-1.67),(-74,-272,3.97),27)
     cam("Quad","教学楼 · 阳光内庭",(-94,-266.3,-1.74),(-143,-276,3.25),22)
     cam("Lake","明湖 · 北岸教学楼",(-87.6,-378,-3.22),(-113,-302,2.61),30)
+    cam("HallPhoto","科学会堂 · 校方照片试配",(7.02,-46.6,13.72),(7.41,.1,4.66),30.8)
+    cam("StarPhoto","星 · 校方照片试配",(.35,-141.85,1.73),(.24,-71,6.19),73)
+    cam("District","校区与周边 · 城市衔接",(-1344,-2049,1426),(-310,-24,4),29)
+    cam("Xuefu","学府路 · 门前东望",(-267,-497,52),(-20,-449,1),28)
+    cam("Qiaokang","侨康路 · 北界",(-549,593,149),(-364,289,5.62),32)
+    cam("Yonggu","永固路 · 公寓西侧",(-958,-382,112),(-764,-65,8.12),31)
     cam("Axis","草坪 · 南京大学星",(.2,STAR-38,PARK+1.73),(0,STAR,1.6),32)
     cam("Orbit","星与会堂 · 鸟瞰",(-4.5,STAR-41,8.87),(0,STAR+8,4),31)
     cam("Star","南京大学星 · 3901",(-10.9,STAR-21,PARK+1.66),(0,STAR,3.81),29)
@@ -107,7 +113,7 @@ def main(out,layout,step):
     c.camera("LectureStage","109 报告厅 · 讲台",(-160,-221.56,-1.79),(-160.52,-226.56,-1.26),16)
     c.camera("LectureLight","109 报告厅 · 天花",(-159.7,-221.73,-1.81),(-160,-217,4.25),17)
     c.camera("LectureSide","109 报告厅 · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
-    metadata={"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
+    metadata={"context":getattr(terrain,"context_stats",{}),"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
     c.write(out,metadata)
