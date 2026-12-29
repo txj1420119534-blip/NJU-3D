@@ -13,6 +13,7 @@ HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE),str(HERE.parent/"survey")]
 from align import write_cases
 from forecourt import PHOTO,VANTAGE
+from aster import LAWN,DRONE,AVENUE,EAST,X,Y,Z,COLLAR
 
 
 def pose(key,camera,back=False,width=640):
@@ -28,7 +29,14 @@ def pose(key,camera,back=False,width=640):
 
 SECTIONS={
     "hall":((640,640),[pose("1-18_f",VANTAGE),pose("1-18_b",VANTAGE,True)]),
-    "terrace":((1280,720),[pose("NJU421611",PHOTO,width=1280)])
+    "terrace":((1280,720),[pose("NJU421611",PHOTO,width=1280)]),
+    "star":((640,640),[pose("1-03_f",LAWN),pose("1-03_b",LAWN,True)]),
+    "high":((1024,1024),[pose("1-08_f",AVENUE),pose("1-07_l",EAST)]),
+    "sculpture":((1280,720),[pose("NJU421451",DRONE,width=1280)]),
+    # Two closer framing checks. These are model views, not recovered photos.
+    "close":((1280,720),[
+        (("south","草坪南望点向北",(LAWN[0],-LAWN[1],LAWN[2]),(X,Y,Z+COLLAR),49.),0.),
+        (("north","会堂台阶方向",(X+2.3,Y+29.7,Z+1.73),(X,Y,Z+COLLAR),34.),0.)])
 }
 
 
