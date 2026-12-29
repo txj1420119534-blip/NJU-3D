@@ -11,12 +11,12 @@ from kit import Batch,Edge,COLOURS,letters,rectangle,edges
 # Liangjiang side towards the museum. DING is seen across the path from the east.
 # Named datums are the heights above Gulou zero of the bottom paving/treads.
 STUDIES={
-    'memorial':dict(label='革命烈士永垂不朽纪念碑',pose=[-74.11,-81.07,-2.568,.15625],
+    'memorial':dict(label='革命烈士永垂不朽纪念碑',pose=[-74.11,-81.07,-2.533,.15625],
         source='T17 8a, JJC3 17b/15, VR21',limits=[-10.2,-9.8,10.2,4.6]),
-    'lineage':dict(label='二源壁',pose=[26.52,-233.28,-7.462,.153],
+    'lineage':dict(label='二源壁',pose=[26.52,-233.28,-7.565,.153],
         source='T17 8a, JJC3 17b/07, VR33 and VR52',limits=[-5.2,-7.86,5.2,1.79]),
-    'ding':dict(label='百年鼎',pose=[-136.30,-190.20,-5.633,.15625+pi*.5],
-        source='OSM node 1696256976, JJC3 17b/13, VR26',limits=[-6.71,-6.29,6.71,5.04])
+    'ding':dict(label='百年鼎',pose=[-136.30,-190.20,-5.497,.15625+pi*.5],
+        source='OSM node 1696256976, JJC3 17b/13, VR26',limits=[-6.71,-6.73,6.71,5.04])
 }
 
 COLOURS.update(
@@ -210,6 +210,9 @@ def lineage(g,t,leaves):
         for j in range(6):
             x=(j-2.5)*1.518+(.43 if i%2 else -.43)
             flat(t,'blue_stone',x,-1.858-i*.551,.033,.017,.515,.11)
+    # Drop 15 cm to the historic road. Do not incline either the wall or the eaves.
+    for m in (g,t):
+        m.v[:]=[(x,y,z+min(0.,y+1.581)*.0252) for x,y,z in m.v]
     # Bricks are discrete originals with small variations to catch grazing light.
     r=random.Random(160)
     def course(x0,x1,y,z,n,rows,w):
@@ -356,6 +359,10 @@ def three_feet(g,t):
 
 def ding(g,t,leaves):
     flat(g,'wet_granite',0,.171,.449,12.268,9.844,1.216)
+    # A low approach course resolves the half-metre crossfall without
+    # burying a bench or passing through the platform at the west end.
+    flat(g,'blue_stone',0,-6.426,0,12.253,.493,.73)
+    flat(t,'wet_granite',0,-6.653,.003,12.315,.027,.055)
     for i in range(3):
         y=-6.184+.502*(i+.5)
         flat(g,'blue_stone',0,y,(i+1)*.148,12.253,.507,.732)

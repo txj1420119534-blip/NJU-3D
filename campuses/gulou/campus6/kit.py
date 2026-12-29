@@ -58,7 +58,8 @@ def material(k, hexcolour, prefix='gulou06'):
     if k in ('patina','cast_bronze','tonggu','patina_edge'):
         p.inputs['Metallic'].default_value=.42
         p.inputs['Roughness'].default_value=.52
-    if not glazing and (patinated or k.endswith('brick') or k in ('plaster','white','concrete','bark',
+    peel=k.startswith('plane_bark')
+    if not glazing and (peel or patinated or k.endswith(('brick','asphalt')) or k in ('plaster','white','concrete','bark',
             'slate','weather','basalt','granite','lightstone','limestone','wood','shutter','taupe','walnut','oak','satin','coffee')):
         def node(typ,x,y):
             n = nodes.new('ShaderNode'+typ)
@@ -67,13 +68,14 @@ def material(k, hexcolour, prefix='gulou06'):
         uv = node('TexCoord',-1100,80)
         noise = node('TexNoise',-800,90)
         link(uv.outputs['Object'],noise.inputs['Vector'])
-        noise.inputs['Scale'].default_value = 7.85 if patinated else 2.7
+        noise.inputs['Scale'].default_value = 6.44 if peel else 7.85 if patinated else 34 if k.endswith('asphalt') else 2.7
         noise.inputs['Detail'].default_value = 5.4
         ramp = node('ValToRGB',-540,160)
         bounds=(.529,1.316) if patinated else (.70,1.19)
         if k in ('wet_granite','ashlar','limestone_old','blue_stone'):
             bounds=(.79,1.105)
-        for el,pos,s in zip(ramp.color_ramp.elements,(.27,.73),bounds):
+        if peel:bounds=(.608,1.372) if not k.endswith(('white','wash')) else (.785,1.088)
+        for el,pos,s in zip(ramp.color_ramp.elements,(.439,.506) if peel else (.27,.73),bounds):
             el.position = pos
             el.color = (*[min(1,s*c) for c in rgb],1)
         link(noise.outputs['Fac'],ramp.inputs[0])
@@ -96,6 +98,14 @@ def material(k, hexcolour, prefix='gulou06'):
         bump.inputs['Strength'].default_value = .38
         bump.inputs['Distance'].default_value = .007 if patinated else .012
         link(bump.outputs[0],p.inputs['Normal'])
+    if k.startswith('plane_leaf'):
+        diffusion=nodes.new('ShaderNodeBsdfTranslucent')
+        diffusion.inputs['Color'].default_value=(*[min(1,c*1.39) for c in rgb],1)
+        mix=nodes.new('ShaderNodeMixShader')
+        mix.inputs[0].default_value=.365
+        link(p.outputs[0],mix.inputs[1])
+        link(diffusion.outputs[0],mix.inputs[2])
+        link(mix.outputs[0],nodes.get('Material Output').inputs['Surface'])
     return m
 
 
