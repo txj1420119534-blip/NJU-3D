@@ -22,7 +22,7 @@ from geometry import read_model,PLACES,mapped,SURVEY,wing
 from check import tri,apply
 
 KINDS=['plain','stone','brick','paving','paint','timber','metal','glass','clear',
-       'water','asphalt','lawn','leaf','roof','tile','lamp','sport','turf','soil']
+       'water','asphalt','lawn','leaf','roof','tile','lamp','sport','turf','soil','terrazzo']
 THRESHOLDS=np.array([0,.0025,.033,.19,1.2,6.5],float)
 
 
@@ -102,19 +102,37 @@ def draw_data(raw,p,v,t,m,ins,palette,far=0):
                 bounds=[v.min(0).tolist(),v.max(0).tolist()],proxy=far)
 
 
+def polished(floors,xyz):
+    """Keep actual upward floor triangles. Exclude risers and small tops."""
+    a=xyz[:,1]-xyz[:,0]
+    b=xyz[:,2]-xyz[:,0]
+    area=np.cross(a,b)[:,2]*.5
+    flat=(area>1.e-5)&(np.ptp(xyz[:,:,2],axis=1)<.0001)
+    for z in np.unique(xyz[flat,0,2]):
+        sel=flat&(xyz[:,0,2]==z)
+        if area[sel].sum()<14.:continue
+        tri=xyz[sel,:,:2].reshape(-1,6)
+        floors.setdefault(round(float(z),4),[]).extend(tri.round(4).tolist())
+
+
 def pack_assets(model,contacts_only=False):
     data,read=read_model(model)
-    pal=np.array([[int(color[j:j+2],16) for j in (0,2,4)]+[KINDS.index(kind)]
-                   for _,color,r,kind in data['materials']],dtype='u1')
+    pal=np.array([[int(color[j:j+2],16) for j in (0,2,4)]+
+                  [KINDS.index(key if key=='terrazzo' else kind)]
+                   for key,color,r,kind in data['materials']],dtype='u1')
     bark=next(i for i,row in enumerate(data['materials']) if row[0]=='bark')
     payload=io.BytesIO()
     draws=[]
     footprints=[]
+    floors={}
     for p in data['parts']:
         v,f,ma,ins=read(p)
         t=tri(f)
         m=np.r_[ma,ma[f[:,2]!=f[:,3]]]
         draws.append(draw_data(payload,p,v,t,m,ins,pal))
+        if not contacts_only and len(ins)==1:
+            receiver=t[pal[m,3]==19]
+            if len(receiver):polished(floors,apply(v,ins[0])[receiver])
         if p['key'].startswith('leaf_'):
             leaf=ma[pal[ma,3]==12]
             colors,counts=np.unique(leaf,return_counts=True)
@@ -150,7 +168,8 @@ def pack_assets(model,contacts_only=False):
     # through a wall at a cut or while moving between bookmarks.
     route=[[round(x,5) for x in [*r['eye'],*r['target'],r['lens']]] for r in data['route']]
     header=dict(format=1,materials=KINDS,parts=draws,chapters=meta['chapters'],fps=meta['fps'],lifts=lifts,
-                cameras=data['cameras'],reflectors=reflectors,marks=marks,route=route,summary=data['summary'],
+                cameras=data['cameras'],reflectors=reflectors,floors=sorted(floors.items(),reverse=True),
+                marks=marks,route=route,summary=data['summary'],
                 shafts=meta['courts'],map=dict(buildings=footprints,roads=roads,shores=shores),
                 notice=(SURVEY/'NOTICE.txt').read_text(),model=hashlib.sha256((model/'mesh.bin').read_bytes()).hexdigest())
     size=payload.tell()

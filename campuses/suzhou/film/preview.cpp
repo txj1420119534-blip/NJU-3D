@@ -51,7 +51,7 @@ struct Seed {
     V normal(){float z=2*rand()-1,phi=2*PI*rand(),w=std::sqrt(std::max(0.f,1-z*z));return {w*std::cos(phi),w*std::sin(phi),z};}
 };
 struct Material {V color;float r;int type;};
-enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL};
+enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL,TERRAZZO};
 struct Tri {uint32_t a,b,c;};
 struct Face {uint32_t a,b,c,d;};
 struct Transform {float x,y,z,a,s;};
@@ -88,6 +88,7 @@ void load(const char *bin,const char *layout){
     if(!(ls>>key>>nm>>np)||key!="SJ01")throw std::runtime_error("bad layout");
     for(int i=0;i<nm;++i){
         int color,kind;float r;ls>>key>>color>>r>>kind;
+        if(key=="terrazzo")kind=TERRAZZO;
         material.push_back({{raw(color>>16),raw(color>>8),raw(color)},r,kind});
     }
     for(int i=0;i<np;++i){
@@ -189,6 +190,11 @@ inline V albedo(const Material &m,V p,V n,unsigned face,float t){
         float mortar=.28f*(1-smoothstep(line,.0015f,.009f));
         return c*(1+far*(variation*(tile-.49f)-mortar));
       }
+      case TERRAZZO:{
+        float edge=std::max(std::abs(fract(u/1.2f)-.5f),std::abs(fract(v/1.2f)-.5f));
+        float seam=smoothstep(edge,.498f,.4998f)*(1-smoothstep(t,5.f,17.f));
+        return c*(.982f+.036f*noise(u*6.f,v*6.f)-seam*.103f);
+      }
       case STONE:case TIMBER:return c*(.96f+.08f*noise(u*5.f,v*14.f));
       case LEAF:{
         float fine=t<50.f?.39f*(noise(6.1f*u,8.9f*v)-.5f):0;
@@ -250,6 +256,15 @@ V trace(V p,V d,Seed &rng){
         if(kind==LEAF)ao=.404f+.596f*ao;
         V amb=mix({.391f,.342f,.29f},{.409f,.507f,.635f},.55f+.45f*n.z);
         V c=A*(amb*(ndsky*ao*hemi)+tintSun*(1.28f*bright*lit*std::max(0.f,ndl)));
+        // A horizontal polished slab receives one secondary ray. Keep the
+        // microtexture in world space so moving cameras do not shimmer.
+        if(kind==TERRAZZO && n.z>.999f && total<66.f){
+            V normal=unit(n+V{.005f*(noise(at.x*6.f,at.y*6.f)-.5f),
+                              .005f*(noise(at.y*6.f+41.f,at.x*6.f)-.5f),0.f});
+            V R=reflected(origin,reflect(d,normal));
+            float g=1.f-ndo;
+            c=mix(c,R,(.074f+.42f*g*g*g)*(1.f-smoothstep(total,35.f,66.f)));
+        }
         if(kind==GLASS||kind==WATER||kind==METAL){
             if(kind==WATER){
                 float X=at.x,Y=at.y;

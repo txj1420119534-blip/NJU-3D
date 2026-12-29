@@ -116,6 +116,25 @@ async function inspect(){
       await page.click('#home');await page.click('#help');await page.click('#shade');await page.click('#close');
       await sample('simple');
     }
+    if(part==='floor'||part==='floor-touch'){
+      await camera('MoonPass');
+      const start=await sample('screen');
+      check(start.mirror?.kind===19&&start.mirror.z===0,'ground reflection');
+      await page.click('#help');await page.click('#reflection');await page.click('#close');
+      const off=await sample('matte');
+      check(!off.mirror&&off.eye.every((v,i)=>v===start.eye[i]),'mirror toggle moved camera');
+      await page.click('#help');
+      for(const id of ['quality','shade','reflection']){
+        const control=page.locator('#'+id);
+        if(await control.getAttribute('aria-pressed')!=='true')await control.click();
+      }
+      await page.click('#close');
+      const detailed=await sample('daylight');
+      check(detailed.detail&&detailed.shadows&&detailed.mirror?.kind===19,'detail receiver');
+      await camera('WaterShift');
+      const lake=await sample('pond');
+      check(lake.mirror?.kind===9&&lake.mirror.z===.108,'water after stone');
+    }
     if(part==='optics'){
       for(const key of ['WaterShift','WestShift','HallShift','DiningShift']){
         await camera(key);

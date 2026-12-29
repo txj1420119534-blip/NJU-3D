@@ -146,6 +146,7 @@ void main(){
     c+=vec3(.053,.085,.119);
     c=waterColour(point,eye,c);
   }else if(k==15)c=base*1.15;
+  else if(k==19&&n.z>.999)c=terrazzoColour(point,eye,c);
   float haze=1.-exp(-.000151*len);
   outColor=vec4(mix(c,vec3(.843,.884,.915),haze),alpha);
 }`;
@@ -184,6 +185,7 @@ void main(){
   }
   if(k==9)c=waterColour(point,eye,mix(tint.rgb,vec3(.51,.767,.923),.295));
   if(k==15)c=tint.rgb;
+  if(k==19&&n.z>.999)c=terrazzoColour(point,eye,c);
   outColor=vec4(mix(c,vec3(.87,.899,.919),clamp(t*.000112,0.,.74)),a);
 }`;
 
@@ -313,7 +315,7 @@ class Renderer{
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     this.shadows=!this.soft;
-    this.mirror=new WaterMirror(gl,meta.reflectors||[],this.soft);
+    this.mirror=new PlanarMirror(gl,meta.reflectors||[],this.soft,meta.floors||[]);
   }
   setStyle(detailed){
     const id=detailed?1:0;
@@ -385,12 +387,13 @@ class Renderer{
     const view=frameBasis(camera,width/height);
     if(this.shadows)this.setShadow(camera,view);
     const mirror=this.mirror;
-    const z=mirror.choose(view);
+    const plane=mirror.choose(view);
     mirror.last=null;
-    if(z!==null&&mirror.begin(gl,width,height)){
+    if(plane&&mirror.begin(gl,width,height)){
+      const {z,kind}=plane;
       const v=reflectedBasis(view,z);
       const n=this.pass(camera,v,mirror.width,mirror.height,z,true);
-      mirror.last={z,triangles:n,width:mirror.width,height:mirror.height};
+      mirror.last={z,kind,triangles:n,width:mirror.width,height:mirror.height};
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     }
     this.last=this.pass(camera,view,width,height,mirror.last?.z,false);
@@ -415,7 +418,7 @@ class Renderer{
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.uniform1i(m.shadow,0);
     const active=!mirrorPass&&z!==undefined;
     gl.uniform1i(m.mirrorPass,mirrorPass?1:0);
-    gl.uniform1i(m.reflectWater,active?1:0);
+    gl.uniform1i(m.receiver,active?this.mirror.last.kind:0);
     gl.uniform1f(m.waterHeight,z??0);
     gl.uniform2f(m.viewport,width,height);
     gl.activeTexture(gl.TEXTURE1);
