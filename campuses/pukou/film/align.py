@@ -41,18 +41,23 @@ for direction,angle,title in [("f",0,"艺术沙龙"),("b",180,"双层连廊"),("
 
 
 
-def write_cases(source,target,rig,roll=None):
+def write_cases(source,target,rig,roll=None,*,compact=False):
+    """Write poses alone for --rig, or a legacy self-contained scene."""
+    if not 0<len(rig)<=500000 or roll is not None and len(roll)!=len(rig):
+        raise ValueError("Need cameras with one optional roll per camera")
     with source.open("rb") as f,target.open("xb") as out:
         magic,nm,nf,parts=struct.unpack("<4sIII",f.read(16))
-        assert magic==b"PKE2"
-        if roll is not None and len(roll)!=len(rig):
-            raise ValueError("One roll per camera")
-        out.write(struct.pack("<4sIII",magic if roll is None else b"PKER",nm,len(rig),parts))
-        out.write(f.read(nm*4));f.seek(nf*28,1)
+        if magic!=b"PKE2":raise ValueError("Need a PKE2 scene")
+        if compact:
+            out.write(struct.pack("<4sII",b"PKV1",len(rig),int(roll is not None)))
+        else:
+            out.write(struct.pack("<4sIII",magic if roll is None else b"PKER",nm,len(rig),parts))
+            out.write(f.read(nm*4));f.seek(nf*28,1)
         for _,_,eye,aim,lens in rig:out.write(struct.pack("<7f",*eye,*aim,lens))
         if roll is not None:
             out.write(struct.pack(f"<{len(rig)}f",*roll))
-        for block in iter(lambda:f.read(2**20),b""):out.write(block)
+        if not compact:
+            for block in iter(lambda:f.read(2**20),b""):out.write(block)
 
 
 def sheet(public,views,out):
@@ -82,6 +87,7 @@ if __name__=="__main__":
     ap.add_argument("source",type=Path)
     ap.add_argument("out",type=Path)
     ap.add_argument("--images",type=Path)
+    ap.add_argument("--compact",action="store_true")
     ap.add_argument("--sheet",type=Path,help="New private destination for image comparisons")
     a=ap.parse_args()
     if a.images:
@@ -90,4 +96,4 @@ if __name__=="__main__":
         sheet(a.images,a.out,a.sheet)
     else:
         a.out.mkdir(parents=True,exist_ok=False)
-        write_cases(a.source,a.out/"rig.pk4",CUBES)
+        write_cases(a.source,a.out/("rig.pkv" if a.compact else "rig.pk4"),CUBES,compact=a.compact)

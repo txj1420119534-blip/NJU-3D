@@ -84,6 +84,20 @@ struct Source {
         if(!f)throw runtime_error("truncated source");
         return result;
     }
+    void poses(const string &path){
+        ifstream f(path,ios::binary);
+        auto h=read<uint32_t>(f,3);
+        if(memcmp(h.data(),"PKV1",4)||!h[1]||h[1]>500000||h[2]>1)throw runtime_error("invalid camera header");
+        views=read<View>(f,h[1]);
+        for(auto &v:views){
+            V d=v.target-v.eye;
+            if(!isfinite(dot(d,d))||!(d.x*d.x+d.y*d.y>1e-12f)||!isfinite(v.f)||v.f<=0)
+                throw runtime_error("invalid perspective camera");
+        }
+        roll=read<float>(f,h[2]*h[1]);
+        for(float a:roll)if(!isfinite(a))throw runtime_error("invalid roll");
+        if(f.peek()!=EOF)throw runtime_error("trailing camera data");
+    }
     explicit Source(string path,int threads){
         ifstream f(path,ios::binary);
         if(!f)throw runtime_error("cannot open source");
@@ -476,7 +490,13 @@ int main(int argc,char **argv){
             Closest{source}.scan();
             return 0;
         }
-        if(argc!=9&&argc!=12)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS [SUN_X SUN_Y SUN_Z]");
+        string rig;
+        if((argc==11||argc==14)&&!strcmp(argv[argc-2],"--rig")){
+            rig=argv[argc-1];
+            if(rig.empty())throw runtime_error("empty rig name");
+            argc-=2;
+        }
+        if(argc!=9&&argc!=12)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS [SUN_X SUN_Y SUN_Z] [--rig CAMERAS]");
         if(argc==12){
             sun=unit({stof(argv[9]),stof(argv[10]),stof(argv[11])});
             if(!(sun.z>.069f))throw runtime_error("Use a daytime sun above four degrees");
@@ -487,6 +507,10 @@ int main(int argc,char **argv){
         if(width<8||width>8192||height<8||height>4096||spp<1||spp>4||threads<1||threads>32||fps<1)throw runtime_error("range");
         omp_set_num_threads(threads);
         Source scene(argv[1],threads);
+        if(!rig.empty()){
+            scene.poses(rig);
+            cerr<<"using "<<scene.views.size()<<" external poses\n";
+        }
         if(first<0||end>int(scene.views.size())||first>=end)throw runtime_error("frames");
         auto start=chrono::steady_clock::now();
         for(int i=first;i<end;i++){

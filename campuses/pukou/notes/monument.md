@@ -25,3 +25,14 @@ p=campuses/pukou
 .venv/bin/python -I "$p/survey/star_fit.py" "$run/fit.json"
 .venv/bin/python -I "$p/film/section.py" "$run/model/scene.pk4" "$run/sculpture" sculpture
 ```
+
+## 多组机位共用整校几何
+
+`film/coverage.py`、`film/section.py` 和 `film/align.py` 均支持 `--compact`。继续使用同一份整校 `scene.pk4`，另存独立 `rig.pkv`。保留原先的单文件输出供旧命令复建。外部机位没有隐含的路径，允许在两版模型之间复用以做等机位比较。
+
+```sh
+.venv/bin/python -I "$p/film/section.py" "$run/model/scene.pk4" "$run/compare" close --compact
+"$cpu" "$run/model/scene.pk4" 1280 720 4 3 0 2 24 --rig "$run/compare/rig.pkv" | sha256sum
+```
+
+P18 整校的南北近景对读，原单文件 56,044,074 字节，新机位表 76 字节。与旧二进制生成的两张 1280 × 720 PNG 解码到 RGB24 逐字节相同，SHA-256 为 `88ac90e49aa430c21467d46d7718042474c073e1b1ab3dff53852ef427dc1ff4`。另测无横滚、指定阳光及误传 JSON 的拒绝分支。仅在这次整校数据和当前 CPU 上比对，跨平台复建以图像核对为准。

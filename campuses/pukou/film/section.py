@@ -40,11 +40,11 @@ SECTIONS={
 }
 
 
-def write(source,out,key):
+def write(source,out,key,compact=False):
     size,views=SECTIONS[key]
     out.mkdir(parents=True,exist_ok=False)
     rig,roll=zip(*views)
-    write_cases(source,out/"rig.pk4",rig,roll)
+    write_cases(source,out/("rig.pkv" if compact else "rig.pk4"),rig,roll,compact=compact)
     (out/"rig.json").write_text(json.dumps(dict(size=size,cameras=rig,roll_radians=roll),
                                          indent=2,ensure_ascii=False))
     print(*size,len(rig))
@@ -55,5 +55,6 @@ if __name__=="__main__":
     ap.add_argument("source",type=Path)
     ap.add_argument("out",type=Path)
     ap.add_argument("name",choices=SECTIONS)
+    ap.add_argument("--compact",action="store_true")
     opt=ap.parse_args()
-    write(opt.source,opt.out,opt.name)
+    write(opt.source,opt.out,opt.name,opt.compact)
