@@ -11,6 +11,7 @@ from shapely.geometry import Point, LineString, box
 from shapely.affinity import rotate
 from fields import apron
 import siyuan
+import plaza
 
 STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
 TESTED = STREET | {"cars", "walkers"}
@@ -22,6 +23,7 @@ class Limits:
         self.barriers = barriers
         self.oval=any(b[0]=="track" for b in barriers)
         self.library=any(b[0]=="siyuan" for b in barriers)
+        self.teaching=any(b[0]=="teaching" for b in barriers)
         self.traffic = STRtree([LineString(q["points"]).buffer(q["width"]*.5) for q in lanes])
         walls = [rotate(box(x-w/2,y-d/2,x+w/2,y+d/2),a,use_radians=True)
                  for k,x,y,w,d,z,h,a in barriers]
@@ -35,6 +37,10 @@ class Limits:
         pad={"grove":.25,"copse":.21,"bamboo":1.24,"garden":.42,"bikes":.53,
              "cars":1.01,"lighting":.14,"walkers":.26}[group]*scale
         if "bench" in name:pad=.71
+        if self.teaching and -175<x<-7 and -316<y<-224:
+            u,v=plaza.local(x,y)
+            if -35.-pad<u<35.+pad and -57.-pad<v<78.+pad:return "teaching_courts"
+            if -6.62-pad<u<7.5+pad and -78.-pad<v<-56.:return "plaza_entry"
         if self.oval and group!="walkers" and apron(x,y,pad+.45):
             return "track"
         if self.library and -253.<x<-112. and -42.<y<56.:

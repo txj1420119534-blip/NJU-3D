@@ -15,6 +15,7 @@ import aster
 import vault
 import fields
 import siyuan
+import plaza
 
 
 def lap():
@@ -57,9 +58,31 @@ WALKS=[
    (7.5,57.19),(7.5,59.6),(7.39,60.77),(6.659,62.46),
    (5.72,63.83),(4.68,64.39),(3.19,64.36),(2.04,63.56),
    (1.68,62.17),(1.68,61.16)]),
- ("CourtWalk","教学楼大平台至内院",1.54,[
-   (-24.35,-272),(-36.1,-272),(-53.39,-272),(-63,-272),(-71,-272),
-   (-78.3,-272),(-85,-272),(-92,-272),(-105,-272),(-118.6,-272)]),
+ ("CourtWalk","中央大道经教学楼大平台至内院",1.37,[
+   (0.,-77.03),(0.,-68.),(0.,-57.),(0.,-53.),(0.,-44.),(0.,-40.),(0.,-32.13),
+   (0.,-19.),(0.,-12.),(0.,-6.),(0.,-2.),(0.,-.31),(.29,1.24),(1.36,2.27),
+   (3.6,2.71),(7.16,2.64),(10.66,2.691),(12.78,2.91),(14.06,3.92),
+   (14.296,5.884),(14.29,9.31),(14.31,12.793),(14.29,15.151),(14.07,18.87),
+   (13.383,21.19),(12.212,24.8),(10.39,26.387),(7.1,26.61),(3.912,26.631),
+   (1.412,27.018),(.243,28.427),(0.,30.98),(0.,34.191)]),
+ ("CourtSouth","内院南侧下行口回望中央大道",1.31,[
+   (-6.053,26.59),(-9.686,26.641),(-11.707,26.05),(-12.534,24.361),
+   (-12.61,21.587),(-13.526,19.122),(-14.071,16.861),(-14.185,13.417),
+   (-14.178,9.55),(-14.16,6.021),(-13.782,3.939),(-12.52,2.911),
+   (-10.28,2.674),(-7.25,2.673),(-3.73,2.66),(-1.615,2.47),(-.294,1.428),
+   (0.,-.419),(0.,-3.32),(0.,-7.11),(0.,-11.58),(0.,-16.),(0.,-22.),(0.,-32.)]),
+ ("CourtNorth","大平台经北侧旁梯至 A 区",1.227,[
+   (-4.109,-32.201),(.0,-32.1),(5.41,-32.028),(7.29,-32.028),(9.21,-32.028),
+   (11.603,-32.028),(16.38,-32.028),(19.421,-32.028),(21.06,-32.028),(22.723,-32.028)]),
+ ("CourtWest","穿过教学楼西侧两条底层通道",1.39,[
+   (-14.494,73.607),(-14.494,66.163),(-14.459,62.622),(-13.878,60.294),
+   (-11.868,58.798),(-7.94,58.487),(-1.308,58.56),(7.067,58.48),(11.312,58.677),
+   (13.589,60.108),(14.423,62.991),(14.445,66.64),(14.47,74.352)]),
+ ("CourtFlag","旗台小径与南侧两组短梯",1.278,[
+   (-7.01,-38.754),(-11.681,-38.774),(-14.5,-38.781),(-15.74,-38.487),
+   (-16.481,-37.103),(-16.56,-34.502),(-16.532,-31.39),(-16.551,-28.84),
+   (-16.578,-24.483),(-16.384,-21.179),(-15.245,-19.94),(-13.691,-19.691),
+   (-11.788,-19.651),(-7.95,-19.632),(-4.11,-19.587)]),
  ("BookWalk","思源广场经 35 级台阶至阅览区",1.39,[
    (-26.85,-30.98),(-25.93,-21.84),(-25.01,-10.53),(-24.96,-4.58),
    (-24.97,2.66),(-25.,9.51),(-25.01,15.13),(-25.04,21.74),(-25.,28.11),
@@ -143,8 +166,9 @@ def elevation(grid,key,x,y):
         if -148<y< -38:return base+.01
     if key=="StageWalk":
         return -.12*float(np.clip((y-22.88)/1.57,0,18))+1.22*ramp(y,57.19,59.59)
-    if key=="CourtWalk":
-        return -3.38+2.98*min(ramp(-x,64.31,70.4),ramp(x,-88.9,-83.1))
+    if key.startswith("Court"):
+        level=plaza.height(x,y)
+        if level is not None:return level
     if key in ("BookWalk","LibraryClass"):
         _,v=siyuan.local(x,y)
         return siyuan.Z+siyuan.rise(v)+.012*ramp(v,siyuan.DOOR-.28,siyuan.DOOR+.14)
@@ -170,6 +194,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             control=[vault.place(*point) for point in control]
         if key in ("BookWalk","LibraryClass"):
             control=[siyuan.world(*point) for point in control]
+        if key.startswith("Court"):
+            control=[plaza.world(*point) for point in control]
         control=np.asarray(control)
         knots=np.r_[0,np.linalg.norm(np.diff(control,axis=0),axis=1).cumsum()]
         path=CubicSpline(knots,control,bc_type="natural")
@@ -255,7 +281,21 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 u+=k*(x+(7.51-x)*.132-u)
                 v+=k*(y-7.311-v)
                 h+=k*(1.061-h)
-            if key=="CourtWalk":h+=.27*blend(x,-102,-108)
+            if key.startswith("Court"):
+                h=z+.027
+                q,r=plaza.local(x,y)
+                if key=="CourtWalk":
+                    h+=.845*blend(r,-64.,-39.)*blend(r,-3.57,-14.)
+                    h+=.343*blend(r,-17.,-9.)*blend(r,1.58,-4.)
+                    h-=.503*blend(r,6.131,11.014)*blend(r,20.,14.)
+                    h+=.847*blend(r,27.,34.2)
+                elif key=="CourtNorth":
+                    h-=.681*blend(q,.0,6.321)*blend(q,14.41,9.987)
+                    h+=.311*blend(q,14.,20.)
+                elif key=="CourtSouth":
+                    h+=.161*blend(r,18.,12.)-.985*blend(r,-1.,-7.)*blend(r,-15.,-9.378)
+                elif key=="CourtFlag":
+                    h+=.526*blend(q,-11.,-16.)
             if key=="HoopsWalk":
                 v-=3.1*blend(x,-277,-264)*blend(x,-221,-232)
                 h+=.297
@@ -302,7 +342,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in ("StageWalk","StarWalk","GymWalk","GymWing"):
+        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith("Court"):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

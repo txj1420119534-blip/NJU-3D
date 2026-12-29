@@ -35,6 +35,8 @@ small{font-size:10px;letter-spacing:.19em;opacity:.77}
 #viewtype{font-size:12px;font-weight:600;letter-spacing:.19em}
 h2{font:600 clamp(24px,2.6vw,39px)/1.45 "Noto Serif CJK SC","Songti SC",serif;letter-spacing:.035em;margin:3px 0}
 #hint{font-size:12px;letter-spacing:.05em}
+#phase{pointer-events:auto;border-radius:6px;background:#fffef1f2;color:#17473c;font-size:12px;padding:8px 12px;margin-top:10px;box-shadow:0 1px 10px #14281845}
+#phase:hover{background:#f3f0cf}
 nav{display:flex;left:30px;right:105px;bottom:36px;max-width:max-content;border-radius:12px;padding:6px;gap:5px;overflow:hidden}
 #spots{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 #spots::-webkit-scrollbar{display:none}

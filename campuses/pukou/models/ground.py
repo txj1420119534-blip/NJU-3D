@@ -50,6 +50,9 @@ PADS=[
     # Ground below the separate stone apron. The reading level is reached
     # only at the head of the 35-step flight.
     (-251,-114,-43,57,-.90372,9.),
+    # Behind the solid courtyard ledge. A short fall toward the service
+    # lane, clear of the auditorium floor in the next court.
+    (-167,-104,-296,-244,-.304,11.5),
 ]
 
 
@@ -264,11 +267,9 @@ class Site:
             self.strip(self.grades,(.34,y),(28.72,y),.031,"smoke",.129)
         for s in (-1,1):
             self.road("南段步道",[(s*14.9,-379),(s*14.9,-289)],3.1,"walk",False,offset=.075)
-            for y in range(-375,-310,3):
-                self.strip(self.grades,(s*8.1,y),(s*12.08,y),.067,"paint",.122)
-            self.strip(self.grades,(s*8.1,-375),(s*8.1,-311),.093,"paint",.117)
-        for s in (-1,1):
-            self.strip(self.grades,(s*6.64,-265),(-s*6.64,-250),.16,"yellow",.112)
+            for y in range(-375,-330,3):
+                self.strip(self.grades,(s*7.64-.69,y),(s*11.91-.69,y),.067,"paint",.122)
+            self.strip(self.grades,(s*7.64-.69,-375),(s*7.64-.69,-333),.093,"paint",.117)
         self.islands()
         self.hard(2,-21,51.6,22,"plaza",.098)
         self.hard(0,-3.8,55,12.2,"plaza2",.102)

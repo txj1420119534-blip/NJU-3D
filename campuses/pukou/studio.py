@@ -71,6 +71,47 @@ def material(m):
     elif style=="beam":
         shader.inputs["Emission Color"].default_value=color
         shader.inputs["Emission Strength"].default_value=3.1
+    if style=="ceramic":
+        # The tile course follows the wall, even on rotated towers and
+        # instanced window returns. Horizontals share world-Z datums.
+        def node(kind,x,y,op=None):
+            value=n.new("ShaderNode"+kind)
+            value.location=(x,y)
+            if op:value.operation=op
+            return value
+        g=node("NewGeometry",-1440,42)
+        tangent=node("VectorMath",-1210,18,"CROSS_PRODUCT")
+        tangent.inputs[1].default_value=(0.,0.,1.)
+        link(g.outputs["Normal"],tangent.inputs[0])
+        along=node("VectorMath",-987,177,"DOT_PRODUCT")
+        link(g.outputs["Position"],along.inputs[0])
+        link(tangent.outputs["Vector"],along.inputs[1])
+        axis=node("SeparateXYZ",-985,-136)
+        link(g.outputs["Position"],axis.inputs[0])
+        uv=node("CombineXYZ",-798,62)
+        link(along.outputs["Value"],uv.inputs[0])
+        link(axis.outputs["Z"],uv.inputs[1])
+        tile=node("TexBrick",-573,180)
+        link(uv.outputs[0],tile.inputs["Vector"])
+        tile.offset=0
+        for title,value in [("Color1",color),("Color2",(*(x*.937 for x in color[:3]),1.)),
+                            ("Mortar",(*(x*.566 for x in color[:3]),1.)),
+                            ("Brick Width",.063),("Row Height",.133),("Scale",1.),
+                            ("Mortar Size",.0023),("Mortar Smooth",.87)]:
+            tile.inputs[title].default_value=value
+        # Merge the mortar into its average colour as it goes subpixel.
+        ray=node("CameraData",-990,530)
+        attenuation=node("MapRange",-730,634)
+        link(ray.outputs["View Distance"],attenuation.inputs["Value"])
+        attenuation.inputs["From Min"].default_value=4.7
+        attenuation.inputs["From Max"].default_value=27.
+        mix=node("MixRGB",-225,397)
+        link(attenuation.outputs["Result"],mix.inputs[0])
+        link(tile.outputs["Color"],mix.inputs[1])
+        mix.inputs[2].default_value=(*(x*.934 for x in color[:3]),1.)
+        link(mix.outputs[0],shader.inputs["Base Color"])
+        shader.inputs["Roughness"].default_value=.453
+        shader.inputs["Coat Weight"].default_value=.135
     if style=="wood":
         shader.inputs["Coat Weight"].default_value=.187
         shader.inputs["Coat Roughness"].default_value=.335
@@ -312,6 +353,23 @@ def assemble(root,output,threads,when=None):
                 obj.parent=parents[group]
                 obj.location=(u-x,t-y,z);obj.rotation_euler.z=angle;obj.scale=(scale,)*3
                 obj["part"]=part["name"];obj["detail"]=part["detail"]
+    # Independent photo-stage study. Nothing in this collection is
+    # parented to an asset or included in permanent walking geometry.
+    stage=desc["metadata"].get("works")
+    if stage:
+        layer=bpy.data.collections.new("09 · 教学楼 2026-10-30 · 临时防护网推定")
+        scene.collection.children.link(layer)
+        with np.load(root/stage["file"],allow_pickle=False) as source:
+            mesh=meshdata("october_screen",source["v"],source["f"],source["m"],materials)
+        obj=bpy.data.objects.new("教学楼防护网 · 范围待核",mesh)
+        layer.objects.link(obj)
+        obj.rotation_euler.z=radians(ANGLE)
+        obj["source"]=stage["source"]
+        obj["observed"]=stage["observed"]
+        layer["view"]=stage["view"]
+        scene["works_layer"]=layer.name
+        layer.hide_viewport=True
+        layer.hide_render=True
     lights(scene)
     daylight(scene,when)
     col=bpy.data.collections.new("08 · Viewpoints");scene.collection.children.link(col)
@@ -346,7 +404,8 @@ FACADES={
     **{k:("siyuan",("parking","paving","court"))
        for k in ("LibraryOrtho","LibraryBackOrtho","LibrarySideOrtho","LibraryEastOrtho")},
     "HallEastOrtho":("hall",()),"HallBackOrtho":("hall",()),
-    "TeachingOrtho":("teaching",()),
+    **{k:("teaching",("tiers","inlay","nosing","flights","lawn","courtyard_detail"))
+       for k in ("TeachingOrtho","TeachingBackOrtho","TeachingNorthOrtho","TeachingSouthOrtho")},
     **{k:("gym",("island","palm","parking","verge","boxwood0","boxwood1","boxwood2"))
        for k in ("GymOrtho","GymBackOrtho","GymEastOrtho")},
     "Dorm15Ortho":("home15",()),"DiningOrtho":("dining15",()),
@@ -397,6 +456,10 @@ def render(path,folder,views,width,samples,threads,when=None):
     prior=None
     for key in views:
         start=time.time()
+        if "works_layer" in scene:
+            stage=bpy.data.collections[scene["works_layer"]]
+            stage.hide_render=key!=stage["view"]
+            stage.hide_viewport=stage.hide_render
         cam=bpy.data.objects.get("pk_view_"+key)
         if not cam:raise ValueError(key)
         layer=FACADES.get(key)

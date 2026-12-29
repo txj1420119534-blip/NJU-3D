@@ -10,6 +10,7 @@ from scipy.interpolate import CubicSpline
 sys.path.insert(0,str(Path(__file__).resolve().parent/"survey"))
 from forecourt import threshold
 import siyuan
+import plaza
 
 # Segment, title, duration in seconds, control points of the eye and the
 # point of interest, focal length on a 36 mm horizontal sensor.
@@ -20,8 +21,8 @@ SHOTS=[
     [(0,-418,-2.77),(.62,-417,-2.67),(.9,-416,-2.56)],21),
  ("Rooftop","中央大道 · 向北",5.5,[(2.9,-362,36),(3.54,-326,32),(4.48,-286,26),(4.16,-253,20.1)],
     [(-4,-205,5),(-3,-178,4),(0,-141,4),(0,-107,4)],28),
- ("Terrace","教学楼 · 大平台",4,[(-38.04,-266,-1.718),(-43.01,-268,-1.719),(-48.28,-270.4,-1.72)],
-    [(-76,-271,4.31),(-75,-272,3.9),(-74,-271.9,3.46)],21),
+ ("Terrace","教学楼 · 大平台",4,[plaza.world(u,v,1.66) for u,v in [(-2.63,-38.126),(-1.23,-35.11),(0.,-32.13)]],
+    [plaza.world(u,0.,h) for u,h in [(-.41,5.82),(-.14,5.596),(0.,5.34)]],19.2),
  ("East","玉辉楼 · 架空层",4,[(1.8,-285.2,-1.79),(6.27,-284.1,-1.79),(10.9,-282.8,-1.79)],
     [(39,-256,7.41),(44,-256,6.6),(49,-255,5.21)],21),
  ("Pond","明湖 · 荷塘",3.5,[(-101,-378,0),(-97,-378.25,0),(-91,-378.42,0)],

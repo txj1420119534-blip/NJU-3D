@@ -15,7 +15,7 @@ from frame import shapes
 from materials import MAT
 from sun import direction
 
-STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete","curtain"]
+STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete","curtain","ceramic"]
 
 
 def far_tree(name):
@@ -104,6 +104,10 @@ def web_scene(root,shots,walks):
                     mask=cells==cell
                     add(key+"_"+str(int(cell)),group,v,f[mask],m[mask],inst,detail)
             else:add(key,group,v,f,m,inst,detail)
+    stage=scene["metadata"].get("works")
+    if stage:
+        with np.load(root/stage["file"],allow_pickle=False) as file:
+            add("october_screen","works",file["v"],file["f"],file["m"],[],0)
     vec=shapes()
     water=[[[round(x,2),round(y,2)] for x,y in vec[idx][1].exterior.coords]
            for idx in (1525414332,89782241,593198433,89782243)]

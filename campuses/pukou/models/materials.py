@@ -70,8 +70,12 @@ for j,leaf in enumerate(LEAVES):
     for k,col in enumerate(leaf):
         COLORS[f"leaf{j}_{k}"] = col
 
+# Preserve historic compact material indices for comparisons against P22.
+COLORS.update(white_tile="e7e0d1",cool_tile="d6d3cb",site_mesh="39bcdc",membrane="797773")
+
 
 def style(label):
+    if label in ("white_tile","cool_tile"):return "ceramic"
     if label=="curtain":return "curtain"
     if label=="clerestory":return "window"
     if label in {"brushed","mirror","chrome_edge","sign_gold","bright_gold"}:return "alloy"
@@ -98,7 +102,7 @@ def style(label):
         return "wall"
     if label in {"wood","timber","oak","desk_edge","mahogany","birch","maple","oak_light"}:
         return "wood"
-    if label in {"concrete","aggregate","service","tar","cinder"}:
+    if label in {"concrete","aggregate","service","tar","cinder","membrane"}:
         return "concrete"
     if label in {"water","asphalt","beam"}:
         return label

@@ -11,6 +11,7 @@ from pathlib import Path
 import sys
 import numpy as np
 from scipy.spatial import cKDTree
+from shapely import STRtree,area,intersection,polygons
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from monument_check import solid,profile
@@ -31,11 +32,39 @@ def sample(t,xy,expected,name,limit=.009):
     return h
 
 
+def coincident(tri,material):
+    """Different finishes on the same plane can shimmer from the court.
+
+    Scope is the large, axis-aligned surfaces in the portico above the
+    walking floor. The 0.22 mm plane window tolerates float32 packing.
+    Ignore intersections up to 90 square cm and buried opposing faces.
+    """
+    n=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+    c=tri.mean(axis=1)
+    use=((np.amax(abs(n),axis=1)>.008)&(c[:,2]>2.2)&(abs(c[:,0])<18.)
+         &(tri[:,:,1].min(axis=1)<14.))
+    tri,n,c,material=tri[use],n[use],c[use],material[use]
+    alarms=[]
+    for a in range(3):
+        sub=np.where(np.ptp(tri[:,:,a],axis=1)<.00005)[0]
+        poly=polygons(tri[sub][:,:,[k for k in range(3) if k!=a]])
+        i,j=STRtree(poly).query(poly,predicate="intersects")
+        u,v=sub[i],sub[j]
+        same=((u<v)&(n[u,a]*n[v,a]>0)&(abs(c[u,a]-c[v,a])<.00022)
+              &(material[u]!=material[v]))
+        x=area(intersection(poly[i[same]],poly[j[same]]))
+        for idx in np.flatnonzero(x>.009):
+            alarms.append([a,float(c[u[same][idx],a]),float(x[idx])])
+    if alarms:raise ValueError(f"Review {len(alarms)} overlapping triangles near {alarms[0]}")
+    return dict(triangles=len(tri),tolerance_m2=.009,plane_tolerance_mm=.22,issues=alarms)
+
+
 def check(model):
     scene=json.loads((model/"scene.json").read_text())
     if scene["metadata"]["plaza"]!=json.loads(json.dumps(s.META)):
         raise ValueError("Inconsistent navigation heights")
     tri={}
+    material={}
     poses=[]
     report={}
     with np.load(model/"meshes.npz",allow_pickle=False) as src:
@@ -50,6 +79,7 @@ def check(model):
             v=frame(src[k+"v"])
             f=src[k+"f"]
             tri[name]=v[f]
+            material[name]=src[k+"m"]
             if name=="flights":report["steps"]=solid(name,v,f)
     slab=np.concatenate([tri[k] for k in ("flights","tiers","lawn","portal")])
     slab=slab[slab[:,:,2].max(axis=1)<s.DECK+.037]
@@ -96,6 +126,9 @@ def check(model):
         raise ValueError("Interrupted retaining wall")
     if not np.isfinite(cover).all():raise ValueError("No return to portal floor")
     report["retaining_wall"]=len(xy)
+    structural=["portal","lintels","wings"]
+    report["face_check"]=coincident(np.concatenate([tri[k] for k in structural]),
+                                    np.concatenate([material[k] for k in structural]))
     # Clear, covered longitudinal walks below the inner bridge. Include
     # soffit, couplings and light fittings. Keep away from the columns.
     tr=np.concatenate([tri[k] for k in ("portal","lintels","wings","drainage")])

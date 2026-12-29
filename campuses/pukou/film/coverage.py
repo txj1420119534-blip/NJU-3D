@@ -10,8 +10,10 @@ from align import write_cases
 
 def write(root, out, only, geometry=None, compact=False):
     scene=json.loads((root/"scene.json").read_text())
+    stage=scene["metadata"].get("works") or {}
     rig=[(k,r["title"],r["eye"],r["target"],r["lens"])
-         for k,r in scene["cameras"].items() if not r["ortho"] and (not only or k in only)]
+         for k,r in scene["cameras"].items() if not r["ortho"] and k!=stage.get("view")
+         and (not only or k in only)]
     if not rig or only and len(rig)!=len(only):
         raise ValueError("Use perspective station names")
     out.mkdir(exist_ok=False,parents=True)

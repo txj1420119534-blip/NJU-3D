@@ -119,11 +119,14 @@ def curb(c,site):
         p.box(x,y,z+.099,.69,1.12,.024,"smoke")
         for k in range(3):
             p.top(x,y-.34+k*.34,z+.115,.59,.29,"slate")
-    # The road leading in from Xuefu Road has flush parking bays.
-    for side in (-1,1):
-        for j in range(12):
-            y=-380+j*4.64
-            site.strip(p,(side*7.17,y),(side*12.02,y),.079,"paint",.127)
+    # Lines south of Kongzi Road are generated in Site.paths_main.
+    # 1_d shows asymmetric ends of two more rows closer to the plaza.
+    for side,y0,n in [(-1,-275.38,15),(1,-279.72,14)]:
+        a,b=(side*7.086-.67,side*11.914-.67)
+        site.strip(p,(a,y0),(a,y0-2.82*n),.086,"paint")
+        for j in range(n+1):
+            y=y0-2.82*j
+            site.strip(p,(a,y),(b,y),.081,"paint")
 
 
 def lots(c,s):
@@ -135,8 +138,6 @@ def lots(c,s):
             s.strip(p,(x,a),(x,b),.016,"smoke",.094)
     for y in (-424.68,-420.5,-414.2,-407.9):
         s.strip(p,(-36.9,y),(36.9,y),.019,"smoke",.095)
-    for y in (-246.4,-242.1,-296.7,-300.4):
-        s.strip(p,(-32.3,y),(7.5,y),.11,"paint",.118)
     # Two expansion bands frame the approach to the canteen.
     for x in (-634.1,-633.82,-641.2,-641.43):
         s.strip(p,(x,-175.6),(x,-121.4),.089,"smoke",.114)

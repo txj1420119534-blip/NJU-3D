@@ -85,6 +85,14 @@ void main(){
   col+=.204*pow(max(0.,dot(refl,sun)),34.)*sunlit;
  }
  if(style==9)col=vec3(1.,.926,.786);
+ if(style==14&&abs(N.z)<.56){
+  vec2 tc=vec2(dot(P.xy,normalize(vec2(N.y,-N.x))),P.z)/vec2(.063,.133);
+  vec2 df=max(fwidth(tc),vec2(.001));
+  vec2 joints=abs(fract(tc+.5)-.5), width=vec2(.0365,.0173);
+  vec2 coverage=1.-smoothstep(width-.5*df,width+.5*df,joints);
+  coverage=mix(coverage*min(3.*width/df,vec2(1.)),width*2.,smoothstep(vec2(.1),vec2(.54),df));
+  col*=.98-.21*max(coverage.x,coverage.y);
+ }
  if(style==11&&dist<53.)col*=1.+.083*(random2(floor(vec2(P.x*1.6,P.z*46.+P.y*31.)))-.5);
  if(style==12||style==10){
   vec2 slab=abs(fract(P.xy*vec2(.24,.23))-.5);
@@ -94,7 +102,8 @@ void main(){
  if(style==1||style==7)col*=1.+.092*(random2(floor(P.xy*4.+P.z*2.))-.5);
  bool tiled=(P.x> -298.&&P.x< -232.&&abs(P.y+355.)<21.)||
             (abs(P.x)<31.84&&P.y> -32.76&&P.y< -.02)||
-            (P.x> -88.92&&P.x< -25.1&&abs(P.y+272.)<22.);
+            (P.x> -220.&&P.x< -117.&&P.y> -42.&&P.y<54.)||
+            (P.x> -104.4&&P.x< -25.1&&abs(P.y+272.)<27.);
  if(style==8&&dist<54.&&abs(N.z)>.86&&!tiled){
   vec2 grid=abs(fract(P.xy*.92)-.5);
   col*=1.-.127*(1.-smoothstep(.004,.018,min(grid.x,grid.y)))*(1.-smoothstep(25.,54.,dist));
@@ -187,6 +196,7 @@ function renderer(canvas,scene,buffer,offset){
   const sheets=items.filter(m=>m.glazing).sort((a,b)=>
     Math.hypot(...sub(b.center,eye))-Math.hypot(...sub(a.center,eye)));
   for(const m of items.filter(m=>!m.glazing).concat(shadow?[]:sheets)){
+   if(m.group==='works'&&!scene.works)continue;
    if(!scene.outside&&((m.group==='city'&&!m.name.startsWith('city_hills'))||m.group==='copse'))continue;
    if(software&&shadow&&(m.views===3||['city','copse','walkers','bikes','lighting'].includes(m.group)))continue;
    if(software&&m.views===3&&(shadow||eye[2]>52))continue;
@@ -248,7 +258,7 @@ function renderer(canvas,scene,buffer,offset){
  gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('WebGL 阴影缓冲不可用');
  scene.outside=true;
- let shadowState=null,dayState=null;
+ let shadowState=null,dayState=null,stageState=null;
  function bake(){
  const sun=scene.suns[scene.daytime].working;
  const light=product(projection(1,1,1,3300,1380),view(plus([-311,-40,0],scale(sun,1650)),scale(sun,-1)));
@@ -259,7 +269,7 @@ function renderer(canvas,scene,buffer,offset){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.useProgram(lit.program);gl.uniformMatrix4fv(lit.light,false,light);
  gl.uniform3fv(lit.sun,sun);
- shadowState=scene.outside;dayState=scene.daytime;
+ shadowState=scene.outside;dayState=scene.daytime;stageState=scene.works;
  }
  // Never queue an unbounded stream of frames on an overloaded GPU. Keep
  // input and camera motion live, and submit the most recent pose when ready.
@@ -270,7 +280,7 @@ function renderer(canvas,scene,buffer,offset){
    if(state===gl.TIMEOUT_EXPIRED)return false;
    gl.deleteSync(pending);pending=null;
   }
-  if(scene.outside!==shadowState||scene.daytime!==dayState)bake();
+  if(scene.outside!==shadowState||scene.daytime!==dayState||scene.works!==stageState)bake();
   const ratio=Math.min(devicePixelRatio,1.6,(software?(transit?440:800):(transit?790:1600))/Math.max(canvas.clientWidth,canvas.clientHeight));
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -331,9 +341,12 @@ function grounds(scene,buffer,offset){
   if(Math.abs(y+147)<4.3&&x>-624.7&&x<-614.3){
    h=2.673+.09*smooth(x,-624.7,-623.9)+1.48*smooth(x,-623.87,-619.99);
   }
-  if(Math.abs(y+272)<19.7&&x<-25.5&&x>-97){
-   h=-3.4;
-   if(Math.abs(y+272)<11.1)h+=2.98*Math.min(smooth(-x,64.31,70.4),smooth(x,-88.9,-83.1));
+  if(scene.metadata.plaza&&x>-171&&x<-1&&y>-305&&y<-239){
+   const [tx,ty,tz,az,patches]=scene.metadata.plaza;
+   const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
+   for(const [l,r,b,t,axis,a,d,h0,h1] of patches){
+    if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp(((axis?v:u)-a)/(d-a),0,1);
+   }
   }
   if(scene.metadata.siyuan){
    const [tx,ty,tz,az,east,going,rise,steps,depth,left,[toe,knee,turn],foot,fin,entry]=scene.metadata.siyuan;
@@ -460,6 +473,10 @@ async function main(){
  el('all').onchange=e=>{go(e.target.value);e.target.value='';e.target.blur();};
  const mobile=()=>innerWidth<600;
  function status(title,kind){
+  scene.works=Boolean(current&&current===scene.metadata.works?.view);
+  const layer=scene.metadata.works;
+  el('phase').hidden=!layer||mode!=='orbit'||![layer.view,layer.comparison,'Platform'].includes(current);
+  el('phase').textContent=scene.works?'同机位隐藏防护网':current===layer?.comparison?'同机位显示防护网':'查看施工阶段';
   el('place').textContent=title;
   el('viewtype').textContent=kind||(mode==='walk'?'步行 · 视高 1.66 m':'浦口校区    /    自由视角');
   el('hint').textContent=playing?'按空格暂停 · 拖动退出':mode==='walk'?'拖动环视 · W A S D 移动 · Shift 加速':'拖动环视 · 右键平移 · 滚轮缩放';
@@ -493,9 +510,15 @@ async function main(){
  function go(key){
   trail=null;playing=paused=false;mode='orbit';current=key;
   const v=scene.cameras[key];orient(v.eye,v.target,v.lens,v.ortho);
-  status(v.title,v.ortho?'格网正射    /    1 m':'');
+  const note=key===scene.metadata.works?.view?'施工阶段示意 · 范围待核':
+    key===scene.metadata.works?.comparison?'对照视图 · 竣工状态未核':'';
+  status(v.title,v.ortho?'格网正射    /    1 m':note);
   dirtyNow();canvas.focus({preventScroll:true});
  }
+ el('phase').onclick=()=>{
+  const layer=scene.metadata.works;
+  if(layer)go(scene.works?layer.comparison:layer.view);
+ };
  function walk(){
   exit();body.span=0;
   if(mode==='orbit'){

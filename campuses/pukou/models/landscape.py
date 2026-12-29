@@ -400,10 +400,12 @@ class Nursery:
     def courts(self):
         # Edge planting visible in the VR faces, with deterministic locations.
         for t in (-1,1):
+            # The climbing paths and boxwood rows in the bronze court are
+            # fixed to the building. This nursery supplies the north court.
             for j in range(11):
-                self.shrub(-151+j*5.51,-272+t*16.16,.6)
+                self.shrub(-140+j*3.68,-216.47+t*10.64,.6)
             for j in range(8):
-                self.shrub(-155.47,-272+t*2.22*j,.55)
+                self.shrub(-67.24+t*8.67,-229+j*3.21,.55)
             # The old inner rows obscured the six characters from 3-03_f.
             # Keep the tall trees beside the flank roads and off the bays.
             for j in range(4):
@@ -432,8 +434,8 @@ class Nursery:
             for y in (-72,-29):
                 self.tree(-750-(j%2)*4.8,y+j*3.55,1.37+(j%3)*.088,2,True,False,True)
         for j in range(10):
-            self.shrub(-150+j*5.85,-287.85,.82)
-            self.shrub(-149+j*5.96,-256.18,.85)
+            self.shrub(-150+j*5.85,-306.29,.82)
+            self.shrub(-149+j*5.96,-177.89,.85)
 
     def near_trail(self,plant,x,y,k):
         yaw=self.r.random()*tau
@@ -535,4 +537,20 @@ def plants(c,s):
         n.tree(*world(u,v),n.r.uniform(.976,1.32),i%3,True,True,True)
     for i in range(14):
         n.tree(*world(20.47,-30.24+6.354*i),n.r.uniform(.73,.89),i%3,True,False,True)
+    from plaza import world as teaching_xy
+    n.r=Random(23203)
+    for i,(u,v,k) in enumerate([
+        (38.49,-17.83,1.203),(42.71,-29.83,1.16),(48.02,-11.57,1.081),
+        (46.31,-21.77,1.29),(50.77,-33.26,1.2),(55.44,-16.424,1.016),
+        (56.822,-25.996,1.23),(62.271,-31.523,1.31),(61.733,-12.592,1.023),
+        (38.124,25.7,.917),(42.32,15.948,.953),(60.23,19.122,.899),
+        (55.892,52.81,.831),(45.112,54.393,.876)]):
+        n.tree(*teaching_xy(u,v),k,i%3,True,False,True)
+    for side in (-1,1):
+        for i in range(9):
+            x,y=teaching_xy(side*(12.479+i*6.831),-67.44+2.69*(i%2))
+            n.tree(x,y,n.r.uniform(.81,1.173),i%3,True,False,True)
+        for i in range(24):
+            x,y=teaching_xy(side*(11.533+i*2.331),-62.274)
+            n.shrub(x,y,n.r.uniform(.663,1.046),rounded=True)
     print("Plant groups:",dict(n.counts),flush=True)

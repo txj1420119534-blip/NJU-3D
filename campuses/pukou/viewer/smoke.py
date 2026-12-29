@@ -20,7 +20,12 @@ def test(target, out, chromium):
         page.on("pageerror", lambda e: report["errors"].append(str(e)[:600]))
         # Loading local HTML from memory also works when file:// URLs are disabled.
         page.set_content(target.read_text(), wait_until="load")
-        page.wait_for_selector("#loading", state="hidden")
+        page.wait_for_function("""() => {
+          const loading=document.getElementById('loading');
+          return loading.hidden || loading.querySelector('strong').textContent==='场景加载失败';
+        }""")
+        if page.locator("#loading").is_visible():
+            raise RuntimeError(page.locator("#loading").inner_text())
 
         def shot(name):
             page.wait_for_timeout(420)
@@ -99,6 +104,30 @@ def test(target, out, chromium):
         shot("exitLanding")
         page.locator("#all").select_option("HallNorthStep")
         shot("rearStair")
+        if page.locator('#all option[value="WorksOct"]').count():
+            page.locator('[data-id="Platform"]').click()
+            shot("terrace")
+            page.locator("#phase").click()
+            shot("protection")
+            page.locator("#phase").click()
+            shot("noProtection")
+            from PIL import Image,ImageChops
+            a=Image.open(out/"protection.png").crop((280,125,640,271))
+            b=Image.open(out/"noProtection.png").crop((280,125,640,271))
+            changed=sum(ImageChops.difference(a,b).convert("L").histogram()[26:])
+            report["stage_pixels_changed"]=changed
+            if changed<4300:raise RuntimeError("Protection mesh did not change at the same viewpoint")
+            page.locator("#all").select_option("QuadReturn")
+            shot("plazaReverse")
+            if page.locator("#phase").is_visible():raise RuntimeError("Unexpected temporary control")
+            page.keyboard.press("/")
+            page.locator("#query").fill("北侧旁梯")
+            page.locator('#paths [data-key="CourtNorth"]').click()
+            page.wait_for_timeout(850)
+            page.keyboard.press("Space")
+            shot("doorA")
+            if "旁梯" not in report["views"]["doorA"]["place"]:raise RuntimeError("Missing walk")
+            page.locator("#reset").click()
         page.locator("#guide").click()
         page.locator("#outside").uncheck()
         page.keyboard.press("Escape")

@@ -7,6 +7,7 @@ from math import sin,cos,pi,tau,atan2,hypot
 from shapely.geometry import LineString
 from details import sign
 import siyuan
+import plaza
 
 
 def wheel(p,x,y,z,r,mat):
@@ -197,7 +198,9 @@ def populate(c,s):
         reader(p,("teal","ginger","white","lemon","slate")[j],j%2)
         spawn(p,x,y,a)
     p=c.part(street,"roadlines",1)
-    for y in (-391,-328,-305,-246,-166):
+    # 1_d and 1_f/b show the aisle and stall edges here. Do not insert
+    # generic zebra stripes into the teaching plaza or the Kongzi junction.
+    for y in (-391,-166):
         for j in range(-8,9):s.strip(p,(j*1.17,y-1.98),(j*1.17,y+1.98),.57,"paint",.147)
     for x in (-650,-556,-473,-328,-210,-36,73):
         for i in range(-4,5):s.strip(p,(x-1.48,-323.11+i*.83),(x+1.48,-323.11+i*.83),.37,"paint",.161)
@@ -254,7 +257,6 @@ def populate(c,s):
         u=-79.+(k%12)*.746
         v=-28.22+(k//12)*2.31
         spawn(rack[(k*7)%4],*siyuan.world(u,v),-.08+(k%5)*.042,.97,siyuan.Z)
-    spawn(park[3],-139.34,-286.24,-1.946,1.,-3.349)
     for j,col in ((1,6),(9,0),(13,2)):
         spawn(park[col],-412.93+(j+.5)*2.74,204.67,0,1.,-.746)
     figures=[]
@@ -267,8 +269,8 @@ def populate(c,s):
     for ix,(x,y,a,n) in enumerate([
         (-3.1,-35,.21,2),(13.8,-61,.12,1),(-12.2,-74,.27,1),(15.03,-109,pi,2),
         (-14.8,-135,.39,1),(10.32,-24.5,1.37,2),(-11.41,-316,.05,2),(-12,-280,.31,2),
-        (-51.3,-277,1.5,2),(-33,-286,-1.51,2),(10.1,-274,1.74,2),(18,-272,.73,1),
-        (32,-273,.16,2),(-132,-267,-.17,1),(-113,-269,-1.38,2),(-177,-17,.54,2),
+        (-49.6,-309,1.5,2),(-35,-310,-1.51,2),(10.1,-274,1.74,2),(18,-272,.73,1),
+        (32,-273,.16,2),(-130,-318,-.17,1),(-113,-318,-1.38,2),(-177,-17,.54,2),
         (-152.88,-24,1.13,3),(-71,-129,.04,2),(-119,-345,.53,1),(-154,-335,.817,1),
         (-641,-103,3.1,3),(-637,-135,.9,2),(-628,-150,-1.57,1),(-646,-215,.64,2),
         (-643,-69,.12,2),(-654,-216,.069,1),(-606,-190,1.68,2),(-295,179,pi,3),
@@ -280,7 +282,7 @@ def populate(c,s):
     from forecourt import LANDING
     for x,y,a,z in [(6.98,-10.42,.72,LANDING+.006),(-7.4,-9.77,pi,LANDING+.006),(2.77,-3.31,.62,.01),
                     (-5.41,5.04,pi,.013),(6.24,8.15,.32,.016),(5.55,9.31,2.67,.013),
-                    (-72,-274,1.33,-.401),(-80,-267,-1.54,-.401)]:
+                    (-72,-317,1.33,None),(-80,-315,-1.54,None)]:
         spawn(rng.choice(figures),x,y,a,1.005,z)
 
 
@@ -298,11 +300,11 @@ def fallen(c,s):
             x=side*r.uniform(7.6,12.16);y=r.uniform(-142,-96)
             z=s.z(x,y)+(.087 if abs(x)>9.77 else .026)
         elif i<2480:
-            x=r.uniform(-60,-29);y=-272+side*r.uniform(10.42,19.4)
-            z=-3.364
+            x,y=plaza.world(-17.49+side*r.uniform(2.34,4.53),r.uniform(-53.03,-13.28))
+            z=plaza.Z+plaza.MID+.009
         else:
-            x=r.uniform(-149,-99);y=-272+side*r.uniform(5.1,13.77)
-            z=-3.352
+            x,y=plaza.world(side*r.uniform(5.1,14.36),r.uniform(20.06,63.74))
+            z=plaza.Z+plaza.LAWN+.019
         a=r.uniform(0,tau)
         d=r.uniform(.068,.193)
         with p.at(x,y,z,a):

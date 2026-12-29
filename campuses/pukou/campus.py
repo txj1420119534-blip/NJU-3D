@@ -16,7 +16,10 @@ import fields
 from forms import Campus
 from axis import hall,star,gate,GATE,LOW,ENTRY
 from ground import Site
-from quads import teaching,yuhui,humanities
+from quads import yuhui,humanities
+from academy import teaching,cameras as teaching_views
+import plaza
+import hoarding
 from library import library
 import siyuan
 
@@ -36,8 +39,7 @@ def cameras(c):
     cam("South","入校北望",(2.3,-381.5,ENTRY+1.79),(0,-218,3.8),31)
     cam("Cross","大平台与玉辉楼",(0,-287,20),(0,-185,1),26)
     cam("Yuhui","玉辉楼 · 架空层",(1.8,-277,-1.87),(42,-261,6.4),24)
-    cam("Platform","教学楼 · 大平台",(-34.6,-272,-1.67),(-74,-272,3.97),27)
-    cam("Quad","教学楼 · 阳光内庭",(-94,-266.3,-1.74),(-143,-276,3.25),22)
+    teaching_views(c)
     cam("Lake","明湖 · 北岸教学楼",(-87.6,-378,-3.22),(-113,-302,2.61),30)
     cam("HallPhoto","科学会堂 · 校方照片试配",(7.02,-46.6,12.61),(7.41,.1,3.73),27.5)
     cam("StarPhoto","星 · 校方航拍近似",(DRONE[0],-DRONE[1],DRONE[2]),(2.218,-73.9,7.212),DRONE[6]*36/1280)
@@ -101,7 +103,6 @@ def cameras(c):
     cam("Experiment","实验大楼 · 正门",(-3,-229.57,-1.75),(34,-229.48,3.79),23)
     cam("ExperimentWalk","实验大楼 · 架空大厅",(27.17,-227.41,-1.51),(69,-228,1.21),20)
     cam("Bamboo","竹山北坡 · 石径",(-534.5,-40.25,9.62),(-531.87,-18.2,9.36),23)
-    cam("AvenueAir","中央大道 · 横向看平台",(-3.63,-272,16.75),(-78,-272,3.21),20)
     cam("Flag","教学院落 · 旗杆与林带",(-36,-282,-1.63),(-57.3,-300.28,.2),21)
     cam("Dorm15","公寓南区 · 15 幢",(-425,-238,9.44),(-455,-216,11.1),21)
     cam("GymRoad","体育馆入口 · 道路与绿岛",(-365.483,156.194,.90456),(-394.55,217.68,7.421),27)
@@ -122,7 +123,6 @@ def cameras(c):
     cam("StarFrontOrtho","南京大学星 · 南立面",(SX,SY-26,mid),(SX,SY,mid),ortho=30.5)
     cam("StarBackOrtho","南京大学星 · 北立面",(SX,SY+26,mid),(SX,SY,mid),ortho=30.5)
     cam("YuhuiOrtho","玉辉楼 · 西立面",(-15,-246,9.36),(31,-246,9.36),ortho=145.)
-    cam("TeachingOrtho","教学楼 · 东立面",(0,-241.5,8.66),(-76,-241.5,8.66),ortho=147.)
     cam("GymOrtho","左涤江运动馆 · 南立面",(-394.55,142,11.21),(-394.55,235,11.21),ortho=65.)
     cam("GymBackOrtho","左涤江运动馆 · 北立面推定",(-394.55,334,11.21),(-394.55,235,11.21),ortho=65.)
     cam("GymEastOrtho","左涤江运动馆 · 东立面推定",(-310,248.66,11.21),(-390,248.66,11.21),ortho=86.)
@@ -130,7 +130,6 @@ def cameras(c):
     cam("DiningOrtho","十五食堂 · 西立面",(-690,-147,12.32),(-590,-147,12.32),ortho=72.)
     cam("FrontRow","109 "+("候选" if getattr(c,"lecture","vr")=="review" else "旧景")+" · 后排",(-163.39,-210,-1.72),(-160.51,-226.56,-.21),19)
     cam("Study","明湖畔 · 课间",(-96.51,-338.56,-3.51),(-98,-334,-4.32),32)
-    cam("PlatformWalk","大平台 · 栏板下",(-69.1,-272,1.28),(-130,-272,.81),24)
     cam("DormSide","宿舍内院 · 空调与排水管",(-694,-57,8.22),(-710,-74,10.11),22)
     cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
 
@@ -193,6 +192,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     metadata={"gate_era":gate_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
               "siyuan":siyuan.META if layout!="art" else None,
+              "plaza":plaza.META if layout!="art" else None,
+              "works":hoarding.views(c) if layout!="art" else None,
               "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,
               "gym_scale":vault.SCALE if layout in ("campus","blocks") else None,
               "track":fields.TRACK_META if layout in ("campus","blocks") else None,
@@ -202,6 +203,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
     c.write(out,metadata)
+    if metadata["works"]:hoarding.build(out)
     shutil.copyfile(ROOT/"survey"/"NOTICE.txt",out/"NOTICE.txt")
     print(f"Geometry prepared in {time.time()-started:.2f}s",flush=True)
 
