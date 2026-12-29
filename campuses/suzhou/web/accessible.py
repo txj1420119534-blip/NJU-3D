@@ -46,6 +46,11 @@ def run(model, out, library=False, platforms=False):
         raise ValueError('Model does not contain lifts')
     route, transform = ROUTE, wing
     target = dict(label='garden', car='west', rides=10, height=5.435)
+    if not (library or platforms) and any(car['key']=='report' for car in meta['lifts']):
+        from reportwalk import lift_trip
+        at=route.index('well/1')+1
+        route=route[:at]+[(15.09,-86.22),(15.09,-97.86),*lift_trip(),(15.09,-97.86)]+route[at+1:]
+        target['rides']+=3
     if library or platforms:
         from librarywalk import lift_route
         from library_frame import CENTER

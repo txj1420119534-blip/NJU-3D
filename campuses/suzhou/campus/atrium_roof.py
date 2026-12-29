@@ -215,4 +215,11 @@ def bay(skin,frame,d,D,z,Z,profile):
         x=14.56 if d<54 else 4.82
         foot,adj=a[:2]
         h=13.38 if x>10 else foot[2]+(adj[2]-foot[2])*(x-foot[0])/(adj[0]-foot[0])
-        frame.cylinder('white',x,-d,0,h-.053,.231,16)
+        base=0.
+        if d==126:
+            # The return is over the hall. Transfer the post to the gallery
+            # beam instead of extending a free end into the seating volume.
+            from report import GALLERY_Z
+            base=GALLERY_Z+.318
+            frame.box('steel',x,-d,base+.159,.644,.644,.341)
+        frame.cylinder('white',x,-d,base,h-.053,.231,16)

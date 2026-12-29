@@ -172,7 +172,7 @@ def install_lift(scene, make, key, label, building, x, y, levels, labels, xy, an
             panels.append(door_id)
         shell.box('rouge', x + 1.37, y - 1.016, z + 1.639, .092, .584, .743)
         numeral(shell, x + 1.42, y - .934, z + 1.632, stop[-1])
-        if stop == 'B1':
+        if stop.startswith('B'):
             numeral(shell, x + 1.42, y - 1.17, z + 1.631, 'B', .315)
         shell.box('iron', x + 1.369, y + 1.023, z + 1.077, .071, .165, .367)
         for h in (1.004, 1.139):

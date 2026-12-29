@@ -229,7 +229,7 @@ function liftControls(){
   if(signature===liftDisplay)return;
   liftDisplay=signature;
   $('liftTitle').textContent=spec.label+'电梯';
-  const label=i=>spec.labels[i]==='B1'?'B1':spec.labels[i]+' 层';
+  const label=i=>spec.labels[i].startsWith('B')?spec.labels[i]:spec.labels[i]+' 层';
   const controls=$('liftActions');
   controls.replaceChildren();
   function button(text,dest,disabled=false){
@@ -345,6 +345,7 @@ function bind(){
   $('cameraTab').onclick=()=>{tab='camera';fillRows();};
   $('home').onclick=()=>setCamera('All');
   $('liftStart').onclick=()=>{closePanel();setCamera('LiftLobby');canvas.focus();};
+  $('reportLift').onclick=()=>{closePanel();setCamera('ReportStation');canvas.focus();};
   $('libraryLift').onclick=()=>{closePanel();setCamera('LibraryLift');canvas.focus();};
   $('stepFree').onclick=()=>{
     surface.stepFree=!surface.stepFree;
@@ -387,12 +388,12 @@ function bind(){
     if(e.code==='Escape'){closePanel();stop();return;}
     if(e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;
     if(e.code==='KeyH'){setCamera('All');return;}
-    if(mode==='walk'&&!active&&!e.repeat&&/^(KeyL|Digit[0-8]|Numpad[0-8])$/.test(e.code)){
+    if(mode==='walk'&&!active&&!e.repeat&&/^(Key[LB]|Digit[0-8]|Numpad[0-8])$/.test(e.code)){
       const near=lifts.nearby(camera.eye);
       if(!near)return;
       const n=e.code.slice(-1);
       if(e.code==='KeyL'&&near.outside)selectLanding(near.floor);
-      else if(near.inside)selectLanding(near.car.spec.labels.indexOf(n==='0'?'B1':n));
+      else if(near.inside)selectLanding(near.car.spec.labels.indexOf(n==='0'?'B1':n==='B'?'B2':n));
       return;
     }
     if(e.code==='Space'){

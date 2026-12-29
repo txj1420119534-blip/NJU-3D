@@ -28,10 +28,11 @@ def cases(track):
         both('balcony_'+str(j+1),[(-46.2,-d,13.79),(-50.52,-d,13.82),
                                     (-51.34,-d+7.45,13.82),(-51.54,-d-7.33,13.82)],False)
     x,y=line(97.34,3.978)
-    out.append(track('hill_lamp',[(x,y+1.48,-.109),(x,y,-.109)],True))
+    out.append(track('hill_lamp',[(x,y+1.48,-.109),(x,y,-.109)],True,(x,y,.443)))
     # Stop short of the stem. Only the near diagonal prop crosses this line.
     j=10
     x,y=line(14.316+j*5.97,-5.182-.086*sin(.58*j))
     out.append(track('hill_tie',[(x+r*cos(.741*j),y+r*sin(.741*j),-.109)
-                                 for r in (1.697,.553)],True))
+                                 for r in (1.697,.553)],True,
+                     (x+.743*cos(.741*j),y+.743*sin(.741*j),.475)))
     return out

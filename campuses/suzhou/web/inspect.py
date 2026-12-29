@@ -15,7 +15,7 @@ from dining import CENTRE,DEG
 
 def tests(cameras,walk=None,parts=()):
     keys={p['key'] for p in parts}
-    def track(key,points,stop=False):
+    def track(key,points,stop=False,contact=None):
         poses=[]
         for i,(a,b) in enumerate(zip(points,points[1:])):
             n=int(hypot(b[0]-a[0],b[1]-a[1])/.2)+1
@@ -23,7 +23,12 @@ def tests(cameras,walk=None,parts=()):
                 p=[q*(1-u)+r*u for q,r in zip(a,b)]
                 poses.append([*wing(*p[:2]),p[2]+1.63])
         poses.append([*wing(*points[-1][:2]),points[-1][2]+1.63])
-        return dict(key=key,poses=poses,stop=stop)
+        test=dict(key=key,poses=poses,stop=stop)
+        if contact is not None:
+            # A route blocked too early must not validate a distant barrier.
+            assert stop and contact[2]>0
+            test['contact']=[*wing(*contact[:2]),contact[2]]
+        return test
     from arcwalk import LOW,HIGH
     cases=[
         track('threshold',[(0,2.,.015),(0,-29.,0)]),
@@ -73,6 +78,9 @@ def tests(cameras,walk=None,parts=()):
     if 'oval_north_seats' in keys:
         from ovalwalk import cases as oval_cases
         cases.extend(oval_cases(track))
+    if 'report_seats' in keys:
+        from reportwalk import cases as report_cases
+        cases.extend(report_cases(track))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))

@@ -36,7 +36,7 @@ function panel(car,dir){
   if(lastDisplay.get(car)===id)return;
   lastDisplay.set(car,id);
   info.display_changes++;
-  const lit=(label==='B1'?'B':'')+digitBars[+label.slice(-1)]+i+(dir===1?'U':dir===-1?'D':'');
+  const lit=(label.startsWith('B')?'B':'')+digitBars[+label.slice(-1)]+i+(dir===1?'U':dir===-1?'D':'');
   const bytes=new Uint8Array(g.vertices.buffer,g.vertices.byteOffset,g.vertices.byteLength);
   for(const key of lit)check(p.spans.some(r=>r[0]===key),'missing segment '+key);
   for(const [key,a,b] of p.spans){

@@ -121,13 +121,38 @@ def ovals(data,read,index):
     return audit(data,read,keys,KEYS[index],marks,aisle,(x-a-.1,y-b-.1,x+a+.1,y+b+.1))
 
 
+def report_hall(data,read):
+    import report as r
+    marks={'centre':(r.CX,-r.SCREEN+.086,-3.47)}
+    for i in (-1,1):
+        for name,z in [('low',-5.176),('high',-1.764)]:
+            marks[name+str(i)]=(r.CX+i*6.136,-r.SCREEN+.086,z)
+    aisle=[]
+    for x in (-r.SIDE,-r.AISLE,r.AISLE,r.SIDE):
+        for a,b,z in r.treads():
+            for u in (.196,.818):
+                for t in (-.281,.0,.281):
+                    aisle.append((r.CX+x+t,-a-u*(b-a),z))
+    for x in np.linspace(-11.915,12.137,76):
+        for d,z in ((125.084,r.REAR),(r.CROSS,r.MID_Z),(143.297,r.FLOOR)):
+            for u in (-.312,.0,.312):
+                aisle.append((x,-d+u,z))
+    keys=['sunken_theatre','report_entry','report_doors','report_envelope','report_linings',
+          'report_service','ridge_stand','hall_floor']
+    return audit(data,read,keys,r.CHAIR,marks,aisle,(-12.6,-155.1,12.844,-124.111))
+
+
 def run(model):
     data,read=read_model(model)
-    return dict(southwest=southwest(data,read),
+    return dict(report=report_hall(data,read),southwest=southwest(data,read),
                 north_oval=ovals(data,read,0),south_oval=ovals(data,read,1))
 
 
 def validate(report):
+    room=report['report']
+    assert room['seats']==room['places_supported']==500 and room['seating_levels']==13
+    assert room['errors']==0 and room['minimum_headroom_xy_m'][0]>=2.1
+    assert all(a['clear']==500 for a in room['sight'].values())
     room=report['southwest']
     assert room['seats']==room['places_supported']==240 and room['seating_levels']==12
     assert room['errors']==0 and room['minimum_headroom_xy_m'][0]>=2.1

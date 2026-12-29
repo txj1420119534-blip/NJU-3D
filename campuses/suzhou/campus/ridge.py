@@ -191,12 +191,14 @@ def void_and_hall(s):
     m.slab('terrazzo',-13.25,-121,6.0,-67,-.26,0)
     m.slab('step',16.45,-121,18.2,-67,-.26,0)
     m.slab('walk',6.,-121,16.45,-88,-.26,0)
-    m.slab('walk',-13.25,-129.7,18.2,-121,-.26,0)
+    import report
+    from circulation import LIFTS,cut_plate
+    cut_plate(m,'walk',-13.25,-129.7,18.2,-121,-.26,0,
+              [report.CAB,report.SLOT,(report.LEFT,-129.7,report.RIGHT,-report.GALLERY)])
     m.slab('walk',6.,-70,16.45,-67,-.26,0)
     for x in (6.,16.45):
         m.rail((x,-88,0),(x,-70,0),1.16,1.6,glass=True)
         m.box("ivory",x,-79,-2.63,.22,18,4.91)
-    from circulation import LIFTS,cut_plate
     cx,cy,_=LIFTS['well']
     m.rail((6.,-88,0),(cx+1.28,-88,0),1.16,glass=True)
     m.rail((6,-70,0),(12.3,-70,0),1.16,glass=True)
@@ -245,30 +247,7 @@ def void_and_hall(s):
     for y in (-33.13,-29.27):m.box('oak',-12.36,y,1.63,.86,.161,3.26)
     m.slab('stone',-11.8,-22,-9.5,-7,.015,1.03)
     m.slab('oak',-11.94,-22.18,-9.34,-6.81,1.03,1.12)
-    # Below grade 500-seat brief. Local model uses 20 rows of 25 shells.
-    hall=s.east("sunken_theatre","南雍楼 | 五百席地下报告厅",level=1)
-    hall.slab("teak",-12.7,-163.95,13.,-129.7,-5.94,-5.6)
-    for x in (-12.78,13.05):
-        hall.slab("redwood",x-.18,-164.,x+.18,-129.7,-5.965,-.248)
-    hall.slab("inside",-12.94,-164.,13.05,-163.8,-5.95,-.23)
-    hall.slab("cedar",-11,-162.9,11,-158.25,-5.62,-5.07)
-    hall.slab("paper",-8.1,-163.7,8.1,-163.61,-4.78,-.76)
-    hall.slab('inside',-12.9,-129.9,-3.1,-129.7,-5.86,4.7)
-    hall.slab('inside',3.1,-129.9,13.1,-129.7,-5.86,4.7)
-    hall.slab('cloud',-3.1,-129.9,3.1,-129.7,3.22,4.95)
-    for z in (-4,-2.02):
-        for side in (-1,1):
-            hall.box('brass',.11+12.48*side,-147,z,.05,29,.094)
-    for j in range(20):
-        z=-(j+1)*.26
-        y=-129.7-(j+.5)*1.34
-        hall.box('slate',.1,y,(-5.71+z)/2,24.9,1.34,z+5.71)
-        for i in range(25):
-            x=.14+(i-12)*.746+(-1.5 if i<8 else 1.5 if i>16 else 0)
-            hall.box('iron',x,y,z+.24,.25,.28,.43)
-            hall.box('winery',x,y,z+.48,.63,.53,.135)
-            hall.box('rouge',x,y+.25,z+.76,.63,.118,.65)
-    s.meta["sunken_seats"]=500
+    report.build(s)
     s.meta["well"]=[(6,-88),(16.45,-88),(16.45,-70),(6,-70)]
 
 

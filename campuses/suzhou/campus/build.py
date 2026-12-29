@@ -54,7 +54,8 @@ def north_views(s):
 
 
 def cameras(s):
-    import moon_frame,arc_frame,link_frame,field_frame,oval
+    import moon_frame,arc_frame,link_frame,field_frame,oval,report_frame
+    report_frame.views(s)
     oval.views(s)
     link_frame.views(s)
     field_frame.views(s)
@@ -244,10 +245,10 @@ def create(which='all'):
         pad=s.part("00_study","sample_base","试装底板",theta=AXIS)
         # The temporary test ground has physical openings for both basements.
         for column in [(-1400,-13.03,-1400,1400),(16.5,1400,-1400,1400),
-                       (-13.03,16.5,-1400,-164.),(-13.03,16.5,-129.7,-88.),
-                       (-13.03,16.5,-70,1400),(-13.03,6.,-88.,-70),(13.1,16.5,-164.,-129.7)]:
+                       (-13.03,16.5,-1400,-164.),(-13.03,16.5,-118.3,-88.),
+                       (-13.03,16.5,-70,1400),(-13.03,6.,-88.,-70),(13.1,16.5,-164.,-118.3)]:
             x,X,y,Y=column
-            pad.slab('moss',x,y,X,Y,-6.5,-.194)
+            pad.slab('moss',x,y,X,Y,-.358,-.194)
     park.finish()
     return s
 

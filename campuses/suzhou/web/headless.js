@@ -69,11 +69,11 @@ async function inspect(){
         const c=await sample('touch');check(c.mode==='fly','mobile mode');
       }
     }
-    if(['lift','lift-touch','library','library-touch'].includes(part)){
-      const library=part.startsWith('library');
+    if(['lift','lift-touch','library','library-touch','report','report-touch'].includes(part)){
+      const library=part.startsWith('library'),report=part.startsWith('report');
       await page.click('#help');
       await page.click('#stepFree');
-      await page.click(library?'#libraryLift':'#liftStart');
+      await page.click(report?'#reportLift':library?'#libraryLift':'#liftStart');
       const a=await sample('lobby');
       check(a.mode==='walk'&&await page.evaluate(()=>surface.stepFree),'level-access profile');
       const go=async (key,enter)=>{
@@ -89,29 +89,56 @@ async function inspect(){
           if(mobile)await page.mouse.up();else await page.keyboard.up(key);
         }
       };
+      if(report){
+        check(a.panel==='B2','expected car in the lower basement');
+        if(mobile)await page.locator('#liftActions button').tap();
+        else await page.keyboard.press('l');
+        await page.waitForFunction(()=>!lifts.job&&lifts.nearby(camera.eye)?.car.at===2);
+        const c=await sample('called');
+        check(c.panel==='1'&&Math.abs(c.eye[2]-a.eye[2])<.001,'call moved visitor');
+      }
       await go('w',true);
       const boarded=await sample('cabin');
       check(boarded.panel==='1','boarding display');
-      const index=library?7:3;
-      if(mobile)await page.locator('#liftActions button').nth(index).tap();
-      else await page.keyboard.press(String(index+1));
-      await page.waitForFunction(()=>lifts.job?.car.display?.direction===1&&lifts.job.car.display.floor>0);
-      log.riding=await page.evaluate(()=>[lifts.job.car.display.label,lifts.job.car.display.direction,camera.eye[2]]);
-      await page.screenshot({path:path.join(out,'riding.png'),timeout:40000});
-      await page.waitForFunction(i=>!lifts.job&&lifts.nearby(camera.eye)?.floor===i,index);
-      const b=await sample(library?'eight':'four');
-      check(b.panel===String(index+1),'arrival display');
-      check(Math.abs(b.eye[2]-a.eye[2]-(library?33.981:13.79))<.018,'floor height');
-      await go('s',false);
-      await sample('exit');
-      // Return on a different floor and call the now absent car.
-      await camera(library?'LibraryLift':'LiftLobby');
-      if(mobile)await page.locator('#liftActions button').tap();
-      else await page.keyboard.press('l');
-      await page.waitForFunction(()=>!lifts.job&&lifts.nearby(camera.eye)?.car.at===0);
-      const c=await sample('called');
-      check(c.panel==='1','recall display');
-      check(Math.abs(c.eye[2]-a.eye[2])<.001,'call moved visitor');
+      if(report){
+        for(const [key,i,height] of [['0',1,-4.103],['b',0,-8.035]]){
+          if(mobile)await page.locator('#liftActions button').nth(i).tap();
+          else await page.keyboard.press(key);
+          await page.waitForFunction(()=>lifts.job?.car.display?.direction===-1);
+          await page.waitForFunction(n=>!lifts.job&&lifts.nearby(camera.eye)?.floor===n,i);
+          const q=await sample('B'+(2-i));
+          check(q.panel==='B'+(2-i),'basement display');
+          check(Math.abs(q.eye[2]-a.eye[2]-height)<.018,'basement height');
+        }
+        await go('s',false);
+        await sample('exit');
+        for(const key of ['ReportRear','ReportRise','ReportRamp']){
+          await camera(key);
+          const c=await sample(key);
+          check(c.mode==='walk','missing basement surface '+key);
+        }
+      }else{
+        const index=library?7:3;
+        if(mobile)await page.locator('#liftActions button').nth(index).tap();
+        else await page.keyboard.press(String(index+1));
+        await page.waitForFunction(()=>lifts.job?.car.display?.direction===1&&lifts.job.car.display.floor>0);
+        log.riding=await page.evaluate(()=>[lifts.job.car.display.label,lifts.job.car.display.direction,camera.eye[2]]);
+        await page.screenshot({path:path.join(out,'riding.png'),timeout:40000});
+        await page.waitForFunction(i=>!lifts.job&&lifts.nearby(camera.eye)?.floor===i,index);
+        const b=await sample(library?'eight':'four');
+        check(b.panel===String(index+1),'arrival display');
+        check(Math.abs(b.eye[2]-a.eye[2]-(library?33.981:13.79))<.018,'floor height');
+        await go('s',false);
+        await sample('exit');
+        // Return on a different floor and call the now absent car.
+        await camera(library?'LibraryLift':'LiftLobby');
+        if(mobile)await page.locator('#liftActions button').tap();
+        else await page.keyboard.press('l');
+        await page.waitForFunction(()=>!lifts.job&&lifts.nearby(camera.eye)?.car.at===0);
+        const c=await sample('called');
+        check(c.panel==='1','recall display');
+        check(Math.abs(c.eye[2]-a.eye[2])<.001,'call moved visitor');
+      }
     }
     if(part==='film'){
       await page.click('#chapters');

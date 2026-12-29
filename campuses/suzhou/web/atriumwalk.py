@@ -23,8 +23,11 @@ def cases(track):
     both('moon_window',[(-7.43,-74.91),(-9.37,-74.91)],stop=True)
     both('moon_seat',[(1.31,-78.25),(5.61,-78.25)],stop=True)
     both('moon_skew',[(-5.82,-67.68),(-5.82,-86.18)],True,True)
-    both('red_screen',[(0.,-113.72),(0.,-125.12)],stop=True)
+    # The stair guard is farther south. Start the reverse test in the gap.
+    screen=[(0.,-113.72,0.),(0.,-120.647,0.)]
+    for suffix,line in [('',screen),('_back',screen[::-1])]:
+        out.append(track('red_screen'+suffix,line,True,(0.,-119.642,.549)))
     both('glass_pier',[(1.31,-113.7),(8.16,-113.7)],True,True)
-    both('hall_lobby',[(1.31,-97.86),(1.31,-112.12),(8.16,-112.12),(8.16,-124.9),
-                       (0.,-124.9),(0.,-129.14)],True)
+    both('hall_lobby',[(1.31,-97.86),(1.31,-112.12),(8.16,-112.12),(8.16,-124.43),
+                       (0.,-124.43),(0.,-124.68)],True)
     return out
