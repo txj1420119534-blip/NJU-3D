@@ -121,6 +121,7 @@ def main():
     p.add_argument('--maps',type=Path)
     p.add_argument('--field',type=Path)
     p.add_argument('--lights',type=Path)
+    p.add_argument('--leaves',type=Path)
     p.add_argument('--size',type=int,nargs=2,default=[2048,864])
     p.add_argument('--passes',type=int,choices=range(1,17),default=2)
     p.add_argument('--format',choices=['yuv444p','yuv420p'],default='yuv444p')
@@ -144,6 +145,10 @@ def main():
         raise ValueError('Bake the matching light field during still review before recording')
     inputs=dict(camera=digest(exe),maps=digest(maps),field=digest(field),rig=edit['rig'],
         geometry=digest(work/'survey.geo'),emulsion=digest(work/'film.bin'),lighting=digest(lights))
+    os.environ.pop('NJU_LEAVES',None)
+    if options.leaves:
+        inputs['leaves']=digest(options.leaves)
+        os.environ['NJU_LEAVES']=str(options.leaves.resolve())
     settings=dict(size=options.size,passes=options.passes,format=options.format,preset=options.preset,crf=options.crf)
     w,h=options.size
     if w%2 or h%2 or not 32<=min(w,h)<=max(w,h)<=12288:raise ValueError('Film size')

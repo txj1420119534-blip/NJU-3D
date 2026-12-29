@@ -6,6 +6,7 @@
 #include "print6.hpp"
 #include "vignette6.hpp"
 #include "wind6.hpp"
+#include "leaffall6.hpp"
 
 struct Gate6{
     Shot pose{};
@@ -160,8 +161,9 @@ struct Frame6{
     Lens lens;
     float pupil;
     int w,h;
+    Flight::Air airLayer;
     Frame6(const Gate6& g,int width,int height):camera(g),lens(g.pose,width),
-        pupil(g.aperture>0?g.pose.lens*.0005f/g.aperture:0.f),w(width),h(height){
+        pupil(g.aperture>0?g.pose.lens*.0005f/g.aperture:0.f),w(width),h(height),airLayer(g.clock){
         illuminate(g.pose,g.clock);
         cloud*=g.hard;
         footprint=1/lens.focal;
@@ -170,6 +172,21 @@ struct Frame6{
     Pixel sample(V o,V d,float ax,float ay,MotionTag *motion=nullptr,float lag=0)const{
         auto q=trace(o,d,FAR06);
         if(motion)*motion={};
+        if(airLayer.layer){
+            RTCRayHit a;
+            if(airLayer.test(o,d,q.ray.tfar,a)){
+                float dist=a.ray.tfar;
+                auto& hit=a.hit;
+                V p=o+d*dist,n=unit({hit.Ng_x,hit.Ng_y,hit.Ng_z});
+                if(dot(n,d)>0)n=n*-1.f;
+                Material leaf=airLayer.leaf(hit,motion);
+                V ray=unit(sun+V{.0071f*ax,.0071f*ay,.0031f*(ax+ay)});
+                V start=p+n*(dot(n,ray)>0?.0016f:-.0016f);
+                float lit=shadow(start,ray,237.f);
+                V colour=coat6(leaf,p,n,dist,d,lit);
+                return {p,n,colour,dist};
+            }
+        }
         float offset=0,through=1.f;
         V ref{};
         for(int a=0;a<8 && q.hit.geomID!=RTC_INVALID_GEOMETRY_ID && mat(q).mode==19;a++){
@@ -194,6 +211,7 @@ struct Frame6{
             V start=p+n*(dot(n,sun)>0?.00149f:-.00149f);
             V ray=unit(sun+V{.0071f*ax,.0071f*ay,.0031f*(ax+ay)});
             lit=shadow(start,ray,t<143?246.f:545.f);
+            if(airLayer.layer&&lit>0.f&&airLayer.blocks(start,ray,41.f))lit=0.f;
         }
         Finish6::shade(q,m,n,p,d,t);
         V c=coat6(m,p,n,t,d,lit);
