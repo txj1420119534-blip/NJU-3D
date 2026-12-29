@@ -22,6 +22,7 @@ import yu
 import dining
 import residence
 import xiping
+import xinghu
 import refectory
 from academy import teaching,cameras as teaching_views
 import plaza
@@ -145,6 +146,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     c.gate_era=gate_era
     c.gym_era=gym_era
     c.west_era=west_era
+    c.xinghu=layout in ("blocks","campus")
     terrain=Site(c,vec,step=step)
     terrain.mesh()
     terrain.paths_main()
@@ -156,6 +158,9 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         from sport import stadium
         neighborhoods(c,terrain)
         stadium(c,terrain)
+        import lake_edges
+        lake_edges.build(c,terrain)
+        lake_edges.cameras(c)
     counts={}
     if layout=="art":
         from artcourt import precinct,plant
@@ -200,6 +205,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "yu":yu.META if layout!="art" else None,
               "dining":dining.META if layout in ("campus","blocks") else None,
               "xiping":xiping.META if layout in ("campus","blocks") else None,
+              "xinghu":xinghu.META if c.xinghu else None,
               "residence":residence.META if layout in ("campus","blocks") else None,
               "works":hoarding.views(c) if layout!="art" else None,
               "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,

@@ -9,7 +9,7 @@ from shapely import contains_xy, orient_polygons, points, dwithin
 from materials import MAT
 
 
-def ground(p,boundary,bottom,top,old=False,spacing=.514,seed=511):
+def ground(p,boundary,bottom,top,old=False,spacing=.514,seed=511,grades=None):
     """Triangulate the top and share the perimeter with the side faces."""
     if not boundary.is_valid or boundary.interiors or top<=bottom:
         raise ValueError("Expected a simple polygon and a positive depth")
@@ -54,8 +54,10 @@ def ground(p,boundary,bottom,top,old=False,spacing=.514,seed=511):
     cover=(np.sin(.173*u-.053*v)+.752*np.cos(.133*v+.126*u)+
            .549*np.sin(.495*v-.241*u)+.396*np.cos(.637*u+.779*v)+
            .267*np.sin(1.241*u+1.712*v)+.195*rng.standard_normal(len(u)))
-    grades=("turf4","turf3","turf0","turf1","turf2") if old else (
-        "turf_pale","turf_summer","turf_straw","turf_dormant","turf_ash","turf_dust","turf0")
+    if grades is None:
+        grades=("turf4","turf3","turf0","turf1","turf2") if old else (
+            "turf_pale","turf_summer","turf_straw","turf_dormant","turf_ash","turf_dust","turf0")
+    if len(grades)!=(5 if old else 7):raise ValueError("Ground colour ramp")
     tone=np.digitize(cover,[-1.27,-.35,.51,1.58] if old else [-1.65,-.96,-.279,.58,1.36,2.21])
     j=len(p.materials)
     p.add(tri.tolist(),all_faces.tolist(),grades[2])

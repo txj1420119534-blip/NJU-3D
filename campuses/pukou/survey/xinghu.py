@@ -4,6 +4,7 @@ The two OSM outlines describe overlapping parts of one depression. Retain
 both as provenance. The model bank below is editable independently of them.
 """
 from math import cos,sin,radians,pi
+import numpy as np
 from shapely.geometry import Polygon, Point
 import dining as d
 
@@ -84,6 +85,17 @@ META=dict(frame=[d.X,d.Y,d.Z,d.ANGLE],ring=RING,disk=DISK,curve=CURVE,
           basin=[d.world(*q) for q in BASIN],plates=PLATES,deck=DECK,toe=TOE,
           seats=SEATS,bed=BED)
 POLY=Polygon(BASIN)
+TRACK=(-28.541,35.121,-183.212,1.084,-.282)
+META["track"]=TRACK
+
+
+def footpath(u):
+    """Ground tie to Jinling Avenue. Grade is an estimate."""
+    a,b,y,w,z=TRACK
+    t=np.clip((u+20.671)/10.742,0.,1.)
+    v=y-4.51*t*t*(3.-2.*t)
+    level=z+(HIGH-z)*np.clip((u+26.117)/31.887,0.,1.)
+    return v,level
 
 
 def steps(u,v):
@@ -98,6 +110,9 @@ FLOORS=[(Polygon(q),h) for q,h in PLATES]
 
 def height(x,y):
     u,v=d.local(x,y)
+    if TRACK[0]<=u<=TRACK[1]:
+        path,z=footpath(u)
+        if abs(v-path)<TRACK[3]:return z+d.Z
     z=steps(u,v)
     if z is not None:return z+d.Z
     pt=Point(u,v)

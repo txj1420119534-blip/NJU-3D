@@ -103,6 +103,9 @@ class Site:
             g=vec[i][1].intersection(self.boundary.buffer(-1.3)).buffer(0)
             self.basin(g,z,"w"+str(i))
         self.basin(Point(-130,96).buffer(12).simplify(.35),-2.18,"stage")
+        if getattr(c,"xinghu",False):
+            from lake_edges import lower_bank
+            lower_bank(self)
         self.root=c.group("land","地形、湖岸与道路","terrain","GLO-30 · OSM · 2024 map",
                           (-300,-50),"graded")
         self.p=c.part(self.root,"tracks")
@@ -156,6 +159,7 @@ class Site:
     def pools(self):
         p=self.c.part(self.root,"water")
         for k,(g,z) in self.lakes.items():
+            if k=="w1525414332" and getattr(self.c,"xinghu",False):continue
             for a in getattr(g,"geoms",[g]):
                 p.prism(a.buffer(.39,quad_segs=2),z-.23,z,"water")
                 coords=list(a.exterior.coords)

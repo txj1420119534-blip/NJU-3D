@@ -82,6 +82,12 @@ def web_scene(root,shots,walks):
                 x,y,h=v[0];step=float(v[1,0]-x);nx=len(np.unique(v[:,0]))
                 grid=dict(x=float(x),y=float(y),step=step,width=nx,height=len(v)//nx,
                           offset=append(np.rint(v[:,2]*100).astype("<i2")))
+            if key=="xinghu_slopes":
+                # The retaining wall rises above the DEM. Use the same
+                # upward triangles as the visible bank for free walking.
+                tr=v[f].astype(float)
+                nz=np.cross(tr[:,1]-tr[:,0],tr[:,2]-tr[:,0])[:,2]
+                scene["metadata"]["xinghu"]["slopes"]=tr[nz>1e-6].reshape(-1,9).round(4).tolist()
             if group in ("grove","copse"):
                 tree=far_tree(key)
                 add(key+"_far",group,np.asarray(tree.vertices),np.asarray(tree.faces),np.asarray(tree.materials),
@@ -117,7 +123,8 @@ def web_scene(root,shots,walks):
             add("october_screen","works",file["v"],file["f"],file["m"],[],0)
     vec=shapes()
     water=[[[round(x,2),round(y,2)] for x,y in vec[idx][1].exterior.coords]
-           for idx in (1525414332,89782241,593198433,89782243)]
+           for idx in (1525414332,89782241,593198433,89782243)
+           if idx!=1525414332 or not scene["metadata"].get("xinghu")]
     boundary=[[round(x,2),round(y,2)] for x,y in vec[89782182][1].exterior.coords]
     data=dict(version=1,materials=materials,mesh=meshes,barriers=scene["barriers"],grid=grid,
               assets=scene["assets"],cameras=scene["cameras"],lanes=scene["lanes"],

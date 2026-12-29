@@ -324,6 +324,36 @@ function grounds(scene,buffer,offset){
   const t=new Float32Array(buffer,offset+m.inst,6*m.n);
   for(let i=0;i<t.length;i+=6)obstacles.push({id:'tree',x:t[i],y:t[i+1],z:t[i+2],r:.19,t:.19,c:1,s:0,h:3.2});
  }
+ const lake=scene.metadata.xinghu;
+ function nearLake(x,y){return lake&&x> -650&&x< -480&&y> -430&&y< -311;}
+ function lakeFloor(x,y){
+  const [ox,oy,oz,t]=lake.frame,c=Math.cos(t),s=Math.sin(t);
+  const u=c*(x-ox)+s*(y-oy),v=c*(y-oy)-s*(x-ox);
+  const [a,b,back,z,d,r,f]=lake.deck;
+  const [start,end,path,width,level]=lake.track;
+  if(u>=start&&u<=end){
+   const g=clamp((u+20.671)/10.742,0,1),center=path-4.51*g*g*(3-2*g);
+   if(Math.abs(v-center)<width)return oz+level+(z+3*r-level)*clamp((u+26.117)/31.887,0,1);
+  }
+  if(u>=a&&u<=b&&v<=back){
+   const g=(u-a)/(b-a),w=v-((1-g)*lake.toe[0][1]+g*lake.toe[1][1]-.923*g*(1-g));
+   if(w>=0){
+    let h=z;
+    for(let i=0;i<3;i++)h+=r*clamp(.5+(w-f-i*d)/.152,0,1);
+    return oz+h;
+   }
+  }
+  for(const [p,h] of lake.plates)if(inside([u,v],p))return h+oz;
+ }
+ function bank(x,y){
+  for(const [a,b,c,d,e,f,g,h,i] of lake.slopes||[]){
+   if(x<Math.min(a,d,g)||x>Math.max(a,d,g)||y<Math.min(b,e,h)||y>Math.max(b,e,h))continue;
+   const det=(d-a)*(h-b)-(e-b)*(g-a);
+   if(det<=1e-7)continue;
+   const u=((x-a)*(h-b)-(y-b)*(g-a))/det,v=((y-b)*(d-a)-(x-a)*(e-b))/det;
+   if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)return c+u*(f-c)+v*(i-c);
+  }
+ }
  function height(x,y){
   const u=clamp((x-q.x)/q.step,0,q.width-1.001),v=clamp((y-q.y)/q.step,0,q.height-1.001);
   const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*q.width+i;
@@ -427,6 +457,12 @@ function grounds(scene,buffer,offset){
   }else if(Math.abs(x+394)<5.93&&y>205.94&&y<214){
    h=-.746+.122*smooth(y,205.94,206.91)+.45*smooth(y,206.91,208.26);
   }
+  if(nearLake(x,y)){
+   const plate=lakeFloor(x,y);
+   if(plate!==undefined)return plate;
+   const slope=bank(x,y);
+   if(slope!==undefined)h=Math.max(h,slope);
+  }
   if(scene.metadata.star){
    const [u,v,z,rings]=scene.metadata.star,r=Math.hypot(x-u,y-v);
    if(r<rings[0][0]+.10){
@@ -445,6 +481,7 @@ function grounds(scene,buffer,offset){
   const westEntry=scene.metadata.xiping&&y< -419&&y> -446&&x> -663.5&&x< -644.19;
   if(!inside([x,y],scene.boundary)&&!westEntry&&!(y< -380&&y>-447&&Math.abs(x)<54))return false;
   if(scene.water.some(ring=>inside([x,y],ring))||Math.hypot(x+130,y-96)<12)return false;
+  if(nearLake(x,y)&&inside([x,y],lake.basin)&&lakeFloor(x,y)===undefined)return false;
   const z=height(x,y)+1.66;
   for(const a of obstacles){
    if(z<a.z||z>a.z+a.h+1.44)continue;
@@ -470,6 +507,7 @@ function mapLayer(scene){
  }
  poly(scene.boundary,'#d5e4ca');poly(scene.boundary,'#8aa592',1.8);
  for(const f of scene.water)poly(f,'#78b3b0');
+ if(scene.metadata.xinghu)poly(scene.metadata.xinghu.basin,'#b1ad72');
  for(const lane of scene.lanes)poly(lane.points,'#fdf9ee',Math.max(1.8,unit*lane.width));
  for(const [id,x,y,w,d,z,h,a] of scene.barriers){
   ctx.save();ctx.translate(...xy([x,y]));ctx.rotate(-a);
@@ -694,7 +732,7 @@ async function main(){
  const places={atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtRoof',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
                gym:'GymRoad',sportAnnex:'GymSquare',track:'Sport',dining15:'Dining',home15:'Dorm15',home16:'Dorm16',home17:'Dorm17',home18:'Dorm18',
                home19:'Dorm19',home20:'DormEast',home21:'DormBack',home22:'Dorm22',home23:'Dorm',
-               home24:'Dorm24',home25:'Dorm25',xiping:'Xiping',services:'XipingUtilities',south2:'SouthTwo',ballpark:'WestField',music:'Music',century:'Temple'};
+               home24:'Dorm24',home25:'Dorm25',xiping:'Xiping',services:'XipingUtilities',south2:'SouthTwo',ballpark:'WestField',xinghu:'XinghuAir',music:'Music',century:'Temple'};
  function visit(asset){
   el('directory').close();
   if(places[asset.key]){go(places[asset.key]);return;}

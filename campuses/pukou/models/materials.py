@@ -84,6 +84,9 @@ COLORS.update(turf_pale="b8a87c",turf_summer="b0a174",turf_straw="a49a6a",
               turf_dormant="a19770",turf_ash="958c60",turf_dust="918c58")
 
 
+COLORS.update(pond_brown="77513d",pond_mud="534c37",pond_mosaic="9f9786",pond_foliage="47492a")
+
+
 def style(label):
     if label in ("rose_band","claret_band","ivory_tile","facade_grey","pale_band"):return "ceramic"
     if label in ("rose_eave","muted_eave","gable_red"):return "wall"

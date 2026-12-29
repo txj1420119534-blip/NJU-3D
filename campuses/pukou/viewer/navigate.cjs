@@ -93,6 +93,32 @@ if(scene.metadata.residence){
    if(base.valid(...eye(x,y,top)))throw new Error('Missing residence barrier '+[id,x,y]);
  }
 }
+if(scene.metadata.xinghu){
+ const q=scene.metadata.xinghu;
+ const [tx,ty,tz,a]=q.frame,c=Math.cos(a),s=Math.sin(a);
+ function eye(u,v,z){return [tx+c*u-s*v,ty+s*u+c*v,tz+z+1.66];}
+ const [west,east,back,low,t,h,flat]=q.deck;
+ for(const u of [west+1.134,40.227,east-2.476]){
+  const k=(u-west)/(east-west);
+  const toe=(1-k)*q.toe[0][1]+k*q.toe[1][1]-.923*k*(1-k);
+  const r=[eye(u,toe+.39,low),eye(u,toe+flat-.5*t,low)];
+  for(let j=1;j<=3;j++)r.push(eye(u,toe+flat+t*(j-.5),low+h*j));
+  r.push(eye(u,back-.29,low+3*h));
+  check('XinghuDeck/'+u.toFixed(2),r);
+ }
+ const [x,y,r]=q.curve;
+ for(const delta of [1.163,2.18,3.652]){
+  const rows=[];
+  for(let i=0;i<=31;i++){
+   const w=.425-i*.027;
+   rows.push(eye(x+(r+delta)*Math.cos(w),y+(r+delta)*Math.sin(w),q.disk[2]));
+  }
+  check('XinghuWall/'+delta,rows);
+ }
+ for(const [u,v] of [...q.seats,[q.ring[0],q.ring[1]],[66,-215],[x+r+.144,y]]){
+  if(base.valid(...eye(u,v,q.bed)))throw new Error('Open seat, wall or basin '+[u,v]);
+ }
+}
 if(scene.metadata.xiping){
  const [tx,ty,tz,az,low,end,[east,toe,w,t,h,n]]=scene.metadata.xiping;
  const c=Math.cos(az),s=Math.sin(az);
