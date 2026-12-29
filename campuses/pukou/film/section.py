@@ -18,6 +18,7 @@ import vault
 import fields
 import siyuan
 import plaza
+import yu
 
 
 def pose(key,camera,back=False,width=640):
@@ -85,7 +86,19 @@ def plaza_views(prefix,camera,faces):
     return [cube_pose(prefix+"_"+letter,e,*directions[face]) for letter,face in faces]
 
 
+def east_views(prefix,camera,faces):
+    from fields_fit import axes
+    e,r,f,u=axes(yu.campus(camera),False)
+    d={"f":(f,r,u),"r":(r,-f,u),"b":(-f,-r,u),"l":(-r,f,u),"d":(-u,r,f)}
+    return [cube_pose(prefix+"_"+name,e,*d[k]) for name,k in faces]
+
+
 SECTIONS={
+    "yuhui":((1312,1312),east_views("1-04",yu.ROAD,("fb","bf","lr","rl"))),
+    "atrium":((1056,1056),east_views("1-06",yu.SKY,("dd","ff","bb","ll","rr"))),
+    "laboratory":((1280,1280),east_views("1-23",yu.LAB,("ff","bb","ll","rr"))),
+    "ring":((1056,1056),east_views("1-05",yu.PARK,("ff",))+
+            east_views("1-07",yu.HILL,("bb","ll"))+[pose("1-08_b",AVENUE,True)]),
     "platform":((1280,1280),plaza_views("1-15",plaza.EYE,("fw","rn","be"))),
     "flag":((1056,1056),plaza_views("1-11",plaza.AIR,("lw","dd","fn","bs","re"))),
     "crossing":((1312,1312),plaza_views("1",plaza.AXIS,("lw","fn","bs","re","dd"))),
