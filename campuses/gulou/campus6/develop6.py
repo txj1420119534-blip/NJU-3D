@@ -12,6 +12,24 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from travelling6 import digest
 
 
+def garden(root,scene,route):
+    """Bind the additional courtyard to the exact checked ground and camera."""
+    path=root/'courtyard.json'
+    info=json.loads(path.read_text())
+    shot=info['route']
+    mask=root/'replace.txt'
+    if info.get('replacement') or mask.exists():
+        if (info['replacement']['rows']!=[24,25] or mask.read_bytes()!=b'24 25\n' or
+                digest(mask)!=info['replacement']['sha256']):
+            raise ValueError('Rabe replacement')
+    if (scene!=info['scene'] or route!=shot['sweep'] or shot['frames']!=90 or
+            shot['clearance']<.52 or info['layer']!=digest(root/'survey.geo') or
+            info['index']!=digest(root/'survey.parts.json') or
+            info['planting']!=digest(root/'trees.txt') or info['trees'] or
+            (root/'trees.txt').stat().st_size):raise ValueError('Courtyard layer')
+    return digest(path)
+
+
 def inspect(file):
     probe=['ffprobe','-v','error','-threads','1','-count_frames','-select_streams','v:0',
            '-show_entries','stream=width,height,nb_read_frames,r_frame_rate,codec_name,'
@@ -124,6 +142,7 @@ def main():
     p.add_argument('--leaves',type=Path)
     p.add_argument('--projection',type=Path)
     p.add_argument('--rider',type=Path)
+    p.add_argument('--courtyard',type=Path)
     p.add_argument('--size',type=int,nargs=2,default=[2048,864])
     p.add_argument('--passes',type=int,choices=range(1,17),default=2)
     p.add_argument('--format',choices=['yuv444p','yuv420p'],default='yuv444p')
@@ -150,6 +169,9 @@ def main():
     os.environ.pop('NJU_LEAVES',None)
     os.environ.pop('NJU_PROJECTION',None)
     os.environ.pop('NJU_RIDER',None)
+    if options.courtyard:
+        if options.only!=['rabe']:raise ValueError('Use the garden layer only on the Rabe take')
+        inputs['courtyard']=garden(options.courtyard,inputs['geometry'],edit['hash'])
     if options.rider:
         data=json.loads(options.rider.with_suffix('.json').read_text())
         inputs['rider']=digest(options.rider)
@@ -190,6 +212,7 @@ def main():
         first=table[keys[0]]['shot']['first']
         stop=table[keys[-1]]['shot']['stop']
         cmd=[exe,work/'survey.geo',maps,spec,w,h,0,field,lights,first,stop-first,8]
+        if options.courtyard:cmd.append(options.courtyard)
         capture(cmd,output,{i:table[i] for i in keys},settings,field)
     print('completed',len(table),'checked cuts',flush=True)
 

@@ -50,7 +50,7 @@ class Wardrobe:
         tr=BASIS.T@np.column_stack([orientation,translation])
         self.draw.append((name,idx,tr))
 
-    def save(self,out,origin):
+    def save(self,out,origin,manifest='summer.json'):
         out.mkdir(exist_ok=False,parents=True)
         header=dict(meshes=[],instances=[],materials=self.palette)
         geo=out/'survey.geo'
@@ -79,7 +79,7 @@ class Wardrobe:
         info=dict(**origin,layer=digest(geo),index=digest(side),planting=digest(out/'trees.txt'),
                   trees=self.mods,contacts=self.feet,objects=len(ref.objects),forms=len(ref.parts),
                   triangles=ntri,drawn=sum(len(ref.geo[k][1]) for k in ref.ids))
-        with (out/'summer.json').open('x',encoding='utf8') as f:json.dump(info,f,ensure_ascii=False,allow_nan=False,indent=2)
+        with (out/manifest).open('x',encoding='utf8') as f:json.dump(info,f,ensure_ascii=False,allow_nan=False,indent=2)
         print('Pieces',len(self.draw),'forms',len(self.meshes),'triangles',ntri,'visible input',info['drawn'],
               'relocations',len(self.mods),'bytes',geo.stat().st_size,'SHA256',info['layer'])
 
@@ -301,6 +301,9 @@ def make(o):
               survey=digest(o.levels),pose=selected['pose'],full=o.full,
               small_units='metre',camera='W47_eye',reference=fits['reference'],pavement=check,
               scope='Independent summer planting, path and fictional people. Do not replace the campus DTM.')
+    if o.shade_tree:
+        from summerwest6 import shade_tree
+        info['west_tree']=shade_tree(layer,grade)
     layer.save(o.out,info)
 
 
@@ -308,4 +311,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('stage','fits','levels','out'):p.add_argument(name,type=Path)
     p.add_argument('--full',action='store_true')
+    p.add_argument('--shade-tree',action='store_true',help='test broken shade from the west')
     make(p.parse_args())

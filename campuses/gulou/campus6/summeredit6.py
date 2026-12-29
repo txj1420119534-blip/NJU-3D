@@ -26,7 +26,7 @@ def create(group,title,data=None):
     return ob
 
 
-def make(group,data,meta):
+def make(group,data,meta,root_label='Summer | Metres'):
     slots=[]
     for entry in data.palette:
         m=bpy.data.materials.new(entry['label'])
@@ -51,7 +51,7 @@ def make(group,data,meta):
             raise ValueError(('Degenerate face',mesh.name))
         mesh.update(calc_edges=True)
         meshes.append(mesh)
-    identity=create(group,'Summer | Metres')
+    identity=create(group,root_label)
     identity.empty_display_size=.01
     for row,m in zip(data.objects,data.instances):
         title,_,j=row
@@ -102,7 +102,7 @@ def lighting(group,scene,values):
     ob.rotation_euler=(-source).to_track_quat('-Z','Y').to_euler()
 
 
-def audit(scene,layer,meta,assembly):
+def audit(scene,layer,meta,assembly,location_tolerance=1.e-5):
     # Verify evaluated placement, including non-uniform slopes, after reopening.
     scene.frame_set(1)
     bpy.context.view_layer.update()
@@ -121,7 +121,7 @@ def audit(scene,layer,meta,assembly):
                 raise ValueError('Lost a tree move')
     p=np.array(meta['pose'].split(),float)
     cam=scene.camera
-    if (np.max(abs(np.array(cam.location)-p[:3]))>1.e-5 or
+    if (np.max(abs(np.array(cam.location)-p[:3]))>location_tolerance or
         abs(cam.data.lens-p[5])>1.e-4 or
         abs(cam.data.dof.focus_distance-p[6])>1.e-5):raise ValueError('Failed focus roundtrip')
     for i,(xyz,t,slot) in enumerate(layer.geo):

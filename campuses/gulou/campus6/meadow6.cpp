@@ -1,69 +1,8 @@
 // Summer lawn, a small separate reconstruction experiment at W47.
 // Trace a finite solar disc, sky rays, one diffuse bounce and glass.
 // Does not read the daylight probe cache, plate images or movie composites.
-#include "cinema6.hpp"
-#include <filesystem>
+#include "gardenlayer6.hpp"
 namespace Summer6{
-namespace fs=std::filesystem;
-using namespace Negative6;
-
-void plants(const fs::path& root){
-    std::ifstream shifts(root/"trees.txt");
-    int id;
-    size_t changes=0;
-    while(shifts>>id){
-        auto& inst=refs.at(id);
-        for(int a:{3,7,11})if(!(shifts>>inst.transform[a]))throw std::runtime_error("Plant depth");
-        auto g=rtcGetGeometry(scene,id);
-        rtcSetGeometryTransform(g,0,RTC_FORMAT_FLOAT3X4_ROW_MAJOR,inst.transform);
-        rtcCommitGeometry(g);
-        changes++;
-    }
-    if(!shifts.eof()||changes==0)throw std::runtime_error("Empty planting");
-    // Additional mesh stream has the same layout as the main Blender export.
-    // Keep the original indices for every pre-existing mesh and material.
-    std::ifstream geo(root/"survey.geo",std::ios::binary);
-    geo.exceptions(std::ios::failbit|std::ios::badbit);
-    auto pull=[&](void *p,size_t n){geo.read(static_cast<char*>(p),n);};
-    auto count=[&](){u32 x;pull(&x,4);return x;};
-    size_t old=meshes.size(),start=refs.size(),base=palette.size();
-    u32 nb=count(),ni=count();
-    if(!ni||!nb||nb>10000||ni>100000)throw std::runtime_error("Asset size");
-    meshes.resize(old+nb);
-    for(size_t k=old;k<meshes.size();k++){
-        auto &m=meshes[k];
-        u32 nv=count(),nf=count(),flex=count();
-        if(!nv||!nf||flex||nv>4000000||nf>8000000)throw std::runtime_error("Summer mesh input");
-        auto g=rtcNewGeometry(dev,RTC_GEOMETRY_TYPE_TRIANGLE);
-        pull(rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,12,nv),12*nv);
-        pull(rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,12,nf),12*nf);
-        m.slots.resize(nf);pull(m.slots.data(),4*nf);
-        for(auto& s:m.slots)s+=base;
-        rtcCommitGeometry(g);
-        m.scene=rtcNewScene(dev);
-        rtcAttachGeometryByID(m.scene,g,0);
-        rtcReleaseGeometry(g);rtcCommitScene(m.scene);
-    }
-    Finish6::library.resize(meshes.size());
-    refs.resize(start+ni);pull(&refs[start],sizeof(Instance)*ni);
-    for(size_t k=start;k<refs.size();k++){
-        auto &a=refs[k];
-        if(a.mesh>=nb)throw std::runtime_error("Summer form");
-        a.mesh+=old;
-        auto g=rtcNewGeometry(dev,RTC_GEOMETRY_TYPE_INSTANCE);
-        rtcSetGeometryInstancedScene(g,meshes[a.mesh].scene);
-        rtcSetGeometryTransform(g,0,RTC_FORMAT_FLOAT3X4_ROW_MAJOR,a.transform);
-        rtcCommitGeometry(g);rtcAttachGeometryByID(scene,g,k);rtcReleaseGeometry(g);
-    }
-    u32 n=count();
-    if(!n||n>65000)throw std::runtime_error("Palette");
-    palette.resize(base+n);pull(palette.data()+base,n*sizeof(Material));
-    for(const auto& m:meshes)if(*max_element(m.slots.begin(),m.slots.end())>=palette.size())
-        throw std::runtime_error("Summer index");
-    rtcCommitScene(scene);
-    if(rtcGetDeviceError(dev)!=RTC_ERROR_NONE)throw std::runtime_error("Summer BVH");
-    fprintf(stderr,"%zu trees shifted, %u forms in %u instances\n",changes,nb,ni);
-}
 constexpr float PI=3.141592654f;
 struct Weather{
     V key,right,up,sunTint,skyTint;
@@ -301,6 +240,7 @@ void expose(const Gate6& gate,int w,int h,int count,int index,Weather env){
         throw std::runtime_error("Summer camera stream");
 }
 }
+#ifndef NJU_LAWN_LIBRARY
 int main(int argc,char**argv){
     if(argc!=7){
         fprintf(stderr,"meadow6 stage accessory path.txt width height samples\n");return 1;
@@ -324,3 +264,4 @@ int main(int argc,char**argv){
     rtcReleaseScene(scene);rtcReleaseDevice(dev);
     return i==0?6:0;
 }
+#endif

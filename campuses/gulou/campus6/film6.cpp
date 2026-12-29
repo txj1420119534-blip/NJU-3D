@@ -1,5 +1,6 @@
 // Offline Gulou camera. All motion and depth come from world-space rays.
 #include "cinema6.hpp"
+#include "gardenlayer6.hpp"
 #include <filesystem>
 using namespace Negative6;
 
@@ -43,8 +44,8 @@ void plate6(const Gate6& gate,int w,int h,int n){
 #endif
 
 int main(int argc,char** argv){
-    if(argc<9||argc>12){
-        fprintf(stderr,"film6 scene.geo maps.bin cameras width height passes field lights [first count [handle]]\n");
+    if(argc<9||argc>13){
+        fprintf(stderr,"film6 scene.geo maps.bin cameras width height passes field lights [first count [handle [garden]]]\n");
         return 1;
     }
     const int w=std::stoi(argv[4]),h=std::stoi(argv[5]),spp=std::stoi(argv[6]);
@@ -59,6 +60,17 @@ int main(int argc,char** argv){
     double start=stamp();
     load(argv[1]);atlas(argv[2]);skylight(argv[7]);lights(argv[8]);
     Finish6::read((std::filesystem::path(argv[1]).parent_path()/"film.bin").c_str());
+#ifndef NEGATIVE6_PLATES
+    if(!spp)Negative6::identify(argv[1]);
+#endif
+    if(argc==13){
+        Summer6::plants(argv[12],false);
+#ifndef NEGATIVE6_PLATES
+        // The new meshes are static. Their IDs must have empty deformation
+        // records rather than aliasing the wind fields of the base scene.
+        if(!Negative6::moving.empty())Negative6::moving.resize(meshes.size());
+#endif
+    }
     fprintf(stderr,"Load %.3fs. Aperture %dx%d\n",stamp()-start,w,h);
     if(spp){
         for(int f=first;f<first+count;f++){
@@ -71,7 +83,6 @@ int main(int argc,char** argv){
     }
 #ifndef NEGATIVE6_PLATES
     else{
-        Negative6::identify(argv[1]);
         motion6(sequence,first,count,w,h,argc>11?std::stoi(argv[11]):8);
     }
 #else
