@@ -14,7 +14,7 @@ def test(target, out, chromium):
             "--renderer-process-limit=1", "--disable-extensions"])
         ctx = browser.new_context(viewport={"width": 960, "height": 540}, offline=True)
         page = ctx.new_page()
-        page.set_default_timeout(90000)
+        page.set_default_timeout(135000)
         report = {"chromium": browser.version, "errors": [], "views": {}, "console": []}
         page.on("console", lambda q: report["console"].append((q.type, q.text[:600])))
         page.on("pageerror", lambda e: report["errors"].append(str(e)[:600]))
@@ -23,7 +23,8 @@ def test(target, out, chromium):
         page.wait_for_selector("#loading", state="hidden")
 
         def shot(name):
-            page.wait_for_timeout(540)
+            page.wait_for_timeout(420)
+            page.wait_for_selector('#campus[data-pending="0"]')
             page.screenshot(path=str(out / (name + ".png")))
             current = dict(place=page.locator("#place").inner_text(), coords=page.locator("#coords").inner_text())
             report["views"][name] = current

@@ -130,3 +130,18 @@ P08a 从 42 个机位里选出全部 40 个透视站点做快速全校复看。�
 ```
 
 未指定 `--walks` 时打包工具会从模型重新计算步行路线。手工修改场地或行人后，请让电影、步行和沙盘使用同步重建的最新数据。
+
+### P09 · 两种室内尺度
+
+109 报告厅按六张校方立方面的可见特征搭建，科学会堂内部为供漫游测试的推定。二者均未取得施工图。报告厅设独立组，讲台、窗带、桌椅和天花可以拆开。实验大楼入口、会堂背面和屋顶、图书馆东附楼作为复核点新增。P09 构建得到 70 个资产组、5,001 个网格对象、51 个机位，实例展开后为 5,001,878 个三角形。
+
+[对照程序](film/align.py)按 18 个固定和诊断机位生成方形透视图。拍摄位置、朝向和地坪标高都含估计，详见[读图记录](survey/README.md)。下列最后一步仅在已有合法本地图像参考时运行。输入以 1-01_f.jpg 等命名，全景摄影与带原片的拼图保留在 private 目录。
+
+```bash
+.venv/bin/python -I "$p/film/align.py" "$run/scene.pk4" "$run/compare"
+flock "$lock" "$run/cpu/pukou-film" "$run/compare/rig.pk4" 544 544 2 2 0 18 24 |
+  ffmpeg -loglevel error -n -f rawvideo -pixel_format rgb24 -video_size 544x544 -framerate 24 -i pipe:0 -c:v png -threads 1 -start_number 0 "$run/compare/v%02d.png"
+.venv/bin/python -I "$p/film/align.py" "$run/scene.pk4" "$run/compare" --images "$raw/full" --sheet "private/pukou/$(basename "$run")"
+```
+
+P09 重新查看 20 个透视机位、18 组带参考机位、13 个离线 Chromium 操作结果。思源东侧、实验大楼入口的近景主视线较前清楚，附楼近看和科学会堂东侧仍落入树冠，实验大楼架空层中央有柱遮挡，思源后梁过厚，109 讲台与课桌距离有待按同一摄影点复核。浏览器用单核运行 SwiftShader，切换校外背景需重绘阴影，耗时较长。尚未测试真实移动终端或游戏引擎。

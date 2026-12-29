@@ -97,11 +97,16 @@ def lights(scene):
     for i,(x,y,z,w,d,power) in enumerate([
         (0,6.2,11.35,11.4,10,6300),(-11.7,11,3.82,6,4,1760),(20.2,10,3.82,12,7,3150),
         (7.5,22.3,11.33,23,8,4920),(7.5,37.5,11.33,26,10,5710),
-        (7.5,53.3,11.33,24,10,5780),(8,65.3,11.39,24,10,10150)]):
-        area=bpy.data.lights.new(f"Auditorium {i}","AREA")
+        (7.5,53.3,11.33,24,10,5780),(8,65.3,11.39,24,10,10150),
+        (-160,-225,4.56,13,3,3690),(-160,-221.3,5.16,18,4.4,2580),
+        (-160,-215.4,5.47,17,8.9,3140),(-160,-209,5.43,18,3,1220),
+        (-160,-209,.52,16,3.2,510),(-153,-217,4.52,3,10,660),
+        (-167,-217,4.52,3,10,660)]):
+        label="109" if i>=7 else "hall"
+        area=bpy.data.lights.new(f"Room {label} {i}","AREA")
         area.shape="RECTANGLE";area.energy=power;area.size=w;area.size_y=d
         area.color=(1,.83,.64)
-        o=bpy.data.objects.new(f"pukou_hall_light_{i:02}",area)
+        o=bpy.data.objects.new(f"pukou_{label}_light_{i:02}",area)
         o.location=(*grid(x,y),z);o.rotation_euler.z=radians(ANGLE)
         scene.collection.objects.link(o)
 

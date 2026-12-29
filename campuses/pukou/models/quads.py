@@ -19,14 +19,8 @@ def teaching(c):
     # The many-sided 109 lecture room and its entrance.
     p=c.part(key,"cortile")
     q=c.part(key,"screens",1)
-    p.cyl(-160,-217,z-1,15.85,11.4,"porcelain",8)
-    p.cyl(-160,-217,z+10.35,16.1,.56,"stone",8)
-    p.cyl(-160,-217,z+10.92,15.72,.22,"slate",8)
-    for i in range(8):
-        a=pi/8+i*pi/4
-        with q.at(-160,-217,z,a):
-            for j in (-3.5,0,3.5):q.wall(j,-14.74,7.08,2.31,3.8,"pane1")
-    c.obstacle(key,-160,-217,27,27,z,11)
+    from lecture import room109
+    room109(c,z)
     for y in (-199,-235):p.box(-162,y,z+4,4.88,10,8.1,"stone")
     # Three east fingers overlook the approach. Two narrow sky bridges stay raised.
     for y in (-189,-213,-238):
@@ -181,7 +175,35 @@ def yuhui(c):
             p.box(6.37,-.22,h/2,.62,.66,h+.35,"pearl")
         c.obstacle(key,x,y,w,d,z,h)
     sign(q,"玉辉楼",11.41,-252.2,z+17.34,1.3,"gold",yaw=-pi/2,spacing=2.35,vertical=True,serif=True)
-    sign(q,"实验大楼",32.01,-227.1,z+8.97,1.19,"gold",yaw=-pi/2,spacing=1.74,vertical=True,serif=True)
+    # West entrance to the lab block in 1-23_f. The pair of upper glazed
+    # bands spans a walk-through portico between two narrow stair towers.
+    with p.at(32.1,-229.5,z,-pi/2),q.at(32.1,-229.5,z,-pi/2):
+        for side in (-1,1):
+            u=side*8.03
+            p.box(u,-.204,8.44,11.37,.41,7.16,"porcelain")
+            for j in range(2):
+                h=5.53+j*3.51
+                glass_wall(p,u,-.441,h,9.13,2.15,1,8,"pane1")
+                q.box(u,-.636,h-.14,9.33,.34,.19,"stone")
+                q.box(side*13.19,-.459,h+.91,.79,.08,2.34,"pane1")
+                for k in (-1,1):
+                    q.box(u+k*2.68,-.529,h+1.01,.18,.27,2.49,"clad")
+                for k in range(9):
+                    q.box(side*13.19,-.541,h-.023+k*.236,.83,.17,.083,"metal")
+            p.box(side*14.08,-.29,7.94,.41,.74,9.62,"wall")
+            p.box(side*15.84,.82,8.37,2.69,3.41,16.62,"porcelain")
+            for j in range(4):
+                p.wall(side*15.89,-.91,2.12+j*3.83,1.31,2.08,"pane1")
+                for k in range(5):q.box(side*15.89,-.966,1.35+j*3.83+.356*k,1.35,.11,.085,"metal")
+        p.box(0,-.241,8.52,4.1,.59,7.47,"porcelain")
+        sign(q,"实验大楼",0,-.562,8.56,1.032,"gold",spacing=1.55,vertical=True,serif=True)
+        p.box(0,-.17,12.31,28.62,.69,.47,"stone")
+        stairs(p,0,-4.43,-.08,26.85,6,.394,.143,base=-.79)
+        p.box(0,3.91,.217,26.9,11.94,1.129,"plaza")
+        for k in range(-4,5):p.top(k*3.21,3.91,.789,.133,11.93,"smoke")
+        for side in (-1,1):
+            handrail(q,(side*12.4,-2.03),(side*12.4,9.31),.821)
+        for j in (-1,0,1):q.box(j*5.8,3.94,4.49,.19,8.11,.091,"beam")
     for a,b,w,d in [(47,-228,12,22),(85,-232,19,23),(82,-282,22,26)]:
         p.box(a,b,z-.02,w,d,.11,"turf1")
         for i in (-1,1):p.box(a+i*w*.39,b,z+.31,1.63,d*.68,.63,"hedge")
@@ -233,7 +255,35 @@ def library(c):
     p.box(-186,28,z+20.32,105.7,60,1.04,"slate")
     p.box(-203,33,z+22.3,39,29,3.15,"clad")
     p.box(-203,33,z+23.98,39.75,29.63,.31,"stone")
-    wing(c,key,-137.74,19.91,-2.76,16.33,26.32,2,"office",h=4.24,mat="clad",bay=3.42)
+    # The east annex is lower, recessed, and faced in a darker material.
+    # A narrow parking court and two-storey vertical lights are visible in 1-09_f.
+    wing(c,key,-132.74,23.31,-2.76,16.33,26.32,2,"office",h=4.24,mat="cool",bay=3.42)
+    with p.at(-132.74,10.15,-2.76),trim.at(-132.74,10.15,-2.76):
+        p.box(0,-.17,4.16,16.39,.33,8.52,"cool")
+        for j in range(6):
+            u=(j-2.5)*2.54
+            p.wall(u,-.356,4.2,1.77,7.12,"pane1")
+            trim.box(u,-.393,4.16,.059,.079,7.15,"metal")
+            for qj in range(5):trim.box(u,-.393,1.34+qj*1.39,1.75,.097,.085,"metal")
+            p.box(u,-.534,4.21,1.93,.39,.86,"slate")
+            p.box(u-1.08,-.38,4.18,.18,.44,7.78,"stone")
+            if j in (2,4):
+                for h in (.99,5.12):
+                    p.box(u,-.74,h,.88,.51,.74,"clad")
+                    p.tube((u,-1.004,h),(u,-1.061,h),.26,"rail",14)
+        p.box(0,-.37,8.15,16.58,.66,.53,"stone")
+        p.box(-5.03,-1.04,3.38,4.96,2.12,.241,"cool")
+        for j in range(12):p.box((j-5.5)*1.33,13.09,8.99,.061,25.9,.112,"rail")
+    for h in (-2.71,1.3,5.31,9.34):
+        for j in range(7):
+            y=5.2+j*6.8
+            p.box(-136.58,y,h+1.73,.49,1.04,.82,"cool")
+            p.tube((-136.31,y,h+1.73),(-136.25,y,h+1.73),.316,"rail",12)
+    for i in range(13):
+        p.box(-136.75,1.91+4.18*i,8.92,.45,.17,19.82,"stone")
+    p.box(-128.9,-1.63,-2.926,16.71,22.28,.22,"plaza")
+    for i in range(5):p.top(-127.74,-11.6+i*2.57,-2.789,5.32,.094,"paint")
+    for j in (-1,1):p.girder((-133,1+3.42*j),(-125,1-3.42*j),-2.807,-2.783,.125,"yellow")
     p.block(-228.66,-204.2,-3.03,18.16,-2.92,z+16.86,"clad")
     for h in range(4):
         for j in range(5):

@@ -25,6 +25,10 @@ CUBES=[
  ("3-03_f","体育馆 · 向南侧铺地移位",(-400.3,171,1.03),(-399.4,218,1.03),18),
  ("1-02_f","教学楼内院 · 前移至草坪边",(-104,-272,-1.72),(-163,-272,-1.72),18),
  ("1-19_f","图书馆 · 横移至引导线",(-174,-35,-1.19),(-174,0,-1.19),18),
+ ("1-23_f","实验大楼 · 架空入口",(-.58,-229.64,-1.76),(31,-229.64,-1.76),18),
+ ("1-22_f","109 报告厅 · 观众席",(-160,-222.83,-1.84),(-160,-210,-1.84),18),
+ ("1-22_b","109 报告厅 · 讲台",(-160,-212.15,-1.84),(-160,-228,-1.84),18),
+ ("1-09_f","思源图书馆 · 附楼",(-138,-33,9.43),(-140,14,9.43),18),
 ]
 
 
@@ -65,8 +69,12 @@ if __name__=="__main__":
     ap.add_argument("source",type=Path)
     ap.add_argument("out",type=Path)
     ap.add_argument("--images",type=Path)
+    ap.add_argument("--sheet",type=Path,help="New private destination for image comparisons")
     a=ap.parse_args()
-    if a.images:sheet(a.images,a.out,a.out)
+    if a.images:
+        if not a.sheet:ap.error("Specify a private --sheet directory for mixed reference plates")
+        a.sheet.mkdir(parents=True,exist_ok=False)
+        sheet(a.images,a.out,a.sheet)
     else:
         a.out.mkdir(parents=True,exist_ok=False)
         write_cases(a.source,a.out/"rig.pk4",CUBES)

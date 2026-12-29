@@ -76,6 +76,7 @@ void main(){
  if(style==7){ambient=.768+.087*N.z;direct=.75*direct+.134;}
  col*=ambient*vec3(.95,.99,1.054)+direct*vec3(.465,.431,.365);
  bool indoors=P.x> -16.75&&P.x<33.&&P.y>.15&&P.y<82.2&&P.z<12.&&P.z>-2.6;
+ indoors=indoors||(abs(P.x+160.)<10.42&&abs(P.y+217.)<10.49&&P.z>-3.46&&P.z<6.23);
  if(indoors)col=mat.rgb*(.918+.112*N.z)*vec3(1.06,1.,.94);
  if(style==4||style==5||style==6||style==3){
   vec3 refl=reflect(-V,N);
@@ -175,6 +176,7 @@ function renderer(canvas,scene,buffer,offset){
    if(transit&&m.n===1&&near>142&&m.views===3)continue;
    if(transit&&m.name.startsWith('land_marks_')&&near>80)continue;
    if(m.name.startsWith('land_')&&near>(transit?490:1120)&&eye[2]<55)continue;
+   if(m.group==='room109'&&m.name!=='room109_octagon'&&near>28)continue;
    if(m.group==='hall'&&(m.name==='hall_interior'||m.name==='hall_finish')&&near>52)continue;
    if(m.group==='city'&&m.name==='city_hills'&&shadow)continue;
    if(m.n>1||m.original[0]!==0||m.original[1]!==0){
@@ -200,7 +202,9 @@ function renderer(canvas,scene,buffer,offset){
   }
   gl.bindVertexArray(null);
  }
- const shadowSize=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),innerWidth<720?1024:2048);
+ const debug=gl.getExtension('WEBGL_debug_renderer_info');
+ const software=debug&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+ const shadowSize=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),software?768:innerWidth<720?1024:2048);
  const depth=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,depth);
  gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,shadowSize,shadowSize);
  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],
@@ -222,9 +226,17 @@ function renderer(canvas,scene,buffer,offset){
  gl.useProgram(lit.program);gl.uniformMatrix4fv(lit.light,false,light);
  shadowState=scene.outside;
  }
+ // Never queue an unbounded stream of frames on an overloaded GPU. Keep
+ // input and camera motion live, and submit the most recent pose when ready.
+ let pending=null;
  return (camera,transit)=>{
+  if(pending){
+   const state=gl.clientWaitSync(pending,0,0);
+   if(state===gl.TIMEOUT_EXPIRED)return false;
+   gl.deleteSync(pending);pending=null;
+  }
   if(scene.outside!==shadowState)bake();
-  const ratio=Math.min(devicePixelRatio,1.6,(transit?790:1600)/Math.max(canvas.clientWidth,canvas.clientHeight));
+  const ratio=Math.min(devicePixelRatio,1.6,(software?(transit?480:900):(transit?790:1600))/Math.max(canvas.clientWidth,canvas.clientHeight));
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
@@ -235,6 +247,8 @@ function renderer(canvas,scene,buffer,offset){
   gl.uniform3fv(lit.eye,camera.eye);
   gl.uniformMatrix4fv(lit.clip,false,product(proj,view(camera.eye,camera.direction)));
   batch(lit,camera.eye,false,transit,camera);
+  pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+  return true;
  };
 }
 
@@ -259,6 +273,8 @@ function grounds(scene,buffer,offset){
    if(y>=56.47&&Math.abs(x-7.5)<3.6)h=-2.16+2.92*smooth(y,56.47,60.23);
    if(y>=60.25)h=.76;
   }
+  if(Math.abs(x+160)<10.48&&Math.abs(y+217)<10.47)h=-3.378;
+  if(x>=27.62&&x<=42&&Math.abs(y+229.5)<13.3)h=-3.5+.834*smooth(x,27.67,30.02);
   if(Math.abs(y+147)<4.3&&x>-624.7&&x<-614.3){
    h=2.673+.09*smooth(x,-624.7,-623.9)+1.48*smooth(x,-623.87,-619.99);
   }
@@ -511,7 +527,7 @@ async function main(){
  el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
  const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||a.key==='star'||a.key==='lion');
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
- const places={hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
+ const places={room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
                gym:'GymRoad',track:'Sport',dining15:'Dining',home15:'Dorm15',music:'Music',century:'Temple',atelier:'Arts'};
  function visit(asset){
   el('directory').close();
@@ -585,7 +601,11 @@ async function main(){
   if(playing){playhead+=dt;pose(playhead);}
   else advance(time);
   if(settle&&time>=settle&&!keys.size&&!pointers.size&&!playing){settle=0;dirty=true;}
-  if(dirty){paint(body,Boolean(settle));map.render(body);dirty=false;}
+  if(dirty){
+   const done=paint(body,Boolean(settle));
+   map.render(body);dirty=!done;
+   canvas.dataset.pending=dirty||Boolean(settle)?'1':'0';
+  }
   requestAnimationFrame(loop);
  }
  go('Whole');loop(performance.now());el('loading').hidden=true;

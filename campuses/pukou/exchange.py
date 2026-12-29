@@ -237,7 +237,7 @@ def verify(folder):
         errors[key]=float(np.max(np.abs(np.array(obs["bounds"])-a["bounds"])))
     maximum=max(errors.values())
     tested={}
-    for key in ("hall","star","south","siyuan","yuhui","teaching","gym","dining15","home19"):
+    for key in ("hall","star","south","siyuan","yuhui","teaching","gym","dining15","home19","room109"):
         if key not in assets:continue
         rec=assets[key];path=folder/rec["asset"]
         local=fresh(path)

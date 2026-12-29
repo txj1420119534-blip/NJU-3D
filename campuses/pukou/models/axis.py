@@ -48,8 +48,52 @@ def hall(c):
     fa=c.part(key,"panelwork")
     gridded(fa,-12.52,-1.35,8.25,9.36,11.2,15,7)
     gridded(fa,20.62,-1.35,8.25,25.56,11.2,15,21)
+    # Roof panels and a raised central block visible in 1-07_l. Rear service
+    # doors/vents are a plausible fit-out, isolated from the measured front.
+    rear=c.part(key,"service")
+    with rear.at(8.1,82.73,0,pi):
+        gridded(rear,0,-.02,8.19,50.66,11.29,15,39,"clad",size=.026)
+        rear.box(0,-.032,1.31,50.67,.47,2.58,"slate")
+        for i in (-1,1):
+            rear.box(i*18.95,-.31,1.29,4.06,.31,2.7,"iron")
+            for j in (-1,1):
+                rear.box(i*18.95+j*.884,-.51,1.22,1.722,.163,2.39,"metal")
+                rear.box(i*18.95+j*.079,-.641,1.18,.044,.103,.614,"rail")
+            canopy(rear,i*18.95,-1.48,2.74,5.44,2.62,"stone",6)
+            for j in range(3):
+                u=i*(7.32+j*3.62)
+                rear.wall(u,-.064,10.32,2.49,1.36,"dark")
+                for k in range(7):rear.box(u,-.136,9.69+.197*k,2.53,.13,.058,"rail")
+            rear.box(i*22.09,-.127,7.6,.34,.26,10.4,"stone")
+            rear.cyl(i*22.09,-.312,0,.111,12.34,"rail",10)
+            rear.box(i*12.03,-.381,.93,1.24,.39,1.63,"cool")
+        rear.box(0,-.452,1.93,8.17,.45,4.26,"iron")
+        rear.box(0,-.72,1.95,7.77,.26,4.13,"slate")
+        for k in range(19):rear.box(0,-.91,.136+k*.207,7.73,.08,.064,"rail")
+        rear.box(0,-2.53,-1.38,10.23,5.52,2.72,"stone")
+        for s in (-1,1):
+            stairs(rear,s*18.91,-8.04,-2.71,4.67,17,.339,.1594,base=-3.17)
+            rear.box(s*18.91,-1.24,-1.45,4.86,2.39,2.93,"plaza")
+    for j in range(18):
+        x=-15.12+j*2.64
+        rear.box(x,5.8,13.933,2.44,9.02,.127,"cool" if j%4 else "slate")
+        for k in range(8):rear.box(x,2.06+k*1.03,14.01,2.38,.026,.038,"metal")
+    for side in (-1,1):
+        rear.box(7.44+14.32*side,40.28,16.93,.19,58.52,.414,"clad")
+        rear.box(7.44,40.26+29.26*side,16.95,28.61,.18,.394,"clad")
+        for j in range(4):
+            y=17.33+j*9.4
+            rear.box(8.11+20.14*side,y,14.28,4.61,6.02,.83,"cool")
+            rear.box(8.11+20.14*side,y,14.73,4.73,6.14,.159,"slate")
+            for k in range(8):rear.box(8.11+20.14*side,y-2.59+k*.74,14.84,4.54,.067,.125,"rail")
     for side,x in [(-1,-17.28),(1,33.48)]:
         with fa.at(x,41.3,0,side*pi/2):
+            fa.box(0,-.023,1.31,82.44,.34,2.6,"cool")
+            for j in range(3):
+                y=(j-1)*23.61
+                fa.box(y,-.181,9.11,6.21,.31,2.34,"slate")
+                for v in range(12):fa.box(y,-.387,8.09+v*.183,6.17,.13,.064,"metal")
+                fa.box(y,-.34,10.32,6.32,.54,.154,"stone")
             gridded(fa,0,0,8.22,82.7,11.18,15,66,"cool")
             for a in (-34,-14,13,31):
                 fa.box(a,-.14,1.36,4.5,.14,2.8,"dark")
@@ -69,7 +113,7 @@ def hall(c):
         fa.box(x,-.18,1.12,.032,.036,2.16,"chrome")
         fa.box(x+.12,-.21,1.05,.025,.07,.54,"metal")
     lettering=c.part(key,"lettering",1)
-    sign(lettering,"科学会堂",20.1,-1.39,7.54,2.02,"pearl",spacing=1.42,serif=True,thick=.085)
+    sign(lettering,"科学会堂",20.1,-1.39,7.54,2.02,"silver",spacing=1.42,serif=True,thick=.085)
     sign(lettering,"周亦卿楼",-16.05,-1.39,11.29,.68,"logo",spacing=1.32,vertical=True,serif=True)
     f=c.part(key,"steps")
     # 18 risers, first 7 stop on the broad intermediate landing.

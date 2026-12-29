@@ -24,6 +24,8 @@ COLORS = {
     "car_gray":"5c6567", "car_blue":"364556", "car_green":"445748", "car_red":"842e26",
     "tread":"272728", "beam":"f9edbe", "white":"eeeade", "blue":"385271", "denim":"3b4b62",
     "ginger":"b06737", "poppy":"b33326", "skin":"b17856", "hair":"302a27", "ivory":"f2f0e4",
+    "oak":"c99656", "desk_edge":"a4723b", "paper":"d5dfe0", "drape":"7f1719",
+    "silver":"727471", "chalk":"eef1eb", "algae":"263d39", "duct":"7f807d",
     "far":"adb0a8", "far_shade":"929c9c", "grid":"a3a59d", "shade":"696e64",
 }
 LEAVES = (
@@ -47,7 +49,7 @@ def style(label):
         return "window"
     if label in {"glass","green_glass"}:
         return "glass"
-    if label in {"iron","chrome","brass","metal","gold","rail","logo","bronze"}:
+    if label in {"iron","chrome","brass","metal","gold","rail","logo","bronze","silver"}:
         return "alloy"
     if label.startswith("turf") or label in {"grass","soil","dirt","peat"}:
         return "grass"

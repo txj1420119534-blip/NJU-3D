@@ -51,7 +51,12 @@ def cameras(c):
     cam("West","西侧生活区",(-813,-503,153),(-586,-89,7),32)
     cam("Rear","会堂北面与东北门",(42,147,29),(-2,39,5),40)
     cam("LibraryEye","图书馆 · 三柱门廊",(-174,-35.1,-1.17),(-176,0,6.42),20)
-    cam("LibraryEast","思源图书馆 · 东侧",(-99,-17,10),(-184,28,10.24),31)
+    cam("LibraryEast","思源图书馆 · 东侧",(-118,-42,16.63),(-147,13,5.64),25)
+    cam("LibraryCourt","思源图书馆 · 附楼",(-126.56,-21.44,2.93),(-138.82,12.13,2.31),24)
+    cam("AuditoriumEast","科学会堂 · 东立面",(90,31,10.34),(33,42,5.55),21)
+    cam("Roof","科学会堂 · 屋面",(-43,-38,47.72),(8,29,10.22),30)
+    cam("Experiment","实验大楼 · 正门",(-3,-229.57,-1.75),(34,-229.48,3.79),23)
+    cam("ExperimentWalk","实验大楼 · 架空大厅",(27.22,-229.5,-1.51),(69,-228,2.72),20)
     cam("Bamboo","竹山北坡 · 石径",(-534.5,-40.25,9.62),(-531.87,-18.2,9.36),23)
     cam("AvenueAir","中央大道 · 横向看平台",(-3.63,-272,16.75),(-78,-272,3.21),20)
     cam("Flag","教学院落 · 旗杆与林带",(-36,-282,-1.63),(-57.3,-300.28,.2),21)
@@ -87,6 +92,10 @@ def main(out,layout,step):
         counts=place(c,terrain)
         print("Siting",counts,flush=True)
     cameras(c)
+    c.camera("LectureSeats","109 报告厅 · 观众席",(-160,-223,-1.84),(-160,-210,.58),17)
+    c.camera("LectureStage","109 报告厅 · 讲台",(-161.5,-213,-1.88),(-160,-226,.32),18)
+    c.camera("LectureLight","109 报告厅 · 天花",(-158.3,-222,-1.89),(-160,-217,4.25),17)
+    c.camera("LectureSide","109 报告厅 · 楼梯",(-160,-222.56,-1.8),(-169.43,-217,.13),19)
     metadata={"siting":counts,"crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
               "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}

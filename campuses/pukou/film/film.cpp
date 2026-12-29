@@ -151,7 +151,8 @@ struct Source {
         V albedo=mat.albedo;
         float u=p.x+.46f*p.z,v=p.y+.76f*p.z;
         float pix=dist*footprint;
-        bool indoor=p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82;
+        bool lecture=fabsf(p.x+160)<10.42f&&fabsf(p.y+217)<10.49f&&p.z>-3.46f&&p.z<6.23f;
+        bool indoor=lecture||(p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82);
         float nl=clip(dot(n,sun));
         bool lit=!indoor&&nl>0&&!blocked(px,sun,265);
         float direct=lit?nl:0;
@@ -179,6 +180,7 @@ struct Source {
         V color=albedo*(V{.951f,.99f,1.06f}*hemi+V{.532f,.493f,.411f}*direct);
         if(indoor){
             float d0=p.y<16?abs(p.x-1)*.021f:abs(p.x-7)*.0116f;
+            if(lecture)d0=.023f*fabsf(p.x+160);
             float light=.765f+.093f*n.z+.137f*clip(1-d0)+.069f*cosf(p.y*.61f);
             color=albedo*V{1.14f,1.07f,1.001f}*light;
             V q=unit(n+V{.48f,.26f,.71f});
