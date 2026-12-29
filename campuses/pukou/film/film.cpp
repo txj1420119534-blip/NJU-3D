@@ -243,8 +243,79 @@ vector<unsigned char> frame(const Source&scene,View view,int width,int height,in
     }
     return rgb;
 }
+// Geometric acceptance independent of the rendered colours. A point query uses
+// real source triangles. Segment tests are reconciled with shot cuts in scan.py.
+struct Closest {
+    const Source& scene;
+    int material{-1};
+    static float edgeDistance2(V a,V b,V p){
+        V e=b-a;
+        V d=(p-a)-e*clip(dot(p-a,e)/max(1e-20f,dot(e,e)));
+        return dot(d,d);
+    }
+    static float triangleDistance2(V a,V b,V c,V p){
+        V n=cross(b-a,c-a);
+        float d=dot(p-a,n);
+        if(dot(n,n)>1e-19f && dot(cross(b-a,p-a),n)>=0.f&&dot(cross(c-b,p-b),n)>=0.f&&dot(cross(a-c,p-c),n)>=0.f)
+            return d*d/dot(n,n);
+        return min({edgeDistance2(a,b,p),edgeDistance2(b,c,p),edgeDistance2(c,a,p)});
+    }
+    static bool update(RTCPointQueryFunctionArguments *args){
+        auto self=static_cast<Closest*>(args->userPtr);
+        RTCPointQuery& q=*args->query;
+        const auto& geometry=self->scene;
+        auto f=geometry.faces[args->primID];
+        const auto& v=geometry.positions;
+        float distance=triangleDistance2(v[f.a],v[f.b],v[f.c],{q.x,q.y,q.z});
+        if(distance>=q.radius*q.radius)return false;
+        q.radius=sqrtf(distance);
+        self->material=geometry.index[args->primID];
+        return true;
+    }
+    float lookup(V eye){
+        material=-1;
+        RTCPointQuery q{};
+        RTCPointQueryContext ctx{};
+        rtcInitPointQueryContext(&ctx);
+        q.x=eye.x;q.y=eye.y;q.z=eye.z;q.radius=3.f;
+        rtcPointQuery(scene.scene,&q,&ctx,update,this);
+        return q.radius;
+    }
+    float cast(V eye,V direction,float maxDepth) const {
+        RTCRayHit q{};
+        q.ray=Source::ray(eye,direction,maxDepth);
+        q.ray.tnear=0.00001f;
+        q.hit.geomID=RTC_INVALID_GEOMETRY_ID;
+        rtcIntersect1(scene.scene,&q);
+        return q.hit.geomID==RTC_INVALID_GEOMETRY_ID?maxDepth:q.ray.tfar;
+    }
+    void scan(){
+        constexpr int width=33,height=19;
+        for(size_t i=0;i<scene.views.size();i++){
+            View camera=scene.views[i];
+            V eye=camera.eye;
+            V dir=unit(camera.target-eye),side=unit(cross(dir,up)),vertical=unit(cross(side,dir));
+            float nearest=lookup(eye);
+            int count=0;
+            for(int j=0;j<height;j++)for(int k=0;k<width;k++){
+                V ray=unit(dir+side*((k/(width-1.f)-.5f)*36.f/camera.f)+vertical*((j/(height-1.f)-.5f)*20.25f/camera.f));
+                if(cast(eye,ray,.8f)<.8f)count++;
+            }
+            float center=cast(eye,dir,2000);
+            V delta=scene.views[i?i-1:i].eye-eye;
+            float step=sqrtf(dot(delta,delta));
+            bool crossed=step>1.e-4f&&cast(eye,unit(delta),step)<step;
+            cout<<i<<" "<<nearest<<" "<<material<<" "<<center<<" "<<count/float(width*height)<<" "<<step<<" "<<crossed<<"\n";
+        }
+    }
+};
 int main(int argc,char **argv){
     try{
+        if(argc==3&&!strcmp(argv[1],"--depth")){
+            Source source(argv[2],1);
+            Closest{source}.scan();
+            return 0;
+        }
         if(argc!=9)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS");
         int width=stoi(argv[2]),height=stoi(argv[3]),spp=stoi(argv[4]),threads=stoi(argv[5]);
         int first=stoi(argv[6]),end=stoi(argv[7]);float fps=stof(argv[8]);

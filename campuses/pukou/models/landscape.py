@@ -211,7 +211,7 @@ class Nursery:
         for y in (-97,-104,-111,-118,-126,-135,-144):
             for x in (29,-22):
                 self.tree(x,y,self.r.uniform(.79,1.15),0,True)
-        for x,y in [(-125,-281),(-138,-262),(-129,-214),(-109,-222),(82,-286),(89,-231),
+        for x,y in [(-129,-214),(-109,-222),(82,-286),(89,-231),
                     (51,-281),(-86,-326),(-159,-331)]:
             self.tree(x,y,.81,1,True,anchor=True)
         for j in range(8):self.shrub(-398+j*1.93,-28,.7)
@@ -283,6 +283,29 @@ class Nursery:
                 u=x+r.uniform(-w/2,w/2);v=y+r.uniform(-d/2,d/2)
                 self.tree(u,v,r.uniform(.78,1.51),r.choice((0,1,2)),anchor=True,off=True)
 
+    def courts(self):
+        # Edge planting visible in the VR faces, with deterministic locations.
+        for t in (-1,1):
+            for j in range(11):
+                self.shrub(-151+j*5.51,-272+t*16.16,.6)
+            for j in range(8):
+                self.shrub(-155.47,-272+t*2.22*j,.55)
+            for j in range(4):
+                self.tree(-394+t*18.94,176+j*9.05,1.21,j%3,True,False,True)
+            for j in range(13):
+                self.tree(-665,-319+j*11.42,1.16,0,True,j%2,True) if t<0 else None
+            for x,y,k in [(-661.4,-61+t*12,1.12),(-664.9,-61+t*15.51,1.23),
+                          (-757,-61+t*7.2,1.3),(-765,-61+t*5,1.41),(-769,-61+t*1.8,1.2),
+                          (-667,29+t*14,1.22),(-629,-62+t*16,1.01)]:
+                self.tree(x,y,k,0 if t<0 else 2,True,False,True)
+        for t in range(14):
+            self.shrub(-408.37+t*1.62,178.74,.49)
+        for x,y,k in [(-150,-10,1.15),(-141,-12,.98),(-141,-17,1.12),(-151,-9,.87)]:
+            self.tree(x,y,k,1,True,True,True)
+        for x,y,k in [(-627,-224,1.07),(-633,-221,1.25),(-629,-212,1.39),(-620,-207,1.09),
+                      (-636,-213,1.14),(-626,-208,1.26),(-624,-264,.91),(-488,-213,1.07)]:
+            self.tree(x,y,k,1,True,True,True)
+
     def banks(self):
         r=self.r
         for key,(g,z) in self.s.lakes.items():
@@ -306,5 +329,5 @@ class Nursery:
 
 def plants(c,s):
     n=Nursery(c,s)
-    n.avenue();n.groves();n.banks()
+    n.avenue();n.groves();n.banks();n.courts()
     print("Plant groups:",dict(n.counts),flush=True)

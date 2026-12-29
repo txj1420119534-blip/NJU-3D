@@ -94,6 +94,18 @@ def dorms(c,s):
             p.box(0,-6.17,2.95,9.87,5.73,3.34,"cool")
             glass_wall(p,0,-9.07,1.39,9.71,2.96,1,7,"reflect")
             p.box(0,-9.29,4.11,8.91,.21,.68,"red")
+            for k in range(-7,8):
+                u=k*pi/16
+                with p.at(7.8*sin(u),-3.61-7.8*cos(u),0,u):
+                    p.wall(0,-.086,4.22,1.52,.41,"red")
+                    p.box(0,-.085,4.45,1.55,.12,.072,"metal")
+            p.box(0,.04,5.46,31.93,8.85,.236,"cool")
+            for xx in (-15,15):
+                p.box(xx,-.02,5.67,.13,8.42,.39,"stone")
+            for xx in (-10,10):
+                p.box(xx,-4.47,2.72,10.27,.169,.19,"wall")
+                for j in range(7):p.box(xx-4.55+j*1.5,-4.47,2.22,.083,.114,2.43,"metal")
+            for j in range(23):p.top(-15.33+1.39*j,-.13,5.59,.031,8.41,"slate")
         s.free(x+facing*3,y,22,19)
         c.obstacle(keys[source],x+facing*2.1,y,11.27,22.54,2.6,5.6)
     for x in (-426,-479):
@@ -135,12 +147,31 @@ def food(c,s):
             for j in range(9):p.box(a*18.55,-.26,2.37+j*1.57,7.6,.52,.21,"stone")
         glass_wall(p,0,.57,1.56,28.95,13.74,5,12,"frost")
         p.box(0,-.61,14.77,31.14,1.48,1.08,"brick")
+        for t in (-1,1):
+            for j in range(4):
+                xx=t*(16.6+j*1.83)
+                p.box(xx,-.42,8.48,.177,.69,13.65,"cool")
+                for layer in range(4):
+                    p.wall(xx-.16,-.87,3.23+3.41*layer,1.32,1.91,"pane1")
+                    p.wall(xx-.16,-.88,3.32+3.41*layer,1.34,.115,"metal")
+            for j in range(5):
+                p.box(t*19.11,-.68,1.61+3.31*j,7.31,.58,.332,"clad")
+        for j in range(3):
+            p.box(0,-.224,6.2+3.39*j,29,.68,.51,"clad")
+        for j in (-2,-1,0,1):
+            d.box(2.8+j*5.6,.28,9.66,.11,.57,8.69,"metal")
+        p.box(0,-6.05,6.85,21.47,.29,.72,"stone")
+        p.box(0,-6.11,7.4,12.34,.44,1.01,"slate")
+        sign(p,"第十五食堂",0,-6.35,7.45,.92,"gold",spacing=2.26,serif=True)
+        for j in (-4,-2,0,2,4):p.box(4.32*j,22.61,16.38,.41,51,.73,"metal")
+        p.box(0,-4.58,19.61,50.58,.72,.71,"clad")
         for j in range(-2,3):p.box(5*j,-.17,9.81,.28,1.14,9.14,"clad")
         canopy(d,0,-3.19,6.36,21.5,6.3,"reflect",15)
         p.box(0,.1,3.83,11,.96,4.3,"dark")
         glass_wall(p,0,-.43,1.6,10.8,3.43,1,6,"reflect")
         p.box(0,-.56,5.17,11.32,.32,.72,"red")
-        sign(p,"第十五食堂",0,-.73,5.15,.49,"gold",spacing=2.08)
+        for j in range(-7,8):
+            p.wall(j*.612,-.731,5.17,.26,.29,"gold")
         for j in range(-10,11):
             p.box(2.49*j,3.49,19.61,.42,16,.66,"clad")
         for j in range(11):p.box(0,.42+4.82*j,18.86,51.21,.48,.69,"clad")

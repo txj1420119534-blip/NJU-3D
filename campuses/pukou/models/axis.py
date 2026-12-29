@@ -4,6 +4,9 @@ from details import stairs,handrail,canopy,sign,gridded,glass_wall
 
 STAR=-71.
 GATE=-394.
+# 1-01_f: tower centre gap 112/432 px, island half-span 155/432 px.
+# Perspective tangency puts a 6.8 m radius island 11.7 m in front of the eye.
+STONE=GATE-34.5
 LOW=-2.79
 PARK=-3.18
 ENTRY=-5.15
@@ -66,7 +69,7 @@ def hall(c):
         fa.box(x,-.18,1.12,.032,.036,2.16,"chrome")
         fa.box(x+.12,-.21,1.05,.025,.07,.54,"metal")
     lettering=c.part(key,"lettering",1)
-    sign(lettering,"科学会堂",20.1,-1.39,7.35,2.08,"logo",spacing=1.42,serif=True,thick=.085)
+    sign(lettering,"科学会堂",20.1,-1.39,7.54,2.02,"pearl",spacing=1.42,serif=True,thick=.085)
     sign(lettering,"周亦卿楼",-16.05,-1.39,11.29,.68,"logo",spacing=1.32,vertical=True,serif=True)
     f=c.part(key,"steps")
     # 18 risers, first 7 stop on the broad intermediate landing.
@@ -86,6 +89,11 @@ def hall(c):
     for j in range(9):
         f.top(0,-14.8+j*.82,-1.697,23,.02,"smoke")
     f.top(0,-11.72,-1.693,.57,7.05,"slate")
+    # Lay larger square joints towards the foot of the first step.
+    f.top(0,-24.86,LOW+.118,.61,13.51,"slate")
+    for i in range(-21,22):
+        if i:f.top(i,-24.76,LOW+.112,.017,13.4,"socle")
+    for j in range(13):f.top(0,-18.63-j,LOW+.113,43,.022,"smoke")
     for x in [-8,-4,0,4,8]:f.box(x,-18.028,LOW+.24,.27,.06,.106,"beam")
     for x in (-17,33):c.obstacle(key,x,41,.8,82,-3,17)
     c.obstacle(key,8,82.4,50,.4,-3,17)
@@ -307,13 +315,47 @@ def gate(c):
             p.box(0,0,5.19,13.8,8,.21,"slate")
         c.obstacle(key,side*29,GATE,14,8,ENTRY,5.3)
     # Triangular sign at the centre of the turning island.
-    with p.at(0,GATE-21,ENTRY):
-        p.cyl(0,0,0,6.8,.14,"stone",64)
-        p.cyl(0,0,.14,6.56,.1,"turf2",64)
+    with p.at(0,STONE,ENTRY):
+        p.cyl(0,0,-.09,6.8,.332,"stone",80)
+        p.cyl(0,0,.211,6.57,.062,"turf1",80)
+        for j in range(40):
+            a=tau*j/40
+            with p.at(yaw=a):p.top(0,-6.693,.244,.014,.19,"smoke")
         for j in range(3):
             with p.at(yaw=pi/3+j*tau/3):
-                p.box(0,-2.44,1.32,8.16,.48,1.92,"sandstone")
+                p.box(0,-2.44,1.096,7.94,.48,1.424,"pale")
+                p.box(0,-2.44,1.804,7.96,.49,.028,"pearl")
+                p.box(0,-2.44,.392,7.96,.49,.032,"stone")
+                for t in (-3.65,3.65):
+                    for z in (.65,1.53):p.wall(t,-2.684,z,.04,.046,"smoke")
                 for x in (-3,3):p.box(x,-2.44,.28,.52,.58,.34,"stone")
-                sign(p,"南京大学",0,-2.7,1.43,.91,"rust",spacing=2.14,serif=True,thick=.025)
-                sign(p,"NANJING UNIVERSITY",0,-2.70,.75,.165,"bronze",spacing=1.35,thick=.018)
-    c.obstacle(key,0,GATE-21,8.4,8.4,ENTRY,2.3)
+                sign(p,"南京大学",0,-2.7,1.22,.736,"rust",spacing=2.48,serif=True,thick=.025)
+                sign(p,"NANJING UNIVERSITY",0,-2.70,.624,.135,"bronze",spacing=1.35,thick=.018)
+    c.obstacle(key,0,STONE,8.4,8.4,ENTRY,1.85)
+    # Pavement joint, sliding gates, warning boards and lane separators.
+    # Exact gate opening varies by year. Leave pedestrian approach clear.
+    with q.at(0,GATE,ENTRY):
+        q.top(0,-50.3,.098,75,.442,"paint")
+        for s in (-1,1):
+            with q.at(s*5.87,-3.87,0,s*.074):
+                for a in (-.34,.34):
+                    for j in range(24):
+                        y=.287*j-3.33
+                        q.tube((a,y,.31),(a,y+.334,1.43),.022,"chrome",5)
+                        q.tube((a,y,1.43),(a,y+.334,.31),.022,"chrome",5)
+                        if j%4==0:q.tube((a,y,.12),(a,y,1.52),.038,"rail",6)
+                    for h in (.22,.72,1.47):q.box(a,0,h,.091,7.14,.08,"metal")
+                q.box(0,-3.56,.8,.87,.32,1.37,"metal")
+                q.wall(0,-3.735,1.1,.57,.29,"red" if s<0 else "green_glass")
+                for a in (-.34,.34):q.cyl(a,-3.56,.084,.11,.12,"tread",9)
+            q.box(s*13.79,-2.52,.68,.83,.72,1.25,"stone")
+            q.cyl(s*13.79,-2.52,1.31,.05,1.45,"rail",7)
+            q.tube((s*13.79,-2.57,2.55),(s*13.79,-2.64,2.55),.31,"red",20)
+            q.wall(s*13.79,-2.65,2.55,.41,.089,"white")
+            q.top(s*4.69,-6.85,.113,.11,13.1,"paint")
+        for j in range(5):
+            u=-1.21-j*1.96
+            q.cyl(0,u,.086,.099,.77,"iron",10)
+            for h in (.26,.59):q.cyl(0,u,h,.102,.12,"yellow",10)
+            q.cyl(0,u,.087,.234,.05,"dark",12)
+        q.top(0,-5.16,.1,.12,9.51,"yellow")

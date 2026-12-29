@@ -12,7 +12,7 @@ def teaching(c):
     # West teaching quadrangles. Split old closed OSM polygon to keep both courts.
     for y in (-299,-245):
         wing(c,key,-119,y,z,78,16,4,"school",h=3.72,mat="porcelain")
-    wing(c,key,-164,-271.8,z,40,12,4,"school",h=3.72,angle=pi/2,mat="porcelain")
+    wing(c,key,-164,-271.8,z,40,12,3,"school",h=3.72,angle=pi/2,mat="porcelain")
     wing(c,key,-105,-190,z,64,16,4,"school",h=3.72,mat="porcelain")
     wing(c,key,-154,-185,z,31,18,4,"school",h=3.72,mat="porcelain")
     wing(c,key,-68,-217,z,41,13,5,"school",angle=pi/2,mat="porcelain")
@@ -56,19 +56,38 @@ def teaching(c):
             for i in range(5):q.box(i*8.86-17.72,y,10.46,6.8,.26,.17,"metal")
         for i in range(15):q.box((i-7)*2.93,-6.67,12.52,.018,.03,3.1,"stone")
         stairs(p,0,-12.4,0,22.2,18,.334,.165,base=-.5)
-        p.box(0,-27,-.075,42,29.4,.18,"plaza")
-        for i in range(12):p.top((i-5.5)*3.52,-26.96,.022,.14,29.34,"smoke")
-        for i in range(9):p.top(0,-12.66-3.54*i,.024,41.95,.14,"smoke")
+        p.box(0,-31.8,-.134,42,39,.30,"plaza")
+        for i in range(12):p.top((i-5.5)*3.52,-31.85,.026,.17,38.91,"smoke")
+        for i in range(11):p.top(0,-12.66-3.54*i,.028,41.95,.17,"smoke")
         for s in (-1,1):p.box(s*20.58,-27.08,.25,.88,29.3,.68,"stone")
         # Narrow stair facing the avenue and matching side planting boxes.
-        stairs(p,0,-42.3,-.312,39,2,.35,.156,curbs=False)
+        stairs(p,0,-52,-.16,39,2,.35,.087,curbs=False)
+        for j in range(44):
+            q.top((j-21)*.88,-31.86,.019,.011,38.92,"seam")
+        for j in range(44):
+            q.top(0,-12.65-j*.885,.021,41.98,.012,"seam")
+        for i in range(5):
+            # Through-view from the lower plaza into the court.
+            y=2.81
+            u=(i-2)*8.86
+            p.box(u,y,7.17,8.84,.39,1.43,"porcelain")
+            p.box(u,y,6.61,8.86,3.61,.22,"sand")
+            p.box(u,-6.07,7.27,8.82,.57,1.49,"porcelain")
+            for k in (-1,1):q.box(u+2.78*k,-5.93,8.13,.06,.05,.24,"rail")
+            q.box(u,-5.93,8.22,8.83,.048,.06,"rail")
+        p.box(-20.15,-13.48,.26,4.1,8,.65,"stone")
+        p.oval(-20.07,-13.61,1.49,3.65,3.3,2.48,"leaf0_2",19,8)
+        for j in range(14):
+            a=pi*j/7
+            p.oval(-20.15+2.55*cos(a),-13.47+2.21*sin(a),.82+.18*(j%3),
+                   1.42,1.29,1.42,"leaf0_"+str(1+j%3),9,5)
         for x in (-14,14):
             p.box(x,-47,.15,5.5,3.2,.67,"stone")
             p.box(x,-47,.68,5.32,3.15,.69,"hedge")
-        p.cyl(0,-47,.01,.098,14.35,"chrome",12)
-        p.cyl(0,-47,.01,.51,.34,"stone",12)
-        p.cyl(0,-47,.31,.22,.37,"metal",12)
-        p.panel([(0,-47,13.9),(3.25,-46.65,13.64),(3.18,-46.7,11.55),(0,-47,11.8)],"red")
+        p.cyl(18.92,-47,.01,.098,14.35,"chrome",12)
+        p.cyl(18.92,-47,.01,.51,.34,"stone",12)
+        p.cyl(18.92,-47,.31,.22,.37,"metal",12)
+        p.panel([(18.92,-47,13.9),(22.17,-46.65,13.64),(22.1,-46.7,11.55),(18.92,-47,11.8)],"red")
     # Raised passage, stairs down to the quad and to the lower forecourt.
     stairs(p,-88.9,cy,z,15,18,.32,.165,yaw=-pi/2,base=z-.43)
     for x,y,w,d,h in [(-71,-244,13,12.8,25.4),(-72,-298,12.7,10.6,15.8)]:
@@ -82,13 +101,30 @@ def teaching(c):
                 q.box(-d*.31,-.2,.8,d*.32,.34,.14,"stone")
         c.obstacle(key,x,y,w,d,z,h)
     with p.at(-129,-272,z):
-        p.top(0,0,.045,53,37,"turf2")
-        p.top(0,0,.068,55,2.45,"walk")
-        p.top(0,0,.07,2.43,38,"walk")
-        p.cyl(0,0,.071,3.32,.06,"light_walk",24)
-        p.cyl(0,0,.125,1.12,.37,"stone",12)
-        p.box(0,0,1.16,1.27,1.27,1.5,"slate")
-        p.oval(0,0,2.43,.73,.52,.67,"bronze")
+        p.box(0,0,-.15,55.7,37,.382,"turf1")
+        p.top(0,0,.06,57,1.73,"cinder")
+        p.top(0,0,.064,2.23,38,"cinder")
+        p.top(13.7,0,.066,2.76,38,"cinder")
+        # Only the profile and scale of this bronze monument are studied.
+        # Avoid attributing the sculpture or inventing an inscription.
+        with p.at(yaw=pi/2):
+            p.box(0,0,.155,4.25,3.11,.18,"stone")
+            p.box(0,0,.32,3.74,2.84,.176,"iron")
+            p.box(0,0,.523,2.9,2.45,.24,"bronze")
+            p.box(0,0,1.58,1.92,1.99,2.1,"iron")
+            p.box(0,0,2.76,2.24,2.23,.32,"bronze")
+            p.box(0,0,2.99,2.12,2.06,.21,"iron")
+            p.wall(0,-1.004,1.64,.57,1.51,"bronze")
+            for j in range(6):p.wall(.013,-1.012,.98+.26*j,.148,.11,"brass")
+            p.frustum(0,.08,3.06,(.84,.63),(.56,.44),2.21,"bronze",14)
+            p.oval(0,.03,5.34,.76,.491,.632,"bronze",13,7)
+            p.oval(0,.028,6.07,.359,.398,.577,"bronze",12,6)
+            p.cyl(0,.017,6.44,.342,.24,"bronze",13)
+            for t in (-1,1):
+                p.tube((t*.48,0,5.48),(t*.54,-.3,4.66),.239,"bronze",9,end=.337)
+                p.tube((t*.54,-.3,4.76),(.24*t,-.64,5.03),.331,"bronze",8,end=.248)
+                p.oval(.13*t,-.56,5.1,.135,.217,.19,"bronze")
+    c.obstacle(key,-129,-272,2.64,3.74,z,6.7)
     for y in (-198,-224,-268):
         for x in (-126,-105):
             if y!=-268:p.cyl(x,y,z+.12,.8,.42,"cool")
@@ -170,7 +206,7 @@ def library(c):
     p=c.part(key,"portico");trim=c.part(key,"relief",1);z=-.64
     # Northeast slab, inner court and diagonal west lecture wing.
     wing(c,key,-186,40,z,98,35,5,"office",h=4.03,mat="clad",bay=4.63)
-    wing(c,key,-153.4,10,z,28.8,25.8,4,"office",h=4.15,mat="clad")
+    wing(c,key,-149.1,12.4,z,21.4,21,4,"office",h=4.15,mat="clad")
     wing(c,key,-220.1,13.5,z,49,18,4,"office",h=4.15,angle=-.64,mat="clad")
     p.box(-147.7,11,z-1.51,20.81,28.1,3.04,"stone")
     p.box(-183.1,10.11,z-.27,58,27,.59,"plaza")
@@ -186,22 +222,44 @@ def library(c):
             p.box(xx+1.92,-3.12,z+1.71+h*4.04,.37,.43,3.99,"stone")
             trim.wall(xx,-3.116,z+1.49+h*4.04,.094,2.7,"metal")
     # Deep entry, trio of circular columns and long lintel with narrow vertical slots.
-    for x in (-191,-180,-169):
-        p.cyl(x,-1,z,.92,16.7,"stone",28)
-        p.cyl(x,-1,z,1.12,.48,"cool",28)
-        p.cyl(x,-1,z+16.31,1.13,.34,"metal",28)
-        c.obstacle(key,x,-1,1.87,1.87,z,16.7)
+    for x in (-191.5,-180.5,-169.5):
+        p.cyl(x,-1.25,z,1.08,16.7,"stone",28)
+        p.cyl(x,-1.25,z,1.16,.48,"cool",28)
+        p.cyl(x,-1.25,z+16.31,1.26,.34,"metal",28)
+        c.obstacle(key,x,-1.25,2.14,2.14,z,16.7)
     gridded(p,-183,-3.1,z+18.96,91.4,5.55,4,58)
     p.block(-228.7,-137.3,-2.98,24,z+16.36,z+21.55,"cool")
-    p.block(-158,-137.3,-3,22,z,z+16.48,"clad")
-    gridded(p,-147.7,-3.19,z+8.25,20.83,16.5,12,13)
-    sign(trim,"思源图书馆",-146.9,-3.31,z+12.18,1.76,"gold",spacing=1.98,vertical=True,serif=True)
+    p.block(-161.76,-137.3,-3,22,z,z+16.48,"clad")
+    gridded(p,-149.53,-3.19,z+8.25,24.42,16.5,12,13)
+    sign(trim,"思源图书馆",-155.21,-3.31,z+13.44,1.43,"gold",spacing=2.01,vertical=True,serif=True)
     for j in range(24):
         x=-215+j*2.35
         p.wall(x,-3.15,z+18.53,.38,2.95,"pane0")
         trim.box(x-.24,-3.19,z+18.5,.094,.235,3.12,"stone")
     for j in range(18):trim.box(-180,-2+j*1.38,z+16.23,41,.14,.21,"metal")
-    glass_wall(p,-181.4,22.38,z,38.7,15.62,4,14,"reflect")
+    # Deep soffit, framed passage and high threshold beneath the three columns.
+    p.block(-202.62,-200.02,-3.13,21.72,z,z+16.61,"clad")
+    for side,x in ((1,-199.99),(-1,-161.8)):
+        with p.at(x,9.75,z,side*pi/2),trim.at(x,9.75,z,side*pi/2):
+            for i in range(5):
+                xx=(i-2)*4.81
+                for j in range(4):
+                    p.wall(xx,-.034,1.81+4.03*j,3.21,2.6,"pane1")
+                    trim.wall(xx,-.042,1.81+4.03*j,.086,2.59,"metal")
+                    trim.wall(xx,-.054,2.34+4.03*j,3.22,.096,"metal")
+                    p.box(xx+1.92,-.16,1.96+4.03*j,.34,.42,4.01,"stone")
+    glass_wall(p,-181.4,22.38,z,38.7,15.62,4,14,"pane0")
+    for j in range(1,4):p.box(-181.4,21.83,z+j*3.95,38.7,1.12,1.28,"cool")
+    for i in range(8):p.box(-200.16+5.41*i,21.56,z+7.74,.74,1.43,15.61,"stone")
+    # Opaque lintel and shadow gap above the rear glazing.
+    p.box(-181,18.95,z+11.45,38.6,5.39,9.47,"shade")
+    p.box(-181,7.41,z+15.98,38.3,2.36,.18,"frost")
+    for h in (-33.55,-32.85,-18.3,-17.93):p.top(-180,h,z-2.153,77,.225,"smoke")
+    for x in (-191.77,-191.19,-169.58,-169.1):
+        p.top(x,-23,z-2.154,.19,24,"smoke")
+    for s in (-1,1):
+        u=-181+s*19.22
+        p.box(u,-3.12,z+5.51,.53,.18,11.25,"clad")
     stairs(p,-181,-10.88,z-2.19,47.3,14,.385,.1564,base=z-2.72)
     p.box(-181,-3.61,z-1.097,47.31,4.04,2.17,"plaza")
     for s in (-1,1):p.tube((-181+22*s,-10.9,z-1.32),(-181+22*s,-5.6,z+.96),.07,"rail",7)
