@@ -52,6 +52,14 @@ bash "$fx/run.sh" album "$movie" "$cut" "$cut/Xianlin.html" --film "$cut/publish
 
 负片在内存中以线性光计算，经 AgX 显示变换和镜头调色后输出全范围 RGB48，再转为有限范围 BT.709。成片是 SDR。10 位文件还经过 4:2:0 采样和有损编码。要深入调色，建议另出原生 Cycles 的线性 EXR。
 
+### 检查播放版的转码损失
+
+```bash
+.venv/bin/python -I "$fx/fidelity.py" "$cut/edit/cut.json" "$cut/publish" "$cut/fidelity.json"
+```
+
+脚本核对剪辑表、两份成片和 `release.json` 中的摘要，在 BT.709 有限范围下将播放版解码后的样值映射到 10 位，与 10 位成片逐帧比较。报告按镜头列出亮度 SSIM、PSNR 和最差帧号，从 1 开始计数。先看这些帧的树叶、栏杆、笔画和天空渐变，再决定是否调高编码质量。PSNR 以 10 位全码值 1023 为峰值。当 FFmpeg 把均方误差舍入成零时该项留空。这些数值只衡量压制损失，场景和实景仍需分别目检。
+
 ### 可选的高采样照片
 
 CPU 静帧可以使用 Blender Python 包里的 Open Image Denoise 2。脚本只在指定的新目录准备 2.3.3 版头文件，核对 SHA-256 后链接已有的运行库。离线时把 `OIDN_HEADERS` 指到含有原版 `oidn.h` 与 `config.h.in` 的目录。其他 Python 路径可以指定 `OIDN_LIB`，该目录下应有 `libOpenImageDenoise.so.2` 和对应的 CPU 设备库。
