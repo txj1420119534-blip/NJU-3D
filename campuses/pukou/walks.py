@@ -12,6 +12,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from route import terrain_height, threshold, audit
 from service import landing
 import aster
+import vault
 
 
 def star_path():
@@ -59,11 +60,21 @@ WALKS=[
    (-241,-381.91),(-241,-376.1),(-241,-372.1),(-241,-366.52),(-241,-360.33),
    (-241.32,-356.68),(-243.5,-354.36),(-248.32,-354.25),(-253.65,-354.25),
    (-260.49,-354.25),(-264.58,-354.25),(-273.22,-354.25),(-282.7,-354.25)]),
- ("GymWalk","体育馆前路与绿岛",1.63,[
-   (-400,171.07),(-392,171.12),(-384,171.3),(-379,171.92),
-   (-376.37,174.68),(-375.36,179.4),(-375.12,188.6),(-375.91,196.4),
-   (-378.33,201.51),(-382,204.41),(-388.6,204.8),(-392.88,205.31),
-   (-394,206.3),(-394.07,208.5),(-394.04,210.4),(-394,211.77)]),
+ ("GymWalk","器材区经绿岛入运动馆 · 馆内推定",1.51,[
+   (-381.61,157.44),(-374.21,157.57),(-367.86,157.93),(-364.63,158.84),
+   (-362.37,161.65),(-361.97,168.49),(-361.91,184.45),(-361.94,194.37),
+   (-362.23,202.4),(-363.54,205.91),(-366.44,208.19),(-370.82,208.81),
+   (-377.47,209.01),(-385.1,209.04),(-391.21,209.23),(-393.32,209.92),
+   (-394.35,211.18),(-394.55,212.69),(-394.55,215.3),(-394.55,217.16),
+   (-394.55,219.43),(-394.55,222.68),(-394.47,227.73),(-394.32,233.06),
+   (-394.65,240.14),(-394.76,246.32),(-394.44,253.36),(-394.52,259.48),
+   (-394.63,264.6),(-394.47,269.03),(-394.42,273.82)]),
+ ("GymWing","西侧斜板经门廊至健身房 · 推定",1.13,[
+   (-402.01,206.94),(-401.86,209.76),(-401.83,212.03),(-401.83,213.28),
+   (-401.48,214.32),(-400.47,214.99),(-398.71,215.23),(-394.55,215.13),
+   (-389.15,215.1),(-385.06,215.22),(-383.94,215.18),(-383.1,214.87),
+   (-382.24,214.28),(-380.76,214.06),(-377.09,214.1),(-372.58,214.07),
+   (-369.27,214.19)]),
  ("HallLoop","会堂东阶经北侧至西阶 · 推定",1.58,[
    (34.756,7.3),(37.04,7.3),(39.83,7.3),(41.68,7.3),(43.1,8.91),
    (43.36,12.17),(43.36,20),(43.36,35),(43.36,56.3),(43.36,72.3),
@@ -111,8 +122,9 @@ def elevation(grid,key,x,y):
         return base+.021+.375*ramp(-x,253.461,254.46)*ramp(x,-262.639,-261.64)
     if key=="DiningWalk" and x>-624.7:
         return 2.673+.09*ramp(x,-624.7,-623.9)+1.48*ramp(x,-623.87,-619.99)
-    if key=="GymWalk" and y>194:
-        return -.746+.122*ramp(y,205.94,206.91)+.45*ramp(y,206.91,208.26)
+    if key in ("GymWalk","GymWing"):
+        level=vault.ground(x,y)
+        if level is not None:return level
     return base
 
 
@@ -195,16 +207,31 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 h+=.436*blend(y,-382,-364)*blend(x,-254,-249)
                 h+=.345*blend(y,-371,-363)*blend(y,-356,-359)
             if key=="GymWalk":
-                # Allow the roof to leave frame when approaching the low canopy.
-                arrival=min(1.,max(0.,(y-191)/14.9))
-                u,v,h=-394,213.2,5.04-3.42*arrival*arrival*(3-2*arrival)
+                # Aim beyond the front doors before rotating into the aisle.
+                if y<217.68:
+                    f=blend(y,208.31,217.37)*blend(x,-385,-394)
+                    u,v=-394.55,217.68+9.62*f
+                    h=8.21-6.47*blend(y,183.47,209.261)+f*.64
+                else:
+                    u+=blend(y,223.11,232.45)*blend(y,246,235)*3.111
+                    u-=blend(y,247,253.04)*blend(y,265,257)*2.436
+                    u-=blend(y,265,273)*6.41
+                    h+=1.44*blend(y,222,233)*blend(y,267,253)
+            if key=="GymWing":
+                v+=2.23*blend(x,-384,-375)
+                # Turn toward the last two racks before reaching the
+                # blind end. Stay on the unobstructed south aisle.
+                turn=blend(x,-377.1,-369.85)
+                u+=turn*(-371.5-u)
+                v+=turn*(216.32-v)
+                h+=turn*(z-.32-h)
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,22)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in ("StageWalk","StarWalk"):
+        if key in ("StageWalk","StarWalk","GymWalk","GymWing"):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

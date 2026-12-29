@@ -11,6 +11,7 @@ SPAN,CROWN,SPRING,SOFFIT,REACH,LENGTH=26.33,23.93,10.58,3.17,7.73,77.41
 CORE,EDGE,TOP,LINTEL,SILL=3.62,16.06,16.23,13.76,10.40
 INSIDE,OUTSIDE,DEPTH,HEIGHT=9.91,28.73,5.12,5.10
 CANOPY,PORCH,LEVEL,PILLAR=5.51,5.61,5.43,4.11
+PILLAR_OFFSET=1.35
 EAVE,INSET,LIP,BEVEL=3.41,3.63,.62,.95
 BACK=LENGTH-2*REACH
 
@@ -38,3 +39,25 @@ def arc(u,inner=False):
 def corner(u,inner=False,north=False):
     x,y,z=arc(u,inner)
     return x,BACK-y if north else y,z
+
+# The outdoor apron lies at Z. Measured against the entry height, the
+# three risers and short western incline are adjustable, with no claim
+# of barrier-free access.
+FLOOR=.414
+FIRST=-5.61
+GOING=.417
+N=3
+LAND=FIRST+N*GOING
+RAMP=-7.28
+WIDTH=1.41
+SPORTS_BASE=(X,Y,Z,WALL,BACK,INSIDE,DEPTH,OUTSIDE,HEIGHT,FLOOR,FIRST,GOING,N,RAMP,WIDTH)
+
+
+def ground(x,y):
+    u,v=x-X,y-Y
+    if abs(u)<INSIDE and FIRST-.2<=v<0:
+        start=FIRST if abs(u-RAMP)<=WIDTH/2 else FIRST-GOING/2
+        return Z+FLOOR*min(1.,max(0.,(v-start)/(N*GOING)))
+    if abs(u)<=WALL and 0<=v<BACK or INSIDE<=abs(u)<OUTSIDE and -DEPTH<=v<0:
+        return Z+FLOOR
+    return None

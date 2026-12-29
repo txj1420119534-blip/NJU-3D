@@ -44,6 +44,11 @@ COLORS = {
     "far":"adb0a8", "far_shade":"929c9c", "grid":"a3a59d", "shade":"696e64",
     "alabaster":"e9e7de","dryjoint":"b5afa4",
     "flag_light":"a5a298","flag_dusk":"96948f","flag_grey":"9c9b93","flag_hint":"a3a09a",
+    "shell":"d6d6cf","cap_warm":"d8d3c5","cap_cold":"cbd0cd","roof_rust":"bd7555",
+    "bleached":"c98563","roof_dark":"ab6e57","wheat":"e8dcc2","sign_gold":"c69c35",
+    "court_green":"318c6b","court_yellow":"edb136","court_net":"645454",
+    "court_table":"287399","court_floor":"b67543","court_boards":"ad6836",
+    "court_wood":"bf7f43","court_red":"962947","blue_rubber":"424849",
 }
 LEAVES = (
     ("304f32","415f37","4d6c35","739447","789e4a"),
@@ -67,7 +72,10 @@ for j,leaf in enumerate(LEAVES):
 def style(label):
     if label=="curtain":return "curtain"
     if label=="clerestory":return "window"
-    if label in {"brushed","mirror","chrome_edge"}:return "alloy"
+    if label in {"brushed","mirror","chrome_edge","sign_gold"}:return "alloy"
+    if label in {"court_floor","court_boards","court_wood"}:return "wood"
+    if label in {"shell","cap_warm","cap_cold","roof_rust","bleached","roof_dark","wheat"}:
+        return "wall"
     if label.startswith("terrace_") or label in {"pink_granite","brown_granite","tactile_gray","fawn"}:
         return "paver"
     if label.startswith("leaf") or label in {"hedge","hedge2","pine","lily","reed","bamboo"}:

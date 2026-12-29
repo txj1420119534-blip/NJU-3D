@@ -11,6 +11,7 @@ from frame import ANGLE,ORIGIN,shapes
 from forecourt import FLIGHTS
 from service import EXITS
 from aster import X as SX,Y as SY,Z as SZ,TIP,COLLAR,RINGS,LAWN,DRONE
+import vault
 from forms import Campus
 from axis import hall,star,gate,GATE,LOW,ENTRY
 from ground import Site
@@ -70,7 +71,7 @@ def cameras(c):
     cam("Sport","运动区 · 北望",(-269,76,63),(-331,220,3),29)
     cam("Dorm","公寓连廊 · 金陵大道",(-646,-61,13.1),(-700,-61,7.1),21)
     cam("Dining","第十五食堂 · 西立面",(-656,-147,5.1),(-611,-147,12.34),23)
-    cam("Gym","左涤江体育馆 · 南侧",(-394,170,1.08),(-396,233,6.4),23)
+    cam("Gym","左涤江运动馆 · 南侧",(-386.58,168.21,.91),(-394.55,217.68,10.72),27)
     cam("SportsEye","环形跑道 · 看台",(-311,148,1.08),(-281,241,5.4),26)
     cam("Arts","艺术楼 · 院落",(-236.87,-355.68,-.264),(-254.6,-354.25,1.22),23)
     cam("ArtInside","艺术楼 · 门内推定",(-241,-341.192,.304),(-241,-335.31,.21),19)
@@ -95,8 +96,18 @@ def cameras(c):
     cam("AvenueAir","中央大道 · 横向看平台",(-3.63,-272,16.75),(-78,-272,3.21),20)
     cam("Flag","教学院落 · 旗杆与林带",(-36,-282,-1.63),(-57.3,-300.28,.2),21)
     cam("Dorm15","公寓南区 · 15 幢",(-425,-238,9.44),(-455,-216,11.1),21)
-    cam("GymRoad","体育馆入口 · 道路与绿岛",(-400.3,171,1.03),(-399.4,218,2.82),20)
-    cam("GymEntry","体育馆 · 雨棚下",(-393.85,207.61,1.16),(-394.5,213.81,1.59),19)
+    cam("GymRoad","体育馆入口 · 道路与绿岛",(-365.483,156.194,.90456),(-394.55,217.68,7.421),27)
+    cam("GymAir","运动馆 · 拱顶与场地",(-353.74,119.6,73.32),(-401.35,229.9,4.6),37)
+    cam("GymEntry","运动馆 · 雨棚下",(-395.95,211.06,1.046),(-394.55,217.68,1.975),18)
+    cam("GymWest","运动馆 · 西翼与短斜板",(-404.21,207.66,.914),(-396.91,215.68,1.012),21)
+    cam("GymAisle","运动馆 · 羽毛球区推定",(-394.55,223.6,1.328),(-393.39,254.33,5.049),18)
+    cam("GymNet","运动馆 · 地胶与球网",(-390.99,231.49,1.331),(-385.85,233.74,1.08),23)
+    cam("GymNorth","运动馆 · 北侧推定",(-410.41,296.4,3.284),(-393.41,278.26,8.88),16.1)
+    cam("GymEast","运动馆 · 东檐",(-363.12,233.16,1.14),(-370.34,262.31,4.84),23)
+    cam("GymTables","运动馆 · 乒乓球区推定",(-394.11,263.27,1.344),(-405.04,271.28,1.88),21)
+    cam("GymFitness","运动馆 · 健身空间推定",(-384.06,215.19,1.337),(-377.39,215.52,1.062),20)
+    cam("GymReverse","运动馆 · 由内望南",(-394.39,226.33,1.329),(-394.55,214.22,1.562),23)
+    cam("GymSquare","运动器材区 · 训练地坪",(-381.56,116.31,10.43),(-403.21,139.21,.814),21)
     cam("LibraryDoors","思源图书馆 · 门厅边",(-174.8,4.8,1.09),(-182.6,22.65,4.26),19)
     cam("LibraryOrtho","思源图书馆 · 南立面",(-183,-58,9.13),(-183,-3,9.13),ortho=136.)
     cam("GateOrtho","南一门 · 双塔立面",(0,-417,1.17),(0,-394,1.17),ortho=34.)
@@ -106,7 +117,9 @@ def cameras(c):
     cam("StarBackOrtho","南京大学星 · 北立面",(SX,SY+26,mid),(SX,SY,mid),ortho=30.5)
     cam("YuhuiOrtho","玉辉楼 · 西立面",(-15,-246,9.36),(31,-246,9.36),ortho=145.)
     cam("TeachingOrtho","教学楼 · 东立面",(0,-241.5,8.66),(-76,-241.5,8.66),ortho=147.)
-    cam("GymOrtho","左涤江体育馆 · 南立面",(-394,142,8.87),(-394,235,8.87),ortho=61.)
+    cam("GymOrtho","左涤江运动馆 · 南立面",(-394.55,142,11.21),(-394.55,235,11.21),ortho=65.)
+    cam("GymBackOrtho","左涤江运动馆 · 北立面推定",(-394.55,334,11.21),(-394.55,235,11.21),ortho=65.)
+    cam("GymEastOrtho","左涤江运动馆 · 东立面推定",(-310,248.66,11.21),(-390,248.66,11.21),ortho=86.)
     cam("Dorm15Ortho","十五幢 · 南立面",(-451,-265,11.53),(-451,-215,11.53),ortho=67.)
     cam("DiningOrtho","十五食堂 · 西立面",(-690,-147,12.32),(-590,-147,12.32),ortho=72.)
     cam("FrontRow","109 "+("候选" if getattr(c,"lecture","vr")=="review" else "旧景")+" · 后排",(-163.39,-210,-1.72),(-160.51,-226.56,-.21),19)
@@ -116,12 +129,13 @@ def cameras(c):
     cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
 
 
-def main(out,layout,step,lecture,gate_era="review"):
+def main(out,layout,step,lecture,gate_era="review",gym_era="review"):
     started=time.time()
     vec=shapes()
     c=Campus()
     c.lecture=lecture
     c.gate_era=gate_era
+    c.gym_era=gym_era
     terrain=Site(c,vec,step=step)
     terrain.mesh()
     terrain.paths_main()
@@ -168,7 +182,8 @@ def main(out,layout,step,lecture,gate_era="review"):
     c.camera("LectureSide",label+" · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
-    metadata={"gate_era":gate_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
+    metadata={"gate_era":gate_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
+              "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,
               "star":(SX,SY,SZ,RINGS) if layout!="art" else None,
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if layout!="art" else [],
               "crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
@@ -187,5 +202,7 @@ if __name__=="__main__":
     ap.add_argument("--lecture",choices=("vr","review"),default="review",
                     help="Room study based on VR 1-22 or the provisional April 2025 match")
     ap.add_argument("--gate-era",choices=["review","vr"],default="review")
+    ap.add_argument("--gym-era",choices=["review","vr"],default="review",
+                    help="Estimated recent light roof or orange cladding in 3_f")
     a=ap.parse_args()
-    main(a.output,a.layout,a.step,a.lecture,a.gate_era)
+    main(a.output,a.layout,a.step,a.lecture,a.gate_era,a.gym_era)

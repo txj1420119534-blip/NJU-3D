@@ -1,8 +1,7 @@
 """Athletics, court markings, stand seating and ribbed arch sports hall."""
 from math import cos,sin,pi,tau,radians,atan2,hypot
-from random import Random
 from blocks import wing
-from details import sign, glass_wall, handrail, stairs, canopy
+from details import sign, handrail, stairs
 
 def arc(p,x,y,z,r,m="paint",a=0,b=tau,width=.091,n=48):
     pairs=[];faces=[]
@@ -85,129 +84,8 @@ def athletics(c,s):
 
 
 def gym(c,s):
-    key=c.group("gym","左涤江体育馆",ref="w89782162 · VR 3-03 / 3-05",xy=(-394,250))
-    p=c.part(key,"vault");f=c.part(key,"forecourt");d=c.part(key,"ribs",1)
-    z=-.64
-    with p.at(-394,249,z),f.at(-394,214,z),d.at(-394,249,z):
-        p.box(0,0,5.17,44.51,68.23,13.08,"sand")
-        p.box(0,0,4.25,46.81,70,8.8,"wall")
-        def section(i,y,h=0):
-            t=(i/40-.5)*1.93
-            return (32.1*sin(t),y,20.02-32.1*(1-cos(t))+h)
-        for i in range(40):
-            a,b=section(i,-38.1),section(i+1,-38.1)
-            A,B=section(i,38.1),section(i+1,38.1)
-            p.panel([a,b,B,A],"brick" if i%6 else "terra")
-            p.panel([section(i+1,-38.1,-.45),section(i,-38.1,-.45),section(i,38.1,-.45),section(i+1,38.1,-.45)],"sand")
-            d.tube(a,A,.064,"copper",5)
-            for k in (-1,1):
-                y=k*38.1
-                p.panel([section(i,y,-1.21),section(i+1,y,-1.21),section(i+1,y),section(i,y)],"sand")
-                d.tube(section(i,y),section(i+1,y),.081,"stone",5)
-                y=k*34.2
-                if 4<=i<36:
-                    p.panel([(a[0],y,8),(b[0],y,8),section(i+1,y,-.4),section(i,y,-.4)],"sand")
-        for j in range(9):
-            for i in range(40):
-                y=-36+j*9
-                d.tube(section(i,y,.07),section(i+1,y,.07),.059,"copper",4)
-        for a in (-1,1):
-            with p.at(a*23.51,0,0,a*pi/2):
-                for j in range(16):p.wall(-31.38+j*4.18,-.09,5.29,3.02,3.24,"pane2")
-                p.box(0,.05,3.13,68.3,.52,.63,"stone")
-            with f.at(0,35-35*a,0,0 if a==1 else pi):
-                f.box(0,.16,8.3,34.55,1.05,15.75,"sand")
-                for t in (-1,1):
-                    glass_wall(f,8.95*t,-.43,9.27,10.83,3.89,2,6,"reflect")
-                    for j in range(9):f.wall((5.56+j*.98)*t,-.48,5.9,.57,3.87,"pane3")
-                    f.box(t*3.05,-1.36,8.17,.64,2.3,16.48,"stone")
-                    f.box(t*10.05,-.78,8.65,12.41,.86,.41,"stone")
-                    f.box(t*10.05,-.74,12.69,12.41,.84,.34,"pale")
-                    for j in range(5):
-                        f.box(t*(4.79+2.38*j),-.65,5.99,.27,.41,5.14,"wall")
-                    f.box(t*7.38,-1.98,3.13,4.03,2.56,3.33,"sand")
-                glass_wall(f,0,-.54,.32,5.62,15.93,6,3,"frost")
-                for xx in (-4.92,-2.07,2.07,4.92):f.cyl(xx,-4.42,.11,.244,4.61,"wall",9)
-                f.box(0,-2.8,4.71,11.53,6.11,.62,"stone")
-                f.box(0,-2.78,5.1,11.82,6.38,.28,"metal")
-                f.block(-5.98,5.98,-8.097,-7.063,-.238,.016,"sandstone")
-                stairs(f,0,-7.1,.016,11.9,3,.45,.15,base=-.21)
-                f.block(-5.96,5.96,-5.785,-.254,-.21,.4655,"plaza")
-                # The covered entrance is visible in 3-03. Its hardware and
-                # underside are estimates for the pedestrian arrival.
-                for j in range(7):
-                    f.box(0,-.32-j*.824,4.381,11.32,.036,.067,"rail")
-                for j in (-1,1):
-                    for k in (1.49,3.46):
-                        f.cyl(j*3.72,-k,4.293,.236,.078,"metal",10)
-                        f.cyl(j*3.72,-k,4.26,.167,.055,"beam",10)
-                    for x in (1.39,4.78):
-                        u=x*j
-                        f.box(u,-.693,1.68,2.41,.125,2.39,"green_glass")
-                        for k in (-1,0,1):
-                            f.box(u+k*1.14,-.773,1.65,.079,.146,2.45,"rail")
-                        for h in (.571,1.436,2.733):f.box(u,-.777,h,2.39,.128,.101,"metal")
-                        for k in (-1,1):
-                            f.cyl(u+k*.14,-.926,1.27,.037,.79,"chrome",7)
-                            for h in (1.28,2.04):
-                                f.tube((u+k*.14,-.93,h),(u+k*.14,-.777,h),.031,"chrome",7)
-                    f.box(j*4.68,-3.74,.469,1.94,1.17,.016,"tread")
-        sign(f,"左涤江", -8.97,-.54,14.58,.93,"brass",spacing=2.07,serif=True)
-        sign(f,"体育馆", 8.97,-.54,14.58,.93,"brass",spacing=2.07,serif=True)
-        f.box(18.31,-2.08,2.11,9.47,5.57,4.78,"wall")
-        f.box(18.31,-2.08,4.54,9.72,5.89,.42,"rust")
-        for j in range(5):f.wall(14.78+j*1.76,-4.9,2.19,1.16,1.83,"pane1")
-    c.obstacle(key,-394,249,48,71.86,z,15.08)
-    for sign_ in (-1,1):
-        for dx in (-4.92,-2.07,2.07,4.92):
-            c.obstacle(key,-394+dx,249+sign_*39.42,.489,.489,z,4.72)
-    c.obstacle(key,-384,195.52,1.42,16.36,-.82,.91)
-    s.free(-394,249,55,80)
-    s.hard(-394,205,54,22)
-    s.road("体育馆南广场",[(-418,207),(-418,183),(-411,171),(-378,171),(-361,143)],6.3)
-    s.road("体育馆右侧道",[(-375,208),(-375,177),(-378,171)],5.26)
-    s.road("体育馆引道",[(-409,207),(-409,183),(-406,171)],2.88,"walk",False)
-    s.road("体育馆门前",[(-409,187),(-376,187)],2.37,"walk",False)
-    s.free(-396,183,34,26)
-    for i in (-1,1):
-        for j in range(20):
-            # raised curb rounding the green projecting into the road
-            a=(j-1)*pi/38
-            x=-395.3+i*(14.2+1.48*cos(a));y=177.8-1.59*sin(a)
-            f.box(x,y,-.694,.135,.258,.24,"stone",-a*i)
-        f.box(-395.3+i*15.67,185,-.69,.196,14.61,.26,"stone")
-    f.box(-395,176.2,-.7,29.2,.185,.26,"stone")
-    # 3-03_f. The projected island has a continuous round curb, a low
-    # L-shaped box hedge, two garden stones and an offset lawn. Individual
-    # clumps vary in height and shade; keep the east crossing unobstructed.
-    r=Random(303)
-    b=c.part(key,"island",1)
-    for q in (-1,1):
-        x=-395.3+q*14.2
-        for j in range(12):
-            a=pi*j/24.;u=pi*(j+1)/24.
-            v=(x+1.48*cos(a)*q,177.8-1.59*sin(a),-.593)
-            t=(x+1.48*cos(u)*q,177.8-1.59*sin(u),-.593)
-            b.tube(v,t,.071,"stone",7)
-    f.box(-397.4,178.8,-.531,22.4,1.123,.538,"hedge")
-    f.box(-386.4,181.4,-.531,1.113,5.75,.547,"hedge")
-    f.box(-398.3,181.23,-.76,5.64,4.01,.217,"soil")
-    for x,y,dx,dy,n in ((-408.46,178.83,.376,0,60),(-386.4,179.22,0,.379,14),
-                         (-407.63,184.39,.392,0,53),(-400.4,181.29,.343,0,15)):
-        for i in range(n):
-            h=r.uniform(.233,.331)
-            u=x+i*dx;v=y+i*dy
-            b.oval(u+r.uniform(-.089,.089),v+r.uniform(-.089,.089),-.247,
-                   .663 if not dx else .488,.679 if not dy else .491,h,
-                   r.choice(("hedge","leaf0_2","leaf0_3","leaf1_2","leaf1_3")),7,4,r,.16)
-    b.oval(-399.82,181.14,-.145,1.132,.876,.862,"rock",11,5,r,.22)
-    b.oval(-398.534,180.557,-.32,.596,.682,.526,"granite",9,4,r,.17)
-    for i in range(57):
-        x=r.uniform(-407.73,-388.02);y=r.uniform(177.54,184.57)
-        j=i%5
-        b.frustum(x,y,-.823,.091,.019,.162,"grass",4)
-        if j==0:b.oval(x,y,-.67,.074,.056,.046,"honey",5,3)
-    s.road("体育馆东",[(-366,128),(-365,210),(-365,283),(-382,310)],6.8)
+    from gymnasium import build
+    build(c,s)
     key=c.group("lixing","力行馆",ref="2024 guide",xy=(-407,72))
     wing(c,key,-414,72,4.94,23.7,35.2,2,"school",h=3.91,roof="flat",mat="sand")
     f=c.part(key,"porch")
@@ -219,8 +97,6 @@ def gym(c,s):
     f.box(-414,54.14,12.87,6.95,1.27,2.36,"stone")
     sign(f,"力行馆",-414,53.44,12.82,1.13,"brass",spacing=1.4,serif=True)
     s.free(-414,50,20,9)
-    key=c.group("sportAnnex","健身房 · 运动服务楼",ref="2024 guide",xy=(-406,158),confidence="provisional")
-    wing(c,key,-406,154,-.73,31,22,2,"neutral",mat="sand",h=4.24,roof="tile")
     key=c.group("northCourt","北区 · 风雨体育馆及高分子工程材料研究中心",ref="2024 guide",xy=(-384,361),confidence="provisional")
     wing(c,key,-394,356,2.3,40,19,4,"office",mat="pale",angle=.339,roof="tile")
     wing(c,key,-404,386,2.3,49,13,3,"school",mat="sand",angle=.339)
@@ -249,14 +125,20 @@ def courts(c,s):
             arc(p,0,0,-.031,1.81)
             p.top(0,0,-.031,15,.061,"paint")
         s.free(x,y,17.17,30.69,rot)
+    # 2024 guide and 3-11_d. Two full columns plus a single western
+    # extension by the north end. The three southern bays are not courts.
     for i in range(3):
-        for j in range(4):basketball(-471.4+i*17.37,157.3+j*31.1,1.49)
+        for j in range(3 if i==0 else 0,4):basketball(-471.4+i*17.37,157.3+j*31.1,1.49)
     for i in range(5):basketball(-277+17.33*i,84,-.59)
     for a in (-1,1):
-        for x,y,w,h,z in ((-454,204,53,126,1.36),(-242,84,87,32,-.72)):
+        for x,y,w,h,z in ((-445.82,204,36.64,126,1.36),(-242,84,87,32,-.72)):
             xx=x+a*w*.5
+            if a<0 and x<-400:h,y=93,187.5
             for i in range(round(h/4)+1):d.box(xx,y-h/2+h*i/round(h/4),z+1.51,.07,.08,3.2,"iron")
             for j in range(7):d.box(xx,y,z+.25+j*.49,.032,h,.035,"rail")
+    for j in range(10):
+        d.box(-480.5,234.+j*3.645,2.87,.077,.082,3.19,"iron")
+    for j in range(7):d.box(-480.5,250.43,1.592+j*.49,.032,32.87,.035,"rail")
     for i in range(3):
         for j in range(2):
             with p.at(-488,325,2.32,.34),p.at(21*i-31.5,35.5*j-17.75):

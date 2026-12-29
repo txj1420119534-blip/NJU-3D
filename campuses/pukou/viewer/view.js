@@ -338,7 +338,17 @@ function grounds(scene,buffer,offset){
   if(y>=-10.88&&y<22&&x>-204&&x<-158)h=-2.83+2.19*smooth(y,-10.88,-5.49);
   if(Math.abs(y+255)<12&&x>30&&x<34)h=-3.45+.65*smooth(x,30,31.6);
   if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
-  if(Math.abs(x+394)<5.93&&y>205.94&&y<214)h=-.746+.122*smooth(y,205.94,206.91)+.45*smooth(y,206.91,208.26);
+  if(scene.metadata.gym){
+   const [gx,gy,z,wall,back,inside,depth,outside,,rise,first,d,n,ramp,width]=scene.metadata.gym;
+   const u=x-gx,v=y-gy,a=Math.abs(u);
+   if(a<inside&&v>=first-.2&&v<0){
+    const b=Math.abs(u-ramp)<=width/2?first:first-d*.5;
+    h=z+rise*smooth(v,b,b+n*d);
+   }
+   if((a<=wall&&v>=0&&v<back)||(a>=inside&&a<outside&&v>=-depth&&v<0))h=z+rise;
+  }else if(Math.abs(x+394)<5.93&&y>205.94&&y<214){
+   h=-.746+.122*smooth(y,205.94,206.91)+.45*smooth(y,206.91,208.26);
+  }
   if(scene.metadata.star){
    const [u,v,z,rings]=scene.metadata.star,r=Math.hypot(x-u,y-v);
    if(r<rings[0][0]+.10){
@@ -593,7 +603,7 @@ async function main(){
  const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||a.key==='star'||a.key==='lion');
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
  const places={atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtRoof',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
-               gym:'GymRoad',track:'Sport',dining15:'Dining',home15:'Dorm15',music:'Music',century:'Temple'};
+               gym:'GymRoad',sportAnnex:'GymSquare',track:'Sport',dining15:'Dining',home15:'Dorm15',music:'Music',century:'Temple'};
  function visit(asset){
   el('directory').close();
   if(places[asset.key]){go(places[asset.key]);return;}

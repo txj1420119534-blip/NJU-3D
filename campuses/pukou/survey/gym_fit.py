@@ -118,7 +118,7 @@ def residuals(v):
          [(366,302),(None,None)],[(372,491),(606,501)],4.)
     read("canopy",[(q*can,-reach,level) for q in (-1,1)],
          [(375,289),(526,285)],[(419,531),(558,535)],3.7)
-    read("pillars",[(q*pillar,-reach+1.22,.414)for q in (-1,1)],
+    read("pillars",[(q*pillar,-reach+vault.PILLAR_OFFSET,vault.FLOOR)for q in (-1,1)],
          [(405,366),(519,368)],[(440,577),(538,581)],3.3)
     return out
 

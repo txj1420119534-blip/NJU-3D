@@ -195,6 +195,39 @@ class Campus:
     def instance(self,part,x,y,z,yaw=0,scale=1):
         self.parts[part.name][1].append((x,y,z,yaw,scale))
 
+    def glazing(self,group):
+        """Give transmissive sheets a separate, sortable mesh per elevation.
+
+        Splitting by dominant plane keeps opposite facades independent when
+        the viewer steps inside. Preserve indices, normals and instance poses.
+        """
+        pane=MAT["curtain"]
+        for name,(part,instances) in list(self.parts.items()):
+            if part.group!=group or name.endswith("_glazing") or pane not in part.materials:
+                continue
+            points=np.asarray(part.vertices,dtype=float)
+            faces=np.asarray(part.faces)
+            mats=np.asarray(part.materials)
+            glass=mats==pane
+            tri=points[faces[glass]]
+            normal=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+            axis=np.argmax(np.abs(normal),axis=1)
+            offset=tri.mean(axis=1)[np.arange(len(axis)),axis]
+            planes=np.c_[axis,np.rint(offset*.5).astype(int)]
+            def assign(target,fs,ms):
+                ids,remap=np.unique(fs,return_inverse=True)
+                target.vertices=points[ids].tolist()
+                target.faces=remap.reshape(-1,3).tolist()
+                target.materials=ms.tolist()
+            assign(part,faces[~glass],mats[~glass])
+            for j,plane in enumerate(np.unique(planes,axis=0)):
+                label=f"{name[len(group)+1:]}_{j:02}_glazing"
+                if group+"_"+label in self.parts:raise ValueError("duplicate pane group")
+                other=self.part(group,label,part.detail)
+                use=np.all(planes==plane,axis=1)
+                assign(other,faces[glass][use],mats[glass][use])
+                self.parts[other.name][1].extend(instances)
+
     def obstacle(self,key,x,y,w,d,z,h,yaw=0):
         self.barriers.append((key,x,y,w,d,z,h,yaw))
 

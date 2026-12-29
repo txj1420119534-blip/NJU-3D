@@ -175,7 +175,7 @@ def populate(c,s):
         for j in range(7):
             spawn(poles[1],side*12.86,-381+j*14.96,0 if side<0 else pi)
         for j in range(6):spawn(p,side*(18.63+j*3.1),-399.15)
-        for j in range(4):spawn(poles[0],side*10.46-394,177+j*7)
+        for j in range(4):spawn(poles[0],-357.94 if side>0 else -388.97,165+j*10,pi if side>0 else 0)
         for j in range(15):spawn(poles[1],-653+side*6.6,-356+j*28.2,0 if side<0 else pi)
     for lane in c.lanes:
         if lane["name"] not in ("孔子路","育英路","行知路","西山路","金陵大道","东环路","翠坪路","学府路","宿舍环道"):continue
@@ -249,6 +249,8 @@ def populate(c,s):
     for j in (0,2,3):
         spawn(park[(0,1,2,6)[j]],-127.74,-10.3+2.57*j,-1.566,1,-2.794)
     spawn(park[3],-139.34,-286.24,-1.946,1.,-3.349)
+    for j,col in ((1,6),(9,0),(13,2)):
+        spawn(park[col],-412.93+(j+.5)*2.74,204.67,0,1.,-.746)
     figures=[]
     for j,col in enumerate(("ginger","blue","white","ivory","teal","slate","rose",
                             "brick","red","sand","ink","lemon")):

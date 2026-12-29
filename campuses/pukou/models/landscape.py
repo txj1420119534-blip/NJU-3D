@@ -332,12 +332,9 @@ class Nursery:
                     (51,-281),(-86,-326),(-159,-331)]:
             self.tree(x,y,.81,1,True,anchor=True)
         for j in range(8):self.shrub(-398+j*1.93,-28,.7)
-        for i in (-1,1):
-            for j in range(6):
-                self.shrub(-394+i*(4.31+j*1.6),188,.87)
-        for j in range(10):self.shrub(-384,188+j*1.67,.63)
-        for x,y in [(-398,192),(-402,189),(-385,194),(-392,188)]:
-            self.shrub(x,y,.89)
+        # The island was moved to the court surveyed in 3_d. Preserve
+        # random draws for the other campus districts.
+        for j in range(26):self.shrub(0,0,plant=False)
         for j in range(12):
             self.shrub(-41-.7*j,-113.4,.81)
             self.shrub(22,-109+j*1.7,.79)
@@ -407,8 +404,11 @@ class Nursery:
                 self.shrub(-151+j*5.51,-272+t*16.16,.6)
             for j in range(8):
                 self.shrub(-155.47,-272+t*2.22*j,.55)
+            # The old inner rows obscured the six characters from 3-03_f.
+            # Keep the tall trees beside the flank roads and off the bays.
             for j in range(4):
-                self.tree((-410.9 if t<0 else -380.9),179+j*8.73,1.21,j%3,True,False,True)
+                x,y=(-416.91,171.13+j*8.73) if t<0 else (-357.41,247.31+j*9.37)
+                self.tree(x,y,1.21,j%3,True,False,True)
             if t<0:
                 for j in range(13):
                     self.tree(-665,-319+j*11.42,1.16,0,True,j%2,True)
@@ -521,4 +521,6 @@ def plants(c,s):
         for j in range(12):
             n.tree(side*(17.36+j%2*3.08),-383.41+6.93*j,
                    n.r.uniform(.87,1.32),(j+2)%3,False,True,True)
+    from training import plants as sports_grove
+    sports_grove(n)
     print("Plant groups:",dict(n.counts),flush=True)
