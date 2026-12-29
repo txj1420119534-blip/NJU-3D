@@ -6,7 +6,7 @@ const modeButtons=[...document.querySelectorAll('#modes button')];
 const frameTime=n=>[Math.floor(n/1440),Math.floor(n/24)%60].map(i=>String(i).padStart(2,'0')).join(':');
 const mainStops=[
     ['gate','汉口路校门'],['avenue','梧桐大道'],['north','中央草坪'],['lineage','二源壁'],
-    ['bell','钟亭'],['redmaple','天文楼前'],['basket','篮球场'],['bronze','百年大鼎'],
+    ['bell','钟亭'],['redmaple','天文楼前'],['basket','林下单车'],['bronze','百年大鼎'],
     ['memory','纪念碑'],['hall','大礼堂前'],['threshold','北大楼石阶'],['corridor','北大楼走廊']
 ];
 const labelOrder=['north','hall','museum','east','west','88778617','88778614','jia','wu','bing','xin','se','sw',

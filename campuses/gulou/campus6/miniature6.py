@@ -58,7 +58,11 @@ def split(s,i):
     if kind(name):
         q,faces,slot=fitted(p,t,k,s.mode,s.rgb,name,i,group=='tree')
         return q,faces,slot,np.ones(len(faces),bool),group
-    if group in ('ground','sports') or len(t)<64:
+    # The connected components of a letter are often smaller than a
+    # normal fitting. Preserve complete outlines, counters and caps.
+    writing=('inscription' in name.lower() or name.startswith('Door sign') or
+             name.startswith(('gulou_civic_memorial_ornament','gulou_civic_lineage_ornament')))
+    if writing or group in ('ground','sports') or len(t)<64:
         return (p,t,k,np.ones(len(k),bool),group)
     g,labels,count,area,span,centre=islands(p,t)
     tall=span[:,2]

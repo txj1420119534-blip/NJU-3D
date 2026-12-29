@@ -287,6 +287,7 @@ class Engine{
             decodeInstance(packed,count*16,m,m.pose(frame),0,1,count);
             calls.push([count++,m.begin*4,m.close,1]);
         }
+        if(this.raster)return this.raster(calls,count);
         gl.bindVertexArray(this.vao);
         gl.bindBuffer(gl.ARRAY_BUFFER,this.transforms);
         if(count)gl.bufferSubData(gl.ARRAY_BUFFER,0,packed,0,count*16);

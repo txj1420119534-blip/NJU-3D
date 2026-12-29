@@ -1,5 +1,5 @@
 /* Offline integration checks against the packaged page. Use a fresh output
- * directory and a local browser with WebGL2. Node Playwright is a test-only
+ * directory and a local browser. Node Playwright is a test-only
  * dependency; the user-facing HTML is self-contained. */
 'use strict';
 const { chromium }=require('playwright');
@@ -21,6 +21,11 @@ async function check(page,report){
     const bytes=fs.readFileSync(html);
     report.input=hash(bytes);
     report.bytes=bytes.length;
+    const backend=process.env.BACKEND;
+    if(backend){
+        if(!['webgl','cpu'].includes(backend))throw Error('BACKEND must be webgl or cpu');
+        await page.evaluate(fragment=>{location.hash=fragment},backend);
+    }
     await page.setContent(bytes.toString('utf8'));
     await page.waitForFunction(()=>document.getElementById('welcome').hidden||document.body.dataset.error);
     const error=await page.evaluate(()=>document.body.dataset.error);
@@ -29,7 +34,7 @@ async function check(page,report){
         await page.waitForFunction(()=>!tour.waiting&&!tour.playing&&!engine.queued());
         await page.evaluate(async()=>{
             await delayDraw();
-            engine.gl.finish();
+            engine.gl?.finish();
             engine.check();
         });
         const frame=await page.screenshot({path:path.join(out,tag+'.png')});
@@ -38,16 +43,18 @@ async function check(page,report){
             title:byId('location').textContent,view:[innerWidth,innerHeight],
             marks:[...byId('markers').children].filter(b=>!b.hidden).map(b=>b.textContent),
             draw:engine.stats,render:engine.counter,software:engine.cpu,
-            width:document.body.scrollWidth,alive:!engine.gl.isContextLost()
+            width:document.body.scrollWidth,alive:!engine.gl?.isContextLost()
         }));
         if(errors.length)throw Error(errors.join('\n'));
         assert.ok(stat.alive&&stat.draw.faces>1000&&frame.length>15000,tag);
         assert.ok(stat.width<=stat.view[0]+2,'Horizontal overflow');
         saved.push({tag,hash:hash(frame),...stat});
-        console.log(Math.round((Date.now()-started)/1000),tag,stat.title,stat.draw.faces,stat.render);
+        console.log(Math.round((Date.now()-started)/1000),tag,stat.title,stat.draw.faces,stat.render,stat.draw.ms||'WebGL');
         return stat;
     }
     await save('intro');
+    report.backend=await page.evaluate(()=>engine.gl?'webgl':'cpu');
+    if(backend)assert.equal(report.backend,backend);
     // Verify search, floor entry points, geometric picking and guided views
     // without forcing a GPU pass for each of the 131 possible destinations.
     const audit=report.audit=await page.evaluate(()=>{
@@ -111,6 +118,18 @@ async function check(page,report){
         assert.equal(await page.locator('#places button').count(),1);
         await click('#places button');
         assert.equal((await save('north')).title,'北大楼');
+        // Read the actual ID attachment. A tree may occlude the exact
+        // centre, so try a compact grid across the tower.
+        const pick=report.pick=await page.evaluate(()=>{
+            const r=canvas.getBoundingClientRect();
+            for(const dy of [0,-.09,.09,-.17,.17])for(const dx of [0,.09,-.09,.16,-.16,.23,-.23]){
+                const x=r.left+(.5+dx)*r.width,y=r.top+(.5+dy)*r.height;
+                const id=engine.pick(x,y);
+                if(id>=0&&id===tour.selection)return {id,x,y};
+            }
+            return null;
+        });
+        assert.ok(pick,'North building should be pickable from its orbit');
         await click('#atdoor');
         assert.equal((await save('entry')).mode,'walk');
         const measure=report.step=await page.evaluate(()=>{
@@ -129,7 +148,7 @@ async function check(page,report){
     }
     if(which==='screen'||which==='desktop'){
         await page.evaluate(()=>{byId('modes').lastElementChild.click();byId('go').click()});
-        for(const n of (which==='screen'?[4230,4345,4451,4520,4980,5410]:[39,246,795,4230,4451,4980,5410])){
+        for(const n of (which==='screen'?[4230,4345,4451,4520,4980,5410]:[39,246,795,1860,3375,4230,4451,4980,5160,5410])){
             await seek(n);
             let shot=await save('frame'+n);
             assert.equal(shot.shot,n);

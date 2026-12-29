@@ -118,7 +118,7 @@ def assemble(opt):
         code=code.replace(token,x)
     def syntax(path):return (folder/path).read_text('utf8').strip()
     script='\n\n'.join(syntax(n) for n in
-        ('read.js','engine.js','tour.js','controls.js','plan.js','main.js'))
+        ('read.js','engine.js','raster.js','tour.js','controls.js','plan.js','main.js'))
     if script.count("'§DOORS§'")!=1:raise ValueError('Missing entrance data')
     script=script.replace("'§DOORS§'",json.dumps(doors,separators=(',',':')))
     for tag,name in [('VOXEL_VS','surface.vert'),('VOXEL_FS','surface.frag'),('FAST_FS','navigation.frag'),

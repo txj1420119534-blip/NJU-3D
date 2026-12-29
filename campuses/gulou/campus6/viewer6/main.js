@@ -1,7 +1,7 @@
 let engine,world,tour;
 async function start(){
     world=await restore();
-    engine=new Engine(canvas,world);
+    engine=chooseBackend(canvas,world);
     tone('描绘街巷与树影',94);
     await delayDraw();
     tour=new Navigation(world,engine);
