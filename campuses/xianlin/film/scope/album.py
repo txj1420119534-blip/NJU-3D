@@ -56,9 +56,16 @@ def still(root, row, bits, size):
         return uri('image/jpeg', out.getvalue())
 
 
-def movie(path, sheet):
+def movie(path, sheet, edit):
     if not path:
         return ''
+    # Different variants can have exactly the same running time. Check the
+    # release, if present, before embedding a potentially large wrong print.
+    receipt = path.with_name('release.json')
+    if receipt.exists():
+        release = json.loads(receipt.read_bytes())
+        if release['edit'] != edit or release['web']['sha256'] != digest(path):
+            raise ValueError('Movie does not match the edit and browser print in release.json')
     probe = sp.check_output(
         ['ffprobe', '-v', 'error', '-of', 'json', '-show_streams', '-count_frames', path]
     )
@@ -80,7 +87,44 @@ def movie(path, sheet):
     return uri('video/mp4', path.read_bytes())
 
 
-def assemble(cut, control, scope, film, out):
+def enlargements(roots, after):
+    """Optional print runs can cover any disjoint subset of the regular pairs."""
+
+    # "cut" in single.xl numbers the rows within each batch.
+    def pose(item):
+        return {k: v for k, v in item['camera'].items() if k != 'cut'}
+
+    rows = {x['frame']: x for x in after['frames']}
+    result = {}
+    for root in roots:
+        batch = json.loads((root / 'stills.json').read_bytes())
+        w, h = batch['size']
+        if (
+            any(batch[k] != after[k] for k in ('mode', 'edit', 'stage'))
+            or w <= after['size'][0]
+            or h != round(w * 858 / 2048)
+            or batch['samples'] < after['samples']
+        ):
+            raise ValueError('Use larger prints of the same scene at equal or higher sampling')
+        for row in batch['frames']:
+            n = row['frame']
+            ref = rows.get(n)
+
+            if (
+                n in result
+                or not ref
+                or ref['shot'] != row['shot']
+                or ref['registration'] != row['registration']
+                or pose(ref) != pose(row)
+            ):
+                raise ValueError(f'Unregistered or repeated print at frame {n}')
+            result[n] = dict(
+                src=still(root, row, 16, batch['size']), size=batch['size'], samples=batch['samples']
+            )
+    return result
+
+
+def assemble(cut, control, scope, film, out, prints=()):
     if out.exists():
         raise FileExistsError(out)
     sheet = json.loads(cut.read_bytes())
@@ -95,6 +139,7 @@ def assemble(cut, control, scope, film, out):
         raise ValueError('Expected the two matching contact sheets')
     if any(before[k] != after[k] for k in ['samples', 'size']):
         raise ValueError('Use identical dimensions and sampling')
+    large = enlargements(prints, after)
     items = []
     seen = set()
     for a, b in zip(before['frames'], after['frames'], strict=True):
@@ -125,6 +170,7 @@ def assemble(cut, control, scope, film, out):
                 stop=round(0.0005 * cam['lens'] / cam['aperture'], 1),
                 old=still(control, a, 8, before['size']),
                 new=still(scope, b, 16, after['size']),
+                print=large.get(n),
             )
         )
     if not items:
@@ -137,7 +183,7 @@ def assemble(cut, control, scope, film, out):
         samples=before['samples'],
         images=items,
         length=len(sheet['frames']) / 24,
-        movie=movie(film, sheet),
+        movie=movie(film, sheet, path),
         credit=(Path(__file__).resolve().parents[2] / 'survey/NOTICE.txt').read_text(encoding='utf8'),
     )
     template = Path(__file__).with_name('screen.html').read_text(encoding='utf8')
@@ -154,5 +200,12 @@ if __name__ == '__main__':
     for key in ('cut', 'control', 'scope', 'output'):
         p.add_argument(key, type=Path)
     p.add_argument('--film', type=Path)
+    p.add_argument(
+        '--prints',
+        type=Path,
+        action='append',
+        default=[],
+        help='Extra high-resolution stills directory, repeatable',
+    )
     a = p.parse_args()
-    assemble(a.cut, a.control, a.scope, a.film, a.output)
+    assemble(a.cut, a.control, a.scope, a.film, a.output, a.prints)
