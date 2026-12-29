@@ -142,3 +142,19 @@ G02 为校方风光页里的临湖正面。完整原图 4800 × 3200，焦距栏
 ```
 
 若没有光追工具，省略 `--tool` 和 `--out` 只验证几何控制。若检验 `7d33fa0` 及以前旧外形才加 `--previous`，它将使用旧稿的对应顶点并报告偏差，不执行新稿阈值。新旧输出目录必须分开。
+
+## 2026-12-29 影像与模型再核
+
+本轮重读 M1 JPEG 和 M2 PDF，两份原件的 SHA-256 与上表一致。图集 G 旧编号从 00 起。为避免按网页位置数图导致错位，参考页具体为 [G02 大礼堂](https://njusz.nju.edu.cn/_t2379/ff/21/c68185a851745/page.htm)、[G08 教学科研楼宇全景](https://njusz.nju.edu.cn/_t2379/ff/20/c68185a851744/page.htm)、[G09 操场](https://njusz.nju.edu.cn/_t2379/ff/22/c68185a851746/page.htm)、[G11 十八食堂](https://njusz.nju.edu.cn/_t2379/ff/1b/c68185a851739/page.htm)、[G13 学生社区](https://njusz.nju.edu.cn/_t2379/ff/23/c68185a851747/page.htm)、[G14 羲和广场](https://njusz.nju.edu.cn/_t2379/ff/15/c68185a851733/page.htm)、[G15 南雍楼](https://njusz.nju.edu.cn/_t2379/ff/1c/c68185a851740/page.htm)、[G16 中央露天广场](https://njusz.nju.edu.cn/_t2379/ff/0f/c68185a851727/page.htm)、[G17 十六食堂](https://njusz.nju.edu.cn/_t2379/ff/1a/c68185a851738/page.htm)。图片只参考建筑关系，未取得转载授权。
+
+S 采用 Earth Search 的 sentinel-2-l2a 集合，项目为 S2A_51RTQ_20261130_0_L2A、S2A_51RTQ_20261220_0_L2A 和 S2C_51RTQ_20261228_0_L2A。取各自 visual 原生 RGB，EPSG:32651 左上角 E249850 N3472700，向右和向下各 200 格，每格 10 m，保留原始像素。现状保留两运动场及科创组团，西北三期宿舍区域未能辨清连续屋面，不据此判施工进度。
+
+[球场检核](pitches.py)对三期各用三个阈值独立提取草皮。以 G−(R+B)/2 大于 20、25、30，取种子像素所属四连通区，统计像元中心均值和协方差主轴。结果只保存 [18 条观测](pitches.json)。从模型读两块草皮网格及其变换，与各 9 个观测的分量中位数相减。正角从格网北向西。东场中心偏东 5.46 m、偏南 2.96 m，合计 6.21 m，方向差 +3.94°。西场偏西 0.78 m、偏南 2.99 m，合计 3.09 m，方向差 −1.36°。三个阈值共享原片，方向观测极差已有 6.75°、4.95°，阴影、混合像元、轨道颜色也会偏移中心。此处保留建筑局部轴与校图定位，不能由小于一像素的中心差推断全校定位精度。
+
+```bash
+# site 由 campus/build.py --part all 或 --part district 生成
+.venv/bin/python -I campuses/suzhou/survey/pitches.py "$r/site" "$r/pitches.json"
+# 可选 --tiles 本地目录，内含三张上述窗口的 SYYYYMMDD.png，重新取样并核对观测表
+```
+
+Contains modified Copernicus Sentinel data (2026). 分发时保留 [NOTICE](NOTICE.txt)。不随项目分发校图、卫星原片、摄影文件及视频帧。
