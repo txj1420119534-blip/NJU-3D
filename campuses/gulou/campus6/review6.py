@@ -131,8 +131,19 @@ def court(trial,retake,out):
         '两次完整总装，均为 784 × 330 的取景样片。前四组检查遮挡，第五组检查修剪后对立面的影响。树高和冠幅为推定。',612)
 
 
+def bicycle(object_test,street,out):
+    cols=['零件、轮廓与摆放间距','中大路实景机位估计']
+    rows=[('01    网篮、挡泥板和车灯    /    郑钢楼一带',object_test/'001.png',street/'005.png'),
+          ('02    曲柄和轮组    /    路面与白色树干',object_test/'002.png',street/'002.png'),
+          ('03    座椅与分类箱    /    树荫下的休息点',object_test/'003.png',street/'006.png'),
+          ('04    视野向南    /    转向图书馆南侧看台阶',street/'003.png',street/'008.png')]
+    comparisons(out,'中大路  /  树下停一会儿','K',cols,rows,
+        '左列前三张为 Cycles 部件试拍，其余来自第六稿增补街具后的总装。车辆款式、数量及色彩按日常使用情景设定。',600)
+
+
 if __name__=='__main__':
-    if sys.argv[1]=='interior':interior(*map(Path,sys.argv[2:]))
+    if sys.argv[1]=='bicycle':bicycle(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='interior':interior(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='crest':crest(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='salon':salon(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='teaching':teaching(*map(Path,sys.argv[2:]))

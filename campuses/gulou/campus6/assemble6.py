@@ -301,6 +301,9 @@ def audit(here,export=False):
     if (here/'court.json').exists():
         from court6 import audit as audit_court
         garden['court']=audit_court(scene,here)
+    if (here/'stands.json').exists():
+        from streetscene6 import audit as verify_furniture
+        garden['stands']=verify_furniture(scene,here)
     if export:
         from stream6 import export as motion_geometry
         motion_geometry(here/'survey.geo')

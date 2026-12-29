@@ -60,6 +60,9 @@ def finish(m):
     elif 'polished' in name or 'painted_body' in name:mode=25
     elif 'enamel_star' in name:mode=26
     elif name.startswith('gulou_zifeng06_') and 'curtain_glass' in name:mode=27
+    elif name.startswith('gulou_street06_'):
+        if name.endswith(('rim_bright','alloy','silvery')):mode=25
+        if 'pad_' in name:mode=4
     if mode==2 and min(color)>.4:color=(.075,.102,.118)
     return (*color,mode)
 

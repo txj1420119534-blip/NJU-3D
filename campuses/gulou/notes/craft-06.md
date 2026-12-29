@@ -253,3 +253,20 @@ bash "$s/stock6.sh" "$ASSEMBLY" "$WORK"
 ```
 
 镜头复核工具编译见[摄影记录](camera-06.md)。试装可用 court6.py 的 --link-cache 在同一磁盘硬链接已完成的输入，只能用于不再变动的文件。成套导出时复制全部实体链接库。路缘石所属的街道文件始终另存。图版 SHA-256 为 `b2ab932e54eb7c997bf539cc5332e6d7c90fc52ef6210b6930e55b5e3a627b28`。
+
+## 中大路的日常使用
+
+[车轮、网篮、座椅和树下的停车带](../../../docs/evidence/campus-06/wheels.jpg) · 校方 [VR25、VR35、VR50](../campus6/sources.csv) 可见郑钢楼两侧停放的车群、图书馆旁的车辆以及树下短暂停留的空间。根据 VR25 两个方向和 VR35 右幅的铺装边线设三组车位。约数、款式、框架颜色、锁和反光片均为场景推定。VR50 用于观察树下座椅形态，在中大路的六个落位尚待复测。箱体、座椅、立柱均为模型中的位置记录。
+
+车架、曲柄、飞轮、链罩、辐条、挡泥板、支架、钢丝篮和制动线用独立曲面或管线生成。轮心距 1.07 米，有七种成车组合进入这次总装。30 辆车、6 条长椅、5 只箱体均用集合实例。为路灯让开一处备选位置。物件平面边线彼此最少相距约 12.9 厘米。按两轮基点与实际三角面求交后修正车身角度。重新打开全集，再将 60 个轮位投回测量表，最大竖向差 0.58 毫米，包含以车架中心转动形成的微差。该值仅衡量模型接地。
+
+```bash
+s=campuses/gulou/campus6
+.venv-bpy/bin/python -I "$s/cycleReview6.py" "$STUDIO"
+.venv/bin/python -I "$s/stands6.py" "$F" "$STOCK05" "$MARKS"
+"$WORK/negative_check" "$F/survey.geo" "$MARKS/support.txt" "$MARKS/support.csv"
+.venv-bpy/bin/python -I "$s/streetscene6.py" "$F" "$MARKS" "$G"
+.venv-bpy/bin/python -I "$s/assemble6.py" "$G" --export
+```
+
+F 为前节草坪台阶精修后的新总装，先用 assemble6.py 的 --export 生成 survey.geo 和 survey.parts.json。STOCK05 为含 plants.json 的第五稿资产目录。WORK 为摄影记录中的工作目录。其他目录均须为新路径。STUDIO 独立试拍采用 Blender 4.5.16 LTS 的 Cycles。G 的总装试拍画幅为 672 × 284。已复查停车带顺向、逆向、从中大路望向郑钢楼、座椅、图书馆门前和入口南侧。初拍找到了图书馆前场灌木与新铺地争用空间、檐篷遮住部分馆名的问题。图版 SHA-256 为 `375cef3b29a533e758da02e79a73d2a861f664c5aabcaa59941a48d74a12118f`。
