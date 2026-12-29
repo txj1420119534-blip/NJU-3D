@@ -10,7 +10,7 @@ def uv(center,x,y):
 
 
 def xyz(center,x,y,z):
-    return (*mapxy(*uv(center,x,y)),z)
+    return (*mapxy(*uv(center,x,y)),z+(PODIUM if center==OFFICE else 0.))
 
 
 def station(s,center,key,title,gate,pose):
@@ -45,3 +45,50 @@ def office_cameras(s):
         ('OfficeNorth','行政楼 · 背立面',(0.,45.,15.61),(0.,0.,15.61),80.6),
         ('OfficePlan','行政楼 · 俯视',(0.,-30.,218.),(0.,-30.,0.),209.91)]:
         s.camera(key,label,xyz(OFFICE,*a),xyz(OFFICE,*b),35.,span)
+
+# Survey datum is the south forecourt landing. The road beside the lecture
+# buildings is nearly one level lower in the two aerial frames.
+PODIUM=3.853
+SCHOOL=(542.703,659.122)
+
+
+def civic_cameras(s):
+    station(s,OFFICE,'CivicFlight','西区 · 西南俯拍校准',(1080,608),
+            (-510.513,-643.008,283.668,49.112,-20.287,4056.86,539.189,304.088))
+    station(s,OFFICE,'CampusFlight','西区 · 中轴航拍校准',(1920,1080),
+            (-52.114,-1484.633,432.999,98.655,-18.003,4433.195,960.66,540.114))
+    approach_cameras(s)
+    teaching_cameras(s)
+
+
+def approach_cameras(s):
+    for key,title,a,b,lens in [
+        ('CivicApproach','行政楼 · 低层入口',(-76.42,-104.71,2.01),(-52.,-72.,8.88),23.3),
+        ('CivicCirque','行政楼 · 车行环与大礼堂',(-91.31,-127.47,46.31),(-6.71,-71.27,7.4),30.8),
+        ('CivicReturn','行政楼 · 西端院阶',(-57.39,-95.43,1.74),(-32.48,-87.46,4.33),22.64),
+        ('CivicUpper','行政楼 · 东侧缓坡',(72.3,-99.21,1.94),(49.52,-85.35,3.41),22.2),
+        ('CivicLane','西区 · 配楼与弧厅之间',(-70.39,-22.66,1.68),(-70.38,-83.03,3.29),24.5),
+        ('CivicCorner','行政楼 · 侧翼正面',(-103.02,-130.56,58.8),(-18.,-49.13,9.13),32.2),
+        ('CivicStar','行政楼 · 星徽与屋脊',(-26.21,-40.03,43.51),(0.,-7.16,32.63),38.11)]:
+        def absolute(t):return xyz(OFFICE,t[0],t[1],t[2]-PODIUM)
+        s.camera(key,title,absolute(a),absolute(b),lens)
+
+
+def teaching_cameras(s):
+    for key,title,a,b,lens in [
+        ('TeachingFan','教学楼 · 东侧双弧厅',(54.36,-33.23,35.53),(-31.63,-6.,8.41),24.5),
+        ('TeachingGate','教学楼 · 东门望弧厅',(32.17,.84,1.642),(-15.63,-.13,4.93),19.41),
+        ('TeachingCanopy','教学楼 · 斜面天窗',(-5.48,-92.27,2.91),(-39.76,-50.,12.91),21.79),
+        ('TeachingEntrance','教学楼 · 内院入口',(-9.08,-8.82,1.62),(-52.63,.86,4.21),19.4),
+        ('TeachingArc','教学楼 · 弧面讲堂',(21.18,-61.99,1.643),(-16.27,-40.74,6.),19.9),
+        ('TeachingBridge','教学楼 · 环廊',(-35.68,-2.26,1.63),(-48.1,28.89,6.2),22.),
+        ('TeachingCourt','教学楼 · 双院间',(-112.47,-3.13,2.18),(-62.27,1.42,8.76),19.21),
+        ('TeachingGarden','教学楼 · 弧形花架',(12.21,-3.74,1.666),(-5.34,14.61,3.41),21.06),
+        ('TeachingNorth','教学楼 · 北面',(-46.69,92.,10.24),(-81.17,56.97,10.79),20.36),
+        ('TeachingSouth','教学楼 · 南面',(-101.29,-106.7,8.31),(-82.47,-58.6,11.47),21.7),
+        ('TeachingRoof','教学楼 · 屋顶与连桥',(-123.,-128.,93.),(-53.,-11.,8.),23.3)]:
+        s.camera(key,title,xyz(SCHOOL,*a),xyz(SCHOOL,*b),lens)
+    for key,title,a,b,span in [
+        ('TeachingPlan','教学楼 · 屋顶投影',(-51.,0.,180.),(-51.,0.,0.),252.),
+        ('TeachingFacades','教学楼 · 展开方向',(-57.,-91.,12.87),(-57.,0.,12.87),164.)]:
+        s.camera(key,title,xyz(SCHOOL,*a),xyz(SCHOOL,*b),36.,span)

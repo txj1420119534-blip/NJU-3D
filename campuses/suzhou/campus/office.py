@@ -3,7 +3,7 @@ Front walls use the local grid, with the principal axis toward the south.
 No office partitions, access controls or private functions are inferred.
 """
 from math import pi, sin, cos
-from civic import OFFICE
+from civic import OFFICE, PODIUM
 from facade import glazed, hip, red_bays
 from geometry import rect, lerp
 
@@ -16,7 +16,7 @@ PLINTH=.039
 
 
 def part(s,key,label,level=0):
-    return s.site('03_central',key,'行政楼 | '+label,*OFFICE,tags=(1,),level=level)
+    return s.site('03_central',key,'行政楼 | '+label,*OFFICE,z=PODIUM,tags=(1,),level=level)
 
 
 def frame(p,x,y,b,t,w,split=False):
@@ -112,6 +112,13 @@ def front_wall(s):
     for j in (-1,1):
         p.box('iron',j*5.29,28.53,3.106,.271,.251,3.932)
     p.stair('stone',0,32.435,.037,2.62,14.56,GROUND-.037,8,-pi/2,'step')
+    p.slab('stone',-7.31,29.89,7.31,32.53,-PODIUM-.22,.037)
+    # Keep the stair void above its first tread open.
+    p.stair('step',0,41.389,-PODIUM+.037,8.916,14.558,PODIUM,24,-pi/2,'stone')
+    for x in (-7.12,7.12):
+        p.rail((x,41.389,-PODIUM+.037),(x,32.473,.037),1.12)
+        p.rail((x,32.473,.037),(x,29.82,GROUND),1.12)
+    s.avoid(p,rect(0,35.53,15.65,12.93))
 
 
 def upper_roof(s):
@@ -163,7 +170,7 @@ def star(p):
     y=FACE-.718+2.017
     # Raised triangular gable at the front of the small metal pavilion.
     edge=[(-3.7,y,29.266),(3.7,y,29.266),(0.,y,32.358)]
-    back=[(x,y+6.51,z) for x,y,z in edge]
+    back=[(x,y+2.59,z) for x,y,z in edge]
     p.poly('steel',edge)
     p.poly('gunmetal',back[::-1])
     for a,b,c,d in zip(edge[1:],back[1:],back[2:]+back[:1],edge[2:]+edge[:1]):
@@ -171,7 +178,7 @@ def star(p):
     for a,b in [(edge[0],edge[2]),(edge[2],edge[1])]:
         p.beam('slate',a,b,.19,.183)
         p.beam('alum',(a[0],a[1]-.09,a[2]+.04),(b[0],b[1]-.09,b[2]+.04),.058,.089)
-    p.box('roof',0.,-6.44,30.175,7.48,5.24,1.76)
+    hip(p,0.,-5.216,7.931,5.284,29.346,2.789,.354,'roof',False)
     def q(j,dy):
         a=pi/2+j*pi/5
         r=1.25 if not j%2 else .527
@@ -334,35 +341,33 @@ def wings(s,park):
     for sign in (-1,1):
         partname='west' if sign<0 else 'east'
         m=part(s,'office_'+partname,('西' if sign<0 else '东')+'配楼与院侧廊道')
-        x=sign*52.104
-        ya,yb=-73.04,-14.284
+        x=sign*51.787
+        ya,yb=-74.788,-14.796
         y=(ya+yb)*.5
         # Long side wings with through-height screens at both corners.
-        m.box('step',x,y,GROUND-.661,26.54,62.25,1.311)
-        m.box('inside',x,y,7.72,18.88,57.183,13.14)
+        m.box('step',x,y,.908,20.31,60.12,.443)
+        m.box('inside',x,y,7.92,18.88,59.183,13.53)
         for side in (-1,1):
             X=x+9.803*side
             fr,ba=(ya+3.216,yb-3.216) if side>0 else (yb-3.216,ya+3.216)
             red_bays(m,(X,fr),(X,ba),GROUND,2,3.89,4.602,.52,
                      'dovebrick',openings=13,style='tower',cap=False)
-            glazed(m,(X,fr),(X,ba),10.31,13.576,1.74,'greyblue','oxblood',cross=1)
-            for h in (5.72,10.314,13.724):
+            glazed(m,(X,fr),(X,ba),10.31,14.386,1.74,'greyblue','oxblood',cross=1)
+            for h in (5.72,10.314,14.48):
                 m.box('coalbrick',X,y,h,.818,yb-ya-6.13,.326)
             for Y in (ya+1.772,yb-1.772):
-                glazed(m,(X,Y-1.784),(X,Y+1.784),GROUND,13.89,1.09,
+                glazed(m,(X,Y-1.784),(X,Y+1.784),GROUND,14.56,1.09,
                        'graphite','oxblood',cross=5,splits=3)
-        for Y in (ya,yb):
-            glazed(m,(x-9.871,Y),(x+9.871,Y),GROUND,13.87,1.273,'graphite','redwood',cross=4)
-            m.box('dovebrick',x,Y,13.89,20.073,1.31,.724)
-            m.box('gunmetal',x,Y-.15,10.338,19.71,1.657,.328)
-            for j in range(3):
-                m.box('stone',x+6.56*(j-1),Y-.245,GROUND+4.599,.551,.807,9.22)
-        hip(m,x,y,19.922,58.993,14.391,3.214,1.668,detail=True)
+        from office_grade import arm
+        arm(m,sign,x,ya,yb)
+        hip(m,x,y,16.273,60.844,15.041,2.761,1.248,detail=True)
         for side in (-1,1):
-            m.box('gunmetal',x+side*10.024,y,13.916,2.492,59.16,.28)
-        s.avoid(m,rect(x,y,26.54,62.25))
+            m.box('gunmetal',x+side*10.427,y,14.414,3.319,60.53,.264)
+            m.box('steel',x+side*10.421,y,14.57,3.407,60.66,.102)
+            m.box('slate',x+side*10.882,y,14.697,.173,60.66,.163)
+        s.avoid(m,rect(x,y,24.63,64.12))
         # Raised, covered connections to the main office block.
-        path=[(sign*30.437,-5.85),(x,-5.85),(x,-14.293)]
+        path=[(sign*30.437,-5.85),(x,-5.85),(x,yb)]
         for i,(a,b) in enumerate(zip(path,path[1:])):
             # Offset the two paving ribbons vertically. Exactly coincident
             # tops over the podium previously rendered black in Cycles.
@@ -388,7 +393,6 @@ def wings(s,park):
 def court(s,park):
     import shapely as sh
     from contour import extrude
-    from signs import relief
     p=part(s,'administration','抬高基座、两翼前院与主轴台地')
     deck=sh.union_all([sh.box(-38.96,-70.83,38.96,13.9),
                        sh.box(-26.611,11.16,26.611,22.81),
@@ -397,7 +401,7 @@ def court(s,park):
         slot=sh.Polygon(rect(side*16.271,-64.753,3.529,20.0))
         deck=deck.difference(slot)
         s.avoid(p,rect(side*18.7,-42.,43.92,61.3))
-    extrude(p,'walk',deck,-.231,GROUND,edge='base')
+    extrude(p,'walk',deck,-PODIUM-.231,GROUND,edge='base')
     s.avoid(p,rect(0,-1.3,75.24,34.53))
     s.avoid(p,rect(0,19.51,53.72,10.72))
     s.avoid(p,rect(0,26.404,20.45,13.57))
@@ -472,13 +476,8 @@ def court(s,park):
             p.box('gunmetal',sign*10.58,y,z+1.287,.126,.14,2.561)
             p.box('opal',sign*10.58,y,z+2.253,.17,.233,.401)
             p.box('alum',sign*10.58,y,z+2.528,.24,.257,.165)
-    p.box('moss',0.,-83.201,-.079,29.59,5.791,.245)
-    p.path('step',rect(0,-83.201,29.66,5.91),.123,.171,.063,True)
-    for side in (-1,1):
-        p.box('walk',side*22.22,-83.485,-.072,14.481,6.872,.207)
-    relief(p,'oxblood','stone',0.,-81.673,.182,.152,4.07,2.14,horizontal=True)
-    relief(p,'redwood','english',0.,-84.633,.176,.148,.926,2.438,
-           source='civic-signs.json',horizontal=True)
+    from office_grade import frontage
+    frontage(s,park,part)
 
 
 def build(s,park):

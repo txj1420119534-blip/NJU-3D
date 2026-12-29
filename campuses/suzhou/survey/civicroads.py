@@ -40,9 +40,13 @@ def shape(m):
 def junction(parts,point,links):
     hits=[]
     for key in links:
-        p=parts['link_'+key]
-        v=np.array(p.xyz).reshape(-1,3).astype(float)
-        hits.append(v[np.argmin(np.linalg.norm(v[:,:2]-point,axis=1))])
+        p=parts[key] if key in parts else parts['link_'+key]
+        h=np.array(p.xyz).reshape(-1,3)[:,2].astype(float)+p.transforms[0][2]
+        v=np.column_stack((xy(p),h))
+        error=np.linalg.norm(v[:,:2]-point,axis=1)
+        # A closed road prism has top and bottom vertices at the same XY.
+        matched=v[error<=error.min()+.00001]
+        hits.append(matched[np.argmax(matched[:,2])])
     error=max(np.linalg.norm(q[:2]-point) for q in hits)
     step=float(np.ptp(np.array(hits)[:,2]))
     return dict(links=links,gap_m=round(float(error),6),surface_difference_m=round(step,6))
@@ -57,10 +61,12 @@ def test():
     net.roads()
     parts={p.key:p for p in s.parts}
     lines={k:line for k,line,*_ in net.routes}
-    nodes=[junction(parts,lines['admin'].coords[-1],['admin','west_loop'])]
+    from transport import observed
+    nodes=[junction(parts,lines['admin'].coords[0],['admin','west_avenue']),
+           junction(parts,observed(1596831415)[24],['office_rise','west_loop'])]
     streets=['admin','west_avenue','west_loop']
     bodies=['administration','office_west','office_east','office_court',
-            'office_roof','office_tower','office_wall','office_porch']
+            'office_roof','office_tower','office_wall','office_porch','office_access']
     roads={k:shape(parts['link_'+k]) for k in streets}
     items=[]
     for k in bodies:

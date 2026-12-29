@@ -14,7 +14,7 @@ import numpy as np
 
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE.parent/'campus'),str(HERE)]
-from geometry import read_model, GRID, rotate, mapxy
+from geometry import read_model, GRID, rotate
 from check import apply
 from civic import xyz
 from visibility import hits
@@ -34,7 +34,7 @@ def assess(model,views,fit,controls,heldout,center,pad=.33,*,out=None,tool=None,
     meta,read=read_model(model)
     lookup={p['key']:p for p in meta['parts']}
     vertices={}
-    origin=np.array([*mapxy(*center),0.])
+    origin=np.array(xyz(center,0.,0.,0.))
     data={}
     for i,(name,key,(width,height),*_) in enumerate(views):
         camera=meta['cameras'][key]
