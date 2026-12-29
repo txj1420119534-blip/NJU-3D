@@ -139,10 +139,11 @@ def cameras(c):
         ("DinnerHall","学生餐厅 · 售餐区回望",(20.916,1.588,TOP+1.662),(6.241,.52,TOP+1.349),18.74),
         ("DinnerShop","学生餐厅 · 超市位置推定",(10.1,16.916,TOP+1.661),(12.75,23.21,TOP+1.348),18.9)):
         c.camera(key,title,s.world(*eye),s.world(*target),lens)
-    mid=s.world(24.6,0.,9.61)
+    # Include the projecting southern service stair as well as the masts.
+    mid=s.world(22.34,-1.391,12.576)
     for key,title,x,y,w in (
-        ("DiningOrtho","西立面",-115.,0.,69.64),
-        ("DiningRearOrtho","东立面推定",119.,0.,69.64),
-        ("DiningNorthOrtho","北立面推定",24.6,132.,71.14),
-        ("DiningSouthOrtho","南立面推定",24.6,-132.,71.14)):
-        c.camera(key,"第十五食堂 · "+title,s.world(x,y,9.61),mid,ortho=w)
+        ("DiningOrtho","西立面",-115.,-1.391,74.31),
+        ("DiningRearOrtho","东立面推定",119.,-1.391,74.31),
+        ("DiningNorthOrtho","北立面推定",22.34,132.,71.14),
+        ("DiningSouthOrtho","南立面推定",22.34,-132.,71.14)):
+        c.camera(key,"第十五食堂 · "+title,s.world(x,y,12.576),mid,ortho=w)

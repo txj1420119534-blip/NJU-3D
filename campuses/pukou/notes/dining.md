@@ -58,3 +58,11 @@ python "$p/viewer/smoke.py" "$r/Guide.html" "$r/ui" --precinct
 ```
 
 四核 Cloud，重装配、软件 WebGL、Cycles 和电影按本机锁排队。第二版几何约 38 秒，整校 Blender 文件约 92 MiB，网页约 27.5 MiB，阶段检查时 build 约 4.46 GiB，盘余约 21.3 GiB。第一版 140 个文件共 182,658,082 字节移至本机留样区，移动前后逐文件核对 inode、大小和 SHA-256。未上传原始参考，没有外部备份或 Unity、UE 验证。下一步检查 Blender 正交图、分栋回读，校正金陵大道树带、宿舍和圆厅。
+
+### 2026-12-29 UTC · 正交复查与分栋回读
+
+第二版改宽南侧后勤梯后，西立面右边仅余画宽的 0.206%，低于原有 1.2% 安全线，渲染检查按预期中断。第三版把四向正交中心移至食堂系 (22.34, −1.391, 12.576) m，东西宽 74.31 m，南北宽 71.14 m。四图实测最小留白 4.769%。对第二、三版逐字节核对 meshes.npz、scene.pk4 和 walks.json 相等。scene.json 逐项比对只有四个正交相机不同，重跑 dining_check.py 通过。
+
+已目视第三版 Blender 4.5.16 LTS 的 18 幅 Cycles 图。DiningOrtho、DiningRearOrtho、DiningNorthOrtho、DiningSouthOrtho 包含后勤梯、檐架和天线，无遮挡。Dining、DinnerFront、DinnerVisor、DinnerSide 对照西立面入口和雨篷。DinnerAir、DinnerRear、DinnerLoading 检查屋顶、后墙与侧梯。DinnerGate、DinnerAisle、DinnerCounter、DinnerSeat、DinnerHall 复看门缝、排队区和柱间通道。DinnerWash、DinnerRim 确认两侧盥洗台、雨水篦和停车带。832 × 468，5 采样，三线程，9 月 24 日 15 时 44 分模拟光照。18 图计时合计 634.1 秒。整校 8,172 对象，本轮目录约 214 MiB，build 合计约 4.7 GiB，盘余约 21 GiB。
+
+在第二版几何上用 exchange.py 单独导出 dining15 的 GLB 与本地原点 .blend，以 verify --all 从空场景回读该包。源、GLB、回读均为 286,124 三角面，394 个回读网格，86 种材质。整校换算包围盒最大误差 0.0612 毫米，独立 GLB 回读约 0.00021 毫米，分栋 Blender 约 5.7 × 10⁻¹⁴ 米。第三版没有重做相同几何的分栋包，最终版另做整包验收。背面设备房、室内工位、树种及金陵大道对面建筑仍需实景核对。Unity、UE 未实测。下一步按 3-02 和 3-04 的相机位置复核相邻宿舍与道路。
