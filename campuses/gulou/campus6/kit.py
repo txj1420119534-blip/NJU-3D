@@ -98,7 +98,7 @@ def material(k, hexcolour, prefix='gulou06'):
         bump.inputs['Strength'].default_value = .38
         bump.inputs['Distance'].default_value = .007 if patinated else .012
         link(bump.outputs[0],p.inputs['Normal'])
-    if k.startswith('plane_leaf'):
+    if k.startswith('plane_leaf') or (k.startswith('leaf_') and prefix=='gulou_heritage06'):
         diffusion=nodes.new('ShaderNodeBsdfTranslucent')
         diffusion.inputs['Color'].default_value=(*[min(1,c*1.39) for c in rgb],1)
         mix=nodes.new('ShaderNodeMixShader')

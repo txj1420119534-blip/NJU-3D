@@ -122,3 +122,18 @@ s=campuses/gulou/campus6
 ```
 
 按原地形坐标读取测点，部分旧机位保持五稿绝对 Z 以便对照，不宜直接作为人眼摄影机路径。实际漫游需使用场景表面更新 Z 并逐段验碰撞。零散单元背景的内饰与位置有推测，见 survey-06。
+
+## 北大楼修整
+
+[卷头四案和试制细部](../../../docs/evidence/campus-06/crest.jpg)的 SHA-256 为 `25e8fde44f491760212ade1c1f42c614b3d619fabca739a5cda9e30a3fc323e4`。与第五稿差异及实景误差见[三图复测](survey-06.md#北大楼上翼复测)。五稿库只读。所有新增细节批次与旧物体分开，保留旧物体名、摄影机、独立集合。原有塔顶网格直接在另存的副本内变形，保留原面、UV 与折面星的所有尖点。塔顶保留 32.225 m。新脊瓦的首轮测试发现两端各一个孔被端座压住，修正后在重开的库中沿 +Y 穿过 24 个菱孔中心，无阻挡。实际看过正面、上方、红星、端座、航拍视角及藤枝近景。手工叶缘及部分石刻放大后仍有分面。
+
+```bash
+s=campuses/gulou/campus6
+.venv/bin/python -I "$s/crest6.py" fit "$V4/fit.json" "$CALI"
+.venv-bpy/bin/python -I "$s/crest6.py" trial "$V5/north.blend" "$CALI" "$TRIAL"
+.venv-bpy/bin/python -I "$s/northroof.py" "$V5/north.blend" "$ROOF" front high metal carving
+.venv-bpy/bin/python -I "$s/heritage6.py" "$ASSETS" north --previous "$V5" --calibration "$CALI"
+.venv-bpy/bin/python -I "$s/heritage6.py" "$ASSETS" north --views archive tendril seminar corridor --width 640 --spp 6
+```
+
+CALI 为新 JSON 文件。TRIAL、ROOF、ASSETS 为新目录，后续各建筑共用 ASSETS。基线每个库的哈希从五稿对应的 `*-craft.json` 读取。北大楼保留旧库 602 个物体、28 个机位，另加屋顶细部、两片藤叶、研讨室和走廊五个网格，分别为 18,350、264,661、159,536、51,128、57,168 三角面。塔身与翼部共 302 条新梢，8,643 片叶。第一轮在同进程第三次打开后切换庭院显示时曾以 139 退出，没有生成外立面图。将显示列表冻结、复用本轮已打开的场景、让渲染也可独立执行。原文件另进程渲染 archive 和 tendril 成功，外立面检查峰值 2,348,864 KiB。第二轮增设的书架、八张长桌上的纸品与照明、墙面图示均独立于承重及楼梯结构。重建至重开 80.9 s，峰值 1,353,932 KiB。保留原始入口 12 条、研讨室 3 条及走廊 2 条射线和 7 级门前台阶、6 处门槛、四路各 20 级楼梯的检查。前门方向的纤细浮雕、室内墙色和各翼二层仍需近照。

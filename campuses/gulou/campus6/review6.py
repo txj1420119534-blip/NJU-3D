@@ -48,4 +48,16 @@ def leaves(d,out):
         '来自两次独立总装。视点和镜头参数固定，成片长宽比相差约千分之二。右列仍需复核题刻背光。')
 
 
-if __name__=='__main__':leaves(*map(Path,sys.argv[1:]))
+def crest(tests,final,out):
+    cols=['卷头和脊座的候选形状','同机位试验及模型细部']
+    rows=[('01    第五稿    /    缓收卷头 117 mm',tests/'prior.png',tests/'broad.png'),
+          ('02    收进 164 mm    /    收进 222 mm（选用）',tests/'seated.png',tests/'inset.png'),
+          ('03    复核后正面    /    横脊镂空与端座',final/'front.png',final/'carving.png'),
+          ('04    肩部和交脊    /    红星与瓦当',final/'high.png',final/'metal.png')]
+    comparisons(out,'北大楼  /  脊上卷头','C',cols,rows,
+        '上两排保持同一长焦镜头，以毫米记录卷头局部最大修正量。下两排为增加花孔和釉面后的不同机位。')
+
+
+if __name__=='__main__':
+    if sys.argv[1]=='crest':crest(*map(Path,sys.argv[2:]))
+    else:leaves(*map(Path,sys.argv[1:]))
