@@ -38,6 +38,10 @@ def check(model,file):
     if palette!=expected:raise ValueError("Changed material palette")
     hist=np.zeros(len(palette),dtype=np.int64)
     meshes={}
+    desc={x["name"]:x for x in guide["mesh"]}
+    reduced=subsets=plants=0
+    def transforms(batch):
+        return np.frombuffer(buf,dtype="<f4",count=6*batch["n"],offset=batch["inst"])
     for q in guide["mesh"]:
         name=q["name"]
         if name in meshes:raise ValueError("Repeated batch "+name)
@@ -47,6 +51,21 @@ def check(model,file):
         m=attr[idx,3]
         if m.max()>=len(palette) or not np.all(m==m[:,:1]):
             raise ValueError("Mixed material on a face in "+name)
+        if "nlo" in q:
+            low=np.frombuffer(buf,dtype=idx.dtype,count=q["nlo"],
+                              offset=q["i"]+q["ni"]*q["word"]).reshape((-1,3))
+            def keys(rows):
+                return rows.astype(np.uint64)@np.array([q["nv"]**2,q["nv"],1],dtype=np.uint64)
+            if len(low) and (low.max()>=q["nv"] or not np.isin(keys(low),keys(idx)).all()):
+                raise ValueError("Changed distant winding or triangle on "+name)
+            subsets+=1
+            reduced+=len(low)
+        if q.get("plant"):
+            other=desc[name[:-4] if q["far"] else name+"_far"]
+            if (other["far"]==q["far"] or other["plant"]!=q["plant"] or
+                    not np.array_equal(transforms(q),transforms(other))):
+                raise ValueError("Plant placement mismatch on "+name)
+            if q["far"]:plants+=q["n"]
         hist+=np.bincount(m[:,0],minlength=len(palette))
         meshes[name]=m[:,0].copy()
     checked=wide=0
@@ -76,11 +95,13 @@ def check(model,file):
     if screen:
         with np.load(model/screen["file"],allow_pickle=False) as stage:
             verify("october_screen",stage["m"])
-    far={m["name"] for m in guide["mesh"] if m["far"] and m["group"] in ("copse","grove")}
+    far={m["name"] for m in guide["mesh"] if m["far"] and
+         (m["group"] in ("copse","grove") or m.get("plant"))}
     if set(meshes)!=far:raise ValueError("Unexpected auxiliary layer")
     if checked+sum(map(len,meshes.values()))!=hist.sum():raise ValueError("Face count mismatch")
     return dict(html_sha256=sha,palette=len(palette),batches=len(guide["mesh"]),
                 total_faces=int(hist.sum()),source_compared=checked,auxiliary_trees=len(far),
+                lod_batches=subsets,lod_faces=reduced,placed_proxies=plants,
                 indices_over_255=wide,face_counts={q["name"]:int(hist[i]) for i,q in enumerate(src["materials"])})
 
 

@@ -9,8 +9,9 @@ import gzip
 
 import numpy as np
 HERE=Path(__file__).resolve().parent
-sys.path[:0]=[str(HERE.parent/x) for x in ("models","survey")]
+sys.path[:0]=[str(HERE)]+[str(HERE.parent/x) for x in ("models","survey")]
 from forms import Part
+from detail import distant_plant,distant_faces
 from frame import shapes
 from materials import MAT
 from sun import direction
@@ -37,7 +38,7 @@ def web_scene(root,shots,walks):
         body.extend(bytes(-len(body)%4))
         return offset
 
-    def add(key,group,v,f,m,instances,detail,far=False):
+    def add(key,group,v,f,m,instances,detail,far=False,plant=0):
         if len(f)==0:return
         # Attributes use a part-specific 16-bit range. No per-face colour merging
         # across material boundaries. Indexed sharing remains intact elsewhere.
@@ -65,9 +66,13 @@ def web_scene(root,shots,walks):
             raise ValueError("Transparent panes require a separate glazing batch")
         if glazing and not np.all(np.asarray(materials)[np.unique(m),3]==13):
             raise ValueError("Opaque elements in curtain glass batch")
+        low=None if plant or far else distant_faces(key,group,v,corners)
+        stored=indices if low is None else np.concatenate((indices,low))
         desc=dict(name=key,group=group,views=detail,far=far,glazing=glazing,origin=lower.tolist(),span=span.tolist(),
-                  v=append(attrib),nv=len(attrib),i=append(indices),ni=len(indices),word=itype,
+                  v=append(attrib),nv=len(attrib),i=append(stored),ni=len(indices),word=itype,
                   inst=append(ins),n=len(ins))
+        if low is not None:desc["nlo"]=len(low)
+        if plant:desc["plant"]=plant
         meshes.append(desc)
 
     materials=[[*bytes.fromhex(m["srgb"]),STYLES.index(m["style"])] for m in scene["materials"]]
@@ -116,7 +121,15 @@ def web_scene(root,shots,walks):
                 for cell in np.unique(cells):
                     mask=cells==cell
                     add(key+"_"+str(int(cell)),group,v,f[mask],m[mask],inst,detail)
-            else:add(key,group,v,f,m,inst,detail)
+            else:
+                tree=(distant_plant(key,v,f,m,scene["materials"]) if
+                      inst and group not in ("grove","copse") else None)
+                if tree:
+                    sub,cut=tree
+                    add(key+"_far",group,np.asarray(sub.vertices),np.asarray(sub.faces),
+                        np.asarray(sub.materials),inst,0,True,cut)
+                    add(key,group,v,f,m,inst,0,False,cut)
+                else:add(key,group,v,f,m,inst,detail)
     stage=scene["metadata"].get("works")
     if stage:
         with np.load(root/stage["file"],allow_pickle=False) as file:
@@ -124,7 +137,17 @@ def web_scene(root,shots,walks):
     vec=shapes()
     water=[[[round(x,2),round(y,2)] for x,y in vec[idx][1].exterior.coords]
            for idx in (1525414332,89782241,593198433,89782243)
-           if idx!=1525414332 or not scene["metadata"].get("xinghu")]
+           if (idx!=1525414332 or not scene["metadata"].get("xinghu")) and
+              (idx not in (89782241,593198433) or not scene["metadata"].get("minghu"))]
+    if scene["metadata"].get("minghu"):
+        # Preserve the grading under the small paths independently of the
+        # coarser DEM. The actual support at the deck and kerb is analytic.
+        import minghu
+        lot=scene["metadata"]["minghu"]
+        water.extend(lot["lakes"])
+        x0,y0,x1,y1=lot["bounds"]
+        u,v=np.meshgrid(np.arange(x0,x1+1.),np.arange(y0,int(y1)+1.))
+        lot["grade"]=[u.shape[1],append(np.rint(minghu.profile(u,v)*1000).astype("<i2"))]
     boundary=[[round(x,2),round(y,2)] for x,y in vec[89782182][1].exterior.coords]
     data=dict(version=1,materials=materials,mesh=meshes,barriers=scene["barriers"],grid=grid,
               assets=scene["assets"],cameras=scene["cameras"],lanes=scene["lanes"],

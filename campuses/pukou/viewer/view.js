@@ -170,7 +170,8 @@ function renderer(canvas,scene,buffer,offset){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   upload(gl.ARRAY_BUFFER,new Uint16Array(buffer,offset+m.v,m.nv*4));
   gl.vertexAttribIPointer(0,4,gl.UNSIGNED_SHORT,8,0);gl.enableVertexAttribArray(0);
-  upload(gl.ELEMENT_ARRAY_BUFFER,m.word===2?new Uint16Array(buffer,offset+m.i,m.ni):new Uint32Array(buffer,offset+m.i,m.ni));
+  const length=m.ni+(m.nlo||0);
+  upload(gl.ELEMENT_ARRAY_BUFFER,m.word===2?new Uint16Array(buffer,offset+m.i,length):new Uint32Array(buffer,offset+m.i,length));
   const original=new Float32Array(buffer,offset+m.inst,6*m.n);
   const inst=upload(gl.ARRAY_BUFFER,original,gl.DYNAMIC_DRAW);
   gl.vertexAttribPointer(1,4,gl.FLOAT,false,24,0);gl.vertexAttribDivisor(1,1);gl.enableVertexAttribArray(1);
@@ -197,6 +198,7 @@ function renderer(canvas,scene,buffer,offset){
  gl.uniform1i(lit.shadowMap,0);
  gl.enable(gl.DEPTH_TEST);
  function batch(p,eye,shadow,transit,camera=null){
+  let drawn=0;
   const forward=camera?.direction;
   const side=forward&&Math.abs(forward[2])<.999?unit(cross(forward,[0,0,1])):[1,0,0];
   const vertical=forward?cross(side,forward):[0,0,1];
@@ -239,29 +241,38 @@ function renderer(canvas,scene,buffer,offset){
    if(m.group==='room109'&&m.name!=='room109_octagon'&&near>28)continue;
    if(m.group==='hall'&&(m.name==='hall_interior'||m.name==='hall_finish')&&near>52)continue;
    if(m.group==='city'&&m.name.startsWith('city_hills')&&shadow)continue;
-   if(m.n>1||m.original[0]!==0||m.original[1]!==0){
+   const cut=(software?172:285)*(transit ? .46 : 1);
+   let reduced=m.nlo!==undefined&&(shadow||near>cut);
+   if(m.plant||m.n>1||m.original[0]!==0||m.original[1]!==0){
+    reduced=m.nlo!==undefined;
     let a=m.original,placed=0;
     for(let i=0;i<a.length;i+=6){
      const x=a[i]-eye[0],y=a[i+1]-eye[1],z=a[i+2]-eye[2],dist=x*x+y*y+z*z;
      const radius=Math.max(3,(m.radius+Math.hypot(...m.center))*a[i+3]);
      if(!visible(x,y,z,radius))continue;
      if(!shadow&&eye[2]<60&&dist>(transit?390000:720000))continue;
-     if(m.group==='grove'){
-      const r=transit?(eye[2]>30?0:28):82;
+     if(m.group==='grove'||m.plant){
+      const r=transit?(eye[2]>30?0:28):(m.plant||82);
       if(shadow&&!m.far)continue;
       if(!shadow&&(m.far?dist<r*r:dist>=r*r))continue;
      }else if(m.views===2&&dist>(transit?12100:84100))continue;
+     if(!shadow&&dist<cut*cut)reduced=false;
      m.tmp.set(a.subarray(i,i+6),placed*6);placed++;
     }
     if(!placed)continue;
     gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.tmp,0,placed*6);count=placed;
    }
+   const indices=reduced?m.nlo:m.ni;
+   if(!indices)continue;
    gl.bindVertexArray(m.vao);
    gl.uniform3fv(p.origin,m.origin);gl.uniform3fv(p.span,m.span);
    if(m.glazing){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
-   gl.drawElementsInstanced(gl.TRIANGLES,m.ni,m.word===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,0,count);
+   gl.drawElementsInstanced(gl.TRIANGLES,indices,m.word===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,
+                            reduced?m.ni*m.word:0,count);
+   drawn+=indices*count/3;
    if(m.glazing){gl.depthMask(true);gl.disable(gl.BLEND);}
   }
+  canvas.dataset[shadow?'shadowFaces':'drawnFaces']=String(drawn);
   gl.bindVertexArray(null);
  }
  const debug=gl.getExtension('WEBGL_debug_renderer_info');
@@ -325,6 +336,34 @@ function grounds(scene,buffer,offset){
   for(let i=0;i<t.length;i+=6)obstacles.push({id:'tree',x:t[i],y:t[i+1],z:t[i+2],r:.19,t:.19,c:1,s:0,h:3.2});
  }
  const lake=scene.metadata.xinghu;
+ const ming=scene.metadata.minghu;
+ const grades=ming?new Int16Array(buffer,offset+ming.grade[1],
+     ming.grade[0]*(1+Math.ceil(ming.bounds[3]-ming.bounds[1]))):null;
+ function onDeck(x,y){
+  return ming&&ming.deck.some(([u,v,r])=>(x-u)**2+(y-v)**2<=r*r);
+ }
+ function onTrail(x,y,line,w){
+  for(let i=1;i<line.length;i++){
+   const [a,b]=line[i-1],u=line[i][0]-a,v=line[i][1]-b;
+   const t=clamp(((x-a)*u+(y-b)*v)/(u*u+v*v),0,1);
+   if((x-a-u*t)**2+(y-b-v*t)**2<=w*w)return true;
+  }
+  return false;
+ }
+ function garden(x,y){
+  if(onDeck(x,y))return ming.z;
+  if(inside([x,y],ming.apron)){
+   const t=clamp((y+330)/10.6,0,1);
+   return ming.z+.489*t*t*(3-2*t);
+  }
+  const [x0,y0,x1,y1]=ming.bounds;
+  if(x<x0||x>=x1||y<y0||y>y1)return;
+  const width=ming.grade[0],a=x-x0,b=y-y0,i=Math.floor(a),j=Math.floor(b);
+  const dx=a-i,dy=b-j,k=i+j*width;
+  const z=((1-dx)*((1-dy)*grades[k]+dy*grades[k+width])+
+     dx*((1-dy)*grades[k+1]+dy*grades[k+width+1]))/1000;
+  return z+((onTrail(x,y,ming.track,ming.width*.5)||onTrail(x,y,ming.back,.751)) ? .046 : 0);
+ }
  function nearLake(x,y){return lake&&x> -650&&x< -480&&y> -430&&y< -311;}
  function lakeFloor(x,y){
   const [ox,oy,oz,t]=lake.frame,c=Math.cos(t),s=Math.sin(t);
@@ -463,6 +502,10 @@ function grounds(scene,buffer,offset){
    const slope=bank(x,y);
    if(slope!==undefined)h=Math.max(h,slope);
   }
+  if(ming&&x>=-173&&x< -17&&y>=-384&&y< -317){
+   const top=garden(x,y);
+   if(top!==undefined)return top;
+  }
   if(scene.metadata.star){
    const [u,v,z,rings]=scene.metadata.star,r=Math.hypot(x-u,y-v);
    if(r<rings[0][0]+.10){
@@ -480,7 +523,7 @@ function grounds(scene,buffer,offset){
   if(x<-798||x>213||y<-446||y>418)return false;
   const westEntry=scene.metadata.xiping&&y< -419&&y> -446&&x> -663.5&&x< -644.19;
   if(!inside([x,y],scene.boundary)&&!westEntry&&!(y< -380&&y>-447&&Math.abs(x)<54))return false;
-  if(scene.water.some(ring=>inside([x,y],ring))||Math.hypot(x+130,y-96)<12)return false;
+  if((!onDeck(x,y)&&scene.water.some(ring=>inside([x,y],ring)))||Math.hypot(x+130,y-96)<12)return false;
   if(nearLake(x,y)&&inside([x,y],lake.basin)&&lakeFloor(x,y)===undefined)return false;
   const z=height(x,y)+1.66;
   for(const a of obstacles){
@@ -727,12 +770,12 @@ async function main(){
  el('zoomIn').onclick=()=>zoom(.75);el('zoomOut').onclick=()=>zoom(1.33);
  el('play').onclick=play;el('mode').onclick=walk;el('reset').onclick=()=>go('Whole');
  el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
- const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||['star','lion','south2','ballpark'].includes(a.key));
+ const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||['star','lion','south2','ballpark','xinghu','minghu'].includes(a.key));
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
  const places={atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtRoof',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
                gym:'GymRoad',sportAnnex:'GymSquare',track:'Sport',dining15:'Dining',home15:'Dorm15',home16:'Dorm16',home17:'Dorm17',home18:'Dorm18',
                home19:'Dorm19',home20:'DormEast',home21:'DormBack',home22:'Dorm22',home23:'Dorm',
-               home24:'Dorm24',home25:'Dorm25',xiping:'Xiping',services:'XipingUtilities',south2:'SouthTwo',ballpark:'WestField',xinghu:'XinghuAir',music:'Music',century:'Temple'};
+               home24:'Dorm24',home25:'Dorm25',xiping:'Xiping',services:'XipingUtilities',south2:'SouthTwo',ballpark:'WestField',xinghu:'XinghuAir',minghu:'MinghuAir',music:'Music',century:'Temple'};
  function visit(asset){
   el('directory').close();
   if(places[asset.key]){go(places[asset.key]);return;}

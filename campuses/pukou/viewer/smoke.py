@@ -106,7 +106,79 @@ def west(page,shot,report):
         raise RuntimeError("Wrong west gate route")
 
 
-def test(target, out, chromium, district=False, apartments=False, western=False):
+def lakes(page,shot,report):
+    """Follow the promenade, step down to the edge, then back up."""
+    page.keyboard.press("/")
+    page.locator("#query").fill("星湖")
+    page.locator('#buildings [data-key="xinghu"]').click()
+    shot("xinghuVisit")
+    if "星湖" not in page.locator("#place").inner_text():
+        raise RuntimeError("Wrong lake in the directory")
+    for key in ("XinghuPath","XinghuDeck","XinghuBank","XinghuDisk","XinghuCircle",
+                "XinghuSeat","XinghuHedge","XinghuReturn","XinghuSteps"):
+        page.locator("#all").select_option(key)
+        shot(key)
+    page.locator("#mode").click()
+    for key,condition,name in (("w","z<=1.18","lowerBank"),("s","z>=1.56","higherBank")):
+        page.keyboard.down(key)
+        try:
+            page.wait_for_function("""() => {
+              const z=Number(document.querySelector('#coords').innerText.split('Z ')[1].split(' ')[0]);
+              return """+condition+""";
+            }""",timeout=78000)
+        finally:
+            page.keyboard.up(key)
+        shot(name)
+    page.keyboard.press("/")
+    page.locator("#query").fill("星湖")
+    page.locator('#paths [data-key="XinghuArc"]').click()
+    page.wait_for_timeout(1420)
+    page.keyboard.press("Space")
+    shot("eastArc")
+    if "弧廊" not in report["views"]["eastArc"]["place"]:
+        raise RuntimeError("Missing arc walk")
+    page.keyboard.press("g")
+    shot("arcFree")
+    if not page.locator('#all option[value="MinghuAir"]').count():return
+    page.keyboard.press("/")
+    page.locator("#query").fill("明湖")
+    page.locator('#buildings [data-key="minghu"]').click()
+    shot("minghuVisit")
+    if "明湖" not in report["views"]["minghuVisit"]["place"]:
+        raise RuntimeError("Wrong lotus pond")
+    for key in ("MinghuDiscs","MinghuStems","MinghuWeir","MinghuClovers"):
+        page.locator("#all").select_option(key)
+        shot(key)
+    page.locator("#mode").click()
+    # Turn from the handrail to the clear line crossing both discs.
+    # The coordinate HUD is in true ENU axes.
+    page.mouse.move(420,241)
+    page.mouse.down()
+    page.mouse.move(458,241,steps=5)
+    page.mouse.up()
+    page.keyboard.down("w")
+    try:
+        page.wait_for_function("""() => {
+          const text=document.querySelector('#coords').innerText;
+          const east=Number(text.split('E ')[1].split(' ')[0]);
+          const z=Number(text.split('Z ')[1].split(' ')[0]);
+          return east> -122.0&&Math.abs(z+2.65)<.061;
+        }""",timeout=72000)
+    finally:
+        page.keyboard.up("w")
+    shot("eastDisc")
+    page.keyboard.press("/")
+    page.locator("#query").fill("观荷台")
+    page.locator('#paths [data-key="MinghuMain"]').click()
+    page.wait_for_timeout(1730)
+    page.keyboard.press("Space")
+    shot("minghuTrail")
+    if "观荷台" not in report["views"]["minghuTrail"]["place"]:
+        raise RuntimeError("Check the Minghu path")
+
+
+def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
+         content=True):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -119,8 +191,10 @@ def test(target, out, chromium, district=False, apartments=False, western=False)
         report = {"chromium": browser.version, "errors": [], "views": {}, "console": []}
         page.on("console", lambda q: report["console"].append((q.type, q.text[:600])))
         page.on("pageerror", lambda e: report["errors"].append(str(e)[:600]))
-        # Loading local HTML from memory also works when file:// URLs are disabled.
-        page.set_content(target.read_text(), wait_until="load")
+        # File mode reflects opening the offline release on disk. Content
+        # mode is available on hosts with local file access disabled.
+        if content:page.set_content(target.read_text(),wait_until="load")
+        else:page.goto(target.resolve().as_uri(),wait_until="load")
         page.wait_for_function("""() => {
           const loading=document.getElementById('loading');
           return loading.hidden || loading.querySelector('strong').textContent==='场景加载失败';
@@ -136,8 +210,8 @@ def test(target, out, chromium, district=False, apartments=False, western=False)
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western:
-            (west if western else courts if apartments else precinct)(page,shot,report)
+        if district or apartments or western or ponds:
+            (lakes if ponds else west if western else courts if apartments else precinct)(page,shot,report)
             browser.close()
             (out / "test.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
             if report["errors"] or [q for q in report["console"] if q[0] == "error"]:
@@ -270,9 +344,12 @@ if __name__ == "__main__":
     parser.add_argument("file", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--chromium", default="/usr/bin/chromium")
+    parser.add_argument("--local-file", action="store_true")
     group=parser.add_mutually_exclusive_group()
     group.add_argument("--precinct", action="store_true", help="Run the east and west neighbourhood test")
     group.add_argument("--courts", action="store_true", help="Run the Jinling Avenue and apartment test")
     group.add_argument("--west", action="store_true", help="Gate, Xiping directory and stair walk")
+    group.add_argument("--lakes", action="store_true", help="Lake, bank walk and lookout stairs")
     args = parser.parse_args()
-    test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west)
+    test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
+         not args.local_file)

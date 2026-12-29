@@ -119,6 +119,16 @@ if(scene.metadata.xinghu){
   if(base.valid(...eye(u,v,q.bed)))throw new Error('Open seat, wall or basin '+[u,v]);
  }
 }
+if(scene.metadata.minghu){
+ const q=scene.metadata.minghu;
+ for(const y of [-335.25,-335.90,-336.65]){
+  check('MinghuCross/'+y,[[-144,y,q.z+1.66],[-125,y,q.z+1.66]]);
+ }
+ for(const [x,y] of [[-139.29,-341.12],[-142,-350],[-89,-351],[-131.88,-345.55],
+                     [-64.37,-339.39],[-128.35,-341.131]]){
+  if(base.valid(x,y))throw new Error('Missing railing, palm or water '+[x,y]);
+ }
+}
 if(scene.metadata.xiping){
  const [tx,ty,tz,az,low,end,[east,toe,w,t,h,n]]=scene.metadata.xiping;
  const c=Math.cos(az),s=Math.sin(az);
