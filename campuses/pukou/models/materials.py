@@ -95,9 +95,15 @@ COLORS.update(lotus_deep="40734c",lotus_mid="769451",lotus_light="89a960",
 
 
 COLORS.update(awning_wine="74383b",awning_lip="673636",dorm_sign="394849",door_ochre="815044")
+COLORS.update(jade_roof="345854",jade_lite="52756b",jade_ridge="264946",jade_shadow="2b4b48",
+              plum_stone="88503e",pavilion_sill="505259",rose_column="d5a69d",chestnut="553427",
+              chaise="56322a",satin_wood="382626",fret_gold="af8855")
 
 
 def style(label):
+    if label.startswith("jade_"):return "ceramic"
+    if label in {"satin_wood","chestnut","chaise"}:return "wood"
+    if label in {"rose_column","pavilion_sill","plum_stone"}:return "wall"
     if label=="door_ochre":return "wood"
     if label=="dorm_sign":return "alloy"
     if label in ("awning_wine","awning_lip"):return "ceramic"

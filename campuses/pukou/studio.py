@@ -487,6 +487,7 @@ FACADES={
     **{k:("south2",("concourse","paving_joints","rail_fence","shade0","shade1","fir0","fir1"))
        for k in ("SouthTwoOrtho","SouthTwoRearOrtho")},
     "Dorm15Ortho":("home15",()),
+    **{f"Hillside{side}Ortho":("century",()) for side in ("North","South","East","West")},
     **{"Orchard"+side+"Ortho":(asset,()) for side,asset in
        (("South","home13"),("Court","home14"),("North","home12"),
         ("West","home12"),("East","home15"),("Door","lobby14"))},

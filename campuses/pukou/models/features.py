@@ -254,12 +254,9 @@ def block(c,p,x,y,z,w,d,n,rng):
 def gardens(c,s):
     stage(c,s)
     pavilion(c,s,-76,48,"共青亭","youth","rust","pine")
-    pavilion(c,s,-376,-234,"百年纪念亭","century","rust","slate")
     lion(c,s)
     perimeter(c,s)
     context(c,s)
-    s.road("百年纪念亭步径",[(-385,-247),(-377,-239),(-371,-231),(-376,-222),(-392,-230),
-                          (-392,-239),(-379,-241),(-334,-227)],2.47,"walk",False)
     s.road("名人园东",[(-260,-159),(-236,-194),(-277,-227),(-259,-253),(-262,-298)],2.31,"walk",False)
     s.road("共青亭山路",[(-90,21),(-84,41),(-75,45)],2.27,"walk",False)
     # Bend around the estimated mast base, retaining the same gate endpoints.
