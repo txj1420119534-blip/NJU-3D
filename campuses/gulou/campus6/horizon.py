@@ -12,7 +12,7 @@ from kit import Batch,edges,Palette,mesh_check,json_write
 from district import light,aim,shoot
 
 
-def city(g,r):
+def city(g,r,detail=False):
     key=r['id']
     z0,z1=r['z']
     low=r['ground']+z0
@@ -26,6 +26,9 @@ def city(g,r):
     if glazed:wall='sky_glass' if special or key%3 else 'steel'
     if special:glass='glass' if z0!=137 else 'zinc'
     if z0>=369:wall='zinc'
+    if special and detail and z0<369:
+        glass='zf_cap' if z0==137 else 'zf_spacer'
+        wall='zf_curtain_glass' if z0>34 else 'zf_core'
     ring=r['ring']
     g.wall(wall,ring,low-(.038 if z0>0 else 5.31),high)
     floors=max(1,round(h/(4.15 if special else 3.687 if glazed else 3.32)))
@@ -56,7 +59,7 @@ def city(g,r):
             e.box('silvery',.099,.011,.5*(low+high),.253,.462,h)
 
 
-def build(src,out,test):
+def build(src,out,test,readings=None,margin=None):
     raw=json.loads(src.read_text())
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
@@ -72,20 +75,36 @@ def build(src,out,test):
         o=g.build('gulou_urban_'+label+'_06',palette,group)
         assets[label]=mesh_check(o.data)
         return o
+    mask=set()
+    revision={}
+    if margin:
+        from surround6 import add
+        data=json.loads(margin.read_text())
+        assets.update(add(group,data))
+        revision['margin']=data['report']
+    if readings:
+        from backdrop6 import load,TOWER,FLATS
+        mask={TOWER,FLATS}
+        data=json.loads(readings.read_text())
+        g,detail=load(raw['towers'],data)
+        ob=commit(g,'north_context',Palette('gulou_skyline06'))
+        ob['osm_keys']=','.join(map(str,sorted(mask)))
+        revision.update(skyline=data,massing=detail)
     for token,selected in [('zifeng',lambda b:b['group']),
                             ('towers',lambda b:not b['group'] and b['z'][1]>54),
                             ('city',lambda b:not b['group'] and b['z'][1]<=54)]:
         g=Batch()
-        records=[b for b in raw['towers'] if selected(b)]
-        for b in records:city(g,b)
-        obj=commit(g,token)
+        records=[b for b in raw['towers'] if selected(b) and b['id'] not in mask]
+        for b in records:city(g,b,margin is not None)
+        obj=commit(g,token,Palette('gulou_zifeng06') if margin and token=='zifeng' else palette)
         obj['osm_keys']=','.join(str(b['id']) for b in records)
         if token=='zifeng':
             obj['osm_relation']='21635107'
             if abs(obj.dimensions.z-456.21)>.003:raise ValueError(obj.dimensions.z)
     apron=Batch()
     for i,s in enumerate(raw['apron']):
-        apron.add(('zinc','moss')[i],s['vertices'],s['faces'])
+        finishes=('back_asphalt','back_grass') if margin else ('zinc','moss')
+        apron.add(finishes[i],s['vertices'],s['faces'])
     apron.box('olive',0,0,-28,7030,7200,1)
     commit(apron,'streets',Palette('offcampus_06'))
     light(scene)
@@ -95,8 +114,10 @@ def build(src,out,test):
     bpy.ops.wm.save_as_mainfile(filepath=str(dst),compress=True)
     bpy.ops.wm.open_mainfile(filepath=str(dst),use_scripts=False,load_ui=False)
     check=bpy.data.collections['G06_context']
-    if sum(mesh_check(m.data) for m in check.objects)!=sum(assets.values()):raise ValueError('Reopen')
-    json_write(out/'context.json',dict(**raw['report'],triangles=assets))
+    if sum(mesh_check(m) for m in {o.data for o in check.objects})!=sum(assets.values()):raise ValueError('Reopen')
+    if margin and sum(o.name.startswith('gulou_urban_green_') for o in check.objects)!=revision['margin']['trees']:
+        raise ValueError('Context tree count')
+    json_write(out/'context.json',dict(**raw['report'],triangles=assets,**revision))
     print('Urban geometry reopened',assets,flush=True)
     if test:
         scene=bpy.context.scene
@@ -108,4 +129,6 @@ def build(src,out,test):
 
 
 if __name__=='__main__':
-    build(Path(sys.argv[1]),Path(sys.argv[2]).resolve(),'--render' in sys.argv)
+    fit=Path(sys.argv[sys.argv.index('--skyline')+1]) if '--skyline' in sys.argv else None
+    margin=Path(sys.argv[sys.argv.index('--margin')+1]) if '--margin' in sys.argv else None
+    build(Path(sys.argv[1]),Path(sys.argv[2]).resolve(),'--render' in sys.argv,fit,margin)

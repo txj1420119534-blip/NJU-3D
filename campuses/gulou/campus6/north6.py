@@ -163,7 +163,9 @@ def window_check(scene,trim):
 
 
 def creepers(w):
+    from lamina6 import Close
     a=Shoots(1950)
+    a.close=Close()
     rng=a.rng
     # Sweep under the rail and vary the length of silhouette, guided by VR59.
     for s in (-1,1):
@@ -189,6 +191,7 @@ def creepers(w):
                        s*rng.uniform(-.551,.527),rng.choice((1,0,2,0,0,3)),.787,1.,True,
                        stop=lambda x,z:abs(x)<2.917 or abs(x)>5.091 or z<.662)
     w.add('north','shoots',a.g,'Tower')
+    close=a.close.install(w)
     b=Shoots(1921)
     import walls
     r=b.rng
@@ -203,7 +206,7 @@ def creepers(w):
                            detail=i<4,stop=lambda x,z:min(abs(abs(x)-p) for p in walls.BAYS)<.498
                            and (1.767<z<4.415 or 6.19<z<8.731) or z<1.45)
     w.add('north','spurs',b.g,'Hall')
-    return [a.report(),b.report()]
+    return [dict(a.report(),close_subset=close),b.report()]
 
 
 def layers(workshop):

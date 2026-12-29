@@ -22,6 +22,7 @@ class Shoots:
         self.g=Batch()
         self.total=0
         self.stems=0
+        self.close=None
 
     def blade(self,at,scale,rake,kind,veins):
         rng=self.rng
@@ -43,8 +44,11 @@ class Shoots:
         if not veins:loop=[loop[i] for i in (0,1,2,4,5,7,9,10,12,14,16,18,19,21,23,24,26,27)]
         v=[V(0,-.058,.273),*[V(*p) for p in loop]]
         n=len(loop)
-        g.add(rng.choice(CLUSTERS[kind]),v,[(0,(i+1)%n+1,i+1) for i in range(n)])
+        label=rng.choice(CLUSTERS[kind])
         self.total+=1
+        if self.close is not None and veins and 4.1<at[2]<6.3 and 2.79<abs(at[0])<5.19:
+            return self.close.blade(V,label)
+        g.add(label,v,[(0,(i+1)%n+1,i+1) for i in range(n)])
         if veins:
             # Fine raised main vein and two laterals, in the correct fan planes.
             for j in (7,14,21):

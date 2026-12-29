@@ -107,10 +107,23 @@ def residences(a,b,out):
         '独立库 Cycles 试拍。甲乙楼旧舍和个人用品为场景设计。后楼和窗外景观请见总装。')
 
 
+def frames(early,mid,latest,out):
+    cols=['前两行    /    改叶片和檐高前，后三行    /    校外补景前','第六稿    /    同机位，总装复拍']
+    rows=[(label,p/f'{k:03}.png',latest/f'{k:03}.png') for label,p,k in [
+        ('01    藤蔓近景    /    叶齿、弯曲的叶脉和卷须',early,1),
+        ('02    北大楼正面    /    左后方高楼的檐口',early,2),
+        ('03    鼓楼上空    /    运动场两侧街区与路上的树冠',mid,5),
+        ('04    草坪西南侧    /    塔楼与城市天际线的关系',mid,12),
+        ('05    抬高摄影机    /    建筑背面的设备房和远景',mid,14)]]
+    comparisons(out,'鼓楼  /  从叶尖到城市','H',cols,rows,
+        '静帧样片缩印，各次取样数和调色略有差别。城市檐口为照片估算，屋面设备和校外绿化为推测，均待现场复核。',620)
+
+
 if __name__=='__main__':
     if sys.argv[1]=='interior':interior(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='crest':crest(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='salon':salon(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='teaching':teaching(*map(Path,sys.argv[2:]))
     elif sys.argv[1]=='residences':residences(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=='frames':frames(*map(Path,sys.argv[2:]))
     else:leaves(*map(Path,sys.argv[1:]))
