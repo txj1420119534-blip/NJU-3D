@@ -37,3 +37,9 @@ z=campuses/suzhou
 .venv/bin/python -I "$z/web/inspect.py" "$r/site" --report "$r/walk.json"
 .venv/bin/python -I "$z/web/accessible.py" "$r/site" "$r/step.json"
 ```
+
+## 实例化后的旧检查兼容性
+
+加入地库后，旧检查仍假设组内各网格只有一次原位放置，重新跑看台时触发断言。`wing_mesh` 先按实例位姿展开，再逆旋转到南雍楼局部坐标。原位件保留原始顶点。用 162 根柱的实用编号和放置值逐一验证，单精度位姿反算最大分量差 0.00000373 m。
+
+`run-lane2` 在运动场工作副本中读回全部实例。北看台 9,176 点、高位连廊 11,704 点、弧梯 1,044 点及东侧庭院 4 组复验均通过各脚本的原阈值。已看 A13 和 V127 两张正面、斜向实渲，及 `FieldLow`、`FieldWide`。构建后累计约 3,971 MiB。未实测游戏引擎，场地前景仍在校准。

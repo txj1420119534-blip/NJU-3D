@@ -7,8 +7,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'campus'))
-from check import tri,shaft
-from geometry import read_model,AXIS
+from check import tri,shaft,wing_mesh
+from geometry import read_model
 
 
 def survey():
@@ -29,8 +29,7 @@ def run(model):
     local=[]
     for p in data['parts']:
         if p['group']!='01_nanyong':continue
-        v,f,c,t=read(p)
-        assert len(t)==1 and abs(t[0,3]-AXIS)<.00001 and np.linalg.norm(t[0,:3])<.0001
+        v,f,c=wing_mesh(read(p))
         local.append(v[tri(f)].astype('f8'))
         if p['key']=='nanyong_bridges':
             deck=v[f[c==lookup['walk']]].astype('f8')

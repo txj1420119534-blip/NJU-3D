@@ -18,6 +18,23 @@ def apply(v,t):
     return (v*s) @ np.array([[cos(a),sin(a),0],[-sin(a),cos(a),0],[0,0,1]]) + [x,y,z]
 
 
+def wing_mesh(block):
+    """Expand repeated placements in the Nanyong survey grid.
+
+    Keep the original coordinates for identity placements, including the
+    exact shared tread edges. Off-axis parts use their actual site poses.
+    """
+    v,f,material,poses=block
+    if len(poses)==1 and np.allclose(poses[0],(0.,0.,0.,AXIS,1.),atol=1.e-6,rtol=0.):
+        return v,f,material
+    assert len(poses)>0 and np.all(np.isfinite(poses)) and np.all(poses[:,4]>0.)
+    c,s=cos(AXIS),sin(AXIS)
+    inverse=np.array([[c,-s,0.],[s,c,0.],[0.,0.,1.]])
+    points=np.vstack([apply(v,t)@inverse for t in poses])
+    indices=np.vstack([f+i*len(v) for i in range(len(poses))])
+    return points,indices,np.tile(material,len(poses))
+
+
 def shaft(tris,bounds=(-10.,-165.,1.,0.)):
     """Return ray heights in the mesh frame. Default window follows Nanyong."""
     lo,hi=tris.min(1),tris.max(1)
