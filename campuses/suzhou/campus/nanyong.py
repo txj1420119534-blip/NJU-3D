@@ -80,7 +80,12 @@ def wings(s):
             tier=(x==18.2 and a[1]==b[1] and a[1] in (-22,-76,-94,-148))
             welcome=x==42 and y==-148
             tint='clear' if tier or welcome else ('graphite','vision','graphite','jade')
-            glazed(g,a,b,.006,t-.29,1.63,tint,'iron',cross=2)
+            if welcome and side==1:
+                import welcome as river
+                river.curtain(g)
+            else:
+                end=(58.641,-148.) if welcome and side==0 else b
+                glazed(g,a,end,.006,t-.29,1.63,tint,'iron',cross=2)
             p.wall('coalbrick',a,b,4.66,t,.55)
         top=LEVELS[stories]
         k.box('base',(x+X)/2,(y+Y)/2,top+.74,min(14,(X-x)*.68),5.6,1.48)

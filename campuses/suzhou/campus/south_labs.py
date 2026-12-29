@@ -176,6 +176,8 @@ def build(s,levels):
     south_meet.build(s,levels,chairs)
     import tier_room
     tier_room.build(s,lectern)
+    import welcome
+    welcome.build(s,chairs)
 
 
 def seminars(s,levels,chairs):

@@ -57,12 +57,16 @@ def glades(s,t,park):
     for i in range(2):
         y=-46.8-i*72
         for j in range(3):
-            m.box('step',60.4+j*.595,y,.054-.041*j,.64,46.97,.15+.029*j)
+            if i:
+                for a,b in ((y-23.485,-123.233),(-119.365,y+23.485)):
+                    m.box('step',60.4+j*.595,(a+b)/2,.054-.041*j,.64,b-a,.15+.029*j)
+            else:m.box('step',60.4+j*.595,y,.054-.041*j,.64,46.97,.15+.029*j)
         for j in (-1,1):
             m.box('fern',63.3,y+14.45*j,-.025,3.07,15.82,.14)
             for n in range(4):
                 park.local(m,'shrub',63.3,y+14.45*j-5.81+n*3.51,.037,j+n,k=1.33,conf=1+n%2)
-            park.local(m,'tree',63.37,y+13.6*j,.019,i+j,k=.89,conf=(i+j)%3,mode=0)
+            park.local(m,'tree',63.37,y+13.6*j,.019,i+j,k=.716 if i and j<0 else .89,
+                       conf=(i+j)%3,mode=0)
 
 
 def add_vegetation(s,t,net,park):
@@ -168,6 +172,8 @@ def add_vegetation(s,t,net,park):
 
     # Street trees are regular only where a sequence of tree pits is reasonable.
     count=0
+    from geometry import AXIS,wing,rotate
+    in_bed=avoided=0
     for key,path,width,kind,_,align in net.routes:
         if not align:continue
         gap=9.7 if kind=='drive' else 12.7
@@ -180,12 +186,28 @@ def add_vegetation(s,t,net,park):
                 x=X-sin(a)*shift;y=Y+cos(a)*shift
                 if not permit(x,y,clipped):continue
                 h=t.ground(x,y)
-                tree(x,y,h-.02,a+rng.random()*2,k=rng.uniform(.64,.94),
-                     conf=rng.choice([0,0,1,2,3]),mode=0 if count%5==0 else 1)
+                turn=a+rng.random()*2
+                k=rng.uniform(.64,.94)
+                conf=rng.choice([0,0,1,2,3])
+                east,north=rotate(x,y,-AXIS)
+                trim=58.01<east<62.45 and -148.51<north<-94.31
+                if trim and (-127.38<north<-114.13 or min(abs(north+132.4),abs(north+105.2))<3.17):
+                    # Omit duplicate pits and keep the leaf canopy off the covered walk.
+                    avoided+=1
+                    if rng.random()<.27:rng.choice([0,1,4])
+                    count+=1
+                    continue
+                if trim:
+                    x,y=wing(63.236,north)
+                    h=.043
+                    in_bed+=1
+                tree(x,y,h-.02,turn,k=min(k,.706) if trim else k,
+                     conf=conf,mode='sapling' if trim else 0 if count%5==0 else 1)
                 count+=1
                 if rng.random()<.27:
                     park.put('shrub',x,y,h-.03,a,k=1.31,conf=rng.choice([0,1,4]))
-    s.meta['street_trees']=count-short-clear_track()
+    s.meta['street_trees']=count-short-clear_track()-avoided
+    s.meta['welcome_verge']=dict(moved=in_bed,omissions=avoided)
     # Character areas, intervening open lawns and mixed framing canopies.
     areas=[
         [(167,213),(402,171),(578,184),(545,304),(609,413),(665,590),

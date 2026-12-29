@@ -96,6 +96,9 @@ def tests(cameras,walk=None,parts=()):
     if 'tier_seats' in keys:
         from tierwalk import cases as tier_cases
         cases.extend(tier_cases(track))
+    if 'welcome_desk' in keys:
+        from welcomewalk import cases as river_cases
+        cases.extend(river_cases(track,'link_east_loop' in keys))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
         cases.extend(forum_cases(track))

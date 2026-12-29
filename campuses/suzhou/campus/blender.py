@@ -386,6 +386,12 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
 def classroom_lights(area,floors):
     from lab_frame import ROOMS,SEMINARS
     from tier_frame import bays,CENTRE
+    for i,(d,b,power) in enumerate(((132.62,3.174,419.),(137.029,2.973,301.),(143.69,6.766,518.))):
+        area(f'河岸小室.{i}',53.883,-d,3.428,6.194,b,power)
+    for i,d in enumerate((107.986,116.179,121.418,126.663)):
+        area(f'东侧展台.{i}',53.559,-d,3.241,7.481,4.045,326.)
+    for i,d in enumerate((99.691,110.418,121.272,132.267,142.931)):
+        area(f'东侧内廊.{i}',45.512,-d,3.542,4.489,9.936,526.)
     for j,i,z,front,rear,sign,rows in bays():
         for n in (-1,0,1):
             area(f'阶梯排座.{j}.{i}.{n}',CENTRE+5.038*n,-(front+rear)*.5,z+3.187,
