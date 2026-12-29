@@ -20,6 +20,7 @@ import siyuan
 import plaza
 import yu
 import dining
+import residence
 
 
 def pose(key,camera,back=False,width=640):
@@ -95,6 +96,9 @@ def east_views(prefix,camera,faces,frame=yu):
 
 
 SECTIONS={
+    "terraces":((1056,1056),east_views("3-04",residence.DRONE,("ll","rr","dd","ff","bb"),dining)),
+    "rounddoors":((1280,1280),east_views("3-02",residence.GRADE,("ff","bb","ll","rr"),dining)),
+    "avenuewest":((1088,1088),east_views("2-20",residence.WINTER,("ff","dd"),dining)),
     "dining":((1408,1408),east_views("2-03",dining.EYE,("ff","ll","rr","bb"),dining)),
     "jinling":((1056,1056),east_views("2-06",dining.AIR,("rr","dd","ff","bb","ll"),dining)),
     "bamboo":((1088,1088),east_views("2-17",dining.HILL,("dd","bb","ff"),dining)),
