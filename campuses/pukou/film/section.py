@@ -97,6 +97,8 @@ def east_views(prefix,camera,faces,frame=yu):
 
 
 SECTIONS={
+    "xinghu":((1824,1824),east_views("2-20",residence.WINTER,("rr","dd"),dining)+
+                          east_views("2-17",dining.HILL,("ff",),dining)),
     "southwest":((1600,1600),east_views("2-16",xiping.STREET,("ff","ll","rr","bb"),dining)),
     "westentry":((1632,1632),east_views("2-20",residence.WINTER,("dd",),dining)),
     "xiping":((1744,1744),east_views("2-20",residence.WINTER,("ff",),dining)),
