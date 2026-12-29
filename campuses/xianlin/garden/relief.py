@@ -167,8 +167,7 @@ def install(package, stage, dest, review):
         original = edition.digest(source)
         load(source)
         uv = attach(stage, proof)
-        bpy.ops.wm.save_as_mainfile(filepath=str(out.resolve()), compress=True, relative_remap=True)
-        load(out)
+        edition.save_main(out)
         mesh = bpy.data.objects['xl_' + NAME].data
         with np.load(stage / 'new.npz') as values:
             if not np.array_equal(uv, verify_mesh(mesh, values, proof['materials'])):

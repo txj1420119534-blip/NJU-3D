@@ -148,8 +148,7 @@ def remake(src, dest, old, new, *, recover_turf=False):
 
         grass = foreground.restore_selection(bpy.context.scene)
     journey.frame_set(journey.frame_current)
-    bpy.ops.wm.save_as_mainfile(filepath=str(dest.resolve()), compress=True, relative_remap=True)
-    load(dest)
+    edition.save_main(dest)
     verify(new, after)
     if recover_turf:
         for scene in (bpy.context.scene, bpy.data.scenes[timeline.TITLE]):

@@ -94,3 +94,59 @@ def fork(source, target, review, *, flag, replace, update, info, copy=shutil.cop
         if src.is_file() and not src.is_symlink():
             copy(src, target / name)
     return report
+
+
+def save_main(path):
+    """Keep sibling archive paths across Save As and verify the new file.
+
+    Blender normally rebases relative paths against the previous directory.
+    That silently links a new edition back to the preceding six libraries.
+    Check the working files as well as the staged bytes before switching.
+    """
+    import bpy
+
+    import portable
+
+    path = path.resolve()
+    if path.name != 'Xianlin.blend' or path.exists():
+        raise ValueError('Use a fresh portable main file')
+    targets = {}
+    for lib in bpy.data.libraries:
+        if lib.parent or lib.is_missing or lib.packed_file:
+            raise ValueError('Expected separate, direct library links')
+        source = Path(bpy.path.abspath(lib.filepath)).resolve(strict=True)
+        intended = path.parent / 'Libraries' / source.name
+        if (
+            intended.is_symlink()
+            or not intended.is_file()
+            or intended in targets
+            or digest(source) != digest(intended)
+        ):
+            raise ValueError('Working library differs from the staged copy ' + source.name)
+        targets[intended] = lib
+    if len(targets) != 6:
+        raise ValueError('Missing campus libraries')
+    for intended, lib in targets.items():
+        lib.filepath = '//Libraries/' + intended.name
+    for image in bpy.data.images:
+        if image.library or image.source in ('GENERATED', 'VIEWER'):
+            continue
+        if image.source != 'FILE' or not image.packed_file:
+            raise ValueError('Pack all source images before editing the portable edition')
+        image.filepath_raw = portable.plain_path(image)
+        for pack in image.packed_files:
+            if not pack.is_property_readonly('filepath'):
+                pack.filepath = image.filepath_raw
+    for scene in bpy.data.scenes:
+        if not scene.library:
+            scene.render.filepath = '//renders/' + Path(scene.render.filepath.replace('\\', '/')).name
+
+    result = bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True, relative_remap=False)
+    if result != {'FINISHED'}:
+        raise RuntimeError('Saving the portable main file failed')
+    if bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=False, use_scripts=False) != {'FINISHED'}:
+        raise RuntimeError('Reloading the portable main file failed')
+    portable.identify(path.parent)
+    actual = {Path(bpy.path.abspath(lib.filepath)).resolve(strict=True) for lib in bpy.data.libraries}
+    if actual != set(targets):
+        raise ValueError('The reloaded edition did not open its own libraries')
