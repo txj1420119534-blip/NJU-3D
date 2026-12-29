@@ -203,7 +203,7 @@ class Network:
             ('crest','山脊支径',[(1087,934),(991,946),(890,957),(876,927),(903,852),(934.4,828)],2.22,'trail'),
         ]
         for key,title,a,w,k in eastern:self.sampled(key,title,a,w,k,smooth=3 if k=='trail' else 1)
-        self.add('east_gate_bridge','东门桥', [wing(54,48),wing(75,48),wing(93,48)],13.2,'drive')
+        self.add('east_gate_bridge','东门桥', [wing(54,57),wing(75,57),wing(93,57)],13.2,'drive')
         # Trams and arterial roads frame the two public approaches.
         self.sampled('south_main','太湖大道',[(13,1060),(355,1084),(648,1084),(905,1059),(1220,1029),(1453,1014)],23.6,'main',smooth=2)
         self.sampled('north_main','北侧道路',[(59,199),(400,149),(612,88),(709,29),(887,-88)],17.2,'main',smooth=2)

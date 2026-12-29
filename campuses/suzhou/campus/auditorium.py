@@ -166,6 +166,8 @@ def build(s,park):
     front(m,park)
     foyer(m,park)
     def point(x,y,z):return (*mapxy(CENTRE[0]+x/SCALE,CENTRE[1]-y/SCALE),z)
+    s.camera('HallShift','移轴 · 大礼堂南檐',point(0,-91.53,3.32),point(0,0,3.32),
+             28,offset=(-3/672,111/672))
     s.camera('HallPlaza','临湖展墙及台阶',point(-12.34,-49.27,1.638),point(2.02,-32.48,5.95),21)
     s.camera('HallRamp','台阶侧面',point(12.,-38.26,3.111),point(-9.,-37.23,3.798),21.46)
     s.camera('HallWest','西侧弧廊',point(-45.87,-26.19,1.56),point(-33.86,1.34,7.21),23.7)

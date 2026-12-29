@@ -120,7 +120,7 @@ MATS = {
     'graphite': ('364552',.20,'glass'), 'bronze': ('635f58',.21,'glass'),
     'jade': ('547376',.16,'glass'), 'sky': ('708da1',.17,'glass'),
     'screen': ('405270',.15,'glass'), 'inside': ('30343c',.87,'plain'),
-    'water': ('507e79',.18,'water'), 'pond': ('375e60',.14,'water'),
+    'water': ('507e79',.18,'water'), 'pond': ('1d3039',.039,'water'),
     'lake': ('5b8888',.22,'water'), 'asphalt': ('595e62',.91,'asphalt'),
     'line': ('f2efe2',.69,'plain'), 'ochre': ('dca34d',.73,'plain'),
     'fern': ('637d42',.87,'lawn'), 'lawn': ('799542',.84,'lawn'),
@@ -331,9 +331,14 @@ class Scene:
         self.exclusion.append([(x+X,y+Y) for X,Y in [rotate(i*s,j*s,a) for i,j in xy]])
         self.coverage.append((part.key,self.exclusion[-1]))
 
-    def camera(self,key,label,p,q,lens=35,ortho=0):
+    def camera(self,key,label,p,q,lens=35,ortho=0,*,offset=None):
         if key in self.cameras: raise ValueError(key)
         self.cameras[key]=dict(label=label,eye=p,target=q,lens=lens,ortho=ortho)
+        # Principal point relative to image centre. Both components use the
+        # full sensor width and image axes (right, down), independent of crop.
+        if offset is not None:
+            assert not ortho and len(offset)==2
+            self.cameras[key]['offset']=offset
 
     def save(self,path):
         path.mkdir(parents=True,exist_ok=False)

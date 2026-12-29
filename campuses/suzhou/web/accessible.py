@@ -55,7 +55,7 @@ def run(model, out):
         tests.extend(leg[::2])
     payload = terse(dict(meta=meta, tests=tests)).encode()
     code = '\n'.join((BASE / (n + '.js')).read_text()
-                     for n in ('draw', 'walk', 'lifts', 'test_stream', 'stepcheck'))
+                     for n in ('reflection', 'draw', 'walk', 'lifts', 'test_stream', 'stepcheck'))
     result = subprocess.run(['node', '-e', code], input=len(payload).to_bytes(4, 'little') + payload + raw,
                             check=False, stdout=subprocess.PIPE)
     if result.returncode:

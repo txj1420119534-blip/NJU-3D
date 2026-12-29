@@ -30,7 +30,6 @@ def tests(cameras,walk=None):
         curved.append((9.01+1.65*sin(f*2*pi-.4),-96.9+38.4*f,z))
     cases=[
         track('threshold',[(0,2.,.015),(0,-29.,0)]),
-        track('colonnade',[(-16.8,16.,0),(-16.8,33.,0)]),
         track('east_stair',[(64.,-85.,0),(60.2,-85.,0),(39.3,-85.,4.05),(17.56,-85.,4.05)]),
         track('sky_stair',[(18.05,-85.,4.05),(17.56,-85.,4.05),(4.36,-85.,height(85)+.57),
                            (1.49,-85.,height(85)),(-4.,-85.,height(85))]),
@@ -57,6 +56,11 @@ def tests(cameras,walk=None):
         track('east_wall',[(0,-6.,0),(20.,-6.,0)],True),
         track('mirror_pool',[(31.,48.,.025),(17.,48.,.025)],True)]
     if 'Court' not in cameras:cases=[]
+    if 'WaterShift' in cameras:
+        from gateway import cases as gateway_cases
+        cases.extend(gateway_cases(track))
+    elif 'Court' in cameras:
+        cases.append(track('colonnade',[(-16.8,16.,0),(-16.8,33.,0)]))
     if 'WalkLink' in cameras:
         from links import cases as link_cases
         cases.extend(link_cases(track))
@@ -125,7 +129,7 @@ def main(args):
     meta,raw=pack_assets(args.model,contacts_only=True)
     walk=json.loads((args.model/'campus.json').read_text())['meta'].get('lookout_walk')
     spec=terse(dict(meta=meta,tests=tests(meta['cameras'],walk))).encode('utf8')
-    src='\n'.join((BASE/(n+'.js')).read_text() for n in ('draw','walk','test_stream','inspect'))
+    src='\n'.join((BASE/(n+'.js')).read_text() for n in ('reflection','draw','walk','test_stream','inspect'))
     out=subprocess.run(['node','-e',src],input=len(spec).to_bytes(4,'little')+spec+raw,
                        stdout=subprocess.PIPE,check=True)
     results=json.loads(out.stdout)

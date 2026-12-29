@@ -15,8 +15,9 @@ function frameBasis(camera,aspect){
   const e=camera.eye,f=V.unit(V.sub(camera.target,e)),sky=Math.abs(f[2])>.999999?[0,1,0]:UP;
   const r=V.unit(V.cross(f,sky)),u=V.unit(V.cross(r,f));
   const lens=camera.lens||28,ortho=camera.ortho||0;
-  const portrait=!ortho&&e[2]<46?Math.min(1,Math.sqrt(aspect/.86)):1;
+  const portrait=!camera.offset&&!ortho&&e[2]<46?Math.min(1,Math.sqrt(aspect/.86)):1;
   const sx=ortho?ortho/2:(18/lens)*portrait,sy=sx/aspect;
+  const ox=2*(camera.offset?.[0]||0),oy=-2*aspect*(camera.offset?.[1]||0);
   const h=ortho?1:0;
   // Ground paint may stand only millimetres proud of its supporting slab.
   // Keep a tight clip interval above the tallest point of the campus.
@@ -28,9 +29,9 @@ function frameBasis(camera,aspect){
     const a=i<3?r[i]:-V.dot(r,e);
     const q=i<3?u[i]:-V.dot(u,e);
     const z=i<3?f[i]:-V.dot(f,e);
-    mat.set([a/sx,q/sy,d*z+(i===3?b:0),(1-h)*z+(i===3?h:0)],i*4);
+    mat.set([a/sx+z*ox,q/sy+z*oy,d*z+(i===3?b:0),(1-h)*z+(i===3?h:0)],i*4);
   }
-  return {e,f,r,u,sx,sy,mat,ortho,near,far};
+  return {e,f,r,u,sx,sy,ox,oy,mat,ortho,near,far};
 }
 
 function shaderPipeline(gl,vert,frag){
@@ -76,6 +77,7 @@ flat in vec4 tint;
 uniform mat4 light;
 uniform sampler2DShadow shadow;
 uniform bool useShadow;
+${mirrorShader}
 uniform vec3 eye,sun;
 out vec4 outColor;
 
@@ -100,11 +102,13 @@ float shade(vec3 p,float ndl){
 void main(){
   vec3 dx=dFdx(point),dy=dFdy(point);
   vec3 n=normalize(cross(dx,dy));
+  if(mirrorPass)n=-n;
   vec3 dist=eye-point;
   float len=length(dist);
   vec3 v=normalize(dist);
   float fres=pow(clamp(1.-dot(n,v),0.,1.),4.);
   int k=int(tint.a*255.+.5);
+  if(mirrorPass && point.z<=waterHeight+.003)discard;
   vec3 base=tint.rgb;
   vec2 st=abs(n.z)>.72?point.xy:vec2(n.y*point.x-n.x*point.y,point.z);
   float grain=1.;
@@ -140,6 +144,7 @@ void main(){
     float ripple=wind(vec2(point.x*.97,point.y*4.9));
     c=mix(base,dome,.142+.44*fres+.223*(ripple-.5));
     c+=vec3(.053,.085,.119);
+    c=waterColour(point,eye,c);
   }else if(k==15)c=base*1.15;
   float haze=1.-exp(-.000151*len);
   outColor=vec4(mix(c,vec3(.843,.884,.915),haze),alpha);
@@ -156,10 +161,13 @@ uniform vec3 eye,sun;
 uniform mat4 light;
 uniform sampler2DShadow shadow;
 uniform bool useShadow;
+${mirrorShader}
 out vec4 outColor;
 void main(){
   vec3 n=normalize(cross(dFdx(point),dFdy(point)));
   int k=int(tint.a*255.+.5);
+  if(mirrorPass && point.z<=waterHeight+.003)discard;
+  if(mirrorPass)n=-n;
   float d=dot(n,sun);
   float a=1.;
   if(k==12)d=.19+.62*abs(d);
@@ -174,7 +182,7 @@ void main(){
     c=mix(c,vec3(.58,.724,.813),.26);
     if(k==8)a=.27;
   }
-  if(k==9)c=mix(tint.rgb,vec3(.51,.767,.923),.295);
+  if(k==9)c=waterColour(point,eye,mix(tint.rgb,vec3(.51,.767,.923),.295));
   if(k==15)c=tint.rgb;
   outColor=vec4(mix(c,vec3(.87,.899,.919),clamp(t*.000112,0.,.74)),a);
 }`;
@@ -236,8 +244,9 @@ function bindPart(gl,p,raw){
 function selectMesh(g,camera,view,pixels,shadow,soft=false){
   const {p,spheres,transforms,tree,detail,prop}=g;
   let n=0,closest=1e9;
-  const {r,u,e,f,sx,sy,ortho}=view;
-  const srx=ortho?1:Math.sqrt(1+sx*sx),sry=ortho?1:Math.sqrt(1+sy*sy);
+  const {r,u,e,f,sx,sy,ortho,ox,oy}=view;
+  const hx=sx*(1+Math.abs(ox)),hy=sy*(1+Math.abs(oy));
+  const srx=ortho?1:Math.sqrt(1+hx*hx),sry=ortho?1:Math.sqrt(1+hy*hy);
   const metric=2*sx/pixels;
   for(let i=0;i<p.instances;i++){
     const q=i*4;
@@ -245,8 +254,8 @@ function selectMesh(g,camera,view,pixels,shadow,soft=false){
     const t=x*f[0]+y*f[1]+z*f[2];
     if(t+radius<view.near||t-radius>view.far)continue;
     const span=ortho?1:Math.max(0,t);
-    if(Math.abs(x*r[0]+y*r[1]+z*r[2])>span*sx+radius*srx)continue;
-    if(Math.abs(x*u[0]+y*u[1]+z*u[2])>span*sy+radius*sry)continue;
+    if(Math.abs(x*r[0]+y*r[1]+z*r[2])>span*hx+radius*srx)continue;
+    if(Math.abs(x*u[0]+y*u[1]+z*u[2])>span*hy+radius*sry)continue;
     let approx=metric*(ortho?1:Math.max(.05,t-radius));
     if(shadow)approx*=1.7;
     if(soft&&!tree)approx*=2.13;
@@ -304,6 +313,7 @@ class Renderer{
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     this.shadows=!this.soft;
+    this.mirror=new WaterMirror(gl,meta.reflectors||[],this.soft);
   }
   setStyle(detailed){
     const id=detailed?1:0;
@@ -374,11 +384,26 @@ class Renderer{
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
     const view=frameBasis(camera,width/height);
     if(this.shadows)this.setShadow(camera,view);
+    const mirror=this.mirror;
+    const z=mirror.choose(view);
+    mirror.last=null;
+    if(z!==null&&mirror.begin(gl,width,height)){
+      const v=reflectedBasis(view,z);
+      const n=this.pass(camera,v,mirror.width,mirror.height,z,true);
+      mirror.last={z,triangles:n,width:mirror.width,height:mirror.height};
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    }
+    this.last=this.pass(camera,view,width,height,mirror.last?.z,false);
+    return view;
+  }
+  pass(camera,view,width,height,z,mirrorPass){
+    const gl=this.gl;
     gl.viewport(0,0,width,height);
     gl.clearColor(.82,.88,.91,1.);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
     const s=this.sky.loc;
     gl.useProgram(this.sky.program);
-    gl.uniform3fv(s.fw,view.f);gl.uniform3fv(s.rg,V.mul(view.r,view.sx));
+    const forward=V.sub(view.f,V.add(V.mul(view.r,view.sx*view.ox),V.mul(view.u,view.sy*view.oy)));
+    gl.uniform3fv(s.fw,forward);gl.uniform3fv(s.rg,V.mul(view.r,view.sx));
     gl.uniform3fv(s.up,V.mul(view.u,view.sy));gl.uniform3fv(s.sun,SUN);
     gl.drawArrays(gl.TRIANGLES,0,3);
     const m=this.main.loc;
@@ -388,7 +413,15 @@ class Renderer{
     gl.uniform3fv(m.eye,view.e);gl.uniform3fv(m.sun,SUN);
     gl.uniform1i(m.useShadow,this.shadows?1:0);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.uniform1i(m.shadow,0);
-    this.last=this.objects(camera,view,width,false);
-    return view;
+    const active=!mirrorPass&&z!==undefined;
+    gl.uniform1i(m.mirrorPass,mirrorPass?1:0);
+    gl.uniform1i(m.reflectWater,active?1:0);
+    gl.uniform1f(m.waterHeight,z??0);
+    gl.uniform2f(m.viewport,width,height);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D,active?this.mirror.texture:null);
+    gl.uniform1i(m.mirrorTexture,1);
+    gl.activeTexture(gl.TEXTURE0);
+    return this.objects(camera,view,width,false);
   }
 }

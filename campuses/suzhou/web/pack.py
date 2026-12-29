@@ -18,7 +18,7 @@ import shapely as sh
 
 BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE.parent/'campus'))
-from geometry import read_model,PLACES,mapped,SURVEY
+from geometry import read_model,PLACES,mapped,SURVEY,wing
 from check import tri,apply
 
 KINDS=['plain','stone','brick','paving','paint','timber','metal','glass','clear',
@@ -142,11 +142,15 @@ def pack_assets(model,contacts_only=False):
     meta=data['meta']
     roads=[np.array(a['points'])[:,:2][::2].round(1).tolist() for a in meta['routes_xy']]
     shores=[np.array(a['pts']).round(1).tolist() for a in meta['shores']]
+    reflectors=[[float(a['z']),np.array(a['pts'])[:,:2].round(2).tolist()] for a in meta['shores']]
+    if 'forecourt' in meta:
+        x,y,X,Y=meta['forecourt']['pool']
+        reflectors.insert(0,[.108,[wing(u,v) for u in np.linspace(x,X,5) for v in np.linspace(y,Y,12)]])
     # Explicit poses are shared with both movie and .blend. Do not spline
     # through a wall at a cut or while moving between bookmarks.
     route=[[round(x,5) for x in [*r['eye'],*r['target'],r['lens']]] for r in data['route']]
     header=dict(format=1,materials=KINDS,parts=draws,chapters=meta['chapters'],fps=meta['fps'],lifts=lifts,
-                cameras=data['cameras'],marks=marks,route=route,summary=data['summary'],
+                cameras=data['cameras'],reflectors=reflectors,marks=marks,route=route,summary=data['summary'],
                 shafts=meta['courts'],map=dict(buildings=footprints,roads=roads,shores=shores),
                 notice=(SURVEY/'NOTICE.txt').read_text(),model=hashlib.sha256((model/'mesh.bin').read_bytes()).hexdigest())
     size=payload.tell()
@@ -161,7 +165,7 @@ def generate(args):
     blob=base64.b64encode(gzip.compress(raw,compresslevel=6,mtime=0)).decode()
     template=(BASE/'index.html').read_text()
     blocks={'CSS':(BASE/'style.css').read_text(),'DATA':terse(meta).replace('</','<\\/'),
-            'RENDER':(BASE/'draw.js').read_text(),
+            'RENDER':(BASE/'reflection.js').read_text()+'\n'+(BASE/'draw.js').read_text(),
             'STEP':'\n'.join((BASE/f).read_text() for f in ('walk.js','lifts.js')),
             'APP':(BASE/'app.js').read_text(),'PAYLOAD':blob}
     for k,v in blocks.items():

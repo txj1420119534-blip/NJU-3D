@@ -49,6 +49,7 @@ function sync(){
     camera.target=V.add(camera.eye,V.mul(F,14));
   }
   camera.ortho=0;
+  delete camera.offset;
   invalidate();
 }
 function stop(){
@@ -70,7 +71,7 @@ function setCamera(k,opt={}){
   stop();selected=null;
   const src=meta.cameras[k];
   camera={...src,eye:[...src.eye],target:[...src.target]};
-  const snap=src.eye[2]<35?surface.snap(src.eye):null;
+  const snap=!src.offset&&src.eye[2]<35?surface.snap(src.eye):null;
   mode=opt.mode||(src.eye[2]>55||src.ortho?'orbit':snap?'walk':'fly');
   if(mode==='walk'&&snap)camera.eye=snap;
   orient();setTitle(k==='All'?'两区与庄里山':src.label);invalidate(false);
@@ -134,7 +135,7 @@ function zoom(f){
 function placeOnScreen(point,view,w,h){
   const r=V.sub(point,view.e),z=view.ortho?1:V.dot(r,view.f);
   if(z<.01)return null;
-  return [w*(.5+.5*V.dot(r,view.r)/(z*view.sx)),h*(.5-.5*V.dot(r,view.u)/(z*view.sy))];
+  return [w*(.5+.5*(V.dot(r,view.r)/(z*view.sx)+view.ox)),h*(.5-.5*(V.dot(r,view.u)/(z*view.sy)+view.oy))];
 }
 function setPosition(pos){
   lifts.leaveScene();
@@ -364,6 +365,10 @@ function bind(){
     renderer.setStyle(!renderer.detailed);
     $('quality').setAttribute('aria-pressed',String(renderer.detailed));invalidate(false);
   };
+  $('reflection').onclick=()=>{
+    renderer.mirror.enabled=!renderer.mirror.enabled;
+    $('reflection').setAttribute('aria-pressed',String(renderer.mirror.enabled));invalidate(false);
+  };
   $('shade').onclick=()=>{
     renderer.shadows=!renderer.shadows;
     $('shade').setAttribute('aria-pressed',String(renderer.shadows));invalidate(false);
@@ -401,7 +406,7 @@ function bind(){
   canvas.addEventListener('dblclick',e=>{
     if(mode!=='orbit')return;
     const b=frameBasis(camera,canvas.clientWidth/canvas.clientHeight);
-    const x=(e.clientX/canvas.clientWidth*2-1)*b.sx,y=(1-e.clientY/canvas.clientHeight*2)*b.sy;
+    const x=(e.clientX/canvas.clientWidth*2-1-b.ox)*b.sx,y=(1-e.clientY/canvas.clientHeight*2-b.oy)*b.sy;
     const r=V.add(V.mul(b.r,x),V.mul(b.u,y));
     const base=b.ortho?V.add(camera.eye,r):camera.eye;
     const ray=b.ortho?b.f:V.add(b.f,r);

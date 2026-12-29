@@ -36,7 +36,7 @@ def shots(s,t,net):
     x,y,z=s.meta['lookout_xyz']
     s.camera('Pavilion','望湖亭眺望科创大厦',(x+.48,y+.61,z+1.57),point(1198,865,6.45),31)
     s.camera('Both','整校正射',point(775,571,1692),point(775,571,0),36,2290)
-    s.camera('Gate','东门正向',(*wing(89,48),1.67),(*wing(-17,48),7.6),29)
+    s.camera('Gate','东门正向',(*wing(89,57),1.67),(*wing(-17,57),7.6),29)
 
 
 def build(s,park,plant=True):

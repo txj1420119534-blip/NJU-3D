@@ -60,6 +60,8 @@ def cameras(s):
     ]
     for k,title,p,q,lens in stations:
         s.camera(k,title,point(*p),point(*q),lens)
+    s.camera('DiningShift','移轴 · 十八食堂西立面',point(*spot(0,-64.48,1.62)),
+             point(*spot(0,0,1.62)),17,offset=(-6/774,107.5/774))
     s.camera('WestOrtho','西区落位',point(461,624,1200),point(461,624,0),35,2020)
     s.camera('LibraryElevation','图书馆立面',point(424,991,20),point(424,837,20),35,115)
 

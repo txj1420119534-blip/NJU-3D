@@ -34,7 +34,7 @@ async function inspect(){
       await page.waitForFunction(()=>!redraw,undefined,{timeout:48000});
       const data=await page.evaluate(()=>({
         mode,eye:camera.eye,active,title:document.getElementById("title").textContent,frame,
-        triangles:renderer.last,error:renderer.gl.getError(),software:renderer.soft,detail:renderer.detailed,shadows:renderer.shadows,width:innerWidth,height:innerHeight
+        mirror:renderer.mirror.last,offset:camera.offset,triangles:renderer.last,error:renderer.gl.getError(),software:renderer.soft,detail:renderer.detailed,shadows:renderer.shadows,width:innerWidth,height:innerHeight
       }));
       check(!data.error,'WebGL error '+data.error);
       await page.screenshot({path:path.join(out,name+'.png'),timeout:40000});
@@ -113,6 +113,27 @@ async function inspect(){
       await page.click('#next');const c=await sample('step');check(c.frame>b.frame,'advance');
       await page.click('#home');await page.click('#help');await page.click('#shade');await page.click('#close');
       await sample('simple');
+    }
+    if(part==='optics'){
+      for(const key of ['WaterShift','WestShift','HallShift','DiningShift']){
+        await camera(key);
+        const screen=await sample(key);
+        check(screen.offset?.length===2&&screen.mode==='fly','missing film offset');
+        if(key==='WaterShift')check(screen.mirror?.z===.108,'pond is not reflected');
+      }
+      await camera('WaterShift');
+      await page.click('#help');
+      await page.click('#reflection');
+      await page.click('#close');
+      check(!(await sample('no_reflection')).mirror,'mirror bypass');
+      await page.click('#help');
+      for(const id of ['quality','shade','reflection']){
+        const control=page.locator('#'+id);
+        if(await control.getAttribute('aria-pressed')!=='true')await control.click();
+      }
+      await page.click('#close');
+      const shot=await sample('optical');
+      check(shot.detail&&shot.shadows&&shot.mirror?.z===.108,'lit water');
     }
     if(part==='detail'){
       await page.click('#help');

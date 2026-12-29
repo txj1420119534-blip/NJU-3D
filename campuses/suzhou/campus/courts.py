@@ -74,47 +74,6 @@ def garden(s,park):
                     (33,-85,4.06,2.4),(-4.21,-119,height(119)+.08,pi/2),
                     (-3.42,-62,height(62)+.08,pi/2)]:
         park.local(east,'human',u,v,z,t)
-    a=s.east('gate_garden','天枢楼 | 南北园翼、树阵与缓冲绿带')
-    a.slab('walk',-64,16,-42,88,-.17,-.065)
-    a.slab('lawn',-61,18,-46,42,-.108,.008)
-    a.slab('lawn',-61,54,-46,85,-.108,.008)
-    a.slab('fern',-61,45.5,-47,50.5,-.16,.02)
-    a.slab('walk',-76,43,-46,45.42,-.078,-.01)
-    a.slab('step',-76,50.55,-46,53.,-.064,-.01)
-    for i in range(9):
-        park.local(a,'shrub',-48-i*1.49,47.8+.82*sin(i*4),.012,i*.9,conf=(i%3)*3,k=.95)
-    # Short north-south colonnade with a central footpath and planting strip.
-    a.slab('fern',-20.5,14,-18.51,91,-.11,-.021)
-    for i in range(37):
-        park.local(a,"shrub",-19.56,15.6+2*i,-.03,i*.81,k=.72,conf=i%4,mode='spec')
-    a.slab('walk',-18.5,9,-10.79,92,-.06,-.028)
-    for j in (0,1):
-        y=4.3+88*j
-        for i in range(6):
-            park.local(a,'tree',-4.6+6.2*i,y,.02,.64*(i+j),k=.87,conf=(i+j)%3,mode='spec')
-        for i in range(4):
-            park.local(a,'tree',-58.7+i*3.1,24.2+47*j+3*sin(i*3),-.024,
-                       i*.69,k=.93,conf=i%3,mode=0)
-        park.local(a,'tree',-40.,39.7+16.6*j,-.02,j,k=.91,conf=j+2,mode=0)
-    for i in range(7):
-        park.local(a,'human',-14.94+.52*sin(i*3),31+i*7.54,-.029,i*.89)
-    for i in range(10):
-        park.local(a,'bike',-7.3,20.1+i*.84,-.023,.26)
-    for i in range(4):
-        park.local(a,'light',-6.2,18+i*18,-.01,0)
-    for i in (-1,1):
-        # Buttresses and lowered garden canopy on the back of Tianshu.
-        a.box('lightbrick',-46.2,48+i*11.5,2.51,8.05,4.41,5.19)
-        a.box('vermilion',-44.51,48+8*i,2.51,3.26,3.53,5.12)
-    a.box('tar',-45.,48,5.18,11.36,35.49,.45)
-    a.box('limestone',-50.68,48,5.12,.151,35.58,.5)
-    a.box('pearl',-50.69,48,5.57,.18,35.58,.42)
-    a.box('base',-46.12,48,5.49,9,35,.14)
-    a.box('moss',-45.4,48,5.58,6.,33,.08)
-    for y in (39,56):
-        park.local(a,'tree',-45.,y,5.56,.7,k=.64,conf=0)
-    # Presentation lawn and paths have no commercial, school or personal signs.
-    s.avoid(a,rect(-40,49,52,94))
 
 
 def field_canopy(s,park):

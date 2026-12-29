@@ -6,7 +6,14 @@ import shapely as sh
 from geometry import mapxy,uv,wing,GRID,AXIS,rect,rotate,ring
 from plants import bulb,COLOURS
 from terrain import GRADE,chaikin,pts,fill
-from nanyong import hedge
+
+
+def hedge(m,x,y,w,d,z):
+    m.box("box",x,y,z+.32,w,d,.58)
+    for k in range(5):
+        X,Y=sin((x+y)*.43+k*3.6)*w*.38,cos(k*4+y*.39)*d*.38
+        m.tube("gan" if k%2 else "green",(x+X,y+Y,z+.2),(x+X,y+Y,z+.64+.084*sin(k)),
+               min(.47,d*.32),.2,6)
 
 
 def grove(m,conf,compact):

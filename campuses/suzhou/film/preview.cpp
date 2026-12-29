@@ -11,6 +11,7 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <sstream>
 #include <string>
 #include <vector>
 #include <omp.h>
@@ -55,7 +56,7 @@ struct Tri {uint32_t a,b,c;};
 struct Face {uint32_t a,b,c,d;};
 struct Transform {float x,y,z,a,s;};
 struct Surface {vector<Tri> faces;vector<uint16_t> mats;};
-struct Cam {V p,q;float lens,ortho;};
+struct Cam {V p,q;float lens,ortho;float dx=0,dy=0;};
 struct Hit {V n;float dist;unsigned mat,idx;};
 constexpr V UP={0,0,1};
 static V sun=unit({1.f,-.21f,.82f});
@@ -252,7 +253,8 @@ V trace(V p,V d,Seed &rng){
         if(kind==GLASS||kind==WATER||kind==METAL){
             if(kind==WATER){
                 float X=at.x,Y=at.y;
-                n=unit(n+V{.094f*(noise(.7f*X,4.3f*Y)-.5f),.061f*(noise(5.7f*X,1.7f*Y)-.5f),.0f});
+                float wave=m.r<.08f?.094f:1.f;
+                n=unit(n+V{.094f*(noise(.7f*X,4.3f*Y)-.5f),.061f*(noise(5.7f*X,1.7f*Y)-.5f),.0f}*wave);
             }
             V R=reflected(origin,reflect(d,n));
             if(kind==GLASS){
@@ -331,7 +333,7 @@ void frame(const Cam &cam, vector<uint8_t> &out){
                 ox=.25f+.5f*j;
                 oy=((x+y)&1)?.25f+.5f*j:.75f-.5f*j;
             }
-            float u=(x+ox-W*.5f)*s/W,v=(H*.5f-y-oy)*s/W;
+            float u=(x+ox-W*(.5f+cam.dx))*s/W,v=(H*.5f+W*cam.dy-y-oy)*s/W;
             V a=right*u+up*v;
             c=c+(cam.ortho>0?trace(cam.p+a,f,r):trace(cam.p,unit(f+a),r));
         }
@@ -380,6 +382,12 @@ int main(int argc,char **argv){
     vector<uint8_t> out(size_t(W)*H*3);
     std::ifstream f(argv[3]);Cam c;int count=0;
     while(f>>c.p.x>>c.p.y>>c.p.z>>c.q.x>>c.q.y>>c.q.z>>c.lens>>c.ortho){
+        // Optional off-axis lens on a single camera, in sensor-width units.
+        std::string rest;
+        std::getline(f,rest);
+        c.dx=c.dy=0;
+        std::istringstream fields(rest);
+        if(fields>>c.dx && !(fields>>c.dy))return 5;
         frame(c,out);
         if(fwrite(out.data(),1,out.size(),stdout)!=out.size())return 4;
         ++count;

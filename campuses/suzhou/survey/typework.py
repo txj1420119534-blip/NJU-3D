@@ -1,0 +1,62 @@
+"""Optional recreation of the two typeset reliefs, in pixels and millimetres.
+
+No photograph, handwritten stroke, badge or external typeface is loaded in
+the campus builder. Only the finished two lines of print are needed there.
+This optional source uses the system Noto Serif CJK SC Bold (SIL OFL 1.1).
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image, ImageFont, ImageDraw
+import shapely as sh
+
+
+def compose(font, text, spacing, em):
+    # Print on a single baseline. Keep relative proportions between characters.
+    outlines = []
+    for char, y in zip(text, spacing, strict=True):
+        page = Image.new('L', (328, 328))
+        ImageDraw.Draw(page).text((164, 154), char, fill=255, anchor='mm', font=font)
+        mask = (np.asarray(page) > 127).astype('uint8')
+        contours, hierarchy = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+        def ring(idx):
+            pts = cv2.approxPolyDP(contours[idx], 1.06, True)[:, 0]
+            return np.rint((pts - [164, 153]) * [em / 256, -em / 256] + [y, 0]).astype(int)
+        for i, (_, _, _, parent) in enumerate(hierarchy[0]):
+            if parent >= 0:
+                continue
+            shell = ring(i)
+            if len(shell) < 3:
+                continue
+            holes = [r for j in np.where(hierarchy[0, :, 3] == i)[0] if len(r := ring(j)) > 2]
+            geom = sh.Polygon(shell, holes).buffer(0).simplify(1.0)
+            for polygon in sh.get_parts(geom):
+                if polygon.area < 6:
+                    continue
+                outlines.append([np.rint(np.array(r.coords)[:-1]).astype(int).tolist()
+                                 for r in [polygon.exterior, *polygon.interiors]])
+    return outlines
+
+
+def build(ttc, output):
+    font = ImageFont.truetype(str(ttc), 256, index=2)
+    assert font.getname() == ('Noto Serif CJK SC', 'Bold')
+    lines = {'type': 'Noto Serif CJK SC Bold • SIL OFL 1.1',
+             'font_sha256': hashlib.sha256(ttc.read_bytes()).hexdigest(),
+             'motto': compose(font, '誠樸雄偉勵學敦行',
+                              [-6450, -4820, -3190, -1560, 1560, 3190, 4820, 6450], 1390),
+             'stone': compose(font, '南京大学', [-1830, -610, 610, 1830], 903)}
+    with output.open('x') as f:
+        f.write(json.dumps(lines, ensure_ascii=False, separators=(',', ':')) + '\n')
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('font', type=Path)
+    ap.add_argument('output', type=Path)
+    args = ap.parse_args()
+    build(args.font, args.output)

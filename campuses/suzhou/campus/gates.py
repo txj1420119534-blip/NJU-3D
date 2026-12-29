@@ -99,13 +99,6 @@ def station(s,park,id,u,v,angle):
 
 
 def build(s,park):
-    p=s.east('east_gate','东门 | 门岗与分车岛',tags=(44,))
-    for side in (-1,1):
-        y=48+side*22
-        booth(p,44.83,y,7.1,3.06,3.39)
-        for j in range(6):
-            p.box('slate',52.61+1.22*j,y,.453,.28,.32,.93)
-            p.box('line',52.61+1.22*j,y,.761,.32,.36,.142)
     gate(s,park,45,1309,988,-8,13.4)
     gate(s,park,46,424,1036,0,30.8)
     gate(s,park,47,189,577,-90,11.3)

@@ -1,0 +1,704 @@
+{
+  "G14": {
+    "width": 1160,
+    "height": 652,
+    "principal": [
+      583,
+      355
+    ],
+    "focal_px": 515.5555555555555,
+    "eye": [
+      -7.650929999049588,
+      62.34920424632253,
+      0.66
+    ],
+    "target": [
+      -47.32053339240828,
+      37.70752072807191,
+      0.66
+    ],
+    "previous": false,
+    "samples": 4,
+    "rms_px": 2.512,
+    "largest_px": 3.831,
+    "blocked": 0,
+    "rows": [
+      {
+        "feature": "crest",
+        "side": -1,
+        "part": "tianshu_pleats",
+        "observed": [
+          269,
+          108
+        ],
+        "xyz_local": [
+          -20.288,
+          28.363,
+          23.107
+        ],
+        "pixel": [
+          266.77,
+          107.13
+        ],
+        "error_px": 2.393,
+        "sight": {
+          "distance_m": 59.192,
+          "foreground_m": 0.066,
+          "part": "tianshu_fins",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "crest",
+        "side": 1,
+        "part": "tianshu_pleats",
+        "observed": [
+          899,
+          107
+        ],
+        "xyz_local": [
+          -20.288,
+          85.637,
+          23.107
+        ],
+        "pixel": [
+          899.23,
+          107.13
+        ],
+        "error_px": 0.262,
+        "sight": {
+          "distance_m": 59.192,
+          "foreground_m": 0.066,
+          "part": "tianshu_fins",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "lower_fold",
+        "side": -1,
+        "part": "tianshu_pleats",
+        "observed": [
+          269,
+          229
+        ],
+        "xyz_local": [
+          -20.288,
+          28.363,
+          12.12
+        ],
+        "pixel": [
+          266.77,
+          228.45
+        ],
+        "error_px": 2.295,
+        "sight": {
+          "distance_m": 55.957,
+          "foreground_m": 0.063,
+          "part": "tianshu_fins",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "lower_fold",
+        "side": 1,
+        "part": "tianshu_pleats",
+        "observed": [
+          899,
+          228
+        ],
+        "xyz_local": [
+          -20.288,
+          85.637,
+          12.12
+        ],
+        "pixel": [
+          899.23,
+          228.45
+        ],
+        "error_px": 0.506,
+        "sight": {
+          "distance_m": 55.957,
+          "foreground_m": 0.063,
+          "part": "tianshu_fins",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "inner_pier",
+        "side": -1,
+        "part": "east_arcade",
+        "observed": [
+          437,
+          250
+        ],
+        "xyz_local": [
+          -16.905,
+          44.577,
+          9.615
+        ],
+        "pixel": [
+          435.1,
+          248.39
+        ],
+        "error_px": 2.49,
+        "sight": {
+          "distance_m": 45.933,
+          "foreground_m": 0.0,
+          "part": "east_arcade",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "inner_pier",
+        "side": 1,
+        "part": "east_arcade",
+        "observed": [
+          731,
+          250
+        ],
+        "xyz_local": [
+          -16.905,
+          69.423,
+          9.615
+        ],
+        "pixel": [
+          730.9,
+          248.39
+        ],
+        "error_px": 1.614,
+        "sight": {
+          "distance_m": 45.933,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_2",
+        "side": -1,
+        "part": "east_arcade",
+        "observed": [
+          385,
+          250
+        ],
+        "xyz_local": [
+          -16.905,
+          40.137,
+          9.615
+        ],
+        "pixel": [
+          382.24,
+          248.39
+        ],
+        "error_px": 3.194,
+        "sight": {
+          "distance_m": 47.327,
+          "foreground_m": 0.0,
+          "part": "east_arcade",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_2",
+        "side": 1,
+        "part": "east_arcade",
+        "observed": [
+          781,
+          250
+        ],
+        "xyz_local": [
+          -16.905,
+          73.863,
+          9.615
+        ],
+        "pixel": [
+          783.76,
+          248.39
+        ],
+        "error_px": 3.194,
+        "sight": {
+          "distance_m": 47.327,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_4",
+        "side": -1,
+        "part": "east_arcade",
+        "observed": [
+          279,
+          250
+        ],
+        "xyz_local": [
+          -16.905,
+          31.257,
+          9.615
+        ],
+        "pixel": [
+          276.52,
+          248.39
+        ],
+        "error_px": 2.954,
+        "sight": {
+          "distance_m": 51.169,
+          "foreground_m": 0.0,
+          "part": "east_arcade",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_4",
+        "side": 1,
+        "part": "east_arcade",
+        "observed": [
+          886,
+          250
+        ],
+        "xyz_local": [
+          -16.905,
+          82.743,
+          9.615
+        ],
+        "pixel": [
+          889.48,
+          248.39
+        ],
+        "error_px": 3.831,
+        "sight": {
+          "distance_m": 51.169,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_6",
+        "side": -1,
+        "part": "east_arcade",
+        "observed": [
+          173,
+          250
+        ],
+        "xyz_local": [
+          -16.905,
+          22.377,
+          9.615
+        ],
+        "pixel": [
+          170.81,
+          248.39
+        ],
+        "error_px": 2.722,
+        "sight": {
+          "distance_m": 56.163,
+          "foreground_m": 0.0,
+          "part": "east_arcade",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_6",
+        "side": 1,
+        "part": "east_arcade",
+        "observed": [
+          993,
+          250
+        ],
+        "xyz_local": [
+          -16.905,
+          91.623,
+          9.615
+        ],
+        "pixel": [
+          995.19,
+          248.39
+        ],
+        "error_px": 2.722,
+        "sight": {
+          "distance_m": 56.163,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "centre_beam",
+        "side": -1,
+        "part": "east_arcade",
+        "observed": [
+          448,
+          260
+        ],
+        "xyz_local": [
+          -20.482,
+          44.635,
+          9.109
+        ],
+        "pixel": [
+          447.02,
+          262.08
+        ],
+        "error_px": 2.299,
+        "sight": {
+          "distance_m": 49.216,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "centre_beam",
+        "side": 1,
+        "part": "east_arcade",
+        "observed": [
+          719,
+          260
+        ],
+        "xyz_local": [
+          -20.482,
+          69.365,
+          9.109
+        ],
+        "pixel": [
+          718.98,
+          262.08
+        ],
+        "error_px": 2.082,
+        "sight": {
+          "distance_m": 49.216,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      }
+    ]
+  },
+  "A17": {
+    "width": 1080,
+    "height": 598,
+    "principal": [
+      536,
+      429
+    ],
+    "focal_px": 542,
+    "eye": [
+      -98.03306706657347,
+      6.206267922085573,
+      1.46
+    ],
+    "target": [
+      -69.49133957156593,
+      23.935616235002506,
+      1.46
+    ],
+    "previous": false,
+    "samples": 4,
+    "rms_px": 6.494,
+    "largest_px": 10.935,
+    "blocked": 0,
+    "rows": [
+      {
+        "feature": "crest",
+        "side": -1,
+        "part": "tianshu_pleats",
+        "observed": [
+          73,
+          76
+        ],
+        "xyz_local": [
+          -46.373,
+          85.582,
+          23.139
+        ],
+        "pixel": [
+          75.32,
+          79.58
+        ],
+        "error_px": 4.266,
+        "sight": {
+          "distance_m": 49.17,
+          "foreground_m": 0.062,
+          "part": "tianshu_fins",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "crest",
+        "side": 1,
+        "part": "tianshu_pleats",
+        "observed": [
+          997,
+          76
+        ],
+        "xyz_local": [
+          -46.373,
+          28.342,
+          23.139
+        ],
+        "pixel": [
+          997.92,
+          79.58
+        ],
+        "error_px": 3.694,
+        "sight": {
+          "distance_m": 49.214,
+          "foreground_m": 0.134,
+          "part": "tianshu_fins",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "lower_fold",
+        "side": -1,
+        "part": "tianshu_pleats",
+        "observed": [
+          73,
+          247
+        ],
+        "xyz_local": [
+          -46.373,
+          85.582,
+          12.12
+        ],
+        "pixel": [
+          75.32,
+          257.18
+        ],
+        "error_px": 10.444,
+        "sight": {
+          "distance_m": 45.402,
+          "foreground_m": 0.063,
+          "part": "tianshu_fins",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "lower_fold",
+        "side": 1,
+        "part": "tianshu_pleats",
+        "observed": [
+          997,
+          247
+        ],
+        "xyz_local": [
+          -46.373,
+          28.342,
+          12.12
+        ],
+        "pixel": [
+          997.92,
+          257.18
+        ],
+        "error_px": 10.223,
+        "sight": {
+          "distance_m": 45.45,
+          "foreground_m": 0.124,
+          "part": "tianshu_fins",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "canopy",
+        "side": -1,
+        "part": "gate_garden",
+        "observed": [
+          72,
+          349
+        ],
+        "xyz_local": [
+          -54.08,
+          79.305,
+          5.37
+        ],
+        "pixel": [
+          69.59,
+          347.25
+        ],
+        "error_px": 2.977,
+        "sight": {
+          "distance_m": 34.419,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "canopy",
+        "side": 1,
+        "part": "gate_garden",
+        "observed": [
+          999,
+          349
+        ],
+        "xyz_local": [
+          -54.08,
+          34.695,
+          5.37
+        ],
+        "pixel": [
+          1002.41,
+          347.25
+        ],
+        "error_px": 3.831,
+        "sight": {
+          "distance_m": 34.419,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_outer",
+        "side": -1,
+        "part": "gate_garden",
+        "observed": [
+          154,
+          370
+        ],
+        "xyz_local": [
+          -53.345,
+          75.715,
+          4.38
+        ],
+        "pixel": [
+          155.45,
+          369.63
+        ],
+        "error_px": 1.499,
+        "sight": {
+          "distance_m": 32.7,
+          "foreground_m": 0.073,
+          "part": "gate_garden",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_outer",
+        "side": 1,
+        "part": "gate_garden",
+        "observed": [
+          914,
+          370
+        ],
+        "xyz_local": [
+          -53.345,
+          38.285,
+          4.38
+        ],
+        "pixel": [
+          916.55,
+          369.63
+        ],
+        "error_px": 2.576,
+        "sight": {
+          "distance_m": 32.7,
+          "foreground_m": 0.073,
+          "part": "gate_garden",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_inner",
+        "side": -1,
+        "part": "gate_garden",
+        "observed": [
+          273,
+          370
+        ],
+        "xyz_local": [
+          -53.345,
+          69.865,
+          4.38
+        ],
+        "pixel": [
+          274.4,
+          369.63
+        ],
+        "error_px": 1.454,
+        "sight": {
+          "distance_m": 29.741,
+          "foreground_m": 0.066,
+          "part": "gate_garden",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_inner",
+        "side": 1,
+        "part": "gate_garden",
+        "observed": [
+          795,
+          370
+        ],
+        "xyz_local": [
+          -53.345,
+          44.135,
+          4.38
+        ],
+        "pixel": [
+          797.6,
+          369.63
+        ],
+        "error_px": 2.623,
+        "sight": {
+          "distance_m": 29.741,
+          "foreground_m": 0.066,
+          "part": "gate_garden",
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_foot",
+        "side": -1,
+        "part": "gate_garden",
+        "observed": [
+          154,
+          458
+        ],
+        "xyz_local": [
+          -53.395,
+          75.775,
+          0.526
+        ],
+        "pixel": [
+          153.51,
+          448.03
+        ],
+        "error_px": 9.984,
+        "sight": {
+          "distance_m": 32.576,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      },
+      {
+        "feature": "pier_foot",
+        "side": 1,
+        "part": "gate_garden",
+        "observed": [
+          914,
+          458
+        ],
+        "xyz_local": [
+          -53.395,
+          38.225,
+          0.526
+        ],
+        "pixel": [
+          918.49,
+          448.03
+        ],
+        "error_px": 10.935,
+        "sight": {
+          "distance_m": 32.576,
+          "foreground_m": 0.0,
+          "part": null,
+          "blocked": false
+        }
+      }
+    ]
+  }
+}
