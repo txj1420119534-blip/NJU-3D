@@ -9,7 +9,7 @@ import skywalk
 import southwest
 
 from geometry import rect, wing
-from facade import glazed, red_bays
+from facade import glazed
 
 LEVELS=(0,5.25,9.52,13.79,18.06,22.33)
 # Local positions of the seven number 10 labels in the 436 x 895 E1 plan.
@@ -94,7 +94,20 @@ def wings(s):
             for y in (end-.32,end-17.68):f.box('lightbrick',-31.51,y,13.76,.68,.64,17.94)
             g.box('steel',-31.4,end-9,5.12,.45,18,.27)
         else:
-            red_bays(f,(-31.25,end),(-31.25,end-18),5.25,4,2.8,4.27,.7)
+            # A12 and the offset of the circulation strip at the end of
+            # the western court in E1/E2. Its ground entrance is recessed.
+            x=-34.68
+            for j0,z in enumerate(LEVELS[1:],1):
+                p.slab('walk' if j0<5 else 'roof',x,end-18,-31.24,end,z-.316,z)
+                g.box('gunmetal',x-.043,end-9,z-.118,.17,17.81,.437)
+                if j0<5:
+                    glazed(g,(x,end),(x,end-18),z,LEVELS[j0+1]-.276,1.534,
+                           'clear','iron',mull=.073)
+                    g.box('graphite',x-.034,end-9,z+.474,.054,17.98,.85)
+                    g.box('light',x+.871,end-9,LEVELS[j0+1]-.363,.094,17.11,.057)
+            g.box('graphite',x,end-9,23.008,.146,18.,1.46)
+            g.box('steel',x,end-9,23.79,.195,18,.114)
+            g.box('inside',-33.019,end-9,4.915,3.246,17.85,.048)
         for U,V in [(end,end-7.23),(end-10.77,end-18)]:
             glazed(g,(-31.25,U),(-31.25,V),.02,5.04,1.8,'clear','iron')
         glazed(g,(-31.25,end-7.23),(-31.25,end-10.77),3.24,5.06,1.8,'clear','iron')

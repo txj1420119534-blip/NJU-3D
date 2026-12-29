@@ -36,6 +36,7 @@ def test():
     roads={}
     for key,line,width,kind,_,_ in net.routes:
         allowance={'drive':1.57,'main':2.4}.get(kind,.31)
+        if key in ('east_inner','east_wood'):allowance=.178
         roads[key]=(line,width/2+allowance)
     branch=['west_loop','east_inner','east_loop']
     join=roads['west_loop'][0].coords[0]

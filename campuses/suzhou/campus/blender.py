@@ -297,6 +297,10 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
         yuanhe_light(area_rig(scene,anchor,"94_yuanhe",root))
     if number not in (None,8):return
     from ridge import height
+    dusk=area_rig(scene,anchor,"98_road_dusk",root)
+    road_dusk(dusk)
+    bpy.data.collections["98_road_dusk"].hide_render=True
+    bpy.data.collections["98_road_dusk"].hide_viewport=True
     emit=area_rig(scene,anchor,"91_interior",root)
     def area(name,x,y,z,w,d,energy,target=None,sky=False):
         emit(name,x,y,z,w,d,energy*(.73 if not sky and y>-62. else 1.),target,sky)
@@ -349,6 +353,27 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None):
     for i in range(4):
         area(f"报告厅.{i+1:02d}",.1,-135-7*i,height(135+7*i)-1.13,19,4,1830.)
     area("银幕",.1,-159,-1.39,10,2,755.)
+
+
+def road_dusk(area):
+    """Optional light study for A12. Keep the daylight rig unchanged."""
+    from road_frame import line
+    for i,d in enumerate((13.2,49.2,85.2)):
+        for j,z in enumerate((12.917,17.181,21.47)):
+            # Two independent bays on each floor. A few rooms dimmer.
+            power=1. if (i+2*j)%5 else .61
+            area(f'观山教室.{i}.{j}',-46.715,-d,z,3.11,13.02,1470.*power)
+            area(f'山墙教室.{i}.{j}',-40.63,-d-6.23,z,10.5,3.13,989.*power)
+    for j,z in enumerate((8.72,12.96,17.23,21.5)):
+        area(f'西南明廊.{j}',-32.73,-103.21,z,2.94,16.24,1756.)
+    for i,d in enumerate((18.42,25.27,31.54,76.34,83.8,90.67,95.632)):
+        x=-65.32 if d<36. else -67.37
+        area(f'椭圆厅外缘.{i}',x,-d,3.942,1.457,5.71,221.,(x+2.94,-d,1.67))
+    for i,d in enumerate((17.,44.79,71.06,97.34,123.62)):
+        area(f'沿山路.{i}',*line(d-.076,3.363),4.689,.487,.236,81.)
+    for i,(x,y) in enumerate([(-80.97,-104.352),(-78.21,-107.46),(-72.63,-101.68),
+                              (-69.34,-106.789),(-68.45,-50.63)]):
+        area(f'地灯.{i}',x-.139,y,.326,.168,.15,4.83,(x-.62,y,.014))
 
 
 def library_light(area):

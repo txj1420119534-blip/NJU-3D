@@ -48,7 +48,10 @@ def recesses(m,p,q,z,j,seed,full=False):
             if (i+seed+2*j)%9==3:
                 strip('lightbrick',last,a,sill+.001,sill+.231,.232,.237)
         last=b
-        mat=('vision','graphite','bronze','vision','graphite','sky')[(i+j*5+seed)%6]
+        if p[0]==-49.25 and p[1]==q[1] and p[1]>=-95:
+            mat='clear'
+        else:
+            mat=('vision','graphite','bronze','vision','graphite','sky')[(i+j*5+seed)%6]
         strip(mat,a,b,sill,head,-.274,-.231)
         reveal=min((b-a)*.238,.441)
         depth=.488 if full else .426

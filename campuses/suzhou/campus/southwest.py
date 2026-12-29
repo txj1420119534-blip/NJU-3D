@@ -8,6 +8,7 @@ from math import pi,hypot
 from facade import glazed,local
 from geometry import AXIS,wing,rect
 from skywalk import portal
+from road_frame import RETURN, WING
 
 SCREEN=(-73.71871,133.94836,-51.21219,129.96387,24.01447,127.64665,15.54011,8.68513)
 WALL=-49.25
@@ -50,7 +51,7 @@ def chair(s,key,name,width=.576):
 
 def folding(s):
     a,d,b,D,h,r,u,v=SCREEN
-    corners=[(b,-r),(b,-D),(a,-d),(a,-109.148),(-66.04,-109.97)]
+    corners=[(b,-r),(b,-D),(a,-d),WING,RETURN]
     # The western corner is open. Build the folded panels inside the
     # posts. The small perforations use a camera-filtered screen material.
     cage=s.east('mountain_screen','南雍楼 | 西南角金属屏与回折框')
@@ -97,12 +98,15 @@ def upper(s,levels):
     c=s.east('mountain_return','南雍楼 | 高窗、山侧悬廊与出挑支承')
     d=s.east('mountain_return_trim','南雍楼 | 吊顶与采光边框',level=1)
     a,D,b,E,h,r,u,v=SCREEN
-    x0,north,south=-66.327,-111.431,-127.115
+    x0,north,south=-66.327,-111.93,-127.115
     # Three storeys meet the upper hall, with a gallery behind the screen.
     contour=[(b-.146,-E+.144),(WALL,-127.391),(WALL,north),
-             (-66.052,-109.965),(a+.18,-109.356),(a+.18,-D+.16)]
+             (RETURN[0],RETURN[1]-.117),(a+.18,WING[1]-.199),(a+.18,-D+.16)]
     shell=sh.Polygon(contour)
-    assert shell.is_valid and shell.convex_hull.area-shell.area<.0001
+    # The short fold facing A12 turns in, producing a concave corner.
+    assert shell.is_valid
+    triangles=[list(face.exterior.coords)[:-1] for face in
+               sh.get_parts(sh.constrained_delaunay_triangles(shell))]
     # Close the wedges outside the oblique gallery over the lower hall.
     # The side gallery and both door recesses need a continuous soffit.
     lower=sh.box(END-.114,SOUTH-.204,WALL,NORTH+.204)
@@ -114,8 +118,9 @@ def upper(s,levels):
         if j==4:
             c.slab('walk',x0,south,WALL,north,z-.272,z)
         else:
-            c.prism('roof' if j==5 else 'walk',contour,z-.323,z)
-            c.prism('inside',contour,z-.434,z-.322)
+            for triangle in triangles:
+                c.prism('roof' if j==5 else 'walk',triangle,z-.323,z)
+                c.prism('inside',triangle,z-.434,z-.322)
             for p,q in zip(contour[2:]+contour[:1],contour[3:]+contour[:2]):
                 c.wall('smoke',p,q,z-.48,z+.033,.141)
                 if j==5:c.wall('gunmetal',p,q,z,z+.854,.126)

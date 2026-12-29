@@ -15,6 +15,8 @@ FIXED=[('A13','FieldShift',(1080,681),
 
 
 def views(s):
+    import road_frame
+    road_frame.views(s)
     gates(s,VIEWS+FIXED)
     gates(s,[('沿山路','ScreenRoad',(1080,742),
               (-85.08,-108.332,1.75,43.939,0.,489.584,520.586,547.593))])

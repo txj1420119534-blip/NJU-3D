@@ -30,13 +30,50 @@ def summer(scene,hour):
     return [round(t,6) for t in (x,y,z)]
 
 
+def twilight(scene):
+    """Optional overcast blue hour for A12, approximate light, no HDRI."""
+    rig=bpy.data.collections.get('98_road_dusk')
+    if not rig:raise ValueError('Road dusk study requires the Nanyong lighting rig')
+    rig.hide_render=False
+    for ob in rig.objects:ob.data.color=(1.,.663,.338)
+    for ob in scene.objects:
+        if ob.type!='LIGHT':continue
+        if ob.data.type=='SUN':ob.data.energy=0.
+        if ob.name.startswith(('院落天光.','院落反射.')):ob.data.energy*=.115
+        if ob.name.startswith('西南明廊.'):ob.data.energy*=.56
+        if ob.name.startswith('椭圆厅外缘.'):ob.data.energy*=.68
+    lamp=bpy.data.materials.get('suzhou_mat_opal_01')
+    if lamp:
+        surface=lamp.node_tree.nodes['Principled BSDF']
+        surface.inputs['Emission Color'].default_value=(1.,.739,.458,1.)
+        surface.inputs['Emission Strength'].default_value=5.76
+    world=scene.world.node_tree
+    n,l=world.nodes,world.links.new
+    bg=n['Background']
+    # Hemisphere with a lighter band toward the horizon. This world
+    # also supplies the soft blue component in the window reflections.
+    tc=n.new('ShaderNodeTexCoord')
+    v=n.new('ShaderNodeSeparateXYZ')
+    l(tc.outputs['Generated'],v.inputs[0])
+    ramp=n.new('ShaderNodeValToRGB')
+    a,b=ramp.color_ramp.elements
+    a.position=.007;a.color=(.731,.866,1.,1.)
+    b.position=.916;b.color=(.042,.211,.518,1.)
+    l(v.outputs['Z'],ramp.inputs[0])
+    l(ramp.outputs['Color'],bg.inputs['Color'])
+    bg.inputs['Strength'].default_value=.431
+    return 'road_dusk'
+
+
 def main(argv):
     ap=argparse.ArgumentParser()
     ap.add_argument('blend',type=Path);ap.add_argument('out',type=Path)
     ap.add_argument('cameras',nargs='+')
     ap.add_argument('-w','--width',type=int,default=768)
     ap.add_argument('--height',type=int,help='override the 16:9 crop for architectural photo gates')
-    ap.add_argument('--summer-hour',type=float,help='June solstice, local apparent solar hour')
+    light=ap.add_mutually_exclusive_group()
+    light.add_argument('--summer-hour',type=float,help='June solstice, local apparent solar hour')
+    light.add_argument('--road-dusk',action='store_true',help='Approximate twilight at the mountain road')
     ap.add_argument('-s','--samples',type=int,default=5)
     ap.add_argument('-j','--threads',type=int,default=2)
     ap.add_argument('--exposure',type=float,default=None)
@@ -52,6 +89,9 @@ def main(argv):
     sc.render.threads_mode='FIXED';sc.render.threads=args.threads
     if args.exposure is not None:sc.view_settings.exposure=args.exposure
     solar=summer(sc,args.summer_hour) if args.summer_hour is not None else None
+    if args.road_dusk:
+        solar=twilight(sc)
+        if args.exposure is None:sc.view_settings.exposure=1.14
     for k in args.cameras:
         cam=sc.objects["Suzhou_Walk" if k.isdigit() else k]
         if k.isdigit():sc.frame_set(int(k))

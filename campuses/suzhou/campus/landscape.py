@@ -47,6 +47,9 @@ def build(s,park,plant=True):
     net=Network(s,t,park)
     net.roads()
     net.paint()
+    if any(p.key=='mountain_garden' for p in s.parts):
+        from roadside import bank
+        bank(s,park,net)
     shots(s,t,net)
     if plant:
         from greenery import add_vegetation

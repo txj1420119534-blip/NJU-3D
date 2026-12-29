@@ -138,6 +138,7 @@ MATS = {
     'grass': ('539a5a',.84,'turf'), 'turf': ('4b9456',.84,'turf'),
     'field_green': ('6e9d32',.86,'turf'), 'field_lawn': ('739f38',.86,'turf'),
     'blue': ('5684ae',.8,'sport'), 'track': ('7c79b1',.8,'sport'),
+    'jog': ('b24c51',.84,'sport'),
     'court': ('419e89',.81,'sport'), 'rust': ('a55749',.8,'sport'),
     'light': ('ffe1ac',.38,'lamp'), 'opal': ('d5ecf2',.28,'lamp'),
     'denim': ('486887',.86,'plain'), 'hair': ('352d2b',.78,'plain'),

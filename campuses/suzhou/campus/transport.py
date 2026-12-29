@@ -9,6 +9,7 @@ import numpy as np
 import shapely as sh
 from geometry import mapxy,rotate,uv,GRID,AXIS,wing,rect,lerp,FIT,SURVEY
 from terrain import GRADE,chaikin,pts
+from road_frame import HALF,SIDE,line
 
 WAYS=json.loads((SURVEY/'roads.json').read_text())['ways']
 
@@ -69,6 +70,9 @@ class Network:
             way.extend(chaikin(pts[i:j+1],smooth)[:-1])
         way.append(pts[-1])
         shoulder=1.57 if kind=='drive' else 2.4 if kind=='main' else .31
+        mountain=key=='east_inner'
+        redway=key=='east_wood'
+        if mountain or redway:shoulder=.178
         vehicle=kind in ('drive','main','lane')
         hill=kind in ('slope','trail')
         controls=[pts[i] for i in pins]
@@ -79,11 +83,18 @@ class Network:
         grade=.066+.00127*(self.count%7)
         if not vehicle:grade-=.021
         if kind=='main':grade+=.019
+        if mountain:grade=.066
         if hill:grade=.136
         lw=width*.5
 
+        def uphill(X):
+            # The OSM crossing here is at grade. Drop the raised edges
+            # and taper in the hillside grade beyond the forest path.
+            return np.clip((-X[:,0]*cos(AXIS)-X[:,1]*sin(AXIS)-107.6)/8.66,0.,1.)
         def sample(X):
             z=np.array([t.ground(x,y) for x,y in X])
+            if key=='cross_hill':
+                return np.c_[X,z+.069+uphill(X)*(grade-.069)]
             return np.c_[X,z+grade]
         left=sample(A+N*lw)
         right=sample(A-N*lw)
@@ -103,28 +114,42 @@ class Network:
         self.info.append(data)
         self.mask.append(path.buffer(lw+shoulder+.18,quad_segs=3))
         self.routes.append((key,path,width,kind,lamps,trees))
+        curb_z=.009 if mountain or redway else .083 if vehicle else .035
+        edge_z=.009+.026*uphill(A) if key=='cross_hill' else np.full(len(A),curb_z)
         for j in range(len(d)-1):
             # Left and right ribbons split at the centre so a curved road
             # follows the same height surface as the environmental samples.
             a,b,c,d0=left[j],left[j+1],right[j],right[j+1]
             e,f=center[j],center[j+1]
             over_water=water[j] or water[j+1]
-            p.poly(material,[c,d0,f,e]);p.poly(material,[e,f,b,a])
+            # A11 looks south. OSM's east_wood also runs southward so
+            # the red strip is the right (hill) half of that path.
+            p.poly('jog' if redway else material,[c,d0,f,e])
+            p.poly('asphalt' if redway else material,[e,f,b,a])
             for sign,u,v in [(-1,c,d0),(1,a,b)]:
                 x,y=side[sign][j:j+2]
-                lift=np.array([0.,0.,.083 if vehicle else .035])
-                line=[u+lift,v+lift,y+lift,x+lift]
+                lift=np.array([0.,0.,edge_z[j]])
+                far=np.array([0.,0.,edge_z[j+1]])
+                line=[u+lift,v+far,y+far,x+lift]
                 if sign<0:line.reverse()
                 p.poly('step' if vehicle else 'stone',line)
-                p.poly('base',[u-[0,0,.17],v-[0,0,.17],v+lift,u+lift])
-                p.poly('base',[x-[0,0,.16],y-[0,0,.16],y+lift,x+lift])
+                p.poly('base',[u-[0,0,.17],v-[0,0,.17],v+far,u+lift])
+                p.poly('base',[x-[0,0,.16],y-[0,0,.16],y+far,x+lift])
                 if over_water:
-                    p.rail(x+lift,y+lift,1.12,1.7,'steel')
+                    p.rail(x+lift,y+far,1.12,1.7,'steel')
                     p.beam('base',x-[0,0,.23],y-[0,0,.23],.32,.62)
             if over_water:
                 p.beam('base',e-[0,0,.43],f-[0,0,.43],width+2*shoulder,.62)
                 if j%4==1:p.box('base',*e[:2],-1.,1.35,1.35,1.61)
-            if vehicle and width>5.48:
+            if mountain or redway:
+                # One asymmetric continuous white line (A11, A12).
+                # Share the boundary station coordinates around each bend.
+                for k,r in [(0 if redway else SIDE/lw-1,.053),(.978,.042),(-.978,.042)]:
+                    def edge(U,V,t):return (U+V)*.5+(U-V)*.5*t+[0.,0.,.006]
+                    h=r/lw
+                    p.poly('line',[edge(a,c,k-h),edge(b,d0,k-h),
+                                   edge(b,d0,k+h),edge(a,c,k+h)])
+            elif vehicle and width>5.48:
                 if j%3==1:
                     p.beam('line' if kind!='main' else 'ochre',e+[0,0,.012],f+[0,0,.012],.105,.009)
                 if kind=='main':
@@ -158,14 +183,17 @@ class Network:
         self.from_road(1597405505,'north_service','北苑路',6.2)
         self.from_road(1597405509,'west_avenue','西门主路',8.1,lamps=26,trees=True,pins=(2,))
         self.from_road(1596831423,'west_wood','庄里山西麓步道',3.58,kind='walk')
-        self.from_road(1596831422,'cross_hill','两区山腰联络道',5.19,kind='slope',lamps=26)
-        self.from_road(1596831418,'east_wood','庄里山东麓步道',3.79,kind='walk',axis={7:(-88,202),8:(-93,163),9:(-91,117),10:(-86,67)})
-        self.from_road(1597405504,'east_inner','东区沿山路',6.72,lamps=32,trees=True,
-            axis={14:(-79,-139),15:(-79,-130),16:(-77,-92),17:(-77,5),
+        branch=line(130.401)
+        self.from_road(1596831422,'cross_hill','两区山腰联络道',5.19,kind='slope',lamps=26,
+                       axis={0:branch},pins=(1,))
+        self.from_road(1596831418,'east_wood','庄里山东麓步道',3.79,kind='walk',pins=(13,),
+                       axis={7:(-88,202),8:(-93,163),9:(-91,117),10:(-86,67)})
+        self.from_road(1597405504,'east_inner','东区沿山路',2*HALF,lamps=32,trees=True,
+            axis={14:(-90.18,-143.39),15:branch,16:line(70),17:line(16),
                   18:(-76,55),19:(-81,118),20:(-83,169),
                   **north({21:(-25.5,-30.5),22:(-36.8,2.6),23:(-58.14,34.2),
                            24:(-69.1,47.8),25:(-87.65,57.3),26:(-108.1,62.5),
-                           27:(-127.,64.1),28:join})})
+                           27:(-127.,64.1),28:join})},pins=(15,17))
         self.from_road(1596831414,'east_loop','东区环路与科创外环',6.23,lamps=31,trees=True,pins=(59,),
             axis={26:(44,-347),27:(40,-336),28:(43,-326),29:(50,-304),
                   40:(64,7),41:(59,27),42:(38,104),47:(64,245),48:(68,265),
@@ -176,7 +204,7 @@ class Network:
                        plan={5:(1192,861),6:(1198,862),7:(1273,861)})
         self.from_road(1596831421,'court_link','内院十字通道',3.31,kind='walk')
         self.from_road(1596831416,'north_track','东区看台前步道',4.03,kind='walk',
-                       axis={0:(-83,-168),1:(66,-168)})
+                       axis={0:(-91.27,-168),1:(66,-168)})
         self.from_road(1596831417,'north_science','科创北段',4.07,kind='lane',
                        axis={0:(57,-440),1:(-69,-437)})
         self.from_road(1596831413,'se_gate_link','东南门入口',5.4,
@@ -272,9 +300,10 @@ class Network:
                 d=(j+.5)*path.length/count
                 x,y=path.interpolate(d).coords[0];u,v=path.interpolate(d+.8).coords[0]
                 a=atan2(v-y,u-x)
+                if key=='east_inner' and -137<rotate(x,y,-AXIS)[1]<-7:continue
                 side=(-1 if j%2 else 1)
                 x-=sin(a)*side*(w/2+1.18);y+=cos(a)*side*(w/2+1.18)
                 if sh.contains_xy(self.t.all_water,x,y):continue
                 if abs(uv(x,y)[0]-913)<16 and abs(uv(x,y)[1]-321)<16:continue
-                z=self.t.ground(x,y)+(.141 if k=='drive' else .044)
+                z=self.t.ground(x,y)+(0 if key=='east_inner' else .141 if k=='drive' else .044)
                 self.park.put('light',x,y,z,a-side*pi/2,k=1.33 if k=='drive' else .91)

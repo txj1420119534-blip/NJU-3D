@@ -8,18 +8,18 @@ from math import sin,cos,pi,hypot
 from geometry import arc,ring,lerp,rect
 from facade import glazed,local
 from plants import bulb
+from road_frame import OUT
 
 # Local metres in the +Y northward architectural frame. Two projected ovals
 # from the floor plans, and a separately fitted outline of the garden edge.
 ROOMS=((-56.96,-23.71,6.78,12.79),(-58.88,-88.18,7.03,13.18))
 # Keep external scoops clear of the stepped lecture rooms and their doors.
-SCOOPS=[(-50.27,-35.45,2.55,6.814),(-54.31,-38.35,2.02,5.89),
-        (-53.12,-102.97,3.18,6.23),(-50.17,-97.35,2.69,4.84)]
+SCOOPS=[(-50.27,-35.45,2.55,6.814),(-54.31,-38.35,2.02,5.89)]
 EDGE=[(-64.17,-9.86),(-66.26,-14.83),(-67.95,-20.42),(-68.46,-26.27),
       (-67.66,-32.49),(-65.68,-40.93),(-69.18,-42.07),(-67.32,-46.83),
       (-66.44,-51.56),(-66.62,-56.3),(-68.02,-60.62),(-70.13,-64.94),
       (-67.61,-66.71),(-69.24,-72.27),(-70.38,-78.92),(-70.57,-85.22),
-      (-70.18,-91.38),(-68.11,-97.4),(-65.41,-102.47)]
+      (-70.18,-91.38),(-68.11,-97.4)]
 
 
 def balconies(s,levels):
@@ -35,37 +35,50 @@ def balconies(s,levels):
         f.box('coalbrick',-49.21,a-9,4.83,.54,18,.592)
         for j in range(1,5):
             z,Z=levels[j:j+2]
-            xo=-49.2-(3.71-.63*(j-1))
-            glazed(f,(-49.18,a),(-49.18,a-7.51),z,Z-.21,1.45,'vision','iron')
-            glazed(f,(-49.18,a-10.49),(-49.18,b),z,Z-.21,1.45,'vision','iron')
+            # A31: the three upper storeys have a common outer line.
+            xo=OUT+.089
+            for u,v in [(a,a-7.51),(a-10.49,b)]:
+                glazed(f,(-49.18,u),(-49.18,v),z,Z-.21,1.45,'clear','iron')
+                f.wall('graphite',(-49.219,u),(-49.219,v),z,z+.647,.043)
+                f.wall('iron',(-49.219,u),(-49.219,v),Z-.47,Z-.211,.047)
             glazed(f,(-49.18,a-7.51),(-49.18,a-10.49),z+2.76,Z-.21,1.45,'jade','iron')
             for side in (-1,1):
                 f.box('iron',-49.25,a-9+1.50*side,z+1.38,.12,.12,2.77)
             # Level 2 is partially continuous with the garden deck. Keep the
             # first balcony set back from the opening of the north rooflight.
             if j==1:
-                xo=-49.74 if i<3 else -51.58
+                xo=-49.74
                 if i==0:slab.slab('walk',-53.04,-9.84,-49.23,a,4.982,5.284)
             slab.slab('walk',xo,b+.14,-49.19,a-.14,z-.225,z+.026)
             slab.box('graphite',xo,a-9,z-.13,.238,17.93,.395)
-            if j>1 or i==3:
+            if j>1:
                 x=xo+.14
                 slab.rail((x,a-.32,z+.034),(x,b+.32,z+.034),1.13,1.32)
-                for y in (a-.29,b+.29):
-                    slab.rail((x,y,z+.034),(-49.32,y,z+.034),1.13,1.11)
-                    slab.box('bluebrick',(-49.28+xo)/2,y,z+2.122,-49.28-xo,.29,4.23)
+                for side,y in ((1,a),(-1,b)):
+                    # A true solid masonry gable, with the metal guard
+                    # returning into it. Keep the blind corner unglazed.
+                    h=z if j>2 else 9.45
+                    slab.slab('bluebrick',OUT,y-.17,-49.25,y+.17,h,Z)
+                    if j==4:
+                        slab.slab('bluebrick',OUT,y-.17,-49.25,y+.17,Z,23.874)
+                        slab.slab('alum',OUT,y-.17,-49.25,y+.17,23.874,23.94)
+                    slab.box('iron',xo+.196,y-side*.231,z+1.9,.151,.106,3.881)
             if j>=2:
-                for k in range(12):
-                    y=a-.79-k*1.49
-                    hue=('scarlet','rouge','iron','slate')[(k//3+i)%4]
-                    p=(xo-.05,y,z+.089)
-                    q=(xo+.55,y-.153*sin(i*2.+k),Z-.22 if j<4 else Z+1.23)
-                    slab.beam(hue,p,q,.078,.282)
+                for k in range(18):
+                    y=a-.72-k*.973
+                    hue=('iron','slate','alum','iron','scarlet','rouge','iron')[(k+4*i)%7]
+                    p=(xo-.055,y,z-.137)
+                    q=(xo-.055,y,Z-.135 if j<4 else Z+1.193)
+                    slab.box(hue,p[0],y,(p[2]+q[2])*.5,.41,.059,q[2]-p[2])
                     slab.box('iron',xo+.17,y,z+.102,.51,.073,.08)
+                for h in (.661,.832,1.014):
+                    slab.box('iron',xo+.084,a-9,z+h,.03,17.501,.024)
+                slab.box('iron',xo+.12,a-9,z-.078,.23,17.71,.396)
+                slab.box('light',xo+.774,a-9,Z-.288,.081,17.32,.045)
             if j==4:
                 slab.slab('tar',xo-.23,b+.18,-49.22,a-.17,Z-.297,Z+.02)
-                slab.box('steel',xo-.14,a-9,Z+.192,.21,17.7,.594)
-                for y in (a-.22,b+.22):slab.box('bluebrick',xo+.92,y,Z+.315,2.5,.41,.72)
+                slab.box('graphite',xo+.102,a-9,Z+.224,.153,17.66,1.566)
+                slab.box('steel',xo+.102,a-9,Z+1.058,.211,17.72,.102)
 
 
 def lecture(p,x,y,rx,ry):
@@ -133,6 +146,49 @@ def scoop(p,x,y,r,h):
     p.prism('vision',B,h-.079,h-.009)
 
 
+def cheek(p):
+    """A12, E1 and E2: exposed south end of the second elliptical room.
+
+    Two canted petals and an inset glazed slot. Each pair of coordinates
+    describes one bottom station and its displaced coping. The angled
+    return panels abut the outside of the oval, never the seating.
+    """
+    west=[((-68.036,-97.34),(-67.09,-97.21,6.71)),
+          ((-66.04,-99.66),(-66.52,-99.04,6.704)),
+          ((-63.762,-101.426),(-64.02,-100.54,6.838)),
+          ((-62.705,-101.611),(-63.573,-100.611,6.838)),
+          ((-62.39,-100.28),(-62.33,-100.248,6.673))]
+    east=[((-55.483,-100.471),(-55.503,-100.566,5.576)),
+          ((-55.373,-101.631),(-54.714,-99.881,6.461)),
+          ((-55.067,-101.529),(-54.311,-99.758,6.459)),
+          ((-53.717,-100.131),(-53.192,-98.719,6.225)),
+          ((-52.089,-97.251),(-52.097,-97.293,6.159))]
+    for leaf in (west,east):
+        for (a,A),(b,B) in zip(leaf,leaf[1:]):
+            def station(c,C,j):
+                t=j/13
+                return (*lerp(c,C[:2],t),.026+(C[2]-.026)*t)
+            for j in range(13):
+                U,V=station(a,A,j),station(b,B,j)
+                P,Q=station(a,A,j+1),station(b,B,j+1)
+                p.poly('scarlet' if j%3 else 'vermilion',[U,V,Q,P])
+                p.beam('rouge',P,Q,.047,.043)
+            p.beam('rouge',A,B,.139,.133)
+            p.beam('vermilion',(*a,0.),A,.063,.06)
+    # Sloped glazing across the scallop, set back from the raised tips.
+    for i in range(8):
+        a=-2.102+i*.136
+        def station(t,z):
+            return (-58.88+7.31*cos(t),-88.18+13.61*sin(t),z)
+        A,B=station(a,.024),station(a+.136,.024)
+        C,D=station(a,5.782),station(a+.136,5.782)
+        p.poly('vermilion',[A,B,(*B[:2],3.6),(*A[:2],3.6)])
+        p.poly('bronze',[(*A[:2],3.6),(*B[:2],3.6),D,C])
+        p.beam('iron',(*A[:2],3.58),C,.074,.083)
+        for z in (3.62,4.621,5.781):
+            p.beam('iron',(*A[:2],z),(*B[:2],z),.076,.067)
+
+
 def build(s,levels):
     import shapely as sh
     balconies(s,levels)
@@ -140,7 +196,11 @@ def build(s,levels):
     deck=s.east('mountain_garden','南雍楼 | 二层屋顶花园与礼堂天窗边缘')
     rear=s.east('mountain_shell','南雍楼 | 临山红色采光罩与薄板接缝')
     plan=EDGE+[(-49.27,EDGE[-1][1]),(-49.27,EDGE[0][1])]
-    deck_poly=sh.Polygon(plan,holes=[ring(x,y,rx-.11,ry-.11,48) for x,y,rx,ry in ROOMS])
+    # E1 terminates inside the southern oval. The exterior end protrudes
+    # beyond the glazed return rather than being boxed behind it.
+    deck_poly=sh.Polygon(plan)
+    for x,y,rx,ry in ROOMS:
+        deck_poly=deck_poly.difference(sh.Polygon(ring(x,y,rx-.11,ry-.11,48)))
     assert deck_poly.is_valid,sh.is_valid_reason(deck_poly)
     for triangle in sh.get_parts(sh.constrained_delaunay_triangles(deck_poly)):
         m.prism('step',list(triangle.exterior.coords)[:-1],-.28,.021)
@@ -166,18 +226,30 @@ def build(s,levels):
             # Surface facing the neighbouring foothill. The lower glass leans
             # out slightly. The upper folded metal wraps back over the deck.
             p0=(*a,.018);q0=(*b,.018)
-            p1=(a[0]-.698,a[1],3.12);q1=(b[0]-.698,b[1],3.12)
-            p2=(a[0]+.524,a[1]+.92,6.443)
-            q2=(b[0]+.524,b[1]+.92,6.443)
-            if not (i==7 and j==0):
+            def fold(c):
+                x,y=c
+                z=7.33+.558*cos((y+86.65)*.104)
+                return (x-.928,y,3.044),(x+1.663,y+1.401,z)
+            p1,p2=fold(a)
+            q1,q2=fold(b)
+            door=i==7 and j==0
+            if not door:
                 m.poly('clear',[p0,q0,q1,p1])
+                m.beam('iron',p0,p1,.097,.191)
+                m.beam('slate',(a[0]+.18,a[1],.061),(b[0]+.18,b[1],.061),.44,.148)
+            else:
+                m.wall('alum',a,b,-.047,.021,.491)
                 m.beam('iron',p0,p1,.097,.191)
             m.poly('alloy' if (i+j)%3 else 'pearl',[p1,q1,q2,p2])
             m.beam('slate',p1,p2,.118,.206)
             m.beam('iron',p1,q1,.085,.177)
             m.beam('steel',p2,q2,.138,.189)
+            # Inclined inner skin, visible from the planted deck.
+            P=(a[0]+2.84,a[1]+.18,5.278)
+            Q=(b[0]+2.84,b[1]+.18,5.278)
+            m.poly('alloy',[P,p2,q2,Q])
+            m.beam('steel',P,p2,.076,.079)
             m.beam('opal',(p1[0]+.153,p1[1],3.02),(q1[0]+.153,q1[1],3.02),.043)
-            m.beam('slate',(a[0]+.18,a[1],.061),(b[0]+.18,b[1],.061),.44,.148)
             if i%4==1 and j==0:
                 m.cylinder('bluebrick',a[0]+1.11,a[1],-.165,4.984,.27,12)
     for r,(x,y,rx,ry) in enumerate(ROOMS):
@@ -187,18 +259,26 @@ def build(s,levels):
         deck.circlewall('iron',x,y,rx+.228,ry+.236,.151,5.218,5.344,n=48)
         for i in range(3):
             deck.circlewall('rouge',x,y,rx+.138,ry+.138,.177,5.62+i*.39,5.684+i*.39,n=48)
-    # Red canted blades between the side garden and the two lecture rooms.
+    relief=s.east('mountain_cheeks','南雍楼 | 椭圆厅南端折板与采光缝')
+    cheek(relief)
+    # Material laps are real beams. Test their edges as well as the panel
+    # centre lines against an expanded, high-resolution room footprint.
+    import numpy as np
+    v=np.asarray(relief.xyz).reshape(-1,3)
+    contours=v[np.asarray(relief.faces).reshape(-1,4),:2]
+    panels=sh.convex_hull(sh.multipoints(contours))
+    gap=float(sh.distance(rooms,panels).min())
+    if gap<.08:raise ValueError(('lecture panel intrusion',gap))
+    s.meta['oval_cheek_clearance_m']=round(gap,4)
     for x,y,r,h in SCOOPS:
         scoop(rear,x,y,r,h)
         rear.beam('vermilion',(x+1.53,y-r,.03),(x+.26,y-r+.16,h+.285),.644,1.19)
-    for z in (5.29,6.428):
-        for y,x in [(-9.93,-64.15),(-102.39,-65.46)]:
-            deck.beam('steel',(x,y,z),(-49.34,y,z),.133,.128)
-    for y,x in [(-9.93,-64.15),(-102.39,-65.46)]:
-        right=-55.86 if y<-90 else -49.26
+    for y,x,right in [(-9.93,-64.15,-49.26),(-97.393,-68.115,-63.878),
+                      (-97.393,-53.881,-49.26)]:
+        for z in (5.29,6.428):
+            deck.beam('steel',(x,y,z),(right,y,z),.133,.128)
         glazed(m,(x,y),(right,y),0,4.982,1.47,'vision','iron',cross=1)
-        if y<-90:glazed(m,(-50.46,y),(-49.26,y),0,4.982,1.47,'vision','iron')
-        deck.rail((x,y,5.27),(-49.34,y,5.27),1.11,1.46,glass=True)
+        deck.rail((x,y,5.27),(right,y,5.27),1.11,1.46,glass=True)
     # Two long planted beds frame a continuous walk between the skylights.
     for u,v,w,d in [(-62.74,-51.23,4.81,19.72),(-54.51,-50.48,4.81,13.45),(-57.08,-68.07,10.7,4.35)]:
         deck.box('step',u,v,5.392,w,d,.339)
@@ -221,22 +301,21 @@ def planting(parent,park):
     # Forecourt aligned with the east_inner road. A narrow paved strip
     # returns towards the southern court. Leave the middle entrance free.
     p=parent
-    p.slab('stone',-74.35,-109.77,-49.07,-102.36,-.219,.013)
-    p.slab('walk',-74.81,-104.58,-49.,-102.14,.007,.023)
-    p.slab('step',-73.91,-49.88,-66.26,-45.7,-.213,.015)
-    for i in range(31):
-        p.box('joint',-73.8+.811*i,-103.36,.025,.014,2.42,.007)
-    for i,(x,y,k) in enumerate([(-67.63,-109.27,.953),(-57.71,-108.8,1.04),
-                                (-70.16,-96.98,1.08),(-71.97,-81.23,1.16),
-                                (-71.2,-63.55,1.17),(-69.12,-39.79,1.06),(-70.22,-16.27,1.19)]):
+    from roadside import entry
+    entry(p,park)
+    for i,(x,y,k) in enumerate([(-71.27,-109.12,1.421),(-57.71,-108.8,1.04),
+                                (-72.51,-95.67,1.317),(-74.62,-89.92,1.091),
+                                (-73.03,-71.45,1.157),(-70.87,-52.19,1.051),
+                                (-70.55,-38.82,1.04),(-69.46,-19.39,.951),
+                                (-70.16,-99.3,.696)]):
         p.prism('earth',ring(x,y,1.32,1.36,18),-.22,.037)
-        park.local(p,'tree',x,y,.034,.627*i,k=k,conf=i%3,mode='spec')
+        park.local(p,'tree',x,y,.034,.627*i,k=k,conf=i%3,mode='sapling')
         for j in range(8):
             park.local(p,'shrub',x+1.02*cos(.789*j),y+1.11*sin(.789*j),.024,
                        .43*j,k=.651,conf=(j+i)%4,mode='spec')
     for i in range(22):
         x=-66.94+i*.71
-        y=-106.7-.86*sin(i*.44)
+        y=-107.17-.615*sin(i*.44)
         park.local(p,'shrub',x,y,.028,.52*i,k=.57,conf=i%4,mode='spec' if i%2 else 1)
         if i%3==0:park.local(p,'reed',x,y-.45,.033,k=.53)
     for j in range(5):

@@ -195,6 +195,11 @@ def build(s,park):
     detail=s.east('field_lockers','运动场北 | 亭内家具与灯',level=1,tags=TAGS)
     m.slab('walk',-52.54,-171.39,52.54,-163.969,-.171,.001)
     for side in (-1,1):
+        # Flared end of the 4.03 m north_track walkway. Let the apron
+        # rise from its actual street grade, on both sides of the stand.
+        m.inclined('walk',[(side*x,-d) for x,d in
+                   [(54.48,166.23),(54.48,169.77),(52.539,169.77),(52.539,166.23)]],
+                   [-.057,-.057,.001,.001],.136)
         kiosk(m,detail,park,side)
         # Keep the buried auditorium open beneath the stair.
         m.slab('step',side*13.1,-164.06,side*35.01,-148.03,-.181,.008)
