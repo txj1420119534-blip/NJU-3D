@@ -101,14 +101,19 @@ def profile(model):
 
 def run(model,out=None,tool=None,spp=4):
     from southwest import SCREEN
-    p=solve()
+    import slopefit
+    first=solve()
+    p=slopefit.geometry(slopefit.solve()[1])
     assert np.max(np.abs(p-SCREEN))<.00001
     def choose(fitted):
         return [[q for q in marks(p,i) if q[-1]==fitted] for i in (0,1)]
     cams=np.ravel([v[-1] for v in VIEWS])
     views=assess(model,VIEWS,cams,choose(True),choose(False),None,
                  pad=.21,out=out,tool=tool,spp=spp)
-    return dict(plan=PLAN,geometry=p.tolist(),views=views,profiles=profile(model))
+    # Preserve the original grouping to compare like-for-like. The second
+    # stage also uses both V127 seams, so 'other' there is no longer blind.
+    return dict(plan=PLAN,original=first.tolist(),geometry=p.tolist(),views=views,
+                profiles=profile(model),reused_by_slopefit={'V127':['upper','lower']})
 
 
 if __name__=='__main__':command(run)

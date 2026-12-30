@@ -2,7 +2,7 @@
 
 Local E1/E2 fan and two side doors. Upper storeys, perimeter gallery and
 door positions are provisional. The outer fold is intentionally separate
-from the lower plan. See survey/screenfit.py.
+from the lower plan. See survey/screenfit.py and survey/slopefit.py.
 """
 from math import pi,hypot
 from facade import glazed,local
@@ -10,7 +10,8 @@ from geometry import AXIS,wing,rect
 from skywalk import portal
 from road_frame import RETURN, WING
 
-SCREEN=(-73.71871,133.94836,-51.21219,129.96387,24.01447,127.64665,15.54011,8.68513)
+SCREEN=(-70.265640,136.125062,-51.21219,129.96387,23.676867,127.64665,15.54011,9.290634)
+FASCIA=5.956232
 WALL=-49.25
 END=-66.994
 CENTRE=-121.16
@@ -101,7 +102,7 @@ def upper(s,levels):
     x0,north,south=-66.327,-111.93,-127.115
     # Three storeys meet the upper hall, with a gallery behind the screen.
     contour=[(b-.146,-E+.144),(WALL,-127.391),(WALL,north),
-             (RETURN[0],RETURN[1]-.117),(a+.18,WING[1]-.199),(a+.18,-D+.16)]
+             (RETURN[0],RETURN[1]-.117),(WING[0]+.18,WING[1]-.199),(a+.18,-D+.16)]
     shell=sh.Polygon(contour)
     # The short fold facing A12 turns in, producing a concave corner.
     assert shell.is_valid
@@ -159,9 +160,12 @@ def upper(s,levels):
         x=-65.956
         c.box('iron',x,y,15.667,.236,.267,13.426)
         # Canted beam below the projecting gallery.
-        d.beam('gunmetal',(x,y,7.707),(a+.52,y,9.164),.308,.237)
+        # The short return now ends at the corner of the lecture room.
+        # Do not project a beam into open air behind the last screen panel.
+        tip=RETURN[0]+.135 if y>WING[1] else a+.198
+        d.beam('gunmetal',(x,y,7.707),(tip+.318,y,9.164),.308,.237)
         for z in (9.058,13.332,21.841):
-            d.beam('steel',(x,y,z),(a+.198,y,z),.224,.192)
+            d.beam('steel',(x,y,z),(tip,y,z),.224,.192)
     folding(s)
     s.meta['mountain_screen']=list(SCREEN)
 
@@ -195,6 +199,54 @@ def entrances(m,levels):
             m.box('graphite',WALL-.77,y,z+1.93,1.541,.184,4.032)
 
 
+def loggia(s):
+    """West-facing spandrel glass and ventilation behind the seating.
+
+    A12 and F33.6 show the masonry ends and dark, mullioned panels.
+    The upper glass is open to the cross-aisle, the lower panels retain
+    the wall of the first-floor lecture room immediately behind them.
+    """
+    m=s.east('mountain_loggia','南雍楼 | 西南端玻璃带、百叶与砖墩')
+    x=-67.067
+    left,right=NORTH-1.167,SOUTH+1.304
+    for u,v in ((left,NORTH),(SOUTH,right)):
+        m.slab('lightbrick',x,u,x+.61,v,0.,FASCIA)
+        m.slab('coalbrick',x-.033,u,x+.115,v,-.216,.158)
+        # Only the outer wythe turns the corner. The second-floor aisle
+        # beside the upper bank of seats stays clear at d=129.856.
+        y=NORTH if v==NORTH else SOUTH
+        m.slab('lightbrick',x+.33,y-.189,x+2.824,y+.189,.111,FASCIA-.43)
+        for j in range(22):
+            m.slab('joint',x-.007,u,x+.026,v,.219+j*.201,.23+j*.201)
+        m.slab('graphite',x-.012,u+.22,x+.017,v-.226,.805,4.133)
+        for j in range(27):
+            z=.879+j*.119
+            m.beam('alum',(x-.027,u+.233,z),(x-.027,v-.241,z),.065,.061)
+    m.slab('slate',x-.194,SOUTH,x+.266,NORTH,4.74,FASCIA)
+    m.slab('stone',x-.207,SOUTH,x+.46,NORTH,FASCIA-.195,FASCIA-.117)
+    m.slab('smoke',x-.211,SOUTH,x+.35,NORTH,FASCIA-.048,FASCIA+.013)
+    m.slab('limestone',x-.214,SOUTH,x+.493,NORTH,4.63,4.813)
+    for j in range(23):
+        y=SOUTH+.11+j*.861
+        m.box('step' if j%4 in (1,2) else 'stone',x-.199,y+.397,5.39,.024,.735,.294)
+    for y in (SOUTH,NORTH):
+        m.wall('slate',(x-.17,y),(x+2.829,y),4.71,FASCIA,.14)
+        m.wall('stone',(x-.21,y),(x+2.875,y),FASCIA-.146,FASCIA-.083,.193)
+    m.slab('coalbrick',x-.268,right,x+.491,left,-.17,.091)
+    m.slab('shadow',x+.041,right,x+.108,left,.079,4.714)
+    glazed(m,(x-.038,left),(x-.038,right),.114,4.662,
+           mat=('vision','graphite','vision','jade'),metal='alum',mull=.059,cross=0,splits=16)
+    # Six smaller ventilation lights, visually like a door but with no
+    # claim of an additional exit through the bank of seats.
+    for i in (1,4,7,8,11,14):
+        y=left+(right-left)*(i+.5)/16
+        for sgn in (-1,1):
+            m.box('steel',x-.081,y+sgn*.389,2.326,.132,.041,4.344)
+        m.box('alum',x-.108,y,3.014,.086,.827,.069)
+        m.box('sky',x-.089,y,3.667,.038,.723,1.158)
+    m.slab('steel',x-.026,SOUTH,x+.16,NORTH,5.964,6.022)
+
+
 def shell(s,levels):
     m=s.east('nanyong_lecture','南雍楼 | 西南阶梯教室、侧门与后排双廊')
     entrances(m,levels)
@@ -216,6 +268,7 @@ def shell(s,levels):
     m.slab('coalbrick',END-.073,SOUTH,END+.292,NORTH,-.167,5.21)
     glazed(m,(END+.08,NORTH),(END+.08,SOUTH),5.201,9.231,1.526,'clear','iron',cross=2)
     m.slab('inside',END-.078,SOUTH,END+.236,NORTH,8.35,9.268)
+    loggia(s)
     # Rear cross-aisle leads to two short flights. Reserve a small turning
     # landing on either side before the upper return to the teaching bar.
     m.slab('walk',END+.271,CENTRE-5.023,REAR,CENTRE+5.023,BACK-.353,BACK)
@@ -236,7 +289,8 @@ def shell(s,levels):
         m.beam('oak',(MOUTH+.046,at(DEPTH),UP+.068),(REAR-.16,at(DEPTH),UP+.068),.141,.325)
         m.beam('light',(MOUTH+.046,at(DEPTH),UP-.309),(REAR-.16,at(DEPTH),UP-.309),.076,.052)
     s.avoid(m,rect((WALL+END)/2,CENTRE,WALL-END+.42,NORTH-SOUTH+.52))
-    s.avoid(m,[(-74.24,-134.18),(-50.03,-130.68),(-50.03,-109.21),(-74.25,-108.41)],overhead=True)
+    s.avoid(m,[(SCREEN[0]-.52,-SCREEN[1]-.234),(-50.03,-130.68),
+               (-50.03,-109.21),(WING[0]-.531,WING[1]+.951)],overhead=True)
     return m
 
 

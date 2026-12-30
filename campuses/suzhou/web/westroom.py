@@ -29,7 +29,13 @@ def cases(track):
         if key=='five':
             out.append(track('sw_'+key+'_curtain',[route[-1],(-69.,Y,z)],True))
         else:
-            route+=[(-70.586,Y,z),(-70.586,-131.4,z),(-65.13,-131.11,z)]
+            route+=[(-68.261,Y,z),(-68.261,-131.4,z),(-65.13,-131.11,z)]
+            both('sw_'+key+'_fold',[(-68.261,-115.35,z),(-68.261,Y,z),
+                    (-68.261,-132.94,z),(-60.712,-131.545,z)],True)
+            out.append(track('sw_'+key+'_west_guard',
+                    [(-68.261,-125.671,z),(-72.,-125.671,z)],True,(-70.086,-125.671,.492)))
+            out.append(track('sw_'+key+'_south_guard',
+                    [(-63.5,-130.254,z),(-63.5,-135.22,z)],True,(-63.5,-133.772,.511)))
         both('sw_'+key,route,True)
     both('sw_stage',[(-51.98,Y-LANE,.011),(-51.98,Y,.011),(-51.501,Y,.161),(-50.44,Y,.311)])
     out.append(track('sw_desk',[(-51.98,Y,.011),(-54.37,Y,.642)],True))

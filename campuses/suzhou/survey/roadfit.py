@@ -58,13 +58,15 @@ def solve(start=START):
 
 
 
-def strip_error(model):
+def strip_error(model,*,pose=None,key='RoadA12',samples=None,roll=0.,limit=(15.9,124.1),bend=False):
     """Measure finite strips after road smoothing, grade and serialisation.
 
     Use actual kerb/asphalt junctions and the centre of the white lane. The
     control and held rows on the same three lines are not independent views.
     """
     from road_frame import A12,HALF,SIDE,T,X108
+    if pose is None:pose=A12
+    controls,extra=(LINES,EXTRA) if samples is None else samples
     from geometry import wing
     from visibility import hits
     data,read=read_model(model)
@@ -77,22 +79,33 @@ def strip_error(model):
     def narrow(v,x):
         # Restrict to the uncurved section, not to a projected image crop.
         a,b=v[:,:2].T
-        return (b>=-124.1)&(b<=-15.9)&(np.abs(a-X108-T*(b+108)-x*np.hypot(1.,T))<.003)
+        return (b>=-limit[1])&(b<=-limit[0])&(np.abs(a-X108-T*(b+108)-x*np.hypot(1.,T))<.003)
     left=asphalt[:,2]
     right=asphalt[:,0]
     centre=(paint[:,0]+paint[:,3])/2
     rows=[]
     targets=[]
+    if bend:
+        # Each station in transport.Network.add contains two asphalt
+        # half-width faces, followed by the centre and two edge stripes.
+        # The west and east edges go around the northern bend. A12 is
+        # still tested against just the original long straight segment.
+        assert len(asphalt)%2==0 and len(paint)==3*len(asphalt)//2
+        left,right,centre=left[1::2],right[::2],centre[::3]
     for i,(xyz,x) in enumerate([(left,-HALF),(centre,HALF-SIDE),(right,HALF)]):
-        A=xyz[narrow(xyz,x)]
+        if bend:
+            A=xyz[(xyz[:,1]>=-limit[1])&(xyz[:,1]<=-limit[0])&(xyz[:,0]<-61.)]
+            assert np.max(np.linalg.norm(np.diff(A,axis=0),axis=1))<4.18
+        else:
+            A=xyz[narrow(xyz,x)]
         assert len(A)>=18,(i,len(A))
         A=A[A[:,1].argsort()]
-        h=np.deg2rad(A12[3])
-        look=np.array([np.cos(h),np.sin(h),np.tan(np.deg2rad(A12[4]))])
+        h=np.deg2rad(pose[3])
+        look=np.array([np.cos(h),np.sin(h),np.tan(np.deg2rad(pose[4]))])
         # The three edges meet the camera plane at different world y's.
-        A=A[((A-A12[:3])@look)>.01]
-        B=project(A12,A)
-        for fit,marks in [(True,LINES[i]),(False,EXTRA[i])]:
+        A=A[((A-pose[:3])@look)>.01]
+        B=project(pose,A,roll=roll)
+        for fit,marks in [(True,controls[i]),(False,extra[i])]:
             for mark in marks:
                 D=B[1:]-B[:-1]
                 t=((mark-B[:-1])*D).sum(1)/np.maximum((D*D).sum(1),1.e-9)
@@ -101,14 +114,14 @@ def strip_error(model):
                 j=int(np.linalg.norm(points-mark,axis=1).argmin())
                 a,b=A[j],A[j+1]
                 # Undo perspective interpolation for occluder tests.
-                da,db=([a,b]-np.array(A12[:3]))@look
+                da,db=([a,b]-np.array(pose[:3]))@look
                 target=a+(b-a)*t[j]*da/((1-t[j])*db+t[j]*da)
                 targets.append((*wing(*target[:2]),target[2]))
-                assert np.linalg.norm(project(A12,[target])[0]-points[j])<.001
+                assert np.linalg.norm(project(pose,[target],roll=roll)[0]-points[j])<.001
                 rows.append(dict(feature=['west','stripe','east'][i],fit=fit,mark=mark,
                                  nearest=points[j].round(3).tolist(),
                                  error_px=round(float(np.linalg.norm(points[j]-mark)),3)))
-    for row,sight in zip(rows,hits(data,read,data['cameras']['RoadA12']['eye'],targets,pad=.035),strict=True):
+    for row,sight in zip(rows,hits(data,read,data['cameras'][key]['eye'],targets,pad=.035),strict=True):
         row['sight']=sight
     from photogates import summarise
     return dict(fit=summarise([r for r in rows if r['fit']]),
@@ -117,11 +130,12 @@ def strip_error(model):
 
 def run(model,out=None,tool=None,spp=4):
     from road_frame import A12,GATES,X108,T,HALF,SIDE,RETURN,line
+    from southwest import SCREEN
     p=solve()
     assert np.allclose(p,[*A12,X108,T,HALF,SIDE],atol=.00001,rtol=0.)
     # Features shaped using the same image are recorded as adjustments.
     controls=[*GABLES,
-        ('fold','mountain_screen',(*RETURN,8.482),[1040,289]),
+        ('fold','mountain_screen',(*RETURN,SCREEN[-1]-.203),[1040,289]),
         ('outer_lamp','mountain_lamp',(*line(97.34,3.978),4.71),[364,445]),
         ('inner_lamp','mountain_lamp',(*line(71.06,3.978),4.71),[217,509]),
         ('bulb','mountain_lamp',(*line(97.26,3.362),4.80),[342,437]),
