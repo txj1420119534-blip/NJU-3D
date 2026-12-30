@@ -5,6 +5,7 @@ A positive local x goes towards the northwest. The ~135.95 degree
 rotation is counterclockwise about Z relative to the campus frame.
 """
 from math import sin,cos,radians
+import well
 
 EYE=(-291.212785,129.796824,5.714595,-133.869839,.236719,1.344697)
 X,Y,Z=-294.117586,-132.11997,4.206837
@@ -125,6 +126,7 @@ def height(x,y):
             n,t,r=RETURN
             return MID+r*min(n,int((a-TURN_X)/t)+1)
     if ENTRY+.27<=v<TURN_FIRST and 3.708<a<5.2:return UPPER
+    if v>TURN_FIRST+TURN_WIDTH:return well.grade(u,v,DECK)
     return None
 
 
@@ -135,7 +137,7 @@ def guide():
                 turn_y=TURN_FIRST,return_width=TURN_WIDTH,tail=TAIL,
                 east=[SHOP1,SHOP2],shop_x=UNIT_X,shop_y=UNIT_Y,store=STORE,
                 approach=landing(),foyer=ENTRY,soffit=SOFFIT,high_y=END,pier=POST,
-                note="VR facade and measured nosings, inner turns provisional")
+                garden=well.guide(),note="VR facade and measured nosings, inner turns provisional")
 
 
 def path(route):
@@ -164,7 +166,8 @@ WALKS=[("TwinStore","双亭园 · 超市两跑台阶，营业待核",.998,MARKET
        ("TwinCourt","双亭园 · 沿主阶至西上廊，内梯推定",.974,upward(1)),
        ("TwinReturn","双亭园 · 东上廊出门，内梯推定",.993,upward(-1)[::-1]),
        ("TwinBranch","双亭园 · 西侧花坛与前场",1.081,branch(1)),
-       ("TwinSide","双亭园 · 由街沿至东侧铺面",1.081,branch(-1)[::-1])]
+       ("TwinSide","双亭园 · 由街沿至东侧铺面",1.081,branch(-1)[::-1]),
+       ("TwinLoop","双亭园 · 从梯下绕内院返回（推定）",.864,path(well.chain()))]
 
 
 def gaze(key,x,y,z,u,v,h,d,blend):
@@ -172,6 +175,8 @@ def gaze(key,x,y,z,u,v,h,d,blend):
     # Looking out over real stairs needs a negative pitch on descent.
     if key=="TwinStore":
         h=z+.533-.417*blend(y,-146.142,-149.836)
+    elif key=="TwinLoop":
+        h=z+.139+.59*blend(b,19.,24.)-.832*blend(b,24.5,28.6)
     elif key=="TwinCourt":
         h=z+.551-.69*blend(b,8.467,12.312)+.423*blend(b,13.,15.77)
         # Turn into the open courtyard at the head of the upper landing.

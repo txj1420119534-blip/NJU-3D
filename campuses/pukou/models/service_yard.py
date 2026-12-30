@@ -230,7 +230,6 @@ def tower(c):
 
 
 def court(c,s):
-    from landscape import broadleaf
     floor=t.DECK
     with grid(c,"court") as p:
         p.block(-5.528,5.278,20.915,T+.073,4.871,floor,"flag_dusk")
@@ -263,14 +262,8 @@ def court(c,s):
         p.box(0.,T-.068,13.059,10.87,.263,.296,"pale")
         p.box(0.,T-.106,13.374,10.989,.301,.089,"bracket")
         p.box(0.,T-.644,floor+3.052,3.916,1.412,.167,"stone")
-        for i,(x,y) in enumerate(((2.18,24.863),(-1.974,29.245))):
-            p.cyl(x,y,floor,.958,.391,"brick",16)
-            p.cyl(x,y,floor+.39,1.022,.091,"terra",16)
-            p.cyl(x,y,floor+.472,.881,.028,"peat",16)
-            part=c.part(K,"crown"+str(i))
-            broadleaf(part,Random(7331+i),i,False,True)
-            c.instance(part,*t.place(x,y),floor+.5,2.341*i,.808+i*.17)
-            guard(c,x,y,1.777,1.777,floor,2.441)
+    import inner_garden
+    inner_garden.build(c)
     s.free(*t.place(0.,27.49),14.177,18.216,t.ANGLE)
 
 

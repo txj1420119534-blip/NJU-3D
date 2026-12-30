@@ -123,7 +123,23 @@ def service_yard():
             ("2-08_b",century.COMMERCIAL,(-322.,-179.,9.1),33.74))]
 
 
+def inner_garden():
+    # The first two use existing VR stations, with tighter framing.
+    # The free-walk screenshot stopped near (0.42, 19.56) on the landing.
+    t=twin
+    x,y,z=t.EYE[:3]
+    a,b,h=century.COMMERCIAL[:3]
+    return [((key,label,eye,target,f),0.) for key,label,eye,target,f in [
+        ("2-02_f","由街面看左右树干",(x,-y,z),t.station(0.,16.28,8.283),92.8),
+        ("2-08_d","由双亭园上空看采光院",(a,-b,h),t.station(0.,26.5,7.24),88.219),
+        ("half","实走转角",t.station(.424,19.56,t.MID+1.66),t.station(.729,32.,11.855),23.),
+        ("inside","转角平视",t.station(.36,19.387,t.MID+1.66),t.station(0.,31.51,9.423),24.761),
+        ("back","内院向门厅",t.station(-.25,33.15,t.DECK+1.66),t.station(.026,15.121,9.647),23.32),
+        ("porch","回望两侧门窗",t.station(4.727,16.22,t.UPPER+1.66),t.station(.016,30.31,8.863),21.177)]]
+
+
 SECTIONS={
+    "inner":((992,558),inner_garden()),
     "laneway":((1152,1152),west_street()),
     "backcourt":((1216,684),service_yard()),
     "shuang":((1152,1152),east_views("2-02",twin.EYE,("ff","ll","rr","bb","dd"),None)),

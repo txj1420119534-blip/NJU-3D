@@ -27,11 +27,11 @@ const report={sha256:crypto.createHash('sha256').update(html).digest('hex'),
 function check(key,rows){
  let max=0,invalid=0,n=0,near,first,levels=0,previous,step=0;
  function sample(x,y,z){
-  const h=base.height(x,y);
+  const h=base.height(x,y,previous);
   if(![x,y,h,z].every(Number.isFinite))throw new Error('Non-finite height at '+key);
   const dz=Math.abs(h+1.66-z);
   if(dz>max){near=[x,y,z,h+1.66];max=dz;}
-  if(!base.valid(x,y)){invalid++;if(!first)first=[x,y,z];}
+  if(!base.valid(x,y,previous)){invalid++;if(!first)first=[x,y,z];}
   if(previous!==undefined){
    step=Math.max(step,Math.abs(h-previous));
    if(Math.abs(h-previous)>.09)levels++;
@@ -221,6 +221,29 @@ if(scene.metadata.twin){
   }
  }
  for(const side of [-1,1]){
+  if(a.garden){
+   const q=a.garden;
+   // At the same plan position the lower corridor has a ceiling
+   // and a different floor from the return above it.
+   const top=a.turn_y+a.return_width*.5;
+   for(const offset of [-.242,0,.242]){
+    const u=(q.lane+offset)*side;
+    const xy=point(u,top,0).slice(0,2);
+    const z1=base.height(...xy,a.deck),z2=base.height(...xy,a.mid);
+    if(Math.abs(z1-a.deck)>.002||z2-z1<2.62||!base.valid(...xy,z1)||!base.valid(...xy,z2))
+     throw new Error('Check stacked floor levels '+[u,top,z1,z2]);
+    const line=[10.013,12.88,15.132,17.583,top,20.912,22.125].map(v=>point(u,v,a.deck));
+    check('GardenIn/'+u,line);
+    check('GardenOut/'+u,line.slice().reverse());
+   }
+   for(let step=0;step<180;step++){
+    const phi=Math.PI*step/180;
+    for(const [r,open] of [[q.inner+.125,false],[q.inner+.359,true]]){
+     const [e,n]=point(q.x+side*r*Math.cos(phi),q.y+r*Math.sin(phi),0);
+     if(base.valid(e,n,a.deck)!==open)throw new Error('Check planting bed '+[e,n,r]);
+    }
+   }
+  }
   for(const [u,v] of [[a.main[4]*.5+.52,a.main[1]+.96],[a.turn_x+.236,a.turn_y+.022]]){
    const [e,n]=point(u*side,v,0);
    if(base.valid(e,n))throw new Error('Missing stairbed or corridor barrier '+[side,u,v]);

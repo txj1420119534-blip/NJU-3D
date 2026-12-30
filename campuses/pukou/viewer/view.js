@@ -506,7 +506,7 @@ function grounds(scene,buffer,offset){
   }
   return value;
  }
- function market(x,y){
+ function market(x,y,previous){
   const {origin:[ox,oy,z],angle,low,main,inner,pad,deck,turns,east}=twin;
   const [first,second]=east;
   if(Math.abs(x-first[0])<first[4]*.5&&twin.shop_y-1.716<y&&y<first[1]+5.928){
@@ -523,6 +523,18 @@ function grounds(scene,buffer,offset){
   if(v>=twin.tail&&v<main[1]-.079&&inside([u,v],twin.approach))return pad;
   if(v>=main[1]-.079&&v<twin.high_y+.079&&a<=main[4]*.5)return up(v-main[1],main);
   if(v>=twin.high_y&&v<inner[1]-.079&&a<=main[4]*.5)return deck;
+  // The route under the return and the stairs above it share XY.
+  // Continue on the occupied floor. A free jump with no prior level
+  // defaults to the upper surface at an intersection.
+  const garden=twin.garden;
+  if(garden&&v>=inner[1]-.079&&v<garden.far&&u>=-5.246&&u<=5.016){
+   const rear=v>twin.turn_y+twin.return_width;
+   const side=a>=1.673&&a<=3.075;
+   if(rear||(side&&(v<twin.turn_y||previous<deck+.91))){
+    const r=Math.hypot(u-garden.x,v-garden.y);
+    return deck+(r>garden.inner&&r<garden.outer?garden.lift:0);
+   }
+  }
   if(a>3.8&&v>=3.6&&v<=twin.foyer){
    const dist=(v-cy-a+cx)*Math.SQRT1_2,span=(v-cy+a-cx)*Math.SQRT1_2;
    if(span>=0&&span<twin.width)return up(dist,main);
@@ -534,7 +546,7 @@ function grounds(scene,buffer,offset){
   if(v>=twin.foyer+.27&&v<twin.turn_y&&a>3.708&&a<5.2)return twin.upper;
   if(inside([u,v],twin.approach))return pad;
  }
- function western(x,y,h){
+ function western(x,y,h,previous){
   if(orchard&&x>orchard.portal_x-13.22&&x<orchard.portal_x+2.3){
    for(const [id,[cy,z]] of Object.entries(orchard.connecting_halls)){
     const [t,rise,width]=orchard.flights[id],n=orchard.risers;
@@ -552,7 +564,7 @@ function grounds(scene,buffer,offset){
    if(inside([x,y],w.deck))return w.floor;
   }
   if(twin&&x>-329&&x<-280&&y>-161&&y<-117){
-   const top=market(x,y);
+   const top=market(x,y,previous);
    if(top!==undefined)return top;
   }
   if(hill&&x>-331&&x<-241&&y>-250&&y<-151){
@@ -562,7 +574,7 @@ function grounds(scene,buffer,offset){
   }
   return h;
  }
- function height(x,y){
+ function height(x,y,previous){
   const u=clamp((x-q.x)/q.step,0,q.width-1.001),v=clamp((y-q.y)/q.step,0,q.height-1.001);
   const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*q.width+i;
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
@@ -589,7 +601,7 @@ function grounds(scene,buffer,offset){
      h=z+(end-z)*smooth(t,l+(n+.5)*d,l+.5*d);
    }
   }
-  if(x< -238&&x>-438&&y>-285&&y<-104)h=western(x,y,h);
+  if(x< -238&&x>-438&&y>-285&&y<-104)h=western(x,y,h,previous);
   const yard=scene.metadata.atelier;
   if(yard&&yard.salon){
    const [toe,north,step,rise,top]=yard.salon;
@@ -703,13 +715,13 @@ function grounds(scene,buffer,offset){
   }
   return h;
  }
- function valid(x,y){
+ function valid(x,y,previous){
   if(x<-798||x>213||y<-446||y>418)return false;
   const westEntry=scene.metadata.xiping&&y< -419&&y> -446&&x> -663.5&&x< -644.19;
   if(!inside([x,y],scene.boundary)&&!westEntry&&!(y< -380&&y>-447&&Math.abs(x)<54))return false;
   if((!onDeck(x,y)&&scene.water.some(ring=>inside([x,y],ring)))||Math.hypot(x+130,y-96)<12)return false;
   if(nearLake(x,y)&&inside([x,y],lake.basin)&&lakeFloor(x,y)===undefined)return false;
-  const z=height(x,y)+1.66;
+  const z=height(x,y,previous)+1.66;
   for(const a of cells.get(bin(cell(x),cell(y)))||[]){
    if(z<a.z||z>a.z+a.h+1.44)continue;
    const u=x-a.x,v=y-a.y;
@@ -860,12 +872,13 @@ async function main(){
   if(mode==='orbit'){
    let [x,y]=body.eye;
    if(body.eye[2]-ground.height(x,y)>14){[x,y]=look.target;}
-   if(!ground.valid(x,y)||body.eye[2]>385){[x,y]=courtyard?[-241,-375.2]:[2.3,-381.5];look.yaw=0;}
-   body.eye=[x,y,ground.height(x,y)+1.66];look.pitch=clamp(look.pitch,-.13,.21);
+   const level=body.eye[2]-1.66;
+   if(!ground.valid(x,y,level)||body.eye[2]>385){[x,y]=courtyard?[-241,-375.2]:[2.3,-381.5];look.yaw=0;}
+   body.eye=[x,y,ground.height(x,y,level)+1.66];look.pitch=clamp(look.pitch,-.13,.21);
    body.lens=23;look.r=18;mode='walk';
   }else{
    mode='orbit';look.r=77;
-   look.target=[body.eye[0],body.eye[1],ground.height(...body.eye)+2.1];
+   look.target=[body.eye[0],body.eye[1],body.eye[2]+.44];
    look.pitch=-.57;
   }
   current='';direction();status(mode==='walk'?'沿路步行':'自由视角');dirtyNow();canvas.focus({preventScroll:true});
@@ -877,11 +890,11 @@ async function main(){
    let [x,y,z]=body.eye;const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.17));
    for(let j=0;j<steps;j++){
     const a=x+dx/steps,b=y+dy/steps;
-    const pass=(u,v)=>ground.valid(u,v)&&Math.abs(ground.height(u,v)+1.66-z)<.39;
+    const pass=(u,v)=>ground.valid(u,v,z-1.66)&&Math.abs(ground.height(u,v,z-1.66)+1.66-z)<.39;
     if(pass(a,b)){x=a;y=b;}
     else if(pass(a,y))x=a;
     else if(pass(x,b))y=b;
-    z=ground.height(x,y)+1.66;
+    z=ground.height(x,y,z-1.66)+1.66;
    }
    body.eye=[x,y,z];
   }else{
@@ -896,7 +909,7 @@ async function main(){
   else if(body.span)body.span=clamp(body.span*factor,12,2200);
   else{
    look.r=clamp(look.r*factor,1.3,1960);direction();
-   if(body.eye[2]<ground.height(...body.eye)+.5){look.pitch=Math.min(look.pitch,-.07);direction();}
+   if(body.eye[2]<ground.height(body.eye[0],body.eye[1])+.5){look.pitch=Math.min(look.pitch,-.07);direction();}
   }
   dirtyNow(true);
  }

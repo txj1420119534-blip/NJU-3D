@@ -257,6 +257,10 @@ def elevation(grid,key,x,y):
     if key.startswith("Hillside"):
         level=hill.height(x,y)
         if level is not None:return level
+    if key=="TwinLoop":
+        z=twin.well.grade(*twin.local(x,y),twin.DECK)
+        # The gaze extends beyond the final point and reaches the main flight.
+        if z is not None:return z
     if key=="TwinService":return base+backcourt.DEPTH-.073
     if key in ("TwinLane","TwinRide"):return base+.021
     if key in arcade.KEYS:return arcade.height(x,y,base+.021)
