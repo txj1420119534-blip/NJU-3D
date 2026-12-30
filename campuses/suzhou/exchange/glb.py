@@ -114,7 +114,12 @@ class Container:
                       'source':'Suzhou 01','notice':(SURVEY/'NOTICE.txt').read_text()}}
         key=asset['id'] if asset else 'suzhou_bld_campus_01'
         properties={'asset_id':key}
-        if asset:properties.update(campus_xyza=list(asset['anchor']),local_forward=asset['forward'])
+        if asset:
+            properties.update(local_forward=asset['forward'])
+            if asset.get('local_only'):
+                properties.update(local_only=True,label=asset['title'])
+                for k in ('east','north'):del self.g['extras'][k]
+            else:properties.update(campus_xyza=list(asset['anchor']))
         self.root=self.append('nodes',dict(name='root_'+key,extras=properties,children=[]))
         self.g['scenes']=[dict(nodes=[self.root],name=key)]
         self.groups={}
@@ -271,7 +276,9 @@ def delivery(args,data,read,groups,target):
             print(k,a['bytes'],a['triangles'],flush=True);entries.append(a)
     jsonout(target('manifest.json'),dict(entries=entries,metric_repeat=PITCH,
         texture_space='sRGB base, linear tangent-space normals. Analytic local UV tangents.',
-        anchor='Blender +X east +Y north +Z up. GLB +X east -Z north +Y up. Unit metres.'))
+        anchor=('Local historical study, no campus placement. Unit metres.'
+                if data['meta'].get('study')=='grove_event' else
+                'Blender +X east +Y north +Z up. GLB +X east -Z north +Y up. Unit metres.')))
     target('NOTICE.txt').write_text((SURVEY/'NOTICE.txt').read_text())
     return len(entries)
 

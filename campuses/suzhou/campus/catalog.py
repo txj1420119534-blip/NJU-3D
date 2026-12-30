@@ -62,6 +62,8 @@ def bundles(data,streams):
         if p['key'] in UNNUMBERED:grouped[p['key']].append(p)
     assets={}
     entries=list(NAMES.items())+[(k,k) for k in UNNUMBERED if k in grouped]
+    local_event=data['meta'].get('study')=='grove_event'
+    if local_event:entries=[(51,'grove_event')]
     for n,name in entries:
         parts=grouped[n]
         if not parts:raise ValueError(name)
@@ -132,6 +134,9 @@ def bundles(data,streams):
             anchor=anchor,forward=[*fw,0],bounds_m=[a.tolist(),b.tolist()],
             pieces=pieces,triangles=tris,max_pose_roundtrip=maximum,
             perspective=framing(a,b,fw,n,placed))
+        if local_event:
+            assets[name].update(id='suzhou_prop_grove_event_01',local_only=True,
+                                title='院士林 · 2023 揭牌布置，独立参考件，位置未定')
     return assets
 
 

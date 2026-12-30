@@ -94,6 +94,13 @@ def build(ttc, output, dining=False, housing=False, civic=False, field=False, te
         del lines['motto'], lines['stone']
         lines['violet']=compose(font,'园紫',[-338,338],562)
         lines['grove']=compose(font,'院士林',[-694,0,694],631)
+        lines['university']=compose(font,'南京大学',[-300,-100,100,300],195)
+        for key,name,em in [('trees',"Academicians' Trees",344),
+                            ('nju','NANJING UNIVERSITY',258)]:
+            advances=[font.getlength(c)/256*em+em*.026 for c in name]
+            centers=[round(sum(advances[:i])+w*.5-sum(advances)*.5)
+                     for i,w in enumerate(advances) if name[i]!=' ']
+            lines[key]=compose(font,name.replace(' ',''),centers,em)
     with output.open('x') as f:
         f.write(json.dumps(lines, ensure_ascii=False, separators=(',', ':')) + '\n')
 

@@ -799,7 +799,8 @@ def compile_file(data,streams,file,args,asset=None):
             parent.empty_display_type='PLAIN_AXES'
             if asset:
                 parent['asset_id']=asset['id']
-                parent['campus_xyza']=list(anchor)
+                if asset.get('local_only'):parent['local_only']=True
+                else:parent['campus_xyza']=list(anchor)
                 parent['front_axis']=asset['forward']
                 parent['label']=asset['title']
                 # Forward axis marker as a true child. No rendering geometry.
@@ -846,6 +847,9 @@ def compile_file(data,streams,file,args,asset=None):
             +"To place the root in campus space, translate XYZ then set Z Euler rotation in radians.\n"
             +"XYZ and angle = "+str(anchor))
         sc['asset_id']=asset['id']
+    if data['meta'].get('study')=='grove_event':
+        instructions="2023 院士林揭牌布置 | Local study only. No campus placement. Z up."
+        for k in ("E0","N0","epsg","frame_degrees"):del sc[k]
     bpy.data.texts.new("README.txt").write(
         "南京大学苏州校区 01 | 1 unit = 1 m. "+instructions
         +"\nEstimated heights. No survey warranty.\n\n"+(SURVEY/"NOTICE.txt").read_text())

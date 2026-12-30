@@ -284,3 +284,5 @@ r=$(mktemp -d build/suzhou/landing-XXXXXX)
 ## 51 草坪和白色弧凳
 
 [两图留出检验、坡脚、塘岸木牌和行走](notes/scholars-02.md) · [九组同机位](evidence/scholars-seats.jpg)。据 G07、V265 七对点重新定位曲面，改为水平分段，保留暗色面而不猜字。修坡限定在步道围合的草地，原山地和旧草皮实际开孔。增设院士林独立可编辑资产。含周边行走回归共 205 项通过。
+
+[2023 年揭牌历史件](notes/grove-event.md)按新闻合影与影片分别配准。道具本地原点在浅板下方，暂不放入整校。生成参数为 `--part grove_event`。
