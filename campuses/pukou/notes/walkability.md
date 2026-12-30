@@ -68,3 +68,12 @@ Chromium 156 本地离线桌面与移动窄屏合计 22 个界面检查状态，
 .venv/bin/python -I "$p/film/render.py" "$cpu" "$r/scene.pk4" "$r/camera.json" "$r/reel" --width 1024 --height 576 --spp 3 --batch 48 --threads 3 --lock "$lock"
 .venv/bin/python -I "$p/film/checkvideo.py" "$r/reel/Pukou-tour.mp4" "$r/camera.json" "$r/reel/inspection" --samples 48
 ```
+
+### P28 主线整片复核
+
+![学府路至会堂观众席 · 实际成片每约 5.9 秒抽帧](../evidence/P28-avenue.jpg)
+
+2026-12-30 UTC 完成 C 版。P28 D 模型按 24 fps 在 1,024 × 576 渲染，逐帧独立光线追踪，每像素 3 样本，140 批合并。FFmpeg 完整解码 6,683 帧，逐帧显示时间戳最大偏差约 0.33 微秒。逐张查看 48 个抽样，亮度标准差最低 33.8。约 166 秒灯柱短暂挡住星雕塑，约 213 秒树冠占画面左侧，临近入口的真实近景会切掉部分建筑。会堂前厅及观众席有推定，尚无法核实近期座椅、灯光与门禁。下版要改善近树的折面与树干分叉，保留真实几何遮挡。没有做人群动画、交通管制模拟或 Unity、UE 实机验证。
+
+- 本机目录 `build/pukou/run-P28-avenue-c/reel`。影片 `Pukou-tour.mp4` 为 296,568,802 字节，SHA-256 为 `d7632a392a85fac0df91789e5a36c873ae7404b7e6f6d43a1f06360be11d1491`。同级有 9 段中文字幕 `Pukou-tour.zh.vtt`、`NOTICE.txt`、`job.json`、`video.json` 和 `inspection/decode.json`。
+- 运行用了 3 个渲染线程，合并后目录约 723 MiB。三段成片与解码记录仍在原路径，已完成的分段和中间件共 550 个文件 527,590,625 字节按清单移到同卷浦口私有历史区，文件号、长度、SHA-256 一致。复查 build 4,547 MiB，可用 13,560 MiB。只提交说明和预览图，视频仅保留在本实例，未做可靠异地归档。
