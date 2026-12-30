@@ -11,7 +11,8 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'campus'))
+HERE=Path(__file__).resolve().parent
+sys.path[:0]=[str(HERE.parent/'campus'),str(HERE)]
 from geometry import read_model,AXIS,wing
 from check import tri,apply,shaft
 from visibility import hits

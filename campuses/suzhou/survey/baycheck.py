@@ -14,7 +14,7 @@ import numpy as np
 import shapely as sh
 
 HERE=Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parent/'campus'))
+sys.path[:0]=[str(HERE.parent/'campus'),str(HERE)]
 from geometry import read_model
 from check import tri,apply
 from lake_bay import LEVEL,coast
