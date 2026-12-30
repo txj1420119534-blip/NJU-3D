@@ -1,4 +1,4 @@
-"""Track-side G09 estimate. Perspective derived from field geometry in metres.
+"""Seven earlier observations, now also checked against the joint pose.
 
 The two diameters constrain both camera offset and lens. The frame origin is
 the centre mark. Camera faces due grid west in the rotated school map frame.
@@ -10,9 +10,12 @@ from pathlib import Path
 import json,sys
 import numpy as np
 from scipy.optimize import least_squares
-sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'campus'))
+HERE=Path(__file__).resolve().parent
+sys.path[:0]=[str(HERE.parent/'campus'),str(HERE)]
 from geometry import SCALE,mapxy,read_model
 from stadium import FIELD,EYE,TARGET,LENS,vertex
+from stand_frame import GRASS,SPAN,DECK,END,BACK,FRONT
+from forumfit import project as reproject
 
 # G09 744 x 332 sample. Manual readings from circle and stand, x or y.
 OBS=[('circle-near',9.15,0.,0.,1,309),('circle-far',-9.15,0.,0.,1,268),
@@ -39,9 +42,17 @@ def fit(model):
     d,h,f,pitch=res.x
     used=((EYE[0]-FIELD[0])*SCALE,EYE[2],LENS*744/36,
           atan2(TARGET[2]-EYE[2],(EYE[0]-TARGET[0])*SCALE))
-    errors=deviations(used)
-    corners=np.array([project(used,*vertex(k,1.)) for k in (-1,0,1)])
-    q=dict(controls=len(errors),fitted_d_height_lens_pitch=[round(x,5) for x in (d,h,f*36/744,pitch)],
+    def picture(pts):
+        return reproject(GRASS[:8],pts,roll=GRASS[8])*744/1470
+    points=[a[1:4] for a in OBS[:4]]+[(BACK,0.,DECK+END),(FRONT,SPAN,.01)]
+    uv=picture(points)
+    theta=np.linspace(0,pi,701)
+    curve=picture(np.c_[9.15*np.cos(theta),9.15*np.sin(theta),np.full_like(theta,-.012)])
+    errors=np.r_[[uv[i,j]-pix for i,(*_,j,pix) in enumerate(OBS)],curve[:,0].max()-582]
+    corners=picture([vertex(k,1.) for k in (-1,0,1)])
+    q=dict(controls=len(errors),legacy_d_height_lens_pitch=[round(x,5) for x in (d,h,f*36/744,pitch)],
+           legacy_rms_px=round(float(np.mean(np.square(deviations(used)))**.5),4),
+           joint_grass_camera=list(GRASS),
            rms_px=round(float((errors**2).mean()**.5),4),
            controls_delta_px=errors.round(2).tolist(),screen_top_xy=corners.round(2).tolist())
     if q['rms_px']>4:raise ValueError(q)
@@ -50,6 +61,10 @@ def fit(model):
         camera=j['cameras']['WestField']
         if np.linalg.norm(np.array(camera['eye'])-(*mapxy(*EYE[:2]),EYE[2]))>.002:
             raise ValueError('camera and construction no longer match')
+        posed=j['cameras']['FieldWestPhoto']
+        if np.linalg.norm(np.array(posed['eye'])-
+                          (*mapxy(FIELD[0]+GRASS[0]/SCALE,FIELD[1]-GRASS[1]/SCALE),GRASS[2]))>.002:
+            raise ValueError('joint camera moved')
         q['screen']=j['meta']['west_screen']
         if q['screen']['panels']<1500:raise ValueError(q['screen'])
         q['stand_entries']=j['meta']['west_portals']

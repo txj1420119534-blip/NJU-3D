@@ -175,6 +175,8 @@ MATS = {
     'court_light': ('dfac70',.31,'timber'), 'court_wine': ('a53448',.36,'sport'),
     'court_maroon': ('762541',.39,'sport'), 'net_floor': ('2c986f',.63,'sport'),
     'net_edge': ('22635e',.71,'sport'), 'net_strand': ('172c31',.71,'plain'),
+    'east_pale': ('d2b7a3',.49,'paint'), 'east_copper': ('ba705a',.52,'paint'),
+    'east_coral': ('ad4541',.49,'paint'), 'east_red': ('93282c',.46,'paint'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

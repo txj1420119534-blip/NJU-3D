@@ -89,3 +89,8 @@ def inside_views(s):
             ('ArenaEast','体育馆 · 东门', (12.47,-5.33,1.651),(36.17,-6.32,2.66),19.84),
             ('ArenaExit','体育馆 · 去运动场', (29.11,6.36,1.651),(45.24,5.69,2.13),21.46)]:
         s.camera(key,label,point(*p),point(*q),lens)
+
+
+# Eight visible raised edges on two roof planes. See survey/standwest.py.
+MONITORS=(-28.34161821,18.10320372,-52.53361519,8.95103623,24.15966310)
+PITCHES=(0,1,2,3,7,8,9,10)

@@ -195,14 +195,8 @@ def tests(cameras,walk=None,parts=(),trails=None):
             cases.extend([west('pu_lodge',[(446.41,439.4),(537.04,439.4)]),
                           west('pu_edge',[(475.74,422.09),(475.74,454.44)])])
         if 'WestPass' in cameras:
-            def field(key,pts):
-                return at(key,366,452,0,pts)
-            cases.extend([field('tunnel_centre',[(-44.,0.,0.),(-82.,0.,0.)]),
-                          field('tunnel_side',[(-43.,18.18,0.),(-75.,18.18,0.)]),
-                          field('tribune_up',[(-46.22,6.64,0.),(-47.55,6.64,0.),
-                                              (-59.1,6.64,3.54),(-62.72,6.64,3.54)]),
-                          field('tribune_rear',[(-72.5,52.15,0.),(-71.16,52.15,.012),
-                                                (-63.92,52.15,3.57),(-61.9,52.15,3.57)])])
+            from weststand import cases as tribune_cases
+            cases.extend(tribune_cases(at))
     if 'gym_lobby' in keys:
         from gymwalk import cases as gym_cases
         cases.extend(gym_cases(track,keys))

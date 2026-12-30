@@ -82,6 +82,8 @@ def track(s,park,east=False):
         y=-39.+((j*43)%79)
         if not east and abs(y)<12.5:
             y=41.65-.42*j if j%2 else -41.23+.36*j
+        # Keep the G09 view of the northern end of the stand open.
+        if not east and j==3:y=44.32
         park.local(p,'human',x,y,-.02,j*.31,conf=3 if j%2 else 4)
     s.meta.setdefault('tracks',[]).append(dict(key=p.key,center=p.transforms[0][:2],
         estimated_lane1=2*84.39+2*pi*36.8,axis_rad=p.transforms[0][3]))

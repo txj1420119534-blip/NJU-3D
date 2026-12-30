@@ -72,28 +72,36 @@ def silver(s):
                   ((E,-N),(E,N),40),((E,N),(W,N),20)]:
         flutes(p,a,b,n)
         p.wall('inside',a,b,11.19,TOP,.19)
-    # Shallow north lights inferred from the long stripes on M1 and V125.
-    p=part(s,'gym_lights','主馆屋面与条窗')
-    for x0,x1 in ((W,W+4.6),(E-4.6,E)):
+    # V125 shows two runs of raised edges facing the camera, with a
+    # broader blind bay between them. The framing grid stays unchanged.
+    from gym_frame import MONITORS,PITCHES
+    p=part(s,'gym_lights','主馆 | 两组屋面采光带')
+    x,X,start,d,h=MONITORS
+    for x0,x1 in ((W,x),(X,E)):
         p.slab('tar',x0,-N,x1,N,TOP-.27,TOP)
         for j in range(12):
             p.slab('alum',x0+.15,-N+1+j*9.651,x1-.15,-N+1.078+j*9.651,TOP,TOP+.082)
-    n=13
-    pitch=2*N/n
-    for i in range(n):
-        u=-N+pitch*i
-        v=-N+pitch*(i+1)
-        x,X=W+4.6,E-4.6
-        h=TOP+1.102
-        p.inclined('alloy',[(x,u),(X,u),(X,v-.14),(x,v-.14)],[TOP,TOP,h,h],.166)
+    for y,Y in [(-N,start),(start+d*4,start+d*7),(start+d*11,N)]:
+        p.slab('alloy',x,y,X,Y,TOP-.176,TOP)
+        for i in range(5):
+            v=y+(i+.5)*(Y-y)/5
+            p.box('alum',(x+X)*.5,v,TOP+.021,X-x,.081,.042)
+    for i in PITCHES:
+        u=start+i*d
+        v=u+d
+        p.inclined('alloy',[(x,u),(X,u),(X,v),(x,v)],[h,h,TOP,TOP],.156)
         for e in [x,X]:
-            p.poly('pearl',[(e,u,TOP-.166),(e,v,TOP-.166),(e,v,h),(e,u,TOP)])
-            p.beam('alum',(e,u,TOP),(e,v-.14,h),.184,.087)
-        glazed(p,(X,v-.079),(x,v-.079),TOP-.173,h-.047,1.911,'clerestory','steel',cross=0)
-        p.slab('pearl',x-.18,v-.254,X+.18,v-.012,h-.061,h+.055)
-        for j in range(33):
-            k=x+.18+j*(X-x-.36)/32
-            p.beam('pearl',(k,u,TOP),(k,v-.14,h),.061,.065)
+            p.poly('pearl',[(e,u,TOP-.156),(e,v,TOP-.156),(e,v,TOP),(e,u,h)])
+            p.beam('alum',(e,u,h),(e,v,TOP),.163,.071)
+        glazed(p,(x,u+.081),(X,u+.081),TOP-.145,h-.043,1.876,'clerestory','steel',cross=0)
+        p.wall('iron',(x,u+.035),(X,u+.035),TOP-.02,TOP+.171,.136)
+        p.slab('pearl',x-.15,u,X+.15,u+.176,h-.087,h+.024)
+        for j in range(28):
+            k=x+.231+j*(X-x-.462)/27
+            p.beam('pearl',(k,u,h),(k,v,TOP),.045,.043)
+    for u in (-6.962,6.865):
+        p.wall('alum',(W,u),(E,u),TOP-.041,TOP+.491,.205)
+        p.wall('pearl',(W,u),(E,u),TOP+.471,TOP+.542,.298)
     for a,b in [((W+.28,-N+.48),(E-.28,-N+.48)),((E-.28,-N+.48),(E-.28,N-.48)),
                 ((E-.28,N-.48),(W+.28,N-.48)),((W+.28,N-.48),(W+.28,-N+.48))]:
         p.wall('base',a,b,TOP-.22,H-.25,.17)
@@ -308,37 +316,6 @@ def vestibule(s):
     p.slab('terrazzo',-32.04,-78.788,-26.34,-69.925,-.04,.027)
 
 
-def gallery(s):
-    """V125 shows two separate light roofs behind the retained G09 screen."""
-    p=part(s,'gym_return','东面分翼与架空夹廊')
-    p.slab('step',E,-49.07,42.25,49.07,-.18,.022)
-    for sign in (-1,1):
-        lo,hi=sorted([sign*5.143,sign*46.946])
-        p.slab('lintel',E-.07,lo,40.83,hi,5.763,6.192)
-        p.slab('tar',E-.069,lo,40.61,hi,21.39,21.72)
-        for x in (E+1.471,28.932,32.17,35.389,38.61):
-            p.slab('pearl',x,lo,x+.086,hi,21.719,21.821)
-        for y in (lo,hi):
-            glazed(p,(E,y),(40.46,y),6.15,21.62,1.47,'vision','steel',cross=4)
-            p.wall('pearl',(E,y),(40.63,y),21.32,21.835,.183)
-        glazed(p,(40.275,lo),(40.275,hi),6.13,21.52,1.73,'graphite','iron',cross=4)
-        for j in range(8):
-            y=sign*(7.982+5.236*j)
-            for x in (26.372,31.3,39.37):
-                p.cylinder('alum',x,y,.021,5.81,.211,12)
-        p.wall('alum',(40.57,lo),(40.57,hi),21.34,21.845,.164)
-        # South and north end screens have no matching frontal shot.
-        for j in range(13):
-            x=E+.69+j*1.236
-            for k in range(14):
-                z=6.652+1.041*k
-                tone='pearl' if (j-2*k)%17<2 else ('winery','scarlet','rouge')[(k+j)%3]
-                p.box(tone,x,sign*47.236,z,1.19,.121,.996)
-    p.slab('roof',E,-5.4,36.591,5.4,10.66,11.09)
-    p.wall('steel',(36.591,-5.4),(36.591,5.4),6.,10.83,.093)
-    for y in (-5.22,5.22):p.wall('vision',(E,y),(36.61,y),6.,10.84,.1)
-
-
 def build(s,park):
     p=part(s,'gym','主馆与门廊')
     s.avoid(p,rect(0,0,111.71,133.41))
@@ -348,7 +325,6 @@ def build(s,park):
     sweep(s)
     portico(s)
     vestibule(s)
-    gallery(s)
     import arena_play,arena_house
     arena_play.build(s)
     arena_house.build(s,park)

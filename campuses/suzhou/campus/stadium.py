@@ -1,200 +1,49 @@
-"""West field stand and perforated screen, read from the track-side G09 view."""
-from math import pi,exp,sin,cos
-
-from geometry import SCALE,lerp,rect,mapxy
+"""West athletics field, five portals and suspended panels."""
+from geometry import SCALE,mapxy
 from facade import glazed
+from stand_frame import FIELD,surface as vertex
+from west_stand import build as tribune
 
-
-FIELD=(366.,452.)
 EYE=(385.6163,452.,1.798)
 TARGET=(253.,452.,27.537)
 LENS=21.7592
-FRONT=-47.55
-BACK=-59.1
-COVER=6.78
-HEIGHT=3.54
-TUNNELS=[(-35.71,2.74),(-18.18,2.72),(0.,11.66),(18.18,2.72),(35.71,2.74)]
-
-
-def terraces(p,y,Y):
-    w=Y-y
-    n=10
-    dy=(FRONT-BACK)/n
-    # Ten seated terraces, two intermediate aisle risers per tier.
-    p.stair('step',FRONT,(y+Y)*.5,.023,FRONT-BACK,w,HEIGHT,n,pi)
-    seats=max(1,int(w/.617))
-    for j in range(n):
-        z=.023+(j+1)*HEIGHT/n
-        x=FRONT-(j+.35)*dy
-        for k in range(seats):
-            v=y+w*(k+.5)/seats
-            tone=('alabaster','step','shell','shell','cloud')[(k*17+j*11+(j+k)//11)%5]
-            p.box(tone,x,v,z+.074,.494,w/seats-.022,.159)
-            p.box('base',x+.247,v,z+.053,.037,w/seats-.039,.054)
-
-
-def tribune(s,park):
-    p=s.site('06_sport','west_tribune','西区运动场 | 看台五通道与悬挑顶棚',*FIELD,tags=(32,))
-    s.meta['west_portals']=[dict(axis=y,width=w,soffit=2.651) for y,w in TUNNELS]
-    s.avoid(p,rect(-60.84,0,30.18,113.6))
-    # A 57 mm drop at the track edge. Cut through both layers before
-    # fitting the short transition, clear of the outermost lane stripe.
-    p.slab('stone',-79.5,-57.62,-47.766,57.62,-.233,.011)
-    p.slab('walk',-78.81,-7.56,-47.766,7.56,.007,.017)
-    for sign in (-1,1):
-        p.slab('stone',-47.766,sign*5.12,-46.68,sign*57.62,-.233,.011)
-        p.slab('walk',-47.766,sign*5.12,-46.73,sign*7.56,.007,.017)
-    p.inclined('walk',[(-47.766,-5.12),(-46.426,-5.12),(-46.426,5.12),
-                       (-47.766,5.12)],[.017,-.04,-.04,.017],.123)
-    y=-53.53
-    for middle,w in TUNNELS:
-        center=middle==0.
-        a=middle-w/2
-        b=middle+w/2
-        stair=1.484
-        terraces(p,y,a-stair-.2)
-        for sign in (-1,1):
-            edge=middle+w*.506*sign
-            v=edge+stair*.5*sign
-            p.stair('step',FRONT,v,.019,FRONT-BACK,stair,HEIGHT,20,pi)
-            if not center:
-                p.beam('cloud',(FRONT,edge,.47),(BACK,edge,3.95),.309,.782)
-                p.beam('alum',(FRONT,edge,.87),(BACK,edge,4.35),.319,.09)
-            else:
-                p.box('cloud',(BACK+FRONT)/2,edge,1.571,FRONT-BACK,.315,3.171)
-            for i in range(4 if center else 2):
-                p.box('light',FRONT-1.28-(0 if center else 4.68)-i*2.74,
-                      edge-sign*.477,2.593,1.225,.122,.064)
-        # The main tunnel reads straight through. The four smaller side
-        # mouths are tucked under the bevelled rear half of the steps.
-        right=FRONT if center else FRONT-4.61
-        p.slab('cloud',BACK,a,right,b,2.651,3.067)
-        p.box('alabaster',right-.113,middle,2.884,.317,w+.36,.78)
-        p.slab('step',BACK,a,right-.31,b,3.032,3.231)
-        p.rail((right-.261,a,3.245),(right-.261,b,3.245),1.037,1.07,glass=center)
-        if not center:
-            for Y in (a,b):
-                p.box('stone',(BACK+right)*.5,Y,1.413,right-BACK,.252,2.812)
-        y=b+stair+.2
-    terraces(p,y,53.53)
-    # Roof is supported from the walkway, leaving the front row unobstructed.
-    p.slab('step',-63.97,-53.58,BACK,53.58,3.198,HEIGHT+.028)
-    p.rail((-63.93,-50.79,HEIGHT+.028),(-63.93,50.79,HEIGHT+.028),1.146,1.289,glass=True)
-    for j in range(18):
-        y=-53.91+6.34*j
-        p.box('pearl',-60.4,y,5.129,.276,.242,3.252)
-        p.beam('white',(-64.15,y,COVER-.26),(-46.97,y,COVER-.21),.149,.314)
-        p.beam('slate',(-60.29,y,COVER-.81),(-54.2,y,COVER-.19),.1,.137)
-    p.slab('pearl',-64.44,-55.31,-46.41,55.31,COVER-.159,COVER+.029)
-    p.box('white',-46.51,.0,COVER-.08,.22,110.62,.246)
-    for j in range(30):
-        p.box('opal',-53.38,-53.65+3.694*j,COVER-.199,12.38,.087,.066)
-    # The rear is also observable from the narrow path at the gym entrance.
-    for side in (-1,1):
-        p.stair('step',-71.16,side*52.15,.012,7.24,2.73,HEIGHT+.016,21,0)
-        for y in (50.84*side,53.46*side):
-            p.rail((-71.13,y,.061),(-64.09,y,HEIGHT+.051),1.01,1.14,glass=True)
-        for j in range(7):
-            y=side*(5.9+6.56*j)
-            p.box('alabaster',-62.,y,1.658,.414,.497,3.32)
-        for j in range(5):
-            y=side*(8.5+j*9.12)
-            park.local(p,'human',-65.57,y,.014,j*.67,conf=j%7)
-        # The feet rest on tier 2 and the seat on tier 3. Keep the two
-        # openings and their stairs clear when changing the stand plan.
-        for j in (13.47,29.36):
-            assert min(abs(side*j-t)-w/2 for t,w in TUNNELS)>2.
-            park.local(p,'seated',-50.23,side*j,.739,.037*side,conf=int(j)%5)
-    for y in (-45.,-28.47,-10.,12.02,29.,47.):
-        p.box('stone',-67.8,y,.28,1.79,5.01,.534)
-        p.box('fern',-67.8,y,.512,1.614,4.881,.159)
-        for j in (-1,0,1):
-            park.local(p,'shrub',-67.8,y+1.484*j,.621,.5*y,k=.81,conf=j+2,mode=1)
-
-
-def vertex(t,v):
-    # This surface curls inward above the central entry. It follows a
-    # photograph, not a fabrication drawing. t in -1..+1, v in 0..1.
-    y=47.60*t
-    depression=exp(-((y/9.17)**2))
-    x=-83.49-(2.19+2.47*v)*depression+.27*sin(v*pi)*cos(t*pi)
-    y=y*(1.-.181*depression*(.41+.59*v))
-    z=6.02+16.135*v-.553*depression*(v**2)
-    return x,y,z
-
-
-def panel_color(i,j,X):
-    q=(sin(i*.137+j*.331)+.73*cos(i*.096-j*.598)+.33*sin(j*.225-i*.336))
-    # Pale tiles are denser near both ends and the upper edge.
-    t=.46*abs(X)+.32*(j/17)+.201*q+.208*sin(i*4.97+j*3.796)+.09*cos(i*.213)
-    if t>.915:return 'pearl'
-    if t>.842:return 'ivory'
-    if t>.679:return 'clay'
-    if t<.098:return 'winery'
-    return 'vermilion' if i%3 else 'scarlet'
 
 
 def screen(s):
-    # Attached to the gym, in the field frame so the aperture is on centre.
-    p=s.site('06_sport','west_veil','文体中心 | 东侧彩色方片幕墙',*FIELD,tags=(30,))
-    cols=102
-    rows=18
-    count=0
-    for i in range(cols+1):
-        a=(2*i/cols-1)
-        for j in range(rows):
-            b=j/rows
-            p1=vertex(a,b);p2=vertex(a,b+1/rows)
-            p.beam('charcoal',p1,p2,.061,.079)
-            if i==cols:continue
-            p3=vertex(a+2/cols,b);p4=vertex(a+2/cols,b+1/rows)
-            p.beam('iron',p1,p3,.069,.064)
-            if j==rows-1:p.beam('steel',p2,p4,.092,.093)
-            if abs(i+.5-cols/2)<(j-8)*.67 and j<rows-1:continue
-            q=lerp(lerp(p1,p4,.5),lerp(p2,p3,.5),.5)
-            tone=panel_color(i,j,a)
-            def inside(A,B):
-                pt=lerp(lerp(p1,p3,A),lerp(p2,p4,A),B)
-                return (pt[0]+.109,pt[1],pt[2])
-            p.poly(tone,[inside(.099,.079),inside(.901,.079),inside(.901,.921),inside(.099,.921)])
-            p.box('winery',q[0]+.045,q[1],q[2],.173,.118,.146)
-            count+=1
-    s.meta['west_screen']=dict(grid=[cols,rows],panels=count,inferred=True)
-    for sign in (-1,1):
-        for j in range(5):
-            y=sign*(10.2+8.57*j)
-            p.box('steel',-85.14,y,10.78,.273,.293,21.58)
-            for z in (6.31,10.89,15.46,21.14):p.box('slate',-84.56,y,z,1.92,.151,.16)
-    # The through-view under the gallery ends in glass, red slanted members
-    # and clerestories. Side doors flank the clear sight line.
-    p.slab('walk',-97.,-26.,-78.80,26.,-.217,.013)
-    p.slab('pearl',-97.,-23.,-79.,23.,5.741,6.174)
+    import veil
+    veil.facade(s)
+    veil.solid_wing(s)
+    veil.link(s)
+    p=s.site('06_sport','gym_inner_door','文体中心 | 东厅连门',*FIELD,tags=(30,))
+    # The ground route continues below the upper gallery.
     for a,b in [(-22.68,-7.22),(-4.78,4.78),(7.22,22.68)]:
-        glazed(p,(-86.71,a),(-86.71,b),.027,5.78,1.251,'clear','steel')
+        glazed(p,(-86.71,a),(-86.71,b),.027,5.096,1.251,'clear','steel')
     for sign in (-1,1):
         for y in (3.11,7.34,12.16,16.14):
-            p.beam('scarlet',(-92.8,sign*y,.031),(-92.8,sign*(y+5.45),5.882),.531,1.19)
-        p.box('light',-93.16,sign*3.43,2.61,.116,2.33,4.87)
+            p.beam('scarlet',(-92.8,sign*y,.031),(-92.8,sign*(y+4.467),4.992),.531,1.19)
+        p.box('light',-93.16,sign*3.43,2.54,.116,2.33,4.694)
     # Match the open stops on the two adjacent skins. The diagonal
     # bracing still occupies the inner edge of the portal.
     for a,b in [(-18.625,-7.22),(-4.78,4.78),(7.22,18.625)]:
-        p.box('vision',-94.1,(a+b)*.5,2.91,.11,b-a,5.728)
+        p.box('vision',-94.1,(a+b)*.5,2.572,.11,b-a,5.084)
     for y in (-7.23,-4.73,4.73,7.23):
         p.box('steel',-94.03,y,1.735,.133,.088,3.477)
     for sign in (-1,1):
         p.box('steel',-94.03,sign*6.,3.494,.137,2.59,.098)
-        p.box('vision',-94.1,sign*6.,4.613,.11,2.44,2.286)
+        p.box('vision',-94.1,sign*6.,4.284,.11,2.44,1.631)
     for sign in (-1,1):
-        p.beam('vermilion',(-86.91,sign*4.42,.016),(-86.91,sign*2.61,5.935),.954,1.642)
-        p.box('light',-87.25,sign*3.49,3.31,.508,1.445,4.49)
+        p.beam('vermilion',(-86.91,sign*4.42,.016),(-86.91,sign*2.863,5.085),.954,1.642)
+        p.box('light',-87.25,sign*3.49,2.964,.508,1.445,4.025)
         p.box('teak',-88.9,sign*1.39,1.372,.325,.187,2.733)
     for j in range(12):
-        p.box('steel',-94.03,-17.6+j*3.2,2.91,.153,.191,5.832)
+        p.box('steel',-94.03,-17.6+j*3.2,2.527,.153,.191,5.098)
 
 
 def cameras(s):
     from gym_frame import views
     views(s)
+    import stand_frame
+    stand_frame.views(s)
     def world(x,y,z):
         return (*mapxy(FIELD[0]+x/SCALE,FIELD[1]-y/SCALE),z)
     def station(key,label,eye,target,lens):
