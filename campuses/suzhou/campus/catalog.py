@@ -62,6 +62,8 @@ def bundles(data,streams):
         anchor=tuple(map(float,streams(parts[0])[-1][0,:4]))
         if n in EAST_PIVOTS:anchor=(*wing(*EAST_PIVOTS[n]),0.,AXIS)
         if n in NORTH_PIVOTS:anchor=(*site(*NORTH_PIVOTS[n]),0.,AXIS+ANGLE)
+        if n==13 and 'quad_two' in data['meta']:
+            anchor=tuple(data['meta']['quad_two']['anchor'])
         if n==35 and 'forum_entry' in data['meta']:
             # Tower and halls were surveyed against building 21, but the
             # exchange asset should turn around its own entrance.

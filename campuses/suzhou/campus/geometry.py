@@ -184,6 +184,10 @@ MATS = {
     'lab_mesh': ('586b79',.56,'metal'), 'lab_cap': ('72818e',.53,'metal'),
     'lab_rib': ('4d626e',.54,'metal'), 'lab_bay': ('2c4153',.24,'glass'),
     'lab_band': ('efeee8',.63,'stone'), 'lab_mull': ('94a4a9',.47,'metal'),
+    'two_joint': ('38434f',.61,'stone'), 'two_pane': ('567691',.16,'glass'),
+    'two_stone': ('897e79',.66,'stone'), 'two_slate': ('736669',.69,'stone'),
+    'two_shade': ('615861',.69,'stone'), 'two_limestone': ('a4988c',.73,'stone'),
+    'two_sill': ('908984',.47,'metal'), 'two_silver': ('d2d0c7',.41,'metal'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

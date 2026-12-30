@@ -145,37 +145,9 @@ def labs_south(s,park):
 
 
 def labs_north(s,park):
-    import quad_one
+    import quad_one,two
     quad_one.build(s,park)
-    for id,u in [(13,368)]:
-        p=s.site('04_science',f'research_{id-11}','科研综合体'+('一' if id==12 else '二'),u,653,tags=(id,))
-        for side in (-1,1):
-            # The arms differ across the two complexes even though the
-            # pavilions follow the same grid of courtyards.
-            front=side*60.62;back=side*24.86
-            w=101.44 if id==12 else 93.3
-            lab(s,p,0,front,w,17.83,5,4.12,'ivory','vision','service',end=True)
-            for lr in (-1,1):
-                x=lr*(w/2-8.71)
-                lab(s,p,x,41.73*side,17.33,19.82,4,4.12,'sand','jade','green',end=True)
-                if id==12:
-                    lab(s,p,lr*31.28,back,38.84,15.92,4,4.12,'base','graphite','green')
-                else:
-                    lab(s,p,-14 if lr==-1 else 34.,back,65.66 if lr==-1 else 25.23,17.3,
-                        4+(lr==-1),4.12,'stone','vision','service' if lr==-1 else 'plain')
-            if id==13:
-                p.box('slate',17.2,41.71*side,10.31,6.32,25.94,20.71)
-                p.box('steel',17.2,41.71*side,20.77,6.9,26.8,.22)
-            for x in (-28,28):
-                park.local(p,'tree',x,42.64*side,-.08,side,k=.87)
-        for x in (-40.3,40.3):
-            link(p,x,0,6.36,34.5,8.24)
-            link(p,x,0,6.23,34.5,12.36,False)
-        p.box('walk',0,0,-.08,w+.4,28.53,.164)
-        for x in (-30,25):
-            p.box('lawn',x,0,.073,31.3,9.6,.16)
-            for j in range(4):
-                park.local(p,'tree',x-11.1+j*7.23,0,.146,j*.68,k=.82,conf=2)
+    two.build(s,park)
 
 
 def teaching(s,park):

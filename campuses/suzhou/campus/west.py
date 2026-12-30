@@ -16,6 +16,8 @@ def cameras(s):
     import civic
     import quad_frame
     quad_frame.views(s)
+    import two_frame
+    two_frame.views(s)
     import library_frame
     library_frame.cameras(s)
     import platform_frame

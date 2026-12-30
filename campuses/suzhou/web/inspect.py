@@ -206,6 +206,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
     if 'quad_hall' in keys:
         from quadwalk import cases as quad_cases
         cases.extend(quad_cases(track))
+    if 'two_link' in keys:
+        from twowalk import cases as two_cases
+        cases.extend(two_cases(track))
     if 'HallPlaza' in cameras:
         from hallwalk import cases as hall_cases
         cases.extend(hall_cases(track))
