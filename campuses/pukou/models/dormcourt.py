@@ -10,6 +10,7 @@ from details import sign
 from four_wings import condenser
 import gables as g
 from terrace_tiles import deck
+import drainage
 
 W=g.WIDTH
 FINISH="tile_cream"
@@ -174,10 +175,6 @@ def front(c,key,i,j,kit):
                     c.instance(kit["ac"],*p.pos(x,.054,z+1.108),g.ANGLE)
             for x in (.723,W-.761):
                 p.box(x,.031,z+2.604,.359,.047,.032,"tile_grey")
-        for x in (3.996,9.441,W-3.998):
-            p.cyl(x,-.067,-h-.166,.048,h+.061,"cool",9)
-            for level in range(g.LEVELS[i]):
-                p.box(x,.01,-h+.253+level*rise,.193,.191,.062,"bracket")
         for side in range(2):
             x,w,depth,_=g.projection(i,side)
             if i not in g.SINGLE:
@@ -222,9 +219,6 @@ def loggia(c,p,key,i,j):
                 for u in (-1,1):
                     with p.at(u*(n*.5-.032),-1.384,0,-u*pi/2):
                         p.wall(0,0,1.701,.743,1.295,"pane0")
-        for x in (lo+.011,hi-.014):
-            p.cyl(x,8.567,-h-.919,.053,h+.818,"metal",8)
-            for z in (.146,1.712,2.875):p.cyl(x,8.567,-h+z,.061,.034,"rail",8)
         if j==0:
             # Direction of the canopy and landing taken from the northern flight.
             p.box(middle,9.062,-h+3.001,n+.72,2.152,.116,"stone")
@@ -253,12 +247,8 @@ def rear(c,key,i,j,kit):
                         if (3*k+i+5*j+n)%4!=0:
                             c.instance(kit["ac"],*p.pos(-.003,-.05,z+.684),pi+g.ANGLE)
                 if n==1:
-                    for x in (-3.71,3.72):
-                        p.cyl(x,-.09,-h-.171,.056,h-.056,"metal",8)
                     for k in range(g.LEVELS[i]):
                         p.wall(0,-.024,k*g.STOREY[i]-h+2.513,7.673,.028,"tile_grey")
-                else:
-                    p.cyl(.03,-.072,-h-.172,.045,h-.038,"cap_cold",8)
             if n!=1 and (n==0 and not j or n==2 and j+1==g.count(i)):
                 # External return of the rear wing and a recessed stair landing.
                 side=-1 if n==0 else 1
@@ -302,7 +292,6 @@ def link_wings(c,key,i,j):
         for floor in range(g.LEVELS[i]):
             z=top-g.height(i)+floor*g.STOREY[i]
             light(p,(left+right)/2,f-.018,z+1.669,1.746,1.48,2,j+floor,.324)
-        p.cyl((left+right)/2+.995,f-.122,top-g.height(i),.052,g.height(i)-.089,"iron",8)
 
 
 def footprint(i):
@@ -317,6 +306,7 @@ def body(c,s,i):
     kit=prototypes(c,key,i)
     for j in range(g.count(i)):
         deck(c,key,i,j)
+        drainage.build(c,s,key,i,j)
         front(c,key,i,j,kit)
         rear(c,key,i,j,kit)
         if j:link_wings(c,key,i,j-1)

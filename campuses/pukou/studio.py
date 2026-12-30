@@ -166,6 +166,26 @@ def orchard_lights(scene):
                 scene.collection.objects.link(obj)
 
 
+def loggia_lights(scene,sites):
+    """Nominal proxy for the fluorescent diffuser, 19 mm below its lens."""
+    import gables as g
+    collection=bpy.data.collections.new("北廊照明 · 假设开灯")
+    scene.collection.children.link(collection)
+    for i,j,k,x,y,z,_,_ in sites["ports"]:
+        name=f"pukou_home_{i:02}_{j+1}_{k+1}"
+        src=bpy.data.lights.new(name,"AREA")
+        src.shape="RECTANGLE"
+        src.size=.788
+        src.size_y=.148
+        src.energy=22.
+        src.color=(1.,.958,.889)
+        obj=bpy.data.objects.new(name+"_light",src)
+        back=sites["foot"]-7.061
+        obj.location=(*grid(x+g.S*back,y-g.C*back),z+2.9355)
+        obj.rotation_euler.z=radians(ANGLE)+g.ANGLE
+        collection.objects.link(obj)
+
+
 def atelier_lights(scene):
     # Two existing ceiling discs at -334.19 - 2.762 m. Position area
     # sources just below the diffusers, inside the estimated vestibule.
@@ -443,6 +463,8 @@ def assemble(root,output,threads,when=None):
         atelier_lights(scene)
     if desc["metadata"].get("orchard"):
         orchard_lights(scene)
+    if desc["metadata"].get("student_walk"):
+        loggia_lights(scene,desc["metadata"]["student_walk"])
     daylight(scene,when)
     col=bpy.data.collections.new("08 · Viewpoints");scene.collection.children.link(col)
     for key,cfg in desc["cameras"].items():camera(scene,col,key,cfg)
