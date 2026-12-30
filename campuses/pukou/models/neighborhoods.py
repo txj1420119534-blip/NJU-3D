@@ -78,7 +78,7 @@ def clinic(c,s):
     p.box(-619,84.7,12.35,.26,3.84,.91,"red")
     p.box(-619,84.7,12.35,.24,.91,3.84,"red")
     s.hard(-632,87,23,32)
-    key=c.group("bagua","八角楼",ref="w89782183 · 2024 guide",xy=(-442,-17))
+    key=c.group("bagua","原八食堂 · 创业园（全景时期）",ref="w89782183 · VR 3-06, 3-13",xy=(-442,-17))
     for i in range(4):
         a=pi/4+i*pi/2
         wing(c,key,-442+21.37*cos(a),-17+21.37*sin(a),3.23,28.71,15.21,4,"office",
@@ -94,7 +94,7 @@ def clinic(c,s):
             canopy(p,0,-2.3,3.49,8.67,4)
     s.free(-442,-17,64,66)
     c.obstacle(key,-442,-17,23,23,3.18,14.2)
-    s.road("八角楼东侧",[(-421,-17),(-393,-17)],4.41,"walk")
+    s.road("原八食堂东侧",[(-421,-17),(-393,-17)],4.41,"walk")
     from west_court import build as xiping
     from south_two import build as secondary_gate
     xiping(c,s)

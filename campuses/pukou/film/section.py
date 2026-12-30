@@ -31,6 +31,7 @@ import twin
 import laneway
 import gables
 import lixing
+import upper
 
 
 def pose(key,camera,back=False,width=640):
@@ -141,6 +142,12 @@ def inner_garden():
 
 
 SECTIONS={
+    "upper":((1120,1120),east_views("3-13",upper.AIR,("ff","dd"),None)+
+             east_views("3-05",upper.WEST,("ll",),None)+
+             east_views("3-06",upper.DRIVE,("ff","rr","ll","bb"),None)+
+             east_views("3-01",lixing.EYE,("bb",),None)+
+             east_views("2-17",gables.BAMBOO,("bb",),None)+
+             east_views("3-12",gables.WINTER,("ll",),None)),
     "lixing":((1056,1056),east_views("3-01",lixing.EYE,("ff","ll","rr","bb"),None)),
     "gables":((1256,1256),east_views("3-12",gables.WINTER,("dd","ll","ff","rr","bb"),None)),
     "northtiles":((1200,1200),east_views("3",gables.GYM,("bb","ll","dd"),None)+
