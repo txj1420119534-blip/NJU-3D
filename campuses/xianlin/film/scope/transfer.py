@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chapters import generate
 
 
-def inspect(path, sheet, deep, with_chapters):
+def inspect(path, sheet, deep, with_chapters, *, stacked=False):
     # Read packets in display order, including every B-frame, and make sure
     # the assembled file has the right frame times after the last splice.
     probe = ['ffprobe', '-loglevel', 'error', '-of', 'json']
@@ -33,6 +33,9 @@ def inspect(path, sheet, deep, with_chapters):
     rate = sheet['fps']
     if rate != 24 or sheet['format'] != 'RGB48LE':
         raise ValueError('Use a Scope manifest')
+    height = 2 * round(v['width'] * 858 / 4096)
+    if stacked:
+        height = 2 * height + 8
     stamp = json.loads(
         sp.check_output(probe + ['-select_streams', 'v:0', '-show_entries', 'packet=pts,flags', path])
     )
@@ -44,7 +47,7 @@ def inspect(path, sheet, deep, with_chapters):
         or v['pix_fmt'] != ('yuv420p10le' if deep else 'yuv420p')
         or any(v.get(k) != 'bt709' for k in ['color_space', 'color_primaries', 'color_transfer'])
         or v.get('color_range') != 'tv'
-        or v['height'] != 2 * round(v['width'] * 858 / 4096)
+        or v['height'] != height
         or Fraction(v['avg_frame_rate']) != rate
         or abs(float(v['duration']) - n / rate) > 0.0001
     ):

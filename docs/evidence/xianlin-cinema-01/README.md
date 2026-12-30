@@ -1,6 +1,6 @@
 # 《仙林一日》 · 六镜短片
 
-[播放版 MP4](Scope.mp4)　[可选中文字幕](Scope.srt)　[六组同机位对照](Details.html)　[镜头表](../../../campuses/xianlin/film/scope/brief.json)　[重拍步骤](../../../campuses/xianlin/film/scope/README.md)
+[播放版 MP4](Scope.mp4)　[可选中文字幕](Scope.srt)　[同机位动态对照 MP4](Motion.mp4)　[六组照片对照](Details.html)　[镜头表](../../../campuses/xianlin/film/scope/brief.json)　[重拍步骤](../../../campuses/xianlin/film/scope/README.md)
 
 ![暮光下的杜厦图书馆，左边是桥和前景枝叶，湖面还有一小片金色反光](Afterglow.jpg)
 
@@ -14,6 +14,12 @@
 | 7.5 | 藜照湖荷塘 | 向光一侧的花瓣和远处化开的水面亮斑 |
 | 10 | 杜厦图书馆 | 树冠的剪影、格栅间的反光和窗内的灯 |
 | 12.5 | 湖畔喷泉 | 水柱的弧线和倒影随波面的改变 |
+
+## 两种渲染怎样比较
+
+[动态对照](Motion.mp4)的上半幅是原漫游的光照、材质和几何，下半幅是电影版。两组都按相同的 360 个机位和角色姿态逐帧重拍。可以暂停在第 8 秒看荷叶边缘，也可以连续播放看焦点从单车移向人群。要较真车漆、玻璃纹理等细节，建议另开[照片对照](Details.html)，按 Z 放大。
+
+动态对照从 1536 × 1296 缩至 1152 × 972，24 帧每秒。音轨、六个章节起点和署名均保留。动态对照 SHA-256 为 `db8bd26fb763b901de2405f11ce65c21dae6917074d5a2e8b5f8aff471120af3`。
 
 ## 这份样片的边界
 
