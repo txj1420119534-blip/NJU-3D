@@ -191,6 +191,13 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if c.gables:
         import dormcourt
         dormcourt.build(c,terrain)
+        if layout=="gables":
+            # Keep the actual tree row and bicycle bays across from
+            # building 4, even without the full Shuangtingyuan set.
+            import bike_street
+            import tree_lane
+            bike_street.build(c,terrain)
+            tree_lane.build(c,terrain)
     if c.minghu:
         import lotus_garden
         lotus_garden.build(c,terrain)

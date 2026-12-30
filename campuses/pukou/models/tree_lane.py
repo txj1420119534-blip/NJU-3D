@@ -129,8 +129,10 @@ def west(c,s):
     match=c.part(KEY,"west_apron")
     cover(s,match,Polygon([*zip(x,south+.036),(-355.166,-132.568),(-376.,-134.146)]),
           "flag_hint",.104)
-    paving=Polygon([(-348.63,-122.891),(-344.433,-121.596),(-344.692,-117.442),
-                    (-347.247,-117.514)])
+    # The hedge stops here, but the enlarged 2_f view still shows rails
+    # behind this gap. End the paving before the slope to the first bay.
+    paving=Polygon([(-348.63,-122.891),(-344.433,-121.596),(-344.956,-119.404),
+                    (-347.919,-119.934)])
     cover(s,match,paving,"aggregate",.113)
     p=c.part(KEY,"road_lamps",1)
     for x,y in [(-388.787,-123.658),(-349.913,-121.31),(-325.638,-116.28)]:
@@ -141,7 +143,7 @@ def west(c,s):
             p.oval(0,0,3.409,.239,.238,.128,"beam",14,6)
             p.frustum(0,0,3.465,.243,.051,.084,"silver",12)
         c.obstacle(KEY,x,y,.151,.152,s.z(x,y)-.071,3.693)
-    # Five clear pier intervals on the north. Short return behind the trees.
+    # The last panel follows the bank down to the new lower pier.
     x0,x1=-362.734,-347.919
     y0,y1=-122.571,-119.934
     p=c.part(KEY,"fence_west")
@@ -166,6 +168,29 @@ def west(c,s):
             y+=pitch*.5*sin(yaw)
             c.instance(bar,x,y,s.z(x,y),yaw,1.)
             c.obstacle(KEY,x,y,pitch,.22,s.z(x,y)-.136,1.87,yaw)
+    x2,y2=-344.956,-119.404
+    z2=s.z(x2,y2)+.018
+    z1=s.z(x1,y1)+.016
+    with p.at(x2,y2,z2,yaw):
+        p.box(0,0,.596,.452,.413,2.269,"ash3")
+        p.box(0,0,1.713,.501,.515,.085,"stone")
+    c.obstacle(KEY,x2,y2,.464,.494,z2-.536,2.29,yaw)
+    width=hypot(x2-x1,y2-y1)
+    end=c.part(KEY,"bank_panel")
+    with end.at(x1,y1,z1,yaw):
+        for v in (.212,1.268,1.428):
+            end.tube((.144,0,v),(width-.144,0,v+z2-z1),.03,"teal",7)
+        for j in range(14):
+            u=.236+(width-.472)*(j+.5)/14
+            dz=(z2-z1)*u/width
+            end.box(u,0,dz+.816,.025,.034,1.471,"teal")
+            end.frustum(u,0,dz+1.54,.041,.002,.085,"teal",5)
+        deck=[]
+        for u in (.138,width-.138):
+            top=(z2-z1)*u/width+.105
+            deck.extend([(u,y,v) for v in (top-.688,top) for y in (-.136,.136)])
+        end.add(deck,[(0,2,3,1),(4,5,7,6),(0,4,6,2),(1,3,7,5),(2,6,7,3),(0,1,5,4)],"bluebrick3")
+    c.obstacle(KEY,(x1+x2)/2,(y1+y2)/2,width,.287,z2-.481,2.477,yaw)
     # Blue utility cabinet seen by the outer bend.
     x,y=-386.573,-123.23
     with p.at(x,y,s.z(x,y),-.69):
@@ -198,15 +223,26 @@ def planting(c,s):
         p=c.part(key,"crown"+str(k))
         rowtree.tree(p,Random(32972+k),shade,k not in (1,4))
         trees.append(p)
+    # The narrow interval between the fourth block and Yuying Road
+    # supports a taller crown along the street, with shorter lateral
+    # branches on the facade side. Preserve the base and main fork.
+    p=c.part(key,"crown5")
+    rowtree.tree(p,Random(32973),1,False)
+    def row_shape(x,y,z):
+        k=min(max((z-1.896)/1.626,0.),1.)
+        return (x*(1.-.161*k),y*(1.-k*(.593 if y>0. else .181)),z)
+    p.vertices[:]=[row_shape(*point) for point in p.vertices]
+    trees.append(p)
+    turns={-364.048:2.477,-358.029:-.069,-352.704:-2.55,-349.181:0.,-343.002:.035}
     for x,y,alpha,j in [
         (-384.749,-122.951,1.28,1),(-389.897,-117.578,1.47,2),
-        (-373.649,-122.564,1.26,4),(-369.268,-119.658,1.15,0),
-        (-364.048,-121.327,1.07,2),(-358.029,-120.48,1.14,3),
-        (-352.704,-119.45,.936,1),(-349.181,-118.705,.869,4),
-        (-343.002,-118.595,1.217,0),(-338.856,-115.921,1.353,2),
+        (-373.649,-122.564,1.26,4),(-369.268,-122.195,1.079,0),
+        (-364.048,-121.544,.937,2),(-358.029,-121.139,.846,3),
+        (-352.704,-120.237,.846,1),(-349.181,-119.204,.875,5),
+        (-343.002,-119.156,.901,5),(-328.756,-101.731,1.287,2),
         (-334.017,-117.716,1.248,1),(-328.991,-115.012,1.36,0),
-        (-323.332,-114.957,1.112,2),(-339.646,-110.644,1.365,3),
-        (-331.537,-109.315,1.549,0),(-325.785,-107.171,1.48,2),
+        (-323.332,-114.957,1.112,2),(-328.955,-89.503,1.365,3),
+        (-329.916,-109.315,1.328,0),(-325.785,-107.171,1.48,2),
         (-317.48,-113.239,.909,1),(-296.784,-116.829,1.544,2),
         (-292.659,-117.987,1.315,0),(-287.935,-115.986,1.107,2),
         (-283.899,-120.993,1.342,0),(-280.988,-117.316,1.284,1),
@@ -217,7 +253,7 @@ def planting(c,s):
         (-264.623,-135.155,1.181,1),(-260.868,-139.437,1.187,3),
         (-257.21,-144.61,1.289,0),(-377.195,-133.391,1.051,1)]:
         z=s.z(x,y)-.021
-        c.instance(trees[j],x,y,z,gen.uniform(-pi,pi),alpha)
+        c.instance(trees[j],x,y,z,turns.get(x,gen.uniform(-pi,pi)),alpha)
         c.obstacle(key,x,y,.472*alpha,.472*alpha,z-.132,3.944*alpha)
         s.reserve.append(Point(x,y).buffer(3.943))
     # Intermittent berries and rounded shrubs in the gap underneath.
@@ -233,7 +269,7 @@ def planting(c,s):
         (-269.574,-124.392,.89),(-268.232,-125.72,1.047),(-270.897,-126.386,.87),
         (-271.744,-126.259,.859),(-267.031,-122.672,.98),
         (-328.046,-114.206,.651),(-330.423,-116.102,.782),(-334.858,-116.693,.88),
-        (-343.868,-118.001,.933),(-343.577,-116.357,.708),(-357.043,-119.106,.87),
+        (-344.622,-119.054,.854),(-338.921,-117.677,.708),(-357.043,-119.106,.87),
         (-309.484,-114.537,.812),(-311.156,-114.917,.836),(-312.733,-114.117,.872),
         (-316.044,-114.523,.911),(-318.364,-114.854,.888),(-319.816,-114.765,.949)]):
         z=s.z(x,y)

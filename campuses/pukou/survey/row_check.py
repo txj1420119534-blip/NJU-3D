@@ -112,6 +112,38 @@ def lane_height(road,land,parts):
                 paving_max_error_mm=round(float(abs(paving-g.ROAD).max()*1000),4))
 
 
+def walls(scene,plants):
+    """Test whole branches in plan. A clear stem alone misses the canopy."""
+    import shapely as sh
+    from shapely.affinity import rotate
+    names={f"home{i:02}" for i in range(1,12)}
+    parts=[rotate(sh.box(x-w/2,y-d/2,x+w/2,y+d/2),a,use_radians=True)
+           for key,x,y,w,d,z,h,a in scene["barriers"] if key in names]
+    if not parts:return {}
+    index=sh.STRtree(parts)
+    bounds=sh.bounds(parts)
+    total=tested=0
+    minimum=1.2
+    for key,tri in plants.items():
+        if key.endswith("_soil"):continue
+        xy=tri[:,:,:2]
+        lo,hi=xy.min(1),xy.max(1)
+        total+=len(xy)
+        # Broad phase on triangle bounds, including long edge strips.
+        wide=sh.box(*(lo.min(0)-1.2),*(hi.max(0)+1.2))
+        mask=np.zeros(len(xy),dtype=bool)
+        for k in index.query(wide):
+            x,y,u,v=bounds[k]
+            mask|=(hi[:,0]>x-1.2)&(lo[:,0]<u+1.2)&(hi[:,1]>y-1.2)&(lo[:,1]<v+1.2)
+        if not mask.any():continue
+        shapes=sh.polygons(xy[mask])
+        tested+=len(shapes)
+        gap=sh.distance(shapes,index.geometries[index.nearest(shapes)])
+        if not np.min(gap)>.121:raise ValueError(("envelope",key,np.min(gap),shapes[gap.argmin()]))
+        minimum=min(float(np.min(gap)),minimum)
+    return dict(triangles=total,near_wall=tested,min_plan_m=round(minimum,5))
+
+
 def check(model):
     path=model/"scene.json"
     scene=json.loads(path.read_text())
@@ -125,10 +157,11 @@ def check(model):
             k=next(p["key"] for p in items if p["name"]==key)
             tri=data[k+"v"].astype(float)[data[k+"f"]]
             lo,hi=tri.min(1),tri.max(1)
-            return tri[(lo[:,0]<-240)&(hi[:,0]>-399)&(lo[:,1]<-98)&(hi[:,1]>-168)]
+            return tri[(lo[:,0]<-240)&(hi[:,0]>-399)&(lo[:,1]<-83)&(hi[:,1]>-168)]
         road,land=ground("land_tracks"),ground("land_terrain")
         soil=plants["rowgarden_soil"]
         out["bases"]=bases(items,data,road,land,soil)
+        out["walls"]=walls(scene,plants)
         name="yuying_covers"
         plates=works[name][mat[name]==names.index("rail")]
         out["residuals"]=registration(land,plates)

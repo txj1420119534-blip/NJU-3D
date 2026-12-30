@@ -41,6 +41,7 @@ def bole(p,wash,radius):
         if last:
             for j in range(n):p.panel((last[j-1],last[j],ring[j],ring[j-1]),"whitewash")
         last=ring
+    return last
 
 
 def canopy(p,r,shade,street=False):

@@ -15,9 +15,22 @@ def tree(p,r,shade,round_leaf=True):
     wash=add(origin,lean,.988/neck)[:2]+(.988,)
     fork=(*lean[:2],neck)
     top=add(fork,direction(r.uniform(0,tau),.985),4.097)
-    bole(p,wash,trunk)
-    p.tube(wash,fork,trunk,"bark",12,end=trunk*.871)
-    p.tube(fork,top,trunk*.892,"bark",10,end=.044)
+    # A single loft from the lime wash up through the swelling at the
+    # fork. Butt-jointed tubes open a visible wedge at the change of axis.
+    ring=bole(p,wash,trunk)
+    n=len(ring)
+    faces=[]
+    for (x,y,z),rad in [
+        ((*lean[:2],neck-.187),trunk*.892),(fork,trunk*.957),
+        (tuple(x+.079*(y-x) for x,y in zip(fork,top)),trunk*.821),(top,.044)
+    ]:
+        k=len(ring)
+        ring.extend((x+rad*cos(tau*i/n),y+rad*sin(tau*i/n),z) for i in range(n))
+        for i in range(n):
+            j=(i+1)%n
+            faces.append((k+i-n,k+j-n,k+j,k+i))
+    faces.append(tuple(range(k,k+n)))
+    p.add(ring,faces,"bark")
     # Long primary limbs. Each rises to several leaf-bearing sprays.
     for j in range(9):
         a=j*2.399+r.uniform(-.32,.21)
