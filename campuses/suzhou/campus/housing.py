@@ -80,8 +80,9 @@ def build_west(s,park):
 
 
 def build_east(s,park):
-    for i,(u,v,w,d,h,angle) in enumerate([(1109,604,22.,26.,8,0.),(1153,649,29.,19.,8,-31.)]):
-        tower(s,park,22,chr(97+i),u,v,w,d,h,angle,'cloud' if i%2 else 'lightbrick')
+    import zhi,zhi_frame
+    zhi_frame.views(s)
+    zhi.build(s,park)
     northern(s,park)
 
 

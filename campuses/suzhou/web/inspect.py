@@ -87,6 +87,9 @@ def tests(cameras,walk=None,parts=()):
     if 'tech_c' in keys or 'tech_lines' in keys:
         from techwalk import cases as tech_cases
         cases.extend(tech_cases(track,'tech_c' in keys,'tech_lines' in keys))
+    if 'dorm_22_c_inside' in keys:
+        from zhiwalk import cases as zhi_cases
+        cases.extend(zhi_cases(track,keys))
     if 'forum_link' in keys:
         from conferencewalk import cases as conference_cases
         cases.extend(conference_cases(track,keys))

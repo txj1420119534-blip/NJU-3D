@@ -58,7 +58,7 @@ class Network:
         self.add(key,label,a,width,kind,source=id,**kw)
         if key=='east_loop':
             path=self.routes[-1][1]
-            for i in range(38,43):
+            for i in (*range(24,31),*range(38,43)):
                 a[i]=path.interpolate(path.project(sh.Point(b[i]))).coords[0]
         edits=[(i,round(hypot(p[0]-q[0],p[1]-q[1]),2))
                for i,(p,q) in enumerate(zip(a,b)) if p!=q]
@@ -96,6 +96,15 @@ class Network:
         if hill:grade=.136
         lw=width*.5
         curb_z=.009 if mountain or redway else .083 if vehicle else .035
+        if key=='lower':
+            from zhi_road import LANE,xyz,CENTER
+            way=chaikin([xyz(CENTER,x,y,0.)[:2] for x,y in LANE],2)
+            path,d,A,N=station_points(way,1.59)
+            grade=.044-GRADE
+            curb_z=.005
+            for x,y in (way[0],way[-1]):
+                p.cylinder('step',x,y,GRADE-.016,.048,1.834,32)
+            s.avoid(p,list(path.buffer(width*.5+shoulder+.117,quad_segs=3).exterior.coords))
         if key in ('forum_e','forum_w'):
             # The old sketched footpath crossed the east_loop traffic
             # lane twice. Keep that sampling mask but build the walk
@@ -111,10 +120,15 @@ class Network:
             curb_z=.009
             s.avoid(p,list(path.buffer(width*.5+shoulder+.124,quad_segs=3).exterior.coords))
         paving=adjustment=None
+        shoulders=shoulder
         if key=='east_loop':
             from river_ground import realign,road_profile
+            import zhi_road
+            path,d,A,N,local=zhi_road.realign(path,d,A,N)
+            s.avoid(p,list(local.buffer(4.924,quad_segs=3).exterior.coords))
             unadjusted=len(A)
             path,d,A,N,span=realign(path,d,A,N)
+            shoulders=zhi_road.verge(A,shoulder)
             grade,edge_z,paving,adjustment=road_profile(A,span,grade,curb_z)
             self.s.meta['lawn_road']={'range':list(span),'spacing':1.171,
                 'nodes':[list(rotate(x,y,-AXIS))+[float(z+GRADE),float(e)]
@@ -135,7 +149,7 @@ class Network:
         water=sh.contains_xy(t.all_water,A[:,0],A[:,1])
         side={}
         for sign in (-1,1):
-            side[sign]=sample(A+N*(lw+shoulder)*sign)
+            side[sign]=sample(A+N*(lw+shoulders)*sign)
         length=path.length
         data=dict(key=key,label=label,source=source,width=width,kind=kind,
                   length=round(length,2),points=np.round(center[::3],3).tolist())
@@ -339,6 +353,9 @@ class Network:
                 d=(j+.5)*path.length/count
                 x,y=path.interpolate(d).coords[0];u,v=path.interpolate(d+.8).coords[0]
                 a=atan2(v-y,u-x)
+                if key=='east_loop':
+                    from zhi_road import skip_light
+                    if skip_light(x,y):continue
                 if key=='east_inner' and -137<rotate(x,y,-AXIS)[1]<-7:continue
                 side=(-1 if j%2 else 1)
                 x-=sin(a)*side*(w/2+1.18);y+=cos(a)*side*(w/2+1.18)

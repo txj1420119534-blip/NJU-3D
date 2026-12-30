@@ -80,15 +80,20 @@ def add_vegetation(s,t,net,park):
     # sampling alone. Cull those candidates against the real, turned
     # footprint. The dedicated track-side trees predate this pass.
     track=[v for key,v in s.coverage if key in ('east_field','east_basketball','innovation_cafe',
-                                                'east_garden','west_garden')
+                                                'east_garden','west_garden','link_lower','link_east_loop')
            or key.startswith(('lane_','tech_portico','tech_west','forum_court',
-                              'forum_podium','link_forum_'))]
+                              'forum_podium','link_forum_','dorm_22_','zhi_'))]
     if track:
         from geometry import wing,rotate,GRID
         from sport import capsule
         legacy=[wing(x-4.5,y-261.45) for x,y in capsule(49.63)]
         ids={id(v) for v in track}
         former=[legacy]
+        if 'zhi' in s.meta:
+            for u,v,w,h,a0 in ((1109,604,23.1,26.8,0.),(1153,649,30.1,19.8,-31.)):
+                a,b=mapxy(u,v)
+                former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID+a0*pi/180.)
+                               for i,j in rect(0.,0.,w,h))])
         if 'garden_pair' in s.meta:
             for u,v in ((1308,870),(1224,892)):
                 a,b=mapxy(u,v)
