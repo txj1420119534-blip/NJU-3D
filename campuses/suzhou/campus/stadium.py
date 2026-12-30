@@ -37,8 +37,15 @@ def tribune(s,park):
     p=s.site('06_sport','west_tribune','西区运动场 | 看台五通道与悬挑顶棚',*FIELD,tags=(32,))
     s.meta['west_portals']=[dict(axis=y,width=w,soffit=2.651) for y,w in TUNNELS]
     s.avoid(p,rect(-60.84,0,30.18,113.6))
-    p.slab('stone',-79.5,-57.62,-46.68,57.62,-.233,.011)
-    p.slab('walk',-78.81,-7.56,-46.73,7.56,.007,.017)
+    # A 57 mm drop at the track edge. Cut through both layers before
+    # fitting the short transition, clear of the outermost lane stripe.
+    p.slab('stone',-79.5,-57.62,-47.766,57.62,-.233,.011)
+    p.slab('walk',-78.81,-7.56,-47.766,7.56,.007,.017)
+    for sign in (-1,1):
+        p.slab('stone',-47.766,sign*5.12,-46.68,sign*57.62,-.233,.011)
+        p.slab('walk',-47.766,sign*5.12,-46.73,sign*7.56,.007,.017)
+    p.inclined('walk',[(-47.766,-5.12),(-46.426,-5.12),(-46.426,5.12),
+                       (-47.766,5.12)],[.017,-.04,-.04,.017],.123)
     y=-53.53
     for middle,w in TUNNELS:
         center=middle==0.
@@ -168,7 +175,15 @@ def screen(s):
         for y in (3.11,7.34,12.16,16.14):
             p.beam('scarlet',(-92.8,sign*y,.031),(-92.8,sign*(y+5.45),5.882),.531,1.19)
         p.box('light',-93.16,sign*3.43,2.61,.116,2.33,4.87)
-    p.box('vision',-94.1,0,2.91,.11,37.25,5.728)
+    # Match the open stops on the two adjacent skins. The diagonal
+    # bracing still occupies the inner edge of the portal.
+    for a,b in [(-18.625,-7.22),(-4.78,4.78),(7.22,18.625)]:
+        p.box('vision',-94.1,(a+b)*.5,2.91,.11,b-a,5.728)
+    for y in (-7.23,-4.73,4.73,7.23):
+        p.box('steel',-94.03,y,1.735,.133,.088,3.477)
+    for sign in (-1,1):
+        p.box('steel',-94.03,sign*6.,3.494,.137,2.59,.098)
+        p.box('vision',-94.1,sign*6.,4.613,.11,2.44,2.286)
     for sign in (-1,1):
         p.beam('vermilion',(-86.91,sign*4.42,.016),(-86.91,sign*2.61,5.935),.954,1.642)
         p.box('light',-87.25,sign*3.49,3.31,.508,1.445,4.49)

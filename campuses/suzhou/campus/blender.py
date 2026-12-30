@@ -160,6 +160,16 @@ def shade(params):
         bump.inputs['Distance'].default_value=.023 if kind in ("lawn","leaf") else .008
         bump.inputs['Strength'].default_value=.34 if kind!='water' else .26
         bump.invert=kind in ("brick","tile","paving") or key=='terrazzo'
+        if kind=='timber' and key.startswith('court_'):
+            fibre=node('VectorMath',-1186,-375)
+            fibre.operation='MULTIPLY'
+            fibre.inputs[1].default_value=(3.58,.228,.96)
+            link(tc.outputs['Object'],fibre.inputs[0])
+            link(fibre.outputs[0],noise.inputs['Vector'])
+            bump.inputs['Distance'].default_value=.00067
+            bump.inputs['Strength'].default_value=.12
+            body.inputs['Coat Weight'].default_value=.117
+            body.inputs['Coat Roughness'].default_value=.218
         if key=='pond':
             bump.inputs['Distance'].default_value=.00096
             bump.inputs['Strength'].default_value=.114
@@ -360,6 +370,9 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None,land=None):
         wenzheng_light(area_rig(scene,anchor,"93_wenzheng",root))
     if number in (None,11):
         yuanhe_light(area_rig(scene,anchor,"94_yuanhe",root))
+    if number in (None,30):
+        from gym_frame import ORIGIN
+        arena_light(area_rig(scene,anchor,"85_gym",root,ORIGIN))
     if number in (None,21,22,35):
         from tech_frame import CENTER
         if number in (None,21):
@@ -485,6 +498,23 @@ def classroom_lights(area,floors):
         for n,x in enumerate((-33.11,-27.31,-21.02)):
             area(f'南翼会议.{j}.{n}',x,-126.889,z+3.178,4.286,3.263,288.)
         area(f'南翼候场.{j}',-42.029,-126.038,z+3.198,9.718,4.236,431.)
+
+
+def arena_light(area):
+    from arena_play import C,Y
+    # The rectangular sources represent groups of the overhead fixtures.
+    for sign in (-1,1):
+        for i in range(-1,2):
+            for j in range(-1,2):
+                area(f'球场.{sign}.{i}.{j}',C+i*14.34,sign*Y+j*11.79,
+                     18.439,11.57,8.573,1548.,sky=True)
+        for j in range(5):
+            area(f'体育馆.侧廊.{sign}.{j}',-35.311,sign*(13.84+j*8.71),
+                 3.25,5.218,6.41,332.)
+    for i in range(6):
+        area(f'体育馆.过厅.{i}',-27.42+9.13*i,0.,6.851,6.376,14.514,684.)
+    area('体育馆.西入口',-45.629,0.,3.351,7.052,17.61,881.)
+    area('体育馆.西阶',-36.037,0.,6.97,6.233,17.679,889.)
 
 
 def field_lights(scene,anchor,root):
@@ -781,7 +811,7 @@ def compile_file(data,streams,file,args,asset=None):
     else:
         if '06_sport' in groups and any(p['key']=='lane_canopy' for p in data['parts']):
             field_lights(sc,anchor,parents['06_sport'])
-        for g in ('01_nanyong','02_library','03_central','04_science','05_housing','11_innovation'):
+        for g in ('01_nanyong','02_library','03_central','04_science','05_housing','06_sport','11_innovation'):
             if g not in groups:continue
             for n in sorted({t for p in data['parts'] if p['group']==g for t in p['tags']}):
                 land=data['meta'] if '08_land' in groups and 'lawn_terraces' in data['meta'] else None

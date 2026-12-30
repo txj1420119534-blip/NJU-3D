@@ -171,6 +171,10 @@ MATS = {
     'shadow_leaf': ('254439',.89,'leaf'), 'reedbed': ('6c824b',.87,'leaf'),
     'far_wall': ('858880',.78,'plain'), 'far_roof': ('76807b',.86,'plain'),
     'far_land': ('667959',.92,'plain'),
+    'court_maple': ('d7a162',.31,'timber'), 'court_honey': ('cf9857',.32,'timber'),
+    'court_light': ('dfac70',.31,'timber'), 'court_wine': ('a53448',.36,'sport'),
+    'court_maroon': ('762541',.39,'sport'), 'net_floor': ('2c986f',.63,'sport'),
+    'net_edge': ('22635e',.71,'sport'), 'net_strand': ('172c31',.71,'plain'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

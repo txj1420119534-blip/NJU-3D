@@ -349,6 +349,9 @@ def build(s,park):
     portico(s)
     vestibule(s)
     gallery(s)
+    import arena_play,arena_house
+    arena_play.build(s)
+    arena_house.build(s,park)
     for sign in (-1,1):
         park.local(p,'human',-53.53,sign*6.71,FINISH,1.21*sign,conf=3 if sign>0 else 4)
     s.meta['gym_envelope']=dict(flutes=[40,20],red_half=89,eave=list(RED),box=list(BOX),
