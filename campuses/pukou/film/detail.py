@@ -18,6 +18,13 @@ import fieldgarden
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    "ovalwide":("3-05","d",upper.WEST,2112,464,0,1472,1200),
+    "northbend":("3-05","f",upper.WEST,2112,776,1696,1008,416),
+    "jump":("3-05","d",upper.WEST,4224,1176,932,668,1016),
+    "trackside":("3-12","f",gables.WINTER,4352,1860,2520,768,616),
+    "firststep":("3-05","d",upper.WEST,4224,1120,0,526,998),
+    "halfcircle":("3-12","f",gables.WINTER,4352,2140,2500,1480,810),
+    "cornerpit":("3-05","d",upper.WEST,4224,2920,60,888,832),
     "elbow":("3","d",gables.GYM,2112,1152,0,960,1280),
     "bend":("3","d",gables.GYM,2112,768,1280,1280,640),
     "risers":("3-05","d",upper.WEST,4224,1024,0,576,1728),
