@@ -178,7 +178,10 @@ def verify(file,asset,data,read,preview=None,*,path=None):
     root=scene.objects.get('root_'+asset['id']) if asset else None
     if asset and (not root or root.get('asset_id')!=asset['id']):
         raise ValueError(('missing root',file.name))
-    split=bool(asset and 'ranges' in asset)
+    split=bool(asset and 'alternate_of' in asset)
+    attached=bool(asset and asset['map_id']==44 and 'gate_planting' in data['meta'])
+    if attached and not set(data['meta']['gate_planting']).issubset(ref):
+        raise ValueError(('missing gate garden',file.name))
     if split and (root.get('alternate_of')!=','.join(asset['alternate_of']) or
                   root.get('source_block')!=asset['source_block']):
         raise ValueError(('building provenance',file.name))
@@ -227,11 +230,14 @@ def verify(file,asset,data,read,preview=None,*,path=None):
         v,f,m,tr=read(p)
         rows=by_id.pop(p['asset_id'])
         low=0
-        if split:
+        if split or attached:
             # Read offsets independently from the scene record. Both
             # authoring and GLB objects must carry the original row id.
-            original=data['meta']['residence_sets'][asset['source_block']]['ranges']
-            low,high=original[p['key']]
+            if attached:
+                low,high=data['meta']['gate_planting'].get(p['key'],(0,len(tr)))
+            else:
+                original=data['meta']['residence_sets'][asset['source_block']]['ranges']
+                low,high=original[p['key']]
             indices=sorted(o.get('source_index',-1) for o in rows)
             if indices!=list(range(low,high)):
                 raise ValueError(('building indices',file.name,p['key'],indices))

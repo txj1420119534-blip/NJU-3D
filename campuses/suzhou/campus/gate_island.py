@@ -3,10 +3,11 @@
 The two kerbs, road hatch, masonry return, fully glazed end and barrier
 are geometry. Lamp heads, housings and turnstiles are schematic.
 """
-from math import cos,sin,pi
+from math import cos,sin,pi,atan2
 from gate_frame import (AXIS_Y as Y, END,FLAT,ROAD,LIGHT,BRICK,OFFSET,TOP,
                         GLASS,RETURN,EAVE,ARM_X,ARM_Y,ARM_Z,TIP)
-from geometry import rect
+from geometry import rect,lerp,rotate,wing
+from plants import STEM
 from facade import glazed
 import signs
 
@@ -19,6 +20,55 @@ def rounded(a,b,y,d,r):
             t=pi/2*(j+i/9)
             pts.append((x+r*cos(t),u+r*sin(t)))
     return pts
+
+
+TREES=((35.813,12.344),(49.402,12.126),(53.387,13.292))
+
+
+def planter(side,inner):
+    # M1 shows the green strip narrowing along the bridge. F42 shows
+    # the south island continuing beyond the lamp, out of the camera.
+    if side>0:
+        if inner:return rounded(34.319,54.937,Y+11.91,2.536,1.137)
+        return rounded(34.156,55.102,Y+11.91,2.693,1.287)
+    left=rounded(34.156,55.102,Y-11.91,2.693,1.287)[10:30]
+    outline=left+[(52.11,42.397),(54.94,42.566),(57.46,43.451),
+                  (60.18,44.674),(63.081,46.113),(65.891,47.518),
+                  (66.06,47.641),(66.061,47.803),(65.947,47.968),
+                  (65.63,48.018),(62.47,47.786),(60.18,47.713),
+                  (52.03,47.783)]
+    if not inner:return outline
+    import shapely as sh
+    return list(sh.Polygon(outline).buffer(-.154,quad_segs=4).exterior.coords)[:-1]
+
+
+def raised_islands():
+    """World footprints of the two planted surfaces above the bridge deck."""
+    import shapely as sh
+    return sh.union_all([sh.Polygon([wing(x,y) for x,y in planter(k,True)]) for k in (-1,1)])
+
+
+def inventory(s,park):
+    """Keep the six braced trees and ten shrubs in the detached gate.
+
+    Capture real source indices after the passes which prune roadside plants.
+    No mesh duplication or relocation in the master.
+    """
+    import numpy as np
+    import shapely as sh
+    islands=raised_islands()
+    ranges={}
+    counts=[0,0]
+    for key,p in park.kind.items():
+        if not key.startswith(('leaf_','shrub_')) or not p.transforms:continue
+        xy=np.asarray(p.transforms)[:,:2]
+        ids=np.flatnonzero(sh.contains_xy(islands,*xy.T))
+        if not len(ids):continue
+        if not np.all(np.diff(ids)==1):raise ValueError(('split gate range',key,ids))
+        ranges[key]=[int(ids[0]),int(ids[-1])+1]
+        counts[int(key.startswith('shrub_'))]+=len(ids)
+    if counts!=[6,10]:raise ValueError(('gate garden inventory',counts))
+    s.meta['gate_planting']=ranges
 
 
 def approach(p):
@@ -125,8 +175,8 @@ def barrier(p,k):
 
 def access(p,k,park):
     def y(h):return Y+k*h
-    p.prism('stone',rounded(34.156,55.102,y(11.91),2.693,1.287),-.07,.108)
-    p.prism('lawn',rounded(34.319,54.937,y(11.91),2.536,1.137),.079,.12)
+    p.prism('stone',planter(k,False),-.07,.108)
+    p.prism('lawn',planter(k,True),.079,.12)
     for x,h in ((LIGHT,5.036),(35.44,4.936)):
         a=ROAD+.427
         p.cylinder('stone',x,y(a),.089,.192,.206,12)
@@ -135,11 +185,20 @@ def access(p,k,park):
         p.box('opal',x-.844,y(a),h-.065,.616,.109,.035)
     for i in range(5):
         park.local(p,'shrub',36.554,y(10.038+i*.91),.12,2*i,k=.58,conf=i)
-    for x,h in [(35.813,12.344),(49.402,12.126),(53.387,13.292)]:
-        park.local(p,'tree',x,y(h),.12,k+x,k=.805,mode='spec')
+    for x,h in TREES:
+        turn=k+x
+        scale=.805
+        park.local(p,'tree',x,y(h),.12,turn,k=scale,mode='spec')
+        # The upper fixing follows the curved stem at a world height of 1.948 m.
+        u,v=STEM[1:3]
+        a,b,_=lerp(u,v,((1.948-.12)/scale-u[2])/(v[2]-u[2]))
+        dx,dy=rotate(a*scale,b*scale,turn)
+        X,V=x+dx,y(h)+dy
+        p.cylinder('gunmetal',X,V,1.906,1.989,.111,14)
         for j in range(3):
-            a=j*2*pi/3
-            p.beam('oak',(x+1.007*cos(a),y(h)+1.007*sin(a),.117),(x,y(h),1.948),.048)
+            a=atan2(dy,dx)+j*2*pi/3
+            p.beam('oak',(x+1.007*cos(a),y(h)+1.007*sin(a),.117),
+                   (X+.106*cos(a),V+.106*sin(a),1.948),.048)
     # Take the pedestrian gates at 1.603 m centres along each outer pavement.
     for j in range(4):
         d=15.327+1.603*j

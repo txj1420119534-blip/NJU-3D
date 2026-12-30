@@ -194,6 +194,85 @@ def south(m):
         m.slab('brass',u+k*.103-.025,a+.274,u+k*.103+.025,v-1.154,.041,.046)
 
 
+def gate_walks(m):
+    """Two outside walks from the raised gate islands to the surveyed streets.
+
+    Coordinates in the forecourt grid. The tram mesh has the same bearing,
+    with its origin shifted to station 50. The flare and ramp are estimates.
+    """
+    def pt(x,y):
+        return (x-155.,y-60.46)
+    def band(mat,a,b,i,j,h,H,d):
+        x,y=a[0],b[0]
+        m.inclined(mat,[pt(x,a[i]),pt(y,b[i]),pt(y,b[j]),pt(x,a[j])],[h,H,H,h],d)
+    # Tie into the two distinct street starts, retaining the OSM axes.
+    ties=[]
+    for key,sign in zip(ROADS[50],(1,-1)):
+        x=ends(50,key)[0]
+        curb=ordinate(50,key,x)+sign*width(50,np.array([x]),key)[0]
+        ties.append((x+155.,curb+60.46,curb+60.46+sign*4.537))
+    north,south=ties
+    # (X, kerb, outer edge, walking level). The bridge is wider at the
+    # gate end, tapering to the two mapped alignment strings.
+    sw=[(46.04,42.211,39.18,.011),(51.94,42.211,39.18,.036),
+        (54.93,42.423,39.245,.041),(57.46,43.301,39.686,.041),
+        (60.18,44.524,40.552,.041),(63.081,45.967,41.723,.041),
+        (66.18,47.487,43.086,.041),(*south,WALK)]
+    nw=[(53.32,71.825,77.899,.044),(56.57,71.825,77.938,.044),
+        (59.943,72.512,78.096,.044),(63.4,73.261,78.261,.042),
+        (66.18,73.673,78.481,.041),(*north,WALK)]
+    for sign,rows in [(-1,sw),(1,nw)]:
+        for a,b in zip(rows,rows[1:]):
+            h,H=a[3],b[3]
+            band('walk',a,b,1,2,h,H,.206)
+            if sign<0 and a[0]>=54.:
+                # Narrow extension of the existing structural deck along
+                # the curved south edge. The fence follows this edge.
+                band('grey_tile',(*a,44.12),(*b,44.12),2,4,-.032,-.032,.508)
+            if sign>0 and a[0]>=56.:
+                band('grey_tile',(*a,77.92),(*b,77.92),2,4,-.032,-.032,.508)
+            def line(row):
+                x,y,z,_=row
+                t=(y+z)/2-sign*.0325
+                return x,t-.146,t+.146
+            band('ochre',line(a),line(b),1,2,h+.002,H+.002,.011)
+            def margin(row):
+                return row[0],row[1],row[1]+sign*.159
+            band('base',margin(a),margin(b),1,2,h+.006,H+.006,.036)
+        # Start at the edge of the plaza, leaving both approaches open.
+        edge=[(r[0],r[2]) for r in rows if r[0]>56.]
+        x=-77.19
+        y=outside(50,ROADS[50][0 if sign>0 else 1],x)+sign*2.317
+        edge.append((155.+x,y+60.46))
+        rim=[pt(x,y-sign*.14) for x,y in edge]
+        for a,b in zip(rim,rim[1:]):
+            m.wall('stone',a,b,-.571,.179,.319,.032)
+            m.beam('steel',(*a,1.341),(*b,1.341),.068,.056)
+            m.beam('steel',(*a,1.216),(*b,1.216),.045,.043)
+            m.beam('steel',(*a,.278),(*b,.278),.042,.043)
+            n=max(1,round(np.linalg.norm(np.subtract(b,a))/1.654))
+            for j in range(n):
+                x,y=(1-j/n)*np.asarray(a)+j/n*np.asarray(b)
+                m.box('steel',x,y,.738,.076,.076,1.206)
+                m.box('stone',x,y,.211,.121,.121,.081)
+                for k in range(1,12):
+                    t=(j+k/12)/n
+                    u,v=(1-t)*np.asarray(a)+t*np.asarray(b)
+                    m.box('steel',u,v,.735,.019,.019,.945)
+        m.box('steel',*rim[-1],.738,.076,.076,1.206)
+    # Continue the paving up to the two marked lanes. Keep the central
+    # footway and the crossing higher than this flush asphalt transition.
+    turn=[(59.943,47.701,72.512),(63.4,47.786,73.261),
+          (66.18,47.856,73.673),(north[0],48.578,north[1])]
+    for a,b in zip(turn,turn[1:]):
+        band('asphalt',a,b,1,2,.035,.035,.082)
+    # Apron between the northern platform ramp and the outer curb.
+    m.slab('step',-105.31,15.29,-101.397,17.714,-.183,.026)
+    m.slab('step',-101.43,17.413,-98.173,17.713,-.084,.022)
+    for a,b in zip(sw,sw[1:]):
+        band('stone',(*a,a[1]+.213),(*b,b[1]+.213),1,4,.032,.032,.091)
+
+
 def turning(m):
     from terrain import chaikin
     # The public roadway turns along the canal at the end of Putuoshan Road.
@@ -204,11 +283,7 @@ def turning(m):
     for x in (-97.911,-82.637):
         for k in range(-2,3):
             m.cylinder('stone',x,7.11*k,-1.927,-.608,.737,12)
-    for y in (-16.459,17.538):
-        m.slab('stone',-104.21,y-.184,-77.024,y+.184,-.579,.179)
-        m.rail((-104.09,y,.153),(-77.19,y,.153),h=1.241,step=1.97)
-        for j in (-1,0,1):
-            m.beam('steel',(-104.09,y,.749+.177*j),(-77.19,y,.749+.177*j),.036,.047)
+    gate_walks(m)
     for a,b in zip(cur,cur[1:]):
         pair(m,'asphalt',a,b,6.986,.031)
         m.cylinder('asphalt',*a,-.137,.031,3.493,14)
@@ -270,6 +345,10 @@ def verges(s,t,park):
     import random
     from scipy.spatial import cKDTree
     rng=random.Random(149050)
+    islands=None
+    if any(p.key=='east_gate' for p in s.parts):
+        from gate_island import raised_islands
+        islands=raised_islands()
     for i in (49,50):
         removed={}
         centres=[]
@@ -278,6 +357,10 @@ def verges(s,t,park):
             tree=key.startswith('leaf_')
             xy=np.asarray(p.transforms)[:,:2]
             cut=corridor(i,*local(i,xy).T,2.93)
+            if i==50 and tree and islands is not None:
+                # The turning head extends below the raised gate planters.
+                # Keep the supported trees on their actual lawn surface.
+                cut &= ~sh.contains_xy(islands,*xy.T)
             if tree:centres.extend(xy[~cut])
             if not cut.any():continue
             p.transforms[:]=[u for u,q in zip(p.transforms,cut) if not q]

@@ -285,6 +285,9 @@ def create(which='all'):
     if 'west_drive' in s.meta:
         from garage_drive import verge
         verge(park)
+    if any(p.key=='east_gate' for p in s.parts):
+        from gate_island import inventory
+        inventory(s,park)
     park.finish()
     return s
 

@@ -185,7 +185,13 @@ def bundles(data,streams):
             fw=(-1,0)
         label=UNNUMBERED[n] if n in UNNUMBERED else PLACES[n]['name']
         if n==52:label+=' · 双檐水亭与栈桥'
-        assets[name],placed=assemble(n,name,label,anchor,fw,parts,streams)
+        ranges=None
+        if n==44 and 'gate_planting' in data['meta']:
+            garden=data['meta']['gate_planting']
+            ranges={p['key']:[0,p['instances']] for p in parts}
+            ranges.update(garden)
+            parts=parts+[p for p in data['parts'] if p['key'] in garden]
+        assets[name],placed=assemble(n,name,label,anchor,fw,parts,streams,ranges)
         a,b=map(np.asarray,assets[name]['bounds_m'])
         if n==37 and 'seventeen' in data['meta']:
             # The south door stays the front. Both long elevations run

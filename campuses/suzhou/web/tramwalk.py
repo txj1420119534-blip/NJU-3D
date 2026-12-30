@@ -53,4 +53,27 @@ def cases(track):
         for suffix,start,end in [('',49.94,43.18),('_out',43.18,49.94)]:
             cases.append(track(mark+'_arm'+suffix,[(start,lane,.053),(end,lane,.053)],
                                True,(ARM_X,lane,.446)))
+        # Travel on the outer sidewalks from the gates to the road beyond
+        # the bridge. The platform route crosses the north walk separately.
+        tie=([(46.,40.874,.008),(51.94,40.864,.036),(54.93,40.824,.041),
+              (57.46,41.494,.041),(60.18,42.538,.041),(63.08,43.845,.041),
+              (66.18,45.287,.041),(69.33,46.39,.041),(78.,46.32,.041),
+              (83.,46.28,.041)] if side<0 else
+             [(49.4,73.226,.043),(54.3,73.325,.044),(56.57,74.821,.044),
+              (59.94,75.304,.044),(63.4,75.761,.042),(66.18,76.077,.041),
+              (68.788,76.263,.041),(78.,76.624,.041),(83.,76.82,.041)])
+        path=[(31.45,y,.008),(39.21,y,.008),(43.91,y,.008)]+tie
+        for n,delta in enumerate((-.192,.192)):
+            shifted=[(x,v+delta,z) for x,v,z in path]
+            for suffix,run in [('',shifted),('_in',shifted[::-1])]:
+                name=mark+'_bridge_'+str(n)+suffix
+                cases.extend([track(name,run),dict(track(name+'_roll',run),stepFree=True)])
+        x=63.08 if side<0 else 63.4
+        outer,base=(41.863,43.843) if side<0 else (78.121,75.762)
+        path=[(x,base,.042),(x,outer+.894*side,.042)]
+        for suffix in ('','_roll'):
+            name=mark+'_fence'+suffix
+            item=track(name,path,True,(x,outer,.736 if suffix else .52))
+            if suffix:item['stepFree']=True
+            cases.append(item)
     return cases

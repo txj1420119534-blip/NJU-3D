@@ -81,6 +81,63 @@ def bridge_crowns(meta,read,ridge=False):
     return result
 
 
+def gate_braces(meta,read,part,roots,labels):
+    """Verify each actual collar, three brace ends, and the stem at that height.
+
+    Root-only checks cannot catch an orphan support after a later road pass
+    removes a plant. Read the six collars from the gate mesh, not its plan.
+    """
+    parts={p['key']:p for p in meta['parts']}
+    names=np.asarray([q[0] for q in meta['materials']])
+    v,f,m,tr=read(part)
+    assert len(tr)==1
+    v=apply(v,tr[0])
+    def centres(key,h):
+        a=v[f[names[m]==key]].mean(axis=1)
+        return a[abs(a[:,2]-h)<.001,:2]
+    def ring(xy):
+        return sh.convex_hull(sh.multipoints(xy))
+    # Use the actual outer vertices. A polygon through the side centres
+    # would cut between the facet planes and the support end faces.
+    band=v[f[names[m]=='gunmetal']]
+    faces=np.unique(band[abs(band[:,:,2]-1.906)<.001,:2],axis=0)
+    ends=centres('oak',1.948)
+    deck=v[tri(f[names[m]=='lawn'])]
+    patches=deck[(abs(deck[:,:,2]-.12)<.001).all(axis=1)]
+    lawn=sh.union_all(sh.polygons(patches[:,:,:2]))
+    rows=[]
+    for d in sh.get_parts(sh.union_all(sh.buffer(sh.points(faces),.033))):
+        points=faces[sh.contains_xy(d,*faces.T)]
+        c=points.mean(axis=0)
+        i=int(np.argmin(np.linalg.norm(roots[:,:2]-c,axis=1)))
+        key,idx=labels[i]
+        row=dict(tree=key,index=idx,sides=len(points),ok=False)
+        rows.append(row)
+        if (np.linalg.norm(roots[i,:2]-c)>.24 or abs(roots[i,2]-.12)>.001 or
+                not lawn.contains(sh.Point(*roots[i,:2]))):continue
+        v,f,m,t=read(parts[key])
+        xyz=apply(v,t[idx])[tri(f[names[m]=='bark'])]
+        a=xyz.reshape(-1,3)
+        b=xyz[:,[1,2,0]].reshape(-1,3)
+        mask=(a[:,2]-1.948)*(b[:,2]-1.948)<0
+        if not mask.any():continue
+        step=b[mask]-a[mask]
+        section=(a[mask]+step*((1.948-a[mask,2])/step[:,2])[:,None])[:,:2]
+        # Outer twigs can drop back below the band. Only the central stem
+        # should be enclosed. Intersect every crossing segment, not its hull
+        # with far-away twigs. Contain the full stem contour in the collar.
+        cut=sh.set_precision(sh.linestrings(section.reshape(-1,2,2)),.0001)
+        loops=sh.get_parts(sh.polygonize(cut))
+        inside=[p for p in loops if p.contains(sh.Point(*c))]
+        if len(inside)!=1:continue
+        stem=inside[0]
+        collar=ring(points)
+        n=int(sh.contains_xy(collar,*ends.T).sum())
+        valid=bool(collar.contains(stem) and stem.contains(sh.Point(*c)))
+        row.update(arms=n,stem_in_band=valid,ok=valid and n==3 and len(points)==14)
+    return dict(supports=len(ends),collars=len(rows),rows=rows)
+
+
 def scan(meta,read):
     roots=[]
     labels=[]
@@ -131,6 +188,8 @@ def scan(meta,read):
                 if len(above):
                     hits[i,name]=min(float(above.min()),hits.get((i,name),float('inf')))
     result=dict(trees=len(roots),overlap=[],overhead=[])
+    gate=next((p for p in meta['parts'] if p['key']=='east_gate'),None)
+    if gate:result['gate']=gate_braces(meta,read,gate,roots,labels)
     if 'west_drive' in meta.get('meta',{}):
         # A root in the excavated strip can block the downward lane even
         # if its projected point hits no roof higher than the local terrain.
@@ -165,8 +224,12 @@ if __name__=='__main__':
           'high overhangs',len(result['overhead']))
     if 'bridges' in result:print('Bridge canopies',result['bridges'])
     if 'ridge' in result:print('Nanyong',result['ridge'])
+    if 'gate' in result:print('East gate',result['gate'])
     if args.strict:
         assert not result['overlap']
+        if 'gate' in result:
+            g=result['gate']
+            assert g['supports']==18 and g['collars']==6 and all(r['ok'] for r in g['rows'])
         if 'drive' in result:assert not result['drive']['conflicts']
         if 'bridges' in result:
             assert result['bridges']['decks']==6

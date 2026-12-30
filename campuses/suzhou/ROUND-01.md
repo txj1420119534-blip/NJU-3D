@@ -328,3 +328,9 @@ r=$(mktemp -d build/suzhou/landing-XXXXXX)
 [静态比例参照与资产回读](notes/figures.md) · [阅读、步行和用餐姿态](evidence/figures.jpg)。22 套原型沿用既有实例，人物均为虚构。
 
 [鞋底、弧座与台阶](notes/footing.md) · [同机位修正](evidence/feet-120.jpg)。逐人核对 1,118 只鞋、81 处坐姿支承和躯干净空。脚下使用导出场景的实际踏面，站台和看台另查鞋尖、鞋跟是否越界。
+
+## 入口、林下与独立资产近看
+
+[东门校名石和分车岛](notes/entrance-02.md) · [桥头和树撑](notes/gate-walks.md) · [树冠与山径](notes/crown-01.md)。改正空支撑、穿过草岛的栏杆和山径低枝。两侧人行闸机分别接回桥外步道。
+
+[13 组资产的 41 对局部近景](notes/details.md)。同一相机沿资产枢轴移出和复位，用实际三维投影对照，另留整栋完整构图。
