@@ -189,3 +189,7 @@ cmp "$r/taihu.json" campuses/suzhou/survey/taihu.json
 ```
 
 Contains modified Copernicus Sentinel data (2026). 地表高程、OSM 和相关数据的署名、许可及免责声明见 [NOTICE](NOTICE.txt)。
+
+### 庄里山和礼堂东南面
+
+[手机取景透视校正及七处视线试验](../notes/hall-03.md)用 [phonefit.py](phonefit.py) 区分像面拟合、建筑自身遮挡与林木遮挡。读取模型、拍摄参数及手工测点，无需获取影片。

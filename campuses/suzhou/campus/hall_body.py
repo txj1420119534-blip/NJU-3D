@@ -62,6 +62,51 @@ def roof(m,park):
         m.box('steel',0.,d*(j/n-.5),h+.071,w,.042,.073)
 
 
+def sash(m,x,y,nx,ny,width,z,drop=1.565):
+    """Top hung leaf. Local u runs along a facade, v points outside."""
+    def p(u,v,h):return x-ny*u+nx*v,y+nx*u+ny*v,h
+    w=width/2.
+    a,b,c,d=(p(u,v,h) for u,v,h in [
+        (-w,.032,z),(w,.032,z),(w,.517,z-drop),(-w,.517,z-drop)])
+    depth=.627 if nx else .19
+    for u in (-w,w):
+        m.beam('rail19',p(u,-depth/2,z+.031),p(u,-depth/2,z-drop-.049),
+               depth if nx else .064,.064 if nx else depth)
+        m.beam('alloy',p(u,.019,z-.836),p(u,.439,z-drop+.244),.023,.028)
+    for h in (z,z-drop):
+        m.beam('anodized',p(-w,-depth/2,h),p(w,-depth/2,h),depth,.072)
+    m.poly('inside',[p(u,-depth+.061,h) for u,h in [
+        (-w,z-drop),(w,z-drop),(w,z),(-w,z)]])
+    for s,t in [(a,b),(b,c),(c,d),(d,a)]:m.beam('alum',s,t,.061,.073)
+    m.beam('opal19',c,d,.104,.059)
+    m.poly('sky',[d,c,b,a])
+
+
+def vents(m,k):
+    # Close the gap above the planted roof. Inset apertures are cut out
+    # of the outer skin. A separate dark return lies behind each opening.
+    a,b=17.516,18.564
+    x=22.129
+    m.slab('stone',k*19.621,-21.999,k*(x-.312),20.861,16.999,19.387)
+    m.slab('cloud',k*(x-.33),-22.003,k*x,20.866,16.916,a)
+    m.slab('cloud',k*(x-.33),-22.003,k*x,20.866,b,19.377)
+    edge=-22.003
+    for y in (-13.47,-8.059,-2.641,2.776,8.193,13.61):
+        m.slab('cloud',k*(x-.33),edge,k*x,y-.612,a,b)
+        edge=y+.612
+        m.slab('anodized',k*(x-.322),y-.62,k*(x-.206),y+.62,a-.01,b+.01)
+        m.slab('graphite',k*(x-.212),y-.538,k*(x-.159),y+.538,a+.067,b-.077)
+        m.box('alum',k*(x-.084),y,a+.023,.297,1.352,.069)
+        m.box('gunmetal',k*(x-.125),y,(a+b)/2.,.068,.066,b-a)
+    m.slab('cloud',k*(x-.33),edge,k*x,20.866,a,b)
+
+
+def coping(m,a,b):
+    m.wall('stone',a,b,DECK-.166,DECK+1.086,.379,.087)
+    m.wall('cloud',a,b,DECK+1.06,DECK+1.142,.441,.135)
+    m.wall('base',a,b,DECK-.119,DECK+.063,.403,.095)
+
+
 def frame(m,park):
     # The centre remains a closed hall. Recess the column ring and lift the
     # north and south wings off the promenade to allow continuous passage.
@@ -72,6 +117,7 @@ def frame(m,park):
     for k in (-1,1):
         # Two-storey glass wings. The north side is inferred. The south
         # fascia and ledge each have their own surveyed extent.
+        vents(m,k)
         m.slab('inside',k*22.917,FY+.317,k*(FX-.429),FV-.336,DECK+.047,WZ-.34)
         m.slab('cloud',k*19.965,-20.465,k*23.175,13.273,DECK,17.134)
         m.slab('cloud',k*19.965,13.273,k*23.175,18.045,DECK+2.39,17.134)
@@ -102,15 +148,8 @@ def frame(m,park):
             y=FY+(FV-FY)*i/22.
             m.box('gunmetal',(FX+.262)*k,y,(WZ+LEDGE)/2.,.643,.135,WZ-LEDGE-.167)
             m.box('iron',(FX+.553)*k,y,(WZ+LEDGE)/2.,.082,.174,WZ-LEDGE-.275)
-            if i in (2,4,5,9,13,15,18,19):
-                # Projecting awning windows above the lower mullion.
-                at=FX+.625
-                m.wall('alloy',(k*at,y+.078),(k*at,y+.673),12.023,12.089,.127)
-                for r in (.082,.65):
-                    m.beam('anodized',(k*(FX+.833),y+r,11.881),
-                           (k*(FX+.595),y+r,13.422),.079,.066)
-                m.poly('sky',[(k*(FX+a),y+v,z) for a,v,z in [
-                    (.843,.085,11.901),(.843,.65,11.901),(.595,.65,13.41),(.595,.085,13.41)]])
+            if i in (2,4,5,7,11,15,16):
+                sash(m,k*(FX+.594),y+.506,k,0.,.699,13.616)
         # The clear opening is kept at each end of the street arcade.
         m.slab('stone',k*19.941,HY,k*HX,HV,DECK-.651,DECK)
         m.slab('opal19',k*19.96,HY+.046,k*(HX-.032),HV-.04,DECK-.735,DECK-.645)
@@ -130,10 +169,11 @@ def frame(m,park):
         m.slab('stone',k*19.94,HY-3.286,k*30.117,HY+.121,DECK-.613,DECK-.003)
         m.rail((30.014*k,-23.292,DECK),(30.006*k,HY+.115,DECK),1.08,1.48,'iron',True)
         m.slab('stone',k*19.942,HV-.084,k*30.989,HV+3.213,DECK-.633,DECK-.002)
-        for a,b in [(((HX-.157)*k,HV-.151),((HX-.157)*k,HY+.115)),
-                    (((HX-.157)*k,HY+.115),(30.006*k,HY+.115)),
-                    (((HX-.157)*k,HV-.151),(30.741*k,HV-.151))]:
-            m.rail((*a,DECK),(*b,DECK),1.147,1.475,'iron',True)
+        x=(HX-.168)*k
+        for y,dy,u in [(HY+.153,2.236,30.122),(HV-.151,-2.136,30.655)]:
+            coping(m,(x,y),(k*u,y))
+            coping(m,(x,y),(x,y+dy))
+        m.rail((x,HV-2.269,DECK),(x,HY+2.359,DECK),1.147,1.475,'iron',True)
         for j in range(4):
             park.local(m,'human',30.658*k,16.02-10.61*j,DECK,k*1.61+.12*j,conf=j+1)
         m.wall('stone',(k*20.2,9.43),(k*20.2,-21.68),LO,DECK,.381)
@@ -192,8 +232,14 @@ def lounge(m,park):
         x=-10.481+j*2.998
         m.box('service_ink',x,24.916,7.231,1.257,.347,4.323)
         m.box('alloy',x,25.128,7.443,.051,.077,3.832)
-    for j in range(10):
-        m.box('lab_bay',-13.709+j*3.037,24.083,17.986,1.791,.164,.353)
+    for j in (7,12,13,21,24,25):
+        sash(m,-11.519+(j+.5)*23.038/27.,26.975,0.,1.,.506,13.811,1.681)
+    m.slab('ivory',-16.769,23.459,16.769,24.082,17.749,19.354)
+    for j,w in enumerate((2.521,2.813,.993,.976,1.984,3.142,1.643,2.996,.993,.978)):
+        x=-13.709+j*3.037
+        m.box('gunmetal',x,24.103,18.018,w,.104,.384)
+        m.box('lab_bay',x,24.153,18.018,w-.093,.047,.294)
+        m.box('alum',x,24.135,17.824,w+.094,.166,.066)
     for k in (-1,1):
         m.box('ivory',k*16.374,25.271,11.061,.669,3.071,12.06)
         m.box('limestone',k*18.536,23.676,11.773,3.616,1.016,13.302)
@@ -202,8 +248,10 @@ def lounge(m,park):
     m.slab('brim19',-30.694,25.376,30.694,31.535,DECK-.801,DECK-.675)
     m.box('ivory',0.,31.242,DECK-.809,60.435,.514,.616)
     for x in (-30.641,30.641):
-        m.rail((x,HV-.117,DECK),(x,31.405,DECK),1.146,1.472,'iron',True)
-    m.rail((-30.641,31.419,DECK),(30.641,31.419,DECK),1.146,1.451,'iron',True)
+        m.rail((x,HV-.117,DECK),(x,28.817,DECK),1.146,1.472,'iron',True)
+        coping(m,(x,28.808),(x,31.397))
+        coping(m,(x,31.397),(.911*x,31.397))
+    m.rail((-27.912,31.419,DECK),(27.912,31.419,DECK),1.146,1.451,'iron',True)
     for j in range(19):
         m.box('opal',-27.008+3.004*j,28.164,DECK-.817,1.163,.167,.053)
     for k in (-1,1):
