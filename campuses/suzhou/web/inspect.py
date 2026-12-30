@@ -197,6 +197,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
         if 'dorm_26_a_foyer' in keys:
             from puwalk import cases as pu_cases
             cases.extend(pu_cases(track))
+        if 'quay_spans' in keys:
+            from quaywalk import cases as quay_cases
+            cases.extend(quay_cases(track))
         if 'WestPass' in cameras:
             from weststand import cases as tribune_cases
             cases.extend(tribune_cases(at))

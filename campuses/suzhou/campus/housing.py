@@ -1,7 +1,7 @@
 """Student residences, food and service buildings. Podium roofs follow the guide."""
 from math import pi
 from geometry import rect
-from facade import block,glazed,hip
+from facade import glazed
 from research import lab
 
 
@@ -65,15 +65,10 @@ def build_west(s,park):
     dining.build(s,park)
     import service_frame
     service_frame.views(s)
-    p=s.site('05_housing','retail_water','商业水街 | 沿街一层小铺',435,435,tags=(41,))
-    # Ground-level shopping and a narrow pool parallel to the central path.
-    p.slab('stone',-5.5,-27,7.3,26.4,-.15,.062)
-    p.slab('pond',-4.9,-26.65,-1.5,26.12,.062,.093)
-    for y in (-21.1,-9.61,4.,16.1):
-        block(p,3.7,y,7.97,8.5,0,1,4.21,'glass','base','bronze',1.29)
-        hip(p,3.7,y,8.09,8.8,4.96,1.74,.8,detail=False)
-        p.box('walk',-3.1,y,.18,5.4,2.05,.23)
-    s.avoid(p,rect(1.3,-.4,15,56))
+    import water_frame
+    water_frame.views(s)
+    import water_street
+    water_street.build(s,park)
     import service_house
     service_house.build(s,park)
     q=s.site('05_housing','clinic','校医院苏州校区分院',526,182,tags=(6,))

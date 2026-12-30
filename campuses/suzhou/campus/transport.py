@@ -7,7 +7,7 @@ from math import sin,cos,pi,hypot,atan2,ceil
 import json
 import numpy as np
 import shapely as sh
-from geometry import mapxy,rotate,uv,GRID,AXIS,wing,rect,lerp,FIT,SURVEY
+from geometry import mapxy,rotate,uv,GRID,AXIS,wing,rect,lerp,FIT,SURVEY,SCALE
 from terrain import GRADE,chaikin,pts
 from road_frame import HALF,SIDE,line
 
@@ -136,6 +136,11 @@ class Network:
             lift=np.clip((d-14.)/11.,0.,1.)
             grade=grade*(1.-lift)+(.045-GRADE)*lift
             curb_z=.007
+        if key=='dorm':
+            # The stretch in V272.70 is a light shared apron. No readable
+            # centre marking in front of the low roofs. Keep the rest.
+            quay=(452.-np.array([uv(x,y)[1] for x,y in A]))*SCALE
+            curb_z=.011
         paving=adjustment=None
         shoulders=shoulder
         gym_span=None
@@ -211,6 +216,8 @@ class Network:
             # A11 looks south. OSM's east_wood also runs southward so
             # the red strip is the right (hill) half of that path.
             surface='walk' if paving is not None and paving[j] else material
+            shared=key=='dorm' and -46.4<(quay[j]+quay[j+1])*.5<154.2
+            if shared:surface='step'
             if skip and key=='cross_hill':surface='asphalt'
             p.poly('jog' if redway else surface,[c,d0,f,e])
             p.poly('asphalt' if redway else surface,[e,f,b,a])
@@ -250,7 +257,7 @@ class Network:
                     h=r/lw
                     p.poly('line',[edge(a,c,k-h),edge(b,d0,k-h),
                                    edge(b,d0,k+h),edge(a,c,k+h)])
-            elif vehicle and width>5.48:
+            elif vehicle and width>5.48 and not shared:
                 original=j+unadjusted-len(A) if adjustment is not None and j>span[1] else j
                 if gym_span is not None and j>=gym_span[1]:original=j+gym_span[2]
                 if original%3==1:
@@ -392,7 +399,7 @@ class Network:
         p=self.s.part('10_places','crosswalks','人行横道与导向柱')
         for u,v,deg in [(425,575,0),(317,575,0),(221,575,0),(543,575,0),(388,887,0),
                         (458,887,0),(575,887,0),(320,737,0),(425,737,0),
-                        (424,783,0),(425,429,90),(710,709,71),(1245,977,0)]:
+                        (424,783,0),(710,709,71),(1245,977,0)]:
             base=mapxy(u,v);a=GRID+deg*pi/180.
             for j in range(8):
                 x,y=rotate(0,.91*j-3.16,a)

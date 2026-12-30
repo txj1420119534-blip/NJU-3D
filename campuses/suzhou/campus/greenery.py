@@ -86,6 +86,7 @@ def add_vegetation(s,t,net,park):
            or key in ('west_basketball','west_tennis') and 'blue_courts' in s.meta
            or key=='services' and 'service_mass' in s.meta
            or key=='activities' and 'club_terrace' in s.meta
+           or key=='retail_water' and 'water_street' in s.meta
            or key.startswith(('dorm_26_a','dorm_26_b')) and 'pu_pair' in s.meta
            or key.startswith(('lane_','oval_west_','tech_portico','tech_west','forum_court',
                               'forum_podium','link_forum_','dorm_22_','zhi_'))]
@@ -95,6 +96,10 @@ def add_vegetation(s,t,net,park):
         legacy=[wing(x-4.5,y-261.45) for x,y in capsule(49.63)]
         ids={id(v) for v in track}
         former=[legacy]
+        if 'water_street' in s.meta:
+            a,b=mapxy(435,435)
+            former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)
+                           for i,j in rect(1.3,-.4,15.,56.))])
         if 'pu_pair' in s.meta:
             from pu_tower import legacy as pu_old
             former.extend(pu_old())
