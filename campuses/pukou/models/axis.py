@@ -228,6 +228,8 @@ def hall(c):
 
 
 def gate(c):
+    import gate_house
+    gate_house.cameras(c)
     key=c.group("south","南一门 · 学府路 8 号",ref="VR 1-01 / 1-12 / 1-13",xy=(0,GATE))
     from gateway import portal, island, stela, controls
     island(c, key)
