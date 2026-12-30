@@ -142,6 +142,11 @@ def inner_garden():
 
 
 SECTIONS={
+    "palms":((1408,1408),east_views("3-06",upper.DRIVE,("rr",),None)+
+             east_views("3-01",lixing.EYE,("bb","ll","rr"),None)+
+             east_views("3-13",upper.AIR,("ff","dd"),None)+
+             east_views("3-05",upper.WEST,("ll",),None)+
+             east_views("2-17",gables.BAMBOO,("bb",),None)),
     "upper":((1120,1120),east_views("3-13",upper.AIR,("ff","dd"),None)+
              east_views("3-05",upper.WEST,("ll",),None)+
              east_views("3-06",upper.DRIVE,("ff","rr","ll","bb"),None)+
