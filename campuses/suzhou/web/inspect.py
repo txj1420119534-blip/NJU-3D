@@ -120,6 +120,17 @@ def tests(cameras,walk=None,parts=(),trails=None):
         if trails:
             spine=trails['spine']
             cases.extend([track('huqiu_south',spine),track('huqiu_south_back',spine[::-1])])
+            for side,points in trails.get('sides',{}).items():
+                cases.extend([track('huqiu_steps_'+side,points),track('huqiu_down_'+side,points[::-1])])
+            for flight in trails.get('steps',[]):
+                j=flight['end']
+                a,b=np.array(spine[j-1][:2]),np.array(spine[j][:2])
+                middle=a*.384+b*.616
+                for sign in (-1,1):
+                    normal=(b-a)[::-1]*[-sign,sign]/np.linalg.norm(b-a)
+                    def sample(d):return (*(middle+normal*d),flight['top'])
+                    cases.append(track(f'huqiu_guard_{j}_{sign}',[sample(.03),sample(1.65)],
+                                       True,(*sample(1.19)[:2],.24)))
     if 'lab_station' in keys:
         from labwalk import cases as teaching_cases
         cases.extend(teaching_cases(track))

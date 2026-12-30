@@ -165,6 +165,10 @@ class Network:
         water=sh.contains_xy(t.all_water,A[:,0],A[:,1])
         for sign in (-1,1):
             side[sign]=sample(side[sign])
+        replaced=set()
+        if west and key=='n_lake':
+            from trail_steps import build as climb
+            replaced=climb(s,A,N,center,left,right,side,lw,shoulder)
         length=path.length
         data=dict(key=key,label=label,source=source,width=width,kind=kind,
                   length=round(length,2),points=np.round(center[::3],3).tolist())
@@ -181,7 +185,7 @@ class Network:
         if key!='east_loop':
             edge_z=.009+.026*uphill(A) if key=='cross_hill' else np.full(len(A),curb_z)
         for j in range(len(d)-1):
-            if j in skip:continue
+            if j in skip or j in replaced:continue
             # Left and right ribbons split at the centre so a curved road
             # follows the same height surface as the environmental samples.
             a,b,c,d0=left[j],left[j+1],right[j],right[j+1]
