@@ -98,6 +98,8 @@ bash "$fx/run.sh" render "$movie" "$road" --double Stroke Steel Canal Morning
 
 ## 先做短样片
 
+[观看 15 秒公开样片和六组静帧对照](../../../../docs/evidence/xianlin-cinema-01/README.md)。若想对照同一帧，先保留原漫游的相机、动画和场景缓存。
+
 ```bash
 brief="$work/film-brief"
 bash "$fx/run.sh" prepare "$movie" "$brief" "$fx/brief.json"

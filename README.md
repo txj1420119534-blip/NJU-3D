@@ -2,6 +2,14 @@
 
 南京大学四校区的可编辑 Blender 建筑与环境工程。首个样例为鼓楼北大楼与楼前草坪，包含可复建的 Python 源码、四个固定机位和模型验证脚本。建筑按公开图纸与实景近似重建，景观为示意。鼓楼第五稿保留为阶段版本。仙林已整合为统一的校区场景，浦口与苏州暂为资料阶段。
 
+## 仙林校区 · 仙林一日
+
+[15 秒有声短片](docs/evidence/xianlin-cinema-01/Scope.mp4) · [六镜同机位对照](docs/evidence/xianlin-cinema-01/Details.html) · [字幕与拍摄记录](docs/evidence/xianlin-cinema-01/README.md) · [摄影和本机渲染](campuses/xianlin/film/scope/README.md)
+
+清晨的列车、金大路的树影、山上的天文台，再到藜照湖的荷花、暮色和喷泉。用同一座三维校园重新拍摄，保留不同版本的镜头位置和动作时刻。公开样片使用未载入题字的场景。
+
+![从藜照湖边望向暮色中的杜厦图书馆](docs/evidence/xianlin-cinema-01/Afterglow.jpg)
+
 ## 鼓楼校区第五稿 · 梧桐深处
 
 [6 分 11 秒步行漫游](docs/evidence/campus-05/Gulou.mp4) · [路线播放器](docs/evidence/campus-05/Gulou.html) · [五稿对照](docs/evidence/campus-05/compare.html) · [38 页图册](docs/evidence/campus-05/Gulou.pdf) · [资料、复建与验收](campuses/gulou/notes/campus-05.md) · [本机 Cycles 渲染](campuses/gulou/campus5/STUDIO.md)
