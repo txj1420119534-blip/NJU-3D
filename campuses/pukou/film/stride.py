@@ -47,7 +47,7 @@ def compact(values):
     return np.asarray(values).round(5).tolist()
 
 
-def measure(engine,model,route,output):
+def measure(engine,model,route,output,*,inline=False):
     names=[m["name"] for m in json.loads((model/"scene.json").read_text())["materials"]]
     def material(i):
         return names[int(i)] if i>=0 else None
@@ -61,9 +61,12 @@ def measure(engine,model,route,output):
         meta.append((shot["key"],pts,first+frames,len(rig)))
         rig.extend((None,None,p,q,18) for p,q in zip(pts,aim))
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-        dense=Path(tmp)/"foot.pk4"
-        write_cases(source,dense,rig)
-        text=subprocess.check_output([str(engine),"--profile",str(dense)],text=True)
+        # Keep the full model in place. Only a 28-byte pose per sample
+        # needs to travel to the profile query with a current renderer.
+        dense=Path(tmp)/("foot.pk4" if inline else "foot.pkv")
+        write_cases(source,dense,rig,compact=not inline)
+        inputs=[dense] if inline else [source,"--rig",dense]
+        text=subprocess.check_output([str(engine),"--profile",*inputs],text=True)
     raw=np.loadtxt(StringIO(text))
     if raw.shape!=(len(rig),14) or not np.array_equal(raw[:,0],np.arange(len(rig))):
         raise ValueError("unexpected profile output")
@@ -138,5 +141,6 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser()
     for field in ("engine","model","route","output"):
         ap.add_argument(field,type=Path)
+    ap.add_argument("--inline",action="store_true",help="Copy mesh for a pre-P39 renderer")
     opt=ap.parse_args()
-    measure(opt.engine,opt.model,opt.route,opt.output)
+    measure(opt.engine,opt.model,opt.route,opt.output,inline=opt.inline)

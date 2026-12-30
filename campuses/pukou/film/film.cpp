@@ -717,8 +717,9 @@ int main(int argc,char **argv){
             cerr<<"completed "<<jobs.size()<<" sensor windows\n";
             return 0;
         }
-        if(argc==3&&!strcmp(argv[1],"--profile")){
+        if((argc==3||(argc==5&&!strcmp(argv[3],"--rig")))&&!strcmp(argv[1],"--profile")){
             Source source(argv[2],2);
+            if(argc==5)source.poses(argv[4]);
             Closest{source}.profile();
             return 0;
         }
