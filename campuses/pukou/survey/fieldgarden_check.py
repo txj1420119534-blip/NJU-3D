@@ -69,7 +69,7 @@ def survey(root):
         soil=np.vstack([top("land_terrain"),top("gymgrove_soil"),
                         top("westwalk_lane","turf3","turf2","turf_straw"),top("gym_verge","turf3")])
         paving=np.vstack([top("land_walkways"),top("land_tracks"),top("land_marks"),
-                          top("westwalk_rim"),top("westwalk_lane","asphalt","concrete")])
+                          top("westwalk_rim"),top("westwalk_lane","asphalt","concrete","light_walk")])
         low=max(7.433,float(paving[:,:,2].max())+2.34)
         roots=[]
         heads=[]

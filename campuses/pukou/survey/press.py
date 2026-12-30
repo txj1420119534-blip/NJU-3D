@@ -177,7 +177,7 @@ def surface(x,y):
 
 def at(y,offset=0.):
     import inlet
-    return inlet.west(y)+inlet.WAY*.5+offset,y
+    return inlet.centre(y)+offset,y
 
 
 def walks():

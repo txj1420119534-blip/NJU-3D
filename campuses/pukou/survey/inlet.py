@@ -41,7 +41,11 @@ DIVERT=(193.282,197.932,221.361,228.294,3.869)
 # Width is normal to the path. A constant X-width clips the two bends.
 # Expand the slab around the fixed control axis, including both mitres.
 MARGINS=[(191.641,.009),(192.274,.514),(199.014,.514),(199.89,.009),
-         (219.56,.009),(220.394,.278),(229.308,.278),(229.902,.009)]
+         (219.56,.009),(220.394,.278),(229.308,.278),(229.902,.028),
+         (235.116,.028),(235.545,.009)]
+# West edge moves east between the end of the return and the first
+# measured white trunk. Keep the last seating riser stationary.
+TAPER=(229.748,235.006,.646376)
 WAY=3.148
 RIM=-363.547
 AISLES=((147.327,3.047),(165.182,2.876),(183.217,2.856))
@@ -63,6 +67,19 @@ def extra(y):
     return .009
 
 
+def narrow(y):
+    a,b,d=TAPER
+    return d*max(0.,min(1.,(y-a)/(b-a)))
+
+
+def start(y):
+    return west(y)+narrow(y)-extra(y)
+
+
+def centre(y):
+    return west(y)+(WAY+narrow(y))*.5
+
+
 def east(y):
     return west(y)+WAY+extra(y)
 
@@ -72,11 +89,11 @@ def rim(y):
 
 
 def cuts(a,b):
-    return sorted({a,b,*[t for t in [*DIVERT[:4],*[k for k,_ in MARGINS]] if a<t<b]})
+    return sorted({a,b,*[t for t in [*DIVERT[:4],*TAPER[:2],*[k for k,_ in MARGINS]] if a<t<b]})
 
 
 def border(a,b):
-    return [(west(y)-extra(y),y) for y in cuts(a,b)]+[(east(y),y) for y in cuts(a,b)[::-1]]
+    return [(start(y),y) for y in cuts(a,b)]+[(east(y),y) for y in cuts(a,b)[::-1]]
 
 
 def top(y):
@@ -84,7 +101,7 @@ def top(y):
 
 
 def datum():
-    return [west(SOUTH),west(NORTH),SOUTH,NORTH,WAY,160.,200.,top(160.),top(200.),*DIVERT,MARGINS]
+    return [west(SOUTH),west(NORTH),SOUTH,NORTH,WAY,160.,200.,top(160.),top(200.),*DIVERT,MARGINS,TAPER]
 
 
 def walks():

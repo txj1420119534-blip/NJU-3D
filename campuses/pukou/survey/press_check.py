@@ -27,8 +27,19 @@ def paving(top,verge,land,track,joints):
     a,b=r.SOUTH,r.NORTH
     # Survey line of the western pitch, ignoring the projecting podium.
     strip=sh.Polygon([r.xy(0.,a),r.xy(0.,b)]+[(q.east(y),y) for y in q.cuts(a,b)[::-1]])
-    outer=sh.LineString([(q.west(y)+q.WAY*.5,y) for y in q.cuts(q.SOUTH,q.NORTH)])
-    lane=outer.buffer(q.WAY*.5-.002,cap_style="flat",quad_segs=48)
+    # Variable width is measured normal to the centreline. Use a
+    # trapezoid per segment plus the round outer corners.
+    cells=[]
+    ys=q.cuts(q.SOUTH,q.NORTH)
+    spine=np.array([(q.centre(y),y) for y in ys])
+    widths=np.array([.5*(q.WAY-q.narrow(y))-.002 for y in ys])
+    for j,vec in enumerate(np.diff(spine,axis=0)):
+        axis=np.array([vec[1],-vec[0]])/np.linalg.norm(vec)
+        p,u=spine[j],spine[j+1]
+        m,n=widths[j]*axis,widths[j+1]*axis
+        cells.append(sh.Polygon([p-m,p+m,u+n,u-n]))
+        if j:cells.append(sh.Point(p).buffer(widths[j],quad_segs=48))
+    lane=sh.union_all(cells)
     crop=sh.box(-370.,q.SOUTH+.032,-335.,q.NORTH-.032)
     uncovered=lane.intersection(crop).difference(ve).area
     double=normal(top)[:,2].sum()*.5-st.area

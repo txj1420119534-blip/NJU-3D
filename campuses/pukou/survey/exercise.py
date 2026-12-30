@@ -24,8 +24,8 @@ PITCH=2.038
 
 
 def guide():
-    import inlet,press
-    return dict(press=press.guide(),pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,
+    import inlet,press,stand_trees
+    return dict(press=press.guide(),sides=stand_trees.SIDES,pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,
                 steps=hs.OPTIONS,promenade=inlet.datum())
 
 
@@ -33,10 +33,14 @@ def level(x,y,base,student):
     if -359.<x< -342. and 129.<y<287.:
         import inlet as q
         import press
-        if q.SOUTH<=y<=q.NORTH and q.west(y)-q.extra(y)<=x<=q.east(y):return q.top(y)
+        if q.SOUTH<=y<=q.NORTH and q.start(y)<=x<=q.east(y):return q.top(y)
         z=press.surface(x,y)
         if z is not None:return z
         if x>=press.toe(y) and press.SOUTH<=y<=press.NORTH:return press.f.Z+.027
+    if -364.<x< -352. and 202.<y<285.:
+        import inlet,stand_trees
+        for left,a,w,h in stand_trees.SIDES:
+            if a<=y<=w and left<=x<=inlet.start(y):return h
     if -467.<x< -430. and 124.<y<136.:
         h=hs.height(x,y)
         if h is not None:return h
@@ -55,7 +59,9 @@ def walks():
     import inlet
     import lanshan
     import press
+    import stand_trees
     yield from press.walks()
+    yield from stand_trees.walks()
     yield from lanshan.walks()
     yield from inlet.walks()
     yield from hs.walks()
@@ -91,6 +97,9 @@ def gaze(key,x,y,z,a,d,h,s,blend):
             turn=-1.19*blend(y,203.33,207.66)*blend(y,216.2,211.54)
         if key=="BankStandLoop":turn=-.624*blend(y,193.,198.)*blend(y,227.,211.)
         return x+(a-x)*cos(turn)-(d-y)*sin(turn),y+(a-x)*sin(turn)+(d-y)*cos(turn),z-.418
+    if key=="BankAisles":
+        turn=-.864*blend(s,1.34,4.7)*blend(s,10.18,7.3)-.613*blend(y,239.,246.)*blend(y,273.,263.)
+        return x+(a-x)*cos(turn)-(d-y)*sin(turn),y+(a-x)*sin(turn)+(d-y)*cos(turn),z-.182
     if key=="BankSlope":return a,d,z-.216
     if key=="BankVerge":
         turn=-.668*blend(s,45.,49.)*blend(s,67.,60.)

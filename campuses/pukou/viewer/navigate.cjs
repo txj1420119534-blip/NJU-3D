@@ -92,13 +92,14 @@ if(scene.metadata.banks){
  }
  if(blocked<70)throw new Error('Exercise obstacles missing');
  if(scene.metadata.banks.promenade){
-  const [u,v,lo,hi,width,a,b,z0,z1,p,q,r,s,shift]=scene.metadata.banks.promenade;
+  const [u,v,lo,hi,width,a,b,z0,z1,p,q,r,s,shift,,taper]=scene.metadata.banks.promenade;
   for(const fraction of [.002,.21,.5,.79,.998]){
    const line=[];
    for(let i=0;i<=800;i++){
     const y=lo+(hi-lo)*i/800;
     const jog=shift?shift*Math.max(0,Math.min((y-p)/(q-p),(s-y)/(s-r),1)):0;
-    const x=u+(v-u)*i/800+width*fraction-jog;
+    const narrow=taper?taper[2]*Math.max(0,Math.min(1,(y-taper[0])/(taper[1]-taper[0]))):0;
+    const x=u+(v-u)*i/800+width*fraction+narrow*(1-fraction)-jog;
     const z=z0+(z1-z0)*Math.max(0,Math.min(1,(y-a)/(b-a)));
     deck(x,y,z);
     line.push([x,y,z+1.66]);

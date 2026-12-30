@@ -83,8 +83,10 @@ def beds(s,top,detail):
     axis=sh.Polygon(q.border(q.SOUTH,q.NORTH))
     promenade(s,top,axis)
     s.reserve.append(axis)
-    a=sh.LineString([(q.west(y)+q.WAY*.5,y) for y in q.cuts(q.SOUTH,q.NORTH)])
-    lane(s,"看台上沿",a,q.WAY)
+    runs=[q.SOUTH,q.TAPER[0],q.TAPER[1],q.NORTH]
+    for label,lo,hi in zip(("看台上沿","看台上沿收口","看台上沿北"),runs,runs[1:]):
+        path=sh.LineString([(q.centre(y),y) for y in q.cuts(lo,hi)])
+        lane(s,label,path,q.WAY-q.narrow(hi))
     # Three breaks in four separate beds. The higher grass along the
     # promenade has its own masonry edging and a shallow vertical face.
     limits=[(133.087,q.AISLES[0][0]-q.AISLES[0][1]/2)]
@@ -120,4 +122,6 @@ def build(c,s):
     k=c.group("westwalk","田径场 · 西看台上沿和三条横路","road",
               "3-03 · 3 · 3-05",(-358.877,164.985),confidence="Estimated west path and raised beds.")
     beds(s,c.part(k,"lane"),c.part(k,"rim",1))
+    import stand_street
+    stand_street.build(c,s,k)
     q.cameras(c)

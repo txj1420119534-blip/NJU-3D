@@ -86,9 +86,9 @@ def row():
     for x,y in ((-361.441,186.711),(-361.362,190.423)):
         yield x,y,"green",1.139,"low"
     for i,(x,y) in enumerate(((-360.646,195.106),(-358.228,193.278),(-359.062,198.843),
-             (-358.416,228.821),(-360.329,200.683),(-361.26,204.762),(-357.969,232.741),
-             (-361.338,212.406),(-360.173,217.901),(-358.913,221.01))):
-        yield x,y,"green" if i%3!=1 else "trunk",(.962,1.079,1.026)[i%3],"earth"
+             (-358.416,228.821),(-360.329,200.683),(-361.38,223.552),(-357.969,232.741),
+             (-361.8,232.163),(-360.173,217.901),(-358.913,221.01))):
+        yield x,y,"trunk" if i in (1,2,4,7,8,9) else "green",(.962,1.079,1.026)[i%3],"earth"
     # Indicative grouping around the open corner beyond the first
     # mat. Do not fill the break through which the bars are visible.
     yield -381.362,129.196,"green",1.126,"earth"
@@ -100,6 +100,8 @@ def row():
     yield -408.433,126.257,"trunk",.988,"earth"
     # Fourth fan seen behind the first hedge in the 3-03 left panel.
     yield -381.741,143.186,"palm",.934,"edge"
+    import stand_trees
+    yield from stand_trees.trees()
 
 
 def replace(x,y):

@@ -93,7 +93,7 @@ def grade(s):
     edges[(a<=-360.)&(b>=144.)]=1.
     # Keep the three crossings and the grass on the same datum as
     # the upper promenade. Taper to the old natural bank below it.
-    east=(a<=-352.)&(b>=128.)&(b<=272.)
+    east=(a<=-352.)&(b>=128.)&(b<=288.)
     edges[east]=1.
     # Close the small depression between the two interpolants, just
     # behind the court corner. Leave the actual retaining wall alone.
@@ -121,7 +121,7 @@ def grade(s):
     z[(x==-436.)&(y==116.)]=4.437
     if getattr(s.c,"stadium",False):
         # Cut just inside the stands. Preserve the entire lawn, upper
-        # path and bends. The 8 m grid also needs the extra x=-348 edge.
+        # path and bends. The 8 m grid also needs the buried shoulder from ovalfield.
         foot=(x>=-348.)&(x<=-328.)&(y>=128.)&(y<=296.)
         z[foot]=np.minimum(z[foot],-.82)
         lanshan.grade(s)

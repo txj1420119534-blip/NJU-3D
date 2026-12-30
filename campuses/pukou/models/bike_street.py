@@ -11,7 +11,7 @@ import verge
 KEY="yuying"
 
 
-def bicycle(p,colour):
+def bicycle(p,colour,grade=-.00855,stand_end=0.):
     """A low step-through frame. No operator, contact or registration marks."""
     for j in (-1,1):
         y=.539*j
@@ -38,7 +38,7 @@ def bicycle(p,colour):
         ((0.,.549,.34),(0.,.321,1.024),colour,.025),
         ((0.,.325,1.046),(0.,.216,1.102),"metal",.022),
         ((-.278,.216,1.102),(.278,.216,1.102),"brushed",.021),
-        ((-.034,-.27,.327),(-.19,-.277,.0),"iron",.013)]:
+        ((-.034,-.27,.327),(-.19,-.277,stand_end),"iron",.013)]:
         p.tube(a,b,r,mat,7)
     p.oval(0,-.171,.934,.103,.147,.047,"ink",10,4)
     p.tube((-.066,0,.345),(.067,0,.345),.091,colour,12)
@@ -56,7 +56,7 @@ def bicycle(p,colour):
     p.box(0.,.686,.887,.192,.014,.085,colour)
     # The two tyre contacts are each supported by the paved, graded bay.
     # Keep the four linked colour variants rigid, including the mudguards.
-    a=-.00855
+    a=grade
     p.vertices[:]=[(x,y*cos(a)-z*sin(a),z*cos(a)+y*sin(a)) for x,y,z in p.vertices]
 
 

@@ -113,7 +113,10 @@ def build(c,s):
              "low":q.BED,"high":q.BED+q.UP,"earth":0.}
     r=Random(406060)
     for i,(x,y,label,size,bank) in enumerate(f.row()):
-        z=island(c,x,y) if bank=="isle" else s.z(x,y)+offsets[bank]
+        if bank=="terrace":
+            import stand_trees
+            z=stand_trees.Z
+        else:z=island(c,x,y) if bank=="isle" else s.z(x,y)+offsets[bank]
         p=plants[label,i%3]
         c.instance(p,x,y,z,0. if label=="lamp" else r.uniform(-pi,pi),size)
         width={"twig":.245,"lamp":.243,"bush":1.812,"clip":1.873,"palm":.48}.get(label,.442)

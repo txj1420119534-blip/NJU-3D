@@ -85,17 +85,18 @@ def edges(paint,tar):
 def upper_path(t,datum):
     # Independent sweep of the support beneath the metadata-driven
     # web viewer. Keep 3 mm off the edge to avoid rounding the boundary.
-    x,u,a,b,w,low,high,z,v,t0,t1,t2,t3,step,margins=datum
+    x,u,a,b,w,low,high,z,v,t0,t1,t2,t3,step,margins,taper=datum
     y=np.linspace(a+.003,b-.003,1601)
     xx=x+(u-x)*(y-a)/(b-a)-np.interp(y,[t0,t1,t2,t3],[0.,step,step,0.])
     extra=np.interp(y,*zip(*margins))
-    pts=np.array([np.c_[xx+f*w+extra*(2*f-1),y] for f in np.linspace(.001,.999,19)])
+    start=np.interp(y,taper[:2],[0.,taper[2]])
+    pts=np.array([np.c_[xx+start+f*(w-start)+extra*(2*f-1),y] for f in np.linspace(.001,.999,19)])
     h=profile(t,pts.reshape(-1,2),False).reshape(19,-1)
     delta=np.abs(h-np.interp(y,[low,high],[z,v]))
     across=np.ptp(h,axis=0)
     if not np.isfinite(h).all() or delta.max()>.0002 or across.max()>.0002:
         raise ValueError(("Promenade",delta.max(),across.max()))
-    return dict(samples=h.size,width_m=w,across_m=float(across.max()),web_m=float(delta.max()))
+    return dict(samples=h.size,width_m=w,north_width_m=float(w-start.max()),across_m=float(across.max()),web_m=float(delta.max()))
 
 
 def check(root,walks):

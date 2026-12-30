@@ -815,7 +815,7 @@ function grounds(scene,buffer,offset){
   const banks=scene.metadata.banks;
   if(banks){
    if(banks.promenade){
-    const [left,right,start,end,width,a,b,z0,z1,p,q,r,s,shift,margins]=banks.promenade;
+    const [left,right,start,end,width,a,b,z0,z1,p,q,r,s,shift,margins,taper]=banks.promenade;
     const bend=shift?shift*(smooth(y,p,q)-smooth(y,r,s)):0;
     const dx=x-left-(right-left)*smooth(y,start,end)+bend;
     let flare=0;
@@ -826,7 +826,10 @@ function grounds(scene,buffer,offset){
       flare+=(e1-e0)*smooth(y,y0,y1);
      }
     }
-    if(y>=start&&y<=end&&dx>=-flare&&dx<=width+flare)return z0+(z1-z0)*smooth(y,a,b);
+    const inset=taper?taper[2]*smooth(y,taper[0],taper[1]):0;
+    if(y>=start&&y<=end&&dx>=inset-flare&&dx<=width+flare)return z0+(z1-z0)*smooth(y,a,b);
+    if(banks.sides&&dx<inset-flare&&x> -364)
+     for(const [min,lo,hi,z] of banks.sides)if(x>=min&&y>=lo&&y<=hi)return z;
    }
    const press=banks.press;
    if(press&&x> -359&&x< -342&&y>=press.end[0]&&y<=press.end[1]){

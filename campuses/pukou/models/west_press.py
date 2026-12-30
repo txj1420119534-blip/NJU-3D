@@ -274,7 +274,7 @@ def views(c):
              r.world(-2.176,5.316,YARD+1.66),r.world(-.213,-2.76,YARD+1.029),20)
     c.camera("BankWing","主席台 · 南廊入口",
              r.world(-2.319,-11.565,YARD+1.66),r.world(-2.211,-4.825,YARD+1.762),21)
-    c.camera("BankBoothBack","主席台 · 背墙窗带",
+    c.camera("BankBoothBack","主席台 · 从车位看布告栏",
              (-363.881,209.978,5.092),(-353.771,209.466,5.232),18.53)
     c.camera("BankFold","主席台 · 折檐与天窗",
              r.world(-15.88,-17.953,21.514),r.world(-.583,0.,5.14),31)
