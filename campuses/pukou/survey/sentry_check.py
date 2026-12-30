@@ -116,6 +116,52 @@ def building(parts,data,solid,earth,yard):
                 headroom_m=float(min(clear)),under_pavement_m=float(min(surface-ground)))
 
 
+def garden(parts,data,solid,earth,yard):
+    import shapely as sh
+    from poly_green_check import place
+    edge=solid("xishanTrees_edging")
+    surroundings=["xishan_annex","xishan_facades","xishan_posts"]
+    fixed=np.concatenate([solid(k) for k in surroundings])
+    fixed=fixed[fixed[:,:,2].min(1)<5.8]
+    barrier=sh.union_all(sh.convex_hull(sh.polygons(fixed[:,:,:2])))
+    park=[]
+    patches=[]
+    belt=[]
+    wheels=[]
+    for k,p in parts.items():
+        if not k.startswith(("xishanTrees_","xishanCars_")) or k.endswith(("_edging","_drain")):continue
+        geom=data[p["key"]+"v"].astype(float)
+        for pose in p["instances"]:
+            vertices=place(geom,*pose)
+            a,b,h=vertices[np.argmin(vertices[:,2])]
+            x,y,z,t,scale=pose
+            if k.endswith("_tyre"):
+                wheels.append((a,b,h))
+            elif k.startswith("xishanCars_vehicle"):
+                park.append(sh.MultiPoint(vertices[:,:2]).convex_hull)
+            elif k.startswith(("xishanTrees_grove","xishanTrees_under")):
+                belt.append((x,y,z,z-h))
+            else:
+                patches.append((x,y,z,z-h))
+    def errors(points,t,max_height):
+        a=np.asarray(points)
+        level=profile(t,a[:,:2],False)
+        gap=abs(a[:,2]-level)
+        if not np.isfinite(gap).all() or max(gap)>max_height:
+            raise ValueError(("Garden grade",max(gap),a[np.argmax(gap)]))
+        if a.shape[1]>3 and min(a[:,3])<.061:raise ValueError(("Root",min(a[:,3])))
+        return float(max(gap))
+    totals=[len(row) for row in (patches,belt,park,wheels)]
+    if totals!=[103,99,5,20]:raise ValueError(("Missing small parts",totals))
+    parking=min([a.distance(barrier) for a in park]+
+                [a.distance(b) for i,a in enumerate(park) for b in park[:i]])
+    if parking<.116:raise ValueError(("Parked cars",parking))
+    print("Garden and vehicles",totals,"parking separation",round(parking,3))
+    return dict(bed=len(patches),grove=len(belt),cars=len(park),wheels=len(wheels),
+                wheel_gap_m=errors(wheels,yard,.001),grove_gap_m=errors(belt,earth,.0001),
+                planting_gap_m=errors(patches,edge,.008),parking_gap_m=parking)
+
+
 def audit(model):
     scene=json.loads((model/"scene.json").read_text())
     parts={p["name"]:p for p in scene["parts"]}
@@ -137,6 +183,7 @@ def audit(model):
     report=dict(sha256=sha256((model/"meshes.npz").read_bytes()).hexdigest())
     report["road"]=roadway(earth,road,marks,patio)
     report["buildings"]=building(parts,data,solid,earth,patio)
+    report["garden"]=garden(parts,data,solid,earth,patio)
     return report
 
 

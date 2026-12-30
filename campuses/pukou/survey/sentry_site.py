@@ -90,4 +90,56 @@ def grade(s):
 
 
 def patio(v):
-    return TARMAC+.0028*(v-MOUTH)
+    return TARMAC+SLOPE*(v-MOUTH)
+
+# Delineate the same foot surface in the scene and in the web viewer.
+WEST_JAMB=THROAT-WIDTH*.5
+EAST_JAMB=THROAT+WIDTH*.5
+PAD=[(WEST_JAMB,MOUTH),(EAST_JAMB,MOUTH),(EAST_JAMB,MOUTH+.436),(-.581,-8.787),(.063,-8.116),
+     (2.237,-7.961),(4.924,-7.72),(4.922,-4.29),(4.922,24.72),
+     (-31.183,24.72),(-31.183,-7.338),(-11.42,-7.338),(-9.815,-7.78),(WEST_JAMB,-9.323)]
+SLOPE=.0028
+TIE=WAY[-6:]
+
+
+def guide():
+    return dict(frame=(X,Y,YAW),pad=PAD,levels=(MOUTH,TARMAC,SLOPE,APRON,WIDTH),way=TIE)
+
+
+def surface(x,y,base):
+    u,v=local(x,y)
+    inside=False
+    for j,(a,b) in enumerate(PAD):
+        l,r=PAD[j-1]
+        if (r>v)!=(b>v) and u<(a-l)*(v-r)/(b-r)+l:
+            inside=not inside
+    if inside:return patio(v)
+    if v>MOUTH or y<TIE[0][1]:return None
+    for (a,b),(l,r) in zip(TIE,TIE[1:]):
+        if b<=y<=r and abs(a+(l-a)*(y-b)/(r-b)-x)<.5*WIDTH:
+            return base+APRON-.073
+    return None
+
+
+def walks():
+    yield "BankXishan","西山路向北走到坡脚院子",1.306,[*TIE[1:-1],*[world(*p) for p in [
+        (-4.741,-11.356),(-5.079,-8.762),(-5.544,-6.651),(-6.502,-4.081),
+        (-7.583,-1.622),(-7.802,1.617),(-7.773,6.412),(-7.684,10.043),
+        (-7.737,13.992),(-8.471,16.692),(-10.153,17.678),(-12.025,17.915),
+        (-15.625,18.041),(-19.234,18.057),(-21.337,17.642),(-22.08,16.301),
+        (-22.291,14.636),(-22.629,12.631),(-23.379,10.203),
+        (-23.394,7.071),(-22.807,5.178),(-21.246,4.312),(-19.335,3.982)]]]
+    yield "BankXishanEave","西山路东厢的窗列与长棚",1.247,[world(u,v) for u,v in [
+        (-3.084,-8.116),(-2.943,-6.473),(-2.49,-5.321),(-1.729,-4.796),
+        (.273,-4.641),(1.798,-4.199),(2.379,-3.517),(2.716,-2.276),
+        (2.826,-.042),(2.849,3.819),(2.883,7.236),(2.901,13.941),
+        (2.769,19.508),(2.63,21.36),(2.391,23.27)]]
+
+
+def gaze(key,x,y,z,a,b,s,blend):
+    if key=="BankXishan":
+        t=.466*blend(s,14.,20.)*blend(s,31.,25.)-.315*blend(s,35.,41.)*blend(s,49.,46.)
+    else:
+        t=.744*blend(s,9.,14.)*blend(s,27.,22.)
+    dx,dy=a-x,b-y
+    return x+dx*cos(t)-dy*sin(t),y+dx*sin(t)+dy*cos(t),z-.102

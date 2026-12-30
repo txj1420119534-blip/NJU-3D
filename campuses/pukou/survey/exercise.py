@@ -8,6 +8,7 @@ the fixed parallel bars are typological estimates, not construction data.
 from math import pi,cos,sin
 import banks as b
 import hoop_steps as hs
+import sentry_site
 
 KEY="sportAnnex"
 HIGH=1.4655
@@ -26,11 +27,14 @@ PITCH=2.038
 def guide(site):
     import inlet,press,stand_trees
     import poly_site,net_site
-    return dict(nets=net_site.config(),red=poly_site.config(),press=press.guide(),sides=stand_trees.SIDES,pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,
+    return dict(xishan=sentry_site.guide(),nets=net_site.config(),red=poly_site.config(),press=press.guide(),sides=stand_trees.SIDES,pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,
                 steps=hs.OPTIONS,promenade=inlet.datum(),turn=stand_trees.tie(site))
 
 
 def level(x,y,base,student,turn=None):
+    if -509.<x< -470. and 119.<y<189.:
+        h=sentry_site.surface(x,y,base)
+        if h is not None:return h
     if -578.<x< -391. and 263.<y<398.:
         import net_site
         h=net_site.top(*net_site.local(x,y))
@@ -75,6 +79,7 @@ def walks():
     import press
     import stand_trees
     yield from press.walks()
+    yield from sentry_site.walks()
     yield from stand_trees.walks()
     yield from lanshan.walks()
     yield from poly_site.walks()
@@ -105,6 +110,8 @@ def walks():
 
 
 def gaze(key,x,y,z,a,d,h,s,blend):
+    if key.startswith("BankXishan"):
+        return sentry_site.gaze(key,x,y,z,a,d,s,blend)
     if key in ("BankNetLane","BankRally","BankVolleys"):
         import net_site
         return net_site.gaze(key,x,y,z,a,d,s,blend)

@@ -814,6 +814,15 @@ function grounds(scene,buffer,offset){
   }else if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
   const banks=scene.metadata.banks;
   if(banks){
+   if(banks.xishan&&x> -509&&x< -470&&y>119&&y<189){
+    const {frame:[ox,oy,t],pad,levels:[m,z,slope,apron,width],way}=banks.xishan;
+    const c=Math.cos(t),s=Math.sin(t),u=(x-ox)*c+(y-oy)*s,v=(y-oy)*c-(x-ox)*s;
+    if(inside([u,v],pad))return z+slope*(v-m);
+    if(v<=m)for(let j=1;j<way.length;j++){
+     const [a,b]=way[j-1],[l,r]=way[j];
+     if(b<=y&&y<=r&&Math.abs(a+(l-a)*(y-b)/(r-b)-x)<width*.5)return h+apron-.073;
+    }
+   }
    if(banks.nets&&x> -578&&x< -391&&y>263&&y<398){
     const {frame:[ox,oy,theta],slab:[w,e,n,l,r,a,b,p],apron:[[x0,,z0],[x1,,z1]]}=banks.nets;
     const c=Math.cos(theta),s=Math.sin(theta),u=(x-ox)*c+(y-oy)*s,v=(y-oy)*c-(x-ox)*s;

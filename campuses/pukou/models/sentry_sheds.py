@@ -109,6 +109,13 @@ def shelters(c,p,k):
 
 def fence(c,p):
     from math import atan2,hypot
+    # Light strip visible above the blue canopy in 3-11_l. The upper
+    # edge behind the annex is estimated from the same x-plane.
+    p.block(-31.413,-31.212,-3.736,12.127,BASE,6.914,"wall")
+    p.block(-31.469,-31.169,-3.732,12.184,6.914,7.071,"stone")
+    solid(c,-31.412,-31.21,-3.736,12.127,7.071)
+    for y in (-3.43,1.366,6.362,11.487):
+        p.box(-31.322,y,5.083,.307,.279,3.822,"stone")
     line=[(-19.224,-7.477),(-11.424,-7.611),(-8.20,-9.417)]
     for (x,y),(u,v) in zip(line,line[1:]):
         p.girder((x,y),(u,v),BASE,6.735,.191,"wall")
@@ -132,4 +139,4 @@ def build(c):
         shelters(c,shed,roof)
         fence(c,mass)
     c.camera("XishanGable","东厢窗列 · 棚南侧",q.world(3.32,-4.117,5.637),q.world(.628,9.69,5.91),25.)
-    c.camera("XishanWest","院角附屋和蓝色车棚",q.world(-11.208,9.982,5.764),q.world(-25.79,5.973,5.933),25.)
+    c.camera("XishanWest","院角附屋和蓝色车棚",q.world(-16.763,2.692,5.764),q.world(-25.31,6.718,5.986),25.)

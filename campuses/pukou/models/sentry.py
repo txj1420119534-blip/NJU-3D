@@ -7,13 +7,7 @@ import sentry_site as q
 
 def forecourt(c,s):
     p=c.part(q.KEY,"yard")
-    a=q.THROAT-q.WIDTH*.5
-    b=a+q.WIDTH
-    v=q.MOUTH
-    patch=sh.Polygon([(a,v),(b,v),(b,v+.436),(-.924,-7.936),(-.677,-5.863),
-          (-.677,-4.29),(4.922,-4.29),(4.922,24.72),
-          (-31.183,24.72),(-31.183,-7.338),
-          (-11.42,-7.338),(-9.815,-7.78),(a,-9.323)])
+    patch=sh.Polygon(q.PAD)
     with p.at(q.X,q.Y,q.TARMAC,q.YAW):
         p.prism(patch,-.673,0.,"concrete")
     p.vertices[:]=[(x,y,z+q.patio(q.local(x,y)[1])-q.TARMAC) for x,y,z in p.vertices]
@@ -32,6 +26,8 @@ def build(c,s):
     block(c)
     import sentry_sheds
     sentry_sheds.build(c)
+    import sentry_garden
+    sentry_garden.build(c,s)
 
 FLOOR=q.FLOOR
 HEAD=q.EAVE-.264
