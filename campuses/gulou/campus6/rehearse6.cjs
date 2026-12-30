@@ -118,11 +118,15 @@ async function check(page,report){
             assert.equal(saved[0].shot,1960);
             assert.equal(saved[0].mode,'director');
         }
-        for(const n of [1961,720,1206,1287,3285,3375,4901]){
+        const inserts=audit.retakes.windows?[481,2699,2700,2745,2789,2790,2829,2867,2868]:[];
+        for(const n of [1961,720,1206,1287,3285,3375,...inserts,4901]){
             await page.evaluate(n=>{location.hash='F'+String(n).padStart(4,'0')},n);
             await page.waitForFunction(n=>tour.frame===n&&tour.mode==='director'&&!tour.playing,n);
             const frame=await save('frame'+n);
             assert.equal(frame.shot,n);
+            const bay=n>=2700&&n<2790?2700:n>=2790&&n<2868?2790:0;
+            assert.equal(await page.evaluate(()=>windowBay(tour.frame)),bay);
+            if(bay)assert.equal(frame.draw.faces<980000,true);
             assert.equal(await page.evaluate(()=>closedArts(tour.frame)),n===3285||n===3375);
         }
         await mode('walk');

@@ -74,7 +74,8 @@ function lightView(center,r,sun){
 // The archive doors are closed for the two photographic views alone.
 // The open version is used both to navigate and to bake head clearance.
 function closedArts(frame){return frame>=3234&&frame<3414}
-function lightTime(frame){return frame>=540&&frame<870?frame:closedArts(frame)?3234:-1}
+function windowBay(f){return f>=2700&&f<2790?2700:f>=2790&&f<2868?2790:0}
+function lightTime(frame){return frame>=540&&frame<870?frame:closedArts(frame)?3234:windowBay(frame)||-1}
 function decodeInstance(out,offset,part,m,tr,owner,seed=0,bounds=null,base=0){
     const {low,extent,group}=part;
     for(let k=0;k<3;k++){
@@ -131,7 +132,7 @@ function movingIndices(data){
     let cursor=0;
     for(const m of data.mesh){
         const start=cursor;
-        if(['ground','tree','sports','gate'].includes(m.group)||m.label.includes('way_surface')){
+        if(['ground','tree','sports','gate','room'].includes(m.group)||m.label.includes('way_surface')){
             m.speed=Object.freeze({begin:m.begin,length:m.distant});
             continue;
         }
@@ -253,7 +254,10 @@ class Engine{
         const packed=this.used,calls=[];
         let count=0,faces=0;
         // 0 = culled, 1 = simplified, 2 = regular, 3 = botanical close-up.
+        this.roomSets??=this.static.some(m=>m.bay);
+        const bay=this.roomSets?windowBay(frame):0;
         for(const m of this.static){
+            if((m.bay||0)!==bay)continue;
             if(m.door&&(m.door==='closed')!==closedArts(frame))continue;
             if(fast&&!m.speed.length)continue;
             const end=m.at+m.instances,radius=m.radius*level;

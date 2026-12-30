@@ -210,7 +210,7 @@ class SoftCampus{
         let r=dist<90?59:dist<200?128:dist<360?231:555;
         const old=this.shadow,tick=lightTime(frame);
         if(old&&light===old.light){
-            if(active&&closedArts(old.tick)===closedArts(tick))return old;
+            if(active&&closedArts(old.tick)===closedArts(tick)&&windowBay(old.tick)===windowBay(tick))return old;
             if(old.r===r&&norm3(minus(center,old.center))<r*.24&&tick===old.tick)return old;
         }
         const size=r>300?1792:1360;

@@ -20,12 +20,12 @@ ARCHIVE='gulou_bld_museum_02'
 EAST='gulou_bld_east_02'
 
 
-def join(stage,ref,tag):
+def join(stage,ref,tag,prefix='Retake | '):
     """Append in the existing coordinate system, with new palette slots."""
     first=len(stage.parts)
     begin=len(stage.objects)
     offset=len(stage.palette)
-    stage.parts.extend(dict(p,name='Retake | '+p['name']) for p in ref.parts)
+    stage.parts.extend(dict(p,name=prefix+p['name']) for p in ref.parts)
     stage.geo.extend((p,t,(colour+offset).astype('<u4')) for p,t,colour in ref.geo)
     for _,_,i in ref.objects:
         name=stage.parts[first+i]['name']
@@ -44,6 +44,47 @@ def join(stage,ref,tag):
     stage.users.extend(ids+begin for ids in ref.users)
     if len(stage.palette)>=2048:raise ValueError('Too many material slots')
     return first
+
+
+def rooms(stage,path):
+    """Carry each display set into the same space without adding collision.
+
+    They should only replace the view at the corresponding film cameras.
+    They must not enclose the original rooms during free navigation.
+    """
+    stage.cutaways={}
+    with np.load(path,allow_pickle=False) as data:
+        meta=json.loads(data['manifest'].item())
+        if (meta['geometry']!=stage.additions['base'] or meta['take']!=stage.additions['track']
+                or [(r['key'],r['first'],r['stop']) for r in meta['scenes']]!=
+                   [('jia',2700,2790),('wu',2790,2868)]):
+            raise ValueError('Camera table changed')
+        for info in meta['scenes']:
+            k=info['key']
+            tag,id,_=stage.objects[info['origin']]
+            if id!='gulou_bld_'+k+'_envelope_01':raise ValueError('Room owner')
+            mat=info['palette']
+            m=np.array(info['pose'])
+            slots=len(info['layers'])
+            ref=SimpleNamespace(parts=[],objects=[],geo=[],palette=mat,
+                     mode=np.array([p['mode'] for p in mat]),
+                     rgb=np.array([p['rgb'] for p in mat],'<f4'),
+                     ids=np.arange(slots),instances=np.repeat(m[None],slots,axis=0),
+                     inv_t=np.repeat(m[None,:,:3],slots,axis=0),
+                     users=[np.array([i]) for i in range(slots)])
+            for i,layer in enumerate(info['layers']):
+                name=layer['label']
+                v,t,c=(data[name+ch] for ch in 'VTK')
+                if (v.shape!=(layer['vertices'],3) or t.shape!=(layer['faces'],3) or
+                        len(c)!=len(t) or c.max()>=len(mat) or t.max()>=len(v)):
+                    raise ValueError(name)
+                ref.parts.append(dict(name=name,vertices=len(v),faces=len(t),wind=0))
+                ref.objects.append([tag,name,i])
+                ref.geo.append((v,t,c))
+            base=join(stage,ref,tag,'Scene | ')
+            stage.cutaways.update({base+j:info['first'] for j in range(slots)})
+            stage.additions[k]=info['source']
+    stage.additions['windows']=digest(path)
 
 
 def single_surface(ref):
@@ -143,6 +184,7 @@ def setup(o,work):
     additions['foliage_m']=62
     active.appearances.update({i:'closed' for i in range(offset,len(active.parts))})
     if len(active.appearances)!=12:raise ValueError('Door geometry')
+    if o.bays:rooms(active,o.bays)
     print('Ready',len(active.parts),len(active.objects),len(active.palette),additions,flush=True)
     return active
 
@@ -170,6 +212,8 @@ def pack(o):
             reach6.assess(nav,mesh,land,o.check,w)
         meta=catalogue(mesh)
         shots=[m for m in meta['mesh'] if 'door' in m]
+        if o.bays and {m['key']:m['bay'] for m in meta['mesh'] if 'bay' in m}!=active.cutaways:
+            raise ValueError('Window grouping')
         if (len(shots)!=12 or sum(m['door']=='open' for m in shots)!=4 or
                 sum(m['label'].startswith('Retake | ') for m in meta['mesh'])!=69):
             raise ValueError('Insert count')
@@ -191,6 +235,7 @@ if __name__=='__main__':
     for k in ('src','cut','wind','bike','house','brass','doors','folder','out','ray','check'):
         p.add_argument(k,type=Path)
     p.add_argument('--scratch',type=Path)
+    p.add_argument('--bays',type=Path,help='two Blender set inserts from roomview6.py')
     p.add_argument('--reuse',action='store_true')
     p.add_argument('--test',action='store_true')
     pack(p.parse_args())

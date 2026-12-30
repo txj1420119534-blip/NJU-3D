@@ -55,6 +55,14 @@ def split(s,i):
     name=s.parts[i]['name']
     group=family(s.objects[s.users[i][0]][0],name)
     p,t,k=s.geo[i]
+    if i in getattr(s,'cutaways',{}):
+        return p,t,k,np.ones(len(t),bool),'room'
+    if name=='gulou_gate_hankou_03':
+        # The apron under the street markings is an integral part of the
+        # gate. It must survive both LOD choices and the moving pass.
+        return p,t,k,np.ones(len(t),bool),'gate'
+    if name=='gulou_veg_verges_03':
+        return p,t,k,np.zeros(len(t),bool),'bedding'
     if name.startswith('Retake | '):
         # Keep the counters and thin strokes of both inscriptions intact.
         # At a distance thin the removable little branches and flowers.
@@ -303,6 +311,8 @@ def world(s):
         extra={}
         if i in getattr(s,'appearances',{}):
             extra['door']=s.appearances[i]
+        if i in getattr(s,'cutaways',{}):
+            extra['bay']=s.cutaways[i]
         if g=='tree':
             far_t,far_k=sparse_tree(p,t,k)
             ft=len(far_t)
