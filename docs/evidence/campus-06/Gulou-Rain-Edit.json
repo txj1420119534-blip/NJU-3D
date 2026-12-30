@@ -1,0 +1,166 @@
+{
+ "sha256": "d472c753bf3ade794d7c591813fdaed3733c1dba4cf0fdba3ff6feac74b09318",
+ "bytes": 18358907,
+ "name": "Gulou-Rain-Edit.blend",
+ "paired_movie": "Gulou-Rain.mp4",
+ "picture_sha256": "f12fcb211d4bce00efd6e995be37458bc49b1d0c321a59ca73e7cbdbfa035df1",
+ "sound_sha256": "7c5176bd9c0cc0008077640ffeb15ecdfe16d1916f2397c11f72289a32078254",
+ "timing": "8a944b99071597b02394a376cf937dab633a28917bea955c92ffe50fe111d989",
+ "version": "4.5.16 LTS",
+ "frames": 990,
+ "audit": [
+  {
+   "frame": 0,
+   "average": 1.0834267139434814,
+   "rms": 1.2139744758605957,
+   "peak": 3.0,
+   "check": "fa150a6471179762a50ef9d5250bd9becfa8a7f9184e927e414a9640ffcb7afe"
+  },
+  {
+   "frame": 107,
+   "average": 1.1088043451309204,
+   "rms": 1.2355914115905762,
+   "peak": 3.0,
+   "check": "a04374093946e746c99600778ebe47165beb0e1ffbd486ca1e41b75914cb4c67"
+  },
+  {
+   "frame": 108,
+   "average": 1.0864455699920654,
+   "rms": 1.2168455123901367,
+   "peak": 3.0,
+   "check": "0382ae120776d11aead77293ac457a62bf492771a8dcc3e1a6f01b06832ecbd0"
+  },
+  {
+   "frame": 179,
+   "average": 1.0728371143341064,
+   "rms": 1.206391453742981,
+   "peak": 3.0,
+   "check": "4a043c61d6b04e3cc5c8bd11dcfe81f277d27be019962d5cef73f2dcee188790"
+  },
+  {
+   "frame": 180,
+   "average": 1.0633373260498047,
+   "rms": 1.1976509094238281,
+   "peak": 3.0,
+   "check": "c159ea0090f1290ecc74839dcdaadf4468889d34cd01d4b702287e66a40f2418"
+  },
+  {
+   "frame": 275,
+   "average": 1.1194757223129272,
+   "rms": 1.2575201988220215,
+   "peak": 3.0,
+   "check": "e9587dd4b0ed48514b3ebb39b24b79526c9c576a1c406883a682ae803ebc2c0f"
+  },
+  {
+   "frame": 276,
+   "average": 1.0674283504486084,
+   "rms": 1.2006304264068604,
+   "peak": 3.0,
+   "check": "8635215c0bf013c52d986ce1d1e566bfbae5bdd210e6c2d70b3e758283746312"
+  },
+  {
+   "frame": 371,
+   "average": 1.0671921968460083,
+   "rms": 1.2054840326309204,
+   "peak": 3.0,
+   "check": "296ea21bd96566c857a95e872f5cccef339a443b72dfefe05d0b30715bed0625"
+  },
+  {
+   "frame": 372,
+   "average": 1.0939666032791138,
+   "rms": 1.2094357013702393,
+   "peak": 3.0,
+   "check": "6a46431d599396107781d5ae20be209dce0067a9a40ba0b763b35d9c789e20e0"
+  },
+  {
+   "frame": 455,
+   "average": 1.119974970817566,
+   "rms": 1.2368075847625732,
+   "peak": 3.0,
+   "check": "571a4d74dfb24588a418a62e9558055e13f0f12ef6bff0e0a3e018ef09938c47"
+  },
+  {
+   "frame": 456,
+   "average": 1.0623029470443726,
+   "rms": 1.1995826959609985,
+   "peak": 3.0,
+   "check": "5d25bd0d978921a60a510947742ac1af1e657afd6eb8eb2941f657d7f809b713"
+  },
+  {
+   "frame": 539,
+   "average": 1.0315204858779907,
+   "rms": 1.1661218404769897,
+   "peak": 3.0,
+   "check": "5e4fb170dde995fa0536f0c2a95f17a830dcb79f65e007ad5c1c3ad56b0009cf"
+  },
+  {
+   "frame": 540,
+   "average": 1.0794050693511963,
+   "rms": 1.2256418466567993,
+   "peak": 3.0,
+   "check": "f01afcbb2ae58a9acfa6e8125f5276c6703e0fc0ea4460c383ccc6cd1455e79e"
+  },
+  {
+   "frame": 635,
+   "average": 1.0612508058547974,
+   "rms": 1.2180484533309937,
+   "peak": 3.0,
+   "check": "c866aeb0b349d64b1a0f70170764461ec681576ae2c83aeafd86f649127dfb9f"
+  },
+  {
+   "frame": 636,
+   "average": 1.091546893119812,
+   "rms": 1.2305196523666382,
+   "peak": 3.0,
+   "check": "6e45aff766bc0355b4e8473b992e2413940e0fa0f45627413faffcd2000f16d9"
+  },
+  {
+   "frame": 719,
+   "average": 1.1048548221588135,
+   "rms": 1.2472741603851318,
+   "peak": 3.0,
+   "check": "6cf2c0ca4e17c1d8c544a3b18d95abd3b140ff03cf638b13bf5ece07805a35b9"
+  },
+  {
+   "frame": 720,
+   "average": 1.0892409086227417,
+   "rms": 1.2205073833465576,
+   "peak": 3.0,
+   "check": "ffac1d0f37f27d46bc6fd8ddf2492cb1511d2ca2469ea197fb0eee438b90c013"
+  },
+  {
+   "frame": 863,
+   "average": 1.0564613342285156,
+   "rms": 1.1328046321868896,
+   "peak": 3.0,
+   "check": "ee0756e20bde0683f3496c864ed76110219ef18c4a116cb646c2b46c93d724ca"
+  },
+  {
+   "frame": 864,
+   "average": 0.0,
+   "rms": 0.0,
+   "peak": 0.0,
+   "check": "e8fe909ec7c38795d4ad169112066b09365dd2c6753066693dfe434c6fde01a4"
+  },
+  {
+   "frame": 927,
+   "average": 0.7428165078163147,
+   "rms": 0.9040381908416748,
+   "peak": 3.0,
+   "check": "ab9c02740646df67575c95c4150380351eb4426c8e61d326aa4236e5e6cabfe1"
+  },
+  {
+   "frame": 989,
+   "average": 0.0,
+   "rms": 0.0,
+   "peak": 0.0,
+   "check": "38d21699e0d4f57b9eccc5a56c7da75bead5a53f6e0bb0e125a4b06f953b1214"
+  }
+ ],
+ "audio": {
+  "samples": 1980000,
+  "diagnostic_wav_repeated_tail": 96,
+  "peak": 3.5762786865234375e-07,
+  "rms": 1.3368768181011823e-07
+ }
+}

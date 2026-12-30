@@ -47,7 +47,13 @@ def pictures(root,doc,movie,release):
         marks.append(row['stop']-1)
     have=[int(f.stem[1:]) for f in sorted(root.glob('F*.png'))]
     if have!=marks:raise ValueError('Wrong frames')
-    expr='+'.join(f'eq(n\\,{i})' for i in marks)
+    # Joining all 107 marks with '+' makes a left-deep tree. libavutil
+    # rejects that depth even with plenty of memory. Keep the same frame
+    # set in a logarithmic-depth expression; never subsample the check.
+    terms=[f'eq(n\\,{i})' for i in marks]
+    while len(terms)>1:
+        terms=['('+'+'.join(terms[i:i+2])+')' for i in range(0,len(terms),2)]
+    expr,=terms
     vf='select='+expr+',scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=rgb24'
     cmd=['ffmpeg','-nostdin','-loglevel','error','-xerror','-threads','1','-i',movie,'-map','0:v:0',
          '-filter_threads','1','-vf',vf,'-fps_mode:v','passthrough','-threads','1','-f','rawvideo','-']
@@ -55,7 +61,9 @@ def pictures(root,doc,movie,release):
     sheet=Image.new('RGB',(5*328,(len(marks)+4)//5*143),'#181714')
     with sp.Popen(cmd,stdout=sp.PIPE) as proc:
         for i,mark in enumerate(marks):
-            full=np.frombuffer(proc.stdout.read(w*h*3),dtype='u1').reshape(h,w,3)
+            data=proc.stdout.read(w*h*3)
+            if len(data)!=w*h*3:raise ValueError(('Missing decoded frame',mark,proc.wait()))
+            full=np.frombuffer(data,dtype='u1').reshape(h,w,3)
             f=root/f'F{mark:04}.png'
             with Image.open(f) as im:
                 if im.size!=(w,h) or im.mode!='RGB':raise ValueError(f)

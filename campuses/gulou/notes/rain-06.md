@@ -68,3 +68,20 @@ done
 镜头输出为 BT.709、24 fps、全色度 H.264 中间文件。归档用 MP4 由剪辑器重新核对镜头顺序、尺寸、帧数、剪辑表、几何及声音摘要，再编成 4:2:0。Unity 和 UE5 的体积雾、阴影和湿地材质仍需在各自渲染管线中校准。
 
 地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 使用。
+
+## 2026-12-30 九镜连放
+
+[播放《雨歇》](../../../docs/evidence/campus-06/Dusk.mp4) · [逐镜检查表](../../../docs/evidence/campus-06/Gulou-Rain-shots.json) · [原片编码检验](../../../docs/evidence/campus-06/Gulou-Rain-transfer.json) · [观看版检验](../../../docs/evidence/campus-06/Dusk-transfer.json)
+
+[![从汉口路到北大楼的九个中间帧和片尾](../../../docs/evidence/campus-06/rain-frames.jpg)](../../../docs/evidence/campus-06/Dusk.mp4)
+
+沿着南门的倒影走进校园。图书馆门前先拍地面的光，再仰拍窗上的字。中大路的薄雾和墙灯靠在同一排树旁。礼堂的傍晚、塔顶的红星和远处的亮窗是根据现有模型布光的情景。灯光开启情况、路面含水程度和建筑背面仍有推定。
+
+正片中的九次摄影共 864 帧，加上 126 帧片尾，合计 41.25 秒。逐段检查 54 格取样及各段中帧，跟踪 846 组连续三帧、209809 个特征点，未检出重复画面。编码后再检查 9 个中间帧、片尾和两套差异图版，听取校门至图书馆及北大楼至片尾。图书馆门窗的亮暗交界和路灯附近的树叶容易在缩小后丢失细线。放映版保留原片的立体声码流，约 −18.5 LUFS，真峰值 −5.5 dBTP。
+
+| 文件 | 大小（字节） | 仅摄影画面 SSIM | SHA-256 |
+| --- | ---: | ---: | --- |
+| Gulou-Rain.mp4 | 50453584 | 0.98960 | f12fcb211d4bce00efd6e995be37458bc49b1d0c321a59ca73e7cbdbfa035df1 |
+| Dusk.mp4 | 9063728 | 0.98575 | 7df83e65dba6e51cca086dc1464184ab4dc44c4bb057001c0bf7ba54aef1fbe2 |
+
+第一行与中间底片比较，第二行与同法缩小到 1024 × 432 的原片比较。原片在 Cloud，第二行随源码提供。九镜摄影在同机并行时历时约 209 分钟，占约 433 个 CPU 分钟。原片与看片版另用约 6.4 个 CPU 分钟编码。FFmpeg 和 VSE 两种方式都已测试定位，见[剪辑工程](splice-06.md)。
