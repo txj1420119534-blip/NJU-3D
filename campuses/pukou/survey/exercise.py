@@ -34,7 +34,7 @@ def guide(site):
 
 
 def level(x,y,base,student,turn=None):
-    if student is not None and -476.<x< -434. and 106.<y<128.:
+    if student is not None and -478.1<x< -434. and 106.<y<128.:
         from student_entries import height
         h=height(student,x,y)
         if h is not None:return h

@@ -72,6 +72,38 @@ def junction(mesh,shape,through,road,delta):
     return dict(width_m=float(length),n=len(diff),maximum_mm=float(max(abs(diff))*1000.))
 
 
+def flares(mesh,through,high,strokes,earth,known):
+    """Edges must meet the through street or the 10 mm higher western lane."""
+    import banks,sentry_site
+    outline=b.infill()
+    result=surface(mesh,outline,earth,known)
+    pairs=edges(mesh)[:,:,:2]
+    rays=np.linspace(.037,.963,41)[None,:,None]
+    for tag,points,width,lip in [
+          ("west",sentry_site.WAY,sentry_site.WIDTH,.010),
+          ("main",banks.LINE,banks.WIDTH,0.)]:
+        road=sh.LineString(points).buffer(width*.5)
+        common=sh.distance(sh.points(pairs),road.boundary)<.00006
+        sides=pairs[common.all(axis=1)]
+        length=float(np.linalg.norm(sides[:,1]-sides[:,0],axis=1).sum())
+        if length<7.:raise ValueError(("Fan connection",tag,length))
+        a=sides[:,0,None,:]
+        xy=(a+(sides[:,1,None,:]-a)*rays).reshape(-1,2)
+        delta=np.array([-.0003,0.]) if tag=="west" else np.array([0.,.0003])
+        change=profile(through,xy+delta,False)-profile(mesh,xy-delta,False)
+        err=abs(change-lip)
+        if not np.isfinite(err).all() or err.max()>.0004:
+            raise ValueError(("Fan seam",tag,xy[err.argmax()],err.max()))
+        result[tag]=dict(n=len(change),span_m=length,max_lip_mm=float(change.max()*1000.))
+    bases=np.concatenate([mesh,through,high])
+    pts=strokes.mean(axis=1)
+    gap=pts[:,2]-profile(bases,pts[:,:2],False)
+    if len(gap)<30 or np.max(np.abs(gap-.0036))>.00018:
+        raise ValueError(("Flare markings",gap.min(),gap.max()))
+    result["mark"]=dict(triangles=len(gap),min_mm=float(gap.min()*1000.),max_mm=float(gap.max()*1000.))
+    return result
+
+
 def aperture(read,i):
     """Read the holes in the shell, independently of the repeated glazing."""
     x,y,angle,z=b.ROOMS[i]
@@ -142,6 +174,7 @@ def audit(root,out=None):
         shape,street=b.landing()
         high=read(b.KEY+"_apron11")
         surfaces["11"]=surface(high,shape,earth,known)
+        surfaces["11"]["turn"]=flares(read(b.KEY+"_turn11"),roads,high,read(b.KEY+"_mark11"),earth,known)
         surfaces["11"]["hut"]=aperture(read,11)
         surfaces["11"]["cover"]=clearance(read,high)
         surfaces["11"]["junction"]=junction(high,shape,roads,street,[0.,.0002])

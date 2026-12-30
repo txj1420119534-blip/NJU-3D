@@ -32,6 +32,30 @@ SPLAY=[(-461.547,125.211),(-460.997,124.451),(-460.678,123.765),
        (-455.625,123.566),(-454.764,124.021)]
 
 
+# Measured on the inner kerb in 3-11_b. Gradually return from the
+# straight at the dorm to the eastern pavement edge of Xishan Road.
+INNER=[(-462.598,125.802),(-464.289,126.094),(-466.464,126.035),
+       (-468.224,125.704),(-470.064,125.353),(-472.021,124.519),
+       (-473.847,123.422),(-476.239,121.604),(-478.262,119.703)]
+WHITE=[(-461.144,124.791),(-461.871,125.643),(-463.157,126.134),
+       (-465.154,126.449),(-466.891,126.308),(-468.782,126.004),
+       (-470.013,125.738)]
+
+
+def turn():
+    import shapely as sh
+    return sh.Polygon([*INNER,(-481.395,119.719),(-481.151,129.253),
+                       (-465.21,128.762),(-462.291,126.693)])
+
+
+def infill():
+    import shapely as sh
+    import banks,sentry_site
+    main=sh.LineString(banks.LINE).buffer(banks.WIDTH*.5)
+    west=sh.LineString(sentry_site.WAY).buffer(sentry_site.WIDTH*.5)
+    return turn().difference(main.union(west))
+
+
 def tie():
     import shapely as sh
     return sh.Polygon([(-463.89,129.02),(-462.477,125.712),*SPLAY,
@@ -80,3 +104,7 @@ def walks():
     end=enter11(0,0)[:-2]+[g.place(11,0,e.MIDS[0],8.006)]
     yield "BankEleven","十一舍 · 从球场南路进青棚到西门廊",1.01,approach+end
     yield "BankElevenOut","十一舍 · 由东端门廊向外看球场",1.035,enter11(1,1)[::-1]+approach[::-1]
+    turnpath=[(-480.62,113.91),(-480.068,118.043),(-479.102,120.873),(-477.124,123.073),
+              (-474.626,124.846),(-471.526,126.134),(-468.248,127.199),(-465.462,127.633),
+              (-462.336,127.383),(-460.606,126.978),(-459.428,126.351),(-458.739,125.629)]
+    yield "BankElevenTurn","西山路 · 沿弧形路缘折入十一舍",1.229,turnpath+enter11(0,1)[:5]

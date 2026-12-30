@@ -454,7 +454,9 @@ class Site:
             import sentry_site
             end=LineString(sentry_site.WAY)
             import bays
-            links=links.union(end.buffer(sentry_site.WIDTH*.5+.12)).union(bays.tie().buffer(.072))
+            bell=bays.turn().buffer(.242)
+            west=west.union(bell)
+            links=links.union(end.buffer(sentry_site.WIDTH*.5+.12)).union(bays.tie().buffer(.072)).union(bell)
         self.road("力行馆北",rear,banks.WIDTH if west is not None else 6.3,offset=.088,
                   openings=links)
         self.road("西山路",list(end.coords),7.2,

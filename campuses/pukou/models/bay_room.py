@@ -136,7 +136,8 @@ def screens(c,s,key,p,k,posts,y):
         p.add([(x,y,h-1.318) for x,y,h in q]+q,
               [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],"cap_cold")
         for v in (.53,.709,1.421,1.704):
-            k.tube((a,y,left+v),(z,y,right+v),.022 if v!=.53 else .052,"rig_dark",6)
+            k.tube((a,y,left+v),(z,y,right+v),.022 if v!=.53 else .052,
+                   "rail" if v==1.421 else "rig_dark",6)
         n=round((z-a)/.136)
         for j in range(n):
             x=a+(z-a)*(j+.5)/n
