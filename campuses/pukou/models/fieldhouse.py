@@ -1,6 +1,6 @@
 """Take the nominal P21 survey block into the metric campus frame.
 
-Only the fieldhouse, training annex, south approach and the registered
+Only the fieldhouse, garden island, south approach and the registered
 poses share this correction. Geometry in the rest of campus is untouched.
 Drape and paint after the transform. Keep physical equipment in metres.
 """

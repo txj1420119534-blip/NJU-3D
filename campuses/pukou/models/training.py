@@ -1,6 +1,6 @@
 """The outdoor training surface, southern island and vehicle forecourt.
 
-3_d supplies the black rectangle and agility ladders. 3_f and 3-03_f
+3_d and 3-11_r supply the square and exercise frames. 3_f and 3-03_f
 supply the south parking edge, fan palm, curved verge and two garden rocks.
 """
 from math import sin,cos,pi,tau,hypot,atan2
@@ -15,38 +15,13 @@ def square(c,s):
     import banks
     import lixing
     x,y,w,h,a=banks.PAD
-    key=c.group("sportAnnex","运动器材区 · 训练场",
-                ref="2024-09 guide · 3_d / 3-11_r",xy=(x,y))
-    p=c.part(key,"pad")
-    d=c.part(key,"agility",1)
+    import exercise as e
+    import exercise_frame
+    c.group(e.KEY,"运动器材区 · 训练场",ref="2024-09 guide · 3_d / 3-11_r",xy=(x,y))
     s.free(x,y,w+4.16,h+4.16,a)
-    # Set the mat independently from the fieldhouse scale. Leave the
-    # actual equipment in metres, and keep the clear eastern crossing.
-    with p.at(x,y,banks.TREAD,a),d.at(x,y,banks.TREAD,a):
-        p.box(0,0,-.284,w,h,.568,"tread")
-        for j in range(8):
-            p.top(0,(-3.5+j)*h/8.,.002,w-.043,h/8.-.032,("ink","black","ink","ink")[j%4])
-        def dash(x,y,w,l):
-            d.top(x,y,.007,w,l,"yellow")
-        def ladder(x,y,w,l,n,turn=0.):
-            with d.at(x,y,0.,turn):
-                for side in (-1,1):dash(0,side*w*.5,l,.046)
-                for i in range(n+1):dash(l*(i/n-.5),0,.046,w)
-        for j in range(10):
-            x0=-14.11+j*3.028
-            for u in (-.263,.263):
-                dash(x0+u,6.77,.046,3.05)
-                dash(x0+u,.22,.046,2.77)
-            for k in range(2):
-                dash(x0-.42+k*.84,.22,.035,1.691)
-                dash(x0,.22-.62+1.24*k,1.026,.046)
-        for j in range(5):ladder(-9.88+j*5.637,-4.91,.314,4.45,8)
-        for j in range(2):
-            ladder(-15.412+4.21*j,-10.121,.7,4.11,10,pi/2)
-            dash(3.23,-12.08+j*3.75,23.11,.05)
-        ladder(12.12,12.44,.62,4.3,10)
-        dash(-5.07,12.46,18.41,.045)
-        for u in (-14.23,4.079):dash(u,12.24,.047,.48)
+    exercise_frame.surface(c)
+    exercise_frame.equipment(c)
+    e.cameras(c)
     mat=Polygon([banks.world(w*i/2,h*j/2) for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))])
     apron=mat.buffer(2.11,join_style="mitre")
     cover(s,s.paths,apron.difference(mat),"concrete",.097)

@@ -297,6 +297,56 @@ def upper(page,shot,report):
     if "绕院" not in report["views"]["cross"]["place"]:raise RuntimeError("EighthYard missing")
 
 
+def exercises(page,shot,report):
+    """Walk the aisle, stop at a climbing frame, pass under two ladders."""
+    def enter(key):
+        page.locator("#all").select_option(key)
+        page.locator("#mode").click()
+        if page.locator("#mode").get_attribute("aria-pressed")!="true":
+            raise RuntimeError("Ground mode failed at "+key)
+    page.keyboard.press("/")
+    page.locator("#query").fill("训练场")
+    page.locator('#buildings [data-key="sportAnnex"]').click()
+    shot("mat")
+    enter("BankCross")
+    shot("top")
+    march(page,"w","n<141.1 && z===5.5")
+    shot("bars")
+    march(page,"w","n<133.2 && z===5.5")
+    page.keyboard.down("w")
+    page.wait_for_timeout(1390)
+    page.keyboard.up("w")
+    shot("stop")
+    import re
+    def coords(name):
+        return list(map(float,re.findall(r"-?\d+\.\d+",report["views"][name]["coords"])))
+    east,north,z=coords("stop")
+    if not (132.3<=north<=132.8 and abs(east+405.)<.22 and z==5.5):
+        raise ValueError(("Climbing frame passed",east,north,z))
+    march(page,"s","n>145.4 && z===5.5")
+    shot("return")
+    enter("BankLow")
+    # The last post and edge of the tile apron are only about two
+    # metres apart. Use the slow-walk control to catch the mat reading.
+    page.keyboard.down("c")
+    try:
+        march(page,"w","e< -416.28 && z===5.5")
+        shot("firstLadder")
+        march(page,"w","e< -420.71 && z===5.5")
+    finally:page.keyboard.up("c")
+    shot("secondLadder")
+    enter("CourtsWest")
+    march(page,"w","n<158.1 && z===5.5")
+    shot("court")
+    page.keyboard.press("/")
+    page.locator("#query").fill("单杠")
+    page.locator('#paths [data-key="BankBars"]').click()
+    page.wait_for_timeout(1350)
+    page.keyboard.press("Space")
+    shot("walk")
+    if "单杠" not in report["views"]["walk"]["place"]:raise RuntimeError("BankBars missing")
+
+
 def northern(page,shot,report):
     """Walk on five real flights, separate from the route player."""
     def walk(key):
@@ -437,7 +487,8 @@ def arts(page,shot,report):
 
 
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
-         content=True, art=False, promenade=False, north=False, elevations=False, refectory=False):
+         content=True, art=False, promenade=False, north=False, elevations=False, refectory=False,
+         training=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -469,9 +520,10 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art or promenade or north or elevations or refectory:
+        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training:
             if elevations:sheets(page,shot,report,target)
             elif refectory:upper(page,shot,report)
+            elif training:exercises(page,shot,report)
             else:
                 (northern if north else garden if promenade else arts if art else lakes if ponds else west if western else
                  courts if apartments else precinct)(page,shot,report)
@@ -618,6 +670,7 @@ if __name__ == "__main__":
     group.add_argument("--north",action="store_true",help="Lixing Hall approach, stairs, terrace and landing")
     group.add_argument("--eighth",action="store_true",help="Two storeys in the eastern gallery of the former Eighth Dining Hall")
     group.add_argument("--elevations",action="store_true",help="Inspect isolation and restore context")
+    group.add_argument("--training",action="store_true",help="Free walking under exercise equipment and on the west courts")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth)
+         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training)

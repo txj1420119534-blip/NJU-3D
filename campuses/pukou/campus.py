@@ -13,6 +13,7 @@ from service import EXITS
 from aster import X as SX,Y as SY,Z as SZ,TIP,COLLAR,RINGS,LAWN,DRONE
 import vault
 import fields
+import exercise
 from forms import Campus
 from axis import hall,star,gate,GATE,LOW,ENTRY
 from ground import Site
@@ -294,7 +295,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout=="gables":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Gable","Lixing","Eighth","Palm","Ridge"))}
     if layout=="north":
-        extra=("CourtsWest","Gym","Hoops","Oval","Pitch") if north_fields else ()
+        extra=("CourtsWest","Gym","Hoops","Oval","Pitch","Bank") if north_fields else ()
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(extra+(
             "Lixing","Eighth","Palm","Ridge","Gable7","Gable8","Gable9","Gable10","Gable11","GableTen","GableStep","GableBack","GableRoof"))}
     if layout=="orchard":
@@ -322,6 +323,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "gym":vault.SPORTS_BASE if "gym" in c.groups else None,
               "gym_scale":vault.SCALE if "gym" in c.groups else None,
               "track":fields.TRACK_META if "track" in c.groups else None,
+              "banks":exercise.guide() if exercise.KEY in c.groups else None,
               "star":(SX,SY,SZ,RINGS) if not partial else None,
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if not partial else [],
               "crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,

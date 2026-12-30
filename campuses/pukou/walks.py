@@ -14,6 +14,7 @@ from service import landing
 import aster
 import vault
 import fields
+import exercise
 import siyuan
 import plaza
 import yu
@@ -248,6 +249,7 @@ WALKS=[
    (121.86,45.36),(118.89,45.282),(112.58,45.212),(106.26,45.454),
    (98.211,46.14),(90.736,46.78)]),
  ("TrackLap","田径场 · 第一道中心完整一圈",1.72,lap()),
+ *exercise.walks(),
  ("HoopsWalk","图书馆北侧五片篮球场",1.37,[
      fields.rotate(fields.CX,fields.CY,fields.CA,u,1.14*np.cos(u*.171))
      for u in np.linspace(-42.11,42.11,18)]),
@@ -267,6 +269,7 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key.startswith("Bank"):return exercise.level(x,y,base)
     if key.startswith("Eighth"):return upper.height(key,x,y,base)
     if key.startswith("Ridge"):return terraces.height(grid.get("student"),x,y,base)
     if key.startswith("Palm"):return palm.height(grid.get("student"),x,y,base)
@@ -352,13 +355,14 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
         if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing","Eighth","Palm","Ridge")):continue
-        if scene["metadata"]["variant"]=="north" and not key.startswith(("Lixing","Eighth","Palm","Ridge")):
+        if scene["metadata"]["variant"]=="north" and not key.startswith(("Lixing","Eighth","Palm","Ridge","Bank")):
             if "gym" not in scene["assets"] or key not in ("GymWalk","GymWing","HoopsWalk","TrackLap"):continue
         if key.startswith("Ridge") and terraces.KEY not in scene["assets"]:continue
         if key.startswith("Palm") and palm.KEY not in scene["assets"]:continue
         if key.startswith("Eighth") and upper.KEY not in scene["assets"]:continue
         if key.startswith("Lixing") and "lixing" not in scene["assets"]:continue
         if key=="LixingMat" and "sportAnnex" not in scene["assets"]:continue
+        if key.startswith("Bank") and exercise.KEY not in scene["assets"]:continue
         if key.startswith("Gable") and "home01" not in scene["assets"]:continue
         if key in student_entries.ENTRANCES and not grid["student"]:continue
         if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside","Art","Meadow","Twin")):continue
@@ -610,6 +614,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                     h+=b*(z+.046-h)
             elif key.startswith("Palm"):u,v,h=palm.gaze(key,x,y,z,u,v,h,s[j],blend)
             elif key.startswith("Eighth"):u,v,h=upper.gaze(key,x,y,z,u,v,h,s[j],blend)
+            elif key.startswith("Bank"):u,v,h=exercise.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Hillside"):u,v,h=hill.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in ("GymWalk","GymWing"):
@@ -644,7 +649,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge")):
+        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

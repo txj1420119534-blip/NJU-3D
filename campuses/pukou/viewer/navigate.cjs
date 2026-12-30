@@ -56,6 +56,27 @@ function check(key,rows){
 for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count));
 }
+if(scene.metadata.banks){
+ const {yard,court,mat,pad:[a,b,w,d,t]}=scene.metadata.banks;
+ let count=0,blocked=0;
+ function deck(x,y,z){
+  if(Math.abs(base.height(x,y)-z)>.00001)throw new Error('Sports deck '+[x,y,z]);
+  count++;
+ }
+ for(const [l,r,s,n] of yard){
+  for(let x=l+.1;x<r;x+=.524)for(let y=s+.14;y<n;y+=.516)deck(x,y,court);
+ }
+ const c=Math.cos(t),k=Math.sin(t);
+ for(let u=-.5*w+.1;u<.5*w;u+=.331)for(let v=-.5*d+.13;v<.5*d;v+=.317)
+  deck(a+c*u-k*v,b+k*u+c*v,mat);
+ for(const [id,x,y] of scene.barriers){
+  if(id!=='sportAnnex')continue;
+  if(base.valid(x,y))throw new Error("Missing exercise barrier "+[x,y]);
+  blocked++;
+ }
+ if(blocked<70)throw new Error('Exercise obstacles missing');
+ report.sports={count,blocked};
+}
 for(const [k,[i,j,x,y,w,l,n,d,b,h]] of (scene.metadata.service_exits||[]).entries()){
  if(base.valid(x+i*.32,y+j*.32))throw new Error('Closed service door missing at '+k);
  for(const a of [-.31,0,.31]){

@@ -1,0 +1,73 @@
+"""Outdoor exercise area. P34, local coordinates relative to banks.PAD.
+
+Source readings on the native K and J crops are in banks_fit. The first
+rank is the regularized two-view estimate. Portable frames in the second
+rank are deliberately offset, following the K view. Heights other than
+the fixed parallel bars are typological estimates, not construction data.
+"""
+from math import pi,cos,sin
+import banks as b
+
+KEY="sportAnnex"
+HIGH=1.4655
+FRAME=1.409
+LADDER=2.366
+RUNGS=2.272
+FIXED=[(-13.4382+2.96516*i,6.9424-.03161*i) for i in range(10)]
+PORTABLE=((-14.61,-.53),(-11.46,.57),(-7.69,.35),(-4.15,.55),(-1.38,.88),
+          (1.82,.49),(4.35,.41),(8.48,1.21),(11.72,1.),(14.7,.71))
+BAYS=[(-9.403+5.42*i,-4.767-.045*i) for i in range(5)]
+MONKEY=((11.624,11.634,0.),(-14.62,-9.876,pi/2),(-10.53,-9.858,pi/2))
+BARS=((-14.737,11.748,10),(-7.527,-8.318,5),(3.744,-8.381,5),(-6.17,-11.754,10))
+PITCH=2.038
+
+
+def guide():
+    return dict(pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT)
+
+
+def level(x,y,base):
+    if b.within(x,y):return b.COURT
+    u,v=b.local(x,y)
+    if abs(u)<=b.PAD[2]/2 and abs(v)<=b.PAD[3]/2:return b.TREAD+.004
+    if abs(u)<=b.PAD[2]/2+2.11 and abs(v)<=b.PAD[3]/2+2.11:return base+.024
+    return base
+
+
+def walks():
+    rows=[(-18.26,-2.873),(-16.04,-2.912),(-12.,-2.84),(-7.34,-2.68),(-3.16,-2.64),
+          (-1.61,-2.552),(-.618,-2.34),(-.118,-1.848),(.027,-1.21),(.043,.27),(.038,1.57),
+          (-.036,3.536),(-.092,5.388),(-.113,7.61),(-.077,8.269),(.055,8.733),
+          (.468,9.202),(1.297,9.489),(2.431,9.558),(5.484,9.61),(10.56,9.577),
+          (14.81,9.561),(17.74,9.507)]
+    low=[(-.068,-16.399),(-.058,-14.54),(-.034,-13.55),(.057,-13.166),(.534,-12.836),
+         (.926,-12.561),(1.019,-12.214),(1.018,-11.616),(1.118,-11.114),
+         (1.487,-10.685),(2.241,-10.378),(2.798,-9.936),(3.045,-9.43),
+         (3.097,-8.826),(3.103,-8.031),(2.977,-7.353),(2.647,-6.929),
+         (1.823,-6.696),(.34,-6.575),(-2.33,-6.57),(-6.441,-6.436),
+         (-10.693,-6.348),(-14.74,-6.32),(-18.138,-6.341)]
+    for k,t,row in (("BankRows","训练场 · 肋木边穿过双杠",rows),
+                    ("BankBars","训练场 · 从南侧步道绕过单杠",low)):
+        yield k,t,1.173,[b.world(*p) for p in row]
+
+
+def gaze(key,x,y,z,a,d,h,s,blend):
+    # Glance across the handrails while preserving the walking tangent.
+    if key=="BankRows":
+        turn=.438*blend(s,0.,3.)*blend(s,12.,8.)-.79*blend(s,31.,35.)
+    else:turn=.467*blend(s,11.1,15.)*blend(s,25.,21.)
+    dx,dy=a-x,d-y
+    return x+dx*cos(turn)-dy*sin(turn),y+dy*cos(turn)+dx*sin(turn),z-.339
+
+
+def cameras(c):
+    for name,title,eye,target,f in (
+        ("BankLow","单杠南侧望向云梯",(-5.719,-9.942,1.66),(-14.503,-9.871,1.51),22),
+        ("BankCross","两排双杠间南望",(-.071,10.13,1.66),(-.071,-2.51,1.13),24),
+        ("BankWall","肋木与双杠",(-14.983,-3.037,1.66),(-5.173,-2.509,1.263),22),
+        ("BankIron","固定双杠",(-.094,5.704,1.66),(1.328,7.884,1.388),24),
+        ("BankAlong","中部器材回望",(6.622,3.572,1.66),(-2.847,3.513,1.006),23),
+        ("BankPlan","器材区南看",(6.967,-26.317,14.42),(.247,1.864,.215),26),
+        ("BankRungs","北侧云梯",(7.62,9.248,1.66),(12.214,11.682,1.646),24)):
+        c.camera(name,"训练场 · "+title,(*b.world(*eye[:2]),b.TREAD+eye[2]),
+                 (*b.world(*target[:2]),b.TREAD+target[2]),f)

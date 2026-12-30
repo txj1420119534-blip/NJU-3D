@@ -810,9 +810,17 @@ function grounds(scene,buffer,offset){
       (Math.abs(c*w+s*t)<=54&&Math.abs(c*t-s*w)<=64))h=tz+.045;
    const a=Math.cos(ca*rad),b=Math.sin(ca*rad),i=x-cx,j=y-cy;
    if(Math.abs(a*i+b*j)<45.37&&Math.abs(a*j-b*i)<15.905)h=cz;
-   if((Math.abs(x+445.345)<17.465&&Math.abs(y-203.95)<62.255)||
-      (Math.abs(x+471.4)<8.595&&Math.abs(y-250.6)<15.35))h=1.413;
   }else if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
+  const banks=scene.metadata.banks;
+  if(banks){
+   for(const [l,r,front,back] of banks.yard)
+    if(x>=l&&x<=r&&y>=front&&y<=back)return banks.court;
+   const [tx,ty,w,d,t]=banks.pad,c=Math.cos(t),s=Math.sin(t);
+   const u=Math.abs((x-tx)*c+(y-ty)*s)-.5*w;
+   const v=Math.abs((y-ty)*c-(x-tx)*s)-.5*d;
+   if(u<=0&&v<=0)return banks.mat;
+   if(u<=2.11&&v<=2.11)return h+.024;
+  }
   if(scene.metadata.gym){
    const [gx,gy,z,wall,back,inside,depth,outside,,rise,first,d,n,ramp,width]=scene.metadata.gym;
    const u=x-gx,v=y-gy,a=Math.abs(u);
@@ -1251,7 +1259,9 @@ async function main(){
   const dt=Math.min(.31,Math.max(0,time-last)/1000);last=time;
   if(playing){playhead+=dt;pose(playhead);}
   else advance(time);
-  if(settle&&time>=settle&&!keys.size&&!pointers.size&&!playing){settle=0;dirty=true;}
+  // Movement refreshes the deadline in move(). A held speed modifier
+  // alone must not keep a stationary camera in the low-detail pass.
+  if(settle&&time>=settle&&!pointers.size&&!playing){settle=0;dirty=true;}
   if(dirty){
    const done=paint(body,Boolean(settle));
    map.render(body);dirty=!done;

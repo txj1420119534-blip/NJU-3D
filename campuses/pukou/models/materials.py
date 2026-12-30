@@ -131,6 +131,7 @@ COLORS.update(trunk_ash="8c856a",trunk_chalk="a49b7f",trunk_grey="776e5c",
 
 
 def style(label):
+    if label.startswith("rig_"):return "alloy"
     if label.startswith("trunk_"):return "concrete"
     if label.startswith("canopy_"):return "alloy"
     if label.startswith("slope_"):return "ceramic"
@@ -196,5 +197,8 @@ def style(label):
 
 
 COLORS.update(steel_sheet="748eb8",sheet_fade="909fc1")
+COLORS.update(rig_green="227356",rig_fade="429276",rig_yellow="f4c63a",
+              rig_dark="38433e",rig_grey="7f9989",mat_a="303139",
+              mat_b="34353a",mat_c="2c2e34",mat_d="393c40")
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]
