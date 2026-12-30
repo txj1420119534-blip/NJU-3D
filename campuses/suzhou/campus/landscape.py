@@ -67,9 +67,12 @@ def build(s,park,plant=True):
     if 'huqiu' in s.meta:
         from huqiu_marks import avenue
         from trail_frame import margins
+        import glen
         avenue(park)
         margins(s,t,net,park)
+        glen.paving(s,t)
         if plant:
             from woodland import edge
             edge(s,t,net,park)
+            glen.verge(s,t,park)
     return t,net

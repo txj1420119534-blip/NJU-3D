@@ -4,7 +4,7 @@ import json
 import numpy as np
 import shapely as sh
 from scipy.ndimage import map_coordinates
-from geometry import SURVEY,wing,mapxy,ring,rect,ccw
+from geometry import SURVEY,wing,mapxy,ring,rect,ccw,rotate,AXIS
 import waterside
 
 GRADE=-.109
@@ -148,6 +148,7 @@ class Terrain:
         # Keep independent 5 m strips. Terrain heights use these exact two
         # diagonal planes when planting and setting the paths.
         h=self.h; num=len(self.x)
+        from glen import PALE
         v=p.verts(((x,y,h[j,i]) for j,y in enumerate(self.y) for i,x in enumerate(self.x)))
         for j,y in enumerate(self.y[:-1]):
             for i,x in enumerate(self.x[:-1]):
@@ -155,6 +156,12 @@ class Terrain:
                 A=h[j,i];B=h[j,i+1];C=h[j+1,i+1];D=h[j+1,i]
                 if max(A,B,C,D)<GRADE:continue
                 mat='hill' if max(A,B,C,D)<28 else 'woods'
+                # Carry the meadow finish up to the planted edge. Previously
+                # the intersection of the two ground planes bisected the turf.
+                if mat=='hill' and 'west_drive' in s.meta:
+                    X,Y=rotate(x+.5*self.step,y+.5*self.step,-AXIS)
+                    if -129.<Y<-27. and X>float(PALE(np.clip(-Y,47.,124.)))-5.36:
+                        mat='moss'
                 p.index(v,[(a,a+1,a+1+num),(a,a+1+num,a+num)],mat)
         j,i=np.unravel_index(h.argmax(),h.shape)
         s.meta.update(grade=GRADE,water_level=LAKE,terrain_peak=[self.x[i],self.y[j],h[j,i]],

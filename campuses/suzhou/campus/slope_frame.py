@@ -14,6 +14,8 @@ VIEWS=[(k,'Hill'+k.replace('.',''),(1920,1080),row[:8])
 
 
 def views(s):
+    from glen_frame import views as verge
+    verge(s)
     gates(s,VIEWS)
     for (_,key,_,_),c in zip(VIEWS,FILM,strict=True):
         s.cameras[key]['roll']=c[8]
