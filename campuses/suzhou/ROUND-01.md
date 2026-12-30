@@ -352,3 +352,7 @@ r=$(mktemp -d build/suzhou/landing-XXXXXX)
 ## 校正街具后重新导入
 
 [整校工程与交换验收](notes/exchange-final.md)。2026-12-30 UTC，Blender 和 GLB 共 154 份实物逐件核对。整校和分栋实物、压缩包及逐个回读报告一致。Khronos 另验 77 个 GLB。各类误差与引擎验证边界见索引。
+
+## 两区 59 个地面起点全幅复渲
+
+[图册和坐标](notes/starts.md)对齐校正街具后的模型，逐张核看 1280 × 720 原图并对照表格。2026-12-30 UTC 的 Cloud 图包 `Suzhou-59-Views.zip` 为 20,465,952 字节，SHA-256 `f58296bdeaac547406be6f34e2aa5f81a3e271717413990deb9eb21cb3f69cdc`，含哈希表共 68 项全部回读。Git 保留四张索引、站位数据和打包源码。此时苏州构建目录约 12 GiB，卷可用约 16 GiB，仍属本次总装。地面取景不能替代路线连通或无障碍验证。
