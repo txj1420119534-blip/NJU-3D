@@ -21,6 +21,8 @@ Run from the repository root, using a prepared Xianlin film directory.
 Each cut holds its own cameras, score, macro stage, output and SHA-256 manifest.
 Keep both directories. Choose a fresh CUT when the edit or quality changes.
 Set SCOPE_STREET=1 for the Jinda Road close-up geometry at prepare time.
+Set SCOPE_BOOKS=1 for curved bindings in the library.
+Set SCOPE_GARDEN=1 for close-up pines and lacquer in the lake garden.
 Set SCOPE_DEW=1 for rounded petals and refracting beads on the lotus.
 HELP
 }
@@ -78,6 +80,16 @@ case $mode in
             1) close_options+=(--street);;
             0) ;;
             *) echo 'Use 0 or 1 for SCOPE_STREET.' >&2; exit 2;;
+        esac
+        case ${SCOPE_BOOKS:-0} in
+            1) close_options+=(--books);;
+            0) ;;
+            *) echo 'Use 0 or 1 for SCOPE_BOOKS.' >&2; exit 2;;
+        esac
+        case ${SCOPE_GARDEN:-0} in
+            1) close_options+=(--garden);;
+            0) ;;
+            *) echo 'Use 0 or 1 for SCOPE_GARDEN.' >&2; exit 2;;
         esac
         case ${SCOPE_DEW:-0} in
             1) close_options+=(--dew);;

@@ -137,7 +137,7 @@ struct Prototype {
     vector<u32> slots;
     vector<UV> uv;
     u32 motion=0;
-    bool petalUV=false,bindings=false,chalk=false,cycle=false,paving=false;
+    bool petalUV=false,bindings=false,chalk=false,cycle=false,paving=false,lacquer=false,covers=false;
 };
 struct Mipmap {
     vector<vector<Texel>> levels;
@@ -238,7 +238,21 @@ struct Stage {
         if(!nv||!nt)throw std::runtime_error("Empty Blender mesh");
         unique_count+=nt;
         m.motion=flags&255;
+        // Wind type five has two equal pine meshes appended to a static
+        // ground cover. Above bit 10 store their individual vertex count.
+        u32 needles=m.motion==5?flags>>11:0u;
+        if(m.motion==5){
+            flags&=2047u;
+            if(flags!=261u||needles<7u||2u*needles>=nv)
+                throw std::runtime_error("Invalid pair of pine trees");
+        }
         m.petalUV=flags&1024u;
+        m.covers=flags&2097152u;
+        if(m.covers&&(flags!=2097920u||nv%84u||nt!=nv/84u*160u))
+            throw std::runtime_error("Check curved folio cases");
+        m.lacquer=flags&1048576u;
+        if(m.lacquer&&((flags&1023u)!=768u))
+            throw std::runtime_error("Expected a static lake room");
         m.bindings=flags&65536u;
         m.chalk=flags&131072u;
         m.cycle=flags&262144u;
@@ -272,7 +286,19 @@ struct Stage {
                 float phase=tau*(k%(samples-1))/(samples-1);
                 for(u32 j=0;j<nv;++j){
                     V p=base[j],d{};
-                    if(m.motion==4){
+                    if(m.motion==5){
+                        // Bending referenced to the foot of each trunk.
+                        // All grounds and the original four pines stay put.
+                        if(j>=nv-2u*needles){
+                            u32 side=j>=nv-needles;
+                            V local=p-base[nv-(2u-side)*needles];
+                            float crown=sq(sat((local.z-.23f)/3.31f));
+                            float gust=local.x*.49f+side*2.77f+.75f*local.z;
+                            float sway=sinf(phase+gust)-sinf(gust);
+                            float twitch=sinf(2.f*phase+3.17f*local.y)-sinf(3.17f*local.y);
+                            d=V{.022f*sway,.009f*sway+.0041f*twitch,.006f*twitch}*crown;
+                        }
+                    }else if(m.motion==4){
                         float u=sat((dot(p,along)-low)/max(.0001f,high-low)),v=p.z-top;
                         for(int mode=0;mode<2;++mode){
                             float h=u*(mode?.063f:.134f);

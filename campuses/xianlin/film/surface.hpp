@@ -7,6 +7,7 @@
 #include "scope/rebound.hpp"
 #include "scope/specular.hpp"
 #include "scope/linen.hpp"
+#include "scope/lacquer.hpp"
 #include "scope/street.hpp"
 #include "scope/rain.hpp"
 #include "scope/dew.hpp"
@@ -182,8 +183,12 @@ struct Transport {
                 scope::paving(p,n,width,out);
             else if(hit.proto->chalk||hit.proto->cycle)
                 scope::street(hit,mat,p,n,width,out);
+            else if(hit.proto->covers)
+                scope::binding(hit,mat,n,width,out);
             else if(!scope::linen(hit,mat,n,width,out)&&!scope::blush(hit,mat,n,width,out))
                 scope::micro(mat,anchor,n,width,out);
+            if(hit.proto->lacquer)
+                scope::lacquer(mat,p,n,width,out);
         }
         return out;
     }
@@ -339,6 +344,16 @@ struct Transport {
                 V water=mix(result*.715f,mirror,film)+direct*(shimmer*.119f);
                 result=mix(result,water,amount);
             }
+        }
+        if(photographic&&h.proto->lacquer&&len<78.f&&scope::painted(mat))
+            return scope::coat(*this,result,direct,origin,d,n,geometric,rough,width,glint,seq);
+        if(photographic&&h.proto->covers){
+            // Soft horizontal spill from the other side of the gallery.
+            // The folded cloth and the recessed foil have different sheen.
+            float sheen=.029f+.057f*glint+.134f*sat((.493f-rough)*4.81f);
+            V side=unit(h.ref->basis.normal({1,0,0}));
+            float facing=sat(dot(side,n));
+            return result+ambient*(sheen*(.51f+.49f*facing));
         }
         if(photographic&&h.proto->bindings){
             // Softbox sheen on the roll of a cloth book. Large sources

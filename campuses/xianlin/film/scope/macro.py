@@ -413,7 +413,7 @@ def glazing(f, out, materials):
         out.write(raw)
 
 
-def create(source, destination, factor, dew=False):
+def create(source, destination, factor, dew=False, garden=False, books=False):
     doc = json.loads((source / 'stage.json').read_bytes())
     names = doc['prototype_names']
     tips = {i for i, m in enumerate(doc['materials']) if m['name'] in {'xl_mat_petal_' + s for s in TIPS}}
@@ -427,6 +427,13 @@ def create(source, destination, factor, dew=False):
         raise ValueError('Use a full Xianlin film stage')
     if not 2 <= factor <= 6:
         raise ValueError('Choose a subdivision factor from 2 to 6')
+    if books and not BINDINGS.issubset(names):
+        raise ValueError('Expected Du Xia bound volumes')
+    if garden:
+        import topiary
+
+        if any(names.count(name) != 1 for name in (topiary.HALL, topiary.PLANTS)):
+            raise ValueError('Check garden object names')
     with (source / 'stage.xl').open('rb') as f, destination.open('xb') as out:
         header = f.read(16)
         magic, n, k = struct.unpack('<8sII', header)
@@ -439,11 +446,23 @@ def create(source, destination, factor, dew=False):
             raw = f.read(12)
             nv, nt, flags = struct.unpack('<III', raw)
             size = 12 * nv + 16 * nt + (6 * nv if flags & NORMAL else 0) + (24 * nt if flags & UV else 0)
+            if garden and name == topiary.PLANTS:
+                topiary.install(f, out, nv, nt, flags, doc['materials'])
+                continue
+            if garden and name == topiary.HALL:
+                if flags != UV | NORMAL:
+                    raise ValueError('Check lake room data')
+                raw = struct.pack('<III', nv, nt, flags | topiary.LACQUER)
             if name in BINDINGS:
                 # folios.binding builds one box per board / spine / tab.
                 # Only mark this small batch. Preserve its original arrays.
                 if nv % 8 or nt != nv // 8 * 12 or flags:
                     raise ValueError('Check special collection spine batch')
+                if books and not name.endswith('_4'):
+                    import bindery
+
+                    bindery.install(f, out, nv, nt)
+                    continue
                 raw = struct.pack('<III', nv, nt, CLOTH)
             if name not in FLOWER and name not in borders.PLANTS[1:]:
                 out.write(raw)
@@ -487,13 +506,15 @@ if __name__ == '__main__':
     p.add_argument(
         '--dew', action='store_true', help='Recurve the open petals and add dew to the lotus plants'
     )
+    p.add_argument('--garden', action='store_true', help='Sprays of pine needles and the lake room finish')
+    p.add_argument('--books', action='store_true', help='Close-focus bindings in the special collections')
     a = p.parse_args()
     if a.street:
         import commute
 
         with tempfile.TemporaryDirectory(dir=a.output.parent) as scratch:
             initial = Path(scratch) / 'macro.xl'
-            create(a.cache, initial, a.factor, a.dew)
+            create(a.cache, initial, a.factor, a.dew, a.garden, a.books)
             commute.install(initial, a.cache / 'stage.json', a.output)
     else:
-        create(a.cache, a.output, a.factor, a.dew)
+        create(a.cache, a.output, a.factor, a.dew, a.garden, a.books)

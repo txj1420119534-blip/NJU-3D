@@ -96,6 +96,22 @@ bash "$fx/run.sh" render "$movie" "$road" --double Stroke Steel Canal Morning
 
 这里的 `$cut` 是原先按 1536 宽、12 次采样做完两套静帧的《仙林一日》。相册的 `--pickup` 允许只换其中若干张新版剧照，旧版对照不动。相机、剪辑、姿势、分辨率和采样必须匹配。放大的 `--prints` 要和对应剧照使用同一版几何。两种命令都能追加多组目录，各组的帧号不能重复。影片续算仍要求整套输入不变。
 
+### 书库和松风水月榭
+
+两处特写可分别启用，也能与街景和荷花水珠同时拍摄。下面的第 610 帧适合检查压金反光，第 774 帧看松枝投到粉墙上的影子。换一组开关时请新建剪辑目录。将四层一起启用会让它们在别的机位也参与遮挡和反射，和只补拍局部的版本可能有细小差异。
+
+```bash
+close="$work/film-close"
+SCOPE_STREET=1 SCOPE_GARDEN=1 SCOPE_BOOKS=1 SCOPE_DEW=1 \
+  bash "$fx/run.sh" prepare "$movie" "$close"
+bash "$fx/run.sh" stills "$movie" "$close" --width 1536 --samples 12 --frames 136 610 774 870
+bash "$fx/run.sh" render "$movie" "$close" --double Stroke Steel Canal Morning Shelves Song
+```
+
+- `SCOPE_BOOKS=1` 只替换杜厦图书馆近处的 108 册书。[书脊和封面](bindery.py)保留原来各册的位置和宽度，按弧长分配纹理，书页与封皮分开着色。[布纹、压金和旧标签](linen.hpp)随视角及像素足迹变化。橙红、紫红成组出现的配色可参考[校方影片](https://www.nju.edu.cn/info/3401/486971.htm)约 3 分 05 秒处。图案是装帧示意，不推测书名或馆藏顺序。
+- `SCOPE_GARDEN=1` 在[原有的两处根位](topiary.py)长出各 41,040 枚松针。弯曲量随高度变化，树脚固定，墙边其他植株和地面保持原位。[榭内外的涂层](lacquer.hpp)分别表现门窗漆面反射、玻璃起伏、灰瓦和墙根水迹。风速、松枝形状和材料磨损程度是画面设计。
+- 这些近景层保存在 `close.xl` 和摄影渲染器里。它们不改写 Blender 原件。每层默认关闭，便于复核早期版本。
+
 ## 先做短样片
 
 [观看 15 秒公开样片和六组静帧对照](../../../../docs/evidence/xianlin-cinema-01/README.md)。若想对照同一帧，先保留原漫游的相机、动画和场景缓存。
