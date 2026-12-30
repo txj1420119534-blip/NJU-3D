@@ -125,6 +125,17 @@ class Network:
             grade=.046-GRADE
             curb_z=.009
             s.avoid(p,list(path.buffer(width*.5+shoulder+.124,quad_segs=3).exterior.coords))
+        if key=='dorm_mid':
+            # Guide-map path. Ease the elbow around the east return of
+            # Pu B. Retain both endpoints and the original sampling mask.
+            way=chaikin(pts[:2]+[mapxy(504,388.68)]+pts[3:],1)
+            path,d,A,N=station_points(way,3.09)
+            s.avoid(p,list(path.buffer(width*.5+shoulder+.124,quad_segs=3).exterior.coords))
+        if key=='dorm_s':
+            # Meet the two paved aprons. Taper the water-street end.
+            lift=np.clip((d-14.)/11.,0.,1.)
+            grade=grade*(1.-lift)+(.045-GRADE)*lift
+            curb_z=.007
         paving=adjustment=None
         shoulders=shoulder
         gym_span=None

@@ -61,7 +61,7 @@ def build(ttc, output, dining=False, housing=False, civic=False, field=False, te
             lines[key]=compose(font,text,positions,214)
     if housing:
         del lines['motto'], lines['stone']
-        for char in '仁园乙':
+        for char in '仁园乙朴甲':
             lines[char]=compose(font,char,[0],904)
         for key,text in [('post','快递网点'),('clinic','校区门诊部'),('food','十七食堂')]:
             positions=[(2*j+1-len(text))*287 for j in range(len(text))]

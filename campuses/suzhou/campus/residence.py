@@ -302,7 +302,8 @@ def lobby(s,p,park):
     Y=xy(562.9,CENTER[1])[1]
     W=6.72
     envelope(s,p,'student_lobby',0,(F+Y)/2,W*2,Y-F)
-    p.slab('terrazzo',-W,F-3.,W,Y,-.216,.041)
+    p.slab('terrazzo',-W,F-3.824,W,Y,-.216,.041)
+    p.slab('step',-W,F-4.915,W,F-3.55,-.194,.029)
     p.slab('roof',-W-.071,F-.124,W+.071,Y,8.335,8.60)
     # Frontal portal is open at ground, six curtain-wall bays above.
     for sign in (-1,1):
@@ -392,8 +393,9 @@ def planting(s,p,park):
         curve(p,sign*16.74,-20.61,4.51,4.19,pi,pi*2,1.049,.572,
               191+sign,2,.151,False)
     for j,(X,Y,k) in enumerate([(-15.74,-21.4,1.02),(-14.58,-15.71,.867),(-4.83,-17.11,.766),
-                                 (4.93,-16.41,.591),(-5.34,-25.5,.572),
-                                 (15.41,-21.63,1.15),(14.13,-16.01,.893),(19.97,-30.7,1.2)]):
+                                 (4.93,-16.41,.591),(-5.34,-25.5,.713),
+                                 (15.41,-21.63,1.15),(14.13,-16.01,.893),(19.97,-30.7,1.2),
+                                 (-8.734,-26.18,1.173),(-12.442,-27.93,1.196)]):
         p.cylinder('earth',X,Y,.031,.173,1.12,18)
         if j==4:
             for k0 in range(16):
@@ -427,18 +429,13 @@ def community(s,park):
     # Gate canopy at the west edge of the court. Estimated from G12.
     gate=s.site('05_housing','community_gate','一站式学生社区 | 庭院门亭',514.4,493.46,
                 deg=-90,tags=(34,))
-    for sign in (-1,1):
-        gate.box('ivory',8.43*sign,0,1.978,2.04,6.627,3.97)
-        for j in range(4):
-            gate.box('steel',sign*(3.69+.793*j),.1,1.45,.102,.12,2.91)
-        gate.box('oak',sign*5.03,.1,2.87,3.39,.158,.169)
-        gate.box('iron',sign*5.03,.1,.15,3.39,.176,.143)
+    from pu_tower import courtgate
+    courtgate(s,gate,park)
     gate.box('step',0,0,-.047,18.78,8.86,.191)
     gate.slab('walk',-3.77,-20.84,3.77,-4.22,-.164,.047)
     gate.slab('walk',-3.14,4.31,3.14,8.92,-.164,.046)
     for j in range(14):
         gate.box('stone',0.,-20.33+1.178*j,.047,7.47,.023,.008)
-    hip(gate,0,0,18.85,6.82,4.092,1.53,1.03,detail=False)
     s.avoid(gate,rect(0,0,19.03,6.93))
     for sign in (-1,1):
         lines=[]
@@ -461,7 +458,12 @@ def community(s,park):
 
 
 def build(s,park):
-    s.meta['residences']=[tower(s,park,*spec) for spec in plan_rows()]
+    import pu_tower
+    units=pu_tower.kit(s)
+    s.meta['residences']=[
+        pu_tower.pair(s,park,spec[1],spec[2],units)
+        if spec[0]==26 and spec[1] in ('a','b') else tower(s,park,*spec)
+        for spec in plan_rows()]
     # The asymmetric north-west base at Qin has no unambiguous independent
     # tower label. Keep the podium editable and low pending survey evidence.
     q=s.site('05_housing','dorm_27_a','勤园 | 北裙房',466,304,tags=(27,))
@@ -472,3 +474,5 @@ def build(s,park):
     community(s,park)
     import puyuan
     puyuan.build(s,park)
+    from pu_frame import cameras
+    cameras(s)

@@ -194,6 +194,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
         if 'PuYard' in cameras:
             cases.extend([west('pu_lodge',[(446.41,439.4),(537.04,439.4)]),
                           west('pu_edge',[(475.74,422.09),(475.74,454.44)])])
+        if 'dorm_26_a_foyer' in keys:
+            from puwalk import cases as pu_cases
+            cases.extend(pu_cases(track))
         if 'WestPass' in cameras:
             from weststand import cases as tribune_cases
             cases.extend(tribune_cases(at))
