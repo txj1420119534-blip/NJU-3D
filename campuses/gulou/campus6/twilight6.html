@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#101718">
+<title>暮色到北园 · 南京大学鼓楼校区</title>
+<style>
+:root{color-scheme:dark;--amber:#ffce8b;--fg:#f5efe5;--muted:#afbfbe;--line:#344143;--bg:#101718}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);background:var(--bg);font:14px/1.55 system-ui,"Noto Sans CJK SC",sans-serif}
+button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+button:hover,a:hover{color:var(--amber)}
+a{text-underline-offset:.28em}
+main{width:min(1840px,100%);padding:0 clamp(14px,3vw,60px) 16px;margin:auto}
+header,.controls,.legend,footer,.marks,.buttons,.brand,.site{display:flex;align-items:center}
+header,.controls,.legend,footer{justify-content:space-between}
+header{padding:20px 0 14px;gap:10px}
+.brand{gap:18px}
+h1,h2{font-family:"Noto Serif CJK SC","Songti SC",serif;font-weight:500;margin:0}
+h1{font-size:clamp(23px,2vw,34px);letter-spacing:.12em;white-space:nowrap}
+.site{gap:14px;color:var(--muted);letter-spacing:.1em}
+.label,#serial,#optics{font:12px/1.5 ui-monospace,"DejaVu Sans Mono",monospace;font-variant-numeric:tabular-nums}
+.label{letter-spacing:.14em}
+#serial{color:var(--amber);letter-spacing:.08em}
+#optics{color:var(--muted)}
+#field{height:clamp(330px,calc(100svh - 320px),1110px);width:100%;display:grid;place-items:center;overflow:hidden;position:relative;background:#080d0e;isolation:isolate}
+#gate{position:relative;overflow:hidden;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none;outline-offset:-2px}
+#gate[data-zoom=yes]{cursor:grab}
+#gate[data-zoom=yes]:active{cursor:grabbing}
+#gate img,#top{position:absolute;top:0;left:0;pointer-events:none;max-width:none}
+#top{width:100%;height:100%;overflow:hidden}
+#grip{position:absolute;top:0;bottom:0;width:2px;transform:translateX(-1px);background:#fff9ed;box-shadow:0 0 4px #20211c99;cursor:ew-resize;outline-offset:5px}
+#grip:before{content:"";position:absolute;inset:0 -20px}
+#grip span{position:absolute;top:51%;left:1px;transform:translate(-50%,-50%);color:#fff;border:1px solid #fff;border-radius:50%;background:#0c1718ad;display:grid;place-items:center;width:40px;height:40px;font:23px Georgia,serif;letter-spacing:.07em;line-height:1}
+.marks{position:absolute;top:12px;left:14px;right:14px;gap:12px;pointer-events:none}
+.marks span{padding:3px 10px;border-radius:2px;background:#111a1cbd;color:#fcf8ee;letter-spacing:.12em;font-size:12px}
+.marks span:last-child{margin-left:auto}
+#failure{background:#101718d9;padding:20px;position:absolute}
+.legend{padding:12px 0 8px;gap:18px}
+.head{display:flex;gap:16px;align-items:baseline;flex-shrink:0}
+h2{font-size:clamp(18px,1.55vw,25px);letter-spacing:.065em}
+#caption{margin:0;color:#cad3ce;font-size:14px;text-align:right}
+.controls{flex-wrap:wrap;gap:8px;margin:0 0 17px}
+.buttons{gap:3px}
+.controls button,.controls a{min-width:39px;padding:6px 12px;text-decoration:none;border-radius:3px;white-space:nowrap}
+.controls button,.controls a,.ctl{background:#1c2829;color:#d6e0dc}
+.controls button[aria-pressed=true]{background:#f0d09e;color:#152020}
+.controls button:hover,.controls a:hover,.ctl:hover{background:#324445;color:#fff}
+.controls button:disabled{opacity:.42;cursor:default}
+#minus,#plus{font-size:18px;padding-top:3px;padding-bottom:3px}
+#hint{font-size:12px;color:var(--muted)}
+.ctl{padding:7px 12px;border-radius:3px}
+#rail{display:grid;gap:10px;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line);padding:14px 0 9px}
+#rail button{position:relative;text-align:left;background:#0a1112;overflow:hidden;border:1px solid transparent;min-width:0}
+#rail img{width:100%;height:clamp(62px,8.7svh,107px);display:block;object-fit:cover;filter:brightness(.8)}
+#rail .name{position:absolute;inset:auto 0 0;display:flex;align-items:baseline;gap:8px;padding:18px 11px 6px;background:linear-gradient(transparent,#050b0ef2);white-space:nowrap}
+#rail small{font:11px ui-monospace,monospace;color:#ddd4bd}
+#rail button[aria-current=true]{border-color:var(--amber);color:var(--amber)}
+#rail button:hover img,#rail button[aria-current=true] img{filter:none}
+footer{flex-wrap:wrap;gap:4px 18px;font-size:12px;color:#95a9a9;margin-top:5px}
+footer a{color:#b4c5c3}
+details{color:var(--muted);font-size:13px;padding:10px 0;max-width:78ch}
+summary{cursor:pointer;color:#e1c9a7}
+details p{margin:9px 0 0;line-height:1.8}
+#field:fullscreen,#field.immersive{height:100dvh;width:100vw;background:#050909}
+#field.immersive{position:fixed;inset:0;z-index:5}
+body.full{overflow:hidden}
+#floater{display:none;position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f191bee;gap:5px;align-items:center;max-width:calc(100% - 12px);white-space:nowrap;padding:4px;border-radius:6px}
+#floater button{padding:7px 11px;min-width:38px;min-height:38px}
+#floater span{padding:0 9px;color:var(--amber);text-align:center}
+.full #floater{display:flex}
+@media(max-width:435px){#floater{gap:2px;font-size:13px}#floater span{padding:0 3px}#floater button{padding:6px 8px}}
+[hidden]{display:none!important}
+@media(max-width:1060px){
+ #hint,.site .label{display:none}
+ #rail{gap:7px}
+ #rail .name{padding-left:7px;gap:5px}
+ .controls button,.controls a{padding-inline:10px}
+}
+@media(max-width:810px){
+ main{padding-inline:14px}
+ header{padding:14px 0 10px}
+ #field{height:clamp(210px,min(65svh,72vw),590px)}
+ .legend{align-items:stretch;flex-direction:column;gap:4px}
+ #caption{text-align:left;font-size:13px}
+ .brand{display:block}
+ .site{font-size:12px}
+ #rail{grid-template-columns:repeat(4,1fr);gap:7px;padding:12px 0}
+ #rail img{height:clamp(58px,14vw,100px)}
+ .controls{margin-bottom:10px}
+ .controls button,.controls a{min-height:38px}
+ #grip span{width:34px;height:34px}
+ .marks{top:8px;left:8px;right:8px}
+ .marks span{font-size:11px;padding:3px 6px}
+ #rail .name{font-size:13px;padding:13px 5px 4px}
+ #rail small{display:none}
+ .head{gap:9px}
+}
+@media(max-width:575px){
+ #optics{display:none}
+ .controls .buttons:first-child{width:100%}
+ .controls .buttons:first-child button{flex:1}
+ .controls button,.controls a{padding-inline:8px;min-width:34px;font-size:13px}
+ #files{flex:1;justify-content:flex-end}
+ #files a{display:grid;place-items:center}
+ .ctl{font-size:13px}
+ .head{align-items:baseline}
+ footer{font-size:11px}
+}
+@media(max-width:364px){
+ .controls .buttons:nth-child(2){flex:1}
+ .controls .buttons:nth-child(2) button{flex:1}
+ #files{flex-basis:100%}
+ #files a{flex:1}
+}
+@media(max-height:520px) and (orientation:landscape){
+ header{padding:5px 0}
+ h1{font-size:19px}
+ .brand{display:flex}
+ #field{height:calc(100svh - 156px);min-height:142px}
+ .legend{padding-block:6px}
+ #caption, #optics{display:none}
+ .controls{margin-bottom:5px}
+}
+</style>
+<main>
+<header>
+  <div class="brand"><h1>暮色到北园</h1><div class="site">南京大学 · 鼓楼校区 <span class="label">NJU-3D / 06</span></div></div>
+  <div class="buttons"><span id="optics"></span>　<button class="ctl" id="expand" title="全屏查看，按 Esc 退出">全屏</button></div>
+</header>
+<section id="field" aria-label="同机位日景和暮色三维实渲">
+  <div id="gate" data-zoom="no">
+    <img id="night" draggable="false" alt="暮色">
+    <div id="top"><img id="day" draggable="false" alt="日景"></div>
+    <div id="grip" tabindex="0" role="slider" aria-label="日景所占宽度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><span aria-hidden="true">‹ ›</span></div>
+    <div class="marks"><span id="sun">日景</span><span id="wet">暮色</span></div>
+  </div>
+  <div id="floater">
+    <button class="ctl" id="prev" aria-label="上一处">←</button>
+    <span id="subject" aria-live="polite"></span>
+    <button class="ctl" id="next" aria-label="下一处">→</button>
+    <button class="ctl" id="inspect" title="在全幅和细节间切换">＋</button>
+    <button class="ctl" id="cycle" title="切换至下一种光线">暮色</button>
+    <button class="ctl" id="exit">退出全屏</button>
+  </div>
+  <div id="failure" role="alert" hidden>无法读取照片，请使用支持 WebP 的浏览器。</div>
+</section>
+<div class="legend">
+  <div class="head" aria-live="polite"><span id="serial">01 / 07</span><h2 id="title">北大楼南草坪</h2></div>
+  <p id="caption">拖动竖线比较两次曝光。</p>
+</div>
+<section class="controls" aria-label="对照工具">
+  <div class="buttons">
+    <button data-mode="day" aria-pressed="false">日景</button>
+    <button data-mode="split" aria-pressed="true">同机位</button>
+    <button data-mode="night" aria-pressed="false">暮色</button>
+  </div>
+  <div class="buttons">
+    <button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button>
+    <button id="detail">看细部</button><button id="reset">全幅</button>
+  </div>
+  <span id="hint">拖竖线对照 · 放大后拖动画面 · 方向键换景</span>
+  <div class="buttons" id="files">
+    <a id="dFile" download>存日景</a><a id="nFile" download>存暮色</a>
+  </div>
+</section>
+<nav id="rail" aria-label="七处取景"></nav>
+<footer>
+<span>七组独立三维实渲 · 视点与镜头相同 · 夜灯、行人及雨后天气为艺术推定</span>
+<span id="edition"></span>
+<span>© <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a> · ODbL 1.0</span>
+</footer>
+<details>
+<summary>查看方法与取景依据</summary>
+<p>横拖竖线，或用日景、暮色切换整幅。双击、滚轮或双指缩放，放大后可拖动画面。键盘用 1–7 选景，D 看日景，N 看暮色，S 恢复对照，F 切换全屏，0 回到全幅。竖线获得焦点时，左右键微调位置，其他时候用来换景。</p>
+<p>两次渲染沿用相同的视点、焦距、对焦距离和场景时间。灯光、天空和湿地反光分别计算。下载得到的是本页分辨率的 WebP 图片。画面数据全部内置，只有点击资料链接时才需联网。</p>
+<p>北大楼南草坪的投影参考 Johnson0323 在 2017 年 9 月拍摄的<a href="https://commons.wikimedia.org/wiki/File:The_zhongshan_building_in_nanjing_university.jpg" rel="noopener noreferrer" target="_blank">公开照片</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener noreferrer" target="_blank">CC BY-SA 4.0</a>）。这里展示三维复拍。植被、灯位、行人和远楼仍有推定。其余六处沿用秋季场景。</p>
+</details>
+<noscript>请启用 JavaScript 查看离线照片。</noscript>
+</main>
+<script>
+'use strict';
+const portfolio=/*PAIRS*/;
+const all=portfolio.plates;
+const $=id=>document.getElementById(id);
+const gate=$('gate'),field=$('field'),grip=$('grip');
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const serial=n=>String(n).padStart(2,'0');
+const points=new Map();
+let active=0,r=.42,last=.42,z=1,cx=.5,cy=.5,fw=0,fh=0,vw=0,vh=0,drag=null,revision=0;
+function display(t){
+  r=clamp(t,0,1);
+  const part=r>0&&r<1;
+  if(part)last=r;
+  $('top').style.width=(100*r)+'%';
+  grip.hidden=!part;
+  grip.style.left=(100*r)+'%';
+  grip.setAttribute('aria-valuenow',Math.round(r*100));
+  grip.setAttribute('aria-valuetext',Math.round(r*100)+'% 日景');
+  $('sun').hidden=vw*r<104;
+  $('wet').hidden=vw*(1-r)<104;
+  const mode=r===0?'night':r===1?'day':'split';
+  $('cycle').textContent=({split:'暮色',night:'日景',day:'对照'})[mode];
+  for(const btn of document.querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',btn.dataset.mode===mode);
+}
+function draw(){
+  if(!fw||!fh)return;
+  // Grow into the letterbox as the image is enlarged. The two layers
+  // always share a frame, including in a portrait phone's full screen.
+  vw=Math.min(field.clientWidth,fw*z);
+  vh=Math.min(field.clientHeight,fh*z);
+  const a=vw/(2*fw*z),b=vh/(2*fh*z);
+  cx=clamp(cx,a,1-a);cy=clamp(cy,b,1-b);
+  gate.style.width=vw+'px';gate.style.height=vh+'px';
+  for(const id of ['day','night']){
+    const s=$(id).style;
+    s.width=fw*z+'px';s.height=fh*z+'px';
+    s.left=(vw*.5-fw*cx*z)+'px';s.top=(vh*.5-fh*cy*z)+'px';
+  }
+  gate.dataset.zoom=z>1?'yes':'no';
+  $('minus').disabled=z<=1.001;
+  $('plus').disabled=z>=7.999;
+  $('inspect').textContent=z>1?'−':'＋';
+  $('inspect').setAttribute('aria-label',z>1?'显示全幅':'查看细部');
+  display(r);
+  const q=all[active];
+  $('optics').textContent=q.w+' × '+q.h+'   /   '+q.focal.toFixed(1)+' mm';
+}
+function layout(){
+  const item=all[active],k=Math.min(field.clientWidth/item.w,field.clientHeight/item.h);
+  fw=item.w*k;fh=item.h*k;
+  draw();
+}
+function reveal(){
+  if(document.body.classList.contains('full'))return;
+  const box=field.getBoundingClientRect();
+  if(box.top< -1||box.bottom>innerHeight+1)field.scrollIntoView({block:'start'});
+}
+function local(x,y){
+  const b=gate.getBoundingClientRect();
+  return [(x-b.left)/b.width,(y-b.top)/b.height];
+}
+function magnify(next,x=.5,y=.5){
+  const k=clamp(next,1,8);
+  cx+=(x-.5)*vw/fw*(1/z-1/k);cy+=(y-.5)*vh/fh*(1/z-1/k);
+  z=k;draw();
+}
+function detail(){
+  const p=all[active];
+  [cx,cy]=p.focus;
+  z=clamp(p.w/(fw*(window.devicePixelRatio||1)),2,6);
+  draw();reveal();
+}
+function choose(i,update=true){
+  active=(i+all.length)%all.length;
+  const p=all[active],stamp=++revision;
+  points.clear();drag=null;z=1;cx=cy=.5;
+  gate.style.visibility='hidden';$('failure').hidden=true;
+  $('title').textContent=p.title;$('caption').textContent=p.note;
+  $('subject').textContent=serial(active+1)+' · '+p.short;
+  $('serial').textContent=serial(active+1)+' / '+serial(all.length);
+  document.title=p.title+' · 暮色到北园';
+  for(const [name,label] of [['day','日景'],['night','暮色']]){
+    const pic=$(name);
+    pic.alt=p.title+' · '+label;pic.src=p[name];
+    const a=$(name[0]+'File');
+    a.href=p[name];a.download='NJU-'+p.key+'-'+name+'.webp';
+  }
+  Array.from($('rail').children).forEach((btn,j)=>btn.setAttribute('aria-current',j===active));
+  if(update&&location.hash!=='#'+(active+1)){
+    try{history.replaceState(null,'','#'+(active+1))}catch{}
+  }
+  layout();
+  if(update)reveal();
+  Promise.all([$('day').decode(),$('night').decode()]).then(()=>{
+    if(stamp===revision)gate.style.visibility='visible';
+  }).catch(()=>{if(stamp===revision)$('failure').hidden=false});
+}
+all.forEach((p,i)=>{
+  const btn=document.createElement('button'),picture=document.createElement('img');
+  picture.src=p.thumb;picture.alt='';
+  btn.setAttribute('aria-label',p.title);
+  const name=document.createElement('span'),no=document.createElement('small');
+  name.className='name';no.textContent=serial(i+1);name.append(no,p.short);
+  btn.append(picture,name);btn.onclick=()=>choose(i);$('rail').append(btn);
+});
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
+  display(b.dataset.mode==='split'?clamp(last,.1,.9):b.dataset.mode==='day'?1:0);reveal();
+};
+$('edition').textContent=({3840:'3840 像素原幅',1536:'1536 像素浏览版',768:'768 像素试拍'})[portfolio.width]+' · WebP';
+$('plus').onclick=()=>{magnify(z*1.65);reveal()};
+$('minus').onclick=()=>{magnify(z/1.65);reveal()};
+$('detail').onclick=detail;$('reset').onclick=()=>{magnify(1);reveal()};
+$('prev').onclick=()=>choose(active-1);
+$('next').onclick=()=>choose(active+1);
+$('inspect').onclick=()=>z>1?magnify(1):detail();
+$('cycle').onclick=()=>display(r===0?1:r===1?clamp(last,.1,.9):0);
+function pinch(){
+  const [a,b]=[...points.values()];
+  const center=local((a[0]+b[0])*.5,(a[1]+b[1])*.5);
+  return {length:Math.hypot(b[0]-a[0],b[1]-a[1]),center};
+}
+gate.addEventListener('pointerdown',e=>{
+  if(e.button!==0||points.size>1)return;
+  gate.setPointerCapture(e.pointerId);
+  points.set(e.pointerId,[e.clientX,e.clientY]);
+  if(points.size===2){drag={kind:'pinch',...pinch()};return}
+  const [x]=local(e.clientX,e.clientY);
+  if(!grip.hidden&&(z===1||Math.abs(x-r)*vw<24)){
+    drag={kind:'slide'};display(clamp(x,.035,.965));
+  }else drag={kind:'pan'};
+});
+gate.addEventListener('pointermove',e=>{
+  const old=points.get(e.pointerId);
+  if(!old||!drag)return;
+  points.set(e.pointerId,[e.clientX,e.clientY]);
+  if(drag.kind==='pinch'&&points.size===2){
+    const q=pinch();
+    magnify(z*q.length/Math.max(1,drag.length),...q.center);
+    drag={kind:'pinch',...q};
+  }else if(drag.kind==='slide')display(clamp(local(e.clientX,e.clientY)[0],.035,.965));
+  else if(z>1){
+    cx-=(e.clientX-old[0])/(fw*z);cy-=(e.clientY-old[1])/(fh*z);draw();
+  }
+});
+function end(e){
+  points.delete(e.pointerId);
+  drag=points.size?{kind:'pan'}:null;
+}
+for(const key of ['pointerup','pointercancel','lostpointercapture'])gate.addEventListener(key,end);
+gate.addEventListener('dblclick',e=>magnify(z>1?1:2.6,...local(e.clientX,e.clientY)));
+gate.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey)return;
+  e.preventDefault();magnify(z*Math.exp(clamp(-e.deltaY/410,-.55,.55)),...local(e.clientX,e.clientY));
+},{passive:false});
+function fullstate(){
+  const on=document.fullscreenElement===field||field.classList.contains('immersive');
+  document.body.classList.toggle('full',on);
+  $('expand').textContent=on?'退出全屏':'全屏';
+  if(on&&!field.contains(document.activeElement))$('exit').focus({preventScroll:true});
+  if(!on&&$('floater').contains(document.activeElement))$('expand').focus({preventScroll:true});
+  requestAnimationFrame(layout);
+}
+async function expand(){
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if(field.classList.contains('immersive'))field.classList.remove('immersive');
+  else{try{await field.requestFullscreen()}catch{field.classList.add('immersive')}}
+  fullstate();
+}
+$('expand').onclick=$('exit').onclick=expand;
+document.addEventListener('fullscreenchange',fullstate);
+grip.addEventListener('keydown',e=>{
+  const inc=e.shiftKey ? .1 : .02;
+  const keys={ArrowLeft:r-inc,ArrowRight:r+inc,Home:.035,End:.965};
+  if(!Object.hasOwn(keys,e.key))return;
+  e.preventDefault();e.stopPropagation();display(clamp(keys[e.key],.035,.965));
+});
+window.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+  if(e.code==='Space'&&e.target.closest('button,a'))return;
+  const k=e.key.toLowerCase();
+  if(k==='tab'&&field.classList.contains('immersive')){
+    const focus=[grip,$('prev'),$('next'),$('inspect'),$('cycle'),$('exit')].filter(e=>!e.hidden);
+    const now=focus.indexOf(document.activeElement);
+    focus[(now+(e.shiftKey?-1:1)+focus.length)%focus.length].focus();
+  }else if(k==='arrowleft')choose(active-1);
+  else if(k==='arrowright')choose(active+1);
+  else if(k==='+'||k==='=')magnify(z*1.5);
+  else if(k==='-')magnify(z/1.5);
+  else if(k==='0')magnify(1);
+  else if(k==='f'||(k==='escape'&&field.classList.contains('immersive')))expand();
+  else if(k==='d')display(1);
+  else if(k==='n')display(0);
+  else if(k==='s')display(last);
+  else if(k===' ')display(r===0?1:0);
+  else if(/^[1-7]$/.test(k))choose(Number(k)-1);
+  else return;
+  e.preventDefault();
+});
+function go(){choose(/^#[1-7]$/.test(location.hash)?Number(location.hash.slice(1))-1:0,false)}
+new ResizeObserver(layout).observe(field);
+window.addEventListener('hashchange',go);
+go();
+</script>
+</html>

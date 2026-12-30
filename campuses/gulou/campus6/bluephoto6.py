@@ -15,11 +15,28 @@ def record(o):
                      (o.look/'panes.bin',meta['panes']),(o.look/'lamps.txt',meta['fixtures'])]:
         if digest(path)!=sig:raise ValueError(('Lighting setup and model disagree',path))
     if o.width%16 or not 320<=o.width<=7680:raise ValueError('Camera width')
+    if not 1<=o.passes<=256 or len(set(o.views))!=len(o.views):raise ValueError('Passes or views')
     if not -.75<=o.hour<=2 or not 0<=o.wet<=1:raise ValueError('Light or moisture')
-    w=o.width;h=w*9//16
+    if o.wide and o.width%64:raise ValueError('The wide gate is exactly 64:27')
+    w=o.width;h=w*27//64 if o.wide else w*9//16
+    catalogue=sheet(o.take)
+    pairs={}
+    if o.against:
+        selected={a['name']:a for a in catalogue}
+        for key in o.views:
+            spec=selected[key]
+            stem=spec['filename']
+            day=read(o.against/(stem+'.json'))
+            if ((spec['gate']=='wide')!=o.wide or day['name']!=key or day['proof']
+                or day['file']!=stem+'.png' or day['pose']!=spec['pose']
+                or day['width']!=3840 or day['width']*h!=w*day['height']
+                or day['sha256']!=digest(o.against/day['file'])
+                or any(day['source'][k]!=v for k,v in values.items())):
+                raise ValueError(('Different daylight plate, camera or stage',key))
+            pairs[key]=day['sha256']
     o.out.mkdir(parents=True,exist_ok=False)
-    seq={a['name']:a['pose'] for a in sheet(o.take)}
-    names={a['name']:a['title'] for a in sheet(o.take)}
+    seq={a['name']:a['pose'] for a in catalogue}
+    names={a['name']:a['title'] for a in catalogue}
     edit=read(o.take/'edit.json')
     poses=(o.take/'camera.txt').read_text().splitlines()
     for s in edit['shots']:
@@ -42,6 +59,7 @@ def record(o):
             f.write(pose+'\n')
             rows.append(dict(name=key,title=names[key],index=n,pose=pose,width=w,height=h,
                              samples=o.passes,hour=o.hour,rain=o.wet))
+            if pairs:rows[-1]['daylight']=pairs[key]
     values.update(renderer=digest(o.renderer),plan=meta,views=digest(o.out/'views.txt'))
     env=os.environ.copy()
     for k in ['NJU_LEAVES','NJU_PROJECTION','NJU_RIDER']:env.pop(k,None)
@@ -72,6 +90,8 @@ if __name__=='__main__':
     for name in ('stage','maps','field','take','look','renderer','out'):p.add_argument(name,type=Path)
     p.add_argument('views',nargs='+')
     p.add_argument('--width',type=int,default=640)
+    p.add_argument('--wide',action='store_true',help='Expose the wide camera gate directly')
+    p.add_argument('--against',type=Path,help='Check camera and geometry against the daytime prints')
     p.add_argument('--passes',type=int,default=3)
     p.add_argument('--hour',type=float,default=.2,help='light parameter, not physical time')
     p.add_argument('--wet',type=float,default=.92)

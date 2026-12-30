@@ -40,3 +40,31 @@ film=(--ev 1.08 --hour .20 --balance -.19 --chroma 1.11 --wet .91)
 ~~~
 
 原始图、衍生局部和测量值均来自鼓楼第六稿。保持 `dev/gulou/campus-06`，基线 `6a90283`，前序检查点 `462fa67`。北大楼局部格网及资料误差见[测绘记录](survey-06.md)。本页的夕景暂供离线渲染，不含 Unity 或 UE5 运行时的雾与反射实现。
+
+## 原幅检查
+
+![红星和南草坪行人，左为夏日，右为暮色](../../../docs/evidence/campus-06/fold.jpg)
+
+两张原片均为 3840 × 2880，焦距 29.2372 毫米，光圈 f/5.6，场景时钟 10.25 秒。相机相对草坪高 1.514 米。沿用[夏景](lawn-06.md)的三维植物、草坪和八位虚构行人。第一排从 (1548,865) 开始，各裁 840 × 452 像素。第二排从 (1851,1980) 开始，各裁 840 × 434 像素。发布图只做并排与 JPEG 编码。可以比较瓦当棱线、星体折面、窗框、发梢、背包和三头灯之间的遮挡。人物为静态造型，近看手部、脸和衣褶仍有简化。
+
+| 场景 | 每像素采样 | 解码后 RGB 像素的 SHA-256 |
+| --- | ---: | --- |
+| 夏日 | 22 | `9b76eb89a7f61b9ca99af8165199a47ba5a412e52b8b9690c703a617aea86829` |
+| 暮色 | 36 | `c503e7562b1def76b40b653a48c54c3ba20535890951750cc8c7222143f56982` |
+
+暮色原片在单个 CPU 线程上运行约 72 分钟，期间有其他渲染。程序重新发射主光线，在新天空和灯光条件下计算材质、阴影、湿路高光和反射。太阳高度、雨量、窗后灯光和道路厚度为场景推定。画面参考 Johnson0323 于 2017 年 9 月拍摄的[北大楼](https://commons.wikimedia.org/wiki/File:The_zhongshan_building_in_nanjing_university.jpg)（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)）。背景地图与衍生数据来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，适用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。
+
+## 七处取景试验
+
+沿用上面的变量。sun 目录含完整夏景 ceramic.png 和对应清单，day 指向[三十张剧照](stills-06.md)的 PNG 与 JSON 目录。take 为正片机位目录，dusk 是[《雨歇》](rain-06.md)的普通 eventide6 程序。六个秋景机位需按原幅比例分两批曝光。夏日与傍晚选择等宽原图，另外六个夜景先拍 768 像素样张。所有输出放入新目录。
+
+~~~bash
+"${shot[@]}" "$out/even" --width 3840 --samples 36 "${film[@]}" --sun "$sun/ceramic.json"
+pair=("$py" -I "$s/bluephoto6.py" "$WORK" "$maps" "$field" "$take" "$light" "$dusk")
+"${pair[@]}" "$out/flat" gate library steps north --width 768 --passes 4 --against "$day"
+"${pair[@]}" "$out/wide" museum hall --wide --width 768 --passes 4 --against "$day"
+"$py" -I "$s/twilight6.py" "$day" "$sun" "$out/flat" "$out/wide" "$out/even" "$out/LightTrial.html" --width 768
+node "$s/twilightcheck6.cjs" "$out/LightTrial.html" "$out/screens"
+~~~
+
+对照页按逐张清单校验场景与镜头。拖动分界时只改变可见宽度，原始左右图不做几何变换来对齐。七组均逐一查看，使用本机 Playwright 和 Chromium 做离线测试。浏览器直接拦截测试网址，返回交付文件的原始字节，不连接网络。分别检查了 1440 × 900、390 × 844、320 × 694 和 667 × 375 四种窗口，包括换景、滑块、放大、全屏与下载。桌面下载的 14 个 WebP 逐一比对了摘要。横屏版初次试拍选景后会停留在缩略图处，已改为将选中的照片移回视口。没有在不同厂商手机或操作系统上实测。
