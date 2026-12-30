@@ -11,6 +11,9 @@
 #include "projection6.hpp"
 #include "rider6.hpp"
 #include "granite6.hpp"
+#ifdef NJU_BRASS6
+#include "brass6.hpp"
+#endif
 #ifdef NJU_IRIS6
 #include "iris6.hpp"
 #endif
@@ -255,6 +258,9 @@ struct Frame6{
         }
         Finish6::shade(q,m,n,p,d,t);
         V c=coat6(m,p,n,t,d,lit);
+#ifdef NJU_BRASS6
+        c=Door6::finish(q.hit.instID[0],m,p,n,t,d,lit,c);
+#endif
 #ifdef NJU_LANE6
         if(rider.layer&&t<26.f)c=c*rider.contact(p,n);
 #endif

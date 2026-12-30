@@ -39,7 +39,17 @@ def gather(o):
             if ids['cameras']!=cut['poses_sha256'] or ids['scene']!=cut['geometry_sha256']:
                 raise ValueError(('Revision',key))
             if not o.proof and ids['plates']!=digest(SHEET):raise ValueError(('Camera sheet',key))
-            for m in ('scene','maps','field','irradiance','detail','cameras'):
+            cycles=meta['mode']=='cycles'
+            if cycles:
+                s=meta['exposure']
+                if (key!='bottle' or s['engine']!='Cycles CPU' or s['shot']!=key
+                    or not s['still'] or s['shutter']!=0 or s['size']!=[meta['width'],meta['height']]
+                    or s['samples']!=meta['samples'] or s['sha256']!=ids['blend']
+                    or s['track']!=ids['cameras'] or s['geometry']!=ids['scene']
+                    or len(ids['exposure'])!=64 or len(ids['loose_shot'])!=64):
+                    raise ValueError(('Unverified Cycles still',key))
+            assets=('scene','cameras') if cycles else ('scene','maps','field','irradiance','detail','cameras')
+            for m in assets:
                 if common.setdefault(m,ids[m])!=ids[m]:raise ValueError(('Different set',m))
             if key in {'stalls','balcony'} and 'slides' not in ids:raise ValueError('Missing slides')
             if key in {'track','return'} and not {'rider','leaves'}<=set(ids):raise ValueError('Street motion')

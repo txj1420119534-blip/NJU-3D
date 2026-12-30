@@ -30,6 +30,20 @@ def garden(root,scene,route):
     return digest(path)
 
 
+def museum(root,scene,route):
+    """The replacement title cards sit on the original door frame."""
+    path=root/'brass.json'
+    info=json.loads(path.read_text())
+    if (info['base']!=scene or info['edit']!=route or info['bounds_m']<.42 or
+            info['objects']!=22 or info['forms']!=22 or len(info['text'])!=5 or
+            info['shot']!=['lion','lintel'] or info['layer']!=digest(root/'survey.geo') or
+            info['index']!=digest(root/'survey.parts.json') or
+            info['planting']!=digest(root/'trees.txt') or info['trees'] or
+            (root/'trees.txt').stat().st_size or (root/'replace.txt').exists()):
+        raise ValueError('Museum layer')
+    return digest(path)
+
+
 def inspect(file):
     probe=['ffprobe','-v','error','-threads','1','-count_frames','-select_streams','v:0',
            '-show_entries','stream=width,height,nb_read_frames,r_frame_rate,codec_name,'
@@ -146,6 +160,7 @@ def main():
     p.add_argument('--projection',type=Path)
     p.add_argument('--rider',type=Path)
     p.add_argument('--courtyard',type=Path)
+    p.add_argument('--brass',type=Path)
     p.add_argument('--size',type=int,nargs=2,default=[2048,864])
     p.add_argument('--passes',type=int,choices=range(1,17),default=2)
     p.add_argument('--format',choices=['yuv444p','yuv420p'],default='yuv444p')
@@ -175,6 +190,10 @@ def main():
     if options.courtyard:
         if options.only!=['rabe']:raise ValueError('Use the garden layer only on the Rabe take')
         inputs['courtyard']=garden(options.courtyard,inputs['geometry'],edit['hash'])
+    if options.brass:
+        if not options.only or not set(options.only)<={'lion','lintel'}:
+            raise ValueError('Use the brass layer on the two museum inserts')
+        inputs['brass']=museum(options.brass,inputs['geometry'],edit['hash'])
     if options.rider:
         data=json.loads(options.rider.with_suffix('.json').read_text())
         inputs['rider']=digest(options.rider)
@@ -216,6 +235,7 @@ def main():
         stop=table[keys[-1]]['shot']['stop']
         cmd=[exe,work/'survey.geo',maps,spec,w,h,0,field,lights,first,stop-first,8]
         if options.courtyard:cmd.append(options.courtyard)
+        if options.brass:cmd.append(options.brass)
         capture(cmd,output,{i:table[i] for i in keys},settings,field)
     print('completed',len(table),'checked cuts',flush=True)
 

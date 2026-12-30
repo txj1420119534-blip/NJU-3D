@@ -10,7 +10,7 @@ import argparse,hashlib,json,os,re,subprocess as sp,sys
 from PIL import Image,ImageCms
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from edit6 import rd,digest,FPS
-from develop6 import garden
+from develop6 import garden,museum
 
 HERE=Path(__file__).resolve().parent
 MOTION={'NJU_LEAVES':'drop.txt','NJU_RIDER':'rider.bin','NJU_PROJECTION':'slides.bin'}
@@ -67,6 +67,12 @@ def expose(o):
         or o.width%64 or not 128<=o.width<=8192 or not 1<=o.samples<=256):
         raise ValueError('Check shot, frame or sampling settings')
     if o.only and (o.samples>16 or o.width%128):raise ValueError('Use a multiple of 128 for motion')
+    if o.brass:
+        if o.courtyard:raise ValueError('Choose one local insert')
+        if o.only and not set(o.only)<={'lion','lintel'} or o.frames and any(
+            not sheet['lion']['first']<=i<sheet['lintel']['stop'] for i in o.frames):
+            raise ValueError('Door inserts only')
+        museum(o.brass,sweep['geometry_sha256'],book['hash'])
     if o.courtyard:
         special=sheet['rabe']
         if o.only and o.only!=['rabe'] or o.frames and any(
@@ -77,6 +83,7 @@ def expose(o):
     report=dict(track=book['hash'],geometry=sweep['geometry_sha256'],manifest=digest(o.unpacked/'SHA256SUMS.txt'),
                 renderer=digest(exe),atlas=digest(maps),lighting=digest(fill),finish=digest(o.stock/'film.bin'))
     if o.courtyard:report['courtyard']=digest(o.courtyard/'courtyard.json')
+    if o.brass:report['museum']=digest(o.brass/'brass.json')
     environment=os.environ.copy()
     environment.update({k:str((data/f).resolve()) for k,f in MOTION.items()})
     if not o.verify and not field.is_file():
@@ -92,6 +99,7 @@ def expose(o):
         flags=['--leaves',str(data/'drop.txt'),'--rider',str(data/'rider.bin'),
                '--projection',str(data/'slides.bin')]
         if o.courtyard:flags+=['--courtyard',str(o.courtyard)]
+        if o.brass:flags+=['--brass',str(o.brass)]
         sp.run([sys.executable,'-I',HERE/'develop6.py',o.stock,data,out/'clips','--exe',exe,'--maps',maps,
                 '--field',field,'--lights',fill,'--size',str(o.width),str(o.width*27//64),
                 '--passes',str(o.samples),'--crf',str(o.crf),*flags,'--only',*o.only],check=True)
@@ -106,6 +114,7 @@ def expose(o):
         images=[]
         args=[exe,o.stock/'survey.geo',maps,poses,str(w),str(h),str(o.samples),field,fill]
         if o.courtyard:args+=['0',str(len(o.frames)),'0',o.courtyard]
+        if o.brass:args+=['0',str(len(o.frames)),'0',o.brass]
         profile=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
         with (out/'frames.log').open('xb') as log,sp.Popen(args,stdout=sp.PIPE,stderr=log,env=environment) as stream:
             for n in o.frames:
@@ -136,5 +145,5 @@ if __name__=='__main__':
     p.add_argument('--width',default=2048,type=int)
     p.add_argument('--samples',default=4,type=int)
     p.add_argument('--crf',default=12,type=int,choices=range(0,32))
-    for k in ['exe','maps','field','courtyard']:p.add_argument('--'+k,type=Path)
+    for k in ['exe','maps','field','courtyard','brass']:p.add_argument('--'+k,type=Path)
     expose(p.parse_args())

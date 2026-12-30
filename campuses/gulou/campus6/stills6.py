@@ -100,6 +100,11 @@ def plate(o,source,stamp,sequence,tag):
         if o.only!=['rabe']:raise ValueError('Use the garden layer only on the Rabe plate')
         spec['courtyard']=garden(o.courtyard,spec['scene'],spec['cameras'])
         args.extend(['0',o.courtyard])
+    if getattr(o,'brass',None):
+        from develop6 import museum
+        if o.only!=['lion']:raise ValueError('Use the museum insert only on the lion plate')
+        spec['brass']=museum(o.brass,spec['scene'],spec['cameras'])
+        args.extend(['0',o.brass])
     if mode=='portrait':
         spec.update(aerosol=o.mist_density,grid=[168,85] if o.proof else [408,145])
         args.extend(map(str,[spec['aerosol'],*spec['grid'],0]))
@@ -152,6 +157,7 @@ if __name__=='__main__':
     for key in ('stage','maps','field','take','film','out'):p.add_argument(key,type=Path)
     for key in ('rider','leaves','portrait','mist'):p.add_argument('--'+key,type=Path)
     p.add_argument('--courtyard',type=Path)
+    p.add_argument('--brass',type=Path)
     p.add_argument('--mist-density',type=float,default=.00445)
     p.add_argument('--only',nargs='+',default=[])
     p.add_argument('--proof',action='store_true')
