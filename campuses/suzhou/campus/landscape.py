@@ -77,17 +77,22 @@ def build(s,park,plant=True):
         from huqiu_marks import avenue
         from trail_frame import margins
         from knoll_frame import cameras as knoll_views
+        from wetland_frame import cameras as marsh_views
         import glen
         knoll_views(net)
+        marsh_views(s)
         avenue(park)
         margins(s,t,net,park)
         from knoll_frame import margins as rim_margins
         rim_margins(net)
+        import wetland
+        spur=wetland.spur(s,net)
         glen.paving(s,t)
         if plant:
             from woodland import edge
             edge(s,t,net,park)
             glen.verge(s,t,park)
+            wetland.plant(s,t,park,net,spur)
     if plant and 'gym_lane' in s.meta:
         from gym_ground import relocate
         relocate(s,park)

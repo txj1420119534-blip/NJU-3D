@@ -68,6 +68,9 @@ def water_shapes(legacy=False):
         from arch_frame import shore
         l=shore(bank(l))
     k=sh.Polygon(chaikin(pts(KUI),2,True))
+    if not legacy:
+        from wetland_frame import outline
+        k=outline()
     from surroundings import water_extension,geo
     perimeter=(pts(RIVER_NE)+geo([(391,352),(399,345),(415,349),(429,341),
         (434,351),(437,363),(445,371),(434,371),(419,365),(410,359),(397,361),(390,365)])
@@ -105,6 +108,7 @@ class Terrain:
         sample=water_shapes(legacy=True)
         self.sampling_water=sh.union_all(list(sample.values()))
         self.sampling_lize=sample['lize']
+        self.sampling_kui=sample['kui']
         self.water=water_shapes()
         self.bay=coast()
         near=self.bay.intersection(BASE)
@@ -199,6 +203,10 @@ class Terrain:
                     coords=list(curve.coords)
                     if i<2 or curve.distance(sh.Point(0,0))<690:
                         allrings.append(dict(key=key,z=level,pts=coords[:-1]))
+                    if i==1:
+                        from wetland import waterline
+                        waterline(s,self.water[key],level)
+                        continue
                     for a,b in zip(coords,coords[1:]):
                         p.poly('base' if i==0 else 'earth',[(*a,level-.13),(*b,level-.13),(*b,GRADE+.011),(*a,GRADE+.011)])
                     if i==0:waterside.bank(p,coords)
@@ -206,12 +214,15 @@ class Terrain:
                 # Preserve reed spacing and the shared random sequence.
                 # Only move points on the small, corrected lakeshore.
                 edge=self.water[key].boundary
-                sample=self.sampling_lize if not i else self.water[key]
+                sample=self.sampling_lize if not i else self.sampling_kui
                 for shape in polygons(sample):
                     for curve in [shape.exterior,*shape.interiors]:
                         for d in np.arange(0,curve.length,.89):
                             if .25<sin(d*.067)+.4*sin(d*.31)<1.42:
                                 q=curve.interpolate(d)
+                                if i:
+                                    park.rng.random()
+                                    continue
                                 if not i and edge.distance(q)>.01:
                                     q=edge.interpolate(edge.project(q))
                                 if not i and avoid.contains(q):

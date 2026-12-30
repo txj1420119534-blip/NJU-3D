@@ -13,7 +13,7 @@ from ridge import height,trail
 from dining import CENTRE,DEG
 
 
-def tests(cameras,walk=None,parts=(),trails=None):
+def tests(cameras,walk=None,parts=(),trails=None,marsh=None):
     keys={p['key'] for p in parts}
     def track(key,points,stop=False,contact=None):
         poses=[]
@@ -296,6 +296,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
             at('hill_up',951,828,0,list(reversed(walk))),
             at('east_pier',680,884,0,[(13.9,0,.006),(8.41,0,.096),(-7.7,0,.096)]),
             at('kui_pier',1073,922,0,[(14.63,0.,-.109),(10.83,0.,.112),(-10.33,0.,.112)])])
+    if 'wet_approach' in keys and marsh:
+        from wetwalk import cases as bank_cases
+        cases.extend(bank_cases(track,marsh))
     if 'lookout_timber' in keys and walk:
         from pinewalk import cases as pine_cases
         cases.extend(pine_cases(track,walk))
@@ -306,7 +309,8 @@ def tests(cameras,walk=None,parts=(),trails=None):
 def main(args):
     meta,raw=pack_assets(args.model,contacts_only=True)
     props=json.loads((args.model/'campus.json').read_text())['meta']
-    suites=tests(meta['cameras'],props.get('lookout_walk'),meta['parts'],props.get('south_hill'))
+    suites=tests(meta['cameras'],props.get('lookout_walk'),meta['parts'],
+                 props.get('south_hill'),props.get('kuixing'))
     spec=terse(dict(meta=meta,tests=suites)).encode('utf8')
     src='\n'.join((BASE/(n+'.js')).read_text() for n in ('reflection','draw','walk','test_stream','inspect'))
     out=subprocess.run(['node','-e',src],input=len(spec).to_bytes(4,'little')+spec+raw,

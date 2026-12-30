@@ -79,14 +79,22 @@ def piers(s,park):
     # The southeast side has an inlet. The exact extent of the dock is inferred.
     k=s.site('10_places','kui_pier','魁星湖 | 木栈道',1073,922,tags=(53,))
     boards(k,-11.,11.,4.9,z=.112)
-    k.slab('step',10.99,-2.49,13.91,2.49,-.124,.013)
+    # Recessed flexible strips in the narrow expansion joints. Point probes
+    # would otherwise hit the beams 78 mm below the top between every board.
+    count=ceil(22./.246)
+    for j in range(1,count):
+        k.box('joint',-11.+22.*j/count,0.,.069,.0094,4.895,.074)
+    # Carry the deck level into the path over a sloping forecourt.
+    k.inclined('step',[(10.99,-2.49),(13.91,-2.49),(13.91,2.49),(10.99,2.49)],
+               [.1115,.013,.013,.1115],.249)
     s.avoid(k,rect(1.48,0,25.7,5.62))
     for j in range(3):
         park.local(k,'bench',5.-j*3.27,-1.59,.112,0)
     for i in (-1,1):
         for j in range(7):
             x=4.82+j*1.36
-            park.local(k,'shrub',x,i*(3.62+.68*sin(j)),-.126,.36*j,k=1.45,conf=j%4)
+            park.local(k,'shrub',x+.53,i*(3.62+.68*sin(j)),-.126,.36*j,
+                       k=1.231,conf=j%4,mode='spec')
         park.local(k,'tree',9.73,i*5.27,-.116,.31*i,k=1.33,conf=1,mode='sapling')
     # Island at the northeast bend, clear of both approach lines.
     w=s.site('10_places','lize_isle','丽泽湖 | 小岛',664.2,858.1,tags=(52,))

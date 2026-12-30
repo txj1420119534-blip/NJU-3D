@@ -54,7 +54,10 @@ def centres():
 
 def roads(net):
     if hasattr(net,'south_loop'):return net.south_loop
-    a,b,c=[np.array(pts(q)) for q in centres()]
+    a,b,_=[np.array(pts(q)) for q in centres()]
+    # The south shore is legible in M1. The drawing in M2 omits the lake.
+    from wetland_frame import OUTLET
+    c=np.array(pts(OUTLET))
     spine=net.s.meta['south_hill']['spine']
     xy=np.array([wing(*q[:2]) for q in spine])
     w,e=[int(np.argmin(np.linalg.norm(xy-p,axis=1))) for p in (a[0],b[-1])]
