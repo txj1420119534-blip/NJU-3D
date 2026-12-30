@@ -4,7 +4,7 @@ All generated subassemblies use a named, true origin. Store the forward axis
 as a local presentation convention, not as a measured entry-door position.
 """
 from collections import defaultdict
-from math import cos,sin,hypot
+from math import cos,sin,hypot,pi
 from pathlib import Path
 import json
 import numpy as np
@@ -64,6 +64,11 @@ def bundles(data,streams):
         if n in NORTH_PIVOTS:anchor=(*site(*NORTH_PIVOTS[n]),0.,AXIS+ANGLE)
         if n==13 and 'quad_two' in data['meta']:
             anchor=tuple(data['meta']['quad_two']['anchor'])
+        if n==48 and 'north_entry' in data['meta']:
+            from civic import xyz
+            from geometry import GRID
+            e=data['meta']['north_entry']
+            anchor=(*xyz(e['origin'],*e['anchor']),GRID+pi)
         if n==35 and 'forum_entry' in data['meta']:
             # Tower and halls were surveyed against building 21, but the
             # exchange asset should turn around its own entrance.

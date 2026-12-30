@@ -71,6 +71,8 @@ def build_west(s,park):
     water_street.build(s,park)
     import service_house
     service_house.build(s,park)
+    import north_frame
+    north_frame.cameras(s)
     q=s.site('05_housing','clinic','校医院苏州校区分院',526,182,tags=(6,))
     lab(s,q,0,0,29,23,5,4.13,'cloud','graphite','plain',end=False)
 

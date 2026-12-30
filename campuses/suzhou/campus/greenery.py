@@ -88,6 +88,8 @@ def add_vegetation(s,t,net,park):
            or key=='activities' and 'club_terrace' in s.meta
            or key=='retail_water' and 'water_street' in s.meta
            or key=='residence_courts' and 'cheng_pitch' in s.meta
+           or (key.startswith('gate_48') or key in ('link_north_gate_link','link_clinic',
+                              'link_north_apron')) and 'north_entry' in s.meta
            or key.startswith(('dorm_25_','dorm_26_','dorm_27_',
                               'dorm_28_')) and 'dorm_rows' in s.meta
            or key.startswith(('lane_','oval_west_','tech_portico','tech_west','forum_court',
@@ -98,6 +100,10 @@ def add_vegetation(s,t,net,park):
         legacy=[wing(x-4.5,y-261.45) for x,y in capsule(49.63)]
         ids={id(v) for v in track}
         former=[legacy]
+        if 'north_entry' in s.meta:
+            a,b=mapxy(417,184)
+            former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID+pi)
+                           for i,j in rect(0.,0.,40.2,17.))])
         if 'cheng_pitch' in s.meta:
             a,b=mapxy(590,533)
             former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)

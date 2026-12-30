@@ -61,6 +61,10 @@ class Network:
             path=self.routes[-1][1]
             for i in (*range(24,31),*range(38,43)):
                 a[i]=path.interpolate(path.project(sh.Point(b[i]))).coords[0]
+        if key=='north_gate_link' and 'north_entry' in self.s.meta:
+            # The old plan point is retained only in the vegetation mask.
+            path=self.routes[-1][1]
+            a[1]=path.interpolate(path.project(sh.Point(b[1]))).coords[0]
         edits=[(i,round(hypot(p[0]-q[0],p[1]-q[1]),2))
                for i,(p,q) in enumerate(zip(a,b)) if p!=q]
         if edits:self.adjustments.append(dict(osm=id,corrections=edits))
@@ -88,6 +92,24 @@ class Network:
         self.placement.append((key,path,width,kind,lamps,trees))
         self.mask.append(path.buffer(width*.5+shoulder+.18,quad_segs=3))
         p=s.part('09_roads','link_'+key,label)
+        north='north_entry' in s.meta
+        if north and key=='clinic':
+            from north_lane import CLINIC,site_xy
+            width=6.217
+            shoulder=.876
+            way=chaikin([mapxy(*site_xy(*q)) for q in CLINIC],2)
+            path,d,A,N=station_points(way,1.534)
+            s.avoid(p,list(path.buffer(4.843,quad_segs=3).exterior.coords))
+        if key=='north_gate_link' and 'north_entry' in s.meta:
+            from north_frame import site_xy
+            # Retain the OSM endpoints. Match the straight street at the
+            # inclined portico and join the arterial's southern sidewalk.
+            way=[pts[0]]+[mapxy(*site_xy(x,y)) for x,y in
+                    [(194.211,268.866),(194.211,285.512),(194.211,308.526),
+                     (192.832,317.002),(186.015,329.548)]]+[pts[-1]]
+            way.extend([mapxy(*site_xy(176.624,349.935))])
+            path,d,A,N=station_points(chaikin(way,1),1.78)
+            s.avoid(p,list(path.buffer(5.684,quad_segs=3).exterior.coords))
         material={'drive':'asphalt','main':'asphalt','lane':'slate','slope':'walk',
                   'walk':'walk','trail':'earth','bridge':'step','rail':'base'}[kind]
         grade=.066+.00127*(self.count%7)
@@ -156,8 +178,20 @@ class Network:
             # centre marking in front of the low roofs. Keep the rest.
             quay=(452.-np.array([uv(x,y)[1] for x,y in A]))*SCALE
             curb_z=.011
+        if key=='north_gate_link' and 'north_entry' in s.meta:
+            rise=np.clip(np.minimum(d+4.,d[-1]-d)/10.,0.,1.)
+            grade=grade*(1.-rise)+(.032-GRADE)*rise
+            curb_z=.012
+        if north and key=='clinic':
+            from north_lane import lift as grade_clinic
+            grade=grade_clinic(d,.046)
         paving=adjustment=None
         shoulders=shoulder
+        if north and key=='dorm':
+            import north_lane
+            shoulders=north_lane.shoulder(quay,shoulder)
+            rise=np.clip(np.minimum(quay-177.9,245.512-quay)/12.61,0.,1.)
+            grade=grade*(1.-rise)+(.036-GRADE)*rise
         gym_span=None
         if key=='west_loop' and 'gym_envelope' in s.meta:
             import gym_lane
@@ -221,6 +255,14 @@ class Network:
         self.routes.append((key,path,width,kind,lamps,trees))
         if key!='east_loop':
             edge_z=.009+.026*uphill(A) if key=='cross_hill' else np.full(len(A),curb_z)
+        if north and key=='west_wood':
+            from north_frame import site_xy
+            dist=np.linalg.norm(A-mapxy(*site_xy(381.257,242.051)),axis=1)
+            edge_z=np.minimum(edge_z,.011+.024*np.clip((dist-4.2)/4.7,0.,1.))
+        if north and key=='west_loop':
+            from north_frame import site_xy
+            dist=np.linalg.norm(A-mapxy(*site_xy(367.883,247.541)),axis=1)
+            edge_z=np.minimum(edge_z,.006+.077*np.clip((dist-4.86)/6.31,0.,1.))
         for j in range(len(d)-1):
             if j in skip or j in replaced:continue
             # Left and right ribbons split at the centre so a curved road
@@ -252,7 +294,9 @@ class Network:
                     p.rail(x+lift,y+far,1.12,1.7,'steel')
                     p.beam('base',x-[0,0,.23],y-[0,0,.23],.32,.62)
             if over_water:
-                p.beam('base',e-[0,0,.43],f-[0,0,.43],width+2*shoulder,.62)
+                spanwidth=width+2*shoulder
+                if north and key=='dorm':spanwidth=width+float(shoulders[j,0]+shoulders[j+1,0])
+                p.beam('base',e-[0,0,.43],f-[0,0,.43],spanwidth,.62)
                 if j%4==1:p.box('base',*e[:2],-1.,1.35,1.35,1.61)
             if adjustment is not None and adjustment[j] and paving[j]:
                 if j%2==0:
@@ -410,6 +454,9 @@ class Network:
             from huqiu import junction
             junction(self)
         self.s.meta.update(routes_xy=self.info,road_edits=self.adjustments)
+        if 'north_entry' in self.s.meta:
+            from north_lane import install
+            install(self.s,self.park)
 
     def paint(self):
         p=self.s.part('10_places','crosswalks','人行横道与导向柱')
@@ -423,6 +470,14 @@ class Network:
         # Keep highway furniture simple at this stage.
         for key,path,w,k,spacing,trees in self.placement:
             if not spacing:continue
+            if key=='clinic' and 'north_entry' in self.s.meta:
+                from north_lane import LIGHTS,site_xy
+                for j,u in enumerate(LIGHTS):
+                    x,y=mapxy(*site_xy(*u))
+                    if sh.contains_xy(self.t.all_water,x,y):
+                        raise ValueError(('lamp over canal',j))
+                    self.park.put('light',x,y,self.t.ground(x,y)+.044,GRID+(-1)**j*pi/2,k=.91)
+                continue
             count=round(path.length/spacing)
             if count<1:continue
             for j in range(count):
@@ -435,6 +490,9 @@ class Network:
                 if key=='east_inner' and -137<rotate(x,y,-AXIS)[1]<-7:continue
                 side=(-1 if j%2 else 1)
                 x-=sin(a)*side*(w/2+1.18);y+=cos(a)*side*(w/2+1.18)
+                if key=='dorm' and 'north_entry' in self.s.meta:
+                    from north_lane import lamps
+                    x,y=lamps(x,y)
                 if sh.contains_xy(self.t.all_water,x,y):continue
                 if abs(uv(x,y)[0]-913)<16 and abs(uv(x,y)[1]-321)<16:continue
                 z=self.t.ground(x,y)+(0 if key=='east_inner' else .141 if k=='drive' else .044)

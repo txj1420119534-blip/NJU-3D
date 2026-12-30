@@ -59,10 +59,13 @@ def booth(p,x,y,w=5.72,d=6.1,high=3.3,roof='roof'):
 
 
 def gate(s,park,id,u,v,angle,half):
+    if id==48:
+        import north_gate
+        return north_gate.build(s,park)
     if id==46:
         import south_gate
         return south_gate.build(s,park)
-    p=s.site('10_places','gate_'+str(id),{45:'东南门',47:'西门',48:'北门'}[id],u,v,deg=angle,tags=(id,))
+    p=s.site('10_places','gate_'+str(id),{45:'东南门',47:'西门'}[id],u,v,deg=angle,tags=(id,))
     p.box('step',0,0,-.054,half*2+15.,12.65,.14)
     p.box('asphalt',0,0,.023,half*2-5.7,14.11,.045)
     for side in (-1,1):
