@@ -1,0 +1,90 @@
+{
+ "file": "Gulou-Live.blend",
+ "source": "a6942757fbf96d572763f1600693a4b43a634c90a93506394b021777c4e6c049",
+ "width": 448,
+ "height": 189,
+ "surround": 28.0,
+ "horizon": 95.0,
+ "samples": 4,
+ "version": "4.5.16 LTS",
+ "archive": "17f3fea91a0dd8e74c3d7a47cf8c060ee3514810a48be776145388825153d008",
+ "frames": [
+  {
+   "frame": 1961,
+   "shot": 20,
+   "camera": "G06_20_rabe",
+   "local": 1961,
+   "omitted": 2853,
+   "mean": 0.0,
+   "maximum": 0,
+   "different": 0,
+   "pixels": "5c9732923ee12176c7ca68496941c4553966d2cbb72e1dfed4074031a2f43955"
+  },
+  {
+   "frame": 3376,
+   "shot": 35,
+   "camera": "G06_35_inscription",
+   "local": 3376,
+   "omitted": 5132,
+   "mean": 0.0,
+   "maximum": 0,
+   "different": 0,
+   "pixels": "549938c51118ee449854daafcbbf7d618f1a403c04700c515aff9996e6afdad6"
+  },
+  {
+   "frame": 4231,
+   "shot": 44,
+   "camera": "G06_44_stalls",
+   "local": 4231,
+   "omitted": 5087,
+   "mean": 0.0,
+   "maximum": 0,
+   "different": 0,
+   "pixels": "e542883af5ee18856a0aa0671d58c3df2904673fc77fabfd79781f7a1993e144"
+  },
+  {
+   "frame": 1207,
+   "shot": 12,
+   "camera": "G06_12_lion",
+   "local": 1207,
+   "omitted": 5085,
+   "mean": 0.0,
+   "maximum": 0,
+   "different": 0,
+   "pixels": "2f2d8ff8bc571d5664f967447a79da9c5ec6d8452720c9c9d88e19aecda2ebbb"
+  },
+  {
+   "frame": 1288,
+   "shot": 13,
+   "camera": "G06_13_lintel",
+   "local": 1288,
+   "omitted": 5120,
+   "mean": 0.0,
+   "maximum": 0,
+   "different": 0,
+   "pixels": "793e72c4a3e6c20302ddd1c67bf42ed20a68533a888e145b1bbcfaa30e76a6f2"
+  },
+  {
+   "frame": 2746,
+   "shot": 28,
+   "camera": "G06 bottle",
+   "local": 46,
+   "omitted": 0,
+   "mean": 0.0,
+   "maximum": 0,
+   "different": 0,
+   "pixels": "5ed2c6dfaea14abbad5f5b2d9d1bf02ea5f33b29cb97fc8d1700304c769ec4f5"
+  },
+  {
+   "frame": 2830,
+   "shot": 29,
+   "camera": "G06 office",
+   "local": 40,
+   "omitted": 0,
+   "mean": 0.0,
+   "maximum": 0,
+   "different": 0,
+   "pixels": "12898b97d5d382bf72bcafdfd333c425a53f5cece9b0a702d0c69d6d54a3c47f"
+  }
+ ]
+}

@@ -6,7 +6,7 @@ Each of the 52 strips is a Scene strip. No movies, soundtracks, frame
 buffers, handlers or executable Text blocks are required by the assembly.
 """
 from pathlib import Path
-import argparse,json,sys
+import argparse,hashlib,json,sys
 import bpy
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -329,6 +329,32 @@ def mapping(master,base,rooms,route):
     return checked
 
 
+def activate(scene):
+    # A scene reached through a scene strip starts with an evaluated camera
+    # matrix, but on headless 4.5 the original ID matrix may still be the
+    # identity. Check the evaluated first pose before seeking, then return
+    # to it to exercise the normal frame-change writeback used by inspect().
+    bpy.context.window.scene=scene
+    graph=bpy.context.evaluated_depsgraph_get()
+    scene.frame_set(1)
+    original=np.array(scene.camera.evaluated_get(graph).matrix_world)
+    scene.frame_set(2)
+    scene.frame_set(1)
+    if abs(np.array(scene.camera.matrix_world)-original).max()>1.e-5:
+        raise ValueError(('Initial camera differs on return',scene.name))
+
+
+def plates():
+    # An internally generated, packed slide or leaf has no external path.
+    rows=[]
+    for i in bpy.data.images:
+        if i.type!='IMAGE' or i.source=='VIEWER':continue
+        if not i.packed_file:raise ValueError(('Missing embedded image',i.name))
+        rows.append((Path(i.library.filepath).name if i.library else '',i.name,
+                     hashlib.sha256(i.packed_file.data).hexdigest()))
+    return sorted(rows)
+
+
 def verify(o):
     dest=o.file.resolve()
     ds,film,route,roll,layer,seal,meta,plaques,plaque,doors,closed=source(o)
@@ -344,7 +370,7 @@ def verify(o):
           or rooms['office'].get('monitor_curves')!=6):raise ValueError('Incomplete local assembly')
     routes=mapping(master,base,rooms,route)
     print('Mapped',len(routes),'live scene strips',flush=True)
-    bpy.context.window.scene=base
+    activate(base)
     report=inspect(base,route,roll,ds)
     report.pop('cuts')
     report['rider']=rider_check(base,load_rig(ds/'rider.bin'))
@@ -358,7 +384,7 @@ def verify(o):
     if diff>1.e-5:raise ValueError(('Garden',diff))
     report.update(court_objects=len(layer.objects),court_error=diff,court=seal,rooms={})
     for name,s in rooms.items():
-        bpy.context.window.scene=s
+        activate(s)
         r=meta[name]
         T=np.array(r['local_to_ENU'])
         first=r['first']
@@ -371,8 +397,10 @@ def verify(o):
         report['rooms'][name]=dict(objects=len(s.objects),frames=len(poses),
                                    source=r['sha256'],max_errors=room_check(s,poses))
     bpy.context.window.scene=master
-    images=[i for i in bpy.data.images if i.type=='IMAGE' and i.source!='VIEWER' and i.filepath]
-    if any(not i.packed_file for i in images) or len(images)<38:raise ValueError('Missing embedded images')
+    images=plates()
+    bpy.ops.wm.open_mainfile(filepath=str(film),load_ui=False,use_scripts=False)
+    if len(images)<38 or images!=plates():raise ValueError('Changed embedded image set')
+    report['image_sha256']=images
     report.update(libraries=libs,live=routes,packed_images=len(images),base=sha(film),track=route['hash'],
                   file=dest.name,sha256=sha(dest),bytes=dest.stat().st_size,version=bpy.app.version_string)
     with dest.with_suffix('.audit.json').open('x',encoding='utf8') as f:
@@ -385,5 +413,6 @@ if __name__=='__main__':
     p.add_argument('action',choices=['build','check'])
     for k in ('file','garden','rooms'):p.add_argument(k,type=Path)
     p.add_argument('--brass',required=True,type=Path)
+    p.add_argument('--arts',required=True,type=Path,help='East Building doorway used for the two replacement shots')
     o=p.parse_args()
     (produce if o.action=='build' else verify)(o)
