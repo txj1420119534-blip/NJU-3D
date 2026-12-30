@@ -137,6 +137,9 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None):
                     def sample(d):return (*(middle+normal*d),flight['top'])
                     cases.append(track(f'huqiu_guard_{j}_{sign}',[sample(.03),sample(1.65)],
                                        True,(*sample(1.19)[:2],.24)))
+    if 'tram_roof_50' in keys:
+        from tramwalk import cases as tram_cases
+        cases.extend(tram_cases(track))
     if 'lab_station' in keys:
         from labwalk import cases as teaching_cases
         cases.extend(teaching_cases(track))

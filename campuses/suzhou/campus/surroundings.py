@@ -136,7 +136,12 @@ def roads(s):
                'primary_link':5.7,'trunk':10.88,'tram':2.54}[w['kind']]
         line=sh.LineString(w['p'])
         reserve.append(line.buffer(width/2+1.42,quad_segs=2))
-        for a,b in zip(w['p'],w['p'][1:]):
+        points=w['p']
+        if 'tram' in s.meta:
+            from tram_road import distant
+            points=distant(w['id'],points)
+        for a,b in zip(points,points[1:]):
+            if a is None or b is None:continue
             if hypot(b[0]-a[0],b[1]-a[1])<.25:continue
             p.wall('base' if israil else 'asphalt',a,b,-.161,-.065+(w['id']%7)*.001,width,.38)
             if israil:

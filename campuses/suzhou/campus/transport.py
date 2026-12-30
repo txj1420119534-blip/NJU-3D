@@ -95,7 +95,13 @@ class Network:
         # random draws are shared by all four quadrants of the site.
         self.placement.append((key,path,width,kind,lamps,trees))
         self.mask.append(path.buffer(width*.5+shoulder+.18,quad_segs=3))
+        if 'tram' in s.meta and key=='east_gate_bridge':
+            # Real plate and balustrades are built with the turning area.
+            return
         p=s.part('09_roads','link_'+key,label)
+        if 'tram' in s.meta and key in ('east_main','south_main','tram_a','tram_b'):
+            from tram_road import route
+            return route(self,p,key,label)
         north='north_entry' in s.meta
         if north and key=='clinic':
             from north_lane import CLINIC,site_xy

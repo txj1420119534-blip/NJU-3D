@@ -87,27 +87,13 @@ def gate(s,park,id,u,v,angle,half):
     s.avoid(p,rect(0,0,half*2+19,17))
 
 
-def station(s,park,id,u,v,angle):
-    p=s.site('10_places','tram_'+str(id),'有轨电车站台 '+str(id-48),u,v,deg=angle,tags=(id,))
-    p.box('step',0,0,.094,42.53,4.43,.334)
-    for sign in (-1,1):
-        p.box('ochre',0,sign*1.94,.264,41.7,.21,.019)
-        p.box('steel',0,sign*1.77,3.31,34.67,.16,.21)
-        p.box('alum',0,sign*1.06,3.54,34.48,2.13,.18)
-    for j in range(8):
-        x=-15.05+4.32*j
-        p.box('steel',x,0,1.78,.22,.24,3.11)
-        p.box('steel',x,0,3.3,.14,3.45,.17)
-        if j in (1,3,6):park.local(p,'bench',x+.41,.61,.262,pi)
-    for j in range(4):
-        park.local(p,'human',-11.9+j*6.82,1.13,.26,1.82)
-    s.avoid(p,rect(0,0,47.,9.))
-
-
 def build(s,park):
+    from tram_stop import station
     gate(s,park,45,1309,988,-8,13.4)
     gate(s,park,46,424,1036,0,30.8)
     gate(s,park,47,189,577,-90,11.3)
     gate(s,park,48,417,184,180,10.6)
     station(s,park,49,253,1074,-2.)
     station(s,park,50,978,280,30.8)
+    from tram_frame import views
+    views(s)

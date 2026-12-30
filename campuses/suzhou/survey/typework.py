@@ -43,7 +43,7 @@ def compose(font, text, spacing, em):
 
 
 def build(ttc, output, dining=False, housing=False, civic=False, field=False, tech=False,
-          lookout=False):
+          lookout=False, transit=False):
     font = ImageFont.truetype(str(ttc), 256, index=2)
     assert font.getname() == ('Noto Serif CJK SC', 'Bold')
     lines = {'type': 'Noto Serif CJK SC Bold • SIL OFL 1.1',
@@ -85,6 +85,11 @@ def build(ttc, output, dining=False, housing=False, civic=False, field=False, te
     if lookout:
         del lines['motto'], lines['stone']
         lines['lookout']=compose(font,'亭湖望',[-404,0,404],281)
+    if transit:
+        del lines['motto'], lines['stone']
+        for i,name in [(49,'南京大学南'),(50,'南京大学东')]:
+            lines[str(i)]=compose(font,name,[-920,-460,0,460,920],395)
+            lines['line'+str(i)]=compose(font,str(i-48),[0],496)
     with output.open('x') as f:
         f.write(json.dumps(lines, ensure_ascii=False, separators=(',', ':')) + '\n')
 
@@ -100,6 +105,7 @@ if __name__ == '__main__':
     group.add_argument('--field', action='store_true')
     group.add_argument('--tech', action='store_true')
     group.add_argument('--lookout', action='store_true')
+    group.add_argument('--transit', action='store_true')
     args = ap.parse_args()
     build(args.font, args.output, args.dining, args.housing, args.civic, args.field, args.tech,
-          args.lookout)
+          args.lookout, args.transit)

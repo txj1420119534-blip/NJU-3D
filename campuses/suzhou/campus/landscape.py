@@ -117,4 +117,7 @@ def build(s,park,plant=True):
     if 'south_hill' in s.meta:
         import scholar
         scholar.build(s,t,net,park,plant)
+    if plant and 'tram' in s.meta:
+        from tram_road import verges
+        verges(s,t,park)
     return t,net
