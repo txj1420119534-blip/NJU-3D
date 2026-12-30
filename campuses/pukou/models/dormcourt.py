@@ -49,42 +49,69 @@ def shade(p,w,depth,tint):
         p.box(0,-depth*y,z-.289*y+.002,w,.021,.025,"slope_soot" if tint=="slope_dark" else "tile_brown")
 
 
-def glazed(p,i,variant):
-    """Type A projecting window or type B inward balcony with sunshade."""
-    d=1.486
-    w=4.406
+def screen(p,w,sill,height,count,fan=False):
+    """Transparent outer sheets and a separate sliding rail at the corner."""
+    z=sill+height*.5
+    p.wall(0,0,z,w,height,"curtain")
+    for j in range(count+1):
+        p.box(w*(j/count-.5),-.01,z,.048,.061,height+.066,"brushed")
+    for level in (sill,sill+height):
+        p.box(0,-.018,level,w+.033,.088,.058,"metal")
+    if fan:p.box(0,-.025,sill+height-.523,w,.086,.059,"brushed")
+    p.box(0,-.032,sill-.046,w+.048,.133,.043,"weatherbar")
+
+
+def glazed(p,i,side,variant,attic):
+    """South projecting loggia. East and west widths are independent."""
+    _,w,depth,sill=g.projection(i,side)
+    d=depth+.148
     rise=g.STOREY[i]
+    last=rise+(g.FRIEZE[i]-.067 if attic else .0)
     opened=i in g.SINGLE
-    p.box(0,-d/2,.103,w,d,.206,"cap_warm")
-    p.box(0,-d+.07,.616,w,.138,1.053,FINISH)
-    p.box(0,-d,1.14,w+.063,.222,.053,"pale")
+    if opened:sill=1.103
+    p.box(0,-d/2,.096,w,d,.192,"cap_warm")
+    p.box(0,-d+.071,sill*.5,w,.141,sill,FINISH)
+    p.box(0,-d,sill-.015,w+.052,.174,.049,"pale")
     for sign_ in (-1,1):
-        x=(w-.143)*.5*sign_
-        p.box(x,-d/2,.605,.142,d,.996,FINISH)
+        x=(w-.128)*.5*sign_
+        p.box(x,-d/2,sill*.5,.125,d,sill,"pale")
     if opened:
-        light(p,.0,-.092,1.57,3.54,2.316,4,variant,.455)
-        for x in (-2.117,2.117):p.box(x,-.178,1.752,.162,.313,2.976,"tile_cream")
+        light(p,0,-.092,1.57,3.54,2.316,4,variant,.455)
+        for x in (-2.117,2.117):p.box(x,-.178,1.729,.162,.313,2.942,"tile_cream")
         p.box(0,-d/2,2.993,w,d,.145,FINISH)
         with p.at(0,-d+.034,3.05):shade(p,w+.118,.51,"slope_fawn")
     else:
-        p.box(0,-d/2,rise-.16,w,d,.333,FINISH)
-        light(p,0,-d,1.999,w-.277,1.666,6,variant,.391)
-        p.box(0,-d+.056,rise-.358,w,.128,.345,"pale")
-        for side in (-1,1):
-            p.box(side*(w-.129)*.5,-d+.063,2.04,.146,.157,1.881,"pearl")
-            p.box(side*(w-.086)*.5,-d*.5,rise-.379,.094,d,.353,FINISH)
-            with p.at(side*(w-.055)*.5,-d*.5,0,side*pi/2):
-                light(p,0,0,2.,d-.193,1.654,2,variant,.386)
+        height=g.WINDOWS[4][7] if i in (4,5) else 1.714
+        if attic:height+=g.WINDOWS[4][8] if i in (4,5) else .301
+        stop=sill+height
+        # The inner doors and opaque dividing wall are visible through the
+        # ends. Leave the upper strip clear to see the second frame.
+        light(p,.616 if variant==1 else -.562,-.104,1.547,1.956,2.376,3,variant,.484)
+        p.box(0,-d/2,(stop+last)*.5,w,d,last-stop,"pale")
+        with p.at(0,-d):
+            screen(p,w,sill,height,6,attic)
+        for side_ in (-1,1):
+            with p.at(side_*w*.5,-d*.5,0,side_*pi/2):
+                screen(p,d-.029,sill,height,2,attic)
+        # Drips collect at selected fasteners instead of the full sill.
+        for k in ((0,4,6) if variant==1 else (1,2,5)):
+            high=(.324 if k%2 else .174)+.041*(k%3)
+            x=(k/6-.5)*w+(.037 if k<3 else -.037)
+            p.wall(x,-d-.004,sill-high*.5,.054,high,"tile_grey")
+        p.box(0,-d+.37,stop-.174,w-.334,.036,.038,"weatherbar")
+        for sign_ in (-1,1):
+            p.box(sign_*(w/2-.187),-d+.37,stop-.085,.032,.039,.198,"metal")
     p.box(0,-d-.009,.121,w+.039,.025,.036,"tile_grey")
 
 
-def small(p,variant):
-    light(p,.173,0,1.49,1.258,1.276,2,variant)
-    light(p,-.135,0,2.43,.863,.438,1,variant+2)
+def small(p,variant,side):
+    """High light mirrors about the centre of the building."""
+    light(p,0,0,1.343,1.337,1.128,2,variant)
+    light(p,side*.208,0,2.202,.894,.478,1,variant+2)
     for j in range(7):
-        x=-.411+.192*j
-        p.box(x,-.155,1.172,.018,.019,.637,"rail")
-    p.box(.162,-.147,1.487,1.246,.046,.044,"metal")
+        x=-.582+.194*j
+        p.box(x,-.155,1.056,.018,.019,.633,"rail")
+    p.box(0,-.147,1.367,1.316,.046,.044,"metal")
 
 
 def riser(p,variant):
@@ -106,12 +133,18 @@ def sidewall(p,variant):
 
 def prototypes(c,key,i):
     kit={}
-    for name,build in (("recess",small),("stair",riser),("north",sidewall),
-                       ("gallery",lambda p,v:glazed(p,i,v))):
+    for name,build in (("recessW",lambda p,v:small(p,v,-1)),("recessE",lambda p,v:small(p,v,1)),
+                       ("stair",riser),("north",sidewall)):
         for n in range(2):
             tmp=c.part(key,name+str(n))
             build(tmp,1+4*n)
             kit[name,n]=tmp
+    for side in range(2):
+        for n in range(2):
+            for roof in (0,1):
+                tmp=c.part(key,f"gallery{side}_{n}_{roof}")
+                glazed(tmp,i,side,1+4*n,roof)
+                kit["gallery",side,n,roof]=tmp
     ac=c.part(key,"machines",1)
     condenser(ac)
     kit["ac"]=ac
@@ -131,11 +164,12 @@ def front(c,key,i,j,kit):
             z=k*rise-h
             p.wall(W/2,.04,z+.038,W-.126,.022,"tile_grey")
             for side in (0,1):
-                x=1.739 if not side else W-1.974
-                c.instance(kit["recess",(j+k+side)%2],*p.pos(x,.055,z),g.ANGLE)
-                x=6.346 if not side else W-6.33
-                c.instance(kit["gallery",(j+k//2+side)%2],*p.pos(x,.148,z),g.ANGLE)
-            for n,x in enumerate((.631,3.399,9.018,9.907,W-3.426,W-.635)):
+                x=1.739 if not side else W-1.784
+                c.instance(kit["recessE" if side else "recessW",(j+k+side)%2],*p.pos(x,.055,z),g.ANGLE)
+                x=g.projection(i,side)[0]
+                c.instance(kit["gallery",side,(j+k//2+side)%2,int(k==g.LEVELS[i]-1)],
+                           *p.pos(x,.148,z),g.ANGLE)
+            for n,x in enumerate((.619,3.449,9.05,9.937,W-3.469,W-.562)):
                 if (k+3*i+7*j+n)%13:
                     c.instance(kit["ac"],*p.pos(x,.054,z+1.108),g.ANGLE)
             for x in (.723,W-.761):
@@ -144,10 +178,11 @@ def front(c,key,i,j,kit):
             p.cyl(x,-.067,-h-.166,.048,h+.061,"cool",9)
             for level in range(g.LEVELS[i]):
                 p.box(x,.01,-h+.253+level*rise,.193,.191,.062,"bracket")
-        for x in (6.346,W-6.33):
+        for side in range(2):
+            x,w,depth,_=g.projection(i,side)
             if i not in g.SINGLE:
-                p.box(x,-.608,-.282,4.434,1.371,.423,"pale")
-                with p.at(x,.051,-.053):shade(p,4.53,1.828,"slope_plum" if i==4 else "slope_fawn")
+                with p.at(x,.051,-.053):
+                    shade(p,w+.106,depth+.302,"slope_plum" if i==4 else "slope_fawn")
         # Narrow control joints return across the visible gables.
         for side in (-1,1):
             with p.at(.083 if side<0 else W-.083,2.228,0,side*pi/2):
@@ -290,7 +325,9 @@ def body(c,s,i):
             mid=g.place(i,j,(a+b)/2,(y0+y1)/2)
             c.obstacle(key,*mid,b-a,y1-y0,low,h+.335,g.ANGLE)
         fence(.12,W-.12,.071,5.665)
-        for x in (6.346,W-6.33):fence(x-2.21,x+2.21,-1.34,.082)
+        for n in range(2):
+            x,w,depth,_=g.projection(i,n)
+            fence(x-w*.5,x+w*.5,-depth-.045,.082)
         for bay in range(3):
             a,b,_,_,y,_=g.profile(i,j,bay)
             fence(a+.07,b-.07,5.55,y-.08)
@@ -298,6 +335,7 @@ def body(c,s,i):
             prior=g.offset(i,j-1)[1]-g.offset(i,j)[1]
             fence(-g.GAP-.13,.13,max(prior,0.)+2.17,max(prior,0.)+5.73)
         s.free(*g.place(i,j,W*.5,4.5),W+4.64,16.32,g.ANGLE)
+    c.glazing(key)
 
 
 def cameras(c):

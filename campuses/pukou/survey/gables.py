@@ -89,9 +89,24 @@ def profile(i,j,bay):
 # on the south wall. The fourth block is one level shorter. Floors
 # measured relative to first-floor finish, not to the varying terrain.
 LEVELS=(0,6,6,6,5,6,6,6,6,6,6,6)
-STOREY=(0.,3.292,3.298,3.288,3.174,3.284,3.322,3.201,3.293,3.323,3.327,3.329)
-FRIEZE=(0.,.556,.598,.557,.658,.549,.498,.516,.466,.451,.455,.452)
+# Preserve the independently checked plinth and change the apron above
+# the final storey when fitting the measured window pitch.
+WINDOWS={4:(4.139770,8.601754,10.396314,14.821191,1.139234,.692173,3.182981,1.745105,.378383),
+         5:(4.184927,8.578835,10.403379,14.724217,1.095407,1.072672,3.216861)}
+STOREY=(0.,3.292,3.298,3.288,WINDOWS[4][6],WINDOWS[5][6],3.322,3.201,3.293,3.323,3.327,3.329)
+FRIEZE=(0.,.556,.598,.557,.613095,.951834,.498,.516,.466,.451,.455,.452)
 SINGLE=(9,10)
+
+
+def windows(i):
+    """Left and right limits, outer wall depth and first course height."""
+    if i in WINDOWS:return WINDOWS[i][:6]
+    return (4.157,8.585,10.411,14.798,1.176,.922)
+
+
+def projection(i,n):
+    x=windows(i)
+    return ((x[2*n]+x[2*n+1])*.5,x[2*n+1]-x[2*n],x[4],x[5])
 
 
 def height(i):
