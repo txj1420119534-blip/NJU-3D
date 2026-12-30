@@ -94,13 +94,13 @@ def handlebars(m, stem, electric):
             m.sphere('glass_soft', (x-.019, .321*s, z+.251), (.014, .049, .039), 8, 4)
 
 
-def cycle(m, style):
+def cycle(m, style, *, wheel=cycle_wheel):
     shared = style > 1
     paint = ('paint_364b56', 'paint_e8aa28', 'paint_4fa5c5')[style-1]
     w = .528 if shared else .55
     r = .309 if shared else .331
     for x in (-w, w):
-        cycle_wheel(m, x, r, paint if shared else 'alum', False)
+        wheel(m, x, r, paint if shared else 'alum', False)
     bb = (-.081, 0, .281)
     seat = (-.19, 0, .741)
     stem = (.307, 0, .959)
@@ -146,12 +146,12 @@ def cycle(m, style):
     handlebars(m, stem, False)
 
 
-def scooter(m, style):
+def scooter(m, style, *, wheel=cycle_wheel):
     paint = 'paint_838e90' if style == 1 else 'paint_dddace'
     w = .551 if style == 1 else .484
     r = .231 if style == 1 else .206
     for x in (-w, w):
-        cycle_wheel(m, x, r, 'frame', True)
+        wheel(m, x, r, 'frame', True)
         m.bar('dark', (x, 0, r), (x*.58, 0, r+.162), .109, .079)
     for s in (-1, 1):
         m.tube('alum', (w, .083*s, r), (.399, .073*s, .57), .026)

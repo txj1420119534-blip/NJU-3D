@@ -81,6 +81,21 @@ bash "$fx/silver.sh" "$movie" "$cut/filter"
 bash "$fx/run.sh" album "$movie" "$cut" "$cut/Detail.html" --prints "$cut/Prints"
 ```
 
+### 金大路近摄与补拍
+
+金大路的第 136 帧能同时看到轮圈、车座、树干和路边草。需要这一层时，在新剪辑的 `prepare` 前设 `SCOPE_STREET=1`。[commute.py](commute.py) 保留原车架控制点、漆色和停车位。它按原来的轮心和半径重建轮组、挡泥板和座面。[verge.py](verge.py) 将两处车位之间的草叶根部投到原有草坪三角面，避开铺砖区。[street.hpp](street.hpp) 处理树干涂白的剥蚀、砖面起伏和车漆反光。这一步仅改变派生的摄影网格和着色。便携 Blender 场景仍然链接原有街景。
+
+```bash
+road="$work/film-road"
+SCOPE_STREET=1 bash "$fx/run.sh" prepare "$movie" "$road"
+bash "$fx/run.sh" stills "$movie" "$road" --width 1536 --samples 12 --frames 136
+bash "$fx/run.sh" album "$movie" "$cut" "$cut/Pickup.html" --pickup "$road/stills"
+# 全片采用新版街景，给第 2 镜也加倍采样
+bash "$fx/run.sh" render "$movie" "$road" --double Stroke Steel Canal Morning
+```
+
+这里的 `$cut` 是原先按 1536 宽、12 次采样做完两套静帧的《仙林一日》。相册的 `--pickup` 允许只换其中若干张新版剧照，旧版对照不动。相机、剪辑、姿势、分辨率和采样必须匹配。放大的 `--prints` 要和对应剧照使用同一版几何。两种命令都能追加多组目录，各组的帧号不能重复。影片续算仍要求整套输入不变。
+
 ## 先做短样片
 
 ```bash

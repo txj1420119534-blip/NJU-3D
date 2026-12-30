@@ -20,6 +20,7 @@ Run from the repository root, using a prepared Xianlin film directory.
   bash campuses/xianlin/film/scope/run.sh proof TOUR CUT PORTABLE [proof.py options]
 Each cut holds its own cameras, score, macro stage, output and SHA-256 manifest.
 Keep both directories. Choose a fresh CUT when the edit or quality changes.
+Set SCOPE_STREET=1 for the Jinda Road close-up geometry at prepare time.
 HELP
 }
 if (( $# < 3 ));then usage;exit 0;fi
@@ -71,7 +72,13 @@ case $mode in
         fi
         cp -- "${1:-$here/sequence.json}" "$cut/plan.json"
         "${py[@]}" "$here/program.py" "$tour/edit" "$cache" "$edit" --plan "$cut/plan.json" --strip 0 0.5 1
-        "${py[@]}" "$here/macro.py" "$cache" "$stage"
+        close_options=()
+        case ${SCOPE_STREET:-0} in
+            1) close_options+=(--street);;
+            0) ;;
+            *) echo 'Use 0 or 1 for SCOPE_STREET.' >&2; exit 2;;
+        esac
+        "${py[@]}" "$here/macro.py" "$cache" "$stage" "${close_options[@]}"
         "$bin/sweep" "$stage" "$maps/layers.xl" "$edit/cut.xl" > "$edit/rays.csv"
         "${py[@]}" "$src/check.py" "$edit/cut.json" "$edit/rays.csv" --strict --output "$edit/bounds.json"
         mkdir "$song"

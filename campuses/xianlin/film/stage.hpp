@@ -137,7 +137,7 @@ struct Prototype {
     vector<u32> slots;
     vector<UV> uv;
     u32 motion=0;
-    bool petalUV=false,bindings=false;
+    bool petalUV=false,bindings=false,chalk=false,cycle=false,paving=false;
 };
 struct Mipmap {
     vector<vector<Texel>> levels;
@@ -240,6 +240,11 @@ struct Stage {
         m.motion=flags&255;
         m.petalUV=flags&1024u;
         m.bindings=flags&65536u;
+        m.chalk=flags&131072u;
+        m.cycle=flags&262144u;
+        m.paving=flags&524288u;
+        if((m.chalk||m.cycle)&&((m.chalk&&m.cycle)||m.motion||!(flags&512u)))
+            throw std::runtime_error("Expected static streetscape with vertex normals");
         if(m.bindings&&(m.motion||nv%8||nt!=nv/8*12))
             throw std::runtime_error("Unexpected binding geometry");
         if(m.petalUV&&(!(flags&256u)||(m.motion!=2&&m.motion!=3)))

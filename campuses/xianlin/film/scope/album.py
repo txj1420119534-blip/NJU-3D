@@ -102,12 +102,33 @@ def movie(path, sheet, edit):
     return uri('video/mp4', path.read_bytes())
 
 
-def enlargements(roots, after):
-    """Optional print runs can cover any disjoint subset of the regular pairs."""
-
+def pose(item):
     # "cut" in single.xl numbers the rows within each batch.
-    def pose(item):
-        return {k: v for k, v in item['camera'].items() if k != 'cut'}
+    return {k: v for k, v in item['camera'].items() if k != 'cut'}
+
+
+def registered(row, ref):
+    return ref and all(row[k] == ref[k] for k in ('shot', 'registration')) and pose(ref) == pose(row)
+
+
+def pickups(roots, main):
+    """Pick up a subset of pictures after a geometry or renderer revision."""
+    reference = {x['frame']: x for x in main['frames']}
+    replacements = {}
+    for root in roots:
+        batch = json.loads((root / 'stills.json').read_bytes())
+        if any(batch[k] != main[k] for k in ('mode', 'edit', 'size', 'samples')):
+            raise ValueError('Use a pickup from the same edit with matching size and samples')
+        for row in batch['frames']:
+            n = row['frame']
+            if n in replacements or not registered(row, reference.get(n)):
+                raise ValueError(f'Unregistered or repeated pickup at frame {n}')
+            replacements[n] = (root, row, batch['stage'])
+    return replacements
+
+
+def enlargements(roots, after, replacements=None):
+    """Optional print runs can cover any disjoint subset of the regular pairs."""
 
     rows = {x['frame']: x for x in after['frames']}
     result = {}
@@ -115,7 +136,7 @@ def enlargements(roots, after):
         batch = json.loads((root / 'stills.json').read_bytes())
         w, h = batch['size']
         if (
-            any(batch[k] != after[k] for k in ('mode', 'edit', 'stage'))
+            any(batch[k] != after[k] for k in ('mode', 'edit'))
             or w <= after['size'][0]
             or h != round(w * 858 / 2048)
             or batch['samples'] < after['samples']
@@ -125,13 +146,8 @@ def enlargements(roots, after):
             n = row['frame']
             ref = rows.get(n)
 
-            if (
-                n in result
-                or not ref
-                or ref['shot'] != row['shot']
-                or ref['registration'] != row['registration']
-                or pose(ref) != pose(row)
-            ):
+            stage = replacements[n][2] if replacements and n in replacements else after['stage']
+            if n in result or not registered(row, ref) or batch['stage'] != stage:
                 raise ValueError(f'Unregistered or repeated print at frame {n}')
             result[n] = dict(
                 src=still(root, row, 16, batch['size']), size=batch['size'], samples=batch['samples']
@@ -139,7 +155,7 @@ def enlargements(roots, after):
     return result
 
 
-def assemble(cut, control, scope, film, out, prints=()):
+def assemble(cut, control, scope, film, out, prints=(), pickup=()):
     if out.exists():
         raise FileExistsError(out)
     sheet = json.loads(cut.read_bytes())
@@ -154,11 +170,13 @@ def assemble(cut, control, scope, film, out, prints=()):
         raise ValueError('Expected the two matching contact sheets')
     if any(before[k] != after[k] for k in ['samples', 'size']):
         raise ValueError('Use identical dimensions and sampling')
-    large = enlargements(prints, after)
+    replacements = pickups(pickup, after)
+    large = enlargements(prints, after, replacements)
     items = []
     seen = set()
     for a, b in zip(before['frames'], after['frames'], strict=True):
         n = b['frame']
+        folder, b, _ = replacements.get(n, (scope, b, after['stage']))
         shot = b['shot']
         start = sheet['cuts'][sheet['frames'][n - 1]['cut']]
         if (
@@ -184,7 +202,7 @@ def assemble(cut, control, scope, film, out, prints=()):
                 focus=round(cam['focus'], 2),
                 stop=round(0.0005 * cam['lens'] / cam['aperture'], 1),
                 old=still(control, a, 8, before['size']),
-                new=still(scope, b, 16, after['size']),
+                new=still(folder, b, 16, after['size']),
                 print=large.get(n),
             )
         )
@@ -218,6 +236,13 @@ if __name__ == '__main__':
         p.add_argument(key, type=Path)
     p.add_argument('--film', type=Path)
     p.add_argument(
+        '--pickup',
+        type=Path,
+        action='append',
+        default=[],
+        help='Matched replacement Scope stills, repeatable',
+    )
+    p.add_argument(
         '--prints',
         type=Path,
         action='append',
@@ -225,4 +250,4 @@ if __name__ == '__main__':
         help='Extra high-resolution stills directory, repeatable',
     )
     a = p.parse_args()
-    assemble(a.cut, a.control, a.scope, a.film, a.output, a.prints)
+    assemble(a.cut, a.control, a.scope, a.film, a.output, a.prints, a.pickup)

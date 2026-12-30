@@ -7,6 +7,7 @@
 #include "scope/rebound.hpp"
 #include "scope/specular.hpp"
 #include "scope/linen.hpp"
+#include "scope/street.hpp"
 
 struct Sample {
     V colour;
@@ -168,7 +169,11 @@ struct Transport {
         }
         if(photographic){
             V anchor=hit.proto->motion&&mat.kind==Leaf&&width<.073f?hit.rest_point():p;
-            if(!scope::linen(hit,mat,n,width,out)&&!scope::blush(hit,mat,n,width,out))
+            if(hit.proto->paving&&mat.kind==Matte)
+                scope::paving(p,n,width,out);
+            else if(hit.proto->chalk||hit.proto->cycle)
+                scope::street(hit,mat,p,n,width,out);
+            else if(!scope::linen(hit,mat,n,width,out)&&!scope::blush(hit,mat,n,width,out))
                 scope::micro(mat,anchor,n,width,out);
         }
         return out;
@@ -289,7 +294,8 @@ struct Transport {
         float glint=power5(1.f-fg);
         float rough=surface.rough;
         if(photographic&&scope::damp(sun.lens)&&geometric.z>.78f&&len<152.f&&
-                (mat.kind==Paver||mat.kind==Masonry||mat.kind==Aggregate||mat.kind==Polished)){
+                (mat.kind==Paver||mat.kind==Masonry||mat.kind==Aggregate||mat.kind==Polished||
+                 (h.proto->paving&&mat.kind==Matte))){
             float amount=scope::dampness(p,width);
             float film=.024f+.862f*glint;
             if(amount>.054f){

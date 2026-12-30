@@ -12,6 +12,7 @@ from pathlib import Path
 import shutil
 import struct
 import sys
+import tempfile
 
 import numpy as np
 
@@ -470,5 +471,14 @@ if __name__ == '__main__':
     p.add_argument('cache', type=Path)
     p.add_argument('output', type=Path)
     p.add_argument('--factor', type=int, default=4)
+    p.add_argument('--street', action='store_true', help='Detail the bicycles, limewash and footpath')
     a = p.parse_args()
-    create(a.cache, a.output, a.factor)
+    if a.street:
+        import commute
+
+        with tempfile.TemporaryDirectory(dir=a.output.parent) as scratch:
+            initial = Path(scratch) / 'macro.xl'
+            create(a.cache, initial, a.factor)
+            commute.install(initial, a.cache / 'stage.json', a.output)
+    else:
+        create(a.cache, a.output, a.factor)
