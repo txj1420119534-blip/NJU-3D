@@ -1,4 +1,4 @@
-"""Expand source geometry once for the CPU camera renderer. Little-endian."""
+"""Pack source meshes and separate similarity transforms. Little-endian."""
 from pathlib import Path
 import argparse
 import json

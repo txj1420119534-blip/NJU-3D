@@ -14,6 +14,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 #include <omp.h>
 
@@ -74,13 +75,64 @@ inline V sky(V d){
     float high=edge(strands,.57f,.82f)*.41f*edge(d.z,.06f,.28f);
     return mix(color,{.986f,.972f,.929f},high)+V{.16f,.136f,.11f}*glow;
 }
+// A PKE2 placement is a translation, yaw and a positive uniform scale.
+// Keep one buffer and one acceleration structure per repeated component.
+// Singletons share mesh zero. No change to the archive or rig format.
+struct Mesh {
+    vector<V> positions;
+    vector<Face> faces;
+    vector<uint16_t> index;
+    void attach(RTCDevice device,RTCScene scene){
+        if(faces.empty())return;
+        // FLOAT3 shared buffers need four readable floats at the last vertex.
+        size_t count=positions.size();
+        positions.push_back({});
+        RTCGeometry g=rtcNewGeometry(device,RTC_GEOMETRY_TYPE_TRIANGLE);
+        if(!g)throw runtime_error("triangle geometry");
+        rtcSetSharedGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,positions.data(),0,12,count);
+        rtcSetSharedGeometryBuffer(g,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,faces.data(),0,12,faces.size());
+        rtcCommitGeometry(g);
+        rtcAttachGeometryByID(scene,g,0);
+        rtcReleaseGeometry(g);
+    }
+};
+struct Placement {
+    unsigned part;
+    V shift;
+    float c,s,scale;
+    Placement(unsigned part,Inst t):part(part),shift(t.loc),c(cosf(t.yaw)*t.s),s(sinf(t.yaw)*t.s),scale(t.s){}
+    V vectorToWorld(V a)const{return {c*a.x-s*a.y,s*a.x+c*a.y,scale*a.z};}
+    V point(V a)const{return shift+vectorToWorld(a);}
+    void attach(RTCDevice device,RTCScene scene,RTCScene partScene,unsigned id)const{
+        const float affine[12]={c,-s,0,shift.x,s,c,0,shift.y,0,0,scale,shift.z};
+        RTCGeometry g=rtcNewGeometry(device,RTC_GEOMETRY_TYPE_INSTANCE);
+        if(!g)throw runtime_error("instance geometry");
+        rtcSetGeometryInstancedScene(g,partScene);
+        rtcSetGeometryTransform(g,0,RTC_FORMAT_FLOAT3X4_ROW_MAJOR,affine);
+        rtcCommitGeometry(g);
+        rtcAttachGeometryByID(scene,g,id);
+        rtcReleaseGeometry(g);
+    }
+};
 struct Source {
     RTCDevice device{};
     RTCScene scene{};
     vector<Material> materials;
-    vector<uint16_t> index;
-    vector<V> positions;
-    vector<Face> faces;
+    vector<Mesh> meshes{1};
+    vector<RTCScene> children;
+    vector<Placement> placed{{0,{{},0,1}}};
+    const Placement& instance(const RTCHit& hit) const{
+        unsigned id=hit.instID[0];
+        return placed[id==RTC_INVALID_GEOMETRY_ID?0:id];
+    }
+    uint16_t material(const RTCHit& hit) const{
+        return meshes[instance(hit).part].index[hit.primID];
+    }
+    V normal(const RTCHit& hit) const{
+        // Embree returns object-space Ng. Normalizing after this transform
+        // is equivalent to the inverse transpose for our similarity maps.
+        return unit(instance(hit).vectorToWorld({hit.Ng_x,hit.Ng_y,hit.Ng_z}));
+    }
     vector<View> views;
     vector<float> roll;
     void orient(size_t i,V &right,V &vert) const {
@@ -126,39 +178,68 @@ struct Source {
             roll=read<float>(f,h[2]);
             for(float a:roll)if(!isfinite(a))throw runtime_error("invalid roll");
         }
-        positions.reserve(3400000);faces.reserve(4800000);index.reserve(4800000);
+        // Bound the actual storage, including placements, before allocating.
+        // The old cap now applies to distinct faces; no instance is expanded.
+        uint64_t nv=0,nt=0,ni=0,world=0;
+        meshes.reserve(h[3]+1);
         for(unsigned j=0;j<h[3];j++){
             auto nh=read<uint32_t>(f,3);
+            nv+=nh[0];nt+=nh[1];ni+=nh[2];
+            if(!nh[0]||!nh[1]||!nh[2]||nv>48000000||nt>32000000||ni>500000)
+                throw runtime_error("invalid mesh counts");
+            world+=uint64_t(nh[1])*nh[2];
             auto v=read<V>(f,nh[0]);
             auto t=read<Face>(f,nh[1]);
             auto m=read<uint16_t>(f,nh[1]);
             auto instances=read<Inst>(f,nh[2]);
+            for(V p:v)if(!isfinite(dot(p,p)))throw runtime_error("nonfinite point");
             for(auto q:t)if(max({q.a,q.b,q.c})>=v.size())throw runtime_error("vertex index");
             for(uint16_t id:m)if(id>=materials.size())throw runtime_error("material index");
-            for(auto ins:instances){
-                // The assembled campus already evaluates to nearly 18M faces.
-                // Keep a hard limit when expanding small instanced meshes.
-                if(faces.size()+t.size()>32000000)throw runtime_error("excessive faces");
-                uint32_t base=positions.size();
-                float c=cosf(ins.yaw)*ins.s,s=sinf(ins.yaw)*ins.s;
-                for(auto q:v)positions.push_back(ins.loc+V{c*q.x-s*q.y,s*q.x+c*q.y,ins.s*q.z});
-                for(auto q:t)faces.push_back({q.a+base,q.b+base,q.c+base});
-                index.insert(index.end(),m.begin(),m.end());
+            for(auto& q:instances)if(!(q.s>0.f)||!isfinite(q.s)||!isfinite(q.yaw)||!isfinite(dot(q.loc,q.loc)))
+                throw runtime_error("invalid instance");
+            if(instances.size()==1){
+                Mesh& flat=meshes[0];
+                Placement pose(0,instances.front());
+                uint32_t base=flat.positions.size();
+                for(V a:v)flat.positions.push_back(pose.point(a));
+                for(auto q:t)flat.faces.push_back({q.a+base,q.b+base,q.c+base});
+                flat.index.insert(flat.index.end(),m.begin(),m.end());
+            }else{
+                unsigned k=meshes.size();
+                meshes.push_back({move(v),move(t),move(m)});
+                for(auto q:instances)placed.emplace_back(k,q);
             }
         }
+        if(f.peek()!=EOF)throw runtime_error("trailing mesh data");
         string config="threads="+to_string(threads);
         device=rtcNewDevice(config.c_str());
         if(!device)throw runtime_error("no Embree device");
-        scene=rtcNewScene(device);
-        rtcSetSceneBuildQuality(scene,RTC_BUILD_QUALITY_MEDIUM);
-        auto mesh=rtcNewGeometry(device,RTC_GEOMETRY_TYPE_TRIANGLE);
-        rtcSetSharedGeometryBuffer(mesh,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,positions.data(),0,12,positions.size());
-        rtcSetSharedGeometryBuffer(mesh,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,faces.data(),0,12,faces.size());
-        rtcCommitGeometry(mesh);rtcAttachGeometry(scene,mesh);rtcReleaseGeometry(mesh);rtcCommitScene(scene);
-        if(rtcGetDeviceError(device)!=RTC_ERROR_NONE)throw runtime_error("BVH build error");
-        cerr<<positions.size()<<" vertices, "<<faces.size()<<" triangles, "<<views.size()<<" poses\n";
+        try{
+            scene=rtcNewScene(device);
+            if(!scene)throw runtime_error("no Embree scene");
+            rtcSetSceneBuildQuality(scene,RTC_BUILD_QUALITY_MEDIUM);
+            meshes.front().attach(device,scene);
+            children.resize(meshes.size());
+            for(unsigned k=1;k<meshes.size();k++){
+                children[k]=rtcNewScene(device);
+                if(!children[k])throw runtime_error("component scene");
+                meshes[k].attach(device,children[k]);
+                rtcCommitScene(children[k]);
+            }
+            for(unsigned j=1;j<placed.size();j++)
+                placed[j].attach(device,scene,children[placed[j].part],j);
+            rtcCommitScene(scene);
+            if(rtcGetDeviceError(device)!=RTC_ERROR_NONE)throw runtime_error("BVH build error");
+        }catch(...){release();throw;}
+        cerr<<nv<<" source vertices, "<<nt<<" source faces, "<<placed.size()-1<<" instances, "
+            <<world<<" triangles, "<<views.size()<<" poses\n";
     }
-    ~Source(){rtcReleaseScene(scene);rtcReleaseDevice(device);}
+    void release(){
+        if(scene)rtcReleaseScene(scene);
+        for(auto g:children)if(g)rtcReleaseScene(g);
+        if(device)rtcReleaseDevice(device);
+    }
+    ~Source(){release();}
     static inline RTCRay ray(V p,V d,float far){
         RTCRay r{};
         r.org_x=p.x;r.org_y=p.y;r.org_z=p.z;
@@ -196,9 +277,9 @@ struct Source {
         t.ray=ray(p,d,335);t.hit.geomID=RTC_INVALID_GEOMETRY_ID;
         rtcIntersect1(scene,&t);
         if(t.hit.geomID==RTC_INVALID_GEOMETRY_ID)return sky(d);
-        V n=unit({t.hit.Ng_x,t.hit.Ng_y,t.hit.Ng_z});
+        V n=normal(t.hit);
         float lighting=.78f+.28f*fabsf(dot(n,sun));
-        return materials[index[t.hit.primID]].albedo*lighting;
+        return materials[material(t.hit)].albedo*lighting;
     }
 
     V trace(V o,V d,float footprint,float t,int passes=0) const {
@@ -206,12 +287,12 @@ struct Source {
         r.hit.geomID=RTC_INVALID_GEOMETRY_ID;
         rtcIntersect1(scene,&r);
         if(r.hit.geomID==RTC_INVALID_GEOMETRY_ID)return sky(d);
-        V n=unit({r.hit.Ng_x,r.hit.Ng_y,r.hit.Ng_z});
+        V n=normal(r.hit);
         if(dot(n,d)>0)n=n*(-1);
         const float dist=r.ray.tfar;
         V p=o+d*dist;
         const V px=p+n*.002f;
-        auto mat=materials[index[r.hit.primID]];
+        auto mat=materials[material(r.hit)];
         int m=mat.style;
         V albedo=mat.albedo;
         float u=p.x+.46f*p.z,v=p.y+.76f*p.z;
@@ -522,10 +603,15 @@ struct Closest {
     static bool update(RTCPointQueryFunctionArguments *args){
         auto self=static_cast<Closest*>(args->userPtr);
         RTCPointQuery& q=*args->query;
-        const auto& geometry=self->scene;
+        const auto& src=self->scene;
+        auto ctx=args->context;
+        const auto& pose=src.placed[ctx->instStackSize?ctx->instID[0]:0];
+        const auto& geometry=src.meshes[pose.part];
         auto f=geometry.faces[args->primID];
         const auto& v=geometry.positions;
-        float distance=triangleDistance2(v[f.a],v[f.b],v[f.c],{q.x,q.y,q.z});
+        // q and the shrinking radius are both world-space, including in
+        // a child scene. Keep the same distance code for scaled instances.
+        float distance=triangleDistance2(pose.point(v[f.a]),pose.point(v[f.b]),pose.point(v[f.c]),{q.x,q.y,q.z});
         if(distance>=q.radius*q.radius)return false;
         q.radius=sqrtf(distance);
         self->material=geometry.index[args->primID];
@@ -556,8 +642,8 @@ struct Closest {
                 rtcIntersect1(scene.scene,&q);
                 if(q.hit.geomID==RTC_INVALID_GEOMETRY_ID)cout<<" -9 -1 0";
                 else{
-                    const V normal=unit({q.hit.Ng_x,q.hit.Ng_y,q.hit.Ng_z});
-                    cout<<" "<<q.ray.tfar-.9f<<" "<<scene.index[q.hit.primID]<<" "<<normal.z;
+                    const V normal=scene.normal(q.hit);
+                    cout<<" "<<q.ray.tfar-.9f<<" "<<scene.material(q.hit)<<" "<<normal.z;
                 }
             }
             float closest=.70f,level=0.f;
