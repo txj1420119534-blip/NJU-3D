@@ -103,9 +103,32 @@ def trees(c,s):
     high=c.part(a.GARDEN,"highwest")
     court_tree.crown(high,23719,True,0)
     for i,(x,y,q) in enumerate(a.STREET):
-        z=s.z(x,y)
+        z=getattr(s,"ridge_soil",s.z)(x,y)
         tree=high if i in (0,2,3,8,9) else canopy[0]
-        c.instance(tree,x,y,z,r.uniform(0.,tau),q)
+        yaw=r.uniform(0.,tau)
+        if i in (3,4,5):
+            # The oblique follows the lane. Facing the windows directly
+            # shows that an uncut crown would run into the east gable.
+            proto=c.part(a.GARDEN,"avenue_wall_"+str(i==3).lower())
+            if not proto.vertices:
+                u,v,w=np.asarray(tree.vertices).T
+                # Keep wide branches over the road. Softly turn the
+                # west-facing branches at the building line. Reserve
+                # the masonry cap at the root flare on the opposite side.
+                depth=np.maximum(-u-.216,0.)
+                u+=depth-1.38*np.tanh(depth/1.38)
+                u-=np.maximum(u-.122,0.)*np.clip((.671-w)*1.58,0.,.816)
+                proto.vertices=np.c_[u,v,w].tolist()
+                proto.faces=tree.faces.copy()
+                proto.materials=tree.materials.copy()
+            tree=proto
+            yaw=0.
+        if i==7:
+            # Low foliage in the V view lets the fence and the blue
+            # number plaque above it show through.
+            tree=small[1]
+            q=.613
+        c.instance(tree,x,y,z,yaw,q)
         c.obstacle(a.GARDEN,x,y,.446,.446,z-.241,5.712*q)
         s.free(x,y,3.155,3.155)
     mixed=(*small,*canopy[:2],high)

@@ -160,7 +160,11 @@ def inspect(model):
         curb=read("land_marks")
         sky=read("land_tracks","land_walkways","lixing_landings","bagua_apron")
         all_=np.concatenate([sky,ridge,cross])
-        street=planting(d,read,earth,all_)
+        import terraces
+        planted=earth
+        if terraces.GREEN in d["assets"]:
+            planted=np.vstack((earth,read(terraces.GREEN+"_ground9",terraces.GREEN+"_ground10")))
+        street=planting(d,read,planted,all_)
         house=station(d,data,read,earth,all_)
     def surface(tri):
         # Use every upward-facing triangle, including slivers beside
