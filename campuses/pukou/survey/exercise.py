@@ -25,12 +25,16 @@ PITCH=2.038
 
 def guide(site):
     import inlet,press,stand_trees
-    import poly_site
-    return dict(red=poly_site.config(),press=press.guide(),sides=stand_trees.SIDES,pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,
+    import poly_site,net_site
+    return dict(nets=net_site.config(),red=poly_site.config(),press=press.guide(),sides=stand_trees.SIDES,pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,
                 steps=hs.OPTIONS,promenade=inlet.datum(),turn=stand_trees.tie(site))
 
 
 def level(x,y,base,student,turn=None):
+    if -578.<x< -391. and 263.<y<398.:
+        import net_site
+        h=net_site.top(*net_site.local(x,y))
+        if h is not None:return h
     if x< -337. and y>302.:
         import poly_site
         h=poly_site.top(*poly_site.local(x,y))
@@ -74,6 +78,8 @@ def walks():
     yield from stand_trees.walks()
     yield from lanshan.walks()
     yield from poly_site.walks()
+    import net_site
+    yield from net_site.walks()
     yield from inlet.walks()
     yield from hs.walks()
     yield "BankGap","球场 · 树池之间横穿至东侧",1.323,[
@@ -99,6 +105,9 @@ def walks():
 
 
 def gaze(key,x,y,z,a,d,h,s,blend):
+    if key in ("BankNetLane","BankRally","BankVolleys"):
+        import net_site
+        return net_site.gaze(key,x,y,z,a,d,s,blend)
     if key in ("BankCentre","BankCentreOut"):
         from poly_site import local
         u,v=local(x,y)

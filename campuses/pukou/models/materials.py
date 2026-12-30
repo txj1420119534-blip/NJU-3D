@@ -134,7 +134,7 @@ COLORS.update(trunk_ash="8c856a",trunk_chalk="a49b7f",trunk_grey="776e5c",
 
 
 def style(label):
-    if label.startswith(("surf_","key_")):return "asphalt"
+    if label.startswith(("surf_","key_","nets_hard","nets_red","nets_mint")):return "asphalt"
     if label.startswith("rig_") or label in ("hoop_green","rim_red"):return "alloy"
     if label.startswith("trunk_"):return "concrete"
     if label.startswith("canopy_"):return "alloy"
@@ -193,6 +193,7 @@ def style(label):
         return "wall"
     if label in {"wood","timber","oak","desk_edge","mahogany","birch","maple","oak_light"}:
         return "wood"
+    if label.startswith(("nets_render","nets_skirt","mural_")):return "wall"
     if label in {"concrete","aggregate","service","tar","cinder","membrane","bitumen"}:
         return "concrete"
     if label in {"water","asphalt","beam"}:
@@ -211,12 +212,15 @@ COLORS.update(surf_0="398c71",surf_1="42896e",surf_2="4d856f",surf_3="58836f",
               surf_8="58665d",surf_9="53645a",surf_rim="557866",surf_trim="726f61",
               surf_gray="909184",surf_old="8a8c84",surf_light="a9a99e",surf_joint="707470",
               key_0="c4523d",key_1="c45b46",key_2="bb6152",key_3="ad6a5a",key_4="916f5f")
-COLORS.update(nets_hard0="515852",nets_hard1="57635b",nets_hard2="5c6a60",
-              nets_hard3="627267",nets_hard4="66776b",nets_red0="a8574b",nets_red1="b95f51",
-              nets_red2="bf6858",nets_red3="c66b5c",nets_red4="cc7363",
-              nets_mint1="78a799",nets_mint2="82ad9f",nets_pink="ddba9d",
+COLORS.update(nets_hard0="515c54",nets_hard1="536058",nets_hard2="56655c",
+              nets_hard3="58685d",nets_hard4="5b6a60",nets_red0="aa594e",nets_red1="af5e52",
+              nets_red2="b26055",nets_red3="b66458",nets_red4="bb685c",
+              nets_mint1="80a899",nets_mint2="83ab9d",nets_pink="d2b9a0",
               nets_stripe="e1e2d7",nets_past="afb2a2",nets_skirt="81878b",
               nets_render="c3c3bd",nets_post="315345",nets_wire="34433b",
               nets_cable="252f2c",nets_clamp="62746a",nets_tape="eeebe2")
+COLORS.update(seat_lemon="ecbf44",seat_ochre="e6ac35",mural_grey="b5bfbd",
+              mural_lime="86a489",mural_teal="7daeb4",mural_blue="7493ae",
+              mural_sun="b6b286",mural_pale="cbd2cc")
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

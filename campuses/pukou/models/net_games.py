@@ -1,5 +1,5 @@
 """Six outdoor tennis courts and the row south of them in 3-05 and 3-11."""
-from math import pi,cos,sin,hypot,ceil
+from math import pi
 import numpy as np
 
 from materials import MAT
@@ -11,7 +11,7 @@ def coating(p,x,y,width,depth,tone,seed):
     # each patch. Its material IDs survive glTF and FBX conversion.
     from scipy.spatial import Delaunay
     rng=np.random.default_rng(36187+seed)
-    nx,ny=round(width/.686),round(depth/.672)
+    nx,ny=round(width/.451),round(depth/.446)
     index=np.array(np.meshgrid(np.arange(nx+1),np.arange(ny+1)),float).reshape(2,-1).T
     edge=[nx,ny]
     index+=rng.uniform(-.351,.351,index.shape)*(index>0)*(index<edge)
@@ -102,10 +102,24 @@ def walls(c):
             block(c,concrete,x,.5*q.WALL,.326,q.WALL,0.,q.HEIGHT,"nets_render")
             concrete.box(x,.5*q.WALL,q.HEIGHT+.046,.415,q.WALL+.063,.098,"aggregate")
             for y in (.112,.25*q.WALL,.5*q.WALL,.75*q.WALL,q.WALL-.112):
-                concrete.box(x,y,.5*q.HEIGHT,.383,.231,q.HEIGHT-.012,"facade_grey")
+                concrete.box(x,y,.5*q.HEIGHT,.383,.231,q.HEIGHT-.012,"wall")
             for i in (-1,1):
                 trim.box(x+.172*i,.5*q.WALL,.348,.034,q.WALL-.041,.671,"nets_skirt")
                 trim.box(x+.173*i,.5*q.WALL,.95,.027,q.WALL-.147,.043,"white")
+
+
+def connector(c,s):
+    # Two triangles, sharing the east edge of the flat pad and fitting
+    # the actual rotated line and rise of the service road on the right.
+    x0,t,z0=q.junction(q.APR)
+    x1,t,z1=q.junction(0.)
+    corners=[(q.VEAST,q.APR,q.LEVEL),(x0,q.APR,z0),(x1,0.,z1),(q.VEAST,0.,q.LEVEL)]
+    p=c.part(q.KEY,"ramp")
+    with p.at(q.X,q.Y,0.,q.ANGLE):
+        pts=[*corners,*[(x,y,1.816) for x,y,_ in corners]]
+        p.add(pts,[(0,1,2),(0,2,3)],"service")
+        p.add(pts,[(1,0,4,5),(2,1,5,6),(3,2,6,7),(0,3,7,4),(7,6,5,4)],"aggregate")
+    s.free(*q.world((q.VEAST+x0)/2,q.MID),x0-q.VEAST,-q.APR,q.ANGLE)
 
 
 def cameras(c):
@@ -124,5 +138,11 @@ def build(c,s):
     c.group(q.KEY,"金陵大道北 · 网球场与排球场","prop","VR 3-05 · 3-11 · 3",
             q.world(-20.227,3.9),"Z survey with tree cover. Western and east end lines approximate.")
     surfaces(c,s)
+    connector(c,s)
+    import net_frames
     walls(c)
+    net_frames.fittings(c)
+    net_frames.fences(c)
+    net_frames.sideline(c)
+    net_frames.paint(c)
     cameras(c)

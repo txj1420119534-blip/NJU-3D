@@ -34,7 +34,16 @@ def site(c,s):
             wedge(p,l,r,top,a.CROSS,z,a.YARD,tone,1.382)
             for k in (-1,1):
                 u=x+k*(w-.116)
-                wedge(trim,u-.116,u+.116,top,a.CROSS,z+.022,a.YARD+.022,"edge",1.754)
+                edges=[(top,a.CROSS)]
+                if x==a.WEST and k==-1:
+                    import net_site
+                    left=net_site.junction(net_site.APR)[1]
+                    right=net_site.junction(0.)[1]
+                    edges=[(top,left-.016),(right+.016,a.CROSS)]
+                for v0,v1 in edges:
+                    g0=z+.022+(a.YARD-z)*(v0-top)/(a.CROSS-top)
+                    g1=z+.022+(a.YARD-z)*(v1-top)/(a.CROSS-top)
+                    wedge(trim,u-.116,u+.116,v0,v1,g0,g1,"edge",1.754)
         # Leave three square pits open through the apron to the soil.
         apron=sh.box(a.WEST-a.WK,a.CROSS,a.OUTER,a.END)
         for x,y in g.PITS:
