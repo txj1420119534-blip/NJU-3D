@@ -44,6 +44,22 @@ def museum(root,scene,route):
     return digest(path)
 
 
+def arts(root,scene,route):
+    """Lock the photograph-only door state to the east exterior pair."""
+    from arts6 import SITE,IDS,WORDS,NAMES
+    path=root/'arts.json'
+    m=json.loads(path.read_text())
+    if (m['site']!=SITE or m['omit']!=IDS or m['originals']!=['gulou_bld_east_'+t for t in NAMES]
+            or m['base']!=scene or m['edit']!=route or m['bounds_m']<.5
+            or m['shot']!=['east','inscription'] or m['caption']!=WORDS
+            or m['objects']!=8 or m['forms']!=8 or m['rotation_deg']!=-86
+            or sum(m['moved'].values())!=264 or m['reverse_error_m']>1.e-6
+            or m['layer']!=digest(root/'survey.geo') or m['index']!=digest(root/'survey.parts.json')
+            or m['planting']!=digest(root/'trees.txt') or m['trees'] or (root/'trees.txt').stat().st_size
+            or (root/'replace.txt').exists()):raise ValueError('Arts door layer')
+    return digest(path)
+
+
 def inspect(file):
     probe=['ffprobe','-v','error','-threads','1','-count_frames','-select_streams','v:0',
            '-show_entries','stream=width,height,nb_read_frames,r_frame_rate,codec_name,'
@@ -161,6 +177,7 @@ def main():
     p.add_argument('--rider',type=Path)
     p.add_argument('--courtyard',type=Path)
     p.add_argument('--brass',type=Path)
+    p.add_argument('--arts',type=Path)
     p.add_argument('--size',type=int,nargs=2,default=[2048,864])
     p.add_argument('--passes',type=int,choices=range(1,17),default=2)
     p.add_argument('--format',choices=['yuv444p','yuv420p'],default='yuv444p')
@@ -194,6 +211,10 @@ def main():
         if not options.only or not set(options.only)<={'lion','lintel'}:
             raise ValueError('Use the brass layer on the two museum inserts')
         inputs['brass']=museum(options.brass,inputs['geometry'],edit['hash'])
+    if options.arts:
+        if not options.only or not set(options.only)<={'east','inscription'}:
+            raise ValueError('Use the arts layer for the east exterior only')
+        inputs['arts']=arts(options.arts,inputs['geometry'],edit['hash'])
     if options.rider:
         data=json.loads(options.rider.with_suffix('.json').read_text())
         inputs['rider']=digest(options.rider)
@@ -236,6 +257,7 @@ def main():
         cmd=[exe,work/'survey.geo',maps,spec,w,h,0,field,lights,first,stop-first,8]
         if options.courtyard:cmd.append(options.courtyard)
         if options.brass:cmd.append(options.brass)
+        if options.arts:cmd.append(options.arts)
         capture(cmd,output,{i:table[i] for i in keys},settings,field)
     print('completed',len(table),'checked cuts',flush=True)
 

@@ -34,6 +34,20 @@ inline void plants(const fs::path& root,bool relocations=true){
             rtcCommitGeometry(g);
         }
     }
+    if(fs::exists(root/"arts.json")){
+#ifdef NJU_ARTS6
+        if(relocations||fs::exists(root/"replace.txt"))throw std::runtime_error("Conflicting doorway");
+        unsigned ids[]={2366,2367,2368,2405},forms[]={364,365,366,403};
+        for(int k=0;k<4;k++){
+            if(refs.at(ids[k]).mesh!=forms[k])throw std::runtime_error("Arts instance");
+            auto g=rtcGetGeometry(scene,ids[k]);
+            if(!g)throw std::runtime_error("Missing arts door");
+            rtcDisableGeometry(g);rtcCommitGeometry(g);
+        }
+#else
+        throw std::runtime_error("Build film6 with -DNJU_ARTS6 for this door");
+#endif
+    }
     // Additional mesh stream has the same layout as the main Blender export.
     // Keep the original indices for every pre-existing mesh and material.
     std::ifstream geo(root/"survey.geo",std::ios::binary);

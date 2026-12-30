@@ -43,6 +43,8 @@ def retake(meta,previous,cut,p):
             raise ValueError('Missing courtyard layer')
         if shot['name'] in ('lion','lintel') and not i.get('brass'):
             raise ValueError('Missing museum insert')
+        if shot['name'] in ('east','inscription') and not i.get('arts'):
+            raise ValueError('Missing arts insert')
 
 
 def portable_record(n,meta,old):
@@ -96,6 +98,8 @@ def select(o):
         book.append(portable_record(n,meta,old))
     inserts=[row['inputs'].get('brass') for row in book if row['name'] in ('lion','lintel')]
     if len(set(inserts))>1:raise ValueError('Keep the same entrance across both cuts')
+    lights=[row['inputs'].get('arts') for row in book if row['name'] in ('east','inscription')]
+    if len(set(lights))>1:raise ValueError('Inconsistent glass doors on the east facade')
     o.out.mkdir(parents=True)
     for p in sources:
         target=o.out/p.name

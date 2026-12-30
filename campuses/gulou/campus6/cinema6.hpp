@@ -11,6 +11,9 @@
 #include "projection6.hpp"
 #include "rider6.hpp"
 #include "granite6.hpp"
+#ifdef NJU_ARTS6
+#include "artsglass6.hpp"
+#endif
 #ifdef NJU_BRASS6
 #include "brass6.hpp"
 #endif
@@ -231,6 +234,12 @@ struct Frame6{
         }
         float offset=0,through=1.f;
         V ref{};
+#ifdef NJU_ARTS6
+        if(q.hit.geomID!=RTC_INVALID_GEOMETRY_ID&&mat(q).mode==45){
+            Arts6::path(q,o,d,offset,through,ref);
+            visibility=-1.f;
+        }
+#endif
         for(int a=0;a<8 && q.hit.geomID!=RTC_INVALID_GEOMETRY_ID && mat(q).mode==19;a++){
             offset+=q.ray.tfar;
             V p=o+d*offset,n=worldNormal(q,d);
@@ -258,6 +267,9 @@ struct Frame6{
         }
         Finish6::shade(q,m,n,p,d,t);
         V c=coat6(m,p,n,t,d,lit);
+#ifdef NJU_ARTS6
+        c=Arts6::print(m,p,n,d,c,t);
+#endif
 #ifdef NJU_BRASS6
         c=Door6::finish(q.hit.instID[0],m,p,n,t,d,lit,c);
 #endif
