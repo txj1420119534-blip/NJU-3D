@@ -27,7 +27,7 @@ LEVELS={
     10:((-485.,4.047),(-479.,4.754),(-470.,6.024),(-462.,6.142),(-454.,6.045),
         (-447.,5.737),(-440.,4.945),(-435.,4.269),(-431.4,3.837),(-428.,3.502))}
 # u at the launch of each path, measured from the origin of its wing.
-LINKS={9:(14.678,10.038),10:(8.687,.591)}
+LINKS={9:(14.678,14.288),10:(8.687,.591)}
 NAMES={9:"九舍小坡",10:"十舍北径"}
 WEST=sh.LineString([(-489.,-44.),(-487.,108.),(-489.,252.)]).buffer(3.6,cap_style="flat")
 
@@ -57,6 +57,12 @@ def valley(s):
         if s.step==4:
             mask=(s.xx==-484.)&(s.yy>=lo)&(s.yy<=hi)
             s.zz[mask]=at(i,-484.)-.178
+    # Stay below the two fixed bicycle slabs, including the uphill
+    # corners where the uncut shoulder rose through the concrete.
+    mask=(s.xx>=-460.)&(s.xx<=-456.)&(s.yy==48.)
+    s.zz[mask]=np.minimum(s.zz[mask],5.826)
+    mask=(s.xx>=-452.)&(s.xx<=-440.)&(s.yy==80.)
+    s.zz[mask]=np.minimum(s.zz[mask],5.781)
 
 
 def routes(i):
@@ -126,6 +132,10 @@ def walks():
     return [("RidgeRise","力行馆西 · 沿九舍背后至西山路",1.222,up),
             ("RidgeFall","西山路 · 沿十舍下坡",1.208,down),
             ("RidgeLoop","九舍上坡 · 西山路转十舍回力行馆",1.258,circuit),
+            ("RidgeShed","九舍 · 从车棚下走回小坡",.862,[
+                (-456.176,48.251),(-456.174,49.11),(-456.176,49.956),
+                (-456.165,50.677),(-456.022,51.344),(-455.691,51.844),
+                (-454.925,52.017),(-452.346,52.071),(-446.642,52.012)]),
             ("RidgeEntry","九舍 · 从小坡入凹廊",.857,entry(9,0,0,8.057)),
             ("RidgeReturn","十舍 · 出门沿平台北望",.847,entry(10,1,1,7.997)[::-1])]
 
@@ -133,3 +143,41 @@ def walks():
 def height(data,x,y,base):
     h=e.height(data,x,y)
     return h if h is not None else base+.025
+
+# Corner coordinates, service side to the north. Footprints are estimates.
+COURT="hillcourt"
+GREEN="hillgreen"
+# x0, x1, y0, y1, floor, parapet. The facade below the eaves is
+# inferred by analogy with 3_b (8) and 3-11_b (11).
+HUTS={
+    9:(-449.365,-443.892,46.809,48.462,5.762,8.451),
+    10:(-448.821,-441.303,80.836,83.444,5.904,8.883)}
+# x0, x1, y0, y1, slab, outer and inner eave, bays, colour
+SHEDS=(
+    (-459.144,-453.175,47.067,49.473,5.915,8.059,8.398,3,"canopy_weathered"),
+    (-453.171,-449.477,46.777,49.539,5.915,8.263,8.573,2,"canopy_cyan"),
+    (-451.31,-448.946,80.707,83.316,5.903,8.284,8.509,1,"canopy_cyan"))
+RED=(-444.081,49.644,5.572,7.372)
+BUMP_X=-440.831
+# Wall reference is the outside edge before the stone capping.
+BANK9=((-430.247,36.683,5.844),(-430.623,41.226,5.854),
+       (-430.958,46.853,5.873),(-431.353,47.912,5.882),
+       (-432.315,48.874,5.925),(-433.714,49.492,5.964),
+       (-436.713,49.716,6.036),(-437.907,49.803,6.113))
+
+# 3-13 looking through the trees, and 3-01 from the Lixing steps.
+# The east fence follows the old retaining edge of block 10.
+BANK10=((-430.472,81.097,5.576),(-430.501,74.912,5.85),
+        (-431.314,67.029,6.013),(-431.693,63.761,6.049),
+        (-432.677,62.854,6.072),(-437.11,62.422,6.109),(-441.719,62.687,6.109))
+
+
+def links():
+    """Adjacent strips run from the open edge of the sheds to the road."""
+    for index,(x,u,_,v,z,*_) in enumerate(SHEDS):
+        i=9 if index<2 else 10
+        yield f"bikes{index}",i,x+.006,u-.006,v-.013,z
+    for i in (9,10):
+        x,_,_,v,z,_=HUTS[i]
+        # One rise from the foot of the exterior landing.
+        yield f"stoop{i}",i,x+.161,x+1.572,v+.462,z-.062
