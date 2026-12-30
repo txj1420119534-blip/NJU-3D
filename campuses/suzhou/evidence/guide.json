@@ -1,0 +1,185 @@
+{
+  "model": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+  "scene": "2f40a9fe866da3baced332353870b8e82b4be4502dd668d297802b8205892c5f",
+  "graph": "4cc0f32bd5893f8d7fa686d9c82e2cf108144a0213a51300d3c931ee2f85af22",
+  "routes": 3422,
+  "longest": 2243.6185947969843,
+  "samples": "528d96cb91a7c85a15a11ca680460f70211dab0c90e9e241b02c4caa19403d98",
+  "links": 102,
+  "metres": 21976.256609,
+  "replay": {
+    "journeys": 3422,
+    "steps": 31050184,
+    "metres": 3213987.547545,
+    "longest": {
+      "a": 45,
+      "b": 49,
+      "ids": [
+        45,
+        35,
+        55,
+        54,
+        40,
+        21,
+        33,
+        56,
+        4,
+        15,
+        16,
+        49
+      ],
+      "count": 21636,
+      "metres": 2243.618595,
+      "error": 5.108448659640885e-07
+    },
+    "max_error_m": 5.108448659640885e-07,
+    "outputs_sha256": "991ee82d600c1d822a1c2e2de4ef122eee86ea34b3145bbd39f3f3363c652651"
+  },
+  "clearance": {
+    "steps": 425798,
+    "rays": 26399476,
+    "side_min_m": 0.18243369,
+    "above_min_m": 0.10186695,
+    "below_min_m": 1.451,
+    "below_max_m": 1.806,
+    "max_step_m": 0.2254602835040509,
+    "max_error_m": 5.108448659640885e-07,
+    "ray_file": "b47b4dd9febce971d9250d3d4221985fde3e7c9dab822fe930fa9fb7fb12b543"
+  },
+  "code": {
+    "verify.js": "5ad5481d7a85272fc7f150112e028b4660268dcb694a558783d5843d7e6ebe0b",
+    "clearance.cpp": "c3fa780c0008198ead359948fe66b36999d5d52b865134c06f8e11e86f2155da",
+    "journeys.js": "f5e5ddd0da12f95ef4c42bf36257e975ce21030b7558a39b3508d8c8224894de",
+    "proof.py": "a68b538334e6c0dd6f1e1b00964f553d7825d44be827e91ddbdc0f87cf5dab9d",
+    "network.py": "6127c6eff851b1f4b5769bfc432b07d23133c39194a4b9e8bcecdb607650c196",
+    "refine.py": "10452f71d189748b8d5eda276bf8ab4e6a3a5a2972e8804d2717b22e121521b8",
+    "path.js": "10e5e2859113b97751bb9cc50cdb0afbf7764a7f78611c550063dc9097f40bf5",
+    "walk.js": "47375f6a46f630a53f11c9ec35ed839f4d4a414821db423cc006557c774bd5b4",
+    "test_stream.js": "69609b8e28d1922ba9508ef0af9feaca50d71442483cf2eaec38d38fb929c142",
+    "preview.cpp": "ba72b41440b0156537dc77c39339a33afdc063070dcbc3ca0fa4c0bd205ae06e"
+  },
+  "examples": [
+    {
+      "a": 8,
+      "b": 4,
+      "ids": [
+        8,
+        56,
+        4
+      ],
+      "count": 8933,
+      "metres": 926.492842,
+      "error": 1.966200091629844e-09
+    },
+    {
+      "a": 4,
+      "b": 8,
+      "ids": [
+        4,
+        56,
+        8
+      ],
+      "count": 8933,
+      "metres": 926.492842,
+      "error": 1.966200091629844e-09
+    },
+    {
+      "a": 8,
+      "b": 44,
+      "ids": [
+        8,
+        44
+      ],
+      "count": 3469,
+      "metres": 358.551522,
+      "error": 3.080180555059542e-11
+    },
+    {
+      "a": 24,
+      "b": 43,
+      "ids": [
+        24,
+        43
+      ],
+      "count": 41,
+      "metres": 4.171296,
+      "error": 7.599592066753758e-10
+    },
+    {
+      "a": 14,
+      "b": 39,
+      "ids": [
+        14,
+        39
+      ],
+      "count": 957,
+      "metres": 99.297097,
+      "error": 6.929465889982112e-10
+    },
+    {
+      "a": 27,
+      "b": 11,
+      "ids": [
+        27,
+        23,
+        11
+      ],
+      "count": 4905,
+      "metres": 508.889081,
+      "error": 4.838225375891625e-10
+    },
+    {
+      "a": 51,
+      "b": 57,
+      "ids": [
+        51,
+        58,
+        57
+      ],
+      "count": 6130,
+      "metres": 610.588104,
+      "error": 1.4331922670862696e-07
+    },
+    {
+      "a": 58,
+      "b": 57,
+      "ids": [
+        58,
+        57
+      ],
+      "count": 3938,
+      "metres": 392.414511,
+      "error": 1.291503934908178e-07
+    },
+    {
+      "a": 50,
+      "b": 49,
+      "ids": [
+        50,
+        44,
+        8,
+        56,
+        4,
+        15,
+        16,
+        49
+      ],
+      "count": 17128,
+      "metres": 1775.058682,
+      "error": 7.47461270655947e-09
+    },
+    {
+      "a": 8,
+      "b": 21,
+      "ids": [
+        8,
+        33,
+        21
+      ],
+      "count": 4506,
+      "metres": 467.793534,
+      "error": 2.1530623950383188e-09
+    }
+  ],
+  "proof": "3b9174b464f29db020bdbb679fdbd5a377b63151fbb6252b69f0bf726d7d6fc5"
+}
