@@ -60,12 +60,13 @@ def audit(root):
         t=data[k+"v"].astype(float)[data[k+"f"]]
         if mats:t=t[np.isin(data[k+"m"],[names.index(m) for m in mats])]
         x,y,z=t.transpose(2,0,1)
-        keep=(x.min(1)<-148.)&(x.max(1)>-392.)&(y.max(1)>124.)&(y.min(1)<429.)
+        keep=(x.min(1)<-148.)&(x.max(1)>-445.)&(y.max(1)>124.)&(y.min(1)<429.)
         t=t[keep]
         return t[normal(t)[:,2]>1.e-8]
     soil=np.vstack((top("land_terrain"),top("track_embankment"),top("lanDetails_verge","clay")))
     pave=np.vstack([top(n) for n in ("land_tracks","land_walkways","track_arena",
-                                    "track_stands","northGate_wall","westwalk_lane")])
+                                    "track_stands","northGate_wall","westwalk_lane",
+                                    "polyRoad_paving","northCourt_body","northWorks_body") if n in parts])
     roots=[]
     lower=[]
     counts=Counter()

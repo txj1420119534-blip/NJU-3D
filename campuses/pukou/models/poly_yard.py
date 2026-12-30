@@ -3,6 +3,7 @@ import shapely as sh
 from lixing_terrace import wedge
 from ribbons import lane
 import poly_site as a
+import poly_green as g
 
 KEY="polyRoad"
 
@@ -34,8 +35,16 @@ def site(c,s):
             for k in (-1,1):
                 u=x+k*(w-.116)
                 wedge(trim,u-.116,u+.116,top,a.CROSS,z+.022,a.YARD+.022,"edge",1.754)
-        # A continuous loading apron, running under the door thresholds.
-        p.block(a.WEST-a.WK,a.OUTER,a.CROSS,a.END,1.369,a.YARD,"concrete")
+        # Leave three square pits open through the apron to the soil.
+        apron=sh.box(a.WEST-a.WK,a.CROSS,a.OUTER,a.END)
+        for x,y in g.PITS:
+            t=g.BED
+            hole=sh.box(x-t,y-t,x+t,y+t)
+            apron=apron.difference(hole)
+            bezel=hole.buffer(.115,join_style="mitre")
+            trim.prism(bezel.difference(hole),a.YARD-.272,a.YARD+.085,"edge")
+            c.obstacle(key,*a.world(x,y),2*t+.23,2*t+.23,2.149,.363,a.ANGLE)
+        p.prism(apron,1.369,a.YARD,"concrete")
         # Channels and grates end short of both turning radii.
         for u in (-23.,-15.,-7.,1.,9.,17.):
             d.top(u+3.996,30.337,a.YARD+.0017,7.984,.19,"gunmetal")

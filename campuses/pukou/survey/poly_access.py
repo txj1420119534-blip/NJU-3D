@@ -15,6 +15,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from frame import dump
 from monument_check import profile
 import poly_site as a
+import poly_green as g
 
 
 def inspect(model):
@@ -60,7 +61,10 @@ def inspect(model):
             field.extend(zip(u[::3],v[::3]))
         samples+=len(u)
     for y in np.arange(a.CROSS+.003,34.815,.117):
-        field.extend((u,y) for u in np.arange(a.WEST-a.WK+.041,a.OUTER-.045,.147))
+        field.extend((u,y) for u in np.arange(a.WEST-a.WK+.041,a.OUTER-.045,.147)
+                     if all(max(abs(u-x0),abs(y-y0))>g.BED for x0,y0 in g.PITS))
+    centres=np.array([a.world(x,y) for x,y in g.PITS])
+    if np.isfinite(profile(paving,centres,False)).any():raise ValueError("Paved over a pit")
     # Compare all strokes with the surface that is shipped to the viewer.
     world=xy(*np.array(field).T)
     floor=profile(paving,world,False)

@@ -17,6 +17,7 @@ from north_street import lanes
 import fields as f
 import lanshan
 import lanshan_row as q
+import poly_green as grove
 
 
 def high(p,r,shade,leaves):
@@ -202,6 +203,9 @@ def positions(s):
     if not np.isfinite(base).all():raise ValueError("Missing west ground")
     for (label,x,y,h),z in zip(roots,base):
         yield label,x,y,float(z),h
+    for label,u,v,h in grove.SIDE:
+        x,y=grove.a.world(u,v)
+        yield label,x,y,s.z(x,y),h
 
 
 def build(c,s):
@@ -209,6 +213,17 @@ def build(c,s):
             "VR 3-05 · 3-12 · 3-11",(-286.06,336.805),
             "One fitted row. Heights are crown envelopes. Other plantings estimated.")
     kinds=plant_meshes(c)
+    from court_tree import crown
+    for u,v,h,theta,i in grove.REAR:
+        x,y=grove.a.world(u,v)
+        z=s.z(x,y)
+        p=c.part(q.KEY,"yard"+str(i))
+        crown(p,369572+i,False,(1,2,0,2)[i])
+        w=.492+.042*(i%3)
+        p.vertices[:]=[(x*w,y*w,t) for x,y,t in p.vertices]
+        c.instance(p,x,y,z,theta,h/max(t for x,y,t in p.vertices))
+        c.obstacle(q.KEY,x,y,.386,.386,z-.26,h+.26)
+        s.free(x,y,.79,.79)
     r=Random(736203)
     for j,(kind,x,y,z,h) in enumerate(positions(s)):
         p,H=kinds[kind,r.randrange(2 if kind=="young" else 4)]

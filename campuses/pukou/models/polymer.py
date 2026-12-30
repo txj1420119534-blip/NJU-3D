@@ -17,6 +17,7 @@ Q=a.E+a.W-a.T
 BASE=a.THRESHOLD
 HALL_BASE=2.422
 GUTTER=.653
+DOORS=(-13.476,10.649)
 
 
 def solids(c,key,p,location,angle):
@@ -234,17 +235,17 @@ def stores(c,p,h,d):
     z=a.M-.201
     make=solids(c,SHOP,p,a.rear,a.HALL)
     make(-x,x,1.481,a.LENGTH-.545,1.608,z,"porcelain")
-    make(-x,-16.088,.545,1.481,1.622,z,"porcelain")
-    make(16.088,x,.545,1.481,1.622,z,"porcelain")
-    for j in range(5):
-        u=7.145*(j-2.)
-        l,r=u-1.843,u+1.843
-        make(l,r,.545,1.481,1.629,z,"porcelain")
-        p.block(l-.074,r+.074,.478,.577,HALL_BASE-.255,2.846,"slate")
-        if j==4:continue
-        p.block(r,r+3.459,.545,1.481,7.772,z,"porcelain")
-        p.block(r,r+3.459,.545,1.481,1.709,HALL_BASE,"service")
-        p.block(r,r+3.459,1.425,1.492,HALL_BASE,7.772,"iron")
+    start=-x
+    for u in DOORS:
+        l,r=u-1.7295,u+1.7295
+        make(start,l,.545,1.481,1.629,z,"porcelain")
+        p.block(start,l,.478,.577,HALL_BASE-.255,2.846,"slate")
+        p.block(l,r,.545,1.481,7.772,z,"porcelain")
+        p.block(l,r,.545,1.481,1.709,HALL_BASE,"service")
+        p.block(l,r,1.425,1.492,HALL_BASE,7.772,"iron")
+        start=r
+    make(start,x,.545,1.481,1.629,z,"porcelain")
+    p.block(start,x,.478,.577,HALL_BASE-.255,2.846,"slate")
     ridge(h,d,a.WIDTH,a.LENGTH,a.M,.694,"rose")
     u=x+5.339
     make(u-3.742,u+3.742,.394,17.824,1.537,7.21,"clad")
@@ -255,26 +256,27 @@ def stores(c,p,h,d):
 def warehouse(p,d):
     # Deep returns, piers and closed shutter leaves. Only opening widths
     # and the red sheet envelope are legible. The handles are indicative.
-    for u in (-14.29,-7.145,0.,7.145,14.29):
+    for u in (-15.942,-10.577,-4.389,1.677,7.689,13.605):
         p.box(u,.487,5.372,.336,.193,6.171,"clad")
     p.box(0.,.475,7.99,42.957,.183,.379,"clad")
-    for j in range(4):
-        x=(j-1.5)*7.145
+    for j,x in enumerate(DOORS):
         with p.at(x,.545),d.at(x,.545):
             for k in (-1,1):
                 p.box(k*1.696,.388,5.094,.087,.799,5.362,"gunmetal")
                 p.box(k*1.481,.81,2.732,.156,.193,.483,"silver")
             p.box(0.,.453,7.59,3.32,.795,.317,"metal")
             for q in range(43):
-                d.box(0.,.874,2.534+q*.114,3.347,.074,.095,
-                      ("gunmetal","iron","rail","iron")[j])
+                d.box(0.,.874,2.534+q*.114,3.347,.074,.095,("gunmetal","iron")[j])
             for u in (-1.347,1.347):
                 d.box(u,.791,3.399,.351,.074,.057,"chrome")
             d.box(0.,.873,HALL_BASE+.053,3.391,.128,.126,"black")
-    for x in (-18.208,18.208):
-        p.box(x,.524,6.952,5.437,.058,.962,"pane0")
-        for j in range(10):d.box(x+(j-4.5)*.595,.453,6.952,.051,.111,1.04,"silver")
-        for z in (6.438,7.46):p.box(x,.466,z,5.538,.174,.081,"metal")
+    # In Z the two clear jambs flank a band masked by trees. Continue
+    # a strip of high lights across the uncertain central portion.
+    for x,w in [(-18.993,4.686),(-7.54,3.484),(-1.463,3.434),(4.51,3.579),(17.893,5.437)]:
+        p.box(x,.524,6.952,w,.058,.962,"pane0")
+        n=round(w/.61)
+        for j in range(n+1):d.box(x+(j/n-.5)*w,.453,6.952,.051,.111,1.04,"silver")
+        for z in (6.438,7.46):p.box(x,.466,z,w+.11,.174,.081,"metal")
     w=a.WIDTH*.5-.538
     for k in (-1,1):
         with p.at(k*w,a.LENGTH*.5,0.,k*pi*.5),d.at(k*w,a.LENGTH*.5,0.,k*pi*.5):
