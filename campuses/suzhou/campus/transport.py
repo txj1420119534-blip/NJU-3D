@@ -145,6 +145,11 @@ class Network:
             from trail_frame import centre,record
             path,d,A,N=station_points(centre(self),1.312)
             record(s,A,t)
+        if west and key in ('s_lake','crest'):
+            from knoll_frame import roads as hill_roads
+            path,d,A,N=hill_roads(self)[key]
+            label='庄里山南环步道' if key=='s_lake' else '魁星湖南岸步道'
+            p.label=label
         if key=='lower':
             from zhi_road import LANE,xyz,CENTER
             way=chaikin([xyz(CENTER,x,y,0.)[:2] for x,y in LANE],2)
@@ -265,6 +270,9 @@ class Network:
         if west and key=='n_lake':
             from trail_steps import build as climb
             replaced=climb(s,A,N,center,left,right,side,lw,shoulder)
+        if west and key in ('s_lake','crest'):
+            from knoll_steps import build as rim
+            replaced=rim(self,key,p,A,N,center,left,right,side,lw,shoulder)
         length=path.length
         data=dict(key=key,label=label,source=source,width=width,kind=kind,
                   length=round(length,2),points=np.round(center[::3],3).tolist())
@@ -308,6 +316,10 @@ class Network:
                 from huqiu_marks import return_lanes
                 return_lanes(p,j-len(skip),a,b,c,d0,e,f)
             for sign,u,v in [(-1,c,d0),(1,a,b)]:
+                # Leave an open mouth to the trails at all four intersections.
+                if west and key=='s_lake' and (j<3 or j>=len(d)-4 or
+                              sign<0 and abs(j+.5-self.south_loop['stair'])<2):continue
+                if west and key=='crest' and j>=len(d)-4:continue
                 x,y=side[sign][j:j+2]
                 lift=np.array([0.,0.,edge_z[j]])
                 far=np.array([0.,0.,edge_z[j+1]])

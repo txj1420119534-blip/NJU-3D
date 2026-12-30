@@ -43,7 +43,8 @@ def canopy(m,c,close,fine):
 
 def edge(s,t,net,park):
     lines={k:path for k,path,*_ in net.routes}
-    walks=sh.union_all([lines[k] for k in ('n_lake','s_lake','east_wood','west_wood','cross_hill','n_forest')])
+    walks=sh.union_all([lines[k] for k in ('n_lake','s_lake','crest','east_wood','west_wood','cross_hill','n_forest')])
+    fine_paths=sh.union_all([lines[k] for k in ('n_lake','s_lake','crest')])
     extent=sh.union_all([lines[k] for k in ('east_wood','cross_hill')])
     samples={'close':0,'middle':0,'near':0}
     for key,m in list(park.kind.items()):
@@ -52,7 +53,7 @@ def edge(s,t,net,park):
         F=np.array(m.transforms)
         pts=sh.points(F[:,:2])
         d=sh.distance(pts,walks)
-        i0=sh.dwithin(pts,lines['n_lake'],6.54)
+        i0=sh.dwithin(pts,fine_paths,6.54)
         i1=d<7.46
         i2=(d<18.2)|sh.dwithin(pts,extent,34.2)
         for j in np.flatnonzero(i2):
@@ -66,6 +67,8 @@ def edge(s,t,net,park):
             samples[name]+=1
         m.transforms[:]=[pose for j,pose in enumerate(m.transforms) if not i2[j]]
     s.meta['south_hill']['crown']=samples
+    from knoll_frame import low_branches
+    low_branches(s,t,net,park,lines)
     understorey(s,t,net,park,lines)
 
 

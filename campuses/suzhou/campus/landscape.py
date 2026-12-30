@@ -76,9 +76,13 @@ def build(s,park,plant=True):
     if 'huqiu' in s.meta:
         from huqiu_marks import avenue
         from trail_frame import margins
+        from knoll_frame import cameras as knoll_views
         import glen
+        knoll_views(net)
         avenue(park)
         margins(s,t,net,park)
+        from knoll_frame import margins as rim_margins
+        rim_margins(net)
         glen.paving(s,t)
         if plant:
             from woodland import edge

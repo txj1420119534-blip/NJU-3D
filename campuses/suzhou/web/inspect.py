@@ -118,6 +118,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
         from huqiuwalk import cases as huqiu_cases
         cases.extend(huqiu_cases(track))
         if trails:
+            if 'rim' in trails:
+                from rimwalk import cases as rim_cases
+                cases.extend(rim_cases(track,trails,walk))
             spine=trails['spine']
             cases.extend([track('huqiu_south',spine),track('huqiu_south_back',spine[::-1])])
             for side,points in trails.get('sides',{}).items():
