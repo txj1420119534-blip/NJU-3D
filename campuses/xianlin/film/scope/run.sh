@@ -21,6 +21,7 @@ Run from the repository root, using a prepared Xianlin film directory.
 Each cut holds its own cameras, score, macro stage, output and SHA-256 manifest.
 Keep both directories. Choose a fresh CUT when the edit or quality changes.
 Set SCOPE_STREET=1 for the Jinda Road close-up geometry at prepare time.
+Set SCOPE_DEW=1 for rounded petals and refracting beads on the lotus.
 HELP
 }
 if (( $# < 3 ));then usage;exit 0;fi
@@ -77,6 +78,11 @@ case $mode in
             1) close_options+=(--street);;
             0) ;;
             *) echo 'Use 0 or 1 for SCOPE_STREET.' >&2; exit 2;;
+        esac
+        case ${SCOPE_DEW:-0} in
+            1) close_options+=(--dew);;
+            0) ;;
+            *) echo 'Use 0 or 1 for SCOPE_DEW.' >&2; exit 2;;
         esac
         "${py[@]}" "$here/macro.py" "$cache" "$stage" "${close_options[@]}"
         "$bin/sweep" "$stage" "$maps/layers.xl" "$edit/cut.xl" > "$edit/rays.csv"

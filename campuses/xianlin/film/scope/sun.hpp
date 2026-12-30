@@ -37,6 +37,8 @@ inline void set_light(Daylight& d){
     d.electric*=.982f+blue*.245f;
 }
 
+inline bool bead(const Ray& h){return h.proto->petalUV&&h.texcoord().u<-10.f;}
+
 // Evaluate the sunlight on the far side of shallow glazing. The floor
 // source can be metres behind the outer wall, including double panes.
 // A leaf is a partial occluder. A solid frame or opaque wall still stops light.
@@ -51,6 +53,11 @@ inline V visibility(const Stage& stage,V p,V toward,bool transmission,float leng
             float c=abs(dot(q.plane(),toward));
             float f=.041f+.959f*power5(1.f-sat(c));
             light=light*V{.982f,.998f,.993f}*(sqrtf(sat(m.transmission))*(1.f-f));
+        }else if(bead(q)){
+            // Ignore caustic redistribution on this shadow ray, but let
+            // the key through the bead instead of absorbing it as a leaf.
+            float mu=sat(abs(dot(q.normal(),toward)));
+            light*=.97963f*(1.f-power5(1.f-mu));
         }else if(m.kind==Leaf){
             // Transmission through the neighbour of a backlit petal
             // follows the pigment at the occluding surface.

@@ -211,11 +211,20 @@ def render(doc, path, solo):
     if rate != 24 or doc['cuts'][-1]['end'] != len(doc['frames']):
         raise ValueError('Expected a 24 fps Scope montage')
     mix = np.zeros((len(doc['frames']) * (HZ // rate), 2), dtype='f')
-    if solo != 'air':
-        after = doc['cuts'][0]['name'] == 'Blackboard'
-        music(np.random.default_rng(78620), mix, after_class=after)
-    if solo != 'keys':
-        environment(np.random.default_rng(63208), mix, doc['cuts'], rate)
+    if all(frame.get('rain') for frame in doc['frames']):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import shower
+
+        if solo != 'air':
+            shower.melody(np.random.default_rng(576120), mix)
+        if solo != 'keys':
+            shower.patter(np.random.default_rng(21661), mix, doc)
+    else:
+        if solo != 'air':
+            after = doc['cuts'][0]['name'] == 'Blackboard'
+            music(np.random.default_rng(78620), mix, after_class=after)
+        if solo != 'keys':
+            environment(np.random.default_rng(63208), mix, doc['cuts'], rate)
     if not np.all(np.isfinite(mix)):
         raise ValueError('Non-finite samples')
     mix *= env(seconds(len(mix) / HZ), 0.49, 2.24)[:, None]

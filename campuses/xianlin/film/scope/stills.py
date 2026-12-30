@@ -89,6 +89,7 @@ def choose(tour, cut, frames, travel):
                 'haze',
                 'skylight',
                 'damp',
+                'rain',
                 'aperture',
                 'focus',
             ):

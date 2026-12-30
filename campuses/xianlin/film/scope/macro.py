@@ -65,7 +65,7 @@ def grid(n, m):
     return (p + np.array([[0, m, m + 1], [0, m + 1, 1]], dtype='<u4')).reshape(-1, 3)
 
 
-def patch(positions, factor):
+def patch(positions, factor, dew=False):
     n = positions.shape[1]
     arc = np.linspace(-1.0, 1.0, n)
     fine = refine(refine(positions, KNOT, factor).swapaxes(0, 1), arc, factor).swapaxes(0, 1)
@@ -73,7 +73,12 @@ def patch(positions, factor):
         raise ValueError('Original control net was modified')
     a, b = len(fine), fine.shape[1]
     u, v = np.meshgrid(refine(KNOT, KNOT, factor), np.linspace(-1.0, 1.0, b), indexing='ij')
-    if n == 7:
+    if n == 7 and dew:
+        import pearls
+
+        fine, u, v = pearls.envelope(fine, u, v)
+        a = len(fine)
+    elif n == 7:
         # Mature flowers have a slightly recurved tip. Continue the last
         # transverse section before narrowing it. Keep a fine ribbon at
         # the terminal edge to avoid an entire row of triangles at a pole.
@@ -284,7 +289,7 @@ def collar(points, surface, fan_count, mat):
     )
 
 
-def sheets(verts, triangles, normals, slots, per, tips, pinks, veins, factor):
+def sheets(verts, triangles, normals, slots, per, tips, pinks, veins, factor, dew=False):
     # Tip pigment identifies the palette of a whole continuous sheet. Verify
     # every single source triangle before interpreting a parametric grid.
     groups = []
@@ -332,6 +337,10 @@ def sheets(verts, triangles, normals, slots, per, tips, pinks, veins, factor):
     sockets = []
     for v, f, s, no, uv in leaves:
         sockets.append(collar(out[0][0], v, int(np.count_nonzero(f[:, 0] == 0)), s[0] & ID))
+    if dew:
+        import pearls
+
+        leaves = [pearls.drops(piece, len(verts) * 314761 + j, False) for j, piece in enumerate(leaves)]
     for v, f, s, no, uv in leaves + sockets:
         for a, b in zip(out, (v, f + offset, s, no, uv)):
             a.append(b)
@@ -340,8 +349,11 @@ def sheets(verts, triangles, normals, slots, per, tips, pinks, veins, factor):
         stop = base + len(KNOT) * n
         if np.any(mapping[base:stop] != -1):
             raise ValueError('Unexpected attachment to petal')
-        v, f, no, uv = patch(verts[base:stop].reshape(len(KNOT), n, 3).astype(float), factor)
-        for a, b in zip(out, (v, f + offset, np.full(len(f), SMOOTH | tint, dtype='<u4'), no, uv)):
+        v, f, no, uv = patch(verts[base:stop].reshape(len(KNOT), n, 3).astype(float), factor, dew)
+        tag = np.full(len(f), SMOOTH | tint, dtype='<u4')
+        if dew and n == 7:
+            v, f, tag, no, uv = pearls.drops((v, f, tag, no, uv), base * 736139, True)
+        for a, b in zip(out, (v, f + offset, tag, no, uv)):
             a.append(b)
         offset += len(v)
     return [np.concatenate(v).astype(t) for v, t in zip(out, ('<f4', '<u4', '<u4', '<i2', '<f4'))]
@@ -401,7 +413,7 @@ def glazing(f, out, materials):
         out.write(raw)
 
 
-def create(source, destination, factor):
+def create(source, destination, factor, dew=False):
     doc = json.loads((source / 'stage.json').read_bytes())
     names = doc['prototype_names']
     tips = {i for i, m in enumerate(doc['materials']) if m['name'] in {'xl_mat_petal_' + s for s in TIPS}}
@@ -454,7 +466,7 @@ def create(source, destination, factor):
                 for item in packets[name]:
                     item.tofile(out)
                 continue
-            arrays = sheets(verts, faces, nor, ids, FLOWER[name], tips, pinks, veins, factor)
+            arrays = sheets(verts, faces, nor, ids, FLOWER[name], tips, pinks, veins, factor, dew)
             print(name, nt, 'to', len(arrays[1]), 'triangles')
             out.write(
                 struct.pack('<III', len(arrays[0]), len(arrays[1]), flags | SHEET | UV | ((nv % 17) << 11))
@@ -472,13 +484,16 @@ if __name__ == '__main__':
     p.add_argument('output', type=Path)
     p.add_argument('--factor', type=int, default=4)
     p.add_argument('--street', action='store_true', help='Detail the bicycles, limewash and footpath')
+    p.add_argument(
+        '--dew', action='store_true', help='Recurve the open petals and add dew to the lotus plants'
+    )
     a = p.parse_args()
     if a.street:
         import commute
 
         with tempfile.TemporaryDirectory(dir=a.output.parent) as scratch:
             initial = Path(scratch) / 'macro.xl'
-            create(a.cache, initial, a.factor)
+            create(a.cache, initial, a.factor, a.dew)
             commute.install(initial, a.cache / 'stage.json', a.output)
     else:
-        create(a.cache, a.output, a.factor)
+        create(a.cache, a.output, a.factor, a.dew)

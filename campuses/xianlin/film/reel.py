@@ -47,6 +47,7 @@ def encode(frame,index):
     flags |= 262144 if frame.get('fountain') else 0
     flags |= 524288 if frame.get('damp') else 0
     flags |= 1048576 if frame.get('skylight') else 0
+    flags |= 2097152 if frame.get('rain') else 0
     row=[*eye,*d,*r,*v,frame['lens']/36.,x,y,frame.get('ev',ev),frame.get('t',index/24.),
          frame.get('day',sky),az,el,frame.get('haze',1.),frame.get('focus',20.),frame.get('aperture',0.)]
     if not np.isfinite(row).all() or not .0<row[12]<60. or not 0<=row[17]<=3:

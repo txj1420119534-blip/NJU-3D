@@ -8,6 +8,8 @@
 #include "scope/specular.hpp"
 #include "scope/linen.hpp"
 #include "scope/street.hpp"
+#include "scope/rain.hpp"
+#include "scope/dew.hpp"
 
 struct Sample {
     V colour;
@@ -53,6 +55,13 @@ struct Transport {
     void light(const Frame &f){
         sun.set(f);
         if(photographic)scope::set_light(sun);
+        if(photographic&&scope::raining(f)){
+            sun.dome=sun.dome*V{.813f,.927f,1.084f};
+            sun.air=sun.air*V{.825f,.921f,1.073f};
+            sun.depth*=.663f;
+            sun.disc*=1.72f;
+            sun.solar=sun.solar*V{.865f,.837f,.826f};
+        }
         if(sun.twilight>.0f)lanterns.setup(stage);
     }
     Spray fountain;
@@ -283,6 +292,11 @@ struct Transport {
             result+=alb*(mat.emission*sun.electric*(sun.lens.indoor()?1.26f:1.f));
         }
         if(leaf){
+            if(photographic&&scope::raining(sun.lens)){
+                V leafColour=scope::foliage(direct,ambient,alb,key,d,n,slope,surface.rough);
+                V glint=direct*(.154f*highlight(n,d,.201f));
+                return leafColour*.91f+glint+ambient*(.148f*sq(1.f-fg));
+            }
             if(photographic)return scope::foliage(direct,ambient,alb,key,d,n,slope,surface.rough);
             return result;
         }
@@ -298,9 +312,26 @@ struct Transport {
                  (h.proto->paving&&mat.kind==Matte))){
             float amount=scope::dampness(p,width);
             float film=.024f+.862f*glint;
+            bool rain=scope::raining(sun.lens);
+            if(rain){
+                float pool=smooth((amount-.227f)*2.71f);
+                amount=.426f+.574f*pool;
+                film=.081f+.912f*glint;
+                // Rain can leak through foliage, but the deck below the
+                // station canopy only picks up moisture carried in on feet.
+                Ray roof;
+                if(stage.trace(roof,origin,unit(-scope::rain::velocity),95.f)&&
+                   stage.material(roof).kind!=Leaf)
+                    amount*=.212f;
+            }
             if(amount>.054f){
                 float blur=.021f+(1.f-amount)*.155f;
                 V normal=unit(mix(n,geometric,.157f+.604f*amount));
+                if(rain){
+                    normal=unit(mix(n,V{0,0,1},.372f+.576f*amount));
+                    normal=scope::rain::ripple(p,normal,sun.lens.time,width,.346f*amount,&stage);
+                    blur=.0061f+.082f*sq(1.f-amount);
+                }
                 V ray=unit(reflect(d,normal)+V{rand01(seq+1101)-.5f,rand01(seq+465)-.5f,
                                            rand01(seq+711)-.5f}*blur);
                 V mirror=dot(ray,geometric)>0?reflection(origin,ray,blur,width):sun.dome;
@@ -397,6 +428,10 @@ struct Transport {
             if(h.instance>=stage.refs.size())reactive=.858f;
             if(m.kind==Pond&&ng.z>.4f){
                 V normal=wave(p,t,p.x<46.f||p.z<-2.062f);
+                if(photographic&&scope::raining(sun.lens)){
+                    normal=unit(mix(V{0,0,1},normal,.42f));
+                    normal=scope::rain::ripple(p,normal,sun.lens.time,t*footprint,1.f,&stage);
+                }
                 if(fountain.active)normal=fountain.disturb(p,normal,sun.lens.time);
                 float v=sat(-dot(d,normal));
                 V r=reflect(d,normal);
@@ -435,6 +470,10 @@ struct Transport {
                 }
                 ++panes;reactive=max(reactive,.153f);
                 continue;
+            }
+            if(photographic&&scope::bead(h)){
+                V dew=scope::dew(*this,h,p,d,n,key,t*footprint,seed);
+                return {accumulated+uptake*sun.mist(dew,p,d,t),depth,.392f,n*.57f};
             }
             V c=evaluate(h,m,p,d,n,ng,t,key,seed);
             V weight=ng;

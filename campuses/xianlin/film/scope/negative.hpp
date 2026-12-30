@@ -103,6 +103,7 @@ struct Exposure:Result {
         if(temporal)throw std::runtime_error("Use the print engine for motion work");
         Silver::apply(raw,iris,w,h);
 #endif
+        rain::streaks(t.stage,t.sun,previous,next,raw,w,h);
         glare.build(raw,w,h,threshold);
         #pragma omp parallel for schedule(static)
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){

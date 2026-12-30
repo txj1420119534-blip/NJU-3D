@@ -60,9 +60,19 @@ def view(shot, prototype, delta):
         result['lens'] = lerp(shot['lens'], w)
     for k in ('ev', 'day', 'bearing', 'elevation', 'haze'):
         result[k] = lerp(shot[k], w)
-    for k in ('indoor', 'actors', 'fountain', 'damp', 'skylight'):
+    for k in ('indoor', 'actors', 'fountain', 'damp', 'skylight', 'rain'):
         if k in shot:
             result[k] = shot[k]
+    if shot.get('rain'):
+        if (
+            shot['rain'] is not True
+            or result.get('indoor')
+            or abs(result.get('shift', [0.0, 0.0])[0]) > 1.0
+            or abs(result.get('shift', [0.0, 0.0])[1]) > 1.0
+            or not 16.0 <= result['lens'] <= 120.0
+        ):
+            raise ValueError('Use an outdoor lens between 16 and 120 mm with at most one frame of shift')
+        result['damp'] = True
     # Pull focus in reciprocal metres, i.e. approximately linear lens travel.
     foc = shot['focus']
     s = float(np.clip((u - 0.19) / 0.64, 0.0, 1.0))
