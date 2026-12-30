@@ -1,37 +1,64 @@
 // Optional offline integration proof. No remote requests and no browser login.
 const {chromium}=require("playwright");
-const {mkdirSync,writeFileSync,readFileSync}=require("node:fs");
+const {mkdirSync,writeFileSync,readFileSync,statSync,createReadStream}=require("node:fs");
+const {pathToFileURL}=require("node:url");
+const {createHash}=require("node:crypto");
+const {createServer}=require("node:http");
+const {once}=require("node:events");
 const path=require("node:path");
 
-const [source,out,part="desktop"]=process.argv.slice(2);
+const [source,out,part="desktop",open="chunks"]=process.argv.slice(2);
 const check=(ok,what)=>{if(!ok)throw new Error(what);};
 
 async function inspect(){
+  check(/^(chunks|file|loopback)$/.test(open),'choose file, loopback or chunks');
+  check(/^(basic|desktop|mobile|film|detail|optics|(arrival|lift|library|report|meal17|floor|ridge|westroom|bamboo|stonepool|labs|sport|bay)(-touch)?)$/.test(part),'unknown test');
+  const sha256=createHash("sha256").update(readFileSync(source)).digest("hex");
   mkdirSync(out);
   const browser=await chromium.launch({
     executablePath:process.env.CHROME||undefined,headless:true,
     args:["--enable-unsafe-swiftshader","--use-angle=swiftshader","--disable-dev-shm-usage","--disable-background-networking"]
   });
-  const log={source:path.basename(source),browser:browser.version(),part,screens:[],issues:[],network:[]};
+  const log={source:path.basename(source),sha256,open,browser:browser.version(),part,screens:[],issues:[],network:[]};
   const start=Date.now();
   const stamp=()=>+((Date.now()-start)*.001).toFixed(2);
+  let server,url;
   try{
+    if(open==='loopback'){
+      // One known document from this run, on loopback for one test only.
+      // Never expose a directory listing, other files or a public listener.
+      server=createServer((req,res)=>{
+        if(req.method!=='GET'||req.url!=='/Suzhou.html'){res.writeHead(404);res.end();return;}
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
+          'Content-Length':statSync(source).size,'Cache-Control':'no-store'});
+        createReadStream(source).on('error',e=>res.destroy(e)).pipe(res);
+      });
+      server.listen(0,'127.0.0.1');
+      await once(server,'listening');
+      url='http://127.0.0.1:'+server.address().port+'/Suzhou.html';
+    }
     const mobile=part==="mobile"||part.endsWith("-touch");
     const page=await browser.newPage({viewport:mobile?{width:390,height:813}:{width:1152,height:720},
-                                      isMobile:mobile,hasTouch:mobile,offline:true});
+                                      isMobile:mobile,hasTouch:mobile,offline:!server,serviceWorkers:"block"});
+    if(server)await page.route('**/*',route=>route.request().url()===url?route.continue():route.abort());
     page.setDefaultTimeout(53000);
     page.on('pageerror',err=>{log.issues.push(err.message);console.error(err.message);});
-    page.on('request',r=>{if(/^https?:/.test(r.url()))log.network.push(r.url());});
+    page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==url)log.network.push(r.url());});
     page.on('console',m=>{if(m.type()==='error'){log.issues.push(m.text());console.error(m.text());}});
-    // Feed the original standalone document to the HTML parser in chunks.
-    // The full base64 mesh can exceed the inspector's single message limit.
-    // Use the same offline, empty page throughout. No server or network.
-    const content=readFileSync(path.resolve(source),'utf8'),chunk=2*1024*1024;
-    await page.evaluate(()=>{document.open();});
-    for(let pos=0;pos<content.length;pos+=chunk){
-      await page.evaluate(text=>document.write(text),content.slice(pos,pos+chunk));
+    if(open==='file'||server){
+      if(!server)url=pathToFileURL(path.resolve(source)).href;
+      const response=await page.goto(url,{waitUntil:"domcontentloaded",timeout:75000});
+      if(server)check(response?.status()===200,'failed to load local HTML');
+      check(page.url()===url,'standalone page changed location');
+    }else{
+      // A single protocol message can be smaller than the base64 mesh.
+      const content=readFileSync(path.resolve(source),'utf8'),chunk=2*1024*1024;
+      await page.evaluate(()=>{document.open();});
+      for(let pos=0;pos<content.length;pos+=chunk){
+        await page.evaluate(text=>document.write(text),content.slice(pos,pos+chunk));
+      }
+      await page.evaluate(()=>document.close());
     }
-    await page.evaluate(()=>document.close());
     await page.waitForFunction(()=>document.documentElement.dataset.ready,undefined,{timeout:75000});
     console.log('document initialized',stamp());
     const done=await page.evaluate(()=>[document.documentElement.dataset.ready,document.getElementById('state').textContent]);
@@ -44,6 +71,9 @@ async function inspect(){
         mirror:renderer.mirror.last,offset:camera.offset,triangles:renderer.last,error:renderer.gl.getError(),software:renderer.soft,detail:renderer.detailed,shadows:renderer.shadows,width:innerWidth,height:innerHeight
       }));
       check(!data.error,'WebGL error '+data.error);
+      if(['mobile','desktop'].includes(part)&&['start','entry'].includes(name)){
+        data.visibility=await page.evaluate(require('./silhouette.js'));
+      }
       await page.screenshot({path:path.join(out,name+'.png'),timeout:40000});
       log.screens.push({name,...data,seconds:stamp()});
       console.log(name,data.mode,data.title,data.triangles,stamp());
@@ -365,8 +395,22 @@ async function inspect(){
     }
     check(log.network.length===0,'unexpected remote request');
     check(!log.issues.length,'browser errors');
+    check(log.screens.length>0,'no screenshots');
+    for(const s of log.screens){
+      if(!s.visibility)continue;
+      const {trees,people}=s.visibility;
+      if(s.name==='start')check(trees.steady.total>9000,'hill trees missing at overview');
+      if(s.name==='entry')check(people.steady.total>4,'no people selected near entrance');
+      for(const set of [trees,people]){
+        check(!set.different,'display scale changed visibility');
+        for(const v of [set.steady,set.moving]){
+          check(!v.duplicates&&!v.partial,'partial or duplicated silhouette');
+        }
+      }
+    }
     log.ok=true;
   }finally{
+    if(server)server.close();
     writeFileSync(path.join(out,'proof.json'),JSON.stringify(log,null,2)+'\n',{flag:'wx'});
     await browser.close();
   }

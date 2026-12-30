@@ -272,20 +272,23 @@ function bindPart(gl,p,raw){
   gl.vertexAttribDivisor(2,1);gl.vertexAttribDivisor(3,1);
   gl.bindVertexArray(null);
   const tree=p.key.startsWith('leaf_');
+  const figure=/^(person_|sitting_|canteen_17_guest_)\d+$/.test(p.key);
   const detail=p.key.startsWith('shrub_')||p.key==='reed'||p.key==='ridge_grass';
   const prop=p.group.startsWith('07_')&&!tree&&!detail;
-  return {p,vao,vbo,mbo,indexType,transforms,spheres,ids,tree,detail,prop,
+  return {p,vao,vbo,mbo,indexType,transforms,spheres,ids,tree,detail,prop,figure,
           buf:new Float32Array(transforms.length),vertices:new Float32Array(raw,p.offset,p.n*4)};
 }
 
 function selectMesh(g,camera,view,pixels,shadow,soft=false){
-  const {p,spheres,transforms,tree,detail,prop}=g;
+  const {p,spheres,transforms,tree,detail,prop,figure}=g;
   g.number=0;
   let n=0,closest=1e9;
   const {r,u,e,f,sx,sy,ortho,ox,oy}=view;
   const hx=sx*(1+Math.abs(ox)),hy=sy*(1+Math.abs(oy));
   const srx=ortho?1:Math.sqrt(1+hx*hx),sry=ortho?1:Math.sqrt(1+hy*hy);
-  const metric=2*sx/pixels;
+  // The dynamic raster scale can change while a key is held. Keep complete
+  // silhouettes and their distance thresholds steady at a given viewpoint.
+  const metric=2*sx/((tree||figure)?(view.displayWidth||pixels):pixels);
   for(let i=0;i<p.instances;i++){
     const q=i*4;
     const x=spheres[q]-e[0],y=spheres[q+1]-e[1],z=spheres[q+2]-e[2],radius=spheres[q+3];
@@ -296,12 +299,18 @@ function selectMesh(g,camera,view,pixels,shadow,soft=false){
     if(Math.abs(x*u[0]+y*u[1]+z*u[2])>span*hy+radius*sry)continue;
     let approx=metric*(ortho?1:Math.max(.05,t-radius));
     if(shadow)approx*=1.7;
-    if(soft&&!tree)approx*=2.13;
+    if(soft&&!tree&&!figure)approx*=2.13;
     if(tree){
       const specimen=p.key.includes('lspec');
       const cutoff=specimen?.114:p.key.includes('grove')?.17:.132;
       const tier=approx>cutoff*(soft?(specimen?.73:.52):1)?(approx>(soft?.29:.53)?2:1):0;
-      if(tier!==p.proxy||approx>3.6)continue;
+      // Draw the far crown even if the individual tree spans just a pixel.
+      // In aggregate these form a hillside in the portrait overview.
+      if(tier!==p.proxy)continue;
+    }else if(figure){
+      // Tiny faces belong to connected calves, sleeves and shoes. Discard
+      // only a whole distant person rather than cutting holes in that mesh.
+      if(approx>.127)continue;
     }else if((detail&&approx>.147)||(prop&&approx>.21))continue;
     if(p.instances>1){
       for(let a=0;a<5;a++)g.buf[5*n+a]=transforms[5*i+a];
@@ -315,6 +324,7 @@ function selectMesh(g,camera,view,pixels,shadow,soft=false){
     level=soft?5:4;
   if(p.group==='12_context'&&(view.ortho||view.e[2]>400))level=soft?5:4;
   if(soft&&p.group==='09_roads'&&(view.ortho||view.e[2]>260))level=Math.max(level,4);
+  if(figure)level=0;
   g.level=level;g.number=n;
   return true;
 }
@@ -423,10 +433,12 @@ class Renderer{
     const gl=this.gl,canvas=this.canvas;
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const budget=this.soft?578000:2190000;
-    const ratio=Math.min(window.devicePixelRatio||1,1.59,Math.sqrt(budget/(w*h)))*(low?(this.soft?.57:.70):1);
+    const base=Math.min(window.devicePixelRatio||1,1.59,Math.sqrt(budget/(w*h)));
+    const ratio=base*(low?(this.soft?.57:.70):1);
     const width=Math.max(2,Math.round(w*ratio)),height=Math.max(2,Math.round(h*ratio));
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
     const view=frameBasis(camera,width/height);
+    view.displayWidth=Math.max(2,Math.round(w*base));
     if(this.shadows)this.setShadow(camera,view);
     const mirror=this.mirror;
     const plane=mirror.choose(view);
