@@ -22,7 +22,7 @@ from geometry import read_model,PLACES,mapped,SURVEY,wing
 from check import tri,apply
 
 KINDS=['plain','stone','brick','paving','paint','timber','metal','glass','clear',
-       'water','asphalt','lawn','leaf','roof','tile','lamp','sport','turf','soil','terrazzo','veilglass','perforated']
+       'water','asphalt','lawn','leaf','roof','tile','lamp','sport','turf','soil','terrazzo','veilglass','perforated','taihu']
 THRESHOLDS=np.array([0,.0025,.033,.19,1.2,6.5],float)
 
 
@@ -128,7 +128,7 @@ def polished(floors,xyz):
 def pack_assets(model,contacts_only=False):
     data,read=read_model(model)
     pal=np.array([[int(color[j:j+2],16) for j in (0,2,4)]+
-                  [KINDS.index(key if key in ('terrazzo','veilglass','perforated') else kind)]
+                  [KINDS.index(key if key in ('terrazzo','veilglass','perforated','taihu') else kind)]
                    for key,color,r,kind in data['materials']],dtype='u1')
     bark=next(i for i,row in enumerate(data['materials']) if row[0]=='bark')
     payload=io.BytesIO()

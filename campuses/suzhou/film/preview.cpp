@@ -51,7 +51,7 @@ struct Seed {
     V normal(){float z=2*rand()-1,phi=2*PI*rand(),w=std::sqrt(std::max(0.f,1-z*z));return {w*std::cos(phi),w*std::sin(phi),z};}
 };
 struct Material {V color;float r;int type;};
-enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL,TERRAZZO,COATED,SCREEN};
+enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL,TERRAZZO,COATED,SCREEN,BAY};
 struct Tri {uint32_t a,b,c;};
 struct Face {uint32_t a,b,c,d;};
 struct Transform {float x,y,z,a,s;};
@@ -91,6 +91,7 @@ void load(const char *bin,const char *layout){
         if(key=="terrazzo")kind=TERRAZZO;
         if(key=="veilglass")kind=COATED;
         if(key=="perforated")kind=SCREEN;
+        if(key=="taihu")kind=BAY;
         material.push_back({{raw(color>>16),raw(color>>8),raw(color)},r,kind});
     }
     for(int i=0;i<np;++i){
@@ -146,7 +147,7 @@ inline RTCRay ray(V o,V d,float t,unsigned mask){
     r.tnear=.0017f;r.tfar=t;r.mask=mask;
     return r;
 }
-inline bool hit(V o,V d,Hit &h,unsigned mask=3,float lim=9500){
+inline bool hit(V o,V d,Hit &h,unsigned mask=3,float lim=28600){
     RTCRayHit r{};r.ray=ray(o,d,lim,mask);r.hit.geomID=RTC_INVALID_GEOMETRY_ID;
     rtcIntersect1(world,&r);
     if(r.hit.geomID==RTC_INVALID_GEOMETRY_ID)return false;
@@ -217,8 +218,8 @@ inline V albedo(const Material &m,V p,V n,unsigned face,float t){
 }
 inline V reflect(V d,V n){return d-n*(2*dot(d,n));}
 inline V fog(V c,V d,float t){
-    float f=1-std::exp(-.000092f*t);
-    return mix(c,mix({.85,.86,.87},{.57,.72,.91},clamp(d.z)),f);
+    float f=1-std::exp(-t*blend(.000049f,.000149f,smoothstep(t,2180.f,14600.f)));
+    return mix(c,mix({.74f,.832f,.884f},{.57f,.72f,.91f},clamp(d.z)),f);
 }
 inline V reflected(V p,V d){
     Hit h;
@@ -238,6 +239,16 @@ V trace(V p,V d,Seed &rng){
         const int kind=m.type;
         float ndo=clamp(-dot(n,d));
         float fr=std::pow(1.f-ndo,5);
+        if(kind==BAY){
+            // The wave field here is subpixel even in a telephoto view.
+            // Convolve the unresolved reflection instead of sampling
+            // isolated half-metre speculars several kilometres away.
+            float wave=noise(.0016f*at.x,.0083f*at.y)*.74f+
+                       noise(.0083f*at.x,.017f*at.y)*.26f;
+            V c=m.color*(.67f+.48f*wave);
+            V R=sky(reflect(d,n),false)*V{.359f,.673f,.776f};
+            return a+tr*fog(mix(c,R,.114f+.236f*fr),d,total);
+        }
         if(kind==SCREEN){
             // Circular 37.15% radius perforations. Integrate the open area
             // when an individual slot becomes too small to sample stably.

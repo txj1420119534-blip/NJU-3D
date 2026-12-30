@@ -24,7 +24,7 @@ r=$(mktemp -d build/suzhou/web-XXXXXX)
 .venv/bin/python -I "$z/web/accessible.py" "$r/site" "$r/no-steps.json"
 .venv/bin/python -I "$z/web/accessible.py" "$r/site" "$r/reading.json" --platforms
 export CHROME=/usr/bin/chromium
-for which in desktop mobile film detail lift lift-touch library library-touch report report-touch
+for which in desktop mobile film detail lift lift-touch library library-touch report report-touch bay bay-touch
 do
   node "$z/web/headless.js" "$r/Suzhou.html" "$r/$which" "$which"
 done

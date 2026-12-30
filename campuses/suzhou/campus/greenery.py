@@ -137,7 +137,7 @@ def add_vegetation(s,t,net,park):
                 if kind=='tree':trees+=removed
         return trees
     roads=sh.union_all(net.mask)
-    exclusion=sh.union_all([built,roads,t.all_water])
+    exclusion=sh.union_all([built,roads,t.sampling_water])
     clipped=exclusion.buffer(1.48,quad_segs=3)
     wide=exclusion.buffer(2.91,quad_segs=3)
     # The ground under a raised bridge is open. Keep the candidate generator

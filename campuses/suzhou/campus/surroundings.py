@@ -27,15 +27,17 @@ def polygon(q):return sh.Polygon(q).buffer(0)
 def records(kind):return [f for f in FEATURES if f['type']==kind]
 
 
-def water_extension(main,canal):
+def water_extension(main,canal,legacy=False):
     from terrain import chaikin
-    lake=polygon(chaikin(geo([
-        (-78,-81),(520,-81),(499,-9),(473,47),(450,89),(429,116),
-        (421,142),(392,167),(351,198),(321,228),(286,245),(255,263),(210,275),
-        (140,300),(106,305),(35,301),(-78,274)]),2,True))
     far=polygon(chaikin(geo([(18,616),(74,562),(98,532),(153,552),(169,586),
                       (208,629),(207,666),(166,665),(132,627),(88,561),(54,597)]),2,True))
-    v=[main,canal,lake,far]
+    v=[main,canal,far]
+    if legacy:
+        lake=polygon(chaikin(geo([
+            (-78,-81),(520,-81),(499,-9),(473,47),(450,89),(429,116),
+            (421,142),(392,167),(351,198),(321,228),(286,245),(255,263),(210,275),
+            (140,300),(106,305),(35,301),(-78,274)]),2,True))
+        v.insert(2,lake)
     # OSM omits parts of the shoreline. Follow the stream alignments,
     # leaving the more densely sampled campus edge intact.
     for w in records('waterway'):
@@ -52,7 +54,7 @@ def water_extension(main,canal):
     # Larger pools visible in the latest clear-weather imagery.
     for points in [[(449,405),(463,419),(480,429),(499,425),(513,438),
                     (527,446),(519,450),(503,441),(473,435),(450,426)],
-                   [(321,190),(347,158),(358,106),(403,109),(402,152)],
+                   *([[(321,190),(347,158),(358,106),(403,109),(402,152)]] if legacy else []),
                    [(155,354),(165,351),(182,353),(170,370)]]:
         v.append(polygon(geo(points)))
     return sh.union_all(v).simplify(.86)
@@ -146,6 +148,7 @@ def roads(s):
 def skyline(s,t,net,park):
     from terrain import fill,polygons
     from greenery import grove
+    from lake_bay import woodland
     from plants import bulb
     rng=Random(48719)
     m=s.part('12_context','housing_skyline','校外居住街区 | 实测轮廓与分级体量',level=3)
@@ -253,7 +256,15 @@ def skyline(s,t,net,park):
         x,y=pixel(u,v)
         if not sh.contains_xy(south,x,y) or sh.contains_xy(margin,x,y):continue
         c=rng.choice([0,1,1,4])
-        p=park.proto(f'leaf_distant_{c}','南山远景林木',3,grove,c,True)
+        if -1490.<y and 341.<x<893.:
+            variant=j%3
+            p=park.proto(f'leaf_distant_{c}_fork_{variant}','南山东坡混交林',3,
+                         woodland,c,variant)
+        else:
+            p=park.proto(f'leaf_distant_{c}','南山远景林木',3,grove,c,True)
         p.add(x,y,ground(x,y)-1.45,rng.random()*pi,rng.uniform(1.53,2.63))
     s.meta['city']['planted_south']=sum(len(a.transforms) for a in s.parts if a.key.startswith('leaf_distant_'))
+    from lake_bay import districts,trees
+    districts(s,t.bay)
+    trees(s,t,sh.union_all([roads_mask,blocks,t.all_water.buffer(8.),site,known_mask.buffer(6.1)]))
     return margin

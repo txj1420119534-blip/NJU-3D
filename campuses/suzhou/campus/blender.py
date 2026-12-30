@@ -163,10 +163,50 @@ def shade(params):
         if key=='pond':
             bump.inputs['Distance'].default_value=.00096
             bump.inputs['Strength'].default_value=.114
+        if key=='taihu':
+            # The individual wavelets are below pixel size even in V195.
+            # Keep the angular dependence, roll off glints at grazing angles.
+            body.inputs['Metallic'].default_value=.017
+            body.inputs['IOR'].default_value=1.333
+            body.inputs['Specular IOR Level'].default_value=.166
+            body.inputs['Roughness'].default_value=.54
+            noise.inputs['Scale'].default_value=.0052
+            wave=node('MixRGB',-748,241)
+            wave.inputs[1].default_value=tint(.59)
+            wave.inputs[2].default_value=tint(1.33)
+            link(val,wave.inputs[0]);link(wave.outputs[0],body.inputs['Base Color'])
+            bump.inputs['Distance'].default_value=1.52
+            bump.inputs['Strength'].default_value=.36
         if key=='terrazzo':
             bump.inputs['Distance'].default_value=.0011
             bump.inputs['Strength'].default_value=.132
         link(val,bump.inputs['Height']);link(bump.outputs['Normal'],body.inputs['Normal'])
+    if key in ('taihu','far_wall','far_land','far_roof','distant_window'):
+        # Aerial perspective only on the distant geometry. Do not add
+        # emission to indirect illumination or to the campus light rig.
+        cam=node('CameraData',-452,-637)
+        air=node('MapRange',-198,-546)
+        air.clamp=True
+        air.inputs['From Min'].default_value=1090.
+        air.inputs['From Max'].default_value=16150.
+        air.inputs['To Max'].default_value=.874
+        link(cam.outputs['View Distance'],air.inputs['Value'])
+        path=node('LightPath',-211,-817)
+        gate=node('Math',68,-541)
+        gate.operation='MULTIPLY'
+        link(path.outputs['Is Camera Ray'],gate.inputs[0])
+        link(air.outputs[0],gate.inputs[1])
+        far=node('Emission',238,-372)
+        far.inputs[0].default_value=(.625,.847,.973,1.)
+        far.inputs[1].default_value=1.381
+        mist=node('MixShader',526,16)
+        link(gate.outputs[0],mist.inputs[0])
+        link(body.outputs[0],mist.inputs[1])
+        link(far.outputs[0],mist.inputs[2])
+        out=ns.get('Material Output')
+        out.location=(786,16)
+        link(mist.outputs[0],out.inputs[0])
+        mat.cycles.emission_sampling='NONE'
     return mat
 
 
@@ -229,7 +269,26 @@ def setup(scene):
     src.sun_rotation=math.radians(44);src.sun_disc=False
     src.air_density=1.04;src.dust_density=1.4;src.ozone_density=1.35
     src.altitude=12.
-    l(src.outputs[0],n['Background'].inputs[0])
+    # Continue the cool boundary layer over the geometric horizon. Only the
+    # visible sky changes. Direct, bounced and reflected illumination still
+    # use the full daylight model. Dusk replaces the background input.
+    tc=n.new('ShaderNodeTexCoord');tc.location=(-1348,-384)
+    xyz=n.new('ShaderNodeSeparateXYZ');xyz.location=(-1116,-375)
+    l(tc.outputs['Generated'],xyz.inputs[0])
+    h=n.new('ShaderNodeMapRange');h.location=(-906,-348)
+    h.clamp=True;h.interpolation_type='SMOOTHSTEP'
+    h.inputs['From Min'].default_value=-.008
+    h.inputs['From Max'].default_value=.108
+    h.inputs['To Min'].default_value=.893
+    h.inputs['To Max'].default_value=0.
+    l(xyz.outputs['Z'],h.inputs['Value'])
+    path=n.new('ShaderNodeLightPath');path.location=(-882,-676)
+    amount=n.new('ShaderNodeMath');amount.operation='MULTIPLY';amount.location=(-599,-364)
+    l(h.outputs[0],amount.inputs[0]);l(path.outputs['Is Camera Ray'],amount.inputs[1])
+    air=n.new('ShaderNodeMixRGB');air.location=(-297,-98)
+    air.inputs[2].default_value=(2.43,3.107,3.434,1.)
+    l(amount.outputs[0],air.inputs[0]);l(src.outputs[0],air.inputs[1])
+    l(air.outputs[0],n['Background'].inputs[0])
     n['Background'].inputs['Strength'].default_value=.41
     data=bpy.data.lights.new("明照 | 日光","SUN")
     data.angle=math.radians(2);data.energy=3.7;data.color=(1.,.898,.78)
@@ -622,7 +681,7 @@ def conference_light(area):
 
 def camera(collection,key,info):
     cam=bpy.data.cameras.new(key)
-    cam.clip_start=.068;cam.clip_end=11000
+    cam.clip_start=.068;cam.clip_end=28600
     cam.lens=info['lens'];cam.sensor_width=36
     if 'offset' in info:
         dx,dy=info['offset']
@@ -750,7 +809,7 @@ def compile_file(data,streams,file,args,asset=None):
         for area in ws.areas:
             if area.type=="VIEW_3D":
                 sp=area.spaces.active
-                sp.clip_end=12000;sp.clip_start=.088
+                sp.clip_end=28600;sp.clip_start=.088
                 sp.shading.color_type='MATERIAL'
                 sp.region_3d.view_distance=945
                 sp.region_3d.view_location=(-216,-182,6)

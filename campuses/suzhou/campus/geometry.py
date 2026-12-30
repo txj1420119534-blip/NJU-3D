@@ -166,6 +166,11 @@ MATS = {
     'carpet': ('b19a99',.97,'plain'), 'mist_rose': ('ad9699',.96,'plain'),
     'screen_light': ('b3dddf',.57,'lamp'),
     'clerestory': ('a4b7c5',.093,'clear'),
+    'taihu': ('397e80',.42,'water'),
+    'canopy': ('2d5142',.88,'leaf'), 'haze_wood': ('3c594b',.87,'leaf'),
+    'shadow_leaf': ('254439',.89,'leaf'), 'reedbed': ('6c824b',.87,'leaf'),
+    'far_wall': ('858880',.78,'plain'), 'far_roof': ('76807b',.86,'plain'),
+    'far_land': ('667959',.92,'plain'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}
@@ -175,6 +180,8 @@ FACES = ((0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7))
 def category(group,key):
     if group.startswith('12_'):
         if key=='city_routes':return 'road'
+        if key.startswith('taihu_green'):return 'veg'
+        if key.startswith('taihu_') and key!='taihu_town':return 'terrain'
         if key in ('fields','south_hills','yards'):return 'terrain'
     if key=='ridge_grass':return 'veg'
     if group.startswith('07_'):

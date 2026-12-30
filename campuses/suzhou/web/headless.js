@@ -190,6 +190,31 @@ async function inspect(){
         }else check(a.mode==='walk',name+' floor contact');
       }
     }
+    if(part==='bay'||part==='bay-touch'){
+      for(const key of ['Taihu','Bay','RiverView','TechV195']){
+        await camera(key);
+        const shot=await sample(key);
+        check(shot.mode==='orbit',key+' aerial mode');
+        const state=await page.evaluate(k=>{
+          const c=meta.cameras[k];
+          return {lens:camera.lens,roll:camera.roll,
+            same:c.lens===camera.lens&&c.roll===camera.roll&&
+                 c.eye.every((v,i)=>Math.abs(v-camera.eye[i])<1.e-7)&&
+                 c.target.every((v,i)=>Math.abs(v-camera.target[i])<1.e-7),
+            context:renderer.groups.filter(g=>g.p.key.startsWith('taihu_')&&
+              g.number>0&&g.p.slices[0][1][g.level]>0)
+              .map(g=>g.p.key)};
+        },key);
+        Object.assign(shot,state);
+        check(state.same,key+' lost lens or pose');
+        check(state.context.includes('taihu_water')&&state.context.includes('taihu_town'),
+              key+' missing bay or town');
+      }
+      await camera('ZhiStair');
+      check((await sample('stair')).mode==='walk','Zhi lobby floor');
+      await camera('ZhiGardenWalk');
+      check((await sample('garden')).mode==='walk','Zhi garden route');
+    }
     if(part==='optics'){
       for(const key of ['WaterShift','WestShift','HallShift','DiningShift']){
         await camera(key);

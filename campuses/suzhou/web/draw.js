@@ -25,7 +25,7 @@ function frameBasis(camera,aspect){
   const h=ortho?1:0;
   // Ground paint may stand only millimetres proud of its supporting slab.
   // Keep a tight clip interval above the tallest point of the campus.
-  const near=ortho?.15:Math.max(.078,(e[2]-74)*.66),far=13600;
+  const near=ortho?.15:Math.max(.078,(e[2]-74)*.66),far=28600;
   const d=ortho?2/(far-near):(far+near)/(far-near);
   const b=ortho?-(far+near)/(far-near):-(2*far*near)/(far-near);
   const mat=new Float32Array(16);
@@ -165,9 +165,12 @@ void main(){
     c=mix(base,dome,.142+.44*fres+.223*(ripple-.5));
     c+=vec3(.053,.085,.119);
     c=waterColour(point,eye,c);
+  }else if(k==22){
+    float wave=wind(vec2(point.x*.0016,point.y*.0083));
+    c=mix(base*(.81+.27*wave),vec3(.52,.748,.81),.23+.18*fres);
   }else if(k==15)c=base*1.15;
   else if(k==19&&n.z>.999)c=terrazzoColour(point,eye,c);
-  float haze=1.-exp(-.000151*len);
+  float haze=1.-exp(-len*mix(.000067,.000149,smoothstep(2430.,14600.,len)));
   outColor=vec4(mix(c,vec3(.843,.884,.915),haze),alpha);
 }`;
 
@@ -211,9 +214,10 @@ void main(){
     if(k==8)a=.27;
   }
   if(k==9)c=waterColour(point,eye,mix(tint.rgb,vec3(.51,.767,.923),.295));
+  if(k==22)c=mix(tint.rgb,vec3(.52,.748,.81),.33);
   if(k==15)c=tint.rgb;
   if(k==19&&n.z>.999)c=terrazzoColour(point,eye,c);
-  outColor=vec4(mix(c,vec3(.87,.899,.919),clamp(t*.000112,0.,.74)),a);
+  outColor=vec4(mix(c,vec3(.87,.899,.919),1.-exp(-t*.000109)),a);
 }`;
 
 const skyVert=`#version 300 es
@@ -272,6 +276,7 @@ function bindPart(gl,p,raw){
 
 function selectMesh(g,camera,view,pixels,shadow,soft=false){
   const {p,spheres,transforms,tree,detail,prop}=g;
+  g.number=0;
   let n=0,closest=1e9;
   const {r,u,e,f,sx,sy,ortho,ox,oy}=view;
   const hx=sx*(1+Math.abs(ox)),hy=sy*(1+Math.abs(oy));

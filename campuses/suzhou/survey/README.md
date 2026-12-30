@@ -160,3 +160,26 @@ S 采用 Earth Search 的 sentinel-2-l2a 集合，项目为 S2A_51RTQ_20261130_0
 ```
 
 Contains modified Copernicus Sentinel data (2026). 分发时保留 [NOTICE](NOTICE.txt)。不随项目分发校图、卫星原片、摄影文件及视频帧。
+
+## 2026-12-30 太湖远景
+
+[岸线与相机检验](../notes/tele-01.md)另用 S 的 11 月 30 日条目 [S2A_51RTQ_20261130_0_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_51RTQ_20261130_0_L2A)。在 `assets` 取 green、nir、red 的 COG，即 B03.tif、B08.tif、B04.tif。原条目 properties 中 `earthsearch:boa_offset_applied` 为真。用已处理的像素值，不再减一次偏移。原网格 EPSG:32651，左上 E199980 N3500040，分辨率 10 m。另取与 [南部山体](context.py)同一份 Copernicus GLO-30 N31_00_E120_00，保存为 glo.tif。
+
+从第 3202 列、第 1104 行起算，均从零起，宽 2600、高 2300。左上 E232000 N3489000，含水陆交界和两岛。窗口逐行小端 uint16 的 SHA-256 分别如下。三条波段原片只读取对应分块，已将原位置的三个窗口按源仿射重建为稀疏 GeoTIFF，实走读窗、提取和写出，与库内 [taihu.json](taihu.json) 逐字节相同。
+
+| 输入 | SHA-256 |
+| --- | --- |
+| B03 窗口 | `aea11e74c17e619639f2c59e995bfce4b770b6cb7cf4efbf6764ca540bc9e405` |
+| B08 窗口 | `342db91badf14418cbb7eafe30f561157a66bacfcfccd906245a219de2e0235f` |
+| B04 窗口 | `6647ba6cf1a9664ae392927aed93dad59f6303e49710d23dc5ef25bffbcf977c` |
+| glo.tif 整块 | `9a8f5720819f197227db92b4f2abadb5dcc7ab14652f07c0ce02d59611feab5c` |
+| taihu.json | `302836a3ab665ea31e161626469be7a3cb3cb55bafff2ad5d4fd4421c0eb8bc1` |
+
+```bash
+# 原始数据可选，日常复建直接使用库中轮廓和采样。SOURCE 指向四份栅格，r 为本次构建根目录。
+.venv/bin/python -I campuses/suzhou/survey/taihu.py "$SOURCE" "$r/taihu.json"
+cmp "$r/taihu.json" campuses/suzhou/survey/taihu.json
+.venv/bin/python -I campuses/suzhou/survey/baycheck.py "$r/site" "$r/baycheck.json" --strict
+```
+
+Contains modified Copernicus Sentinel data (2026). 地表高程、OSM 和相关数据的署名、许可及免责声明见 [NOTICE](NOTICE.txt)。

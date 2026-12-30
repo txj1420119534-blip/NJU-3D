@@ -54,7 +54,7 @@ def chaikin(a,times=2,closed=False):
     return v.tolist()
 
 
-def water_shapes():
+def water_shapes(legacy=False):
     l=sh.Polygon(chaikin(pts(LIZE),2,True))
     island=sh.Polygon([(x,y) for x,y in ring(*mapxy(664.2,858.1),4.13,9.86,24)])
     l=l.difference(island)
@@ -67,7 +67,7 @@ def water_shapes():
     river=sh.Polygon(chaikin(perimeter,2,True))
     canal=sh.LineString(chaikin(pts([(154,273),(355,271),(475,267),(517,266),
         (529,262),(549,231),(573,180),(605,143),(651,92),(705,67),(754,57)]),2))
-    river=water_extension(river.buffer(0),canal.buffer(10.14,quad_segs=5))
+    river=water_extension(river.buffer(0),canal.buffer(10.14,quad_segs=5),legacy)
     return {'lize':l,'kui':k,'river':river}
 
 
@@ -90,8 +90,16 @@ def fill(m,mat,geom,z):
 
 class Terrain:
     def __init__(self):
+        from lake_bay import coast,BASE
+        # A sub-metre change to the old, coarsely simplified canal can
+        # alter the seed progression of every following tree placement.
+        self.sampling_water=sh.union_all(list(water_shapes(legacy=True).values()))
         self.water=water_shapes()
+        self.bay=coast()
+        near=self.bay.intersection(BASE)
+        self.water['river']=self.water['river'].difference(near)
         self.all_water=sh.union_all(list(self.water.values()))
+        self.all_water=sh.union_all([self.all_water,near])
         self.hill=sh.Polygon(chaikin(pts(HILL),2,True))
         data=json.loads((SURVEY/'height.json').read_text())
         self.origin=np.array([data['x'],data['y']])
@@ -152,6 +160,8 @@ class Terrain:
                                         z=np.round(h,3).tolist()))
 
     def lakes(self,s,park):
+        from lake_bay import terrain
+        terrain(s,self.bay)
         allrings=[]
         for i,(key,title,id) in enumerate([('lize','丽泽湖',52),('kui','魁星湖',53),('river','九曲河与北渠',59)]):
             p=s.part('08_land',key,title,tags=(id,))
