@@ -409,9 +409,10 @@ class Nursery:
         # Edge planting visible in the VR faces, with deterministic locations.
         for t in (-1,1):
             # The climbing paths and boxwood rows in the bronze court are
-            # fixed to the building. This nursery supplies the north court.
+            # fixed to the building. P40 replaces both placeholder rows
+            # with the continuous rounded hedge in atrium_court.
             for j in range(11):
-                self.shrub(-140+j*3.68,-216.47+t*10.64,.6)
+                self.shrub(-140+j*3.68,-216.47+t*10.64,.6,plant=False)
             for j in range(8):
                 self.shrub(-67.24+t*8.67,-229+j*3.21,.55)
             # The old inner rows obscured the six characters from 3-03_f.
@@ -550,10 +551,13 @@ def plants(c,s):
     for i,(u,v,k) in enumerate([
         (38.49,-17.83,1.203),(42.71,-29.83,1.16),(48.02,-11.57,1.081),
         (46.31,-21.77,1.29),(50.77,-33.26,1.2),(55.44,-16.424,1.016),
-        (56.822,-25.996,1.23),(62.271,-31.523,1.31),(61.733,-12.592,1.023),
-        (38.124,25.7,.917),(42.32,15.948,.953),(60.23,19.122,.899),
-        (55.892,52.81,.831),(45.112,54.393,.876)]):
+        (56.822,-25.996,1.23),(62.271,-31.523,1.31),(61.733,-12.592,1.023)]):
         n.tree(*teaching_xy(u,v),k,i%3,True,False,True)
+    # Skip the five former placeholders at the west lawn, retaining
+    # the subsequent tree variants and rotations in all districts.
+    for _ in range(5):
+        n.r.randrange(2)
+        n.r.random()
     for side in (-1,1):
         for i in range(9):
             x,y=teaching_xy(side*(12.479+i*6.831),-67.44+2.69*(i%2))

@@ -70,10 +70,10 @@ class SchoolWalls:
     def ac(self,p,x,y,z,yaw=0.):
         self.repeat(p,"condenser",(x,y,z,yaw),condenser)
 
-    def slab(self,p,u1,u2,v1,v2,b,h):
+    def slab(self,p,u1,u2,v1,v2,b,h,cover=None):
         # Roof membrane inset to expose the parapet and coping.
         p.block(u1,u2,v1,v2,b-.27,b,"concrete")
-        roof(p,u1,u2,v1,v2,h-.39)
+        (cover or roof)(p,u1,u2,v1,v2,h-.39)
         for x in (u1+.156,u2-.156):
             p.box(x,(v1+v2)/2,h-.26,.209,v2-v1,.473,"cool_tile")
         for y in (v1+.118,v2-.118):

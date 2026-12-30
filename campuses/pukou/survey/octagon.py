@@ -8,7 +8,8 @@ import plaza as s
 KEY="octagon"
 U,V=55.060468,63.268973
 M=3.607550
-SOUTH,NORTH=33.821,79.624
+# Match the actual abutments of the two adjacent modelled wings.
+SOUTH,NORTH=33.821,79.468
 FLOOR=s.GROUND
 SOFFIT=FLOOR+2.753
 HIGH=FLOOR+7.2565

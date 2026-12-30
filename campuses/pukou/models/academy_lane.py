@@ -290,3 +290,4 @@ def east(c,walls):
         for e in [59.13,62.734,66.336,69.911]:
             line(f,(33.875,e),(42.091,e),.014,"seam")
         gardens(c,p,f,walls,trees)
+    return trees

@@ -35,6 +35,7 @@ def decks(c,area):
             d=hypot(b[0]-a[0],b[1]-a[1])
             p.girder(a,b,rail-.047,rail+.009,.082,"mahogany")
             p.tube((*a,rail-.006),(*b,rail-.006),.044,"timber",10)
+            p.cyl(a[0],a[1],rail-.045,.045,.075,"timber",10)
             p.girder(a,b,HEIGHT+.623,HEIGHT+.641,.086,"cast_oxide")
             barrier(c,p,a,b,HEIGHT-.031,rail,.386)
             if d<.5:continue
@@ -69,8 +70,9 @@ def ceiling(c,area):
         p.prism(diamond(M,.063).difference(inner),TILES-.36,TILES+.138,"pearl")
         for i in ALL:
             with p.at(0.,0.,0.,o.at_angle(i)),q.at(0.,0.,0.,o.at_angle(i)):
-                p.block(-.161,.161,M+.167,8.93,HIGH,HIGH+.342,"porcelain")
-                p.girder((1.925,1.925),(3.596,3.596),HIGH,HIGH+.342,.273,"pearl")
+                p.block(-.161,.161,M+.216,8.93,HIGH,HIGH+.342,"porcelain")
+                k=.5*(M+.216+.181)
+                p.girder((k,k),(3.596,3.596),HIGH,HIGH+.342,.273,"pearl")
                 for x,y in [(-1.503,3.765),(1.171,3.86)]:
                     q.cyl(x,y,HIGH+.302,.064,.044,"brass",10)
                     q.cyl(x,y,HIGH+.259,.047,.055,"brass",10)

@@ -632,10 +632,14 @@ def ring(c,walls):
     The roof photo shows contiguous stepped low roofs to the east, not a
     through-road. Keep the undercrofts below them and a separate high wing.
     """
+    from atrium_court import north_roof
     with local(c,"north_ring") as p,local(c,"roof_equipment",1) as f:
         def school(l,r,a,b,h,levels,along,across,seed):
             lv=[(GROUND+1.198+3.794*i,GROUND+3.221+3.794*i) for i in range(levels)]
-            walls.slab(p,l,r,a,b,GROUND,h)
+            cover=None
+            if seed==111:
+                def cover(slab,u,v,d,t,z):north_roof(slab,f,u,v,d,t,z)
+            walls.slab(p,l,r,a,b,GROUND,h,cover)
             boxwall(c,l,r,a,b,APRON,h)
             for i,(x,y,theta,start,end,n) in enumerate([
                 (0.,a,0.,l,r,across),(r,0.,NINETY,a,b,along),
@@ -659,6 +663,7 @@ def ring(c,walls):
                             f.cyl(u,-.073,GROUND,.064,h-GROUND-.136,"clad",8)
                             for k in (1,levels-1) if levels>2 else (1,):
                                 walls.ac(f,u+.692,0.,lv[k][0]-.941)
+            if seed==111:return
             for i in range(max(along,across)//3):
                 x=l+2.177+(r-l-4.354)*(i%2)
                 y=a+2.911+(b-a-5.822)*(i+.5)/max(1,max(along,across)//3)
@@ -674,18 +679,11 @@ def ring(c,walls):
         for x in (19.622,33.744):
             p.box(x,-4.006,5.629,.219,8.016,4.98,"white_tile")
         p.block(19.556,33.821,-8.012,-7.808,3.27,8.131,"white_tile")
-        # Green pocket between the two high blocks.
-        for u,v,w,d in ((51.431,26.616,27.513,32.317),):
-            p.box(u,v,GROUND-.138,w,d,.343,"turf2")
-            for i in range(6):
-                x0=u+(i%2-.5)*(w-2.213)
-                y0=v+(i//2-1)*(d/2-1.665)
-                walls.repeat(f,"inner_hedge"+str(i%2),(x0,y0,GROUND+.022,i*1.77),
-                             clipped_shrub,0.,0.,0.,1.221,1.714,871+i%2,1)
 
 
 def teaching(c):
     from academy_lane import east
+    from atrium_court import court
     import academy_east
     from lecture import room109
     key=c.group("teaching","教学楼 · 大平台与内院",
@@ -698,7 +696,8 @@ def teaching(c):
     yard(c,walls)
     towers(c,walls)
     a_block(c,walls)
-    east(c,walls)
+    trees=east(c,walls)
+    court(c,trees)
     academy_east.block(c,walls)
     ring(c,walls)
     room109(c)
