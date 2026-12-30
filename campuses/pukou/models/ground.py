@@ -453,7 +453,8 @@ class Site:
         if getattr(self.c,"stadium",False):
             import sentry_site
             end=LineString(sentry_site.WAY)
-            links=links.union(end.buffer(sentry_site.WIDTH*.5+.12))
+            import bays
+            links=links.union(end.buffer(sentry_site.WIDTH*.5+.12)).union(bays.tie().buffer(.072))
         self.road("力行馆北",rear,banks.WIDTH if west is not None else 6.3,offset=.088,
                   openings=links)
         self.road("西山路",list(end.coords),7.2,

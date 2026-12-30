@@ -10,6 +10,7 @@ import banks as b
 import hoop_steps as hs
 import sentry_site
 import west_runoff
+import bays
 
 KEY="sportAnnex"
 HIGH=1.4655
@@ -33,6 +34,11 @@ def guide(site):
 
 
 def level(x,y,base,student,turn=None):
+    if student is not None and -476.<x< -434. and 106.<y<128.:
+        from student_entries import height
+        h=height(student,x,y)
+        if h is not None:return h
+        if y>119.:return base+.015
     if -509.<x< -470. and 119.<y<189.:
         h=sentry_site.surface(x,y,base)
         if h is not None:return h
@@ -82,6 +88,7 @@ def walks():
     yield from press.walks()
     yield from sentry_site.walks()
     yield from west_runoff.walks()
+    yield from bays.walks()
     yield from stand_trees.walks()
     yield from lanshan.walks()
     yield from poly_site.walks()
@@ -112,6 +119,7 @@ def walks():
 
 
 def gaze(key,x,y,z,a,d,h,s,blend):
+    if key.startswith("BankEleven"):return a,d,z-.131
     if key=="BankRunoff":
         return west_runoff.gaze(x,y,z,a,d,s,blend)
     if key.startswith("BankXishan"):

@@ -67,7 +67,9 @@ def tread(data,x,y):
         if abs(dy)>6.03 or abs(dx)>1.05:continue
         u=g.C*dx+g.S*dy
         back=g.S*dx-g.C*dy
-        if abs(u)>.5*WIDTH or back<0. or back>FOOT-5.752:continue
+        # Begin the first eye-height transition on the apron. Clipping it
+        # at the riser plane would jump half the step in one sample.
+        if abs(u)>.5*WIDTH or back<-.072 or back>FOOT-5.752:continue
         return level-rise*sum(min(1.,max(0.,.5+(k*STAIR-back)/.144)) for k in range(n))
     return None
 

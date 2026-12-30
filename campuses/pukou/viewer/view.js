@@ -684,7 +684,7 @@ function grounds(scene,buffer,offset){
    const dx=x-a,dy=y-b;
    if(Math.abs(dy)>6.03||Math.abs(dx)>1.05)continue;
    const u=c*dx+s*dy,back=s*dx-c*dy;
-   if(Math.abs(u)>.5*student.width||back<0||back>student.foot-5.752)continue;
+   if(Math.abs(u)>.5*student.width||back<-.072||back>student.foot-5.752)continue;
    let h=level;
    for(let k=0;k<n;k++)h-=rise*clamp(.5+(k*student.step-back)/.144,0,1);
    return h;

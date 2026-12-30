@@ -216,6 +216,9 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         terrace_walk.build(c,terrain)
         import ridge_yard
         ridge_yard.build(c,terrain)
+        if c.stadium:
+            import bay_walk
+            bay_walk.build(c,terrain)
         ridge_green.plant(c,terrain)
         if layout=="gables":
             # Keep the actual tree row and bicycle bays across from

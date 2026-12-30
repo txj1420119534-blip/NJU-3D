@@ -276,6 +276,8 @@ if(scene.metadata.student_walk){
   const name='Gable/'+i+'/'+j+'/'+k;
   const eye=(u,v,z)=>[x+u*c-v*s,y+u*s+v*c,z+1.66];
   if(base.valid(...eye(0,5.833-foot,h).slice(0,2)))throw new Error('Missing closed door at '+name);
+  const toe=v=>base.height(...eye(0,v,0).slice(0,2));
+  if(!(Math.abs(toe(-.0002)-toe(.0002))<.001))throw new Error('Riser snap at '+name);
   for(const a of [-.51,0,.51]){
    const path=[eye(a,.761,h-n*r),eye(a,.153,h-n*r)];
    for(let b=1;b<=n;b++)path.push(eye(a,-(b-.5)*step,h-(n-b)*r));
