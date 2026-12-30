@@ -64,3 +64,23 @@ def place(i,j,u,v,z=None):
 def planes(i):
     return [place(i,j,u,v,z) for j in range(count(i))
             for v,z in ((0.,0.),(RUN,RISE)) for u in (0.,WIDTH)]
+
+# North-facing return roofs. Each wing has three rows of small windows
+# on the middle projection, two narrower roofs and open stairs between.
+ENDS=(-1.461487,3.168565,5.301469,13.438168,15.608300,20.219683)
+EAVE_Y=(8.947794,10.984060)
+HIGH_Y=(5.494072,5.507320)
+EAVE_Z=(-.208327,-.223502)
+HIGH_Z=(.842297,1.664226)
+TOWER,NORTH_HEIGHT=4.203185,20.626115
+COURTS=(-453.647579,-171.061250,37.054227,-7.288544,.181145,-.063567)
+GYM=(-397.300512,-140.082817,52.498024,-2.187499,-.018935,.310334)
+NORTH=(*ENDS,*EAVE_Y,*HIGH_Y,*EAVE_Z,*HIGH_Z,TOWER,NORTH_HEIGHT,*COURTS,*GYM)
+HIGH_ROOMS=((6,2),(8,0))
+
+
+def profile(i,j,bay):
+    """West and east edges, then high and low edges in (v,z) pairs."""
+    k=bay%2
+    more=TOWER if k and (i,j) in HIGH_ROOMS else 0.
+    return (*ENDS[bay*2:bay*2+2],HIGH_Y[k],HIGH_Z[k]+more,EAVE_Y[k],EAVE_Z[k]+more)

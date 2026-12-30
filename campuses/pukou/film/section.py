@@ -141,6 +141,9 @@ def inner_garden():
 
 SECTIONS={
     "gables":((1256,1256),east_views("3-12",gables.WINTER,("dd","ll","ff","rr","bb"),None)),
+    "northtiles":((1200,1200),east_views("3",gables.GYM,("bb","ll","dd"),None)+
+                  east_views("3-11",gables.COURTS,("bb","dd"),None)+
+                  east_views("3-05",fields.MUSIC,("bb","ll"),None)),
     "southtiles":((1120,1120),east_views("2-08",gables.LANE,("ff","ll","rr"),None)+
                   east_views("2",gables.HILLTOP,("ff",),None)+
                   east_views("2-17",gables.BAMBOO,("bb",),None)+
