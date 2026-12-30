@@ -8,6 +8,27 @@ sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'campus'))
 from catalog import bundles
 
 
+def associate(marks,rows):
+    """Keep a building and a location in that building distinguishable."""
+    hosts={36:('yuanhe','yuanhe_dining'),40:('innovation','innovation_cafe'),
+           42:('ren','ren_yard'),43:('yong_jia','yong_post')}
+    context={53:'west_garden',58:'lookout',59:'zhi'}
+    by_key={a['key']:a for a in rows}
+    direct={a['id']:a['key'] for a in rows if a['id'] and not a['unit']}
+    for p in marks:
+        n=p['id']
+        if n in hosts:
+            key,piece=hosts[n]
+            if not any(k==piece for k,_,_ in by_key[key]['ranges']):
+                raise ValueError(('missing programme',n,key,piece))
+            p.update(study=key,relation='host')
+        elif n in context:
+            p.update(study=context[n],relation='nearby')
+        else:
+            p.update(study=direct[n],relation='primary')
+        if p['study'] not in by_key:raise ValueError(('missing building',n,p['study']))
+
+
 def stops(data,row):
     """Draw in asset axes but keep the eyes in the same campus frame as a walk."""
     meta=data['meta']

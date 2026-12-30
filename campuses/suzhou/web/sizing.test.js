@@ -20,7 +20,8 @@ async function run(){
     const page=await browser.newPage({offline:true,isMobile:true,hasTouch:true});
     const template=read('index.html').split('<script')[0].replace('@@CSS@@',read('style.css'));
     await page.setContent(template+'</body></html>');
-    await page.evaluate(studies=>{window.meta={studies};},meta.studies);
+    await page.evaluate(info=>{window.meta=info;window.selected=null;},
+                        {studies:meta.studies,marks:meta.marks});
     await page.addScriptTag({content:
       'const $=id=>document.getElementById(id),number=x=>String(x).padStart(2,"0");'+
       'const clamp=(x,l,h)=>Math.min(h,Math.max(x,l)),invalidate=()=>{};\n'+read('study.js')+

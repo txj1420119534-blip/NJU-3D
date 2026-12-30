@@ -21,7 +21,15 @@ function invalidate(interactive=true){
   if(interactive)idle=performance.now()+220;
   if(!redraw){redraw=true;requestAnimationFrame(tick);}
 }
+function resetTrack(){
+  frame=1;lastShot=null;
+  $('seek').value=1;
+  $('shot').textContent='播放校园漫游';
+  $('time').textContent='0:00 / '+fmt(meta.route.length/meta.fps);
+}
 function setTitle(title){
+  // Returning to free navigation also resets what the next Play will do.
+  if(mode!=='tour'&&lastShot)resetTrack();
   $('title').textContent=title;
   $('kind').textContent=modes[mode];
   const pair=$('changeView');
@@ -178,7 +186,7 @@ function setPosition(pos){
     lastShot=shot;setTitle(shot.title);$('kind').textContent=shot.kind;
     $('shot').textContent=shot.title;
   }
-  $('time').textContent=fmt((frame-1)/24)+' / '+fmt(meta.route.length/24);
+  $('time').textContent=fmt((frame-1)/meta.fps)+' / '+fmt(meta.route.length/meta.fps);
   $('seek').value=frame;invalidate(false);
 }
 function togglePlay(){
@@ -436,7 +444,7 @@ function bind(){
     lower=!lower;$('performance').setAttribute('aria-pressed',String(lower));invalidate(false);
   };
   modeButtons.forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
-  $('shot').textContent='播放校园漫游';$('time').textContent='0:00 / '+fmt(meta.route.length/24);
+  resetTrack();
   window.addEventListener('resize',()=>invalidate(false));
   window.addEventListener('keydown',e=>{
     if(study.active){study.key(e);return;}
@@ -529,7 +537,10 @@ async function init(){
   if(renderer.gl.getError()!==renderer.gl.NO_ERROR)throw new Error('设备无法完成首帧，请更换硬件加速环境。');
   $('wait').hidden=true;$('ui').hidden=false;
   drawMap=innerWidth>650&&innerHeight>500;setTitle('两区与庄里山');drawMini();
-  toast(navigator.maxTouchPoints?'单指旋转，双指缩放，轻点地点定位':'拖动旋转 · 滚轮缩放 · 空格开始漫游');
+  const follow=()=>openCatalogueDestination(catalogueDestination(location.hash,meta));
+  window.addEventListener('hashchange',follow);
+  if(location.hash)follow();
+  else toast(navigator.maxTouchPoints?'单指旋转，双指缩放，轻点地点定位':'拖动旋转 · 滚轮缩放 · 空格开始漫游');
   document.documentElement.dataset.ready='yes';
 }
 init().catch(e=>{

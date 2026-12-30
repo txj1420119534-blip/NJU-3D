@@ -34,7 +34,7 @@ class BuildingStudy{
     $('studyWalk').onclick=()=>this.walk();
     this.gestures();
   }
-  open(){
+  open(linkedKey=null,plane='iso'){
     if(lifts.job){toast('电梯到站后可打开剖切');return;}
     this.previous=document.activeElement;
     closePanel();stop();keys.clear();stick=[0,0];pointers.clear();
@@ -43,11 +43,21 @@ class BuildingStudy{
       this.active=true;canvas.tabIndex=-1;
       $('ui').hidden=true;$('study').hidden=false;
       this.frame.focus({preventScroll:true});
-      const ref=selected&&meta.studies.find(p=>p.id===selected.id&&!p.unit);
+      if(linkedKey){
+        this.view=plane;
+        this.choose(linkedKey);
+        return;
+      }
+      const ref=selected&&meta.studies.find(p=>p.key===selected.study);
       if(this.asset&&(!ref||this.asset===ref)){
         this.painter.prepare(this.asset);
+        this.walkLabel();
         invalidate(false);
       }else this.choose(ref?.key||'nanyong');
+      if(ref&&selected.relation!=='primary'){
+        const title=selected.relation==='nearby'?'属整校地景，邻近分栋为':'所在的分栋为';
+        this.hint(selected.name+title+ref.title);
+      }
     }catch(e){this.fail(e);}
   }
   fail(error){
@@ -57,6 +67,7 @@ class BuildingStudy{
   }
   leave(){
     this.active=false;this.drag.clear();canvas.tabIndex=0;
+    clearTimeout(this.warning);$('studyWarning').hidden=true;
     this.painter.release();
     this.painter.releaseTarget();
     const gl=renderer.gl;
@@ -67,9 +78,18 @@ class BuildingStudy{
     if(this.previous?.isConnected)this.previous.focus({preventScroll:true});
     invalidate(false);
   }
+  walkMark(){
+    const a=this.asset;
+    if(selected&&selected.study===a.key)return selected;
+    return meta.marks.find(x=>x.id===a.id);
+  }
+  walkLabel(){
+    const mark=this.walkMark();
+    $('studyWalk').textContent=mark?number(mark.id)+' 步行':'查看原位';
+    $('studyWalk').title=mark?'进入'+mark.name+'的步行起点':'在整校中查看该建筑';
+  }
   walk(){
-    const a=this.asset;this.leave();
-    const mark=meta.marks.find(x=>x.id===a.id);
+    const a=this.asset,mark=this.walkMark();this.leave();
     if(mark)setCamera(mark.walk);
     else jumpAt(a.anchor[0],a.anchor[1],a.title,69,a.anchor[2]+2);
     canvas.focus({preventScroll:true});
@@ -86,15 +106,18 @@ class BuildingStudy{
     }
     return {eye,site};
   }
+  hint(text){
+    $('studyWarning').textContent=text;
+    $('studyWarning').hidden=false;
+    clearTimeout(this.warning);
+    this.warning=setTimeout(()=>$('studyWarning').hidden=true,4100);
+  }
   enter(point){
     if(!point)return;
     this.landing.selectedIndex=0;
     const ok=this.probe(point);
     if(!ok){
-      $('studyWarning').textContent='此处净空不足，请选另一处步行点';
-      $('studyWarning').hidden=false;
-      clearTimeout(this.warning);
-      this.warning=setTimeout(()=>$('studyWarning').hidden=true,3300);
+      this.hint('此处净空不足，请选另一处步行点');
       return;
     }
     this.leave();lifts.leaveScene();
@@ -151,7 +174,7 @@ class BuildingStudy{
     if(!a)throw Error('无对应的单体');
     this.asset=a;this.select.value=key;
     this.painter.prepare(a);
-    $('studyWalk').textContent=a.id?number(a.id)+' 步行':'查看原位';
+    this.walkLabel();
     this.mode(this.view||'iso');
   }
   fit(region=null){
