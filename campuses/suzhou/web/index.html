@@ -32,6 +32,7 @@
   </header>
   <div class="controls">
     <div class="panel" id="current"><span id="kind">鸟瞰</span><span id="title">全校鸟瞰</span></div>
+    <button class="panel" id="changeView" hidden aria-keyshortcuts="G">步行起点</button>
     <button class="panel" id="toggleMap" aria-label="打开或收起小地图" title="切换小地图">
       <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14m6-12v14"/></svg></button>
   </div>
@@ -42,11 +43,13 @@
   <section id="drawer" class="panel" hidden>
     <div class="head"><h2 id="drawerTitle"></h2><button id="close" aria-label="关闭">×</button></div>
     <div id="searchBox">
-      <input id="search" type="search" placeholder="搜索地点或机位" autocomplete="off" aria-label="搜索地点或机位">
-      <div class="tabs"><button id="poiTab">校图编号</button><button id="cameraTab">实景机位</button></div>
+      <input id="search" type="search" placeholder="输入编号、地点或机位" autocomplete="off" aria-label="搜索编号、地点或机位">
+      <div class="tabs" role="group" aria-label="选择浏览方式"><button id="poiTab">校图编号</button><button id="walkTab">步行起点</button><button id="cameraTab">全部机位</button></div>
     </div>
     <div id="rows"></div>
     <div id="instructions" hidden>
+      <h3>从校图走进校园</h3>
+      <p>在“地点”输入校图编号或名称。选“步行起点”可直接到达，选“校图编号”可俯瞰该处。用左上角的按钮或 G 键往返。编号位置与落脚点分开标记，湖泊从岸边或桥上看。</p>
       <h3>旋转与移动</h3>
       <p>拖动调整视线，滚轮或双指捏合调节远近。鸟瞰时右键拖动平移，双击地面移近。轻点小地图可直接切换区域。</p>
       <p>W A S D 前后左右移动，按住 Shift 加速。飞行时用 E 或 Q 升降。步行采用 1.63 米眼高，根据场景几何试探台阶与通行空间。</p>

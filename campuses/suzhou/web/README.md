@@ -6,6 +6,7 @@
 
 - 拖动旋转，滚轮或双指缩放。鸟瞰时右键或 Shift 拖动平移，双击地面移近。按 H 返回两区鸟瞰。
 - 先选「地点」，可查 59 个校图编号，也可以切换到独立机位。编号按校图图例保留，举办活动的广场、山体或共同体量内的附属地点不代表一栋楼。小地图按格网北绘制，轻点地图可定位。
+- 「步行起点」可按编号直接进入对应地面。输入 8 或 08 后按回车可到南雍楼大阶梯。G 键或左上角的按钮用于切换俯瞰与站位。「全部机位」可直接搜索 At08。小地图中空心圈为校图编号，实心点为站位，三角尖为当前视线。湖、河、立体连桥的站位可能离编号较远。见[起点图册](../notes/starts.md)。
 - 「步行」使用 1.63 m 眼高。W A S D 或方向键移动，按住 Shift 加速。在没有合适地面的高空、水面切换步行会回到南雍楼入口。飞行时 E 或 Q 升降。触屏步行、飞行可用左下角操纵杆。
 - 从帮助面板前往南雍楼西廊、报告厅或图书馆南厅电梯。向前进入轿厢后按实际楼层数字键或点选楼层，图书馆可达模拟的八层，0 键到 B1，报告厅另可用 B 键到 B2。后壁亮起的数字和短横线代表最近一层，箭头只在运行时亮。到站开门后倒退走出。空梯不在时，门外按 L 或点「呼梯」。在门槛上无法启动电梯。另可从地点的机位页搜索「梯厅」。
 - 帮助面板里的「无台阶模式」增加通行半径，保留普通模式的视高。该开关控制走动时的接触计算，飞行、镜头定位、影片播放均可跳过障碍。
@@ -24,7 +25,7 @@ r=$(mktemp -d build/suzhou/web-XXXXXX)
 .venv/bin/python -I "$z/web/accessible.py" "$r/site" "$r/no-steps.json"
 .venv/bin/python -I "$z/web/accessible.py" "$r/site" "$r/reading.json" --platforms
 export CHROME=/usr/bin/chromium
-for which in desktop mobile film detail lift lift-touch library library-touch report report-touch bay bay-touch
+for which in desktop mobile arrival arrival-touch film detail lift lift-touch library library-touch report report-touch bay bay-touch
 do
   node "$z/web/headless.js" "$r/Suzhou.html" "$r/$which" "$which"
 done

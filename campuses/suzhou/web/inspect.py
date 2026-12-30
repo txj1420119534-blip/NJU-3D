@@ -314,6 +314,21 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None):
     if 'lookout_timber' in keys and walk:
         from pinewalk import cases as pine_cases
         cases.extend(pine_cases(track,walk))
+    if 'At01' in cameras:
+        from arrivals import POINTS
+        for i,(_,_,_,_,base) in POINTS.items():
+            c=cameras[f'At{i:02d}']
+            x,y,z=c['eye']
+            a,b,_=c['target']
+            d=hypot(a-x,b-y)
+            # Advance, return, retreat slightly and return again without
+            # snapping between legs. Do not bypass intermediate obstacles.
+            n=18
+            v=[0,*range(1,n+1),*range(n-1,-3,-1),-1,0]
+            poses=[[x+.17*t*(a-x)/d,y+.17*t*(b-y)/d,z] for t in v]
+            for suffix in ('','_roll'):
+                cases.append(dict(key=f'arrival_{i:02d}'+suffix,poses=poses,
+                                  base=base,stepFree=bool(suffix)))
     if not cases:raise ValueError('No test area available in model')
     return cases
 

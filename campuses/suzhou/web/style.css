@@ -40,13 +40,15 @@ header {position:absolute;inset:var(--top) var(--side) auto;display:flex;align-i
 .brand span {display:block;font:600 9px/1.6 system-ui;letter-spacing:.18em;color:#796771;margin-top:2px}
 .buttons {gap:2px;padding:5px;font-size:14px}
 .buttons button:last-child {padding:6px 9px}
-.controls {position:absolute;left:var(--side);top:calc(var(--top) + 78px);gap:7px}
-#current {display:flex;align-items:center;padding:9px 14px;gap:10px;font-size:14px;max-width:min(59vw,414px);min-height:41px}
+.controls {position:absolute;left:var(--side);top:calc(var(--top) + 78px);gap:7px;max-width:calc(100% - 2 * var(--side))}
+#changeView {background:var(--wine);color:white;min-height:41px;font-size:14px;padding:6px 13px}
+#changeView:hover {background:#5f172a}
+#current {min-width:0;display:flex;align-items:center;padding:9px 14px;gap:10px;font-size:14px;max-width:min(59vw,414px);min-height:41px}
 #kind {font-size:12px;flex:none;color:var(--wine);padding-right:10px;border-right:1px solid #d8d4d3;font-weight:600}
 #title,#shot {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toggleMap {min-width:41px;height:41px;padding:8px}
 #mapBox {position:absolute;bottom:var(--foot);left:var(--side);width:clamp(212px,18.5vw,275px);overflow:hidden;padding:6px;pointer-events:auto}
-#map {display:block;width:100%;aspect-ratio:1.49;background:#e4ecdf;border-radius:8px;cursor:crosshair;touch-action:manipulation}
+#map {display:block;width:100%;aspect-ratio:570/432;background:#e4ecdf;border-radius:8px;cursor:crosshair;touch-action:manipulation}
 #mapBox div {display:flex;justify-content:space-between;padding:6px 4px 0;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 #mapBox small {font-size:11px}
 #drawer {position:absolute;right:var(--side);top:calc(var(--top) + 64px);width:min(352px,calc(100vw - 2 * var(--side)));max-height:calc(100% - var(--top) - 173px);padding:13px;display:flex;flex-direction:column;overflow:hidden;z-index:4}
@@ -55,7 +57,7 @@ header {position:absolute;inset:var(--top) var(--side) auto;display:flex;align-i
 .head button {font-size:25px;color:var(--muted);width:36px}
 #search {width:100%;padding:10px 13px;border:1px solid #d7d6d2;border-radius:8px;background:#faf9f8;font-size:14px}
 .tabs {gap:6px;margin:10px 0 7px}
-.tabs button {flex:1;min-height:33px;font-size:13px}
+.tabs button {flex:1;min-height:36px;font-size:13px;padding:5px 6px}
 #rows,#instructions {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #rows button {width:100%;text-align:left;border-radius:0;justify-content:flex-start;border-bottom:1px solid #e5e3e2;padding:12px 7px;gap:11px;white-space:normal;font-size:14px}
 #rows button b {font:600 12px system-ui;color:var(--wine);font-variant-numeric:tabular-nums}

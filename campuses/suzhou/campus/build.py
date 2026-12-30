@@ -251,6 +251,8 @@ def create(which='all'):
         if which=='all':
             import travel
             travel.build(s)
+            import arrivals
+            arrivals.build(s)
     else:
         pad=s.part("00_study","sample_base","试装底板",theta=AXIS)
         # The temporary test ground has physical openings for both basements.

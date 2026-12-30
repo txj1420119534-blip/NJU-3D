@@ -26,4 +26,7 @@ Independently typeset campus signs use Noto Serif CJK SC Bold under the
 SIL Open Font License 1.1. Only finished text artwork is distributed,
 not a font file, official calligraphy or a university badge.
 https://github.com/notofonts/noto-cjk/tree/main/Serif
+The illustrated walking index also uses rasterized text set in Noto Sans
+CJK SC (SIL Open Font License 1.1). No font files are included.
+https://github.com/notofonts/noto-cjk/tree/main/Sans
 https://openfontlicense.org/open-font-license-official-text/

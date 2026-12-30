@@ -8,7 +8,8 @@ let active='',tab='poi',lastShot=null,lower=true,stick=[0,0],selected=null,gestu
 let lifts,liftDisplay='';
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const number=t=>String(t).padStart(2,'0');
-const mapBounds=[-921,654,-813,267];
+const mapBounds=[-940,630,-820,370];
+const arrivals=new Map(meta.marks.map(p=>[p.walk,p]));
 
 function toast(text){
   clearTimeout(hintTimer);
@@ -23,6 +24,12 @@ function invalidate(interactive=true){
 function setTitle(title){
   $('title').textContent=title;
   $('kind').textContent=modes[mode];
+  const pair=$('changeView');
+  pair.hidden=!selected||mode==='tour';
+  if(!pair.hidden){
+    pair.textContent=mode==='walk'?'校图位置':'步行起点';
+    pair.title=selected.name+' · '+selected.stop+' (G)';
+  }
   for(const b of modeButtons){
     b.classList.toggle('chosen',b.dataset.mode===mode);
     b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
@@ -69,10 +76,17 @@ function cancelTour(){
 }
 function setCamera(k,opt={}){
   lifts.leaveScene();
-  stop();selected=null;
+  stop();
   const src=meta.cameras[k];
+  const mark=arrivals.get(k);
+  const snap=!src.offset&&!src.roll&&(mark||src.eye[2]<35)?surface.snap(src.eye):null;
+  if(mark&&(!snap||Math.abs(snap[2]-src.eye[2])>.001)){
+    showMark(mark);
+    toast('该起点未找到对应的落脚面，已定位到校图');
+    return;
+  }
+  selected=mark||null;
   camera={...src,eye:[...src.eye],target:[...src.target]};
-  const snap=!src.offset&&!src.roll&&src.eye[2]<35?surface.snap(src.eye):null;
   mode=opt.mode||(src.eye[2]>55||src.ortho?'orbit':snap?'walk':'fly');
   if(mode==='walk'&&snap)camera.eye=snap;
   orient();setTitle(k==='All'?'两区与庄里山':src.label);invalidate(false);
@@ -81,6 +95,7 @@ function switchMode(name){
   if(lifts.job)return;
   cancelTour();
   if(name===mode)return;
+  if(selected&&mode==='orbit'&&name==='walk'){setCamera(selected.walk);return;}
   if(name==='orbit'){
     const {F}=vectors();
     if(camera.eye[2]<72){
@@ -99,12 +114,22 @@ function switchMode(name){
   }
   mode=name;setTitle($('title').textContent);sync();
 }
-function jumpAt(x,y,title='地图定位',dist=232,z=2.6){
+function jumpAt(x,y,title='地图定位',dist=232,z=2.6,mark=null){
   lifts.leaveScene();
-  stop();selected=null;
+  stop();selected=mark;
   mode='orbit';yaw=-.19;pitch=-.726;
   distance=dist;target=[x,y,z];camera.lens=30;
   setTitle(title);sync();
+}
+function showMark(p){
+  const scale=['landscape','water','sport'].includes(p.kind)?338:212;
+  jumpAt(...p.xy,p.name,scale,p.id===58||p.id===57?45:8,p);
+}
+function changeView(){
+  if(!selected||lifts.job)return;
+  if(mode==='walk')showMark(selected);
+  else setCamera(selected.walk);
+  closePanel();canvas.focus({preventScroll:true});
 }
 function aimRight(dx,dy){
   cancelTour();
@@ -140,6 +165,7 @@ function placeOnScreen(point,view,w,h){
 }
 function setPosition(pos){
   lifts.leaveScene();
+  selected=null;
   frame=clamp(Math.round(pos),1,meta.route.length);
   mode='tour';const v=meta.route[frame-1];
   camera={eye:v.slice(0,3),target:v.slice(3,6),lens:v[6]};
@@ -206,8 +232,13 @@ function drawMini(){
   }
   c.drawImage(baseMap,0,0);
   if(selected){
+    const [a,b]=selected.xy,[i,j]=meta.cameras[selected.walk].eye;
+    c.lineWidth=4;c.strokeStyle='#7b243c';
+    c.beginPath();c.moveTo(u(a),v(b));c.lineTo(u(i),v(j));c.stroke();
+    c.fillStyle='#fff';c.strokeStyle='#7b243c';
+    c.beginPath();c.arc(u(a),v(b),11,0,2*Math.PI);c.fill();c.stroke();
     c.fillStyle='#7b243c';c.strokeStyle='white';c.lineWidth=3;
-    c.beginPath();c.arc(u(selected.xy[0]),v(selected.xy[1]),11,0,2*Math.PI);c.fill();c.stroke();
+    c.beginPath();c.arc(u(i),v(j),8,0,2*Math.PI);c.fill();c.stroke();
   }
   const pt=mode==='orbit'||camera.eye[2]>130?camera.target:camera.eye;
   const cx=clamp(u(pt[0]),9,W-9),cy=clamp(v(pt[1]),10,H-10);
@@ -300,19 +331,21 @@ function fillRows(){
       stop();setPosition(q.first);selected=null;
     }));
   }else{
-    $('poiTab').classList.toggle('chosen',tab==='poi');
-    $('cameraTab').classList.toggle('chosen',tab==='camera');
-    if(tab==='poi'){
+    for(const type of ['poi','walk','camera']){
+      $(type+'Tab').setAttribute('aria-pressed',String(type===tab));
+    }
+    if(tab!=='camera'){
       const confidence={drawing:'图纸',aerial:'影像',provisional:'暂定'};
-      for(const p of meta.marks)item(number(p.id),p.name,confidence[p.grade],()=>{
-        const scale=p.kind==='landscape'||p.kind==='water'||p.kind==='sport'?338:212;
-        jumpAt(...p.xy,p.name,scale,p.id===58||p.id===57?45:8);selected=p;
-      });
+      for(const p of meta.marks){
+        if(/^\d{1,2}$/.test(q)&&+q!==p.id)continue;
+        item(number(p.id),p.name,tab==='walk'?p.stop:confidence[p.grade],
+             ()=>tab==='walk'?setCamera(p.walk):showMark(p),p.stop+' '+p.walk);
+      }
     }else{
       const exact=Object.keys(meta.cameras).some(k=>k.toLowerCase()===q);
       Object.entries(meta.cameras).forEach(([key,c],i)=>{
         if(exact&&key.toLowerCase()!==q)return;
-        const kind=c.ortho?'正射':c.eye[2]>55?'鸟瞰':c.eye[2]>15?'高位':'近景';
+        const kind=arrivals.has(key)?'步行':c.ortho?'正射':c.eye[2]>55?'鸟瞰':c.eye[2]>15?'高位':'近景';
         item(number(i+1),c.label,kind,()=>setCamera(key),key);
       });
     }
@@ -332,7 +365,7 @@ function panel(k){
 }
 
 function bind(){
-  $('map').width=570;$('map').height=384;
+  $('map').width=570;$('map').height=432;
   $('map').onclick=e=>{
     const b=$('map').getBoundingClientRect(),[x,X,y,Y]=mapBounds;
     jumpAt(x+(X-x)*(e.clientX-b.left)/b.width,Y-(Y-y)*(e.clientY-b.top)/b.height);
@@ -342,8 +375,13 @@ function bind(){
   for(const k of ['places','chapters','help'])$(k).onclick=()=>panel(k);
   $('close').onclick=closePanel;
   $('search').oninput=fillRows;
-  $('poiTab').onclick=()=>{tab='poi';fillRows();};
-  $('cameraTab').onclick=()=>{tab='camera';fillRows();};
+  $('search').onkeydown=e=>{
+    if(e.key==='Enter'&&!e.isComposing&&$('rows').querySelectorAll('button').length===1){
+      e.preventDefault();$('rows').querySelector('button').click();
+    }
+  };
+  for(const k of ['poi','walk','camera'])$(k+'Tab').onclick=()=>{tab=k;fillRows();};
+  $('changeView').onclick=changeView;
   $('home').onclick=()=>setCamera('All');
   $('liftStart').onclick=()=>{closePanel();setCamera('LiftLobby');canvas.focus();};
   $('reportLift').onclick=()=>{closePanel();setCamera('ReportStation');canvas.focus();};
@@ -389,6 +427,7 @@ function bind(){
     if(e.code==='Escape'){closePanel();stop();return;}
     if(e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;
     if(e.code==='KeyH'){setCamera('All');return;}
+    if(e.code==='KeyG'&&!active&&!e.repeat){changeView();return;}
     if(mode==='walk'&&!active&&!e.repeat&&/^(Key[LB]|Digit[0-8]|Numpad[0-8])$/.test(e.code)){
       const near=lifts.nearby(camera.eye);
       if(!near)return;

@@ -167,10 +167,15 @@ def pack_assets(model,contacts_only=False):
     if contacts_only:
         return dict(parts=draws,cameras=data['cameras'],lifts=lifts),payload.getvalue()
     marks=[]
-    for i,p in PLACES.items():
-        marks.append(dict(id=i,name=p['name'],kind=p['kind'],grade=p['confidence'],
-                          xy=[round(x,3) for x in mapped(i)]))
     meta=data['meta']
+    if 'arrivals' not in meta:
+        raise ValueError('Rebuild the full campus with its 59 standing views.')
+    for i,p in PLACES.items():
+        arrival=meta['arrivals'][str(i)]
+        assert arrival['key'] in data['cameras']
+        marks.append(dict(id=i,name=p['name'],kind=p['kind'],grade=p['confidence'],
+                          walk=arrival['key'],stop=arrival['title'],
+                          xy=[round(x,3) for x in mapped(i)]))
     roads=[np.array(a['points'])[:,:2][::2].round(1).tolist() for a in meta['routes_xy']]
     shores=[np.array(a['pts']).round(1).tolist() for a in meta['shores']]
     reflectors=[[float(a['z']),np.array(a['pts'])[:,:2].round(2).tolist()] for a in meta['shores']]

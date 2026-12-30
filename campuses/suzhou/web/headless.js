@@ -23,9 +23,15 @@ async function inspect(){
     page.on('pageerror',err=>{log.issues.push(err.message);console.error(err.message);});
     page.on('request',r=>{if(/^https?:/.test(r.url()))log.network.push(r.url());});
     page.on('console',m=>{if(m.type()==='error'){log.issues.push(m.text());console.error(m.text());}});
-    // Simulate an editor preview of the authored document. No local file URL
-    // or HTTP server is necessary for the offline document test.
-    await page.setContent(readFileSync(path.resolve(source),'utf8'),{timeout:70000,waitUntil:"domcontentloaded"});
+    // Feed the original standalone document to the HTML parser in chunks.
+    // The full base64 mesh can exceed the inspector's single message limit.
+    // Use the same offline, empty page throughout. No server or network.
+    const content=readFileSync(path.resolve(source),'utf8'),chunk=2*1024*1024;
+    await page.evaluate(()=>{document.open();});
+    for(let pos=0;pos<content.length;pos+=chunk){
+      await page.evaluate(text=>document.write(text),content.slice(pos,pos+chunk));
+    }
+    await page.evaluate(()=>document.close());
     await page.waitForFunction(()=>document.documentElement.dataset.ready,undefined,{timeout:75000});
     console.log('document initialized',stamp());
     const done=await page.evaluate(()=>[document.documentElement.dataset.ready,document.getElementById('state').textContent]);
@@ -48,6 +54,58 @@ async function inspect(){
       await page.fill('#search',name);await page.locator('#rows button').first().click();
     }
     if(['basic','mobile','desktop'].includes(part))await sample('start');
+    if(part==='arrival'||part==='arrival-touch'){
+      // Run all list actions against the decoded, offline viewer. Only the
+      // representative screenshots below force a draw of each scene.
+      log.pairs=await page.evaluate(()=>{
+        const [x,X,y,Y]=mapBounds;
+        const records=[];
+        for(const p of meta.marks){
+          $('places').click();$('poiTab').click();
+          $('search').value=String(p.id);
+          $('search').dispatchEvent(new Event('input'));
+          if($('rows').childElementCount!==1)throw Error('search '+p.id);
+          $('rows').querySelector('button').click();
+          const [u,v]=p.xy;
+          if(mode!=='orbit'||selected!==p||target[0]!==u||target[1]!==v||
+             u<x||u>X||v<y||v>Y)throw Error('mark '+p.id);
+          $('changeView').click();
+          const [a,b,z]=meta.cameras[p.walk].eye;
+          if(mode!=='walk'||selected!==p||a<x||a>X||b<y||b>Y||
+             Math.hypot(a-camera.eye[0],b-camera.eye[1],z-camera.eye[2])>.001)
+            throw Error('start '+p.id);
+          records.push({id:p.id,key:p.walk,eye:camera.eye,xy:p.xy});
+        }
+        $('home').click();
+        return records;
+      });
+      check(log.pairs.length===59,'incomplete index');
+      const hit=selector=>mobile?page.tap(selector):page.click(selector);
+      await hit('#help');await hit('#stepFree');await hit('#close');
+      await hit('#places');await hit('#walkTab');
+      await page.fill('#search','园');
+      await sample('starts');
+      await page.fill('#search','08');
+      if(mobile)await hit('#rows button');
+      else await page.keyboard.press('Enter');
+      const a=await sample('steps');
+      check(a.mode==='walk'&&a.title.includes('南雍楼'),'wrong 08');
+      if(mobile)await hit('#changeView');
+      else await page.keyboard.press('g');
+      const b=await sample('pin');
+      check(b.mode==='orbit'&&b.title==='南雍楼','wrong pin');
+      await hit('[data-mode=walk]');
+      check(await page.evaluate(()=>selected?.id===8&&mode==='walk'),'lost start');
+      for(const [id,name] of [['57','hill'],['59','bank']]){
+        await hit('#places');await hit('#poiTab');
+        await page.fill('#search',id);await hit('#rows button');await hit('#changeView');
+        const c=await sample(name);
+        check(c.mode==='walk'&&c.title.startsWith(id)&&(id!=='57'||c.eye[2]>45),name);
+      }
+      await hit('#home');
+      check(await page.isHidden('#changeView'),'unrelated jump');
+      check(await page.evaluate(()=>surface.stepFree),'lost movement setting');
+    }
     if(part==='mobile'||part==='desktop'){
       await page.click('#places');await page.fill('#search','大礼堂');
       await sample('search');
