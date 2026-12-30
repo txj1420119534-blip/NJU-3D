@@ -184,6 +184,7 @@ def verify(file,asset,data,read,preview=None,*,path=None):
         raise ValueError(('building provenance',file.name))
     lights=[o for o in scene.objects if o.type=='LIGHT' and o.get('interior_rig')]
     framing=None
+    detail=None
     motion=None
     if not glb:
         rigs={1:'95_office',3:'96_teaching',4:'97_library',8:'91_interior',
@@ -275,8 +276,11 @@ def verify(file,asset,data,read,preview=None,*,path=None):
         if asset:studio(scene)
         rig=bpy.data.collections.new('90_views')
         scene.collection.children.link(rig)
-        for key,c in (viewset(asset) if asset else data['cameras']).items():
+        for key,c in (viewset(asset,details=True) if asset else data['cameras']).items():
             obj=camera(rig,key,c)
+            if asset and key in asset.get('details',{}):
+                obj.parent=root
+                obj['source_camera']=c['source_camera']
             if scene.camera is None or key=='All':scene.camera=obj
         if not asset:root=scene.objects['root_suzhou_bld_campus_01']
         land=data['meta'] if not asset and 'lawn_terraces' in data['meta'] else None
@@ -288,7 +292,27 @@ def verify(file,asset,data,read,preview=None,*,path=None):
         bpy.context.preferences.filepaths.save_version=0
         if preview.exists():raise FileExistsError(preview)
         bpy.ops.wm.save_as_mainfile(filepath=str(preview.resolve()),compress=True)
+    if asset and asset.get('details') and (not glb or preview):
+        campus={}
+        for key,c in asset['details'].items():
+            obj=scene.objects[key]
+            if obj.parent!=root or obj.get('source_camera')!=c['source_camera']:
+                raise ValueError(('local detail rig',file.name,key))
+            campus[key]=data['cameras'][c['source_camera']]
+        detail=campus_views(scene,dict(cameras=asset['details']))
+        # Move the root in memory exactly as the asset instructions specify.
+        # Do not resave this transformed scene over the local original.
+        saved=root.matrix_basis.copy()
+        try:
+            root.location=anchor[:3]
+            root.rotation_euler[2]=anchor[3]
+            bpy.context.view_layer.update()
+            detail['placed']=campus_views(scene,dict(cameras=campus))
+        finally:
+            root.matrix_basis=saved
+            bpy.context.view_layer.update()
     return dict(filename=file.name,instances=count,meshes=len(summaries),materials=len(bpy.data.materials),
+                detail_cameras=detail,
                 interior_lights=len(lights),framing=framing,motion=motion,
                 local_attributes=summaries,triangles=total,packed_images=len(media),missing=missing,
                 translation_error=delta_translation,max_world_error_bound=float(maximum),worst_instance=ex)

@@ -35,7 +35,7 @@ def render(tool,data,read,asset,width,spp,jobs,order=None):
     table={p['key']:p for p in data['parts']}
     poses=defaultdict(list)
     for p in asset['pieces']:poses[p['key']].append(p['pose'])
-    cams=viewset(asset)
+    cams=viewset(asset,details=bool(order))
     keys=order or [k for k in VIEWS if k in cams]
     if len(set(keys))!=len(keys) or not set(keys)<=set(cams):raise ValueError(keys)
     with stream('mesh') as (m,mesh),stream('layout') as (l,layout),stream('views') as (v,filename):
@@ -54,7 +54,10 @@ def render(tool,data,read,asset,width,spp,jobs,order=None):
         if total!=asset['triangles']:raise ValueError('incomplete asset')
         for key in keys:
             c=cams[key]
-            line(v,*c['eye'],*c['target'],c['lens'],c.get('ortho',0),*c.get('offset',()))
+            params=[*c['eye'],*c['target'],c['lens'],c.get('ortho',0)]
+            params.extend(c.get('offset',(0.,0.) if c.get('roll') else ()))
+            if c.get('roll'):params.append(c['roll'])
+            line(v,*params)
         for f in (m,l,v):f.flush()
         cmd=[tool,mesh,layout,filename,str(width),str(height),str(spp),str(jobs),
              '.74','1.38','1.03','studio']

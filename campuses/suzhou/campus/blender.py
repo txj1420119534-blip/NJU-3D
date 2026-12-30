@@ -896,8 +896,11 @@ def compile_file(data,streams,file,args,asset=None):
                 hall_light(sc,anchor,n,parents[g],land)
     rig=bpy.data.collections.new('90_views')
     sc.collection.children.link(rig)
-    for k,v in (viewset(asset) if asset else data['cameras']).items():
+    for k,v in (viewset(asset,details=True) if asset else data['cameras']).items():
         o=camera(rig,k,v)
+        if asset and k in asset.get('details',{}):
+            o.parent=parents[asset['id']]
+            o['source_camera']=v['source_camera']
         if sc.camera is None or k in ('EastAir','All'):sc.camera=o
     if not args.groups and not asset:sequence(sc,rig,data["route"])
     if args.active:sc.camera=bpy.data.objects[args.active]

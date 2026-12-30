@@ -32,6 +32,23 @@ NORTH_PIVOTS={23:(0.,2.03),24:(-82.21,122.26),37:(54.91,42.83)}
 FORWARD={8:(0,1),9:(1,0),11:(1,0),44:(1,0),30:(-1,0),32:(1,0),33:(0,1),35:(0,-1)}
 DEFAULT=(0.,0.,0.,0.)
 
+# Transfer the views of small forms as well as the complete survey volumes.
+# These are intentionally cropped. They do not replace any framing checks.
+DETAILS={
+    'east_gate':'GateF42 GateEye GateBrick',
+    'southeast_gate':'SEPlate SEArm SEApproach',
+    'south_gate':'SouthBooth SouthWalk SouthEntry',
+    'west_gate':'WestPlate WestArm WestApproach',
+    'north_gate':'NorthPlate NorthClose NorthDesk',
+    'tram_1':'StationBoard StationSouth StationCanopy',
+    'tram_2':'StationName StationFace StationPath',
+    'scholars':'GroveLetter GroveSeat GroveFall',
+    'lakeside':'LodgeBank LodgeSeat LodgePurlin',
+    'east_garden':'GardenERoof GardenEMoon GardenEBridge GardenERoom',
+    'west_garden':'GardenWBank GardenWMoon GardenWBridge GardenWRoom',
+    'violet':'VioletEntry VioletHall VioletSeat',
+    'lookout':'PineFront PineCarve PineRear'}
+
 
 def local_pose(t,anchor=DEFAULT):
     x,y,z,a,k=map(float,t)
@@ -181,6 +198,21 @@ def bundles(data,streams):
             assets[name].update(id='suzhou_prop_grove_event_01',local_only=True,
                                 title='院士林 · 2023 揭牌布置，独立参考件，位置未定')
     individual(data,streams,assets)
+    for name,keys in DETAILS.items():
+        if name not in assets:continue
+        asset=assets[name]
+        details={}
+        for key in keys.split():
+            c=data['cameras'].get(key)
+            if not c:continue  # Partial studies have a smaller camera set.
+            v={**c,'source_camera':key}
+            for field in ('eye','target'):
+                v[field]=list(local_point(c[field],asset['anchor']))
+                a=world_pose((*v[field],0.,1.),asset['anchor'])[:3]
+                if not np.allclose(a,c[field],atol=1e-8,rtol=0):
+                    raise ValueError(('detail transform',key,a,c[field]))
+            details['Detail_'+key]=v
+        if details:asset['details']=details
     return assets
 
 
@@ -229,7 +261,7 @@ def framing(a,b,fw,n,placed,reverse=False):
                 offset=[-float(shift[0]),float(shift[1])])
 
 
-def viewset(asset):
+def viewset(asset,*,details=False):
     a,b=np.array(asset['bounds_m']);center=(a+b)*.5
     fw=np.array(asset['forward'],float);right=np.array([fw[1],-fw[0],0.])
     size=float(np.linalg.norm(b-a))
@@ -246,6 +278,7 @@ def viewset(asset):
     views['Asset_Plan']=dict(label='俯视',eye=top.tolist(),target=center.tolist(),
                              lens=35,ortho=float(top_width*1.13))
     views.update(asset.get('elevations',{}))
+    if details:views.update(asset.get('details',{}))
     return views
 
 

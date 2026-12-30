@@ -109,7 +109,11 @@ def plant(s,park):
                     Y=y-sign*rng.uniform(.74,1.87)
                     u,v=pos(i,X,Y)
                     if not sh.contains_xy(mask,u,v):
-                        park.put('shrub',u,v,GRADE,.608*j+.47*k,k=.788,conf=(j+k)%4,mode='spec')
+                        # Keep the cut face of the 45 name slab legible.
+                        # Retain the planting centres and the random sequence.
+                        low=i==45 and -22.1<X<-19.2 and 8.52<Y<10.63
+                        park.put('shrub',u,v,GRADE,.608*j+.47*k,k=.419 if low else .788,
+                                 conf=(j+k)%4,mode='spec')
     # Inside the island the planting is low towards approaching pedestrians.
     for k,(x,y) in enumerate([(-4.77,-.746),(.232,1.506),(4.42,-.562)]):
         tree(pos(47,x,y),[.753,.926,.684][k],(0,1,3)[k],'sapling',.29,False)
