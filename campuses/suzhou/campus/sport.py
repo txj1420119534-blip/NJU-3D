@@ -140,18 +140,10 @@ def gym(s,park):
     stadium.hall(s,park)
     stadium.screen(s)
     stadium.cameras(s)
-    q=s.site('06_sport','pool','游泳馆',254,539,tags=(29,))
-    s.avoid(q,rect(0,0,84,48))
-    q.box('walk',0,0,-.067,83.,48.13,.16)
-    q.box('jade',0,0,6.33,64.22,38.71,12.62)
-    for sign in (-1,1):
-        for j in range(23):q.box('alum',-32.1+j*2.91,sign*19.6,6.44,.293,.64,12.89)
-    for i in range(27):
-        x=-33.75+i*2.5;X=x+2.5
-        z=12.71+4.12*(1-(x/33.75)**2);Z=12.71+4.12*(1-(X/33.75)**2)
-        q.inclined('pearl',[(x,-22.7),(X,-22.7),(X,22.7),(x,22.7)],[z,Z,Z,z],.41)
-        for y in (-19.41,19.41):
-            q.poly('vision',[(x,y,12.48),(X,y,12.48),(X,y,Z),(x,y,z)])
+    import aquatic_frame
+    aquatic_frame.views(s)
+    import aquatic
+    aquatic.build(s,park)
     r=s.site('06_sport','activities','大学生活动中心 | 环形平台与中央礼堂',256,334,tags=(31,))
     s.avoid(r,rect(0,0,85,92))
     r.cylinder('stone',0,-5,-.11,.61,37.3,44)

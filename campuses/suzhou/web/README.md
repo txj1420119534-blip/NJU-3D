@@ -128,3 +128,9 @@ done
 从 `WelcomeStreet` 顺雨篷进入东翼，一层穿过两道玻璃门，绕过长展台就能去东南庭院。选 `Miniature` 靠近展台。选 `WelcomeHall` 可沿走廊进入接待室、休息室与研讨室，室内机位为 `Welcome`、`WelcomeView`、`TrackRoom`。位置、推定外门与静态展陈的依据见[接待区](../notes/welcome-01.md)。
 
 [街道及室内测试](welcomewalk.py)在整校加入 32 项。24 段无阶移动合计 951.49 m，最大单步高差 19 mm。另有 8 项定点止步。东中院经街道进入东南院首测擦到 d = 92.42 m 的路灯，已沿路缘侧绕行并保留灯杆阻挡测试。新路线每程 134.26 m。东翼电梯往返连同展台两侧和雨篷出口总计 3,722.23 m、27,772 步、26 次乘梯。
+
+## 西区场馆与泳池
+
+机位搜索 `PoolFront` 进入游泳馆，`PoolLane` 查看分道和水面。两侧干区可经玻璃门回到池畔，沿北墙到西北角再向北到主馆门厅。主场看 `CourtEnd`，训练区看 `ShuttleGate`，`FieldBridge` 查看看台接桥，`FieldMouth` 走中洞，`FieldWestPhoto` 对照移轴视角。泳池和主馆内部功能为推排。
+
+[场馆验证](../notes/swim-01.md)复跑 `headless.js` 的 `sport`、`sport-touch`。模拟网页搜索路径，检查落脚、相机偏移、水面反射和错误。另用 [swimwalk.py](swimwalk.py) 和 [weststand.py](weststand.py) 按断面复查。实际手机或低功耗图形设备的帧率尚未实测。

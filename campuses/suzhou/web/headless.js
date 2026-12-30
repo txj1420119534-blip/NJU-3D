@@ -190,6 +190,25 @@ async function inspect(){
         }else check(a.mode==='walk',name+' floor contact');
       }
     }
+    if(part==='sport'||part==='sport-touch'){
+      for(const name of ['PoolFlight','PoolLink','PoolFront','PoolLane','CourtEnd',
+                         'ShuttleGate','FieldWestPhoto','FieldMouth','FieldBridge']){
+        await camera(name);
+        const a=await sample(name);
+        check(a.triangles>0&&a.eye.every(Number.isFinite),name+' empty frame');
+        if(name==='PoolFlight'||name==='FieldWestPhoto'){
+          check(a.offset?.length===2&&a.mode===(name==='PoolFlight'?'orbit':'fly'),name+' offset');
+        }else check(a.mode==='walk',name+' walkway');
+        if(name==='PoolLane'){
+          check(a.mirror?.kind===9&&Math.abs(a.mirror.z+.073)<.001,'swimming reflections');
+        }
+        if(name==='PoolFront'&&!mobile){
+          await page.keyboard.down('w');await page.waitForTimeout(1290);await page.keyboard.up('w');
+          const moved=await sample('doorway');
+          check(Math.hypot(...moved.eye.map((x,i)=>x-a.eye[i]))>.005,'pool walk');
+        }
+      }
+    }
     if(part==='bay'||part==='bay-touch'){
       for(const key of ['Taihu','Bay','RiverView','TechV195']){
         await camera(key);

@@ -79,7 +79,7 @@ def add_vegetation(s,t,net,park):
     # rest of the campus. Keep the original field mask for candidate
     # sampling alone. Cull those candidates against the real, turned
     # footprint. The dedicated track-side trees predate this pass.
-    track=[v for key,v in s.coverage if key in ('east_field','east_basketball','innovation_cafe',
+    track=[v for key,v in s.coverage if key in ('pool','pool_court','east_field','east_basketball','innovation_cafe',
                                                 'east_garden','west_garden','link_lower','link_east_loop')
            or key.startswith(('lane_','tech_portico','tech_west','forum_court',
                               'forum_podium','link_forum_','dorm_22_','zhi_'))]
@@ -89,6 +89,10 @@ def add_vegetation(s,t,net,park):
         legacy=[wing(x-4.5,y-261.45) for x,y in capsule(49.63)]
         ids={id(v) for v in track}
         former=[legacy]
+        if 'swimming' in s.meta:
+            a,b=mapxy(254,539)
+            former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)
+                           for i,j in rect(0.,0.,84.,48.))])
         if 'zhi' in s.meta:
             for u,v,w,h,a0 in ((1109,604,23.1,26.8,0.),(1153,649,30.1,19.8,-31.)):
                 a,b=mapxy(u,v)

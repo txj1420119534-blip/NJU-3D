@@ -174,6 +174,9 @@ def pack_assets(model,contacts_only=False):
     roads=[np.array(a['points'])[:,:2][::2].round(1).tolist() for a in meta['routes_xy']]
     shores=[np.array(a['pts']).round(1).tolist() for a in meta['shores']]
     reflectors=[[float(a['z']),np.array(a['pts'])[:,:2].round(2).tolist()] for a in meta['shores']]
+    if 'swimming' in meta:
+        tank=meta['swimming']
+        reflectors.insert(0,[float(tank['level']),np.array(tank['reflection']).round(2).tolist()])
     if 'forecourt' in meta:
         x,y,X,Y=meta['forecourt']['pool']
         reflectors.insert(0,[.108,[wing(u,v) for u in np.linspace(x,X,5) for v in np.linspace(y,Y,12)]])

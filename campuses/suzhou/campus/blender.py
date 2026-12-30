@@ -376,6 +376,9 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None,land=None):
     if number in (None,30):
         from gym_frame import ORIGIN
         arena_light(area_rig(scene,anchor,"85_gym",root,ORIGIN))
+    if number in (None,29):
+        from aquatic_frame import BASE
+        pool_light(area_rig(scene,anchor,"84_pool",root,BASE))
     if number in (None,21,22,35):
         from tech_frame import CENTER
         if number in (None,21):
@@ -501,6 +504,15 @@ def classroom_lights(area,floors):
         for n,x in enumerate((-33.11,-27.31,-21.02)):
             area(f'南翼会议.{j}.{n}',x,-126.889,z+3.178,4.286,3.263,288.)
         area(f'南翼候场.{j}',-42.029,-126.038,z+3.198,9.718,4.236,431.)
+
+
+def pool_light(area):
+    from aquatic_frame import STEP,arch
+    for j in (-6,-4,-2,0,2,4,6):
+        for i,y in enumerate((-11.83,0.,11.83)):
+            area(f'游泳馆.拱顶.{j}.{i}',j*STEP,y,arch(y)-1.719,4.97,5.113,682.,sky=True)
+    for j in (-2,-1,0,1,2):
+        area(f'游泳馆.过厅.{j}',j*11.76,-24.61,5.704,6.44,5.009,374.)
 
 
 def arena_light(area):
