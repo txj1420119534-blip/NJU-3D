@@ -63,6 +63,8 @@ def build_west(s,park):
     residence.build(s,park)
     import dining
     dining.build(s,park)
+    import service_frame
+    service_frame.views(s)
     p=s.site('05_housing','retail_water','商业水街 | 沿街一层小铺',435,435,tags=(41,))
     # Ground-level shopping and a narrow pool parallel to the central path.
     p.slab('stone',-5.5,-27,7.3,26.4,-.15,.062)
@@ -72,11 +74,10 @@ def build_west(s,park):
         hip(p,3.7,y,8.09,8.8,4.96,1.74,.8,detail=False)
         p.box('walk',-3.1,y,.18,5.4,2.05,.23)
     s.avoid(p,rect(1.3,-.4,15,56))
-    for id,key,title,u,v,w,d in [
-            (5,'services','运营服务与校园报警中心',388,327,30,64),
-            (6,'clinic','校医院苏州校区分院',526,182,29,23)]:
-        q=s.site('05_housing',key,title,u,v,tags=(id,))
-        lab(s,q,0,0,w,d,5,4.13,'cloud','graphite','plain',end=False)
+    import service_house
+    service_house.build(s,park)
+    q=s.site('05_housing','clinic','校医院苏州校区分院',526,182,tags=(6,))
+    lab(s,q,0,0,29,23,5,4.13,'cloud','graphite','plain',end=False)
 
 
 def build_east(s,park):

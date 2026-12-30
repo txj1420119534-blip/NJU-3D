@@ -3,7 +3,7 @@ id,name,kind,u,v,reference,confidence
 02,大礼堂,landmark,634,753,G+V,aerial
 03,教学楼,landmark,480,656,G+V,aerial
 04,图书馆,landmark,424,838,G+V,aerial
-05,校园110报警中心,service,389,321,M,provisional
+05,校园110报警中心,service,389,321,M+V,aerial
 06,校医院苏州校区分院,service,527,172,M,provisional
 07,校区门诊部,service,746,116,M,provisional
 08,南雍楼,landmark,932,444,A+G+V,drawing
@@ -30,7 +30,7 @@ id,name,kind,u,v,reference,confidence
 29,游泳馆,sport,254,539,V+M,aerial
 30,体育馆,sport,253,452,G+V+M,aerial
 31,大学生活动中心,sport,256,334,V+M,aerial
-32,西区运动场,sport,366,452,G+S,aerial
+32,西区运动场,sport,366,452,G+S+V+M,aerial
 33,东区运动场,sport,1023,579,A+S,aerial
 34,学生社区,service,555,494,G+M,aerial
 35,国际学术交流中心,landmark,1256,936,G+F,aerial

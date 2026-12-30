@@ -197,6 +197,10 @@ MATS = {
     'fresh_west': ('337c39',.84,'turf'), 'mow_west': ('37823d',.86,'turf'),
     'edge_west': ('226437',.85,'turf'), 'sector_west': ('b89856',.84,'soil'),
     'ash_west': ('704e35',.78,'soil'),
+    'service_ink': ('193056',.36,'glass'), 'service_tint': ('4a809e',.28,'glass'),
+    'service_metal': ('a0b7bd',.39,'metal'), 'service_light': ('a2bec9',.31,'glass'),
+    'service_dim': ('25345a',.32,'glass'), 'service_fin': ('f2f5f8',.37,'paint'),
+    'service_plant': ('b1c7c6',.47,'paint'), 'service_pv': ('284369',.16,'glass'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

@@ -307,6 +307,8 @@ V trace(V p,V d,Seed &rng){
             }
             V R=reflected(origin,reflect(d,n));
             if(kind==GLASS){
+                // Satin panes attenuate sharp images of objects across the road.
+                if(m.r>.24f)R=mix(R,A,.69f*smoothstep(m.r,.24f,.371f)*(1.f-fr));
                 c=mix(A*(.37f*ao+.1f),R*V{.65f,.795f,.94f},.201f+.47f*fr);
                 c=c+R*(.04f*lit);
             }else if(kind==WATER){
