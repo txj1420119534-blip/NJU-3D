@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>仙林 · 调色室</title>
+<style>
+:root{color-scheme:dark;--ground:#111416;--paper:#f4f0e9;--line:#353b3d;--faint:#a8b0ae;--accent:#f1c48b;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--ground);color:var(--paper);font:14px/1.55 'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',system-ui,sans-serif;margin:auto;width:min(95vw,1840px);font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{background:transparent;border:0;padding:7px 9px;border-radius:3px;cursor:pointer}
+button:is(:hover,:focus-visible){color:var(--accent);background-color:#252827}
+button[aria-pressed=true]{background:#3b3125;color:var(--accent)}
+button:disabled{pointer-events:none;opacity:.45}
+input,button{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(17px,1.4vw,26px);font-weight:550;letter-spacing:.12em}
+header,.title,.controls,.toolbar,.number,.identity,.instruments,footer,.settings{display:flex;align-items:center}
+header{gap:1.3em;justify-content:space-between;min-height:76px;padding:.6em 0}
+.identity{gap:15px}.identity svg{color:var(--accent);width:36px;height:36px}
+.identity i{font-style:normal;color:var(--accent);margin:0 .25em}
+.mono,.number,output,.scale{font:12px/1.35 var(--mono);letter-spacing:.038em}
+header .mono{color:var(--faint);font-size:11px;letter-spacing:.16em;margin-top:3px}
+.controls{gap:7px}.controls button{border:1px solid var(--line);padding:8px 15px}
+#export{background:var(--accent);color:#231c15;border:1px solid var(--accent);font-weight:600}
+#export:hover{background:#ffdbac}
+#export svg{width:15px;vertical-align:-3px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(264px,22.2vw,352px);gap:clamp(22px,2.4vw,46px);border-block:1px solid var(--line);padding:22px 0}
+.stage{min-width:0;display:flex;flex-direction:column;justify-content:flex-start;gap:14px}
+.title{justify-content:space-between;gap:15px;min-height:40px}
+.title h2{font-size:22px;letter-spacing:.09em;font-weight:500}
+#place{color:var(--faint);margin-left:14px;font-size:13px}
+.number{color:var(--accent);gap:9px;font-size:15px}.number span{color:var(--faint);font-size:12px}
+#monitor{position:relative;overflow:hidden;background:#08090a;aspect-ratio:2048/858;isolation:isolate;user-select:none;touch-action:pan-y}
+#monitor:fullscreen{display:grid;place-items:center}
+#monitor:fullscreen #stage{width:min(100vw,238.7vh)}
+#stage{position:relative;width:100%;overflow:hidden}
+#fallback,canvas#picture{display:block;max-width:100%;width:100%;aspect-ratio:2048/858;object-fit:contain}
+#wipe{position:absolute;inset:0;touch-action:none;cursor:ew-resize}
+#wipe input{position:absolute;inset:0;margin:0;appearance:none;height:100%;width:100%;opacity:0;cursor:ew-resize}
+#wipe:focus-within{outline:2px solid var(--accent);outline-offset:-3px}
+#edge{position:absolute;top:0;bottom:0;border-left:1px solid #f7efe1;pointer-events:none;box-shadow:1px 0 2px #0003}
+#edge:after{content:'‹  ›';font:16px/30px Arial;position:absolute;bottom:10%;color:#151516;background:#f7efe1;border-radius:50%;text-align:center;left:-16px;width:31px;box-shadow:0 1px 12px #15151555}
+#wipe small{background:#0e1011bd;position:absolute;top:12px;padding:3px 9px;pointer-events:none}
+#wipe small:first-child{left:12px}#wipe small:nth-child(2){right:12px}
+.toolbar{justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:-4px}
+#meter{display:flex;gap:8px;color:#bfc7c5;flex-wrap:wrap}
+#meter span+span:before{content:'·';padding-right:8px;color:#626966}
+.instruments{gap:3px}
+.instruments button{display:flex;align-items:center;gap:6px;font-size:13px}
+.instruments svg{width:15px;height:15px}
+svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#strip{display:flex;align-items:start;gap:9px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#5d6462 transparent;padding:2px 0 4px;border-top:1px solid var(--line)}
+#strip button{min-width:110px;flex:1 0 max(12.2%,110px);padding:11px 0 5px;text-align:left;color:#bec3c2;position:relative;border-radius:0;background:none}
+#strip img{width:100%;aspect-ratio:1.82;object-fit:cover;display:block;opacity:.72;margin-bottom:6px}
+#strip button:is(:hover,:focus-visible,[aria-current=true]) img{opacity:1}
+#strip button:is(:focus-visible,[aria-current=true]) img{outline:2px solid var(--accent);outline-offset:-2px}
+#strip button[aria-current=true]{color:var(--accent)}
+#strip button[aria-current=true]:before{content:'';border-top:2px solid var(--accent);position:absolute;inset:0 0 auto}
+#strip b{font:11px var(--mono);color:var(--faint);margin-right:6px}
+#strip span{font-size:12px;overflow-wrap:anywhere}
+aside{display:flex;flex-direction:column;gap:16px;align-self:start}
+.settings{justify-content:space-between;min-height:40px}h3{font-size:15px;letter-spacing:.12em;font-weight:500}
+#recall,#reset{font-size:13px;color:var(--accent);padding-right:2px}
+#presets{display:grid;grid-template-columns:repeat(4,1fr);font-size:13px;background:#222628;border-radius:4px;padding:3px;margin-top:-2px}
+#presets button{padding:6px 0}
+#presets button[aria-pressed=true]{color:#2b2116;background:var(--accent)}
+#dials{display:grid;gap:12px}
+#dials label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px;font-size:13px;color:#e8e6e1}
+#dials label:nth-child(3){padding-top:13px;border-top:1px solid var(--line)}
+#dials input{display:block;grid-column:1/-1;appearance:none;background:linear-gradient(90deg,#e4bb84 var(--x),#404548 var(--x)) no-repeat center/100% 2px;margin:0;height:20px;width:100%;cursor:pointer;border:0}
+#dials input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:#ffebce;box-shadow:0 0 2px black}
+#dials input::-moz-range-thumb{width:12px;height:12px;border:none;border-radius:50%;background:#ffebce}
+#dials output{color:var(--accent);font-size:13px}
+.readout{border-top:1px solid var(--line);padding-top:12px}
+.readout p,.scale{display:flex;justify-content:space-between;color:var(--faint);font-size:12px}
+#signal{width:100%;height:78px;display:block;background-color:#0d1011;margin-block:10px 4px;border-block:1px solid #303638}
+#status{font-size:13px;color:var(--accent);line-height:1.65}
+footer{justify-content:space-between;gap:18px;flex-wrap:wrap;margin:12px 0 23px;color:var(--faint);font-size:12px}
+footer button{font-size:13px;color:var(--paper);padding-right:2px}
+dialog{background:#1d2122;color:var(--paper);border:1px solid #515858;border-radius:4px;width:min(590px,95vw);padding:26px;line-height:1.85;max-height:90vh}
+dialog::backdrop{background:#000a}
+dialog p,dialog details{margin-top:1em}dialog summary{cursor:pointer;color:var(--accent)}
+dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.7 var(--mono)}
+dialog button{font-size:24px;line-height:1}
+@media(min-width:1050px) and (max-height:808px){header{min-height:60px}main{padding:12px 0}.stage,aside{gap:10px}#dials{gap:7px}#signal{height:61px}#strip img{aspect-ratio:2.1}}
+@media(max-width:1040px){main{grid-template-columns:1fr;gap:16px}aside{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:11px 30px}#dials{grid-row:2/4;grid-column:1}#presets{margin:0}#signal{height:125px}.stage{gap:11px}#status{grid-column:1/-1}}
+@media(max-width:670px){body{width:93vw}header{min-height:64px;gap:5px}.identity{gap:8px}.identity svg{width:24px;height:24px}h1{letter-spacing:.06em}header .mono{display:none}.controls{gap:5px}.controls button{padding:7px 9px;font-size:12px}#export svg{display:none}main{padding:11px 0;gap:10px}.title{min-height:31px;gap:7px}.title h2{font-size:17px}#place{font-size:11px;margin-left:8px}.number{font-size:12px;gap:4px}.number span{font-size:10px}.toolbar{gap:2px;margin:0}.toolbar .mono{font-size:11px}.instruments button{padding:5px;font-size:12px}.stage{gap:8px}#strip{gap:7px}#strip button{min-width:90px;flex-basis:90px}#strip img{margin-bottom:2px}#strip span{font-size:11px}#strip b{font-size:10px;margin-right:3px}aside{grid-template-columns:1fr;gap:9px;border-top:1px solid var(--line);padding-top:8px}#dials{grid-area:auto;gap:9px}#dials input{height:23px}#dials label{gap:2px}#dials label:nth-child(3){padding-top:8px}.settings{min-height:32px}#signal{height:72px}footer{gap:8px}#status{grid-column:auto}h3{font-size:14px}}
+@media(max-width:375px){.identity svg{display:none}.title>div:first-child{display:flex;flex-direction:column}#place{margin:0}.instruments{margin-left:auto}#strip b{display:none}#export{padding-inline:6px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="identity"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="M27 7.34 19 21.2 M29 21.2H13 M18 29.86 10 16 M5 24.66 13 10.8 M3 10.8H19 M14 2.14 22 16"/></svg>
+  <div><h1>仙林<i>·</i>调色室</h1><p class="mono">NJU &nbsp;/&nbsp; XIANLIN &nbsp;&nbsp; FILM STILLS</p></div></div>
+ <div class="controls"><button id="recipe" disabled>存参数</button><button id="export" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-3-3 3 3 3-3M2 11v3h12v-3"/></svg>导出 PNG</button></div>
+</header>
+<main>
+ <div class="stage">
+  <div class="title"><div><h2 id="title" style="display:inline"></h2><span id="place"></span></div><div class="number" id="counter"></div></div>
+  <div id="monitor">
+   <div id="stage">
+    <img id="fallback" alt="原始摄影剧照">
+    <canvas id="picture" hidden aria-label="当前调色效果"></canvas>
+    <div id="wipe" hidden><small>AgX</small><small>当前</small><i id="edge"></i><input type="range" min="0" max="1000" value="500" id="slider" aria-label="左侧 AgX 原样的占比"></div>
+   </div>
+  </div>
+  <div class="toolbar">
+    <div class="mono" id="meter"></div>
+    <div class="instruments">
+     <button id="compare" aria-pressed="false" disabled><svg viewBox="0 0 18 18"><rect x="1" y="3" width="16" height="12" rx="1"/><path d="M9 1v16M3 5h4v8H3z"/></svg>对照</button>
+     <button id="full"><svg viewBox="0 0 18 18"><path d="M1 7V2h5m6 0h5v5M1 11v5h5m6 0h5v-5"/></svg>全屏</button>
+    </div>
+  </div>
+  <div id="strip" aria-label="选择剧照"></div>
+  <p id="status" role="status" hidden></p>
+ </div>
+ <aside>
+  <div class="settings"><h3>画面调整</h3><div><input type="file" accept=".json,application/json" id="choose" hidden><button id="recall" disabled>读参数</button> <button id="reset" disabled>复位 ↺</button></div></div>
+  <div id="presets" aria-label="选择色调"></div>
+  <div id="dials"></div>
+  <div class="readout"><p>亮度分布 <span class="mono" id="extremes"></span></p><canvas id="signal" width="512" height="148" aria-label="当前画面直方图"></canvas><div class="scale"><span>0</span><span>64</span><span>128</span><span>192</span><span>255</span></div></div>
+ </aside>
+</main>
+<footer>
+ <span>南京大学仙林校区 · 三维重建　　© OpenStreetMap contributors　·　Copernicus</span>
+ <button id="open">关于调色与数据来源 ＋</button>
+</footer>
+<dialog id="note" aria-labelledby="guideTitle">
+<div class="settings"><h2 id="guideTitle">从同一张底片开始</h2><button id="close" aria-label="关闭">×</button></div>
+<p>每张剧照由三维场景单独渲染。这里读取的是线性 Rec.709 半精度 EXR，已经计入镜头曝光、景深和光晕，像素值可以超过 1。试着减一档曝光，看金属反光与天空的层次。</p>
+<p>先在线性光里调曝光和冷暖，再用 AgX 中高对比度显示。冷暖是相对色偏，未标定色温。调色强度决定日景与夜景查找表对画面的影响。日夜比例只改变高光配色，不会重新打光。最后调整饱和度。</p>
+<p>按空格或点击“对照”，拖动分界线看左侧未经手动调整的 AgX 影像。左右方向键换镜头。每镜分别保留调整，刷新后还原。直方图统计右侧配色下的整张图。</p>
+<p>“导出 PNG”保存当前剧照的 16 位 sRGB 图像（不支持浏览器压缩功能时保存为 8 位预览），含完整画幅。对照线和说明不会进入输出。调色室使用三线性插值，没有追加成片的胶片颗粒、锐化和时间滤波。存参数会生成带底片摘要的 JSON。下次用“读参数”回到同一张底片继续调整。</p>
+<p>本页供内部研究。动画、材质与光照按摄影需求设计。带题字图片请在取得相应授权后再公开，保留来源说明。</p>
+<details><summary>地理数据来源与许可</summary><pre id="credits"></pre></details>
+</dialog>
+<!--TAPES-->
+<script type="application/json" id="info">__LOOKS__</script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const programme = JSON.parse(el('info').textContent);
+const shots = programme.shots;
+const canvas = el('picture'), strip = el('strip');
+const pad = x => String(x).padStart(2,'0');
+const signed = x => (x>0?'+':'')+x;
+const fields = [
+ ['ev','曝光补偿',-250,250,v=>signed((v/100).toFixed(2))+' EV'],
+ ['warmth','冷暖',-100,100,signed],
+ ['amount','调色强度',0,100,v=>v+'%'],
+ ['night','夜景占比',0,100,v=>v+'%'],
+ ['colour','饱和度',0,145,v=>v+'%'],
+];
+const looks = {
+ '影片':{},
+ '微凉':{ev:-12,warmth:-28,amount:84,night:86,colour:86},
+ '晚照':{ev:17,warmth:46,amount:95,night:8,colour:109},
+ '黑白':{ev:10,amount:60,colour:0},
+};
+const base = i=>({ev:0,warmth:0,amount:100,night:Math.round(100*Math.min(1,Math.max(0,shots[i].light-2))),colour:100});
+const controls = shots.map((s,i)=>base(i));
+let engine=null, current=0, split=false, wake, task;
+const labels=new Map();
+function notice(message){
+ el('status').textContent=message;
+ el('status').hidden=!message;
+}
+function data(key) {
+ const text=el(key).textContent;
+ if(Uint8Array.fromBase64) return new Uint16Array(Uint8Array.fromBase64(text).buffer);
+ const bytes=atob(text), out=new Uint8Array(bytes.length);
+ for(let i=0;i<bytes.length;i++)out[i]=bytes.charCodeAt(i);
+ return new Uint16Array(out.buffer);
+}
+function booth(){
+ const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false,stencil:false});
+ if(!gl)throw Error('WebGL 2');
+ gl.disable(gl.DITHER);
+ const program=gl.createProgram();
+ function shader(kind,source){
+   const s=gl.createShader(kind);
+   gl.shaderSource(s,source);
+   gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+   gl.attachShader(program,s);
+   gl.deleteShader(s);
+ }
+ shader(gl.VERTEX_SHADER,`#version 300 es
+ out vec2 uv;
+ void main(){
+     vec2 a=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+     uv=vec2(a.x,1.-a.y);
+     gl_Position=vec4(2.*a-1.,0.,1.);
+ }`);
+ shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ precision highp sampler3D;
+ precision highp sampler2D;
+ in vec2 uv;
+ uniform sampler2D scene;
+ uniform sampler3D displayTable,dayTable,nightTable;
+ uniform vec4 grade;
+ uniform vec2 finish;
+ uniform int plane;
+ out vec4 colour;
+ const vec3 lum=vec3(.2126,.7152,.0722);
+ vec3 cube(sampler3D lut,vec3 rgb){
+     float n=float(textureSize(lut,0).x);
+     return texture(lut,(.5+clamp(rgb,0.,1.)*(n-1.))/n).rgb;
+ }
+ vec3 agx(vec3 rgb){
+     return cube(displayTable,log2(1.+512.*max(rgb,vec3(0.)))/16.);
+ }
+ void main(){
+     vec3 rgb=texture(scene,uv).rgb;
+     if(uv.x<finish.y){
+         colour=vec4(agx(rgb),1.);
+         return;
+     }
+     vec3 balance=exp2(vec3(.47,.0,-.56)*grade.y);
+     rgb*=exp2(grade.x)*balance/dot(lum,balance);
+     vec3 a=agx(rgb);
+     vec3 printRGB=mix(cube(dayTable,a),cube(nightTable,a),grade.w);
+     vec3 c=mix(a,printRGB,grade.z);
+     c=clamp(mix(vec3(dot(c,lum)),c,finish.x),0.,1.);
+     if(plane!=0){
+         vec3 code=floor(c*65535.+.5);
+         c=(plane==1?floor(code/256.):mod(code,256.))/255.;
+     }
+     colour=vec4(c,1.);
+ }`);
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+ function texture(unit,uniform,target){
+   const slot=gl.createTexture();
+   gl.uniform1i(gl.getUniformLocation(program,uniform),unit);
+   gl.activeTexture(gl.TEXTURE0+unit);
+   gl.bindTexture(target,slot);
+   for(const k of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(target,k,gl.LINEAR);
+   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(target,k,gl.CLAMP_TO_EDGE);
+ }
+ const settings=gl.getUniformLocation(program,'grade');
+ const finish=gl.getUniformLocation(program,'finish');
+ for(const [i,key] of ['AgX','Day','Night'].entries()){
+   const n=i?programme.grid:65;
+   texture(i+1,['displayTable','dayTable','nightTable'][i],gl.TEXTURE_3D);
+   const lut=data(key);
+   if(lut.length!==3*n*n*n)throw Error(key);
+   gl.texImage3D(gl.TEXTURE_3D,0,gl.RGB16F,n,n,n,0,gl.RGB,gl.HALF_FLOAT,lut);
+ }
+ texture(0,'scene',gl.TEXTURE_2D);
+ function load(index){
+   const {width:w,height:h}=shots[index], rgb=data('shot'+index);
+   if(rgb.length!==w*h*3)throw Error('尺寸不匹配');
+   if(canvas.width!==w)canvas.width=w;
+   if(canvas.height!==h)canvas.height=h;
+   gl.viewport(0,0,w,h);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB16F,w,h,0,gl.RGB,gl.HALF_FLOAT,rgb);
+   if(gl.getError()!==gl.NO_ERROR)throw Error('载入浮点纹理失败');
+ }
+ const plane=gl.getUniformLocation(program,'plane');
+ function draw(position,pass=0){
+   gl.uniform1i(plane,pass);
+   const c=controls[current];
+   gl.uniform4f(settings,c.ev*.01,c.warmth*.01,c.amount*.01,c.night*.01);
+   gl.uniform2f(finish,c.colour*.01,position);
+   gl.drawArrays(gl.TRIANGLES,0,3);
+ }
+ let pixels=null;
+ function inspect(){
+   const n=canvas.width*canvas.height;
+   if(!pixels||pixels.length!==4*n)pixels=new Uint8Array(4*n);
+   gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+   const bins=new Uint32Array(256);
+   let bright=0,dark=0;
+   for(let j=0;j<pixels.length;j+=4){
+     const y=(54*pixels[j]+183*pixels[j+1]+19*pixels[j+2]+128)>>8;
+     bins[y]++;
+     if(y<=3)dark++;
+     if(y>=252)bright++;
+   }
+   el('extremes').textContent='≤3 '+(100*dark/n).toFixed(2)+'%   ≥252 '+(100*bright/n).toFixed(2)+'%';
+   const panel=el('signal'), ctx=panel.getContext('2d');
+   ctx.clearRect(0,0,panel.width,panel.height);
+   ctx.fillStyle='#2b3133';
+   for(const x of [128,256,384])ctx.fillRect(x,0,2,148);
+   const peak=Math.max(1,...bins);
+   ctx.fillStyle='#e7c9a0';
+   for(let k=0;k<256;k++)ctx.fillRect(k*2,148,2,-139*Math.sqrt(bins[k]/peak));
+ }
+ function negative(){
+   const w=canvas.width,h=canvas.height;
+   const bytes=new Uint8Array(h*(1+w*6));
+   const buffer=new Uint8Array(h*w*4);
+   for(let b=0;b<2;b++){
+     draw(0,1+b);
+     gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,buffer);
+     if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('readPixels');
+     for(let y=0;y<h;y++){
+       let j=4*(h-1-y)*w,n=y*(1+6*w)+1+b;
+       for(let x=0;x<w;x++,j+=4,n+=6){
+         bytes[n]=buffer[j];bytes[n+2]=buffer[j+1];bytes[n+4]=buffer[j+2];
+       }
+     }
+   }
+   return bytes;
+ }
+ return {load,draw,inspect,negative};
+}
+function picture(){
+ if(!engine)return;
+ const x=el('slider').value/1000;
+ engine.draw(split?x:0);
+ el('edge').style.left=(100*x)+'%';
+ el('slider').setAttribute('aria-valuetext',Math.round(x*100)+'%');
+}
+function update(){
+ cancelAnimationFrame(task);
+ task=requestAnimationFrame(picture);
+ clearTimeout(wake);
+ if(!engine)return;
+ wake=setTimeout(()=>{
+   if(!engine||document.hidden)return;
+   engine.draw(0);engine.inspect();
+   if(split)picture();
+ },150);
+}
+function adjust(){
+ const s=controls[current];
+ for(const [key,label,lo,hi,format] of fields){
+   const [input,out]=labels.get(key);
+   input.value=s[key];
+   input.disabled=!engine;
+   input.style.setProperty('--x',100*(s[key]-lo)/(hi-lo)+'%');
+   out.textContent=format(s[key]);
+   input.setAttribute('aria-valuetext',out.textContent);
+ }
+ for(const b of el('presets').children){
+   const test={...base(current),...looks[b.textContent]};
+   b.setAttribute('aria-pressed',String(Object.keys(test).every(k=>s[k]===test[k])));
+   b.disabled=!engine;
+ }
+ update();
+}
+for(const [key,label,lo,hi] of fields){
+ const row=document.createElement('label'), input=document.createElement('input'), out=document.createElement('output');
+ input.type='range';input.id=key;input.min=lo;input.max=hi;
+ input.setAttribute('aria-label',label);
+ out.setAttribute('for',key);
+ row.append(label,out,input);
+ labels.set(key,[input,out]);
+ input.oninput=()=>{ controls[current][key]=Number(input.value); adjust(); };
+ el('dials').append(row);
+}
+for(const [name,look] of Object.entries(looks)){
+ const b=document.createElement('button');
+ b.textContent=name;
+ b.onclick=()=>{controls[current]={...base(current),...look};adjust();};
+ el('presets').append(b);
+}
+function setActive(active){
+ el('fallback').hidden=active;canvas.hidden=!active;
+ for(const id of ['recipe','export','recall','reset','compare'])el(id).disabled=!active;
+ el('wipe').hidden=!split||!active;
+ document.querySelector('.readout').hidden=!active;
+}
+function fail(message){
+ engine=null;setActive(false);
+ notice('当前显示剧照。实时调色需要支持 WebGL 2 的浏览器。'+message);
+ adjust();
+}
+function change(i){
+ current=(i+shots.length)%shots.length;
+ const s=shots[current];
+ el('title').textContent=s.title;
+ el('place').textContent=s.place;
+ el('counter').textContent=pad(current+1);
+ const size=document.createElement('span');
+ size.textContent='/ '+pad(shots.length);
+ el('counter').append(size);
+ const meter=el('meter');
+ meter.replaceChildren();
+ for(const v of ['F'+String(s.frame).padStart(4,'0'),s.lens.toFixed(1)+' mm',s.stop?'ƒ/'+s.stop.toFixed(1):'∞',s.focus.toFixed(1)+' m',s.width+' × '+s.height]){
+   const span=document.createElement('span');span.textContent=v;meter.append(span);
+ }
+ for(const [k,b] of [...strip.children].entries())b.setAttribute('aria-current',String(k===current));
+ const active=strip.children[current];
+ if(active.offsetLeft<strip.offsetLeft+strip.scrollLeft||active.offsetLeft+active.offsetWidth>strip.offsetLeft+strip.scrollLeft+strip.clientWidth){
+   strip.scrollLeft=active.offsetLeft-strip.offsetLeft-strip.clientWidth*.35;
+ }
+ el('fallback').src=s.preview;
+ if(engine){
+   try{engine.load(current);notice('');setActive(true);}
+   catch(e){fail(e.message);return;}
+ }
+ adjust();
+}
+for(const [i,s] of shots.entries()){
+ const b=document.createElement('button'),image=new Image(),seq=document.createElement('b'),title=document.createElement('span');
+ image.alt='';image.src=s.preview;seq.textContent=pad(i+1);
+ const repeated=shots.some((other,k)=>k!==i&&other.title===s.title);
+ title.textContent=repeated?s.title+' · '+s.frame:s.title;
+ b.title=s.place+'　'+s.frame;b.append(image,seq,title);
+ b.onclick=()=>change(i);
+ strip.append(b);
+}
+el('reset').onclick=()=>{controls[current]=base(current);adjust();};
+el('slider').oninput=picture;
+el('compare').onclick=()=>{
+ split=!split;el('wipe').hidden=!split;
+ el('compare').setAttribute('aria-pressed',String(split));picture();
+};
+const monitor=el('monitor');
+el('full').hidden=!document.fullscreenEnabled;
+el('full').onclick=()=>{
+ if(document.fullscreenElement)document.exitFullscreen();
+ else monitor.requestFullscreen().catch(()=>notice('当前窗口无法全屏'));
+};
+function save(blob,name){
+ if(!blob){notice('浏览器未能保存文件');return;}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.download=name;a.href=url;
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+// Read the two bytes of the display signal separately. This avoids an
+// optional float framebuffer extension and keeps the monitor in sRGB.
+const bytes=values=>new Uint8Array(values);
+const word=n=>bytes([n>>>24,n>>>16,n>>>8,n]);
+const utf=text=>new TextEncoder().encode(text);
+const crc=Uint32Array.from({length:256},(_,k)=>{
+ let x=k;for(let b=0;b<8;b++)x=(x>>>1)^((x&1)?0xedb88320:0);
+ return x>>>0;
+});
+function chunk(name,data){
+ const code=utf(name);
+ let x=0xffffffff;
+ for(const stream of [code,data])for(let k=0;k<stream.length;k++)x=crc[(x^stream[k])&255]^(x>>>8);
+ return [word(data.length),code,data,word(x^0xffffffff)];
+}
+async function png(raw,w,h,id){
+ const header=bytes([...word(w),...word(h),16,2,0,0,0]);
+ const meta=utf('Source\0\0\0\0\0NJU-3D · Xianlin / '+id+'\n'+programme.notice);
+ const stream=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'));
+ const deflated=new Uint8Array(await new Response(stream).arrayBuffer());
+ return new Blob([
+   bytes([137,80,78,71,13,10,26,10]),
+   ...chunk('IHDR',header),...chunk('sRGB',bytes([0])),...chunk('iTXt',meta),
+   ...chunk('IDAT',deflated),...chunk('IEND',bytes([]))
+ ],{type:'image/png'});
+}
+function settings(){
+ const shot=shots[current],c=controls[current];
+ return {version:1,id:shot.id,exr:shot.hash,agx:programme.agx,luts:programme.tables,
+   exposureEV:c.ev/100,warmth:c.warmth/100,strength:c.amount/100,night:c.night/100,saturation:c.colour/100};
+}
+el('recipe').onclick=()=>{
+ save(new Blob([JSON.stringify(settings(),null,2)+'\n'],{type:'application/json'}),shots[current].id+'.json');
+};
+el('recall').onclick=()=>el('choose').click();
+el('choose').onchange=async event=>{
+ const file=event.target.files[0];if(!file)return;
+ event.target.value='';
+ try{
+   if(file.size>16384)throw Error();
+   const d=JSON.parse(await file.text());
+   const i=shots.findIndex(s=>s.hash===d.exr&&s.id===d.id);
+   if(i<0||d.version!==1||d.agx!==programme.agx||
+      ['Day','Night'].some(k=>programme.tables[k].sha256!==d.luts[k].sha256))throw Error();
+   const values=[d.exposureEV,d.warmth,d.strength,d.night,d.saturation],params={};
+   fields.forEach(([k,label,lo,hi],j)=>{
+     const value=Math.round(values[j]*100);
+     if(!Number.isFinite(values[j])||value<lo||value>hi)throw Error();
+     params[k]=value;
+   });
+   controls[i]=params;change(i);
+ }catch{notice('请选取由此页面保存的调色参数。');}
+};
+const deepPNG=typeof CompressionStream==='function';
+el('export').title=deepPNG?'16 位 RGB PNG':'8 位 RGB PNG';
+el('export').onclick=async()=>{
+ const frame=shots[current],name=frame.id+'.png';
+ const button=el('export');button.disabled=true;
+ try{
+   if(deepPNG){
+     const raw=engine.negative();
+     picture();
+     save(await png(raw,frame.width,frame.height,frame.id),name);
+   }else{
+     engine.draw(0);
+     canvas.toBlob(p=>save(p,name),'image/png');
+   }
+ }catch{notice('图像导出失败，请关闭其他窗口后重试。');}
+ finally{button.disabled=!engine;picture();}
+};
+el('open').onclick=()=>el('note').showModal();
+el('close').onclick=()=>el('note').close();
+el('credits').textContent=programme.notice;
+document.addEventListener('keydown',e=>{
+ if(el('note').open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input'))return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();change(current+(e.key==='ArrowRight'?1:-1));}
+ if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();el('compare').click();}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('图形上下文已中断。');});
+function init(){
+ try{engine=booth();}catch(e){fail(e.message);}
+ change(current);
+}
+canvas.addEventListener('webglcontextrestored',init);
+init();
+</script>
+</body>
+</html>

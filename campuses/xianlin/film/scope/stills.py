@@ -106,6 +106,34 @@ def choose(tour, cut, frames, travel):
     return rows, keys.tolist(), poses, log
 
 
+def negative(pipe, path, w, h):
+    """Keep the very same take in pre-AgX Linear Rec.709, upper-left first."""
+    raw = pipe.read(w * h * 12)
+    if len(raw) != w * h * 12:
+        raise EOFError('Incomplete linear tap')
+    rgb = np.frombuffer(raw, '<f4').reshape(h, w, 3)
+    if not np.isfinite(rgb).all() or np.max(np.abs(rgb)) > 65504:
+        raise ValueError('Cannot represent negative as half float')
+    # Pre-round to nearest half. FFmpeg 7.1 can truncate on direct conversion.
+    planes = rgb.transpose(2, 0, 1)[[1, 2, 0]].astype('<f2').astype('<f4').tobytes()
+    ff = ['ffmpeg', '-v', 'error', '-nostdin', '-n', '-threads', '1']
+    pixels = ['-f', 'rawvideo', '-pix_fmt', 'gbrpf32le']
+    one = ['-frames:v', '1', '-threads', '1']
+    codec = ['-c:v', 'exr', '-format', 'half', '-gamma', '1', '-compression', 'zip16']
+    sp.run([*ff, *pixels, '-s', f'{w}x{h}', '-i', 'pipe:0', *one, *codec, path], input=planes, check=True)
+    data = sp.check_output([*ff, '-i', path, *one, *pixels, 'pipe:1'])
+    if data != planes:
+        raise ValueError('OpenEXR changed RGB plane values')
+    return dict(
+        sha256=digest(path),
+        bytes=path.stat().st_size,
+        space='Linear Rec.709',
+        bits=16,
+        min=float(rgb.min()),
+        max=float(rgb.max()),
+    )
+
+
 def plates(a):
     if not 128 <= a.width <= 8192 or not 1 <= a.samples <= 256 or not 1 <= a.threads <= 128:
         raise ValueError('Check width (128-8192), samples (1-256) and threads (1-128)')
@@ -113,6 +141,8 @@ def plates(a):
     cache = root / 'scene/cache'
     maps = root / 'resources'
     travel = a.mode == 'travel'
+    if a.linear and travel:
+        raise ValueError('The travel renderer cannot expose a linear negative')
     geom = cache / 'stage.xl' if travel else a.geometry
     if not geom or not geom.is_file():
         raise ValueError('Supply the high-resolution stage from macro.py')
@@ -148,6 +178,9 @@ def plates(a):
         0,
         maps / 'spray.xl',
     ]
+    if a.linear:
+        cmd.insert(1, '--linear')
+        evidence['look'] = digest(maps / 'look.xl')
     depth = 8 if travel else 16
     form = 'rgb24' if travel else 'rgb48le'
     image = 'rgb24' if travel else 'rgb48be'
@@ -194,6 +227,8 @@ def plates(a):
                 if header[12:16] != b'IHDR' or struct.unpack('>IIBB', header[16:]) != (w, h, depth, 2):
                     raise ValueError('PNG precision or aspect changed')
                 item.update(sha256=digest(out), bytes=out.stat().st_size, bits=depth)
+                if a.linear:
+                    item['negative'] = negative(p.stdout, out.with_suffix('.exr'), w, h)
                 print(item['frame'], item['shot'], out, flush=True)
             if p.stdout.read(1) or p.wait():
                 raise RuntimeError('Unexpected data or renderer failure')
@@ -215,4 +250,5 @@ if __name__ == '__main__':
     parser.add_argument('--samples', type=int, default=12)
     parser.add_argument('--threads', type=int, default=4)
     parser.add_argument('--frames', type=int, nargs='+')
+    parser.add_argument('--linear', action='store_true', help='Also save the pre-display half-float EXR')
     plates(parser.parse_args())

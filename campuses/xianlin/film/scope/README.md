@@ -54,6 +54,27 @@ bash "$fx/run.sh" album "$movie" "$cut" "$cut/Xianlin.html" --film "$cut/publish
 
 负片在内存中以线性光计算，经 AgX 显示变换和镜头调色后输出全范围 RGB48，再转为有限范围 BT.709。成片是 SDR。10 位文件还经过 4:2:0 采样和有损编码。要深入调色，建议另出原生 Cycles 的线性 EXR。
 
+### 留一套线性底片
+
+[stills.py](stills.py) 的 `--linear` 会同时保存同一次曝光的两种结果。用新版的 `print` 或 `silver`，无需更换镜头表或重建校区。两种文件使用相同的光线样本。建议先用三张图检查室内、日落和夜景。
+
+```bash
+# 如果漫游的编译器早于此功能，换成相应剪辑目录下新编的 print
+engine="$movie/compiler/bin/print"
+.venv/bin/python -I "$fx/stills.py" "$movie" "$cut/edit" "$cut/Negative" \
+  --engine "$engine" --geometry "$cut/close.xl" --width 2048 --samples 24 \
+  --frames 530 1050 1152 --linear
+.venv/bin/python -I "$fx/stock.py" "$engine" "$cut/LUT"
+.venv/bin/python -I "$fx/timing.py" "$movie/resources/look.xl" \
+  "$cut/LUT" "$cut/Color.html" "$cut/Negative"
+```
+
+- EXR 为 ZIP16 无损压缩的半精度 RGB，Linear Rec.709。包含镜头曝光、薄雾、渐晕、辉光和接触阴影，保留超过 1 的高光。开启 `silver` 时也已降噪。半精度量化在写文件前做，FFmpeg 解码后核对全部通道。只允许对独立静帧使用此选项。
+- PNG 为 16 位显示副本。先经 Blender AgX、Medium High Contrast、sRGB，再施加电影配色、局部重建和颗粒。将 EXR 作为线性素材调曝光和白平衡。将已调色的 PNG 直接作为效果参照。
+- [stock.py](stock.py) 调用摄影渲染器的同一个配色函数，生成 `Day.cube` 和 `Night.cube` 两个 65³ 的 LUT。**输入为经过上述 AgX 变换的全范围 sRGB**。若直接套用在线性 EXR 上，亮部会丢失。在两表之间按 `clamp(day - 2, 0, 1)` 混合，主要改变高光颜色。LUT 不包含镜头效应、AgX、锐化或颗粒。运动视频和成片 PNG 已有配色，不要叠加第二遍。
+- [调色室](timing.py) 可追加其他 `--linear` 目录，使用同一份 `look.xl`，每页最多 16 帧、合计 2,400 万像素。大图会占用浏览器内存。建议先用 2048 × 858，在支持 WebGL 2 的浏览器打开 HTML，选择剧照，调曝光，点击“对照”。按“存参数”导出 JSON，重新打开本页后按“读参数”继续调整。页面根据底片和两个 LUT 的摘要匹配镜头。图像只在本机处理。
+- 调色室以半精度纹理做三线性插值，可导出 16 位 sRGB PNG。不支持 Compression Streams 的浏览器回退到 8 位。直方图按屏幕 8 位亮度估计。导出只包含当前调色后的全画幅。页面不加入锐化和颗粒，和最终影片的像素会有差别。
+
 ### 检查播放版的转码损失
 
 ```bash

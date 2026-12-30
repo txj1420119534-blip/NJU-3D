@@ -13,6 +13,7 @@ struct Exposure:Result {
     Air air;
     Iris iris;
     vector<uint16_t> deep;
+    vector<V> linear; // Optional pre-display taps for single exposures.
     void init(const std::string& path,int ww,int hh){
         setup(path,ww,hh);iris.setup(w,h);deep.resize(w*h*3);
     }
@@ -114,6 +115,7 @@ struct Exposure:Result {
             // Warm light scattered back into the red-sensitive layer.
             c+=V{.024f,.0056f,.0013f}*(bright*(1.f-smooth(luminance(c)*.636f)));
             c*=1.f-.804f*(1.f-contact(f,x,y,temporal?index:0));
+            if(!linear.empty())linear[y*w+x]=c;
             s.colour=print(look.apply(c),f);
         }
         #pragma omp parallel for schedule(static)
