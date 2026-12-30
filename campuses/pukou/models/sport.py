@@ -135,3 +135,5 @@ def stadium(c,s):
     north_wood.build(c,s)
     import net_green
     net_green.build(c,s)
+    import sentry
+    sentry.build(c,s)

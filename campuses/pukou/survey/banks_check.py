@@ -96,16 +96,24 @@ def audit(model):
             k=keys[name]
             q=mesh[k+"v"].astype(float)[mesh[k+"f"]]
             x,y,_=q.transpose(2,0,1)
-            m=(x.min(1)<-317.)&(x.max(1)>-550.)&(y.min(1)<392.)&(y.max(1)>76.)
+            m=(x.min(1)<-317.)&(x.max(1)>-608.)&(y.min(1)<392.)&(y.max(1)>76.)
             if use:m&=np.isin(mats[mesh[k+"m"]],use)
             q=q[m]
             return q[normal(q)[:,2]>1.e-8]
         dem=above("land_terrain")
         decks={"court":above("ball_surfaces","runoff","rubber","surf_rim"),
-               "clay":above("ball_surfaces","clay"),
                "mat":above("sportAnnex_pad","tread"),
                "oval":above("track_arena","track","runoff"),
                "island":above("gym_verge","turf3")}
+        # P36 separated the former clay pad into actual tennis and
+        # volleyball areas. Check the slab including the edge at the
+        # tree pockets. Keep coverage of earlier and mixed campuses.
+        clay=above("ball_surfaces","clay")
+        if "nets_bed" in keys:
+            decks["nets"]=above("nets_bed","nets_mint1","nets_mint2","nets_hard0")
+        if len(clay) or "nets_bed" not in keys:decks["clay"]=clay
+        for name,t in decks.items():
+            if not len(t):raise ValueError("Missing deck "+name)
         paint=above("land_marks","paint")
     checks={k:extrema(t,dem) for k,t in decks.items()}
     for name,row in checks.items():
