@@ -56,6 +56,14 @@ struct Tri {uint32_t a,b,c;};
 struct Face {uint32_t a,b,c,d;};
 struct Transform {float x,y,z,a,s;};
 struct Surface {vector<Tri> faces;vector<uint16_t> mats;};
+// Group zero is the world. Other groups store one mesh in part coordinates.
+// Only positive uniform scale and a rotation around Z occur in SJ01.
+struct Group {
+    Surface surfaces[2];
+    vector<Transform> poses;
+    vector<std::array<float,2>> rotation;
+    uint32_t base[2]{};
+};
 struct Cam {V p,q;float lens,ortho;float dx=0,dy=0,roll=0;};
 struct Hit {V n;float dist;unsigned mat,idx;bool outside;};
 constexpr V UP={0,0,1};
@@ -63,7 +71,8 @@ static V sun=unit({1.f,-.21f,.82f});
 static V tintSun={1.,.881f,.696f};
 static float bright=1, hemi=1, exposure=1;
 static vector<Material> material;
-static Surface surfaces[2];
+static vector<Group> groups(1);
+static vector<uint32_t> primitiveID[2];
 static vector<V> verts;
 // Packed normals for the rounded, shared vertices of foliage and figures.
 // Hard corners on architecture, railings, and the rock face stay flat.
@@ -95,6 +104,8 @@ void load(const char *bin,const char *layout){
         material.push_back({{raw(color>>16),raw(color>>8),raw(color)},r,kind,key=="silver_frit",
                             kind==LEAF||key.rfind("fig_",0)==0});
     }
+    uint64_t expanded=0;
+    uint32_t count[2]={};
     for(int i=0;i<np;++i){
         long offset;int n,f,c,lod;
         if(!(ls>>key>>offset>>n>>f>>c>>lod))throw std::runtime_error("missing scene object");
@@ -110,6 +121,19 @@ void load(const char *bin,const char *layout){
             if(face.c!=face.d)leaf[face.d]=leaf[face.d]+normal;
         }
         for(V &v:leaf)v=unit(v)*126.f;
+#if defined(RTC_GEOMETRY_INSTANCE_ARRAY)
+        const bool repeat=c>=2&&size_t(f)*c>=2048;
+#else
+        const bool repeat=false;
+#endif
+        if(repeat)groups.emplace_back();
+        auto &group=repeat?groups.back():groups.front();
+        if(repeat){
+            group.poses.swap(tr);
+            tr.push_back({0,0,0,0,1});
+            for(int k=0;k<2;++k)group.base[k]=count[k];
+        }
+        expanded+=size_t(n)*c;
         for(auto &t:tr){
             uint32_t b=verts.size();
             float cr=std::cos(t.a)*t.s,sr=std::sin(t.a)*t.s;
@@ -119,27 +143,64 @@ void load(const char *bin,const char *layout){
             for(int j=0;j<f;++j){
                 auto face=faces[j];uint32_t m=mat[j];
                 int k=material.at(m).type;
-                auto &out=surfaces[k==CLEAR||k==COATED||k==SCREEN?1:0];
+                int layer=k==CLEAR||k==COATED||k==SCREEN?1:0;
+                auto &out=group.surfaces[layer];
+                // Preserve the old per-material triangle randomisation.
+                if(!repeat){
+                    primitiveID[layer].push_back(count[layer]++);
+                    if(face.d!=face.c)primitiveID[layer].push_back(count[layer]++);
+                }
                 out.faces.push_back({face.a+b,face.b+b,face.c+b});out.mats.push_back(m);
                 if(face.d!=face.c){out.faces.push_back({face.a+b,face.c+b,face.d+b});out.mats.push_back(m);}
             }
         }
+        if(repeat)for(int k=0;k<2;++k)count[k]+=group.surfaces[k].faces.size()*c;
     }
+    // Embree may load a final float3 as four floats.
+    verts.push_back({});
     device=rtcNewDevice(("threads="+std::to_string(threads)).c_str());
     if(!device)throw std::runtime_error("Embree unavailable");
     world=rtcNewScene(device);
-    for(int i=0;i<2;++i){
-        auto &s=surfaces[i];
-        if(s.faces.empty())continue;
-        RTCGeometry g=rtcNewGeometry(device,RTC_GEOMETRY_TYPE_TRIANGLE);
-        rtcSetSharedGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,verts.data(),0,sizeof(V),verts.size());
-        rtcSetSharedGeometryBuffer(g,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,s.faces.data(),0,sizeof(Tri),s.faces.size());
-        rtcSetGeometryMask(g,1u<<i);
-        rtcCommitGeometry(g);rtcAttachGeometryByID(world,g,i);rtcReleaseGeometry(g);
+    size_t resident=0,placed=0;
+    // The masks on child triangles are needed even when the instance
+    // contains a mixture of opaque stone, screens and transparent panes.
+    for(size_t j=0;j<groups.size();++j){
+        auto &group=groups[j];
+        RTCScene scene=j?rtcNewScene(device):world;
+        for(int i=0;i<2;++i){
+            auto &s=group.surfaces[i];
+            if(s.faces.empty())continue;
+            resident+=s.faces.size();
+            RTCGeometry g=rtcNewGeometry(device,RTC_GEOMETRY_TYPE_TRIANGLE);
+            rtcSetSharedGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,verts.data(),0,sizeof(V),verts.size()-1);
+            rtcSetSharedGeometryBuffer(g,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,s.faces.data(),0,sizeof(Tri),s.faces.size());
+            rtcSetGeometryMask(g,1u<<i);
+            rtcCommitGeometry(g);rtcAttachGeometryByID(scene,g,i);rtcReleaseGeometry(g);
+        }
+        if(!j)continue;
+#if defined(RTC_GEOMETRY_INSTANCE_ARRAY)
+        rtcCommitScene(scene);
+        RTCGeometry g=rtcNewGeometry(device,RTC_GEOMETRY_TYPE_INSTANCE_ARRAY);
+        rtcSetGeometryInstancedScene(g,scene);
+        auto *row=static_cast<float*>(rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_TRANSFORM,
+                        0,RTC_FORMAT_FLOAT3X4_ROW_MAJOR,12*sizeof(float),group.poses.size()));
+        if(!row)throw std::runtime_error("Embree instance arrays unavailable");
+        placed+=group.poses.size();
+        for(auto &t:group.poses){
+            if(!(t.s>0))throw std::runtime_error("invalid scale");
+            float a=std::cos(t.a),b=std::sin(t.a);
+            group.rotation.push_back({a,b});
+            const float m[]={a*t.s,-b*t.s,0,t.x, b*t.s,a*t.s,0,t.y, 0,0,t.s,t.z};
+            std::copy_n(m,12,row);row+=12;
+        }
+        rtcCommitGeometry(g);rtcAttachGeometryByID(world,g,j+1);
+        rtcReleaseGeometry(g);rtcReleaseScene(scene);
+#endif
     }
     rtcCommitScene(world);
     if(rtcGetDeviceError(device)!=RTC_ERROR_NONE)throw std::runtime_error("scene build failed");
-    std::cerr<<"vertices "<<verts.size()<<", triangles "<<surfaces[0].faces.size()+surfaces[1].faces.size()<<"\n";
+    std::cerr<<"vertices "<<expanded<<", triangles "<<count[0]+count[1]<<"\n";
+    std::cerr<<"stored "<<resident<<" triangles, "<<placed<<" instances in "<<groups.size()-1<<" arrays\n";
 }
 inline RTCRay ray(V o,V d,float t,unsigned mask){
     RTCRay r{};
@@ -150,16 +211,29 @@ inline RTCRay ray(V o,V d,float t,unsigned mask){
 }
 inline bool hit(V o,V d,Hit &h,unsigned mask=3,float lim=28600){
     RTCRayHit r{};r.ray=ray(o,d,lim,mask);r.hit.geomID=RTC_INVALID_GEOMETRY_ID;
+    r.hit.instID[0]=RTC_INVALID_GEOMETRY_ID;
     rtcIntersect1(world,&r);
     if(r.hit.geomID==RTC_INVALID_GEOMETRY_ID)return false;
     h.n=unit({r.hit.Ng_x,r.hit.Ng_y,r.hit.Ng_z});h.dist=r.ray.tfar;
-    h.idx=r.hit.primID;h.mat=surfaces[r.hit.geomID].mats[r.hit.primID];
+    unsigned id=r.hit.instID[0];
+    bool local=id!=RTC_INVALID_GEOMETRY_ID;
+    const auto &group=groups[local?id-1:0];
+    const auto &s=group.surfaces[r.hit.geomID];
+    h.idx=r.hit.primID;h.mat=s.mats[h.idx];
     if(material[h.mat].rounded){
-        const auto &f=surfaces[r.hit.geomID].faces[h.idx];
+        const auto &f=s.faces[h.idx];
         auto unpack=[](uint32_t i){Packed p=soft[i];return V{float(p.x),float(p.y),float(p.z)};};
         V v=unpack(f.a)*(1-r.hit.u-r.hit.v)+unpack(f.b)*r.hit.u+unpack(f.c)*r.hit.v;
         h.n=unit(h.n*.085f+v*.0072f);
     }
+    if(local){
+#if defined(RTC_GEOMETRY_INSTANCE_ARRAY)
+        auto i=r.hit.instPrimID[0];
+        auto [a,b]=group.rotation[i];
+        h.n={a*h.n.x-b*h.n.y,b*h.n.x+a*h.n.y,h.n.z};
+        h.idx+=group.base[r.hit.geomID]+i*s.faces.size();
+#endif
+    }else h.idx=primitiveID[r.hit.geomID][h.idx];
     h.outside=dot(h.n,d)<=0;
     if(!h.outside)h.n=-h.n;
     return true;
@@ -384,8 +458,12 @@ void frame(const Cam &cam, vector<uint8_t> &out){
     }
     float s=cam.ortho>0?cam.ortho:36.f/cam.lens;
     const int grid=std::max(1,int(std::sqrt(spp)));
-    #pragma omp parallel for num_threads(threads) schedule(dynamic,4)
-    for(int y=0;y<H;y++)for(int x=0;x<W;x++){
+    // Neighbouring rays repeatedly visit the same small patch of geometry.
+    // Keep the sample sequence tied to the pixel, independent of work order.
+    constexpr int width=48,height=12;
+    #pragma omp parallel for num_threads(threads) collapse(2) schedule(dynamic,1)
+    for(int y0=0;y0<H;y0+=height)for(int x0=0;x0<W;x0+=width)
+    for(int y=y0;y<std::min(y0+height,H);++y)for(int x=x0;x<std::min(x0+width,W);++x){
         int i=x+W*y;
         Seed r{mixhash(10007u+unsigned(i))};
         V c={};

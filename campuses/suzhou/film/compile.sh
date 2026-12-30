@@ -9,5 +9,5 @@ if [[ ! -r "$include/embree4/rtcore.h" ]]; then
   exit 1
 fi
 mkdir -p "$(dirname "$target")"
-g++ -std=c++17 -Wall -Wextra -O3 -march=native -fopenmp -I"$include" \
+g++ -std=c++17 -Wall -Wextra -O3 -fno-math-errno -march=native -fopenmp -I"$include" \
   "$(dirname "$0")/preview.cpp" -l:libembree4.so.4 -o "$target"
