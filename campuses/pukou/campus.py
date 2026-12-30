@@ -198,6 +198,9 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
             import tree_lane
             bike_street.build(c,terrain)
             tree_lane.build(c,terrain)
+        if layout in ("gables","blocks"):
+            import court_green
+            court_green.build(c,terrain)
     if c.minghu:
         import lotus_garden
         lotus_garden.build(c,terrain)
@@ -238,6 +241,10 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         from paving import paving
         gardens(c,terrain)
         plants(c,terrain)
+        # Place the calibrated court rows after the random nursery, so
+        # the tree distribution elsewhere retains its original seed.
+        import court_green
+        court_green.build(c,terrain)
         populate(c,terrain)
         fallen(c,terrain)
         paving(c,terrain)

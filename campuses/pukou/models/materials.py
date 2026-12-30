@@ -126,8 +126,12 @@ COLORS.update(slope_fawn="b09485",slope_sand="b49a89",slope_ochre="a78779",
 COLORS.update(canopy_cyan="438f9f",canopy_weathered="6998a2",canopy_rib="9fbac0",
               canopy_tin="b1c1c9",canopy_oxide="847264",canopy_slip="62686a")
 
+COLORS.update(trunk_ash="8c856a",trunk_chalk="a49b7f",trunk_grey="776e5c",
+              trunk_olive="746e4f",trunk_brown="63523f",trunk_lime="d4d4c0")
+
 
 def style(label):
+    if label.startswith("trunk_"):return "concrete"
     if label.startswith("canopy_"):return "alloy"
     if label.startswith("slope_"):return "ceramic"
     if label in ("guide_blue","collector_edge"):return "alloy"

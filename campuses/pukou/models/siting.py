@@ -10,6 +10,7 @@ from shapely import STRtree
 from shapely.geometry import Point, LineString, box
 from shapely.affinity import rotate
 from fields import apron
+import court_planting
 import siyuan
 import plaza
 import yu
@@ -120,7 +121,11 @@ def place(c,s):
         group=part.group
         if group not in TESTED or not points:continue
         good=[]
+        measured=court_planting.KEY in c.groups and group in {"grove","garden"}
         for q in points:
+            if measured and court_planting.replace(*q[:2]):
+                removed[group]+=1
+                continue
             # Replace all illustrative stock in the measured garden,
             # including the old loop of willows. Do not shift it into the road.
             if limits.minghu and -173.<q[0]<-17.65 and -384.75<q[1]<-320.:
@@ -140,6 +145,7 @@ def place(c,s):
                         a=j*tau/8
                         u,v=x+r*cos(a),y+r*sin(a)
                         h=s.z(u,v)
+                        if measured and court_planting.replace(u,v):continue
                         if abs(h-s.z(x,y))>.41 or any(w.covers(Point(u,v)) for w in s.water):continue
                         if not s.boundary.contains(Point(u,v)):continue
                         trial=(round(u,4),round(v,4),round(h+z-s.z(x,y),4),angle,scale)
