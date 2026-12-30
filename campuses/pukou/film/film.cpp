@@ -298,7 +298,8 @@ struct Source {
         bool art=p.x> -298.f&&p.x< -232.f&&fabsf(p.y+355.f)<21.f;
         bool sculpture=p.x> -7.31f&&p.x<12.31f&&p.y> -95.43f&&p.y< -65.94f;
         bool meadow=p.x> -417.f&&p.x< -283.8f&&p.y> -316.f&&p.y< -196.2f;
-        jointed=jointed||art||sculpture||meadow;
+        bool shuang=p.x> -330.2f&&p.x< -271.5f&&p.y> -176.8f&&p.y< -122.5f;
+        jointed=jointed||art||sculpture||meadow||shuang;
         if(m==PAVERS&&pix<.27f&&n.z>.66f){
             float wear=noise(u*.903f,v*.883f)-.5f;
             float grain=noise(u*26.96f,v*34.07f)-.5f;

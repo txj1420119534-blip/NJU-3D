@@ -106,6 +106,8 @@ class Site:
         kongzi.grade(self)
         import meadow
         meadow.grade(self)
+        import twin
+        twin.grade(self,level)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -322,8 +324,10 @@ class Site:
         self.road("行知路",[(-185,-393),(-184,-322),(-181,-164),(-165,-152),(-161,-45)],8,offset=.073)
         self.road("东北通道",[(-161,-44),(-136,-41.4),(-107,-36),(-35,-36),(16,-36)],6.5,"concrete",offset=.086)
         import ridge
-        self.road("育英路",[(-388,-127),(-322,-123),(-242,-160),(-180,-160),(0,-163),(118,-165)],
-                  10,"service",offset=.097,openings=ridge.apron())
+        import twin
+        around=box(-320.41,-149.,-276.51,-124.5)
+        self.road("育英路",twin.course(),10,"asphalt",offset=.097,
+                  openings=around.union(ridge.apron()))
         # w89782185. A straight approximation cut through the substation.
         east=((-183.49,-322.52),(-4.03,-326.53),(114,-325))
         if getattr(self.c,"minghu",False):

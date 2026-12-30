@@ -27,6 +27,7 @@ import minghu
 import ming_walks
 import atelier
 import orchard
+import twin
 import kongzi
 import meadow
 import hill
@@ -172,6 +173,7 @@ WALKS=[
    (-1.146,-.031),(1.457,.073),(4.167,.031),(8.712,.0)]),
  *atelier.WALKS,
  *orchard.WALKS,
+ *twin.WALKS,
  *kongzi.walks(),
  *meadow.walks(),
  *hill.walks(),
@@ -249,6 +251,9 @@ def elevation(grid,key,x,y):
     if key.startswith("Hillside"):
         level=hill.height(x,y)
         if level is not None:return level
+    if key.startswith("Twin"):
+        level=twin.height(x,y)
+        if level is not None:return level
     if key.startswith("Orchard"):
         level=orchard.height(x,y)
         if level is not None:return level
@@ -308,7 +313,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if only and only!=key:continue
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
-        if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside","Art","Meadow")):continue
+        if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside","Art","Meadow","Twin")):continue
         if key in ("GymWalk","GymWing"):
             control=[vault.place(*point) for point in control]
         if key in ("BookWalk","LibraryClass"):
@@ -537,6 +542,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key.startswith("Minghu"):u,v,h=ming_walks.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="BambooWalk":h-=.65
             if key.startswith("Art"):u,v,h=atelier.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key.startswith("Twin"):u,v,h=twin.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Orchard"):u,v,h=orchard.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Hillside"):u,v,h=hill.gaze(key,x,y,z,u,v,h,s[j],blend)

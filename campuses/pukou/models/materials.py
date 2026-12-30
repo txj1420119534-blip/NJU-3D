@@ -108,8 +108,17 @@ COLORS.update(cast_oxide="48483e",fresh_cast="545548",wax_cast="626054",
 COLORS.update(porphyry="8a685c",porphyry_lite="927467",porphyry_grey="876e62",
               porphyry_worn="ab8976",porphyry_face="c4a58c")
 
+COLORS.update(checker_red="96584b",checker_rose="a86454",checker_grit="aa927f",
+              checker_fawn="af9481",checker_cool="b6ba9f",checker_dust="aca68e",
+              flamed_granite="8a827e",flamed_grey="89807c",flamed_face="8a817c",
+              tile_maroon="a0443d",tile_grout="cbb9a7",gilt="dfb443",tile_dark="4c413b",
+              weatherboard="d9cdbb",bracket="7b786e",tile_amber="bb865f")
+
 
 def style(label):
+    if label=="gilt":return "alloy"
+    if label=="weatherboard":return "wall"
+    if label.startswith(("checker_","flamed_")):return "paver"
     if label in {"cast_oxide","fresh_cast","wax_cast","rim_jet"}:return "alloy"
     if label in {"warm_grain","brown_speck"}:return "wall"
     if label in {"wood_pillar","wood_jet"}:return "wood"

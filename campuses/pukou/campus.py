@@ -26,6 +26,8 @@ import xinghu
 import minghu
 import atelier
 import orchard
+import twin
+import shuangting
 import four_wings
 import hill
 import hillside
@@ -207,6 +209,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         century_road.build(c,terrain)
         garden_stone.build(c,terrain)
         great_lawn.build(c,terrain)
+        shuangting.build(c,terrain)
     if layout in ("orchard","art","blocks","campus"):
         kongzi_road.build(c,terrain)
     if layout in ("art","orchard"):
@@ -247,9 +250,10 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     if layout=="orchard":
-        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden","Meadow"))}
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden","Meadow","Twin"))}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
               "atelier":atelier.META if layout in ("art","orchard","blocks","campus") else None,
+              "twin":twin.guide() if "twin" in c.groups else None,
               "orchard":orchard.META if layout in ("orchard","blocks","campus") else None,
               "hill":dict(**hill.guide(),ground=terrain.hill_grid,
                           shoulder=terrain.wood_grid) if hasattr(terrain,"hill_grid") else None,

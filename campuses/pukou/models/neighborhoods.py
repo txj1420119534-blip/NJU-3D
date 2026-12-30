@@ -3,7 +3,7 @@ and mapped footprints, storeys and circulation reconstructed from photographs.
 """
 from math import cos, sin, pi, tau, radians
 from blocks import wing, pitch_roof
-from details import canopy, sign, stairs, glass_wall
+from details import canopy, sign, glass_wall
 
 # The four northwestern buildings are located and numbered from the
 # 2024 map alone. 29 and 27 lie west of 28 and 26, respectively.
@@ -59,7 +59,7 @@ def dorms(c,s):
 def food(c,s):
     from refectory import refectory
     refectory(c,s)
-    # Older dining and commercial blocks use approximate footprints. No current tenant inferred.
+    # The previous dining hall has an approximate footprint. No current tenant inferred.
     key=c.group("diningOld","原七食堂地段 · 生活服务",ref="w89782127 · VR 2-18 · 2024 guide",xy=(-446,-139),confidence="historical")
     wing(c,key,-448,-124,4.28,39,24,2,"office",h=4.6,mat="sand")
     p=c.part(key,"drum")
@@ -80,25 +80,6 @@ def food(c,s):
     for j in range(7):p.box(-462+6*j,-168.74,5.49,.41,.43,4.75,"wall")
     c.obstacle(key,-444,-151,34,35,3.13,11.24)
     s.hard(-445,-178,41,13)
-    key=c.group("twin","双亭园 · 服务区",ref="w89782149 · VR 3-06",xy=(-310,-159))
-    wing(c,key,-318,-148,1.93,51,14,2,"office",mat="pale",angle=-.05)
-    wing(c,key,-291,-161,1.93,43,13,2,"neutral",mat="pale")
-    wing(c,key,-301,-179,1.93,14,27,2,"office",mat="pale")
-    wing(c,key,-313,-158,1.93,24,8,1,"office",mat="pale",lift=3.58,h=3.83)
-    portal=c.part(key,"portal")
-    stairs(portal,-313,-167,1.91,13.09,6,.39,.147)
-    portal.box(-313,-162.64,2.19,13.74,4.13,1.18,"stair")
-    stairs(portal,-313,-160.52,2.78,9.14,8,.37,.148,base=1.61)
-    for a in (-1,1):
-        portal.box(-313+a*5.95,-159.01,4.13,1.27,6.25,6.58,"porcelain")
-    portal.box(-313,-162.16,6.06,10.9,.56,1.77,"pale")
-    sign(portal,"双亭园",-313,-162.53,6.15,.91,"brass",spacing=1.68,serif=True)
-    s.free(-313,-166,22,19)
-    for x in (-336,-324):
-        p=c.part(key,"pavilions")
-        for i in range(6):p.cyl(x+3.7*cos(i*pi/3),-163+3.7*sin(i*pi/3),1.12,.24,4.64,"wall",8)
-        p.frustum(x,-163,5.54,4.94,.16,2.16,"slate",6)
-    s.hard(-319,-166,52,26)
 
 
 def clinic(c,s):
