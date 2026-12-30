@@ -11,6 +11,8 @@
 #include "scope/street.hpp"
 #include "scope/rain.hpp"
 #include "scope/dew.hpp"
+#include "scope/bronze.hpp"
+#include "scope/shore.hpp"
 
 struct Sample {
     V colour;
@@ -187,6 +189,8 @@ struct Transport {
                 scope::binding(hit,mat,n,width,out);
             else if(!scope::linen(hit,mat,n,width,out)&&!scope::blush(hit,mat,n,width,out))
                 scope::micro(mat,anchor,n,width,out);
+            if(hit.ornament())
+                scope::chase(mat,p,n,width,out);
             if(hit.proto->lacquer)
                 scope::lacquer(mat,p,n,width,out);
         }
@@ -308,7 +312,7 @@ struct Transport {
         if(photographic&&mat.kind==Aggregate)
             return scope::hammer(ambient,direct,scope::mineral(alb,p,width),key,d,n,scope::tabletNormal());
         if(photographic&&mat.kind==Gold&&len<74.f)
-            return scope::gilding(*this,ambient,direct,alb,origin,d,n,geometric,surface.rough,width,seq);
+            return scope::gilding(*this,ambient,direct,alb,origin,d,n,geometric,surface.rough,width,seq,h.ornament());
         V reflected=reflect(d,n);
         float glint=power5(1.f-fg);
         float rough=surface.rough;
@@ -443,16 +447,19 @@ struct Transport {
             if(h.instance>=stage.refs.size())reactive=.858f;
             if(m.kind==Pond&&ng.z>.4f){
                 V normal=wave(p,t,p.x<46.f||p.z<-2.062f);
+                float close=0.f;
                 if(photographic&&scope::raining(sun.lens)){
+                    close=1.f-smooth((t-8.f)/8.f);
                     normal=unit(mix(V{0,0,1},normal,.42f));
                     normal=scope::rain::ripple(p,normal,sun.lens.time,t*footprint,1.f,&stage);
                 }
+                if(close>0.f)normal=scope::shore::meniscus(stage,p,d,normal,close,t*footprint);
                 if(fountain.active)normal=fountain.disturb(p,normal,sun.lens.time);
                 float v=sat(-dot(d,normal));
                 V r=reflect(d,normal);
                 r.z=max(.014f,r.z);
                 float limit=infinity,opacity=0;
-                V origin=p+V{0,0,.004f};
+                V origin=p+V{0,0,mix(.004f,.00046f,close)};
                 V image=reflection(origin,unit(r),.029f,t*footprint,&limit);
                 if(fountain.active)
                     image=fountain.integrate(origin,unit(r),limit,image,opacity,rand01(seed+10913u));
@@ -461,10 +468,20 @@ struct Transport {
                 V back=V{.014f,.053f,.051f}*(.636f+.493f*noise(.083f*p.x,.049f*p.y));
                 back=back*(sun.dome*2.24f+white*.183f);
                 if(photographic)back=back*V{1.18f,.911f,.92f};
-                V colour=mix(back,image*V{.867f,.954f,.98f},fresnel)+sun.solar*(powf(spec,638.f)*2.621f);
+                V shine=sun.solar;
+                if(close>0.f){
+                    // The cover above the water darkens the diffuse return
+                    // and interrupts the specular streak. Do not cast this
+                    // short shadow over the remote shoreline.
+                    float shade=scope::shore::shelter(stage,p,key,limit);
+                    shine*=mix(1.f,shade,close);
+                    back*=mix(1.f,.729f+.271f*shade,close);
+                    back=scope::shore::below(stage,p,d,normal,back,close);
+                }
+                V colour=mix(back,image*V{.867f,.954f,.98f},fresnel)+shine*(powf(spec,638.f)*2.621f);
                 if(photographic){
                     float spark=7.44f*powf(spec,3783.f)*scope::cover(sun,p);
-                    colour+=sun.solar*spark;
+                    colour+=shine*spark;
                 }
                 return {accumulated+uptake*sun.mist(colour,p,d,t),depth,.481f};
             }

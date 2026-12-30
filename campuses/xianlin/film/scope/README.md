@@ -165,13 +165,15 @@ pair="$work/split"
 
 ```bash
 after="$work/film-after"
-bash "$fx/run.sh" prepare "$movie" "$after" "$fx/after.json"
+SCOPE_CRANE=1 bash "$fx/run.sh" prepare "$movie" "$after" "$fx/after.json"
 bash "$fx/run.sh" control "$movie" "$after" --width 1536 --samples 12
 bash "$fx/run.sh" stills "$movie" "$after" --width 1536 --samples 12
 bash "$fx/run.sh" render "$movie" "$after" --width 2048 --height 858 --spp 4 --double Crane Window --crf 14
 bash "$fx/run.sh" publish "$movie" "$after"
 bash "$fx/run.sh" album "$movie" "$after" "$after/After.html" --film "$after/publish/Scope.mp4"
 ```
+
+第 363 至 405 帧拍香雪海园东亭。开启 `SCOPE_CRANE` 后，[铜鹤近景](../../garden/README.md#东亭的铜鹤)通过六个安装点对齐原有亭尖。只替换后缀中可分离的座与鹤。其余屋面、物体变换和演员数据保持不变。[铜色](bronze.hpp)随锤痕尺度、铜锈和照明变化，高光比匾额金箔更宽。初次复核建议取 363、384、405 三帧。省略此开关可看较早的远景模型。
 
 `series` 在镜头表第一行指定片名，`cover` 指定相册打开时先看的镜头。采用自定义 `camera` 的镜头只从原片取动作时刻，地点取决于新坐标。各片的生成文件使用相同的默认文件名，存放在独立目录中。交付时可将本片的播放版和字幕另存为 `After.mp4` 和 `After.srt`。
 
@@ -193,6 +195,7 @@ bash "$fx/run.sh" album "$movie" "$wet" "$wet/Rain.html" --film "$wet/publish/Sc
 
 - 在镜头表中写入 `"rain": true` 会同时启用湿地面，适合焦距 16 到 120 毫米的室外镜头。[雨丝与水纹](rain.hpp)共用米制三维轨迹，竖向落速 5.18 米每秒，叠加侧风。根据雨滴所在的空间位置、景深、快门、光照和遮挡，在调色前累积亮度。水面与路面的法线随落点和时刻变化。顶棚遮挡会减弱地面反光。
 - 雨丝只算近处 20 米。远处靠湿空气的消光和色温体现雨幕。水纹在局部水平面传播，不模拟积水深度、分流、排水或撞击后的二次飞沫。
+- [荷塘近景](shore.hpp)按实际水面和叶梗位置投射太阳及反射方向的短程遮挡射线。水下折射使用 1.333 的折射率和近似浑浊度。接触处以 2.7 毫米为特征长度调整水面法线，效果从距相机 8 米处开始减弱，16 米外沿用远景。第 320 帧逆光下可以检查荷梗、水线和倒影能否接上。此处不抬高水体，也不移动植株。
 - `SCOPE_DEW=1` 重新生成[荷花原型](pearls.py)，保留花根、叶柄与实例位置，按花瓣剩余宽度收拢两侧。水珠是有表面法线的闭合几何，附着在花瓣和叶片上，随原植株变形。[水珠着色](dew.hpp)用 1.333 的折射率跟踪入射、出射和至多一次内部反射，近距离读取下方的花瓣或叶片。焦散使用近似值，水珠不滚落、不聚并。
 - 全部镜头都标记降雨时使用[单独的配乐和声景](shower.py)。玻璃敲击、钢琴、弦乐、列车和雨声均由程序合成。湖边近处的细响与相同的落点时钟对应，按镜头中段的收音位置估计传播时间和左右声道。收音模型不对每一片叶子做声学遮挡。
 - 这些特效用于摄影渲染器。原生 Blender 工程可重用场景和摄影机，不能直接还原这套降雨、折射和降噪。重新准备漫游或短片时保持源工程只读，避免用早期渲染器误读新几何。

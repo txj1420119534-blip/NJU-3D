@@ -413,7 +413,7 @@ def glazing(f, out, materials):
         out.write(raw)
 
 
-def create(source, destination, factor, dew=False, garden=False, books=False, canopy=False):
+def create(source, destination, factor, dew=False, garden=False, books=False, canopy=False, crane=False):
     doc = json.loads((source / 'stage.json').read_bytes())
     names = doc['prototype_names']
     tips = {i for i, m in enumerate(doc['materials']) if m['name'] in {'xl_mat_petal_' + s for s in TIPS}}
@@ -429,6 +429,11 @@ def create(source, destination, factor, dew=False, garden=False, books=False, ca
         raise ValueError('Choose a subdivision factor from 2 to 6')
     if books and not BINDINGS.issubset(names):
         raise ValueError('Expected Du Xia bound volumes')
+    if crane:
+        import finial
+
+        if names.count(finial.PAVILION) != 1:
+            raise ValueError('Check east pavilion')
     if garden:
         import topiary
 
@@ -454,6 +459,9 @@ def create(source, destination, factor, dew=False, garden=False, books=False, ca
             if canopy and name == laurel.TREE:
                 out.write(raw)
                 packets[name] = laurel.read(f, out, nv, nt, flags)
+                continue
+            if crane and name == finial.PAVILION:
+                finial.install(f, out, nv, nt, flags, doc['materials'])
                 continue
             if garden and name == topiary.PLANTS:
                 topiary.install(f, out, nv, nt, flags, doc['materials'])
@@ -517,6 +525,7 @@ if __name__ == '__main__':
     )
     p.add_argument('--garden', action='store_true', help='Sprays of pine needles and the lake room finish')
     p.add_argument('--books', action='store_true', help='Close-focus bindings in the special collections')
+    p.add_argument('--crane', action='store_true', help='Close-up casting on the east pavilion')
     p.add_argument('--canopy', action='store_true', help='Detail the camphor at the lake dolly')
     a = p.parse_args()
     if a.street:
@@ -524,7 +533,7 @@ if __name__ == '__main__':
 
         with tempfile.TemporaryDirectory(dir=a.output.parent) as scratch:
             initial = Path(scratch) / 'macro.xl'
-            create(a.cache, initial, a.factor, a.dew, a.garden, a.books, a.canopy)
+            create(a.cache, initial, a.factor, a.dew, a.garden, a.books, a.canopy, a.crane)
             commute.install(initial, a.cache / 'stage.json', a.output, a.canopy)
     else:
-        create(a.cache, a.output, a.factor, a.dew, a.garden, a.books, a.canopy)
+        create(a.cache, a.output, a.factor, a.dew, a.garden, a.books, a.canopy, a.crane)

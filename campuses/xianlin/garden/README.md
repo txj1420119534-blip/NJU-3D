@@ -119,3 +119,16 @@ ffmpeg -v error -n -framerate 24 -start_number 1 -i "$frames/f_%04d.png" \
   "$frames/Flurry.mp4"
 blender -b "$close/LakeRoom.blend" -o "$frames/detail_####" -F PNG -f 145..150
 ```
+
+## 东亭的铜鹤
+
+放大[开园短片](https://www.nju.edu.cn/info/3401/357501.htm)约 302.7 至 304.3 秒的转镜，可以分辨张开的喙、颈部的转折、翼面叠羽、下垂的尾羽和方座。造型依据轮廓，眼部、羽片数量、铜锈和座上的梅枝浮雕为视觉推断。模型高约 1.257 米，沿用原场景亭尖的高度和安装环，未实地量过。
+
+用 [crane.py](crane.py) 单独编辑和试光，不需要整校场景或原片。输出目录应尚未存在。去掉 `--render` 可只建模和复核三部相机的取景范围。
+
+```bash
+.venv-bpy/bin/python -I campuses/xianlin/garden/crane.py -- "$work/bronze" \
+  --width 1080 --samples 40 --threads 2 --render
+```
+
+打开 `Crane.blend` 可调三盏面光源与六种表面材质。Whole 拍全座，Profile 侧拍，Back 检查羽根和腿部。网格原点在底部六边形中心。共 221 个独立闭合部分，允许铸件间相互搭接。不能把各部分体积之和当作铸铜用量。近景由 [pinion.py](pinion.py) 生成，安装由 [finial.py](../film/scope/finial.py) 负责。安装后须复核六点位置、屋面原网格和最高点。更换造型时同步检查摄影渲染器中 `craneTriangles` 的计数。

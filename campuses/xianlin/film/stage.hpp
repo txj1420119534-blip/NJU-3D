@@ -137,7 +137,7 @@ struct Prototype {
     vector<u32> slots;
     vector<UV> uv;
     u32 motion=0;
-    bool petalUV=false,bindings=false,chalk=false,cycle=false,paving=false,lacquer=false,covers=false;
+    bool petalUV=false,bindings=false,chalk=false,cycle=false,paving=false,lacquer=false,covers=false,chased=false;
 };
 struct Mipmap {
     vector<vector<Texel>> levels;
@@ -175,6 +175,8 @@ struct Panorama {
 };
 static_assert(sizeof(V)==12&&sizeof(Matrix)==48&&sizeof(Material)==40&&sizeof(Texel)==8);
 
+constexpr u32 craneTriangles=63540u;
+
 struct Ray {
     RTCRayHit raw;
     u32 slot=0,instance=0;
@@ -198,6 +200,11 @@ struct Ray {
         const auto& tri=proto->tri[h.primID];
         const auto& p=proto->rest;
         return ref->mat.point(p[tri.a]*(1.f-h.u-h.v)+p[tri.b]*h.u+p[tri.c]*h.v);
+    }
+    // The relief is appended after the untouched pavilion. Keep this
+    // material response off other fittings that share its bronze slot.
+    bool ornament()const{
+        return proto->chased&&raw.hit.primID>=proto->slots.size()-craneTriangles;
     }
     V plane()const{
         auto &h=raw.hit;
@@ -250,6 +257,9 @@ struct Stage {
         m.covers=flags&2097152u;
         if(m.covers&&(flags!=2097920u||nv%84u||nt!=nv/84u*160u))
             throw std::runtime_error("Check curved folio cases");
+        m.chased=flags&4194304u;
+        if(m.chased&&(flags!=(512u|4194304u)||nt<=craneTriangles))
+            throw std::runtime_error("Expected a static pavilion with vertex normals");
         m.lacquer=flags&1048576u;
         if(m.lacquer&&((flags&1023u)!=768u))
             throw std::runtime_error("Expected a static lake room");

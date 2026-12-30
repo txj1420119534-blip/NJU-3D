@@ -61,7 +61,7 @@ inline V hammer(V ambient,V direct,V pigment,V key,V view,V n,V normal){
 // distribution. The sun is integrated separately. The small clear coat
 // has a narrower, untinted highlight than the metallic flakes beneath.
 template<class Engine> inline V gilding(const Engine& t,V ambient,V direct,V pigment,
-                        V origin,V incident,V n,V ng,float slope,float width,u32 seq){
+                        V origin,V incident,V n,V ng,float slope,float width,u32 seq,bool cast){
     const V tangent=unit(abs(n.z)<.82f?V{-n.y,n.x,0.f}:V{n.z,0.f,-n.x});
     const V bitangent=cross(n,tangent);
     float r=std::clamp(slope*(inlay(origin)?1.233f:.82f),.143f,.429f);
@@ -76,7 +76,7 @@ template<class Engine> inline V gilding(const Engine& t,V ambient,V direct,V pig
     V veil=mix(ambient*.64f,t.sun.dome*1.481f,smooth(.5f+.85f*dir.z));
     float grazing=power5(1.f-sat(-dot(n,incident)));
     float flake=smooth((luminance(pigment)-.14f)*1.76f);
-    V base=mix(pigment,V{.997f,.696f,.073f},.379f*flake);
+    V base=cast?pigment:mix(pigment,V{.997f,.696f,.073f},.379f*flake);
     V f0=mix(base,white,.56f*grazing);
     V film=mix(surroundings,veil,.136f+.37f*r);
     if(inlay(origin)){
@@ -96,6 +96,12 @@ template<class Engine> inline V gilding(const Engine& t,V ambient,V direct,V pig
         return diffuse+metal*open+coat;
     }
     float sheen=t.highlight(n,incident,r);
+    if(cast){
+        // Raised metal has broader, lower glints than gold leaf.
+        V metal=f0*(film*.84f+direct*(.528f*sheen/(1.f+.048f*sheen)));
+        V diffuse=base*(ambient*.726f+direct*.302f);
+        return diffuse+metal;
+    }
     V metal=f0*(film*.783f+direct*(.638f*sheen));
     V diffuse=base*(ambient*.57f+direct*.272f);
     V coat=direct*(.062f*t.highlight(n,incident,.188f));
