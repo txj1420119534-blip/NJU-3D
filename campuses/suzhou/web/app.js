@@ -250,6 +250,11 @@ function drawMini(force=false){
     g.fillText('西区',u(-550),v(-381));g.fillText('东区',u(50),v(-124));
     g.font='20px sans-serif';g.fillText('庄里山',u(-92),v(-490));
   }
+  if(guide?.indoor?.active){
+    guide.indoor.draw(c,guide.trip.spec,true);
+    $('pos').textContent='无台阶 · '+guide.trip.label;
+    return;
+  }
   c.drawImage(baseMap,0,0);
   if(guide?.active)guide.trace(c,guide.plan);
   if(selected){
@@ -318,7 +323,8 @@ function tick(now){
     setPosition(targetFrame);
     if(targetFrame>=meta.route.length)stop();
   }
-  if(lifts.job){
+  const freeRide=lifts.job&&!guide?.indoor?.active;
+  if(freeRide){
     lifts.advance(camera.eye,now);
     if(!lifts.job)renderer.cache=null;
     const {F}=vectors();
@@ -326,7 +332,7 @@ function tick(now){
   }
   move(dt);
   if(guide?.running)guide.advance(now);
-  const low=lower&&(now<idle||playing||keys.size>0||!!lifts.job||guide?.running);
+  const low=lower&&(now<idle||playing||keys.size>0||!!freeRide||guide?.running);
   liftControls();
   if(dirty||(!low&&renderer.coarse)){
     renderer.draw(camera,low);renderer.coarse=low;guide?.submitted();
@@ -335,7 +341,7 @@ function tick(now){
     dirty=false;
   }
   redraw=false;
-  if(playing||keys.size||Math.hypot(...stick)>.002||low||lifts.job||guide?.running){
+  if(playing||keys.size||Math.hypot(...stick)>.002||low||freeRide||guide?.running){
     redraw=true;requestAnimationFrame(tick);
   }
 }
@@ -395,7 +401,8 @@ function panel(k){
   $('searchBox').hidden=k!=='places';$('instructions').hidden=k!=='help';
   $('drawerTitle').textContent={places:'探索校园',chapters:'漫游路线',help:'操作与来源'}[k];
   $('search').value='';fillRows();
-  if(k==='places'&&navigator.maxTouchPoints===0)(tab==='guide'?$('walkFrom'):$('search')).focus();
+  if(k==='places'&&navigator.maxTouchPoints===0)
+    (tab==='guide'?$(guide?.indoor?'walkKind':'walkFrom'):$('search')).focus();
 }
 
 function bind(){
@@ -403,6 +410,7 @@ function bind(){
   if(meta.guide)guide=new WalkingGuide(meta.guide);
   $('map').width=570;$('map').height=432;
   $('map').onclick=e=>{
+    if(guide?.indoor?.active){guide.toggle();return;}
     const b=$('map').getBoundingClientRect(),[x,X,y,Y]=mapBounds;
     jumpAt(x+(X-x)*(e.clientX-b.left)/b.width,Y-(Y-y)*(e.clientY-b.top)/b.height);
   };
@@ -429,8 +437,9 @@ function bind(){
     $(id).onclick=()=>{closePanel();setCamera(key);canvas.focus();};
   }
   $('stepFree').onclick=()=>{
+    const enabled=surface.stepFree;
     guide?.release();
-    surface.stepFree=!surface.stepFree;
+    surface.stepFree=!enabled;
     $('stepFree').setAttribute('aria-pressed',String(surface.stepFree));
     toast(surface.stepFree?'已启用无台阶模式':'已恢复步行模式');
     invalidate(false);

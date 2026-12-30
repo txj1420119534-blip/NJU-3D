@@ -15,12 +15,16 @@ class WalkingGuide{
       el.onchange=()=>this.preview();
     }
     this.from.value=8;this.to.value=9;
+    this.indoor=meta.indoor?.length?new IndoorGuide(this,meta.indoor):null;
     $('guideTab').hidden=$('guideHelp').hidden=false;
     $('reverseWalk').onclick=()=>{
       const value=this.from.value;this.from.value=this.to.value;this.to.value=value;
       this.preview();
     };
-    $('goWalk').onclick=()=>this.open(+this.from.value,+this.to.value,true);
+    $('goWalk').onclick=()=>{
+      if(this.indoor?.choice)this.indoor.start(this.indoor.choice.key,true);
+      else this.open(+this.from.value,+this.to.value,true);
+    };
     $('walkPlay').onclick=()=>this.toggle();
     $('walkEnd').onclick=()=>{this.release();canvas.focus({preventScroll:true});};
     $('pace').onclick=()=>{
@@ -38,13 +42,15 @@ class WalkingGuide{
     $('planner').scrollTop=0;
   }
   preview(){
+    if(this.indoor?.preview())return;
     const plan=this.paths.route(+this.from.value,+this.to.value);
-    const blocked=surface.stepFree;
+    const blocked=this.indoor?.active?this.indoor.saved:surface.stepFree;
     const go=$('goWalk'),preview=$('routePreview');
-    go.disabled=!plan||blocked;
+    go.disabled=!plan||blocked||!!lifts.job;
     preview.hidden=!plan;
     $('walkEstimate').textContent=plan?Math.round(plan.metres)+' 米 · '+(plan.ids.length-1)+' 段':'请选择不同地点';
     if(blocked)$('walkEstimate').textContent='请先退出无台阶模式';
+    if(lifts.job)$('walkEstimate').textContent='请先到站';
     $('waypoints').textContent=plan?plan.ids.map(i=>number(i)+' '+this.marks.get(i).name).join(' → '):'';
     if(!plan)return;
     if(!baseMap)drawMini(true);
@@ -72,7 +78,9 @@ class WalkingGuide{
     c.restore();
   }
   open(from,to,start=false){
-    if(surface.stepFree){toast('带路可能经过台阶，请先退出无台阶模式');return;}
+    if(this.indoor?.active?this.indoor.saved:surface.stepFree){
+      toast('带路可能经过台阶，请先退出无台阶模式');return;
+    }
     if(lifts.job){toast('请到站后再选择带路');return;}
     const plan=this.paths.route(from,to);
     if(!plan){toast('请选择不同的编号');return;}
@@ -86,6 +94,7 @@ class WalkingGuide{
       toast('起点暂时无法落脚');return;
     }
     this.plan=plan;
+    if(this.indoor)this.indoor.select.value='';
     this.arriving=null;
     this.from.value=from;this.to.value=to;
     this.trip=new GroundTrip(surface,plan.line,eye);
@@ -103,12 +112,18 @@ class WalkingGuide{
     if(!start)toast('按“出发”开始带路，途中可能有台阶或草坡');
   }
   controls(){
-    const d=Math.max(0,Math.ceil(this.plan.metres-this.trip.travelled));
-    const label=number(this.plan.ids[this.leg]);
-    $('remaining').textContent='往 '+label+' · 余 '+d+' m';
-    $('remaining').title='下一站 '+this.marks.get(this.plan.ids[this.leg]).name;
+    const interior=this.indoor?.active;
+    if(interior){
+      $('remaining').textContent=this.trip.label;
+      $('remaining').title=this.trip.spec.title+' · '+this.trip.rides+' / '+this.trip.spec.events.length;
+    }else{
+      const d=Math.max(0,Math.ceil(this.plan.metres-this.trip.travelled));
+      const label=number(this.plan.ids[this.leg]);
+      $('remaining').textContent='往 '+label+' · 余 '+d+' m';
+      $('remaining').title='下一站 '+this.marks.get(this.plan.ids[this.leg]).name;
+    }
     $('walkPlay').textContent=this.running?'暂停':this.trip.travelled?'继续':'出发';
-    $('guideProgress').value=clamp(this.trip.travelled/this.plan.metres,0,1);
+    $('guideProgress').value=clamp(this.trip.travelled/(interior?this.trip.spec.metres:this.plan.metres),0,1);
   }
   toggle(){
     if(!this.active)return;
@@ -126,6 +141,7 @@ class WalkingGuide{
   release(title='自由步行'){
     if(!this.active)return;
     this.discard();
+    this.indoor?.finish();
     this.active=false;this.running=false;
     $('guidePlayer').hidden=true;$('player').hidden=false;
     setTitle(title);invalidate(false);
@@ -193,6 +209,7 @@ class WalkingGuide{
     const cap=renderer.soft?.6/Math.sqrt(this.multiple):.14;
     const dt=this.last===null?0:clamp((now-this.last)/1000,0,cap);
     this.last=now;
+    if(this.indoor?.active){this.indoor.update(dt);return;}
     this.budget+=dt*1.55*this.multiple;
     const t=this.trip;
     while(!t.done&&this.budget>=t.stride){

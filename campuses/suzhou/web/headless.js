@@ -12,10 +12,11 @@ const check=(ok,what)=>{if(!ok)throw new Error(what);};
 
 async function inspect(){
   check(/^(chunks|file|loopback)$/.test(open),'choose file, loopback or chunks');
-  check(/^(basic|desktop|mobile|film|detail|optics|(guide|links|study|arrival|lift|library|report|meal17|floor|ridge|westroom|bamboo|stonepool|labs|sport|bay)(-touch)?)$/.test(part),'unknown test');
+  check(/^(basic|desktop|mobile|film|detail|optics|(indoor|guide|links|study|arrival|lift|library|report|meal17|floor|ridge|westroom|bamboo|stonepool|labs|sport|bay)(-touch)?)$/.test(part),'unknown test');
+  const indoor=part==='indoor'||part==='indoor-touch';
   const guided=part==='guide'||part==='guide-touch';
   const linked=part==='links'||part==='links-touch';
-  if(linked||guided)check(open!=='chunks','test initial links with loopback or file');
+  if(linked||guided||indoor)check(open!=='chunks','test initial links with loopback or file');
   const sha256=createHash("sha256").update(readFileSync(source)).digest("hex");
   mkdirSync(out);
   const browser=await chromium.launch({
@@ -50,7 +51,7 @@ async function inspect(){
     page.on('console',m=>{if(m.type()==='error'){log.issues.push(m.text());console.error(m.text());}});
     if(open==='file'||server){
       if(!server)url=pathToFileURL(path.resolve(source)).href;
-      const initial=guided?'#journey/08/44':linked?(mobile?'#asset/nanyong/cross':'#walk/08'):'';
+      const initial=indoor?'#indoor/lift':guided?'#journey/08/44':linked?(mobile?'#asset/nanyong/cross':'#walk/08'):'';
       const response=await page.goto(url+initial,{waitUntil:"domcontentloaded",timeout:75000});
       if(server)check(response?.status()===200,'failed to load local HTML');
       check(page.url()===url+initial,'standalone page changed location');
@@ -90,6 +91,7 @@ async function inspect(){
     if(['basic','mobile','desktop'].includes(part))await sample('start');
     if(linked)await require('./links.test.js')({mobile,page,log,sample,check});
     if(guided)await require('./guide.test.js')({mobile,page,log,sample,check});
+    if(indoor)await require('./indoor.test.js')({mobile,page,log,sample,check});
     if(part==='study'||part==='study-touch')
       await require('./study.test.js')({mobile,page,log,sample,check});
     if(part==='arrival'||part==='arrival-touch'){

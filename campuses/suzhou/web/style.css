@@ -268,8 +268,10 @@ header {position:absolute;inset:var(--top) var(--side) auto;display:flex;align-i
 #guideTab:not([hidden]) {flex:.76;font-weight:600}
 #planner {padding:3px 5px 0 2px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0}
 .endpoints {display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;gap:7px 8px}
-.endpoints label {display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:13px}
-.endpoints select {font:inherit;font-size:14px;flex:1;min-width:0;width:100%;padding:8px 5px;background:#fbfaf8;color:var(--ink);border:1px solid #d7d6d2;border-radius:7px}
+.endpoints label,#walkKinds {display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:13px}
+.endpoints select,#walkKind {font:inherit;font-size:14px;flex:1;min-width:0;width:100%;padding:8px 5px;background:#fbfaf8;color:var(--ink);border:1px solid #d7d6d2;border-radius:7px}
+#walkKinds {margin-bottom:8px}
+#walkKind {color:#234f48;font-weight:550}
 #reverseWalk {grid-area:1 / 2 / 3 / 3;border:1px solid var(--line);color:var(--wine);padding:5px;height:48px}
 .goRow {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}
 #walkEstimate {color:var(--wine);font-weight:500;font-size:14px}

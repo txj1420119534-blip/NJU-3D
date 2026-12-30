@@ -225,6 +225,11 @@ def generate(args):
         if (data['model']==meta['model'] and data['version']==1 and
                 data['scene']==hashlib.sha256((args.model/'campus.json').read_bytes()).hexdigest()):
             meta['guide']=data
+            from circuits import circuits
+            from cutmap import floors
+            meta['indoor']=circuits(meta)
+            data3d,get=read_model(args.model)
+            meta['cutmap']=floors(data3d,get,meta['studies'])
             print('ground network',len(data['stops']),'stops',len(data['edges']),'links',
                   hashlib.sha256(guide.read_bytes()).hexdigest())
         elif args.guide:
@@ -237,8 +242,9 @@ def generate(args):
     template=(BASE/'index.html').read_text()
     blocks={'CSS':(BASE/'style.css').read_text(),'DATA':terse(meta).replace('</','<\\/'),
             'RENDER':'\n'.join((BASE/f).read_text() for f in ('reflection.js','sectors.js','draw.js')),
-            'STEP':'\n'.join((BASE/f).read_text() for f in ('walk.js','lifts.js','path.js')),
-            'APP':'\n'.join((BASE/f).read_text() for f in ('planes.js','study.js','links.js','guide.js','app.js')),
+            'STEP':'\n'.join((BASE/f).read_text() for f in ('walk.js','lifts.js','path.js','levelwalk.js')),
+            'APP':'\n'.join((BASE/f).read_text() for f in (
+                'planes.js','study.js','links.js','floorplan.js','levelui.js','guide.js','app.js')),
             'PAYLOAD':blob}
     for k,v in blocks.items():
         tag='@@'+k+'@@'

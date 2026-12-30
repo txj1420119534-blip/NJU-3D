@@ -201,3 +201,22 @@ done
 ![勇园同一落脚点转向前后与触屏验收](../evidence/arrival-turn.jpg)
 
 2026-12-30 UTC。用 Chromium 156 的软件 WebGL 2 对照早期样机和 102 条连线版，后者 HTML 的 SHA-256 为 `075b3f23d555515131ba12682a05c2ec4d981d3088fdca6e823baa555639b796`。桌面和触屏仿真分别执行 `headless.js` 的 `guide`、`guide-touch`，使用本机回环单文件模式。检查 3422 组地址和选路，在 08 → 44 中途暂停、接手，调换 08 和 04 的起终点，走完 24 → 43，再对照 14 的两种起点。均未发生外联或图形报错。[对照图程序](../guide/screens.py)读取两次实测的原生屏幕截图排版。
+
+## 八条跨层行程
+
+打开「地点 → 带路」，把编号间的步行切换成「南雍楼 · 初次乘梯」。也可以在 `Suzhou.html` 后加 `#indoor/lift`，点「出发」，进电梯到四层。旅途中有呼梯、候梯、过门槛和驶离层站等阶段。长线上会换梯，上一程结束时的梯位会影响候梯时间。暂停时梯、门和行程一起暂停。接手后，已发出的呼梯或载客运行继续到站。进入带路时自动使用无台阶模式，接手或结束时恢复原开关。
+
+- 把 `lift` 换成 `courts` 走七院和二层花园，`hall` 进报告厅，`garage` 去下沉庭院和车库，`spine` 串联南雍楼地下至地上。另有图书馆 `reading`、`platforms` 和十七食堂 `canteen`。[行程表](../notes/levels.md)列出距离、楼层、试走方式和限制。
+- [底图](cutmap.py)从模型生成南雍楼 9 层、图书馆 8 层、十七食堂 2 层。线条是各层基准上方 1.21 m 处的简化截线，略去短于约 26 cm 的段。浅色表示基准上下约 24 cm 内接近水平的较大面，含局部构件，不能据此判断哪里能走。行程预览在一张图上叠加各层。出发后显示本段，乘梯时以最近层站为底图。坡道、下沉庭院和花园有高差，请同时看当前标高。
+- 同一版 [102 条连线](../guide/README.md)须随打包装入。分层线稿不影响三维碰撞。乘梯速度上限为 3 倍，步行上限为 8 倍。模型内试走不能代替现场无障碍核验。
+
+复测时沿用同次编译输出及 [`guide/run.sh`](../guide/run.sh) 的碰撞数据。以下例子用本机回环读取 HTML。桌面和触屏仿真分别检查七院预览、初次乘梯、中途暂停、四层出站、另开一路再切回手动。[另测](transfer.test.js)覆盖四档速度下乘梯、候梯时分别在关门、运行和开门期间接手共 24 种组合。
+
+```bash
+for which in indoor indoor-touch
+do
+  node "$z/web/headless.js" "$r/Suzhou.html" "$r/$which" "$which" loopback
+done
+node -e "$(cat "$z"/web/{reflection,sectors,draw,walk,lifts,levelwalk,test_stream,transfer.test}.js)" \
+  "$r/Suzhou.html" "$r/transfer.json" < "$r/guide/contacts.bin"
+```

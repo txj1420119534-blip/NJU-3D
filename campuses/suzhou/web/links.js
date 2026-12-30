@@ -4,6 +4,9 @@ function catalogueDestination(hash,data){
   if(!hash)return {kind:'view',key:'All'};
   if(hash.length>120)return null;
   let m;
+  if((m=/^#indoor\/([a-z]{1,16})$/.exec(hash))){
+    return data.guide&&data.indoor?.some(c=>c.key===m[1])?{kind:'indoor',key:m[1]}:null;
+  }
   if((m=/^#journey\/(\d{2})\/(\d{2})$/.exec(hash))){
     const a=+m[1],b=+m[2];
     return data.guide&&a!==b&&data.guide.stops[a]&&data.guide.stops[b]?
@@ -43,6 +46,7 @@ function openCatalogueDestination(dest){
   canvas.focus({preventScroll:true});
   switch(dest.kind){
     case 'journey':guide.open(dest.a,dest.b);break;
+    case 'indoor':guide.indoor.start(dest.key);break;
     case 'map':showMark(dest.mark);break;
     case 'walk':setCamera(dest.mark.walk);break;
     case 'view':setCamera(dest.key);break;
