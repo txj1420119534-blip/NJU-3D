@@ -70,3 +70,29 @@ done
 ~~~
 
 布景包内的 .blend 文件仍保留全部材质节点和原始细线。重拍时用 panel 选项切换屏幕线宽。输出为无外部依赖的双工程压缩包，另附原始机位行、复开报告和用于检查文件内容的 SHA256SUMS.txt。
+
+## 放映用的七秒
+
+[正片入选帧与旧画面的同机位对照](../../../docs/evidence/campus-06/rooms.jpg)来自 F2745 和 F2829。保留上方试光时的文件。这次直接渲完两个镜头的每一帧。2048 × 864，24 帧每秒，快门 0.413 帧，Cycles CPU 每像素 6 次取样，固定随机种子，逐帧去噪。甲乙楼没有使用更改凹凸的方案。工位保留加宽的屏幕线。两段共计 168 帧，拍摄进程共用约 9.15 个 CPU 小时，含工位的三帧先导片，按进程计时估算。
+
+| 连续帧投影检验 | 帧对数 | 平均亮度绝对差 | 最大一对的平均绝对差 |
+| --- | ---: | ---: | ---: |
+| 书桌 | 89 | 1.114 | 1.252 |
+| 枕面 | 89 | 0.575 | 0.630 |
+| 板上图纸 | 89 | 2.435 | 2.806 |
+| 屏幕线稿 | 77 | 4.822 | 5.241 |
+| 白隔板 | 77 | 0.434 | 0.491 |
+| 工位封皮 | 77 | 1.643 | 2.273 |
+
+检查覆盖两段完整的 PNG 序列，量程为 0 到 255。屏幕的相对变化均值为 0.145。取景宽度变大，不能把本表与前面 832 像素的检测直接当作材料改动的收益。对编码后的底片另做特征跟踪，逐段查看六幅等间隔取样和中间帧。白墙和格窗的边界已经清楚，窗外近树仍较暗，屏幕细格处仍有轻微的亮度波动。下一步可用不同采样数重拍窗口一小段，检验去噪对细线的影响。
+
+~~~bash
+"$bp" -I "$s/roomlens6.py" "$out/jia.blend" "$take" "$out/jia-film" --width 2048 --samples 6 --fast
+"$bp" -I "$s/roomlens6.py" "$out/wu.blend" "$take" "$out/wu-film" --width 2048 --samples 6 --fast --panel
+"$py" -I "$s/roomsteady6.py" "$out/jia.blend" "$take" "$out/jia-film" "$out/jia-abs.json" 2700 2790
+"$py" -I "$s/roomsteady6.py" "$out/wu.blend" "$take" "$out/wu-film" "$out/wu-abs.json" 2790 2868
+for name in jia wu
+do
+  "$py" -I "$s/roomsplice6.py" "$out/$name.blend" "$take" "$out/$name-film" "$out/windows" --preset medium --crf 12
+done
+~~~
