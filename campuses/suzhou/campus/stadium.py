@@ -178,6 +178,8 @@ def screen(s):
 
 
 def cameras(s):
+    from gym_frame import views
+    views(s)
     def world(x,y,z):
         return (*mapxy(FIELD[0]+x/SCALE,FIELD[1]-y/SCALE),z)
     def station(key,label,eye,target,lens):
@@ -192,85 +194,8 @@ def cameras(s):
 
 
 def hall(s,park):
-    """Two views constrain opposite elevations. Keep their envelopes separate."""
-    p=s.site('06_sport','gym','文体中心 | 体育馆与倾斜红肋',253,452,tags=(30,))
-    s.avoid(p,rect(0,0,111.71,133.41))
-    p.box('walk',0,0,-.065,106,131,.17)
-    p.box('graphite',-4.,0,10.03,69.,97.,19.98)
-    p.box('slate',-4.,0,19.57,71.,97.5,.54)
-    p.box('tar',-4.,0,23.87,72.54,98.12,.29)
-    for i in range(18):
-        p.box('pearl',-4.,-48.+i*96/17,24.146,72.68,.74,.45)
-    for side in (-1,1):
-        y=side*48.54
-        glazed(p,(-38.5,y),(30.5,y),.01,18.41,1.68,'jade','iron',cross=6)
-        for j in range(35):
-            x=-38.5+69*j/34
-            u=(x+4)/34.5
-            dx=3.17*u-2.77
-            dy=side*(2.91-2.18*u)
-            top=13.93+4.24*min(1.,j/7)
-            p.beam('vermilion',(x,y,1.28),(x+dx,y+dy,top),.46,1.07)
-            p.beam('rouge',(x,y,top-.1),(x+dx,y+dy,top+.1),.26,.59)
-            p.box('pearl',x,y+side*.42,(24.11+top)*.5,1.03,1.04,24.45-top)
-    # Recessed east return. The pale upper drum sits almost entirely
-    # behind the screen in the calibrated field view.
-    glazed(p,(30.56,-48.5),(30.56,48.5),.03,23.59,2.42,'graphite','iron',cross=5)
-    for j in range(44):
-        y=-48.26+j*96.52/43
-        p.box('pearl',31.47,y,20.96,1.193,.871,6.26)
-        p.beam('winery',(30.58,y,1.08),(35.55,y*1.007,17.98),.479,.427)
-    # West wall curves toward the promenade. Read G05 with a line of
-    # taller fluted silver blades and outward raking slim vermilion posts.
-    def base(t):return (-42.24+4.26*t*t,49.22*t)
-    def crown(t):return (-44.72+5.32*t*t,53.71*t)
-    def lip(t):return (-51.83+10.77*t*t,60.11*t,18.136-4.31*t*t)
-    n=54
-    for i in range(n+1):
-        t=2*i/n-1
-        x,y=base(t)
-        X,Y=crown(t)
-        P=lip(t)
-        p.beam('scarlet', (x-.141,y,.548),P,.47,1.172)
-        p.beam('rouge', (x,y,P[2]),P,.431,.376)
-        p.box('charcoal',x,y,9.22,.153,.154,18.51)
-        if i==n:continue
-        T=t+2/n
-        A,B=base(T)
-        Q=lip(T)
-        U,V=crown(T)
-        p.poly('jade',[(x,y,.043),(A,B,.043),(A,B,18.57),(x,y,18.57)])
-        p.poly('iron',[(X,Y,12.5),(U,V,12.5),(U,V,24.12),(X,Y,24.12)])
-        p.poly('roof',[(X,Y,24.19),(U,V,24.19),(-36.,V*.895,24.19),(-36.,Y*.895,24.19)])
-        for z in (3.66,7.3,10.96,14.6,18.23):
-            p.beam('slate',(x-.048,y,z),(A-.048,B,z),.16,.113)
-        p.beam('vermilion',P,Q,.337,.418)
-        p.poly('stone',[P,Q,(U,V,Q[2]),(X,Y,P[2])])
-        if i%2==0:p.beam('light',(x-.29,y,1.11),(x-.44,y,2.07),.154,.211)
-    for i in range(38):
-        t=2*i/37-1
-        u,v=crown(t)
-        z=17.77-4.43*t*t
-        for k in range(6):
-            a=(k/6-.5)*pi
-            b=a+pi/6
-            A=(u-.731*cos(a),v+1.232*sin(a))
-            B=(u-.731*cos(b),v+1.232*sin(b))
-            p.poly(('pearl','alum','shell','ivory','steel','alum')[k],
-                   [(*A,z),(*B,z),(*B,24.25),(*A,24.25)])
-    p.box('cloud',-48.11,0,4.993,13.48,35.08,.439)
-    p.box('stone',-47.84,0,4.579,12.91,34.52,.487)
-    p.box('charcoal',-44.65,0,2.24,6.758,24.38,4.57)
-    glazed(p,(-48.11,-12.12),(-48.11,12.12),.045,4.38,1.537,'jade','alum',cross=0)
-    for sign in (-1,1):
-        for j in range(4):
-            p.box('opal',-48.24,sign*(2.+2.59*j),4.02,.127,1.938,.139)
-        for y in (2.1,8.51,15.76):
-            p.beam('stone',(-51.6,sign*y,.039),(-53.86,sign*y,4.778),.497,.514)
-        park.local(p,'human',-49.2,sign*6.71,.031,1.21*sign,conf=3 if sign>0 else 4)
-        for j in range(7):
-            park.local(p,'tree',-51.27,sign*(22.74+5.49*j),.026,.137*j,k=.924,
-                       conf=2 if j%2 else 1,mode='sapling')
+    import gym_shell
+    gym_shell.build(s,park)
     dropoff(s,park)
 
 
@@ -295,6 +220,6 @@ def dropoff(s,park):
             y=sign*(13.214+2.25*sin(i*pi/13)+.31*cos(i*2))
             park.local(p,'shrub',x,y,.04,.721*i,k=.929,conf=i%5,mode='spec' if i%3==1 else 1)
         for j in range(3):
-            park.local(p,'tree',-86.1+7.811*j,sign*(15.7+2.163*j),.021,
-                       -.328*j,k=1.114,conf=j%3,mode='sapling')
+            park.local(p,'tree',(-86.1,-78.29,-75.38)[j],sign*(15.7+2.163*j),.021,
+                       -.328*j,k=.868 if j==2 else 1.114,conf=j%3,mode='sapling')
     park.local(p,'tree',-60.97,1.45,.246,.219,k=.993,conf=4,mode='sapling')

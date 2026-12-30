@@ -203,6 +203,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
                                               (-59.1,6.64,3.54),(-62.72,6.64,3.54)]),
                           field('tribune_rear',[(-72.5,52.15,0.),(-71.16,52.15,.012),
                                                 (-63.92,52.15,3.57),(-61.9,52.15,3.57)])])
+    if 'gym_lobby' in keys:
+        from gymwalk import cases as gym_cases
+        cases.extend(gym_cases(track,keys))
     if 'HallPlaza' in cameras:
         from hallwalk import cases as hall_cases
         cases.extend(hall_cases(track))
