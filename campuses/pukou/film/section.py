@@ -29,6 +29,7 @@ import century
 import lawn
 import twin
 import laneway
+import gables
 
 
 def pose(key,camera,back=False,width=640):
@@ -139,6 +140,11 @@ def inner_garden():
 
 
 SECTIONS={
+    "gables":((1256,1256),east_views("3-12",gables.WINTER,("dd","ll","ff","rr","bb"),None)),
+    "southtiles":((1120,1120),east_views("2-08",gables.LANE,("ff","ll","rr"),None)+
+                  east_views("2",gables.HILLTOP,("ff",),None)+
+                  east_views("2-17",gables.BAMBOO,("bb",),None)+
+                  east_views("2-07",gables.OCTAGON,("ff",),None)),
     "inner":((992,558),inner_garden()),
     "laneway":((1152,1152),west_street()),
     "backcourt":((1216,684),service_yard()),
