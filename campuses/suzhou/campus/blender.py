@@ -223,6 +223,14 @@ def shade(params):
 
 
 def to_mesh(p,v,f,ma,materials):
+    # Terrain clipped from a rectangular sample grid can retain points
+    # outside the final footprint. Keep the samples in SJ01 but send only
+    # referenced vertices to Blender, preserving every ordered face corner.
+    used=np.zeros(len(v),bool)
+    used[f]=True
+    if not used.all():
+        f=(np.cumsum(used,dtype=np.int32)-1)[f]
+        v=v[used]
     n=len(v); nf=len(f)
     size=(3+(f[:,2]!=f[:,3])).astype(np.int32)
     ind=f[np.arange(4)[None,:]<size[:,None]].astype(np.int32)
@@ -759,6 +767,26 @@ def meal17_lights(emit):
              (*east(18.28,88.67),z-1.58))
 
 
+def camera_rotation(info):
+    """Match the grid-north convention for an almost vertical optical axis."""
+    delta=tuple(t-e for e,t in zip(info['eye'],info['target'],strict=True))
+    length=math.hypot(*delta)
+    if not length:raise ValueError('missing camera direction')
+    if abs(delta[2])>=.999999*length:
+        # At the pole a few centimetres of horizontal aim can otherwise
+        # spin the view by tens of degrees. Match WebGL and pose checks.
+        forward=Vector(delta).normalized()
+        right=forward.cross(Vector((0.,1.,0.))).normalized()
+        up=right.cross(forward)
+        axis=Matrix((right,up,-forward)).transposed().to_quaternion()
+    else:
+        axis=Vector(delta).to_track_quat('-Z','Y')
+    if info.get('roll'):
+        from mathutils import Quaternion
+        axis=axis @ Quaternion((0.,0.,1.),info['roll'])
+    return axis
+
+
 def camera(collection,key,info):
     cam=bpy.data.cameras.new(key)
     cam.clip_start=.068;cam.clip_end=28600
@@ -771,11 +799,7 @@ def camera(collection,key,info):
         cam.type='ORTHO';cam.ortho_scale=info['ortho']
     o=bpy.data.objects.new(key,cam)
     o.location=info["eye"]
-    axis=(Vector(info['target'])-o.location).to_track_quat('-Z','Y')
-    if info.get('roll'):
-        from mathutils import Quaternion
-        axis=axis @ Quaternion((0.,0.,1.),info['roll'])
-    o.rotation_euler=axis.to_euler()
+    o.rotation_euler=camera_rotation(info).to_euler()
     o["label"]=info["label"]
     collection.objects.link(o)
     return o

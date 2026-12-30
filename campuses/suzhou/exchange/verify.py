@@ -29,6 +29,38 @@ def canonical(v):
     return np.unique(v,axis=0)
 
 
+def edit_faces(mesh,v,f,m,p,materials):
+    """Test every loop of the editable master against the source polygons."""
+    n=len(f)
+    start=np.empty(n,np.int32)
+    mesh.polygons.foreach_get('loop_start',start)
+    sizes=np.diff(np.r_[start,len(mesh.loops)])
+    if not np.array_equal(sizes,3+(f[:,2]!=f[:,3])):
+        raise ValueError(('face boundaries',p['key']))
+    idx=np.empty(len(mesh.loops),np.int32)
+    mesh.loops.foreach_get('vertex_index',idx)
+    points=np.empty((len(mesh.vertices),3),np.float32)
+    mesh.vertices.foreach_get('co',points.ravel())
+    if not np.bincount(idx,minlength=len(points)).all():
+        raise ValueError(('isolated vertices',p['key']))
+    source=f[np.arange(4)<sizes[:,None]]
+    if not np.array_equal(points[idx],v[source]):
+        raise ValueError(('ordered corners',p['key']))
+    mat=np.empty(n,np.int32)
+    mesh.polygons.foreach_get('material_index',mat)
+    ids={'suzhou_mat_'+a[0]+'_01':i for i,a in enumerate(materials)}
+    if not np.array_equal(np.array([ids[s.name] for s in mesh.materials])[mat],m):
+        raise ValueError(('material assignment',p['key']))
+    axes=np.abs(np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])).argmax(1)
+    axes=np.repeat(axes,sizes)
+    expected=np.column_stack((v[source,(axes==0).astype(int)],
+                              v[source,2-(axes==2).astype(int)]))
+    uv=np.empty((len(source),2),np.float32)
+    mesh.uv_layers.active.data.foreach_get('uv',uv.ravel())
+    if not np.array_equal(expected,uv):raise ValueError(('UV0 by corner',p['key']))
+    return dict(polygons=n,loops=len(source),pruned=len(v)-len(points))
+
+
 def inspect_mesh(mesh,v,f,p):
     if not mesh.uv_layers or not mesh.uv_layers.active:raise ValueError(('missing UV',p['key']))
     if not mesh.materials or any(m is None for m in mesh.materials):
@@ -247,6 +279,7 @@ def verify(file,asset,data,read,preview=None,*,path=None):
         summary=inspect_mesh(rows[0].data,v,f,p)
         if not glb:
             mesh=rows[0].data
+            summary.update(edit_faces(mesh,v,f,m,p,data['materials']))
             smooth=np.empty(len(mesh.polygons),dtype=bool)
             mesh.polygons.foreach_get('use_smooth',smooth)
             if not np.array_equal(smooth,np.array([smooth_surface(q[0],q[3]) for q in data['materials']])[m]):

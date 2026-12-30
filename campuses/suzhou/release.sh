@@ -59,6 +59,7 @@ case "$mode" in
         "$p" -I "$z/exchange/residences.py" "$site" "$q/residences.json" --catalog "$r/blend/catalog.json"
         "$b" -I "$z/exchange/verify.py" "$site" "$r/blend" "$q/blend" --blend
         "$b" -I "$z/exchange/verify.py" "$site" "$r/blend" "$q/blend_site" --blend --keys campus
+        "$p" -I "$z/exchange/blendzip.py" "$r/blend" "$q/blend_site" "$q/blend" "$r/Suzhou-Blender.zip"
         ;;
     glb)
         "$p" -I "$z/exchange/glb.py" "$site" "$r/Suzhou-GLB.zip"

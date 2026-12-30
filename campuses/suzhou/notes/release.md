@@ -23,5 +23,6 @@ bash "$z/release.sh" storage "$r"
 - `prepare` 记录 Git 版本和本地逐文件 SHA-256，编译 [Embree 渲染器](instances.md)，生成 SJ01，查网格、庭院、屋顶断面和逐帧遮挡。此阶段输出错误时先读日志，不以检查失败的场景继续。
 - `film` 以 1920 × 1080、每像素 9 采样、24 fps 和 CRF 17 编码，片名与章节来自相机元数据。只在原进程退出且输入一致时将 `film` 改为 `resume`。保留原目录。若采用后续合成，用 `review "$r" cut_02` 等实际名称重新解码。
 - `blend` 和 `glb` 各含整校和单独资产，依次重开。检查报告分别在 `qa/blend_site`、`qa/blend`、`qa/glb_site`、`qa/glb`。GLB 使用 Blender 的 glTF 2.0 导入器验证，未覆盖游戏引擎。
+- [Blender 整校与资产包](blend-01.md)同时检查三角面和四边面的顺序、材质和逐角 UV，并写出 `Suzhou-Blender.zip`。下载压缩包后先解压，保留 `NOTICE.txt`，可在解压目录运行 `sha256sum -c SHA256SUMS`。整校和单栋共享建筑，勿合并叠放。[GLB 读回与 Khronos 校验](glb-01.md)另列。
 - `web` 生成单文件沙盘，直接用桌面浏览器打开 `Suzhou.html`。`walk` 复验通路、人物与影片中的步行段。另按 [Web 说明](../web/README.md) 执行浏览器及触摸测试。
 - `storage` 只读汇报使用量。完整成品可能使后续 LTS 的起跑检查暂停。遵循根目录的存储规定保留验收证据和归档，不能自动删除旧产物。
