@@ -110,7 +110,7 @@ def movie(path, sheet, edit):
         or v['height'] != 2 * round(v['width'] * 858 / 4096)
     ):
         raise ValueError('Use the matching full-length 8-bit browser edition')
-    return uri('video/mp4', path.read_bytes())
+    return path.stat().st_size
 
 
 def pose(item):
@@ -166,9 +166,8 @@ def enlargements(roots, after, replacements=None):
     return result
 
 
-def assemble(cut, control, scope, film, out, prints=(), pickup=()):
-    if out.exists():
-        raise FileExistsError(out)
+def pairs(cut, control, scope, prints=(), pickup=()):
+    """Read and register one original camera roll, before any reordering."""
     sheet = json.loads(cut.read_bytes())
     path = digest(cut)
     before, after = [json.loads((p / 'stills.json').read_bytes()) for p in (control, scope)]
@@ -196,6 +195,7 @@ def assemble(cut, control, scope, film, out, prints=(), pickup=()):
             or n != a['frame']
             or a['shot'] != shot
             or a['registration'] != b['registration']
+            or pose(b) != {k: v for k, v in sheet['frames'][n - 1].items() if k != 'cut'}
         ):
             raise ValueError('Unregistered pair at ' + str(n))
         seen.add(n)
@@ -219,26 +219,52 @@ def assemble(cut, control, scope, film, out, prints=(), pickup=()):
         )
     if not items:
         raise ValueError('Missing images')
+    return items, before['size'], before['samples']
+
+
+def pack(cut, film, out, items, size, samples):
+    if out.exists():
+        raise FileExistsError(out)
+    sheet = json.loads(cut.read_bytes())
+    path = digest(cut)
     if film and sorted(j['start'] for j in items) != [c['start'] for c in sheet['cuts']]:
         raise ValueError('Film navigation requires one matched pair per shot')
     items.sort(key=lambda item: item['frame'])
     data = dict(
         title=sheet.get('series', '仙林一日'),
         cover=sheet.get('cover', 'Magic'),
-        size=before['size'],
-        samples=before['samples'],
+        size=size,
+        samples=samples,
         images=items,
         length=len(sheet['frames']) / 24,
         movie=movie(film, sheet, path),
         credit=(Path(__file__).resolve().parents[2] / 'survey/NOTICE.txt').read_text(encoding='utf8'),
     )
     template = Path(__file__).with_name('screen.html').read_text(encoding='utf8')
-    packed = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':')).replace(
-        '<', r'\u003c'
-    )
+    # Avoid a second, very large Unicode copy of the film. A script used
+    # as a data block does not execute. Its alphabet cannot close the tag.
+    first, rest = template.split('<!--MOVIE-->')
+    before, after = rest.split('__PROGRAMME__')
     with out.open('x', encoding='utf8') as h:
-        h.write(template.replace('__PROGRAMME__', packed))
+        h.write(first)
+        if film:
+            with film.open('rb') as source:
+                while block := source.read(3 * 256 * 1024):
+                    h.write('<script type="application/octet-stream" class="packet">')
+                    h.write(base64.b64encode(block).decode('ascii'))
+                    h.write('</script>\n')
+        h.write(before)
+        encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+        for part in encoder.iterencode(data):
+            h.write(part.replace('<', r'\u003c'))
+        h.write(after)
     print(len(items), 'pairs', out.name, out.stat().st_size, digest(out))
+
+
+def assemble(cut, control, scope, film, out, prints=(), pickup=()):
+    if out.exists():
+        raise FileExistsError(out)
+    pack(cut, film, out, *pairs(cut, control, scope, prints, pickup))
 
 
 if __name__ == '__main__':

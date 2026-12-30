@@ -78,7 +78,9 @@ summary{cursor:pointer;color:var(--accent)}
 #stage:fullscreen #slide{cursor:ew-resize}
 #expand{margin-right:5px}
 #expand svg{width:1.05em;height:1.05em}
-#detail{color:var(--accent)}
+#detail,#subtitles[aria-pressed=true]{color:var(--accent)}
+#subtitles[aria-pressed=true]{text-decoration:underline;text-underline-offset:.3em}
+#film::cue{color:#fffdf6;background:rgba(9,10,12,.64)}
 #detail svg{width:1.28em;height:1.28em}
 #now{cursor:zoom-in}
 #stage:fullscreen #now{cursor:default}
@@ -137,6 +139,7 @@ body:has(#magnifier[open]){overflow:hidden}
  .fine{align-items:baseline;gap:12px}
  #stage{width:100vw;margin-left:-3vw}
 }
+@media(max-width:700px){#film::cue{font-size:11px}}
 @media(max-width:380px){.fine{flex-wrap:wrap;gap:4px}.fine,.fine button{font-size:11px}#bar{gap:10px}.steps{gap:2px}.steps button{padding:9px 4px}}
 @media(max-height:560px) and (orientation:landscape){header{padding:9px 0}h1{font-size:23px}#stage{max-width:calc((100svh - 85px)*2.387);margin:auto}}
 </style>
@@ -164,6 +167,7 @@ body:has(#magnifier[open]){overflow:hidden}
    <button data-mode="old">漫游版</button>
  </div>
  <div class="steps">
+   <button id="subtitles" hidden aria-pressed="false" title="简体中文字幕">字幕</button>
    <button id="detail" aria-label="放大细看剧照" title="放大细看剧照 (Z)" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13l5 5M5.5 8h5M8 5.5v5"/></svg><span>细看</span></button>
    <button id="expand" title="全屏查看 (F)" aria-label="全屏查看剧照" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4M13 3h4v4M3 13v4h4M17 13v4h-4"/></svg></button>
    <button id="prev" aria-label="上一镜"><svg viewBox="0 0 20 20"><path d="M13 3L6 10l7 7"/></svg></button>
@@ -185,6 +189,7 @@ body:has(#magnifier[open]){overflow:hidden}
   <p>同一场景按两套方案重新渲染。相机位置、朝向、焦距、画幅和人物动作保持一致。漫游版沿用原有的照明与渲染方式。电影版重设了光照、材质、光圈、对焦距离和色彩<span id="lotus" hidden>，近景的荷花与荷叶另做了细分</span>。静帧单独采样，关闭运镜模糊和跨帧混合。</p>
   <p>在同机位对比中拖动分界线，左边看漫游版，右边看电影版。按左右方向键切换镜头，按空格切换对比。在支持全屏的浏览器中，按 F 放大剧照，按 Esc 返回。滑块获得焦点时，方向键只移动分界线。</p>
   <p>按 Z 或点击“细看”放大局部。拖动画面移动观察点，用滚轮或双指缩放。按空格切换两版，保持观察范围一致。双击可在适屏和原像素间切换。读数按屏幕物理像素估算，下载的 JPEG 为浏览副本。</p>
+  <p id="aboard" hidden>播放影片时，点击下方的剧照跳转到该镜头。点击“字幕”可开关简体中文地名。</p>
   <p>这是基于测绘资料、照片和建模推断的模拟影像。光照时刻、室内布置和行人均为创作设定。未经授权请勿再分发带题字的素材。</p>
   <details><summary>底图与地形署名</summary><div id="credit"></div></details>
 </div>
@@ -211,6 +216,7 @@ body:has(#magnifier[open]){overflow:hidden}
     <a id="keep" download>下载 JPEG</a>
   </footer>
 </dialog>
+<!--MOVIE-->
 <script>
 'use strict';
 const data=__PROGRAMME__;
@@ -237,6 +243,7 @@ function show(m) {
   if(!playing) video.pause();
   video.hidden=!playing;
   el('detail').hidden=playing;
+  el('subtitles').hidden=!(playing&&video.textTracks.length);
   el('expand').hidden=playing||!document.fullscreenEnabled;
   document.querySelector('.compare').hidden=m!=='split';
   el('now').hidden=playing;
@@ -305,10 +312,64 @@ el('about').onclick=()=>{
 };
 if(data.movie){
   el('play').hidden=false;
+  el('aboard').hidden=false;
   el('duration').textContent=pad(Math.floor(data.length/60))+':'+pad(Math.floor(data.length%60));
-  video.src=data.movie;
+  // Decode only at first play. Keep the separate pieces under one MiB
+  // even on older WebKit versions where typed-array base64 is unavailable.
+  function loadMovie(){
+    if(video.hasAttribute('src'))return;
+    const pieces=[];
+    let length=0;
+    for(const packet of document.querySelectorAll('script.packet')){
+      let bytes;
+      if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(packet.textContent);
+      else{
+        const raw=atob(packet.textContent);
+        bytes=new Uint8Array(raw.length);
+        for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+      }
+      pieces.push(bytes);
+      length+=bytes.length;
+    }
+    if(length!==data.movie)throw new Error('放映文件不完整，请重新保存网页。');
+    video.src=URL.createObjectURL(new Blob(pieces,{type:'video/mp4'}));
+    document.querySelectorAll('script.packet').forEach(s=>s.remove());
+    if(video.addTextTrack&&window.VTTCue){
+      const track=video.addTextTrack('subtitles','简体中文','zh-CN');
+      // Match the edit and timing used to generate Xianlin.srt.
+      for(const [index,shot] of shots.entries()){
+        const next=shots[index+1],first=Math.round(1000*(shot.start-1)/24)+130;
+        const stop=Math.round(1000*(next?(next.start-1)/24:data.length))-193;
+        if(stop<=first)continue;
+        const cue=new VTTCue(first/1000,Math.min(first+3310,stop)/1000,shot.location+' · '+shot.title);
+        cue.snapToLines=false;
+        cue.line=78;
+        cue.lineAlign='center';
+        track.addCue(cue);
+      }
+      track.mode='disabled';
+      const captions=el('subtitles');
+      // Native controls can cover almost half a phone-sized player.
+      const lines=()=>{
+        const height=video.clientHeight||el('stage').clientHeight;
+        const level=Math.max(31,Math.min(82,Math.round(100-7400/Math.max(1,height))));
+        for(const cue of track.cues||[])cue.line=level;
+      };
+      const layout=()=>{if(track.mode==='showing')lines();};
+      window.addEventListener('resize',layout);
+      video.addEventListener('loadedmetadata',layout);
+      video.addEventListener('resize',layout);
+      const sync=()=>{
+        captions.setAttribute('aria-pressed',String(track.mode==='showing'));
+        layout();
+      };
+      captions.onclick=()=>{track.mode=track.mode==='showing'?'disabled':'showing';sync();};
+      video.textTracks.addEventListener('change',sync);
+    }
+  }
   el('play').onclick=()=>{
     if(mode==='movie'){show('new');return;}
+    try{loadMovie();}catch(e){el('note').textContent=e.message;return;}
     current=0;
     show('movie');
     video.currentTime=0;
