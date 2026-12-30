@@ -170,6 +170,9 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None):
     if 'canteen_17_steps' in keys:
         from meal17 import cases as halls
         cases.extend(halls(track))
+    if 'ren_paths' in keys:
+        from renlane import cases as lanes
+        cases.extend(lanes(track))
     if 'OfficeShift' in cameras:
         from civicwalk import office
         cases.extend(office(track))

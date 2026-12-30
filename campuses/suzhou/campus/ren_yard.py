@@ -106,6 +106,10 @@ def streetfront(s,park):
         m=part(s,'east_service' if tag==7 else 'yong_post',
                '勇园 | '+name,x+u,y+v,a,tags=(tag,24))
         m.box('step',0,-1.57,-.079,15.18,5.39,.316)
+        if tag==7:
+            # Connect the clinic apron to the river walk, avoiding the
+            # column under the canopy. Lower side faces the river.
+            m.inclined('step',rect(8.621,-2.481,2.428,3.278),(.082,.031,.031,.082),.177)
         m.box('slate',0,-1.349,3.82,14.87,4.17,.239)
         m.box('cloud',0,-1.384,3.912,14.96,4.25,.18)
         m.box('teak' if tag==43 else 'jade',0,-3.42,3.577,14.64,.169,.758)

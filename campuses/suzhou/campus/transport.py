@@ -65,7 +65,8 @@ class Network:
                 a[i]=path.interpolate(path.project(sh.Point(b[i]))).coords[0]
         if key=='east_loop':
             path=self.routes[-1][1]
-            for i in (*range(24,31),*range(38,43)):
+            ren=range(44,54) if 'ren_lane' in self.s.meta else ()
+            for i in (*range(24,31),*range(38,43),*ren):
                 a[i]=path.interpolate(path.project(sh.Point(b[i]))).coords[0]
         if key=='north_gate_link' and 'north_entry' in self.s.meta:
             # The old plan point is retained only in the vegetation mask.
@@ -200,6 +201,11 @@ class Network:
             lift=np.clip((d-14.)/11.,0.,1.)
             grade=grade*(1.-lift)+(.045-GRADE)*lift
             curb_z=.007
+        if key=='upper' and 'seventeen' in s.meta:
+            # The east end is the base of the two paths to the clinic.
+            t0=np.clip((d-d[-1]+47.36)/11.09,0.,1.)
+            grade=grade*(1.-t0)+(.016-GRADE)*t0
+            curb_z=.006
         if key in ('clinic','dorm_n','qin_e','pu_e','pu_n','cheng_s','north_service','food'):
             # Earlier footways sat on the lawn at -0.06 m. Ease each end
             # into the public lobbies instead of leaving a single high step.
@@ -242,6 +248,8 @@ class Network:
         if ring:
             import ring_road
             path,d,A,N=ring_road.realign(s,p,A,N)
+        carriage=lw
+        undivided=set()
         if key=='east_loop':
             from river_ground import realign,road_profile
             import zhi_road
@@ -251,6 +259,10 @@ class Network:
             path,d,A,N,span=realign(path,d,A,N)
             shoulders=zhi_road.verge(A,shoulder)
             grade,edge_z,paving,adjustment=road_profile(A,span,grade,curb_z)
+            if 'seventeen' in s.meta:
+                import ren_lane
+                path,d,A,N,carriage,undivided=ren_lane.realign(
+                    self,p,path,d,A,N,lw,shoulders,grade,edge_z)
             self.s.meta['lawn_road']={'range':list(span),'spacing':1.171,
                 'nodes':[list(rotate(x,y,-AXIS))+[float(z+GRADE),float(e)]
                          for (x,y),z,e,on in zip(A,grade,edge_z,adjustment) if on]}
@@ -262,8 +274,8 @@ class Network:
             path=sh.LineString(A)
             if redway:grade=.066
         else:
-            left,right=A+N*lw,A-N*lw
-            side={sign:A+N*(lw+shoulders)*sign for sign in (-1,1)}
+            left,right=A+N*carriage,A-N*carriage
+            side={sign:A+N*(carriage+shoulders)*sign for sign in (-1,1)}
         def uphill(X):
             # The OSM crossing here is at grade. Drop the raised edges
             # and taper in the hillside grade beyond the forest path.
@@ -292,6 +304,7 @@ class Network:
         length=path.length
         data=dict(key=key,label=label,source=source,width=width,kind=kind,
                   length=round(length,2),points=np.round(center[::3],3).tolist())
+        if undivided:data['variable_width']='ren_lane.nodes'
         if skip and redway:
             data.update(width=huqiu.GREY+huqiu.RED,original_width=width,
                         section='local d=16..128. Red-grey seam. Taper to original beyond.')
@@ -350,7 +363,7 @@ class Network:
                 far=np.array([0.,0.,edge_z[j+1]])
                 line=[u+lift,v+far,y+far,x+lift]
                 if sign<0:line.reverse()
-                p.poly('step' if vehicle else 'stone',line)
+                p.poly('cloud' if j in undivided else 'step' if vehicle else 'stone',line)
                 p.poly('base',[u-[0,0,.17],v-[0,0,.17],v+far,u+lift])
                 p.poly('base',[x-[0,0,.16],y-[0,0,.16],y+far,x+lift])
                 if over_water:
@@ -379,7 +392,7 @@ class Network:
                     h=r/lw
                     p.poly('line',[edge(a,c,k-h),edge(b,d0,k-h),
                                    edge(b,d0,k+h),edge(a,c,k+h)])
-            elif vehicle and width>5.48 and not shared:
+            elif vehicle and width>5.48 and not shared and j not in undivided:
                 original=j+unadjusted-len(A) if adjustment is not None and j>span[1] else j
                 if gym_span is not None and j>=gym_span[1]:original=j+gym_span[2]
                 if original%3==1:
@@ -519,6 +532,9 @@ class Network:
         if 'side_entries' in self.s.meta:
             from flanks import apron
             for i in (45,47):apron(self,i)
+        if 'ren_lane' in self.s.meta:
+            from ren_lane import paving
+            paving(self)
         self.s.meta.update(routes_xy=self.info,road_edits=self.adjustments)
         if 'north_entry' in self.s.meta:
             from north_lane import install
@@ -556,6 +572,9 @@ class Network:
                 if key=='east_loop':
                     from zhi_road import skip_light
                     if skip_light(x,y):continue
+                    if 'ren_lane' in self.s.meta:
+                        from ren_lane import in_bend
+                        if in_bend(x,y):continue
                 if key=='west_loop' and 'south_ring' in self.s.meta:
                     from ring_road import light
                     if light(x,y):continue

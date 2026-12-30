@@ -37,10 +37,21 @@ def test():
     bodies=list(s.coverage)
     net.roads()
     roads={}
+    surfaces={}
     for key,line,width,kind,_,_ in net.routes:
         allowance={'drive':1.57,'main':2.4}.get(kind,.31)
         if key in ('east_inner','east_wood'):allowance=.178
         roads[key]=(line,width/2+allowance)
+        if key=='east_loop' and hasattr(net,'ren'):
+            # Use both measured outer kerb lines through the variable-width
+            # section. Preserve the full design envelope on both extensions.
+            from shapely.ops import substring
+            a,b,actual,_=net.ren
+            points=s.meta['ren_lane']['nodes']
+            u,v=(line.project(sh.Point(site(*p[:2]))) for p in (points[0],points[-1]))
+            assert 0<u<v<line.length
+            surfaces[key]=sh.union_all([actual,*[l.buffer(width/2+allowance)
+                for l in (substring(line,0.,u),substring(line,v,line.length))]])
     branch=['west_loop','east_inner','east_loop']
     join=roads['west_loop'][0].coords[0]
     junction=[]
@@ -62,7 +73,8 @@ def test():
             if abs(np.linalg.norm(B-A)-11.94)>.001:continue
         poly=sh.Polygon(p)
         assert poly.is_valid
-        d,name=min((line.distance(poly)-margin,k) for k,(line,margin) in roads.items())
+        d,name=min((surfaces[k].distance(poly) if k in surfaces else line.distance(poly)-margin,k)
+                   for k,(line,margin) in roads.items())
         w=poly.distance(t.all_water)
         out['bodies'].append(dict(key=key,nearest=name,gap_m=round(d,3),water_m=round(w,3)))
     bounds=sh.Polygon([site(*p) for p in rect(-21.5,52.,299.,240.)])
@@ -71,6 +83,7 @@ def test():
         part=line.intersection(bounds)
         assert part.length>0
         surface=part.buffer(radius)
+        if key in surfaces:surface=surface.intersection(surfaces[key])
         c=part.intersection(t.hill).length
         z=[t.ground(*part.interpolate(x).coords[0])
            for x in np.linspace(0,part.length,1+int(part.length/.79))]

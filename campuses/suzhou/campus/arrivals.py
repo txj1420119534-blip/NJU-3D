@@ -15,7 +15,7 @@ POINTS={
     4:('LibraryEntry','南厅',0.000,0.0610,'library_levels'),
     5:('ServicePath','服务楼南侧',0.000,-0.0290,'oval_west_bank'),
     6:('ClinicDay','南面支路',0.000,-0.1090,'ground'),
-    7:('YongDoor','勇园丙栋',-2.650,0.0010,'ren_yard'),
+    7:('YongDoor','勇园丙栋',0.,0.0130,'ren_paths'),
     8:('SouthSteps','大阶梯前',-0.710,0.0010,'field_rooms'),
     9:('TianshuPass','中央穿堂',0.000,0.0180,'east_arcade'),
     10:('Wenzheng','楼前长廊',0.000,0.0380,'wenzheng'),

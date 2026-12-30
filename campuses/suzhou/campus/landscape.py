@@ -141,6 +141,9 @@ def build(s,park,plant=True):
         if 'seventeen' in s.meta:
             from seventeen import clear
             clear(park,s)
+        if 'ren_lane' in s.meta:
+            from ren_lane import finish
+            finish(s,t,net,park)
         from jiu import populate
         populate(s,t,park,net)
     return t,net

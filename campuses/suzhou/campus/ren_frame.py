@@ -26,6 +26,8 @@ def views(s):
     seventeen_frame.views(s)
     from ren_east import wings
     wings(s)
+    from ren_lane import cameras
+    cameras(s)
     def pt(x,y,z):
         return *site(x,y),z
     for key,name,a,b,lens in [
