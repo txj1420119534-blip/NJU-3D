@@ -13,7 +13,7 @@ HEAD=25.43
 XEND=20.83
 
 
-def recesses(m,p,q,z,j,seed,full=False):
+def recesses(m,p,q,z,j,seed,full=False,*,slim=False):
     """One of the three staggered rows seen in G08, A19, F75 and F76.
 
     Here j=0 is the lowest red band. Positive offsets face the garden
@@ -62,8 +62,8 @@ def recesses(m,p,q,z,j,seed,full=False):
         else:
             mat=('vision','graphite','bronze','vision','graphite','sky')[(i+j*5+seed)%6]
         strip(mat,a,b,sill,head,-.274,-.231)
-        reveal=min((b-a)*.238,.441)
-        depth=.488 if full else .426
+        reveal=.157 if slim else min((b-a)*.238,.441)
+        depth=.218 if slim else (.488 if full else .426)
         edge='vermilion' if j==0 else 'scarlet'
         back='rouge' if j==1 else 'vermilion'
         strip(edge,a,b,head-depth,head,-.233,.306)

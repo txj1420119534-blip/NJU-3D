@@ -253,6 +253,17 @@ async function inspect(){
         }else check(a.mode==='walk',name+' floor contact');
       }
     }
+    if(part==='bamboo'||part==='bamboo-touch'){
+      for(const name of ['GroveA16','BambooShade','BambooSide','BambooInside','BambooRail']){
+        await camera(name);
+        const a=await sample(name);
+        check(a.triangles>0&&a.eye.every(Number.isFinite),name+' empty frame');
+        if(name==='GroveA16'){
+          check(a.offset?.length===2&&a.mode==='fly',name+' missing film gate');
+          check(await page.evaluate(()=>String(camera.gate)==='546,563'),'A16R crop');
+        }else check(a.mode==='walk',name+' floor contact');
+      }
+    }
     if(part==='stonepool'||part==='stonepool-touch'){
       for(const name of ['PoolA16','PoolTurn','PoolBank','RoadA12']){
         await camera(name);

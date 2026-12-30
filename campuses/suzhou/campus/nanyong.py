@@ -74,6 +74,7 @@ def wings(s):
                 p.slab('bluebrick',ix-.33,iy-.335,ix+.33,iy+.335,-.10,LEVELS[1]-.018)
         for side,(a,b) in enumerate(zip(foot,foot[1:]+foot[:1])):
             if side not in sides: continue
+            if (i,side) in ((2,0),(3,2)):continue  # A16R, paired faces in bamboo.py
             if not skywalk.transversal(x, y, X, Y, side, LEVELS, stories, f, i):
                 skywalk.two_low(f,a,b,LEVELS,i)
             if x>0 and Y==-22 and side==2:
@@ -99,7 +100,10 @@ def wings(s):
         end=-22.2-36*j
         # Courtyard elevations end in glazing, rather than repeating the
         # red masonry of the side walls. A ground-level doorway faces east.
-        if j in (0,1):
+        if j==1:
+            import bamboo
+            bamboo.envelope(s,LEVELS)
+        elif j==0:
             glazed(g,(-31.27,end),(-31.27,end-18),5.08,22.38,1.64,
                    ('sky','vision','sky','vision','jade'),'alum',cross=7)
             for u in range(12):

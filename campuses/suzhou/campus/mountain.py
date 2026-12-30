@@ -226,14 +226,19 @@ def build(s,levels):
     # Edge facing the three planted courts.
     for k in range(3):
         y=-31.2-36*k
-        for a,b in ((y-8.85,y-1.35),(y+1.35,y+8.85)):
+        half=8.85
+        if k==1:
+            from bamboo_frame import SIDE
+            half=SIDE
+        for a,b in ((y-half,y-1.35),(y+1.35,y+half)):
             if k==0 and b<y:
                 glazed(m,(-49.275,a),(-49.275,-37.81),.051,4.95,1.47,'clear','slate')
                 continue
             if k==2 or a<EDGE[-1][1]:continue
             glazed(m,(-49.275,a),(-49.275,b),.051,4.95,1.47,'clear','slate')
         if k==2:continue
-        deck.rail((-49.45,y+8.91,5.27),(-49.45,y-8.91,5.27),1.094,1.47,glass=True)
+        reach=half+.06
+        deck.rail((-49.45,y+reach,5.27),(-49.45,y-reach,5.27),1.094,1.47,glass=True)
 
 
 def planting(parent,park):

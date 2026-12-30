@@ -30,6 +30,7 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None):
             test['contact']=[*wing(*contact[:2]),contact[2]]
         return test
     from arcwalk import LOW,HIGH
+    import bamboowalk
     cases=[
         track('threshold',[(0,2.,.015),(0,-29.,0)]),
         track('roof',[(trail(d),-d,height(d)+.055) for d in np.arange(129.8,5.,-.67)]),
@@ -40,7 +41,8 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None):
                               (14.43,-85.9,-4.91)]),
         track('foyer_west',[(-6.08,-21.44,0),(-6.08,-34.21,0)]),
         track('west_1',[(-7.58,-31.,0),(-47.7,-31.,0)]),
-        track('west_2',[(-7.58,-67.,0),(-47.7,-67.,0)]),
+        track('west_2',bamboowalk.bypass(1) if 'bamboo_bed' in keys
+              else [(-7.58,-67.,0),(-47.7,-67.,0)]),
         track('west_3',[(-7.58,-103.,0),(-47.7,-103.,0)]),
         track('east_1',[(13.13,-49.,0),(40.5,-49.,0)]),
         track('east_2',[(13.13,-121.,0),(40.5,-121.,0)]),
@@ -53,6 +55,8 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None):
         track('east_wall',[(0,-6.,0),(20.,-6.,0)],True),
         track('mirror_pool',[(31.,48.,.025),(17.,48.,.025)],True)]
     if 'Court' not in cameras:cases=[]
+    if 'bamboo_bed' in keys:
+        cases.extend(bamboowalk.cases(track))
     if 'oval_pool' in keys:
         from hillwalk import pool as pool_cases
         cases.extend(pool_cases(track))

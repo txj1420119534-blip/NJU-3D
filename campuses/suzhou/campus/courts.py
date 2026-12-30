@@ -19,11 +19,15 @@ def garden(s,park):
         x0,x1=(-49.25,-31.25) if west else (18.2,42.)
         y0,y1=y-8.9,y+8.9
         p.slab("walk",x0,y0,x1,y1,-.18,-.009)
-        p.slab("stone",x0,y-.97,x1,y+.97,-.03,.012 if i==2 else .017)
         s.avoid(p,rect((x0+x1)/2,y,x1-x0,18))
+        if i==1:
+            import bamboo
+            bamboo.garden(s,park)
+            continue
+        p.slab("stone",x0,y-.97,x1,y+.97,-.03,.012 if i==2 else .017)
         if i==0:
             court_plants.brook(p,park,y)
-        elif i in (1,3):
+        elif i==3:
             court_plants.planted(p,park,i,x0,x1,y)
         elif i==2:
             # The low west wing ends 30 mm above this court. Bridge
