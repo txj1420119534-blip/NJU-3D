@@ -1340,6 +1340,7 @@ async function main(){
  const places={substation:'PalmStation',lixing:'LixingPorch',bagua:'EighthFront',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
                lion:'StoneFront',lionVerge:'StoneRise',lionGarden:'StoneCorner',noticeGallery:'NoticeRow',noticeGarden:'NoticeLane',
                bendScreen:'BendFace',bendGrove:'BendEast',bendParking:'BendHigh',
+               scholar:'ScholarYard',
                northCourt:'PolyApproach',northWorks:'PolyYard',
                home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',

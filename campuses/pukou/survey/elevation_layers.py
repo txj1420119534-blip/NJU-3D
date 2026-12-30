@@ -10,6 +10,7 @@ TWIN_SITE=("clipped_*","narrow_*","slender*","well_shrubs","tyre","corrugated",
            "car_port","cycle_port","drainage","service_paving",
            "vehicle_*","delivery_cycle*","delivery_pot*")
 FACADES={
+    **{"Scholar"+k:("scholar",()) for k in ("Relief","Reverse","Profile","Side")},
     **{k:("noticeGallery",("structure","paving","parking","cycle*"))
        for k in ("NoticeFront","NoticeReverse")},
     **{k:("lion",()) for k in ("StoneFacade","StoneReverse")},

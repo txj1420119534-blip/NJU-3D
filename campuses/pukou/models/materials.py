@@ -134,6 +134,8 @@ COLORS.update(trunk_ash="8c856a",trunk_chalk="a49b7f",trunk_grey="776e5c",
 
 
 def style(label):
+    if label.startswith("scholar_"):
+        return "alloy" if label in ("scholar_cast","scholar_rim","scholar_oxide") else "wall"
     if label in ("terrazzo","gallery_stone"):return "wall"
     if label.startswith("cap_slab"):return "concrete"
     if label.startswith(("surf_","key_","nets_hard","nets_red","nets_mint")):return "asphalt"
@@ -236,6 +238,9 @@ COLORS.update(terrazzo="aaa290",gallery_stone="acaaa2",cap_slab="8b8376",
 
 COLORS.update(karst_stone="9e998e",karst_band="908a80",karst_base="6f675a",
               karst_light="aba699",jasper_red="743f36",jasper_rim="ab7560")
+
+COLORS.update(scholar_cast="624f47",scholar_rim="715f54",scholar_oxide="453933",
+              scholar_stone="494346",scholar_joint="2f3034",scholar_polish="655c5e")
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

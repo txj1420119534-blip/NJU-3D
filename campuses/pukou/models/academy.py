@@ -6,6 +6,7 @@ service sides. No inferred construction changes are baked into the core.
 from math import pi,sin,cos,tau
 from random import Random
 import plaza as s
+import scholar as statue
 from plaza import (DECK,GROUND,LAWN,END,POST,PITCH,LOW,HIGH,BEAM,H,INSIDE,
                    OFFSET,LIP,CEILING,PIER,BRIDGE,CAP,RAIL,INNER,REAR,
                    SPAN,WINDOW,FAR,WALL,DOCK,NORTH_WALL)
@@ -318,58 +319,6 @@ def wings(c,walls):
                 f.box(u,REAR-.025,lv2[2][0]-.677,.047,.038,1.342,"weatherbar")
                 f.box(u+.074,REAR-.022,lv2[2][0]-.252,.055,.035,.56,"socle")
 
-def figure(p,f):
-    """Fixed, simplified silhouette of the bronze garden fixture at 1-02."""
-    with p.at(0.,s.BASE,0.),f.at(0.,s.BASE,0.):
-        p.block(-2.052,2.052,-1.71,1.698,LAWN,LAWN+.213,"iron")
-        p.block(-1.918,1.918,-1.613,1.615,LAWN+.21,LAWN+.287,"slate")
-        p.block(-.811,.811,-.843,.823,LAWN+.28,s.DAIS-.073,"shadowline")
-        p.block(-.742,.742,-.752,.734,s.DAIS-.074,s.DAIS,"bronze")
-        for u in (-.278,.278):
-            p.box(u,-.844,LAWN+1.536,.009,.014,2.497,"black")
-        p.box(0.,-.844,LAWN+1.592,1.632,.015,.013,"black")
-        sign(f,"孔子行教像",0.,-.85,LAWN+1.72,.268,"gold",vertical=True,spacing=1.10,
-             serif=True,thick=.017)
-        with p.at(0.,0.,s.DAIS),f.at(0.,0.,s.DAIS):
-            h=s.BRONZE-s.DAIS
-            p.frustum(0.,0.,0.,(.75,.555),(.61,.482),.114,"bronze",18)
-            # Flared robe with continuous irregular folds, wider on one side.
-            n=38
-            def robe(i,z,r,d,sway,amp):
-                a=tau*i/n
-                q=1+amp*(.039*cos(11*a+.36*z)+.055*sin(6*a+.58*z))
-                return (r*q*cos(a)+sway,d*q*sin(a)+.04-.093*z,z)
-            rings=[(.095,.641,.439,.041,1.1),(.153,.65,.446,.034,1.37),
-                   (.693,.539,.397,.031,1.03),(1.15,.46,.312,.013,.96),
-                   (1.566,.412,.32,.004,.6),(1.744,.455,.346,.0,.43),
-                   (2.061,.497,.291,.011,.43),(2.215,.341,.215,-.01,.37),
-                   (2.315,.159,.141,.006,.31)]
-            vs=[robe(i,*sample) for sample in rings for i in range(n)]
-            fs=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i)
-                for j in range(len(rings)-1) for i in range(n)]
-            p.add(vs,fs,"bronze")
-            for side in (-1,1):
-                p.oval(side*.416,-.095,1.987,.185,.228,.23,"bronze",14,7)
-                p.tube((side*.439,-.095,2.08),(side*.447,-.339,1.15),
-                       .165,"bronze",14,end=.205)
-                p.tube((side*.422,-.334,1.19),(side*.212,-.562,1.887),
-                       .206,"bronze",14,end=.181)
-                p.tube((side*.408,-.352,1.512),(side*.21,-.534,1.981),.19,"bronze",12,end=.18)
-                p.oval(side*.056,-.581,1.973,.141,.117,.096,"bronze",12,6)
-                for i in range(3):
-                    f.tube((side*.54,-.55+.053*i,1.253+.058*i),
-                           (side*.261,-.737+.017*i,1.982-.048*i),.015,"copper",6)
-                    f.tube((side*.41,-.217,.52+.035*i),
-                           (side*.134,-.413,.978+.059*i),.019,"copper",6)
-                f.tube((side*.174,-.241,2.229),(-side*.113,-.468,1.782),.043,"bronze",7)
-            p.oval(0.,-.161,2.486,.226,.222,.312,"bronze",15,8)
-            p.oval(0.,-.346,2.345,.159,.123,.194,"bronze",14,7)
-            p.frustum(0.,-.343,2.083,.042,.148,.264,"bronze",11)
-            p.oval(0.,-.178,2.727,.233,.22,.107,"bronze",16,7)
-            p.cyl(0.,-.167,2.715,.191,h-2.715,"bronze",14)
-            p.oval(0.,-.385,2.481,.044,.053,.086,"bronze",10,6)
-
-
 def yard(c,walls):
     from life import car,bicycle
     rng=Random(230927)
@@ -405,17 +354,15 @@ def yard(c,walls):
             walls.repeat(f,"porch_bush",(x,LIP+1.077,LAWN,side*1.5),
                          clipped_shrub,0.,0.,0.,1.063,1.28,214)
             obstacle(c,x,LIP+1.077,1.77,1.72,LAWN,1.28)
-        y=26.631
-        for u in (-6.458,6.458):
-            p.box(u,y,LAWN-.024,12.847,2.033,.086,"concrete")
-            for j in range(6):
-                f.top(u+(j-2.5)*2.074,y,LAWN+.021,.019,2.03,"seam")
-        p.block(-.84,.84,y+1.011,s.BASE-1.535,LAWN-.051,LAWN+.021,"cinder")
-        p.block(-3.647,3.647,s.BASE-2.116,s.BASE+2.162,LAWN-.021,LAWN+.023,"cinder")
-        p.block(-.86,.86,s.BASE+2.139,REAR,LAWN-.02,LAWN+.024,"concrete")
-        for side in (-1,1):
-            p.block(*sorted([3.431*side,12.475*side]),s.BASE-.644,s.BASE+.636,LAWN-.02,
-                    LAWN+.016,"concrete")
+        y=statue.EAST
+        # Only the two broad walks reach both wings in the overhead.
+        # Reserve the centre for a short worn approach to the pedestal.
+        for v,d in ((y,statue.HITHER),(statue.WEST,statue.FARTHER)):
+            p.box(0.,v,LAWN-.024,24.944,d,.086,"concrete")
+            for j in range(11):
+                f.top((j-5)*2.077,v,LAWN+.021,.019,d-(.052 if j==5 else .003),"seam")
+        p.block(-.926,.926,y+statue.HITHER*.5-.011,statue.V-1.533,LAWN-.051,LAWN+.021,"cinder")
+        p.block(-3.311,3.311,statue.V-2.131,statue.V+2.32,LAWN-.021,LAWN+.023,"cinder")
         for j in range(142):
             x=rng.uniform(-11.86,11.86)
             v=rng.uniform(LIP+.216,REAR-.314)
@@ -425,8 +372,8 @@ def yard(c,walls):
             if j%3==0:
                 v=rng.uniform(y+1.13,s.BASE-2.015)
                 f.oval((-.807,.886)[j%2],v,LAWN+.019,r*.744,r*1.35,.012,mat,6,3)
-        figure(p,f)
-        obstacle(c,0.,s.BASE,4.127,3.416,LAWN,s.BRONZE-LAWN+.023)
+        from scholar_bronze import build
+        build(c)
         # Parking is illustrative. Keep both short flights and corridors open.
         for x,v,paint,a in [(-14.313,42.38,"car_red",pi-.024),(-14.344,22.942,"car_gray",.014)]:
             walls.repeat(f,"park_"+paint,(x,v,LAWN-.021,a),car,paint)

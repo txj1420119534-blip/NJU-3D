@@ -22,6 +22,9 @@ def audit(root):
     assets=scene["assets"]; mode=scene["metadata"]["variant"]
     if mode not in ("axis","campus","blocks","art","orchard","gables","north"):raise ValueError("Unknown construction scope")
     whole=mode in ("campus","blocks")
+    if mode=="axis" or whole:
+        assert {"land","teaching","scholar","south","star","hall"}<=assets.keys()
+        assert {"scholar_plinth","scholar_robe","scholar_hands","scholar_head"}<=set(assets["scholar"]["parts"])
     if mode=="gables" or whole:
         assert all(f"home{i:02}" in assets for i in range(1,12))
     if mode in ("north","gables") or whole:

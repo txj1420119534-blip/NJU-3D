@@ -46,6 +46,7 @@ import hill
 import lion_site
 import gallery_site
 import bend_site
+import scholar
 
 
 def entrance(i,reverse=False):
@@ -115,6 +116,7 @@ WALKS=[
    (14.296,5.884),(14.29,9.31),(14.31,12.793),(14.29,15.151),(14.07,18.87),
    (13.383,21.19),(12.212,24.8),(10.39,26.387),(7.1,26.61),(3.912,26.631),
    (1.412,27.018),(.243,28.427),(0.,31.043)]),
+ scholar.tour(),
  ("CourtSouth","内院南侧下行口回望中央大道",1.31,[
    (-6.053,26.59),(-9.686,26.641),(-11.707,26.05),(-12.534,24.361),
    (-12.61,21.587),(-13.526,19.122),(-14.071,16.861),(-14.185,13.417),
@@ -176,8 +178,9 @@ WALKS=[
  ("CourtWest","行知路 · 经教学楼南侧底层通道下庭院，穿北口进八角楼（推定）",1.219,[
    (-31.325,80.841),(-26.47,80.826),(-21.728,80.853),(-18.073,80.479),
    (-15.758,79.134),(-14.776,77.176),(-14.494,73.607),(-14.494,66.163),(-14.459,62.622),(-13.878,60.294),
-   (-11.868,58.798),(-7.94,58.487),(-1.308,58.56),(7.067,58.48),(11.312,58.677),
-   (13.589,60.108),(14.423,62.991),(14.445,66.64),(14.47,74.352),
+   (-13.866,55.257),(-13.522,53.561),(-12.296,52.663),(-10.88,52.432),
+   (-7.94,52.416),(-1.308,52.45),(7.067,52.433),(11.312,52.461),
+   (13.009,52.855),(14.12,54.285),(14.382,57.884),(14.423,62.991),(14.445,66.64),(14.47,74.352),
    (14.673,77.38),(15.656,79.738),(18.082,80.738),(21.151,81.079),
    (28.423,81.136),(34.71,81.027),(37.197,80.242),(38.518,78.189),
    (38.815,75.143),(38.83,69.652),(38.895,67.327),(39.196,66.116),
@@ -439,6 +442,11 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if key=="LectureLoop" and (not scene["metadata"].get("auditorium109") or
                                    scene["metadata"]["lecture"]!="review"):continue
         if pace is not None:speed=pace
+        # The axis build includes the contours across campus but only these
+        # buildings and furnished routes. Do not offer stairs on bare terrain.
+        if scene["metadata"]["variant"]=="axis" and not key.startswith((
+                "Avenue","Star","Hall","Stage","Court","Lecture","Octagon",
+                "Yu","Book","Library","Stone")):continue
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
         if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing","Eighth","Palm","Ridge")):continue
         if scene["metadata"]["variant"]=="north" and not key.startswith(("Lixing","Eighth","Palm","Ridge","Bank")):
@@ -609,7 +617,10 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key.startswith("Court"):
                 h=z+.027
                 q,r=plaza.local(x,y)
-                if key=="CourtWalk":
+                if key=="CourtScholar":
+                    u,v=plaza.world(scholar.U,scholar.V)
+                    h=plaza.Z+plaza.LAWN+3.242+.716*blend(s[j],9.,16.4)*blend(s[j],40.1,33.5)
+                elif key=="CourtWalk":
                     h+=.845*blend(r,-64.,-39.)*blend(r,-3.57,-14.)
                     h+=.343*blend(r,-17.,-9.)*blend(r,1.58,-4.)
                     h-=.503*blend(r,6.131,11.014)*blend(r,20.,14.)
