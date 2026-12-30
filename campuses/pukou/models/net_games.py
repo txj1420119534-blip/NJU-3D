@@ -4,6 +4,7 @@ import numpy as np
 
 from materials import MAT
 import net_site as q
+import net_green
 
 
 def coating(p,x,y,width,depth,tone,seed):
@@ -79,13 +80,15 @@ def surfaces(c,s):
                 (q.WEST,q.EAST,0.,q.NORTH,"nets_hard0"),
                 (q.VWEST,q.VEAST,q.SOUTH,q.APR,"nets_mint1"),
                 (q.WEST,q.VEAST,q.APR,0.,"nets_mint2")):
-            p.block(left,right,south,north,-.471,0.,tone)
+            if south==q.APR:net_green.aisle(p,left,right,south,north,tone)
+            else:p.block(left,right,south,north,-.471,0.,tone)
             s.free(*q.world((left+right)/2.,(south+north)/2.),
                    right-left,north-south,q.ANGLE,margin=1.24)
         for i,(x,r) in enumerate(zip(q.FENCE,q.FENCE[1:])):
             coating(k,.5*(x+r),q.NET,r-x,q.BACK,"hard",i)
         for i,x in enumerate(q.PADS):
             coating(k,x,q.VOLLEY,9.,18.,"red",16+i)
+    net_green.beds(c)
     lines(c)
 
 

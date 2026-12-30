@@ -133,3 +133,5 @@ def stadium(c,s):
     field_garden.build(c,s)
     north_street.build(c,s)
     north_wood.build(c,s)
+    import net_green
+    net_green.build(c,s)
