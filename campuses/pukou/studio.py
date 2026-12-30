@@ -551,6 +551,26 @@ def margin(scene,camera,objects):
         raise ValueError("missing layer or behind camera "+camera.name)
     x,y,_=np.asarray(points).T
     margins=[float(x.min()),float(1-x.max()),float(y.min()),float(1-y.max())]
+    if min(margins)<.012 and camera.data.type=="ORTHO":
+        # The avenue-frame bounding box includes empty corners around
+        # rotated roofs. For an orthographic view each projected extreme
+        # is attained by a vertex. Retain the same clip and margin tests.
+        exact=[]
+        inv=camera.matrix_world.normalized().inverted()
+        for obj,_,_ in objects:
+            if obj.hide_render:continue
+            if obj.type!="MESH" or obj.modifiers or obj.data.shape_keys:
+                raise ValueError("unsupported orthographic bounds "+obj.name)
+            coords=np.empty(len(obj.data.vertices)*3,dtype=np.float32)
+            obj.data.vertices.foreach_get("co",coords)
+            vertices=coords.reshape(-1,3)
+            v=vertices@np.asarray(inv@obj.matrix_world)[:3,:3].T
+            for j in np.unique(np.r_[v.argmin(axis=0),v.argmax(axis=0)]):
+                exact.append(world_to_camera_view(scene,camera,obj.matrix_world@Vector(vertices[j])))
+        x,y,z=np.asarray(exact).T
+        if not np.isfinite(exact).all() or z.min()<camera.data.clip_start or z.max()>camera.data.clip_end:
+            raise ValueError("invalid orthographic depth "+camera.name)
+        margins=[float(x.min()),float(1-x.max()),float(y.min()),float(1-y.max())]
     if min(margins)<.012:
         raise ValueError("cropped orthographic view "+camera.name+" "+str(margins))
     return margins

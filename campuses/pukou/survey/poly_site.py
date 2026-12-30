@@ -31,3 +31,11 @@ def eave():
 
 def curb():
     return [(-T,L),(-J,L),(-J,B),(J,B),(J,L),(T,L),(T,K),(-T,K)]
+
+# Entrance is obscured at ground level. Provisional steps and threshold.
+LANDING=-2.314
+GO=.354
+RISE=.148
+TOE=LANDING-2*GO
+THRESHOLD=2.949
+PAD=THRESHOLD-3*RISE
