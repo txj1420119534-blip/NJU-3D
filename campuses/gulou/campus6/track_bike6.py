@@ -13,7 +13,7 @@ from travelling6 import digest,optical
 from fall6 import xy
 
 
-def route(src,edit,out,lateral=.16,s0=76.4,context=False):
+def route(src,edit,out,lateral=.16,s0=76.4,context=False,asphalt=None,preload_mm=1.5):
     meta=json.loads((edit/'edit.json').read_text())
     if meta['hash']!=digest(edit/'camera.txt'):raise ValueError('Edit changed')
     shot=next(t for t in meta['shots'] if t['name']=='avenue')
@@ -40,6 +40,9 @@ def route(src,edit,out,lateral=.16,s0=76.4,context=False):
         if any(g.surface['materials'][g.surface['index'][j]]!='asphalt' for j in ids):
             raise ValueError(('Off the road',i))
         points.append(np.c_[pt,interp@g.z])
+    if asphalt:
+        from bearing6 import finish
+        points,support,contact=finish(asphalt,points,d,preload_mm)
     rear,front=points
     direction=front-rear
     direction=direction/np.linalg.norm(direction,axis=1)[:,None]
@@ -74,6 +77,9 @@ def route(src,edit,out,lateral=.16,s0=76.4,context=False):
         camera_distance=np.linalg.norm(foot-rows[:,:3],axis=1).tolist(),
         rear=rear.tolist(),front=front.tolist(),grid=m.tolist(),wheel_fit_max_m=float(error),
         kmh=(np.gradient(s)*86.4).tolist(),image=pos.round(2).tolist())
+    if asphalt:
+        record.update(bearing=contact,rear=support[0].tolist(),front=support[1].tolist())
+        print('Measured road layer',contact)
     with (out/'route.json').open('x') as file:json.dump(record,file,allow_nan=False)
     print('Ride',len(rows),s[-1],np.rad2deg(abs(roll).max()),error,'image range',
           pos[1:].min(axis=(0,1)),pos[1:].max(axis=(0,1)))
@@ -102,5 +108,8 @@ if __name__=='__main__':
     p.add_argument('--right',type=float,default=.16)
     p.add_argument('--start',type=float,default=76.4)
     p.add_argument('--context',action='store_true',help='Start two cuts earlier, behind the arch')
+    p.add_argument('--asphalt',type=Path,help='Stage directory containing the finished road geometry')
+    p.add_argument('--preload-mm',type=float,default=1.5,help='Estimated loaded tyre compression')
     opt=p.parse_args()
-    route(opt.src,opt.edit,opt.out,opt.right,opt.start,opt.context)
+    if not opt.asphalt and opt.preload_mm!=1.5:p.error('Need the finished road for a preload')
+    route(opt.src,opt.edit,opt.out,opt.right,opt.start,opt.context,opt.asphalt,opt.preload_mm)

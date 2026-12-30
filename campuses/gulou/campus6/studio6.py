@@ -82,8 +82,11 @@ def studio(scene,ride,route):
     grp=rig.book(scene,'02 | Studio · Reference only')
     stage=np.vstack((points[0]-9*forward[0],points,points[-1]+9*forward[-1]))
     strip=np.vstack((side[0],side,side[-1]))
-    # Keep the reference strip outside the tyres even on the crests.
-    stage[:,2]-=.002
+    # On the loaded kit, carry the nominal contact plane through the
+    # neutral studio too. This strip is only a prop. Check actual grade
+    # with tyrecheck6 against the triangles in the assembled campus.
+    loaded=route.get('bearing')
+    stage[:,2]+=loaded['preload_mm']*.001 if loaded else -.002
     pairs=np.stack((stage-strip*8.8,stage+strip*8.8),axis=1).reshape(-1,3)
     faces=[(2*j,2*j+2,2*j+3,2*j+1) for j in range(len(stage)-1)]
     floor=rig.make_material('Studio · Chalk',(.222,.255,.247))
@@ -108,12 +111,15 @@ def studio(scene,ride,route):
         ob=rig.place(grp,bpy.data.objects.new('Studio | '+title,lamp),(0,0,0))
         follow(ob,loc,(-.025,0.,1.025))
     cgrp=rig.book(scene,'03 | Inspection cameras')
-    for tag,lens,eye,target in (
+    views=[
         ('road',59.,(3.97,-4.29,1.55),(-.008,0.,.873)),
         ('back',69.,(-5.61,3.55,1.84),(-.026,0.,.861)),
         ('face',91.,(1.79,-.85,1.7),poses[:,8,:,3]+[0.,0.,.059]),
         ('grip',85.,(1.04,.56,1.42),poses[:,14,:,3]),
-        ('chain',81.,(.473,-2.28,.46),(-.165,0.,.294))):
+        ('chain',81.,(.473,-2.28,.46),(-.165,0.,.294))]
+    if loaded:
+        views.append(('tread',72.,(1.107,-.612,.204),(.6485,-.006,.090)))
+    for tag,lens,eye,target in views:
         c=bpy.data.cameras.new(tag);c.lens=lens;c.clip_start=.029;c.clip_end=110.
         c.sensor_fit='HORIZONTAL';c.sensor_width=36.
         ob=rig.place(cgrp,bpy.data.objects.new('Inspection | '+tag,c),(0,0,0))
@@ -201,8 +207,9 @@ def build(o):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.wm.open_mainfile(filepath=str(base),load_ui=True,use_scripts=False)
     scene=bpy.context.scene
-    if len(bpy.data.libraries) or len(scene.objects)!=components+9 or len(bpy.data.cameras)!=5:
-        raise ValueError(f'Expected {components} components, one strip, 3 lights and 5 cameras')
+    cameras=6 if route.get('bearing') else 5
+    if len(bpy.data.libraries) or len(scene.objects)!=components+4+cameras or len(bpy.data.cameras)!=cameras:
+        raise ValueError(f'Expected {components} components, one strip, 3 lights and {cameras} cameras')
     report=inspect(scene,ride)
     report.update(file=base.name,bytes=base.stat().st_size,blend=rig.sha(base))
     print('Validated',report,flush=True)
@@ -212,7 +219,9 @@ def build(o):
     scene.render.threads=o.threads
     scene.cycles.samples=o.samples
     scene.render.use_persistent_data=True
-    for tag,f in [('chain',795),('road',753),('back',739),('face',766),('grip',760)]:
+    shots=[('chain',795),('road',753),('back',739),('face',766),('grip',760)]
+    if route.get('bearing'):shots.insert(0,('tread',577))
+    for tag,f in shots:
         scene.frame_set(f)
         scene.camera=scene.objects['Inspection | '+tag]
         target=o.dest.resolve()/(tag+'.png')

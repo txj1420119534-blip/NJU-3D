@@ -93,6 +93,7 @@ def capture(scene,source,recipe,output,samples):
     result=[]
     controls=[('road',752),('grip',759)]
     if a.get('drive'):controls.append(('chain',794))
+    if route.get('bearing'):controls.insert(0,('tread',576))
     for tag,n in controls:
         scene.frame_set(n-a['rollin']-1)
         scene.camera=scene.objects['Inspection | '+tag]

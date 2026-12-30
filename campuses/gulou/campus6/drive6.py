@@ -317,6 +317,11 @@ def build(o):
         raise ValueError('Expected the detailed F bicycle on its measured route')
     path=Pathway()
     moving=path.poses(poses,route)
+    if o.tread:
+        from tread6 import replace
+        if o.control or not route.get('bearing'):raise ValueError('Need the finished road')
+        path.stats['tyres']=dict(radius_mm=331,width_mm=42,stations=240,
+                                 bearing=route['bearing'],removed_faces=2880)
     names=m['parts']+[f'chain_{i:03}' for i in range(LINKS)]
     all_poses=np.concatenate((poses,moving),axis=1)
     verts=[];idx=[];parts=[];tones=[];size=0
@@ -336,6 +341,7 @@ def build(o):
         f=t[mask]-ids[0]
         colors=c[mask]
         if k==0:a,f,colors=filter_frame(a,f,colors)
+        if k in [1,2] and o.tread:a,f,colors=replace(a,f,colors,k==1)
         assign(k,a,f,colors)
         if k in [1,2]:assign(k,*wheel(k==1))
         if k==1:assign(k,*gear(path,0))
@@ -376,5 +382,6 @@ def build(o):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--control',action='store_true',help='retain the offset wheel origin as a diagnostic')
+    p.add_argument('--tread',action='store_true',help='Use the close-up tread on the measured top surface')
     for k in ('source','route','out'):p.add_argument(k,type=Path)
     build(p.parse_args())

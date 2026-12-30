@@ -118,6 +118,18 @@ def build(o):
     road=rd(o.route)
     air=rd(o.drop.with_name('gust.json'))
     meta,v,part,tri,dye,poses=load_rig(o.cyclist)
+    if 'bearing' in road:
+        support=road['bearing']
+        if (support['geometry']!=sha(o.stage/'survey.geo')
+            or support['index']!=sha(o.stage/'survey.parts.json')
+            or support['centres']!=2*len(road['frames']) or meta['route']!=sha(o.route)
+            or support['source']!='gulou_way_surface_asphalt'):
+            raise ValueError('The loaded wheels and the finished road must share a stage')
+    if 'tyres' in meta.get('drive',{}):
+        tyres=meta['drive']['tyres']
+        if (tyres['bearing']!=road.get('bearing') or tyres['radius_mm']!=331
+            or len(v)!=229179 or len(tri)!=412632):
+            raise ValueError('Expected the complete rolling pair')
     if (take['hash']!=sha(source) or meta['track']!=take['hash'] or road['track']!=meta['track']
        or take['rig']!=sha(o.stage/'rig.json') or not meta['portrait_head'] or not meta['grips']
        or road['frames']!=list(range(539,870)) or meta['rollin']!=539 or meta['stop']!=870
