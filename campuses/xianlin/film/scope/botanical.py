@@ -61,6 +61,34 @@ def shader(flowers):
     return mat
 
 
+def moisture():
+    """Closed glass, with a transmitted shadow to approximate the missing caustic."""
+    mat = bpy.data.materials.new('XL · Dew 1.333')
+    mat.use_nodes = True
+    net = mat.node_tree
+    net.nodes.clear()
+
+    def put(kind, x, y):
+        node = net.nodes.new('ShaderNode' + kind)
+        node.location = (x, y)
+        return node
+
+    out = put('OutputMaterial', 455, 134)
+    choose = put('MixShader', 207, 134)
+    ray = put('LightPath', -467, 339)
+    glass = put('BsdfGlass', -97, 90)
+    glass.inputs['IOR'].default_value = 1.333
+    glass.inputs['Roughness'].default_value = 0.012
+    shadow = put('BsdfTransparent', -97, -170)
+    shadow.inputs[0].default_value = (0.911, 0.936, 0.967, 1.0)
+    link = net.links.new
+    link(ray.outputs['Is Shadow Ray'], choose.inputs[0])
+    link(glass.outputs[0], choose.inputs[1])
+    link(shadow.outputs[0], choose.inputs[2])
+    link(choose.outputs[0], out.inputs[0])
+    return mat
+
+
 def pigments(materials, slots, uv):
     """A smooth radial blush with local darker margins and lighter veins."""
     rgb = np.array([m.diffuse_color[:3] for m in materials])
@@ -114,7 +142,16 @@ def template(obj, materials):
     pinks = indices('petal', macro.PINK)
     veins = indices('leaf', ('72924a', '83a85a', '859b54', '86a859'))
     v, f, tag, _, uv = macro.sheets(
-        points, triangles, normals, ids, macro.FLOWER[obj.name], tips, pinks, veins, 4
+        points,
+        triangles,
+        normals,
+        ids,
+        macro.FLOWER[obj.name],
+        tips,
+        pinks,
+        veins,
+        4,
+        dew=len(materials) == 3,
     )
     labels = tag & macro.ID
     colour = pigments(old, labels, uv)
@@ -129,6 +166,12 @@ def template(obj, materials):
         mesh.materials.append(m)
     labels[uv[:, 0, 0] >= 0.0] = len(old)
     labels[uv[:, 0, 0] < -2.5] = len(old) + 1
+    if len(materials) == 3:
+        water = uv[:, 0, 0] < -10.0
+        if not water.any() or not ((uv[:, :, 0] < -10.0) == water[:, None]).all():
+            raise ValueError('Dew and lotus faces should have disjoint UV bands')
+        labels[water] = len(old) + 2
+        mesh['xl_water_faces'] = int(water.sum())
     mesh.polygons.foreach_set('material_index', labels.astype('i'))
     mesh.polygons.foreach_set('use_smooth', (tag & macro.SMOOTH) != 0)
     mesh.update(calc_edges=True)
@@ -146,11 +189,13 @@ def template(obj, materials):
     return detailed
 
 
-def grow(arrays):
+def grow(arrays, dew=False):
     source = bpy.data.collections.new('XL · Lake plants')
     close = bpy.data.collections.new('XL · Macro garden')
     models = {}
     materials = (shader(True), shader(False))
+    if dew:
+        materials += (moisture(),)
     for cloud in arrays:
         source.objects.link(cloud)
         local = cloud.copy()

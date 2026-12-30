@@ -199,6 +199,25 @@ def verify(edit, doc):
                 or 'Pigment' not in proto.data.color_attributes
             ):
                 raise ValueError('Incomplete macro flower')
+    details = {}
+    inserts = None
+    if edit.get('xl_closeups'):
+        if not plants:
+            raise ValueError('The close-up package requires the lotus set')
+        import closeups
+
+        if not {'Canal', *closeups.GROUP} <= {c['name'] for c in cuts}:
+            raise ValueError('Missing an insert shot')
+        inserts = {k: bpy.data.collections[v] for k, v in closeups.GROUP.items()}
+        details = closeups.verify(root, garden)
+    if 'xl_camphor' in edit:
+        import lakeside
+
+        if edit['xl_camphor'] != lakeside.GROUP or 'Magic' not in {c['name'] for c in cuts}:
+            raise ValueError('Missing the lakeside shot')
+        inserts = inserts or {}
+        inserts['Magic'] = bpy.data.collections[lakeside.GROUP]
+        details['canopy'] = lakeside.verify(root, inserts['Magic'])
     markers = sorted((m.frame, m.name) for m in edit.timeline_markers)
     errors = {}
     poses = {}
@@ -227,11 +246,17 @@ def verify(edit, doc):
                 raise ValueError('Check close-range selection')
         rows = doc['frames'][a - 1 : b]
         with_cast = bool(cast and cast.name in scene.collection.children)
+        choices = [root]
         chosen = root
         if daylight:
-            chosen = daylight if rows[0].get('skylight') else root
-            if (root.name in scene.collection.children) == (daylight.name in scene.collection.children):
-                raise ValueError('Choose one library lighting setup per scene')
+            choices.append(daylight)
+            if rows[0].get('skylight'):
+                chosen = daylight
+        if inserts:
+            choices.extend(inserts.values())
+            chosen = inserts.get(c['name'], chosen)
+        if [group for group in choices if group.name in scene.collection.children] != [chosen]:
+            raise ValueError('Expected a single set and practical lighting setup in ' + name)
         if chosen.name not in scene.collection.children or any(
             r['frame'] != a + j or r['cut'] != i or bool(r.get('actors')) != with_cast
             for j, r in enumerate(rows)
@@ -253,6 +278,7 @@ def verify(edit, doc):
         sets=len(root.all_objects),
         actors=edit['xl_actors'],
         max_error=errors,
+        **({'closeups': details} if inserts else {}),
     )
 
 
@@ -330,7 +356,9 @@ def run(a):
     if not bpy.app.background or bpy.app.version[:2] != (4, 5):
         raise ValueError('Use a fresh Blender 4.5 LTS background process')
     folder = a.portable.resolve(strict=True)
-    path = folder / 'Scope.blend'
+    path = folder / a.name
+    if path.parent != folder or path.suffix != '.blend':
+        raise ValueError('Use a .blend file beside Xianlin.blend')
     edit, doc = inspect(folder, path)
     if a.expected and local.digest(a.expected) != edit['xl_cut_sha256']:
         raise ValueError('Supplied edit and linked Scope file differ')
@@ -381,6 +409,7 @@ def run(a):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('portable', type=Path)
+    p.add_argument('--name', default='Scope.blend', help='Name of an alternate cut in the same directory')
     p.add_argument('--report', type=Path)
     p.add_argument('--expected', type=Path, help='Compare the embedded edit with this cut.json')
     batch = p.add_mutually_exclusive_group()

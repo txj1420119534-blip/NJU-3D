@@ -1,6 +1,6 @@
 """Local window-light study. Follow Du Xia Library's two collection instances.
 
-Share the geometry and place the two lighting overrides only in this shot.
+Local overrides for a single shot can include bindings and separate light levels.
 The dusk collection, its visibility keys and the other shots stay linked.
 """
 
@@ -76,7 +76,9 @@ def copy_of(obj):
     return day
 
 
-def prepare(root):
+def prepare(root, *, power=POWER, level=LEVEL, extras=None):
+    """Set a local dimmer and optionally replace shelf rows on this same branch."""
+    extras = extras or {}
     replacements, lamps, finishes = {}, {}, {}
     for mount in mounts(root):
         base = mount.instance_collection
@@ -91,24 +93,27 @@ def prepare(root):
                     raise ValueError('Do not replace a lamp cue')
                 if obj.data not in lamps:
                     data = obj.data.copy()
-                    data.energy *= POWER
+                    data.energy *= power
                     lamps[obj.data] = data
                 day.data = lamps[obj.data]
             for i in indices:
                 mat = obj.material_slots[i].material
                 if mat not in finishes:
                     strip = mat.copy()
-                    gain(strip).default_value = LEVEL
+                    gain(strip).default_value = level
                     finishes[mat] = strip
                 slot = day.material_slots[i]
                 slot.link = 'OBJECT'
                 slot.material = finishes[mat]
         if not copies:
             raise ValueError('No practicals in ' + base.name)
+        if copies.keys() & extras.get(mount, {}).keys():
+            raise ValueError('An inserted object overlaps a practical')
+        copies.update(extras.get(mount, {}))
         unit = replacements[mount] = copy_of(mount)
         unit.instance_collection = override(base, copies)
     group = override(root, replacements)
-    print('Daylight control', verify(root, group), flush=True)
+    print('Interior lighting', verify(root, group, power=power, level=level, extras=extras), flush=True)
     return group
 
 
@@ -136,16 +141,20 @@ def changes(root, group, wanted):
         raise ValueError('Missing practicals')
 
 
-def verify(root, group):
+def verify(root, group, *, power=POWER, level=LEVEL, extras=None):
     """Check that no object was lost and the source light data is distinct."""
+    extras = extras or {}
     lights = strips = 0
     for mount, copy in changes(root, group, mounts(root)):
         base = mount.instance_collection
         targets = [o for o in base.all_objects if emitter(o) or panels(o)]
-        for original, obj in changes(base, copy.instance_collection, targets):
+        extra = extras.get(mount, ())
+        for original, obj in changes(base, copy.instance_collection, [*targets, *extra]):
+            if original in extra:
+                continue
             if emitter(original):
                 if obj.data.library or not math.isclose(
-                    obj.data.energy, original.data.energy * POWER, rel_tol=1.0e-5
+                    obj.data.energy, original.data.energy * power, rel_tol=1.0e-5
                 ):
                     raise ValueError('Unexpected daylight wattage')
                 lights += 1
@@ -157,7 +166,7 @@ def verify(root, group):
                     if (
                         slot.link != 'OBJECT'
                         or slot.material.library
-                        or not math.isclose(gain(slot.material).default_value, LEVEL, abs_tol=1.0e-5)
+                        or not math.isclose(gain(slot.material).default_value, level, abs_tol=1.0e-5)
                     ):
                         raise ValueError('Missing local strip finish')
                     strips += 1

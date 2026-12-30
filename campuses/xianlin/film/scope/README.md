@@ -4,7 +4,7 @@
 
 ## 从工程开始
 
-如果手头有便携版的 `Scope.blend`，先看下文的[本机出图](#本机出图)。要重建短片，在仓库根目录按[构建说明](../../BUILD.md#漫游与分段续算)先完成 `tour.sh prepare`，无需先渲染长片。保留完整的 `$movie` 目录，其中有 Blender 求值后的网格、贴图、光照缓存、相机和演员动作。首选用同一套代码生成整套工程。
+如果手头有便携版的 `Scope.blend`、`Studio.blend` 或 `Light.blend`，先看下文的[本机出图](#本机出图)。要重建短片，在仓库根目录按[构建说明](../../BUILD.md#漫游与分段续算)先完成 `tour.sh prepare`，无需先渲染长片。保留完整的 `$movie` 目录，其中有 Blender 求值后的网格、贴图、光照缓存、相机和演员动作。首选用同一套代码生成整套工程。
 
 ```bash
 fx=campuses/xianlin/film/scope
@@ -210,6 +210,34 @@ bash "$fx/run.sh" album "$movie" "$wet" "$wet/Rain.html" --film "$wet/publish/Sc
 .venv-bpy/bin/python -I "$fx/proof.py" -- "$dest" --span 531 534 \
     --output "$work/negative" --width 2048 --samples 64 --exr --threads 3
 ```
+
+### 在本机编辑近景
+
+在完整的便携目录里运行下面的命令。保留已有的 `Scope.blend`。创建时使用剪辑目录和打包的无损音轨。打开或重新出图时只需便携工程，音轨在文件内部。另存副本请保留相对路径。
+
+```bash
+.venv-bpy/bin/python -I "$fx/plates.py" -- "$dest" "$cut/edit/cut.json" \
+    --music "$cut/track/music.flac" --closeups --name Studio.blend
+.venv-bpy/bin/python -I "$fx/proof.py" -- "$dest" --name Studio.blend \
+    --expected "$cut/edit/cut.json" --output "$work/studio" --frames 610 774 870 \
+    --width 2048 --samples 64 --threads 4 --exr
+.venv-bpy/bin/python -I "$fx/plates.py" -- "$dest" "$sunset/edit/cut.json" \
+    --music "$sunset/track/music.flac" --canopy --name Light.blend
+.venv-bpy/bin/python -I "$fx/proof.py" -- "$dest" --name Light.blend \
+    --expected "$sunset/edit/cut.json" --output "$work/last-light" --frames 1 96 192 \
+    --width 2048 --samples 64 --threads 4 --exr
+```
+
+在剪辑场景中用影片帧号。切入单镜场景后，帧号沿用原漫游。例如《最后一束光》的第 1 帧在 `01 Magic` 中是第 9708 帧。下表各项只用于对应机位，公共场景保持原样。
+
+| 场景 | 便携工程里的可编辑部分 |
+| --- | --- |
+| 08 Shelves | 书脊折弯与蒙皮、封面织物、压金材质和纸页。98 排书共用四组网格，灯光与门厅分别控制 |
+| 10 Song | 松针与风动形态键、木构漆面、灰瓦、玻璃和墙体 |
+| 11 Canal | 四种荷花原型、叶脉与弯曲花瓣、折射率 1.333 的附着水珠。透明阴影近似，不求解焦散 |
+| 01 Magic | 南岸第一株香樟的近景网格。几何节点按原有根位分流，两株树都保留原来位置、旋转和比例 |
+
+`--closeups` 用于全长的 [sequence.json](sequence.json)，包含 `--macro`。只有带 Magic 镜头的剪辑才能用 `--canopy`。两项都不会改动链接库。Cycles 自行计算阴影、反射、间接光、散焦和风动。EXR 是合成节点输出的场景线性半精度图，已包含各镜曝光和光晕。预览使用 AgX 和 Medium High Contrast，注意避免重复套用显示变换。
 
 ## 光线与材质
 

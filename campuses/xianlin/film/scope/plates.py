@@ -69,7 +69,7 @@ def settings(scene, width=2048, height=858, samples=32):
     scene.sequencer_colorspace_settings.name = 'Linear Rec.709'
 
 
-def import_set(folder, source, close):
+def import_set(folder, source, close, inserts):
     # Xianlin.blend owns the assemblies and sublibraries. The new blend
     # stores only links to them, plus local scene, lens and lighting controls.
     data = source_meta(folder)
@@ -123,7 +123,7 @@ def import_set(folder, source, close):
             f'Check linked set and cast: {len(actual)}/{len(environment)}, '
             f'{len(crowd.objects)}/{len(expected)}'
         )
-    gardens = botanical.grow(sorted(plants, key=lambda ob: ob.name)) if close else None
+    gardens = botanical.grow(sorted(plants, key=lambda ob: ob.name), dew=inserts) if close else None
     return top[0], journey, context, crowd, gardens
 
 
@@ -249,7 +249,7 @@ def relight(scene, group, rows, times, name):
     )
 
 
-def create(doc, journey, common, actors, gardens):
+def create(doc, journey, common, actors, gardens, local_sets):
     edit = bpy.context.scene
     edit.name = TITLE
     settings(edit, *doc['aspect'])
@@ -293,7 +293,7 @@ def create(doc, journey, common, actors, gardens):
                 edit['xl_practicals'] = daylight.name
             scene.collection.children.link(daylight)
         else:
-            scene.collection.children.link(common)
+            scene.collection.children.link(local_sets.get(cut['name'], common))
         if gardens:
             scene.collection.children.link(gardens[int(cut['name'] == 'Canal')])
         if True in mask:
@@ -331,7 +331,7 @@ def soundtrack(edit, path):
     edit.use_audio = True
 
 
-def build(folder, reel, dest, music, close):
+def build(folder, reel, dest, music, close, inserts=False, canopy=False):
     if not bpy.app.background or bpy.app.version[:2] != (4, 5):
         raise ValueError('Run in a fresh Blender 4.5 LTS background process')
     if dest.exists() or dest.parent != folder or dest.suffix != '.blend':
@@ -340,8 +340,31 @@ def build(folder, reel, dest, music, close):
     if doc.get('format') != 'RGB48LE' or doc.get('aspect') != [2048, 858] or doc['fps'] != 24:
         raise ValueError('Expected Scope cut.json at 24 fps')
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    lib, journey, context, crowd, gardens = import_set(folder, folder / 'Xianlin.blend', close)
-    edit = create(doc, journey, context, crowd, gardens)
+    lib, journey, context, crowd, gardens = import_set(
+        folder, folder / 'Xianlin.blend', close or inserts, inserts
+    )
+    local_sets = {}
+    if inserts:
+        import closeups
+
+        names = {c['name'] for c in doc['cuts']}
+        if not {'Canal', *closeups.GROUP} <= names:
+            raise ValueError('Use --closeups with the full Scope sequence')
+        local_sets = closeups.prepare(context)
+    if canopy:
+        import lakeside
+
+        if 'Magic' not in {c['name'] for c in doc['cuts']}:
+            raise ValueError('Use --canopy with a Magic shot')
+        context.use_fake_user = True
+        local_sets['Magic'] = lakeside.prepare(context)
+    edit = create(doc, journey, context, crowd, gardens, local_sets)
+    if canopy:
+        edit['xl_camphor'] = lakeside.GROUP
+        print('Lakeside', lakeside.verify(context, local_sets['Magic']), flush=True)
+    if inserts:
+        edit['xl_closeups'] = True
+        print('Studio nets', closeups.verify(context, gardens[1]), flush=True)
     if gardens:
         edit['xl_garden_arrays'] = len(gardens[0].objects)
         edit['xl_lotus_instances'] = sum(len(o.data.vertices) for o in gardens[0].objects)
@@ -357,9 +380,16 @@ def build(folder, reel, dest, music, close):
         '仙林一日  /  XIANLIN  2.39∶1\n\n'
         '在 NJU · Xianlin / Scope 可查看剪辑和时间标记。打开各编号场景可编辑镜头、光源和合成。\n'
         '单镜头帧号沿用 Journey 时间轴，以保持人物、列车及喷泉同步。整片从第 1 帧开始，每秒 24 帧。\n'
-        '请保持 Scope.blend、Xianlin.blend 和 Libraries 文件夹同级。工作副本请另存到同一目录。\n'
+        '请保持本文件、Xianlin.blend 和 Libraries 文件夹同级。工作副本请另存到同一目录。\n'
         '此工程用 Cycles 重新计算画面。短片的自定义光线追踪、荷花细分和调色在 film/scope 下复现。\n'
     )
+    if inserts:
+        guide.write(
+            '近摄版 / 08 Shelves 书脊、10 Song 松针和漆面、11 Canal 荷花和水珠只用于各自的镜头。\n'
+            '在材质编辑器中可编辑 XL · Silk and foil、XL · Dew 1.333。水珠使用透明阴影近似。\n'
+        )
+    if canopy:
+        guide.write('近摄版 / Magic 的临湖香樟可在 XL · South bank 中单独修改。\n')
     guide.use_fake_user = True
     edit['xl_master_sha256'] = local.digest(folder / 'Xianlin.blend')
     edit['xl_cut_sha256'] = local.digest(reel)
@@ -384,8 +414,22 @@ if __name__ == '__main__':
     p.add_argument('reel', type=Path)
     p.add_argument('--name', default='Scope.blend')
     p.add_argument('--music', type=Path)
+    p.add_argument('--canopy', action='store_true', help='Local near-field camphor for Magic')
     p.add_argument('--macro', action='store_true', help='Build local iris-distance geometry for Canal')
+    p.add_argument(
+        '--closeups',
+        action='store_true',
+        help='Local Cycles bindings, pines, lacquer and dew. Includes --macro.',
+    )
     raw = sys.argv
     args = p.parse_args(raw[raw.index('--') + 1 :] if '--' in raw else raw[1:])
     folder = args.portable.resolve(strict=True)
-    build(folder, args.reel.resolve(strict=True), (folder / args.name).resolve(), args.music, args.macro)
+    build(
+        folder,
+        args.reel.resolve(strict=True),
+        (folder / args.name).resolve(),
+        args.music,
+        args.macro,
+        args.closeups,
+        args.canopy,
+    )
