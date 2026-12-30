@@ -85,6 +85,7 @@ def add_vegetation(s,t,net,park):
            or key=='research_2' and 'quad_two' in s.meta
            or key in ('west_basketball','west_tennis') and 'blue_courts' in s.meta
            or key=='services' and 'service_mass' in s.meta
+           or key=='activities' and 'club_terrace' in s.meta
            or key.startswith(('lane_','oval_west_','tech_portico','tech_west','forum_court',
                               'forum_podium','link_forum_','dorm_22_','zhi_'))]
     if track:
@@ -93,6 +94,10 @@ def add_vegetation(s,t,net,park):
         legacy=[wing(x-4.5,y-261.45) for x,y in capsule(49.63)]
         ids={id(v) for v in track}
         former=[legacy]
+        if 'club_terrace' in s.meta:
+            a,b=mapxy(256,334)
+            former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)
+                           for i,j in rect(0.,0.,85.,92.))])
         if 'service_mass' in s.meta:
             a,b=mapxy(388,327)
             former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)

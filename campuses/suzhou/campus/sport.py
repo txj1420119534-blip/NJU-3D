@@ -3,9 +3,8 @@
 Track curve and lane geometry are standard-size construction assumptions.
 The guide and the satellite scenes constrain heading and approximate extent.
 """
-from math import pi,sin,cos,hypot
-from geometry import rect,arc,ring,rotate,lerp,mapxy,AXIS,GRID,wing
-from facade import glazed,block
+from math import pi
+from geometry import rect,arc,ring,AXIS,GRID,wing
 import stadium
 
 
@@ -135,16 +134,10 @@ def gym(s,park):
     aquatic_frame.views(s)
     import aquatic
     aquatic.build(s,park)
-    r=s.site('06_sport','activities','大学生活动中心 | 环形平台与中央礼堂',256,334,tags=(31,))
-    s.avoid(r,rect(0,0,85,92))
-    r.cylinder('stone',0,-5,-.11,.61,37.3,44)
-    r.cylinder('vision',0,-5,.6,12.51,27.,44)
-    r.cylinder('roof',0,-5,12.51,13.23,30,44)
-    r.cylinder('rouge',0,-5,13.23,13.78,26.,44)
-    for j in range(52):
-        t=2*pi*j/52
-        r.box('alum',27*cos(t),-5+27*sin(t),6.59,.62,.37,12.29,t)
-    block(r,0,31.,67,11.,0,3,4.24,'glass','stone','sky')
+    import club_frame
+    club_frame.views(s)
+    import club
+    club.build(s,park)
 
 
 def west(s,park):

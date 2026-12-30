@@ -221,6 +221,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
     if 'service_short' in keys:
         from servicewalk import cases as ops_cases
         cases.extend(ops_cases(track))
+    if 'club_stairs' in keys:
+        from clubwalk import cases as club_cases
+        cases.extend(club_cases(track))
     if 'HallPlaza' in cameras:
         from hallwalk import cases as hall_cases
         cases.extend(hall_cases(track))

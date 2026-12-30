@@ -29,7 +29,7 @@ id,name,kind,u,v,reference,confidence
 28,真园,residence,465,230,M+S,provisional
 29,游泳馆,sport,254,539,V+M,aerial
 30,体育馆,sport,253,452,G+V+M,aerial
-31,大学生活动中心,sport,256,334,V+M,aerial
+31,大学生活动中心,sport,256,334,G+V+M,aerial
 32,西区运动场,sport,366,452,G+S+V+M,aerial
 33,东区运动场,sport,1023,579,A+S,aerial
 34,学生社区,service,555,494,G+M,aerial

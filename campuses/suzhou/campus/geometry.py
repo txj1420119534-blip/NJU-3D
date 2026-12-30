@@ -201,6 +201,11 @@ MATS = {
     'service_metal': ('a0b7bd',.39,'metal'), 'service_light': ('a2bec9',.31,'glass'),
     'service_dim': ('25345a',.32,'glass'), 'service_fin': ('f2f5f8',.37,'paint'),
     'service_plant': ('b1c7c6',.47,'paint'), 'service_pv': ('284369',.16,'glass'),
+    'club_fold': ('f5f6f7',.46,'paint'), 'club_red': ('ac123f',.28,'paint'),
+    'club_lip': ('c02554',.33,'paint'), 'club_tile': ('b87978',.71,'paving'),
+    'club_pane': ('2d3541',.28,'glass'), 'club_post': ('8d2537',.41,'metal'),
+    'club_veil': ('853749',.32,'paint'), 'club_pond': ('366573',.095,'water'),
+    'club_wall': ('c2ad91',.63,'paint'), 'club_deck': ('ded2be',.69,'paving'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}
