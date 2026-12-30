@@ -118,6 +118,63 @@ def substation(cameras):
                 grade=base[4],errors=error(q).tolist(),foot=d.tolist())
 
 
+def windows(camera,solution):
+    """Estimate stationing along the long wall using the 3-06 west face.
+
+    The two observed wall ends delimit the run. Use the foreshortening
+    of a perspective line on a vertical plane. The absolute registration
+    of this face is weaker than local spacings. Avoid mixing the two.
+    """
+    # Pixel columns in crop I. Endpoints are hidden in the shadows.
+    near,far=521.,394.
+    x=np.array([(460.,452.),(441.,433.),(422.,416.),(409.,404.)])
+    q=(near-x)/(near-far)
+    # Depth ratio of the ends along the sill at the fitted pose.
+    plan=solution.copy()
+    plan[4]=3.46
+    ends=station(plan)[[0,3],:]
+    z=np.c_[ends,[1.,1.]]@camera[2]
+    ratio=float(z[1]/z[0])
+    v=plan[3]*q/(ratio+(1.-ratio)*q)
+    return dict(crop="I",ends=[near,far],depth_ratio=ratio,
+                widths=(v[:,1]-v[:,0]).tolist(),mids=v.mean(1).tolist())
+
+
+# Visible white trunk ends, nearest 3 from the south. The fourth and
+# fifth are too close to the shadow line for an independent assignment.
+# H,N are the west edge of the carriageway, measured separately.
+TRUNKS=(((404,622),(349,322)),((349,572),(311,317)),((309,534),(294,309)))
+SHOULDER={"H":[(350,325),(381,230),(300,445),(285,520)],
+          "N":[(153,270),(129,515),(108,855),(100,984)]}
+
+
+def verge(views,cameras):
+    import palm
+    ties=[]
+    before=[(-383.206,5.712),(-383.171,11.014),(-383.025,17.314)]
+    def errors(xy):
+        # Use one common plane for comparison, not the height estimated
+        # by triangulation in the weakly controlled ground view.
+        return np.array([project(cameras[k],(*p,2.33))-uv
+                         for p,pair in zip(xy,TRUNKS)
+                         for k,uv in zip(("U","I"),pair)])
+    for u,i in TRUNKS:
+        point=triangulate(cameras,dict(U=u,I=i))
+        ties.append(point.tolist())
+    def measure(q):
+        return dict(all=stats(q),columns=stats(q[:,0]),ground_columns=stats(q[1::2,0]))
+    from shapely import LineString
+    lane=LineString(l.RING).buffer(3.65)
+    edge={}
+    for k,pixels in SHOULDER.items():
+        coords=backproject(*views[k],pixels,2,2.561 if k=="H" else 2.231)
+        dx=[lane.intersection(LineString([(-404.,y),(-375.,y)])).bounds[0]-x
+            for x,y,z in coords]
+        edge[k]=dict(xyz=coords.tolist(),dx_m=dx)
+    return dict(trunks=ties,before=measure(errors(before)),after=measure(errors(palm.SCREEN[::-1])),
+                curb=edge)
+
+
 def edge(views):
     data={}
     for k,points in EDGE.items():
@@ -131,7 +188,9 @@ def run():
     views=photos()
     cameras={k:camera_matrix(*r) for k,r in views.items()}
     beds={name:backproject(*views[k],pts,2,z).tolist() for name,(k,z,pts) in BEDS.items()}
-    return dict(palms=grove(cameras),station=substation(cameras),edge=edge(views),beds=beds)
+    house=substation(cameras)
+    return dict(palms=grove(cameras),station=house,windows=windows(cameras["I"],house["size"]),
+                edge=edge(views),beds=beds,verge=verge(views,cameras))
 
 
 if __name__=="__main__":

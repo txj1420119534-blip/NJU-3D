@@ -30,7 +30,7 @@ def planting(d,read,earth,top):
                 if np.hypot(x-ox,y-oy)>.001 or abs(z-foot)>.449:
                     raise ValueError(("Check palm tie",name,x,y,z,foot,crown))
             trees.append([x,y,z])
-    expected=sum(map(len,(a.PALMS,a.SCREEN,a.BUSHES,a.STREET)))
+    expected=sum(map(len,(a.PALMS,a.SCREEN,a.BUSHES,a.STREET,a.COPSE)))
     if len(trees)!=expected:raise ValueError(("Missing street trees",len(trees),expected))
     xyz=np.array(trees)
     pts=xyz[:,:2]
@@ -60,6 +60,86 @@ def planting(d,read,earth,top):
     return result
 
 
+def separation(tri,gap,lower,upper):
+    """Lower bound on distance to a box, in metres.
+
+    For a long, oblique branch its coordinate intervals can overlap
+    those of a canopy while the branch itself misses. Refine nearby
+    triangles along the face normal and cross axes of edge pairs.
+    """
+    use=gap<.25
+    if not use.any():return
+    t=tri[use]-(lower+upper)*.5
+    half=(upper-lower)*.5
+    edges=t-np.roll(t,1,axis=1)
+    normal=np.cross(edges[:,0],edges[:,1])
+    axes=np.cross(edges[:,:,None,:],np.eye(3)).reshape(len(t),9,3)
+    axes=np.concatenate([axes,normal[:,None,:]],axis=1)
+    axes/=np.maximum(np.linalg.norm(axes,axis=2,keepdims=True),1.e-10)
+    projected=axes@t.transpose(0,2,1)
+    d=np.maximum(projected.min(2),-projected.max(2))-np.abs(axes)@half
+    gap[use]=np.maximum(gap[use],d.max(1))
+
+
+def station(d,data,read,earth,top):
+    w,b,h=a.UNIT[2:5]
+    u,v=np.meshgrid(np.linspace(-1.28,w+.58,79),np.linspace(-.65,b+.63,149))
+    pts=np.column_stack(a.station(u.ravel(),v.ravel()))
+    pave=read(a.STATION+"_paving")
+    shell=read(a.STATION+"_shell")
+    ground=profile(earth,pts,False)
+    high=profile(pave,pts,False)-ground
+    low=ground-profile(pave,pts,True)
+    if high.min()<.075 or low.min()<.226 or abs(shell[:,:,2].max()-h)>.001:
+        raise ValueError(("Check station slab",high.min(),low.min(),shell[:,:,2].max()))
+    # Each triangle must clear the wall, plinth and both awnings by
+    # at least one separating coordinate in the station frame. Include
+    # projecting caps and windowsills in the enclosing box.
+    cases=[("wall",(-.086,-.03,.72),(w+.038,b+.03,h+.008)),
+           ("paving",(-1.292,-.661,.608),(w+.594,b+.649,a.CAP+.027))]
+    for j,(y,span) in enumerate(a.DOORS):
+        cases.append(("awning"+str(j),(-1.242,y-span*.5-.3,5.01),
+                      (.023,y+span*.5+.3,5.603)))
+    roots=[]
+    distances={}
+    count=0
+    cs,sn=np.cos(a.ANGLE),np.sin(a.ANGLE)
+    for part in d["parts"]:
+        name=part["name"]
+        shrubs=name==a.STATION+"_shrubs"
+        if not (shrubs or name.startswith(tuple(a.GARDEN+"_"+k for k in
+                                               ("avenue_","clump_","highwest")))):continue
+        key=part["key"]
+        xyz=data[key+"v"].astype(float)
+        faces=data[key+"f"]
+        for x,y,z,t,r in part["instances"]:
+            if not (-390.<x<-359. and -14.<y<35.):continue
+            roots.append((x,y,z))
+            xx,yy,g=xyz.T*r
+            dx=x-a.UNIT[0]+xx*np.cos(t)-yy*np.sin(t)
+            dy=y-a.UNIT[1]+xx*np.sin(t)+yy*np.cos(t)
+            tri=np.column_stack((cs*dx+sn*dy,cs*dy-sn*dx,g+z))[faces]
+            lower,upper=tri.min(1),tri.max(1)
+            for label,corner,opposite in cases:
+                # Low foliage can overhang the kerb.
+                if shrubs and label=="paving":continue
+                gap=np.maximum(lower-opposite,corner-upper).max(axis=1)
+                separation(tri,gap,np.asarray(corner),np.asarray(opposite))
+                limit=.007 if label=="paving" else .045
+                if gap.min()<limit:
+                    raise ValueError(("Check vegetation",name,x,y,label,gap.min(),tri[gap.argmin()]))
+                distances[label]=min(float(gap.min()),distances.get(label,1.e4))
+            count+=len(tri)
+    xyz=np.array(roots)
+    xy=xyz[:,:2]
+    under=np.concatenate((top,pave,read(a.STATION+"_outcrop")))
+    if (len(xyz)!=11+len(a.COPSE) or np.isfinite(profile(under,xy,False)).any() or
+            np.max(np.abs(profile(earth,xy,False)-xyz[:,2]))>.001):
+        raise ValueError(("Check planted strip",xyz))
+    return dict(samples=len(high),above_m=[float(high.min()),float(high.max())],
+                embed_m=float(low.min()),roots=len(roots),triangles=count,clear_m=distances)
+
+
 def inspect(model):
     scene=model/"scene.json"
     d=json.loads(scene.read_text())
@@ -71,7 +151,7 @@ def inspect(model):
                 key=parts[n]
                 tri=data[key+"v"].astype(float)[data[key+"f"]]
                 x,y,_=tri.transpose(2,0,1)
-                use=(x.max(1)>-438.)&(x.min(1)<-372.)&(y.max(1)>-24.)&(y.min(1)<139.)
+                use=(x.max(1)>-438.)&(x.min(1)<-359.)&(y.max(1)>-24.)&(y.min(1)<139.)
                 selected.append(tri[use])
             return np.concatenate(selected)
         earth=read("land_terrain")
@@ -81,6 +161,7 @@ def inspect(model):
         sky=read("land_tracks","land_walkways","lixing_landings","bagua_apron")
         all_=np.concatenate([sky,ridge,cross])
         street=planting(d,read,earth,all_)
+        house=station(d,data,read,earth,all_)
     def surface(tri):
         # Use every upward-facing triangle, including slivers beside
         # changes of curvature. The vertical retaining faces are ignored.
@@ -134,7 +215,7 @@ def inspect(model):
                         np.linspace(l.WEST_Y+.209,l.Y1-.389,84)).transpose(1,0,2),all_,.016)
     strip("south",slab(np.linspace(l.LOW_X+.064,l.LOW_EAST-.062,211),
                          np.linspace(l.LOW_Y-.48,l.LOW_Y+.391,21)),np.r_[all_,earth],.025)
-    return dict(sha256=sha256(scene.read_bytes()).hexdigest(),surfaces=result,checks=tests,street=street,
+    return dict(sha256=sha256(scene.read_bytes()).hexdigest(),surfaces=result,checks=tests,street=street,station=house,
                 samples=sum(x["samples"] for x in tests.values()))
 
 
@@ -145,5 +226,6 @@ if __name__=="__main__":
     args=parser.parse_args()
     report=inspect(args.model)
     dump(args.out,report)
+    print("Station",report["station"])
     print("Palm garden",report["street"])
     print("Palm lane",report["samples"],report["surfaces"],report["checks"])

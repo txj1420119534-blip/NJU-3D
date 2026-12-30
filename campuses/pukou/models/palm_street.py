@@ -14,9 +14,9 @@ def seams(c,s):
     p=c.part(a.KEY,"pavement")
     # '3-06 right' looks down the concrete lane, with one long joint
     # and regular transverse cuts. Reuse the exact terrain triangles.
-    line=sh.LineString(l.RING[2:10])
+    line=sh.LineString(l.RING[2:])
     lo=line.project(sh.Point(-386.711,63.52))
-    hi=line.project(sh.Point(-389.371,-5.73))
+    hi=line.project(sh.Point(-390.413,-4.219))
     edges=[sh.LineString([line.interpolate(t) for t in np.linspace(lo,hi,76)])]
     for t in np.arange(lo+.465,hi,4.567):
         x,y=line.interpolate(t).coords[0]
@@ -56,7 +56,7 @@ def bumps(c,s):
     # Covers share the crossfall of the lane. No utility layout is inferred.
     p=c.part(a.KEY,"discs",1)
     for x,y in ((-427.192,26.249),(-427.812,41.384),(-429.217,53.928),
-                (-391.681,-17.811),(-388.043,18.661),(-385.38,9.771)):
+                (-391.681,-17.811),(-390.436,18.661),(-387.427,9.771)):
         def point(u,v,h):
             z=get(x+u,y+v) if x<-420. else s.z(x+u,y+v)+(.087 if y<0 else .083)
             return x+u,y+v,z+h
@@ -85,7 +85,7 @@ def poles(c,s):
             p.frustum(-2.784,0.,4.551,.127,.084,.147,"metal",12)
             p.oval(-2.784,0.,4.532,.109,.107,.129,"slate",12,6)
         c.obstacle(a.KEY,x,y,.188,.188,z-.26,5.266)
-    for x,y in ((-383.335,10.53),(-382.001,59.017)):
+    for x,y in ((-385.473,9.178),(-382.001,59.017)):
         z=s.z(x,y)
         with p.at(x,y,z):
             for k in (-.228,.228):

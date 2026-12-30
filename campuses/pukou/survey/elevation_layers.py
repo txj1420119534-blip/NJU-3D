@@ -51,6 +51,8 @@ FACADES={
                               "backwall_trim","garden_walk","brickwork","garden_stone")),
     "ArtSalonOrtho":("salon",("court","ground_trim")),
     "ArtGateOrtho":("porch",()),
+    **{"PalmStation"+k:("substation",("paving","shrubs","outcrop"))
+       for k in ("West","East","North","South")},
     **{"Eighth"+k+"Ortho":("bagua",("apron","inner_tree*","verge_*","palm*"))
        for k in ("East","West","North","South")},
     **{"Lixing"+k:("lixing",("hedge_*","tussock_*","sapling","beds"))

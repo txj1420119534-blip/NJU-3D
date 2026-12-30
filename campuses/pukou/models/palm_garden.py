@@ -19,6 +19,22 @@ import palm as a
 import student_entries as level
 
 
+def street_crown(p,t):
+    # Reorient the leading shoots towards the street. Keep a short
+    # branch on the building side below roof level, then let the
+    # leader spread freely over the parapet. Preserve the root flare.
+    x,y,z=np.asarray(p.vertices).T
+    u=x*cos(t)-y*sin(t)
+    v=x*sin(t)+y*cos(t)
+    def ease(t):
+        a=np.clip(t,0.,1.)
+        return a*a*(3.-2.*a)
+    reach=.258+.94*ease((z-3.49)/1.38)
+    trim=np.maximum(0.,u-.215)
+    u-=ease((z-1.67)/.797)*(1.-ease((z-6.401)/1.49))*trim**2/(trim+reach)
+    p.vertices=np.array([u,v,z]).T.tolist()
+
+
 def trees(c,s):
     r=Random(227663)
     # Place the crown at its solved height. Take the foot from the
@@ -66,15 +82,20 @@ def trees(c,s):
         c.obstacle(a.GARDEN,x,y,.299,.299,z-.174,scale*3.11)
     # One row rising above the station and screening the slope below 8.
     canopy=[]
-    for i,shade in enumerate((2,0)):
+    for i,shade in enumerate((2,0,2,0)):
         p=c.part(a.GARDEN,f"avenue_{i}")
-        court_tree.crown(p,11727+i,False,shade)
+        court_tree.crown(p,11727+i%2,False,shade)
         p.vertices=[(x*1.121,y*1.109,z) for x,y,z in p.vertices]
+        if i>=2:street_crown(p,(1.732,4.196)[i-2])
         canopy.append(p)
     for i,(x,y) in enumerate(a.SCREEN):
         z=s.z(x,y)
         size=r.uniform(.923,1.152)
-        c.instance(canopy[i%2],x,y,z,r.uniform(0.,tau),size)
+        t=r.uniform(0.,tau)
+        if i>=6:
+            c.instance(canopy[2+i%2],x,y,z,a.ANGLE+.049*sin(t*2.4),size)
+        else:
+            c.instance(canopy[i%2],x,y,z,t,size)
         c.obstacle(a.GARDEN,x,y,.392,.392,z-.148,size*5.61)
 
     # The winter oblique looks through deciduous branches to 9.
@@ -87,6 +108,13 @@ def trees(c,s):
         c.instance(tree,x,y,z,r.uniform(0.,tau),q)
         c.obstacle(a.GARDEN,x,y,.446,.446,z-.241,5.712*q)
         s.free(x,y,3.155,3.155)
+    mixed=(*small,*canopy[:2],high)
+    for x,y,q,i in a.COPSE:
+        z=s.z(x,y)
+        c.instance(mixed[i],x,y,z,r.uniform(0.,tau),q)
+        w=.354 if i<2 else .493
+        c.obstacle(a.GARDEN,x,y,w,w,z-.214,q*(2.83 if i<2 else 6.35))
+        s.free(x,y,2.885,2.885)
 
 
 def stone(c,s):
