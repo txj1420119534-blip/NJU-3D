@@ -1,0 +1,365 @@
+// This server is private to one test. It only serves explicitly listed
+// delivery files from the selected directory and never accepts writes.
+const {chromium}=require('playwright');
+const fs=require('node:fs');
+const path=require('node:path');
+const {once}=require('node:events');
+const {createServer}=require('node:http');
+const {createHash}=require('node:crypto');
+const {strict:assert}=require('node:assert');
+const [dir,dest,mode='complete']=process.argv.slice(2);
+const root=fs.realpathSync(dir);
+const log={errors:[],outside:[],missing:[],screens:[],sizes:[],mode};
+const read=name=>fs.readFileSync(path.join(root,name),'utf8');
+const paths=new Map(read('SHA256SUMS').trim().split('\n').map(s=>{
+  const [sha,p]=s.split('  ');
+  assert(/^[a-f0-9]{64}$/.test(sha)&&/^[a-zA-Z0-9_./-]+$/.test(p));
+  assert(!p.includes('..')&&!p.startsWith('/')&&fs.realpathSync(path.join(root,p))===path.join(root,p));
+  return [p,sha];
+}));
+const types={'.html':'text/html; charset=utf-8','.txt':'text/plain; charset=utf-8',
+  '.jpg':'image/jpeg','.png':'image/png','.mp4':'video/mp4','.json':'application/json',
+  '.csv':'text/csv','.glb':'model/gltf-binary','.zip':'application/zip'};
+const file=read('index.html');
+log.sha256=createHash('sha256').update(file).digest('hex');
+assert.equal(log.sha256,paths.get('index.html'));
+const D=JSON.parse(file.split('<script id="index" type="application/json">')[1].split('</script>')[0]);
+const preview=D.preview;
+assert(!preview||mode!=='complete','a proof needs the complete media');
+const server=createServer((req,res)=>{
+  const fn=req.url.slice(1);
+  if(req.url==='/favicon.ico'){res.writeHead(204);res.end();return;}
+  if(!paths.has(fn)||!['HEAD','GET'].includes(req.method)){
+    log.missing.push(req.url);res.writeHead(404);res.end();return;
+  }
+  const file=path.join(root,fn), size=fs.statSync(file).size;
+  const headers={'Content-Type':types[path.extname(file)]||'application/octet-stream',
+    'Cache-Control':'private, max-age=3600','Accept-Ranges':'bytes','X-Content-Type-Options':'nosniff'};
+  let start=0,end=size-1,code=200;
+  if(req.headers.range){
+    const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
+    if(!m||+m[1]>=size){
+      res.writeHead(416,{'Content-Range':'bytes */'+size});res.end();return;
+    }
+    start=+m[1];end=Math.min(end,m[2]?+m[2]:end);code=206;
+    headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
+    log.ranges=(log.ranges||0)+1;
+  }
+  headers['Content-Length']=end-start+1;
+  res.writeHead(code,headers);
+  if(req.method==='HEAD'){res.end();return;}
+  const stream=fs.createReadStream(file,{start,end});
+  res.on('close',()=>stream.destroy());
+  stream.pipe(res);
+});
+const format=(n)=>String(n).padStart(2,'0');
+const hash=(url)=>new URL(url).hash;
+const h264=async(page,screen,go)=>{
+  await go('route');
+  const support=await page.locator('#movie').evaluate(v=>v.canPlayType('video/mp4; codecs="avc1.640028"'));
+  assert(support,'H.264 decoder');
+  await page.waitForFunction(()=>document.getElementById('movie').readyState>=2);
+  await screen('film');
+  const count=D.chapters.length;
+  const seek=async i=>{
+    const expected=D.chapters[i];
+    const ref=page.locator('#shots button').nth(i);
+    await ref.click();
+    await page.waitForFunction(([frame,index])=>{
+      const v=document.getElementById('movie');
+      return !v.seeking&&v.readyState>=2&&Math.abs(24*v.currentTime-frame+1)<.015&&
+        document.getElementById('match').hash==='#frame/'+frame&&
+        document.getElementById('shotLink').hash==='#shot/'+index;
+    },[expected.first,format(i+1)]);
+    assert.equal(await page.locator('#shotTitle').textContent(),expected.title);
+  };
+  const tests=mode==='complete'?D.chapters.map((_,i)=>i):[0,count-1];
+  for(const i of tests)await seek(i);
+  await page.locator('#nextShot').click();
+  await page.waitForFunction(()=>document.getElementById('shotLink').hash==='#shot/01');
+  const first=D.chapters[0];
+  const nearEnd=first.last/24-.33;
+  await page.locator('#movie').evaluate(async(v,t)=>{v.muted=true;v.currentTime=t;await v.play();},nearEnd);
+  await page.waitForFunction(()=>document.getElementById('shotLink').hash==='#shot/02');
+  await page.locator('#movie').evaluate(v=>v.pause());
+  await page.waitForFunction(()=>{
+    const t=document.getElementById('movie').currentTime;
+    return +document.getElementById('match').hash.slice(7)===Math.floor(t*24+.0001)+1;
+  });
+  const state=await page.evaluate(()=>({
+    frame:+document.getElementById('match').hash.slice(7),
+    time:document.getElementById('movie').currentTime,
+    duration:document.getElementById('movie').duration,
+    warning:!document.getElementById('movieError').hidden
+  }));
+  assert(!state.warning&&Math.abs(state.duration-D.chapters.at(-1).last/24)<.05);
+  assert.equal(state.frame,Math.floor(24*state.time+.0001)+1);
+  log.movie={...state,chapters:count,sought:tests.length};
+};
+async function inspect(browser,base,viewport,touch){
+  const context=await browser.newContext({viewport,hasTouch:touch,isMobile:touch,deviceScaleFactor:1,locale:'zh-CN'});
+  const page=await context.newPage();
+  const suffix=touch?'-touch':'';
+  // Read the centres of the seven painted numbers. Click the visible ink
+  // using viewport coordinates, independent of the route projection code.
+  if(D.courts)await page.addInitScript(()=>{
+    const label=CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText=function(...args){
+      const [text,x,y]=args;
+      if(this.canvas.id==='levelPlan'&&/^[1-7]$/.test(text)){
+        (this.canvas.spots??={})[text]=[x,y];
+      }
+      return label.apply(this,args);
+    };
+  });
+  page.setDefaultTimeout(30000);
+  await page.route('**/*',route=>{
+    const url=route.request().url();
+    if(url.startsWith(base))return route.continue();
+    log.outside.push(url);return route.abort('blockedbyclient');
+  });
+  page.on('pageerror',e=>log.errors.push(String(e)));
+  page.on('console',m=>{if(m.type()==='error')log.errors.push(m.text().slice(0,200));});
+  const click=async selector=>touch?page.locator(selector).tap():page.locator(selector).click();
+  const go=async name=>{
+    await click('[data-section="'+name+'"]');
+    await page.locator('#'+name).waitFor({state:'visible'});
+  };
+  const screen=async name=>{
+    await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await Promise.all([...document.images].filter(img=>img.src&&img.loading!=='lazy'&&img.getClientRects().length)
+        .map(img=>img.decode()));
+    });
+    const size=await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);
+    const key=name+suffix;
+    log.screens.push({key,hash:hash(page.url()),size});
+    await page.screenshot({path:path.join(dest,key+'.png'),fullPage:true});
+    console.log('view',key,hash(page.url()),size.join('/'));
+    assert(size[1]<=size[0]+1,'unexpected overflow '+key);
+  };
+  try{
+    const start=preview&&!D.places[7].photo?1:8;
+    await page.goto(base+'index.html#map/'+format(start),{waitUntil:'load'});
+    await page.locator('#placeName').filter({hasText:D.places[start-1].name}).waitFor();
+    assert.equal(await page.locator('.pin').count(),59);
+    await screen('start');
+    const hidden=await page.locator('.pin').evaluateAll(pins=>pins.flatMap(pin=>{
+      const r=pin.querySelector('circle').getBoundingClientRect();
+      const el=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return el?.closest('.pin')===pin?[]:[pin.dataset.id];
+    }));
+    console.log('overlap',suffix,hidden);
+    assert.deepEqual(hidden,[]);
+    await click('.pin[data-id="14"]');
+    assert.equal(hash(page.url()),'#map/14');
+    await click('#zoomIn');
+    const p=await page.locator('#plan').boundingBox();
+    const old=await page.locator('#plan').getAttribute('viewBox');
+    await page.mouse.move(p.x+p.width*.41,p.y+p.height*.28);
+    await page.mouse.down();
+    await page.mouse.move(p.x+p.width*.58,p.y+p.height*.32,{steps:6});
+    await page.mouse.up();
+    assert.notEqual(await page.locator('#plan').getAttribute('viewBox'),old);
+    await click('#labels');
+    assert.equal(await page.locator('#labels').getAttribute('aria-pressed'),'false');
+    await click('#fit');await click('#labels');
+    if(D.guide){
+      await click('#between summary');
+      await page.locator('#takeWalk').waitFor();
+      await page.selectOption('#origin','08');
+      await page.selectOption('#goal','04');
+      await page.waitForFunction(()=>location.hash==='#map/08/04');
+      assert.equal(await page.locator('#takeWalk').getAttribute('href'),'Suzhou.html#journey/08/04');
+      await page.locator('#chainage').fill('537');
+      const q=await page.evaluate(()=>({
+        text:document.getElementById('readout').textContent,
+        distance:document.getElementById('metres').textContent,
+        line:document.querySelector('#walkLine polyline').points.length,
+        height:document.querySelector('#vertical polyline').points.length
+      }));
+      assert(q.text.includes('标高')&&q.line>12);
+      if(!preview)assert(q.height>650);
+      log['profile'+suffix]=q;
+      await screen('way');
+      await click('#swap');
+      assert.equal(await page.locator('#takeWalk').getAttribute('href'),'Suzhou.html#journey/04/08');
+      await page.selectOption('#origin','58');
+      await page.selectOption('#goal','57');
+      await screen('mountain');
+      assert.equal(hash(page.url()),'#map/58/57');
+      await click('#between summary');
+      await page.waitForFunction(()=>location.hash==='#map/58');
+    }
+    await page.locator('#find').fill('朴园');
+    await click('#results button:has-text("朴园")');
+    assert.equal(hash(page.url()),'#map/26');
+    assert.equal(await page.locator('#walk').getAttribute('href'),'Suzhou.html#walk/26');
+    await page.locator('#find').fill('01');
+    await page.locator('#find').press('Enter');
+    assert.equal(hash(page.url()),'#map/01');
+    await click('#arrivalZoom');
+    await click('#actual');
+    await screen('zoom');
+    await click('#dismiss');
+    await page.locator('#find').fill('59');
+    await page.locator('#find').press('Enter');
+    assert.match(await page.locator('#related').textContent(),/邻近.*知园/);
+    await click('#related');
+    assert.equal(hash(page.url()),'#assets/zhi/1');
+    await click('#locate');
+    assert.equal(hash(page.url()),'#map/59');
+    await page.locator('#find').fill('08');
+    await page.locator('#find').press('Enter');
+    if(D.indoor){
+      await click('#startInside');
+      assert.equal(hash(page.url()),'#inside/courts/1');
+      assert.equal(await page.locator('#walkInside').getAttribute('href'),'Suzhou.html#indoor/courts');
+      assert.equal(await page.locator('#courtStops button').count(),7);
+      for(const [i,p] of D.courts.entries()){
+        const b=page.locator('#courtStops button').nth(i);
+        await b.click();
+        assert.equal(await b.getAttribute('aria-pressed'),'true');
+        assert.equal(await page.locator('#courtLink').getAttribute('href'),'Suzhou.html#view/'+p.camera);
+        const shown=await page.locator('#levelOutput').textContent();
+        assert(Math.abs(+shown.split(' ')[1]-p.at)<.1,[p.key,p.at,shown].join(' '));
+        assert((await page.locator('#courtAbout').textContent()).startsWith(p.label+' · 到达观景点'));
+      }
+      await page.locator('#legPosition').fill('463');
+      const at=Number((await page.locator('#levelOutput').textContent()).split(' ')[1]);
+      const distance=await page.locator('#courtAbout').textContent();
+      assert(distance.startsWith('中央光廊 · 沿线再走 '));
+      assert(Math.abs(D.courts[3].at-at-Number(distance.split(' ')[3]))<.11,distance);
+      await page.locator('#legPosition').fill('600');
+      assert((await page.locator('#courtAbout').textContent()).startsWith('东北院 · 已走过 '));
+      const plan=page.locator('#levelPlan');
+      await plan.scrollIntoViewIfNeeded();
+      for(const i of [6,1,5,2,7,4,3]){
+        const position=await plan.evaluate((c,n)=>{
+          const [x,y]=c.spots[n],box=c.getBoundingClientRect();
+          const s=Math.min(box.width/c.width,box.height/c.height);
+          return {x:box.width/2+(x-c.width/2)*s,y:box.height/2+(y-c.height/2)*s};
+        },i);
+        if(touch)await plan.tap({position});else await plan.click({position});
+        assert.equal(await page.locator('#courtStops button').nth(i-1).getAttribute('aria-pressed'),'true');
+        assert((await page.locator('#courtAbout').textContent()).includes('到达观景点'));
+      }
+      log['courts'+suffix]=D.courts.map(q=>[q.label,q.at,q.camera]);
+      await page.locator('#courtStops button').nth(3).click();
+      await screen('courts');
+      await click('#stageForward');
+      assert.equal(hash(page.url()),'#inside/courts/2');
+      assert.equal(await page.locator('#levelPlan').getAttribute('data-slice'),'2F');
+      await click('#stageBack');
+      await click('#levelPlus');await click('#levelMinus');
+      await page.selectOption('#itineraryChoice','spine');
+      await click('#stages button:nth-child(11)');
+      assert.equal(hash(page.url()),'#inside/spine/11');
+      await page.locator('#legPosition').fill('581');
+      await screen('report');
+      await page.selectOption('#itineraryChoice','reading');
+      await click('#stages button:last-child');
+      assert.equal(await page.locator('#cutInside').getAttribute('href'),'Suzhou.html#asset/library/plan');
+      assert.equal(await page.locator('#levelPlan').getAttribute('data-slice'),'8F');
+      await screen('reading');
+      const counts=await page.evaluate(()=>{
+        const route=document.getElementById('itineraryChoice');
+        const step=document.getElementById('legPosition');
+        const plan=document.getElementById('levelPlan');
+        const badges=[];
+        for(const item of [...route.options]){
+          route.value=item.value;
+          route.dispatchEvent(new Event('change'));
+          const name=item.value;
+          if(!document.getElementById('walkInside').href.endsWith('#indoor/'+name))throw Error('journey');
+          for(const b of document.querySelectorAll('#stages button')){
+            b.click();
+            const floor=plan.dataset.slice;
+            for(const s of [0,500,1000]){
+              step.value=s;
+              step.dispatchEvent(new Event('input'));
+              const msg=document.getElementById('levelOutput').textContent;
+              if(!msg.includes('标高')||/NaN|Infinity/.test(msg))throw Error('unmeasured leg');
+            }
+            badges.push([name,floor]);
+          }
+        }
+        return badges;
+      });
+      assert.equal(counts.length,42);
+      log['legs'+suffix]=counts;
+      await go('map');
+    }
+    await click('#related');
+    assert.equal(hash(page.url()),'#assets/nanyong/1');
+    assert.equal(await page.locator('#registry button').count(),76);
+    await screen('sheet');
+    await page.locator('#findAsset').fill('pu_jia');
+    await page.locator('#findAsset').press('Enter');
+    assert.equal(hash(page.url()),'#assets/pu_jia/1');
+    assert.equal(await page.locator('#cuts a').nth(3).getAttribute('href'),'Suzhou.html#asset/pu_jia/cross');
+    await click('#assetNote button:has-text("朴园")');
+    assert.equal(hash(page.url()),'#assets/pu/1');
+    if(!preview){
+      await click('#assetTabs button:has-text("逐面")');
+      await click('#angles button:has-text("背面")');
+      assert.equal(await page.locator('#plate').getAttribute('src'),'plates/pu/Asset_Back.jpg');
+      await click('#plateZoom');await click('#following');await click('#dismiss');
+      await page.locator('#findAsset').fill('east_gate');await page.locator('#findAsset').press('Enter');
+      await click('#assetTabs button:has-text("局部对照")');
+      await screen('detail');
+    }
+    await go('views');await screen('gallery');
+    await click('#nextPicture');await click('#pictureZoom');
+    await click('#last');await click('#dismiss');
+    if(!touch)await h264(page,screen,go);
+    else {await go('route');await screen('film');}
+    await go('read');await screen('notes');
+    await go('map');
+    await page.goBack();
+    assert.equal(hash(page.url()),'#read');
+    await page.goForward();
+    assert(hash(page.url()).startsWith('#map/'));
+    if(!touch)await sizes(page,go);
+  }finally{await context.close();}
+}
+async function sizes(page,go){
+  for(const [width,height] of [[320,568],[568,320],[390,844],[650,902],[651,923],[768,1024],[980,700],[981,690],[1199,790],[1280,720],[1920,1080]]){
+    await page.setViewportSize({width,height});
+    for(const id of ['map',...(D.indoor?['inside']:[]),'views','assets','route','read']){
+      await go(id);
+      const {w,cut}=await page.evaluate(()=>{
+        const cut=[];
+        for(const v of document.querySelectorAll('button,a,h1,h2')){
+          const b=v.getBoundingClientRect();
+          if(!b.width||!b.height)continue;
+          if(v.scrollWidth-v.clientWidth>2&&v.clientWidth>0)cut.push(v.id||v.textContent.slice(0,33));
+        }
+        return {w:document.documentElement.scrollWidth,cut};
+      });
+      log.sizes.push({width,height,id,w,cut});
+      if(w>width+1||cut.length)console.log('recheck',width,id,w,cut);
+    }
+  }
+}
+async function run(){
+  fs.mkdirSync(dest);
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  const base='http://127.0.0.1:'+server.address().port+'/';
+  let browser;
+  try{
+    browser=await chromium.launch({executablePath:process.env.CHROME||undefined,headless:true,
+      args:['--disable-dev-shm-usage','--disable-background-networking']});
+    log.browser=browser.version();
+    await inspect(browser,base,{width:1440,height:925},false);
+    await inspect(browser,base,{width:390,height:844},true);
+    for(const key of ['outside','missing','errors'])assert.deepEqual(log[key],[],key);
+    assert(!log.sizes.some(v=>v.w>v.width+1||v.cut.length),'width errors');
+    log.ok=true;
+  }finally{
+    fs.writeFileSync(path.join(dest,'proof.json'),JSON.stringify(log,null,2),{flag:'wx'});
+    if(browser)await browser.close();
+    server.close();
+  }
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});

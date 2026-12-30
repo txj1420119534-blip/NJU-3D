@@ -34,6 +34,89 @@ def digest(path):
     with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 
 
+def encoded_hash(data):
+    return hashlib.sha256(json.dumps(data,ensure_ascii=False,separators=(',',':'),
+                                     allow_nan=False).encode('utf8')).hexdigest()
+
+
+def courts(web,tour):
+    """Project seven control centres to the measured first-floor polyline.
+
+    A route running around a bamboo bed need not pass through its centre.
+    Retain the lateral offset and the first of equal outbound/return matches.
+    """
+    keys={
+        'west_north':('西北院','Brook','从石带和树下望向砖廊。'),
+        'west_mid':('西中院','BambooShade','沿种植池外绕行，查看竹林、玻璃转角和上层开间。'),
+        'west_south':('西南院','WestThree','穿过庭院进入山侧南厅，沿池边折返。'),
+        'east_north':('东北院','CourtEast','从架空层向东，观察两翼之间的庭院。'),
+        'east_south':('东南院','CourtSouth','从院内回望教学翼，继续到南侧电梯。'),
+        'ridge_light':('中央光廊','Light','沿中部采光带看悬梯、木平台和跨层联系。'),
+        'east_mid':('东中院','EastMiddle','东西向穿过桥下走廊。南端室外大阶梯在另一处。')
+    }
+    require(set(keys)=={p['name'] for p in web['shafts']},'court controls')
+    stations=[]
+    for p in web['shafts']:
+        name,camera,note=keys[p['name']]
+        require(camera in web['cameras'],camera)
+        center=p['center'][:2]
+        length=0.
+        candidates=[]
+        for a,b in zip(tour['dots'],tour['dots'][1:]):
+            if length>=tour['events'][0]['at']-.0001:break
+            span=math.dist(a,b)
+            dx,dy=b[0]-a[0],b[1]-a[1]
+            f=min(1.,max(0.,((center[0]-a[0])*dx+(center[1]-a[1])*dy)/(span**2)))
+            delta=math.dist(center,[a[0]+f*dx,a[1]+f*dy])
+            candidates.append((round(delta,5),length+f*span))
+            length+=span
+        lateral,at=min(candidates)
+        require(lateral<5. and at<tour['events'][0]['at'],name)
+        stations.append(dict(label=name,camera=camera,key=p['name'],center=center,
+                             at=round(at,5),gap=lateral,note=note))
+    require(len(stations)==7,'court count')
+    return sorted(stations,key=lambda k:k['at'])
+
+
+def indoor_info(root,web,source,files):
+    """Demand proof from the same collision stream as the released walks."""
+    qa=root/'qa'
+    doc=read(qa/'final-indoor.json')
+    tours=web['indoor']
+    plans=web['cutmap']
+    require(doc['model']==web['model'] and doc['scene']==source,'indoor model')
+    require(doc['itineraries']==encoded_hash(tours),'different indoor route')
+    require(plans['cm'] and plans['cut']==1.21 and
+            {k:len(v) for k,v in plans['buildings'].items()}==
+            dict(nanyong=9,library=8,canteen_17=2),'floor inventory')
+    require(len(doc['paths'])==len(tours)==8 and len(doc['results'])==16,'indoor coverage')
+    for rate in (1,8):
+        runs=[r for r in doc['results'] if r['rate']==rate]
+        require(sum(t['rides'] for t in runs)==34,rate)
+        for t,r in zip(tours,runs,strict=True):
+            p=doc['paths'][t['key']]
+            require(t['key']==r['name'] and len(t['events'])==len(p['stops'])==r['rides'] and
+                    abs(t['metres']-r['walk'])<.01 and r['drift']<.004 and
+                    p['trace'][0][0]==0 and abs(p['trace'][-1][0]-r['walk'])<.001,t['key'])
+    stats=doc['stats']
+    require(stats['movers']==100 and stats['rays']==62*stats['poses'] and
+            all(stats[k]['side_min_m']>=.385 for k in ('ground','passenger','call')) and
+            stats['figures']['nearest'][0]['m']>=.385,'indoor clearance')
+    people=read(qa/'final-figures.json')
+    require(people['model']==web['model'] and people['graph']==digest(BASE/'guide/pathways.json') and
+            people['segments']==425798 and people['nearest'][0]['m']>=.18,'street figures')
+    if not files.preview:
+        require(read(BASE/'evidence/indoor.json')['proof']==digest(qa/'final-indoor.json') and
+                digest(BASE/'evidence/street-figures.json')==digest(qa/'final-figures.json'),
+                'proof and publication differ')
+    for name in ('final-indoor','final-figures'):
+        files.add(qa/(name+'.json'),'proof/'+name+'.json')
+    files.write('source/indoor.json',json.dumps(tours,ensure_ascii=False,separators=(',',':')))
+    stations=courts(web,next(t for t in tours if t['key']=='courts'))
+    files.write('source/courts.json',json.dumps(stations,ensure_ascii=False,indent=2)+'\n')
+    return dict(indoor=tours,paths=doc['paths'],cutmap=plans,courts=stations)
+
+
 def site_info(root,html):
     # Do not decode or re-encode the mesh. Compare its embedded identity to
     # the same SJ01 file consumed by Blender, the GLBs and the camera paths.
@@ -221,4 +304,24 @@ def index_data(root,html,files):
     result=dict(places=places,plan=plan,assets=assets,summary=site['summary'],profile=PROFILE,
                 chapters=site['meta']['chapters'],frame=frame,model=web['model'],scene=source,
                 full=files.full,preview=files.preview)
+    if 'guide' in web:
+        require(web['guide']['model']==web['model'] and web['guide']['scene']==source,'wrong walks')
+        result['guide']=web['guide']
+        qa=root/'qa/final-guide.json'
+        if not files.preview or qa.is_file():
+            proof=read(qa)
+            graph=BASE/'guide/pathways.json'
+            require(read(graph)==web['guide'] and proof['graph']==digest(graph),'walk evidence')
+            require(proof['routes']==3422 and proof['model']==web['model'] and
+                    all(r['ok'] for r in proof['results']) and
+                    len(proof['profiles'])==len(web['guide']['edges'])*2,'walk coverage')
+            result['sections']=proof['profiles']
+            files.add(qa,'proof/final-guide.json')
+            files.add(graph,'source/pathways.json')
+    elif not files.preview:
+        raise ValueError('No ground routes in final HTML')
+    if 'indoor' in web:
+        result.update(indoor_info(root,web,source,files))
+    elif not files.preview:
+        raise ValueError('No indoor routes in final HTML')
     return result,site

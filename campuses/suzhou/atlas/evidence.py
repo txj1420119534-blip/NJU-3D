@@ -142,26 +142,88 @@ def exchange(r,site,args):
                 engines_tested=['Blender 4.5.16 LTS','Khronos glTF Validator 2.0.0-dev.3.10'])
 
 
+def walking_ui(report,model):
+    """Keep real input, controller replay and simulated layouts distinct."""
+    part=report['part']
+    if part in ('guide','guide-touch'):
+        info=report['control']
+        require(info['id']==model and info['links']==102 and info['count']==3422 and
+                not report['gl']['error'],part)
+        j=report['journey']
+        require(j['initial']['ids']==[8,44] and j['paused']['active'] and
+                not j['paused']['running'] and not j['release']['active'] and
+                j['arrival']['ids']==[24,43] and j['arrival']['selected']==43 and
+                not j['arrival']['active'] and j['deck']['ids']==[14,39],part)
+        return dict(control=info,journey=j)
+    if part in ('indoor','indoor-touch'):
+        info=report['sections']
+        floors=info['floors']
+        require(info['rides']==34 and len(floors)==19 and all(p[3]>0 for p in floors) and
+                len({(p[0],p[2]) for p in floors})==19,part)
+        j=report['indoor']
+        pause,end,manual=j['cabin'],j['arrived'],j['manual']
+        require(j['begin']['stepFree'] and pause['passenger'] and pause['job']=='上行' and
+                pause['car']=='west' and not pause['running'] and not end['stepFree'] and
+                not end['active'] and end['rides']==1 and end['at']==3 and
+                abs(end['eye'][2]-15.42)<.002 and abs(end['walk']-15.29)<.01 and
+                not manual['active'] and not manual['stepFree'] and manual['key']=='courts' and
+                not any(x['gl'] for x in j.values()),part)
+        return dict(sections=info,indoor=j)
+    return {}
+
+
+def handover(r,model,bundle):
+    doc=r.read('transfer')
+    require(doc['model']==model and doc['sha256']==bundle,'transfer model')
+    rows=doc['results']
+    expect={(speed,passenger,phase) for speed in (1,2,4,8) for passenger in (True,False)
+            for phase in ['关门','上行' if passenger else '下行','开门']}
+    require(len(rows)==len(expect) and {(p['pace'],p['riding'],p['phase']) for p in rows}==expect,
+            'incomplete controller handover')
+    for p in rows:
+        origin,end=p['from'],p['to']
+        require(p['frames']>0 and 0<=p['error_m']<.001 and origin[:2]==end[:2] and
+                ((p['riding'] and p['at']=='4' and origin[2]<=end[2]) or
+                 (not p['riding'] and p['at']=='1' and origin==end)),p)
+    return dict(cases=len(rows),max_error_m=max(p['error_m'] for p in rows))
+
+
 def browser(r,site,args):
+    from PIL import Image
     html=args.html or r.root/'Suzhou.html'
     bundle=digest(html)
+    model=digest(r.root/'site/mesh.bin')
     suite={}
     tests=['desktop','mobile','detail','optics','film']
     for v in ('arrival','floor','lift','library','report','meal17','ridge','westroom',
-              'bamboo','stonepool','labs','sport','bay','study','links'):
+              'bamboo','stonepool','labs','sport','bay','study','links','guide','indoor'):
         tests.extend([v,v+'-touch'])
-    for key in tests+args.add:
+    for key in dict.fromkeys(tests+args.add):
         folder=args.links if key in ('links','links-touch','film') else args.browser
         report=r.read(folder+'/'+key+'/proof')
         require(report['ok'] and report['part']==key and report['sha256']==bundle,key)
         require(not report['issues'] and not report['network'] and report['screens'],key)
         if key.startswith('links'):
             counts=report['parsed']
-            require(counts['asset']==380 and counts['map']==counts['walk']==59 and
+            require(counts['asset']==380 and counts['map']==counts['walk']==counts['shot']==59 and
                     counts['view']==len(site['cameras']) and counts['frame']==len(site['route']),key)
+        captures={}
+        for row in report['screens']:
+            p=r.root/'qa'/folder/key/(row['name']+'.png')
+            require(not row['error'] and row['name'] not in captures and p.is_file(),p)
+            with Image.open(p) as im:
+                require(im.format=='PNG' and im.width>300 and im.height>300,p)
+                im.verify()
+            captures[row['name']]=digest(p)
         suite[key]=dict(browser=report['browser'],mode=report['open'],
-                        screens=[s['name'] for s in report['screens']])
-    return dict(sha256=bundle,bytes=html.stat().st_size,tests=suite,
+                        screens=list(captures),images=captures,**walking_ui(report,model))
+        if key.startswith('links'):suite[key]['parsed']=counts
+    require(suite['indoor']['sections']==suite['indoor-touch']['sections'],'different floor plans')
+    sizes=r.read(args.links+'/sizing/screens')
+    require(len(sizes)==38 and len({(s['width'],s['height']) for s in sizes})==19 and
+            all(not s['problems'] and s['width']==s['viewport'][0] for s in sizes),'layout')
+    return dict(sha256=bundle,bytes=html.stat().st_size,tests=suite,layout_cases=len(sizes),
+                transfer=handover(r,model,bundle),
                 captures=sum(len(q['screens']) for q in suite.values()))
 
 

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>南京大学苏州校区 · 三维图册</title>
+  <style>@@STYLE@@</style>
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<header class="mast">
+  <div class="brand">
+    <svg id="profile" aria-hidden="true" width="61" height="40" viewBox="0 0 82 44"></svg>
+    <div><h1>南京大学苏州校区</h1><p>三维图册　<span>SUZHOU CAMPUS　/　01</span></p></div>
+  </div>
+  <nav id="tabs" aria-label="图册分区">
+    <button data-section="map">总图 <small>59</small></button>
+    <button data-section="inside" id="insideTab">跨层</button>
+    <button data-section="views">实渲</button>
+    <button data-section="assets">分栋 <small>76</small></button>
+    <button data-section="route">影片</button>
+    <button data-section="read">说明</button>
+  </nav>
+  <a class="primary launch" href="Suzhou.html">打开沙盘 <span aria-hidden="true">↗</span></a>
+</header>
+<main id="content" tabindex="-1">
+  <div hidden id="incomplete"></div>
+  <section id="map" class="spread" aria-label="两区总图">
+    <div class="plan">
+      <div id="field">
+        <svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="整校正射图，点击编号定位" role="group">
+          <image id="base"/>
+          <g id="leaders"></g><g id="walkLine" pointer-events="none"></g><g id="aim"></g><g id="pins"></g>
+        </svg>
+      </div>
+      <div class="maptools">
+        <div class="north"><b>N</b><svg width="21" height="24" viewBox="0 0 20 24" aria-hidden="true"><path fill="#273732" d="M10 0 19 24 10 18Z"/><path fill="#fff" d="M10 0 1 24 10 18Z"/></svg></div>
+        <div class="bar"><i id="scale"></i><span id="length"></span></div>
+        <div class="legend"><span><i class="circle"></i>校图标点</span><span><i class="arrow"></i>站位与朝向</span><span id="planText"></span></div>
+        <div class="mapbar">
+          <button id="zoomIn" aria-label="放大地图">＋</button>
+          <button id="zoomOut" aria-label="缩小地图">−</button>
+          <button id="fit">全图</button>
+          <button id="labels" aria-pressed="true">编号</button>
+        </div>
+      </div>
+      <details id="between" hidden>
+        <summary>两点步行 <span id="shortTrip"></span></summary>
+        <div class="walkOptions">
+          <label>起点<select id="origin" aria-label="带路起点"></select></label>
+          <button class="swap" id="swap" aria-label="交换起点和终点" title="反向">⇄</button>
+          <label>终点<select id="goal" aria-label="带路终点"></select></label>
+          <a id="takeWalk" class="primary">进入沙盘跟随 <span aria-hidden="true">↗</span></a>
+        </div>
+        <p id="itinerary"></p>
+        <div id="sectionLine">
+          <div class="profileRow"><strong id="metres"></strong><span id="levels"></span></div>
+          <div class="routePlot">
+            <svg id="vertical" viewBox="0 0 680 90" preserveAspectRatio="none" role="img" aria-label="沿途相对标高变化"></svg>
+            <i id="crosshair"></i>
+          </div>
+          <input type="range" id="chainage" aria-label="查看沿途位置和相对标高" min="0" max="1000" value="0">
+          <div class="profileRow"><span>拖动查看位置</span><output id="readout" for="chainage"></output></div>
+        </div>
+        <p id="walkingNote">路线按模型地面试走，可能经过楼梯、草地和山坡。只供三维体验，不用于实地导航。</p>
+      </details>
+    </div>
+    <div class="visit">
+      <div class="finder">
+        <div class="search"><span aria-hidden="true">⌕</span>
+          <input id="find" type="search" placeholder="编号、地名或场所类别" aria-label="查找校图地点" autocomplete="off" aria-controls="results">
+          <button id="choose" aria-controls="results" aria-expanded="false">全部地点</button>
+        </div>
+        <div id="results" hidden></div>
+      </div>
+      <div class="placeTitle">
+        <div><p class="kicker" id="placeKicker"></p><h2 id="placeName" aria-live="polite"></h2></div>
+        <div class="stepper"><button id="prevPlace" title="上一处" aria-label="上一处">←</button><button id="nextPlace" title="下一处" aria-label="下一处">→</button></div>
+      </div>
+      <button class="photo" id="arrivalZoom"><img id="arrival" alt=""><span class="loupe" aria-hidden="true">⤢</span></button>
+      <div class="caption"><b id="arrivalName"></b><span id="arrivalKey"></span></div>
+      <dl class="stats" id="placeStats"></dl>
+      <div class="actions">
+        <a id="walk" class="primary">从这里步行 <span aria-hidden="true">↗</span></a>
+        <a id="orbit" class="outline">在沙盘定位</a>
+      </div>
+      <button id="related" class="textlink"></button>
+      <button id="startInside" class="textlink" hidden></button>
+    </div>
+  </section>
+  <section id="inside" class="inside" aria-label="跨层行程" hidden>
+    <div class="line">
+      <div><p id="levelKicker" class="kicker"></p><h2 id="levelHeading"></h2></div>
+      <label class="levelChoice">选择行程<select id="itineraryChoice" aria-label="选择跨层行程"></select></label>
+    </div>
+    <div class="floorGrid">
+      <div class="floorFigure">
+        <div class="floorPaper">
+          <canvas id="levelPlan" width="1240" height="900" aria-label="当前楼层模型简图与路线，格网北向上"></canvas>
+          <div class="levelHeading"><b id="floorBadge"></b><span>格网北 ↑</span></div>
+          <div class="levelZoom">
+            <button id="levelPlus" aria-label="放大当前步行位置">＋</button>
+            <button id="levelMinus" aria-label="缩小当前步行位置">−</button>
+            <button id="levelReset">本段</button>
+          </div>
+        </div>
+        <div class="levelCaption"><span id="stageTitle"></span><span id="partDistance"></span></div>
+        <input id="legPosition" aria-label="查看本段的步行位置" type="range" min="0" max="1000" value="0" step="0.1">
+        <div class="levelCaption fine"><span id="stageHint">拖动查看位置</span><output id="levelOutput" for="legPosition"></output></div>
+        <div id="courtNav" hidden>
+          <div id="courtStops" class="modebar" aria-label="按行走顺序查看七院"></div>
+          <div class="courtText"><p id="courtAbout"></p><a id="courtLink" class="textlink">在沙盘看此院 ↗</a></div>
+        </div>
+      </div>
+      <div class="transfers">
+        <p id="indoorDescription"></p>
+        <div class="actions">
+          <a id="walkInside" class="primary">从起点跟随 ↗</a>
+          <a id="cutInside" class="outline">分层剖切 ↗</a>
+        </div>
+        <div class="stageHeader"><h3>乘梯与平层步行</h3>
+          <div class="stepper"><button id="stageBack" aria-label="上一段">←</button><button id="stageForward" aria-label="下一段">→</button></div>
+        </div>
+        <div id="stages" class="choices" aria-label="逐段查看"></div>
+        <p class="fine" id="sectionNote">金色为乘梯位置。底图取各层基准上方 1.21 米的模型截线，浅色为近层铺面投影。坡道按就近层显示。距离为平面距离，标高相对于南雍楼北门。仅供模型漫游。</p>
+      </div>
+    </div>
+  </section>
+  <section id="views" class="views" aria-label="沿途实渲" hidden>
+    <div class="line"><div><p id="pictureCategory" class="kicker"></p><h2 id="pictureTitle"></h2></div>
+      <div class="stepper"><button id="prevPicture" aria-label="上一幅">←</button><button id="nextPicture" aria-label="下一幅">→</button></div></div>
+    <div class="viewBody">
+      <button id="pictureZoom" class="photo"><img id="picture" alt=""><span class="loupe" aria-hidden="true">⤢</span></button>
+      <div id="pictures" class="choices" aria-label="实渲索引"></div>
+    </div>
+    <div class="caption"><div id="pictureNote"></div><a id="viewCamera" class="textlink">定位同一镜头 ↗</a></div>
+  </section>
+  <section id="assets" class="assets" aria-label="独立资产" hidden>
+    <aside class="assetList">
+      <div class="search"><span aria-hidden="true">⌕</span><input id="findAsset" type="search" placeholder="编号、建筑或资产名" aria-label="查找分栋" autocomplete="off"></div>
+      <div id="registry" class="choices"></div>
+    </aside>
+    <div class="sheets">
+      <div class="modebar" id="assetTabs"></div>
+      <button class="photo" id="plateZoom"><img id="plate" alt=""><span class="loupe" aria-hidden="true">⤢</span></button>
+      <div id="angles" class="modebar" aria-label="逐面查看"></div>
+    </div>
+    <div class="record">
+      <p class="kicker" id="assetNo"></p><h2 id="assetName" aria-live="polite"></h2>
+      <code id="assetCode"></code><dl class="rows" id="assetStats"></dl>
+      <p id="assetNote"></p>
+      <div class="actions" id="formats">
+        <a class="primary" download id="assetBlend">Blender ↓</a><a class="outline" download id="assetGlb">GLB ↓</a>
+      </div>
+      <h3>在沙盘中打开</h3>
+      <div class="modebar" id="cuts"></div>
+      <button id="assetInside" class="textlink" hidden></button>
+      <button id="locate" class="textlink">回到校图 →</button>
+    </div>
+  </section>
+  <section id="route" class="film" aria-label="摄影路线" hidden>
+    <div class="cinema">
+      <div class="line"><div><p id="shotKicker" class="kicker"></p><h2 id="shotTitle"></h2></div>
+        <div class="stepper"><button id="prevShot" aria-label="上一章">←</button><button id="nextShot" aria-label="下一章">→</button></div>
+      </div>
+      <video id="movie" preload="none" controls playsinline aria-label="苏州校区三维摄影路线"></video>
+      <p id="movieError" class="warn" hidden></p>
+      <div class="caption"><span id="frameNo"></span><span id="timecode"></span></div>
+      <div class="actions"><a id="shotLink" class="primary">进入章节机位 ↗</a><a id="match" class="outline">在沙盘定位这一帧</a></div>
+      <p class="fine" id="aboutFilm"></p>
+    </div>
+    <aside class="chapters"><h3>章节 <small id="filmCount"></small></h3><div id="shots" class="choices"></div></aside>
+  </section>
+  <section id="read" class="read" aria-label="精度与复建" hidden>
+    <div class="line"><div><p class="kicker">SUZHOU　/　01</p><h2>资料与复建</h2></div></div>
+    <div id="facts"></div>
+    <div class="notes">
+      <article>
+        <h3>从地图开始</h3>
+        <p>选编号看步行起点。小圆点是校图标点，箭头是人眼站位和朝向。为避开相邻标注，部分编号用引线连回原点。图册里按左右方向键换地点，滚轮或双指可缩放地图。</p>
+        <p>展开总图下的“两点步行”，可选择两处编号，查看线路、经停处和地面相对标高。进入沙盘后按“出发”。步行中按空格暂停，随时可以接手。14 号的带路起点取中庭北侧铺装，与原草坪机位相距约 9 米。</p>
+        <p>进入沙盘后用 WASD 和鼠标行走，按 G 切换校图与站位，C 查看分栋，Esc 退出剖切。触屏用左下方摇杆和单指转向。剖切窗口的轴向以该资产为准。</p>
+        <p>在“跨层”查看南雍楼、图书馆、十七食堂的八条乘梯行程。选一段或拖动滑杆可查楼层与高度。点七院的编号或院名可定位观景点。进入沙盘后从行程起点出发，沿途会自动候梯、乘梯和出梯。</p>
+        <h3>空间基准与年代</h3>
+        <p id="basis"></p>
+        <p>按 2026 年底可得资料复原。九个独立路网点的校图定位均方根误差为 18.83 米。图纸比例尺、施工后的照片、校图点位和临时推断适用的精度各不相同。门窗、机电、室内隔断、种植及街具均有估算。步行与无台阶测试只在模型里进行。</p>
+        <h3>七院与山脊</h3>
+        <p>在 08 南雍楼选横剖或纵剖，切到平面可选步行点。沿中庭座阶、木平台与悬梯上行，或从室外踏石登坡顶。南北向主轮廓对 31 个剖面读数的拟合均方根误差约 0.138 米，读数参与了拟合。</p>
+      </article>
+      <article>
+        <h3>文件和坐标</h3>
+        <p id="packageNote"></p>
+        <p>分栋的局部网格先绕 +Z 按表中角度旋转，再移至 X、Y、Z。整校已经包含这些放置。带有“可替换单栋”的工程与组团共用几何，同时叠放会重复。GLB 坐标中 +X 向东、−Z 向北、+Y 向上。工程内景和导出材质有差异。</p>
+        <p id="proof"></p>
+        <div id="files"></div>
+        <h3>保留署名</h3>
+        <p>网页和视频采用模型实渲。图纸、照片和原始视频只用作比对。地图数据 © OpenStreetMap contributors，ODbL 1.0。地形包括经处理的 Copernicus DEM。分发时保留 <a href="NOTICE.txt">完整许可与来源</a>。</p>
+        <p id="sources"></p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer><span>模型实渲　·　格网北向上</span><span>© OpenStreetMap contributors　/　ODbL 1.0</span><a href="NOTICE.txt">来源与许可</a></footer>
+<dialog id="lightbox">
+  <div class="line"><b id="enlargedTitle"></b><div class="stepper"><button id="actual" aria-label="查看原大">原大</button><button id="dismiss" aria-label="关闭大图">×</button></div></div>
+  <div id="large"><img id="enlarged" alt=""></div>
+  <div class="line"><button id="last" aria-label="前一张">←</button><a id="original" download>保存图像 ↓</a><button id="following" aria-label="后一张">→</button></div>
+</dialog>
+<script id="index" type="application/json">@@DATA@@</script>
+<script>@@APP@@</script>
+</body>
+</html>
