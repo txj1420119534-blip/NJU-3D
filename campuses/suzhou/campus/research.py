@@ -145,7 +145,9 @@ def labs_south(s,park):
 
 
 def labs_north(s,park):
-    for id,u in [(12,257),(13,368)]:
+    import quad_one
+    quad_one.build(s,park)
+    for id,u in [(13,368)]:
         p=s.site('04_science',f'research_{id-11}','科研综合体'+('一' if id==12 else '二'),u,653,tags=(id,))
         for side in (-1,1):
             # The arms differ across the two complexes even though the

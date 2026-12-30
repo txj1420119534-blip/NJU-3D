@@ -203,6 +203,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
     if 'pool_tank' in keys:
         from swimwalk import cases as swim_cases
         cases.extend(swim_cases(track))
+    if 'quad_hall' in keys:
+        from quadwalk import cases as quad_cases
+        cases.extend(quad_cases(track))
     if 'HallPlaza' in cameras:
         from hallwalk import cases as hall_cases
         cases.extend(hall_cases(track))

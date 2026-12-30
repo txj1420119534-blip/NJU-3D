@@ -14,6 +14,8 @@ def point(u,v,z):
 
 def cameras(s):
     import civic
+    import quad_frame
+    quad_frame.views(s)
     import library_frame
     library_frame.cameras(s)
     import platform_frame

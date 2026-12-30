@@ -81,6 +81,7 @@ def add_vegetation(s,t,net,park):
     # footprint. The dedicated track-side trees predate this pass.
     track=[v for key,v in s.coverage if key in ('pool','pool_court','east_field','east_basketball','innovation_cafe',
                                                 'east_garden','west_garden','link_lower','link_east_loop')
+           or key=='research_1' and 'quad_one' in s.meta
            or key.startswith(('lane_','tech_portico','tech_west','forum_court',
                               'forum_podium','link_forum_','dorm_22_','zhi_'))]
     if track:
@@ -89,6 +90,9 @@ def add_vegetation(s,t,net,park):
         legacy=[wing(x-4.5,y-261.45) for x,y in capsule(49.63)]
         ids={id(v) for v in track}
         former=[legacy]
+        if 'quad_one' in s.meta:
+            from quad_frame import previous as west_quads
+            former.extend(west_quads())
         if 'swimming' in s.meta:
             a,b=mapxy(254,539)
             former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)

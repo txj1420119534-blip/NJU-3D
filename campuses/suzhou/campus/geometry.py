@@ -181,6 +181,9 @@ MATS = {
     'indoor_pool': ('409db2',.131,'water'), 'lane_depth': ('206782',.131,'water'),
     'pool_cyan': ('16798c',.35,'paint'), 'pool_green': ('12936a',.38,'sport'),
     'pool_gold': ('ffc236',.35,'sport'),
+    'lab_mesh': ('586b79',.56,'metal'), 'lab_cap': ('72818e',.53,'metal'),
+    'lab_rib': ('4d626e',.54,'metal'), 'lab_bay': ('2c4153',.24,'glass'),
+    'lab_band': ('efeee8',.63,'stone'), 'lab_mull': ('94a4a9',.47,'metal'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}
