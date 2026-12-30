@@ -48,6 +48,8 @@ def run(model):
         tower=faces('dorm_22_'+c)
         # The entry step meets the pavement intentionally.
         result[c]=info(area(tower[tower[:,:,2].min(axis=1)>3.41]))
+    for key in ('zhi_cap','zhi_west_cap','zhi_pillars','zhi_eaves'):
+        result[key]=info(area(faces(key)))
     result['walk']=info(walk)
     for k in ('lane_m','lane_overlap_m2'):del result['walk'][k]
     return result

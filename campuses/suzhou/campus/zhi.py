@@ -155,7 +155,7 @@ def cove(m):
         m.slab('iron',A-.011,L-t,A+.413,L-t+.138,DECK,TOP-2.593)
     for u in (B-.158,B+.297,A+1.782,A+2.293):
         base=DECK+GLASS if abs(u-B)<.6 else DECK
-        m.slab('steel',u,D-.072,u+.094,D+.321,base,TOP-2.136)
+        m.slab('steel',u,D-.072,u+.094,D+.203,base,TOP-2.136)
     for u in (B+.153,A+2.656):
         m.slab('base',u,D-.056,u+.432,D+.096,TOP-3.492,TOP-.036)
     # The fillet is carried by a tapered infill at each slab edge.
@@ -213,8 +213,9 @@ def circulation(m):
     l,r=EDGES
     for x,y,X,Y in ((.042,.025,W-.042,STAIR),
                     (.042,STAIR,l,MID),(r,STAIR,W-.042,MID),
-                    (.042,MID,W-.042,D-.021),(.042,D-.021,A-.051,L-.05)):
+                    (.042,MID,W-.042,D),(.042,D,A-.051,L-.05)):
         m.slab('walk',x,y,X,Y,DECK-.227,DECK)
+    m.slab('alum',GATE-1.44,D-.088,GATE+1.44,D+.086,DECK-.04,DECK+.003)
     m.stair('step',LOW,STAIR,PAD,RUN,1.863,HALF,STAIRS,pi/2,'mist',.226)
     m.slab('walk',l,END,r,MID,PAD+HALF-.209,PAD+HALF)
     m.stair('step',U,END,PAD+HALF,RUN,1.863,HALF,STAIRS,-pi/2,'mist',.226)
@@ -310,3 +311,5 @@ def build(s,park):
         s.avoid(m,outline())
     s.meta['zhi']=dict(origins={c:origin(c) for c in TITLES},profile=outline(),
                        deck=DECK,top=TOP,datum=PAD)
+    import zhi_garden
+    zhi_garden.build(s,park)

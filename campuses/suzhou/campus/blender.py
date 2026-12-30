@@ -301,10 +301,12 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None,land=None):
         wenzheng_light(area_rig(scene,anchor,"93_wenzheng",root))
     if number in (None,11):
         yuanhe_light(area_rig(scene,anchor,"94_yuanhe",root))
-    if number in (None,21,35):
+    if number in (None,21,22,35):
         from tech_frame import CENTER
         if number in (None,21):
             science_light(area_rig(scene,anchor,"87_innovation",root,CENTER))
+        if number in (None,22):
+            zhi_light(area_rig(scene,anchor,"86_zhi",root,CENTER))
         if number in (None,35):
             conference_light(area_rig(scene,anchor,"88_forum",root,CENTER))
     if number not in (None,8):return
@@ -587,6 +589,21 @@ def science_light(area):
         area(f'科创架空层.{j+1}',x,0.,5.553,24.993,5.041,846.,sky=True)
 
 
+def zhi_light(area):
+    from zhi_frame import origin,DECK,H
+    for c,label in zip('abc','甲乙丙'):
+        x,y=origin(c)
+        for j,z in enumerate((DECK-.492,DECK+H-.457)):
+            for i,(u,v) in enumerate(((4.781,6.334),(13.474,5.366),(14.316,16.25))):
+                area(f'知园{label}.{j+1}.{i+1}',x+u,y+v,z,4.68,6.806,352.)
+        area('知园'+label+'梯间',x+3.18,y+12.96,DECK+H-.549,3.36,4.85,277.,sky=True)
+        area('知园'+label+'半平台',x+3.47,y+14.86,DECK+H-.581,2.347,1.441,346.,
+             (x+3.923,y+9.621,.73))
+    for i,(x,y) in enumerate(((-30.45,159.89),(-33.52,173.41),(-45.379,180.942),
+                              (-60.935,187.425),(-73.594,198.73),(-89.56,207.01))):
+        area(f'知园柱廊.{i+1}',x,y,3.154,4.781,3.663,103.,sky=True)
+
+
 def conference_light(area):
     from conference_rooms import HALL,LINE
     for i in range(5):
@@ -705,7 +722,7 @@ def compile_file(data,streams,file,args,asset=None):
     else:
         if '06_sport' in groups and any(p['key']=='lane_canopy' for p in data['parts']):
             field_lights(sc,anchor,parents['06_sport'])
-        for g in ('01_nanyong','02_library','03_central','04_science','11_innovation'):
+        for g in ('01_nanyong','02_library','03_central','04_science','05_housing','11_innovation'):
             if g not in groups:continue
             for n in sorted({t for p in data['parts'] if p['group']==g for t in p['tags']}):
                 land=data['meta'] if '08_land' in groups and 'lawn_terraces' in data['meta'] else None

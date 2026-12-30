@@ -182,14 +182,14 @@ def verify(file,asset,data,read,preview=None,*,path=None):
     if not glb:
         rigs={1:'95_office',3:'96_teaching',4:'97_library',8:'91_interior',
               9:'92_tianshu',10:'93_wenzheng',11:'94_yuanhe',33:'89_east_track',
-              21:'87_innovation',35:'88_forum'}
+              21:'87_innovation',22:'86_zhi',35:'88_forum'}
         expected={rigs[asset['map_id']]} if asset and asset['map_id'] in rigs else set()
         if not asset:expected=set(rigs.values())
         if not asset or asset['map_id']==8:
             expected.add('98_road_dusk')
             if not bpy.data.collections['98_road_dusk'].hide_render:
                 raise ValueError(('dusk enabled during daylight',file.name))
-        for label,n in [('87_innovation',21),('88_forum',29),('89_east_track',10)]:
+        for label,n in [('86_zhi',30),('87_innovation',21),('88_forum',29),('89_east_track',10)]:
             if label in expected and sum(o['interior_rig']==label for o in lights)!=n:
                 raise ValueError(('light count',file.name,label))
         if {o['interior_rig'] for o in lights}!=expected:
