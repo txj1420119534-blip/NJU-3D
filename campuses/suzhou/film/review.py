@@ -64,6 +64,9 @@ def main(args):
     config=json.loads((movie/'source.json').read_text())
     if digest(site/'mesh.bin')!=config['mesh'] or digest(site/'campus.json')!=config['scene']:
         raise ValueError('different edits')
+    if args.only and (args.final or len(set(args.only))!=len(args.only) or
+                      any(n<1 or n>len(data['meta']['chapters']) for n in args.only)):
+        raise ValueError('--only takes unique one-based shots before assembly')
     out.mkdir(parents=True)
     report=[]
     if args.final:
@@ -73,7 +76,9 @@ def main(args):
         stream=decode(src,config['frames'])
     for i,chapter in enumerate(data['meta']['chapters']):
         if not args.final:
+            if args.only and i+1 not in args.only:continue
             marks=sorted(movie.glob(f"{i+1:02}_{chapter['key']}_*/verified.json"))
+            if not marks and args.only:raise ValueError(('shot not yet verified',i+1))
             if not marks:continue
             src=marks[0].parent/'shot.mp4'
             count=chapter['last']+1-chapter['first']
@@ -96,4 +101,5 @@ if __name__=='__main__':
     ap.add_argument('movie',type=Path)
     ap.add_argument('output',type=Path)
     ap.add_argument('--final',type=Path)
+    ap.add_argument('--only',type=int,nargs='+',help='Review these verified clips, one-based')
     main(ap.parse_args())
