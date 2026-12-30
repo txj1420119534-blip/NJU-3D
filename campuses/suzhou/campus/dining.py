@@ -190,7 +190,13 @@ def forecourt(s,p,park):
     # Reconstruct the wider west plaza and the service road behind the hall.
     p.slab('walk',-32.72,-43.932,32.71,34.03,-.22,.016)
     p.slab('step',-15.39,-53.27,15.39,-43.907,-.201,.079)
-    p.slab('walk',-18.31,-67.41,10.23,-53.24,-.201,.035)
+    # The previous rectangular approach crossed the two small blue courts.
+    # Terminate south of the promenade before the fence and keep the first
+    # landing below its surface. Both sides of the raised crossing taper.
+    p.slab('walk',-18.31,-67.41,4.57,-56.241,-.201,-.034)
+    p.slab('walk',-18.31,-56.241,10.23,-53.24,-.203,-.034)
+    for a,b,l,h in [(-56.241,-53.259,-.031,.086),(-43.921,-41.892,.089,.019)]:
+        p.inclined('step',[(-8.572,a),(8.572,a),(8.572,b),(-8.572,b)],[l,l,h,h],.165)
     for i in range(16):
         x=-14.91+i*1.863
         p.box('walk',x,-48.76,.083,1.846,8.63,.016)

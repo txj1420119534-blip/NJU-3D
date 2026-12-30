@@ -189,6 +189,10 @@ MATS = {
     'two_shade': ('615861',.69,'stone'), 'two_limestone': ('a4988c',.73,'stone'),
     'two_sill': ('908984',.47,'metal'), 'two_silver': ('d2d0c7',.41,'metal'),
     'net_hem': ('eeeeda',.63,'plain'),
+    'court_margin': ('285581',.82,'sport'), 'court_key': ('21799e',.79,'sport'),
+    'court_small': ('233c87',.8,'sport'), 'court_apron': ('65b3ad',.8,'sport'),
+    'court_ochre': ('d8a268',.81,'sport'), 'backstop': ('256052',.77,'plain'),
+    'back_seam': ('22493d',.68,'paint'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

@@ -55,14 +55,14 @@ def board(m,k,x,y,sign):
             k.tube('white',front,bottom,.004,n=4,cap=False)
 
 
-def basketball(m,k,x,y):
+def basketball(m,k,x,y,paint='court_pale',key='court_mid'):
     # 28 x 15 with rectangular paint and 6.75 m arcs.
     # Four portions share the midpoint of the painted court.
     for i in (-1,1):
         for j in (-1,1):
-            m.slab('court_pale',x,y,x+i*7.66,y+j*14.155,-.078,-.018)
+            m.slab(paint,x,y,x+i*7.66,y+j*14.155,-.078,-.018)
     for sign in (-1,1):
-        m.box('court_mid',x,y+sign*11.119,-.021,4.91,5.766,.013)
+        m.box(key,x,y+sign*11.119,-.021,4.91,5.766,.013)
         k.box('line',x+sign*7.5,y,-.01,.056,28.07,.009)
         k.box('line',x,y+sign*14.,-.01,15.03,.057,.009)
         k.box('line',x,y+sign*8.21,-.01,4.89,.053,.012)
@@ -74,7 +74,7 @@ def basketball(m,k,x,y):
         for j in (-1,1):
             k.box('line',x+j*6.6,y+sign*12.501,-.01,.049,3.032,.008)
         board(m,k,x,y,sign)
-    m.cylinder('court_mid',x,y,-.025,-.013,1.813,30)
+    m.cylinder(key,x,y,-.025,-.013,1.813,30)
     k.box('line',x,y,-.008,15.069,.061,.009)
     stripe(k,x,y,1.8,n=36)
 

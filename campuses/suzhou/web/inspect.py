@@ -212,6 +212,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
     if 'west_net_s' in keys:
         from goalwalk import cases as ball_cases
         cases.extend(ball_cases(track))
+    if 'west_hoops' in keys:
+        from westcourt import cases as blue_cases
+        cases.extend(blue_cases(track))
     if 'HallPlaza' in cameras:
         from hallwalk import cases as hall_cases
         cases.extend(hall_cases(track))

@@ -162,10 +162,12 @@ def gym(s,park):
 
 
 def west(s,park):
+    import west_court_frame
+    west_court_frame.views(s)
     track(s,park,False)
     gym(s,park)
-    court(s,park,'west_basketball',334,333,3,2,0)
-    court(s,park,'west_tennis',363,550,6,1,0,True)
+    import west_court
+    west_court.build(s,park)
     court(s,park,'residence_courts',590,533,2,1,0)
 
 
