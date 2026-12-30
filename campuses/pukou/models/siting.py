@@ -103,6 +103,7 @@ class Limits:
 
 
 def place(c,s):
+    import courtshade
     # Preserve the seeded nursery and good locations. Correct only inferred
     # dressing, never move a surveyed building, plinth, road or water body.
     limits=Limits(c.lanes,c.barriers)
@@ -125,9 +126,13 @@ def place(c,s):
         group=part.group
         if group not in TESTED or not points:continue
         good=[]
-        measured=court_planting.KEY in c.groups and group in {"grove","garden"}
+        marked=group in {"grove","garden"}
+        measured=court_planting.KEY in c.groups and marked
+        fixed=courtshade.KEY in c.groups and marked
+        def replanted(x,y):
+            return (measured and court_planting.replace(x,y)) or (fixed and courtshade.replace(x,y))
         for q in points:
-            if measured and court_planting.replace(*q[:2]):
+            if replanted(*q[:2]):
                 removed[group]+=1
                 continue
             # Replace all illustrative stock in the measured garden,
@@ -149,7 +154,7 @@ def place(c,s):
                         a=j*tau/8
                         u,v=x+r*cos(a),y+r*sin(a)
                         h=s.z(u,v)
-                        if measured and court_planting.replace(u,v):continue
+                        if replanted(u,v):continue
                         if abs(h-s.z(x,y))>.41 or any(w.covers(Point(u,v)) for w in s.water):continue
                         if not s.boundary.contains(Point(u,v)):continue
                         trial=(round(u,4),round(v,4),round(h+z-s.z(x,y),4),angle,scale)

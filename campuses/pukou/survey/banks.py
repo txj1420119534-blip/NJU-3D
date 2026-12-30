@@ -66,6 +66,11 @@ def grade(s):
     # At 8 m the diagonal through the cut also touches the road,
     # over three metres back. Preserve enough soil under the approach.
     z[edge]=np.minimum(z[edge],3.404+min(.109,max(0.,.02725*(s.step-4))))
+    # Continue the western slope under the last white trunk. The
+    # 8 m diagonal reaches the roadway before the cut at the wall.
+    shoulder=(x==-472.)&(y==136.)
+    z[shoulder]+=min(.182,max(0.,.0455*(s.step-4)))
+    z[(x==-480.)&(y==136.)]=4.264
     # East of 11, the back street and the exercise mat are close in
     # height. Limit the change southwards to the west and east ring.
     k=(x>=-432.)&(x<=-336.)&(y>=64.)&(y<=304.)
@@ -85,6 +90,9 @@ def grade(s):
     # Stay on the same plane under the full garden island. Its planted
     # corner and the walls share a constant descent to the parking apron.
     edges[(a<=-360.)&(b>=144.)]=1.
+    # Close the small depression between the two interpolants, just
+    # behind the court corner. Leave the actual retaining wall alone.
+    edges[(a<=-424.)&(a>-432.)&(b>=136.)]=1.
     edges*=fade((304.-b)/16.)
     z[k]+=edges*(north-z[k])
     # Match the terrain immediately under the north return. The street
