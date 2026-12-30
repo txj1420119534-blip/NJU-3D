@@ -55,13 +55,19 @@ def spray(m,q,azimuth,shade,rng,count=8,length=.3):
         m.poly(rng.choice(shade),points)
 
 
+# These lower nodes also set the location of the tree collars at the east gate.
+STEM=[(0,0,-.36),(.067,-.03,1.42),(.156,.09,2.36),(.03,.035,3.75)]
+
+
 def specimen(m,conf,rng,spec):
     """Branch skeleton with several levels of twigs, dense cores and open margins."""
+    from canopy import bough
     a,b,c=COLOURS[conf]
     compact=conf in (1,4)
+    foliage=random.Random(86731+128*conf+int(spec))
     H=rng.uniform(6.4,8.51)
     R=(1.64 if compact else 2.11)+rng.uniform(.0,.6)
-    curve=[(0,0,-.36),(.067,-.03,1.42),(.156,.09,2.36),(.03,.035,3.75),(.18,-.17,.72*H)]
+    curve=STEM+[(.18,-.17,.72*H)]
     for j,(p,q) in enumerate(zip(curve,curve[1:])):
         m.tube('bark',p,q,.166-j*.024,.142-j*.024,7,False)
     for j in range(6):
@@ -81,20 +87,7 @@ def specimen(m,conf,rng,spec):
         m.tube("bark",bend,q,.039,.013,4,False)
         d=.84+rng.uniform(-.22,.21)
         shade=(a,a,b) if i<count*.39 else (a,b,c) if i<count*.76 else (b,b,c)
-        bulb(m,shade,cx,cy,z,d*1.21,d*1.06,d*1.19,6,4,rng,.193)
-        for j in range(4 if spec else 3):
-            ang=phi+j*1.78-.91
-            h=(j%2-.5)*d*.98+rng.uniform(-.52,.34)
-            X=cx+.71*d*cos(ang);Y=cy+.74*d*sin(ang);Z=z+h
-            tail=(X,Y,Z)
-            m.tube("bark",lerp(bend,q,.45),tail,.026,.008,4,False)
-            bulb(m,shade,X,Y,Z,d*.68,d*.59,d*.65,5,3,rng,.29)
-            for k in range(9 if spec else 2):
-                t0=rng.uniform(-1.95,1.95)+ang
-                w=rng.uniform(-1.12,.73)
-                arm=(X+.62*d*cos(t0)*cos(w),Y+.62*d*sin(t0)*cos(w),Z+d*.64*sin(w))
-                if spec and k%3==0:m.tube('bark',tail,arm,.011,.006,3,False)
-                spray(m,arm,t0,shade,rng,9 if spec else 5,.45 if spec else .38)
+        bough(m,bend,q,phi,d,shade,foliage,2 if spec else 1)
 
 
 def sapling(m,conf,slender=False):
@@ -142,6 +135,7 @@ def sapling(m,conf,slender=False):
 
 
 def trunk(m,conf,mode):
+    from canopy import bough
     if mode in ('sapling','shore'):
         sapling(m,conf,mode=='shore')
         return
@@ -149,6 +143,7 @@ def trunk(m,conf,mode):
         specimen(m,conf,random.Random(7117+conf*81+(mode==0)*151),mode=='spec')
         return
     rng=random.Random(2719+conf*11+mode*3)
+    foliage=random.Random(27631+251*conf)
     a,b,c=COLOURS[conf]
     if mode==2:
         m.tube('bark',(0,0,-.17),(.15,.1,3.9),.196,.065,5,False)
@@ -156,23 +151,22 @@ def trunk(m,conf,mode):
         return
     height=7.25+rng.uniform(-1.,1.)
     r=2.49+rng.uniform(-.45,.65)
-    m.tube('bark',(0,0,-.12),(.139,.027,height*.54),.17,.118,7)
+    m.tube('bark',(0,0,-.12),(.139,.027,height*.646),.17,.094,7)
     count=8
     for i in range(count):
         t=(i+.5)/count
-        phi=pi*2.39996*i
+        phi=2.39996*i
         width=(.28+.43*(1-t*t)+rng.uniform(-.09,.09))*r
         x=cos(phi)*width;y=sin(phi)*width
         z=height*(.55+.36*t)+rng.uniform(-.52,.35)
         q=(x,y,z)
-        branch=(.09,.04,2.25+.66*t)
-        m.tube('bark',branch,q,.068,.024,5,False)
+        branch=(.09,.04,2.19+1.47*t)
+        bend=(x*.471+.18*sin(phi),y*.561+.21*cos(phi),z*.492+branch[2]*.508-.157)
+        m.tube('bark',branch,bend,.078,.047,5,False)
+        m.tube('bark',bend,q,.049,.015,5,False)
         colours=(a,b,b) if i<count*.37 else (a,b,c) if i<count*.8 else (b,c,c)
-        bulb(m,colours,x,y,z,1.04+.39*rng.random(),1.28,1.32,7,4,rng,.207)
-        for j in range(2):
-            t0=rng.uniform(-1.88,1.88)+phi
-            arm=(x+cos(t0)*1.19,y+sin(t0)*1.22,z+rng.uniform(-.68,.66))
-            spray(m,arm,t0,colours,rng,3)
+        bough(m,bend,q,phi,1.061+.213*rng.random(),colours,foliage,0)
+
 
 def human(m,conf):
     from figures import walking
@@ -219,19 +213,27 @@ def luminaire(m):
 
 
 def shrubs(m,conf,spec=False):
+    import canopy
     rng=random.Random(conf*71+1)
     a,b,c=COLOURS[conf]
     for i in range(4):
         x=.45*cos(i*pi/2);y=.45*sin(i*pi/2)
-        bulb(m,(a,b,c),x,y,.39,.57,.51,.44+rng.random()*.22,6,3,rng,.13)
-        if spec:
-            for j in range(13):
-                t=i*pi/2+rng.uniform(-1.44,1.44)
-                e=rng.uniform(-.45,1.54)
-                X=x+.47*cos(t)*cos(e);Y=y+.46*sin(t)*cos(e);Z=.42+.49*sin(e)
-                shade=(a,b,b) if e<.42 else (b,c,a)
-                bulb(m,shade,X,Y,Z,.22,.21,.16,5,3,rng,.22)
-                spray(m,(X,Y,Z+.087),t,shade,rng,8,.31)
+        if not spec:
+            canopy.hedge(m,x,y,i*pi/2,(a,b,c),rng)
+            continue
+        # The path-side shrub keeps a thicker woody hub. All secondary
+        # leaders start at the hub or on a visible short stem.
+        center=(x,y,.294)
+        m.tube('bark',(x*.71,y*.71,-.083),center,.037,.017,4,False)
+        canopy.tuft(m,center,(a,a,b),.456,rng,19)
+        for j in range(10):
+            t=i*pi/2+rng.uniform(-1.541,1.541)
+            e=rng.uniform(-.401,1.477)
+            X=x+.404*cos(t)*cos(e);Y=y+.41*sin(t)*cos(e);Z=.389+.421*sin(e)
+            shade=(a,b,b) if e<.42 else (b,c,a)
+            m.tube('bark',center,(X,Y,Z),.012,.005,3,False)
+            canopy.tuft(m,(X,Y,Z),shade,.254,rng,11)
+            canopy.spray(m,(X,Y,Z),t,rng.uniform(-.61,.708),.28,.158,shade,rng,7)
 
 
 def reed(m):

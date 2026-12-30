@@ -3,11 +3,12 @@ from math import sin,cos,pi
 import random
 import numpy as np
 import shapely as sh
-from plants import specimen,bulb,COLOURS
+from plants import specimen,COLOURS
 
 
 def canopy(m,c,close,fine):
     """Lift the branching point above the uphill edge of each walk."""
+    from canopy import bough
     rng=random.Random(7183+c*53+int(close))
     if close:
         specimen(m,c,rng,fine)
@@ -17,6 +18,7 @@ def canopy(m,c,close,fine):
         z+=np.clip((z-.24)*.79,0.,1.46)
         return
     a,b,d=COLOURS[c]
+    foliage=random.Random(63442+131*c)
     h=rng.uniform(7.41,8.76)
     root=(.09,.07,3.51)
     m.tube('bark',(0,0,-.46),root,.183,.121,6,False)
@@ -32,13 +34,8 @@ def canopy(m,c,close,fine):
         m.tube('bark',core,joint,.069,.028,4,False)
         m.tube('bark',joint,(x,y,z),.031,.008,4,False)
         color=(a,a,b) if r<.43 else (a,b,d)
-        bulb(m,color,x,y,z,1.43,1.22,1.181,6,3,rng,.241)
-        for j in (-1,1):
-            t=ang+j*1.31
-            u,v=x+.91*cos(t),y+.91*sin(t)
-            Z=z+rng.uniform(-.69,.63)
-            bulb(m,color,u,v,Z,.867,.829,.816,5,3,rng,.274)
-    bulb(m,(a,b,d),0.,0.,h*.917,1.876,1.714,1.75,7,4,rng,.221)
+        bough(m,joint,(x,y,z),ang,1.28,color,foliage,0)
+    bough(m,root,(0.,0.,h*.917),1.37,1.19,(a,b,d),foliage,0)
 
 
 def edge(s,t,net,park):
@@ -70,6 +67,60 @@ def edge(s,t,net,park):
     from knoll_frame import low_branches
     low_branches(s,t,net,park,lines)
     understorey(s,t,net,park,lines)
+    verge(s,park)
+
+
+def verge(s,park):
+    """Keep low lateral shoots and ground cover inside the verges.
+
+    Slope and height vary quickly here. Pick a yaw using nearby centre
+    heights, then independently clip the mesh against the built walks
+    in survey/branchcheck.py. No change to the site random stream.
+    """
+    from scipy.spatial import cKDTree
+    from geometry import wing
+    hill=s.meta['south_hill']
+    def world(points):
+        return np.asarray([[*wing(x,y),z] for x,y,z in points])
+    a=world(hill['spine'])
+    line=sh.LineString(a[:,:2])
+    samples=np.vstack([a[:-1]+t*np.diff(a,axis=0) for t in np.arange(12)/12]+[a[-1]])
+    tree=cKDTree(samples[:,:2])
+    routes=[(line,1.06)]
+    for key in ('s_lake','crest'):
+        info=hill['rim'][key]
+        routes.append((sh.LineString(world(info['centre'])[:,:2]),info['width']/2))
+    turns=[]
+    trimmed=0
+    for key,m in park.kind.items():
+        if not m.transforms:continue
+        sedge=key.startswith(('shrub_sedge_','shrub_bracken_'))
+        if not sedge and not (key.startswith('leaf_') and key.endswith('_l0')):continue
+        v=np.frombuffer(m.xyz,dtype='<f4').reshape(-1,3)
+        pos=np.asarray(m.transforms)
+        radius=float(np.linalg.norm(v[:,:2],axis=1).max())
+        if sedge:
+            pts=sh.points(pos[:,:2])
+            gap=np.min([sh.distance(path,pts)-w for path,w in routes],axis=0)
+            for j in np.flatnonzero(gap<radius*pos[:,4]+.042):
+                *p,k=m.transforms[j]
+                assert gap[j]>.14
+                m.transforms[j]=(*p,(gap[j]-.042)/radius)
+                trimmed+=1
+            continue
+        for j in np.flatnonzero(tree.query(pos[:,:2])[0]<radius*pos[:,4]+1.20):
+            x,y,z,angle,k=m.transforms[j]
+            for d in (0.,.141,-.141,.277,-.277,.406,-.406,.702,-.702,1.12,-1.12,1.705,-1.705,2.06,-2.06,pi):
+                u,w=cos(angle+d)*k,sin(angle+d)*k
+                xy=v[:,:2]@np.array([[u,w],[-w,u]])+[x,y]
+                dist,index=tree.query(xy)
+                if np.any((dist<1.136)&(z+v[:,2]*k<samples[index,2]+2.36)):continue
+                if d:
+                    m.transforms[j]=(x,y,z,angle+d,k)
+                    turns.append([key,int(j),d])
+                break
+            else:raise ValueError(('low roadside branches',key,j))
+    hill['verge']=dict(yaw=turns,trimmed=trimmed)
 
 
 def tuft(m,c):
