@@ -1,5 +1,7 @@
 # 南京大学苏州校区 · 第一轮
 
+[整校复建入口](notes/release.md) · [离线沙盘](web/README.md) · [摄影路线](notes/film-02.md) · [分栋资产](notes/details.md) · [实景和图纸](survey/README.md)
+
 目标为 2026 年底建成状态。苏州线使用 `dev/suzhou/campus-01`，共同基线 `6a90283e15735c5a9013f92e3f04af9fcc860e15`。只维护此校区。第一批包括两区 59 个编号的[定位、误差、图源和地理数据许可](survey/README.md)，以及东区教学行政综合体的剖面试装。设计依据以[中衡设计平剖面和竣工摄影](https://www.artsgroup.cn/zhonghengdongtai/rewenlianjie/2023-12-29/558.html)为主，另核读校方图册、260825 版校图与两组校方视频。2022 年的虚拟景观地图早于建成，未据此补足实景细节。
 
 ![南雍楼北门为投影原点](survey/control.png)

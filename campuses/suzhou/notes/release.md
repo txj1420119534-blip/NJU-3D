@@ -1,0 +1,27 @@
+# 苏州第一轮复建入口
+
+在仓库根目录使用已验收的 GIS 和 Blender 4.5.16 LTS 环境。[release.sh](../release.sh) 只汇集苏州命令。传入一个从未使用的 `build/suzhou/run-*` 目录名。整套交付使用同一个网格和相机文件。先按根文档完成环境检查和 LTS 回归，再开始大件总装。启动检查若提示存储紧张，须先复核已有产物的归档和权限。
+
+```bash
+z=campuses/suzhou
+r=build/suzhou/run-sz01
+bash "$z/release.sh" prepare "$r" "${INCLUDE:-/usr/include}"
+```
+
+先看 `$r/qa/keys/` 的六个机位、射线摘要和实例数，再决定整片。正式影片 59 镜，最长的一项，可独立按章续渲。以下每项只跑一次，Blender 重开和 GLB 导入依次进行，避免两个内存高峰重叠。用 `$r/logs/` 下的新文件保留各项输出。
+
+```bash
+bash "$z/release.sh" film "$r"
+bash "$z/release.sh" blend "$r"
+bash "$z/release.sh" glb "$r"
+bash "$z/release.sh" web "$r"
+bash "$z/release.sh" walk "$r"
+bash "$z/release.sh" review "$r"
+bash "$z/release.sh" storage "$r"
+```
+
+- `prepare` 记录 Git 版本和本地逐文件 SHA-256，编译 [Embree 渲染器](instances.md)，生成 SJ01，查网格、庭院、屋顶断面和逐帧遮挡。此阶段输出错误时先读日志，不以检查失败的场景继续。
+- `film` 以 1920 × 1080、每像素 9 采样、24 fps 和 CRF 17 编码，片名与章节来自相机元数据。只在原进程退出且输入一致时将 `film` 改为 `resume`。保留原目录。若采用后续合成，用 `review "$r" cut_02` 等实际名称重新解码。
+- `blend` 和 `glb` 各含整校和单独资产，依次重开。检查报告分别在 `qa/blend_site`、`qa/blend`、`qa/glb_site`、`qa/glb`。GLB 使用 Blender 的 glTF 2.0 导入器验证，未覆盖游戏引擎。
+- `web` 生成单文件沙盘，直接用桌面浏览器打开 `Suzhou.html`。`walk` 复验通路、人物与影片中的步行段。另按 [Web 说明](../web/README.md) 执行浏览器及触摸测试。
+- `storage` 只读汇报使用量。完整成品可能使后续 LTS 的起跑检查暂停。遵循根目录的存储规定保留验收证据和归档，不能自动删除旧产物。
