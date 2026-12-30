@@ -75,6 +75,19 @@ if(scene.metadata.banks){
   blocked++;
  }
  if(blocked<70)throw new Error('Exercise obstacles missing');
+ if(scene.metadata.banks.promenade){
+  const [u,v,lo,hi,width,a,b,z0,z1]=scene.metadata.banks.promenade;
+  for(const fraction of [.002,.21,.5,.79,.998]){
+   const line=[];
+   for(let i=0;i<=800;i++){
+    const y=lo+(hi-lo)*i/800,x=u+(v-u)*i/800+width*fraction;
+    const z=z0+(z1-z0)*Math.max(0,Math.min(1,(y-a)/(b-a)));
+    deck(x,y,z);
+    line.push([x,y,z+1.66]);
+   }
+   check('Bank/Verge/'+fraction,line);
+  }
+ }
  const [xc,wc,front,tread,rise,rungs,head]=scene.metadata.banks.steps;
  if(rungs!==4||Math.abs(head-rungs*rise-court)>.001)throw new Error('Stair at court');
  for(const shift of [-.52,-.26,0,.26,.52]){

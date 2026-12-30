@@ -13,7 +13,7 @@ LINE=[(-487.31,131.392),(-468.413,129.282),(-454.729,126.995),
       (-439.196,124.334),(-432.316,123.169),(-428.112,122.567),
       (-424.177,121.945),(-421.012,121.497),(-417.116,120.941),
       (-414.416,120.498),(-411.721,120.016),
-      (-400.753,118.639),(-393.184,117.363),(-386.074,111.291),(-380.,100.)]
+      (-400.753,118.372),(-393.184,117.074),(-386.074,111.291),(-380.,100.)]
 COURT=3.821
 TREAD=3.806
 PAD=(-401.624,146.534,33.706,27.766,radians(-.527))
@@ -25,11 +25,11 @@ PARK=vault.ANCHOR[2]-.074
 # 3-03 front and right constrain the two kerbs past the garden island.
 # The bend by the service gate and the road north of the gym are inferred.
 LANE=4.352
-LINK=(-365.993,129.237)
+LINK=(-365.993,131.487)
 KNOT=(-365.723,164.282)
 INLET=(-365.723,210.339)
 OUTLET=(-364.382,278.507)
-RING=[(-380.,100.),(-374.019,111.437),(-367.112,124.483),LINK,
+RING=[(-380.,100.),(-385.45,110.259),(-380.296,120.802),(-374.23,130.537),LINK,
       (-365.751,144.762),KNOT,INLET,(-365.64,226.),OUTLET,
       (-353.,299.),(-321.,313.),(-283.,327.)]
 
@@ -90,11 +90,24 @@ def grade(s):
     # Stay on the same plane under the full garden island. Its planted
     # corner and the walls share a constant descent to the parking apron.
     edges[(a<=-360.)&(b>=144.)]=1.
+    # Keep the three crossings and the grass on the same datum as
+    # the upper promenade. Taper to the old natural bank below it.
+    east=(a<=-352.)&(b>=128.)&(b<=272.)
+    edges[east]=1.
     # Close the small depression between the two interpolants, just
     # behind the court corner. Leave the actual retaining wall alone.
     edges[(a<=-424.)&(a>-432.)&(b>=136.)]=1.
     edges*=fade((304.-b)/16.)
     z[k]+=edges*(north-z[k])
+    # The white lines continue to the southeast under the trees.
+    # Let the ramp descend gradually around the south turn. Anchor
+    # the south pitches on their own level and keep clear of lane 8.
+    k=(x>=-384.)&(x<=-320.)&(y>=72.)&(y<=128.)
+    a,b=x[k],y[k]
+    along=np.interp(a,[-384.,-376.,-368.,-360.,-352.,-344.,-336.,-328.,-320.],
+                    [3.653,3.475,2.826,2.073,1.282,.545,-.121,-.629,-.821])
+    blend=fade((b-75.)/15.)*fade((128.-b)/16.)*fade((a+384.)/8.)
+    z[k]+=blend*(along-z[k])
     # Match the terrain immediately under the north return. The street
     # below uses its own paved surface, clear of the swept triangle.
     k=(x>=-432.)&(x<=-420.)&(y>=88.)&(y<=120.)

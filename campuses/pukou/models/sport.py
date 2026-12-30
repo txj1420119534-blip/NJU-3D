@@ -144,7 +144,9 @@ def courts(c,s):
 
 def stadium(c,s):
     import ball_grove
+    import fieldwalk
     athletics(c,s)
     gym(c,s)
     courts(c,s)
+    fieldwalk.build(c,s)
     ball_grove.build(c,s)

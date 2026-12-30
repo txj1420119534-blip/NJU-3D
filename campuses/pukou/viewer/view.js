@@ -813,6 +813,11 @@ function grounds(scene,buffer,offset){
   }else if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
   const banks=scene.metadata.banks;
   if(banks){
+   if(banks.promenade){
+    const [left,right,start,end,width,a,b,z0,z1]=banks.promenade;
+    const dx=x-left-(right-left)*smooth(y,start,end);
+    if(y>=start&&y<=end&&dx>=0&&dx<=width)return z0+(z1-z0)*smooth(y,a,b);
+   }
    const [x0,wide,start,run,rise,steps,top]=banks.steps;
    if(Math.abs(x-x0)<wide*.5&&y>=start&&y<=start+steps*run+.12){
     let z=top;

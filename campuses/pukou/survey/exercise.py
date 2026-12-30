@@ -24,10 +24,15 @@ PITCH=2.038
 
 
 def guide():
-    return dict(pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,steps=hs.OPTIONS)
+    import inlet
+    return dict(pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,
+                steps=hs.OPTIONS,promenade=inlet.datum())
 
 
 def level(x,y,base,student):
+    if -356.<x< -349. and 129.<y<273.:
+        import inlet as q
+        if q.SOUTH<=y<=q.NORTH and 0.<=x-q.west(y)<=q.WAY:return q.top(y)
     if -467.<x< -430. and 124.<y<136.:
         h=hs.height(x,y)
         if h is not None:return h
@@ -43,6 +48,8 @@ def level(x,y,base,student):
 
 
 def walks():
+    import inlet
+    yield from inlet.walks()
     yield from hs.walks()
     yield "BankGap","球场 · 树池之间横穿至东侧",1.323,[
         (-462.823,191.679),(-462.456,195.871),(-462.683,198.94),(-462.472,200.41),
@@ -67,6 +74,10 @@ def walks():
 
 
 def gaze(key,x,y,z,a,d,h,s,blend):
+    if key=="BankSlope":return a,d,z-.216
+    if key=="BankVerge":
+        turn=-.668*blend(s,45.,49.)*blend(s,67.,60.)
+        return x+(a-x)*cos(turn)-(d-y)*sin(turn),y+(a-x)*sin(turn)+(d-y)*cos(turn),z-.28
     if key in ("BankFlight","BankReturn"):
         head=blend(y,130.,132.4)*blend(y,138.8,134.45)
         return a,d,z-.119-head*(.941 if key=="BankFlight" else .751)

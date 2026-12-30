@@ -259,7 +259,7 @@ class Site:
             self.routes.append(route)
         if getattr(self.c,"gables",False) and name in {
                 "宿舍环道","力行馆北","西山路","西环道","器材区南步道","运动馆西侧",
-                "器材区东步道","器材区北步道","器材区西步道","器材区横道","运动馆南通道",
+                "器材区东步道","器材区北步道","器材区西步道","器材区横道","器材区东北口","运动馆南通道",
                 "运动馆绿岛西侧","体育场内环","体育场南门","运动馆东入口","馆后横道"}:
             # Clip to each DEM triangle, including on the inside of
             # the hairpin. A centre fan can cut through the hillside.
@@ -268,6 +268,9 @@ class Site:
             if name=="力行馆北":
                 from bank_road import build
                 return build(self,route,p,top,width,offset,openings)
+            if name=="体育场内环":
+                from fieldwalk import end
+                return end(self,p,top,openings)
             cover(self,p,top,mat,offset)
             if curb:
                 rim=top.difference(route.buffer(width*.5-.24))
