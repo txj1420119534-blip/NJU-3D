@@ -56,6 +56,27 @@ function check(key,rows){
 for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count));
 }
+if(scene.metadata.auditorium109){
+ const {origin:[x,y,z,a],flight:[toe,t,r,n],limit:[side],gallery}=scene.metadata.auditorium109;
+ const c=Math.cos(a),s=Math.sin(a);
+ const xy=(u,v)=>[x+c*u-s*v,y+s*u+c*v];
+ const open=scene.metadata.lecture==='review';
+ if(base.valid(...xy(side,-5.823),z)!==open||base.valid(...xy(-side,-5.823),z))
+   throw new Error('Room 109 door state disagrees with the model');
+ if(n!==26||r>=.18||t<=.26)throw new Error('Lecture stairs');
+ for(const dir of [-1,1]){
+  const steps=Array.from({length:n+1},(_,j)=>[
+      ...xy(dir*8.123,toe+(j-.5)*t),z+r*j+1.66]);
+  check('109/Stair/'+dir,steps);
+ }
+ if(base.valid(...xy(0,gallery),z+n*r)||base.valid(...xy(0,-1.55),z))
+    throw new Error('Gallery rail or front desk collision missing');
+ const q=xy(.01,9.06);
+ if(Math.abs(base.height(...q,z+n*r)-z-n*r)>.002||Math.abs(base.height(...q,z)-z)>.002)
+    throw new Error('Stalls and gallery must remain on separate levels');
+ if(scene.walking.shots.some(s=>s.key==='LectureLoop')&&!open)
+    throw new Error('Lecture walk through a closed door');
+}
 if(scene.metadata.north_opening){
  const [x,y]=scene.metadata.north_opening;
  let through=0,stops=0;

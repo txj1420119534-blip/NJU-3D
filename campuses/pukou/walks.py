@@ -17,6 +17,7 @@ import fields
 import exercise
 import siyuan
 import plaza
+import lecture_site
 import yu
 import dining
 import residence
@@ -120,6 +121,7 @@ WALKS=[
    (-4.109,-32.201),(.0,-32.1),(5.41,-32.028),(7.29,-32.028),(9.21,-32.028),
    (11.603,-32.028),(16.38,-32.028),(19.421,-32.028),(21.06,-32.028),(21.83,-32.028),
    (22.26,-31.98),(22.54,-31.75),(22.626,-31.411),(22.64,-30.79),(22.59,-30.13)]),
+ ("LectureLoop","大平台经 A 区入 109 · 登挑廊再回讲台（推定）",.923,lecture_site.journey()),
  ("CourtWest","穿过教学楼西侧两条底层通道",1.39,[
    (-14.494,73.607),(-14.494,66.163),(-14.459,62.622),(-13.878,60.294),
    (-11.868,58.798),(-7.94,58.487),(-1.308,58.56),(7.067,58.48),(11.312,58.677),
@@ -314,6 +316,9 @@ def elevation(grid,key,x,y):
         if -148<y< -38:return base+.01
     if key=="StageWalk":
         return -.12*float(np.clip((y-22.88)/1.57,0,18))+1.22*ramp(y,57.19,59.59)
+    if key=="LectureLoop":
+        level=lecture_site.height(x,y)
+        if level is not None:return level
     if key.startswith("Court"):
         level=plaza.height(x,y)
         if level is not None:return level
@@ -353,6 +358,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
     records=[];cuts=[]
     for key,title,speed,control in WALKS:
         if only and only!=key:continue
+        if key=="LectureLoop" and (not scene["metadata"].get("auditorium109") or
+                                   scene["metadata"]["lecture"]!="review"):continue
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
         if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing","Eighth","Palm","Ridge")):continue
@@ -470,6 +477,30 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 u+=k*(x+(7.51-x)*.132-u)
                 v+=k*(y-7.311-v)
                 h+=k*(1.061-h)
+            if key=="LectureLoop":
+                a,b=lecture_site.local(x,y)
+                u,v=pos[min(n-1,j+round(1.56*fps))]
+                h=elevation(grid,key,u,v)+1.609
+                if a>10:
+                    h-=.18
+                    q,_=plaza.local(x,y)
+                    approach=blend(q,17.13,11.462)
+                    tx,ty=plaza.world(20.714,plaza.DOCK)
+                    u+=approach*(tx-u)
+                    v+=approach*(ty-v)
+                    h+=approach*(z+.514-h-.939*blend(q,3.4,6.29)*blend(q,15.61,11.23))
+                if b>3.6:
+                    # Let the fixed parapet track across the foreground.
+                    look=blend(b,4.35,9.27)*.74
+                    tx,ty,tz=lecture_site.world(a-.816,-6.943,2.213)
+                    u+=look*(tx-u)*.24
+                    v+=look*(ty-v)*.24
+                    h+=look*(z-.878-h)
+                turn=blend(s[j],length[-1]-8.17,length[-1]-1.79)
+                tx,ty,tz=lecture_site.world(0.,6.347,2.776)
+                u+=turn*(tx-u)
+                v+=turn*(ty-v)
+                h+=turn*(tz-h)
             if key.startswith("Court"):
                 h=z+.027
                 q,r=plaza.local(x,y)
@@ -655,7 +686,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank")):
+        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

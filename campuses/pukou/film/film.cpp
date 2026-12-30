@@ -297,7 +297,12 @@ struct Source {
         V albedo=mat.albedo;
         float u=p.x+.46f*p.z,v=p.y+.76f*p.z;
         float pix=dist*footprint;
-        bool lecture=fabsf(p.x+160)<10.42f&&fabsf(p.y+217)<10.49f&&p.z>-3.46f&&p.z<6.23f;
+        // Interior planes in survey/lecture_site.py. The chamfer around
+        // the rear rows keeps both exterior arcades in outdoor light.
+        float rx=-.7192801f*(p.x+38.850145f)-.6947202f*(p.y+237.515057f);
+        float ry= .6947202f*(p.x+38.850145f)-.7192801f*(p.y+237.515057f);
+        bool lecture=fabsf(rx)<8.928f&&ry>-9.51f&&ry<10.144f&&
+            ry+fabsf(rx)<14.663f&&.5534f*fabsf(rx)-ry<11.91f&&p.z>-2.734f&&p.z<4.732f;
         // Working frame in survey/siyuan.py, including the small turn of
         // the sign pier. Keep the edge of the room inside its own walls.
         float bx=.99999713f*(p.x+136.2487f)-.00239581f*(p.y+8.56459f);
@@ -418,8 +423,8 @@ struct Source {
         V color=albedo*(V{.951f,.99f,1.06f}*hemi+beam*direct);
         if(indoor){
             float d0=p.y<16?abs(p.x-1)*.021f:abs(p.x-7)*.0116f;
-            if(lecture)d0=.023f*fabsf(p.x+160);
-            float light=.765f+.093f*n.z+.137f*clip(1-d0)+.069f*cosf(p.y*.61f);
+            if(lecture)d0=.028f*fabsf(rx);
+            float light=.765f+.093f*n.z+.137f*clip(1-d0)+.069f*cosf((lecture?ry:p.y)*.61f);
             color=albedo*V{1.14f,1.07f,1.001f}*light;
             if(reading){
                 float skylight=edge(by,52.f,61.7f);
@@ -439,10 +444,23 @@ struct Source {
                 color=albedo*V{1.062f,1.041f,.993f}*unit;
             }
             if(lecture){
-                float rim=edge(fabsf(p.x+160),3.94f,10.02f)*edge(p.y,-216,-210);
+                float rim=edge(fabsf(rx)+ry,7.67f,14.31f)*edge(ry,.44f,5.4f);
                 color=color*(.907f+.337f*rim);
                 if(m==WOOD)color=color*(.942f+.103f*n.z);
-                if(m==WINDOW&&p.z<0&&p.y>-217)color=mix(color,{.927f,.937f,.871f},.62f);
+                if(m==WINDOW&&ry>0&&p.z<4.47f)color=mix(color,{.927f,.937f,.871f},.71f);
+                // Old 1-22_d has patchy wear. Use deterministic, layered
+                // variation on the matte grey deck, never on new flooring.
+                if(p.z<-2.688f&&n.z>.99f&&albedo.x<.5f&&m==0){
+                    float g=noise(rx*2.77f,ry*3.14f),k=noise(rx*10.2f,ry*12.3f);
+                    float grain=noise(rx*42.3f,ry*55.7f)-.5f;
+                    float wear=edge(.561f*g+.31f*k+.064f*grain,.383f,.463f);
+                    color=color*V{1.06f,.919f,.912f}*(.645f+.28f*wear+.269f*grain);
+                }
+                if(p.z>4.3f&&n.z<-.9f&&m==WOOD){
+                    float a=(rx+ry+1.611f)/3.6852f,b=(rx-ry-1.611f)/3.6852f;
+                    float u=frac(a+.5f)-.5f,v=frac(b+.5f)-.5f;
+                    color=color+V{.257f,.185f,.073f}*expf(-58.f*(u*u+v*v));
+                }
             }
             if(m!=BEAM){
                 float a=localOcclusion(px,n,2.335f);

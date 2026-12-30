@@ -43,6 +43,8 @@ import upper
 import garden_stone
 import refectory
 from academy import teaching,cameras as teaching_views
+from lecture_site import world as in109
+import lecture_site
 import plaza
 import hoarding
 from library import library
@@ -170,7 +172,7 @@ def cameras(c):
     cam("GymBackOrtho","左涤江运动馆 · 北立面推定",(-394.55,334,11.21),(-394.55,235,11.21),ortho=65.)
     cam("GymEastOrtho","左涤江运动馆 · 东立面推定",(-310,248.66,11.21),(-390,248.66,11.21),ortho=86.)
     cam("Dorm15Ortho","十五幢 · 南立面",(-454.42,-265,13.53),(-454.42,-215,13.53),ortho=67.)
-    cam("FrontRow","109 "+("候选" if getattr(c,"lecture","vr")=="review" else "旧景")+" · 后排",(-163.39,-210,-1.72),(-160.51,-226.56,-.21),19)
+    cam("FrontRow","109 "+("候选" if getattr(c,"lecture","vr")=="review" else "旧景")+" · 后排",in109(-3.424,6.936,1.68),in109(-.31,-8.926,2.748),19)
     cam("Study","明湖畔 · 课间",(-97.67,-337.672,-3.147),(-98.13,-332.471,-3.91),32)
     cam("Grove","竹山 · 林下",(-535,-57.8,9.23),(-544,12,6.28),23)
 
@@ -315,15 +317,22 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     import fieldhouse
     fieldhouse.cameras(c)
     label="109 候选" if lecture=="review" else "109 旧景"
-    c.camera("LectureSeats",label+" · 观众席",(-160,-221.56,-1.79),(-160,-210,-.62),17)
-    c.camera("LectureStage",label+" · 讲台",(-160,-221.56,-1.79),(-160.52,-226.56,-1.26),16)
-    c.camera("LectureFront",label+" · 讲台远景",(-159.96,-209.08,-1.55),(-160,-226.83,-.777),26.7)
-    c.camera("LectureCross",label+" · 侧阶",(-154.02,-221.49,-1.62),(-165.07,-219.39,-.83),17.4)
+    c.camera("LectureSeats",label+" · 观众席",in109(.175,-3.278,1.622),in109(0.,6.17,2.61),17)
+    c.camera("LectureStage",label+" · 讲台",in109(.07,-2.639,1.604),in109(-.126,-8.834,2.153),16)
+    c.camera("LectureFront",label+" · 讲台远景",in109(.021,9.453,1.632),in109(0.,-8.802,2.624),26.7)
+    c.camera("LectureCross",label+" · 侧阶",in109(5.313,-3.537,1.623),in109(-5.472,-.209,2.583),17.4)
     c.camera("AuditoriumView","科学会堂 · 观众区推定",(-5.61,31.92,.987),(8.97,65.28,4.34),24)
     c.camera("StageStair","科学会堂 · 登台推定",(6.31,52.97,-.50),(7.5,59.62,.827),21)
     c.camera("StageBack","科学会堂 · 台口回望推定",(5.44,61.75,.69),(6.81,29.18,2.74),21)
-    c.camera("LectureLight",label+" · 天花",(-159.7,-221.73,-1.81),(-160,-217,4.25),17)
-    c.camera("LectureSide",label+" · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
+    c.camera("LectureLight",label+" · 天花",in109(.525,-3.321,1.68),in109(.117,.641,7.175),17)
+    c.camera("LectureSide",label+" · 楼梯",in109(.175,-3.278,1.171),in109(-8.171,-2.769,2.179),17)
+    c.camera("LectureUpper",label+" · 挑廊",in109(2.521,9.258,5.799),in109(-.64,-6.21,2.527),20.5)
+    c.camera("LectureFlight",label+" · 上行",in109(8.127,-4.317,1.66),in109(8.131,3.348,5.17),19.8)
+    c.camera("LectureEntry",label+" · 门厅高差推定",plaza.world(22.672,-32.016,1.246),plaza.world(26.415,-32.676,.114),17)
+    c.camera("LectureDoor",label+" · 西南侧门",in109(11.914,-6.831,1.657),in109(8.771,-5.716,1.623),18)
+    c.camera("LectureRamp",label+" · 转角",in109(7.544,-5.232,1.654),in109(7.855,-2.874,1.793),18)
+    c.camera("LecturePodium",label+" · 台上",in109(-1.076,-6.85,2.006),in109(.635,6.743,2.901),19)
+    c.camera("LectureArcade",label+" · 东南架空口",plaza.world(15.88,-62.616,.31),plaza.world(22.,-54.,1.471),19)
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     if layout=="gables":
@@ -348,6 +357,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "garden":lawn.metadata(garden_era) if hasattr(terrain,"hill_grid") else None,
               "siyuan":siyuan.META if not partial else None,
               "plaza":plaza.META if not partial else None,
+              "auditorium109":lecture_site.guide() if "room109" in c.groups else None,
               "yu":yu.META if not partial else None,
               "dining":dining.META if layout in ("campus","blocks") else None,
               "xiping":xiping.META if layout in ("campus","blocks") else None,

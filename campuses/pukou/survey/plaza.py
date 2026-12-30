@@ -112,12 +112,15 @@ MIDDLE=Flight("grid",1,SOUTH_TOE,EDGE,CENTRE,UPPER,6,MID,0.)
 MAIN=Flight("entrance",1,-HALF,HALF,TOE,TOE+14*GO,15,0.,DECK)
 SIDEWAY=Flight("block_a",0,DOCK-3.41,DOCK+3.41,SIDE,SIDE+14*.307,15,0.,GROUND)
 DOOR=Flight("a_lobby",0,DOCK-2.87,DOCK+2.87,NORTH_WALL+1.13,NORTH_WALL+2.705,6,LANE,A_SILL)
+# The landing behind the photograph's glazed doors is inferred. Retain a
+# matched descent in the model until the inside datum can be surveyed.
+FOYER=Flight("a_inner",0,DOCK-2.87,DOCK+2.87,24.843,26.418,6,A_SILL,LANE)
 SOUTH_GARDEN=Flight("gardens",0,UPPER,PLANT[0],SOUTH_TOE,BAND,6,MID,0.)
 NORTH_GARDEN=Flight("beds",0,PLANT[1],TOE,SOUTH_TOE,BAND,6,MID,0.)
 EXITS=tuple(Flight(k,1,*sorted([sign*INNER_EDGE,sign*INSIDE]),
                    LIP+.045,LIP+1.086,4,DECK,RIGHT)
             for sign,k in [(-1,"south_return"),(1,"north_return")])
-FLIGHTS=(BOTTOM,MIDDLE,MAIN,SIDEWAY,DOOR,SOUTH_GARDEN,NORTH_GARDEN,*EXITS)
+FLIGHTS=(BOTTOM,MIDDLE,MAIN,SIDEWAY,DOOR,FOYER,SOUTH_GARDEN,NORTH_GARDEN,*EXITS)
 
 
 def patches():
@@ -133,7 +136,8 @@ def patches():
          flat(EDGE,SIDE,DOCK-3.41,DOCK+3.41,0.),
          (SIDEWAY.hi,NORTH_WALL,LOWER,0.,0,SIDEWAY.hi,NORTH_WALL,GROUND,LANE),
          flat(NORTH_WALL,DOOR.lo,DOCK-3.11,DOCK+3.11,LANE),
-         flat(DOOR.hi,NORTH_WALL+4.,DOOR.left,DOOR.right,A_SILL)]
+         flat(NORTH_WALL,33.821,-56.82,-28.731,LANE),
+         flat(DOOR.hi,FOYER.lo,DOOR.left,DOOR.right,A_SILL)]
     for a in EXITS:out.append((a.left,a.right,a.hi,RAMP,1,a.hi,RAMP,RIGHT,LAWN))
     return out+[a.patch() for a in FLIGHTS]
 

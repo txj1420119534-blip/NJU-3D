@@ -177,8 +177,10 @@ def frontage(c):
               [(0,1,3),(1,2,3),(1,4,2)],"concrete")
         # Walkable surface at the approach to the recessed doors.
         fill(s.NORTH_WALL,s.DOOR.lo,s.DOCK-3.31,s.DOCK+3.31,s.LANE,"walk",False)
-        fill(s.DOOR.hi+s.DOOR.tread,s.NORTH_WALL+4.07,
+        fill(s.DOOR.hi+s.DOOR.tread,s.FOYER.lo-s.FOYER.tread,
              s.DOOR.left,s.DOOR.right,s.A_SILL,"stone",False)
+        fill(s.FOYER.hi,s.FOYER.hi+.372,
+             s.DOOR.left,s.DOOR.right,s.LANE,"stone",False)
         for u in (-6.14,EDGE-.126):
             f.top(u,LOWER-8.57,GROUND+.004,.095,16.53,"yellow")
         # The hatched bay belongs outside the stepped approach, west of

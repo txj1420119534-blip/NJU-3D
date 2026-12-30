@@ -573,23 +573,8 @@ def a_block(c,walls):
                        skirting=-.016,seed=3,sash="iron")
             p.block(left,right,0.,.476,2.39,k,"white_tile")
             p.block(left,right,.319,4.293,2.39,2.703,"cool_tile")
-            # Shaded lobby with fixed glass and two closed double doors.
-            for x0 in (left+.193,right-.193):
-                p.box(x0,2.133,.607,.386,4.295,3.628,"white_tile")
-                p.box(x0,2.237,-.822,.409,4.027,1.21,"foundation")
-            p.box(mid,4.213,.954,6.034,.067,2.901,"unlit")
-            for j in range(8):
-                u=mid+(j-3.5)*.724
-                p.box(u,4.035,.968,.691,.088,2.736,"pane1" if j not in (4,5) else "pane0")
-                f.box(u,3.966,.683,.707,.043,.046,"red")
-                f.box(u,3.951,.041,.693,.071,.08,"chrome_edge")
-                if j in range(2,6):
-                    f.box(u+.276*(-1)**j,3.901,.723,.036,.111,.557,"rail")
-                    if j==3:f.box(u,3.921,1.113,.347,.011,.172,"paper")
-            for j in range(9):f.box(mid+(j-4)*.724,3.974,.963,.052,.189,2.817,"iron")
-            for z in (s.A_SILL+.017,1.776,2.328):
-                f.box(mid,3.946,z,5.825,.137,.062,"iron")
-            f.box(mid,3.823,2.149,1.397,.212,.197,"dark")
+            from a_lobby import entrance,hall_skin
+            entrance(c,p,f,mid,left,right)
             sign(f,"A",mid,-.088,5.047,1.781,"iron",thick=.22)
             for x0 in (mid-.211,mid+.211):
                 f.tube((x0,0.,5.21),(x0,-.24,5.21),.028,"rail",6)
@@ -597,24 +582,19 @@ def a_block(c,walls):
             for l,r in ((right,42.193),(48.918,east)):
                 b=(l+r)/2
                 p.block(l,r,0.,.437,2.419,3.832,"white_tile")
-                p.block(l,r,.396,back-a,2.419,2.687,"cool_tile")
                 walls.face(p,0.,0.,0.,l,r,3.832,t,low[1:],[(b,4.052,7)],
                            guard=False,sash="iron")
                 for u in (l+.42,r-.42):
-                    p.box(u,.291,.27,.84,.597,4.302,"white_tile")
-                    p.box(u,.291,-.743,.851,.609,1.405,"foundation")
-            p.block(right,42.193,5.41,5.825,GROUND,2.462,"cool_tile")
-            f.box(40.73,5.302,.962,1.22,.224,2.199,"pane0")
-            for i in range(11):f.box(40.73+(i-5)*.116,5.111,.96,.029,.046,2.18,"rail")
-            for u in (right+.98,42.031):p.box(u,2.916,-.816,.147,5.019,1.39,"foundation")
-            p.box(38.621,3.817,-.757,5.98,.334,1.307,"foundation")
+                    depth=.324 if l==48.918 and u<50. else .597
+                    p.box(u,depth*.5-.007,.27,.84,depth,4.302,"white_tile")
+                    p.box(u,depth*.5-.007,-.743,.851,depth+.012,1.405,"foundation")
             walls.face(p,0.,0.,0.,42.193,x1,APRON,t,low,[(45.541,4.283,7)],
                        skirting=-.016,seed=1,sash="iron")
             for u in (8.262,28.041,48.753):
                 f.cyl(u,-.142,s.LANE,.071,t-s.LANE-.904,"porcelain",8)
                 for j in range(5):f.cyl(u,-.142,j*1.607,.093,.093,"rail",8)
-            for u,z in ((48.49,.422),(9.069,3.037),(37.258,-.286)):
-                walls.ac(f,u,0. if u!=37.258 else 3.49,z)
+            for u,z in ((48.49,.422),(9.069,3.037)):
+                walls.ac(f,u,0.,z)
             for text,z in (("嚴謹求實",6.967),("勤奮創新",7.022)):
                 controls=((11.361,14.526,21.281,24.703) if text.startswith("嚴")
                           else (38.74,42.023,48.991,52.294))
@@ -622,34 +602,22 @@ def a_block(c,walls):
                     sign(f,letter,u,-.072,z,1.011,"bright_gold",serif=True,thick=.125)
             for l,r in ((8.012,left),(right,east)):
                 coping(f,(l+r)/2,.077,t+.033,r-l)
-            # Recessed solid end, undercroft at the east-most bay.
+            # Recessed west block and the lower glazed link.
             p.block(8.012,8.388,0.,back-a,GROUND,t,"cool_tile")
-            p.block(left,right,4.19,4.649,APRON,k,"cool_tile")
-            p.block(8.012,48.919,0.,back-a,GROUND-.14,GROUND,"concrete")
-            p.block(48.918,east,0.,back-a,s.LANE-.312,s.LANE,"concrete")
-            for i in (0,1):
-                x0=49.34+6.93*i
-                for v0 in (7.313,back-a-.484):
-                    p.box(x0,v0,.532,.829,.784,3.801,"cool_tile")
-                    obstacle(c,a+v0,-x0,.784,.829,GROUND,4.55)
-            roof(p,left,right,.147,back-a-.1,k-.118)
-            for l,r in ((8.012,left),(right,east)):
-                roof(p,l,r,.091,back-a-.092,t-.258)
-                for u in (l+.16,r-.16):p.box(u,(back-a)*.5,t-.218,.304,back-a,.486,"cool_tile")
-        for l,r in ((8.012,left+.389),(right-.395,48.918)):
-            boxwall(c,a,back,-r,-l,GROUND,t)
-        boxwall(c,a+3.99,back,-right,-left,GROUND,k)
-        for v in (-49.341,-56.401):boxwall(c,a,a+.661,v-.42,v+.42,GROUND,2.618)
-        walls.face(p,back,0.,NINETY,-48.922,-8.012,GROUND,t,low,
-                   windows(-48.922,-8.012,6,.686),skirting=-.018,sash="iron")
-        walls.face(p,0.,-east,0.,a,back,2.421,t,low[1:],[(a+3.956,4.29),(back-3.44,3.686)],
-                   guard=False)
-        p.block(a,back,-east,-48.922,2.418,2.693,"pearl")
-        f.box(a+.31,-east+.233,.292,.636,.475,4.39,"cool_tile")
-        coping(f,(a+back)/2,-east+.111,t+.014,back-a)
-        for y in (-39.499,-17.471):
-            f.box(a+4.526,y,t+.091,1.117,1.148,.953,"slate")
-            f.box(a+4.526,y,t+.641,1.263,1.293,.177,"rail")
+            p.block(8.012,left,0.,back-a,GROUND-.14,GROUND,"concrete")
+            p.block(left,right,4.191,4.395,2.456,k,"cool_tile")
+            p.block(left+.073,right-.073,.355,4.239,2.634,2.896,"membrane")
+            f.box(mid,4.159,4.892,right-left-.497,.133,1.298,"pane0")
+            for i in range(11):f.box(mid+(i-5)*.598,4.058,4.891,.042,.149,1.313,"iron")
+            roof(p,left,right,4.009,back-a-.1,k-.118)
+            roof(p,8.012,left,.091,back-a-.092,t-.258)
+            for u in (8.172,left-.16,right+.16):
+                p.box(u,(back-a)*.5,t-.643,.304,back-a,1.354,"cool_tile")
+        boxwall(c,a,back,-left,-8.012,GROUND,t)
+        walls.face(p,back,0.,NINETY,-left,-8.012,GROUND,t,low,
+                   windows(-left,-8.012,3,.686),skirting=-.018,sash="iron")
+        hall_skin(c,p,f,walls)
+
 
 def ring(c,walls):
     """Outer return around the two northern courts. Approximate outlines.
@@ -687,10 +655,10 @@ def ring(c,walls):
         school(34.31,79.51,-7.026,7.423,17.93,5,2,7,123)
         school(67.41,82.57,-56.11,-7.026,8.136,2,7,2,139)
         school(42.293,58.614,-56.82,-36.919,8.136,2,3,2,152)
-        # Two sheltered connections. Their precise use is not confirmed.
-        for j,(l,r) in enumerate([(33.821,42.293),(58.614,67.41)]):
+        # Northern covered connection. Its precise use is unconfirmed.
+        for l,r in [(58.614,67.41)]:
             a=-56.82
-            b=-38.23 if j else -37.971
+            b=-38.23
             p.block(l,r,a,b,2.427,2.69,"pearl")
             roof(p,l-.139,r+.139,a-.04,b,7.916)
             for turn,v1,v2,v in [(0.,l,r,a),(pi,-r,-l,b)]:
@@ -702,8 +670,7 @@ def ring(c,walls):
                     post(c,p,u,v,.781,.853,GROUND,2.486)
                 p.box(u,(a+b)*.5,7.802,.242,b-a,.624,"white_tile")
             # Cut corner faces visible behind the trees.
-            d=1 if j==0 else -1
-            u=l if d==1 else r
+            d,u=-1,r
             pts=[(u,b),(u,b+4.754),(u+4.777*d,b)]
             p.prism(pts,2.449,2.669,"cool_tile")
             p.prism(pts,7.677,7.934,"membrane")
@@ -711,25 +678,6 @@ def ring(c,walls):
             p.girder(pts[0],pts[1],2.466,8.136,.317,"white_tile")
             f.box((l+r)/2,a+4.2,8.239,1.148,.931,.64,"rail")
             f.box((l+r)/2,a+4.2,8.591,1.267,1.009,.094,"cool")
-        # Service connectors beside the lecture-room octagon, below the
-        # high roof. Leave both vestibules, stairs and the rear wall clear.
-        for side,edge in ((-1,31.2),(1,71.179)):
-            # Clip against both actual wall faces of the octagon. Include
-            # 10 mm of bearing at the projecting corner next to each wing.
-            u0,v0=s.local(-160.,-217.)
-            bend=v0+side*15.934*s.C
-            def end(v):
-                theta=(pi/8 if v>bend else -pi/8)*side+NINETY-s.ANGLE
-                return u0+(side*14.712-(v-v0)*sin(theta))/cos(theta)
-            pts=[(edge,71.742),(end(71.742),71.742)]
-            if 71.742<bend<75.591:pts.append((end(bend),bend))
-            p.prism([*pts,(end(75.591),75.591),(edge,75.591)],2.656,2.961,"stone")
-            for v in (71.851,75.475):
-                l,r=sorted((edge,end(v)))
-                p.box((l+r)/2,v,3.439,r-l,.18,1.117,"white_tile")
-                for j in range(1,7):
-                    f.box(l+(r-l)*j/7,v,4.38,.068,.084,.781,"rail")
-                f.box((l+r)/2,v,4.778,r-l,.077,.074,"iron")
         # Lifted glass hall in the low L-shaped roof behind A.
         p.block(19.556,33.821,-8.012,0.,3.156,3.46,"stone")
         roof(p,19.556,33.821,-8.151,.138,7.93)
@@ -759,7 +707,7 @@ def teaching(c):
     towers(c,walls)
     a_block(c,walls)
     ring(c,walls)
-    room109(c,-3.40)
+    room109(c)
 
 def cameras(c):
     for key,title,eye,target,lens in [

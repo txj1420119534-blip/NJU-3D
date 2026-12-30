@@ -270,7 +270,7 @@ function renderer(canvas,scene,buffer,offset){
    if(transit&&m.n===1&&near>142&&m.views===3)continue;
    if(transit&&m.name.startsWith('land_marks_')&&near>80)continue;
    if(m.name.startsWith('land_')&&near>(transit?490:1120)&&eye[2]<55)continue;
-   if(m.group==='room109'&&m.name!=='room109_octagon'&&near>28)continue;
+   if(m.group==='room109'&&m.name!=='room109_lining'&&near>31)continue;
    if(m.group==='hall'&&(m.name==='hall_interior'||m.name==='hall_finish')&&near>52)continue;
    if(m.group==='city'&&m.name.startsWith('city_hills')&&shadow)continue;
    // Vertical viewing distance is immaterial in an orthographic view.
@@ -794,11 +794,22 @@ function grounds(scene,buffer,offset){
     break;
    }
   }
-  if(scene.metadata.plaza&&x>-171&&x<-1&&y>-305&&y<-239){
+  if(scene.metadata.plaza&&x>-178&&x<-1&&y>-305&&y<-161){
    const [tx,ty,tz,az,patches]=scene.metadata.plaza;
    const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
    for(const [l,r,b,t,axis,a,d,h0,h1] of patches){
     if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp(((axis?v:u)-a)/(d-a),0,1);
+   }
+  }
+  if(scene.metadata.auditorium109&&x>-57&&x<-21&&y>-257&&y<-219){
+   const {origin:[cx,cy,z,ang],limit:[side,back,extent],flight:[first,t,r,count],
+     gallery,stage:[apron,deck]}=scene.metadata.auditorium109;
+   const c=Math.cos(ang),s=Math.sin(ang),u=Math.abs(c*(x-cx)+s*(y-cy)),v=c*(y-cy)-s*(x-cx);
+   if(u<=side+.007&&v<=back&&u+v<=extent+.012&&v>=-9.407){
+    h=z;
+    if(u>7.41&&v>=first-.5*t)h+=r*clamp(.5+(v-first)/t,0,count);
+    else if((v>=gallery||(v>=4.684&&u+v>=12.094))&&previous>z+2)h+=count*r;
+    else if(u<=4.188&&v<apron+.52)h+=.5*deck*clamp(.5+(apron+.352-v)/.352,0,2);
    }
   }
   if(scene.metadata.siyuan){

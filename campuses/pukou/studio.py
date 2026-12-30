@@ -13,6 +13,7 @@ from mathutils import Euler, Vector
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/"survey"))
 from frame import grid, load, ANGLE
+import lecture_site as chamber
 from sun import direction
 from elevation_layers import FACADES,shown
 ZERO=(0,0,0)
@@ -260,16 +261,20 @@ def lights(scene):
         (0,6.2,11.35,11.4,10,6300),(-11.7,11,3.82,6,4,1760),(20.2,10,3.82,12,7,3150),
         (7.5,22.3,11.33,23,8,4920),(7.5,37.5,11.33,26,10,5710),
         (7.5,53.3,11.33,24,10,5780),(8,65.3,11.39,24,10,10150),
-        (-160,-225,4.56,13,3,3690),(-160,-221.3,5.16,18,4.4,2580),
-        (-160,-215.4,5.47,17,8.9,3140),(-160,-209,5.43,18,3,1220),
-        (-160,-209,.52,16,3.2,510),(-153,-217,4.52,3,10,660),
-        (-167,-217,4.52,3,10,660)]):
+        (*chamber.world(0.,-6.524,6.161),8.,2.21,2480),
+        (*chamber.world(0.,-2.916,6.785),15.,3.2,1977),
+        (*chamber.world(0.,1.389,6.737),14.,6.1,2661),
+        (*chamber.world(0.,7.714,6.859),10.,3.1,1114),
+        (*chamber.world(0.,9.094,3.492),8.,1.4,301),
+        (*chamber.world(6.78,.069,6.544),2.4,8.2,501),
+        (*chamber.world(-6.78,.069,6.544),2.4,8.2,501)]):
         label="109" if i>=7 else "hall"
         area=bpy.data.lights.new(f"Room {label} {i}","AREA")
         area.shape="RECTANGLE";area.energy=power*(.54 if label=="109" else 1);area.size=w;area.size_y=d
         area.color=(1,.903,.784) if label=="109" else (1,.83,.64)
         o=bpy.data.objects.new(f"pukou_{label}_light_{i:02}",area)
-        o.location=(*grid(x,y),z);o.rotation_euler.z=radians(ANGLE)
+        o.location=(*grid(x,y),z)
+        o.rotation_euler.z=radians(ANGLE)+(chamber.ANGLE if label=="109" else 0.)
         scene.collection.objects.link(o)
     # Separate estimate for the arched gym. These area sources sit below
     # the pendant strips. Keep them out of the portable mesh exports.
@@ -346,11 +351,12 @@ def lights(scene):
     # panorama. The illumination is an artistic approximation.
     for side in (-1,1):
         area=bpy.data.lights.new("109 lateral daylight","AREA")
-        area.shape="RECTANGLE";area.energy=459;area.size=2.28;area.size_y=6.8
+        area.shape="RECTANGLE";area.energy=346;area.size=1.829;area.size_y=4.492
         area.color=(.751,.851,1.)
         obj=bpy.data.objects.new("pukou_109_side_window",area)
-        obj.location=(*grid(-160+side*9.79,-211.23),-1.583)
-        obj.rotation_euler=(0,side*pi*.5,radians(ANGLE))
+        x,y,z=chamber.world(side*6.445,7.617,2.36)
+        obj.location=(*grid(x,y),z)
+        obj.rotation_euler=(0,side*pi*.5,radians(ANGLE)+chamber.ANGLE+side*pi/4)
         scene.collection.objects.link(obj)
 
 

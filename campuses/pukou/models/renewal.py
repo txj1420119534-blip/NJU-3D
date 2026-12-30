@@ -1,127 +1,102 @@
-"""Alternative, provisional refit of the VR 1-22 room.
+"""Replaceable stage details, paired with the same diagonal seating bowl.
 
-The April 2025 university report does not identify room 109. Side galleries,
-stairs with desks, door positions and splayed stage walls make it a useful
-hypothesis. Keep the original as a reproducible variant. No lecture content.
+The April 2025 report does not identify 109 by number. Preserve the
+unaltered VR alternative, including its smaller lectern and red curtains.
 """
-from math import pi
+from math import pi, sin, cos, atan2, hypot
+import lecture_site as s
+from lecture_site import DECK, STAGE, SCREEN, BACK, CEILING, barrier
 
 
-def revise(c,key,cx,cy,z,w,d,t,h):
-    # Shallow maple podium and inset wall panels. Two steps by the wings.
-    w.box(0,-8.625,.247,13.27,3.538,.479,"maple")
-    w.box(0,-6.853,.479,13.36,.092,.067,"birch")
-    c.obstacle(key,cx,cy-8.625,13.27,3.538,z,.512)
-    for i in range(17):
-        d.box(0,-6.96-i*.198,.495,13.16,.194,.017,"maple" if i%4 else "birch")
-    for j in range(21):w.box((j-10)*.96,-10.058,4.91,.953,.35,9.33,"birch")
-    w.box(0,-9.812,3.44,5.68,.211,3.237,"ink")
-    w.box(0,-9.693,3.44,5.585,.056,3.144,"screen_idle")
-    w.box(-3.877,-9.392,2.175,1.49,.174,1.412,"black")
-    w.box(-3.877,-9.276,2.175,1.445,.074,1.347,"dark")
-    w.box(-3.877,-9.294,1.443,1.566,.25,.087,"rail")
-    w.box(0,-9.701,.542,9.52,.126,.062,"leather")
-    # White lectern on the audience's right, dual monitor and goose-neck.
-    d.box(-3.22,-7.51,.543,1.337,.715,.069,"chrome")
-    d.box(-3.22,-7.51,1.015,1.23,.607,.946,"chalk")
-    d.box(-3.22,-7.18,1.173,1.799,.181,.622,"ivory")
-    d.box(-3.22,-7.47,1.501,1.81,.826,.083,"maple")
-    d.box(-3.22,-7.32,.746,.659,.259,.481,"ink")
-    for j in (-1,1):
-        x=-3.22+j*.38
-        d.box(x,-7.536,1.623,.653,.184,.192,"ink")
-        d.box(x,-7.424,1.609,.61,.092,.135,"iron")
-        d.tube((x,-7.34,1.547),(x-j*.07,-7.43,1.838),.018,"iron",8)
-        d.tube((x-j*.07,-7.43,1.838),(x-j*.133,-7.6,1.921),.014,"iron",8)
-        d.tube((x-j*.133,-7.6,1.921),(x-j*.179,-7.69,1.965),.027,"black",8)
+def old(p,d):
+    # 1-22_b. Screen, recess, valance, fluted stage lip and plain lectern.
+    z=1.129
+    p.box(0.,SCREEN-.081,z+1.496,4.227,.136,3.074,"ink")
+    p.box(0.,SCREEN+.001,z+1.496,4.145,.059,2.993,"paper")
     for side in (-1,1):
-        # Splayed side walls terminate at the main stage, with a pair of
-        # separate return walls for speaker rig and utility door.
-        with w.at(5.65*side,-8.46,0,.927*side):
-            for i in range(8):w.box((i-3.5)*.434,0,4.38,.431,.193,7.842,"birch")
-            w.box(0,.116,.542,3.472,.06,.078,"leather")
-        x=side*7.772
-        w.box(x,-6.97,4.45,2.31,.26,8.889,"birch")
-        w.box(x,-6.813,1.153,1.03,.081,2.23,"maple")
-        w.box(x,-6.739,3.983,.115,.14,2.86,"ink")
-        w.box(x,-6.617,6.695,.823,.461,1.393,"black")
-        w.box(x,-6.352,6.683,.763,.095,1.335,"ink")
-        w.box(x-side*.456,-6.67,3.246,.17,.193,.192,"pearl")
-        w.box(x-side*.456,-6.553,3.246,.123,.069,.093,"dark")
-        # Angled vestibule return. Leaves stay closed during interactive use.
-        x=9.441*side
-        with w.at(x,-6.142,0,side*.706):
-            w.box(0,0,3.581,2.049,.181,7.031,"birch")
-            w.box(0,.153,1.189,1.776,.168,2.377,"wood")
-            w.box(0,.167,2.566,.564,.108,.183,"teal")
-            for i in (-1,1):
-                w.box(i*.423,.239,1.15,.798,.105,2.292,"mahogany")
-                w.box(i*.44,.307,1.783,.386,.036,.441,"pane0")
-                w.box(i*.11,.343,1.057,.046,.077,.301,"chrome")
-        c.obstacle(key,cx+x,cy-6.142,2.06,.324,z,7.021,side*.706)
-        for j in range(2):
-            rise=.163*(j+1)
-            d.box(6.142*side,-6.345-j*.343,rise*.5,.974,.338,rise,"maple")
-            d.box(6.142*side,-6.501-j*.343,rise,.974,.028,.019,"leather")
-        c.obstacle(key,cx+x,cy-6.97,2.31,.26,z,8.82)
-        # Light oak gallery skin with an inset luminous strip, upper exit.
-        t.box(side*8.102,-4.499,4.845,.197,3.895,1.078,"birch")
-        t.box(side*7.993,-4.499,5.222,.056,3.841,.046,"beam")
-        with t.at(side*10.32,0,0,side*pi/2):
-            t.box(-4.36*side,.199,5.65,1.382,.136,2.436,"mahogany")
-            t.box(-4.36*side,.281,5.958,.43,.042,.713,"pane0")
-            t.box(-4.36*side,.272,7.042,.529,.137,.201,"teal")
-        # Individual student desks on stepped side bays. Leave a narrow
-        # stair corridor between these and the outer wall.
-        for i in range(6):
-            step=2+i*4
-            y=-1.73+step*.348
-            zp=.194*(step+1)
-            x=8.625*side
-            t.box(x,y-.347,zp-.197,1.006,1.044,.399,"birch")
-            t.box(x,y-.855,zp+.342,1.082,.099,.713,"birch")
-            t.box(x,y-.756,zp+.714,1.124,.334,.054,"oak_light")
-            t.box(x,y-.38,zp+.397,.547,.346,.069,"maple")
-            t.box(x,y-.178,zp+.631,.518,.069,.445,"maple")
-            t.box(x,y-.391,zp+.222,.059,.086,.421,"metal")
-            t.box(x-.488*side,y-.534,zp+.317,.055,1.2,.92,"birch")
-        for j in range(3):
-            x=side*(9.03+j*.294)
-            t.box(x,9.39,1.331,.28,.518,2.374,"ivory")
-            for k in range(7):t.box(x,9.119,2.343-k*.044,.276,.047,.021,"dark")
-        for j in range(4):
-            x=side*(1.22+j*1.948)
-            t.box(x,9.822,1.459,1.902,.088,2.79,"sky_glass")
-            t.box(x,9.76,1.459,.057,.053,2.818,"iron")
-            t.box(x,9.758,2.061,1.936,.049,.038,"iron")
-    # Upper glazing and ledge. The report shows an open gallery on this side.
-    t.box(0,5.783,5.257,20.446,.056,.057,"beam")
-    t.box(0,5.816,5.692,20.447,.186,.107,"mahogany")
-    for j in range(17):
-        x=(j-8)*1.185
-        t.box(x,9.473,7.061,1.132,.055,3.781,"sky_glass")
-        t.box(x+.59,9.429,7.061,.062,.048,3.83,"iron")
-        t.box(x,9.426,8.463,1.189,.052,.038,"rail")
-    for y in (6.889,8.136):
-        for j in range(-11,12):
-            if abs(j) in (5,6):continue
-            x=j*.724
-            t.box(x,y,4.88,.539,.424,.074,"maple")
-            t.box(x,y+.22,5.11,.534,.072,.449,"maple")
-            for k in (-1,1):t.box(x+.184*k,y,4.61,.054,.087,.503,"metal")
-            t.box(x,y-.366,5.164,.709,.356,.063,"oak_light")
-            t.box(x,y-.406,4.88,.686,.058,.484,"birch")
-    for j in range(11):h.cyl((j-5)*1.842,6.399,3.91,.109,.087,"beam",12)
-    # Recessed timber squares with bright perimeter slots and downlights.
-    for i in range(-3,4):
-        for j in range(-2,4):
-            x,y=i*2.811,j*2.668
-            h.box(x,y,9.313,2.617,2.471,.209,"white")
-            h.box(x,y,9.203,2.411,2.29,.079,"beam")
-            h.box(x,y,9.176,2.27,2.159,.119,"maple")
-            h.cyl(x,y,9.049,.084,.083,"beam",12)
-    h.box(0,-8.439,8.014,17.37,3.088,2.788,"birch")
-    for i in range(9):
-        x=(i-4)*1.771
-        h.cyl(x,-7.398,6.536,.122,.088,"beam",10)
-        h.cyl(x,-9.289,6.536,.082,.088,"beam",10)
+        p.box(2.313*side,SCREEN-.115,z+.882,.402,.126,1.329,"algae")
+        for i in range(7):
+            x=side*(2.633+.081*i)
+            d.cyl(x,SCREEN+.024+.051*(-1)**i,DECK,.076,4.249,
+                  "poppy" if i%2 else "drape",8)
+    for j in range(71):
+        d.cyl(-3.109+.0892*j,SCREEN+.19,4.181,.057,.526,"poppy" if j%3 else "drape",8)
+    d.box(0.,SCREEN+.105,4.479,6.41,.228,.527,"red")
+    for j in range(137):
+        d.box((j-68)*.061,STAGE+.015,.145,.036,.043,.268,"leather")
+    x,y=-.063,STAGE-.603
+    d.box(x,y,.781,1.113,.557,.834,"chalk")
+    d.box(x,y,1.219,1.222,.628,.074,"metal")
+    d.box(x,y+.206,1.361,1.236,.22,.243,"smoke")
+    d.box(x-.151,y+.322,1.359,.022,.021,.25,"metal")
+    for j in range(14):
+        d.box(x-.354+j*.037,y+.286,.532,.008,.024,.102,"iron")
+    d.tube((x+.099,y,1.241),(x+.051,y+.067,1.502),.014,"iron")
+    d.tube((x+.051,y+.067,1.502),(x+.184,y+.108,1.602),.013,"iron")
+    d.tube((x+.184,y+.108,1.602),(x+.223,y+.128,1.652),.029,"ink")
+
+
+def review(p,d):
+    p.box(0.,SCREEN-.113,2.889,5.312,.204,3.289,"ink")
+    p.box(0.,SCREEN+.006,2.889,5.239,.057,3.205,"screen_idle")
+    p.box(-3.243,SCREEN+.101,1.889,1.089,.151,1.227,"black")
+    p.box(-3.243,SCREEN+.191,1.889,1.012,.056,1.164,"dark")
+    p.box(-3.243,SCREEN+.145,1.209,1.133,.351,.076,"rail")
+    p.box(0.,SCREEN-.136,DECK+.049,7.914,.122,.075,"leather")
+    # Pale lectern on audience's right, twin displays, status panels and
+    # two gooseneck microphones. No meeting contents or text are copied.
+    x,y=-2.152,-5.72
+    d.box(x,y,.406,1.12,.647,.086,"chrome")
+    d.box(x,y,.901,1.039,.591,.906,"chalk")
+    d.box(x,y+.263,1.061,1.519,.169,.564,"ivory")
+    d.box(x,y,1.379,1.511,.723,.071,"maple")
+    d.box(x,y+.352,.843,.621,.056,.429,"ink")
+    for j in (-1,1):
+        u=x+j*.347
+        d.box(u,y-.116,1.528,.601,.147,.167,"ink")
+        d.box(u,y-.031,1.523,.542,.046,.122,"iron")
+        d.tube((u,y+.129,1.396),(u-j*.082,y+.049,1.683),.019,"iron")
+        d.tube((u-j*.082,y+.049,1.683),(u-j*.174,y-.113,1.727),.014,"iron")
+        d.tube((u-j*.174,y-.113,1.727),(u-j*.232,y-.168,1.741),.027,"black")
+
+
+def stage(c,p,d,recent):
+    wood,top=("birch","maple") if recent else ("timber","mahogany")
+    panel="birch" if recent else "oak"
+    # Splayed lining. Leave both aisles clear in front of the stage.
+    p.block(-4.188,4.188,BACK+.119,STAGE,0.,DECK-.018,top)
+    for i in range(19):
+        d.box(0.,STAGE-.123-i*.231,DECK-.01,8.371,.228,.022,
+              top if i%5 else ("birch" if recent else "wood"))
+    barrier(c,0.,(BACK+STAGE)/2,8.377,STAGE-BACK,0.,DECK)
+    barrier(c,0.,STAGE,6.426,.04,0.,DECK+.231)
+    barrier(c,-2.152 if recent else -.063,-5.72 if recent else STAGE-.603,
+            1.521 if recent else 1.238,.766,DECK,1.37)
+    for j in range(13):
+        p.box((j-6)*.626,BACK+.193,3.59,.619,.215,7.177,wood)
+    for side in (-1,1):
+        a,b=(side*3.849,BACK+.225),(side*5.718,-6.366)
+        theta=atan2(b[1]-a[1],b[0]-a[0])
+        w=hypot(b[1]-a[1],b[0]-a[0])
+        with p.at(*a,0.,theta):
+            for i in range(7):
+                p.box((i+.5)*w/7,0.,3.078,w/7-.009,.192,6.126,panel)
+            p.box(w/2,0.,6.122,w,.224,.073,wood)
+        p.girder(b,(side*6.094,-6.428),0.,6.749,.208,"pearl")
+        p.box(side*3.687,STAGE+.176,DECK/4,.901,.352,DECK/2,top)
+        d.box(side*3.687,STAGE+.332,DECK/2,.907,.024,.015,"brass")
+        d.box(side*3.687,STAGE-.027,DECK,.907,.022,.016,"brass")
+        barrier(c,(a[0]+b[0])/2,(a[1]+b[1])/2,w,.193,0.,6.16,theta)
+    p.box(0.,-6.256,6.774,8.063,5.143,.709,wood)
+    p.box(0.,-7.729,6.393,8.08,.477,.143,"chestnut" if not recent else "maple")
+    for j in range(-2,3):
+        if abs(j)<2:
+            d.cyl(j*2.784,-5.062,6.372,.109,.078,"chrome",12)
+            d.cyl(j*2.784,-5.062,6.359,.077,.017,"beam" if j!=1 else "ink",12)
+        d.cyl(j*1.704,-7.681,6.289,.09,.063,"beam",12)
+    for a in range(5):
+        d0=.298-.052*a
+        for i in (-d0,d0):
+            d.box(i,-7.171,6.398,.033,d0*2,.06,"chrome")
+            d.box(0.,-7.171+i,6.398,d0*2,.033,.06,"chrome")
+    (review if recent else old)(p,d)
