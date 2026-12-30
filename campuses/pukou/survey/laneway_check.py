@@ -39,12 +39,19 @@ def check(model):
         return xy
     delta=along(stations+.08)-along(stations-.08)
     norm=np.c_[-delta[:,1],delta[:,0]]/np.linalg.norm(delta,axis=1)[:,None]
-    xy=along(stations)[:,None,:]+norm[:,None,:]*np.linspace(-4.59,4.59,31)[None,:,None]
+    centre=along(stations)
+    x=centre[:,0]
+    reach=np.full(len(x),4.59)
+    pick=x<l.BOTH[-1][0]
+    n,s=l.sides(x[pick])
+    reach[pick]=np.minimum(n-centre[pick,1],centre[pick,1]-s)-.387
+    if min(reach)<2.3:raise ValueError(("Insufficient width",min(reach)))
+    xy=centre[:,None,:]+norm[:,None,:]*(reach[:,None]*np.linspace(-1.,1.,31)[None,:])[:,:,None]
     z=profile(paved,xy.reshape(-1,2),False).reshape(xy.shape[:2])
     if not np.isfinite(z).all():
         gaps=xy[~np.isfinite(z)]
         raise ValueError(("Gap in Yuying Road",len(gaps),gaps[0],gaps[-1]))
-    out["paving"]=dict(samples=z.size,max_along_m=round(float(abs(np.diff(z,axis=0)).max()),5))
+    out["paving"]=dict(samples=z.size,narrowest_test_m=round(2*float(min(reach)),4),max_along_m=round(float(abs(np.diff(z,axis=0)).max()),5))
     materials=[a["name"] for a in scene["materials"]]
     # The wheel check uses the two low regions of the rotated tyre mesh.
     # Exclude the kickstand and pedals by material.

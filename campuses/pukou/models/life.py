@@ -165,6 +165,7 @@ def populate(c,s):
         for j in range(1,round(line.length/29)):
             u=line.interpolate(j*29);v=line.interpolate(j*29-.89)
             if lane["name"]=="金陵大道" and u.y<40: continue
+            if lane["name"]=="育英路" and u.x<-258.:continue
             if lane["name"]=="孔子路" and -366.24<u.x<-229.:continue
             a=atan2(u.y-v.y,u.x-v.x)+pi*.5*(-1)**j
             r=lane["width"]/2+.79

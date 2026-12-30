@@ -33,7 +33,7 @@ def stairs(c,s):
     s.reserve.append(raised.buffer(1.613))
     # The lower pavement is continuous with the asphalt. The deck has
     # a real notch, so the stairs are open to the sky all the way up.
-    apron=Polygon([(-358.185,-128.84),(-344.683,-126.573),(-340.28,-128.06),
+    apron=Polygon([(-358.185,-128.84),(-344.683,-126.573),(-340.28,-125.958),
                    (-344.22,-133.99),(-356.42,-135.07)])
     cover(s,platform,apron,"aggregate",.111)
     s.reserve.append(apron.buffer(.631))
@@ -358,7 +358,7 @@ def lane(c,s):
     p=c.part(K,"alley")
     r=c.part(K,"outlets",1)
     strip=Polygon([(-344.184,-145.034),(-344.184,-142.56),(-342.874,-142.085),
-                  (-342.874,-126.861),(-337.512,-126.21),(-328.973,-125.656),
+                  (-342.874,-126.234),(-337.512,-125.441),(-328.973,-125.317),
                   (-328.973,-144.887)])
     s.reserve.append(strip)
     cover(s,p,strip,"aggregate",.117)

@@ -58,8 +58,13 @@ def roads(s):
     from shapely.geometry import box
     curve=l.roadway()
     lane(s,"育英路",LineString([*curve.coords,*[p for p in twin.course() if p[0]>l.END]]),l.WIDE)
-    market=curve.buffer(l.WIDE*.5,cap_style="flat")
+    s.c.lanes[-1]["west_edges"]=l.BOTH
+    market=l.bed(curve)
     slab=union_all([main,trunk,market]).buffer(1.772).buffer(-1.772).simplify(.004)
+    import green
+    widening=green.widening()
+    slab=slab.union(widening)
+    lane(s,"育英路 · 宿舍林端支路（暂定）",v.spline(green.LIMB),3.98)
     s.reserve.extend([slab,side,path])
     cover(s,s.p,slab,"asphalt",v.HEIGHT)
     cover(s,s.p,side,"concrete",.083)
@@ -70,9 +75,10 @@ def roads(s):
     border=border.difference(union_all([side,path,mouth.difference(bend)]).buffer(.194))
     border=border.difference(trunk.buffer(1.816))
     border=border.difference(market.buffer(2.12))
-    shoulder=market.difference(market.buffer(-.129))
+    shoulder=market.difference(market.buffer(-.129)).difference(widening.buffer(1.418))
     shoulder=shoulder.difference(main.buffer(1.934)).difference(ridge.apron())
     shoulder=shoulder.difference(box(-358.41,-149.,-276.51,-124.5))
+    shoulder=shoulder.difference(box(-389.41,-136.,-319.933,-111.))
     shoulder=shoulder.difference(box(l.END-.224,-210.,l.END+1.,-111.))
     cover(s,s.grades,shoulder,"edge",v.HEIGHT+.013)
     cover(s,s.grades,border,"edge",v.HEIGHT+.015)

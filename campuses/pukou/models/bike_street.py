@@ -120,19 +120,18 @@ def bikeway(c,s):
     # The bay is paved up to the compacted tree pit on the north.
     cover(s,paint,ring.buffer(.247,join_style="mitre"),"asphalt",.112)
     cover(s,paint,ring.difference(ring.buffer(-.129,join_style="mitre")),"yellow",.119,False)
-    path=verge.spline(l.LANE+[(-303.,-121.78),(-299.,-122.819),
-                             (-294.,-125.),(-287.46,-130.56),(-283.,-135.)],.229)
-    def tick(t):
-        pts=np.array([path.interpolate(path.length-t-d).coords[0] for d in (.153,.0,-.153)])
-        tangent=(pts[2]-pts[0])/.306
-        return pts[1],np.array([-tangent[1],tangent[0]])
+    import green as g
     studs=c.part(KEY,"reflectors",1)
-    for u in np.arange(.383,23.,.553):
-        a,n=tick(u)
-        x,y=a+n*3.939
-        studs.frustum(x,y,s.z(x,y)+.092,.073,.042,.044,"cyan_pottery",8)
-    line=LineString([p+n*3.175 for p,n in map(tick,np.arange(.286,22.431,.341))])
-    cover(s,paint,line.buffer(.052,cap_style="flat"),"yellow",.11,False)
+    for k in range(35):
+        x,y=g.arc(k)
+        z=s.z(x,y)+verge.HEIGHT
+        studs.frustum(x,y,z-.008,.081,.05,.038,"cyan_pottery",12)
+        studs.cyl(x,y,z+.029,.024,.004,"chrome_edge",10)
+        studs.cyl(x,y,z+.032,.012,.006,"iron",6)
+    stripe=[g.arc(i,-1.266) for i in np.arange(-1.067,34.19,.203)]
+    stripe.extend((g.arc(34.236,-1.266),g.arc(34.236,.811)))
+    line=LineString(stripe)
+    cover(s,paint,line.buffer(.052,cap_style="flat",join_style="mitre"),"yellow",.107,False)
 
 
 def barrier(c,s):

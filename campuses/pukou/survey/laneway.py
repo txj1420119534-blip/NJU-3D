@@ -18,10 +18,22 @@ def shop(u,v):
     return X+u*cos(ANG)+v*sin(ANG),Y+u*sin(ANG)-v*cos(ANG)
 
 
-LANE=[(-391.346,-129.322),(-387.671,-129.214),(-382.195,-128.753),
+GRADE_CONTROL=[(-391.346,-129.322),(-387.671,-129.214),(-382.195,-128.753),
       (-375.409,-127.792),(-365.023,-126.281),(-355.113,-125.411),
       (-347.28,-124.021),(-341.182,-123.452),(-333.84,-122.152),
       (-327.21,-121.61),(-319.91,-121.33),(-311.71,-121.38)]
+# Across the west shopfronts the shop pavement and the road are distinct.
+# North hedge / south stone pavers from 2-08 left, 2-08 down, and 2 front.
+BOTH=[(-391.346,-124.381,-134.263),(-388.131,-124.127,-134.194),
+      (-385.413,-124.183,-133.864),(-382.212,-124.891,-133.341),
+      (-379.251,-125.727,-133.131),(-376.348,-125.724,-131.897),
+      (-372.148,-125.461,-131.165),(-367.451,-125.011,-130.744),
+      (-363.471,-124.787,-130.476),(-358.792,-124.377,-129.92),
+      (-355.721,-123.911,-129.631),(-349.762,-122.358,-128.179),
+      (-345.938,-121.45,-127.387),(-339.661,-120.116,-126.081),
+      (-334.129,-118.689,-125.658),(-327.837,-117.643,-125.78),
+      (-324.33,-116.925,-125.94),(-319.91,-116.392,-126.268)]
+LANE=[(x,(a+b)*.5) for x,a,b in BOTH]+[(-311.71,-121.38)]
 DEPTH=.106
 WIDE=9.876
 END=-248.43
@@ -38,6 +50,25 @@ def roadway():
     return LineString([*curve.coords,points[stop]])
 
 
+def sides(x):
+    import numpy as np
+    from scipy.interpolate import PchipInterpolator
+    xx,n,s=np.array(BOTH).T
+    return np.stack([PchipInterpolator(xx,p)(x) for p in (n,s)])
+
+
+def bed(curve):
+    from shapely.geometry import Polygon,LineString
+    import numpy as np
+    # The ribbon and the old constant-width eastern section overlap at
+    # the bicycle bay, well away from the measured south paving seam.
+    x=np.linspace(BOTH[0][0],BOTH[-1][0],275)
+    n,s=sides(x)
+    band=Polygon(np.r_[np.c_[x,n],np.c_[x,s][::-1]])
+    tail=LineString([(-321.642,-121.378),*[p for p in curve.coords if p[0]>-319.91]])
+    return band.union(tail.buffer(WIDE*.5,cap_style="flat"))
+
+
 def grade(s,level):
     import numpy as np
     import verge as v
@@ -46,7 +77,7 @@ def grade(s,level):
     # Elevation controls are at each street, not in the tree belt.
     u=np.interp(x,[-402.,-391.15,-381.32,-375.,-363.,-355.,-342.22,-331.24,-317.,-303.29,-299.291],
                 [6.841,6.927,6.919928,6.876,6.324,5.734,5.21,5.126,5.047,4.909043,4.209])
-    xi,yi=np.array(LANE).T
+    xi,yi=np.array(GRADE_CONTROL).T
     path=np.interp(x,xi,yi)
     import twin as t
     facing=t.local(x,y)[0]
@@ -83,11 +114,11 @@ def grade(s,level):
 
 # Bypass the southern half of the five east bollards along the wider
 # northern break on the street. Leave a visible margin to the bicycle bay.
-ALONG=[(JUNCTION[0],-JUNCTION[1]),(-388.37,-130.109),(-385.71,-129.363),
-       (-382.1,-128.746),(-379.856,-128.470),(-375.041,-127.904),
-       (-370.131,-127.22),(-362.721,-126.633),(-357.811,-126.216),
-       (-352.541,-125.571),(-347.719,-124.639),(-343.682,-124.07),
-       (-338.446,-123.524),(-332.073,-122.52),(-326.492,-122.129),
+ALONG=[(JUNCTION[0],-JUNCTION[1]),(-388.37,-130.109),(-385.71,-129.597),
+       (-382.1,-129.141),(-379.856,-128.982),(-375.041,-128.624),
+       (-370.131,-128.201),(-362.721,-127.594),(-357.811,-127.114),
+       (-352.541,-126.132),(-347.719,-124.991),(-343.682,-124.188),
+       (-338.446,-123.019),(-332.073,-122.241),(-326.492,-121.918),
        (-319.187,-121.529),(-313.112,-121.31),(-308.042,-120.934),
        (-305.617,-120.371),(-303.425,-119.957),(-302.337,-119.933),
        (-300.917,-120.227),(-298.871,-121.403),(-296.163,-123.414),

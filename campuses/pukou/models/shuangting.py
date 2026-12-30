@@ -210,6 +210,8 @@ def build(c,s):
     bike_street.build(c,s)
     import west_shops
     west_shops.build(c,s)
+    import tree_lane
+    tree_lane.build(c,s)
     cameras(c)
 
 
