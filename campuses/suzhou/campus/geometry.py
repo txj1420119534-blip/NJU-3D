@@ -70,6 +70,26 @@ def ccw(poly):
     return poly if area(poly)>0 else list(reversed(poly))
 
 
+def cap_faces(pts):
+    """Index a CCW simple loop. Use a fan only if it stays in the outline."""
+    n=len(pts)
+    u,v=pts[0]
+    if all((x-u)*(Y-v)>(X-u)*(y-v) for (x,y),(X,Y) in zip(pts[1:],pts[2:])):
+        return [(0,i,i+1) for i in range(1,n-1)]
+    # Concave housing wings have occluded diagonals. Keep the same loop
+    # indices, including vertices shared by sidewalls. GIS build only.
+    import shapely as sh
+    poly=sh.Polygon(pts)
+    if not poly.is_valid:raise ValueError(sh.is_valid_reason(poly))
+    lookup={tuple(p):i for i,p in enumerate(pts)}
+    triangles=[]
+    for t in sh.get_parts(sh.constrained_delaunay_triangles(poly)):
+        loop=list(sh.orient_polygons(t).exterior.coords)[:-1]
+        triangles.append(tuple(lookup[p] for p in loop))
+    if len(triangles)!=n-2:raise ValueError(('cap',n,len(triangles)))
+    return triangles
+
+
 def rect(x,y,w,d,angle=0):
     return [(x+i,y+j) for i,j in [rotate(a*w/2,b*d/2,angle)
             for a,b in ((-1,-1),(1,-1),(1,1),(-1,1))]]
@@ -325,12 +345,13 @@ class Part:
         self.tube(mat,(x,y,z0),(x,y,z1),r,n=n)
 
     def prism(self,mat,pts,z0,z1):
-        """Convex prism. Landscape with holes uses triangulated areas instead."""
+        """Simple prism. Landscape with holes uses triangulated areas instead."""
         pts=ccw(list(pts));n=len(pts)
         base=self.verts([(x,y,z) for z in (z0,z1) for x,y in pts])
         faces=[(j,(j+1)%n,n+(j+1)%n,n+j) for j in range(n)]
-        faces.extend([(0,j+1,j) for j in range(1,n-1)])
-        faces.extend([(n,n+j,n+j+1) for j in range(1,n-1)])
+        cap=cap_faces(pts)
+        faces.extend((a,c,b) for a,b,c in cap)
+        faces.extend((n+a,n+b,n+c) for a,b,c in cap)
         self.index(base,faces,mat)
 
     def inclined(self,mat,xy,z,thick):
