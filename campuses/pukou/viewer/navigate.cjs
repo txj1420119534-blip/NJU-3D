@@ -107,6 +107,20 @@ if(scene.metadata.banks){
    check('Bank/Verge/'+fraction,line);
   }
  }
+ if(scene.metadata.banks.red){
+  const {frame:[x,y,t],front:[,lo,,toe,run,rise,pad]}=scene.metadata.banks.red;
+  const c=Math.cos(t),s=Math.sin(t);
+  for(const u of [-2.53,-1.112,0,.926,2.537]){
+   const path=[];
+   for(let v=lo-.06;v<.559;v+=.032){
+    const height=pad+rise*Math.min(3,Math.max(0,1+Math.floor((v-toe)/run)));
+    path.push([x+u*c-v*s,y+u*s+v*c,height+1.66]);
+   }
+   check('Bank/Centre/Up/'+u,path);
+   check('Bank/Centre/Down/'+u,[...path].reverse());
+  }
+  if(base.valid(x-1.152*s,y+1.152*c))throw new Error('Missing centre doors');
+ }
  if(scene.metadata.banks.turn){
   const [a,b]=scene.metadata.banks.turn;
   for(const t of [.005,.2,.5,.8,.995]){

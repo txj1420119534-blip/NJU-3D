@@ -25,11 +25,16 @@ PITCH=2.038
 
 def guide(site):
     import inlet,press,stand_trees
-    return dict(press=press.guide(),sides=stand_trees.SIDES,pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,
+    import poly_site
+    return dict(red=poly_site.config(),press=press.guide(),sides=stand_trees.SIDES,pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,
                 steps=hs.OPTIONS,promenade=inlet.datum(),turn=stand_trees.tie(site))
 
 
 def level(x,y,base,student,turn=None):
+    if x< -337. and y>302.:
+        import poly_site
+        h=poly_site.top(*poly_site.local(x,y))
+        if h is not None:return h
     if turn and -364.<x< -352. and 284.<y<287.:
         import stand_trees
         h=stand_trees.top(turn,x,y)
@@ -61,12 +66,14 @@ def level(x,y,base,student,turn=None):
 
 def walks():
     import inlet
+    import poly_site
     import lanshan
     import press
     import stand_trees
     yield from press.walks()
     yield from stand_trees.walks()
     yield from lanshan.walks()
+    yield from poly_site.walks()
     yield from inlet.walks()
     yield from hs.walks()
     yield "BankGap","球场 · 树池之间横穿至东侧",1.323,[
@@ -92,6 +99,19 @@ def walks():
 
 
 def gaze(key,x,y,z,a,d,h,s,blend):
+    if key in ("BankCentre","BankCentreOut"):
+        from poly_site import local
+        u,v=local(x,y)
+        if key=="BankCentre":
+            tilt=blend(v,-16.,-13.)*blend(v,-6.,-11.)
+            return a,d,z-.291+.905*tilt
+        return a,d,z-.193-.741*blend(v,-.5,-1.4)*blend(v,-4.,-2.1)
+    if key=="BankService":
+        from poly_site import local
+        u,v=local(x,y)
+        sweep=blend(u,-27.,-20.)*blend(u,22.,15.)*blend(v,25.,28.)
+        turn=1.041*sweep-.556*blend(v,0.,5.)*blend(v,19.,13.)
+        return x+(a-x)*cos(turn)-(d-y)*sin(turn),y+(a-x)*sin(turn)+(d-y)*cos(turn),z-.082
     if key in ("BankNorth","BankLane"):
         from lanshan import gaze
         return gaze(key,x,y,z,a,d,s,blend)

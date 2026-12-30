@@ -26,7 +26,9 @@ def gym(c,s):
     from gymnasium import build
     build(c,s)
     from polymer import build as centre
+    import poly_yard
     centre(c,s)
+    poly_yard.site(c,s)
 
 
 def courts(c,s):

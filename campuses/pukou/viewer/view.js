@@ -814,6 +814,25 @@ function grounds(scene,buffer,offset){
   }else if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
   const banks=scene.metadata.banks;
   if(banks){
+   if(banks.red&&x< -337&&y>302){
+    const {frame:[ox,oy,t],edge:[m,k],front:[wide,foot,end,toe,run,rise,pad,wall],
+           rear:[back,far,yard,right],lanes}=banks.red;
+    const c=Math.cos(t),s=Math.sin(t),u=(x-ox)*c+(y-oy)*s,v=(y-oy)*c-(x-ox)*s;
+    if(v>=m+k*u){
+     if(Math.abs(u)<wide&&v>=foot&&v<=end){
+      if(Math.abs(u)<=2.922){
+       let level=pad;
+       for(let i=0;i<3;i++)level+=rise*smooth(v,toe+i*run-.0815,toe+i*run+.0815);
+       return level;
+      }
+      if(v<=wall)return pad;
+     }
+     if(Math.abs(u)<=lanes[1][1]&&v<foot)return pad;
+     if(u>=lanes[0][0]-lanes[0][1]&&u<=right&&v>=back&&v<=far)return yard;
+     if(v<back)for(const [x0,w0,z] of lanes)
+      if(x0&&Math.abs(u-x0)<=w0)return z+(yard-z)*smooth(v,foot,back);
+    }
+   }
    if(banks.turn&&x> -364&&x< -352&&y>284&&y<287){
     const [a,b]=banks.turn;
     if(y>=a[0]&&y<=b[0]){
