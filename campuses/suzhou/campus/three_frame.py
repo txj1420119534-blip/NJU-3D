@@ -23,6 +23,8 @@ def part(s,key,title):
 
 
 def views(s):
+    import lize_frame
+    lize_frame.views(s)
     frame(s,ORIGIN,'ThirdFlight','科研三 · V125',AIR,1650.,928.125,(2090.,1105.))
     frame(s,ORIGIN,'ThirdFlightD','科研三 · 临水侧 V125',AIR,931.,523.6875,(2861.,1255.))
     for k,t,p,q,f in [

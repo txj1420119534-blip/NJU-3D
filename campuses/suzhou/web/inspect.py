@@ -258,11 +258,31 @@ def tests(cameras,walk=None,parts=(),trails=None):
         from platformwalk import avenue
         cases.extend(avenue(cases))
     if walk:
+        from lize_pavilion import LEN,LEVEL,deck
+        # The M1 symbol at (628,870) is offset from the V125 pavilion.
+        # Exercise both edges of the built boards and protect against
+        # a sideways step through the rail. Coordinates are in deck axes.
+        def landing(d,y,h):
+            return *rotate(*deck(d,y,h)[:2],-AXIS),h
+        for i,side in enumerate((.0,.914,-.914)):
+            key='west_pier' if not i else f'west_pier_edge_{i}'
+            path=[landing(d,side,h) for d,h in [(-LEN-.703,.055),(-LEN+2.352,.073),
+                                               (-LEN*.55,.073),(-4.281,.073)]]
+            # End posts and the first bench narrow the available width.
+            path.extend([landing(-3.019,.67*side,.073),landing(-1.224,.67*side,LEVEL)])
+            path.append(landing(.337,0.,LEVEL))
+            for suffix,row in [('',path),('_back',path[::-1])]:
+                case=track(key+suffix,row)
+                case['stepFree']=True
+                cases.append(case)
+        for sign in (-1,1):
+            end=landing(-LEN*.73,sign*1.434,.073)
+            cases.append(track('west_pier_rail_'+str(sign),
+                               [landing(-LEN*.73,0.,.073),landing(-LEN*.73,sign*2.731,.073)],
+                               True,(*end[:2],.546)))
         cases.extend([
             at('hill_down',951,828,0,walk),
             at('hill_up',951,828,0,list(reversed(walk))),
-            at('west_pier',628,870,0,[(-19.79,-16.08,-.109),(-17.28,-14.04,.08),
-                                      (-4.13,-3.36,.089),(0.,0.,.296)]),
             at('east_pier',680,884,0,[(13.9,0,.006),(8.41,0,.096),(-7.7,0,.096)]),
             at('north_bridge',584,793,35,[(-13.13,0.,-.109),(0,0,.04),(13.13,0.,-.109)]),
             at('kui_pier',1073,922,0,[(14.63,0.,-.109),(10.83,0.,.112),(-10.33,0.,.112)])])

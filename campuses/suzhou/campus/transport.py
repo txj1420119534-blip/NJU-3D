@@ -513,6 +513,9 @@ class Network:
                     if light(x,y):continue
                 if key=='east_inner' and -137<rotate(x,y,-AXIS)[1]<-7:continue
                 side=(-1 if j%2 else 1)
+                if key=='lize_w' and 'lize_lodge' in self.s.meta:
+                    # The east verge is now the pavilion landing.
+                    side=-1
                 x-=sin(a)*side*(w/2+1.18);y+=cos(a)*side*(w/2+1.18)
                 if key=='south' and 'quad_three' in self.s.meta:
                     # Leave both walks on the library axis clear.
