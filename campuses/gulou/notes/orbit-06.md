@@ -87,3 +87,23 @@ node "$s/tourcheck6.cjs" "$out/tour" "$out/Gulou-06-Tour.json" "$out/check-tour"
 压缩包有 9 个内容文件及 1 张校验表。分别在 1440 × 900、390 × 844、320 × 694 视口核对 72 个本地链接。桌面实际跳转 6 次，含汉口路校门、正片返回中大路、大礼堂全景、旧居照片和礼堂新旧对照。320 像素触屏另在 F4901 测试从正片进入沙盘再返回。看过本组 17 张页面截图。文件与交付机器分开校验，未做真机测试。
 
 上述验收由浏览器读取压缩包解出的本地文件，拦截请求并按视频字节区间返回内容。另用受管 Chromium 直接访问 file URL 时，浏览器策略返回 ERR_BLOCKED_BY_ADMINISTRATOR。没有更改安全策略。此环境中的测试覆盖页面逻辑与断网播放，无法替其他浏览器保证本地文件访问权限。
+
+### 从交付目录还原整包
+
+整包和 6 份内容在交付目录重复。为节约磁盘，额外保留 9,885,109 字节的 `Gulou-Tour-Parts.zip`，SHA-256 为 `321a194cb894fe8746043a7a09d0ed9f74ba19e77e13b372ad8a700bc2222528`。其中有目录页、带联动的放映页、校验表和沙盘相对前版新增的窗边布景等数据。此小包不能单独观看。
+
+在同一目录保留下列九个文件。它们都可以脱离渲染缓存使用。
+
+* `Gulou-Tour-Parts.zip`、`Gulou-06-Tour.json`、`Gulou-FilmMap.html`
+* `Gulou.mp4`、`Dusk.mp4`、`Gulou-06-Guide.zh.srt`
+* `Gulou-360.html`、`Gulou-Prints.html`、`Gulou-06-Compare.html`
+
+在仓库根目录运行以下命令，最后一个参数须是未占用的新路径。
+
+~~~bash
+.venv/bin/python -I campuses/gulou/campus6/tourcopy6.py restore \
+    build/gulou/six/delivery Gulou-06-Tour-restored.zip
+sha256sum Gulou-06-Tour-restored.zip
+~~~
+
+脚本只用 Python 标准库，先验收输入版本和还原出的网格，最后核对包内 10 项及整包的 SHA-256。实测 Python 3.12.14、zlib 1.3.2，恢复文件共 142,831,640 字节，SHA-256 为 `64fc8012a36d45dac97629507f569fa9b5285c923a75d1a59bcf275d63279830`。用 cmp 逐字节复核与原包一致。其他压缩库版本可能生成不同字节，请以上述版本复验。Git 只保留程序、说明和可公开的小型样片，恢复仍需交付目录内的本地文件。
