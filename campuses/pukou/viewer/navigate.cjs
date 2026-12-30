@@ -56,6 +56,22 @@ function check(key,rows){
 for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count));
 }
+if(scene.metadata.north_opening){
+ const [x,y]=scene.metadata.north_opening;
+ let through=0,stops=0;
+ for(let a=-78;a<=58;a++){
+  for(let b=-59;b<=59;b++){
+   if(!base.valid(x+a/20,y+b/20))throw new Error('North gate opening blocked');
+   through++;
+  }
+ }
+ for(let b=72;b<=88;b++)for(const sign of [-1,1]){
+  if(base.valid(x,y+sign*b/20))throw new Error('Missing north gate wall');
+  stops++;
+ }
+ if(base.valid(x+3.54,y)||base.valid(x+1.23,y+5.4))throw new Error('Walk into street');
+ report.north_gate={through,stops};
+}
 if(scene.metadata.banks){
  const {yard,court,mat,pad:[a,b,w,d,t]}=scene.metadata.banks;
  let count=0,blocked=0;

@@ -868,9 +868,11 @@ function grounds(scene,buffer,offset){
   return h;
  }
  function valid(x,y,previous){
-  if(x<-798||x>213||y<-446||y>418)return false;
+  if(x<-798||x>213||y<-446||y>455)return false;
   const westEntry=scene.metadata.xiping&&y< -419&&y> -446&&x> -663.5&&x< -644.19;
-  if(!inside([x,y],scene.boundary)&&!westEntry&&!(y< -380&&y>-447&&Math.abs(x)<54))return false;
+  const n=scene.metadata.north_opening;
+  const northEntry=n&&x>=n[0]-.08&&x<n[0]+3.04&&Math.abs(y-n[1])<3.071;
+  if(!inside([x,y],scene.boundary)&&!westEntry&&!northEntry&&!(y< -380&&y>-447&&Math.abs(x)<54))return false;
   if((!onDeck(x,y)&&scene.water.some(ring=>inside([x,y],ring)))||Math.hypot(x+130,y-96)<12)return false;
   if(nearLake(x,y)&&inside([x,y],lake.basin)&&lakeFloor(x,y)===undefined)return false;
   const z=height(x,y,previous)+1.66;
@@ -889,7 +891,8 @@ function mapLayer(scene){
  const canvas=el('plan'),base=document.createElement('canvas');
  base.width=canvas.width;base.height=canvas.height;
  const ctx=base.getContext('2d'),draw=canvas.getContext('2d');
- const crop={art:[2.61,-281,-354],north:[2.135,-390,68],gables:[1.605,-351,4]}[scene.metadata.variant];
+ const crop={art:[2.61,-281,-354],north:scene.metadata.north_opening ?
+       [.914,-372,216] : [2.135,-390,68],gables:[1.605,-351,4]}[scene.metadata.variant];
  const detail=Boolean(crop),unit=detail?crop[0]:.482,ox=detail?260-crop[1]*unit:407,
        oy=detail?225+crop[2]*unit:222;
  function xy([x,y]){return [ox+x*unit,oy-y*unit];}
@@ -1184,7 +1187,7 @@ async function main(){
  el('play').onclick=play;el('mode').onclick=walk;el('reset').onclick=()=>go(home);
  el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
  const sites=new Set(['star','lion','south2','ballpark','xinghu','minghu','hill','verge','woodway',
-                       'gardenStone','meadow','yuying','kongzi']);
+                       'gardenStone','meadow','yuying','kongzi','northGate']);
  const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||sites.has(a.key));
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
  const places={substation:'PalmStation',lixing:'LixingPorch',bagua:'EighthFront',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
@@ -1192,7 +1195,7 @@ async function main(){
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',
                woodway:'HillsideWoodTop',gardenStone:'GardenBronze',meadow:'MeadowAir',kongzi:'OrchardStreetWest',
                atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtSalon',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
-               gym:'GymRoad',sportAnnex:'GymSquare',track:'Sport',dining15:'Dining',home15:'Dorm15',home16:'Dorm16',home17:'Dorm17',home18:'Dorm18',
+               northGate:'BankNorthEntry',gym:'GymRoad',sportAnnex:'GymSquare',track:'OvalHigh',dining15:'Dining',home15:'Dorm15',home16:'Dorm16',home17:'Dorm17',home18:'Dorm18',
                home19:'Dorm19',home20:'DormEast',home21:'DormBack',home22:'Dorm22',home23:'Dorm',
                home24:'Dorm24',home25:'Dorm25',xiping:'Xiping',services:'XipingUtilities',south2:'SouthTwo',ballpark:'WestField',xinghu:'XinghuAir',minghu:'MinghuAir',music:'Music',century:'Temple'};
  for(let i=1;i<=11;i++)places['home'+String(i).padStart(2,'0')]='Gable'+i+'Main';

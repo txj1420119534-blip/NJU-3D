@@ -187,6 +187,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     c.xinghu=layout in ("blocks","campus")
     c.gables=layout in ("gables","blocks","campus","north")
     c.stadium=layout in ("blocks","campus") or north_fields
+    c.north_tile=north_fields or layout=="blocks"
     c.minghu=layout in ("blocks","campus")
     c.ming_season=ming_season
     c.garden_era=garden_era
@@ -237,6 +238,17 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout in ("blocks","campus") or north_fields:
         from sport import stadium
         stadium(c,terrain)
+        if c.north_tile:
+            from features import perimeter
+            perimeter(c,terrain)
+        c.camera("BankNorthAxis","北门 · 从金陵大道望兰山路",
+                 (-263.87,345.83,4.706),(-211.63,349.12,4.87),32)
+        c.camera("BankNorthAir","北门 · 体育场与北侧路网",
+                 (-327.44,193.083,131.18),(-299.14,346.3,1.9),27.1)
+        c.camera("BankNorthBack","北门 · 兰山路回望",
+                 (-188.82,352.056,6.179),(-223.61,348.15,4.87),22.1)
+        c.camera("BankEastRim","东侧 · 林带及弧形看台",
+                 (-297.3,252.4,7.039),(-244.29,299.11,2.496),31)
     if layout in ("blocks","campus"):
         import lake_edges
         lake_edges.build(c,terrain)
@@ -325,6 +337,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "gym":vault.SPORTS_BASE if "gym" in c.groups else None,
               "gym_scale":vault.SCALE if "gym" in c.groups else None,
               "track":fields.TRACK_META if "track" in c.groups else None,
+              "north_opening":c.groups.get("northGate",{}).get("xy"),
+              "outline":list(terrain.boundary.exterior.coords),
               "banks":exercise.guide() if exercise.KEY in c.groups else None,
               "star":(SX,SY,SZ,RINGS) if not partial else None,
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if not partial else [],

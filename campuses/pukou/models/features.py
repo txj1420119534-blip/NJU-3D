@@ -109,7 +109,10 @@ def lion(c,s):
 def perimeter(c,s):
     key=c.group("fences","校界、步道与次入口","prop","OSM w89782182 · 2024 guide · VR 2-16",(-300,-35))
     p=c.part(key,"entries");d=c.part(key,"wall",1)
-    doors=[(-246,311,.93,20),(55,87,pi,12)]
+    import lanshan
+    import north_entrance
+    north_entrance.wall(c,s)
+    doors=[(55,87,pi,12)]
     for x,y,a,w in doors:
         z=s.z(x,y)
         with p.at(x,y,z,a):
@@ -146,6 +149,7 @@ def perimeter(c,s):
                 p.box(0,-.10,3.32,6.38,5.55,.12,"sand")
         s.free(x,y,w+16,18,a)
     for a,b in zip(s.boundary.exterior.coords,list(s.boundary.exterior.coords)[1:]):
+        if lanshan.north_segment(a,b):continue
         length=hypot(b[0]-a[0],b[1]-a[1]);n=max(1,round(length/4.84))
         def at(i):
             x=a[0]+i/n*(b[0]-a[0]);y=a[1]+i/n*(b[1]-a[1])

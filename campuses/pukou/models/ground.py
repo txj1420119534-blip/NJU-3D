@@ -76,6 +76,9 @@ def flush(points_):
 class Site:
     def __init__(self,c,vec,step=4):
         self.c=c;self.vec=vec;self.boundary=vec[89782182][1]
+        if getattr(c,"stadium",False):
+            from lanshan import perimeter
+            self.boundary=perimeter(self.boundary)
         self.water=[];self.lakes={};self.reserve=[];self.routes=[];self.zones=[]
         self.markings=[]
         self.grid=load(HERE/"elevation.json")
@@ -190,6 +193,8 @@ class Site:
         outside=~contains_xy(self.boundary,tx,ty)
         fields=np.clip(np.rint(1.63+.91*np.sin(tx*.024-ty*.046)+.47*np.sin(tx*.061+ty*.038)),0,4).astype(int)
         color[outside]=(MAT["turf0"]+fields)[outside]
+        if getattr(self.c,"stadium",False):
+            color[(tx>=-434.)&(tx<-162.)&(ty>127.)&(ty<462.)]=MAT["turf1"]
         for g in self.water:
             color[contains_xy(g,tx,ty)]=MAT["peat"]
         t.vertices=p
@@ -452,7 +457,13 @@ class Site:
         self.road("金陵大道",[dining.world(-36.165,-301.),dining.world(-36.165,-235.912),south],
                   15.61,"concrete",False,offset=.066)
         self.road("金陵大道",[south,north],11.4,"concrete",False,offset=.059)
-        self.road("金陵大道",[north,(-655,94),(-654,141),(-618,224),(-550,259),(-345,329),(-288,344)],11,offset=.077)
+        import lanshan
+        branch=getattr(self.c,"stadium",False)
+        tail=[lanshan.TURN] if branch else [lanshan.TURN,(-288,344)]
+        self.road("金陵大道",[north,(-655,94),(-654,141),(-618,224),(-550,259),*tail],11,offset=.077)
+        if branch:
+            import north_entrance
+            north_entrance.avenue(self)
         self.road("西环道",[(-780,143),(-665,143),(-654,142),(-619,121),*west_tie],6.1,
                   offset=.067,openings=Point(*west_tie[-1]).buffer(5.131) if west is not None else None)
         # The utility lane ends at the pump and the flat-roof building.

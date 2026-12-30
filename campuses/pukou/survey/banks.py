@@ -6,6 +6,7 @@ All remain estimates. Positions refer to the avenue before grid rotation.
 """
 from math import radians,cos,sin
 import vault
+import lanshan
 
 # Kerb-to-kerb. The paint on the asphalt sits 94 mm inside both edges.
 WIDTH=5.145
@@ -31,7 +32,7 @@ INLET=(-365.723,210.339)
 OUTLET=(-364.382,278.507)
 RING=[(-380.,100.),(-385.45,110.259),(-380.296,120.802),(-374.23,130.537),LINK,
       (-365.751,144.762),KNOT,INLET,(-365.64,226.),OUTLET,
-      (-353.,299.),(-321.,313.),(-283.,327.)]
+      *lanshan.WALK]
 
 
 def drop(y):
@@ -123,6 +124,7 @@ def grade(s):
         # path and bends. The 8 m grid also needs the extra x=-348 edge.
         foot=(x>=-348.)&(x<=-328.)&(y>=128.)&(y<=296.)
         z[foot]=np.minimum(z[foot],-.82)
+        lanshan.grade(s)
 
 
 def local(x,y):

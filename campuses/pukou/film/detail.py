@@ -18,6 +18,11 @@ import fieldgarden
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    "northwall":("3-05","f",upper.WEST,4224,1408,2792,1712,592),
+    "towngate":("3-05","f",upper.WEST,8448,5816,6080,1536,1024),
+    "rimgate":("3-12","f",gables.WINTER,8704,4904,4856,2176,768),
+    "shield":("3-11","r",gables.COURTS,8704,1492,4556,1600,544),
+    "eastwall":("3","r",gables.GYM,4224,136,2224,1088,596),
     "ovalwide":("3-05","d",upper.WEST,2112,464,0,1472,1200),
     "northbend":("3-05","f",upper.WEST,2112,776,1696,1008,416),
     "jump":("3-05","d",upper.WEST,4224,1176,932,668,1016),

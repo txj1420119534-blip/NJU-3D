@@ -154,7 +154,8 @@ def web_scene(root,shots,walks):
         x0,y0,x1,y1=lot["bounds"]
         u,v=np.meshgrid(np.arange(x0,x1+1.),np.arange(y0,int(y1)+1.))
         lot["grade"]=[u.shape[1],append(np.rint(minghu.profile(u,v)*1000).astype("<i2"))]
-    boundary=[[round(x,2),round(y,2)] for x,y in vec[89782182][1].exterior.coords]
+    outline=scene["metadata"].pop("outline",None) or vec[89782182][1].exterior.coords
+    boundary=[[round(x,2),round(y,2)] for x,y in outline]
     data=dict(version=1,materials=materials,mesh=meshes,barriers=scene["barriers"],grid=grid,
               assets=scene["assets"],cameras=scene["cameras"],lanes=scene["lanes"],
               elevations=layers(scene,meshes),

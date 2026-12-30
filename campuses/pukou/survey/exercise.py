@@ -49,6 +49,8 @@ def level(x,y,base,student):
 
 def walks():
     import inlet
+    import lanshan
+    yield from lanshan.walks()
     yield from inlet.walks()
     yield from hs.walks()
     yield "BankGap","球场 · 树池之间横穿至东侧",1.323,[
@@ -74,6 +76,9 @@ def walks():
 
 
 def gaze(key,x,y,z,a,d,h,s,blend):
+    if key in ("BankNorth","BankLane"):
+        from lanshan import gaze
+        return gaze(key,x,y,z,a,d,s,blend)
     if key=="BankSlope":return a,d,z-.216
     if key=="BankVerge":
         turn=-.668*blend(s,45.,49.)*blend(s,67.,60.)

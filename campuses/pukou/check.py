@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
-from shapely.geometry import box, LineString, Point
+from shapely.geometry import box, LineString, Point, Polygon
 from shapely.affinity import rotate
 from shapely.ops import unary_union
 
@@ -89,7 +89,9 @@ def audit(root):
     for key,v in scene["cameras"].items():
         eye=np.asarray(v["eye"])
         if np.linalg.norm(eye-v["target"])<.2:errors.append("degenerate camera "+key)
-    b=shapes()[89782182][1]
+    edges=scene["metadata"].get("outline")
+    b=Polygon(edges) if edges else shapes()[89782182][1]
+    if not b.is_valid:errors.append("Invalid terrain outline")
     outside=[k for k,g in assets.items() if g["kind"]=="bld" and not b.contains(Point(g["xy"]))]
     outdoors=None
     if whole and "track" in scene["metadata"]:
