@@ -53,10 +53,11 @@ def hull(m,coat,raised):
         for side in (-1,1):wheel(m,x,side)
 
 
-def make(s,i):
+def make(s,i,*,outdoor=False):
     coat,high=PATTERNS[i]
-    m=s.part('10_places','garage_vehicle_'+str(i+1),'南雍楼 | 示意停放车辆 '+str(i+1),
-             tags=(8,),proto=True)
+    key,title,tags=('yanxi_car_','砚溪路',(30,)) if outdoor else ('garage_vehicle_','南雍楼',(8,))
+    m=s.part('10_places',key+str(i+1),title+' | 示意停放车辆 '+str(i+1),
+             tags=tags,proto=True)
     hull(m,coat,high)
     # A swept glasshouse with a separate roof and real pillars at the returns.
     A=-1.846 if high else -1.693

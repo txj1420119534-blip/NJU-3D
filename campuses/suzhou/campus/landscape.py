@@ -122,4 +122,10 @@ def build(s,park,plant=True):
         verges(s,t,park)
     import violet
     violet.finish(s,t,park,plant)
+    if 'side_entries' in s.meta:
+        import west_verge
+        west_verge.yards(s)
+        if plant:
+            west_verge.plant(s,park)
+            west_verge.cars(s)
     return t,net

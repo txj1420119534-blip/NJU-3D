@@ -57,6 +57,8 @@ class Network:
         a=adjusted(id,axis,plan)
         b=observed(id)
         self.add(key,label,a,width,kind,source=id,**kw)
+        if key=='se_gate_link' and 'side_entries' in self.s.meta:
+            a=b
         if key=='west_loop' and 'south_ring' in self.s.meta:
             path=self.routes[-1][1]
             for i in (*range(33,44),*range(46,52)):
@@ -99,6 +101,14 @@ class Network:
             # Real plate and balustrades are built with the turning area.
             return
         p=s.part('09_roads','link_'+key,label)
+        flanks='side_entries' in s.meta
+        if flanks:
+            if key=='west_main':
+                from west_street import arterial
+                return arterial(self,p)
+            if key=='se_gate_link':
+                from flanks import link
+                return link(self,p,key,label)
         if 'tram' in s.meta and key in ('east_main','south_main','tram_a','tram_b'):
             from tram_road import route
             return route(self,p,key,label)
@@ -309,6 +319,9 @@ class Network:
             edge_z=np.minimum(edge_z,.006+.077*np.clip((dist-5.4)/5.6,0.,1.))
         if west and key=='n_lake':
             for i in (225,240):edge_z[i-3:i+4]=.006
+        if flanks and key in ('west_loop','west_avenue','east_loop'):
+            from flanks import opening
+            replaced.update(opening(self,key,center,left,right,side,edge_z))
         for j in range(len(d)-1):
             if j in skip or j in replaced:continue
             # Left and right ribbons split at the centre so a curved road
@@ -503,6 +516,9 @@ class Network:
         if self.trim:
             from huqiu import junction
             junction(self)
+        if 'side_entries' in self.s.meta:
+            from flanks import apron
+            for i in (45,47):apron(self,i)
         self.s.meta.update(routes_xy=self.info,road_edits=self.adjustments)
         if 'north_entry' in self.s.meta:
             from north_lane import install

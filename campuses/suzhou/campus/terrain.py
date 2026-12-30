@@ -80,6 +80,9 @@ def water_shapes(legacy=False):
     from north_bend import channel
     canal=canal_line().buffer(10.14,quad_segs=5) if legacy else channel(canal_line())
     river=water_extension(river.buffer(0),canal,legacy)
+    if not legacy:
+        from west_street import water
+        river=river.union(water())
     return {'lize':l,'kui':k,'river':river}
 
 
@@ -243,6 +246,10 @@ class Terrain:
                                 x,y=q.coords[0]
                                 park.put('reed',x,y,level+.05,k=1.07+.21*cos(d*.96))
         s.meta['shores']=allrings
+        if 'side_entries' in s.meta:
+            from west_street import water
+            allrings.append(dict(key='west_canal',z=-1.38,
+                                 pts=list(water().exterior.coords)[:-1]))
         waterside.piers(s,park)
         s.meta['stone_arch']['reeds_removed']=skipped
 

@@ -1,7 +1,6 @@
 """Entrances, tram canopies and public pavilions. No copied insignia."""
 from math import pi,cos,sin
-from geometry import wing,rect,rotate,mapxy,GRID,lerp
-from facade import glazed,hip
+from geometry import lerp
 
 
 def pavilion(p,x,y,z,r,n=6,angle=0,openings=(1,4)):
@@ -48,16 +47,6 @@ def pavilion(p,x,y,z,r,n=6,angle=0,openings=(1,4)):
     p.cylinder('light',x,y,z+4.93,z+5.01,.317,12)
 
 
-def booth(p,x,y,w=5.72,d=6.1,high=3.3,roof='roof'):
-    p.box('base',x,y,.38,w,d,.78)
-    for a,b in zip(rect(x,y,w,d),rect(x,y,w,d)[1:]+rect(x,y,w,d)[:1]):
-        glazed(p,a,b,.77,high-.19,1.21,'jade','charcoal',cross=1)
-    p.box('lightbrick',x,y,high-.11,w+.24,d+.24,.29)
-    hip(p,x,y,w,d,high+.33,1.11,1.,roof,detail=True)
-    for j in (-1,1):
-        for i in (-1,1):p.box('bluebrick',x+i*w/2,y+j*d/2,1.65,.31,.31,3.31)
-
-
 def gate(s,park,id,u,v,angle,half):
     if id==48:
         import north_gate
@@ -65,26 +54,8 @@ def gate(s,park,id,u,v,angle,half):
     if id==46:
         import south_gate
         return south_gate.build(s,park)
-    p=s.site('10_places','gate_'+str(id),{45:'东南门',47:'西门'}[id],u,v,deg=angle,tags=(id,))
-    p.box('step',0,0,-.054,half*2+15.,12.65,.14)
-    p.box('asphalt',0,0,.023,half*2-5.7,14.11,.045)
-    for side in (-1,1):
-        x=side*half
-        booth(p,x,0,w=4.2,d=5.98)
-        p.box('cloud',x-side*1.5,-.3,3.81,11.3,6.83,.21)
-        for j in (-1,1):p.box('steel',x-6.44*side,j*2.45,1.9,.169,.168,3.78)
-        for j in range(5):
-            p.cylinder('iron',x+side*(3.66+j*.93),-2.88,.01,.79,.107,10)
-            p.cylinder('pearl',x+side*(3.66+j*.93),-2.88,.61,.694,.116,10)
-        p.box('base',x-side*4.31,-2.47,.573,.48,.38,1.09)
-        p.box('scarlet',x-side*4.51,-2.47,.891,.33,.401,.24)
-        # Raised traffic barrier with independent hinge support.
-        p.beam('line',(x-side*4.31,-2.47,.94),(x-side*4.93,-2.47,3.54),.112,.125)
-        park.local(p,'human',x-4.9*side,1.21,.057,-1.3)
-    p.box('stone',0,-1.,.131,min(8.,half*.56),5.48,.21)
-    p.box('fern',0,-1.,.27,min(7.7,half*.52),5.13,.067)
-    p.box('slate',0,-2.61,.767,min(6.53,half*.44),.37,1.22)
-    s.avoid(p,rect(0,0,half*2+19,17))
+    from flanks import build as side
+    side(s,park,id,u,v,angle,half)
 
 
 def build(s,park):
@@ -97,3 +68,5 @@ def build(s,park):
     station(s,park,50,978,280,30.8)
     from tram_frame import views
     views(s)
+    import side_frame
+    side_frame.views(s)

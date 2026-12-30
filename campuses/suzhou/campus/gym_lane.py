@@ -99,6 +99,11 @@ def lay(net,centers,left,right,side,span):
     s=net.s
     p=s.site('09_roads','gym_lane','砚溪路 | 体育馆弯道',*ORIGIN)
     i,j,_=span
+    if 'side_entries' in s.meta:
+        # The first few stations south of the fitted corridor now belong to
+        # the west island and its transition. Preserve all photo controls.
+        Yc=((centers[i:j+1,:2]-LOC)@ROT)[:,1]
+        i+=int(np.searchsorted(Yc,-108.74))
     def local(X):
         v=X[i:j+1]
         assert np.abs(v[:,2]-Z).max()<1.e-6

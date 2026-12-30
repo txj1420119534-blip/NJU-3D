@@ -136,6 +136,9 @@ def wires(s,i):
     # passage. Pin the suspension to the two sharpest changes of direction.
     marks=[*np.arange(-58.1,lo,-36.)[::-1],-16.953,18.87,36.02,72.,108.,144.,179.,
            *np.linspace(215.76,hi-.33,31)]
+    if i==49 and 'side_entries' in s.meta:
+        # Leave both road axes at the western tram crossing unobstructed.
+        marks=sorted([x for x in marks if abs(x+130.1)>.3]+[-149.15,-110.84])
     if i==50:marks=[-20.06,18.51,41.524,65.4,98.,132.44,*np.linspace(168.5,hi-.34,13)]
     last=None
     for x in marks:
@@ -293,7 +296,7 @@ def verges(s,t,park):
         for sign,key in zip([1,-1],ROADS[i]):
             lo,hi=ends(i,key)
             for j,x in enumerate(np.arange(lo+5.517 if i==49 else -72.214,hi-1.,8.646)):
-                if i==49 and (-62.<x<-33.2 or abs(x-CROSS)<5.41 or
+                if i==49 and (-62.<x<-33.2 or abs(x-CROSS)<5.41 or -157.<x<-101. or
                               sign==1 and (115.<x<216.49 or 1109.<x<1214.2)):continue
                 y=outside(i,key,x)-sign*1.301
                 a,b=place(i,x,y)

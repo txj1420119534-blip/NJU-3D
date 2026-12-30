@@ -286,3 +286,7 @@ r=$(mktemp -d build/suzhou/landing-XXXXXX)
 [两图留出检验、坡脚、塘岸木牌和行走](notes/scholars-02.md) · [九组同机位](evidence/scholars-seats.jpg)。据 G07、V265 七对点重新定位曲面，改为水平分段，保留暗色面而不猜字。修坡限定在步道围合的草地，原山地和旧草皮实际开孔。增设院士林独立可编辑资产。含周边行走回归共 205 项通过。
 
 [2023 年揭牌历史件](notes/grove-event.md)按新闻合影与影片分别配准。道具本地原点在浅板下方，暂不放入整校。生成参数为 `--part grove_event`。
+
+## 45 和 47 号侧门
+
+[西门分流岛、沿河街道与东南门短引道](notes/side-entries.md) · [十五组同机位](evidence/side-entries.jpg)。按新版校图、V125、道路节点和五期卫星格网重新定位，补接四处过轨。西门岛心在原相机下被科研楼遮挡，保留地面独立观察位。322 项行走回归通过。

@@ -136,6 +136,9 @@ def roads(s):
                'primary_link':5.7,'trunk':10.88,'tram':2.54}[w['kind']]
         line=sh.LineString(w['p'])
         reserve.append(line.buffer(width/2+1.42,quad_segs=2))
+        if 'side_entries' in s.meta:
+            from west_street import ROAD_IDS
+            if w['id'] in ROAD_IDS:continue
         points=w['p']
         if 'tram' in s.meta:
             from tram_road import distant
