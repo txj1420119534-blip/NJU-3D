@@ -1,0 +1,267 @@
+{
+  "file": "Light.html",
+  "bytes": 3323803,
+  "sha256": "c8ca2985754e8e96223ac66511b5c9f886c75c3b43826c9da6f02c6c96cdcf6b",
+  "width": 1536,
+  "plates": [
+    {
+      "title": "北大楼南草坪",
+      "source": "ceramic.png",
+      "shape": [
+        3840,
+        2880
+      ],
+      "lens": [
+        11.00657258,
+        -74.04593322,
+        -1.78841179,
+        9.93159157,
+        16.79826062,
+        29.23719961,
+        71.75715354,
+        5.6
+      ],
+      "clock": 10.25,
+      "day": {
+        "width": 1536,
+        "height": 1152,
+        "sha256": "a9924785359d309667c290fadecc9c9fed5944e3ed249552884c43abf23f781b",
+        "bytes": 320010,
+        "pixels": "9b76eb89a7f61b9ca99af8165199a47ba5a412e52b8b9690c703a617aea86829",
+        "original": "19fa4676cc5ceafb698e2abf86afee72b8d065640fd7c62a174c695da4eef807",
+        "samples": 22
+      },
+      "night": {
+        "width": 1536,
+        "height": 1152,
+        "sha256": "653f806a7d7f6cacb8f391ba5dc8ef598474c578b3649eb4e4452132dfcc4dc8",
+        "bytes": 159236,
+        "pixels": "c503e7562b1def76b40b653a48c54c3ba20535890951750cc8c7222143f56982",
+        "original": "832e6c3a0f3f768e5247690ea63f3aa21051701482a1b12c73136ca61b3336e7",
+        "samples": 36
+      }
+    },
+    {
+      "title": "汉口路校门",
+      "source": "05-gate.png",
+      "shape": [
+        3840,
+        2160
+      ],
+      "lens": [
+        -22.86356102,
+        -364.45357966,
+        -7.96909665,
+        21.4981157,
+        6.22348759,
+        24.782,
+        21.11199785,
+        2.79
+      ],
+      "clock": 20.375,
+      "day": {
+        "width": 1536,
+        "height": 864,
+        "sha256": "6dc7f3bdca74accf8fcaa0c187f9f722137a71943813fcd6ea33a7c0a4a42df9",
+        "bytes": 213274,
+        "pixels": "a6f876900f8217887d8e41026d2d9da210e6bdac830b6187872884378a542d8f",
+        "original": "2ebe130f38557f903c897bbd5397f2244bf9fb4e8c9e23ad0e5ee238ebab2390",
+        "samples": 16
+      },
+      "night": {
+        "width": 1536,
+        "height": 864,
+        "sha256": "65da40af8d90305227b87904753b7eef4d59975bbfad2af94434f552400059ec",
+        "bytes": 91758,
+        "pixels": "db1683c7aa74082d971eeb96314aa727f3e0c033a289fad5c15067d44e5629dc",
+        "original": "7e3081f54295a4949cc1050eab2c626810902aacad583a69d22666d7fff82808",
+        "samples": 20
+      }
+    },
+    {
+      "title": "图书馆",
+      "source": "13-library.png",
+      "shape": [
+        3840,
+        2160
+      ],
+      "lens": [
+        -40.65801416,
+        -285.4112056,
+        -6.379,
+        -83.81983159,
+        8.43941009,
+        22.097,
+        26.90043042,
+        3.84
+      ],
+      "clock": 0.0,
+      "day": {
+        "width": 1536,
+        "height": 864,
+        "sha256": "920cd41b4fc2bed6466e54fba73dad93b4f0dd7d84662db221b25d750822989e",
+        "bytes": 229194,
+        "pixels": "5e64a721dca565b9b6ed38114a6f37ee19a9924a374ba190957d069576569f7b",
+        "original": "b7381a6cacf246800a355edf7a791408955b6c60b6a9ffef1f07550657b89cc4",
+        "samples": 16
+      },
+      "night": {
+        "width": 1536,
+        "height": 864,
+        "sha256": "5114113be4746869684eab91c5825ef54046279fc816bc195e35300416d7621f",
+        "bytes": 110490,
+        "pixels": "96906aed0b8d766625cdef5ccb68490c5617ad4a553bf03e9aef4d7853ef11d5",
+        "original": "179bde43d02ca6a08017feb979f8f931538ec38a070c55c350a9708508721183",
+        "samples": 20
+      }
+    },
+    {
+      "title": "校史博物馆",
+      "source": "10-museum.png",
+      "shape": [
+        3840,
+        1620
+      ],
+      "lens": [
+        27.13297006,
+        -186.09356605,
+        17.71926566,
+        -170.24851329,
+        -11.79196189,
+        37.683,
+        46.41181253,
+        3.0
+      ],
+      "clock": 46.125,
+      "day": {
+        "width": 1536,
+        "height": 648,
+        "sha256": "d579bddcb6c15a5b1efb6b45ca7d4d42e221eea499e71479c05dfd20a4eaed5b",
+        "bytes": 198718,
+        "pixels": "46aa3916c055e8242f89ac84ec861b6e23060b6b7f61989956377c0d1eac462b",
+        "original": "751e32c02131ba823bb8a45cac66543af17b67f85210b1536601ffb326a2da88",
+        "samples": 16
+      },
+      "night": {
+        "width": 1536,
+        "height": 648,
+        "sha256": "6ce67d34d78aa466bda49edf5449d341848ac8af51d0de867f6a769d4adfa54a",
+        "bytes": 113650,
+        "pixels": "d1ec0511dd3590b8e114fd9e938450221703e7d87c0c4fe006dc7503acadca2e",
+        "original": "968994275acfb35a62b52a67a6cf5e900ee0bb92e0a94c657986d9bc82df1d5e",
+        "samples": 20
+      }
+    },
+    {
+      "title": "郑钢楼台阶",
+      "source": "19-steps.png",
+      "shape": [
+        3840,
+        2160
+      ],
+      "lens": [
+        -65.17994283,
+        -160.84173272,
+        -4.99975468,
+        2.58085277,
+        12.21672424,
+        25.826,
+        14.51270049,
+        2.95
+      ],
+      "clock": 125.625,
+      "day": {
+        "width": 1536,
+        "height": 864,
+        "sha256": "4588addd5ef47fc7922322a18face04876ab442a65c5d1832c3fc1f09f0ced51",
+        "bytes": 191274,
+        "pixels": "eb401b123a9fd38362671acec427cd8c80a752ef0fa17fb0ba8c6a4404d4f9c9",
+        "original": "1c7287ecfeaaa744ad774a88b3aaaa75abd91210794379bbbcb2cadd1263694b",
+        "samples": 16
+      },
+      "night": {
+        "width": 1536,
+        "height": 864,
+        "sha256": "feb89a323bb023f239e5f9f7cc3844ed78ed1108e4fdb92574ce7e7ea24cb578",
+        "bytes": 64914,
+        "pixels": "15e33b17433fda766a9bcdf7703eaa70d34d875c32f93fb29c13808dd9559b16",
+        "original": "d46fb32236e9adf394ee2a77fb4c2501cd94f51a4360e0574e98d934ec2b9774",
+        "samples": 20
+      }
+    },
+    {
+      "title": "大礼堂",
+      "source": "24-hall.png",
+      "shape": [
+        3840,
+        1620
+      ],
+      "lens": [
+        16.80398726,
+        -97.777711,
+        -2.86516493,
+        98.64209436,
+        8.87653572,
+        34.348,
+        37.11034364,
+        2.91
+      ],
+      "clock": 168.375,
+      "day": {
+        "width": 1536,
+        "height": 648,
+        "sha256": "54572124a8ec108c143c13004de7098c01f3f6396e455ad6bd8f3f490bf674b1",
+        "bytes": 192710,
+        "pixels": "ba11105afe40f262b3130f01f7a202b1d31db05f5ced82e858331ac8148f66c7",
+        "original": "fbc50a190c0509e34f14bdad8429699a5c4235e46debd5774d2dfa421be1e346",
+        "samples": 16
+      },
+      "night": {
+        "width": 1536,
+        "height": 648,
+        "sha256": "195ceb905c7f9fa69502188adc203d15e4bfda17d50103aa2204a32095b23d61",
+        "bytes": 115414,
+        "pixels": "b73eda7685509242a46cfdc94125c1b8acb7e0b95f0e7b5e0a4e0eed9472d588",
+        "original": "057e3cea6faf36a7e71e2171541f3038cd5aefd6ba61295371252b73d780184a",
+        "samples": 20
+      }
+    },
+    {
+      "title": "北大楼塔身",
+      "source": "01-north.png",
+      "shape": [
+        3840,
+        2160
+      ],
+      "lens": [
+        4.347,
+        -27.0,
+        16.4,
+        9.04992499,
+        -3.86554294,
+        9.23,
+        17.22693731,
+        3.9
+      ],
+      "clock": 10.3,
+      "day": {
+        "width": 1536,
+        "height": 864,
+        "sha256": "98b3138a21210ea16e65192c50f071cb1cc1a015529b18eb4a8906bf47e2202b",
+        "bytes": 315462,
+        "pixels": "7f6ca639797287bab5debd667495da90981ccdc2568ff04ad00574404deb2bc3",
+        "original": "bef74d3793318f9daa167b7a0a05cd8e2c4274924b3d66f1c1de217932e258aa",
+        "samples": 20
+      },
+      "night": {
+        "width": 1536,
+        "height": 864,
+        "sha256": "2d1a8ba605620bd630afb8b56eb5a3615c0abdd214642ad55abbc28158afda2f",
+        "bytes": 130842,
+        "pixels": "0f7d9fd4e5ad775f27041efac62b45463b1806644a223324a4c1a81817d1728e",
+        "original": "5182e5cb56afac9cd9178c5e1bf8562be6464ca8a7a403a385c975c424e31f95",
+        "samples": 20
+      }
+    }
+  ]
+}

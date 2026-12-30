@@ -1,5 +1,7 @@
 # 暮色到北园 · 七次同机位复拍
 
+[下载日夜对照页](../../../docs/evidence/campus-06/Light.html)，在浏览器中打开。按「同机位」拖动分界，按「看细部」检查局部，选「存日景」或「存暮色」取出单张 WebP。Git 版宽 1536 像素。4K 版的参数和复建方法见本页末尾。
+
 ## 南草坪的傍晚
 
 从[2017 年 9 月的实景 W47](lawn-06.md)取草坪视点。相机离地约 1.51 米，用 36 毫米宽的片门和 29.237 毫米镜头。沿用同一幅地形、铺地、爬山虎、35 处树木调整和 8 个虚构行人。行人的位置在两次曝光间固定，便于看路面接触和遮挡。天色、亮灯房间、镜外补光和湿度按叙事情景设定。W47 是白天的构图参考，未测量傍晚照度或拍摄当夜实景。
@@ -116,4 +118,46 @@ tone=(--hour .075 --ev .96 --balance -.092 --chroma 1.021)
 "${pair[@]}" "$out/before" gate library steps north --width 3840 --passes 20 --against "$day"
 "${flat[@]}" "$out/after" gate library steps --width 3840 --passes 20 --against "$day"
 "$py" -I "$s/poolmeter6.py" "$out/before" "$out/after" "$out/pools"
+~~~
+
+## 两部对照页
+
+![校史博物馆与大礼堂，日景和暮色](../../../docs/evidence/campus-06/Colonnade.jpg)
+
+日景与夜景分别由三维场景实渲。照片的原姿态、焦距、对焦、光圈、时钟、几何数据摘要和解码像素摘要经过逐对核验。校门一栏采用[白线和黄线贴地修正后的两次拍摄](hankou-06.md)，保留了未修订的原始底片。以下均按每像素采样数记录。焦距按 36 毫米片门宽度计算。
+
+| 拍摄位置 | 原始片幅 | 毫米 | 日 | 暮 |
+| --- | --- | ---: | ---: | ---: |
+| 北大楼南草坪 | 3840 × 2880 | 29.237 | 22 | 36 |
+| 汉口路校门 | 3840 × 2160 | 24.782 | 16 | 20 |
+| 图书馆 | 3840 × 2160 | 22.097 | 16 | 20 |
+| 校史博物馆 | 3840 × 1620 | 37.683 | 16 | 20 |
+| 郑钢楼台阶 | 3840 × 2160 | 25.826 | 16 | 20 |
+| 大礼堂 | 3840 × 1620 | 34.348 | 16 | 20 |
+| 北大楼塔身 | 3840 × 2160 | 9.230 | 20 | 20 |
+
+实际看过七组全幅图和缩放后的对照，裁取校史博物馆上层格窗、礼堂门环和青砖原像素。上层亮窗还显得均匀，玻璃后的明暗按窗格估计，远楼开灯规律来自程序。礼堂入口中间门敞开，能看见门内的墙裙，暮色中纵深较弱。校史博物馆、大礼堂两次暮色拍摄共用约 25 分钟，单线程同时另有影片拍摄。两张成图的 SHA-256 分别为 `968994275acfb35a62b52a67a6cf5e900ee0bb92e0a94c657986d9bc82df1d5e` 和 `057e3cea6faf36a7e71e2171541f3038cd5aefd6ba61295371252b73d780184a`。
+
+两个版本各在离线的 Chromium 中验证 1440 × 900、390 × 844、320 × 690、667 × 375 四种视口。共切换 56 组，验证拖动、缩放、复位和全屏。每次仅请求 HTML 本身。桌面各从按钮另存 14 张 WebP，均与嵌入数据的 SHA-256 相符。4K 版复验 90 秒，缩小版 51 秒。手机视口是模拟测试。网页内的图经过 WebP 编码，保存时不会再编码一次。
+
+* [Light.html](../../../docs/evidence/campus-06/Light.html) 共 3,323,803 字节，`c8ca2985754e8e96223ac66511b5c9f886c75c3b43826c9da6f02c6c96cdcf6b`，附[逐张记录](../../../docs/evidence/campus-06/Light.json)。
+* Gulou-Light.html 共 22,559,341 字节，`6de7c0301ad407bed1ed55378057be8008f9977f201fb960b331ea5e2f378f0b`。完整页面仅存于 Cloud 工作区，[逐张记录](../../../docs/evidence/campus-06/Gulou-Light.json)随源码发布。
+
+### 从原始底片复建
+
+在同一文件系统下操作。先按[汉口路修正](hankou-06.md)准备 day-gate、wet-gate 两个目录。下文复用上述灯光、剧照和输出目录。补齐其余照片时用硬链接，均为新名字。
+
+~~~bash
+"${wide[@]}" "$out/wide-final" museum hall --wide --width 3840 --passes 20 --against "$day" "${tone[@]}"
+for id in 01-north 10-museum 13-library 19-steps 24-hall; do
+  ln "$day/$id".{png,json} "$out/day-gate/"
+done
+ln "$out/after/"{steps,library}.{png,json} "$out/wet-gate/"
+ln "$out/before/north".{png,json} "$out/wet-gate/"
+sheet=("$py" -I "$s/twilight6.py" "$out/day-gate" "$sun" "$out/wet-gate" "$out/wide-final" "$out/even")
+"${sheet[@]}" "$out/Gulou-Light.html" --width 3840
+"${sheet[@]}" "$out/Light.html" --width 1536
+for id in Gulou-Light Light; do
+  node "$s/twilightcheck6.cjs" "$out/$id.html" "$out/$id-check"
+done
 ~~~

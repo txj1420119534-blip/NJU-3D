@@ -14,6 +14,8 @@
 
 [《雨歇》41 秒](../../docs/evidence/campus-06/Dusk.mp4)从校门和图书馆的倒影开始，经过教学楼与大礼堂，最后从北大楼退回草坪。影片另有[灯光与九镜说明](notes/rain-06.md)及[剪辑工程检查表](notes/splice-06.md)。
 
+[日夜对照](../../docs/evidence/campus-06/Light.html)可拖动分界线比对北大楼南草坪、汉口路、图书馆、校史博物馆、郑钢楼、大礼堂和北大楼塔身。下载后可离线观看与保存两侧照片。详见[布光与复拍记录](notes/vesper-06.md)。
+
 ## 鼓楼校区第五稿 · 梧桐深处
 
 [6 分 11 秒步行漫游](../../docs/evidence/campus-05/Gulou.mp4) · [路线播放器](../../docs/evidence/campus-05/Gulou.html) · [五稿对照](../../docs/evidence/campus-05/compare.html) · [38 页图册](../../docs/evidence/campus-05/Gulou.pdf) · [资料、复建与验收](notes/campus-05.md) · [本机 Cycles 渲染](campus5/STUDIO.md)
