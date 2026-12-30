@@ -255,7 +255,9 @@ def fronts(c,s):
     with p.at(*l.shop(l.PINK[0],0.),0.,l.ANG+pi*.5):
         frontage(p,-8.071,-.096,F+.012,2.938,2.343)
         band(p,-8.021,-.081,10.793,3.735,.356,1.398,"ash2","silver")
-    # Passive surfaces at the southern end of the shopping court.
+    # Back of the terrace. This shopfront and the annex below it
+    # must remain together when individual building files are opened.
+    p=c.part("twin","upper_shops")
     angle=atan2(.972,25.494)
     with p.at(-355.12,-145.164,0.,pi+angle):
         for i in range(4):
@@ -362,6 +364,9 @@ def lane(c,s):
                   (-328.973,-144.887)])
     s.reserve.append(strip)
     cover(s,p,strip,"aggregate",.117)
+    # The paving and the opposite stall belong to the street. Attach the
+    # fittings on the Shuangtingyuan side to their supporting building.
+    p=c.part("twin","lane_shops")
     # The high west fascia in the two street views. No commercial logo.
     with p.at(-329.626,-128.213,0.,-pi/2):
         ends=(.106,3.348,6.118,10.948,14.108,15.89)
@@ -413,8 +418,8 @@ def lane(c,s):
 def sheet_roof(c):
     # Blue bent sheet over the low west wing, next to a ventilation cap
     # and the smaller weather covers. Equipment underneath is inferred.
-    p=c.part(K,"barrel_roof")
-    q=c.part(K,"air_handling",1)
+    p=c.part("twin","barrel_roof")
+    q=c.part("twin","air_handling",1)
     x,y,w,d,h=l.BLUE
     deck=b.WEST_TOP-.509
     with p.at(x,y),q.at(x,y):

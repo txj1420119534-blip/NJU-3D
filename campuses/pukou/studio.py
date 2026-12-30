@@ -1,6 +1,7 @@
 """Build the editable Pukou scene from arrays. CLI uses the locked bpy 4.5 LTS interpreter."""
 import argparse
 import json
+from fnmatch import fnmatchcase
 from math import sin, cos, radians, pi
 from pathlib import Path
 import sys
@@ -463,7 +464,15 @@ def assemble(root,output,threads,when=None):
 
 # A view-only layer for inspecting actual modeled elevations. The saved blend
 # always contains all the geometry. Only the camera sees the neutral background.
+TWIN_SITE=("clipped_*","narrow_*","slender*","well_shrubs","tyre","corrugated",
+           "car_port","cycle_port","drainage","service_paving",
+           "vehicle_*","delivery_cycle*","delivery_pot*")
 FACADES={
+    "TwinOrtho":("twin",TWIN_SITE+("toe","shop_apron","market_steps","wings","parapets",
+                     "flank_windows","market","kitchen","roof_tiles","rooftop","delivery_doors",
+                     "notch","tower","court","well_ring","lane_shops","upper_shops",
+                     "barrel_roof","air_handling")),
+    **{f"Twin{side}Ortho":("twin",TWIN_SITE) for side in ("South","North","East","West")},
     "GateElevation":("south",("island","verge","stela","stone_letters",
                               "inscription_relief","gate_lanes","geometry")),
     "GateOrtho":("south",("island","verge","stela","stone_letters",
@@ -562,7 +571,10 @@ def render(path,folder,views,width,samples,threads,when=None):
             group,skip=layer or ("",())
             for obj,part,hidden in objects:
                 owner,_,detail=part.partition("_")
-                obj.hide_render=hidden or bool(layer and (owner!=group or detail in skip))
+                # Use families for trees, bicycles and vehicles. A new
+                # prototype must not leak through an orthographic opening.
+                obj.hide_render=hidden or bool(layer and
+                    (owner!=group or any(fnmatchcase(detail,k) for k in skip)))
             scene.world=plain if layer else original
             prior=layer
         if layer and (cam.data.type!="ORTHO" or not any(not o.hide_render for o,_,_ in objects)):

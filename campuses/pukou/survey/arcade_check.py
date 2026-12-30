@@ -23,6 +23,12 @@ def check(model):
     out=dict(scene_sha256=sha256(path.read_bytes()).hexdigest())
     with np.load(model/"meshes.npz",allow_pickle=False) as data:
         parts,mat=meshes(items,data,"westmarket")
+        # Include the same obstructions after reassigning the attached
+        # storefronts and roof equipment to their load-bearing block.
+        extra={"twin_"+s for s in ("lane_shops","upper_shops","barrel_roof","air_handling")}
+        near,_=meshes([p for p in items if p["name"] in extra],data,"twin")
+        if set(near)!=extra:raise ValueError(("Missing attached equipment",extra-set(near)))
+        parts.update(near)
         ground=[]
         for part in items:
             if part["name"] not in ("land_terrain","land_tracks","land_marks"):continue
@@ -80,7 +86,7 @@ def check(model):
     # from the flat roof it stands on.
     x,y,w,d,h=l.BLUE
     u,v=grid(np.linspace(-.485*w,.485*w,104),np.linspace(-.492*d,.492*d,81)).T
-    z=profile(parts["westmarket_barrel_roof"],np.c_[u+x,v+y],False)
+    z=profile(parts["twin_barrel_roof"],np.c_[u+x,v+y],False)
     fit=z-h-.494*(1.-(u/(w*.5))**2)
     if not np.isfinite(fit).all() or min(fit)<-.004 or max(fit)>.041:
         raise ValueError(("Sheet",min(fit),max(fit)))

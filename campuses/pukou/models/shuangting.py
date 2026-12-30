@@ -229,5 +229,12 @@ def cameras(c):
     cam("Turn","上廊向东推定",(4.399,18.864,U+1.623),(-2.522,19.,U-.818),16.887)
     cam("Yard","围合院落上空",(-18.46,31.66,23.17),(0.,17.83,U),21.147)
     cam("Roof","斜向鸟瞰",(17.883,-19.601,31.618),(0.,12.7,G),28.31)
-    c.camera("TwinOrtho","双亭园 · 正立面",t.station(0.,-1.277,9.7),
-             t.station(0.,F,9.7),ortho=28.46)
+    c.camera("TwinOrtho","双亭园 · 门楼正立面",t.station(0.,-14.877,9.313),
+             t.station(0.,F,9.313),ortho=31.474)
+    # The entrance is diagonal. Keep the other four views parallel to
+    # the campus axes and show both low annexes against the rear tower.
+    for key,title,dx,dy,width in (("South","南",0.,-68.,91.456),("North","北",0.,68.,91.456),
+                                  ("East","东",74.,0.,74.78),("West","西",-74.,0.,74.78)):
+        cx,cy,z=-316.81,-161.184,10.657
+        c.camera("Twin"+key+"Ortho","双亭园 · "+title+"立面",
+                 (cx+dx,cy+dy,z),(cx,cy,z),ortho=width)
