@@ -102,6 +102,7 @@ def check(data):
             body[b['key']]=sh.Polygon([(x+u*SCALE,y-v*SCALE) for x,y in b['plan']])
         additions=dict(meta['meta']['student_envelopes'])
         additions.update(meta['meta'].get('pu_annex',{}))
+        additions.update(meta['meta'].get('qin_annex',{}))
         if 'food_body' in meta['meta']:
             additions['canteen_18']=meta['meta']['food_body']
         for key,pts in additions.items():

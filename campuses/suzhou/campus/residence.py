@@ -8,7 +8,7 @@ from math import pi,cos,sin
 import random
 
 from geometry import SCALE,rect,ring
-from facade import glazed,block,hip
+from facade import glazed
 from plants import bulb,spray
 from borders import curve,strip
 
@@ -311,13 +311,8 @@ def build(s,park):
         pu_tower.pair(s,park,spec[1],spec[2],units)
         if spec[0]==26 and spec[1] in ('a','b') else dorms.Block(s,park,*spec[:3]).build()
         for spec in plan_rows()]
-    # The asymmetric north-west base at Qin has no unambiguous independent
-    # tower label. Keep the podium editable and low pending survey evidence.
-    q=s.site('05_housing','dorm_27_a','勤园 | 北裙房',466,304,tags=(27,))
-    for x,y,w,d in [(-19.,-.92,18.47,17.97),(4.04,1.16,27.54,14.032)]:
-        block(q,x,y,w,d,0,3,3.41,'glass','cloud','graphite',1.31)
-        hip(q,x,y,w,d,10.91,2.42,.74,detail=False)
-        s.avoid(q,rect(x,y,w,d))
+    import qin_portico
+    qin_portico.build(s,park)
     community(s,park)
     import puyuan
     puyuan.build(s,park)
@@ -325,3 +320,5 @@ def build(s,park):
     cameras(s)
     import dorm_frame
     dorm_frame.cameras(s)
+    import qin_frame
+    qin_frame.cameras(s)

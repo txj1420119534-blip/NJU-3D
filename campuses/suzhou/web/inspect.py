@@ -203,6 +203,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
         if 'residence_seat' in keys:
             from chengwalk import cases as small_cases
             cases.extend(small_cases(track))
+        if 'dorm_27_a_ridge' in keys:
+            from qinwalk import cases as north_cases
+            cases.extend(north_cases(track))
         if 'quay_spans' in keys:
             from quaywalk import cases as quay_cases
             cases.extend(quay_cases(track))

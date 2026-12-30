@@ -88,7 +88,7 @@ def add_vegetation(s,t,net,park):
            or key=='activities' and 'club_terrace' in s.meta
            or key=='retail_water' and 'water_street' in s.meta
            or key=='residence_courts' and 'cheng_pitch' in s.meta
-           or key.startswith(('dorm_25_','dorm_26_','dorm_27_b','dorm_27_c','dorm_27_d',
+           or key.startswith(('dorm_25_','dorm_26_','dorm_27_',
                               'dorm_28_')) and 'dorm_rows' in s.meta
            or key.startswith(('lane_','oval_west_','tech_portico','tech_west','forum_court',
                               'forum_podium','link_forum_','dorm_22_','zhi_'))]
@@ -109,6 +109,10 @@ def add_vegetation(s,t,net,park):
         if 'pu_pair' in s.meta:
             from pu_tower import legacy as pu_old
             former.extend(pu_old())
+        if 'qin_annex' in s.meta:
+            a,b=mapxy(466,304)
+            for spec in [(-19.,-.92,18.47,17.97),(4.04,1.16,27.54,14.032)]:
+                former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID) for i,j in rect(*spec))])
         if 'club_terrace' in s.meta:
             a,b=mapxy(256,334)
             former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)

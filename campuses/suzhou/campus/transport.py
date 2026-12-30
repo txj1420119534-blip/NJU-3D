@@ -148,7 +148,7 @@ class Network:
                 lift=np.clip((d-13.)/8.,0.,1.)
             if key=='north_service':
                 x=np.array([uv(*q)[0]-253. for q in A])*SCALE
-                lift=np.minimum(lift,np.clip((x-271.)/11.,0.,1.))
+                lift=np.minimum(lift,np.clip((x-197.3)/11.,0.,1.))
             grade=grade*(1.-lift)+(.044-GRADE)*lift
             curb_z=.008
         if key=='dorm':
