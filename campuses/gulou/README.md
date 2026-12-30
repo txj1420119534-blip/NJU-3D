@@ -2,6 +2,8 @@
 
 ## 鼓楼校区第六稿 · 梧桐深处
 
+[第六稿建模与复建入口](notes/campus-06.md)收录 131 栋建筑的分级、坐标、校准依据和各个增补工程的使用顺序。从四、五稿复建时，可先在新目录运行 `bash campuses/gulou/campus6/rebuild6.sh "$V4" "$V5" "$NEW" blocks`，核对图书馆入口、双梯楼与楼梯净高。
+
 [4 分 04.5 秒全片](../../docs/evidence/campus-06/Gulou.mp4) · [同步机位图](../../docs/evidence/campus-06/Screen.html) · [地点字幕](../../docs/evidence/campus-06/Gulou.zh.srt) · [30 张剧照](../../docs/evidence/campus-06/Gulou-Prints.html) · [五、六稿同机位比较](../../docs/evidence/campus-06/Gulou-06-Compare.html)
 
 从北大楼塔身上的一片爬山虎开始。00:18 落到汉口路，沿梧桐树下的车道进校。01:52 看一间老宿舍和改造后的工位，02:46 进入礼堂，03:10 跟着脚步登上北大楼的两段石阶。影片由三维场景和原创合成声音构成。老宿舍陈设、照明、植被和若干立面有推定，取景年代不同。
