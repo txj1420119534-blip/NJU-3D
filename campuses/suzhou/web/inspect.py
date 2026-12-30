@@ -200,6 +200,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
         if 'dorm_25_a_public' in keys:
             from dormwalk import cases as dorm_cases
             cases.extend(dorm_cases(track))
+        if 'residence_seat' in keys:
+            from chengwalk import cases as small_cases
+            cases.extend(small_cases(track))
         if 'quay_spans' in keys:
             from quaywalk import cases as quay_cases
             cases.extend(quay_cases(track))

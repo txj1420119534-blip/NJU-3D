@@ -147,7 +147,9 @@ def west(s,park):
     gym(s,park)
     import west_court
     west_court.build(s,park)
-    court(s,park,'residence_courts',590,533,2,1,0)
+    import cheng_frame,cheng_sport
+    cheng_sport.build(s,park)
+    cheng_frame.cameras(s)
 
 
 def east(s,park):
