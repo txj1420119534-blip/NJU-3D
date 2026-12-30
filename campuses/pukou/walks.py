@@ -575,7 +575,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 v=-394.63
                 h+=1.507+2.379*blend(x,-29.,-17.)*blend(x,12.,2.)
                 u+=blend(x,-12.6,-6.)*blend(x,15.,6.)*(x+.21-u)
-                h-=1.17*blend(x,-11.31,-5.)*blend(x,13.,4.)
+                h-=.611*blend(x,-11.31,-5.)*blend(x,13.,4.)
                 u-=15.77*blend(x,17.,37.7)
             if key in gate_house.KEYS[:2]:
                 lead=1.831
@@ -820,7 +820,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in ("GymWalk","GymWing"):
                 x,y=pos[j]
                 u,v=vault.place(u,v)
-            records.append([round(float(i),5) for i in (x,y,z,u,v,h,22)])
+            lens=19.5 if key=="GateReturn" else 22.
+            records.append([round(float(i),5) for i in (x,y,z,u,v,h,lens)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.
         motion=np.asarray(records[first:])

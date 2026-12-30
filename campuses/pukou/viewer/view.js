@@ -1004,6 +1004,10 @@ function grounds(scene,buffer,offset){
    const slope=bank(x,y);
    if(slope!==undefined)h=Math.max(h,slope);
   }
+  if(ming&&x>=-158&&x< -11&&y>-389.9&&y< -382.5){
+   const z=scene.metadata.porters?.base[2];
+   if(z!==undefined)return z+(x>=-33.2 ? .095 : .083);
+  }
   if(ming&&x>=-173&&x< -17&&y>=-384&&y< -317){
    const top=garden(x,y);
    if(top!==undefined)return top;

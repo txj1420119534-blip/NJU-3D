@@ -17,14 +17,17 @@ from dining_check import grid,opened
 from monument_check import profile,solid
 from gate_house_fit import house
 import gate_house as g
+import minghu
 from stations import GATE,ENTRY
 
 
-def junction(scene,road):
+def junction(scene,road,terrain):
     sides={}
+    lane=None
     for row in scene["lanes"]:
         if row["name"] not in ("东环路","翠坪路"):continue
         line=LineString(row["points"])
+        if row["name"]=="翠坪路":lane=line
         sides[row["name"]]=line.buffer(row["width"]/2,cap_style="flat")
     if set(sides)!={"翠坪路","东环路"}:raise ValueError("Missing road segment")
     fill=union_all(list(sides.values()))
@@ -41,6 +44,19 @@ def junction(scene,road):
     z=profile(road,xy,False)
     if np.max(abs(z-ENTRY-.077))>.024:
         raise ValueError(("Paving discontinuity",z.min(),z.max()))
+    # Follow the remaining west arm along the registered lake. Test
+    # five longitudinal cuts and stay inside the narrow curb strip.
+    knots=np.asarray(lane.coords)
+    xs=np.linspace(-156.,-43.,566)
+    center=np.interp(xs,*knots.T)
+    arm=np.column_stack((np.repeat(xs,5),(center[:,None]+np.linspace(-3.32,3.32,5)).ravel()))
+    level=profile(road,arm,False)
+    lower,upper=level.min(),level.max()
+    if lower<ENTRY+.081 or upper>ENTRY+.097:raise ValueError(("Lakeside road",lower,upper))
+    xy_all=np.vstack([xy,arm])
+    reserve=np.r_[z,level]-profile(terrain,xy_all,False)
+    if not np.isfinite(reserve).all() or reserve.min()<.048:
+        raise ValueError(("Terrain above road",xy_all[reserve.argmin()],reserve.min()))
     bars=[]
     for key,x,y,w,d,base,h,yaw in scene["barriers"]:
         if key=="minghu":
@@ -52,7 +68,10 @@ def junction(scene,road):
     elif scene["metadata"]["variant"] in ("blocks","campus"):
         raise ValueError("Missing lake obstacles")
     return dict(road_profile=[round(float(z.min()),4),round(float(z.max()),4)],
-                tested=len(xy),roof_gaps_m=gaps,minghu_barriers_m=gap)
+                tested=len(xy),roof_gaps_m=gaps,minghu_barriers_m=gap,
+                shoreline_m=round(fill.distance(minghu.SHORE),4) if bars else None,
+                min_road_to_terrain_m=round(float(reserve.min()),5),
+                arm_samples=len(arm),arm_m=np.round([lower,upper],5).tolist())
 
 
 def grade(tri,sign,key,road):
@@ -121,14 +140,16 @@ def check(root):
     if scene["metadata"]["porters"]!=g.guide():raise ValueError("Physical and viewer parameters differ")
     with np.load(root/"meshes.npz",allow_pickle=False) as data:
         near=[]
+        ground=[]
         for p in scene["parts"]:
-            if p["name"] not in ("land_tracks","land_walkways"):continue
+            if p["name"] not in ("land_tracks","land_walkways","land_terrain","minghu_bank"):continue
             k=p["key"]
             tri=data[k+"v"].astype(float)[data[k+"f"]]
-            close=(abs(tri[:,:,0].mean(1))<77)&(abs(tri[:,:,1].mean(1)-GATE)<32)
-            near.append(tri[close])
+            close=(abs(tri[:,:,0].mean(1))<172)&(abs(tri[:,:,1].mean(1)-GATE)<32)
+            (ground if p["name"] in ("land_terrain","minghu_bank") else near).append(tri[close])
         road=np.concatenate(near)
-        return dict(junction=junction(scene,road),pair=[inspect(scene,data,road,t) for t in (-1,1)],
+        return dict(junction=junction(scene,road,np.concatenate(ground)),
+                    pair=[inspect(scene,data,road,t) for t in (-1,1)],
                     sha256=sha256((root/"meshes.npz").read_bytes()).hexdigest())
 
 

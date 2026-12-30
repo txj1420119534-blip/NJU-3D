@@ -2,6 +2,7 @@
 import numpy as np
 from shapely.geometry import Point, Polygon, box, LineString
 from shapely import unary_union
+from stations import ENTRY
 
 # Photo resection in minghu_fit.py. Negative of Y for the camera convention.
 FLIGHT=(-89.773361,350.263701,6.312633,2.339618,.603221,-.163369)
@@ -91,7 +92,10 @@ def profile(x,y):
     flat=-3.823-.561*curve(-319.,-329.1,y)-.806*curve(-336.4,-342.814,y)
     z=natural+(flat-natural)*west
     axis=-3.55-1.60*np.clip((-y-279.)/89.,0.,1.)
-    return z+(axis-z)*curve(-39.,-15.2,x)
+    z=z+(axis-z)*curve(-39.,-15.2,x)
+    # Bring only the last two metres of grass down to the road formation.
+    # No water, walkway or deck control lies on this strip.
+    return z+(ENTRY-z)*curve(-380.44,-382.58,y)*curve(-176.,-153.,x)
 
 
 def plaza(x,y):

@@ -8,6 +8,7 @@ from math import sin,cos,pi,tau,hypot,ceil,atan2
 from random import Random
 
 import numpy as np
+from stations import ENTRY
 from shapely import (box, difference, constrained_delaunay_triangles, get_coordinates,
                      get_parts, orient_polygons, points, distance, contains_xy)
 from shapely.geometry import Point, LineString
@@ -33,7 +34,7 @@ def drain(s):
     # Lower the original raster below the local skin. Keep legacy reserve
     # outlines for the procedural nursery. Its stock is excluded at siting.
     x0,y0,x1,y1=m.LIMITS
-    select=((s.xx>=x0-11)&(s.xx<=x1+9)&(s.yy>=y0-7)&(s.yy<=y1+15))
+    select=((s.xx>=x0-11)&(s.xx<=x1+9)&(s.yy>=y0-26)&(s.yy<=y1+15))
     x,y=s.xx[select],s.yy[select]
     d=np.minimum.reduce([x-x0,x1-x,y-y0,y1-y])
     factor=m.curve(-6.4,.0,d)
@@ -50,6 +51,11 @@ def drain(s):
     h[support]=np.minimum(h[support],Z-.52)
     wet=distance(points(x,y),m.SHORE)<s.step*1.415+.19
     h[wet]=np.minimum(h[wet],m.LEVEL-.382)
+    # The safety margin around the old ponds can reach the road even
+    # though the shoreline is north of y=-376. On both grids the row
+    # at y=-376 remains submerged. Restore only rows strictly south.
+    edge=m.curve(-180.,-161.,x)*m.curve(-379.01,-380.,y)*m.curve(-409.,-400.,y)
+    h+=(ENTRY-h)*edge
     s.zz[select]=h
     s.water.extend(m.WATERS)
 
@@ -85,7 +91,7 @@ def bank(c,s):
     def formula(x,y):
         height=profile(x,y)
         edge=np.minimum.reduce([x-x0,x1-x,y-y0,y1-y])
-        for k in np.flatnonzero(edge<.002):height[k]=s.z(x[k],y[k])+.012
+        for k in np.flatnonzero(edge<.002):height[k]=s.bed(x[k],y[k])+.012
         return height
     u,v=skin(p,land,formula,L-1.21,"turf1")
     band=np.clip(np.rint(2.+.71*np.sin(u*.16-v*.058)+.57*np.cos(.38*v+.05*u)+

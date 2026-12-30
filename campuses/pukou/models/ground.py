@@ -189,6 +189,15 @@ class Site:
         if u>=v:return float(q[j,i]*(1-u)+q[j,i+1]*(u-v)+q[j+1,i+1]*v)
         return float(q[j,i]*(1-v)+q[j+1,i]*(v-u)+q[j+1,i+1]*u)
 
+    def bed(self,x,y):
+        # On a coarse preview the last submerged vertex at -376 must
+        # not pull the adjoining paved edge under the forecourt.
+        z=self.z(x,y)
+        if -177.<x<-11. and -394.58<y<-382.29 and getattr(self.c,"minghu",False):
+            t=min(1.,(x+177.)/19.)
+            return z+(ENTRY-z)*t*t*(3.-2.*t)
+        return z
+
     def mesh(self):
         t=self.c.part(self.root,"terrain")
         n=len(self.X)
@@ -259,7 +268,7 @@ class Site:
                 u=(i/across-.5)*width
                 x=x0+(x1-x0)*k-uy*u
                 y=y0+(y1-y0)*k+ux*u
-                v.append((x,y,self.z(x,y)+offset))
+                v.append((x,y,self.bed(x,y)+offset))
                 if i and j:
                     q=len(v)-1
                     f.append((q-across-2,q-1,q,q-across-1))
@@ -322,7 +331,7 @@ class Site:
         for a in coords[1:-1]:
             # A draped centre fan avoids tall cylindrical ends on the slopes.
             ring=[(a[0]+.5*width*cos(i*pi/10),a[1]+.5*width*sin(i*pi/10)) for i in range(20)]
-            v=[(*a,self.z(*a)+offset+.011)]+[(x,y,self.z(x,y)+offset+.011) for x,y in ring]
+            v=[(*a,self.bed(*a)+offset+.011)]+[(x,y,self.bed(x,y)+offset+.011) for x,y in ring]
             self.paths.add(v,[(0,i+1,(i+1)%20+1) for i in range(20)],mat)
 
     def hard(self,x,y,w,d,mat="concrete",offset=.074):
