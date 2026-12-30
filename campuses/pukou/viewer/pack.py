@@ -87,9 +87,12 @@ def web_scene(root,shots,walks):
             k=part["key"];key=part["name"];group=part["group"];detail=0
             v=file[k+"v"];f=file[k+"f"];m=file[k+"m"];inst=part["instances"]
             if key=="land_terrain":
-                x,y,h=v[0];step=float(v[1,0]-x);nx=len(np.unique(v[:,0]))
-                grid=dict(x=float(x),y=float(y),step=step,width=nx,height=len(v)//nx,
-                          offset=append(np.rint(v[:,2]*100).astype("<i2")))
+                # Keep all split triangles for display. The regular
+                # navigation grid precedes the buried wall footings.
+                dem=v[:scene["metadata"].get("terrain_nodes")]
+                x,y,h=dem[0];step=float(dem[1,0]-x);nx=len(np.unique(dem[:,0]))
+                grid=dict(x=float(x),y=float(y),step=step,width=nx,height=len(dem)//nx,
+                          offset=append(np.rint(dem[:,2]*100).astype("<i2")))
             if key=="xinghu_slopes":
                 # The retaining wall rises above the DEM. Use the same
                 # upward triangles as the visible bank for free walking.

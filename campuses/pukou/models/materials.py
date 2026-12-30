@@ -53,6 +53,9 @@ COLORS = {
     "bright_gold":"f1cf65", "tube_light":"f1f4ee",
     "red_lacquer":"b54b38", "lacquer_shadow":"883629", "weathered_ink":"372e32",
     "pale_script":"b6d9df", "cyan_pottery":"417894", "blue_stone":"717372",
+    "sprint_outer":"984b40","sprint_inner":"a35549","track_ext":"85443b",
+    "pit_apron":"bba07b","pit_sand":"c9ae84","pit_shade":"bfa47c","pit_light":"d2b98b",
+    "board_rim":"c9c9b9","field_line":"ede7d9","field_fade":"b5a898",
 }
 LEAVES = (
     ("304f32","415f37","4d6c35","739447","789e4a"),

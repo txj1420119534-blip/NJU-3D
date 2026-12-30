@@ -198,6 +198,9 @@ class Site:
                 k=j*n+i
                 t.faces.extend([(k,k+1,k+1+n),(k,k+n+1,k+n)])
         t.materials=color.ravel().repeat(2).tolist()
+        if getattr(self.c,"stadium",False) and self.step==8:
+            from ovalfield import footing
+            footing(self,t)
         self.pools()
 
     def pools(self):
@@ -405,7 +408,7 @@ class Site:
         self.road("体育场内环",banks.RING,banks.LANE,"concrete",offset=.089,
                   openings=athletic)
         self.road("东侧看台",[(-183,81.32),(-183.2,98.61),(-191,102.54),
-                           (-205,105.37),(-218.7,115),(-219.9,225)],4.81,"walk",offset=.091)
+                           (-205,105.37),(-218.7,115),(-217.62,225)],4.81,"walk",offset=.091)
         if not getattr(self.c,"gables",False):
             for y in (-45,-4,43):
                 self.road("宿舍支路",[(-392,y-12),(-316,y-13),(-266,y-16)],3.43,"walk",False,offset=.066)

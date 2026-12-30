@@ -259,7 +259,7 @@ WALKS=[
 def terrain(root,scene):
     with np.load(root/"meshes.npz",allow_pickle=False) as file:
         land=next(p["key"] for p in scene["parts"] if p["name"]=="land_terrain")
-        v=file[land+"v"]
+        v=file[land+"v"][:scene["metadata"].get("terrain_nodes")]
         x,y,_=v[0];step=v[1,0]-x
         return dict(x=float(x),y=float(y),step=float(step),z=v[:,2].reshape((-1,len(np.unique(v[:,0])))),
                     student=scene["metadata"].get("student_walk"))

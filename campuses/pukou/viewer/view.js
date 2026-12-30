@@ -804,10 +804,11 @@ function grounds(scene,buffer,offset){
    }
   }
   if(scene.metadata.track){
-   const [tx,ty,tz,az,span,r,cx,cy,cz,ca,pitch]=scene.metadata.track;
+   const [tx,ty,tz,az,span,r,cx,cy,cz,ca,pitch,west=-54,east=54,south=-64,north=64,rim=r,join=north]=scene.metadata.track;
    const c=Math.cos(az*rad),s=Math.sin(az*rad),w=x-tx,t=y-ty;
-   if(Math.hypot(c*w+s*t,Math.max(0,Math.abs(c*t-s*w)-span))<=r||
-      (Math.abs(c*w+s*t)<=54&&Math.abs(c*t-s*w)<=64))h=tz+.045;
+   const u=c*w+s*t,v=c*t-s*w;
+   if(u>=west&&u<=east&&((v>=south&&v<=(u<0?north:join))||
+      Math.hypot(u,v-span)<=rim||Math.hypot(u,v+span)<=r))h=tz+.045;
    const a=Math.cos(ca*rad),b=Math.sin(ca*rad),i=x-cx,j=y-cy;
    if(Math.abs(a*i+b*j)<45.37&&Math.abs(a*j-b*i)<15.905)h=cz;
   }else if(x>-330&&x<-250&&y>135&&y<279)h=-.54;

@@ -2,10 +2,10 @@
 from math import pi,cos,sin,radians
 from contextlib import ExitStack
 
-from shapely.geometry import box,LineString
+from shapely.geometry import box,LineString,Point,Polygon
 from shapely.ops import unary_union
 
-from details import handrail
+import fields as f
 from fields import X,Y,Z,AZ,APRON,SPAN,LANE,INNER,OUTER,N,WIDTH,LENGTH,oval
 
 
@@ -18,15 +18,47 @@ def sector(p,x,y,r1,r2,a,b,z,material,n=64):
     p.add(points,faces,material)
 
 
+def footing(s,t):
+    # An 8 m DEM cell spans the entire west stand. Add a buried edge
+    # below it at the same X and elevation as the corresponding 4 m
+    # samples. Keep the regular grid as the prefix of the vertex list.
+    i=int((-352.-s.X[0])/s.step)
+    n=len(s.X)
+    extra={}
+    for j,y in enumerate(s.Y):
+        if 128.<=y<=296.:
+            extra[j]=len(t.vertices)
+            t.vertices.append((-348.,float(y),-.82))
+    for j in range(min(extra)-1,max(extra)+1):
+        a=j*n+i
+        b,c,d=a+1,a+1+n,a+n
+        lo=extra.get(j)
+        hi=extra.get(j+1)
+        if lo is None:faces=[(a,b,c),(a,c,hi),(a,hi,d)]
+        elif hi is None:faces=[(a,lo,c),(lo,b,c),(a,c,d)]
+        else:faces=[(a,lo,hi),(a,hi,d),(lo,b,c),(lo,c,hi)]
+        k=2*(j*(n-1)+i)
+        t.faces[k:k+2]=faces[:2]
+        t.faces.extend(faces[2:])
+        t.materials.extend([t.materials[k]]*(len(faces)-2))
+
+
 def track(p,lines):
-    # A green run-off area follows the oval. Straight sprints extend
-    # beyond the bends. The south infield appears red, the north has
-    # two wedge-shaped grass inserts in the school's 3-05_f.
+    # A solid dark apron, cut around the sand trays. Retain the
+    # extra northern crescent, outside the eight competition lanes.
+    from track_paint import finish,jumps,runways
     spine=LineString([(0,-SPAN),(0,SPAN)])
-    extensions=[box(s-4.97,-68.5,s+4.97,68.5)for s in (-41.38,41.38)]
-    apron=unary_union([spine.buffer(APRON,quad_segs=70),box(-54,-64,54,64)])
-    p.prism(apron,-.59,0.,"runoff")
-    pad=unary_union([spine.buffer(OUTER,quad_segs=70),*extensions])
+    west,east,cap,low=f.WEST,f.EAST,f.NORTH,f.SOUTH
+    from track_rim import front
+    apron=Polygon([(west,low),(east,low),*front(),(west,cap)])
+    apron=apron.union(Point(0,-SPAN).buffer(APRON,quad_segs=96).intersection(
+        box(west,-104.,east,low+.1)))
+    p.prism(apron.difference(jumps()),-.59,0.,"runoff")
+    back=Point(0,50.34).buffer(40.853,quad_segs=116).intersection(box(-36.,74.,36.,93.))
+    p.prism(back,-.041,.016,"track_ext")
+    paces=INNER+f.SPRINT*LANE
+    pad=unary_union([spine.buffer(OUTER,quad_segs=144),box(-paces,-f.SY,-31.58,f.SY),
+                     box(31.58,-f.SY,OUTER,f.SY)])
     p.prism(pad,-.059,.021,"track")
     for i in range(N):
         r=INNER+LANE*i
@@ -34,40 +66,25 @@ def track(p,lines):
         for side in (-1,1):
             p.top(side*(r+LANE*.5),0,.025,LANE,2*SPAN,tone)
             a=0 if side==1 else pi
-            sector(p,0,side*SPAN,r,r+LANE,a,a+pi,.025,tone,120)
+            sector(p,0,side*SPAN,r,r+LANE,a,a+pi,.025,tone,192)
+    # The two extra western lanes stop short of both bends. Keep
+    # them outside the closed annulus audited in play_check.
+    for j in range(N,f.SPRINT):
+        p.top(-INNER-LANE*(j+.5),0,.025,LANE,2*f.SY,
+              "sprint_outer" if j%2 else "sprint_inner")
     for j in range(N+1):
         r=INNER+LANE*j
         for side in (-1,1):
             a=0 if side==1 else pi
-            sector(lines,0,side*SPAN,r-.031,r+.031,a,a+pi,.0295,"paint",128)
-            lines.top(side*r,0,.0295,.061,2*SPAN,"paint")
-            lines.top(side*r,side*55.22,.025,.054,26.04,"paint")
-    for j in range(N):
-        r=INNER+(j+.5)*LANE
-        for side in (-1,1):
-            lines.top(r*side,SPAN*side,.031,LANE,.074,"paint")
-            # Staggered starts and relay marks measured along each arc.
-            dr=LANE*j-(.10 if j else 0.)
-            for k in (1,2):
-                t=k*pi*dr/r+(0 if side>0 else pi)
-                with lines.at(0,side*SPAN,0,t):
-                    lines.top(r,0,.0314,LANE-.016,.081,"yellow" if k==1 else "paint")
-            for k in range(5):
-                lines.top(r*side,side*(SPAN+4.78+k*4.836),.026,LANE*.54,.084,"paint")
+            sector(lines,0,side*SPAN,r-.027,r+.027,a,a+pi,.030,"field_line",192)
+    finish(lines)
+    runways(p,lines)
     for side in (-1,1):
-        sector(p,0,SPAN,15.03,31.91,.12 if side==1 else pi*.528,
-               pi*.472 if side==1 else pi-.12,.026,"turf2",51)
-        # Long-jump pits, white foul lines and short auxiliary runways.
-        u=48.76*side
-        for y in (-36.,36.):
-            p.box(u,y,.005,2.96,8.9,.026,"stone")
-            p.top(u,y,.022,2.72,8.65,"terrace_sand")
-            lines.top(u,y*.803,.028,1.25,.21,"paint")
-        p.top(u,0,.015,2.24,62.85,"track")
-        for a in (-1,1):
-            lines.top(u+a*.786,0,.019,.065,62.88,"paint")
-    for j in range(33):
-        lines.top(-46.77,-65.41+4.065*j,.009,.134,1.63,"duct")
+        # The tips are at approximately (+/-24,57) in 3-05_f.
+        a=0. if side==-1 else pi-.749
+        sector(p,23.54*side,57.173,.81,20.673,a,a+.749,.026,"turf2",57)
+        lines.cyl(23.54*side,57.173,.017,.863,.013,"field_fade",32)
+        lines.cyl(23.54*side,57.173,.021,.804,.013,"concrete",32)
 
 
 def turf(p,d):
@@ -121,46 +138,24 @@ def goal(p,w=7.32,h=2.44,depth=1.61):
 
 
 def terraces(c,p,d,key):
-    # The west stand has straight stair runs. East and north are
-    # open planted embankments with narrow precast ledges.
-    for side,rows in ((-1,10),(1,6)):
-        rise=.307 if side==-1 else .227
-        for j in range(rows):
-            u=side*(51.48+j*.757)
-            h=(j+1)*rise
-            for k in range(-3,4):
-                seat_y=k*15.26
-                p.box(u,seat_y,(h-.814)*.5,.757,13.50,h+.814,
-                      ("stone" if j%3 else "cool") if side==-1 else "concrete")
-                if side==-1:
-                    d.box(u,seat_y,h+.034,.503,13.31,.069,"stone" if j%2 else "clad")
-                else:
-                    d.top(u,seat_y,h+.004,.438,13.49,"turf0")
-                for end in (-1,1):
-                    y=(k+end*.5)*15.26
-                    if end==1 and k<3:continue
-                    for i in (-1,1):
-                        z=h if i>0 else h-rise/2
-                        x=u+i*side*.757/4
-                        p.box(x,y,(z-.814)*.5,.757/2,1.76,z+.814,"concrete")
-                        d.top(x-.141*side,y,z+.003,.046,1.66,"pale")
-        edge=side*(51.48+(rows-.75)*.757)
-        if side==-1:
-            handrail(d,(edge,-53.3),(edge,53.3),rise*rows)
-            for y in (-54.25,54.25):
-                d.tube((-51.21,y,1.08),(edge,y,rise*rows+1.08),.035,"rail",6)
-                for j in range(rows):
-                    d.cyl(-51.48-j*.757,y,(j+1)*rise,.029,.997,"rail",7)
-        x,y=oval(side*(51.48+(rows-1)*.3785),0)
-        c.obstacle(key,x,y,rows*.757,108.59,Z,rows*rise+.1,radians(AZ))
-    for i in range(5):
-        radius=54.61+i*.815
-        # Individual risers follow the northern bend, with two landings.
-        for a,b in ((.31,.92),(1.,1.821),(1.912,2.83)):
-            t=[a+(b-a)*j/40 for j in range(41)]
-            ring=[(r*cos(u),SPAN+r*sin(u)) for r,k in ((radius,t),(radius+.808,t[::-1])) for u in k]
-            p.prism(ring,-.59,.236*(i+1),"stone")
-            sector(d,0,SPAN,radius+.22,radius+.61,a,b,.236*(i+1)+.002,"turf0",40)
+    import track_rim
+    track_rim.build(c,p,d,key)
+    toe,dx,rise,base,span=60.612,.941,.521,1.61,14.714
+    for j in range(4):
+        u=-(toe+(j+.5)*dx)
+        h=base+(j+1)*rise
+        for k in range(-3,4):
+            p.box(u,k*span,(h-.814)*.5,dx,span-1.76,h+.814,"stone")
+            d.top(u,k*span,h+.004,dx*.56,span-1.78,"clad")
+        for k in range(-4,4):
+            for i in range(3):
+                z=h-rise+(i+1)*rise/3
+                x=u-dx*((i+.5)/3-.5)
+                y=(k+.5)*span
+                p.box(x,y,(z-.814)*.5,dx/3,1.76,z+.814,"concrete")
+                d.top(x+.108,y,z+.003,.046,1.66,"pale")
+    x,y=oval(-(toe+2*dx),0)
+    c.obstacle(key,x,y,4*dx,7*span+1.76,Z,base+4*rise+.1,radians(AZ))
 
 
 def build(c,s):
@@ -197,12 +192,15 @@ def build(c,s):
             x,y=oval(side*33.85,end*24.35)
             c.instance(aux,x,y,Z+.042,a-side*pi/2)
             c.obstacle(key,*oval(side*34.35,end*24.35),1.15,5.46,Z,2.18,a)
-            x,y=oval(side*50.91,end*63.36)
-            c.instance(lights,x,y,Z,a+(-side*pi/4 if end>0 else pi+side*pi/4))
-            c.obstacle(key,x,y,.72,.72,Z,19.4)
-    s.free(X,Y,121,202,a)
-    s.road("体育场东侧",[(-219.9,225),(-220.4,254),(-224,272),(-237,290),(-254,303),
-                          (-272,311),(-302,321),(-324,324)],3.25,"walk")
+    for u,v in f.MASTS:
+        x,y=oval(u,v)
+        from math import atan2
+        c.instance(lights,x,y,Z,a+atan2(-u,v))
+        c.obstacle(key,x,y,.72,.72,Z,19.4)
+    s.free(X,Y,130,202,a)
+    # The guide does not show a diagonal road across the east terraces.
+    # Keep a maintenance walk on the straight, stopping short of the woods.
+    s.road("体育场东侧",[(-217.62,225),(-217.44,254),(-217.07,273)],3.25,"walk")
     import inlet
     s.road("体育场南门",[inlet.DOWN[-1],(-310.217,101.43),(-290,101.62),
                         (-251,102.03),(-227,104),(-218.7,115)],4.3,"walk",False,offset=.086)

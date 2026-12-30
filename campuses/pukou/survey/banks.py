@@ -118,6 +118,11 @@ def grade(s):
     z[(x==-432.)&(y>=96.)&(y<=116.)]=3.846
     z[(x==-428.)&(y>=112.)&(y<=116.)]=3.472
     z[(x==-436.)&(y==116.)]=4.437
+    if getattr(s.c,"stadium",False):
+        # Cut just inside the stands. Preserve the entire lawn, upper
+        # path and bends. The 8 m grid also needs the extra x=-348 edge.
+        foot=(x>=-348.)&(x<=-328.)&(y>=128.)&(y<=296.)
+        z[foot]=np.minimum(z[foot],-.82)
 
 
 def local(x,y):

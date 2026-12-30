@@ -186,6 +186,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     c.west_era=west_era
     c.xinghu=layout in ("blocks","campus")
     c.gables=layout in ("gables","blocks","campus","north")
+    c.stadium=layout in ("blocks","campus") or north_fields
     c.minghu=layout in ("blocks","campus")
     c.ming_season=ming_season
     c.garden_era=garden_era
@@ -329,7 +330,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if not partial else [],
               "crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,
-              "terrain_step":step,"sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
+              "terrain_nodes":int(terrain.zz.size),"terrain_step":step,
+              "sources":"survey/README.md","notice":(ROOT/"survey"/"NOTICE.txt").read_text()}
     c.write(out,metadata)
     if metadata["works"]:hoarding.build(out)
     shutil.copyfile(ROOT/"survey"/"NOTICE.txt",out/"NOTICE.txt")
