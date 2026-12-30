@@ -3,7 +3,7 @@
 A horizontal plane cuts the entire assembly at a single height. The measured
 levels in different shafts do not define a single continuous basement slab.
 """
-from math import sin,cos
+from math import atan,sin,cos
 import numpy as np
 
 BUILDINGS=('nanyong','library','canteen_17')
@@ -31,7 +31,7 @@ VERTICAL={
         ('E2','y',-7.612,'图书馆南厅','对照首层、户外平台、阅览层及屋面。'),
     ],
     'canteen_17':[
-        ('F1','x',-23.762,'沿河两厅','观察首层通道上方的共用二层平台。'),
+        ('F1','x',5.86,'沿河两厅','斜切北厅和南厅，观察首层通道上方的共用二层平台。'),
         ('F2','y',45.839,'北厅电梯','从西向东过电梯、餐厅和室外楼梯。'),
     ]
 }
@@ -55,7 +55,12 @@ def planes(key,meta):
         yield dict(code=HORIZONTAL[index]+f'{i+1:02}',asset=key,axis='z',
                    value=z+HEIGHT,base=z,label=label,title=title)
     for code,axis,value,title,note in VERTICAL[key]:
-        yield dict(code=code,asset=key,axis=axis,value=value,title=title,note=note)
+        row=dict(code=code,asset=key,axis=axis,value=value,title=title,note=note)
+        if code=='F1':
+            # The two trapezoids are staggered. A constant building X can
+            # hit one or the other, but never both. One continuous plane.
+            row.update(yaw=atan(.60))
+        yield row
 
 
 def to_world(p,anchor):
@@ -66,6 +71,18 @@ def to_world(p,anchor):
 def to_local(q,anchor):
     x,y,z,a=anchor
     return to_world(np.asarray(q)-[x,y,z],(0.,0.,0.,-a))
+
+
+def aligned(p,spec):
+    """Building XYZ to the optionally rotated cutting frame."""
+    if 'yaw' not in spec:return p
+    return to_world(p,[0.,0.,0.,-spec['yaw']])
+
+
+def building(uv,spec):
+    p=unproject(uv,spec['axis'],spec['value'])
+    if 'yaw' not in spec:return p
+    return to_world(p,[0.,0.,0.,spec['yaw']])
 
 
 def project(p,axis):

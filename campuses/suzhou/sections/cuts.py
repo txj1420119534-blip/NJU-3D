@@ -14,7 +14,7 @@ import numpy as np
 
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE),str(HERE.parent/'campus')]
-from schedule import BUILDINGS,DIRECTIONS,planes,to_local,to_world,project,unproject
+from schedule import BUILDINGS,DIRECTIONS,planes,to_local,to_world,project,aligned,building
 
 
 def sha(p):
@@ -145,9 +145,9 @@ def cut(src,assets,out):
             count+=len(tri)
             for spec in specs:
                 axis,value=spec['axis'],spec['value']
-                uv,hit=slice_triangles(local,tri,axis,value)
+                uv,hit=slice_triangles(aligned(local,spec),tri,axis,value)
                 if uv is None:continue
-                world=to_world(unproject(uv,axis,value),anchor)
+                world=to_world(building(uv,spec),anchor)
                 error=max(error,on_edge(world,orig_xyz,tri[hit]))
                 face=orig[hit]
                 ref=np.empty((len(hit),5),dtype='<u4')
@@ -172,6 +172,25 @@ def cut(src,assets,out):
             name=spec['code']
             uv,ref=(np.vstack(col) for col in zip(*chunks[name],strict=True))
             check(len(uv)==len(ref)>0 and np.isfinite(uv).all(),name)
+            required={
+                'A1':('ridge_deck','ridge_links','report_seats','av_room','ridge_stand'),
+                'A2':('atrium_stair','ridge_deck'),
+                'B1':('ridge_links','ridge_deck'),
+                'B2':('ridge_links','ridge_deck'),
+                'B4':('lift_well_shaft','nanyong_bridges'),
+                'B5':('lift_report_shaft','garage_drive'),
+                'B6':('lift_west_shaft','av_room'),
+                'D1':('lift_report_shaft','report_seats'),
+                'D2':('lift_well_shaft','atrium_stair'),
+                'E1':('lift_library_shaft','lift_stacks_shaft'),
+                'E2':('lift_library_shaft','library_levels'),
+                'F1':('canteen_17_deck','canteen_17_north','canteen_17_south',
+                      'canteen_17_north_roof','canteen_17_south_roof','canteen_17_bridge_roof'),
+                'F2':('lift_seventeen_shaft','canteen_17_steps')
+            }
+            origins={book['parts'][j]['key'] for j in np.unique(ref[:,0])}
+            missing=set(required.get(name,()))-origins
+            check(not missing,('plane missed its subject',name,missing))
             path=out/(name+'.npz')
             np.savez_compressed(path,segments=uv,addresses=ref)
             length=np.linalg.norm(uv[:,1]-uv[:,0],axis=1)

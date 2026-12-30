@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from cuts import triangles,slice_triangles,on_edge
-from schedule import to_local,to_world,project,unproject
+from schedule import to_local,to_world,project,unproject,aligned,building
 
 
 class TestStation(unittest.TestCase):
@@ -46,6 +46,15 @@ class TestStation(unittest.TestCase):
             self.assertTrue(np.array_equal(project(points,axis),uv))
         a=[-131.522,114.849,.75,.763]
         self.assertLess(np.max(np.abs(to_local(to_world(p,a),a)-p)),1.e-12)
+
+    def test_oblique(self):
+        spec=dict(axis='x',value=5.86,yaw=np.arctan(.60))
+        uv=np.array([[0.,1.],[12.,2.3],[-21.,4.56]])
+        xyz=building(uv,spec)
+        self.assertLess(np.max(abs((xyz[:,0]+.6*xyz[:,1])/np.hypot(1,.6)-5.86)),1.e-12)
+        self.assertGreater(xyz[1,0],xyz[0,0])
+        self.assertLess(xyz[1,1],xyz[0,1])
+        self.assertLess(np.max(abs(project(aligned(xyz,spec),'x')-uv)),1.e-12)
 
 
 if __name__=='__main__':unittest.main()
