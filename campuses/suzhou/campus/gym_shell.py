@@ -342,8 +342,8 @@ def gallery(s):
 def build(s,park):
     p=part(s,'gym','主馆与门廊')
     s.avoid(p,rect(0,0,111.71,133.41))
-    p.slab('walk',-57.,-66.32,30.114,66.32,-.13,.021)
-    p.slab('walk',-58.6,-76.31,-19.73,-65.99,-.146,.024)
+    from gym_ground import slab
+    slab(p)
     silver(s)
     sweep(s)
     portico(s)
@@ -351,9 +351,5 @@ def build(s,park):
     gallery(s)
     for sign in (-1,1):
         park.local(p,'human',-53.53,sign*6.71,FINISH,1.21*sign,conf=3 if sign>0 else 4)
-        for j in range(7):
-            y=sign*(22.74+5.49*j)
-            x=-60.84+.00498*y*y
-            park.local(p,'tree',x,y,.026,.137*j,k=.924,conf=2 if j%2 else 1,mode='sapling')
     s.meta['gym_envelope']=dict(flutes=[40,20],red_half=89,eave=list(RED),box=list(BOX),
                                 inference='G05 G06 V125 M1 M2')

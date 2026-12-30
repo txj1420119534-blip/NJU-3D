@@ -54,6 +54,9 @@ def build(s,park,plant=True):
     net=Network(s,t,park)
     net.roads()
     net.paint()
+    if 'gym_lane' in s.meta:
+        from gym_ground import parking
+        parking(s)
     if any(p.key=='mountain_garden' for p in s.parts):
         from roadside import bank
         bank(s,park,net)
@@ -75,4 +78,7 @@ def build(s,park,plant=True):
             from woodland import edge
             edge(s,t,net,park)
             glen.verge(s,t,park)
+    if plant and 'gym_lane' in s.meta:
+        from gym_ground import relocate
+        relocate(s,park)
     return t,net

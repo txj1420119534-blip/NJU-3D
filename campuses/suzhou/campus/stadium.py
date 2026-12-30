@@ -1,7 +1,7 @@
 """West field stand and perforated screen, read from the track-side G09 view."""
 from math import pi,exp,sin,cos
 
-from geometry import SCALE,lerp,rect,mapxy,ring
+from geometry import SCALE,lerp,rect,mapxy
 from facade import glazed
 
 
@@ -196,30 +196,5 @@ def cameras(s):
 def hall(s,park):
     import gym_shell
     gym_shell.build(s,park)
+    from gym_ground import dropoff
     dropoff(s,park)
-
-
-def dropoff(s,park):
-    p=s.site('06_sport','gym_lawn','文体中心 | 西廊绿岛',253,452,tags=(30,))
-    s.avoid(p,rect(-62.,0.,28.72,38.06))
-    p.slab('walk',-64.31,-20.43,-49.91,20.43,-.21,.027)
-    p.slab('asphalt',-98.12,-9.68,-63.92,9.68,-.234,.052)
-    p.prism('asphalt',ring(-66.88,0,15.2,19.72,52),-.123,.059)
-    p.prism('step',ring(-61.08,0,3.8,15.98,52),.047,.226)
-    p.prism('fern',ring(-61.08,0,3.59,15.72,52),.215,.259)
-    for sign in (-1,1):
-        for j in range(2):
-            y=sign*(5.973+6.15*j)
-            park.local(p,'tree',-61.84,y,.229,.543*j,k=.839,conf=2,mode='sapling')
-        for j in range(8):
-            x=-61.79+1.23*cos(.61*j);y=sign*(1.11+1.83*j)
-            park.local(p,'shrub',x,y,.241,.357*j,k=.834,conf=j%3,mode='spec')
-        p.slab('step',-91.,sign*11.14-1.45,-78.09,sign*11.14+1.45,-.21,.117)
-        for i in range(13):
-            x=-92.8+1.63*i
-            y=sign*(13.214+2.25*sin(i*pi/13)+.31*cos(i*2))
-            park.local(p,'shrub',x,y,.04,.721*i,k=.929,conf=i%5,mode='spec' if i%3==1 else 1)
-        for j in range(3):
-            park.local(p,'tree',(-86.1,-78.29,-75.38)[j],sign*(15.7+2.163*j),.021,
-                       -.328*j,k=.868 if j==2 else 1.114,conf=j%3,mode='sapling')
-    park.local(p,'tree',-60.97,1.45,.246,.219,k=.993,conf=4,mode='sapling')

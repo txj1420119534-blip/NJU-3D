@@ -127,6 +127,10 @@ class Network:
             s.avoid(p,list(path.buffer(width*.5+shoulder+.124,quad_segs=3).exterior.coords))
         paving=adjustment=None
         shoulders=shoulder
+        gym_span=None
+        if key=='west_loop' and 'gym_envelope' in s.meta:
+            import gym_lane
+            path,d,A,N,gym_span=gym_lane.realign(path,d,A,N)
         if key=='east_loop':
             from river_ground import realign,road_profile
             import zhi_road
@@ -166,6 +170,8 @@ class Network:
         for sign in (-1,1):
             side[sign]=sample(side[sign])
         replaced=set()
+        if gym_span is not None:
+            replaced=gym_lane.lay(self,center,left,right,side,gym_span)
         if west and key=='n_lake':
             from trail_steps import build as climb
             replaced=climb(s,A,N,center,left,right,side,lw,shoulder)
@@ -235,6 +241,7 @@ class Network:
                                    edge(b,d0,k+h),edge(a,c,k+h)])
             elif vehicle and width>5.48:
                 original=j+unadjusted-len(A) if adjustment is not None and j>span[1] else j
+                if gym_span is not None and j>=gym_span[1]:original=j+gym_span[2]
                 if original%3==1:
                     p.beam('line' if kind!='main' else 'ochre',e+[0,0,.012],f+[0,0,.012],.105,.009)
                 if kind=='main':
