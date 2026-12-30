@@ -23,6 +23,8 @@ FACADES={
     "StarFrontOrtho":("star",("apron",)),
     "StarBackOrtho":("star",("apron",)),
     "HallOrtho":("hall",()),
+    **{"Poly"+k:("northCourt",()) for k in ("Front","Back","Side","Left")},
+    **{"PolyStore"+k:("northWorks",()) for k in ("Front","Back")},
     **{k:("yuhui",("apron","grooves","planting","yard_accents","yu_willow","yu_elm",
                    "yu_palm","yu_cycle0","yu_cycle1",*(f"shrub{j}" for j in range(10))))
        for k in ("YuhuiOrtho","YuhuiBackOrtho","YuhuiNorthOrtho","YuhuiSouthOrtho")},

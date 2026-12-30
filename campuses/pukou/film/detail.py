@@ -18,6 +18,10 @@ import fieldgarden
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    "polyZ":("3-05","f",upper.WEST,8448,2640,5652,1408,1008),
+    "polyG":("3","f",gables.GYM,8448,3664,4768,1648,608),
+    "polyS":("3-11","f",gables.COURTS,8704,5296,4704,1824,560),
+    "polyW":("3-12","f",gables.WINTER,8704,4160,4752,864,512),
     "fans":("3","f",gables.GYM,8448,5576,6816,1200,1120),
     "fronds":("3-03","f",fieldgarden.EYE,2560,1624,948,672,452),
     "forkend":("3","f",gables.GYM,8448,4864,4836,1238,948),

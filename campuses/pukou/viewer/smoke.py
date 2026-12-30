@@ -235,6 +235,7 @@ def sheets(page,shot,report,target):
                    "Dorm25Ortho","HillsideWestOrtho","OrchardSouthOrtho","ArtMoonOrtho",
                    "DiningOrtho","Gable8Main","Gable10Main","Gable11Return",
                    "LixingSouth","LixingNorth","LixingLeft","LixingRight",
+                   "PolyFront","PolyBack","PolySide","PolyLeft","PolyStoreFront","PolyStoreBack",
                    "EighthEastOrtho","EighthNorthOrtho","EighthSouthOrtho","EighthWestOrtho"):
             shot(key)
     key="Gable10Main" if "Gable10Main" in poses else next(iter(poses))

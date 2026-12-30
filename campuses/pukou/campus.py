@@ -326,7 +326,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout=="gables":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Gable","Lixing","Eighth","Palm","Ridge"))}
     if layout=="north":
-        extra=("CourtsWest","Gym","Hoops","Oval","Pitch","Bank",
+        extra=("CourtsWest","Gym","Hoops","Oval","Pitch","Bank","Poly",
                "SportsEye","WingGoal","Bleacher") if north_fields else ()
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(extra+(
             "Lixing","Eighth","Palm","Ridge","Gable7","Gable8","Gable9","Gable10","Gable11","GableTen","GableStep","GableBack","GableRoof"))}

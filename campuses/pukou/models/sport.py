@@ -1,6 +1,5 @@
 """Athletics, court markings, stand seating and ribbed arch sports hall."""
 from math import cos,sin,pi,tau,radians,atan2,hypot
-from blocks import wing
 
 def arc(p,x,y,z,r,m="paint",a=0,b=tau,width=.091,n=48):
     pairs=[];faces=[]
@@ -26,9 +25,8 @@ def athletics(c,s):
 def gym(c,s):
     from gymnasium import build
     build(c,s)
-    key=c.group("northCourt","北区 · 风雨体育馆及高分子工程材料研究中心",ref="2024 guide",xy=(-384,361),confidence="provisional")
-    wing(c,key,-394,356,2.3,40,19,4,"office",mat="pale",angle=.339,roof="tile")
-    wing(c,key,-404,386,2.3,49,13,3,"school",mat="sand",angle=.339)
+    from polymer import build as centre
+    centre(c,s)
 
 
 def courts(c,s):

@@ -46,6 +46,9 @@ def test(model):
     if not north.covers(stand.union(pitch)) or stand.distance(wall)<12. or road>.005:
         raise ValueError(("Placement",result))
     gyms=footprint(up("northCourt_body"))
+    if "northWorks" in sc["assets"]:
+        for name in ("northCourt_tiles","northWorks_body","northWorks_roof"):
+            gyms=gyms.union(footprint(up(name)))
     if not north.covers(gyms) or gyms.distance(wall)<1.01:
         raise ValueError(("Northern buildings",gyms.distance(wall)))
     street={t["name"]:r.buffer(LOCAL[t["name"]]*.5) for k,t,r in context()
