@@ -21,7 +21,7 @@ from ring_road import ROT,BASE
 from terrain import Terrain
 from lizefront import observations,anchor,INIT,WEIGHT,UV,SCALE as IMP
 from forumfit import project
-from scholar_frame import grade,DAY,DUSK,SEAT,basin
+from scholar_frame import grade,DAY,DUSK,basin
 import phonefit
 import hall_frame as H
 
@@ -227,7 +227,8 @@ def mesh(meta,read):
     for k in ['centre','up','over','down','lip']:
         for q in ng['scholar'][k][1::9]:
             targets.append([*wing(*q[:2]),q[2]+.021])
-    for u,v in SEAT:targets.append([*mapxy(u,v),grade(u,v)+.331])
+    from scholar_seat import axis,ZF
+    for t in np.linspace(0.,9.,8):targets.append([*axis(t,.24),ZF+.234])
     for key,c in [('GroveFilm',DUSK),('GroveDay',DAY)]:
         eye=meta['cameras'][key]['eye']
         assert np.allclose(eye,[*(BASE+ROT@c[:2]),c[2]],atol=.002,rtol=0.)

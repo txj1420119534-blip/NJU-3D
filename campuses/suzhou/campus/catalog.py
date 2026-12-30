@@ -21,7 +21,7 @@ NAMES={
     30:'gym',31:'activities',32:'west_sport',33:'east_sport',34:'community',35:'forum',
     37:'canteen_17',38:'canteen_18',39:'canteen_19',41:'retail_water',
     44:'east_gate',45:'southeast_gate',46:'south_gate',47:'west_gate',48:'north_gate',
-    49:'tram_1',50:'tram_2',52:'lakeside',54:'east_garden',55:'west_garden',
+    49:'tram_1',50:'tram_2',51:'scholars',52:'lakeside',54:'east_garden',55:'west_garden',
     56:'violet',57:'lookout'}
 OWNERS={'east_forecourt':9,'east_basketball':33,'east_housing_court':23,
         'west_basketball':32,'west_tennis':32,'residence_courts':25,'innovation_cafe':21,
@@ -76,6 +76,10 @@ def bundles(data,streams):
             anchor=tuple(data['meta']['quad_four'][str(n)])
         if n==52 and 'lize_lodge' in data['meta']:
             anchor=tuple(data['meta']['lize_lodge']['anchor'])
+        if n==51 and 'grove_field' in data['meta']:
+            from geometry import GRID,mapxy
+            anchor=(*mapxy(*data['meta']['grove_field']['start']),
+                    data['meta']['grove_field']['level'],GRID)
         if n==39 and 'refectory' in data['meta']:
             anchor=tuple(data['meta']['refectory']['anchor'])
         if n==6 and 'health' in data['meta']:

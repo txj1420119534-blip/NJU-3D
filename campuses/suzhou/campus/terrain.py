@@ -136,6 +136,11 @@ class Terrain:
         if grade_grove:level(self,X,Y)
 
     def ground(self,x,y):
+        if hasattr(self,'scholar_limits'):
+            a,b,c,d=self.scholar_limits
+            if a<x<c and b<y<d and sh.contains_xy(self.scholar_patch,x,y):
+                from scholar_seat import height
+                return float(height(x,y))
         u=(x-self.x[0])/self.step;v=(y-self.y[0])/self.step
         if not (0<=u<len(self.x)-1 and 0<=v<len(self.y)-1):return GRADE
         i,j=int(u),int(v);u-=i;v-=j
@@ -152,6 +157,8 @@ class Terrain:
         cuts=[sh.Polygon([wing(*q) for q in s.meta['well']]),
               sh.Polygon([wing(*q) for q in rect(.155,-141.165,25.95,45.73)])] if 'well' in s.meta else []
         if 'west_drive' in s.meta:
+            from scholar_seat import patch
+            patch(s,self)
             cuts.append(sh.Polygon([wing(*q) for q in s.meta['west_drive']['opening']]))
         if 'swimming' in s.meta:
             cuts.append(sh.Polygon(s.meta['swimming']['opening']))

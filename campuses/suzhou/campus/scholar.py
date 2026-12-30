@@ -10,30 +10,33 @@ import shapely as sh
 from geometry import AXIS,GRID,SCALE,mapxy,rotate,uv,wing,ccw
 from terrain import pts,chaikin,polygons,fill
 from transport import station_points
-from scholar_frame import UP,OVER,DOWN,LIP,CENTRE,APRON,SEAT,WILLOW,PLACE,grade,floor,lawn
+from scholar_frame import UP,OVER,DOWN,LIP,CENTRE,APRON,WILLOW,PLACE,grade,floor,lawn
 
 WATER=7.846
-MARK=(776.81,844.46)
+MARK=(776.80,845.32)
 VISIT=(240,225)
 
 
 def marker(m,z):
     """Small timber frame beside the bend. Leave the inscription blank."""
-    a=-.329
+    a=-.16
     X,Y=(np.subtract(MARK,PLACE)*[SCALE,-SCALE])
     h=grade(*MARK)-z-.136
     def piece(mat,u,v,w,x,y,d):
         p,q=rotate(u,v,a)
         m.box(mat,X+p,Y+q,h+w,x,y,d,a)
     for i in (-1,1):
-        piece('base',i*.896,0,.011,.22,.235,.281)
-        piece('redwood',i*.896,0,.815,.128,.134,1.506)
-    piece('walnut',0,0,1.461,2.16,.232,.103)
-    piece('redwood',0,0,1.384,1.864,.145,.084)
-    piece('teak',0,0,.961,1.72,.093,.832)
-    piece('walnut',0,0,.51,1.956,.146,.093)
+        piece('base',i*.947,0,-.031,.234,.245,.238)
+        piece('redwood',i*.947,0,.737,.172,.168,1.364)
+    piece('redwood',0,0,1.372,2.173,.242,.093)
+    piece('walnut',0,0,1.301,1.865,.154,.055)
+    piece('darkwood',0,0,.724,1.739,.081,1.117)
+    piece('redwood',0,0,.197,1.977,.135,.099)
     for i in (-1,1):
-        piece('darkwood',0,.051*i,.957,1.556,.018,.703)
+        piece('teak',0,.049*i,.737,1.311,.022,.884)
+        piece('paper',0,.064*i,.739,1.253,.016,.825)
+        piece('notice',0,.075*i,.754,1.171,.011,.673)
+        piece('sage',0,.083*i,1.003,1.171,.007,.132)
 
 
 def surface(m,p,mat,offset):
@@ -112,35 +115,13 @@ def paving(s):
     return area,routes,lamps
 
 
-def seats(s):
-    part=s.part('10_places','scholar_bench','院士林 | 弧形坐凳',tags=(51,))
-    path,d,A,N=station_points(chaikin(pts(SEAT),3),.584)
-    def strip(mat,u,v,base,thick,a=.003,b=.003):
-        xy=[A[k]+w*N[k]+e*N[k,::-1]*[1.,-1.] for k,w,e in
-            [(j,u,a),(j+1,u,-b),(j+1,v,-b),(j,v,a)]]
-        part.inclined(mat,xy,[floor(x,y)-.136+base for x,y in xy],thick)
-    for j in range(len(A)-1):
-        strip('base',-.286,.317,.152,.351,.0,.0)
-        strip('ivory',-.304,.327,.344,.242)
-        if 6<=j<18 or 36<=j<41:
-            for i in range(6):
-                x=-.312+.108*i
-                strip('teak' if i%2 else 'cedar',x,x+.101,.445,.063)
-            for k in ((j,j+1) if j in (17,40) else (j,)):
-                p,q=[A[k]+w*N[k] for w in (-.279,.298)]
-                part.beam('charcoal',(*p,floor(*p)+.223),(*q,floor(*q)+.223),.037,.044)
-        else:
-            strip('cloud',-.36,.349,.437,.102)
-    s.meta['south_hill']['scholar']['seat']=path.length
-    return path
-
 def grove(s,t,park,net,area,routes,lamps,bench,bank):
     """No forest canopy over the foreground lawn. Preserve a low scrub band
     around the upper shoulder visible in both views, and mature woods below."""
     from wetland_plants import willow,rush
     from glen import rock
     from woodland import tuft
-    from plants import sapling
+    from plants import sapling,trunk
     info=s.meta['south_hill']['scholar']
     rng=random.Random(51037)
     clear=sh.union_all([lawn(),area]).buffer(2.86)
@@ -224,7 +205,11 @@ def grove(s,t,park,net,area,routes,lamps,bench,bank):
         if not free(x,y):return
         k=rng.uniform(.364,.592)
         a=rng.uniform(.0,2*pi)
-        park.put('tree',x,y,t.ground(x,y)-.073,a,k,conf=rng.randrange(4),mode='sapling')
+        c=rng.randrange(4)
+        tree=park.proto(f'leaf_grove_{c}_lsapling','院士林 | 支撑小树',0,trunk,c,'sapling')
+        tree.tags=[51]
+        tree.add(x,y,t.ground(x,y)-.073,a,k)
+        park.count['tree']=park.count.get('tree',0)+1
         prop(x,y,a)
         kept.append((x,y))
         info['trees'].append([x,y])
@@ -232,14 +217,15 @@ def grove(s,t,park,net,area,routes,lamps,bench,bank):
         w,path,d,A,N=routes[key]
         for j in range(2,len(A)-2,4):
             plant(*(A[j]+N[j]*(w+rng.uniform(1.916,2.826))*sign))
-    # Two offset bands behind the curved retaining seat.
-    _,d,A,N=station_points(chaikin(pts(SEAT),3),1.153)
+    from scholar_seat import edge
+    _,d,A,N=station_points(edge(),1.153)
     for k in (3.472,8.071,12.533):
         for i in range(0,len(A),4):
             plant(*(A[i]+(k+rng.uniform(-.515,.412))*N[i]))
     for i,(u,v) in enumerate(WILLOW):
         x,y=mapxy(u,v)
-        p=park.proto('leaf_53_willow_'+str(i%2),'魁星湖 | 垂枝乔木',0,willow,i%2)
+        p=park.proto('leaf_51_willow_'+str(i%2),'院士林 | 塘边垂枝乔木',0,willow,i%2)
+        p.tags=[51]
         p.add(x,y,t.ground(x,y)-.05,rng.uniform(.0,2*pi),[.691,.632,.956,.668][i])
     # Taller greens at the west lip. Keep low cover on the eastern return.
     pond=t.scholar_pond
@@ -295,10 +281,11 @@ def grove(s,t,park,net,area,routes,lamps,bench,bank):
 
 
 def build(s,t,net,park,plant):
+    from scholar_seat import seats,outline
     bank=shore(s,t)
     area,routes,lamps=paving(s)
     seat=seats(s)
-    surface(bank,lawn().difference(t.scholar_pond).difference(area),'moss',-.129)
+    surface(bank,lawn().difference(t.scholar_pond).difference(area).difference(outline()),'moss',-.129)
     info=s.meta['south_hill']['scholar']
     info.update(pond=t.scholar_pond.area,water=WATER)
     if plant:grove(s,t,park,net,area,routes,lamps,seat,bank)
