@@ -33,6 +33,10 @@ def audit(root):
         assert {"atelier","porch","salon","kiln","power","land"}<=assets.keys()
         assert {"atelier_gallery","atelier_portal","porch_posts"}<={p["name"] for p in scene["parts"]}
     errors=[];counts={};overlap=[];conflicts=[];unique=0;evaluated=0;zero={}
+    paint=scene["metadata"].get("markings")
+    if whole and paint and paint["strokes"]!=paint["supported"]:
+        errors.append(["Road markings without pavement",paint.get("missing"),
+                       paint["strokes"]-paint["supported"]])
     with np.load(root/"meshes.npz",allow_pickle=False) as bundle:
         for part in scene["parts"]:
             g=part["group"];k=part["key"]

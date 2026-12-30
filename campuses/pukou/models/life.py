@@ -180,12 +180,9 @@ def populate(c,s):
         reader(p,("teal","ginger","white","lemon","slate")[j],j%2)
         spawn(p,x,y,a)
     p=c.part(street,"roadlines",1)
-    # 1_d and 1_f/b show the aisle and stall edges here. Do not insert
-    # generic zebra stripes into the teaching plaza or the Kongzi junction.
-    for y in (-391,-166):
-        for j in range(-8,9):s.strip(p,(j*1.17,y-1.98),(j*1.17,y+1.98),.57,"paint",.147)
-    for x in (-650,-556,-473,-210,-36,73):
-        for i in range(-4,5):s.strip(p,(x-1.48,-323.11+i*.83),(x+1.48,-323.11+i*.83),.37,"paint",.161)
+    # 1_f/b, 1-05_f, 1-11_b and 2-14 support the pavement joints, parking
+    # edges and local centre line. The eight provisional zebra crossings
+    # were not substantiated. See notes/walkability.md for the old stations.
     highway=LineString(next(q["points"] for q in c.lanes if q["name"]=="学府路"))
     for i in range(1,round(highway.length/19.15)):
         a=highway.interpolate(19.15*i)

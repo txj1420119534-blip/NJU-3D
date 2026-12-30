@@ -34,7 +34,6 @@ def project(site):
     # Sorting removes any dependency on STRtree visitation order.
     for k in keep[np.lexsort((j[keep],i[keep]))]:
         part,_,mat=site.markings[i[k]]
-        ids.add(int(i[k]))
         q=tri[j[k],0]
         normal=n[j[k]]
         xy=np.asarray(chunks[k].exterior.coords)[:-1,:2]
@@ -48,7 +47,14 @@ def project(site):
         if len(valid)==0:
             continue
         part.add(v.tolist(),[(0,int(x+1),int(x+2)) for x in valid],mat)
+        ids.add(int(i[k]))
         faces+=len(valid)
-    info=dict(strokes=len(paint),supported=len(ids),lift_m=LIFT,triangles=faces)
+    missing=[]
+    for k in sorted(set(range(len(paint)))-ids):
+        part,outline,material=site.markings[k]
+        missing.append(dict(stroke=k,part=part.name,material=material,
+                            xy=list(outline.centroid.coords[0])))
+    info=dict(strokes=len(paint),supported=len(ids),missing=missing,
+              lift_m=LIFT,triangles=faces)
     print("Markings",info,flush=True)
     return info
