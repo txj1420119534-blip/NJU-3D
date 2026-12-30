@@ -413,7 +413,7 @@ def glazing(f, out, materials):
         out.write(raw)
 
 
-def create(source, destination, factor, dew=False, garden=False, books=False):
+def create(source, destination, factor, dew=False, garden=False, books=False, canopy=False):
     doc = json.loads((source / 'stage.json').read_bytes())
     names = doc['prototype_names']
     tips = {i for i, m in enumerate(doc['materials']) if m['name'] in {'xl_mat_petal_' + s for s in TIPS}}
@@ -434,18 +434,27 @@ def create(source, destination, factor, dew=False, garden=False, books=False):
 
         if any(names.count(name) != 1 for name in (topiary.HALL, topiary.PLANTS)):
             raise ValueError('Check garden object names')
+    if canopy:
+        import laurel
+
+        if names.count(laurel.TREE) != 1:
+            raise ValueError('Check camphor prototype')
     with (source / 'stage.xl').open('rb') as f, destination.open('xb') as out:
         header = f.read(16)
         magic, n, k = struct.unpack('<8sII', header)
         if magic != b'XLstage2' or n != len(names) or k != doc['static']:
             raise ValueError('Stage and manifest differ')
 
-        out.write(struct.pack('<8sII', magic, n + len(borders.PLANTS), k))
+        out.write(struct.pack('<8sII', magic, n + len(borders.PLANTS) + int(canopy), k))
         packets = {}
         for name in names:
             raw = f.read(12)
             nv, nt, flags = struct.unpack('<III', raw)
             size = 12 * nv + 16 * nt + (6 * nv if flags & NORMAL else 0) + (24 * nt if flags & UV else 0)
+            if canopy and name == laurel.TREE:
+                out.write(raw)
+                packets[name] = laurel.read(f, out, nv, nt, flags)
+                continue
             if garden and name == topiary.PLANTS:
                 topiary.install(f, out, nv, nt, flags, doc['materials'])
                 continue
@@ -508,13 +517,14 @@ if __name__ == '__main__':
     )
     p.add_argument('--garden', action='store_true', help='Sprays of pine needles and the lake room finish')
     p.add_argument('--books', action='store_true', help='Close-focus bindings in the special collections')
+    p.add_argument('--canopy', action='store_true', help='Detail the camphor at the lake dolly')
     a = p.parse_args()
     if a.street:
         import commute
 
         with tempfile.TemporaryDirectory(dir=a.output.parent) as scratch:
             initial = Path(scratch) / 'macro.xl'
-            create(a.cache, initial, a.factor, a.dew, a.garden, a.books)
-            commute.install(initial, a.cache / 'stage.json', a.output)
+            create(a.cache, initial, a.factor, a.dew, a.garden, a.books, a.canopy)
+            commute.install(initial, a.cache / 'stage.json', a.output, a.canopy)
     else:
-        create(a.cache, a.output, a.factor, a.dew, a.garden, a.books)
+        create(a.cache, a.output, a.factor, a.dew, a.garden, a.books, a.canopy)

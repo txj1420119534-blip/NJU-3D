@@ -369,10 +369,10 @@ def packet(name, materials):
     return v, f.astype('<u4'), t, n
 
 
-def install(stage, manifest, destination):
+def install(stage, manifest, destination, canopy=False):
     spec = json.loads(manifest.read_bytes())
     names = spec['prototype_names']
-    count = len(names) + len(borders.PLANTS)
+    count = len(names) + len(borders.PLANTS) + int(canopy)
     tagged = [i for i, name in enumerate(names) if name.startswith('xl_wash_tree_')]
     if not tagged or not all(names.count(name) == 1 for name in CYCLES + SLABS):
         raise ValueError('Need complete Jinda Road prototypes')
@@ -442,5 +442,6 @@ if __name__ == '__main__':
     p.add_argument('stage', type=Path)
     p.add_argument('manifest', type=Path)
     p.add_argument('output', type=Path)
+    p.add_argument('--canopy', action='store_true')
     opts = p.parse_args()
-    install(opts.stage, opts.manifest, opts.output)
+    install(opts.stage, opts.manifest, opts.output, opts.canopy)

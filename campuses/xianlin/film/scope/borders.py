@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'campus'))
 import mown
+import laurel
 
 PLANTS = ('xl_tufts_green', 'xl_viola', 'xl_viola_lilac')
 SMOOTH = 1 << 31
@@ -119,5 +120,16 @@ def install(f, out, names, materials, packets, count):
             array.tofile(out)
         indices[close] = len(names) + i
         print(tag, len(close), 'near instances at', len(arrays[1]), 'triangles each')
+    if laurel.TREE in packets:
+        trees = np.flatnonzero(indices == names.index(laurel.TREE))
+        where = np.linalg.norm(frames[trees, :2, 3] - laurel.BASE, axis=1) < 0.12
+        if where.sum() != 1:
+            raise ValueError('Check the south-bank root')
+        key = trees[where][0]
+        arrays = laurel.crown(packets[laurel.TREE], materials, frames[key], normals)
+        out.write(struct.pack('<III', len(arrays[0]), len(arrays[1]), laurel.FLAGS))
+        for array in arrays:
+            array.tofile(out)
+        indices[key] = len(names) + len(PLANTS)
     indices.tofile(out)
     frames.tofile(out)

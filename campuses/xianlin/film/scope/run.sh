@@ -23,6 +23,7 @@ Keep both directories. Choose a fresh CUT when the edit or quality changes.
 Set SCOPE_STREET=1 for the Jinda Road close-up geometry at prepare time.
 Set SCOPE_BOOKS=1 for curved bindings in the library.
 Set SCOPE_GARDEN=1 for close-up pines and lacquer in the lake garden.
+Set SCOPE_CANOPY=1 for the foreground camphor on the south bank.
 Set SCOPE_DEW=1 for rounded petals and refracting beads on the lotus.
 HELP
 }
@@ -90,6 +91,11 @@ case $mode in
             1) close_options+=(--garden);;
             0) ;;
             *) echo 'Use 0 or 1 for SCOPE_GARDEN.' >&2; exit 2;;
+        esac
+        case ${SCOPE_CANOPY:-0} in
+            1) close_options+=(--canopy);;
+            0) ;;
+            *) echo 'Use 0 or 1 for SCOPE_CANOPY.' >&2; exit 2;;
         esac
         case ${SCOPE_DEW:-0} in
             1) close_options+=(--dew);;
