@@ -52,7 +52,14 @@ def roads(s):
     side=side.intersection(west.buffer(6.88)).simplify(.021)
     # One surface at the southern T, no overlapping faces on the junction.
     trunk=k.axis().buffer(k.WIDTH*.5,cap_style="flat")
-    slab=union_all([main,trunk]).buffer(1.772).buffer(-1.772).simplify(.004)
+    import laneway as l
+    import twin
+    import ridge
+    from shapely.geometry import box
+    curve=l.roadway()
+    lane(s,"育英路",LineString([*curve.coords,*[p for p in twin.course() if p[0]>l.END]]),l.WIDE)
+    market=curve.buffer(l.WIDE*.5,cap_style="flat")
+    slab=union_all([main,trunk,market]).buffer(1.772).buffer(-1.772).simplify(.004)
     s.reserve.extend([slab,side,path])
     cover(s,s.p,slab,"asphalt",v.HEIGHT)
     cover(s,s.p,side,"concrete",.083)
@@ -62,8 +69,14 @@ def roads(s):
         a.buffer(2.97,cap_style="square"))
     border=border.difference(union_all([side,path,mouth.difference(bend)]).buffer(.194))
     border=border.difference(trunk.buffer(1.816))
+    border=border.difference(market.buffer(2.12))
+    shoulder=market.difference(market.buffer(-.129))
+    shoulder=shoulder.difference(main.buffer(1.934)).difference(ridge.apron())
+    shoulder=shoulder.difference(box(-358.41,-149.,-276.51,-124.5))
+    shoulder=shoulder.difference(box(l.END-.224,-210.,l.END+1.,-111.))
+    cover(s,s.grades,shoulder,"edge",v.HEIGHT+.013)
     cover(s,s.grades,border,"edge",v.HEIGHT+.015)
-    for i in range(-5,27):
+    for i in range(-10,27):
         t=i*v.SPACING
         s.strip(s.grades,v.road(t),v.road(t+v.DASH),.134,"yellow")
     from kongzi_road import paint

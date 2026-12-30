@@ -35,7 +35,7 @@ def check(model):
                 ans[name]=solid(name,pts,faces)
             a=pts[faces]
             lo,hi=a[:,:,:2].min(1),a[:,:,:2].max(1)
-            keep=(lo[:,0]<-260.)&(hi[:,0]>-374.)&(hi[:,1]>-318.)&(lo[:,1]<-153.)
+            keep=(lo[:,0]<-260.)&(hi[:,0]>-397.)&(hi[:,1]>-318.)&(lo[:,1]<-118.)
             data[name]=a[keep]
             if name=="land_marks":
                 data["yellow"]=a[keep&(src[k+"m"]==m.index("yellow"))]
@@ -44,7 +44,7 @@ def check(model):
     bank=np.concatenate([soil,data["hill_rise"]])
     masonry=np.concatenate([data["verge_elevation"],data["verge_rockwork"]])
     # Check actual road triangles independently of grid interpolation.
-    times=np.linspace(-21.6,146.25,1321)
+    times=np.r_[np.linspace(-74.,-21.6,413,endpoint=False),np.linspace(-21.6,146.25,1321)]
     xy=grid(times,np.linspace(-2.883,2.883,17))
     datum=profile(soil,xy,False)
     z=sample(pavement,xy,datum+v.HEIGHT,"road",.0002)
@@ -54,8 +54,8 @@ def check(model):
     ans["surface"]=dict(samples=len(z),height_error_max_m=round(float(max(abs(z-datum-v.HEIGHT))),6),
                         smallest_gap_m=round(float(min(z-high)),6))
     # The lane centre, 4 cm to either side, must bear yellow paint on
-    # a positive normal throughout each of the 32 individual strokes.
-    times=np.ravel([i*v.SPACING+np.linspace(.022,v.DASH-.022,49) for i in range(-5,27)])
+    # a positive normal throughout each of the 37 individual strokes.
+    times=np.ravel([i*v.SPACING+np.linspace(.022,v.DASH-.022,49) for i in range(-10,27)])
     xy=grid(times,[-.04,0.,.04])
     base=profile(pavement,xy,False)
     paint=sample(data["yellow"],xy,base+.0036,"dashes",.0001)

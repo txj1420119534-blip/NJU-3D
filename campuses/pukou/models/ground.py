@@ -110,6 +110,8 @@ class Site:
         twin.grade(self,level)
         import backcourt
         backcourt.grade(self,level)
+        import laneway
+        laneway.grade(self,level)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -325,11 +327,11 @@ class Site:
         self.hard(-73,-124,65,12,"plaza",.1)
         self.road("行知路",[(-185,-393),(-184,-322),(-181,-164),(-165,-152),(-161,-45)],8,offset=.073)
         self.road("东北通道",[(-161,-44),(-136,-41.4),(-107,-36),(-35,-36),(16,-36)],6.5,"concrete",offset=.086)
-        import ridge
+        import laneway
         import twin
-        around=box(-320.41,-149.,-276.51,-124.5)
-        self.road("育英路",twin.course(),10,"asphalt",offset=.097,
-                  openings=around.union(ridge.apron()))
+        # Western curve and its T junction are inserted in century_road.
+        self.road("育英路",[p for p in twin.course() if p[0]>=laneway.END],
+                  10,"asphalt",offset=.097,record=False)
         # w89782185. A straight approximation cut through the substation.
         east=((-183.49,-322.52),(-4.03,-326.53),(114,-325))
         if getattr(self.c,"minghu",False):
@@ -355,7 +357,7 @@ class Site:
                   (-361.65,281),(-353,299),(-321,313),(-283,327)],6.1,"service",offset=.097)
         self.road("东侧看台",[(-183,81.32),(-183.2,98.61),(-191,102.54),
                            (-205,105.37),(-218.7,115),(-219.9,225)],4.81,"walk",offset=.091)
-        for y in (-111,-45,-4,43):
+        for y in (-45,-4,43):
             self.road("宿舍支路",[(-392,y-12),(-316,y-13),(-266,y-16)],3.43,"walk",False,offset=.066)
         self.road("宿舍环道",[(-380,100),(-392,97),(-396,75),(-397,-22),(-402,-111),
                          (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),

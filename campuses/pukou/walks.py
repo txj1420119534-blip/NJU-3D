@@ -29,6 +29,7 @@ import atelier
 import orchard
 import twin
 import backcourt
+import laneway
 import kongzi
 import meadow
 import hill
@@ -176,6 +177,7 @@ WALKS=[
  *orchard.WALKS,
  *twin.WALKS,
  *backcourt.WALKS,
+ *laneway.WALKS,
  *kongzi.walks(),
  *meadow.walks(),
  *hill.walks(),
@@ -254,6 +256,7 @@ def elevation(grid,key,x,y):
         level=hill.height(x,y)
         if level is not None:return level
     if key=="TwinService":return base+backcourt.DEPTH-.073
+    if key in ("TwinLane","TwinRide"):return base+.021
     if key.startswith("Twin"):
         level=twin.height(x,y)
         if level is not None:return level
@@ -546,6 +549,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key=="BambooWalk":h-=.65
             if key.startswith("Art"):u,v,h=atelier.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="TwinService":u,v,h=backcourt.gaze(x,y,z,u,v,h,s[j],blend)
+            elif key in ("TwinLane","TwinRide"):u,v,h=laneway.gaze(key,x,y,z,u,v,h,s[j],blend)
             elif key.startswith("Twin"):u,v,h=twin.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Orchard"):u,v,h=orchard.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)

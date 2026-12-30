@@ -206,6 +206,8 @@ def build(c,s):
     shops.market(c,s)
     import service_yard
     service_yard.build(c,s)
+    import bike_street
+    bike_street.build(c,s)
     cameras(c)
 
 

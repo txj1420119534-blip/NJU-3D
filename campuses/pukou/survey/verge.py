@@ -55,7 +55,16 @@ def spline(coords,ds=.691):
 
 @lru_cache(maxsize=1)
 def axis():
-    return spline(AHEAD+CENTRE,.325)
+    from shapely.ops import substring
+    # Keep the previously checked centennial bend downstream of -17 m.
+    base=spline(AHEAD+CENTRE,.325)
+    station=base.project(Point(ORIGIN))-17.164
+    tail=substring(base,station,base.length)
+    incoming=spline([(-489.,-53.),(-430.98,-88.018),(-406.691,-105.159),
+            (-400.,-113.),(-391.109,-130.32),(-385.872,-138.21),
+            (-379.582,-145.74),(-376.006,-150.431),(-367.865,-160.809),
+            (-360.95,-167.041),tail.coords[0]],.325)
+    return LineString([*incoming.coords,*list(tail.coords)[1:]])
 
 
 @lru_cache(maxsize=1)
@@ -87,7 +96,8 @@ RIBS=(50.635,52.552,54.38,56.753,59.424,62.087,64.635,66.219)
 TREES=(12.715,18.826,26.551,32.735,39.396,45.573,56.202,
        61.007,66.033,71.105,74.923,79.011,84.248,89.298,94.413,99.91,104.38)
 # Vertical grade at finished road level. Ground under the road is lower.
-PROFILE=[(-47.,4.689),(-31.213,5.764),(-15.23,6.649),(-1.,7.078),(13.16,7.27),
+PROFILE=[(-79.,6.91),(-71.,6.93),(-52.,6.58),(-41.,6.285),(-31.213,6.173),
+         (-15.23,6.649),(-1.,7.078),(13.16,7.27),
          (24.546,7.121),(36.5,6.784),(45.039,6.539),(49.21,6.392),(54.71,6.281),
          (59.11,6.188),(65.977,5.971),(69.817,5.84),(76.03,5.561),(88.,4.05),
          (96.,3.14),(108.,2.09),(120.,1.218),(130.,.34),(140.,-.432),
