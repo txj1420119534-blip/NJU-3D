@@ -244,6 +244,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         teaching(c,terrain)
         from west_road import verge
         verge(c,terrain)
+        import lion
+        lion.build(c,terrain)
         for build in (west_atrium,yuhui,humanities):build(c)
         library(c,terrain)
     if layout in ("blocks","campus"):

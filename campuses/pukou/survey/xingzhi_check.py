@@ -122,7 +122,7 @@ def verge(scene,src):
 def parking(xyz,planted,trees,wheels):
     # Coordinates of every boundary and divider, on the cast asphalt.
     spokes=[x.bay(t+offset,d) for t in range(7) for offset in (-.007,0.,.007)
-            for d in np.linspace(.068,x.DEPTH-.1,93)]
+            for d in np.linspace(.068,1.878,93)]
     spokes.extend(x.bay(t,.0) for t in np.linspace(.011,5.989,733))
     xy=np.array(spokes)
     height=profile(xyz["asphalt"],xy,False)

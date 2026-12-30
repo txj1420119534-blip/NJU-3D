@@ -234,5 +234,8 @@ COLORS.update(retaining_mortar="c6bfb4",retaining_slate="7c7c81",
 COLORS.update(terrazzo="aaa290",gallery_stone="acaaa2",cap_slab="8b8376",
               cap_slab1="756e65",cap_slab2="968d7d",cap_slab3="817e78",cap_slab4="9c9483")
 
+COLORS.update(karst_stone="9e998e",karst_band="908a80",karst_base="6f675a",
+              karst_light="aba699",jasper_red="743f36",jasper_rim="ab7560")
+
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

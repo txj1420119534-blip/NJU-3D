@@ -3,6 +3,7 @@ import shapely as sh
 import numpy as np
 import plaza as p
 import xingzhi as x
+import lion_site as rock
 from ribbons import cover,lane
 
 
@@ -24,16 +25,23 @@ def streets(s):
     curb=street.difference(cross.buffer(4.774))
     bays=sh.Polygon([x.bay(i,d) for i,d in [(-.024,-.381),(6.024,-.381),
                                               (6.024,x.DEPTH+.131),(-.024,x.DEPTH+.131)]])
-    east=street.union(bays)
+    # The north arm starts about 12 m east of the south arm. The
+    # granite curb is visible in both the ground and aerial panoramas.
+    bend=sh.LineString([x.bay(5.98,x.DEPTH+.039),*rock.BEND[:8]])
+    turn=sh.Polygon([*bend.coords,(-156.27,-142.159),(-156.27,-152.714),
+                     (-167.553,-152.714)])
+    east=sh.union_all([street,bays,turn])
+    s.reserve.append(turn.buffer(.835))
     s.reserve.append(bays.buffer(1.668))
     exterior=sh.Polygon([x.bay(i,d) for i,d in [(0,x.DEPTH-.052),(6,x.DEPTH-.052),
                                                     (6,x.DEPTH+.129),(0,x.DEPTH+.129)]])
-    curb=curb.difference(bays.buffer(.074)).union(exterior)
+    curb=curb.difference(bays.buffer(.074)).difference(turn.buffer(.074))
+    lip=exterior.union(bend.buffer(.091,cap_style="flat"))
     cover(s,s.p,west,"service",x.LIP)
     cover(s,s.p,east,"asphalt",.097)
-    s.strip(s.grades,x.bay(0,0),x.bay(6,0),.092,"paint")
+    s.strip(s.grades,x.bay(0,0),x.bay(6,0),.126,"paint")
     for i in range(7):
-        s.strip(s.grades,x.bay(i,.047),x.bay(i,x.DEPTH-.068),.085,"paint")
+        s.strip(s.grades,x.bay(i,.047),x.bay(i,1.89),.118,"paint")
     # Keep the asphalt exposed at portals and intersecting lanes.
     courts=[local(37.517,40.176,66.404,x.SIDE),
             local(-p.INSIDE,-p.CENTER,p.FAR+.286,x.SIDE),
@@ -49,11 +57,13 @@ def streets(s):
     cover(s,s.paths,sh.union_all(courts),"concrete",x.LIP,adjust=threshold)
     eastcuts=sh.union_all([west.buffer(.347),sh.box(-132.,-167.,-124.,-154.),
                   sh.box(-30.,-169.,-22.,-151.),sh.box(-20.,-172.,21.,-153.)])
-    northcuts=sh.union_all([street.buffer(.266),adj.buffer(.32),
+    northcuts=sh.union_all([street.buffer(.266),turn.buffer(.103),adj.buffer(.32),
+                  sh.box(-160.,-138.14,-157.,-135.65),
                   sh.box(-198.,-330.,-171.,-315.),sh.box(-197.,-396.,-174.,-385.),
                   sh.box(-169.,-51.,-154.,-38.)])
     cover(s,s.grades,rim.difference(northcuts),"edge",x.LIP+.029)
     cover(s,s.grades,curb.difference(eastcuts),"edge",.124)
+    cover(s,s.grades,lip,"edge",.18)
 
 
 def verge(c,s):
@@ -86,8 +96,9 @@ def verge(c,s):
         u+=(1.66,1.43,.53,1.105,.96,.482,.0,.0,-.261,-.323)[i]
         k=r.uniform(.86,1.026)
         tree(i%3,*p.world(u,v),k*(.869 if i==3 else .957 if i==4 else 1.))
-    for i in range(6):
-        tree(3+i%2,*x.bay(i-.62,r.uniform(5.026,6.688)),r.uniform(1.086,1.676))
+    for i,(t,d) in enumerate([(-1.61,4.671),(-.733,4.128),(.139,3.563),
+                               (.947,3.532),(1.783,3.447),(2.59,3.383)]):
+        tree(3+i%2,*x.bay(t,d),r.uniform(1.1,1.591))
     fleet=c.group("yuyingCars","育英路 · 北侧泊位配景","life","VR 2-07",x.bay(.5,1.1),
                   "illustration only")
     on_slope(c,fleet,s,[(*x.bay(.501,1.138),atan(x.BAY_SLOPE)-pi/2,"metal")],.097)

@@ -84,28 +84,6 @@ def pavilion(c,s,x,y,title,key,shade,roof):
         for b in (-1,1):c.obstacle(key,x+a*2.56,y+b*2.56,.51,.51,z,4.08)
 
 
-def lion(c,s):
-    key=c.group("lion","世纪雄狮（旧占位，待校位）",kind="prop",ref="VR 2-01",xy=(-284,-217))
-    p=c.part(key,"stone")
-    x,y=-284,-215;z=s.z(x,y)+.06
-    with p.at(x,y,z,-.69):
-        p.box(0,0,.54,4.7,2.64,1.6,"tile")
-        p.box(0,0,1.34,4.93,2.72,.17,"socle")
-        sign(p,"世纪雄狮",0,-1.36,.87,.37,"gold",serif=True)
-        p.oval(-.35,0,2.22,1.45,.65,.87,"granite",14)
-        p.oval(.66,0,2.92,.79,.69,.8,"rock",13)
-        p.oval(.93,-.11,3.07,.58,.59,.58,"granite",12)
-        p.oval(1.38,-.24,2.99,.29,.37,.21,"stone",9)
-        for side in (-1,1):
-            p.oval(.7,side*.43,3.48,.19,.16,.23,"granite",7)
-            p.oval(.71,side*.4,1.94,.26,.22,.66,"granite",8)
-            p.oval(.81,side*.44,1.43,.36,.24,.16,"granite",8)
-            p.oval(-1.16,side*.42,1.86,.56,.3,.56,"granite",9)
-        p.tube((-1.64,.2,2.34),(-2.02,.58,1.48),.117,"granite",7)
-    c.obstacle(key,x,y,5,3,z,4,-.69)
-    s.free(x,y,8,8)
-
-
 def perimeter(c,s):
     key=c.group("fences","校界、步道与次入口","prop","OSM w89782182 · 2024 guide · VR 2-16",(-300,-35))
     p=c.part(key,"entries");d=c.part(key,"wall",1)
@@ -249,7 +227,6 @@ def block(c,p,x,y,z,w,d,n,rng):
 def gardens(c,s):
     stage(c,s)
     pavilion(c,s,-76,48,"共青亭","youth","rust","pine")
-    lion(c,s)
     perimeter(c,s)
     context(c,s)
     s.road("共青亭山路",[(-90,21),(-84,41),(-75,45)],2.27,"walk",False)

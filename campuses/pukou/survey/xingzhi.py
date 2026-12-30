@@ -36,8 +36,11 @@ def lane():
             (-179.064,-310.644),(-174.779,-306.952),(-171.721,-303.667),
             (-170.202,-300.361),(-169.641,-297.422),
             p.world(-28.,CENTRE),p.world(98.516,CENTRE),
-            (-166.637,-162.588),(-165.884,-160.356),(-163.874,-156.123),
-            (-162.936,-153.573),(-162.46,-149.131),(-162.236,-135.315),(-161.,-45.)]
+            (-166.637,-162.588),(-165.532,-159.873),(-163.516,-157.82),
+            (-159.138,-155.412),(-156.79,-153.977),(-155.482,-151.821),
+            (-154.976,-149.381),(-154.53,-142.159),(-154.087,-137.729),
+            (-153.842,-134.183),(-153.842,-130.46),(-154.194,-116.824),
+            (-155.981,-94.766),(-158.091,-70.842),(-161.,-45.)]
 
 
 def smooth(x):
@@ -82,20 +85,24 @@ def grade(s):
     stations=np.array(NORTH_ROAD)
     ny=np.interp(x,stations[:,0],stations[:,1])
     t=y-ny
-    target=np.interp(x,[-242.,-233.,-218.,-206.,-190.,-166.84,-138.,-124.,-106.,-94.,-78.],
-                     [1.691,1.389,.721,-.054,-1.122,-2.762,-2.838,-2.764,-2.463,-2.26,-2.14])
+    target=np.interp(x,[-242.,-233.,-218.,-206.,-199.8,-194.31,-188.83,-183.,-177.85,-172.37,
+                       -166.84,-138.,-124.,-106.,-94.,-78.],
+                     [1.691,1.389,.153,-1.012,-1.581,-2.002,-2.326,-2.554,-2.694,-2.747,
+                      -2.714,-2.838,-2.764,-2.463,-2.26,-2.14])
     influence=smooth((x+245.)/13.)*smooth((-82.-x)/15.)*smooth((21.-abs(t))/11.)
     # Blend to the longitudinal fall on each leg of the intersection.
     s.zz+=influence*(target-.091+.007*t-s.zz)
+    import lion_site
+    lion_site.grade(s,smooth)
 
 
 # Roadside parking, centre positions only. Empty spaces are intentional.
-FIRST=-201.487
-PITCH=5.634
-DEPTH=2.323
-BAY_SLOPE=-.0314
+FIRST=-199.801477
+PITCH=5.486395
+DEPTH=2.226
+BAY_SLOPE=-.02381
 
 
 def bay(t,d):
     # Parallel to the edge of the street. Positive d towards the lawn.
-    return FIRST+PITCH*t-BAY_SLOPE*d,-149.921+BAY_SLOPE*PITCH*t+d
+    return FIRST+PITCH*t-.003739*d,-150.390633+BAY_SLOPE*PITCH*t+d

@@ -147,6 +147,8 @@ class Site:
                 eight_lane.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
+        import lion_site
+        lion_site.hill(self,ramp)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
         for i,z in [(1525414332,-1.96),(89782241,-6.12),(593198433,-6.12),(89782243,1.12)]:
             g=vec[i][1].intersection(self.boundary.buffer(-1.3)).buffer(0)
@@ -412,7 +414,11 @@ class Site:
                           (-143,70),(-173,75),(-183,81.32)],6.4,"concrete",offset=.083)
         if not getattr(self.c,"gables",False):
             self.road("思源南", [(-161,-44),(-215,-45),(-244,-26),(-273,22),(-305,79),(-343,96),(-380,100)],7.13,"service",offset=.078)
-        self.road("桃花山小径",[(-181,-143),(-225,-144),(-241,-127),(-220,-110),(-238,-88),(-212,-69),(-208,-44)],2.53,"walk",False)
+        import lion_site
+        from ribbons import cover,lane
+        trail=LineString(lion_site.TRAIL)
+        lane(self,"桃花山小径（推定）",trail,lion_site.PATH_WIDTH)
+        cover(self,self.paths,trail.buffer(lion_site.PATH_WIDTH/2,cap_style="flat"),"walk",.061)
         import banks
         athletic=None
         if getattr(self.c,"gables",False):

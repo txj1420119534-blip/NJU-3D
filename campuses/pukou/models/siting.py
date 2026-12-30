@@ -56,6 +56,8 @@ class Limits:
         if "bench" in name:pad=.71
         if self.teaching and -202.-pad<x<-167.+pad and -152.-pad<y<-147.+pad:
             return "yuying_parking"
+        if self.teaching and -190.-pad<x<-158.+pad and -149.4-pad<y<-116.+pad:
+            return "stone_garden"
         if self.teaching and -177<x<-7 and -316<y<-164:
             u,v=plaza.local(x,y)
             if 76.-pad<v<79.5+pad and (11.-pad<abs(u)<18.46+pad or

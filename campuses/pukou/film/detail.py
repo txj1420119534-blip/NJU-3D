@@ -16,6 +16,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from section import court_eye,east_views,gables,lixing,upper,write_cases
 import fieldgarden
 import octagon
+import lion_site
 import lecture_site as hall
 import plaza
 
@@ -33,6 +34,11 @@ WINDOWS={
     "octAir":("2-07","d",octagon.AIR,2112,804,731,1072,1144),
     "octSite":("2-07","d",octagon.AIR,2112,768,256,1344,1792),
     "xingzhi":("2-07","d",octagon.AIR,2112,0,0,1280,2112),
+    "stoneField":("2-01","f",lion_site.CAM,2560,512,768,1536,1024),
+    "stonePlate":("2-01","f",lion_site.CAM,5120,1536,2048,1536,832),
+    "stoneLeft":("2-01","l",lion_site.CAM,2560,1152,896,1408,784),
+    "stoneAir":("2-07","d",octagon.AIR,4224,1024,0,1664,896),
+    **{"stone"+k.upper():("2-01",k,lion_site.CAM,640,0,0,640,640) for k in "flrb"},
     "underWest":("1-02","f",plaza.campus(plaza.YARD),2432,726,1016,1012,464),
     "underSouth":("1-02","f",plaza.campus(plaza.YARD),4864,1440,2112,624,448),
     "underNorth":("1-02","f",plaza.campus(plaza.YARD),4864,3072,2112,624,448),
