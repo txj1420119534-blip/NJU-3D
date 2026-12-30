@@ -129,6 +129,8 @@ class Site:
             palm.grade(self)
             import terraces
             terraces.valley(self)
+            import banks
+            banks.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -256,11 +258,16 @@ class Site:
             self.c.lanes.append({"name":name,"width":width,"points":flush(coords)})
             self.routes.append(route)
         if getattr(self.c,"gables",False) and name in {
-                "宿舍环道","力行馆北","西山路","西环道","器材区南步道","运动馆西侧"}:
+                "宿舍环道","力行馆北","西山路","西环道","器材区南步道","运动馆西侧",
+                "器材区东步道","器材区北步道","器材区西步道","器材区横道","运动馆南通道",
+                "运动馆绿岛西侧","体育场内环","体育场南门"}:
             # Clip to each DEM triangle, including on the inside of
             # the hairpin. A centre fan can cut through the hillside.
             from ribbons import cover
             top=route.buffer(width*.5,cap_style="flat")
+            if name=="力行馆北":
+                from bank_road import build
+                return build(self,route,p,top,width,offset,openings)
             cover(self,p,top,mat,offset)
             if curb:
                 rim=top.difference(route.buffer(width*.5-.24))
@@ -385,9 +392,14 @@ class Site:
         if not getattr(self.c,"gables",False):
             self.road("思源南", [(-161,-44),(-215,-45),(-244,-26),(-273,22),(-305,79),(-343,96),(-380,100)],7.13,"service",offset=.078)
         self.road("桃花山小径",[(-181,-143),(-225,-144),(-241,-127),(-220,-110),(-238,-88),(-212,-69),(-208,-44)],2.53,"walk",False)
+        athletic=None
+        if getattr(self.c,"gables",False):
+            athletic=Point(-380,100).buffer(5.417)
+            for pos,radius in (((-362.,129.),5.225),((-361.61,162.92),5.377)):
+                athletic=athletic.union(Point(pos).buffer(radius))
         self.road("体育场内环",[(-380,100),(-373,112),(-362,124),(-361.56,164),(-361.72,213),
                   (-361.65,281),(-353,299),(-321,313),(-283,327)],6.1,"service",offset=.097,
-                  openings=Point(-380,100).buffer(5.417) if getattr(self.c,"gables",False) else None)
+                  openings=athletic)
         self.road("东侧看台",[(-183,81.32),(-183.2,98.61),(-191,102.54),
                            (-205,105.37),(-218.7,115),(-219.9,225)],4.81,"walk",offset=.091)
         if not getattr(self.c,"gables",False):
@@ -403,7 +415,7 @@ class Site:
         rear=[(-487,122.63),(-435,122.19),(-429,120.24),
               (-425,115.46),(-420,106.55),(-413,103.48),(-402,102),(-380,100)]
         if getattr(self.c,"gables",False):
-            import lixing
+            import lixing,banks
             ring=lixing.RING
             rear=lixing.BACK
             west_tie=[(-497.,130.522),rear[0]]
@@ -417,7 +429,7 @@ class Site:
         self.road("宿舍环道",[*ring,(-402,-111),
                          (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
                          (-417.43,-322.04)],7.3,offset=.083,openings=openings)
-        self.road("力行馆北",rear,5.042 if west is not None else 6.3,offset=.088,
+        self.road("力行馆北",rear,banks.WIDTH if west is not None else 6.3,offset=.088,
                   openings=lixing.junctions().union(palm.openings()) if getattr(self.c,"gables",False) else None)
         self.road("西山路",[(-493,-322),(-490,-198),(-489,-44),(-487,108),(-489,252)],7.2,
                   offset=.098,openings=west)

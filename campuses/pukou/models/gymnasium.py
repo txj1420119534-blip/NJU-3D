@@ -348,3 +348,5 @@ def build(c,s):
     from fieldhouse import Approach,register
     routes(c,Approach(s),key)
     register(c)
+    from training import square
+    square(c,s)

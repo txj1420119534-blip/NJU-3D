@@ -10,45 +10,53 @@ from vault import X,Y,Z,OUTSIDE,DEPTH
 
 
 def square(c,s):
-    # Preserve the earlier provisional asset ID when changing its use.
+    from shapely import Polygon
+    from ribbons import cover
+    import banks
+    import lixing
+    x,y,w,h,a=banks.PAD
     key=c.group("sportAnnex","运动器材区 · 训练场",
-                ref="2024-09 guide · 3_d / 3-11_r",xy=(-401.8,135.1))
+                ref="2024-09 guide · 3_d / 3-11_r",xy=(x,y))
     p=c.part(key,"pad")
     d=c.part(key,"agility",1)
-    x,y=-401.8,135.1
-    s.hard(x,y,44.36,37.26,"concrete",.079)
-    s.free(x,y,47,39)
-    # Unroll in local metres to keep the ladder spacing constant.
-    with p.at(x,y,Z,.007),d.at(x,y,Z,.007):
-        p.box(0,0,-.171,39.21,32.46,.448,"tread")
+    s.free(x,y,w+4.16,h+4.16,a)
+    # Set the mat independently from the fieldhouse scale. Leave the
+    # actual equipment in metres, and keep the clear eastern crossing.
+    with p.at(x,y,banks.TREAD,a),d.at(x,y,banks.TREAD,a):
+        p.box(0,0,-.284,w,h,.568,"tread")
         for j in range(8):
-            p.top(0,(-3.5+j)*4.021,.055,39.16,3.986,("ink","black","ink","ink")[j%4])
+            p.top(0,(-3.5+j)*h/8.,.002,w-.043,h/8.-.032,("ink","black","ink","ink")[j%4])
         def dash(x,y,w,l):
-            d.top(x,y,.061,w,l,"yellow")
-        def ladder(x,y,w,l,n,turn=0):
-            with d.at(x,y,0,turn):
-                for side in (-1,1):dash(0,side*w*.5,l,.048)
-                for i in range(n+1):dash(l*(i/n-.5),0,.055,w)
+            d.top(x,y,.007,w,l,"yellow")
+        def ladder(x,y,w,l,n,turn=0.):
+            with d.at(x,y,0.,turn):
+                for side in (-1,1):dash(0,side*w*.5,l,.046)
+                for i in range(n+1):dash(l*(i/n-.5),0,.046,w)
         for j in range(10):
-            x0=-16.22+j*3.55
-            for u in (-.304,.304):
-                dash(x0+u,8.09,.048,3.49)
-                dash(x0+u,.27,.051,3.04)
+            x0=-14.11+j*3.028
+            for u in (-.263,.263):
+                dash(x0+u,6.77,.046,3.05)
+                dash(x0+u,.22,.046,2.77)
             for k in range(2):
-                dash(x0-.493+k*.99,.27,.039,2.01)
-                dash(x0,.27-.72+1.44*k,1.18,.048)
-        for j in range(5):ladder(-11.79+j*6.64,-5.75,.36,5.12,8)
+                dash(x0-.42+k*.84,.22,.035,1.691)
+                dash(x0,.22-.62+1.24*k,1.026,.046)
+        for j in range(5):ladder(-9.88+j*5.637,-4.91,.314,4.45,8)
         for j in range(2):
-            ladder(-17.78+4.82*j,-11.59,.77,4.89,10,pi/2)
-            dash(3.61,-14.07+j*4.53,27.5,.062)
-        ladder(14.27,14.71,.71,4.98,10)
-        dash(-5.9,14.73,21.12,.051)
-        for u in (-16.39,4.55):dash(u,14.54,.058,.56)
-    s.road("器材区南步道",[(-402.26,117.79),(-402.11,100.75)],3.26,"walk",False)
-    s.road("器材区东步道",[(-380.22,117.58),(-380.41,153.1)],2.51,"walk",False)
-    s.road("器材区北步道",[(-422.97,153.08),(-381.15,153.37)],2.67,"walk",False)
-    s.road("器材区西步道",[(-422.97,117.02),(-423.16,154.87)],2.57,"walk",False)
-    s.road("器材区横道",[(-380.86,121.56),(-373.67,121.76),(-367.36,120.26)],3.17,"walk",False)
+            ladder(-15.412+4.21*j,-10.121,.7,4.11,10,pi/2)
+            dash(3.23,-12.08+j*3.75,23.11,.05)
+        ladder(12.12,12.44,.62,4.3,10)
+        dash(-5.07,12.46,18.41,.045)
+        for u in (-14.23,4.079):dash(u,12.24,.047,.48)
+    mat=Polygon([banks.world(w*i/2,h*j/2) for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))])
+    apron=mat.buffer(2.11,join_style="mitre")
+    cover(s,s.paths,apron.difference(mat),"concrete",.097)
+    south=lixing.crossing(lixing.LINKS["器材区南步道"][1])
+    s.road("器材区南步道",[(-401.893,131.38),south],3.106,"walk",False,offset=.085)
+    s.road("器材区东步道",[(-383.5,131.793),(-383.289,160.89)],2.103,"walk",False)
+    s.road("器材区北步道",[(-419.942,161.699),(-383.372,161.282)],2.041,"walk",False)
+    s.road("器材区西步道",[(-419.789,132.383),(-419.526,161.623)],2.095,"walk",False)
+    s.road("器材区横道",[(-383.717,137.33),(-372.397,137.156),(-367.36,133.265)],3.021,
+           "walk",False,offset=.089)
 
 
 def fan(p):
@@ -182,7 +190,6 @@ def routes(c,s,key):
         s.strip(f,(x,210.71),(x,Y-DEPTH-.145),.075,"paint")
         s.strip(f,(x,210.71),(X+side*10.18,210.71),.075,"paint")
     island(c,s,key)
-    square(c,s)
 
 
 def plants(n):

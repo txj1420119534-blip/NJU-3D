@@ -352,7 +352,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
         if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing","Eighth","Palm","Ridge")):continue
-        if scene["metadata"]["variant"]=="north" and not key.startswith(("Lixing","Eighth","Palm","Ridge")):continue
+        if scene["metadata"]["variant"]=="north" and not key.startswith(("Lixing","Eighth","Palm","Ridge")):
+            if "gym" not in scene["assets"] or key not in ("GymWalk","GymWing","HoopsWalk","TrackLap"):continue
         if key.startswith("Ridge") and terraces.KEY not in scene["assets"]:continue
         if key.startswith("Palm") and palm.KEY not in scene["assets"]:continue
         if key.startswith("Eighth") and upper.KEY not in scene["assets"]:continue

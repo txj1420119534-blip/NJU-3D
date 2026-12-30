@@ -39,7 +39,6 @@ def ground(x,y):
     u,v=rotate(0,0,-CA,x-CX,y-CY)
     if abs(u)<45.37 and abs(v)<15.905:
         return CZ
-    if (abs(x+445.345)<17.465 and abs(y-203.95)<62.255 or
-            abs(x+471.4)<8.595 and abs(y-250.6)<15.35):
-        return 1.413
+    import banks
+    if banks.within(x,y):return banks.COURT
     return None

@@ -59,11 +59,7 @@ VESTIBULE=3.283
 RING=[(-380.,100.),(-384.083,96.31),(-385.904,89.47),(-386.21,72.17),
       (-386.37,61.91),(-386.983,47.234),(-388.871,39.141),
       (-389.638,28.68),(-389.739,15.04),(-389.853,6.483),(-390.523,-5.843),(-395.601,-15.32),(-397.,-22.193)]
-BACK=[(-487.31,131.392),(-468.413,129.147),(-454.729,127.315),
-      (-439.196,125.671),(-432.316,124.961),(-428.112,124.384),
-      (-424.177,123.238),(-421.012,121.449),(-417.116,118.161),(-414.416,116.531),
-      (-411.721,115.724),
-      (-400.753,114.821),(-393.184,112.367),(-386.074,107.881),(-380.,100.)]
+from banks import LINE as BACK
 LINKS={"器材区南步道":(-1,-401.899),"运动馆西侧":(0,-423.104)}
 
 
@@ -79,10 +75,10 @@ def junctions():
 
 
 def approach(s):
-    """Estimated downhill grade from the 11th block to the training mat.
+    """Form a cut for the Lixing base and ring, before the raised bed.
 
-    Use the northern edge of 3-11_b and the notch on 3_d. The old
-    road ran directly across the new pad and bank break lines.
+    This earlier, lower estimate still defines the underlay under the
+    two buildings. banks.grade sets the final road and playing surfaces.
     """
     import numpy as np
     k=(s.xx>=-508.)&(s.xx<=-367.)&(s.yy>=85.)&(s.yy<=146.)
@@ -95,7 +91,7 @@ def approach(s):
     target=np.interp(x,[-492.,-482.,-472.,-453.,-435.,-425.,-420.,-414.,-400.,-385.,-380.],
                      [4.675,4.536,4.126,2.394,.487,-.473,-.756,-.82,-.82,-.812,-.812])
     # Shoulder, then short planted retaining banks. Do not lower the
-    # foundation or raise the fixed first southern basketball court.
+    # foundation or pass through the first southern basketball court.
     blend=soft((13.2-dz)/7.6)*soft((x+506.)/13.)*soft((-x-369.)/11.)
     blend*=np.maximum(soft((139.9-y)/6.),soft((x+429.)/6.))
     blend*=np.maximum(soft((x+432.)/4.),soft((y-114.1)/4.9))
@@ -176,10 +172,10 @@ def walks():
     # single road. Look around the corner before turning into the ring.
     loop=[(-480.881,130.636),*BACK[1:-1],(-382.327,103.019),
           (-381.897,100.652),(-382.169,98.418),*RING[1:6],(-388.784,39.532)]
-    mat=[(-423.283,143.218),(-423.147,133.474),(-423.122,126.236),
-         (-422.801,124.192),(-421.819,122.393),*BACK[7:11],
-         (-406.17,115.216),(-403.921,115.49),(-402.566,116.671),
-         (-401.981,118.243),(-401.884,121.587),(-401.891,124.136)]
+    mat=[(-422.911,143.218),(-423.017,133.474),(-423.091,126.236),
+         (-422.801,123.692),(-421.819,122.193),*BACK[7:11],
+         (-406.17,119.391),(-403.921,119.396),(-402.566,120.071),
+         (-401.981,121.243),(-401.884,125.587),(-401.891,131.436)]
     return deck+[("LixingLoop","十一舍北坡经力行馆后墙至八舍",1.342,loop),
                  ("LixingMat","从运动馆西侧转入器材区",1.226,mat)]
 

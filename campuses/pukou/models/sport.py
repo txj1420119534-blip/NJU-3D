@@ -63,9 +63,9 @@ def courts(c,s):
         for k in (-1,1):
             for q in range(4):
                 net.tube(ring(j+q*k,q/4),ring(j+(q+1)*k,(q+1)/4),.005,"white",3)
-    def basketball(x,y,z,rot=0):
+    def basketball(x,y,z,rot=0,span=17.19):
         with p.at(x,y,z,rot),d.at(x,y,z,rot):
-            p.box(0,0,-.391,17.19,30.7,.776,"rubber")
+            p.box(0,0,-.391,span,30.7,.776,"rubber")
             p.top(0,0,0,15,28,"court_green")
             for i in (-1,1):
                 p.top(0,i*11.10,.002,4.9,5.8,"track_b")
@@ -86,23 +86,26 @@ def courts(c,s):
             p.cyl(0,0,.0004,1.794,.002,"track_b",42)
             arc(p,0,0,.006,1.81,width=.069)
             p.top(0,0,.0064,15,.061,"paint")
-        s.free(x,y,17.17,30.69,rot)
-    # 2024 guide and 3-11_d. Two full columns plus a single western
-    # extension by the north end. The three southern bays are not courts.
-    p.box(-445.345,203.95,1.053,34.93,124.51,.692,"runoff")
-    for i in range(3):
-        for j in range(3 if i==0 else 0,4):basketball(-471.4+i*17.37,157.3+j*31.1,1.413)
+        s.free(x,y,span,30.69,rot)
+    # A different footprint on the far side of the broad crossing.
+    # Keep the regulation lines separate from the estimated runoff.
+    import banks
+    z=banks.COURT
+    for a,b,l,r in banks.YARD:
+        p.block(a,b,l,r,z-4.89,z-.014,"runoff")
+        s.free((a+b)/2,(l+r)/2,b-a,r-l)
+    for j,(x,y,angle) in enumerate(banks.rows()):
+        basketball(x,y,z,angle,16.47 if j<4 else 17.19)
     p.box(CX,CY,CZ-.36,90.74,31.81,.692,"runoff",radians(CA))
     s.free(CX,CY,90.74,31.81,radians(CA))
     for i in range(-2,3):basketball(*rotate(CX,CY,CA,i*PITCH,0),CZ,radians(CA))
-    for xx,y,h in ((-464.14,187.5,93),(-427.5,204.,126)):
-        for i in range(round(h/4)+1):d.box(xx,y-h/2+h*i/round(h/4),2.87,.07,.08,3.2,"iron")
-        for j in range(7):d.box(xx,y,1.61+j*.49,.032,h,.035,"rail")
-        c.obstacle(key,xx,y,.11,h,1.36,3.15)
-    for j in range(10):
-        d.box(-480.5,234.+j*3.645,2.87,.077,.082,3.19,"iron")
-    for j in range(7):d.box(-480.5,250.43,1.592+j*.49,.032,32.87,.035,"rail")
-    c.obstacle(key,-480.5,250.43,.11,32.87,1.36,3.15)
+    for xx,lo,hi in ((-465.69,135.,200.),(-467.306,204.,237.8),
+                       (-431.386,135.,199.6),(-430.463,201.3,270.8),(-484.56,238.33,270.8)):
+        y,h=(lo+hi)*.5,hi-lo
+        n=round(h/3.814)
+        for i in range(n+1):d.box(xx,lo+h*i/n,z+1.556,.07,.08,3.21,"iron")
+        for j in range(7):d.box(xx,y,z+.173+j*.474,.032,h,.035,"rail")
+        c.obstacle(key,xx,y,.11,h,z-.049,3.21)
     for i in range(3):
         for j in range(2):
             with p.at(-488,325,2.32,.34),p.at(21*i-31.5,35.5*j-17.75):
