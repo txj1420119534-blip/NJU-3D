@@ -145,6 +145,18 @@ def exchange(r,site,args):
 def walking_ui(report,model):
     """Keep real input, controller replay and simulated layouts distinct."""
     part=report['part']
+    kind=part.removesuffix('-touch')
+    if kind in ('lift','library','report','meal17'):
+        manual=report['manual']
+        riders=[False,True,True] if kind=='report' else [True,False]
+        require([j['passenger'] for j in manual['rides']]==riders and
+                manual['walking']>0 and 0<manual['stepMs']<=540.001,part)
+        for j in manual['rides']:
+            d=j['to']-j['from']
+            require(d and (1 if d>0 else -1) in j['direction'] and j['frames']>=3 and
+                    j['stages']==['关门','上行' if d>0 else '下行','开门'] and
+                    abs(j['heights'][2]-j['heights'][0]-(d if j['passenger'] else 0.))<.001,part)
+        return dict(manual=manual)
     if part in ('guide','guide-touch'):
         info=report['control']
         require(info['id']==model and info['links']==102 and info['count']==3422 and
@@ -172,8 +184,8 @@ def walking_ui(report,model):
     return {}
 
 
-def handover(r,model,bundle):
-    doc=r.read('transfer')
+def handover(r,model,bundle,source):
+    doc=r.read(source)
     require(doc['model']==model and doc['sha256']==bundle,'transfer model')
     rows=doc['results']
     expect={(speed,passenger,phase) for speed in (1,2,4,8) for passenger in (True,False)
@@ -186,6 +198,74 @@ def handover(r,model,bundle):
                 ((p['riding'] and p['at']=='4' and origin[2]<=end[2]) or
                  (not p['riding'] and p['at']=='1' and origin==end)),p)
     return dict(cases=len(rows),max_error_m=max(p['error_m'] for p in rows))
+
+
+def stopping(r,site,model,bundle,args):
+    """Separate deterministic input replay, draw inventory and framebuffer reads."""
+    test=r.read(args.live)
+    require(test['ok'] and test['model']==model and test['sha256']==bundle,'manual lift source')
+    modes={'fluent','uneven','short','pauses','background'}
+    trips={v['key']:len(v['levels'])*(len(v['levels'])-1) for v in site['meta']['lifts']}
+    pairs=sum(trips.values())
+    require(len(trips)==8 and test['checks']==pairs==182 and set(test['strides'])==modes
+            and max(test['strides']['background'])>=135000,'lift programs')
+    require(len(test['sets'])==len(modes)*len(trips) and
+            {(v['key'],v['kind']) for v in test['sets']}=={(k,m) for k in trips for m in modes},
+            'missing timing case')
+    require(all(v['calls']==v['rides']==trips[v['key']] and v['moving_min']>0 for v in test['sets'])
+            and test['calls']==test['rides']==pairs*len(modes)
+            and test['ticks']==sum(v['ticks'] for v in test['sets'])
+            and 0<=test['peak_error_m']<.001 and 0<test['peak_step_ms']<=540.00001,'ride contact')
+    entries={'ReportStation','MealCab','LiftLobby','LibraryLift'}
+    require(len(test['board'])==12 and {(t['key'],t['stride']) for t in test['board']}==
+            {(k,dt) for k in entries for dt in [.12,.067,.016]} and
+            all(len(t['positions'])==1+t['inside']+t['outside'] for t in test['board']),
+            'threshold coverage')
+    checks={k:test[k] for k in ('checks','calls','rides','ticks','peak_error_m','peak_step_ms')}
+    checks.update(shafts=len(trips),profiles=len(modes),boarding=len(test['board']))
+    draws=r.read(args.draws)
+    require(draws['model']==model and draws['html']==bundle and
+            draws['stream']==test['payload'] and draws['js']==test['scripts'],'draw stream')
+    require(len(draws['scenes'])==4 and {(v['cw'],v['ch'],v['moving']) for v in draws['scenes']}==
+            {(w,h,m) for w,h in ((1152,720),(390,813)) for m in (True,False)},'viewports')
+    names={f'At{i:02d}' for i in range(1,60)}
+    for batch in draws['scenes']:
+        require(names.issubset({v['key'] for v in batch['frames']}) and
+                len(set(v['key'] for v in batch['frames']))==len(batch['frames']),'station list')
+        for stat in ('before','after'):
+            require(batch[stat]==sum(v['main'][stat]+v.get('mirror',{}).get(stat,0)
+                                     for v in batch['frames']),stat)
+    require(draws['triangles']==sum(v['before'] for v in draws['scenes']) and
+            draws['kept']==sum(v['after'] for v in draws['scenes']) and
+            draws['triangles']>draws['kept']>0 and draws['calls']>=draws['retained']>0,
+            'ordered draw sets')
+    stats={k:draws[k] for k in ('triangles','kept','calls','retained','instances','mirrors','reflected')}
+    stats['frames']=sum(len(v['frames']) for v in draws['scenes'])
+    pixels=0
+    checked=[]
+    required={'ReportStation/open','ReportStation/car','MealCab/car','WaterShift','LinkA19'}
+    for folder in args.masks:
+        data=r.read(folder+'/result')
+        require(data['html']==bundle and data['model']==model and data['software'] and data['ok']
+                and not data['outside'] and
+                not data['errors'] and data['mismatch']==0,folder)
+        touch='touch' in data['mode']
+        for row in data['frames']:
+            name=row['name']
+            first,second=row['before'],row['after']
+            require(row['changes']==row['absolute']==row['peak']==0 and row['first'] is None
+                    and first['total']>=second['total']>0 and
+                    first['w']==second['w'] and first['h']==second['h'],name)
+            tag=name.replace('/','-')+('-moving' if row['low'] else '-still')
+            for side in ('before','after'):
+                src=r.root/'qa'/folder/(tag+'-'+side+'.png')
+                require(digest(src)==row[side]['png'],src)
+            checked.append((name,touch,row['low']))
+            pixels+=first['w']*first['h']
+    require(len(checked)==len(set(checked)) and
+            {(k,t,m) for k in required for t in (True,False) for m in (True,False)}<=set(checked),
+            'incomplete pixel pairs')
+    return dict(manual=checks,draws=stats,webgl=dict(pairs=len(checked),pixels=pixels,changed=0))
 
 
 def browser(r,site,args):
@@ -223,7 +303,8 @@ def browser(r,site,args):
     require(len(sizes)==38 and len({(s['width'],s['height']) for s in sizes})==19 and
             all(not s['problems'] and s['width']==s['viewport'][0] for s in sizes),'layout')
     return dict(sha256=bundle,bytes=html.stat().st_size,tests=suite,layout_cases=len(sizes),
-                transfer=handover(r,model,bundle),
+                transfer=handover(r,model,bundle,args.transfer),
+                motion=stopping(r,site,model,bundle,args),
                 captures=sum(len(q['screens']) for q in suite.values()))
 
 
@@ -263,6 +344,10 @@ if __name__=='__main__':
     ap.add_argument('--html',type=Path)
     ap.add_argument('--links',default='routes')
     ap.add_argument('--browser',default='browser')
+    ap.add_argument('--transfer',default='transfer')
+    ap.add_argument('--live',default='live')
+    ap.add_argument('--draws',default='draws')
+    ap.add_argument('--masks',nargs='+',default=['mask','mask-touch'])
     ap.add_argument('--add',nargs='+',default=[])
     ap.add_argument('--cut',default='cut_01')
     a=ap.parse_args()

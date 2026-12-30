@@ -1,0 +1,297 @@
+{
+ "model": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+ "html": "04ad487c4d4efbc0e9afc391af85834e398730457ec6a8940cfd98503f4623a1",
+ "browser": "156.0.8078.79",
+ "desktop": {
+  "before": 18448697,
+  "after": 9763918,
+  "pixels": 3830630,
+  "count": 10,
+  "raw": "d7fceefe5a972b38dcce671f3406a283ffda23021a92d60eb2c63ed0ec3fb8b7",
+  "changed": 0,
+  "frames": {
+   "ReportStation-open-moving": {
+    "size": [
+     548,
+     343
+    ],
+    "before": 1536268,
+    "after": 168837,
+    "png": "462ce1d619ad75a378c439ada82c722d949173e64cd6263e571d98e145e1722c"
+   },
+   "ReportStation-open-still": {
+    "size": [
+     962,
+     601
+    ],
+    "before": 2836701,
+    "after": 1213586,
+    "png": "80a238410c18c759862abe6f139f807e92ed09c45afc55a930e6474f429839af"
+   },
+   "ReportStation-car-moving": {
+    "size": [
+     548,
+     343
+    ],
+    "before": 1507386,
+    "after": 150572,
+    "png": "f5d63ab2ab5d1866e2162568a03a4563c6e0859db7561f13548ba8566cf94c62"
+   },
+   "ReportStation-car-still": {
+    "size": [
+     962,
+     601
+    ],
+    "before": 2818930,
+    "after": 1205778,
+    "png": "2991ecd9002702a843f2727737060525c2e90edb5e7829115cd24658097baa50"
+   },
+   "MealCab-car-moving": {
+    "size": [
+     548,
+     343
+    ],
+    "before": 903763,
+    "after": 27254,
+    "png": "54bfb3937ac7410b542edb7f3a51d9851137f8303c12c3046c7dd963135ccca4"
+   },
+   "MealCab-car-still": {
+    "size": [
+     962,
+     601
+    ],
+    "before": 1622100,
+    "after": 567129,
+    "png": "b76c35933193f75b126b7b67e536aef30c71ca2d07b557daec00b386647eafcf"
+   },
+   "WaterShift-moving": {
+    "size": [
+     548,
+     343
+    ],
+    "before": 1295233,
+    "after": 1285457,
+    "png": "dc93ac99797464288392842a18defaa2baa82adeaf6812c8ba238ec79c320138"
+   },
+   "WaterShift-still": {
+    "size": [
+     962,
+     601
+    ],
+    "before": 2477205,
+    "after": 2363818,
+    "png": "07249173e7f4c27b988962c45ae313a085eeca2e559682d92c19621e6e939a51"
+   },
+   "LinkA19-moving": {
+    "size": [
+     548,
+     343
+    ],
+    "before": 1047527,
+    "after": 934312,
+    "png": "baa05d754d541cfa394cae1da7ecac6239980f0005320b6ca1b15598f1fa9a0a"
+   },
+   "LinkA19-still": {
+    "size": [
+     962,
+     601
+    ],
+    "before": 2403584,
+    "after": 1847175,
+    "png": "98a0eeaa0740abd7a3018886e7a55f53ee5d526381ef42a84a5795add115a8a6"
+   }
+  },
+  "previous": {
+   "html": "52c3f35976e8a82d38c8f25740420590dc37eeaaf09a15c70603e4574fe337cb",
+   "raw": "d01fe0297988098a895323ddfbab23db75b81fdf517414552c8d7684c3676dc8",
+   "divergent": [
+    {
+     "name": "ReportStation-open-moving",
+     "x": 0,
+     "y": 149,
+     "old": [
+      0,
+      0,
+      0,
+      255
+     ],
+     "new": [
+      93,
+      72,
+      50,
+      255
+     ]
+    },
+    {
+     "name": "MealCab-car-still",
+     "x": 2,
+     "y": 197,
+     "old": [
+      0,
+      0,
+      0,
+      255
+     ],
+     "new": [
+      102,
+      112,
+      122,
+      255
+     ]
+    }
+   ],
+   "shared": [
+    {
+     "name": "WaterShift-still",
+     "count": 12,
+     "peak": 43,
+     "x": [
+      0,
+      2
+     ],
+     "y": [
+      433,
+      437
+     ],
+     "black_before": 0,
+     "black_after": 0
+    },
+    {
+     "name": "LinkA19-moving",
+     "count": 9,
+     "peak": 156,
+     "x": [
+      1,
+      547
+     ],
+     "y": [
+      178,
+      330
+     ],
+     "black_before": 8,
+     "black_after": 0
+    },
+    {
+     "name": "LinkA19-still",
+     "count": 17,
+     "peak": 216,
+     "x": [
+      23,
+      336
+     ],
+     "y": [
+      430,
+      593
+     ],
+     "black_before": 17,
+     "black_after": 0
+    }
+   ]
+  }
+ },
+ "touch": {
+  "before": 13676017,
+  "after": 7954808,
+  "pixels": 2099280,
+  "count": 10,
+  "raw": "93fe508a65d2942a30696005927b6a680f144854ded77a0019a650ff99175fba",
+  "changed": 0,
+  "frames": {
+   "ReportStation-open-moving": {
+    "size": [
+     222,
+     463
+    ],
+    "before": 1196504,
+    "after": 182506,
+    "png": "3c285486b6914268ff988863dc9fe4268bed41e714802c2ffa9d04ada0352a38"
+   },
+   "ReportStation-open-still": {
+    "size": [
+     390,
+     813
+    ],
+    "before": 2242325,
+    "after": 1062905,
+    "png": "00e9f11d900e90df7a379797cd29ff906e8e6f108de81b94d956f079b51148d4"
+   },
+   "ReportStation-car-moving": {
+    "size": [
+     222,
+     463
+    ],
+    "before": 1163954,
+    "after": 152903,
+    "png": "0fff45b93eb7b5015deab67cbc16c6e722dd82c04ce3b15bdc41b98ed3a86801"
+   },
+   "ReportStation-car-still": {
+    "size": [
+     390,
+     813
+    ],
+    "before": 2212330,
+    "after": 1036709,
+    "png": "e19c69bab496f98a0c0af90579650231bc39618b7795e0756000263aea697171"
+   },
+   "MealCab-car-moving": {
+    "size": [
+     222,
+     463
+    ],
+    "before": 259588,
+    "after": 28917,
+    "png": "f00be80f3ca1ae17158cf38b419fbe7102d54b2820bde0a36cae755e06398868"
+   },
+   "MealCab-car-still": {
+    "size": [
+     390,
+     813
+    ],
+    "before": 864688,
+    "after": 342203,
+    "png": "dab64b8104844aa2556159f7620c7b9e865e92da9bf3e003d59894d0ad436424"
+   },
+   "WaterShift-moving": {
+    "size": [
+     222,
+     463
+    ],
+    "before": 1000618,
+    "after": 991622,
+    "png": "0d0c6b811f59cd0511d8e70119e6e58e36b068e78eb32514743697e1badf8959"
+   },
+   "WaterShift-still": {
+    "size": [
+     390,
+     813
+    ],
+    "before": 2062757,
+    "after": 1950314,
+    "png": "cc7b4e5b0aed14522efab4186ad764fbaf30636cb62659f46119ffb4f2bef232"
+   },
+   "LinkA19-moving": {
+    "size": [
+     222,
+     463
+    ],
+    "before": 746438,
+    "after": 705468,
+    "png": "f780a2f4336603460b0df049bf4ed4673055bd867b754e9d034843cecc28fc5d"
+   },
+   "LinkA19-still": {
+    "size": [
+     390,
+     813
+    ],
+    "before": 1926815,
+    "after": 1501261,
+    "png": "2f2c77739c85d40c651ea1a1aa50da0d3f86909f61e287fa579e34e00edcba22"
+   }
+  }
+ },
+ "before": 32124714,
+ "after": 17718726,
+ "pixels": 5929910,
+ "count": 20,
+ "changed": 0
+}

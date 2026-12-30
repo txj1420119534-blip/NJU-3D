@@ -26,7 +26,7 @@ async function inspect(){
   const log={source:path.basename(source),sha256,open,browser:browser.version(),part,screens:[],issues:[],network:[]};
   const start=Date.now();
   const stamp=()=>+((Date.now()-start)*.001).toFixed(2);
-  let server,url;
+  let server,url,finishTrace;
   try{
     if(open==='loopback'){
       // One known document from this run, on loopback for one test only.
@@ -174,6 +174,8 @@ async function inspect(){
       await page.click(report?'#reportLift':library?'#libraryLift':meal?'#mealLift':'#liftStart');
       const a=await sample('lobby');
       check(a.mode==='walk'&&await page.evaluate(()=>surface.stepFree),'level-access profile');
+      const probe=require('./rides.test.js');
+      finishTrace=await probe(page);
       const go=async (key,enter)=>{
         if(mobile){
           const pad=await page.locator('#stick').boundingBox();
@@ -242,6 +244,11 @@ async function inspect(){
           check(v.mode==='walk'&&Math.abs(v.eye[2]-1.63-z)<.003,'missing floor at '+key);
         }
       }
+    }
+    if(finishTrace){
+      log.manual=await finishTrace();
+      finishTrace=null;
+      require('./rides.test.js').verify(log.manual,part.startsWith('report'),check);
     }
     if(part==='film'){
       await page.click('#chapters');
@@ -422,6 +429,7 @@ async function inspect(){
     }
     log.ok=true;
   }finally{
+    if(finishTrace)log.manual=await finishTrace().catch(()=>null);
     if(server)server.close();
     writeFileSync(path.join(out,'proof.json'),JSON.stringify(log,null,2)+'\n',{flag:'wx'});
     await browser.close();

@@ -1,5 +1,7 @@
 # 苏州 01 · 离线漫游
 
+[软件绘制、手动电梯和同机位复测](../notes/software.md)记录了慢帧下的停靠逻辑、遮挡判据、历史异常像素与双视口回读。
+
 已修订[竖屏山林和人物的距离选择](../notes/portrait.md)。`headless.js` 最后可加 `loopback` 模拟从本机站点打开，或用 `file` 测直接打开文件。默认 `chunks` 断网分块读取。报告保留输入文件哈希、模式、视口、屏幕和错误。
 
 用支持 WebGL 2 和 DecompressionStream 的新版浏览器打开 `Suzhou.html`。场景和程序在同一文件，不使用在线地图、CDN 或外部贴图。设备策略若限制本地 HTML，可在有权使用的局域站点提供同一文件。建议使用带硬件加速的浏览器。大场景首开需解包，低配设备在帮助面板中关闭表面细节与投射阴影，开启降低动态分辨率。
@@ -217,6 +219,6 @@ for which in indoor indoor-touch
 do
   node "$z/web/headless.js" "$r/Suzhou.html" "$r/$which" "$which" loopback
 done
-node -e "$(cat "$z"/web/{reflection,sectors,draw,walk,lifts,levelwalk,test_stream,transfer.test}.js)" \
+node -e "$(cat "$z"/web/{reflection,sectors,cover,draw,walk,lifts,levelwalk,test_stream,transfer.test}.js)" \
   "$r/Suzhou.html" "$r/transfer.json" < "$r/guide/contacts.bin"
 ```

@@ -325,7 +325,7 @@ function tick(now){
   }
   const freeRide=lifts.job&&!guide?.indoor?.active;
   if(freeRide){
-    lifts.advance(camera.eye,now);
+    lifts.advance(camera.eye,now,true);
     if(!lifts.job)renderer.cache=null;
     const {F}=vectors();
     camera.target=V.add(camera.eye,V.mul(F,14));dirty=true;

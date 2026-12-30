@@ -32,14 +32,14 @@ for(const pace of [1,2,4,8])for(const phase of ['关门','运行','开门']){
     run.transfer(press);
     // Once released the page updates camera.eye and the same car by the
     // animation frame's absolute clock instead of virtual walking time.
-    bank.advance(eye,press);
+    bank.advance(eye,press,true);
     assert.deepEqual(transforms(),before);
     assert(Math.abs(eye[2]-origin[2])<1e-8);
     let steps=0,high=0;
     while(bank.job){
       assert(++steps<220);
       const old=eye[2];
-      bank.advance(eye,press+steps*51);
+      bank.advance(eye,press+steps*51,true);
       if(riding){
         const h=surface.floor(eye[0],eye[1],eye[2]-EYE,.035,.028);
         assert(h&&h.key===cab.spec.car);

@@ -76,10 +76,20 @@ class LiftBank {
                 duration:ride+1580, passenger:inside, z0:eye[2], phase:'关门'};
     return true;
   }
-  advance(eye, now) {
+  advance(eye, now, live=false) {
     if (!this.job) return;
     const j = this.job, car = j.car, d = car.spec;
-    const t = clamp(now-j.start, 0, j.duration);
+    // A stalled software frame or a suspended tab can last longer than a
+    // trip. Keep the last presented position and never skip the entire
+    // closing, moving or opening phase. The guided player already uses its
+    // own clock. leaveScene() is an explicit immediate completion.
+    const previous=j.presented||0;
+    if(live){
+      const cap=Math.min(540,j.ride*.30);
+      if(now-j.start>previous+cap)j.start=now-previous-cap;
+    }
+    const t=clamp(now-j.start,live?previous:0,j.duration);
+    j.presented=t;
     const ease = u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
     const leave = ease(t/j.door), arrive = ease((t-j.door-j.ride)/j.door);
     const change = (j.to-j.from)*ease((t-j.door)/j.ride);

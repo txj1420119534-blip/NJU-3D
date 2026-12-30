@@ -120,6 +120,10 @@ float shade(vec3 p,float ndl){
 void main(){
   vec3 dx=dFdx(point),dy=dFdy(point);
   vec3 n=normalize(cross(dx,dy));
+  // A subpixel edge can reach a software rasterizer with NaN depth.
+  // Such a fragment has no valid comparison against a nearer opaque wall.
+  if(isnan(gl_FragCoord.z)||isinf(gl_FragCoord.z))discard;
+  if(any(isnan(n))||any(isinf(n)))n=vec3(0.,0.,1.);
   if(mirrorPass)n=-n;
   vec3 dist=eye-point;
   float len=length(dist);
@@ -194,6 +198,8 @@ ${mirrorShader}
 out vec4 outColor;
 void main(){
   vec3 n=normalize(cross(dFdx(point),dFdy(point)));
+  if(isnan(gl_FragCoord.z)||isinf(gl_FragCoord.z))discard;
+  if(any(isnan(n))||any(isinf(n)))n=vec3(0.,0.,1.);
   int k=int(tint.a*255.+.5);
   if(mirrorPass && point.z<=waterHeight+.003)discard;
   if(mirrorPass)n=-n;
@@ -290,7 +296,7 @@ function drawLevel(approx){
   return approx<.032?0:approx<.123?1:approx<.39?2:approx<1.1?3:approx<2.8?4:5;
 }
 
-function selectMesh(g,camera,view,pixels,shadow,soft=false){
+function selectMesh(g,camera,view,pixels,shadow,soft=false,cover=null){
   const {p,spheres,transforms,tree,detail,prop,figure}=g;
   g.number=0;
   let n=0,closest=1e9;
@@ -323,10 +329,14 @@ function selectMesh(g,camera,view,pixels,shadow,soft=false){
       // only a whole distant person rather than cutting holes in that mesh.
       if(approx>.127)continue;
     }else if((detail&&approx>.147)||(prop&&approx>.21))continue;
+    // Keep the original distance band, even if the closest copy is
+    // hidden. Dropping it must not simplify a still-visible copy.
+    closest=Math.min(closest,approx);
     if(p.instances>1){
+      if(cover&&cover.hidden(spheres[q],spheres[q+1],spheres[q+2],radius,radius,radius))continue;
       for(let a=0;a<5;a++)g.buf[5*n+a]=transforms[5*i+a];
     }
-    closest=Math.min(closest,approx);n++;
+    n++;
   }
   if(n===0)return false;
   let level=drawLevel(closest);
@@ -356,6 +366,8 @@ class Renderer{
                              '#version 300 es\nprecision mediump float;void main(){}');
     this.batch=this.soft&&gl.getExtension('WEBGL_multi_draw');
     this.groups=meta.parts.map(p=>bindPart(gl,p,raw,this.soft));
+    this.occlusion=this.soft;
+    this.receivers=this.soft?mirrorSurfaces(this.groups):null;
     this.shadowSize=Math.min(this.soft?768:2048,gl.getParameter(gl.MAX_TEXTURE_SIZE));
     this.texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.texture);
     gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,this.shadowSize,this.shadowSize);
@@ -381,13 +393,25 @@ class Renderer{
     this.main=this.styles[id];
     this.detailed=detailed;
   }
-  objects(cam,view,pixels,shadow){
+  coverage(cam,view,pixels,clip=-Infinity){
+    if(!this.occlusion||view.ortho||view.e[2]>64)return null;
+    const mask=new Cover(view,clip);
+    const planes=streetFrustum(view.mat);
+    mask.planes=planes;
+    for(const g of this.groups){
+      if(g.p.instances!==1||!selectMesh(g,cam,view,pixels,false,this.soft))continue;
+      if(!coverWhole(g,mask,planes))mask.add(g);
+    }
+    return mask;
+  }
+  objects(cam,view,pixels,shadow,cover=null){
     const gl=this.gl,visible=[];
     const sectors=this.soft&&!view.ortho&&!shadow&&pixels<.9*view.displayWidth;
-    const planes=sectors&&streetFrustum(view.mat);
+    const planes=sectors&&(cover?.planes||streetFrustum(view.mat));
     let triangles=0;
     for(const g of this.groups){
-      if(!selectMesh(g,cam,view,pixels,shadow,this.soft))continue;
+      if(!selectMesh(g,cam,view,pixels,shadow,this.soft,cover))continue;
+      if(cover&&g.p.instances===1&&coverWhole(g,cover,cover.planes))continue;
       visible.push(g);
       if(g.recolour){
         const spans=g.p.indicator.spans,lo=spans[0][1]*16,end=spans[spans.length-1][2]*16;
@@ -409,7 +433,7 @@ class Renderer{
       const count=levels[g.level];
       if(!count)return;
       gl.bindVertexArray(g.vao);
-      if(!j&&planes&&g.sectors&&streetRanges(g,planes,view,pixels)){
+      if(!j&&planes&&g.sectors&&streetRanges(g,planes,view,pixels,cover)){
         const s=g.sectors;
         if(!s.n)return;
         if(this.batch)this.batch.multiDrawElementsInstancedWEBGL(
@@ -465,18 +489,21 @@ class Renderer{
     if(this.shadows)this.setShadow(camera,view);
     const mirror=this.mirror;
     const plane=mirror.choose(view);
+    const cover=this.coverage(camera,view,width);
     mirror.last=null;
-    if(plane&&mirror.begin(gl,width,height)){
+    if(plane&&(!cover||!this.receivers||hasMirrorReceiver(this.receivers,cover,plane,cover.planes))
+       &&mirror.begin(gl,width,height)){
       const {z,kind}=plane;
       const v=reflectedBasis(view,z);
-      const n=this.pass(camera,v,mirror.width,mirror.height,z,true);
+      const mask=this.coverage(camera,v,mirror.width,z);
+      const n=this.pass(camera,v,mirror.width,mirror.height,z,true,mask);
       mirror.last={z,kind,triangles:n,width:mirror.width,height:mirror.height};
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     }
-    this.last=this.pass(camera,view,width,height,mirror.last?.z,false);
+    this.last=this.pass(camera,view,width,height,mirror.last?.z,false,cover);
     return view;
   }
-  pass(camera,view,width,height,z,mirrorPass){
+  pass(camera,view,width,height,z,mirrorPass,cover){
     const gl=this.gl;
     gl.viewport(0,0,width,height);
     gl.clearColor(.82,.88,.91,1.);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
@@ -502,6 +529,6 @@ class Renderer{
     gl.bindTexture(gl.TEXTURE_2D,active?this.mirror.texture:null);
     gl.uniform1i(m.mirrorTexture,1);
     gl.activeTexture(gl.TEXTURE0);
-    return this.objects(camera,view,width,false);
+    return this.objects(camera,view,width,false,cover);
   }
 }

@@ -61,10 +61,10 @@ function streetFrustum(mat){
   return planes;
 }
 
-function streetRanges(g,planes,view,pixels){
+function streetRanges(g,planes,view,pixels,cover=null){
   const s=g.sectors,{e,f}=view;
   const k=2*view.sx*2.13/pixels;
-  let total=0,n=0;
+  let total=0,unmasked=0,n=0;
   bins:for(const d of s.cells){
     if(!d.sizes[g.level])continue;
     for(const p of planes){
@@ -78,9 +78,14 @@ function streetRanges(g,planes,view,pixels){
     const level=depth<36||g.prop||g.detail?g.level:Math.max(g.level,drawLevel(k*depth));
     const count=d.sizes[level];
     if(!count)continue;
+    // Keep the original choice of sector or full-resolution order for
+    // partially visible meshes. Culling an entire row must not change the
+    // distance band or draw order on the next, unobscured row.
+    unmasked+=count;
+    if(cover&&cover.hidden(d.x,d.y,d.z,d.dx,d.dy,d.dz))continue;
     s.counts[n]=count;s.offsets[n]=d.offset;
     n++;total+=count;
   }
   s.n=n;s.total=total;
-  return total<g.p.slices[0][1][g.level]*.92;
+  return unmasked<g.p.slices[0][1][g.level]*.92;
 }
