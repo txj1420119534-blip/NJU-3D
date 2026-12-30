@@ -102,7 +102,18 @@ def east_views(prefix,camera,faces,frame=yu):
     return [cube_pose(prefix+"_"+name,e,*d[k]) for name,k in faces]
 
 
+def service_yard():
+    # Increasing the focal length at each *existing* station brings a
+    # small group at the edge of the cube into view. Preserve the eye.
+    return [((name,name,(x,-south,z),centre,lens),0.) for name,(x,south,z,*_),centre,lens in (
+            ("2-17_l",dining.campus(dining.HILL),(-323.,-166.,10.3),87.4),
+            ("2_d",orchard.GARDEN,(-333.,-171.,7.1),31.3),
+            ("2-04_f",orchard.ORCHARD,(-319.,-172.,11.),37.8),
+            ("2-08_b",century.COMMERCIAL,(-322.,-179.,9.1),33.74))]
+
+
 SECTIONS={
+    "backcourt":((1216,684),service_yard()),
     "shuang":((1152,1152),east_views("2-02",twin.EYE,("ff","ll","rr","bb","dd"),None)),
     "commercial":((1408,1408),east_views("2-08",century.COMMERCIAL,("dd",),None)+
                                 east_views("2",orchard.GARDEN,("dd","rr"),None)),
