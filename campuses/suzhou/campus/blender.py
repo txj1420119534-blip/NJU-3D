@@ -254,7 +254,9 @@ def to_mesh(p,v,f,ma,materials):
     return mesh
 
 
-def setup(scene):
+def setup(scene,yaw=0.):
+    from geometry import rotate
+    scene['asset_yaw_rad']=yaw
     scene.unit_settings.system='METRIC'
     scene.unit_settings.scale_length=1
     scene.render.engine='CYCLES';scene.cycles.device='CPU'
@@ -275,8 +277,9 @@ def setup(scene):
     scene.world=world
     n=world.node_tree.nodes;l=world.node_tree.links.new
     src=n.new('ShaderNodeTexSky');src.location=(-633,12)
-    src.sky_type='NISHITA';src.sun_elevation=math.radians(37)
-    src.sun_rotation=math.radians(44);src.sun_disc=False
+    x,y=rotate(612.,-128.,-yaw)
+    src.sky_type='NISHITA';src.sun_elevation=math.atan2(499.,math.hypot(x,y))
+    src.sun_rotation=math.atan2(x,y);src.sun_disc=False
     src.air_density=1.04;src.dust_density=1.4;src.ozone_density=1.35
     src.altitude=12.
     # Continue the cool boundary layer over the geometric horizon. Only the
@@ -303,7 +306,7 @@ def setup(scene):
     data=bpy.data.lights.new("明照 | 日光","SUN")
     data.angle=math.radians(2);data.energy=3.7;data.color=(1.,.898,.78)
     sun=bpy.data.objects.new("Sun | southeast",data)
-    sun.location=(612,-128,499)
+    sun.location=(x,y,499)
     sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
     scene.collection.objects.link(sun)
 
@@ -764,7 +767,7 @@ def compile_file(data,streams,file,args,asset=None):
     keys={q['key'] for q in asset['pieces']} if asset else None
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc=bpy.context.scene;sc.name="Suzhou 01"
-    setup(sc)
+    setup(sc,anchor[3])
     if asset:studio(sc)
     used=None
     if asset:

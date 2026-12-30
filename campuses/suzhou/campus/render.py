@@ -19,14 +19,16 @@ def summer(scene,hour):
     n=c(latitude)*s(declination)-s(latitude)*c(declination)*c(H)
     z=s(latitude)*s(declination)+c(latitude)*c(declination)*c(H)
     if not 0<hour<24 or z<=0:raise ValueError("Daylight required")
-    x,y=rotate(e,n,math.radians(FIT['meridian_convergence']))
+    grid=math.radians(FIT['meridian_convergence'])
+    x,y=rotate(e,n,grid-scene.get('asset_yaw_rad',0.))
     sun=next(o for o in scene.objects if o.type=='LIGHT' and o.data.type=='SUN')
     sun.location=(x*800,y*800,z*800)
     sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
     for node in scene.world.node_tree.nodes:
         if node.type=='TEX_SKY' and node.sky_type=='NISHITA':
             node.sun_elevation=math.asin(z)
-            node.sun_rotation=math.atan2(-x,y)
+            # Nishita azimuth is clockwise from local +Y in Cycles 4.5.
+            node.sun_rotation=math.atan2(x,y)
     return [round(t,6) for t in (x,y,z)]
 
 
