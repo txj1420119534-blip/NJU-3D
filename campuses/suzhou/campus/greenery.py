@@ -89,6 +89,7 @@ def add_vegetation(s,t,net,park):
            or key=='lakeside' and 'lize_lodge' in s.meta
            or key.startswith('canteen_19') and 'refectory' in s.meta
            or key.startswith(('auditorium','hall_')) and 'west_wall' in s.meta
+           or key.startswith('lize_bridge') and 'stone_arch' in s.meta
            or key in ('west_basketball','west_tennis') and 'blue_courts' in s.meta
            or key=='services' and 'service_mass' in s.meta
            or key=='activities' and 'club_terrace' in s.meta
@@ -181,6 +182,10 @@ def add_vegetation(s,t,net,park):
                 a,b=mapxy(u,v)
                 former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)
                                for i,j in rect(0.,0.,w,h))])
+        if 'stone_arch' in s.meta:
+            a,b=mapxy(584,793)
+            former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID+35*pi/180)
+                           for i,j in rect(0.,0.,25.42,4.71))])
         if 'west_wall' in s.meta:
             from hall_frame import CENTRE
             a,b=mapxy(*CENTRE)

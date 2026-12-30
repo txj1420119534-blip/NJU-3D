@@ -65,7 +65,8 @@ def water_shapes(legacy=False):
     l=l.difference(island)
     if not legacy:
         from three_garden import bank
-        l=bank(l)
+        from arch_frame import shore
+        l=shore(bank(l))
     k=sh.Polygon(chaikin(pts(KUI),2,True))
     from surroundings import water_extension,geo
     perimeter=(pts(RIVER_NE)+geo([(391,352),(399,345),(415,349),(429,341),
@@ -184,6 +185,9 @@ class Terrain:
 
     def lakes(self,s,park):
         from lake_bay import terrain
+        from arch_frame import passages
+        avoid=passages()
+        skipped=0
         terrain(s,self.bay)
         allrings=[]
         for i,(key,title,id) in enumerate([('lize','丽泽湖',52),('kui','魁星湖',53),('river','九曲河与北渠',59)]):
@@ -210,10 +214,15 @@ class Terrain:
                                 q=curve.interpolate(d)
                                 if not i and edge.distance(q)>.01:
                                     q=edge.interpolate(edge.project(q))
+                                if not i and avoid.contains(q):
+                                    park.rng.random()
+                                    skipped+=1
+                                    continue
                                 x,y=q.coords[0]
                                 park.put('reed',x,y,level+.05,k=1.07+.21*cos(d*.96))
         s.meta['shores']=allrings
         waterside.piers(s,park)
+        s.meta['stone_arch']['reeds_removed']=skipped
 
     def hill_sites(self,s,park):
         for id,key,u,v,title in [(51,'scholars',817,830,'院士林'),(57,'lookout',951,828,'望湖亭')]:

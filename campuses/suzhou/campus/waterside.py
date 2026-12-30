@@ -33,6 +33,9 @@ def bank(p,coords):
                 p.poly(mat,face)
         elif old==new==0:
             p.wall('stone',coords[i],coords[i+1],-.299,-.013,.34,.106)
+            u,v=uv(*coords[i])
+            if 570.<u<602. and 775.<v<828.:
+                p.wall('limestone',coords[i],coords[i+1],-.879,-.282,.285,.076)
         a,old=b,new
 
 
@@ -97,16 +100,8 @@ def piers(s,park):
         park.local(w,'tree',.6*cos(2.66*j),-4.65+j*4.47,.047,.15*j,
                    k=(.88,1.21,.79)[j],mode=0,conf=(3,4,0)[j])
     s.avoid(w,ring(0,0,4.24,9.95,24))
-    q=s.site('10_places','lize_bridge','丽泽湖 | 南北两汊间小桥',584,793,deg=35,tags=(52,))
-    q.box('walk',0,0,-.146,24.31,4.38,.37)
-    for i in (-1,1):
-        q.rail((-11.01,2.04*i,.04),(11.01,2.04*i,.04),1.1,1.67,'steel')
-        q.box('stone',0,1.96*i,.107,23.08,.28,.144)
-        for j in range(-5,6):
-            q.box('base',j*2.21,2.04*i,.541,.16,.165,1.21)
-            q.box('step',j*2.21,2.04*i,1.167,.216,.217,.079)
-    for x in (-5.55,5.55):q.box('base',x,0,-.553,.81,3.85,.92)
-    s.avoid(q,rect(0,0,25.42,4.71))
+    import stone_arch
+    stone_arch.build(s,park)
 
 
 def lookout(s,p,t,park):

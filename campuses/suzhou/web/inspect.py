@@ -257,6 +257,11 @@ def tests(cameras,walk=None,parts=(),trails=None):
     if 'HallPlaza' in cameras:
         from hallwalk import cases as hall_cases
         cases.extend(hall_cases(track))
+    if 'lize_bridge_curve' in keys:
+        from archwalk import cases as arch_cases
+        cases.extend(arch_cases(track,keys))
+    elif 'lize_bridge' in keys:
+        cases.append(at('north_bridge',584,793,35,[(-13.13,0.,-.109),(0,0,.04),(13.13,0.,-.109)]))
     if {'library_crossing','teaching_crossing'}.issubset(keys):
         from platformwalk import avenue
         cases.extend(avenue(cases))
@@ -287,7 +292,6 @@ def tests(cameras,walk=None,parts=(),trails=None):
             at('hill_down',951,828,0,walk),
             at('hill_up',951,828,0,list(reversed(walk))),
             at('east_pier',680,884,0,[(13.9,0,.006),(8.41,0,.096),(-7.7,0,.096)]),
-            at('north_bridge',584,793,35,[(-13.13,0.,-.109),(0,0,.04),(13.13,0.,-.109)]),
             at('kui_pier',1073,922,0,[(14.63,0.,-.109),(10.83,0.,.112),(-10.33,0.,.112)])])
     if not cases:raise ValueError('No test area available in model')
     return cases

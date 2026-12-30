@@ -124,6 +124,10 @@ class Network:
         lw=width*.5
         curb_z=.009 if mountain or redway else .083 if vehicle else .035
         west='west_drive' in s.meta
+        if 'stone_arch' in s.meta and key in ('lize_n','hall_e'):
+            # The two walks meet just before the water path returns to land.
+            grade=(.034 if key=='lize_n' else .037)-GRADE
+            curb_z=.006
         if 'refectory' in s.meta and key=='library_n':
             lift=np.clip((d-d[-1]+21.44)/10.2,0.,1.)
             grade=grade*(1.-lift)+(.036-GRADE)*lift
