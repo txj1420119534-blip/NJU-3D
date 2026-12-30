@@ -14,6 +14,7 @@ ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/"survey"))
 from frame import grid, load, ANGLE
 import lecture_site as chamber
+import plaza
 from sun import direction
 from elevation_layers import FACADES,shown
 ZERO=(0,0,0)
@@ -239,6 +240,22 @@ def atelier_lights(scene):
         scene.collection.objects.link(obj)
 
 
+def foyer_lights(scene):
+    collection=bpy.data.collections.new("二区 109 · 门厅照明推定")
+    scene.collection.children.link(collection)
+    for k,(u,e,w,d,power) in enumerate(((22.1,31.98,2.,4.012,44.),
+                                       (25.246,31.98,2.375,4.401,168.),
+                                       (28.34,32.218,4.,4.516,292.),
+                                       (28.773,34.621,2.4,1.13,56.))):
+        light=bpy.data.lights.new(f"A landing {k}","AREA")
+        light.shape="RECTANGLE";light.energy=power
+        light.size=w;light.size_y=d;light.color=(1.,.963,.934)
+        obj=bpy.data.objects.new(f"pukou_a_foyer_{k:02}",light)
+        x,y,z=plaza.world(u,-e,2.219)
+        obj.location=(*grid(x,y),z);obj.rotation_euler.z=radians(ANGLE)+plaza.ANGLE
+        collection.objects.link(obj)
+
+
 def lights(scene):
     world=bpy.data.worlds.new("Pukou · early autumn")
     world.use_nodes=True
@@ -270,7 +287,7 @@ def lights(scene):
         (*chamber.world(-6.78,.069,6.544),2.4,8.2,501)]):
         label="109" if i>=7 else "hall"
         area=bpy.data.lights.new(f"Room {label} {i}","AREA")
-        area.shape="RECTANGLE";area.energy=power*(.54 if label=="109" else 1);area.size=w;area.size_y=d
+        area.shape="RECTANGLE";area.energy=power*(.193 if label=="109" else 1);area.size=w;area.size_y=d
         area.color=(1,.903,.784) if label=="109" else (1,.83,.64)
         o=bpy.data.objects.new(f"pukou_{label}_light_{i:02}",area)
         o.location=(*grid(x,y),z)
@@ -503,6 +520,7 @@ def assemble(root,output,threads,when=None):
         layer.hide_viewport=True
         layer.hide_render=True
     lights(scene)
+    if "room109" in desc["assets"]:foyer_lights(scene)
     if desc["metadata"].get("atelier"):
         atelier_lights(scene)
     if desc["metadata"].get("orchard"):

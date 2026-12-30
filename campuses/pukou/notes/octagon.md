@@ -57,3 +57,10 @@ Cloud 留存 `build/pukou/run-P39-oct-b` 和 `build/pukou/run-P39-pair-c`。轴�
 - K 首次补外墙回折时，局部变量覆盖屋顶标高，排窗失败。K2 修复。看过门洞、东南架空口的复拍和 Blender 4.5.16 LTS 的 8 张 Cycles 预览，704 × 396，7 次采样。包括 `LectureSeats LectureDoor LecturePodium LectureUpper LectureFlight LectureArcade LectureEntry TerraceA`。台口和座席偏亮，门洞偏暗，架空层室外东缘能透见草地。下一步补齐此处标高、坡面和门厅照明，同机位重拍，继续三区。
 - K2 教学楼和 109 分开做 GLB 和可编辑分栋文件，在新场景中各自读回。两组分别为 583,469 和 103,344 三角形，组合 686,813，导入前后材质 100，组合误差最大 0.0153 mm 以内。只核对格式、计数、位置和包围盒。未测 Unity 或 UE。用 `exchange.py export 模型目录 新目录 --only teaching room109` 再用 `exchange.py verify 新目录 --all`。Blender 命令用根目录的 `.venv-bpy/bin/python -I`。
 - 数据位于本 Cloud 的 `build/pukou/run-P39-lecture-{e,e2,f,f2,g,h,i,j,k,k2}` 和 `run-P39-film-f`，未向外归档。4 m 轴线、9 组资产。K2 装配展开 2,797,609 三角形，实体与 GLB 交换过程的约 64 MiB 在内存临时目录中生成并验证，保留本轮图、报告、程序与旧版交付物。K2 留档 4 MiB，构建区共 4,933 MiB，磁盘余 2,859 MiB。
+
+## L 至 M · 109 配光与东立面控制
+
+- 2026-12-30 UTC，接续 `3ba31bb`。K2 与 L 的 4 m 轴线装配中，用同一组 Blender Cycles 参数复拍门廊、109 门洞、挑廊、座席和讲台，逐一查看。门厅补四盏面光，厅内七个面光的功率系数从 0.54 降到 0.193，未调全局曝光。[前后对照](../evidence/P39-illumination.jpg)左为 K2，右为 L。按预览图的 8 位灰度，入口低于 32 的像素从 67.88% 降到 10.75%，挑廊达到 229 的像素从 29.47% 降到 2.34%。亮暗分布只供这组预览比较。最终太阳角、材质和相机均可编辑。
+- 重新量取[校方东侧图](https://vr.nju.edu.cn/static/krpano/image/notes/198-2.jpg)，2,076 × 1,483 px，照片含早期横幅，未确认年份。用 [academy_fit.py](../survey/academy_fit.py) 在教学区 u 北、v 西坐标中解算。表中的第 2 列取正东，即 −v。以 20 个近共面控制点复原，再加入 4 个退台转角，焦距从 2,114 px 改为 1,792 px。24 点均方根 6.85 px，最大 13.62 px。地面回投位置相差数米。用作首层开间顺序、架空口、绿岛分布和北端退台的次级证据。
+- 另查 1-11 右、前两面，4,224 见方，分别从 (0,2560)、(2560,2560) 截取，缩至 52%。巷道两边在 u 约 12.4 和 18.3 m，巷口约在 v=−72 至 −74 m。照片和 1-11、2-07 的屋顶测点分别保留。旧照里的绿岛东缘落入现用道路范围，不能直接覆盖原路。做了 M 轮 `teachingEast teachingLane teachingRoof` 三张原始装配对拍，近景缺两处凹角和一侧种植带，原北部开间偏少。下一步先补坡和外缘再调整北部。
+- L 和 M 目录分别为 `build/pukou/run-P39-light-l`、`build/pukou/run-P39-lane-m`，约 2.4 和 0.82 MiB，磁盘余 2,854 MiB。基于校方图片的测点为实景估算，外廊后方与绿化尺度暂定，未测引擎和现场。

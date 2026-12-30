@@ -21,6 +21,11 @@ import plaza
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    # Photo 198-2, front face of a fitted pinhole. Half the source size.
+    "teachingEast":("198-2","f",plaza.campus((93.672364,123.831117,19.030741,-24.168032,
+                        -5.003301,-1.56245)),1792,377,525,1038,742),
+    "teachingLane":("1-11","b",plaza.campus(plaza.AIR),2112,0,1280,1280,768),
+    "teachingRoof":("1-11","r",plaza.campus(plaza.AIR),2112,1280,1280,832,768),
     **{"aud"+k.upper():("1-22",k,hall.camera(),640,0,0,640,640) for k in "frblud"},
     **{"old109"+k.upper():("1-22",k,hall.legacy(),640,0,0,640,640) for k in "frblud"},
     "octAir":("2-07","d",octagon.AIR,2112,804,731,1072,1144),
