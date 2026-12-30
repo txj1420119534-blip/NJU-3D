@@ -155,7 +155,9 @@ def verge(park):
             for i,(x,y,z,a,k) in enumerate(p.transforms):
                 X,Y=rotate(x,y,-AXIS)
                 if -85<X<-78 and -144.51<Y<-132:
-                    dest=(-81.239,-127.467) if Y>-139 else (-82.,-149.868)
+                    # Keep open grass around the paired parking signs. Use
+                    # the low ground at the edge of the grove for this tree.
+                    dest=(-112.932,-73.41) if Y>-139 else (-82.,-149.868)
                     p.transforms[i]=(*wing(*dest),z,a,k)
                     trees+=1
         if not key.startswith('shrub_'):continue

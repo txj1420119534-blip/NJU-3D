@@ -4,7 +4,7 @@ A11, A12 and A28. Geometry of the winding garden path and of individual
 planting pits is illustrative. The mountain path stays a separate mesh.
 """
 from math import cos,sin,pi
-from geometry import wing,rotate,AXIS,lerp
+from geometry import wing,rotate,AXIS
 from road_frame import line,HALF
 from plants import bulb
 import random
@@ -75,18 +75,8 @@ def bank(s,park,net):
 def entry(p,park):
     # Diagonal checked granite, flush towards the asphalt. The main
     # accessible route narrows and bends north to meet the central gap.
-    A,B=[line(d,HALF+.127) for d in (105.103,110.566)]
-    C,D=(-72.16,-102.124),(-71.99,-106.199)
-    for j in range(21):
-        for k in range(11):
-            pts=[]
-            for h,g in [(0,1),(1,1),(1,0),(0,0)]:
-                u=(j+.017+.966*h)/21
-                v=(k+.018+.964*g)/11
-                x,y=lerp(lerp(A,B,v),lerp(C,D,v),u)
-                pts.append((x,y,-.029+.051*u))
-            p.poly(('step' if (k+j)%4==1 else 'stone') if (k+j)%2 else 'base',pts)
-    p.inclined('joint',[B,D,C,A],[-.034,.017,.017,-.034],.143)
+    from pocket import entrance,C,D,plant
+    entrance(p.scene)
     p.prism('walk',[C,D,(-49.02,-105.591),(-49.02,-101.956)],-.193,.022)
     p.slab('stone',-65.22,-109.73,-49.13,-105.465,-.168,.012)
     for i in range(27):
@@ -94,14 +84,14 @@ def entry(p,park):
     # The smaller entrance in the gap between the two elliptical rooms.
     a,b=[line(d,HALF+.109) for d in (45.7,49.88)]
     p.inclined('step',[a,b,(-66.117,-49.88),(-66.117,-45.7)],[-.031,-.031,.016,.016],.143)
-    for i,(x,y) in enumerate([(-80.97,-104.352),(-78.21,-107.46),(-72.63,-101.68),
+    for i,(x,y) in enumerate([(-80.36,-104.612),(-76.794,-108.594),(-72.63,-101.68),
                                (-69.34,-106.789),(-68.45,-50.63)]):
         p.box('iron',x,y,.175,.148,.161,.487)
         p.box('opal',x-.077,y,.207,.024,.112,.32)
         p.box('steel',x,y,.445,.166,.178,.054)
     rng=random.Random(1207)
-    for i,(x,y) in enumerate([(-78.23,-102.17),(-74.11,-106.77),(-75.42,-100.34),
-                              (-69.214,-107.51),(-71.93,-108.721)]):
+    for i,(x,y) in enumerate([(-79.67,-102.639),(-75.21,-108.03),(-75.42,-100.34),
+                              (-69.214,-107.93),(-71.93,-108.721)]):
         for j in range(10):
             u=x+.791*cos(j*.6)+rng.uniform(-.64,.64)
             v=y+.577*sin(j*.6)+rng.uniform(-.344,.344)
@@ -110,3 +100,4 @@ def entry(p,park):
             else:
                 park.local(p,'shrub',u,v,-.096,j*.443,k=.54,conf=(i+j)%4,mode='spec')
                 if j%3==0:park.local(p,'reed',u+.527,v,-.081,j*.77,k=.53)
+    plant(p.scene,park)

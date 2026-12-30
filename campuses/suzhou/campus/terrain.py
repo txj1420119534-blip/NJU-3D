@@ -160,7 +160,7 @@ class Terrain:
                 # the intersection of the two ground planes bisected the turf.
                 if mat=='hill' and 'west_drive' in s.meta:
                     X,Y=rotate(x+.5*self.step,y+.5*self.step,-AXIS)
-                    if -129.<Y<-27. and X>float(PALE(np.clip(-Y,47.,124.)))-5.36:
+                    if -188.<Y<24. and X>float(PALE(np.clip(-Y,47.,124.)))-5.36:
                         mat='moss'
                 p.index(v,[(a,a+1,a+1+num),(a,a+1+num,a+num)],mat)
         j,i=np.unravel_index(h.argmax(),h.shape)
