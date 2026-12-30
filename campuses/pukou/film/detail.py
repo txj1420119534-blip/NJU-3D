@@ -18,6 +18,12 @@ import fieldgarden
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    "yardS":("3-11","l",gables.COURTS,2176,650,1472,1526,704),
+    "yardD":("3-11","d",gables.COURTS,2176,0,0,672,2176),
+    "yardG":("3","l",gables.GYM,8448,4720,5720,2048,1168),
+    "yardZ":("3-05","l",upper.WEST,8448,5440,6340,1440,992),
+    "yardB":("3-11","b",gables.COURTS,2176,1516,1532,660,644),
+    "woodS":("3-11","f",gables.COURTS,4352,990,2576,1312,936),
     "polyZ":("3-05","f",upper.WEST,8448,2640,5652,1408,1008),
     "polyG":("3","f",gables.GYM,8448,3664,4768,1648,608),
     "polyS":("3-11","f",gables.COURTS,8704,5296,4704,1824,560),
