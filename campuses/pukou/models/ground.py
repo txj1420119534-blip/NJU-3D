@@ -127,6 +127,8 @@ class Site:
             upper.grade(self)
             import palm
             palm.grade(self)
+            import terraces
+            terraces.valley(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -410,6 +412,8 @@ class Site:
             openings=openings.union(Point(*ring[0]).buffer(5.131)).union(upper.intersection())
             import palm
             openings=openings.union(palm.openings())
+            import terraces
+            west=west.union(terraces.openings())
         self.road("宿舍环道",[*ring,(-402,-111),
                          (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
                          (-417.43,-322.04)],7.3,offset=.083,openings=openings)

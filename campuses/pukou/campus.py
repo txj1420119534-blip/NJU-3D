@@ -204,6 +204,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         palm_walk.build(c,terrain)
         palm_garden.build(c,terrain)
         palm_station.build(c,terrain)
+        import terrace_walk
+        terrace_walk.build(c,terrain)
         if layout=="gables":
             # Keep the actual tree row and bicycle bays across from
             # building 4, even without the full Shuangtingyuan set.
