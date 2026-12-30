@@ -201,10 +201,10 @@ class Network:
             lift=np.clip((d-14.)/11.,0.,1.)
             grade=grade*(1.-lift)+(.045-GRADE)*lift
             curb_z=.007
-        if key=='upper' and 'seventeen' in s.meta:
-            # The east end is the base of the two paths to the clinic.
-            t0=np.clip((d-d[-1]+47.36)/11.09,0.,1.)
-            grade=grade*(1.-t0)+(.016-GRADE)*t0
+        if key in ('upper','upper3') and 'seventeen' in s.meta:
+            # Ease from the western junction into the residential court.
+            t0=np.clip((d-1.73)/10.24,0.,1.)
+            grade=grade*(1.-t0)+((.016 if key=='upper' else .012)-GRADE)*t0
             curb_z=.006
         if key in ('clinic','dorm_n','qin_e','pu_e','pu_n','cheng_s','north_service','food'):
             # Earlier footways sat on the lawn at -0.06 m. Ease each end
@@ -516,8 +516,10 @@ class Network:
         self.add('upper','诒徵路 | 勇园南侧',[site(x,y) for x,y in
                  [(-134.,64.8),(-121.,71.23),(-95.16,94.42),(-69.22,107.88),
                   (-42.14,116.62),(-11.81,116.62)]],4.04,'walk')
+        # Reach the north kerb of the hillside road. The old starting
+        # section left 1.33 m of grass and a drop between the two paths.
         self.add('upper3','勇园支路',[site(x,y) for x,y in
-                 [(-95.,63.97),(-91.7,77.53),(-91.7,95.93)]],3.93,'walk')
+                 [(-95.55,62.19),(-91.7,77.53),(-91.7,96.62)]],3.93,'walk')
         self.add('east_gate_bridge','东门桥', [wing(54,57),wing(75,57),wing(93,57)],13.2,'drive')
         # Trams and arterial roads frame the two public approaches.
         self.sampled('south_main','太湖大道',[(13,1060),(355,1084),(648,1084),(905,1059),(1220,1029),(1453,1014)],23.6,'main',smooth=2)

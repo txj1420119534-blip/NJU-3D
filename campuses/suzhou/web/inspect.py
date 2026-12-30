@@ -173,6 +173,9 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None):
     if 'ren_paths' in keys:
         from renlane import cases as lanes
         cases.extend(lanes(track))
+    if 'east_service' in keys and 'yong_post' in keys:
+        from residencewalk import cases as frontages
+        cases.extend(frontages(track,'link_upper' in keys))
     if 'OfficeShift' in cameras:
         from civicwalk import office
         cases.extend(office(track))

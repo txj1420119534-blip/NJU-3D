@@ -28,6 +28,8 @@ def views(s):
     wings(s)
     from ren_lane import cameras
     cameras(s)
+    import ren_service
+    ren_service.cameras(s)
     def pt(x,y,z):
         return *site(x,y),z
     for key,name,a,b,lens in [

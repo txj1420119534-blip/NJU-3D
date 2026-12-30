@@ -304,3 +304,7 @@ r=$(mktemp -d build/suzhou/landing-XXXXXX)
 [五视角量读、外梯开洞与两层通行](notes/seventeen-01.md) · [18 组同机位](evidence/seventeen-turn.jpg) · [入口、室内与背面](evidence/seventeen-inside.jpg)。按校方穿越机末段改成两片折檐和架空连桥。南门经两厅、北厅电梯和上层桥到南厅角桌，沿原线返回 325.38 m。室内布置和梯位为推定。
 
 - 2026-12-30 追加[十七食堂独立立面与电梯复查](notes/seventeen-02.md)和[仁园临河凹窗与勇园丙东端墙](notes/ren-terraces.md)。
+
+## 滨河弯道与生活区步行
+
+[濯缨大道影像量读](notes/ren-lane.md) · [四处公共门洞和连贯步行](notes/ren-service.md)。校正 215 m 的路形，接通两座餐厅与三角庭园，补诒徵路外廊。南北商廊、门诊和快递网点的 364 m 连续轨迹，含无台阶模式，正反向均可通行。沿街门牌、陈设和接坡位置为推定。

@@ -37,6 +37,12 @@ def canopy(s,p):
     roof=sh.union_all([gallery(s,p,a,b) for a,b in spans])
     edge=roof.buffer(.039,join_style='mitre').difference(roof.buffer(-.04,join_style='mitre'))
     extrude(p,'walk',roof.buffer(.226,join_style='mitre'),-.173,LEVEL+.021,edge='stone')
+    # Paired approaches on the route between the two shopping galleries,
+    # then through the covered path to the north street.
+    for x,y in ((8.46,38.18),(-14.16,80.53)):
+        for side in (-1,1):
+            h=(.05,.05,.009,.009)
+            p.inclined('step',rect(x,y+side*3.163,3.07,1.987),h if side>0 else h[::-1],.093)
     extrude(p,'cloud',roof,EAVE-.317,EAVE,base='alabaster',edge='alum')
     extrude(p,'pearl',edge,EAVE-.232,EAVE+.057)
 
@@ -60,16 +66,23 @@ def inlay(p,shape):
 
 
 def podium(s,park):
+    from ren_service import SHOPS,shop
     p=part(s,'ren_street','仁园 | 宿舍商业街与连廊',tags=(23,42))
-    for x,a,b in ((-19.89,9.4,36.49),(-45.68,51.39,77.61)):
+    for row in SHOPS:
+        _,x,a,b,entry=row
         d=b-a
         y=(a+b)/2
         s.avoid(p,rect(x,y,12.51,d))
         p.box('walk',x,y,-.09,12.38,d,.298)
-        p.box('inside',x-1.27,y,4.64,6.87,d-.18,9.062)
+        p.box('inside',x-1.27,y,6.844,6.87,d-.18,4.654)
+        p.box('alabaster',x-3.94,y,2.14,2.31,d-.171,4.139)
+        shop(s,p,row)
+        park.local(p,'human',x-.908,a+.17+(entry+.5)*(d-.34)/6.+.11,.059,
+                   .06,conf=3 if entry==1 else 6)
         for z,h in ((.059,4.3),(4.68,9.15)):
             glazed(p,(x-5.46,a),(x-5.46,b),z,h,1.44,'jade','anodized',cross=2)
-            glazed(p,(x+3.5,a),(x+3.5,b),z,h,1.37,'vision','iron',cross=2)
+            if z>1.:
+                glazed(p,(x+3.5,a),(x+3.5,b),z,h,1.37,'vision','iron',cross=2)
             for j in range(7):
                 v=a+.17+j*(d-.34)/6
                 p.box('steel',x+3.861,v,(z+h)*.5,1.103,.084,h-z)
@@ -88,7 +101,8 @@ def podium(s,park):
             v=a+(j+.5)*d/6
             p.box('oak',x+3.82,v,3.37,.17,3.35,.819)
             p.box('claret' if j%2 else 'bluecoat',x+3.929,v,3.42,.082,1.677,.46)
-            park.local(p,'bike',x+6.27,v,.035,1.346)
+            if j!=entry:
+                park.local(p,'bike',x+5.941,v,.059,1.491)
     for x,y in [(-3.28,33.01),(-27.89,73.53)]:
         p.box('stone',x,y,1.833,9.37,6.367,3.68)
         p.box('slate',x,y,3.734,9.86,6.604,.218)
@@ -99,7 +113,9 @@ def podium(s,park):
 
 def streetfront(s,park):
     # Map numbers 07 and 43 are uses of Yong ground-floor frontages.
-    for index,name,offset,tag in ((2,'校区门诊部',9.41,7),(0,'快递网点',8.72,43)):
+    from ren_service import COUNTERS,lobby
+    for index in (2,0):
+        offset,tag,name=COUNTERS[index]
         _,x,y,w,d,deg,*_=YONG[index]
         a=radians(deg)
         u,v=rotate(offset,-d/2-.272,a)
@@ -110,17 +126,15 @@ def streetfront(s,park):
             # Connect the clinic apron to the river walk, avoiding the
             # column under the canopy. Lower side faces the river.
             m.inclined('step',rect(8.621,-2.481,2.428,3.278),(.082,.031,.031,.082),.177)
+        m.inclined('step',rect(0.,-5.316,3.372,2.371),(.021,.021,.082,.082),.164)
         m.box('slate',0,-1.349,3.82,14.87,4.17,.239)
         m.box('cloud',0,-1.384,3.912,14.96,4.25,.18)
-        m.box('teak' if tag==43 else 'jade',0,-3.42,3.577,14.64,.169,.758)
+        m.box('teak' if tag==43 else 'post_dark',0,-3.42,3.577,14.64,.169,.758)
         for i in (-1,1):
             m.box('iron',i*6.69,-3.14,1.926,.18,.2,3.728)
-            glazed(m,(i*1.07,-.191),(i*7.21,-.191),.079,3.82,1.35,'jade','steel')
-        if tag==43:
-            for j in range(7):
-                for k in range(4):
-                    m.box('amber' if j%3 else 'stone',1.89+.677*j,-.489,.34+.489*k,.659,.59,.469)
-                    m.box('steel',2.07+.677*j,-.79,.378+.489*k,.069,.063,.044)
+        lobby(m,tag)
+        park.local(m,'human',-.416 if tag==7 else .307,4.51 if tag==7 else 4.449,
+                   .084,-pi/2+.11,conf=6 if tag==7 else 3)
         key='clinic' if tag==7 else 'post'
         letters=part(s,key+'_letters','勇园 | '+name+'入口标识',x+u,y+v,a-pi/2,tags=(tag,24))
         relief(letters,'white',key,3.574,0.,3.573,.081,source='residence-signs.json')
@@ -198,6 +212,8 @@ def frontage(s,park):
         s.avoid(p,rect(*lerp(a,b,.5),hypot(b[0]-a[0],b[1]-a[1]),w+.17,
                        atan2(b[1]-a[1],b[0]-a[0])))
     extrude(p,'walk',sh.union_all(walks),-.197,.023,edge='stone')
+    from ren_service import frontage as street
+    street(s,p,park)
     for x,y,deg in [(-45.,121.652,0),(-67.2,115.3,24.48),(-102.43,95.36,42.15)]:
         t=radians(deg)
         p.box('walk',x,y,-.067,11.56,3.411,.17,t)

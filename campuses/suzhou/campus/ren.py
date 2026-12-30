@@ -195,12 +195,21 @@ def tower(s,park,n,row,sk,idx,riverside=None):
     p.box('base',0.,0.,-.088,w,d,.299)
     p.box('inside',0.,.316,(FIRST+top-1.61)*.5,w-.616,d-3.17,top-FIRST-1.64)
     p.box('base',0,0,FIRST-.211,w,d,.407)
-    p.box('jade',0,.23,2.127,w-4.,d-4.48,4.162)
+    import ren_service
+    public=n==24 and idx in ren_service.COUNTERS
+    if public:
+        ren_service.setback(p,w,d,idx)
+    else:
+        p.box('jade',0,.23,2.127,w-4.,d-4.48,4.162)
+        # The glass finish alone used to transmit sightlines all the
+        # way through the solid inner core, including the back towers.
+        p.box('inside',0.,.23,2.127,w-5.32,d-6.23,4.01)
     river=deg==90
     outer=n==24 and idx==2
     for side in (-1,1):
         wall=side*(d*.5-2.04)+.23
-        glazed(p,(-w/2+1.64,wall),(w/2-1.64,wall),.038,FIRST-.286,1.54,'jade','anodized')
+        if not public or side>0:
+            glazed(p,(-w/2+1.64,wall),(w/2-1.64,wall),.038,FIRST-.286,1.54,'jade','anodized')
         for j in range(bays+1):
             t=(j-bays/2)*PITCH
             p.box('stone',t,side*(d*.5-.86),2.13,.39,.45,4.263)
@@ -249,7 +258,10 @@ def tower(s,park,n,row,sk,idx,riverside=None):
             relief(q,mat,glyph,w*.5+.264,offset,top-h-spacing*j,.18,
                    1.24,1.21,source='residence-signs.json')
     for j in range(4):
-        park.local(p,'bike',2.35+3.72*j,-d*.5+.292,.062,.346)
+        if public:
+            park.local(p,'bike',-2.35-3.72*j,-d*.5+.409,.062,-.346)
+        else:
+            park.local(p,'bike',2.35+3.72*j,-d*.5+.292,.062,.346)
 
 
 def build(s,park):
