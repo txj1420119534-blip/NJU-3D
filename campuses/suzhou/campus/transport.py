@@ -125,6 +125,10 @@ class Network:
             path,d,A,N=streets(self,key,path,width,shoulder,p)
             grade={'south':.041,'dining_e':.039,'lize_w':.038}[key]-GRADE
             curb_z=.007
+        if 'quad_four' in s.meta and key=='platform':
+            lift=np.clip((114.76-d)/12.23,0.,1.)
+            grade=grade*(1.-lift)+(.042-GRADE)*lift
+            curb_z=.006
         if west and key=='n_lake':
             from trail_frame import centre,record
             path,d,A,N=station_points(centre(self),1.312)

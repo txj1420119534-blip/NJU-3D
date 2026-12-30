@@ -71,6 +71,8 @@ def bundles(data,streams):
             anchor=tuple(data['meta']['quad_two']['anchor'])
         if n==14 and 'quad_three' in data['meta']:
             anchor=tuple(data['meta']['quad_three']['anchor'])
+        if n in (15,16) and 'quad_four' in data['meta']:
+            anchor=tuple(data['meta']['quad_four'][str(n)])
         if n==52 and 'lize_lodge' in data['meta']:
             anchor=tuple(data['meta']['lize_lodge']['anchor'])
         if n==6 and 'health' in data['meta']:

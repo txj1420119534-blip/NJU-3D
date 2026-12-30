@@ -232,6 +232,9 @@ MATS = {
     'lab_base': ('683145',.42,'metal'), 'lab_screen': ('afb8c2',.56,'metal'),
     'lab_ash': ('d1ceca',.73,'stone'), 'lab_lip': ('f0edf0',.38,'paint'),
     'lab_red': ('8a4159',.35,'metal'), 'lab_blue': ('293b50',.18,'glass'),
+    'rosebrick': ('e1d0cd',.72,'stone'), 'marl': ('c4b8ba',.65,'stone'),
+    'mulberry': ('682238',.48,'metal'), 'rush': ('af405d',.41,'metal'),
+    'raspberry': ('9c2f50',.46,'paint'), 'parchment': ('e9dfd7',.59,'stone'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

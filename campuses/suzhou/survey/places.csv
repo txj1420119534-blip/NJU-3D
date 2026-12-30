@@ -14,7 +14,7 @@ id,name,kind,u,v,reference,confidence
 13,科研综合体二,research,370,650,V+M,aerial
 14,科研综合体三,research,545,945,G+V,aerial
 15,科研综合体四,research,287,906,V+M,aerial
-16,动物房,research,228,964,V+M,provisional
+16,动物房,research,228,964,V+M,aerial
 17,公共科研平台东A,research,511,862,V+M,aerial
 18,公共科研平台东B,research,511,813,V+M,aerial
 19,公共科研平台西A,research,351,862,V+M,aerial

@@ -27,7 +27,11 @@ def streets(net,key,path,width,shoulder,p):
     from transport import station_points
     a=[point(x,y,0.)[:2] for x,y in PAVING[key]]
     if key=='dining_e':a[0]=path.coords[0]
-    if key=='south':a[0]=path.coords[0]
+    if key=='south':
+        if 'quad_four' in net.s.meta:
+            from four_garden import west
+            a=west()+a[2:]
+        else:a[0]=path.coords[0]
     path,d,A,V=station_points(chaikin(a,2),1.612)
     net.s.avoid(p,list(path.buffer(width*.5+shoulder+.154,quad_segs=4).exterior.coords))
     return path,d,A,V

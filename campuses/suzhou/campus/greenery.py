@@ -84,6 +84,7 @@ def add_vegetation(s,t,net,park):
            or key=='research_1' and 'quad_one' in s.meta
            or key=='research_2' and 'quad_two' in s.meta
            or (key.startswith('research_3') or key in ('link_south','link_dining_e','link_lize_w')) and 'quad_three' in s.meta
+           or (key.startswith('research_4') or key=='vivarium') and 'quad_four' in s.meta
            or key=='lakeside' and 'lize_lodge' in s.meta
            or key in ('west_basketball','west_tennis') and 'blue_courts' in s.meta
            or key=='services' and 'service_mass' in s.meta
@@ -149,6 +150,9 @@ def add_vegetation(s,t,net,park):
         if 'quad_three' in s.meta:
             from three_frame import previous as southern_quads
             former.extend(southern_quads())
+        if 'quad_four' in s.meta:
+            from four_frame import previous as western_pair
+            former.extend(western_pair())
         if 'lize_lodge' in s.meta:
             a,b=mapxy(628,870)
             theta=atan2(13,16)

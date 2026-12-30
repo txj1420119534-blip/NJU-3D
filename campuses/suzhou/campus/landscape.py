@@ -94,4 +94,7 @@ def build(s,park,plant=True):
     if plant and 'quad_three' in s.meta:
         from three_garden import trees
         trees(s,park)
+    if plant and 'quad_four' in s.meta:
+        from four_garden import plant_courts
+        plant_courts(s,park)
     return t,net

@@ -1,7 +1,6 @@
 """Academic rings, lecture fan, public research platforms and lab courtyards."""
-from math import pi,hypot
 from geometry import rect
-from facade import block,glazed,hip,local
+from facade import block,hip
 
 
 def shade_bank(p,x,y,z,w,d,n=8,axis=False):
@@ -24,75 +23,6 @@ def shade_bank(p,x,y,z,w,d,n=8,axis=False):
         else:p.box('steel',x+i*w*.431,y,z+1.94,.183,d+.42,.21)
 
 
-def lab(s,p,x,y,w,d,n=5,fh=4.28,skin='ivory',pane='graphite',roof='service',
-        z=0,shade=True,accent=None,end=False,base=True):
-    """Alternating metal and masonry bars, operable bay proportions estimated."""
-    if base:s.avoid(p,rect(x,y,w+.7,d+.7))
-    top=z+n*fh
-    p.box('inside',x,y,z+n*fh/2,w-.84,d-.84,n*fh-.14)
-    p.box('stone',x,y,z+.07,w+.52,d+.52,.28)
-    p.box('tar',x,y,top-.026,w,d,.14)
-    corners=rect(x,y,w,d)
-    for k,(a,b) in enumerate(zip(corners,corners[1:]+corners[:1])):
-        L=hypot(b[0]-a[0],b[1]-a[1]);short=L<26
-        A=pi/2*k
-        if end and short:
-            p.wall(skin,a,b,z,top+.64,.45)
-            t=local(a,b,L*.5,.26)
-            p.box('vision',*t,z+(top-z)*.5,2.64,.12,top-z-.74,A)
-            p.box('charcoal',*t,z+(top-z)*.5,.07,.14,top-z-.74,A)
-            continue
-        p.wall(skin,a,b,z,top+.64,.45)
-        for i in range(n):
-            y0=z+fh*i
-            length=L-2.54
-            if length<=0:continue
-            p.box(pane,*local(a,b,L/2,.262),y0+.585*fh,length,.068,fh*.54,A)
-            if shade:p.box('alum',*local(a,b,L/2,.42),y0+.86*fh,length+.29,.673,.144,A)
-            p.box('pearl' if skin=='ivory' else skin,*local(a,b,L/2,.389),y0+.318*fh,length+.41,.48,.169,A)
-            count=round(length/2.87)
-            for j in range(count+1):
-                large=j%4==0
-                p.box('steel' if not large else skin,*local(a,b,1.27+j*length/count,.32),
-                      y0+.592*fh,.081 if not large else .41,.166,fh*.577,A)
-        p.wall('steel',a,b,top+.641,top+.731,.521)
-        if accent and (not short or k in (0,2)):
-            t=L*.43 if k<2 else L*.57
-            length=min(L*.37,16.6)
-            for i in (-1,1):
-                p.box(accent,*local(a,b,t+i*length/2,.693),z+(top-z)/2,.69,1.46,top-z,.5*pi*k)
-            for i in range(1,n+1):
-                p.box(accent,*local(a,b,t,.72),z+fh*i-.47,length+.741,1.57,.97,A)
-    if roof=='service':
-        if w>d:shade_bank(p,x,y,top,w*.82,d*.62,min(38,round(w*.32)))
-        else:shade_bank(p,x,y,top,w*.61,d*.82,min(38,round(d*.32)),True)
-    elif roof=='green':
-        p.box('moss',x,y,top+.217,w-1.56,d-1.56,.34)
-        p.box('base',x+w*.28,y+d*.21,top+1.12,5.53,6.1,2.04)
-    else:
-        p.box('sand',x-w*.19,y+d*.2,top+1.06,min(w*.52,11.8),min(d*.43,8.2),2.11)
-        p.box('tar',x-w*.19,y+d*.2,top+2.19,min(w*.52,11.8)+.67,min(d*.43,8.2)+.67,.22)
-    return top
-
-
-def link(m,x,y,w,d,z,closed=True,skin='ivory'):
-    m.box(skin,x,y,z-.26,w,d,.52)
-    if closed:
-        m.box('roof',x,y,z+3.47,w,d,.234)
-        for i in (-1,1):
-            if w>d:
-                a=(x-w/2,y+i*d*.477);b=(x+w/2,y+i*d*.477)
-            else:
-                a=(x+w*.477*i,y-d/2);b=(x+w*.477*i,y+d/2)
-            glazed(m,a,b,z,z+3.36,2.4,'jade','steel',cross=1)
-    else:
-        m.box('walk',x,y,z+.083,w,d,.14)
-        area=rect(x,y,w,d)
-        for k,(a,b) in enumerate(zip(area,area[1:]+area[:1])):
-            if (not k%2)==(w>d):
-                m.rail((*a,z+.126),(*b,z+.126),1.12,1.71)
-
-
 def public_platforms(s,park):
     import platforms
     platforms.build(s,park)
@@ -108,25 +38,14 @@ def public_platforms(s,park):
 
 
 def labs_south(s,park):
+    import four_frame
+    four_frame.views(s)
     import three_frame
     three_frame.views(s)
     import three
     three.build(s,park)
-    p=s.site('04_science','research_4','科研综合体四 | 六栋科研楼及连廊',287,906,tags=(15,))
-    # A, B, C, D, E, F. The south face is warmer, without exposed fins.
-    entries=[(31,-72,111,28,5), (47,-33.41,49,46,5), (3.51,-11,31.37,27,4),
-             (-46,-12,62,30,4), (-64,52,28,91,4), (-8.1,88,83,29,4)]
-    for i,(x,y,w,d,h) in enumerate(entries):
-        lab(s,p,x,y,w,d,h,4.23,'limestone' if i in (0,1,3) else 'ivory',
-            'bronze' if i==0 else 'graphite','service' if i in (0,1,3,5) else 'green',
-            shade=i not in (0,3),accent='winery' if i in (1,3) else None)
-    link(p,-13,-10,5.6,5.41,8.46)
-    link(p,12,33.14,5.86,78.47,8.46,False)
-    for j in range(4):
-        p.box('slate',12.,9+j*17,4.13,.74,.75,8.3)
-    p=s.site('04_science','vivarium','动物房',228,964,tags=(16,))
-    lab(s,p,0,0,29.61,58.78,4,4.42,'cloud','jade',end=True)
-    p.box('ivory',0,0,18.66,26.31,36.64,1.69)
+    import four
+    four.build(s)
 
 
 def labs_north(s,park):
