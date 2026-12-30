@@ -129,13 +129,8 @@ def island(c,s,key):
         x=r.uniform(-381.42,-365.29);y=r.uniform(163.47,190.81)
         d.frustum(x,y,Z+.067,.086,.018,r.uniform(.035,.109),"grass",4)
         if j%12==0:d.oval(x,y,Z+.171,.059,.046,.052,"honey",5,3)
-    f.box(-366.24,198.136,Z-.008,2.376,7.27,.361,"stone")
-    f.box(-366.24,198.136,Z+.164,2.123,7.021,.065,"soil")
-    c.obstacle(key,-366.24,198.136,2.38,7.263,Z,.39)
-    palm=c.part(key,"palm")
-    fan(palm)
-    for j,y in enumerate((195.91,200.09)):
-        c.instance(palm,-366.24,y,Z+.186,.81*j,1-.14*j)
+    # The flower bed and its pair of palms use the registered frame
+    # directly. Build them once the rest of the island is transformed.
 
 
 def routes(c,s,key):

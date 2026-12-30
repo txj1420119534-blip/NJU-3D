@@ -18,6 +18,9 @@ import fieldgarden
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    "fans":("3","f",gables.GYM,8448,5576,6816,1200,1120),
+    "fronds":("3-03","f",fieldgarden.EYE,2560,1624,948,672,452),
+    "avenueend":("3-05","f",upper.WEST,8448,2960,6872,1024,644),
     "pressback":("3-11","r",gables.COURTS,8704,2512,5320,1472,596),
     "presswing":("3-12","f",gables.WINTER,8704,4336,5128,672,744),
     "pressroof":("3-05","d",upper.WEST,8448,2320,228,832,1256),

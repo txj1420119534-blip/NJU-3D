@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
+import shapely as sh
 from scipy.spatial import cKDTree
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -54,6 +55,37 @@ def sightings(roots,head):
     return result
 
 
+def pair(roots,planter,tip,marks,road):
+    from fan_fit import G,R,EYES
+    from press import BIAS
+    spec=np.array(fg.PAIR)
+    poses=np.array(roots)
+    if poses.shape!=(2,5) or np.max(abs(spec-poses[:,[0,1,4]]))>.0001:
+        raise ValueError(("Palms",poses))
+    h=profile(planter,poses[:,:2],False)
+    if np.max(abs(poses[:,2]-h))>.0001 or not np.isfinite(h).all():
+        raise ValueError(("Palm roots",h))
+    cloud=[world(tip,p) for p in roots]
+    # Check the actual leaf vertices above the road, including the
+    # overhanging skirt, without treating the hidden paving under the
+    # flower bed as walkable.
+    lo,y0,hi,y1=fg.FLOWER
+    xy=np.vstack(cloud)
+    inside=(xy[:,0]>=lo)&(xy[:,0]<=hi)&(xy[:,1]>=y0)&(xy[:,1]<=y1)
+    z=xy[~inside]
+    gap=z[:,2]-profile(road,z[:,:2],False)
+    if not np.isfinite(gap).any() or min(gap)<2.34:
+        raise ValueError(("Low fan",len(gap),z[np.argmin(gap)] if len(gap) else []))
+    traced=sh.union_all(sh.polygons(marks[:,:,:2]))
+    dist=traced.distance(sh.box(*fg.FLOWER))
+    if dist<.02:raise ValueError(("Lamp or parking line",dist))
+    def screen(cam,delta=0):
+        return [float(np.min(project(cam,a)[:,1])-delta) for a in cloud]
+    return dict(gap_m=float(min(gap)),over=int(np.isfinite(gap).sum()),
+                root_error_m=float(max(abs(poses[:,2]-h))),paint_gap_m=float(dist),
+                high_y_px=dict(G=screen(G),R=screen(R),B=screen(EYES[1],BIAS[1])))
+
+
 def survey(root):
     sc=json.loads((root/"scene.json").read_text())
     parts={p["name"]:p for p in sc["parts"]}
@@ -70,6 +102,9 @@ def survey(root):
                         top("westwalk_lane","turf3","turf2","turf_straw"),top("gym_verge","turf3")])
         paving=np.vstack([top("land_walkways"),top("land_tracks"),top("land_marks"),
                           top("westwalk_rim"),top("westwalk_lane","asphalt","concrete","light_walk")])
+        palm=parts["gym_palm"]
+        fans=pair(palm["instances"],top("gym_planter","turf3"),
+                  file[palm["key"]+"v"].astype(float),top("gym_parking"),paving)
         low=max(7.433,float(paving[:,:,2].max())+2.34)
         roots=[]
         heads=[]
@@ -103,7 +138,7 @@ def survey(root):
         raise ValueError(("Clearance",min(gap),pts[gap.argmin()]))
     return dict(scene=sha256((root/"scene.json").read_bytes()).hexdigest(),
                 arrays=sha256((root/"meshes.npz").read_bytes()).hexdigest(),
-                observations=sightings(roots,heads[0]),root_error_m=float(max(err)),
+                observations=sightings(roots,heads[0]),palms=fans,root_error_m=float(max(err)),
                 by_type=Counter(r[2] for r in row),vertices=count,threshold_m=low,low=len(pts),
                 over=int(np.isfinite(gap).sum()),below_m=float(gap.min()),at=pts[gap.argmin()].tolist())
 

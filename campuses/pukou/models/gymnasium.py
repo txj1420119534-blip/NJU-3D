@@ -348,5 +348,7 @@ def build(c,s):
     from fieldhouse import Approach,register
     routes(c,Approach(s),key)
     register(c)
+    import gym_planter
+    gym_planter.build(c,s)
     from training import square
     square(c,s)

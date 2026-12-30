@@ -6,6 +6,11 @@ on the old hill underneath. Spacing behind the visible trunks is inferred.
 """
 
 KEY="gymgrove"
+# The south-east edge of the parking island has two palms. Both are
+# visible from the west stand. See fan_fit for the optical readings.
+PAIR=((-370.330196,200.918312,1.051398),(-370.113959,203.860950,1.174835))
+FLOWER=(-371.544,198.713,-367.902,206.183)
+SOIL,RIM=3.652,3.7
 # White trunks in order from nearest to farthest on 3-03_f.
 FRONT=((-393.031,171.832),(-396.676,176.068),(-400.071,180.165),
        (-402.968,183.829),(-406.054,187.609),(-409.161,191.361),
