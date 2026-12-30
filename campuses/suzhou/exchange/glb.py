@@ -22,7 +22,7 @@ import numpy as np
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'campus'))
 sys.path.insert(0,str(HERE))
-from geometry import read_model,SURVEY
+from geometry import read_model,SURVEY,smooth_surface
 from catalog import DEFAULT,local_pose,bundles,save,select
 from check import tri,apply
 from tiles import PITCH,tile
@@ -46,7 +46,7 @@ def norm(v):
     return v/np.maximum(1e-30,np.linalg.norm(v,axis=-1,keepdims=True))
 
 
-def payload(v,faces,kind):
+def payload(v,faces,kind,name=''):
     """Stable per-primitive vertex reuse with hard edges and UV seams.
 
     A dominant orthogonal plane supplies UV0. The tangent follows the inverse UV
@@ -64,7 +64,8 @@ def payload(v,faces,kind):
     mask[:,0]=faces.ravel()
     mask[:,1:4]=np.repeat(np.rint(N*32767.).astype('i4'),3,axis=0)
     mask[:,4]=np.repeat(primary,3)
-    if kind=='leaf':
+    rounded=smooth_surface(name,kind)
+    if rounded:
         smooth=np.zeros_like(v,dtype=float)
         for i in range(3):np.add.at(smooth,faces[:,i],N)
         smooth=norm(smooth)
@@ -77,7 +78,7 @@ def payload(v,faces,kind):
     vid=mask[first,0]
     coord=v[vid]
     normal=N[selected]
-    if kind=='leaf':
+    if rounded:
         loaded=smooth[vid]
         valid=np.linalg.norm(loaded,axis=1)>.99
         normal[valid]=loaded[valid]
@@ -181,7 +182,7 @@ class Container:
         for num in np.unique(m):
             material=self.material(num)
             kind=self.colors[int(num)][3]
-            vertex,index=payload(v,t[m==num],kind)
+            vertex,index=payload(v,t[m==num],kind,self.colors[int(num)][0])
             self.count['vertices']+=len(vertex)
             self.count['unique_triangles']+=index.size//3
             view=self.view(vertex.tobytes(),target=34962,byteStride=vertex.strides[0])

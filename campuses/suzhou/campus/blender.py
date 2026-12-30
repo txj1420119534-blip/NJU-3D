@@ -240,8 +240,8 @@ def to_mesh(p,v,f,ma,materials):
     # Direct foreach mesh creation defaults to smooth shading in 4.5. This
     # bent even the normals of the pond into the four sides of the water slab.
     # Match the exchange rule explicitly on every mesh, including mixed parts.
-    from geometry import MATS, NAMES
-    smooth=np.array([MATS[n][2]=='leaf' for n in NAMES],dtype=bool)[ma]
+    from geometry import MATS, NAMES, smooth_surface
+    smooth=np.array([smooth_surface(n,MATS[n][2]) for n in NAMES],dtype=bool)[ma]
     mesh.polygons.foreach_set('use_smooth',smooth)
     mesh.update(calc_edges=True)
     if mesh.validate(verbose=False):raise ValueError("invalid faces "+p["key"])

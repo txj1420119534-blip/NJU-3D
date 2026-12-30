@@ -50,7 +50,7 @@ struct Seed {
     float rand(){n+=0x9e3779b9u;return h(n);}
     V normal(){float z=2*rand()-1,phi=2*PI*rand(),w=std::sqrt(std::max(0.f,1-z*z));return {w*std::cos(phi),w*std::sin(phi),z};}
 };
-struct Material {V color;float r;int type;bool dense=false;};
+struct Material {V color;float r;int type;bool dense=false,rounded=false;};
 enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL,TERRAZZO,COATED,SCREEN,BAY};
 struct Tri {uint32_t a,b,c;};
 struct Face {uint32_t a,b,c,d;};
@@ -65,7 +65,7 @@ static float bright=1, hemi=1, exposure=1;
 static vector<Material> material;
 static Surface surfaces[2];
 static vector<V> verts;
-// Packed normals for the rounded, shared vertices of the inner foliage.
+// Packed normals for the rounded, shared vertices of foliage and figures.
 // Hard corners on architecture, railings, and the rock face stay flat.
 struct Packed{int8_t x,y,z;};
 static vector<Packed> soft;
@@ -92,7 +92,8 @@ void load(const char *bin,const char *layout){
         if(key=="veilglass")kind=COATED;
         if(key=="perforated"||key=="silver_frit")kind=SCREEN;
         if(key=="taihu")kind=BAY;
-        material.push_back({{raw(color>>16),raw(color>>8),raw(color)},r,kind,key=="silver_frit"});
+        material.push_back({{raw(color>>16),raw(color>>8),raw(color)},r,kind,key=="silver_frit",
+                            kind==LEAF||key.rfind("fig_",0)==0});
     }
     for(int i=0;i<np;++i){
         long offset;int n,f,c,lod;
@@ -102,7 +103,7 @@ void load(const char *bin,const char *layout){
         auto mat=read<uint32_t>(in,f);auto tr=read<Transform>(in,c);
         vector<V> leaf(n,V{});
         for(int j=0;j<f;++j){
-            if(material[mat[j]].type!=LEAF)continue;
+            if(!material[mat[j]].rounded)continue;
             auto face=faces[j];
             V normal=unit(cross(xyz[face.b]-xyz[face.a],xyz[face.c]-xyz[face.a]));
             for(uint32_t k:{face.a,face.b,face.c})leaf[k]=leaf[k]+normal;
@@ -153,7 +154,7 @@ inline bool hit(V o,V d,Hit &h,unsigned mask=3,float lim=28600){
     if(r.hit.geomID==RTC_INVALID_GEOMETRY_ID)return false;
     h.n=unit({r.hit.Ng_x,r.hit.Ng_y,r.hit.Ng_z});h.dist=r.ray.tfar;
     h.idx=r.hit.primID;h.mat=surfaces[r.hit.geomID].mats[r.hit.primID];
-    if(material[h.mat].type==LEAF){
+    if(material[h.mat].rounded){
         const auto &f=surfaces[r.hit.geomID].faces[h.idx];
         auto unpack=[](uint32_t i){Packed p=soft[i];return V{float(p.x),float(p.y),float(p.z)};};
         V v=unpack(f.a)*(1-r.hit.u-r.hit.v)+unpack(f.b)*r.hit.u+unpack(f.c)*r.hit.v;

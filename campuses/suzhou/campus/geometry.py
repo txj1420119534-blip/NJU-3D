@@ -252,7 +252,24 @@ MATS = {
     'green17': ('495e53',.17,'glass'), 'felt17': ('7a776e',.72,'plain'),
     'renochre': ('b34830',.66,'plain'), 'renblue': ('345fa6',.57,'paint'),
     'renjade': ('324f59',.16,'glass'), 'renash': ('a5a6a4',.64,'stone'),
+    # Deliberately separate matte fabric from the metal, stone and paint
+    # swatches used in buildings. These small figures have rounded normals.
+    'fig_ink': ('292630',.82,'plain'), 'fig_umber': ('4d3531',.77,'plain'),
+    'fig_black': ('221e23',.71,'plain'), 'fig_brown': ('302427',.78,'plain'),
+    'fig_skin': ('dba384',.74,'plain'), 'fig_tan': ('c38b70',.74,'plain'),
+    'fig_warm': ('e3b095',.74,'plain'), 'fig_lip': ('a26054',.72,'plain'),
+    'fig_navy': ('2c3546',.89,'plain'), 'fig_graphite': ('444550',.87,'plain'),
+    'fig_linen': ('eee3d2',.92,'plain'), 'fig_white': ('f8f5ef',.86,'plain'),
+    'fig_jeans': ('496888',.91,'plain'), 'fig_red': ('ac303b',.88,'plain'),
+    'fig_yellow': ('daaa48',.86,'plain'), 'fig_lilac': ('743c7b',.88,'plain'),
+    'fig_rust': ('9c4d3f',.88,'plain'), 'fig_oat': ('bb9363',.85,'plain'),
 }
+
+
+def smooth_surface(name,kind):
+    return kind=='leaf' or name.startswith('fig_')
+
+
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}
 FACES = ((0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7))

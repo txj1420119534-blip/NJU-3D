@@ -20,7 +20,7 @@ import numpy as np
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 sys.path.insert(0,str(HERE.parent/'campus'))
-from geometry import read_model
+from geometry import read_model,smooth_surface
 from catalog import DEFAULT,bundles,local_pose,viewset
 
 
@@ -242,7 +242,7 @@ def verify(file,asset,data,read,preview=None,*,path=None):
             mesh=rows[0].data
             smooth=np.empty(len(mesh.polygons),dtype=bool)
             mesh.polygons.foreach_get('use_smooth',smooth)
-            if not np.array_equal(smooth,np.array([q[3]=='leaf' for q in data['materials']])[m]):
+            if not np.array_equal(smooth,np.array([smooth_surface(q[0],q[3]) for q in data['materials']])[m]):
                 raise ValueError(('face shading',p['key']))
         summaries[p['key']]=summary
         total+=summary['triangles']*len(rows)

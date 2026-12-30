@@ -322,3 +322,7 @@ r=$(mktemp -d build/suzhou/landing-XXXXXX)
 ## 影片路线与人眼通行
 
 [59 段摄影和时间轴](notes/film-02.md) · [科创南庭换线与南雍楼平台折返](evidence/film-paths.jpg)。47 段步行取自整校模型，双向逐帧复用沙盘碰撞和净空检查，另对全部 6,330 帧检查视线与速度。影片章节和校图编号各自独立。
+
+## 沿途人物与场地尺度
+
+[静态比例参照与资产回读](notes/figures.md) · [阅读、步行和用餐姿态](evidence/figures.jpg)。22 套原型沿用既有实例，人物均为虚构。

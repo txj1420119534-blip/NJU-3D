@@ -175,70 +175,13 @@ def trunk(m,conf,mode):
             spray(m,arm,t0,colours,rng,3)
 
 def human(m,conf):
-    hues=['vermilion','cloud','shirt','denim','lilac','redwood','ivory','charcoal']
-    top=hues[conf%len(hues)]
-    bottom=('denim','slate','iron')[conf%3]
-    for i in (-1,1):
-        step=i*(.106+.066*(conf%3))
-        knee=(step*.46+.055,i*.081,.497)
-        foot=(step,i*.093,.126)
-        m.tube(bottom,(0,i*.074,.865),knee,.092,.078,6,False)
-        m.tube(bottom,knee,foot,.081,.06,6,False)
-        m.box('white',step+.044,i*.093,.063,.235,.129,.112)
-        hand=(.128-step,i*.219,.82)
-        elbow=(-.039-step*.62,i*.212,1.043)
-        m.tube(top,(.01,i*.174,1.338),elbow,.069,.057,6)
-        m.tube(top if conf%2 else 'peach',elbow,hand,.06,.043,6)
-        bulb(m,'peach',*hand,.055,.045,.069,5,3)
-    m.tube(top,(0,0,.84),(.01,0,1.27),.156,.18,8)
-    bulb(m,top,.011,0,1.281,.153,.212,.137)
-    m.tube('peach',(.014,0,1.39),(.022,0,1.497),.073,.079,6)
-    bulb(m,'peach',.023,0,1.571,.122,.109,.158)
-    bulb(m,'hair',.006,0,1.659,.133,.116,.106)
-    if conf%2:bulb(m,'hair',-.079,0,1.543,.079,.117,.141)
-    if conf%3:
-        m.box('slate' if conf%3==1 else 'cedar',-.18,0,1.115,.141,.312,.39)
-        m.box('charcoal',-.25,0,1.076,.035,.282,.14)
-        for side in (-1,1):
-            m.tube('iron',(-.176,.105*side,1.27),(.072,.129*side,1.383),.018,n=4)
+    from figures import walking
+    walking(m,conf)
 
 
 def seated(m,conf):
-    """Study and conversation poses. Seat surface at 0.50 m, facing +X."""
-    top=('ivory','denim','shirt','lilac','slate','redwood')[conf%6]
-    trousers=('iron','slate','denim')[conf%3]
-    read=conf%3!=1
-    torso=.136 if read else .043
-    for side in (-1,1):
-        ankle=(.465+.061*side,side*.123,.115)
-        hip=(0,side*.078,.587)
-        knee=(.419,side*.108,.541)
-        m.tube(trousers,hip,knee,.103,.085,8)
-        m.tube(trousers,knee,ankle,.085,.061,7)
-        m.tube('white',ankle,(ankle[0]+.139,ankle[1],.064),.067,.058,8)
-        m.box('white',ankle[0]+.069,ankle[1],.034,.242,.13,.043)
-        shoulder=(torso,side*.17,1.052)
-        elbow=(.227+side*.052,side*.215,.792)
-        fingers=(.454,side*.132,.769) if read else (.358,side*.124,.643)
-        m.tube(top,shoulder,elbow,.074,.058,7)
-        m.tube('peach' if conf%2 else top,elbow,fingers,.056,.038,6)
-        bulb(m,'peach',*fingers,.059,.042,.045,7,3)
-        if read:
-            pages=[(.344,0,.754),(.34,side*.174,.807),(.572,side*.17,.847),(.575,0,.803)]
-            m.poly('paper',pages)
-            m.beam('brass',pages[1],pages[2],.012)
-    m.tube(top,(.004,0,.588),(torso,0,1.064),.168,.18,9)
-    bulb(m,top,torso,0,1.051,.159,.211,.113)
-    m.tube('peach',(torso,0,1.119),(torso+.019,0,1.23),.071,.069,8)
-    turn=.044 if read else -.013
-    bulb(m,'peach',torso+.053,turn,1.297,.124,.114,.157,8,5)
-    bulb(m,'hair',torso+.011,turn,1.387,.144,.115,.112,8,5)
-    if conf%2:
-        bulb(m,'hair',torso-.075,turn,1.246,.08,.121,.198,8,4)
-    if not conf%3:
-        m.box('slate',.047,-.432,.715,.219,.331,.39)
-        m.box('denim',.16,-.43,.66,.077,.304,.181)
-        m.beam('iron',(.037,-.51,.933),(.037,-.368,.933),.028)
+    from figures import seated as pose
+    pose(m,conf)
 
 
 def cycle(m):
