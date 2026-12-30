@@ -91,13 +91,13 @@ def stereo(path):
     return np.frombuffer(raw,dtype='<f4').reshape(-1,2)
 
 
-def record(o):
+def record(o,cast=Garden,insert=None):
     doc,camera,cue=timing(o.cut)
     path=o.out
     if (path.suffix!='.flac' or path.exists() or path.with_suffix('.json').exists()
             or not (.1<=o.wet<=2 and .1<=o.metal<=2)):
         raise ValueError('Levels or file name')
-    stage=Garden(doc,camera,cue,o.wet,o.metal)
+    stage=cast(doc,camera,cue,o.wet,o.metal)
     x,buses=stage.master()
     v=loudness(x)
     gain=min(-18.5-v['lufs'],-2.44-v['true_peak_dbtp'])
@@ -120,6 +120,10 @@ def record(o):
                 half_light_frame=cue,wet=o.wet,metal=o.metal,events=sorted(stage.events),stream=stream,
                 before_mix_dbfs=buses,gain=gain,ebu_r128=post,roundtrip_max=err,
                 pcm_sha256=hashlib.sha256(y).hexdigest())
+    if insert:
+        report['title']=insert['title']
+        report['insert']=insert
+        report['source']+=' Miniature glass and wooden piano tines.'
     store(path.with_suffix('.json'),report)
     print(str(path),cue,len(stage.events),buses,post,err,report['hash'])
 
