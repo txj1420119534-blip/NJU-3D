@@ -10,6 +10,9 @@ TWIN_SITE=("clipped_*","narrow_*","slender*","well_shrubs","tyre","corrugated",
            "car_port","cycle_port","drainage","service_paving",
            "vehicle_*","delivery_cycle*","delivery_pot*")
 FACADES={
+    **{k:("noticeGallery",("structure","paving","parking","cycle*"))
+       for k in ("NoticeFront","NoticeReverse")},
+    **{k:("lion",()) for k in ("StoneFacade","StoneReverse")},
     "TwinOrtho":("twin",TWIN_SITE+("toe","shop_apron","market_steps","wings","parapets",
                      "flank_windows","market","kitchen","roof_tiles","rooftop","delivery_doors",
                      "notch","tower","court","well_ring","lane_shops","upper_shops",

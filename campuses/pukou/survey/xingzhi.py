@@ -85,15 +85,17 @@ def grade(s):
     stations=np.array(NORTH_ROAD)
     ny=np.interp(x,stations[:,0],stations[:,1])
     t=y-ny
-    target=np.interp(x,[-242.,-233.,-218.,-206.,-199.8,-194.31,-188.83,-183.,-177.85,-172.37,
+    target=np.interp(x,[-242.,-235.,-220.,-212.,-206.,-199.8,-194.31,-188.83,-183.,-177.85,-172.37,
                        -166.84,-138.,-124.,-106.,-94.,-78.],
-                     [1.691,1.389,.153,-1.012,-1.581,-2.002,-2.326,-2.554,-2.694,-2.747,
+                     [1.691,.985,-.711,-1.658,-2.108,-2.264,-2.381,-2.481,-2.584,-2.694,-2.747,
                       -2.714,-2.838,-2.764,-2.463,-2.26,-2.14])
     influence=smooth((x+245.)/13.)*smooth((-82.-x)/15.)*smooth((21.-abs(t))/11.)
     # Blend to the longitudinal fall on each leg of the intersection.
     s.zz+=influence*(target-.091+.007*t-s.zz)
     import lion_site
     lion_site.grade(s,smooth)
+    import gallery_site
+    gallery_site.grade(s,smooth)
 
 
 # Roadside parking, centre positions only. Empty spaces are intentional.

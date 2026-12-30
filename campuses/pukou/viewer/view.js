@@ -735,6 +735,22 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)*.01+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  // Both low corners are taken from the actual road surface at build
+  // time. Keep the same slight crossfall as the solid nosings.
+  if(scene.metadata.notice_gallery&&x<-174&&x>-215&&y>-172&&y<-152){
+   const {origin:[ox,oy,z,c,s,fall],limits:[lo,hi,edge,back],flights}=scene.metadata.notice_gallery;
+   const west=-c*(x-ox)-s*(y-oy),south=s*(x-ox)-c*(y-oy),deck=z-fall*west;
+   if(west>=lo&&west<=hi){
+    if(south>=edge&&south<=back)return deck+.003;
+    for(const [l,r,n,t,a,b] of flights){
+     if(west>=l&&west<=r&&south>=edge-(n-1)*t&&south<edge){
+      const drop=a+(b-a)*smooth(west,l,r);
+      return deck+.005-drop*(1+Math.floor((edge-south)/t))/n;
+     }
+    }
+    if(south<edge)return h+.024;
+   }
+  }
   const flights=scene.metadata.flights;
   if(flights&&y>=flights[0][2]-.3&&y<.1){
    const [cx,width]=y<flights[1][2]-.2?flights[0]:flights[1];
@@ -1316,6 +1332,7 @@ async function main(){
  const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||sites.has(a.key));
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
  const places={substation:'PalmStation',lixing:'LixingPorch',bagua:'EighthFront',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
+               lion:'StoneFront',lionVerge:'StoneRise',lionGarden:'StoneCorner',noticeGallery:'NoticeRow',noticeGarden:'NoticeLane',
                northCourt:'PolyApproach',northWorks:'PolyYard',
                home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',

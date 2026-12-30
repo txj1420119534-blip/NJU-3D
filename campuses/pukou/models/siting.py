@@ -58,6 +58,9 @@ class Limits:
             return "yuying_parking"
         if self.teaching and -190.-pad<x<-158.+pad and -149.4-pad<y<-116.+pad:
             return "stone_garden"
+        if self.teaching and (-213.-pad<x<-170.9+pad and -172.8-pad<y<-158.+pad or
+                              -177.5-pad<x<-170.9+pad and -190.-pad<y<-172.+pad):
+            return "yuying_notice"
         if self.teaching and -177<x<-7 and -316<y<-164:
             u,v=plaza.local(x,y)
             if 76.-pad<v<79.5+pad and (11.-pad<abs(u)<18.46+pad or

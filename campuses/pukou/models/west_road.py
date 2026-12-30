@@ -4,6 +4,7 @@ import numpy as np
 import plaza as p
 import xingzhi as x
 import lion_site as rock
+import gallery_site as notice
 from ribbons import cover,lane
 
 
@@ -30,7 +31,20 @@ def streets(s):
     bend=sh.LineString([x.bay(5.98,x.DEPTH+.039),*rock.BEND[:8]])
     turn=sh.Polygon([*bend.coords,(-156.27,-142.159),(-156.27,-152.714),
                      (-167.553,-152.714)])
-    east=sh.union_all([street,bays,turn])
+    # Open up the paved south corner up to the gallery and bike stand.
+    # Local v is measured south from the row of posts. The slight overlap
+    # under the deck is intentional so no turf is visible along its foot.
+    tip=notice.xy(notice.EAST,notice.EDGE+.104)
+    apron=sh.Polygon([(-216.03,-156.97),(-210.136,-166.107),
+                       notice.xy(notice.WEST,notice.EDGE+.104),tip,
+                       (-170.492,-166.492),(-169.121,-155.356)])
+    east=sh.union_all([street,bays,turn,apron])
+    s.reserve.append(apron.buffer(.814))
+    stand=sh.Polygon([tip,(-170.492,-166.492),(-170.46,-171.104),
+                      (-170.871,-189.458),(-175.658,-189.03)])
+    stand=stand.difference(west)
+    s.reserve.append(stand.buffer(.712))
+    cover(s,s.paths,stand,"concrete",.112)
     s.reserve.append(turn.buffer(.835))
     s.reserve.append(bays.buffer(1.668))
     exterior=sh.Polygon([x.bay(i,d) for i,d in [(0,x.DEPTH-.052),(6,x.DEPTH-.052),
@@ -55,9 +69,9 @@ def streets(s):
         near=np.where(u>30.,66.404,p.FAR+.286)
         return np.where(abs(v-near)<.0002,h,z)
     cover(s,s.paths,sh.union_all(courts),"concrete",x.LIP,adjust=threshold)
-    eastcuts=sh.union_all([west.buffer(.347),sh.box(-132.,-167.,-124.,-154.),
+    eastcuts=sh.union_all([west.buffer(.347),apron.buffer(.164),sh.box(-132.,-167.,-124.,-154.),
                   sh.box(-30.,-169.,-22.,-151.),sh.box(-20.,-172.,21.,-153.)])
-    northcuts=sh.union_all([street.buffer(.266),turn.buffer(.103),adj.buffer(.32),
+    northcuts=sh.union_all([street.buffer(.266),turn.buffer(.103),apron.buffer(.13),adj.buffer(.32),
                   sh.box(-160.,-138.14,-157.,-135.65),
                   sh.box(-198.,-330.,-171.,-315.),sh.box(-197.,-396.,-174.,-385.),
                   sh.box(-169.,-51.,-154.,-38.)])
@@ -81,14 +95,16 @@ def verge(c,s):
         z=s.z(x0,y0)
         c.instance(m,x0,y0,z-.021,r.uniform(0.,tau),k)
         c.obstacle(key,x0,y0,.43*k,.43*k,z,3.231*k)
+    anchors={18:(-173.65,-177.778),19:(-174.364,-170.683),20:(-174.847,-166.192)}
     for i,u in enumerate([-26.8,-21.07,-14.64,-8.86,-2.31,3.727,9.57,17.612,23.19,
                           29.86,36.439,42.417,48.563,54.092,60.248,66.315,72.597,
                           78.387,84.711,90.153,96.341]):
         v=88.691+r.uniform(-.629,.812)
-        tree((i+1)%3,*p.world(u,v),r.uniform(1.212,1.637))
+        tree((i+1)%3,*anchors.get(i,p.world(u,v)),r.uniform(1.212,1.637))
     for i in range(15):
         u=-18.796+i*7.903+r.uniform(-1.1,1.1)
         v=r.uniform(94.804,98.123)
+        if u>94.:u=90.262
         tree(3+i%2,*p.world(u,v),r.uniform(1.174,1.892))
     for i in range(10):
         u=100.111+r.uniform(-.415,.496)

@@ -106,7 +106,7 @@ def web_scene(root,shots,walks):
                 if group=="copse":continue
                 detail=1
             elif group in ("garden","bamboo","walkers","bikes","lighting"): detail=2
-            elif part["detail"] and group not in ("hall","south","yuhui","teaching","octagon","star","siyuan","gym","sportAnnex","dining15"):
+            elif part["detail"] and group not in ("hall","south","yuhui","teaching","octagon","star","siyuan","gym","sportAnnex","dining15","noticeGallery","lion"):
                 detail=3
             # Keep the planted silhouettes. Leaf-tip ribbons are the highest geometric
             # frequency and are culled in the browser at all but architectural scale.

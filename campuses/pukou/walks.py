@@ -44,6 +44,7 @@ import kongzi
 import meadow
 import hill
 import lion_site
+import gallery_site
 
 
 def entrance(i,reverse=False):
@@ -316,6 +317,7 @@ WALKS=[
  ("TrackLap","田径场 · 第一道中心完整一圈",1.72,lap()),
  *exercise.walks(),
  *lion_site.walks(),
+ *gallery_site.walks(),
  ("HoopsWalk","图书馆北侧五片篮球场",1.37,[
      fields.rotate(fields.CX,fields.CY,fields.CA,u,1.14*np.cos(u*.171))
      for u in np.linspace(-42.11,42.11,18)]),
@@ -329,6 +331,7 @@ def terrain(root,scene):
         x,y,_=v[0];step=v[1,0]-x
         return dict(x=float(x),y=float(y),step=float(step),z=v[:,2].reshape((-1,len(np.unique(v[:,0])))),
                     student=scene["metadata"].get("student_walk"),
+                    notice=scene["metadata"].get("notice_gallery"),
                     turn=(scene["metadata"].get("banks") or {}).get("turn"))
 
 
@@ -336,6 +339,7 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key=="StonePosters":return gallery_site.level(x,y,base,grid["notice"])
     if key.startswith("Bank"):return exercise.level(x,y,base,grid.get("student"),grid.get("turn"))
     if key.startswith("Eighth"):return upper.height(key,x,y,base)
     if key.startswith("Ridge"):return terraces.height(grid.get("student"),x,y,base)
@@ -441,6 +445,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if key.startswith("Lixing") and "lixing" not in scene["assets"]:continue
         if key=="LixingMat" and "sportAnnex" not in scene["assets"]:continue
         if key.startswith("Stone") and "lion" not in scene["assets"]:continue
+        if key=="StonePosters" and gallery_site.KEY not in scene["assets"]:continue
         if key.startswith("Bank") and exercise.KEY not in scene["assets"]:continue
         if key.startswith("Gable") and "home01" not in scene["assets"]:continue
         if key in student_entries.ENTRANCES and not grid["student"]:continue
@@ -749,7 +754,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 u,v,h=exercise.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Hillside"):u,v,h=hill.gaze(key,x,y,z,u,v,h,s[j],blend)
-            if key.startswith("Stone"):u,v,h=lion_site.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key=="StonePosters":u,v,h=gallery_site.gaze(x,y,z,u,v,h,s[j],blend)
+            elif key.startswith("Stone"):u,v,h=lion_site.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in ("GymWalk","GymWing"):
                 # Guiding landmarks below are in the original block.
                 x,y=vault.unplace(x,y)
