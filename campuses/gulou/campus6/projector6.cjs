@@ -101,8 +101,57 @@ async function examine(browser,mobile){
  }
  await page.locator('#prev').click()
  await page.locator('#next').click()
+ if(await page.locator('#section').isVisible()){
+   // Confirm the actual ground measurement at every frame, without seeking
+   // the movie 708 times. Test three physical, decoded frame seeks below.
+   const info=await page.evaluate(()=>{
+     const m=walk.trace
+     return {first:walk.first,stop:walk.stop,count:m.length,risers:walk.risers.length,
+       strikes:walk.strikes.length,distance:walk.horizontal_m,climb:walk.climb_m,
+       residual:Math.max(...m.map(([d,z,e,h],i)=>Math.max(Math.abs(e-z-h),
+             Math.abs(e-cameras[walk.first-start+i][2]))))}
+   })
+   assert.equal(info.count,708)
+   assert.equal(info.risers,15)
+   assert.equal(info.strikes,55)
+   assert(info.residual<.003)
+   await page.locator('#track').click()
+   await page.locator('.shot').nth(0).click()
+   await page.locator('#section').click()
+   await page.waitForFunction(k=>!video.seeking&&Math.floor(video.currentTime*fps)===k-start&&
+       Number($('plan').dataset.frame)===k&&$('section').getAttribute('aria-pressed')==='true',info.first)
+   assert.equal(await page.locator('#alt').innerText(),'0 / 55')
+   assert.equal(await page.locator('#plus').isVisible(),false)
+   info.samples=[]
+   for(const local of [209,452,677]){
+     const pos=await page.evaluate(i=>[plotX(walk.trace[i][0]),h*.47],local)
+     const action={position:{x:pos[0],y:pos[1]}}
+     if(mobile)await page.locator('#plan').tap(action)
+     else await page.locator('#plan').click(action)
+     await page.waitForFunction(k=>!video.seeking&&video.paused&&
+       Math.abs(Math.floor(video.currentTime*fps)+start-k)<9&&Number($('plan').dataset.frame)===frame,
+       info.first+local)
+     const sample=await page.evaluate(()=>{
+       const k=frame-walk.first
+       return {k,d:$('lens').textContent,h:$('bearing').textContent,n:$('alt').textContent,
+         row:walk.trace[k],step:walk.strikes.filter(([f])=>f<k+1).length}
+     })
+     assert.equal(sample.n,sample.step+' / 55')
+     assert.equal(sample.d,sample.row[0].toFixed(2)+' m')
+     assert.equal(sample.h,sample.row[3].toFixed(2)+' m')
+     info.samples.push(sample)
+     if(local===452)await snap('walk')
+   }
+   await page.locator('#track').click()
+   assert.equal(await page.locator('#plus').isVisible(),true)
+   assert((await page.locator('#lens').innerText()).endsWith(' mm'))
+   await page.evaluate(()=>{location.hash='#steps'})
+   await page.waitForFunction(()=>!video.seeking&&frame===walk.first&&mode==='section')
+   qa.walk=info
+ }
  await page.locator('#chapter').selectOption({index:1})
  await page.waitForFunction(()=>!video.seeking&&Math.floor(video.currentTime*fps+.001)===0)
+ assert.equal(await page.locator('#plus').isVisible(),true)
  await page.locator('#scrub').evaluate(r=>{r.value='14';r.dispatchEvent(new Event('input'))})
  await page.waitForFunction(()=>!video.seeking&&Number(scrub.value)===14)
  assert.notEqual(await page.locator('#caption').innerText(),'')

@@ -66,6 +66,10 @@ video{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:
 .zoom button{width:34px;height:33px;font-size:19px}.zoom button+button{border-top:1px solid var(--line)}
 #meter{position:absolute;bottom:14px;left:14px;display:grid;gap:3px;color:#fff;font-size:10px;text-shadow:0 0 3px #081410;pointer-events:none}
 #meter b{display:block;border:1px solid currentColor;height:5px;border-top:0;box-shadow:0 1px 0 #0c171a}
+#chart.section #compass,#chart.section #meter,#chart.section .zoom,#section[hidden]{display:none}
+#chart.section #plan{cursor:crosshair}
+#chart.section #plan:active{cursor:ew-resize}
+@media(max-width:1100px){#chart #mapMode button{padding:5px 8px}}
 #stats{display:flex;padding:13px 0;min-height:63px;align-items:center}
 #stats div{padding-left:16px;flex:1}
 #stats div+div{border-left:1px solid var(--line)}
@@ -186,7 +190,7 @@ h1{font-size:22px;letter-spacing:.12em}.brand .small{font-size:9px}.headSite{bor
   <div id="chart">
    <canvas id="plan" aria-label="北向上，亮点为实际机位。拖动平移，滚轮缩放，点圆点跳转。"></canvas>
    <span id="compass" class="small">N<svg viewBox="0 0 20 26"><path d="M10 2 18 23 10 18 2 23Z"/></svg></span>
-   <div id="mapMode"><button id="track" aria-pressed="true">跟随</button><button id="entire" aria-pressed="false">全校</button></div>
+   <div id="mapMode"><button id="track" aria-pressed="true">跟随</button><button id="entire" aria-pressed="false">全校</button><button id="section" aria-pressed="false" hidden>长镜</button></div>
    <div class="zoom"><button id="plus" aria-label="放大地图">+</button><button id="minus" aria-label="缩小地图">−</button></div>
    <div id="meter"><span class="technical"></span><b></b></div>
   </div>
@@ -223,6 +227,7 @@ h1{font-size:22px;letter-spacing:.12em}.brand .small{font-size:9px}.headSite{bor
  <p id="story"></p>
  <p>选择下方画面可跳到该镜头。按空格播放或暂停，左右方向键前后移动两秒，上下键跳转镜头。暂停后用逗号和句号逐帧查看。C 切换地名，F 切换全屏。</p>
  <p>地图上方为投影北。金色扇面表示水平视野，短线是本镜的机位轨迹。轻点圆点可回到对应的镜头。地图能拖动和缩放，按「跟随」重新定位。</p>
+ <p id="walkGuide" hidden>按「长镜」跳到第 48 镜。剖面按水平路程展开，竖向放大。金线为眼点轨迹，白线为脚下地面。圆点对应合成的落脚声。轻点或拖动剖面可暂停在该处。按「跟随」回到地图。</p>
  <p>标高相对于北大楼地坪，朝向从投影北顺时针计。校园和周边以公开资料重建，部分房间、人物、秋色和光影属于艺术推定。声音为合成创作。地图仅供看片参照。</p>
 </dialog>
 <script type="application/json" id="data">__METADATA__</script>
@@ -303,9 +308,7 @@ function show(f){
  if(index!==i)settle(i)
  const a=cameras[pos]
  if(a){
-   $('lens').textContent=a[5].toFixed(1)+' mm'
-   $('alt').textContent=a[2].toFixed(1)+' m'
-   $('bearing').textContent=(Math.round((-a[3]+3600)%360)%360)+'°'
+   if(mode!=='section')facts(a)
    $('info').textContent='F '+String(frame).padStart(4,'0')
  }
  scrub.value=String(pos)
@@ -426,6 +429,8 @@ document.addEventListener('keydown',e=>{
 // project the animated camera when an exposed frame changes.
 const surface=$('plan'),ctx=surface.getContext('2d'),sheet=document.createElement('canvas'),ink=sheet.getContext('2d')
 let w=0,h=0,dpr=1,cx=0,cy=0,scale=1,mode='track',points=[],gesture=null
+/*SECTION*/
+$('walkGuide').hidden=!walk
 const map=(x,y)=>[w/2+(x-cx)*scale,h/2-(y-cy)*scale]
 const meter=(x,y)=>[cx+(x-w/2)/scale,cy-(y-h/2)/scale]
 const path=(ring,close=true)=>{
@@ -439,6 +444,8 @@ function shape(ring,fill,edge='',width=1){
 }
 function redraw(){
  if(!w||!h)return
+ sectionUI()
+ if(mode==='section'){profile();return}
  const s=shots[index]
  const [lo,hi]=s?[s.first-start,s.stop-start-1]:[0,0]
  const a=cameras[lo],b=cameras[hi]
@@ -521,6 +528,7 @@ function camera(){
  if(!w||!h)return
  ctx.setTransform(1,0,0,1,0,0)
  ctx.drawImage(sheet,0,0)
+ if(mode==='section'&&inWalk()){profileEye();return}
  const a=cameras[frame-start]
  if(!a)return
  const [x,y]=map(a[0],a[1])
@@ -558,18 +566,20 @@ $('entire').onclick=()=>{mode='entire';redraw()}
 $('plus').onclick=()=>zoom(1.6)
 $('minus').onclick=()=>zoom(1/1.6)
 surface.addEventListener('wheel',e=>{
- if(e.ctrlKey||e.metaKey)return
+ if(e.ctrlKey||e.metaKey||mode==='section')return
  e.preventDefault()
  zoom(Math.exp(-clip(e.deltaY,-190,190)/390),e.offsetX,e.offsetY)
 },{passive:false})
 surface.onpointerdown=e=>{
  if(e.button!==0||!e.isPrimary||index>=shots.length)return
  surface.setPointerCapture(e.pointerId)
+ if(mode==='section'){gesture={id:e.pointerId,walk:true};locateFoot(e.offsetX);return}
  gesture={id:e.pointerId,x:e.offsetX,y:e.offsetY,from:[cx,cy],move:false}
 }
 surface.onpointermove=e=>{
  const g=gesture
  if(!g||g.id!==e.pointerId)return
+ if(g.walk){if(mode==='section')locateFoot(e.offsetX);return}
  let x=e.offsetX-g.x,y=e.offsetY-g.y
  if(Math.hypot(x,y)>4)g.move=true
  if(g.move){
@@ -582,6 +592,7 @@ surface.onpointerup=e=>{
  const g=gesture
  if(!g||g.id!==e.pointerId)return
  gesture=null
+ if(g.walk){if(mode==='section')locateFoot(e.offsetX);return}
  if(g.move)return
  const d=([x,y])=>Math.hypot(x-e.offsetX,y-e.offsetY)
  const hit=points.filter(p=>d(p)<13).sort((a,b)=>d(a)-d(b))
@@ -660,6 +671,10 @@ $('choice').onchange=async e=>{
 // Absolute frame bookmarks stay meaningful for both the feature and a
 // contiguous excerpt. Opening a link must never start audio automatically.
 function bookmark(){
+ if(walk&&location.hash==='#steps'){
+   mode='section'
+   return walk.first-start
+ }
  const match=/^#F(\d{1,5})$/i.exec(location.hash)
  if(!match)return null
  const at=Number(match[1])
@@ -672,6 +687,7 @@ addEventListener('hashchange',()=>{
  video.pause()
  pending=null
  seek(k)
+ redraw()
 })
 video.poster=data.poster
 const entry=bookmark()

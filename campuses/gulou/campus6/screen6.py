@@ -81,6 +81,9 @@ def describe(o):
             f.seek(at)
             blocks.append([at,base64.b64encode(f.read(2048)).decode('ascii')])
     data['signatures']=blocks
+    if o.steps and any(s['name']=='threshold' for s in shots):
+        from footfalls6 import passage
+        data['walk']=passage(o.take,o.steps,master['score'])
     return data
 
 
@@ -90,6 +93,9 @@ def assemble(o):
     if not o.embed and o.out.parent.resolve()!=o.print.parent.resolve():
         raise ValueError('Keep the MP4 and companion in the same folder')
     template=Path(__file__).with_suffix('.html').read_text('utf8')
+    walk=Path(__file__).with_name('footfalls6.js').read_text('utf8')
+    if template.count('/*SECTION*/')!=1:raise ValueError('Missing section')
+    template=template.replace('/*SECTION*/',walk)
     payload=json.dumps(data,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<','\\u003c')
     key='__PRINT__'
     a,b=template.replace('__METADATA__',payload).split(key)
@@ -107,4 +113,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('take','plan','master','print','guide','proofs','out'):p.add_argument(k,type=Path)
     p.add_argument('--embed',action='store_true')
+    p.add_argument('--steps',type=Path,help='Matching stereo FLAC and its cue JSON for the walk section')
     assemble(p.parse_args())
