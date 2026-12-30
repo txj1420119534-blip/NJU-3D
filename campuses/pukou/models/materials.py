@@ -96,6 +96,8 @@ COLORS.update(lotus_deep="40734c",lotus_mid="769451",lotus_light="89a960",
 
 
 COLORS.update(awning_wine="74383b",awning_lip="673636",dorm_sign="394849",door_ochre="815044")
+COLORS.update(hex0="ada08f",hex1="b1a495",hex2="a99c8a",hex3="b6a898",hex_key="cdb98d",
+              hex_coral="a1645b",hex_lake="985d57",hex_fill="938776",terracotta="a55143")
 COLORS.update(jade_roof="345854",jade_lite="52756b",jade_ridge="264946",jade_shadow="2b4b48",
               plum_stone="88503e",pavilion_sill="505259",rose_column="d5a69d",chestnut="553427",
               chaise="56322a",satin_wood="382626",fret_gold="af8855")
@@ -148,7 +150,7 @@ def style(label):
         return "alloy"
     if label.startswith(("terrain","turf")) or label in {"grass","soil","dirt","peat","outer","woodland","ridge"}:
         return "grass"
-    if label.startswith(("flag","bluebrick")):return "paver"
+    if label.startswith(("flag","bluebrick","hex")) or label=="terracotta":return "paver"
     if label in {"plaza","plaza2","stair","walk","pitch","light_walk"}:
         return "paver"
     if label in {"alabaster","marble_warm","marble_cap","ash1","ash2","ash3","clad","wall","porcelain","pearl","pale","cool","sand","stone"}:

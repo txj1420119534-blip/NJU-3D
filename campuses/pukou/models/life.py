@@ -191,7 +191,7 @@ def populate(c,s):
             spawn(poles[1],u.x+cos(a)*r,u.y+sin(a)*r,a+pi)
     b=c.part(street,"bench")
     bench(b)
-    for x,y,d,a in [(-98,-334,8,pi),(-148,-19,2,pi),(-366,-281,5,.36),(-637,-210,4,-pi/2),
+    for x,y,d,a in [(-98,-334,8,pi),(-148,-19,2,pi),(-637,-210,4,-pi/2),
                     (28,-112,7,pi/2),(-83,-118,7,pi),(-123,78,4,0),(-95,-394,5,0)]:
         for i in range(d):spawn(b,x+cos(a)*4.38*i,y+sin(a)*4.38*i,a)
     for j,(x,y,a) in enumerate([(-98,-334,pi),(-148,-19,pi),(28,-112,pi/2),(-83,-118,pi),(-95,-394,0)]):

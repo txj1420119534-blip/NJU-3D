@@ -104,6 +104,8 @@ class Site:
         lawn.grade(self,level)
         import kongzi
         kongzi.grade(self)
+        import meadow
+        meadow.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -154,6 +156,10 @@ class Site:
         color=np.clip(np.rint(2+.7*np.sin(tx*.046+ty*.031)+.55*np.sin(ty*.072-tx*.047)
                                +.46*np.cos(tx*.22-ty*.095)),0,4).astype(int)
         color+=MAT["turf0"]
+        # The lawn is continuous through the survey grid. Keep mowing
+        # and soil variations in the surface shader instead of 4 m squares.
+        import meadow
+        color[meadow.grass(tx,ty)]=MAT["turf1"]
         outside=~contains_xy(self.boundary,tx,ty)
         fields=np.clip(np.rint(1.63+.91*np.sin(tx*.024-ty*.046)+.47*np.sin(tx*.061+ty*.038)),0,4).astype(int)
         color[outside]=(MAT["turf0"]+fields)[outside]
@@ -355,7 +361,8 @@ class Site:
         self.road("竹山径",[(-564,-5),(-540,-62),(-530,-161),(-521,-216),(-524,-311)],2.56,"walk",False)
         import century_road
         century_road.roads(self)
-        self.road("百年亭",[(-414,-258),(-386,-249),(-361,-261),(-329,-231),(-309,-257),(-323,-309)],2.4,"walk",False,offset=.095)
+        from great_lawn import paving
+        paving(self)
         import dining
         south=dining.world(-36.165,-162.5)
         north=dining.world(-36.165,173.5)

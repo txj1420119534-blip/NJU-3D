@@ -28,6 +28,7 @@ import ming_walks
 import atelier
 import orchard
 import kongzi
+import meadow
 import hill
 
 
@@ -172,6 +173,7 @@ WALKS=[
  *atelier.WALKS,
  *orchard.WALKS,
  *kongzi.walks(),
+ *meadow.walks(),
  *hill.walks(),
  ("GymWalk","器材区经绿岛入运动馆 · 馆内推定",1.51,[
    (-381.61,157.44),(-374.21,157.57),(-367.86,157.93),(-364.63,158.84),
@@ -306,7 +308,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if only and only!=key:continue
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
-        if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside","Art")):continue
+        if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside","Art","Meadow")):continue
         if key in ("GymWalk","GymWing"):
             control=[vault.place(*point) for point in control]
         if key in ("BookWalk","LibraryClass"):
@@ -536,6 +538,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key=="BambooWalk":h-=.65
             if key.startswith("Art"):u,v,h=atelier.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Orchard"):u,v,h=orchard.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Hillside"):u,v,h=hill.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in ("GymWalk","GymWing"):
                 # Guiding landmarks below are in the original block.

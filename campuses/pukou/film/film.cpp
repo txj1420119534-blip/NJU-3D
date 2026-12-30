@@ -52,6 +52,19 @@ inline float noise(float x,float y){
     u=u*u*(3-2*u);v=v*v*(3-2*v);
     return mix(mix(lattice(a,b),lattice(a+1,b),u),mix(lattice(a,b+1),lattice(a+1,b+1),u),v);
 }
+// On vertical hedges the two-coordinate projection elongates noise
+// in one direction. Use a continuous volume also on the end caps.
+inline float foliage(V p,float scale){
+    p=p*scale;
+    int layer=int(floorf(p.z));
+    float t=p.z-layer;
+    t=t*t*(3-2*t);
+    auto plane=[&](int i){
+        uint32_t k=uint32_t(i)*741103597u;
+        return noise(p.x+float(k&511u),p.y+float((k>>9)&511u));
+    };
+    return mix(plane(layer),plane(layer+1),t);
+}
 inline V sky(V d){
     V color=mix({.93f,.924f,.872f},{.305f,.605f,.852f},sqrtf(clip(d.z*1.73f)));
     float glow=clip(dot(sun,d));
@@ -250,8 +263,9 @@ struct Source {
             albedo=albedo*(1.f+.273f*g+.17f*h*(1-edge(pix,.03f,.35f))+.226f*f*(1-edge(pix,.01f,.081f)));
         }
         if(m==LEAF){
-            float k=(noise(u*2.83f,v*3.3f)-.5f)*.334f;
-            if(pix<.14f)k+=(noise(u*11.71f,v*9.31f)-.5f)*.35f;
+            float k=(foliage(p,3.38f)-.5f)*.372f;
+            if(pix<.146f)k+=(foliage(p,12.64f)-.5f)*.43f*(1-edge(pix,.028f,.146f));
+            if(pix<.056f)k+=(foliage(p,33.41f)-.5f)*.477f*(1-edge(pix,.012f,.056f));
             // Soft leaf transmission turns the sun-facing fringe yellow-green.
             albedo=albedo*(1+k);
             hemi=.712f+.11f*n.z;
@@ -283,7 +297,8 @@ struct Source {
                      (p.x> -104.4f&&p.x< -25.1f&&fabsf(p.y+272)<27.f);
         bool art=p.x> -298.f&&p.x< -232.f&&fabsf(p.y+355.f)<21.f;
         bool sculpture=p.x> -7.31f&&p.x<12.31f&&p.y> -95.43f&&p.y< -65.94f;
-        jointed=jointed||art||sculpture;
+        bool meadow=p.x> -417.f&&p.x< -283.8f&&p.y> -316.f&&p.y< -196.2f;
+        jointed=jointed||art||sculpture||meadow;
         if(m==PAVERS&&pix<.27f&&n.z>.66f){
             float wear=noise(u*.903f,v*.883f)-.5f;
             float grain=noise(u*26.96f,v*34.07f)-.5f;

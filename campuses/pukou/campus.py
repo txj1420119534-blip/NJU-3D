@@ -31,6 +31,7 @@ import hill
 import hillside
 import century_road
 import kongzi_road
+import great_lawn
 import lawn
 import garden_stone
 import refectory
@@ -131,6 +132,7 @@ def cameras(c):
     hillside.cameras(c)
     century_road.cameras(c)
     kongzi_road.cameras(c)
+    great_lawn.cameras(c)
     garden_stone.cameras(c)
     cam("West","西侧生活区",(-813,-503,153),(-586,-89,7),32)
     cam("Rear","会堂北面与东北门",(42,147,29),(-2,39,5),40)
@@ -204,6 +206,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         hillside.build(c,terrain)
         century_road.build(c,terrain)
         garden_stone.build(c,terrain)
+        great_lawn.build(c,terrain)
     if layout in ("orchard","art","blocks","campus"):
         kongzi_road.build(c,terrain)
     if layout in ("art","orchard"):
@@ -244,7 +247,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     if layout=="orchard":
-        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden"))}
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden","Meadow"))}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
               "atelier":atelier.META if layout in ("art","orchard","blocks","campus") else None,
               "orchard":orchard.META if layout in ("orchard","blocks","campus") else None,
