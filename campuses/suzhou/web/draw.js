@@ -242,7 +242,7 @@ void main(){
   outColor=vec4(mix(vec3(.925,.943,.939),vec3(.342,.602,.829),k)+vec3(.17,.155,.142)*s,1.);
 }`;
 
-function bindPart(gl,p,raw){
+function bindPart(gl,p,raw,subdivide=false){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
   gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(raw,p.offset,p.n*16),p.indicator?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
@@ -250,7 +250,6 @@ function bindPart(gl,p,raw){
   const ids=p.idx===2?new Uint16Array(raw,p.offset+p.n*16,p.bytes/2):
                        new Uint32Array(raw,p.offset+p.n*16,p.bytes/4);
   const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ids,gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);
   gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,true,16,12);
   const poses=new Float32Array(raw,p.poses,p.instances*5);
@@ -264,6 +263,14 @@ function bindPart(gl,p,raw){
     transforms.set([x,y,z,u,v],k);
     spheres.set([x+center[0]*u-center[1]*v,y+center[1]*u+center[0]*v,z+s*center[2],s*radius],4*i);
   }
+  const vertices=new Float32Array(raw,p.offset,p.n*4);
+  const sectors=subdivide&&streetSectors(p,ids,vertices,transforms);
+  if(sectors){
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ids.byteLength+sectors.ordered.byteLength,gl.STATIC_DRAW);
+    gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,ids);
+    gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,ids.byteLength,sectors.ordered);
+    sectors.ordered=null;
+  }else gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ids,gl.STATIC_DRAW);
   const mbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mbo);
   gl.bufferData(gl.ARRAY_BUFFER,transforms,
                 p.instances>1||p.key.startsWith('lift_')?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
@@ -276,7 +283,11 @@ function bindPart(gl,p,raw){
   const detail=p.key.startsWith('shrub_')||p.key==='reed'||p.key==='ridge_grass';
   const prop=p.group.startsWith('07_')&&!tree&&!detail;
   return {p,vao,vbo,ibo,mbo,indexType,transforms,spheres,ids,tree,detail,prop,figure,
-          buf:new Float32Array(transforms.length),vertices:new Float32Array(raw,p.offset,p.n*4)};
+          buf:new Float32Array(transforms.length),vertices,sectors};
+}
+
+function drawLevel(approx){
+  return approx<.032?0:approx<.123?1:approx<.39?2:approx<1.1?3:approx<2.8?4:5;
 }
 
 function selectMesh(g,camera,view,pixels,shadow,soft=false){
@@ -318,7 +329,7 @@ function selectMesh(g,camera,view,pixels,shadow,soft=false){
     closest=Math.min(closest,approx);n++;
   }
   if(n===0)return false;
-  let level=closest<.032?0:closest<.123?1:closest<.39?2:closest<1.1?3:closest<2.8?4:5;
+  let level=drawLevel(closest);
   if(tree||prop||detail)level=Math.min(level,1);
   if(p.key==='housing_skyline'&&view.e[0]<780&&view.e[0]>-1010&&view.e[1]>-910&&view.e[1]<460)
     level=soft?5:4;
@@ -343,7 +354,8 @@ class Renderer{
     this.styles=[];this.setStyle(!this.soft);this.sky=shaderPipeline(gl,skyVert,skyFrag);
     this.depth=shaderPipeline(gl,layout+'void main(){gl_Position=vp*vec4(world(),1.);}',
                              '#version 300 es\nprecision mediump float;void main(){}');
-    this.groups=meta.parts.map(p=>bindPart(gl,p,raw));
+    this.batch=this.soft&&gl.getExtension('WEBGL_multi_draw');
+    this.groups=meta.parts.map(p=>bindPart(gl,p,raw,this.soft));
     this.shadowSize=Math.min(this.soft?768:2048,gl.getParameter(gl.MAX_TEXTURE_SIZE));
     this.texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.texture);
     gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,this.shadowSize,this.shadowSize);
@@ -371,6 +383,8 @@ class Renderer{
   }
   objects(cam,view,pixels,shadow){
     const gl=this.gl,visible=[];
+    const sectors=this.soft&&!view.ortho&&!shadow&&pixels<.9*view.displayWidth;
+    const planes=sectors&&streetFrustum(view.mat);
     let triangles=0;
     for(const g of this.groups){
       if(!selectMesh(g,cam,view,pixels,shadow,this.soft))continue;
@@ -395,6 +409,15 @@ class Renderer{
       const count=levels[g.level];
       if(!count)return;
       gl.bindVertexArray(g.vao);
+      if(!j&&planes&&g.sectors&&streetRanges(g,planes,view,pixels)){
+        const s=g.sectors;
+        if(!s.n)return;
+        if(this.batch)this.batch.multiDrawElementsInstancedWEBGL(
+          gl.TRIANGLES,s.counts,0,g.indexType,s.offsets,0,s.singles,0,s.n);
+        else for(let k=0;k<s.n;k++)gl.drawElementsInstanced(gl.TRIANGLES,s.counts[k],g.indexType,s.offsets[k],1);
+        triangles+=s.total/3;
+        return;
+      }
       gl.drawElementsInstanced(gl.TRIANGLES,count,g.indexType,offset,g.number);
       triangles+=g.number*count/3;
     };
