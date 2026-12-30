@@ -1,0 +1,113 @@
+{
+ "model": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+ "scene": "2f40a9fe866da3baced332353870b8e82b4be4502dd668d297802b8205892c5f",
+ "crs": 32651,
+ "relative_z": true,
+ "offset": [
+  250848.2950311833,
+  3471915.2933987537
+ ],
+ "layers": {
+  "origin": 1,
+  "map_marks": 59,
+  "cameras": 59,
+  "walk_starts": 59,
+  "walk_segments": 204,
+  "journeys": 3422,
+  "sections": 16,
+  "floor_windows": 19,
+  "courts": 7,
+  "lift_stops": 38,
+  "observations": 311,
+  "film_tracks": 59,
+  "film_frames": 6330
+ },
+ "gdal": "3.10.3",
+ "qgis": "3.40.6-Bratislava",
+ "checks": {
+  "Suzhou.tif": "3efb751aae736e30c7b85568bf873ef7343429ba91e216822f42e846c79db166",
+  "Suzhou.gpkg": "09d7a8cceefa00d1e1ee236875a5989387260b9fa0ba11f2c6f5a45842290c56",
+  "layers.json": "cd0383a664aa4d30bf9792d8c67a5964b24034f2d249f09772dc4ef880ed5d54",
+  "Suzhou.qgs": "1554daf30202b9819b95197919de4ad582570c684f47bed6da17d3399dcb67fc",
+  "Suzhou_attachments.zip": "9e3ec26516a6462568ca530068837b68ce723ee279b842dbedabddf2b5920054"
+ },
+ "validation": {
+  "count": 9,
+  "rms_m": 18.831,
+  "median_m": 15.878,
+  "max_m": 30.056
+ },
+ "shifted": [
+  {
+   "no": 14,
+   "distance_m": 9.05003908216719
+  }
+ ],
+ "raster": {
+  "sha256": "3efb751aae736e30c7b85568bf873ef7343429ba91e216822f42e846c79db166",
+  "source": "deb59bf9f99d06d9f70af85b03c1f1e3f3fdbaf5551ec0fee5673e49890f3c69",
+  "geotransform": [
+   249553.31226241458,
+   0.5,
+   0.0,
+   3472353.1798327244,
+   0.0,
+   -0.5
+  ],
+  "pixel_m": 0.5,
+  "dimensions": [
+   4580,
+   2576
+  ],
+  "matching_rgb": 11798080
+ },
+ "comparisons": {
+  "walk_segments": {
+   "vertices": 426002,
+   "max_m": 2.3325304210027076e-10
+  },
+  "walk_starts": {
+   "vertices": 59,
+   "max_m": 2.3227344988892247e-10
+  },
+  "film_frames": {
+   "vertices": 6330,
+   "max_m": 2.330810031198216e-10
+  }
+ },
+ "main": {
+  "sha256": "0afc4fb4af73bf808faaf16edfa2c7da7db58465612d96a22462239eff1a2ddf",
+  "size": [
+   2112,
+   1584
+  ],
+  "labels": {
+   "map_marks": 59,
+   "walk_starts": 0,
+   "walk_segments": 0,
+   "ortho": 0
+  }
+ },
+ "detail": {
+  "sha256": "0658730792d17d835e5ede81265562e85080c5159eefe25cb41b4b036d7dc159",
+  "size": [
+   1576,
+   1280
+  ],
+  "labels": {
+   "courts": 7,
+   "lift_stops": 5,
+   "sections": 12,
+   "ortho": 0
+  }
+ },
+ "archive": {
+  "name": "Suzhou-GIS.zip",
+  "members": 11,
+  "verified": 11,
+  "bytes": 26854232,
+  "expanded_bytes": 34355560,
+  "sha256": "2eb2996662c12b6e54583493c8719189f5cb8c48e8e2032fd270793c5bc6c16e",
+  "table_sha256": "566fe7279f617fb45e3a1e679b82eca1594c6a3059224ebcdf096459424b23a9"
+ }
+}
