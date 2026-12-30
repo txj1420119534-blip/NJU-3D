@@ -27,6 +27,7 @@ import minghu
 import atelier
 import orchard
 import twin
+import arcade
 import shuangting
 import four_wings
 import hill
@@ -254,6 +255,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
               "atelier":atelier.META if layout in ("art","orchard","blocks","campus") else None,
               "twin":twin.guide() if "twin" in c.groups else None,
+              "westmarket":arcade.guide() if "westmarket" in c.groups else None,
               "orchard":orchard.META if layout in ("orchard","blocks","campus") else None,
               "hill":dict(**hill.guide(),ground=terrain.hill_grid,
                           shoulder=terrain.wood_grid) if hasattr(terrain,"hill_grid") else None,

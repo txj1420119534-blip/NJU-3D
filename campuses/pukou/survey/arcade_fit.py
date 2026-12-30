@@ -11,7 +11,8 @@ import numpy as np
 from scipy.optimize import least_squares
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from frame import dump
-from laneway_fit import crop,CL,pix,Observation
+from laneway_fit import crop,CF,CL,L,pix,Observation
+from century_fit import point
 import laneway as l
 import century as c
 import orchard_fit as of
@@ -70,6 +71,18 @@ def residual(v,n,east):
     return a
 
 
+def parapet():
+    # East and west corners of the back wall, four fascia controls and
+    # two intermediate short ribs. The second set is a crop of L.
+    p=[(988,894),(1334,943),(921,692),(1053,717),(1158,742),(1263,756),(1112,908),(1211,926)]
+    q=np.asarray([(589,155),(504,298),(756,122),(738,174),
+                  (711,229),(684,282),(568,199),(534,249)])+[637,40]
+    pts=np.array([point(CF,u,L,v) for u,v in zip(p,q)])
+    err=np.hstack([pix(CF,pts)-p,pix(L,pts)-q])
+    return dict(xyz=pts.round(5).tolist(),rmse_components_px=float(np.mean(err**2)**.5),
+                max_component_px=float(abs(err).max()),median_z=float(np.median(pts[:,2])))
+
+
 def solve():
     out={}
     for up in (False,True):
@@ -95,5 +108,6 @@ if __name__=="__main__":
     parser.add_argument("out",type=Path)
     args=parser.parse_args()
     result=solve()
-    dump(args.out,result)
     for key,row in result.items():print(key,row["cost"],row["values"])
+    result["south_eaves"]=parapet()
+    dump(args.out,result)

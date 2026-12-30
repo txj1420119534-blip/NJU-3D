@@ -208,6 +208,8 @@ def build(c,s):
     service_yard.build(c,s)
     import bike_street
     bike_street.build(c,s)
+    import west_shops
+    west_shops.build(c,s)
     cameras(c)
 
 

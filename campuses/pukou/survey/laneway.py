@@ -66,6 +66,9 @@ def grade(s,level):
     # The service strip between the retainers is slightly higher.
     level(-368.13,-354.35,-153.29,-143.695,6.131,7.189)
     level(-353.861,-341.71,-150.315,-145.84,5.87,6.28)
+    # Service lane between the single red roof and the taller west wall.
+    shop_z=5.189-.0104*(x+338.93)-.0042*(y+134.31)
+    level(-339.41,-329.415,-145.44,-131.343,shop_z-.117,4.381)
     s.zz[:]=old+e*(s.zz-old)
     k=(x>-422.)&(x<-334.)&(y>-175.)&(y<-103.)
     q,l=v.distances(x[k],y[k])

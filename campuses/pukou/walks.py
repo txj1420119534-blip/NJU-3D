@@ -30,6 +30,7 @@ import orchard
 import twin
 import backcourt
 import laneway
+import arcade
 import kongzi
 import meadow
 import hill
@@ -178,6 +179,7 @@ WALKS=[
  *twin.WALKS,
  *backcourt.WALKS,
  *laneway.WALKS,
+ *arcade.WALKS,
  *kongzi.walks(),
  *meadow.walks(),
  *hill.walks(),
@@ -257,6 +259,7 @@ def elevation(grid,key,x,y):
         if level is not None:return level
     if key=="TwinService":return base+backcourt.DEPTH-.073
     if key in ("TwinLane","TwinRide"):return base+.021
+    if key in arcade.KEYS:return arcade.height(x,y,base+.021)
     if key.startswith("Twin"):
         level=twin.height(x,y)
         if level is not None:return level
@@ -550,6 +553,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key.startswith("Art"):u,v,h=atelier.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="TwinService":u,v,h=backcourt.gaze(x,y,z,u,v,h,s[j],blend)
             elif key in ("TwinLane","TwinRide"):u,v,h=laneway.gaze(key,x,y,z,u,v,h,s[j],blend)
+            elif key in arcade.KEYS:u,v,h=arcade.gaze(key,x,y,z,u,v,h,s[j],blend)
             elif key.startswith("Twin"):u,v,h=twin.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Orchard"):u,v,h=orchard.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
@@ -593,7 +597,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             axis=motion[:,3:5]-motion[:,:2]
             distance=np.linalg.norm(axis,axis=1)
             yaw=np.unwrap(np.arctan2(axis[:,0],axis[:,1]))
-            yaw=gaussian_filter1d(yaw,(1.025 if key in ("StageWalk","TwinCourt","TwinService") else .72)*fps,mode="nearest")
+            wide=key in ("StageWalk","TwinCourt","TwinService",*arcade.KEYS)
+            yaw=gaussian_filter1d(yaw,(1.025 if wide else .72)*fps,mode="nearest")
             motion[:,3:5]=motion[:,:2]+distance[:,None]*np.c_[np.sin(yaw),np.cos(yaw)]
         records[first:]=np.round(motion,5).tolist()
     return dict(fps=fps,frames=records,shots=cuts)
