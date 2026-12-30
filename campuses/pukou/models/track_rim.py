@@ -6,13 +6,11 @@ in the stadium frame. The apron uses the same mitre and sampled vertices.
 from math import sin,cos,pi,asin,acos,radians
 
 import fields as f
+from crest import TIER as STEP,RISER as RISE,ROWS
 
 THETA=acos(14.434/f.RIM)
 WEST=pi-asin((f.NORTH-f.SPAN)/f.RIM)
 END=-63.04
-STEP=1.086
-RISE=.342
-ROWS=7
 
 
 def chain(a,b,r,n):
@@ -51,17 +49,17 @@ def build(c,p,d,key):
     for i in range(ROWS):
         h=(i+1)*RISE
         u=i*STEP
-        tone=("cinder","tar","seam","tar","cinder","tar","cinder")[i]
+        tone=("cinder","socle","socle","cinder","socle","socle","cinder")[i]
         p.prism(terrace(u)+terrace(u+STEP)[::-1],-.81,h,tone)
         d.prism(terrace(u+.002)+terrace(u+.083)[::-1],h-.048,h+.011,"aggregate")
         # A narrow line of slab joints visible from the upper promenade.
         for j in range(26):
             v=END+4.84*(j+1)
-            d.top(f.EAST+u+.592,v,h+.005,.947,.022,"iron")
+            d.top(f.EAST+u+.466,v,h+.005,.727,.022,"iron")
         for t in (.618,.687,.756,.825,.894,.963,1.032,1.101,1.17,1.239,1.308):
-            r=f.RIM+u+.587
+            r=f.RIM+u+.466
             with d.at(r*cos(t),f.SPAN+r*sin(t),h,t):
-                d.top(0,0,.005,.947,.022,"iron")
+                d.top(0,0,.005,.727,.022,"iron")
     maxrise=RISE*ROWS
     length=f.JOIN-END
     x,y=f.oval(f.EAST+ROWS*STEP/2,END+length/2)

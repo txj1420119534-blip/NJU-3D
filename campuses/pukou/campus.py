@@ -249,6 +249,10 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
                  (-188.82,352.056,6.179),(-223.61,348.15,4.87),22.1)
         c.camera("BankEastRim","东侧 · 林带及弧形看台",
                  (-297.3,252.4,7.039),(-244.29,299.11,2.496),31)
+        c.camera("BankStone","越过北弯看台 · 草坡与石边",
+                 (-261.61,282.792,1.018),(-242.07,311.027,3.817),23.5)
+        c.camera("BankMound","东北角 · 土坡背侧",
+                 (-220.035,334.257,11.015),(-248.035,309.218,2.01),27.5)
     if layout in ("blocks","campus"):
         import lake_edges
         lake_edges.build(c,terrain)

@@ -169,21 +169,16 @@ def build(c,s):
         track(part("arena"),part("lanes",1))
         turf(part("pitch"),part("spots",1))
         terraces(c,part("stands"),part("rails",1),key)
+        import track_bank
+        track_bank.bed(c,key,part("embankment"))
+        track_bank.stones(part("garden"),part("crest",1))
     a=radians(AZ)
     main=c.part(key,"goal")
     aux=c.part(key,"portable_goal",1)
     goal(main)
     goal(aux,5.36,2.08,1.02)
     lights=c.part(key,"lights")
-    lights.cyl(0,0,-.477,.163,19.41,"metal",12)
-    lights.cyl(0,0,-.181,.34,.57,"stone",10)
-    for i in range(4):
-        for j in range(2):
-            x=(i-1.5)*.856;z=18.13+j*.685
-            lights.box(x,0,z,.829,.312,.643,"rail")
-            lights.box(x,-.166,z,.801,.046,.604,"pale")
-            for k in range(3):lights.box(x,-.19,z-.171+j*.001+k*.17,.692,.035,.073,"white")
-    for j in range(8):lights.box(0,0,16.1+j*.26,.53,.28,.045,"iron")
+    track_bank.lights(lights)
     for side in (-1,1):
         x,y=oval(0,side*LENGTH/2)
         c.instance(main,x,y,Z+.042,a+(0 if side>0 else pi))
@@ -196,7 +191,7 @@ def build(c,s):
         x,y=oval(u,v)
         from math import atan2
         c.instance(lights,x,y,Z,a+atan2(-u,v))
-        c.obstacle(key,x,y,.72,.72,Z,19.4)
+        c.obstacle(key,x,y,.72,.72,Z,track_bank.HUB+.66)
     s.free(X,Y,130,202,a)
     # The guide does not show a diagonal road across the east terraces.
     # Keep a maintenance walk on the straight, stopping short of the woods.
