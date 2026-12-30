@@ -141,7 +141,7 @@ def gable(s,p,park,i):
             for j in (-1,1):
                 p.box('iron',x+j*2.25,y+side*.912,.269,.09,.361,.536)
     p.box('inside',x,mid,6.13,W*1.74,1.72,3.689)
-    park.local(p,'seated',x+1.237,end+2.179,.052,pi/2,conf=i+2)
+    park.local(p,'seated',x+1.237,end+2.179,.042,pi/2,conf=i+2)
 
 
 def lobby(s,p,park):
@@ -185,7 +185,7 @@ def lobby(s,p,park):
         p.box('base',4.67*side,F+3.22,.246,1.842,.493,.482)
     park.local(p,'human',-2.02,Y-2.041,.051,-pi/2,conf=4)
     park.local(p,'human',2.52,Y-4.104,.051,1.48,conf=7)
-    park.local(p,'seated',4.98,F+3.181,.043,-pi/2,conf=3)
+    park.local(p,'seated',4.98,F+3.181,.041,-pi/2,k=1.078,conf=3)
 
 
 def planting(s,p,park):

@@ -314,9 +314,9 @@ class Block:
         p.box('screen',x+3.861,6.762,1.532,.61,.079,.443)
         for j in range(2):
             v=7.1+3.268*j
-            p.box('teak',x-4.471,v,.556,.867,2.561,.118)
-            for i in (-1,1):p.box('stone',x-4.471,v+i*.917,.297,.772,.418,.502)
-        self.park.local(p,'seated',x-4.42,7.21,.078,.143,conf=self.place%6)
+            p.box('teak',x-4.471,v,.505,.867,2.561,.118)
+            for i in (-1,1):p.box('stone',x-4.471,v+i*.917,.256,.772,.418,.41)
+        self.park.local(p,'seated',x-4.39,7.21,.067,.143,conf=self.place%6)
         self.park.local(p,'human',x+3.731,8.461,.078,-pi*.5,conf=(self.place+4)%6)
         for j in range(5):
             self.park.local(p,'bike',x+.944*j+7.433,-1.689,.042,1.414,conf=j%4)

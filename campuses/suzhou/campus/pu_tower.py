@@ -262,8 +262,8 @@ def lobby(m,park,outline,wing):
     m.box('screen',CORE+3.974,7.68,1.49,.591,.065,.522)
     for j in range(2):
         y=6.921+j*3.123
-        m.box('oak',CORE-4.659,y,.564,.814,2.619,.135)
-        for k in (-1.,1.):m.box('stone',CORE-4.659,y+k*.925,.301,.77,.437,.518)
+        m.box('oak',CORE-4.659,y,.493,.814,2.619,.135)
+        for k in (-1.,1.):m.box('stone',CORE-4.659,y+k*.925,.241,.77,.437,.403)
     for j in range(9):
         u=(j+.5)*MODULE
         if u>L-.25:continue

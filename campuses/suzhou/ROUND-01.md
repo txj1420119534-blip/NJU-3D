@@ -326,3 +326,5 @@ r=$(mktemp -d build/suzhou/landing-XXXXXX)
 ## 沿途人物与场地尺度
 
 [静态比例参照与资产回读](notes/figures.md) · [阅读、步行和用餐姿态](evidence/figures.jpg)。22 套原型沿用既有实例，人物均为虚构。
+
+[鞋底、弧座与台阶](notes/footing.md) · [同机位修正](evidence/feet-120.jpg)。逐人核对 1,118 只鞋、81 处坐姿支承和躯干净空。脚下使用导出场景的实际踏面，站台和看台另查鞋尖、鞋跟是否越界。

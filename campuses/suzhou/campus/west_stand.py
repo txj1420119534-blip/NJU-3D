@@ -107,7 +107,8 @@ def promenade(s,p,park):
             park.local(p,'human',-65.57,y,.014,j*.67,conf=j%7)
         for j in (13.47,29.36):
             assert min(abs(sign*j-y)-w/2 for y,w in TUNNELS)>2.
-            park.local(p,'seated',FRONT-2.36*TREAD,sign*j,FLOOR+.2*RISE,.037*sign,conf=int(j)%5)
+            park.local(p,'seated',FRONT-2.26*TREAD,sign*j,FLOOR+.2*RISE,.037*sign,
+                       k=.921,conf=int(j)%5)
     for y in (-45.,-28.47,-10.,12.02,29.,47.):
         p.box('stone',-67.8,y,.28,1.79,5.01,.534)
         p.box('fern',-67.8,y,.512,1.614,4.881,.159)

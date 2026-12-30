@@ -387,7 +387,8 @@ def wings(s,park):
                'graphite','iron',cross=2)
         s.avoid(m,rect(sign*43.491,-7.655,25.24,13.978))
         for v in (-26.,-46.71,-58.42):
-            park.local(m,'human',sign*41.065,v,GROUND+.01,sign*.718,conf=2)
+            park.local(m,'human',sign*39.32 if v==-46.71 else sign*41.065,
+                       v,1.131,sign*.718,conf=2)
 
 
 def court(s,park):

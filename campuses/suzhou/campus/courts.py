@@ -46,7 +46,7 @@ def garden(s,park):
         park.local(east,"shrub",x,y,-4.76,j*.51,k=.85,conf=(j%3)*2,mode='spec')
         park.local(east,"reed",x+.74,y-.49,-4.763,j*.43,k=.7)
     park.local(east,'seated',11.98,-81.63,-4.907,0,conf=4)
-    park.local(east,'seated',4.87,-104.097,1.37,pi/2,conf=2)
+    park.local(east,'seated',4.87,-104.227,1.4015,pi/2,k=.932,conf=2)
     for i,(x,y,z) in enumerate(s.meta.get('atrium_trees',[])):
         if i in (0,1,3):
             park.local(east,'seated',x+2.27,y+.14,.002,-.12,conf=i*2%5)
@@ -61,11 +61,12 @@ def garden(s,park):
     import moon
     moon.populate(east,park,s.meta)
     # Inhabit the lobby and gallery with small groups at the side of paths.
-    for x,y,z,t,c in [(-8.68,-16.19,.007,-.38,2),(-8.77,-17.38,.007,.16,1),
-                      (-8.54,-18.38,.007,.49,3)]:
-        park.local(east,'seated',x,y,z,t,conf=c)
+    # Face inwards from the inner edge of the curved seat. The high plinth
+    # is recessed behind the feet. Keep the centre table clear.
+    for a,c in [(2.37,2),(3.101,1),(3.805,3)]:
+        park.local(east,'seated',-6.74+1.814*cos(a),-17.05+1.955*sin(a),0,a-pi,conf=c)
     for x,y,z,t,c in [(-4.12,-12.18,.001,-1.01,7),(-3.43,-13.32,.001,2.14,1),
-                      (-5.87,-49.25,5.26,.02,5),(9.31,-27.63,2.137,1.57,4)]:
+                      (-5.87,-49.25,5.26,.02,5),(9.31,-27.765,5.25*13/32,0,4)]:
         park.local(east,'human',x,y,z,t,conf=c)
     for i,(x,y,z,id) in enumerate(s.meta.get('roof_trees',[])):
         for j in range(6):
@@ -83,7 +84,7 @@ def garden(s,park):
         else:park.local(east,"light",x,-d,z,0,k=.78)
         east.cylinder("slate",x,-d,z-.38,z+.052,.25,9)
     for u,v,z,t in [(2.48,-26,0,1.8),(-3.51,-19.7,0,2.4),(.6,-51,0,-1.2),
-                    (-.07,-53,0,2.3),(1.5,-93,0,1.8),(-5.2,-38.6,0,1.7),
-                    (33,-83.71,.019,2.4),(-4.21,-119,height(119)+.08,pi/2),
-                    (-3.42,-62,height(62)+.08,pi/2)]:
+                    (-.07,-53,0,2.3),(1.5,-93,0,1.8),(-7.,-38.6,0,1.7),
+                    (33,-83.71,.019,2.4),(-4.21,-119,height(119),-.518),
+                    (-3.42,-62.279,height(62.279)+.055,-.391)]:
         park.local(east,'human',u,v,z,t)

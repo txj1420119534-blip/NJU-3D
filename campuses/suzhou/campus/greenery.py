@@ -416,5 +416,7 @@ def add_vegetation(s,t,net,park):
             h=width*.5+.713
             x-=sin(a)*h*offset;y+=cos(a)*h*offset
             if sh.contains_xy(built,x,y) or sh.contains_xy(t.all_water,x,y):continue
+            # Provisional road datum only. Measure both shoe soles after the
+            # frontage, curb and grade corrections in landscape.build.
             park.put('human',x,y,t.ground(x,y)+.145,a+pi*(offset>0),k=rng.uniform(.93,1.07))
     clear_track()

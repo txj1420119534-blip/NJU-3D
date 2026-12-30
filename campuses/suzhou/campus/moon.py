@@ -213,7 +213,7 @@ def populate(m,park,meta):
             v=(i//2-2.5)*(d-2.44)/5
             park.local(m,'shrub',x+.54*(-1)**i,y+v,z,.86*i,k=.535,conf=i%4,mode='spec')
         for i in (-1,1):
-            park.local(m,'seated',x+i*1.42,y-.87,.01,pi if i<0 else 0.,conf=2*j+(i>0))
+            park.local(m,'seated',x+i*1.42,y-.87,0.,pi if i<0 else 0.,conf=2*j+(i>0))
     for i,(y,k) in enumerate(((-58.8,.52),(-74.65,.484),(-81.22,.6),(-87.8,.54))):
         park.local(m,'tree',-11.01,y,.26,1.68*i,k=k,conf=i%3,mode='spec')
         for j in range(6):

@@ -139,6 +139,7 @@ def station(s,park,i,u,v,angle):
         if i==50:park.local(entry,'bench',-8.34+10.12*j,-.572,PLATFORM,pi,k=.76)
     for j in range(4):
         x=-9.467+j*6.646
-        park.local(entry,'human',x,(-1)**j*(2.027 if i==50 else .872),PLATFORM,1.82,conf=j)
+        offset=2.027 if i==50 else .462 if j==2 else .872
+        park.local(entry,'human',x,(-1)**j*offset,PLATFORM,1.82,conf=j)
     s.meta.setdefault('tram',{})[str(i)]=dict(origin=ORIGIN[i],theta=ANGLE[i],
                 samples=[[x,float(rim(i,-1,x)),float(rim(i,1,x)),float(level(i,x))] for x in ticks])

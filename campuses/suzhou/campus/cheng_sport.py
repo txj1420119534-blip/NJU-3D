@@ -139,7 +139,7 @@ def approach(s,park,p):
         for j in (-1.,1.):
             park.local(p,'shrub',x+1.428*j,y,.457,.172*i,k=.582,conf=i%3,mode='spec')
         if i in (0,3):
-            park.local(p,'seated',x-.511,y-1.372,.042,-pi*.5,conf=i)
+            park.local(p,'seated',x-.511,y-1.372,.0365,-pi*.5,k=1.074,conf=i)
     for j in range(12):
         x=392.218+1.074*j+(5.138 if j>=8 else 0.)
         park.local(p,'bike',x,-74.55,.037,1.276,conf=j%4)

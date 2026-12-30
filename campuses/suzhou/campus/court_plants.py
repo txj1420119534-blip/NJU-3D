@@ -129,8 +129,8 @@ def study(p,park,x0,x1,y):
                 for u in (-1,1):
                     p.box('steel',x+u*1.02,Y,.483,.128,.791,.746)
                     park.local(p,'bench',x,Y+u*1.19,.152,pi)
-            park.local(p,'seated',X+.54,Y+1.19,.129,-pi*.5,conf=3)
-            park.local(p,'seated',X-.39,Y-1.19,.129,pi*.5,conf=0)
+            park.local(p,'seated',X+.54,Y+1.19,.1405,-pi*.5,conf=3)
+            park.local(p,'seated',X-.39,Y-1.19,.1405,pi*.5,conf=0)
         else:
             for k in range(3):
                 x=X+6.28*(k-1)

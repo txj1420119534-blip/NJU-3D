@@ -1,0 +1,118 @@
+"""Fit standing figures to their supporting surfaces after street edits.
+
+Only adjusts Z within one riser. This is a broad-phase box test followed by
+vertical intersections against the actual triangles, not the path centreline.
+Seats are handled separately by the furniture designers.
+"""
+from collections import Counter
+from math import cos,sin
+
+import numpy as np
+from scipy.spatial import cKDTree
+from geometry import rotate
+
+
+def verge(s):
+    """Three generated placements at the edges of the realigned pavement.
+
+    Locate them in the adjacent building's local grid, before measuring Z.
+    The corrections are in metres and independent of mesh and instance order.
+    """
+    edits=[
+        ('community_gate',-17.354,-5.797,1.373,-.132),  # side return
+        ('ren_yard',-29.202,-7.706,0.,-.60),           # narrow raised curb
+        ('research_2',75.831,-226.345,.29,0.),         # pavement ends
+    ]
+    anchors={p.key:p.transforms[0] for p in s.parts if p.transforms}
+    for key,u,v,du,dv in edits:
+        if key not in anchors:continue
+        X,Y,Z,A,_=anchors[key]
+        U,V=rotate(u,v,A)
+        dx,dy=rotate(du,dv,A)
+        for p in s.parts:
+            if not p.key.startswith('person_'):continue
+            for j,(x,y,z,a,k) in enumerate(p.transforms):
+                if abs(z-.036)<.01 and (x-X-U)**2+(y-Y-V)**2<.12**2:
+                    p.transforms[j]=(x+dx,y+dy,z,a,k)
+
+
+def samples(s):
+    for p in s.parts:
+        if not p.key.startswith('person_'):continue
+        v=np.frombuffer(p.xyz,'<f4').reshape(-1,3)
+        soles=v[v[:,2]<.0001]
+        centres=[soles[soles[:,1]*sign>0,:2].mean(0) for sign in (-1,1)]
+        for i,(x,y,z,a,k) in enumerate(p.transforms):
+            rot=np.array([[cos(a),sin(a)],[-sin(a),cos(a)]])*k
+            yield p,i,np.c_[np.array(centres)@rot+[x,y],(z,z)]
+
+
+def surfaces(s,points):
+    q=cKDTree(points[:,:2])
+    best=np.full(len(points),-np.inf)
+    keys=['']*len(points)
+    for p in s.parts:
+        if (p.group.startswith(('07_','12_')) or p.key.startswith('canteen_17_guest_')
+                or p.key in ('ridge_grass','reed')):continue
+        v=np.frombuffer(p.xyz,'<f4').reshape(-1,3)
+        f=np.frombuffer(p.faces,'<u4').reshape(-1,4)
+        t=np.array(p.transforms,dtype=float)
+        if not len(t) or not len(f):continue
+        lo,hi=v.min(0),v.max(0)
+        u,w=(hi[:2]+lo[:2])*.5
+        radius=np.linalg.norm(hi[:2]-lo[:2])*.5
+        c=np.cos(t[:,3])*t[:,4]
+        d=np.sin(t[:,3])*t[:,4]
+        centres=t[:,:2]+np.column_stack((c*u-d*w,d*u+c*w))
+        found=q.query_ball_point(centres,radius*t[:,4]+.001)
+        tri=None
+        for j,ids in enumerate(found):
+            if not len(ids):continue
+            x,y,z,a,k=t[j]
+            ids=np.array(ids)
+            sel=points[ids]-[x,y,z]
+            local=sel@np.array([[cos(a),-sin(a),0],[sin(a),cos(a),0],[0,0,1]])/k
+            near=((local>=lo-[.0001,.0001,.12/k])&(local<=hi+[.0001,.0001,.18/k])).all(1)
+            if not near.any():continue
+            if tri is None:
+                tri=v[np.vstack((f[:,:3],f[f[:,2]!=f[:,3]][:,[0,2,3]]))].astype(float)
+                bot=tri.min(axis=1)
+                top=tri.max(axis=1)
+            for i,(X,Y,h) in zip(ids[near],local[near]):
+                ok=((X>=bot[:,0]-.00002)&(X<=top[:,0]+.00002)
+                    &(Y>=bot[:,1]-.00002)&(Y<=top[:,1]+.00002)
+                    &(bot[:,2]<=h+.12/k)&(top[:,2]>=h-.18/k))
+                if not ok.any():continue
+                a,b,e=tri[ok].transpose(1,0,2)
+                b,e=b-a,e-a
+                n=np.cross(b,e)
+                legal=(abs(n[:,2])>1e-5)&(abs(n[:,2])>.665*np.linalg.norm(n,axis=1))
+                if not legal.any():continue
+                a,b,e=a[legal],b[legal],e[legal]
+                dx,dy=X-a[:,0],Y-a[:,1]
+                det=n[legal,2]
+                r=(dx*e[:,1]-dy*e[:,0])/det
+                t1=(dy*b[:,0]-dx*b[:,1])/det
+                hit=(r>=-.00002)&(t1>=-.00002)&(r+t1<=1.00002)
+                dz=((a[:,2]+r*b[:,2]+t1*e[:,2])-h)*k
+                keep=dz[hit&(dz>=-.18)&(dz<=.12)]
+                if keep.size and keep.max()>best[i]:
+                    best[i]=keep.max()
+                    keys[i]=p.key
+    return best.reshape(-1,2),keys
+
+
+def place(s):
+    verge(s)
+    rows=list(samples(s))
+    if not rows:return
+    dz,keys=surfaces(s,np.concatenate([r[-1] for r in rows]))
+    if not np.isfinite(dz).all():
+        raise ValueError(('no support',[(p.key,i) for (p,i,_),v in zip(rows,dz)
+                                         if not np.isfinite(v).all()]))
+    for (p,i,_),offset in zip(rows,dz.mean(1)):
+        x,y,z,a,k=p.transforms[i]
+        p.transforms[i]=(x,y,z+float(offset),a,k)
+    s.meta['street_contact']=dict(count=len(rows),
+        changed_over_20mm=int((abs(dz.mean(1))>.02).sum()),
+        surface_samples=dict(Counter(keys)),max_spread_m=float(np.max(np.ptp(dz,axis=1))))

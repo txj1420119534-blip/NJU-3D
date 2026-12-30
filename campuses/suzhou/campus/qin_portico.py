@@ -166,7 +166,7 @@ def hall(s,m,park):
             m.box('teak',x,y+sign*1.039,.531,3.522,.56,.142)
             for f in (-1,1):
                 m.box('stone',x+f*1.42,y+sign*1.039,.293,.238,.495,.447)
-    park.local(m,'seated',228.13,164.018,.07,pi/2,conf=6)
+    park.local(m,'seated',228.13,164.018,.06,pi/2,k=1.084,conf=6)
     park.local(m,'human',229.03,172.91,.064,-1.338,conf=1)
     # Low room over the pool, open to the shared hall.
     w=A+.661

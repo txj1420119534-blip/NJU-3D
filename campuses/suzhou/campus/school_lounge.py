@@ -237,5 +237,5 @@ def build(s,park):
     p=part(s,'teaching_seats','曲形软席与书桌')
     seats(s,p)
     for j,(x,y) in enumerate([(-71.,-10.27),(-87.45,3.87),(-50.206,-15.4),
-                              (-68.14,16.23),(-64.29,15.421),(-48.12,14.631)]):
+                              (-68.14,16.23),(-64.29,15.421),(-45.206,14.987)]):
         park.local(m,'human',x,y,LEVEL if j>2 else FLOOR,.681*j,conf=j)

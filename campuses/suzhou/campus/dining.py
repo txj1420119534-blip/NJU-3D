@@ -125,7 +125,7 @@ def booth(p,park,sign):
                     p.box('cedar',X,y+j*.904,z+.48,2.41,.502,.13)
                     for k in (-1,1):
                         p.box('steel',X+k*.94,y+j*.904,z+.283,.091,.453,.466)
-    park.local(p,'seated',x-1.65,-19.73,.048,-pi*.5,conf=3 if sign<0 else 2)
+    park.local(p,'seated',x-1.65,-19.73,.033,-pi*.5,k=1.024,conf=3 if sign<0 else 2)
     park.local(p,'human',x+sign*4.96,-16.89,.045,-.37,conf=4)
 
 
@@ -263,7 +263,8 @@ def forecourt(s,p,park):
         p.box('opal',X,-43.03,3.817,.197,.037,3.84)
         for j in range(4):
             park.local(p,'bike',X+sign*(13.02+.73*j),-24.84,.033,1.49)
-            park.local(p,'human',sign*(7.57+2.21*j),-27.53+1.176*sin(j),.034,j*1.41,conf=j+1)
+            x,y=(11.909,-27.76) if j==3 else (7.57+2.21*j,-27.53+1.176*sin(j))
+            park.local(p,'human',sign*x,y,.034,j*1.41,conf=j+1)
 
 
 def build(s,park):

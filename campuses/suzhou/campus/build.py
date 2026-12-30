@@ -251,6 +251,8 @@ def create(which='all'):
         import landscape
         landscape.build(s,park,which=='all')
         if which=='all':
+            import footing
+            footing.place(s)
             import travel
             travel.build(s)
             import arrivals
