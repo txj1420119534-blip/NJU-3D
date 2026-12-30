@@ -177,6 +177,10 @@ def verify(file,asset,data,read,preview=None,*,path=None):
     root=scene.objects.get('root_'+asset['id']) if asset else None
     if asset and (not root or root.get('asset_id')!=asset['id']):
         raise ValueError(('missing root',file.name))
+    split=bool(asset and 'ranges' in asset)
+    if split and (root.get('alternate_of')!=','.join(asset['alternate_of']) or
+                  root.get('source_block')!=asset['source_block']):
+        raise ValueError(('building provenance',file.name))
     lights=[o for o in scene.objects if o.type=='LIGHT' and o.get('interior_rig')]
     framing=None
     if not glb:
@@ -192,7 +196,7 @@ def verify(file,asset,data,read,preview=None,*,path=None):
                 raise ValueError(('dusk enabled during daylight',file.name))
         if abs(scene.get('asset_yaw_rad',float('inf'))-anchor[3])>1e-6:
             raise ValueError(('local lighting axes',file.name))
-        for label,n in [('83_seventeen',37),('84_pool',26),('85_gym',36),('86_zhi',30),('87_innovation',21),
+        for label,n in [('83_seventeen',37),('84_pool',26),('85_gym',36),('86_zhi',8 if split else 30),('87_innovation',21),
                         ('88_forum',29),('89_east_track',10)]:
             if label in expected and sum(o['interior_rig']==label for o in lights)!=n:
                 raise ValueError(('light count',file.name,label))
@@ -216,8 +220,18 @@ def verify(file,asset,data,read,preview=None,*,path=None):
         if ref is not None and p['key'] not in ref:continue
         v,f,m,tr=read(p)
         rows=by_id.pop(p['asset_id'])
+        low=0
+        if split:
+            # Read offsets independently from the scene record. Both
+            # authoring and GLB objects must carry the original row id.
+            original=data['meta']['residence_sets'][asset['source_block']]['ranges']
+            low,high=original[p['key']]
+            indices=sorted(o.get('source_index',-1) for o in rows)
+            if indices!=list(range(low,high)):
+                raise ValueError(('building indices',file.name,p['key'],indices))
+            tr=tr[low:high]
         if len(rows)!=len(tr):raise ValueError(('instances',p['key'],len(rows),len(tr)))
-        rows=sorted(rows,key=(lambda obj:obj.get('id',0)) if glb else (lambda obj:obj.name))
+        rows=sorted(rows,key=lambda obj:obj.get('source_index',-1))
         summary=inspect_mesh(rows[0].data,v,f,p)
         if not glb:
             mesh=rows[0].data
@@ -227,7 +241,9 @@ def verify(file,asset,data,read,preview=None,*,path=None):
                 raise ValueError(('face shading',p['key']))
         summaries[p['key']]=summary
         total+=summary['triangles']*len(rows)
-        for a,obj in zip(tr,rows):
+        for j,(a,obj) in enumerate(zip(tr,rows,strict=True)):
+            if obj.get('source_index')!=low+j or (asset and obj.parent!=root) or (glb and obj.get('id')!=j):
+                raise ValueError(('building instance',file.name,obj.name))
             if obj.data!=rows[0].data:raise ValueError(('mesh not shared',p['key']))
             x,y,z,w,k=local_pose(a,anchor)
             c=k*cos(w);s=k*sin(w)
@@ -239,6 +255,8 @@ def verify(file,asset,data,read,preview=None,*,path=None):
             if error>maximum:maximum=error;ex=obj.name
             count+=1
     if by_id:raise ValueError(('unmatched',list(by_id)[:5]))
+    if asset and (count!=len(asset['pieces']) or total!=asset['triangles']):
+        raise ValueError(('asset totals',file.name,count,total))
     if maximum>.001:raise ValueError(('exceeds 1mm',ex,maximum))
     media=list(bpy.data.images) if glb else []
     missing=[m.name for m in media if not m.packed_file and m.source=='FILE']
@@ -257,7 +275,8 @@ def verify(file,asset,data,read,preview=None,*,path=None):
             if scene.camera is None or key=='All':scene.camera=obj
         if not asset:root=scene.objects['root_suzhou_bld_campus_01']
         land=data['meta'] if not asset and 'lawn_terraces' in data['meta'] else None
-        hall_light(scene,anchor,asset['map_id'] if asset else None,root,land)
+        hall_light(scene,anchor,asset['map_id'] if asset else None,root,land,
+                   block=asset.get('block_code') if asset else None)
         if not asset or asset['map_id']==33:field_lights(scene,anchor,root)
         bpy.context.view_layer.update()
         framing=check_views(scene,asset) if asset else campus_views(scene,data)

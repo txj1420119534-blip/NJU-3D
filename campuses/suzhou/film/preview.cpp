@@ -72,7 +72,7 @@ static vector<Packed> soft;
 static RTCScene world;
 static RTCDevice device;
 static int spp,threads,W,H;
-static bool motion=false;
+static bool motion=false,studio=false;
 static inline float raw(unsigned c){return std::pow(float(c&255)/255.f,2.2f);}
 template<class T>
 vector<T> read(std::ifstream &in,int count){
@@ -233,7 +233,8 @@ inline V reflected(V p,V d){
 V trace(V p,V d,Seed &rng){
     Hit hit0;V a{0,0,0},tr{1,1,1};float total=0;
     while(true){
-        if(!hit(p,d,hit0,total>0?1:3))return a+tr*sky(d,true);
+        if(!hit(p,d,hit0,total>0?1:3))
+            return a+tr*(studio ? V{1.55f,1.58f,1.61f} : sky(d,true));
         total+=hit0.dist;
         V n=hit0.n;auto &m=material[hit0.mat];V at=p+d*hit0.dist;
         const int kind=m.type;
@@ -370,6 +371,12 @@ void frame(const Cam &cam, vector<uint8_t> &out){
     V f=unit(cam.q-cam.p);
     V right=std::abs(f.z)>.99999f?V{1,0,0}:unit(cross(f,UP));
     V up=unit(cross(right,f));
+    if(studio){
+        // Isolated inspection plates. Swing the key with each elevation
+        // to keep the back and side walls readable under the same rig.
+        sun=unit(UP*.83f-f*.81f-right*.51f+up*.061f);
+        tintSun={1.f,.945f,.89f};
+    }
     if(cam.roll!=0.f){
         right=right*std::cos(cam.roll)+up*std::sin(cam.roll);
         up=unit(cross(right,f));
@@ -428,7 +435,11 @@ int probes(char **argv){
 int main(int argc,char **argv){
     if(argc==5 && std::string(argv[1])=="--inspect")return probes(argv);
     if(argc!=11 && argc!=12)return 2;
-    if(argc==12)motion=std::string(argv[11])=="motion";
+    if(argc==12){
+        motion=std::string(argv[11])=="motion";
+        studio=std::string(argv[11])=="studio";
+        if(!motion&&!studio)return 2;
+    }
     W=std::atoi(argv[4]);H=std::atoi(argv[5]);spp=std::atoi(argv[6]);threads=std::atoi(argv[7]);
     bright=std::atof(argv[8]);hemi=std::atof(argv[9]);exposure=std::atof(argv[10]);
     if(W<=0||H<=0||spp<=0||threads<=0)return 3;

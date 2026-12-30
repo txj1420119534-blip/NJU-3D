@@ -265,10 +265,13 @@ def tower(s,park,n,row,sk,idx,riverside=None):
 
 
 def build(s,park):
+    from residence_sets import record,shops
     for n,blocks in ((23,REN),(24,YONG)):
         sk=kit(s,n)
         riverside=ren_east.kit(s) if n==23 else None
         for i,row in enumerate(blocks):
-            tower(s,park,n,row,sk,i,riverside)
+            with record(s,n,chr(97+i),row[0]):
+                tower(s,park,n,row,sk,i,riverside)
     import ren_yard
     ren_yard.build(s,park)
+    shops(s)

@@ -50,6 +50,58 @@ def world_pose(t,anchor):
     return X+u,Y+v,Z+z,A+a,k
 
 
+def select(asset,p,poses):
+    """Slice only after reading the original, tightly packed stream."""
+    if not asset or 'ranges' not in asset:return poses
+    first,end=asset['ranges'][p['key']]
+    if not 0<=first<end<=len(poses):raise ValueError((p['key'],first,end,len(poses)))
+    return poses[first:end]
+
+
+def assemble(n,name,label,anchor,fw,parts,streams,ranges=None):
+    boxes=[];pieces=[];tris=0;maximum=0;placed=[]
+    for p in parts:
+        v,f,m,ins=streams(p)
+        start,end=ranges[p['key']] if ranges else (0,len(ins))
+        if not 0<=start<end<=len(ins):raise ValueError((p['key'],start,end,len(ins)))
+        for i in range(start,end):
+            pose=ins[i]
+            q=local_pose(pose,anchor)
+            rebuilt=world_pose(q,anchor)
+            maximum=max(maximum,max(abs(float(x)-y) for x,y in zip(pose,rebuilt)))
+            vs=apply(v,q)
+            placed.append(vs)
+            boxes.extend([vs.min(0),vs.max(0)])
+            pieces.append(dict(key=p['key'],lod=p['lod'],source_index=i,pose=q))
+            tris+=p['triangles']
+    a,b=np.min(boxes,0),np.max(boxes,0)
+    if maximum>1e-5:raise ValueError((name,maximum))
+    bundle=dict(id=f'suzhou_bld_{name}_01',title=label,map_id=0 if n in UNNUMBERED else n,
+        anchor=anchor,forward=[*fw,0],bounds_m=[a.tolist(),b.tolist()],
+        pieces=pieces,triangles=tris,max_pose_roundtrip=maximum,
+        perspective=framing(a,b,fw,n,placed))
+    if ranges:bundle['ranges']=ranges
+    return bundle,placed
+
+
+def individual(data,streams,assets):
+    """Alternate edits of particular buildings. Never add alongside their parents."""
+    table={p['key']:p for p in data['parts']}
+    for key,spec in data['meta'].get('residence_sets',{}).items():
+        n=spec['place']
+        ranges=spec['ranges']
+        parts=[table[k] for k in ranges]
+        name=NAMES[n]+'_'+spec['suffix']
+        if name in assets:raise ValueError(('duplicate building',name))
+        anchor=tuple(map(float,streams(table[key])[-1][0,:4]))
+        fw=(0,-1)
+        house,_=assemble(n,name,spec['title'],anchor,fw,parts,streams,ranges)
+        sources={OWNERS.get(p['key'],p['tags'][0]) for p in parts}
+        house.update(source_block=key,block_code=spec['code'],alternate_of=[
+                     assets[NAMES[k]]['id'] for k in sorted(sources)])
+        assets[name]=house
+
+
 def bundles(data,streams):
     from ren_frame import site, ANGLE
     grouped=defaultdict(list)
@@ -116,24 +168,8 @@ def bundles(data,streams):
             fw=(-1,0)
         label=UNNUMBERED[n] if n in UNNUMBERED else PLACES[n]['name']
         if n==52:label+=' · 双檐水亭与栈桥'
-        boxes=[];pieces=[];tris=0;maximum=0;placed=[]
-        for p in parts:
-            v,f,m,ins=streams(p)
-            for pose in ins:
-                q=local_pose(pose,anchor)
-                rebuilt=world_pose(q,anchor)
-                maximum=max(maximum,max(abs(float(x)-y) for x,y in zip(pose,rebuilt)))
-                vs=apply(v,q)
-                placed.append(vs)
-                boxes.extend([vs.min(0),vs.max(0)])
-                pieces.append(dict(key=p['key'],lod=p['lod'],pose=q))
-                tris+=p['triangles']
-        a,b=np.min(boxes,0),np.max(boxes,0)
-        if maximum>1e-5:raise ValueError((name,maximum))
-        assets[name]=dict(id=f'suzhou_bld_{name}_01',title=label,map_id=0 if n in UNNUMBERED else n,
-            anchor=anchor,forward=[*fw,0],bounds_m=[a.tolist(),b.tolist()],
-            pieces=pieces,triangles=tris,max_pose_roundtrip=maximum,
-            perspective=framing(a,b,fw,n,placed))
+        assets[name],placed=assemble(n,name,label,anchor,fw,parts,streams)
+        a,b=map(np.asarray,assets[name]['bounds_m'])
         if n==37 and 'seventeen' in data['meta']:
             # The south door stays the front. Both long elevations run
             # obliquely across that grid and need their own parallel views.
@@ -144,6 +180,7 @@ def bundles(data,streams):
         if local_event:
             assets[name].update(id='suzhou_prop_grove_event_01',local_only=True,
                                 title='院士林 · 2023 揭牌布置，独立参考件，位置未定')
+    individual(data,streams,assets)
     return assets
 
 
@@ -217,6 +254,8 @@ def save(path,assets):
         json.dump(dict(unit='m',up='+Z',frame='EPSG:32651 E/N offset',
             note='Place parent at (x,y,z), rotate around +Z by last anchor value in radians. '
                  'Forward denotes the local presentation side. Georeferencing is approximate.',
-            counts=dict(assets=len(assets),parts=sum(len(a['pieces']) for a in assets.values())),
+            selection='A building with alternate_of repeats exact instances of the listed groups. '
+                      'Use an alternative on its own. Do not overlay it on these groups or the campus.',
+            counts=dict(assets=len(assets),alternatives=sum('alternate_of' in a for a in assets.values()),parts=sum(len(a['pieces']) for a in assets.values())),
             bundles=assets),f,ensure_ascii=False,indent=2)
         f.write('\n')

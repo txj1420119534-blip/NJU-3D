@@ -306,13 +306,18 @@ def community(s,park):
 
 def build(s,park):
     import pu_tower,dorms
+    from residence_sets import record
     units=pu_tower.kit(s)
-    s.meta['residences']=[
-        pu_tower.pair(s,park,spec[1],spec[2],units)
-        if spec[0]==26 and spec[1] in ('a','b') else dorms.Block(s,park,*spec[:3]).build()
-        for spec in plan_rows()]
+    blocks=s.meta['residences']=[]
+    for place,code,letter,*_ in plan_rows():
+        with record(s,place,code,letter):
+            if place==26 and code in ('a','b'):
+                blocks.append(pu_tower.pair(s,park,code,letter,units))
+            else:
+                blocks.append(dorms.Block(s,park,place,code,letter).build())
     import qin_portico
-    qin_portico.build(s,park)
+    with record(s,27,'a',None):
+        qin_portico.build(s,park)
     community(s,park)
     import puyuan
     puyuan.build(s,park)

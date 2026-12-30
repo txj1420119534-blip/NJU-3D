@@ -314,3 +314,7 @@ r=$(mktemp -d build/suzhou/landing-XXXXXX)
 [西南院、石岸与斜向回屏](notes/pool-01.md) · [A16 左幅同机位重渲](evidence/pool-photo.jpg)。对照沿山路和院内两种视角，更正水池所在庭院、折板与上部网屏的遮挡。池岸两条近路和从山路来的斜向通道均单独复核。
 
 [西中院、八格玻璃廊与夹竹步道](notes/bamboo-01.md) · [A16 右幅同机位重渲](evidence/bamboo-photo.jpg)。保留院落归属的疑问，分别量取窗墙与花床。两条地面侧路和上层廊道的往返路径、栏杆与种植边界单独复测。
+
+## 生活区分栋与独立取景
+
+[分栋与还原](notes/buildings-01.md) · [交换方法](exchange/README.md) · [仁园乙栋](evidence/building-ren.jpg) · [朴园甲栋](evidence/building-pu.jpg)。54 个既有组之外拆出 22 件可分开调整的生活建筑。整校、组团与分栋共享源构件和行号，避免导入时叠放。

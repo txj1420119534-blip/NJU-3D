@@ -298,17 +298,19 @@ def lobby(m):
 
 
 def build(s,park):
-    for code in TITLES:
-        m=part(s,code,'','外墙与转角窗')
-        a,b,c,d,e,f=outline()
-        panels(m,a,b,3)
-        panels(m,b,c,3,True)
-        panels(m,f,a,4)
-        cove(m)
-        roofing(m,part(s,code,'plant','屋面设备',1))
-        lobby(m)
-        circulation(part(s,code,'inside','两层公共门厅与折梯'))
-        s.avoid(m,outline())
+    from residence_sets import record
+    for code,letter in TITLES.items():
+        with record(s,22,code,letter):
+            m=part(s,code,'','外墙与转角窗')
+            a,b,c,d,e,f=outline()
+            panels(m,a,b,3)
+            panels(m,b,c,3,True)
+            panels(m,f,a,4)
+            cove(m)
+            roofing(m,part(s,code,'plant','屋面设备',1))
+            lobby(m)
+            circulation(part(s,code,'inside','两层公共门厅与折梯'))
+            s.avoid(m,outline())
     s.meta['zhi']=dict(origins={c:origin(c) for c in TITLES},profile=outline(),
                        deck=DECK,top=TOP,datum=PAD)
     import zhi_garden

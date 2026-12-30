@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from geometry import read_model, SCALE, SURVEY, wing, AXIS
-from catalog import DEFAULT, bundles, local_pose, local_point, save, viewset
+from catalog import DEFAULT, bundles, local_pose, local_point, save, select, viewset
 
 
 def srgb(s):
@@ -355,7 +355,7 @@ def area_rig(scene,anchor,label,root,center=None):
     return area
 
 
-def hall_light(scene,anchor=DEFAULT,number=None,root=None,land=None):
+def hall_light(scene,anchor=DEFAULT,number=None,root=None,land=None,*,block=None):
     if number in (None,37):
         meal17_lights(area_rig(scene,anchor,"83_seventeen",root))
     if number in (None,1):
@@ -389,7 +389,7 @@ def hall_light(scene,anchor=DEFAULT,number=None,root=None,land=None):
         if number in (None,21):
             science_light(area_rig(scene,anchor,"87_innovation",root,CENTER))
         if number in (None,22):
-            zhi_light(area_rig(scene,anchor,"86_zhi",root,CENTER))
+            zhi_light(area_rig(scene,anchor,"86_zhi",root,CENTER),block)
         if number in (None,35):
             conference_light(area_rig(scene,anchor,"88_forum",root,CENTER))
     if number not in (None,8):return
@@ -698,9 +698,10 @@ def science_light(area):
         area(f'科创架空层.{j+1}',x,0.,5.553,24.993,5.041,846.,sky=True)
 
 
-def zhi_light(area):
+def zhi_light(area,block=None):
     from zhi_frame import origin,DECK,H
     for c,label in zip('abc','甲乙丙'):
+        if block is not None and c!=block:continue
         x,y=origin(c)
         for j,z in enumerate((DECK-.492,DECK+H-.457)):
             for i,(u,v) in enumerate(((4.781,6.334),(13.474,5.366),(14.316,16.25))):
@@ -708,6 +709,7 @@ def zhi_light(area):
         area('知园'+label+'梯间',x+3.18,y+12.96,DECK+H-.549,3.36,4.85,277.,sky=True)
         area('知园'+label+'半平台',x+3.47,y+14.86,DECK+H-.581,2.347,1.441,346.,
              (x+3.923,y+9.621,.73))
+    if block is not None:return
     for i,(x,y) in enumerate(((-30.45,159.89),(-33.52,173.41),(-45.379,180.942),
                               (-60.935,187.425),(-73.594,198.73),(-89.56,207.01))):
         area(f'知园柱廊.{i+1}',x,y,3.154,4.781,3.663,103.,sky=True)
@@ -836,12 +838,16 @@ def compile_file(data,streams,file,args,asset=None):
                 else:parent['campus_xyza']=list(anchor)
                 parent['front_axis']=asset['forward']
                 parent['label']=asset['title']
+                if 'alternate_of' in asset:
+                    parent['alternate_of']=','.join(asset['alternate_of'])
+                    parent['source_block']=asset['source_block']
                 # Forward axis marker as a true child. No rendering geometry.
                 front=bpy.data.objects.new('Forward',None)
                 front.parent=parent;front.location=asset['forward']
                 c.objects.link(front)
             c.objects.link(parent);parents[group]=parent
         v,f,ma,ins=streams(p)
+        ins=select(asset,p,ins)
         mesh=to_mesh(p,v,f,ma,mats)
         for j,pose in enumerate(ins):
             x,y,z,a,t=local_pose(pose,anchor)
@@ -852,9 +858,11 @@ def compile_file(data,streams,file,args,asset=None):
             if t!=1:obj.scale=(t,t,t)
             obj["label"]=p["label"];obj["asset_id"]=p['asset_id']
             obj["lod"]=p["lod"]
+            offset=asset['ranges'][key][0] if asset and 'ranges' in asset else 0
+            obj['source_index']=offset+j
     if not groups: raise RuntimeError("No geometry selected")
     if asset:
-        hall_light(sc,anchor,asset['map_id'],parents[asset['id']])
+        hall_light(sc,anchor,asset['map_id'],parents[asset['id']],block=asset.get('block_code'))
         if asset['map_id']==33:
             field_lights(sc,anchor,parents[asset['id']])
     else:
@@ -880,6 +888,9 @@ def compile_file(data,streams,file,args,asset=None):
             +"To place the root in campus space, translate XYZ then set Z Euler rotation in radians.\n"
             +"XYZ and angle = "+str(anchor))
         sc['asset_id']=asset['id']
+        if 'alternate_of' in asset:
+            instructions+="\nThis building repeats parts of "+', '.join(asset['alternate_of'])
+            instructions+=". Do not add alongside these groups or the assembled campus."
     if data['meta'].get('study')=='grove_event':
         instructions="2023 院士林揭牌布置 | Local study only. No campus placement. Z up."
         for k in ("E0","N0","epsg","frame_degrees"):del sc[k]

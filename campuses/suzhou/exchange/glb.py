@@ -23,7 +23,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'campus'))
 sys.path.insert(0,str(HERE))
 from geometry import read_model,SURVEY
-from catalog import DEFAULT,local_pose,bundles,save
+from catalog import DEFAULT,local_pose,bundles,save,select
 from check import tri,apply
 from tiles import PITCH,tile
 
@@ -116,6 +116,9 @@ class Container:
         properties={'asset_id':key}
         if asset:
             properties.update(local_forward=asset['forward'])
+            if 'alternate_of' in asset:
+                properties.update(alternate_of=','.join(asset['alternate_of']),
+                                  source_block=asset['source_block'],label=asset['title'])
             if asset.get('local_only'):
                 properties.update(local_only=True,label=asset['title'])
                 for k in ('east','north'):del self.g['extras'][k]
@@ -199,6 +202,7 @@ class Container:
                      extras=dict(asset_id=p['asset_id'],label=p['label'],lod=p['lod'])))
 
     def add(self,p,v,f,m,ins):
+        ins=select(self.asset,p,ins)
         key=p['group']
         if self.asset:parent=self.root
         else:
@@ -214,6 +218,8 @@ class Container:
             node=self.append('nodes',dict(name=name,mesh=ix,translation=[x,z,-y],
                 rotation=[0.,sin(ang*.5),0.,cos(ang*.5)],scale=[k,k,k],
                 extras=dict(asset_id=p['asset_id'],lod=p['lod'],tags=p['tags'],id=j)))
+            offset=self.asset['ranges'][p['key']][0] if self.asset and 'ranges' in self.asset else 0
+            self.g['nodes'][node]['extras']['source_index']=offset+j
             self.g['nodes'][parent]['children'].append(node)
             self.count['instances']+=1
             self.count['triangles']+=p['triangles']
