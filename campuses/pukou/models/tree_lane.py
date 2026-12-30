@@ -104,6 +104,7 @@ def recycling(c,s):
 def build(c,s):
     west(c,s)
     grille(c,s)
+    planting(c,s)
     recycling(c,s)
     for path in g.border():kerb(c,s,path)
     c.camera("TwinRail","育英路 · 停车线对面",(-291.21,-129.796,5.714),
@@ -183,3 +184,98 @@ def west(c,s):
             poly=LineString([(x+u*cos(a)-v*sin(a),y+u*sin(a)+v*cos(a))
                              for v in (-.177,.177) for u in [(k-5)*.048]])
             cover(s,p,poly.buffer(.011,cap_style="flat"),"rail",.108,False)
+
+def planting(c,s):
+    import rowtree
+    from arbor import topiary
+    key=c.group(LEAVES,"育英路 · 树列和东边竹丛","veg","VR 2-02 / 2-08 / 2-10 / 2",
+                (-303.13,-117.549),"trunk centres estimated, species provisional")
+    # The three near trunks below are tied to 2-02. Intervening trunk
+    # positions are estimated where only the crown is visible from above.
+    gen=Random("Yuying/2-02/December")
+    trees=[]
+    for k,shade in enumerate((0,1,2,4,3)):
+        p=c.part(key,"crown"+str(k))
+        rowtree.tree(p,Random(32972+k),shade,k not in (1,4))
+        trees.append(p)
+    for x,y,alpha,j in [
+        (-384.749,-122.951,1.28,1),(-389.897,-117.578,1.47,2),
+        (-373.649,-122.564,1.26,4),(-369.268,-119.658,1.15,0),
+        (-364.048,-121.327,1.07,2),(-358.029,-120.48,1.14,3),
+        (-352.704,-119.45,.936,1),(-349.181,-118.705,.869,4),
+        (-343.002,-118.595,1.217,0),(-338.856,-115.921,1.353,2),
+        (-334.017,-117.716,1.248,1),(-328.991,-115.012,1.36,0),
+        (-323.332,-114.957,1.112,2),(-339.646,-110.644,1.365,3),
+        (-331.537,-109.315,1.549,0),(-325.785,-107.171,1.48,2),
+        (-317.48,-113.239,.909,1),(-296.784,-116.829,1.544,2),
+        (-292.659,-117.987,1.315,0),(-287.935,-115.986,1.107,2),
+        (-283.899,-120.993,1.342,0),(-280.988,-117.316,1.284,1),
+        (-294.523,-113.907,1.01,3),(-286.619,-113.242,1.18,0),
+        (-276.16,-111.832,1.076,3),(-270.987,-124.479,1.247,1),
+        (-271.382,-127.829,1.074,0),(-266.973,-131.474,1.231,3),
+        (-264.243,-128.041,1.281,2),(-266.884,-120.713,1.338,0),
+        (-264.623,-135.155,1.181,1),(-260.868,-139.437,1.187,3),
+        (-257.21,-144.61,1.289,0),(-377.195,-133.391,1.051,1)]:
+        z=s.z(x,y)-.021
+        c.instance(trees[j],x,y,z,gen.uniform(-pi,pi),alpha)
+        c.obstacle(key,x,y,.472*alpha,.472*alpha,z-.132,3.944*alpha)
+        s.reserve.append(Point(x,y).buffer(3.943))
+    # Intermittent berries and rounded shrubs in the gap underneath.
+    kit=[]
+    for j in (0,1,2,4):
+        p=c.part(key,"shrub"+str(j),1)
+        topiary(p,gen,j)
+        kit.append(p)
+    for j,(x,y,d) in enumerate([
+        (-302.075,-115.088,.82),(-300.811,-114.816,.743),(-299.433,-116.165,.832),
+        (-294.871,-117.024,.835),(-290.548,-118.444,.973),(-286.068,-120.214,.931),
+        (-281.184,-122.035,1.081),(-279.818,-121.747,.84),(-277.182,-116.588,.81),
+        (-269.574,-124.392,.89),(-268.232,-125.72,1.047),(-270.897,-126.386,.87),
+        (-271.744,-126.259,.859),(-267.031,-122.672,.98),
+        (-328.046,-114.206,.651),(-330.423,-116.102,.782),(-334.858,-116.693,.88),
+        (-343.868,-118.001,.933),(-343.577,-116.357,.708),(-357.043,-119.106,.87),
+        (-309.484,-114.537,.812),(-311.156,-114.917,.836),(-312.733,-114.117,.872),
+        (-316.044,-114.523,.911),(-318.364,-114.854,.888),(-319.816,-114.765,.949)]):
+        z=s.z(x,y)
+        c.instance(kit[(j+j//4)%4],x,y,z-.066,gen.uniform(-pi,pi),d)
+        c.obstacle(key,x,y,1.637*d,1.592*d,z-.113,d*1.45)
+    # West continuous sheared line. Use the two different alignments on
+    # either side of the access. Leave clearance at the right end.
+    for line,h,w in [
+        ([(-388.444,-121.296),(-383.836,-121.222),(-377.274,-121.526),
+          (-374.136,-121.739),(-372.123,-123.939),(-368.461,-123.812),
+          (-363.148,-123.692),(-358.351,-123.214),(-355.621,-122.834),
+          (-352.658,-122.252),(-348.377,-121.081)],1.193,1.163),
+        ([(-344.811,-120.097),(-341.652,-119.575),(-338.148,-118.667),
+          (-333.643,-117.519),(-330.874,-116.874)],.997,1.033),
+        ([(-327.723,-116.524),(-325.481,-116.036),(-322.111,-115.641),
+          (-320.861,-115.363)],1.128,1.018)]:
+        hedge(c,s,key,line,h,w,gen)
+    # Seen edge-on below the shop sign in 2-02. The species is unknown.
+    p=c.part(key,"soil")
+    soil=Polygon(g.SOIL)
+    cover(s,p,soil,"soil",.137)
+    kerb(c,s,LineString(g.SOIL[:7]))
+    screen=[]
+    for i in range(3):
+        p=c.part(key,"canes"+str(i))
+        rowtree.screen(p,Random(671451+i),(0,2,1)[i])
+        screen.append(p)
+    for j,(x,y) in enumerate(g.AXES):
+        z=s.z(x,y)
+        c.instance(screen[j%3],x,y,z+.092,gen.uniform(-pi,pi),gen.uniform(.837,1.031))
+    s.reserve.append(soil)
+    c.obstacle(key,-279.237,-144.778,8.462,6.692,3.782,5.421)
+    c.obstacle(key,-278.924,-140.962,4.641,2.741,3.781,5.434,-.368)
+    c.obstacle(key,-274.291,-144.992,3.798,5.452,3.648,5.324,.648)
+    # Square resurfaced areas and three distinct inspection covers.
+    from shapely.affinity import rotate
+    p=c.part(KEY,"covers",1)
+    for j,(x,y,r) in enumerate(g.LIDS):
+        if j<2:
+            patch=rotate(box(x-.607,y-.603,x+.607,y+.603),-31.5)
+            cover(s,p,patch,"tar",g.ROAD+.004,False)
+        cover(s,p,Point(x,y).buffer(r+.044,quad_segs=9),"iron" if j<2 else "stone",
+              g.ROAD+.007,False)
+        cover(s,p,Point(x,y).buffer(r,quad_segs=9),"tar",g.ROAD+.012,False)
+        cover(s,p,Point(x,y).buffer(r-.026,quad_segs=9),"rail",g.ROAD+.014,False)

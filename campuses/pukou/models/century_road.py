@@ -63,7 +63,8 @@ def roads(s):
     slab=union_all([main,trunk,market]).buffer(1.772).buffer(-1.772).simplify(.004)
     import green
     widening=green.widening()
-    slab=slab.union(widening)
+    from shuang_steps import apron
+    slab=slab.union(widening).union(apron())
     lane(s,"育英路 · 宿舍林端支路（暂定）",v.spline(green.LIMB),3.98)
     s.reserve.extend([slab,side,path])
     cover(s,s.p,slab,"asphalt",v.HEIGHT)

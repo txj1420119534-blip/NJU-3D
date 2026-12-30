@@ -39,16 +39,17 @@ def border():
     # A lamp and two pairs of trunks sit on the rounded inside corner.
     right=[(-264.074,-114.931),(-267.364,-117.086),(-272.355,-120.791),
            (-273.874,-123.993),(-273.947,-125.767),(-273.428,-127.793),
-           (-272.775,-129.293),(-270.848,-130.301),(-266.486,-135.316),
-           (-263.239,-141.821),(-259.017,-148.973),(-257.224,-152.523)]
+           (-272.828,-128.683),(-270.848,-130.301),(-268.31,-134.263),
+           (-266.346,-135.985),(-263.239,-138.824),(-260.549,-141.785),
+           (-258.148,-144.607),(-255.118,-148.938)]
     return verge.spline(left+arm,.231),verge.spline(right,.223)
 
 
 def widening():
     from shapely.geometry import Polygon
     one,two=border()
-    p=Polygon([*one.coords,*two.coords,(-262.194,-154.516),
-               (-277.443,-138.784),(-291.981,-124.999),(-311.41,-120.91),(-324.611,-121.43)])
+    p=Polygon([*one.coords,*two.coords,(-260.756,-152.423),
+               (-276.163,-136.01),(-291.981,-124.999),(-311.41,-120.91),(-324.611,-121.43)])
     if not p.is_valid:raise ValueError("Inspect the corner")
     return p
 
@@ -91,3 +92,27 @@ def grade(s):
     # the hire bikes. Preserve the original lane crossfall at those nodes.
     fy*=np.maximum(np.clip((x+304.)/5.911,0.,1.),np.clip((y+112.)/3.892,0.,1.))
     s.zz[:]+=fx*fy*(east-s.zz)
+    # The old grid descended very abruptly beside the market, leaving
+    # a slope across the road steeper than its gradient towards the east.
+    q=np.clip((x+282.)/10.22,0.,1.)*np.clip((-x-244.)/6.918,0.,1.)
+    q*=np.clip((y+177.)/19.171,0.,1.)*np.clip((-y-122.)/18.64,0.,1.)
+    # The posts and the final trail section in ridge.py have independent
+    # height control. Their coarse samples are shared by the east junction.
+    q*=np.maximum(np.clip((y+152.)/9.74,0.,1.),np.clip((-x-264.)/6.46,0.,1.))
+    dz=np.interp(x,[-282.,-275.6,-266.63,-261.41,-257.174,-248.43],
+                   [4.091,4.071,3.914,3.634,3.409,2.692])
+    s.zz[:]+=q*(dz-s.zz)
+
+
+# North and west boundaries seen in 2-02 left. Continue behind the
+# clipped edge of the market stair. Rear planting depths inferred.
+SOIL=[(-283.921,-142.78),(-282.421,-140.729),(-280.703,-139.064),
+      (-278.97,-138.978),(-275.801,-140.894),(-272.233,-143.876),
+      (-270.901,-146.642),(-273.19,-149.61),(-275.58,-148.546),(-283.561,-148.568)]
+AXES=[(-282.61,-143.312),(-281.867,-141.718),(-280.457,-140.453),(-278.876,-140.181),
+      (-277.235,-141.323),(-275.517,-142.364),(-273.852,-143.874),(-272.536,-145.484),
+      (-282.221,-146.661),(-280.461,-146.875),(-278.708,-147.069),(-276.997,-147.11),
+      (-275.013,-147.017),(-273.264,-147.689),(-281.914,-144.787),(-280.64,-142.29),
+      (-278.676,-142.219),(-276.725,-143.527),(-275.458,-145.214),(-279.712,-144.547),
+      (-277.786,-144.97)]
+LIDS=[(-275.72,-133.856,.331),(-273.656,-133.579,.343),(-266.754,-138.824,.396)]

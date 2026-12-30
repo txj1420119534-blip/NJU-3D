@@ -182,17 +182,18 @@ def flights(c):
     beds(c)
 
 
-def street(c,s):
-    # The meandering polygon of the 10 m road did not touch the first
-    # riser. Clip a second draped entrance to the stair and the shop side.
-    from ribbons import cover
-    shape=Polygon([(-317.72,-122.872),(-306.98,-122.023),(-298.96,-123.863),
-                   (-289.90,-129.399),(-283.50,-135.65),(-279.81,-138.97),
-                   (-276.91,-142.106),(-281.77,-144.081),(-284.21,-144.551),
+def apron():
+    # Union with the street before draping. A separate raised piece
+    # left a long, diagonal seam crossing the walking route.
+    from green import SOIL
+    return Polygon([(-317.72,-122.872),(-306.98,-122.023),(-298.96,-123.863),
+                   (-289.90,-129.399),(-285.121,-132.917),(-280.02,-135.12),
+                   (-276.031,-138.106),*SOIL[4::-1],(-284.21,-144.551),
                    (-288.997,-144.771),(-289.37,-146.56),(-302.267,-132.18),
                    (-309.94,-130.743),(-310.153,-126.692),(-317.94,-126.009)])
-    cover(s,s.p,shape,"asphalt",.118)
-    s.reserve.append(shape)
+
+
+def street(c,s):
     with grid(c,"toe") as p:
         p.box(0,-.134,t.Z-.026,15.081,.35,.06,"tar")
         # Kerb just under the round shrubs off the stair opening.
