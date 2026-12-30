@@ -204,6 +204,8 @@ def build(c,s):
     shops.wings(c,s)
     shops.corners(c)
     shops.market(c,s)
+    import service_yard
+    service_yard.build(c,s)
     cameras(c)
 
 

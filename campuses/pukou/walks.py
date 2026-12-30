@@ -28,6 +28,7 @@ import ming_walks
 import atelier
 import orchard
 import twin
+import backcourt
 import kongzi
 import meadow
 import hill
@@ -174,6 +175,7 @@ WALKS=[
  *atelier.WALKS,
  *orchard.WALKS,
  *twin.WALKS,
+ *backcourt.WALKS,
  *kongzi.walks(),
  *meadow.walks(),
  *hill.walks(),
@@ -251,6 +253,7 @@ def elevation(grid,key,x,y):
     if key.startswith("Hillside"):
         level=hill.height(x,y)
         if level is not None:return level
+    if key=="TwinService":return base+backcourt.DEPTH-.073
     if key.startswith("Twin"):
         level=twin.height(x,y)
         if level is not None:return level
@@ -542,7 +545,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key.startswith("Minghu"):u,v,h=ming_walks.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="BambooWalk":h-=.65
             if key.startswith("Art"):u,v,h=atelier.gaze(key,x,y,z,u,v,h,s[j],blend)
-            if key.startswith("Twin"):u,v,h=twin.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key=="TwinService":u,v,h=backcourt.gaze(x,y,z,u,v,h,s[j],blend)
+            elif key.startswith("Twin"):u,v,h=twin.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Orchard"):u,v,h=orchard.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Hillside"):u,v,h=hill.gaze(key,x,y,z,u,v,h,s[j],blend)
@@ -578,14 +582,14 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside")):
+        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.
             axis=motion[:,3:5]-motion[:,:2]
             distance=np.linalg.norm(axis,axis=1)
             yaw=np.unwrap(np.arctan2(axis[:,0],axis[:,1]))
-            yaw=gaussian_filter1d(yaw,(1.025 if key=="StageWalk" else .72)*fps,mode="nearest")
+            yaw=gaussian_filter1d(yaw,(1.025 if key in ("StageWalk","TwinCourt","TwinService") else .72)*fps,mode="nearest")
             motion[:,3:5]=motion[:,:2]+distance[:,None]*np.c_[np.sin(yaw),np.cos(yaw)]
         records[first:]=np.round(motion,5).tolist()
     return dict(fps=fps,frames=records,shots=cuts)

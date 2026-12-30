@@ -105,28 +105,8 @@ def reader(p,coat,short):
 
 
 def car(p,paint):
-    # +Y front. Instanced, unbranded, independent of the historic campus data.
-    p.box(0,0,.51,1.69,4.53,.35,"dark")
-    p.box(0,0,.678,1.81,4.37,.432,paint)
-    p.box(0,.24,.793,1.79,3.8,.31,paint)
-    p.box(0,0,.926,1.735,3.89,.147,paint)
-    corners=[(-.836,-1.74,.92),(.836,-1.74,.92),(.836,1.39,.92),(-.836,1.39,.92)]
-    roof=[(-.679,-1.09,1.41),(.679,-1.09,1.41),(.679,.51,1.41),(-.679,.51,1.41)]
-    p.add(corners+roof,[(i,(i+1)%4,(i+1)%4+4,i+4) for i in range(4)],"pane1")
-    p.box(0,-.29,1.421,1.384,1.64,.061,paint)
-    p.box(0,2.194,.653,.953,.07,.352,"ink")
-    for y in (-2.2,2.2):p.box(0,y,.55,.39,.08,.137,"blue")
-    for a,b in zip(corners,roof):p.tube(a,b,.047,paint,6)
-    for i in (-1,1):
-        p.tube((i*.839,-.28,.96),(i*.68,-.28,1.41),.039,"iron",5)
-        p.box(.97*i,.58,1.017,.18,.17,.084,paint)
-        p.box(.657*i,2.176,.772,.4,.072,.148,"pale")
-        p.box(.654*i,-2.186,.732,.42,.07,.186,"red")
-        for j in (-1,1):
-            y=j*1.433
-            p.tube((.721*i,y,.364),(.94*i,y,.364),.335,"tread",14)
-            p.tube((.941*i,y,.364),(.949*i,y,.364),.196,"stone",12)
-            p.tube((.95*i,y,.364),(.956*i,y,.364),.114,"rail",8)
+    from motor import standing
+    standing(p,paint)
 
 
 def lamp(p,large):
@@ -237,8 +217,13 @@ def populate(c,s):
                     (-215,64,23,0),(-15,-267,17,pi/2),(50,-290,14,0),(40,-230,8,0),(-153,-11,17,0),(-731,-65,9,0),(-693,-73,11,0)]:
         for j in range(n):
             u=x+.79*j*cos(a);v=y+.79*j*sin(a)
-            spawn(rng.choice(rack),u+rng.uniform(-.18,.18),v+rng.uniform(-.14,.14),
-                  a+rng.uniform(-.22,.22),rng.uniform(.9,1.04))
+            bike=rng.choice(rack)
+            dx,dy=rng.uniform(-.18,.18),rng.uniform(-.14,.14)
+            da,scale=rng.uniform(-.22,.22),rng.uniform(.9,1.04)
+            # Shuangtingyuan now has bikes in its own short shelter.
+            # Consume the original draws so that distant instances do not move.
+            if (x,y)==(-326,-186):continue
+            spawn(bike,u+dx,v+dy,a+da,scale)
     park=[]
     for j,col in enumerate(("metal","car_gray","car_blue","car_red","car_green","black","white")):
         p=c.part(mobility,"sedan"+str(j));car(p,col);park.append(p)

@@ -171,6 +171,7 @@ def lamp(c,s,key):
 
 
 def trees(c,s,key,canopy):
+    import backcourt
     from hillside import bed
     from landscape import broadleaf
     rng=Random(20080402)
@@ -184,7 +185,8 @@ def trees(c,s,key,canopy):
             (-272.986,-195.869),(-267.012,-189.171),(-269.967,-182.069),
             (-266.212,-174.794),(-259.744,-175.73),(-261.893,-185.451),
             (-254.867,-169.41),(-256.333,-161.478),(-287.761,-188.893),
-            (-296.575,-191.843),(-301.139,-191.869),(-309.753,-194.411)]
+            (-296.575,-191.843),(-301.139,-191.869),(-309.753,-195.116)]
+    courtyard=backcourt.footprint().buffer(1.149)
     line=LineString(r.walks()[0][-1])
     spare=[]
     for i in (0,1,4):
@@ -221,7 +223,9 @@ def trees(c,s,key,canopy):
         if -288.<x<-287. and -189.3<y<-188.41:
             size=.969
             variant=0
-        c.instance(meshes[variant],x,y,z-.05,rng.random()*2*pi,size)
+        turn=rng.random()*2*pi
+        if courtyard.contains(Point(x,y)):continue
+        c.instance(meshes[variant],x,y,z-.05,turn,size)
         c.obstacle(key,x,y,.396*size,.396*size,z-.167,3.51*size)
     s.reserve.append(region)
 
