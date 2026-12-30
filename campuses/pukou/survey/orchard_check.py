@@ -39,17 +39,20 @@ def entrance(tri,apron,index):
     floor=tri[tri[:,:,2].max(1)<z+.059]
     t=np.concatenate((floor,apron))
     n=0
-    for k in range(2):
+    tread,rise,width=o.FLIGHTS[index]
+    for k in range(o.STEPS):
+        half=(o.DOOR if k==o.STEPS-1 else width)*.5-.064
         for side in (-1,1):
-            xy=grid([o.BASE-k*o.TREAD+side*.072],cy+np.linspace(-2.193,2.193,101))
-            design=z-(2-k-(side<0))*o.RISE
-            sample(t,xy,design,"tread",.028 if k==0 and side>0 else .001)
+            xy=grid([o.bottom(index)-k*tread+side*.072],cy+np.linspace(-half,half,101))
+            design=z-(o.STEPS-k-(side<0))*rise
+            sample(t,xy,design,"tread",.034 if k==0 and side>0 else .0011)
             n+=len(xy)
-    xy=grid(np.linspace(o.THRESHOLD-.047,o.FRONT+.18,71),cy+np.linspace(-2.161,2.161,95))
+    xy=grid(np.linspace(o.FRONT+tread-.048,o.FRONT+.021,71),cy+np.linspace(-2.171,2.171,95))
     values=sample(floor,xy,z,"landing",.004)
-    hall=grid(np.linspace(o.FRONT-7.312,o.FRONT-.046,293),cy+np.linspace(-1.045,1.045,47))
+    hall=grid(np.linspace(o.FRONT-7.312,o.FRONT-.013,293),
+              cy+np.r_[np.linspace(-1.328,-.169,47),np.linspace(.169,1.328,47)])
     interior=sample(floor,hall,z,"lobby",.004)
-    clearance=opened(tri,hall,z,"inside opening",2.171)
+    clearance=opened(tri,hall,z,"inside openings",2.01)
     return dict(riser_samples=n,landing_samples=len(xy),
                 maximum_error_m=float(abs(np.r_[values,interior]-z).max()),**clearance)
 

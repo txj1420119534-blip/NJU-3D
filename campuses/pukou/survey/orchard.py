@@ -46,18 +46,29 @@ SILL=.865
 PARAPET=.987
 PLINTH=PITCH*6+PARAPET
 AT={i:z-PLINTH for i,(x,y,z) in BLOCKS.items()}
-# Independent annexes, west edge -437. East porch and two risers are
-# inferred from the aerial doorway and the centre stripe on the guide.
-# index : centre y, threshold z, top z
-ANNEX={13:(-275.744,1.265,5.688),14:(-235.681,2.468,6.89)}
+# 2018 thresholds reconstructed in porch_fit.py. Extrapolate the two
+# unmeasured room layouts westwards to the low roofs in the VR.
+ANNEX={13:(-275.996,1.094,5.688),14:(-235.735,2.33,6.89)}
 FRONT=-423.51
-TREAD,RISE=.369,.133
-THRESHOLD=FRONT+1.362
-BASE=THRESHOLD+TREAD*2
+STEPS=6
 AXIS=-417.68
+# tread, rise, lower width. Upper tread is narrower at both halls.
+FLIGHTS={13:(.277,.142,5.671),14:(.327,.1463,5.282)}
+DOOR=4.722
+PASSAGE=.776
 META=dict(floors=6,pitch_m=PITCH,sill_m=SILL,centre=BLOCKS,
           threshold=AT,connecting_halls=ANNEX,portal_x=FRONT,
-          metres="local X east, Y north, Z up",confidence="multi-view, ground floor provisional")
+          risers=STEPS,flights=FLIGHTS,passage_offset=PASSAGE,door=DOOR,
+          metres="local X east, Y north, Z up",
+          confidence="multi-view and 2018 oblique, indoor provisional")
+
+
+def bottom(i):
+    return FRONT+STEPS*FLIGHTS[i][0]
+
+
+def sidewalk(i):
+    return ANNEX[i][1]-STEPS*FLIGHTS[i][1]-.086
 
 
 def grade(site,level):
@@ -65,35 +76,37 @@ def grade(site,level):
     # Use smooth longitudinal transitions on both flanking streets.
     import numpy as np
     x,y=site.xx,site.yy
-    south=AT[13]-.258
-    middle=AT[14]-.258
-    north=AT[15]-.258
-    knots=[-307.,-285.,-276.,-265.,-245.,-236.,-227.,-205.,-197.]
-    heights=[south,south,ANNEX[13][1]-2*RISE-.086,middle,middle,
-             ANNEX[14][1]-2*RISE-.086,north,north,3.763]
-    level(-485,-406,-307,-198,np.interp(y,knots,heights),14.1)
-    level(-486,-423,-305,-286,south,8.)
-    level(-486,-423,-266,-245,middle,7.7)
-    level(-486,-423,-227,-206,north,8.1)
-    level(-412,-349,-306,-285,AT[12]-.258,19.6)
-    for i,(cy,z,top) in ANNEX.items():
-        level(-437,-418,cy-4.15,cy+4.15,z-2*RISE-.086,3.85)
+    # Ground readings at the east gables and level landings. In the
+    # courtyards the picture constrains only the flanking walls. Keep the
+    # joins gradual across the whole road, even with a 4 m grid.
+    knots=[-319.,-306.,-296.,-283.,-271.,-264.,-253.,-241.,-230.,-219.,-207.,-196.]
+    heights=[.06,-.117,-.122,sidewalk(13),sidewalk(13),.396,.711,
+             sidewalk(14),sidewalk(14),2.379,2.654,3.48]
+    lane=np.interp(y,knots,heights)
+    level(-485,-406,-309,-196,lane,14.1)
+    # The lower end of 12 stands on a separate almost flat foundation.
+    level(-411,-349,-306,-285,AT[12]-.258,18.)
+    level(-437,-413,-303,-202,lane,6.3)
 
 
 def height(x,y):
-    for cy,z,_ in ANNEX.values():
-        if abs(y-cy)<2.625 and -436.73<x<=BASE:
-            return z-RISE if x>THRESHOLD+TREAD else z
+    for i,(cy,z,_) in ANNEX.items():
+        tread,rise,width=FLIGHTS[i]
+        if -436.73<x<=bottom(i):
+            j=max(0,min(STEPS-1,int((x-FRONT-.000001)/tread)))
+            if abs(y-cy)<(DOOR if not j else width)*.5:
+                return z-j*rise
     return None
 
 
 def enter(i):
     y,z,top=ANNEX[i]
-    return [(x,y) for x in (AXIS,-418.8,-420.91,BASE,THRESHOLD,FRONT,FRONT-2.1,FRONT-5.73)]
+    y+=PASSAGE if i==13 else -PASSAGE
+    return [(x,y) for x in (AXIS,-418.8,-420.91,bottom(i),FRONT,FRONT-2.1,FRONT-5.73)]
 
 
-WALKS=[("OrchardHall","公寓 · 13、14 幢之间的门厅推定",1.07,enter(13)),
-       ("OrchardExit","公寓 · 14、15 幢之间出门厅推定",1.09,enter(14)[::-1]),
+WALKS=[("OrchardHall","公寓 · 南门厅六级入室",1.07,enter(13)),
+       ("OrchardExit","公寓 · 北门厅六级出门",1.09,enter(14)[::-1]),
        ("OrchardLane","公寓 · 从孔子路北上至十五幢",1.529,[
            (AXIS+.13,-319.),(AXIS+.23,-310.26),(AXIS-.51,-296.63),
            (AXIS-.45,-280.17),(AXIS+.32,-267.),(AXIS+.51,-248.26),
@@ -101,6 +114,13 @@ WALKS=[("OrchardHall","公寓 · 13、14 幢之间的门厅推定",1.07,enter(13
 
 
 def gaze(key,x,y,z,u,v,h,s,blend):
+    if key=="OrchardHall":
+        level=blend(x,FRONT+1.596,FRONT-.389)
+        target=blend(x,FRONT-.164,FRONT-4.33)
+        return u,v-.84*target,z+.289*(1-level)-.406*level
+    if key=="OrchardExit":
+        down=blend(x,FRONT-3.95,FRONT+.51)*blend(x,FRONT+5.21,FRONT+1.417)
+        return u,v+1.32*blend(x,FRONT+1.336,FRONT+5.8),z-.147-1.562*down
     if key=="OrchardLane":
         # Look diagonally towards the east and west gables, then the
         # entrance halls, without walking sideways through the lane.

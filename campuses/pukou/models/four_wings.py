@@ -18,7 +18,7 @@ BAY=(R-L)/7
 D=o.HALF
 T=o.PLINTH
 YAW=o.ANGLE
-FACE="white_tile"
+FACE="pale"
 
 
 def pane(p,x,y,z,w,h,count=4,tint=0,frame="metal"):
@@ -128,16 +128,33 @@ def flanks(c,key,i):
                 rain.tube((0,-.215,T-1.32),(0,-.575,T-1.268),.071,"chrome",7)
 
 
-def medallion(p,i,x,y,z,yaw):
+def medallion(p,off,x,y,z,yaw):
+    # Smooth dark disc. No numeral is visible on the roundel in June 2018.
     with p.at(x,y,z,yaw):
-        for a in (-1,1):
-            p.box(a*.273,-.151,1.459,.067,.102,2.026,"gunmetal")
-            p.box(a*.273,-.063,2.434,.084,.207,.089,"gunmetal")
-        for q in (1.12,1.86,2.246):
-            p.box(0,-.139,q,.592,.079,.053,"gunmetal")
-        p.tube((0,-.184,0),(0,-.24,0),.733,"bronze",32)
-        p.tube((0,-.238,0),(0,-.254,0),.673,"dorm_sign",32)
-        sign(p,str(i),0,-.263,.015,.679,"wheat",spacing=.615,thick=.021)
+        p.tube((0,.008,0),(0,-.061,0),.687,"bronze",40)
+        p.tube((0,-.057,0),(0,-.084,0),.666,"dorm_sign",40)
+        p.box(0,-.142,1.228,.112,.127,2.563,"teal")
+        p.box(0,-.091,2.411,.843,.081,.085,"dorm_sign")
+        for side in (-1,1):
+            p.tube((0,-.139,.861),(side*.412,-.128,1.423),.047,"teal",6)
+            p.box(side*.409,-.055,2.412,.078,.122,.091,"teal")
+            u=side*(off*.25+.204)
+            span=off*.5-.408
+            p.box(u,-.036,1.934,span,.127,1.454,FACE)
+            for h in (1.263,1.419):
+                p.wall(u,-.106,h,span-.021,.022,"dryjoint")
+            p.wall(side*.875,-.02,.083,.337,1.627,FACE)
+            p.wall(side*.694,-.028,.046,.026,1.626,"stone")
+        for h in (-.724,.773,.99):
+            p.wall(0,-.012,h,1.411,.023,"dryjoint")
+
+
+def guard(p,u,v,w):
+    # Vertical bars at street level, kept away from the glass.
+    for j in range(1,10):
+        p.box(u+w*(j/10-.5),-.154,v,.018,.022,1.663,"dorm_sign")
+    for h in (-.743,.071,.747):
+        p.box(u,-.151,v+h,w,.032,.024,"dorm_sign")
 
 
 def ends(c,key,i):
@@ -162,25 +179,43 @@ def ends(c,key,i):
                         # Tile joints track the sill, head and floor level.
                         for f in (.241,.894,2.52):
                             detail.wall(0,-.009,h+f,width,.039,"dryjoint")
-                        if wing!=long:continue
+                        if wing!=long:
+                            if not j and side>0 and i!=12:
+                                for where in (-1.461,1.461):
+                                    pane(outer,where,-.036,1.719,1.287,1.694,2,1,"chrome")
+                                    guard(detail,where,1.719,1.287)
+                            continue
                         a=side*wing
                         top=j==5
                         u=.061*a if top else -1.472*a
                         w=4.532 if top else 1.585
                         pane(outer,u,-.033,h+1.694,w,1.637,6 if top else 2,
                              0 if top else j%3,"chrome")
+                        if not j:guard(detail,u,h+1.694,w)
                     if wing==long:
+                        if side==1:
+                            # Visible on 15. The other plaques follow its location.
+                            loc=.612*wing
+                            outer.box(loc,-.063,3.713,.868,.092,.472,"dorm_sign")
+                            sign(outer,str(i),loc,-.117,3.705,.379,"ivory",spacing=.644,thick=.016)
                         for u in (-2.395,.716,2.395):
                             detail.wall(u,-.012,T*.5,.029,T-.167,"dryjoint")
             for row,bound in ((long,long*D),(-long,b)):
                 u=side*(H-.5*off)
                 yaw=pi if row>0 else 0
-                medallion(plaque,i,u,bound,T-2.525,yaw)
+                medallion(plaque,off,u,bound,T-2.719,yaw)
                 with outer.at(u,bound,0,yaw),detail.at(u,bound,0,yaw):
                     for j in range(5):
                         height=o.PITCH*j
-                        pane(outer,0,-.04,height+1.649,1.362,.924,2,j%2,"chrome")
-                        for dz in (.241,.894,2.52):
+                        # At the stairs a tall two-light window sits over
+                        # two narrow three-light returns and a solid panel.
+                        pane(outer,0,-.037,height+1.612,1.383,1.707,2,j%2,"chrome")
+                        for edge in (-1,1):
+                            a=edge*.545
+                            detail.box(a,-.043,height+.247,.291,.018,.883,"pane1")
+                            for h in (.272,.531):
+                                detail.box(a,-.059,height+h,.296,.025,.021,"metal")
+                        for dz in (.012,.761,2.466):
                             detail.wall(0,-.014,height+dz,off,.027,"dryjoint")
 
 
@@ -196,13 +231,21 @@ def shell(c,key,i):
         cy=g*D
         notch=notch.difference(box(L+.001,cy-.111,R-.001,cy+.111))
     with block.at(x,y,z,YAW):
-        block.prism(contour.buffer(.035,join_style="mitre"),-1.394,.049,"foundation")
+        block.prism(contour.buffer(.01,join_style="mitre"),-2.089,.049,FACE)
         block.prism(notch,.048,T-.782,FACE)
         block.prism(contour.buffer(-.042,join_style="mitre"),T-.785,T-.687,"bitumen")
-        block.prism(contour.difference(contour.buffer(-.206,join_style="mitre")),
-                    T-.704,T-.086,FACE)
-        block.prism(contour.buffer(.033,join_style="mitre").difference(
-                    contour.buffer(-.234,join_style="mitre")),T-.097,T,"cap_cold")
+        rim=contour.difference(contour.buffer(-.206,join_style="mitre"))
+        cap=contour.buffer(.033,join_style="mitre").difference(
+            contour.buffer(-.234,join_style="mitre"))
+        for side,off,b in ((1,E,o.RETURNS[i][0]),(-1,W,o.RETURNS[i][1])):
+            u=side*(H-.5*off)
+            for v in (b,D if i==15 else -D):
+                cut=box(u-.407,v-.271,u+.407,v+.271)
+                rim=rim.difference(cut)
+                cap=cap.difference(cut)
+        from shapely import get_parts
+        for ring in get_parts(rim):block.prism(ring,T-.704,T-.086,FACE)
+        for lid in get_parts(cap):block.prism(lid,T-.097,T,"cap_cold")
     def barrier(u,v,w,h):
         c.obstacle(key,*o.world(i,u,v),w,h,z-.87,T+.88,YAW)
     barrier(CENTRE,0,R-L,D*2)
@@ -261,15 +304,15 @@ def lobby(c,s,i):
     tall=high-z
     deep=13.421
     x=o.FRONT
-    key=c.group("lobby"+str(i),f"{i}、{i+1} 幢之间 · 门厅推定",kind="bld",
-                ref="2024 guide · NJU VR 2_l / 2-17_d,l",xy=(x-deep*.5,cy))
+    key=c.group("lobby"+str(i),f"{i}、{i+1} 幢之间 · 东门厅",kind="bld",
+                ref="NJU campus view 2018 · 2024 guide · VR 2_l / 2-17_d,l",xy=(x-deep*.5,cy))
     p=c.part(key,"hall")
     d=c.part(key,"interior",1)
     trim=c.part(key,"sill")
     w=5.849
     with p.at(x,cy,z,pi/2),d.at(x,cy,z,pi/2),trim.at(x,cy,z,pi/2):
-        p.block(-w,w,0,deep,-1.174,-.04,"foundation")
-        p.block(-w,w,0,deep,-.04,0,"marble_warm")
+        p.block(-w,w,.003,deep,-1.374,-.04,FACE)
+        p.block(-w+.021,w-.021,0,deep,-.04,0,"marble_warm")
         p.block(-w,w,0,deep,tall-1.081,tall-.79,FACE)
         p.block(-w+.025,w-.025,.024,deep-.024,tall-.79,tall-.651,"bitumen")
         for side in (-1,1):
@@ -277,16 +320,34 @@ def lobby(c,s,i):
             p.box(side*(w-.106),deep*.5,tall-.041,.247,deep+.028,.082,"cap_warm")
             p.box(side*(w-.141),deep*.5,(tall-1.08)*.5,.282,deep,tall-1.08,FACE)
             p.box(side*(w-.204),deep*.5,.101,.236,deep-.041,.186,"blue_stone")
-            for h in (.075,deep-.076):
-                p.box(side*4.128,h,tall-.316,3.41,.153,.618,"court_railing")
-            p.box(side*3.622,.154,1.672,4.414,.309,3.346,FACE)
-            pane(d,side*3.592,-.028,1.534,2.741,1.719,3,2,"gunmetal")
-            p.box(side*1.371,.089,1.55,.115,.244,3.127,"bronze")
-            p.box(side*1.246,.748,1.16,.092,1.335,2.321,"gunmetal")
+            # Lean opaque jambs and the two smaller sidelights are distinct
+            # from a second pair of wide display windows.
+            a=o.DOOR*.5
+            p.box(side*(w+a)*.5,.168,1.135,w-a,.36,4.746,FACE)
+            for h in (.162,.664,2.084,2.596,3.043):
+                d.wall(side*(w+a)*.5,-.017,h,w-a,.025,"dryjoint")
+            for u in (1.556,2.336):
+                p.box(side*u,.082,1.296,.066,.129,2.589,"chrome")
+            p.box(side*1.947,.125,1.036,.721,.033,2.027,"pane1")
+            p.box(side*1.946,.1,.047,.754,.096,.092,"chrome")
+            # Inward leaf, seen edge-on. Preserve both lanes past the mullion.
+            p.box(side*1.485,.781,1.028,.052,1.395,2.012,"chrome")
             for a in (-1,1):
-                with d.at(side*1.246,.751,1.22,a*pi/2):
-                    d.wall(0,-.052,.067,1.19,1.83,"frost")
-                    d.box(-a*.423,-.097,-.066,.042,.047,.571,"brass")
+                with d.at(side*1.485,.78,1.025,a*pi/2):
+                    d.wall(0,-.029,.027,1.284,1.829,"glass")
+                    d.box(-a*.533,-.063,.026,.03,.048,.496,"brushed")
+            if i==14:
+                # Two small freestanding notices. The lettering is illegible.
+                u=1.955*side
+                for k in (-1,1):
+                    for j in (-1,1):
+                        d.tube((u+j*.249,-.102+.142*k,.008),
+                               (u+j*.249,-.09,1.135),.019,"chrome",6)
+                d.box(u,-.09,1.134,.551,.061,.046,"chrome")
+                d.panel([(u-.242,-.212,.23),(u+.242,-.212,.23),(u+.242,-.108,1.11),
+                         (u-.242,-.108,1.11)],"red" if side<0 else "blue")
+                for h in (.35,.449,.79,.884):
+                    d.box(u,-.252+.115*h,h,.379,.021,.025,"wheat" if side<0 else "ivory")
             d.box(side*4.94,5.86,.295,.47,3.96,.094,"oak")
             for yy in (4.24,5.86,7.454):
                 d.box(side*4.94,yy,.143,.353,.124,.291,"chrome_edge")
@@ -296,13 +357,22 @@ def lobby(c,s,i):
             for yy in (2.23,4.69,7.44,10.13,11.9):
                 with d.at(side*w,yy,1.733,side*pi/2):
                     pane(d,0,-.025,0,1.453,1.561,3,2,"chrome")
-        p.box(0,.118,2.839,2.76,.238,1.019,"pane2")
-        p.box(0,.009,2.362,2.872,.125,.083,"gunmetal")
-        p.box(0,.013,3.019,.05,.131,.567,"gunmetal")
-        # The red band and dark upstands are visible. Wording is unknown.
-        p.box(0,-.048,3.046,11.742,.099,.57,"claret_band")
-        for h in (2.847,3.244):d.box(0,-.104,h,11.74,.021,.018,"brass")
-        p.box(0,.144,tall-.631,11.7,.29,.828,FACE)
+        p.box(0,.081,1.036,.082,.134,2.071,"chrome")
+        p.box(0,.084,2.069,o.DOOR,.144,.069,"chrome")
+        p.box(0,.127,2.318,o.DOOR,.022,.451,"pane2")
+        p.box(0,.081,2.564,o.DOOR,.131,.049,"chrome")
+        p.box(0,.074,2.326,.061,.119,.488,"chrome")
+        p.box(0,.159,3.052,o.DOOR,.344,.933,FACE)
+        d.wall(0,-.021,3.045,o.DOOR,.022,"dryjoint")
+        p.box(0,.187,tall-.615,11.688,.329,.955,FACE)
+        p.box(0,-.021,tall-.756,11.724,.131,.107,"cap_cold")
+        for yy in (.069,deep-.063):
+            p.box(0,yy,tall-.309,11.491,.145,.604,"awning_wine")
+            for j in range(5):
+                d.box(0,yy-.073,tall-.105-j*.118,11.53,.05,.026,"awning_lip")
+            for j in range(-44,45):
+                d.box(j*.128,yy-.085,tall-.327,.018,.048,.565,"claret_band")
+            p.box(0,yy,tall-.023,11.496,.206,.047,"awning_lip")
         for yy in (8.184,deep-.147):
             p.box(0,yy,1.676,11.33,.223,3.373,"pale")
             for side in (-1,1):
@@ -313,21 +383,42 @@ def lobby(c,s,i):
                         d.box(.447*leaf,-.028,1.144,.867,.058,2.272,"door_ochre")
                         d.wall(leaf*.446,-.062,1.478,.619,.598,"pane1")
                         d.box(.117*leaf,-.106,1.123,.047,.079,.359,"brushed")
+        # Optional residential fittings, not a reconstruction of room use.
+        # A recessed bank of boxes, a shelf and clock kept behind the route.
+        d.box(0,7.957,1.257,2.472,.221,1.184,"chrome_edge")
+        d.box(0,7.841,.661,2.526,.376,.069,"oak")
+        for j in range(5):
+            for k in range(8):
+                xx=(k-3.5)*.302
+                zz=.823+j*.221
+                d.box(xx,7.829,zz,.287,.052,.207,
+                      "metal" if (k*5+j*7)%3==1 else "dove")
+                d.wall(xx,7.801,zz+.043,.196,.028,"dorm_sign")
+                d.wall(xx+.061,7.799,zz-.039,.066,.027,"ivory")
+                d.tube((xx-.103,7.797,zz-.04),(xx-.103,7.781,zz-.04),.018,"brass",6)
+        d.tube((0,8.063,2.413),(0,7.933,2.413),.276,"dorm_sign",32)
+        d.tube((0,7.939,2.413),(0,7.928,2.413),.249,"ivory",32)
+        for hand in ((-.118,2.492),(.179,2.482)):
+            d.tube((0,7.912,2.413),(hand[0],7.912,hand[1]),.013,"ink",6)
         for a in range(-6,7):
             d.top(a*.824,4.08,.0008,.008,8.141,"dryjoint")
         for b in range(10):
             d.top(0,.436+.824*b,.0012,11.217,.008,"dryjoint")
         for side in (-1,1):
             d.box(4.632*side,8.042,1.643,1.17,.076,1.577,"sandstone")
-            d.wall(4.632*side,7.997,1.644,.969,1.324,"white_tile")
-        # Wind lobby, threshold and two treads with a continuous sill.
-        trim.block(-2.448,2.448,-1.362,0,-.592,0,"stair")
-        stairs(trim,0,-(o.BASE-x),-2*o.RISE,4.574,2,o.TREAD,o.RISE,base=-.715,curbs=False)
-        for side in (-1,1):
-            trim.box(side*2.376,-1.724,-.127,.178,.734,.414,"stone")
-            trim.box(side*2.386,-.663,.047,.138,1.355,.094,"granite")
-        for a in range(-3,4):
-            trim.top(.625*a,-.673,.0013,.006,1.33,"dryjoint")
+            d.wall(4.632*side,7.997,1.644,.969,1.324,"buff_glass")
+            d.wall(4.632*side,7.994,2.191,.886,.132,"awning_wine")
+            for k in range(2):
+                for j in range(2):
+                    d.wall(4.632*side+(j-.5)*.428,7.991,1.302+k*.533,.375,.476,"porcelain")
+        # Five broad treads below a short step the width of the frame.
+        run,rise,width=o.FLIGHTS[i]
+        stairs(trim,0,-run*o.STEPS,-o.STEPS*rise,width,o.STEPS-1,run,rise,
+               base=-1.139,curbs=False)
+        stairs(trim,0,-run,-rise,o.DOOR,1,run,rise,base=-1.114,curbs=False)
+        for j in range(o.STEPS):
+            for u in (-1.621,-.54,.54,1.621):
+                trim.top(u,-run*(j+.5),-j*rise+.0008,.006,run-.018,"dryjoint")
         # The small ground-level connectors follow the two campus map bars.
         for side,which in ((-1,i),(1,i+1)):
             target=o.BLOCKS[which][1]-side*D
@@ -340,12 +431,13 @@ def lobby(c,s,i):
             p.box(side*(w+length*.5),channel,3.378,length+.027,3.766,.23,"chrome")
             p.box(side*(w+length*.5),channel,3.529,length+.013,3.774,.072,"bitumen")
             c.obstacle(key,x-channel,cy+side*(w+(length-.396)*.5),3.766,length-.396,z-.777,4.316)
-    # Collision geometry admits a pedestrian between the two leaves.
+    # Admit both doors and block the centre post and door leaves.
+    c.obstacle(key,x-.072,cy,.164,.082,z,2.095)
     for side in (-1,1):
-        c.obstacle(key,x-4.026,cy+side*3.532,8.043,4.624,z-.854,tall+.83)
+        c.obstacle(key,x-4.026,cy+side*3.634,8.043,4.436,z-.854,tall+.83)
     c.obstacle(key,x-10.738,cy,5.361,11.693,z-.763,tall+.89)
     s.free(x-deep*.5,cy,deep+6.3,24.54)
-    s.strip(s.paths,(x+.288,cy),(o.AXIS-.435,cy),5.145,"concrete",.086,.495)
+    s.strip(s.paths,(x+.191,cy),(o.AXIS-.435,cy),5.954,"concrete",.086,.495)
 
 
 def service(c,s):
@@ -381,13 +473,15 @@ def cameras(c):
     cam=c.camera
     cam("OrchardAerial","公寓南区 · 从草坪看院落",(-356.56,-204.96,56.88),(-445,-253,10.463),32.)
     cam("OrchardWest","西山路 · 宿舍端墙",(-489.046,-316.848,2.388),(-473.313,-276.406,7.123),21.)
-    cam("OrchardEast","13、14 幢院落 · 入口推定",(-409.269,-275.658,2.434),(-431.631,-275.762,3.636),19.)
+    cam("OrchardEast","13、14 幢院落 · 南门厅",(-409.269,-275.957,1.99),(-431.631,-275.95,3.417),19.)
     cam("OrchardCourt","14、15 幢之间 · 草坪",(-441.231,-235.115,4.238),(-481.131,-237.675,8.9),21.)
-    cam("OrchardDoor","15 幢南门房",(-417.311,-235.687,3.847),(-424.11,-235.66,4.087),23.)
-    cam("OrchardStep","13、14 幢门台",(-418.941,-275.087,2.674),(-424.788,-275.86,2.183),17.)
-    cam("OrchardFoyer","公寓门厅 · 推定",(-425.344,-275.877,2.929),(-430.654,-275.767,2.935),20.)
-    cam("OrchardInside","公寓 · 向外看推定",(-428.903,-235.459,4.128),(-420.08,-235.68,4.16),21.)
+    cam("OrchardDoor","14、15 幢之间 · 北门厅",(-417.311,-235.687,3.098),(-424.11,-235.66,3.306),23.)
+    cam("OrchardStep","13、14 幢门台",(-418.941,-275.087,1.939),(-424.788,-275.86,2.183),17.)
+    cam("OrchardFoyer","公寓门厅 · 推定",(-425.344,-275.877,2.733),(-430.654,-275.767,2.935),20.)
+    cam("OrchardInside","公寓 · 向外看推定",(-428.903,-235.459,3.976),(-420.08,-235.68,4.16),21.)
     cam("OrchardTwelve","12 幢东山墙",(-331.694,-278.5,3.587),(-360,-299,6.448),26.)
+    cam("OrchardDisc","12 幢东端 · 圆盘",(-358.056,-282.369,15.963),(-355.84,-294.943,18.582),52.)
+    cam("OrchardPlaque","15 幢 · 门牌",(-418.459,-207.788,4.863),(-426.996,-213.29,6.29),29.)
     cam("OrchardRun","12、13 幢之间 · 由南向北",(-417.24,-317,2.663),(-417.56,-284,6.611),21.)
     cam("OrchardRoof","12–15 幢 · 楼顶",(-492.423,-311.513,44.661),(-442.46,-265.93,16.731),32.5)
     for label,i,direction in (("South",13,-1),("North",12,1),("Court",14,1)):
