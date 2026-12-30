@@ -69,10 +69,18 @@ def canopy(v,ma,bark,tier):
 def draw_data(raw,p,v,t,m,ins,palette,far=0,indicator=None):
     # Index a vertex once for each material it carries. A continuous prefix
     # of each index stream retains the largest faces at each distance.
-    if len(palette)>255:raise ValueError('material palette exceeds 255')
-    unique,reindex=np.unique((t<<8)+m[:,None],return_inverse=True)
-    pos=v[unique>>8]
-    rgba=palette[unique&255]
+    if not 1<=len(palette)<=65536:raise ValueError('palette outside mesh u16 range')
+    # This key exists only while deduplicating. The browser still receives
+    # four colour/kind bytes per vertex, independent of palette size.
+    bits=max(8,(len(palette)-1).bit_length())
+    dtype=np.uint64 if len(v)>1<<(32-bits) else np.uint32
+    keys=t.astype(dtype,copy=False)<<bits
+    keys|=m.astype(dtype,copy=False)[:,None]
+    unique,reindex=np.unique(keys,return_inverse=True)
+    del keys
+    vertex=unique>>bits
+    pos=v[vertex]
+    rgba=palette[unique&((1<<bits)-1)]
     packed=np.empty((len(pos),4),'<f4')
     packed[:,:3]=pos
     packed.view('u1')[:,12:]=rgba
@@ -105,7 +113,7 @@ def draw_data(raw,p,v,t,m,ins,palette,far=0,indicator=None):
         # stream. Preserve all material duplicates of each source segment.
         spans=[]
         for ch,a,b in indicator['spans']:
-            lo,hi=np.searchsorted(unique>>8,[a,b]).tolist()
+            lo,hi=np.searchsorted(vertex,[a,b]).tolist()
             if lo>=hi:raise ValueError((p['key'],'empty indicator segment',ch))
             spans.append([ch,lo,hi])
         part['indicator']=dict(indicator,spans=spans)
