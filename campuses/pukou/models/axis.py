@@ -230,12 +230,13 @@ def hall(c):
 def gate(c):
     import gate_house
     gate_house.cameras(c)
+    c.porters=gate_house.guide()
     key=c.group("south","南一门 · 学府路 8 号",ref="VR 1-01 / 1-12 / 1-13",xy=(0,GATE))
     from gateway import portal, island, stela, controls
     island(c, key)
     stela(c, key)
     controls(c, key)
-    p=c.part(key,"guardhouses")
+    from gate_portico import build as portico
     q=c.part(key,"geometry",1)
     for side in (-1,1):
         x=side*12
@@ -250,40 +251,7 @@ def gate(c):
                     q.tube((a,y,1.44),(a+side*.22,y,.16),.026,"rail",5)
                 for h in (.16,.81,1.44):q.box(-3.88*side,y,h,3.5,.08,.075,"chrome")
             q.box(-5.59*side,0,.78,.53,1.47,1.53,"slate")
-        # Gatehouses on the flanks.
-        # In 1-12_f both inboard canopy corners are visible at the edge
-        # of the image. Shift both pavilions behind the line of towers.
-        with p.at(side*31.17,GATE+6.46,ENTRY):
-            p.box(0,0,.12,14,8,.28,"stone")
-            p.box(0,1.36,1.82,8.65,4.52,3.35,"wall")
-            glass_wall(p,0,-.93,.92,8.56,2.07,1,10,"reflect")
-            for a in (-5.95,-2,2,5.95):
-                for b in (-3.36,3.36):
-                    p.box(a,b,2.59,.61,.61,5.19,"pale")
-                    p.box(a,b,.38,.78,.78,.59,"stone")
-            p.box(0,1.36,4.35,8.65,4.52,1.82,"wall")
-            p.box(0,0,5.43,14.25,8,.8,"wall")
-            for h,w in [(5.87,14.65),(6.09,14.97),(6.37,15.23)]:
-                p.box(0,0,h,w,8+(w-14),.22,"pearl")
-            p.box(0,0,6.49,13.8,8,.21,"slate")
-            for b in (-1,1):
-                with p.at(4.35*b,1.36,1.844,b*pi/2):
-                    p.wall(0,-.04,0,3.72,1.821,"pane1")
-                    for k in range(5):p.box(-1.79+.895*k,-.087,0,.048,.069,1.831,"metal")
-                p.box(b*4.29,-.941,1.89,.088,.132,3.13,"metal")
-                p.box(b*3.74,-1.34,2.75,.423,.811,.084,"metal")
-                p.cyl(b*3.74,-1.65,2.61,.109,.145,"dark",9)
-                p.box(b*2.31,-1.44,.469,2.29,.62,.534,"stone")
-                for k in range(5):
-                    p.oval(b*2.31+(k-2)*.412,-1.44,.797,.363,.296,.407,"hedge",8,4)
-            p.box(0,-1.42,.251,3.45,.714,.112,"tread")
-            for b in (-1,1):
-                p.box(b*.547,-1.014,1.43,1.048,.061,2.37,"glass")
-                p.cyl(b*.111,-1.132,1.01,.034,.73,"chrome",8)
-        c.obstacle(key,side*31.17,GATE+7.82,8.68,4.56,ENTRY,6.5)
-        for a in (-5.95,-2,2,5.95):
-            for b in (-3.36,3.36):
-                c.obstacle(key,side*31.17+a,GATE+6.46+b,.78,.78,ENTRY,5.19)
+        portico(c,side)
     # Pavement joint, sliding gates, warning boards and lane separators.
     # Exact gate opening varies by year. Leave pedestrian approach clear.
     with q.at(0,GATE,ENTRY):

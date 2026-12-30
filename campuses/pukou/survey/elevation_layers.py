@@ -19,8 +19,12 @@ FACADES={
                      "notch","tower","court","well_ring","lane_shops","upper_shops",
                      "barrel_roof","air_handling")),
     **{f"Twin{side}Ortho":("twin",TWIN_SITE) for side in ("South","North","East","West")},
+    **{"Porter"+k+face:("porter"+name,()) for k,name in (("W","West"),("E","East"))
+       for face in ("Front","Back","Inside","Outer")},
+    "GateInsideOrtho":("south",("island","verge","stela","stone_letters",
+                                "inscription_relief","gate_lanes","geometry"),"porterEast","porterWest"),
     "GateElevation":("south",("island","verge","stela","stone_letters",
-                              "inscription_relief","gate_lanes","geometry")),
+                              "inscription_relief","gate_lanes","geometry"),"porterEast","porterWest"),
     "GateOrtho":("south",("island","verge","stela","stone_letters",
                           "inscription_relief","gate_lanes","geometry","guardhouses")),
     "StarOrtho":("star",("apron",)),
@@ -76,9 +80,9 @@ FACADES={
 
 def shown(part,layer):
     if layer is None:return True
-    group,skip=layer
+    group,skip,*other=layer
     owner,_,detail=part.partition("_")
-    return owner==group and not any(fnmatchcase(detail,k) for k in skip)
+    return owner in (group,*other) and not any(fnmatchcase(detail,k) for k in skip)
 
 
 def layers(scene,meshes):

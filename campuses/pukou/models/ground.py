@@ -366,7 +366,7 @@ class Site:
         # the previous unpaved gap between the sidewalk and the gate plaza.
         self.hard(0,-410.75,76,55.5,"aggregate",.071)
         self.hard(0,-443.96,76,11.04,"asphalt",.088)
-        self.hard(0,-394,61,23,"concrete",.095)
+        self.hard(0,-394,66.4,23,"concrete",.095)
         self.hard(0,-267,56,46,"concrete",.078)
         # The two entrances on the east side use the local grades and
         # paving joints in labcourt.floors rather than a single terrace.
@@ -406,8 +406,12 @@ class Site:
             self.road("孔子路",route,7.66,"service",record=False,offset=.086)
         line=LineString([*kongzi.WEST[:-1],*kongzi.axis().coords,*east[1:]])
         lane(self,"孔子路",line,kongzi.WIDTH)
-        self.road("东环路",[(0,-393),(95,-393),(119,-324),(119,-166),(164,-53),(173,23)],5.4,offset=.063)
-        self.road("翠坪路",[(-493,-322),(-493,-388),(-350,-389),(-249,-390),(-183,-390),(0,-393)],7.4,offset=.083)
+        import gate_house
+        # The transverse junction lies on the campus side of both gatehouses.
+        # Keep the avenue clear of continuous curb strips across the forecourt.
+        south_cross=box(-33.2,-393.,33.2,-380.)
+        self.road("东环路",gate_house.EAST_ROAD,5.4,offset=.063,openings=south_cross)
+        self.road("翠坪路",gate_house.WEST_ROAD,7.4,offset=.083,openings=south_cross)
         if not getattr(self.c,"minghu",False):
             self.road("明湖小径",[(-152,-326),(-112,-332),(-74,-332),(-33,-345),(-21,-365)],2.52,"walk",False,offset=.084)
         self.road("名人园",[(17,-111),(43,-104),(57,-78),(45,-31),(20,-24)],2.95,"walk",False,offset=.091)

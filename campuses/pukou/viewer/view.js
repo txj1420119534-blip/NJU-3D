@@ -735,6 +735,14 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)*.01+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  if(scene.metadata.porters&&Math.abs(x)<39&&y>=-438.5&&y<=-382.5){
+   const {base:[ox,oy,z,deck],pad:[w,front,back],ramp:[pitch,radius,a,h0,b,h1]}=scene.metadata.porters;
+   const u=Math.abs(x)-ox,v=y-oy;
+   if(Math.abs(u)<=w&&v>=front&&v<=back)return z+deck;
+   if(Math.abs(u+pitch)<=radius&&v>=a&&v<front)return z+Math.max(.095,h0+(v-a)*(h1-h0)/(b-a));
+   if(y>=-405.5&&Math.abs(x)<=33.2)h=z+.095;
+   else if(y<-391&&Math.abs(x)<=38)h=z+.071;
+  }
   // Both low corners are taken from the actual road surface at build
   // time. Keep the same slight crossfall as the solid nosings.
   if(scene.metadata.notice_gallery&&x<-174&&x>-215&&y>-172&&y<-152){
@@ -1340,7 +1348,7 @@ async function main(){
  const places={substation:'PalmStation',lixing:'LixingPorch',bagua:'EighthFront',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
                lion:'StoneFront',lionVerge:'StoneRise',lionGarden:'StoneCorner',noticeGallery:'NoticeRow',noticeGarden:'NoticeLane',
                bendScreen:'BendFace',bendGrove:'BendEast',bendParking:'BendHigh',
-               scholar:'ScholarYard',
+               scholar:'ScholarYard',porterEast:'SouthLedge',porterWest:'SouthPorch',
                northCourt:'PolyApproach',northWorks:'PolyYard',
                home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',

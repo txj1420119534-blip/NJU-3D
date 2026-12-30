@@ -371,6 +371,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "octagon":octagon.plate() if octagon.KEY in c.groups else None,
               "notice_gallery":getattr(terrain,"notice",None),
               "bend_steps":getattr(terrain,"bend_steps",None),
+              "porters":getattr(c,"porters",None),
               "yu":yu.META if not partial else None,
               "dining":dining.META if layout in ("campus","blocks") else None,
               "xiping":xiping.META if layout in ("campus","blocks") else None,

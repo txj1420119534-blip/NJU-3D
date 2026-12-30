@@ -41,6 +41,7 @@ import backcourt
 import laneway
 import arcade
 import kongzi
+import gate_house
 import meadow
 import hill
 import lion_site
@@ -104,6 +105,7 @@ WALKS=[
    (-.31,6.32),(-1.86,10.6),(-2.29,14.31),(-2.15,16.85),
    (-.38,19.19),(2.37,19.68),(5.57,19.88),(7.29,21.16),(7.5,23.45),
    (7.51,27.1),(7.49,33.1),(7.5,42.31)]),
+ *gate_house.walks(),
  ("StageWalk","科学会堂登台与回望 · 推定",1.106,[
    (7.5,42.31),(7.5,45.73),(7.5,50.32),(7.5,54.73),
    (7.5,57.19),(7.5,59.6),(7.39,60.77),(6.659,62.46),
@@ -345,6 +347,7 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key in gate_house.KEYS:return gate_house.level(x,y,base)
     if key=="StonePosters":return gallery_site.level(x,y,base,grid["notice"])
     if key=="TwinLanding":return bend_site.level(x,y,base)
     if key.startswith("Bank"):return exercise.level(x,y,base,grid.get("student"),grid.get("turn"))
@@ -445,7 +448,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         # The axis build includes the contours across campus but only these
         # buildings and furnished routes. Do not offer stairs on bare terrain.
         if scene["metadata"]["variant"]=="axis" and not key.startswith((
-                "Avenue","Star","Hall","Stage","Court","Lecture","Octagon",
+                "Avenue","Gate","Star","Hall","Stage","Court","Lecture","Octagon",
                 "Yu","Book","Library","Stone")):continue
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
         if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing","Eighth","Palm","Ridge")):continue
@@ -566,6 +569,23 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 u+=b*(tx-u)
                 v+=b*(ty-v)
                 h+=b*(tz-h)
+            if key=="GateReturn":
+                # Look in succession toward the west portico, tower pair
+                # and east portico while crossing the avenue.
+                v=-394.63
+                h+=1.507+2.379*blend(x,-29.,-17.)*blend(x,12.,2.)
+                u+=blend(x,-12.6,-6.)*blend(x,15.,6.)*(x+.21-u)
+                h-=1.17*blend(x,-11.31,-5.)*blend(x,13.,4.)
+                u-=15.77*blend(x,17.,37.7)
+            if key in gate_house.KEYS[:2]:
+                lead=1.831
+                ahead=min(n-1,j+round(fps*lead))
+                u,v=pos[ahead]+forward[-1]*max(0.,speed*lead-(s[ahead]-s[j]))
+                h=z+.167
+                # Turn towards the glass on the way back down the apron.
+                glance=blend(s[j],length[-1]-12.23,length[-1]-7.641)
+                v+=1.577*glance
+                h+=.347*glance
             if key=="AvenueWalk":
                 # Follow the narrow paved eastern edge rather than traversing
                 # the central lawn. Glance toward the sculpture as we pass.
@@ -806,7 +826,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop","OctagonAscent") or key.startswith(("Stone","Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank")):
+        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop","OctagonAscent") or key.startswith(("Gate","Stone","Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.
