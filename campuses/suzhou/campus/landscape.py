@@ -69,4 +69,7 @@ def build(s,park,plant=True):
         from trail_frame import margins
         avenue(park)
         margins(s,t,net,park)
+        if plant:
+            from woodland import edge
+            edge(s,t,net,park)
     return t,net

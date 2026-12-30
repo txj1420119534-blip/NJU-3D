@@ -13,7 +13,7 @@ from photogates import command
 from trail_frame import paths
 
 
-def clearance(meta,get,S):
+def clearance(meta,get,S,prefix='leaf_'):
     """Upward samples from the actual walk. Search each tree in its own frame."""
     P=np.array([wing(*p) for p in S[:,:2]])
     K=cKDTree(P)
@@ -22,7 +22,7 @@ def clearance(meta,get,S):
     instances=[]
     for part in meta['parts']:
         key=part['key']
-        if not key.startswith('leaf_'):continue
+        if not key.startswith(prefix):continue
         v,f,_,poses=get(part)
         radius=np.linalg.norm(v[:,:2],axis=1).max()
         rays=K.query_ball_point(poses[:,:2],radius*poses[:,4])
@@ -39,7 +39,8 @@ def clearance(meta,get,S):
                 if h<2.1:count+=1
                 low[j]=min(low[j],h)
             if count:instances.append([key,i,count])
-    return dict(near=near,count=len(P),min_m=float(low.min()),hits=int((low<2.1).sum()),
+    return dict(near=near,count=len(P),min_m=float(low.min()) if np.isfinite(low).any() else None,
+                hits=int((low<2.1).sum()),
                 instances=instances)
 
 
@@ -93,6 +94,9 @@ def run(model,out=None,tool=None,spp=6):
             assert len(h),(t,d,p)
             probes.append([*p,h[-1]])
     foliage=clearance(meta,get,np.array(probes))
+    bushes=clearance(meta,get,np.array(probes),'shrub_')
+    if 'crown' in site:assert foliage['hits']==0,foliage
+    if 'understorey' in site:assert bushes['hits']==0,bushes
     a,b=paths()
     delta=np.linalg.norm(a-b,axis=1)
     result=dict(controls=len(a),rms_xy=float(np.sqrt((delta**2).mean())),
@@ -100,7 +104,8 @@ def run(model,out=None,tool=None,spp=6):
                 peak_delta=float(delta.max()),steps=len(rises),platforms=len(landings),
                 height_m=sum(rises),rise_m=[min(rises),max(rises)],
                 shortest_going_m=min(goings),shortest_landing_m=min(landings),
-                probes=len(err),min_above_m=min(above),height_error_m=max(err),clearance=foliage)
+                probes=len(err),min_above_m=min(above),height_error_m=max(err),clearance=foliage,
+                understorey=bushes)
     print('trail',result['steps'],result['height_m'],result['height_error_m'],'trees',foliage['hits'])
     return result
 
