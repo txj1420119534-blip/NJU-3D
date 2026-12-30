@@ -110,3 +110,24 @@ pre{font:10px/1.53 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;color:#
  #paths button{font-size:12px;padding:8px}
  #paths span+span{font-size:10px}
 }
+
+/* Keep the printable elevation clear of the index and the large title. */
+#surroundings[hidden]{display:none}
+body.elevation #map,body.elevation #destination :is(#hint,#viewtype),
+body.elevation #destination::before{display:none}
+body.elevation #destination{left:auto;right:30px;top:26px;bottom:auto;max-width:46vw;
+  display:flex;align-items:center;gap:13px;padding:9px 11px 9px 16px;
+  color:var(--ink);background:var(--cloud);box-shadow:0 7px 34px #14281820;border-radius:12px;text-shadow:none}
+body.elevation #place{font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#surroundings{pointer-events:auto;white-space:nowrap;background:#17473c;color:#fffef1;
+  font-size:13px;padding:8px 10px;border-radius:7px}
+#surroundings:hover{background:#2b604d}
+@media(max-width:1100px){
+ body.elevation #destination{right:12px;top:12px;gap:8px}
+ body.elevation #place{font-size:14px}
+}
+@media(max-width:760px){
+ body.elevation #destination{top:79px;left:12px;right:auto;padding:6px 8px;max-width:92vw}
+ body.elevation #place{font-size:13px}
+ #surroundings{font-size:12px;padding:7px 9px}
+}

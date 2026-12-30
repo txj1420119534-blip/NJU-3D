@@ -193,6 +193,76 @@ def march(page,key,condition):
         page.keyboard.up(key)
 
 
+def sheets(page,shot,report,target):
+    """Check the WebGL draw counts, context toggle and return to perspective."""
+    import base64
+    import gzip
+    import struct
+    from io import BytesIO
+    from hashlib import sha256
+    token='<script id="data" type="application/octet-stream">'
+    block=target.read_text().split(token,1)[1].split('</script>',1)[0]
+    with gzip.open(BytesIO(base64.b64decode(block))) as data:
+        meta=json.loads(data.read(struct.unpack("<I",data.read(4))[0]))
+    poses=meta["elevations"]
+    if not poses:raise ValueError("No elevation layer in guide")
+    canvas=page.locator("#campus")
+    selector=page.locator("#all")
+    switch=page.locator("#surroundings")
+    report["elevations"]={}
+    def ready(key):
+        page.wait_for_function("""key=>{
+          const t=document.querySelector('#campus').dataset;
+          return t.elevation===key&&t.pending==='0';
+        }""",arg=key)
+    def count(key):
+        ready(key)
+        measured=[]
+        for prefix in ("shadow","drawn"):
+            parts=[meta["mesh"][i] for i in poses[key]
+                   if prefix!="shadow" or not meta["mesh"][i]["glazing"]]
+            faces=sum(p["ni"]//3*p["n"] for p in parts)
+            actual=int(canvas.get_attribute("data-"+prefix+"-faces"))
+            batches=int(canvas.get_attribute("data-"+prefix+"-draws"))
+            if actual!=faces or len(parts)!=batches:raise ValueError((key,prefix,actual,faces,batches,len(parts)))
+            measured.append(actual)
+        report["elevations"][key]=measured
+    for key in poses:
+        selector.select_option(key)
+        count(key)
+        if key in ("TwinSouthOrtho","GateElevation","StarFrontOrtho","HallOrtho","YuhuiOrtho",
+                   "LibrarySideOrtho","TeachingOrtho","GymOrtho","XipingOrtho","SouthTwoOrtho",
+                   "Dorm25Ortho","HillsideWestOrtho","OrchardSouthOrtho","ArtMoonOrtho",
+                   "DiningOrtho","Gable8Main","Gable10Main","Gable11Return",
+                   "LixingSouth","LixingNorth","LixingLeft","LixingRight"):
+            shot(key)
+    key="Gable10Main" if "Gable10Main" in poses else next(iter(poses))
+    selector.select_option(key)
+    count(key)
+    page.mouse.move(480,270)
+    first=sha256(canvas.screenshot()).hexdigest()
+    switch.click()
+    ready("")
+    page.mouse.move(480,270)
+    shot("withContext")
+    other=sha256(canvas.screenshot()).hexdigest()
+    if first==other:raise ValueError("Context not shown")
+    switch.click()
+    count(key)
+    page.mouse.move(480,270)
+    shot("restored")
+    report["same_after_toggle"]=sha256(canvas.screenshot()).hexdigest()==first
+    if not report["same_after_toggle"]:raise ValueError("Restored view differs at "+key)
+    page.set_viewport_size({"width":390,"height":844})
+    shot("portrait")
+    count(key)
+    page.set_viewport_size({"width":960,"height":540})
+    page.locator("#reset").click()
+    ready("")
+    shot("reset")
+    if switch.is_visible():raise ValueError("Isolation leaked to home")
+
+
 def northern(page,shot,report):
     """Walk on five real flights, separate from the route player."""
     def walk(key):
@@ -333,7 +403,7 @@ def arts(page,shot,report):
 
 
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
-         content=True, art=False, promenade=False, north=False):
+         content=True, art=False, promenade=False, north=False, elevations=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -365,9 +435,11 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art or promenade or north:
-            (northern if north else garden if promenade else arts if art else lakes if ponds else west if western else
-             courts if apartments else precinct)(page,shot,report)
+        if district or apartments or western or ponds or art or promenade or north or elevations:
+            if elevations:sheets(page,shot,report,target)
+            else:
+                (northern if north else garden if promenade else arts if art else lakes if ponds else west if western else
+                 courts if apartments else precinct)(page,shot,report)
             browser.close()
             (out / "test.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
             if report["errors"] or [q for q in report["console"] if q[0] == "error"]:
@@ -509,6 +581,7 @@ if __name__ == "__main__":
     group.add_argument("--arts",action="store_true",help="Art salon, gate, portico and ramp")
     group.add_argument("--garden",action="store_true",help="Dormitory entrance, Shuangtingyuan and wooded hillside")
     group.add_argument("--north",action="store_true",help="Lixing Hall approach, stairs, terrace and landing")
+    group.add_argument("--elevations",action="store_true",help="Inspect isolation and restore context")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file,args.arts,args.garden,args.north)
+         not args.local_file,args.arts,args.garden,args.north,args.elevations)

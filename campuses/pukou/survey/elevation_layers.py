@@ -1,0 +1,84 @@
+"""View masks shared by Blender Cycles and the offline WebGL guide.
+
+Keys are named views. Select complete editable parts by asset ID and
+part suffix. Never change the source objects to isolate an elevation.
+"""
+from fnmatch import fnmatchcase
+
+
+TWIN_SITE=("clipped_*","narrow_*","slender*","well_shrubs","tyre","corrugated",
+           "car_port","cycle_port","drainage","service_paving",
+           "vehicle_*","delivery_cycle*","delivery_pot*")
+FACADES={
+    "TwinOrtho":("twin",TWIN_SITE+("toe","shop_apron","market_steps","wings","parapets",
+                     "flank_windows","market","kitchen","roof_tiles","rooftop","delivery_doors",
+                     "notch","tower","court","well_ring","lane_shops","upper_shops",
+                     "barrel_roof","air_handling")),
+    **{f"Twin{side}Ortho":("twin",TWIN_SITE) for side in ("South","North","East","West")},
+    "GateElevation":("south",("island","verge","stela","stone_letters",
+                              "inscription_relief","gate_lanes","geometry")),
+    "GateOrtho":("south",("island","verge","stela","stone_letters",
+                          "inscription_relief","gate_lanes","geometry","guardhouses")),
+    "StarOrtho":("star",("apron",)),
+    "StarFrontOrtho":("star",("apron",)),
+    "StarBackOrtho":("star",("apron",)),
+    "HallOrtho":("hall",()),
+    **{k:("yuhui",("apron","grooves","planting","yard_accents","yu_willow","yu_elm",
+                   "yu_palm","yu_cycle0","yu_cycle1",*(f"shrub{j}" for j in range(10))))
+       for k in ("YuhuiOrtho","YuhuiBackOrtho","YuhuiNorthOrtho","YuhuiSouthOrtho")},
+    **{k:("siyuan",("parking","paving","court"))
+       for k in ("LibraryOrtho","LibraryBackOrtho","LibrarySideOrtho","LibraryEastOrtho")},
+    "HallEastOrtho":("hall",()),"HallBackOrtho":("hall",()),
+    **{k:("teaching",("tiers","inlay","nosing","flights","lawn","courtyard_detail"))
+       for k in ("TeachingOrtho","TeachingBackOrtho","TeachingNorthOrtho","TeachingSouthOrtho")},
+    **{k:("gym",("island","palm","parking","verge","boxwood0","boxwood1","boxwood2"))
+       for k in ("GymOrtho","GymBackOrtho","GymEastOrtho")},
+    **{k:("xiping",("court_paths","garden","palm","shade0","shade1"))
+       for k in ("XipingOrtho","XipingBackOrtho","XipingNorthOrtho","XipingSouthOrtho")},
+    **{k:("south2",("concourse","paving_joints","rail_fence","shade0","shade1","fir0","fir1"))
+       for k in ("SouthTwoOrtho","SouthTwoRearOrtho")},
+    "Dorm15Ortho":("home15",()),
+    **{f"Gable{i}{k}":(f"home{i:02}",()) for i in range(1,12)
+       for k in ("Main","Rear","End","Return")},
+    **{f"Hillside{side}Ortho":("century",()) for side in ("North","South","East","West")},
+    **{"Orchard"+side+"Ortho":(asset,()) for side,asset in
+       (("South","home13"),("Court","home14"),("North","home12"),
+        ("West","home12"),("East","home15"),("Door","lobby14"))},
+    **{k:("atelier",("body","fittings","portal","portal_trim","screens","backwall","backwall_trim",
+                    "garden_walk","brickwork","garden_stone"))
+       for k in ("ArtGalleryOrtho","ArtReverseOrtho")},
+    "ArtMoonOrtho":("atelier",("body","fittings","gallery","fretwork","inscriptions","backwall",
+                              "backwall_trim","garden_walk","brickwork","garden_stone")),
+    "ArtSalonOrtho":("salon",("court","ground_trim")),
+    "ArtGateOrtho":("porch",()),
+    **{"Lixing"+k:("lixing",("hedge_*","tussock_*","sapling","beds"))
+       for k in ("South","North","Left","Right")},
+    "Dorm25Ortho":("home25",()),
+    **{k:("home23",("street_apron","parking",*(f"rotunda_hedge{j}" for j in range(3)),
+                   *(f"student_bike_{col}" for col in ("chrome","teal","car_red","blue"))))
+       for k in ("DormOrtho","DormNorthOrtho","DormSouthOrtho","DormRearOrtho")},
+    **{k:("dining15",("forecourt","drains","fork_lamp","cycle_chrome","cycle_blue","cycle_black"))
+       for k in ("DiningOrtho","DiningRearOrtho","DiningSouthOrtho","DiningNorthOrtho")},
+}
+
+
+def shown(part,layer):
+    if layer is None:return True
+    group,skip=layer
+    owner,_,detail=part.partition("_")
+    return owner==group and not any(fnmatchcase(detail,k) for k in skip)
+
+
+def layers(scene,meshes):
+    """Resolve before packing. Keep near geometry and original instances."""
+    result={}
+    indices={m["name"]:j for j,m in enumerate(meshes) if not m["far"]}
+    for key,rule in FACADES.items():
+        if key not in scene["cameras"] or rule[0] not in scene["assets"]:continue
+        if not scene["cameras"][key].get("ortho"):raise ValueError("Expected orthographic "+key)
+        visible=[p["name"] for p in scene["parts"] if shown(p["name"],rule) and p["faces"]]
+        if not visible:raise ValueError("Empty elevation "+key)
+        missing=set(visible).difference(indices)
+        if missing:raise ValueError(("Missing part in elevation",key,sorted(missing)))
+        result[key]=[indices[p] for p in visible]
+    return result

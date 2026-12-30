@@ -1,7 +1,6 @@
 """Build the editable Pukou scene from arrays. CLI uses the locked bpy 4.5 LTS interpreter."""
 import argparse
 import json
-from fnmatch import fnmatchcase
 from math import sin, cos, radians, pi
 from pathlib import Path
 import sys
@@ -15,6 +14,7 @@ ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/"survey"))
 from frame import grid, load, ANGLE
 from sun import direction
+from elevation_layers import FACADES,shown
 ZERO=(0,0,0)
 
 
@@ -506,64 +506,6 @@ def assemble(root,output,threads,when=None):
     print("Saved",output,len(bpy.data.objects),"objects",flush=True)
 
 
-# A view-only layer for inspecting actual modeled elevations. The saved blend
-# always contains all the geometry. Only the camera sees the neutral background.
-TWIN_SITE=("clipped_*","narrow_*","slender*","well_shrubs","tyre","corrugated",
-           "car_port","cycle_port","drainage","service_paving",
-           "vehicle_*","delivery_cycle*","delivery_pot*")
-FACADES={
-    "TwinOrtho":("twin",TWIN_SITE+("toe","shop_apron","market_steps","wings","parapets",
-                     "flank_windows","market","kitchen","roof_tiles","rooftop","delivery_doors",
-                     "notch","tower","court","well_ring","lane_shops","upper_shops",
-                     "barrel_roof","air_handling")),
-    **{f"Twin{side}Ortho":("twin",TWIN_SITE) for side in ("South","North","East","West")},
-    "GateElevation":("south",("island","verge","stela","stone_letters",
-                              "inscription_relief","gate_lanes","geometry")),
-    "GateOrtho":("south",("island","verge","stela","stone_letters",
-                          "inscription_relief","gate_lanes","geometry","guardhouses")),
-    "StarOrtho":("star",("apron",)),
-    "StarFrontOrtho":("star",("apron",)),
-    "StarBackOrtho":("star",("apron",)),
-    "HallOrtho":("hall",()),
-    **{k:("yuhui",("apron","grooves","planting","yard_accents","yu_willow","yu_elm",
-                   "yu_palm","yu_cycle0","yu_cycle1",*(f"shrub{j}" for j in range(10))))
-       for k in ("YuhuiOrtho","YuhuiBackOrtho","YuhuiNorthOrtho","YuhuiSouthOrtho")},
-    **{k:("siyuan",("parking","paving","court"))
-       for k in ("LibraryOrtho","LibraryBackOrtho","LibrarySideOrtho","LibraryEastOrtho")},
-    "HallEastOrtho":("hall",()),"HallBackOrtho":("hall",()),
-    **{k:("teaching",("tiers","inlay","nosing","flights","lawn","courtyard_detail"))
-       for k in ("TeachingOrtho","TeachingBackOrtho","TeachingNorthOrtho","TeachingSouthOrtho")},
-    **{k:("gym",("island","palm","parking","verge","boxwood0","boxwood1","boxwood2"))
-       for k in ("GymOrtho","GymBackOrtho","GymEastOrtho")},
-    **{k:("xiping",("court_paths","garden","palm","shade0","shade1"))
-       for k in ("XipingOrtho","XipingBackOrtho","XipingNorthOrtho","XipingSouthOrtho")},
-    **{k:("south2",("concourse","paving_joints","rail_fence","shade0","shade1","fir0","fir1"))
-       for k in ("SouthTwoOrtho","SouthTwoRearOrtho")},
-    "Dorm15Ortho":("home15",()),
-    **{f"Gable{i}{k}":(f"home{i:02}",()) for i in range(1,12)
-       for k in ("Main","Rear","End","Return")},
-    **{f"Hillside{side}Ortho":("century",()) for side in ("North","South","East","West")},
-    **{"Orchard"+side+"Ortho":(asset,()) for side,asset in
-       (("South","home13"),("Court","home14"),("North","home12"),
-        ("West","home12"),("East","home15"),("Door","lobby14"))},
-    **{k:("atelier",("body","fittings","portal","portal_trim","screens","backwall","backwall_trim",
-                    "garden_walk","brickwork","garden_stone"))
-       for k in ("ArtGalleryOrtho","ArtReverseOrtho")},
-    "ArtMoonOrtho":("atelier",("body","fittings","gallery","fretwork","inscriptions","backwall",
-                              "backwall_trim","garden_walk","brickwork","garden_stone")),
-    "ArtSalonOrtho":("salon",("court","ground_trim")),
-    "ArtGateOrtho":("porch",()),
-    **{"Lixing"+k:("lixing",("hedge_*","tussock_*","sapling","beds"))
-       for k in ("South","North","Left","Right")},
-    "Dorm25Ortho":("home25",()),
-    **{k:("home23",("street_apron","parking",*(f"rotunda_hedge{j}" for j in range(3)),
-                   *(f"student_bike_{col}" for col in ("chrome","teal","car_red","blue"))))
-       for k in ("DormOrtho","DormNorthOrtho","DormSouthOrtho","DormRearOrtho")},
-    **{k:("dining15",("forecourt","drains","fork_lamp","cycle_chrome","cycle_blue","cycle_black"))
-       for k in ("DiningOrtho","DiningRearOrtho","DiningSouthOrtho","DiningNorthOrtho")},
-}
-
-
 def elevation_world(world):
     paper=world.copy()
     tree=paper.node_tree
@@ -616,13 +558,8 @@ def render(path,folder,views,width,samples,threads,when=None):
         if not cam:raise ValueError(key)
         layer=FACADES.get(key)
         if prior!=layer:
-            group,skip=layer or ("",())
             for obj,part,hidden in objects:
-                owner,_,detail=part.partition("_")
-                # Use families for trees, bicycles and vehicles. A new
-                # prototype must not leak through an orthographic opening.
-                obj.hide_render=hidden or bool(layer and
-                    (owner!=group or any(fnmatchcase(detail,k) for k in skip)))
+                obj.hide_render=hidden or not shown(part,layer)
             scene.world=plain if layer else original
             prior=layer
         if layer and (cam.data.type!="ORTHO" or not any(not o.hide_render for o,_,_ in objects)):

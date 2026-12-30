@@ -201,6 +201,11 @@ function renderer(canvas,scene,buffer,offset){
  gl.activeTexture(gl.TEXTURE0);
  gl.uniform1i(lit.shadowMap,0);
  gl.enable(gl.DEPTH_TEST);
+ const layers={};
+ for(const [key,ids] of Object.entries(scene.elevations)){
+  if(!ids.length||!scene.cameras[key].ortho)throw Error('缺少立面数据 '+key);
+  layers[key]=new Set(ids.map(i=>items[i]));
+ }
  function batch(p,eye,shadow,transit,camera=null){
   let drawn=0,draws=0;
   const forward=camera?.direction;
@@ -220,10 +225,28 @@ function renderer(canvas,scene,buffer,offset){
    const dy=Math.abs(x*vertical[0]+y*vertical[1]+z*vertical[2]);
    return dx<=a*depth+r*(1.12+a)&&dy<=b*depth+r*(1.12+b);
   }
+  function draw(m,count,reduced=false,wide=false){
+   const indices=wide?m.nwide:reduced?m.nlo:m.ni;
+   if(!indices)return;
+   gl.bindVertexArray(m.vao);
+   gl.uniform3fv(p.origin,m.origin);gl.uniform3fv(p.span,m.span);
+   if(m.glazing){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
+   const start=wide?m.ni+(m.nlo||0):reduced?m.ni:0;
+   gl.drawElementsInstanced(gl.TRIANGLES,indices,m.word===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,start*m.word,count);
+   drawn+=indices*count/3;draws++;
+   if(m.glazing){gl.depthMask(true);gl.disable(gl.BLEND);}
+  }
   // Sort only transparent batches, never the opaque campus.
   const sheets=items.filter(m=>m.glazing).sort((a,b)=>
     Math.hypot(...sub(b.center,eye))-Math.hypot(...sub(a.center,eye)));
   for(const m of items.filter(m=>!m.glazing).concat(shadow?[]:sheets)){
+   if(scene.sheet){
+    if(!layers[scene.sheet].has(m))continue;
+    // Restore the full instance buffer even if a street view culled
+    // most copies. Use the same whole components for sun and camera.
+    gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.original);
+    draw(m,m.n);continue;
+   }
    if(m.group==='works'&&!scene.works)continue;
    if(!scene.outside&&((m.group==='city'&&!m.name.startsWith('city_hills'))||m.group==='copse'))continue;
    if(software&&shadow&&(m.views===3||['city','copse','walkers','bikes','lighting','land'].includes(m.group)))continue;
@@ -276,15 +299,7 @@ function renderer(canvas,scene,buffer,offset){
     if(!placed)continue;
     gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.tmp,0,placed*6);count=placed;
    }
-   const indices=wide?m.nwide:reduced?m.nlo:m.ni;
-   if(!indices)continue;
-   gl.bindVertexArray(m.vao);
-   gl.uniform3fv(p.origin,m.origin);gl.uniform3fv(p.span,m.span);
-   if(m.glazing){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
-   const start=wide?m.ni+(m.nlo||0):reduced?m.ni:0;
-   gl.drawElementsInstanced(gl.TRIANGLES,indices,m.word===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,start*m.word,count);
-   drawn+=indices*count/3;draws++;
-   if(m.glazing){gl.depthMask(true);gl.disable(gl.BLEND);}
+   draw(m,count,reduced,wide);
   }
   canvas.dataset[shadow?'shadowFaces':'drawnFaces']=String(drawn);
   canvas.dataset[shadow?'shadowDraws':'drawnDraws']=String(draws);
@@ -303,10 +318,13 @@ function renderer(canvas,scene,buffer,offset){
  gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('WebGL 阴影缓冲不可用');
  scene.outside=true;
- let shadowState=null,dayState=null,stageState=null;
+ let shadowState=null,dayState=null,stageState=null,maskState=null;
  function bake(){
  const sun=scene.suns[scene.daytime].working;
- const light=product(projection(1,1,1,3300,1380),view(plus([-311,-40,0],scale(sun,1650)),scale(sun,-1)));
+ const sheet=scene.sheet&&scene.cameras[scene.sheet];
+ const center=sheet?sheet.target:[-311,-40,0],radius=sheet?sheet.ortho*1.22:1650;
+ const light=product(projection(1,1,1,2*radius,sheet?radius*1.58:1380),
+   view(plus(center,scale(sun,radius)),scale(sun,-1)));
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
  gl.viewport(0,0,shadowSize,shadowSize);gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.useProgram(sh.program);gl.uniformMatrix4fv(sh.clip,false,light);
@@ -314,7 +332,7 @@ function renderer(canvas,scene,buffer,offset){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.useProgram(lit.program);gl.uniformMatrix4fv(lit.light,false,light);
  gl.uniform3fv(lit.sun,sun);
- shadowState=scene.outside;dayState=scene.daytime;stageState=scene.works;
+ shadowState=scene.outside;dayState=scene.daytime;stageState=scene.works;maskState=scene.sheet;
  }
  // Never queue an unbounded stream of frames on an overloaded GPU. Keep
  // input and camera motion live, and submit the most recent pose when ready.
@@ -330,18 +348,24 @@ function renderer(canvas,scene,buffer,offset){
  }
  function paint(camera,transit){
   if(!complete())return false;
-  if(scene.outside!==shadowState||scene.daytime!==dayState||scene.works!==stageState)bake();
+  if(scene.outside!==shadowState||scene.daytime!==dayState||scene.works!==stageState||scene.sheet!==maskState)bake();
   const ratio=Math.min(devicePixelRatio,1.6,(software?(transit?440:800):(transit?790:1600))/Math.max(canvas.clientWidth,canvas.clientHeight));
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
-  gl.disable(gl.DEPTH_TEST);gl.useProgram(sky.program);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+  if(scene.sheet){
+   gl.clearColor(.751,.809,.817,1.);gl.clear(gl.COLOR_BUFFER_BIT);
+  }else{
+   gl.disable(gl.DEPTH_TEST);gl.useProgram(sky.program);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+  }
   gl.useProgram(lit.program);
   const far=11700,near=.094+Math.max(0,camera.eye[2]-57)*.31;
-  const proj=projection(w/h,lensFor(camera,w/h),near,far,camera.span);
+  const padding=scene.elevation?Math.max(1.1,w/h*(canvas.clientHeight<480?.99:.748)):1;
+  const proj=projection(w/h,lensFor(camera,w/h),near,far,camera.span*padding);
   gl.uniform3fv(lit.eye,camera.eye);
   gl.uniformMatrix4fv(lit.clip,false,product(proj,view(camera.eye,camera.direction)));
   batch(lit,camera.eye,false,transit,camera);
+  canvas.dataset.elevation=scene.sheet||'';
   pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
   return true;
  }
@@ -910,7 +934,21 @@ async function main(){
  }
  el('all').onchange=e=>{go(e.target.value);e.target.value='';e.target.blur();};
  const mobile=()=>innerWidth<600;
+ function elevation(show){
+  scene.sheet=show?null:scene.elevation;
+  document.body.classList.toggle('elevation',Boolean(scene.elevation));
+  const button=el('surroundings');
+  button.hidden=!scene.elevation;
+  button.textContent=show?'单看立面':'显示周围';
+  button.setAttribute('aria-pressed',String(show));
+ }
+ el('surroundings').onclick=()=>{
+  elevation(Boolean(scene.sheet));
+  dirtyNow();canvas.focus({preventScroll:true});
+ };
  function status(title,kind){
+  const key=mode==='orbit'&&body.span&&scene.elevations[current]?current:null;
+  if(key!==scene.elevation){scene.elevation=key;elevation(false);}
   scene.works=Boolean(current&&current===scene.metadata.works?.view);
   const layer=scene.metadata.works;
   el('phase').hidden=!layer||mode!=='orbit'||![layer.view,layer.comparison,'Platform'].includes(current);

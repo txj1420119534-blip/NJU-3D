@@ -313,9 +313,10 @@ def cameras(c):
         ("Sky","采光顶近看",(9.434,8.443,17.092),(16.,18.,14.72),22.5),
         ("Lawn","向南看坡下",(9.286,-12.104,5.217),(11.,-34.,2.396),23.4)):
         c.camera("Lixing"+label,"力行馆 · "+title,a.world(*eye),a.world(*aim),lens)
-    for key,ax,ay in (("South",0.,-1.),("North",0.,1.),("Left",-1.,0.),("Right",1.,0.)):
+    for key,label,ax,ay in (("South","南",0.,-1.),("North","北",0.,1.),
+                            ("Left","西",-1.,0.),("Right","东",1.,0.)):
         limit=42.6 if ay else 69.24
-        c.camera("Lixing"+key,"力行馆 · 正投影",
+        c.camera("Lixing"+key,"力行馆 · "+label+"立面",
                  a.world(12.12+ax*86.,9.24+ay*86.,8.56),a.world(12.12,9.24,8.56),54.,ortho=limit)
 
 
@@ -336,3 +337,11 @@ def build(c,s):
     c.glazing(KEY)
     s.free(*a.world(a.WIDTH/2.,10.),a.WIDTH+2.418,64.58,a.ANGLE)
     cameras(c)
+    c.camera("LixingTurn","力行馆 · 北坡与器材区",(-445.37,179.49,56.13),
+             (-413.336,115.149,.91),28.72)
+    for name,title,x,y,v in (
+            ("Bend","十一舍北下坡",-444.763,126.25,(-422.9,122.68,2.175)),
+            ("Training","从器材区望后墙",-401.899,121.698,(-406.,107.835,5.44)),
+            ("Fork","运动馆西侧分岔",-423.129,127.536,(-419.442,117.11,2.141)),
+            ("Return","向南上宿舍环道",-385.931,88.732,(-386.631,67.753,4.893))):
+        c.camera("Lixing"+name,"力行馆 · "+title,(x,y,s.z(x,y)+1.752),v,21.18)

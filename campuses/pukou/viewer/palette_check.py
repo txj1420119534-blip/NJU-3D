@@ -17,6 +17,7 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pack import STYLES
+from elevation_layers import FACADES,shown
 
 
 def payload(file):
@@ -39,6 +40,16 @@ def check(model,file):
     hist=np.zeros(len(palette),dtype=np.int64)
     meshes={}
     desc={x["name"]:x for x in guide["mesh"]}
+    views=guide["elevations"]
+    expect={key for key,rule in FACADES.items() if key in src["cameras"] and rule[0] in src["assets"]}
+    if set(views)!=expect:raise ValueError("Unmatched elevation list")
+    for key,ids in views.items():
+        layer=FACADES[key]
+        native={p["name"]:p["faces"]*max(1,len(p["instances"])) for p in src["parts"]
+                if p["faces"] and shown(p["name"],layer)}
+        web=[guide["mesh"][i] for i in ids]
+        if not native or len(ids)!=len(native) or native!={m["name"]:m["ni"]//3*m["n"] for m in web}:
+            raise ValueError("Unexpected elevation contents "+key)
     reduced=subsets=plants=0
     def transforms(batch):
         return np.frombuffer(buf,dtype="<f4",count=6*batch["n"],offset=batch["inst"])
@@ -101,7 +112,7 @@ def check(model,file):
          (m["group"] in ("copse","grove") or m.get("plant"))}
     if set(meshes)!=far:raise ValueError("Unexpected auxiliary layer")
     if checked+sum(map(len,meshes.values()))!=hist.sum():raise ValueError("Face count mismatch")
-    return dict(html_sha256=sha,palette=len(palette),batches=len(guide["mesh"]),
+    return dict(html_sha256=sha,palette=len(palette),batches=len(guide["mesh"]),elevations=len(views),
                 total_faces=int(hist.sum()),source_compared=checked,auxiliary_trees=len(far),
                 lod_batches=subsets,lod_faces=reduced,placed_proxies=plants,
                 indices_over_255=wide,face_counts={q["name"]:int(hist[i]) for i,q in enumerate(src["materials"])})
