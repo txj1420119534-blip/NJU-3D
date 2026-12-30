@@ -193,6 +193,10 @@ MATS = {
     'court_small': ('233c87',.8,'sport'), 'court_apron': ('65b3ad',.8,'sport'),
     'court_ochre': ('d8a268',.81,'sport'), 'backstop': ('256052',.77,'plain'),
     'back_seam': ('22493d',.68,'paint'),
+    'track_west': ('828bdd',.78,'sport'), 'violet_west': ('7352bb',.77,'sport'),
+    'fresh_west': ('337c39',.84,'turf'), 'mow_west': ('37823d',.86,'turf'),
+    'edge_west': ('226437',.85,'turf'), 'sector_west': ('b89856',.84,'soil'),
+    'ash_west': ('704e35',.78,'soil'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

@@ -84,7 +84,7 @@ def add_vegetation(s,t,net,park):
            or key=='research_1' and 'quad_one' in s.meta
            or key=='research_2' and 'quad_two' in s.meta
            or key in ('west_basketball','west_tennis') and 'blue_courts' in s.meta
-           or key.startswith(('lane_','tech_portico','tech_west','forum_court',
+           or key.startswith(('lane_','oval_west_','tech_portico','tech_west','forum_court',
                               'forum_podium','link_forum_','dorm_22_','zhi_'))]
     if track:
         from geometry import wing,rotate,GRID

@@ -19,7 +19,6 @@ def line_loop(m,pts,inner,level,mat='line'):
 
 
 def track(s,park,east=False):
-    level=-.04
     if east:
         import athletics as run
         from lane_frame import CX,CD,HEADING
@@ -27,24 +26,17 @@ def track(s,park,east=False):
                  (*wing(CX,-CD),0),HEADING,tags=(33,))
         run.oval(s,p)
     else:
-        import goal_frame
+        import goal_frame,west_track_frame
+        west_track_frame.views(s)
         goal_frame.views(s)
         p=s.site('06_sport','west_field','西区运动场 | 足球场和八道环跑',366,452,tags=(32,))
-        p.prism('step',capsule(47.51),-.158,-.061)
-        p.prism('track',capsule(46.71),-.059,level)
-        # Regulated 36.5 m curb radius, 0.30 m measuring line and 1.22 m lane.
-        for i in range(9):
-            radius=36.5+1.22*i
-            line_loop(p,capsule(radius+.05),capsule(radius),level+.008)
-        for side in (-1,1):
-            for i in range(8):
-                x=side*(37.11+1.22*i)
-                p.box('line',x,-side*(42.195-i*1.41),level+.01,1.2,.087,.01)
+        import west_track
+        west_track.track(s,p)
     s.avoid(p,capsule(49.63))
     for side in (-1,1):
-        p.box('grass' if east else 'field_lawn',0,side*53.5,-.046,68.,1.85,.029)
+        p.box('grass' if east else 'edge_west',0,side*53.5,-.046,68.,1.85,.029)
     for i in range(14):
-        tone=(('turf','grass') if east else ('field_green','field_lawn'))[i%2]
+        tone=(('turf','grass') if east else ('fresh_west','mow_west'))[i%2]
         p.box(tone,0,-52.5+(i+.5)*7.5,-.043,68.01,7.49,.036)
     p.path('line',rect(0,0,67.89,104.87),.113,.009,-.014,True)
     p.box('line',0,0,-.019,68,.119,.009)
@@ -70,17 +62,11 @@ def track(s,park,east=False):
             continue
         import goal
         goal.one(s,i)
-        for side in (-1,1):
-            x=side*36.83;y=i*69.73
-            p.tube('steel',(x,y,-.11),(x,y,21.21),.197,.129,8)
-            p.box('charcoal',x,y,21.05,3.11,.29,1.87)
-            for j in range(3):
-                for k in range(2):
-                    p.box('opal',x-.95+j*.956,y-i*.177,20.62+.86*k,.87,.154,.683)
     # Stadium service areas and the short eastern stand along the hillside.
     if east:
         run.trackside(s,park)
     else:
+        west_track.install(s,park)
         stadium.tribune(s,park)
     for j in range(13):
         x=-27.41+((j*19)%54)
