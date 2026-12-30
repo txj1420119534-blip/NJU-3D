@@ -21,7 +21,7 @@ CHAPTERS={'sprig':'一叶知秋','gate':'汉口路入校','lineage':'金陵旧�
 def rd(path):return json.loads(path.read_text(encoding='utf8'))
 
 
-def gather(negative,cut,count):
+def gather(negative,cut,count,*,size=SIZE):
     edit=rd(cut/'edit.json')
     poses=cut/'camera.txt'
     if digest(poses)!=edit['hash'] or edit['fps']!=FPS:raise ValueError('Edit')
@@ -48,7 +48,7 @@ def gather(negative,cut,count):
                 or digest(clip)!=media['sha256']):
             raise ValueError(('Changed media',name))
         stream=media['stream']
-        if ([stream['width'],stream['height']]!=SIZE or int(stream['nb_read_frames'])!=shot['frames']
+        if ([stream['width'],stream['height']]!=size or int(stream['nb_read_frames'])!=shot['frames']
               or stream['color_space']!='bt709' or stream['r_frame_rate']!='24/1' or stream['pix_fmt']!='yuv444p'):
             raise ValueError(('Unexpected format',name))
         if title in {'arch','canopy','avenue'} and 'leaves' not in source['inputs']:
@@ -66,7 +66,7 @@ def gather(negative,cut,count):
     return selection,edit,total
 
 
-def timeline(selection,total,work,*,chapters=CHAPTERS,title='梧桐深处 · 南京大学鼓楼校区',
+def timeline(selection,total,work,*,tail=CARD,chapters=CHAPTERS,title='梧桐深处 · 南京大学鼓楼校区',
              introduction='三维场景与原创合成声音。建筑细节与内装含推定。'):
     markers=[(t['first'],chapters[t['name']]) for f,d in selection
              if (t:=d['source']['shot'])['name'] in chapters]
@@ -77,7 +77,7 @@ def timeline(selection,total,work,*,chapters=CHAPTERS,title='梧桐深处 · 南
         f.write('title='+title+'\nalbum=NJU-3D    /    Gulou VI\n')
         f.write('comment='+introduction+' '+CREDITS+'\n')
         for i,(start,title) in enumerate(markers):
-            stop=markers[i+1][0] if i+1<len(markers) else total+CARD
+            stop=markers[i+1][0] if i+1<len(markers) else total+tail
             f.write(f'[CHAPTER]\nTIMEBASE=1/24\nSTART={start}\nEND={stop}\ntitle={title}\n')
     with (work/'index.ffconcat').open('x',encoding='utf8') as f:
         f.write('ffconcat version 1.0\n')
@@ -88,19 +88,22 @@ def timeline(selection,total,work,*,chapters=CHAPTERS,title='梧桐深处 · 南
     return markers
 
 
-def project(opt,selection,edit,total,work,**headings):
-    markers=timeline(selection,total,work,**headings)
+def project(opt,selection,edit,total,work,*,size=SIZE,tail=CARD,**headings):
+    markers=timeline(selection,total,work,tail=tail,**headings)
     sound=rd(opt.score.with_suffix('.json'))
     if (sound['hash']!=digest(opt.score) or sound['edit']!=edit['hash']
-            or sound['stream']['duration_ts']!=2000*(total+CARD)):
+            or sound['stream']['duration_ts']!=2000*(total+tail)):
         raise ValueError(('Sound or duration',sound['stream'],total))
-    n=total+CARD
-    w,h=SIZE
+    n=total+tail
+    w,h=size
+    profile=[]
+    if size==[3840,1620]:
+        profile=['-level:v','5.1','-maxrate:v','56M','-bufsize:v','84M','-refs:v','4']
     convert='scale=in_color_matrix=bt709:out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p'
     common='setsar=1,settb=1/24,setpts=N'
     graph=(f'[0:v]{convert},{common},fade=t=out:s={total-10}:n=10[picture];'
-        f'[2:v]trim=end_frame={CARD},scale={w}:{h}:out_color_matrix=bt709:out_range=tv,format=yuv420p,'
-        f'{common},fade=t=in:s=0:n=11,fade=t=out:s={CARD-13}:n=12[card];'
+        f'[2:v]trim=end_frame={tail},scale={w}:{h}:out_color_matrix=bt709:out_range=tv,format=yuv420p,'
+        f'{common},fade=t=in:s=0:n=11,fade=t=out:s={tail-13}:n=12[card];'
         '[picture][card]concat=n=2:v=1:a=0,settb=1/24,setpts=N[v]')
     cmd=['ffmpeg','-nostdin','-hide_banner','-xerror','-n','-v','error','-stats_period','10','-progress','pipe:1',
         '-threads','1','-f','concat','-safe','0','-i',work/'index.ffconcat',
@@ -109,21 +112,21 @@ def project(opt,selection,edit,total,work,**headings):
         # Concat reports a variable nominal rate. Declare the actual 24 Hz
         # duration so MP4 preserves the final end-card frame's duration.
         '-map','[v]','-map','1:a:0','-map_metadata','3','-map_chapters','3','-fps_mode:v','cfr','-r:v','24',
-        '-c:v','libx264','-pix_fmt','yuv420p','-profile:v','high','-preset',opt.preset,
+        '-c:v','libx264','-pix_fmt','yuv420p','-profile:v','high','-preset',opt.preset,*profile,
         '-threads:v',str(opt.threads),'-crf',str(opt.crf),'-enc_time_base:v','1/24',
         '-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-color_range','tv',
         '-force_key_frames',','.join(str(start/24) for start,title in markers[1:]),'-g','48',
         '-video_track_timescale','24000','-x264-params','open-gop=0:scenecut=0:colormatrix=bt709',
         '-c:a','aac','-threads:a','1','-b:a','256k','-ar','48000','-ac','2','-movflags','+faststart',opt.out]
-    print('Writing',opt.out,total,'camera frames, plus',CARD,'end card frames',flush=True)
+    print('Writing',opt.out,total,'camera frames, plus',tail,'end card frames',flush=True)
     with (work/'progress.txt').open('x') as f:
         sp.run(cmd,stdout=f,check=True)
     changes={k:int(v) for line in (work/'progress.txt').read_text().splitlines()
              for k,v in [line.split('=',1)] if k in {'dup_frames','drop_frames'}}
     if changes!={'dup_frames':0,'drop_frames':0}:raise ValueError(('Cadence',changes))
-    report=review(opt.out,n,markers)
+    report=review(opt.out,n,markers,size)
     report.update(poses=edit['hash'],score=sound['hash'],card=digest(opt.card),
-        title_frames=CARD,camera_frames=total,cadence=changes,setting=dict(crf=opt.crf,preset=opt.preset),
+        title_frames=tail,camera_frames=total,cadence=changes,setting=dict(crf=opt.crf,preset=opt.preset),
         clips=[m for _,m in selection])
     with opt.out.with_suffix('.json').open('x',encoding='utf8') as f:
         json.dump(report,f,ensure_ascii=False,allow_nan=False,indent=1)

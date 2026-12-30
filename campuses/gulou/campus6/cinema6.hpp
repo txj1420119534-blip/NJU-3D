@@ -191,7 +191,7 @@ struct Frame6{
                 auto& hit=a.hit;
                 V p=o+d*dist,n=unit({hit.Ng_x,hit.Ng_y,hit.Ng_z});
                 if(dot(n,d)>0)n=n*-1.f;
-                Material leaf=airLayer.leaf(hit,motion);
+                Material leaf=airLayer.leaf(hit,motion,p);
                 V ray=unit(sun+V{.0071f*ax,.0071f*ay,.0031f*(ax+ay)});
                 V start=p+n*(dot(n,ray)>0?.0016f:-.0016f);
                 float lit=shadow(start,ray,237.f);
@@ -205,7 +205,7 @@ struct Frame6{
             auto& a=person.hit;
             V p=o+d*t,n=unit({a.Ng_x,a.Ng_y,a.Ng_z});
             if(dot(n,d)>0)n=n*-1.f;
-            Material m=rider.shade(a,motion);
+            Material m=rider.shade(a,motion,p);
             V ray=unit(sun+V{.0071f*ax,.0071f*ay,.0031f*(ax+ay)});
             V start=p+n*.00078f;
             float lit=0;
@@ -216,6 +216,14 @@ struct Frame6{
             n=rider.portrait(a,n,d,m);
 #endif
             V colour=coat6(m,p,n,t,d,lit);
+#ifdef NJU_LANE6
+            if(motion){
+                motion->component=1+rider.file.bone[rider.file.index[a.primID].a];
+                motion->visibility=lit;
+                motion->key=coat6(m,p,n,t,d,1)-coat6(m,p,n,t,d,0);
+            }
+            colour=rider.bounce(a,lens,n,d,start,m,colour,camera.cut);
+#endif
             return {p,n,colour,t};
         }
         float offset=0,through=1.f;
@@ -247,6 +255,9 @@ struct Frame6{
         }
         Finish6::shade(q,m,n,p,d,t);
         V c=coat6(m,p,n,t,d,lit);
+#ifdef NJU_LANE6
+        if(rider.layer&&t<26.f)c=c*rider.contact(p,n);
+#endif
         if(t<6.28f&&(m.mode==9||m.mode==0||m.mode==10)){
             V local=uvw(p);
             if(Mason6::nearStone(local,t))c=Mason6::weather(p,local,n,t,c);

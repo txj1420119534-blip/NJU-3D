@@ -33,10 +33,12 @@ def load(path):
     return scene,spec
 
 
-def camera(path,table,edit):
+def camera(path,table,edit,lane=False):
     scene,spec=load(path)
     meta=spec['extras']
-    if meta['edit']!=edit['hash'] or len(bpy.data.cameras)!=52 or len(meta['cuts'])!=52:
+    count=7 if lane else 52
+    if (meta['edit']!=edit['hash'] or len(bpy.data.cameras)!=count or len(meta['cuts'])!=count
+        or len(edit['shots'])!=count or edit['frames']!=(576 if lane else 5742)):
         raise ValueError('Camera kit')
     samples=np.loadtxt(table)
     if sha(table)!=meta['edit']:raise ValueError('Wrong camera file')
@@ -89,7 +91,9 @@ def capture(scene,source,recipe,output,samples):
     scene.cycles.samples=samples
     scene.cycles.use_denoising=True
     result=[]
-    for tag,n in [('road',752),('grip',759)]:
+    controls=[('road',752),('grip',759)]
+    if a.get('drive'):controls.append(('chain',794))
+    for tag,n in controls:
         scene.frame_set(n-a['rollin']-1)
         scene.camera=scene.objects['Inspection | '+tag]
         image=output/(tag+'.png')
@@ -147,13 +151,20 @@ def corner_stream(path,tree):
         yield get(p['attributes']['COLOR_0'],'<f4',3)[ids],n[:,[0,2,1]]*[1,-1,1]
 
 
-def rider(path,model,route,output,samples):
+def rider(path,model,route,output,samples,lane=None):
     scene,spec=load(path)
     source=load_rig(model)
     a,v,owners,t,c,poses=source
     meta=spec['extras']
-    if not (meta['model']==a['rider'] and meta['edit']==a['track'] and
-            a['rollin']+1==meta['first'] and a['stop']==meta['stop'] and sha(route)==a['route']):
+    offset=0
+    if lane is not None:
+        from lane6 import FIRST,detailed
+        offset=FIRST
+        if (not detailed(*source) or not a.get('drive') or a['drive']!=meta['drive'] or
+            lane['source']!=meta['sourceJ'] or a['track']!=meta['sourceJ'] or lane['rider']!=a['rider']
+            or meta['secondsIntoFilm']!=3.5 or lane['clock_start']!=offset):raise ValueError('Lane origin')
+    if not (meta['model']==a['rider'] and meta['edit']==(a['track'] if lane is None else lane['hash']) and
+            a['rollin']+1-offset==meta['first'] and a['stop']-offset==meta['stop'] and sha(route)==a['route']):
         raise ValueError('Cycle kit')
     objects=[scene.objects['rider_'+name] for name in a['parts']]
     if len(bpy.data.meshes)!=len(objects):raise ValueError('Mesh count')
@@ -211,6 +222,8 @@ def rider(path,model,route,output,samples):
     peak=np.max(errors,axis=0)
     print('Read',faces,'triangles',points,'corners',len(errors),'poses, errors',peak,flush=True)
     if max(peak[:-1])>2.e-5 or peak[-1]>.0001:raise ValueError('Animation conversion')
+    if lane is not None:
+        notes['axles']=studio6.check_axles(objects,0,len(motion)-1)
     photos=capture(scene,source,route,output,samples) if samples else []
     return dict(sha256=sha(path),joints=len(objects),source_frames=len(motion),evaluated=len(errors),
                 corners=points,triangles=faces,vertex_m=max_error,glb_rgb_error=0.,
@@ -224,15 +237,18 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for k in ['take','portrait','route','files','out']:p.add_argument(k,type=Path)
     p.add_argument('--samples',type=int,default=4)
+    p.add_argument('--lane',action='store_true')
     o=p.parse_args()
     o.out.mkdir(parents=True,exist_ok=False)
     result=dict(blender=bpy.app.version_string)
+    prefix='Gulou-Lane-' if o.lane else 'Gulou-06-'
+    cut=read(o.take/'edit.json')
     for mode in ['camera','rider']:
         start=time.monotonic()
         if mode=='camera':
-            result[mode]=camera(o.files/'Gulou-06-Cameras.glb',o.take/'camera.txt',read(o.take/'edit.json'))
+            result[mode]=camera(o.files/(prefix+'Cameras.glb'),o.take/'camera.txt',cut,o.lane)
         else:
-            result[mode]=rider(o.files/'Gulou-06-Cyclist.glb',o.portrait,o.route,o.out,o.samples)
+            result[mode]=rider(o.files/(prefix+'Cyclist.glb'),o.portrait,o.route,o.out,o.samples,cut if o.lane else None)
         result[mode]['seconds']=round(time.monotonic()-start,3)
         with (o.out/(mode+'.json')).open('x') as f:json.dump(result[mode],f,indent=2)
     with (o.out/'checks.json').open('x') as f:json.dump(result,f,indent=2)

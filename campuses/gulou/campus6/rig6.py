@@ -155,13 +155,13 @@ def mesh_obj(group,name,pts,faces,mat,at=(0.,0.,0.)):
 def leaf_name(k):return 'gulou_veg_autumn_%02d'%k
 
 
-def leaves(scene,path,span):
+def leaves(scene,path,span,offset=0):
     group=book(scene,'02 | Plane leaves · 192 Hz integration')
     p,t,data=read_leaves(path)
     for k,rows in data.items():
         if np.any(np.diff(rows[:,0])!=1):raise ValueError(k)
-        begin=int(rows[0,0])+1
-        end=int(rows[-1,0])+1
+        begin=int(rows[0,0])+1-offset
+        end=int(rows[-1,0])+1-offset
         label=leaf_name(k)
         mat=make_material('gulou_mat_fall_%02d'%k,rows[0,-3:])
         o=mesh_obj(group,label,(np.asarray(p)*rows[0,14]).tolist(),t,mat)
@@ -173,7 +173,7 @@ def leaves(scene,path,span):
             qq.append(q)
         keys(o,'location',begin,rows[:,2:5])
         keys(o,'rotation_quaternion',begin,[list(q) for q in qq])
-        visibility(o,max(span['first']+1,begin),min(end,span['stop']))
+        visibility(o,max(span['first']+1-offset,begin),min(end,span['stop']-offset))
     return len(data)
 
 def rider_name(k):return 'gulou_prop_rider_'+k
@@ -396,7 +396,7 @@ def values(block,path,axis,frames):
     return np.array([c.evaluate(float(k)) for k in frames],float)
 
 
-def inspect(scene,edit,rows,gust):
+def inspect(scene,edit,rows,gust,offset=0):
     if scene.get('timeline_sha256')!=edit['hash']:raise ValueError('Wrong edition')
     if (scene.frame_start,scene.frame_end,scene.render.fps)!=(1,len(rows),24):
         raise ValueError('Timeline')
@@ -439,7 +439,7 @@ def inspect(scene,edit,rows,gust):
     gap=0.
     for i,p in data.items():
         o=scene.objects[leaf_name(i)]
-        frames=p[:,0]+1
+        frames=p[:,0]+1-offset
         loc=np.stack([values(o,'location',k,frames) for k in range(3)],axis=1)
         att=np.stack([values(o,'rotation_quaternion',k,frames) for k in range(4)],axis=1)
         basis=np.stack([np.asarray(Quaternion(q).normalized().to_matrix()).T for q in att])
@@ -448,7 +448,7 @@ def inspect(scene,edit,rows,gust):
             raise ValueError(('Fall orientation',i))
         if gap>.0001:raise ValueError(('Fall positions',i,gap))
         f=curves(o).find('hide_render')
-        if f.evaluate(int(max(541,frames[0])))>.5 or f.evaluate(int(frames[-1]+1))<.5:
+        if f.evaluate(int(max(541-offset,frames[0])))>.5 or f.evaluate(int(frames[-1]+1))<.5:
             raise ValueError(('Leaf visibility',i))
     return dict(frames=len(rows),switches=len(samples),camera_max_error=errors.tolist(),
                 unit=['m','degree','mm','m','f-number'],cuts=samples,

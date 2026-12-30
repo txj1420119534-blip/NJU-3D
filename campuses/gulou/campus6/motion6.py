@@ -102,16 +102,24 @@ class Layer:
               'channels',len(self.motion['channels']),flush=True)
 
 
-def cycle(rider,cut,dest,studio):
+def cycle(rider,cut,dest,studio,lane=False):
     a,v,b,t,colors,poses=load_rig(rider)
     start=a['rollin']+1
-    if a['track']!=cut['hash'] or len(a['parts'])!=21 or not a.get('portrait_head') or not a.get('grips'):
+    if lane:
+        from lane6 import detailed,FIRST
+        if not detailed(a,v,b,t,colors,poses) or a['rider']!=cut['rider'] or FIRST!=cut['clock_start']:
+            raise ValueError('7-shot edit')
+    if (a['track']!=(cut['source'] if lane else cut['hash']) or len(a['parts'])!=(121 if lane else 21)
+            or not a.get('portrait_head') or not a.get('grips')):
         raise ValueError('Need the portrait rig and its original edit')
     if str(studio['ride'])!=a['rider']:raise ValueError('Studio normals do not match the portrait')
-    kit=Layer('Gulou-06-Cyclist',dict(edit=a['track'],model=a['rider'],first=start,stop=a['stop'],
+    first=start-FIRST if lane else start
+    kit=Layer('Gulou-Lane-Cyclist' if lane else 'Gulou-06-Cyclist',
+              dict(edit=cut['hash'],model=a['rider'],first=first,stop=first+a['stop']-start,
                                      studio=str(studio['blend']),
-                                     localStart=0,secondsIntoFilm=start/RATE,
+                                     localStart=0,secondsIntoFilm=first/RATE,
                                      terminalSample='Hold final exposed frame for one period'))
+    if lane:kit.data['extras'].update(drive=a['drive'],sourceJ=a['track'])
     kit.add('materials',dict(name='Gulou-06 | Dye',doubleSided=True,
                    pbrMetallicRoughness=dict(baseColorFactor=[1,1,1,1],metallicFactor=0,roughnessFactor=.63)))
     for i,label in enumerate(a['parts']):
@@ -130,8 +138,8 @@ def cycle(rider,cut,dest,studio):
     kit.save(dest)
 
 
-def cameras(cut,rows,dest):
-    kit=Layer('Gulou-06-Cameras',
+def cameras(cut,rows,dest,lane=False):
+    kit=Layer('Gulou-Lane-Cameras' if lane else 'Gulou-06-Cameras',
               dict(edit=cut['hash'],duration=cut['duration'],origin='F0000',
                    filmGateMm=[36.,36./FRAME],aspectRatio=FRAME,
                    projection='yfov holds the first key. For variable lenses apply node extras at 24 fps.',
@@ -163,14 +171,19 @@ if __name__=='__main__':
     p.add_argument('portrait',type=Path)
     p.add_argument('normals',type=Path,help='shading6.py readback as npz')
     p.add_argument('dest',type=Path)
+    p.add_argument('--lane',action='store_true')
     o=p.parse_args()
     table=o.take/'camera.txt'
     edit=read(o.take/'edit.json')
     test=read(o.take/'sweep.json')
     rows=np.loadtxt(table)
+    if o.lane:
+        if len(edit['shots'])!=7 or edit['seconds']!=24.:raise ValueError('Lane cut')
+        edit['duration']=edit['seconds']
     if (sha(table)!=edit['hash'] or test['poses_sha256']!=edit['hash'] or test['failures']
-            or edit['fps']!=RATE or rows.shape!=(5742,16)):raise ValueError('Not a verified edit')
+            or edit['fps']!=RATE or rows.shape!=((576 if o.lane else 5742),16)):raise ValueError('Not a verified edit')
     o.dest.mkdir(parents=True,exist_ok=False)
-    cameras(edit,rows,o.dest/'Gulou-06-Cameras.glb')
+    prefix='Gulou-Lane-' if o.lane else 'Gulou-06-'
+    cameras(edit,rows,o.dest/(prefix+'Cameras.glb'),o.lane)
     with np.load(o.normals,allow_pickle=False) as shading:
-        cycle(o.portrait,edit,o.dest/'Gulou-06-Cyclist.glb',shading)
+        cycle(o.portrait,edit,o.dest/(prefix+'Cyclist.glb'),shading,o.lane)

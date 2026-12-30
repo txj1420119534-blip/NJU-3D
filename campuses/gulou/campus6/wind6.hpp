@@ -6,6 +6,11 @@ namespace Negative6 {
 struct MotionTag {
     V offset;
     unsigned char organic;
+#ifdef NJU_LANE6
+    unsigned char component;
+    float visibility;
+    V key;
+#endif
 };
 struct Flex {
     const V *lo=nullptr,*hi=nullptr;

@@ -80,13 +80,13 @@ def pack(records,key):
                 max_p95=high,frame=index)
 
 
-def audit(movie,metadata,output):
+def audit(movie,metadata,output,expected=SIZE):
     m=rd(metadata)
     source=m['source']
     media=m['media']
     shot=source['shot']
     size=source['settings']['size']
-    if (movie.name!=media['file'] or size!=SIZE or digest(movie)!=media['sha256'] or
+    if (movie.name!=media['file'] or size!=expected or digest(movie)!=media['sha256'] or
         media['stream']['r_frame_rate']!=str(FPS)+'/1'):raise ValueError(('Input',movie))
     previous=None
     frames=deque(maxlen=3)
@@ -123,7 +123,7 @@ def run(o):
         if out.exists():
             scene=rd(out)
             if scene['frames_sha256']!=digest(movie):raise ValueError('New take requires new output')
-        else:scene=audit(movie,movie.with_suffix('.json'),out)
+        else:scene=audit(movie,movie.with_suffix('.json'),out,[3840,1620] if o.road else SIZE)
         msg=[movie.name,scene['points'],len(scene['sparse']),len(scene['repeats'])]
         for k in ['light','second_difference','speed']:
             v=scene[k]
@@ -136,4 +136,5 @@ if __name__=='__main__':
     p.add_argument('roll',type=Path)
     p.add_argument('out',type=Path)
     p.add_argument('--only',nargs='+')
+    p.add_argument('--road',action='store_true',help='Inspect the native 3840 by 1620 camera roll')
     run(p.parse_args())

@@ -2,6 +2,7 @@
 // The same aperture rays test both scenes. Surface colour, motion and shadows
 // are resolved from a triangle hit, independent of raster size.
 #pragma once
+#include "timegate6.hpp"
 #include <map>
 #include <string>
 namespace Negative6 {
@@ -68,7 +69,13 @@ struct Air{
         layer=rtcNewScene(dev);
         rtcSetSceneBuildQuality(layer,RTC_BUILD_QUALITY_LOW);
         RTCGeometry g=rtcNewGeometry(dev,RTC_GEOMETRY_TYPE_TRIANGLE);
-        auto points=(V*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,
+#ifdef NJU_LANE6
+        rtcSetGeometryTimeStepCount(g,3);
+        auto open=(V*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,sizeof(V),n);
+        auto close=(V*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,2,RTC_FORMAT_FLOAT3,sizeof(V),n);
+        auto next=file.byTime.find(f+1);
+#endif
+        auto points=(V*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,OpenGate::physical?1:0,RTC_FORMAT_FLOAT3,
                                                      sizeof(V),n);
         corners=(Index*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,
                                                     sizeof(Index),nt*frame.size());
@@ -79,11 +86,19 @@ struct Air{
             if(prev!=file.byTime.end()){
                 for(auto& a:prev->second)if(a.id==k.id){before=&a;break;}
             }
+#ifdef NJU_LANE6
+            const Key* after=&k;
+            if(next!=file.byTime.end())for(const auto& a:next->second)if(a.id==k.id){after=&a;break;}
+#endif
             for(auto t:file.triangles)corners[s++]={v+t.a,v+t.b,v+t.c};
             pigment.push_back(k.dye);
             for(V p:file.shape){
                 points[v]=k.point(p);
-                shifts[v]=before->point(p)-points[v];
+                shifts[v]=OpenGate::saved(before->point(p),points[v]);
+#ifdef NJU_LANE6
+                open[v]=mix(points[v],before->point(p),OpenGate::half);
+                close[v]=mix(points[v],after->point(p),OpenGate::half);
+#endif
                 v++;
             }
         }
@@ -95,21 +110,21 @@ struct Air{
     }
     ~Air(){if(layer)rtcReleaseScene(layer);}
     inline bool blocks(V p,V d,float dist)const{
-        RTCRay rq{p.x,p.y,p.z,.00125f,d.x,d.y,d.z,0,dist,~0u,0,0};
+        RTCRay rq{p.x,p.y,p.z,.00125f,d.x,d.y,d.z,OpenGate::sample(),dist,~0u,0,0};
         rtcOccluded1(layer,&rq);
         return rq.tfar<0;
     }
     inline bool test(V o,V d,float limit,RTCRayHit& q)const{
-        q.ray={o.x,o.y,o.z,.001f,d.x,d.y,d.z,0,limit,~0u,0,0};
+        q.ray={o.x,o.y,o.z,.001f,d.x,d.y,d.z,OpenGate::sample(),limit,~0u,0,0};
         q.hit.geomID=RTC_INVALID_GEOMETRY_ID;
         rtcIntersect1(layer,&q);
         return q.hit.geomID!=RTC_INVALID_GEOMETRY_ID;
     }
-    inline Material leaf(const RTCHit& hit,MotionTag* motion)const{
+    inline Material leaf(const RTCHit& hit,MotionTag* motion,V point={})const{
         const auto id=hit.primID;
         Index t=corners[id];
         if(motion){
-            motion->offset=shifts[t.a]*(1-hit.u-hit.v)+shifts[t.b]*hit.u+shifts[t.c]*hit.v;
+            motion->offset=OpenGate::motion(shifts[t.a]*(1-hit.u-hit.v)+shifts[t.b]*hit.u+shifts[t.c]*hit.v,point);
             motion->organic=1;
         }
         V c=pigment[id/nt];

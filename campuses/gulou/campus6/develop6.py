@@ -53,12 +53,15 @@ def verify(file,t,settings):
 
 def encode(settings,temp):
     w,h=settings['size']
+    # The 4:4:4 UHD insert has a larger working set. Limit the encoder
+    # lookahead there while two frames of geometric radiance are live.
+    flow=':rc-lookahead=12:sync-lookahead=2' if w==3840 and h==1620 else ''
     cmd=['ffmpeg','-nostdin','-v','error','-xerror','-n','-f','rawvideo','-pix_fmt','rgb24',
          '-video_size',f'{w}x{h}','-framerate','24','-i','-','-an','-filter_threads','1',
          '-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format='+settings['format'],
          '-c:v','libx264','-threads','2','-preset',settings['preset'],'-crf',str(settings['crf']),
          '-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-color_range','tv',
-         '-g','48','-x264-params','open-gop=0:scenecut=0:force-cfr=1:colorprim=bt709:transfer=bt709:colormatrix=bt709',
+         '-g','48','-x264-params','open-gop=0:scenecut=0:force-cfr=1:colorprim=bt709:transfer=bt709:colormatrix=bt709'+flow,
          '-movflags','faststart',
          '-video_track_timescale','24000',str(temp)]
     return sp.Popen(cmd,stdin=sp.PIPE)

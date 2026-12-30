@@ -121,6 +121,31 @@ def studio(scene,ride,route):
         if tag=='road':scene.camera=ob
 
 
+def check_axles(objects,first,last):
+    """Compare the centre of each axle with the chassis between keys.
+
+    Read the animation curves from the reopened file, including a GLB
+    when called by motionread6. Works on local channels, since the GLB
+    parent has an identity transform. Units in the report are mm.
+    """
+    from mathutils import Quaternion
+    anchors=np.array([[-.535,0,.331],[.535,0,.331],[-.094,0,.294]])
+    times=(np.arange(first,last)[:,None]+np.array([17/90,.5,1-17/90])).ravel()
+    def evaluate(ob,path,n):
+        return np.column_stack([rig.values(ob,path,k,times) for k in range(n)])
+    base=objects[0]
+    p=evaluate(base,'location',3)
+    q=evaluate(base,'rotation_quaternion',4)
+    axes=np.stack([np.asarray(Quaternion(u).normalized().to_matrix()) for u in q])
+    ref=p[:,None,:]+(axes@anchors.T).transpose(0,2,1)
+    seen=np.stack([evaluate(ob,'location',3) for ob in objects[1:4]],axis=1)
+    if ref.shape!=seen.shape or len(times)!=987:raise ValueError('Missing motion spans')
+    gap=1000.*np.linalg.norm(ref-seen,axis=2)
+    if not np.isfinite(gap).all() or gap.max()>.1:raise ValueError(('Axles between samples',gap.max()))
+    return dict(samples=gap.size,intervals=last-first,max_mm=float(gap.max()),
+                rms_mm=float(np.sqrt((gap**2).mean())))
+
+
 def inspect(scene,ride):
     report=rig.rider_check(scene,ride)
     data,v,part,t,rgb,poses=ride
@@ -136,6 +161,9 @@ def inspect(scene,ride):
         attr.data.foreach_get('color',col.ravel())
         if not np.array_equal(xyz,v[idx]) or not np.array_equal(col[:,:3],np.repeat(rgb[sel],3,axis=0)):
             raise ValueError(('Roundtrip',name))
+    if data.get('drive',{}).get('pivots'):
+        objects=[scene.objects[rig.rider_name(x)] for x in data['parts'][:4]]
+        report.update(axles=check_axles(objects,data['rollin']+2,data['stop']))
     report.update(vertices=len(v),triangles=len(t),blender=bpy.app.version_string,
                   timeline=data['track'],colors='corner / scene linear',preview={})
     return report
@@ -144,11 +172,16 @@ def build(o):
     if o.dest.exists():raise FileExistsError(o.dest)
     ride=load_rig(o.rider)
     data=ride[0]
+    components=21
+    if o.lane:
+        from lane6 import detailed
+        if not data.get('drive') or not detailed(*ride):raise ValueError('Detailed drive')
+        components=121
     if not data['grips'] or not data['portrait_head'] or data['route']!=rig.sha(o.route):
         raise ValueError('Portrait and matching route are required')
     route=rig.rd(o.route)
     o.dest.mkdir(parents=True)
-    base=o.dest.resolve()/'Gulou-06-Cyclist.blend'
+    base=o.dest.resolve()/('Gulou-Lane-Cyclist.blend' if o.lane else 'Gulou-06-Cyclist.blend')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
     rig.setup(scene,dict(hash=data['track'],fps=24,frames=data['stop']))
@@ -168,8 +201,8 @@ def build(o):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.wm.open_mainfile(filepath=str(base),load_ui=True,use_scripts=False)
     scene=bpy.context.scene
-    if len(bpy.data.libraries) or len(scene.objects)!=30 or len(bpy.data.cameras)!=5:
-        raise ValueError('Expected 21 components, one strip, 3 lights and 5 cameras')
+    if len(bpy.data.libraries) or len(scene.objects)!=components+9 or len(bpy.data.cameras)!=5:
+        raise ValueError(f'Expected {components} components, one strip, 3 lights and 5 cameras')
     report=inspect(scene,ride)
     report.update(file=base.name,bytes=base.stat().st_size,blend=rig.sha(base))
     print('Validated',report,flush=True)
@@ -198,6 +231,7 @@ if __name__=='__main__':
     p.add_argument('--threads',type=int,default=1)
     p.add_argument('--width',type=int,default=720)
     p.add_argument('--samples',type=int,default=5)
+    p.add_argument('--lane',action='store_true',help='Include all 100 animated links')
     opts=p.parse_args()
     if min(opts.width,opts.samples,opts.threads)<1:raise ValueError('Parameter range')
     build(opts)

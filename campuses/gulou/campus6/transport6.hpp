@@ -8,6 +8,8 @@ namespace Negative6 {
 // Time integration, coverage, depth rejection and shutter stay identical.
 #ifdef NJU_EVENING
 using ActiveCamera=Eventide::Frame;
+#elif defined(NJU_LANE6)
+using ActiveCamera=RoadCamera;
 #else
 using ActiveCamera=Frame6;
 #endif
@@ -15,6 +17,9 @@ struct NegativeTap{
     V value,normal;
     float depth;
 };
+#ifdef NJU_LANE6
+#include "variance6.hpp"
+#endif
 struct Motion6{
     int w,h;
     vector<Pixel> raw;
@@ -23,6 +28,9 @@ struct Motion6{
     vector<V> hdr;
     vector<std::array<float,2>> velocity;
     vector<MotionTag> motion;
+#ifdef NJU_LANE6
+    Dwell6 dwell=Dwell6(w*h);
+#endif
 #ifdef NJU_IRIS6
     Iris6::Field field;
 #endif
@@ -43,7 +51,7 @@ struct Motion6{
             float px=pupil*cosf(1.381303f*j),py=pupil*sinf(1.381303f*j);
             camera.expose(rx,ry,ax,ay,px,py,raw,light,j,motion.data(),
                           previous.empty()?0:priorWind-breeze
-#ifdef NJU_IRIS6
+#if defined(NJU_IRIS6) || defined(NJU_LANE6)
                           ,passes
 #endif
                           );
@@ -80,6 +88,9 @@ struct Motion6{
                 }
 #ifdef NJU_IRIS6
                 if(gate.cut==25)observation=field.reconstruct(light,w,h,x,y,observation);
+#endif
+#ifdef NJU_LANE6
+                dwell.sample[i].put(luma6(observation),pass,passes);
 #endif
                 V color=observation;
                 if(!previous.empty()&&z>0.f&&u>=0&&v>=0&&u<w-1&&v<h-1){
@@ -137,7 +148,7 @@ struct Motion6{
                 float dx=velocity[i][0],dy=velocity[i][1];
                 float speed=sqrtf(dx*dx+dy*dy);
                 V c=next[i].value;
-                if(speed>2.6f&&speed<256.f){
+                if(!OpenGate::physical&&speed>2.6f&&speed<256.f){
                     V sum=c*1.4f;
                     float weight=1.4f;
                     float s=min(.231f,6.75f/speed);
@@ -159,11 +170,14 @@ struct Motion6{
                     V gap=gray6(.018f+.12f*luma6(c));
                     c=mc6(c+(c-mean)*.121f,c-gap,c+gap);
                 }
+#ifdef NJU_LANE6
+                if(passes>1)c=dwell.resolve(next,w,h,x,y,c);
+#endif
                 hdr[i]=c;
             }
             Stock6 stock;
             stock.stops=gate.stop;stock.temperature=gate.white;stock.saturation=gate.density;
-            stock.grain=.488f;
+            stock.grain=OpenGate::physical?.376f:.488f;
             output6(stock.print(hdr,w,h,index));
         }
         priorWind=breeze;
@@ -192,7 +206,11 @@ void motion6(const vector<Gate6>& sequence,int first,int count,int w,int h,int w
         }
         // At a new clip settle the shutter at the first camera, without
         // changing its time or duplicating a single frame into the output.
+#ifdef NJU_LANE6
+        ActiveCamera lens(g,w,h,f,sequence);
+#else
         ActiveCamera lens(g,w,h);
+#endif
         if(splice&&warm){
             for(int j=2;j>0;j--)film.develop(lens,lens.lens,f,127-j,passes,false);
         }
