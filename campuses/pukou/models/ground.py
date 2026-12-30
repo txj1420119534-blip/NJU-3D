@@ -247,6 +247,18 @@ class Site:
         if record:
             self.c.lanes.append({"name":name,"width":width,"points":flush(coords)})
             self.routes.append(route)
+        if getattr(self.c,"gables",False) and name in {
+                "宿舍环道","力行馆北","西山路","西环道","器材区南步道","运动馆西侧"}:
+            # Clip to each DEM triangle, including on the inside of
+            # the hairpin. A centre fan can cut through the hillside.
+            from ribbons import cover
+            top=route.buffer(width*.5,cap_style="flat")
+            cover(self,p,top,mat,offset)
+            if curb:
+                rim=top.difference(route.buffer(width*.5-.24))
+                if openings is not None:rim=rim.difference(openings)
+                cover(self,self.grades,rim,"edge",offset+.029)
+            return
         for a,b in zip(coords,coords[1:]):
             u=b[0]-a[0];v=b[1]-a[1];n=hypot(u,v)
             if n<.01:continue
@@ -366,13 +378,16 @@ class Site:
             self.road("思源南", [(-161,-44),(-215,-45),(-244,-26),(-273,22),(-305,79),(-343,96),(-380,100)],7.13,"service",offset=.078)
         self.road("桃花山小径",[(-181,-143),(-225,-144),(-241,-127),(-220,-110),(-238,-88),(-212,-69),(-208,-44)],2.53,"walk",False)
         self.road("体育场内环",[(-380,100),(-373,112),(-362,124),(-361.56,164),(-361.72,213),
-                  (-361.65,281),(-353,299),(-321,313),(-283,327)],6.1,"service",offset=.097)
+                  (-361.65,281),(-353,299),(-321,313),(-283,327)],6.1,"service",offset=.097,
+                  openings=Point(-380,100).buffer(5.417) if getattr(self.c,"gables",False) else None)
         self.road("东侧看台",[(-183,81.32),(-183.2,98.61),(-191,102.54),
                            (-205,105.37),(-218.7,115),(-219.9,225)],4.81,"walk",offset=.091)
         if not getattr(self.c,"gables",False):
             for y in (-45,-4,43):
                 self.road("宿舍支路",[(-392,y-12),(-316,y-13),(-266,y-16)],3.43,"walk",False,offset=.066)
         openings=None
+        west=None
+        west_tie=[(-493,123),(-487,122.63)]
         if getattr(self.c,"gables",False):
             import student_lanes
             openings=student_lanes.knot()
@@ -383,11 +398,16 @@ class Site:
             import lixing
             ring=lixing.RING
             rear=lixing.BACK
+            west_tie=[(-497.,130.522),rear[0]]
+            west=LineString([west_tie[0],rear[0],rear[1]]).buffer(3.46)
+            openings=openings.union(Point(*ring[0]).buffer(5.131))
         self.road("宿舍环道",[*ring,(-402,-111),
                          (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
                          (-417.43,-322.04)],7.3,offset=.083,openings=openings)
-        self.road("力行馆北",rear,6.3,offset=.088)
-        self.road("西山路",[(-493,-322),(-490,-198),(-489,-44),(-487,108),(-489,252)],7.2,offset=.098)
+        self.road("力行馆北",rear,5.042 if west is not None else 6.3,offset=.088,
+                  openings=lixing.junctions() if getattr(self.c,"gables",False) else None)
+        self.road("西山路",[(-493,-322),(-490,-198),(-489,-44),(-487,108),(-489,252)],7.2,
+                  offset=.098,openings=west)
         self.road("竹山径",[(-641,112),(-564,112),(-555,72),(-537,51),(-544,13),(-534,-12),(-534,-34),(-535,-58),(-494,-71)],2.66,"walk",False)
         self.road("竹山径",[(-564,-5),(-540,-62),(-530,-161),(-521,-216),(-524,-311)],2.56,"walk",False)
         import century_road
@@ -401,7 +421,8 @@ class Site:
                   15.61,"concrete",False,offset=.066)
         self.road("金陵大道",[south,north],11.4,"concrete",False,offset=.059)
         self.road("金陵大道",[north,(-655,94),(-654,141),(-618,224),(-550,259),(-345,329),(-288,344)],11,offset=.077)
-        self.road("西环道",[(-780,143),(-665,143),(-654,142),(-619,121),(-493,123),(-487,122.63)],6.1,offset=.067)
+        self.road("西环道",[(-780,143),(-665,143),(-654,142),(-619,121),*west_tie],6.1,
+                  offset=.067,openings=Point(*west_tie[-1]).buffer(5.131) if west is not None else None)
         # The utility lane ends at the pump and the flat-roof building.
         self.road("西平北支",[dining.world(-105.14,-34.32),dining.world(-44.1,-34.32)],3.6,
                   "walk",False,offset=.084)

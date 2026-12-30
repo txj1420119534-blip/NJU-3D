@@ -262,6 +262,7 @@ def elevation(grid,key,x,y):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
     if key.startswith("Lixing"):
+        if key in ("LixingLoop","LixingMat"):return base+.012
         level=lixing.height(*lixing.local(x,y))
         if level is not None:return level
     if key.startswith("Gable"):
@@ -344,6 +345,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing")):continue
         if scene["metadata"]["variant"]=="north" and not key.startswith("Lixing"):continue
         if key.startswith("Lixing") and "lixing" not in scene["assets"]:continue
+        if key=="LixingMat" and "sportAnnex" not in scene["assets"]:continue
         if key.startswith("Gable") and "home01" not in scene["assets"]:continue
         if key in student_entries.ENTRANCES and not grid["student"]:continue
         if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside","Art","Meadow","Twin")):continue
@@ -618,7 +620,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin")):
+        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

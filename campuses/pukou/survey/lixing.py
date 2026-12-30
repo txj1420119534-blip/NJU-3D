@@ -57,9 +57,66 @@ VESTIBULE=3.283
 RING=[(-380.,100.),(-384.083,96.31),(-385.904,89.47),(-386.21,72.17),
       (-386.37,61.91),(-386.73,47.234),(-387.224,28.68),(-387.641,6.483),
       (-389.361,-5.843),(-395.601,-15.32),(-397.,-22.193)]
-BACK=[(-487.,122.63),(-439.196,122.012),(-432.316,121.718),
-      (-427.546,119.314),(-422.528,116.603),(-412.675,115.784),
+BACK=[(-487.31,131.392),(-468.413,129.147),(-454.729,127.315),
+      (-439.196,125.671),(-432.316,124.961),(-428.112,124.384),
+      (-424.177,123.238),(-421.012,121.449),(-417.116,118.161),(-414.416,116.531),
+      (-411.721,115.724),
       (-400.753,114.821),(-393.184,112.367),(-386.074,107.881),(-380.,100.)]
+LINKS={"器材区南步道":(-1,-401.899),"运动馆西侧":(0,-423.104)}
+
+
+def crossing(x):
+    import numpy as np
+    return x,float(np.interp(x,*zip(*BACK)))
+
+
+def junctions():
+    import shapely as sh
+    return sh.union_all([sh.LineString([crossing(x),(x-.087,crossing(x)[1]+7.)]).buffer(2.04)
+                         for _,x in LINKS.values()]+[sh.Point(q).buffer(5.34) for q in (BACK[0],BACK[-1])])
+
+
+def approach(s):
+    """Estimated downhill grade from the 11th block to the training mat.
+
+    Use the northern edge of 3-11_b and the notch on 3_d. The old
+    road ran directly across the new pad and bank break lines.
+    """
+    import numpy as np
+    k=(s.xx>=-508.)&(s.xx<=-367.)&(s.yy>=85.)&(s.yy<=146.)
+    x,y=s.xx[k],s.yy[k]
+    centre=np.interp(x,*zip(*BACK))
+    dz=np.abs(y-centre)
+    def soft(q):
+        q=np.clip(q,0.,1.)
+        return q*q*(3.-2.*q)
+    target=np.interp(x,[-492.,-482.,-472.,-453.,-435.,-425.,-420.,-414.,-400.,-385.,-380.],
+                     [4.675,4.536,4.126,2.394,.487,-.473,-.756,-.82,-.82,-.812,-.812])
+    # Shoulder, then short planted retaining banks. Do not lower the
+    # foundation or raise the fixed first southern basketball court.
+    blend=soft((13.2-dz)/7.6)*soft((x+506.)/13.)*soft((-x-369.)/11.)
+    blend*=np.maximum(soft((139.9-y)/6.),soft((x+429.)/6.))
+    blend*=np.maximum(soft((x+432.)/4.),soft((y-114.1)/4.9))
+    blend=np.maximum(blend,soft((x+432.)/4.)*soft((-x-405.)/8.)*soft((y-107.1)/4.9))
+    blend=np.maximum(blend,soft((x+440.)/6.)*soft((-x-405.)/8.)*soft((y-112.)/7.)*soft((136.-y)/8.))
+    if s.step==8:
+        blend=np.maximum(blend,soft((x+481.)/9.)*soft((-x-418.)/6.)*soft((y-112.)/8.)*soft((136.-y)/8.))
+        blend=np.maximum(blend,soft((x+410.)/10.)*soft((-x-369.)/7.)*soft((y-96.)/8.)*soft((128.-y)/8.))
+    s.zz[k]+=blend*(target-s.zz[k])
+    # Long eastern return down to the playing fields. Flatten the
+    # junction before meeting the bend towards the library.
+    k=(s.xx>=-405.)&(s.xx<=-368.)&(s.yy>=14.)&(s.yy<=119.)
+    x,y=s.xx[k],s.yy[k]
+    axis=np.interp(y,*np.array(RING)[::-1,::-1].T)
+    fall=np.interp(y,[14.,33.,48.,58.,63.,68.,92.,96.,100.],
+                      [2.31,2.12,1.973,2.022,2.037,1.813,-.612,-.808,-.812])
+    ratio=soft((12.28-np.abs(x-axis))/5.62)*soft((y-14.)/16.)*soft((119.-y)/8.)
+    if s.step==8:
+        outer=(x==-376.)&(y>=24.)&(y<=88.)
+        ratio[outer]=1.
+        fall[outer]+=np.interp(y[outer],[24.,32.,40.,48.,56.,64.],[.606,1.65,1.81,1.806,1.086,.0])
+        ratio[(x==-392.)&(y>=96.)]=1.
+    s.zz[k]+=ratio*(fall-s.zz[k])
 
 
 def grade(s):
@@ -91,6 +148,7 @@ def grade(s):
     # Keep the wall of 8 well seated on its own bank.
     q=s.zz[mask]
     s.zz[mask]=q+w*(h-q)
+    approach(s)
 
 # Exterior path stations, including the shared corner and the shorter
 # upper flight into the entrance. The dark sloping band is steep. Direct
@@ -107,11 +165,21 @@ def walks():
     arcade=[(22.256,-9.119),(22.229,-5.711),(22.222,-2.582),
             (21.781,-1.699),(20.589,-1.291),(15.422,-1.269),(10.228,-1.244),
             (7.346,-1.252),(5.039,-1.384),(3.761,-1.384),(3.236,-1.061)]
-    return [(key,name,speed,[world(*p) for p in pts]) for key,name,speed,pts in (
+    deck=[(key,name,speed,[world(*p) for p in pts]) for key,name,speed,pts in (
         ("LixingWalk","力行馆 · 草坪经台地到门厅",.866,approach),
         ("LixingWest","力行馆 · 转角西上宿舍路",.823,west),
         ("LixingDown","力行馆 · 从东廊回望草坪",.829,other),
         ("LixingArcade","力行馆 · 花池后横穿连廊",.938,arcade))]
+    # The western cut, two forks and the long descent are part of a
+    # single road. Look around the corner before turning into the ring.
+    loop=[(-480.881,130.636),*BACK[1:-1],(-382.327,103.019),
+          (-381.897,100.652),(-382.169,98.418),*RING[1:6],(-386.966,39.532)]
+    mat=[(-423.283,143.218),(-423.147,133.474),(-423.122,126.236),
+         (-422.801,124.192),(-421.819,122.393),*BACK[7:11],
+         (-406.17,115.216),(-403.921,115.49),(-402.566,116.671),
+         (-401.981,118.243),(-401.884,121.587),(-401.891,124.136)]
+    return deck+[("LixingLoop","十一舍北坡经力行馆后墙至八舍",1.342,loop),
+                 ("LixingMat","从运动馆西侧转入器材区",1.226,mat)]
 
 
 def platform(u,v):

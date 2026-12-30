@@ -23,6 +23,12 @@ class Approach:
         # rescale the remote junction along the campus perimeter.
         if name=="器材区南步道":ends[-1]=(-402.,102.)
         if name=="运动馆西侧":ends[0],ends[-1]=(-423.1,111.8),(-408.4,306.11)
+        if getattr(self.site.c,"gables",False):
+            import lixing
+            if name in lixing.LINKS:
+                i,x=lixing.LINKS[name]
+                ends[i]=lixing.crossing(x)
+                kwargs["offset"]=.085
         self.site.road(name,ends,width*SCALE,*args,**kwargs)
 
     def strip(self,p,a,b,width,mat):
