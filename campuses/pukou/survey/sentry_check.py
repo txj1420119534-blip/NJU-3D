@@ -54,6 +54,68 @@ def roadway(earth,road,edge,yard):
                 levelling_m=float(residual.max()))
 
 
+def building(parts,data,solid,earth,yard):
+    from monument_check import solid as closed
+    volumes={}
+    for k in ("pitched","tiles","caps","facades","thresholds","pipes","annex",
+              "eaves","posts","sheds","smallDoor","darkDoor"):
+        name="xishan_"+k
+        a=parts[name]["key"]
+        # These assemblies can have multiple intersecting closed pieces.
+        # Open awning glass and soft curtains are intentionally excluded.
+        volumes[k]=closed(name,data[a+"v"].astype(float),data[a+"f"])
+    def frame(t):
+        a,b,z=t.transpose(2,0,1)
+        u,v=q.local(a,b)
+        return np.stack([u,v,z],2)
+    main=frame(solid("xishan_pitched"))
+    walls=frame(solid("xishan_facades"))
+    levels=[]
+    for x,y,h in ((np.linspace(-q.W+.02,-.02,803),q.H-q.SPAN/2,q.RIDGE),
+                  (-q.W+q.WEST*.5,np.linspace(q.SHORT+.004,q.H-q.SPAN/2,352),q.RIDGE),
+                  (-.5*q.EAST,np.linspace(.005,q.KNOT-.005,589),q.LOW)):
+        xy=np.column_stack(np.broadcast_arrays(x,y))
+        crown=profile(main,xy,False)
+        soffit=profile(main,xy,True)
+        bearing=profile(walls,xy,False)
+        if not np.isfinite([crown,soffit]).all():raise ValueError("Roof opening")
+        if max(abs(crown-h))>.0002:raise ValueError(("Ridge",max(abs(crown-h))))
+        contact=np.isfinite(bearing)
+        if sum(contact)<len(xy)*.93:raise ValueError("Lost roof support")
+        error=abs(soffit[contact]-bearing[contact])
+        if max(error)>.0001:raise ValueError("Gap above wall")
+        levels.append(dict(points=len(xy),ridge_m=h,contact=int(sum(contact)),gap_m=float(max(error))))
+    # Face east. Cast through the bare masonry with window components removed.
+    u=walls[:,:,[1,2,0]]
+    ports=[]
+    for v in q.CENTRES:
+        z=q.FLOOR+1.536
+        y=np.linspace(v-.855,v+.855,172)
+        xyz=np.column_stack([y,y*0+z])
+        section=profile(u,xyz,False)
+        jamb=section[0]
+        depth=jamb-section
+        visible=depth>.321
+        if not np.isfinite(depth).all() or sum(visible)!=168 or abs(jamb+.437)>.0001:
+            raise ValueError(("Window width",v,sum(visible),jamb))
+        if max(abs(depth[visible]-.372))>.0001:raise ValueError(("Window reveal",v,float(min(depth[visible]))))
+        ports.append(dict(v=v,reveal_m=float(depth[85]),on_recess=int(sum(visible))))
+    # Include tie beams, not just the sloping roof. Sample three tracks
+    # through the open eastern shelter between the two rows of supports.
+    u,v=np.mgrid[1.96:3.77:.9,-2.661:22.05:.023]
+    xy=np.column_stack(q.world(u.ravel(),v.ravel()))
+    surface=profile(yard,xy,False)
+    ground=profile(earth,xy,False)
+    ceiling=profile(np.concatenate([solid("xishan_sheds"),solid("xishan_posts")]),xy,True)
+    clear=ceiling-surface
+    if not np.isfinite([surface,ground,clear]).all() or min(clear)<2.19 or min(surface-ground)<.025:
+        raise ValueError(("East passage",min(clear),min(surface-ground)))
+    print("Ridges",sum(s["points"] for s in levels),"recesses",len(ports),
+          "covered passage",len(clear),min(clear),min(surface-ground))
+    return dict(volumes=volumes,roof=levels,east=ports,shelter_samples=len(clear),
+                headroom_m=float(min(clear)),under_pavement_m=float(min(surface-ground)))
+
+
 def audit(model):
     scene=json.loads((model/"scene.json").read_text())
     parts={p["name"]:p for p in scene["parts"]}
@@ -74,6 +136,7 @@ def audit(model):
     patio=solid("xishan_yard")
     report=dict(sha256=sha256((model/"meshes.npz").read_bytes()).hexdigest())
     report["road"]=roadway(earth,road,marks,patio)
+    report["buildings"]=building(parts,data,solid,earth,patio)
     return report
 
 

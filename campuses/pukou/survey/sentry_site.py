@@ -64,6 +64,11 @@ def grade(s):
     a,b=x[box],y[box]
     shoulder=4.264-.015*(a+480.)
     z[box]=shoulder+(DATUM-shoulder)*ease((b-136.)/16.)
+    if s.step==8:
+        # The preview skips the x=-476 shoulder. Prevent its first two
+        # neighbouring triangles from dipping below the road endpoint.
+        box=(x==-472.)&(y>=136.)&(y<152.)
+        z[box]=DATUM+.01*(152.-y[box])/16.
     # Reduce the old cross-fall at the western end of block 11. Never
     # touch the entry terrain at y=84 or its uphill kerb.
     box=(x>=-492.)&(x<=-472.)&(y>92.)&(y<120.)
