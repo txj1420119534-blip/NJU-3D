@@ -107,6 +107,8 @@ def build(c,s):
     bay_room.upper(c,s)
     import bay_green
     bay_green.upper(c,s)
+    import eight_walk
+    eight_walk.build(c,s)
     c.camera("BankElevenLow","十一舍 · 北路望门前",
              (-458.585,126.248,5.813),(-458.504,114.317,6.284),24)
     c.camera("BankElevenGate","十一舍 · 西门台阶",

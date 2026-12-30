@@ -141,6 +141,8 @@ class Site:
                 net_site.grade(self)
                 import sentry_site
                 sentry_site.grade(self)
+                import eight_lane
+                eight_lane.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -445,6 +447,9 @@ class Site:
             openings=openings.union(palm.openings())
             import terraces
             west=west.union(terraces.openings())
+        if getattr(self.c,"stadium",False):
+            import eight_lane
+            openings=openings.union(eight_lane.outline().buffer(.069))
         self.road("宿舍环道",[*ring,(-402,-111),
                          (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
                          (-417.43,-322.04)],7.3,offset=.083,openings=openings)

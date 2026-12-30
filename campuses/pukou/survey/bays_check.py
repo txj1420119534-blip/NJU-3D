@@ -104,6 +104,56 @@ def flares(mesh,through,high,strokes,earth,known):
     return result
 
 
+def terraces(read,keys,earth,roads,known,walk):
+    import eight_lane as a
+    from student_paths import KEY
+    route=read(b.KEY+"_lane8")
+    fill,west,east=a.pavement()
+    result=surface(route,fill,earth,known)
+    result["west"]=junction(route,fill,roads,west,[-.00027,0.])
+    path=read(KEY+"_asphalt") if KEY+"_asphalt" in keys else read(b.KEY+"_east8")
+    result["east"]=junction(route,fill,path,east,[.00027,0.])
+    beds=[read(b.KEY+"_porch8_"+str(k)) for k in range(4)]
+    result["landings"]=[surface(t,q,earth,known) for t,q in zip(beds,a.platforms())]
+    result["connection"]=junction(beds[3],a.platforms()[3],route,a.outline(),[0.,.0002])
+    run=read(b.KEY+"_flight8")
+    normal=np.cross(run[:,1]-run[:,0],run[:,2]-run[:,0])
+    upwards=run[normal[:,2]>1.e-7]
+    # Exclude the top of the buried concrete beneath each stone tread.
+    centres=upwards.mean(axis=1)
+    floor=profile(upwards,centres[:,:2],False)
+    upwards=upwards[abs(floor-centres[:,2])<.0001]
+    if len(upwards)!=2*sum(len(row[-1]) for row in a.stairs()):
+        raise ValueError(("Step triangles",len(upwards)))
+    if any(q.tobytes() not in known for q in upwards.astype("f4")):
+        raise ValueError("No browser geometry for steps")
+    nominal=np.concatenate([upwards,*beds])
+    result["stairs"]=[]
+    for j,(x,y,dx,dy,top,toe,span) in enumerate(a.stairs()):
+        points=np.r_[0.,np.cumsum(span)]
+        heights=np.linspace(top,toe,len(points)+1)
+        edges_=[-.147,*points,points[-1]+.155]
+        rise=[]
+        for lo,hi,z in zip(edges_,edges_[1:],heights):
+            u,v=np.meshgrid(np.linspace(lo+.009,hi-.01,25),np.linspace(-.824,.824,21))
+            xy=np.c_[(x+dx*u-dy*v).ravel(),(y+dy*u+dx*v).ravel()]
+            h=profile(nominal,xy,False)
+            if not np.isfinite(h).all() or np.max(abs(h-z))>.00015:
+                raise ValueError(("Tread",j,lo,z,h.min(),h.max()))
+            if min(h-profile(earth,xy,False))<.032:
+                raise ValueError(("Ground meets stair",j,lo))
+            rise.append(h[0])
+        gaps=np.abs(np.diff(rise))
+        if gaps.min()<.118 or gaps.max()>.184:raise ValueError(("Individual step",j,gaps))
+        eyes=np.linspace(-.11,points[-1]+.11,int((points[-1]+.22)*150)+2)
+        h=np.array([e.height(walk,x+dx*u,y+dy*u) for u in eyes])
+        if np.max(np.diff(h))>.0001 or np.min(np.diff(h))<-.009:
+            raise ValueError(("Eye continuity",j))
+        result["stairs"].append(dict(count=len(points),min_m=float(gaps.min()),max_m=float(gaps.max()),
+                                     horizontal_m=float(points[-1]),samples=len(heights)*525,eyes=len(h)))
+    return result
+
+
 def aperture(read,i):
     """Read the holes in the shell, independently of the repeated glazing."""
     x,y,angle,z=b.ROOMS[i]
@@ -155,7 +205,8 @@ def audit(root,out=None):
     data=d["metadata"]["student_walk"]
     known=set(map(bytes,np.concatenate([a[-1] for a in data["aprons"]]).astype("f4")))
     keys={p["name"]:p["key"] for p in d["parts"]}
-    blocks={11:b.enter11}
+    import eight_lane as a
+    blocks={11:b.enter11,8:a.entrance}
     surfaces={}
     flights=[]
     with np.load(root/"meshes.npz",allow_pickle=False) as z:
@@ -178,8 +229,10 @@ def audit(root,out=None):
         surfaces["11"]["hut"]=aperture(read,11)
         surfaces["11"]["cover"]=clearance(read,high)
         surfaces["11"]["junction"]=junction(high,shape,roads,street,[0.,.0002])
+        surfaces["8"]=terraces(read,keys,earth,roads,known,data)
+        low=read(*[b.KEY+"_porch8_"+str(k) for k in range(4)])
         for i in blocks:
-            apron=high
+            apron=high if i==11 else low
             units=read(*[f"home{i:02}_"+k for k in ("stoops","north_core","thresholds")])
             rows=[q for q in data["ports"] if q[0]==i]
             if [(t[1],t[2]) for t in rows]!=[(j,k) for j,k,_ in e.ports(i)]:

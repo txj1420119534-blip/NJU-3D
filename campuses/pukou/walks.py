@@ -615,7 +615,12 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                     h+=b*(z+.046-h)
             elif key.startswith("Palm"):u,v,h=palm.gaze(key,x,y,z,u,v,h,s[j],blend)
             elif key.startswith("Eighth"):u,v,h=upper.gaze(key,x,y,z,u,v,h,s[j],blend)
-            elif key.startswith("Bank"):u,v,h=exercise.gaze(key,x,y,z,u,v,h,s[j],blend)
+            elif key.startswith("Bank"):
+                if key.startswith("BankEight"):
+                    # The tangent extends beyond the final step. Do not
+                    # sample a lower garden or inside wall behind the door.
+                    h=elevation(grid,key,*pos[ahead])+1.89
+                u,v,h=exercise.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Hillside"):u,v,h=hill.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in ("GymWalk","GymWing"):

@@ -77,6 +77,11 @@ def tread(data,x,y):
 def height(data,x,y):
     h=tread(data,x,y)
     if h is not None:return h
+    for a,b,dx,dy,top,rise,width,stations in data.get("hill",()):
+        u=(x-a)*dx+(y-b)*dy
+        side=(y-b)*dx-(x-a)*dy
+        if abs(side)>width or u<-.072 or u>stations[-1]+.072:continue
+        return top-rise*sum(min(1.,max(0.,.5+(u-t)/.144)) for t in stations)
     for x1,y1,x2,y2,triangles in data["aprons"]:
         if not (x1-.006<x<x2+.006 and y1-.006<y<y2+.006):continue
         for (a,b,z),(c,d,w),(e,f,r) in triangles:

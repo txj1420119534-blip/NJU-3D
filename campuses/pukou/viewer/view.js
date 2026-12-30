@@ -689,6 +689,13 @@ function grounds(scene,buffer,offset){
    for(let k=0;k<n;k++)h-=rise*clamp(.5+(k*student.step-back)/.144,0,1);
    return h;
   }
+  for(const [a,b,dx,dy,top,rise,width,stations] of student.hill||[]){
+   const u=(x-a)*dx+(y-b)*dy,side=(y-b)*dx-(x-a)*dy;
+   if(Math.abs(side)>width||u<-.072||u>stations[stations.length-1]+.072)continue;
+   let h=top;
+   for(const t of stations)h-=rise*clamp(.5+(u-t)/.144,0,1);
+   return h;
+  }
   for(const [x1,y1,x2,y2,faces] of student.aprons){
    if(x<x1-.006||x>x2+.006||y<y1-.006||y>y2+.006)continue;
    for(const [a,b,c] of faces){

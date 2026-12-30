@@ -34,6 +34,11 @@ def guide(site):
 
 
 def level(x,y,base,student,turn=None):
+    if student is not None and -387.<x< -290. and 45.<y<68.:
+        from student_entries import height
+        h=height(student,x,y)
+        if h is not None:return h
+        if y>56.:return base+.013
     if student is not None and -478.1<x< -434. and 106.<y<128.:
         from student_entries import height
         h=height(student,x,y)
@@ -89,6 +94,8 @@ def walks():
     yield from sentry_site.walks()
     yield from west_runoff.walks()
     yield from bays.walks()
+    import eight_lane
+    yield from eight_lane.walks()
     yield from stand_trees.walks()
     yield from lanshan.walks()
     yield from poly_site.walks()
@@ -120,6 +127,20 @@ def walks():
 
 def gaze(key,x,y,z,a,d,h,s,blend):
     if key.startswith("BankEleven"):return a,d,z-.131
+    if key.startswith("BankEight"):
+        # Follow the fall of the next flight. Look across the retaining
+        # wall on the long side pass, then along the posts at the gate.
+        angle=0.
+        if key=="BankEightLane":
+            angle=-.433*blend(s,3.,11.)*blend(s,29.,22.)
+            angle-=.558*blend(s,31.,39.)*blend(s,55.,48.)
+            angle+=.336*blend(s,72.,86.)
+        if key=="BankEightBack":
+            angle=1.398*blend(y,58.371,63.935)*blend(x,-338.73,-336.29)
+        u,v=a-x,d-y
+        ahead=h-z-.23
+        pitch=(.691 if ahead<0 else .351)*ahead-.224
+        return x+u*cos(angle)-v*sin(angle),y+u*sin(angle)+v*cos(angle),z+pitch
     if key=="BankRunoff":
         return west_runoff.gaze(x,y,z,a,d,s,blend)
     if key.startswith("BankXishan"):
