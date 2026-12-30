@@ -16,13 +16,22 @@ if [[ ! -f "$include/embree4/rtcore.h" ]]; then
     include="$tour/compiler/bin/includes/usr/include"
 fi
 test -s "$include/embree4/rtcore.h"
+# Resolve the caller's header path before entering the build directory.
+headers=
+if [[ -n ${OIDN_HEADERS:-} ]]; then
+    headers=$(realpath -e -- "$OIDN_HEADERS")
+    test -s "$headers/oidn.h" && test -s "$headers/config.h.in" || {
+        echo "Expected oidn.h and config.h.in under $headers" >&2
+        exit 1
+    }
+fi
 mkdir -- "$2"
 out=$(realpath -e -- "$2")
 (
     cd "$out"
     for f in oidn.h config.h.in;do
-        if [[ -n ${OIDN_HEADERS:-} ]];then
-            cp -- "$OIDN_HEADERS/$f" "$f"
+        if [[ -n $headers ]];then
+            cp -- "$headers/$f" "$f"
         else
             curl -fsSL --retry 2 --max-time 60 -o "$f" \
                 "https://raw.githubusercontent.com/RenderKit/oidn/v2.3.3/include/OpenImageDenoise/$f"
