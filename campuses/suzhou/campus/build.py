@@ -250,7 +250,16 @@ def create(which='all'):
                        (-13.03,16.5,-1400,-164.),(-13.03,16.5,-118.3,-88.),
                        (-13.03,16.5,-70,1400),(-13.03,6.,-88.,-70),(13.1,16.5,-164.,-118.3)]:
             x,X,y,Y=column
-            pad.slab('moss',x,y,X,Y,-.358,-.194)
+            if x==-1400 and 'west_drive' in s.meta:
+                from terrain import fill
+                import shapely as sh
+                fill(pad,'moss',sh.box(x,y,X,Y).difference(
+                         sh.Polygon(s.meta['west_drive']['opening'])),-.194)
+            else:
+                pad.slab('moss',x,y,X,Y,-.358,-.194)
+    if 'west_drive' in s.meta:
+        from garage_drive import verge
+        verge(park)
     park.finish()
     return s
 

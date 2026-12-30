@@ -111,6 +111,9 @@ def tests(cameras,walk=None,parts=()):
     if 'garage_shell' in keys:
         from garagewalk import cases as garage_cases
         cases.extend(garage_cases(track))
+    if 'garage_drive' in keys:
+        from drivewalk import cases as drive_cases
+        cases.extend(drive_cases(track))
     if 'lab_station' in keys:
         from labwalk import cases as teaching_cases
         cases.extend(teaching_cases(track))

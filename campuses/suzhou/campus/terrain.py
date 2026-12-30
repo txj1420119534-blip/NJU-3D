@@ -134,6 +134,8 @@ class Terrain:
         domain=sh.box(-4500,-4500,4500,4500)
         cuts=[sh.Polygon([wing(*q) for q in s.meta['well']]),
               sh.Polygon([wing(*q) for q in rect(.155,-141.165,25.95,45.73)])] if 'well' in s.meta else []
+        if 'west_drive' in s.meta:
+            cuts.append(sh.Polygon([wing(*q) for q in s.meta['west_drive']['opening']]))
         if 'north_colonnade' in s.meta:
             from river_ground import footprint
             cuts.append(footprint())

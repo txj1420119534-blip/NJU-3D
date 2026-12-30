@@ -1,14 +1,15 @@
 """Teaching complex car park, inferred across sections A31/A32.
 
 The column lines below are an extrapolation of two section cuts. Parking
-bays, temporary vehicles and both pedestrian links are schematic. End walls
-are closed where no driving ramp is documented. Distances run south as -Y.
+bays, temporary vehicles and both pedestrian links are schematic. The west
+drive meets the aisle at the south wall. Distances run south as -Y.
 """
 from geometry import AXIS,wing
 from circulation import cut_plate
 from garage_frame import (LEVEL as Z,WEST as W,EAST as E,NORTH as N,SOUTH as S,
                           WELL,XS,DS,WALK,ROAD,TOP,BOTTOM,START,END,OPEN,HATCH,ROOF as R)
 import report
+import garage_drive as drive
 
 UPPER=-4.91
 LOWER=report.FLOOR
@@ -25,7 +26,7 @@ def room(scene):
     m.slab('ivory',W-.226,-S,W,-N,Z-.188,R+.212)
     m.slab('ivory',E,-S,E+.226,-N,Z-.188,R+.212)
     m.slab('ivory',W,-N,E,-N+.24,Z-.188,R+.212)
-    for a,b in ((W,PATH_L),(PATH_R,E)):
+    for a,b in ((W,drive.AISLE-drive.W),(drive.AISLE+drive.W,PATH_L),(PATH_R,E)):
         m.slab('ivory',a,-S,b,-S+.172,Z-.188,R+.212)
     # Close the volume over the lower lobby's header. Leaving it open
     # exposes the underside of the ground at the end of the long ramp.
@@ -54,8 +55,7 @@ def room(scene):
     for side in (-1,1):
         y=-WALK+side*OPEN
         m.box('oak',6.141,y,UPPER+1.271,.114,.167,2.566)
-    # Both distant openings are closed shutters for the model boundary.
-    # There is no routed road into the basement.
+    # Both northern shutters remain closed at the model boundary.
     p=scene.east('garage_stop','南雍楼 | 地库模型边界 · 两处卷帘',level=1)
     for x in (-8.22,26.96):
         y=-N
@@ -164,3 +164,4 @@ def build(scene):
                               use='section estimate',access='pedestrian hypothesis')
     garage_parking.parking(scene)
     garage_parking.services(scene)
+    drive.tunnel(scene)
