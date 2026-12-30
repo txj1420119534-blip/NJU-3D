@@ -370,8 +370,6 @@ def cameras(c):
 
 def build(c,s):
     for i in range(1,12):body(c,s,i)
-    # Horizontal walk on the north side of 3 and 6. Cross-streets follow
-    # the gaps between the eaves, not the old fitted bounding boxes.
-    for y,x,w in ((-94.,-323.,3.66),(-60.,-301.,3.339),(-24.,-262.,3.91),(28.,-305.,3.81)):
-        s.road("学生公寓支路",[(-397.,y),(-344.,y),(x,y+.85)],w,"walk",False,offset=.079)
+    import student_lanes
+    student_lanes.build(c,s)
     cameras(c)

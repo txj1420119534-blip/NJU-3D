@@ -256,6 +256,7 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key.startswith("Gable"):return base+.021
     if key.startswith("Hillside"):
         level=hill.height(x,y)
         if level is not None:return level

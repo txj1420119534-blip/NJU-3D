@@ -117,7 +117,10 @@ class Site:
         laneway.grade(self,level)
         import green
         green.grade(self)
-        if getattr(c,"gables",False):gables.south_cut(self)
+        if getattr(c,"gables",False):
+            import student_paths
+            gables.south_cut(self)
+            student_paths.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -357,7 +360,8 @@ class Site:
         self.road("共青亭",[(17,-36),(-67,-24),(-89,-4),(-91,29),(-106,55)],2.31,"walk",False,offset=.078)
         self.road("思源东", [(-113,-37.35),(-111.62,4),(-111.52,34),(-114.9,55),
                           (-143,70),(-173,75),(-183,81.32)],6.4,"concrete",offset=.083)
-        self.road("思源南", [(-161,-44),(-215,-45),(-244,-26),(-273,22),(-305,79),(-343,96),(-380,100)],7.13,"service",offset=.078)
+        if not getattr(self.c,"gables",False):
+            self.road("思源南", [(-161,-44),(-215,-45),(-244,-26),(-273,22),(-305,79),(-343,96),(-380,100)],7.13,"service",offset=.078)
         self.road("桃花山小径",[(-181,-143),(-225,-144),(-241,-127),(-220,-110),(-238,-88),(-212,-69),(-208,-44)],2.53,"walk",False)
         self.road("体育场内环",[(-380,100),(-373,112),(-362,124),(-361.56,164),(-361.72,213),
                   (-361.65,281),(-353,299),(-321,313),(-283,327)],6.1,"service",offset=.097)
@@ -366,9 +370,13 @@ class Site:
         if not getattr(self.c,"gables",False):
             for y in (-45,-4,43):
                 self.road("宿舍支路",[(-392,y-12),(-316,y-13),(-266,y-16)],3.43,"walk",False,offset=.066)
+        openings=None
+        if getattr(self.c,"gables",False):
+            import student_lanes
+            openings=student_lanes.knot()
         self.road("宿舍环道",[(-380,100),(-392,97),(-396,75),(-397,-22),(-402,-111),
                          (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
-                         (-417.43,-322.04)],7.3,offset=.083)
+                         (-417.43,-322.04)],7.3,offset=.083,openings=openings)
         self.road("力行馆北",[(-487,122.63),(-435,122.19),(-429,120.24),
                   (-425,115.46),(-420,106.55),(-413,103.48),(-402,102),(-380,100)],6.3,offset=.088)
         self.road("西山路",[(-493,-322),(-490,-198),(-489,-44),(-487,108),(-489,252)],7.2,offset=.098)

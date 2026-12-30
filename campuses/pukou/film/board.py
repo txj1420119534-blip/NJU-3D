@@ -48,6 +48,11 @@ def pair(a):
     if (a.after/"rig.pkv").read_bytes()!=rig or old!=new:
         raise ValueError("Two identical camera records are required")
     if not rig:raise ValueError("Empty rig")
+    if isinstance(old,list):
+        # coverage.py saves the ordered names and poses. It does not
+        # prescribe a frame size. Check both renders against the first.
+        with Image.open(a.before/"v00.png") as sample:
+            old=dict(size=list(sample.size),cameras=old)
     e=old["size"]
     ids=a.indices if a.indices else list(range(len(old["cameras"])))
     if len(a.labels)!=len(ids) or any(i<0 or i>=len(old["cameras"]) for i in ids):
