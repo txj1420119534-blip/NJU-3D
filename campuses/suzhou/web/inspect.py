@@ -293,6 +293,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
             at('hill_up',951,828,0,list(reversed(walk))),
             at('east_pier',680,884,0,[(13.9,0,.006),(8.41,0,.096),(-7.7,0,.096)]),
             at('kui_pier',1073,922,0,[(14.63,0.,-.109),(10.83,0.,.112),(-10.33,0.,.112)])])
+    if 'lookout_timber' in keys and walk:
+        from pinewalk import cases as pine_cases
+        cases.extend(pine_cases(track,walk))
     if not cases:raise ValueError('No test area available in model')
     return cases
 

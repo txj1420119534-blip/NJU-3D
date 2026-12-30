@@ -55,6 +55,6 @@ id,name,kind,u,v,reference,confidence
 54,东园,landscape,1308,870,M,provisional
 55,西园,landscape,1224,891,M,provisional
 56,紫园,landscape,595,597,M,provisional
-57,望湖亭,landscape,951,828,G+M,provisional
+57,望湖亭,landscape,951,828,G+M+V,provisional
 58,庄里山,landscape,828,626,M+S,aerial
 59,九曲河,water,1173,515,M+S,aerial

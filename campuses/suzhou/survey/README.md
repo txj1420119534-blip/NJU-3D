@@ -124,6 +124,8 @@ z=campuses/suzhou
 
 ## 望湖亭高差和湖岸步行
 
+望湖亭按[两帧近照复核](../notes/wanghu-01.md)改为四柱长方形和曲背坐凳。保留原编号、亭心和西侧 19 级山梯。飞檐侧影和倾斜匾面可复算，屋顶尖端和朝向仍待校准。
+
 丽泽湖北侧以[拱桥和水径复核](../notes/lize-03.md)为准。近邻建筑分别见[礼堂](../notes/hall-02.md)与[十九食堂](../notes/nineteen-01.md)。初版岸线和通行说明仅作历史记录。
 
 在完整模型或 `--part lakes` 输出上执行 `.venv/bin/python -I campuses/suzhou/survey/lakes.py "$r/site" --report "$r/hill.json"`，再运行 [网页通行检查](../web/README.md)。分区试装不包括东区主体、一般林地、远景和多数西区建筑。仅看山体和桥不能据此判断整校天际线。

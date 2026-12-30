@@ -42,7 +42,8 @@ def compose(font, text, spacing, em):
     return outlines
 
 
-def build(ttc, output, dining=False, housing=False, civic=False, field=False, tech=False):
+def build(ttc, output, dining=False, housing=False, civic=False, field=False, tech=False,
+          lookout=False):
     font = ImageFont.truetype(str(ttc), 256, index=2)
     assert font.getname() == ('Noto Serif CJK SC', 'Bold')
     lines = {'type': 'Noto Serif CJK SC Bold • SIL OFL 1.1',
@@ -81,6 +82,9 @@ def build(ttc, output, dining=False, housing=False, civic=False, field=False, te
         y=[font.getlength(c)/256*482+31 for c in name]
         centers=[round(sum(y[:i])+y[i]*.5-sum(y)*.5) for i,c in enumerate(name) if c!=' ']
         lines['english']=compose(font,name.replace(' ',''),centers,482)
+    if lookout:
+        del lines['motto'], lines['stone']
+        lines['lookout']=compose(font,'亭湖望',[-404,0,404],281)
     with output.open('x') as f:
         f.write(json.dumps(lines, ensure_ascii=False, separators=(',', ':')) + '\n')
 
@@ -95,5 +99,7 @@ if __name__ == '__main__':
     group.add_argument('--civic', action='store_true')
     group.add_argument('--field', action='store_true')
     group.add_argument('--tech', action='store_true')
+    group.add_argument('--lookout', action='store_true')
     args = ap.parse_args()
-    build(args.font, args.output, args.dining, args.housing, args.civic, args.field, args.tech)
+    build(args.font, args.output, args.dining, args.housing, args.civic, args.field, args.tech,
+          args.lookout)

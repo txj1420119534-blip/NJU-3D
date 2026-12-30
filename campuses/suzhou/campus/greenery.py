@@ -354,6 +354,7 @@ def add_vegetation(s,t,net,park):
     # Separate crown prototypes for the two ridges. Keep walking characters
     # out of the crowns even where old elevation samples have steep fall-off.
     hill_count=0
+    lookout=s.meta.get('lookout_xyz')
     for j,y in enumerate(np.arange(t.y[0],t.y[-1],6.62)):
         for x in np.arange(t.x[0],t.x[-1],6.98):
             X=x+rng.uniform(-2.6,2.6);Y=y+rng.uniform(-2.6,2.6)
@@ -368,7 +369,13 @@ def add_vegetation(s,t,net,park):
             if rng.random()<.058:c=5 if rng.random()>.46 else 7
             focal=min(hypot(X-s.cameras[k]['eye'][0],Y-s.cameras[k]['eye'][1]) for k in ('KUI','Midway'))
             a,sc=rng.random()*2*pi,rng.uniform(.74,1.37)
-            if focal<62:
+            dist=hypot(X-lookout[0],Y-lookout[1]) if lookout is not None else 1.e6
+            if dist<32. and 'wanghu' in s.meta:
+                # The foreground descends almost half a metre per metre. Broad
+                # distant crowns were crossing the seats and the north cameras.
+                park.put('tree',X,Y,h-.094,a,k=sc*(.867 if dist<15. else 1.032),
+                         conf=c,mode='sapling' if dist<15. else 0)
+            elif focal<62:
                 park.put("tree",X,Y,h-.091,a,k=sc*1.16,conf=c,mode='spec' if focal<25 else 0)
             else:
                 pr=park.proto(f'leaf_grove_{c}','庄里山 | 混交树冠',2,grove,c,False)

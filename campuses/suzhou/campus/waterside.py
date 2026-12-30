@@ -4,7 +4,6 @@ and the north-shore falls are estimates; no construction detail was available.
 """
 from math import atan2,ceil,cos,pi,sin
 from geometry import GRID,rotate,ring,rect,uv
-from gates import pavilion
 
 
 def bank(p,coords):
@@ -114,15 +113,8 @@ def lookout(s,p,t,park):
     surround=[floor(*pt) for pt in ring(0,0,7.,7.,48)]
     pad=max(surround)+.063
     shelter=pad+.31
-    p.cylinder('slate',0,0,min(surround)-.18,pad-.38,6.46,32)
-    for j in range(8):
-        top=pad-.34-j*.99
-        p.cylinder('base',0,0,top-.173,top,6.57,32)
-    p.cylinder('stone',0,0,pad-.49,pad+.091,6.68,32)
-    pavilion(p,0,0,pad,4.83,8,pi/8,(3,))
-    # Coping, screen and fixed benches stay out of the west opening.
-    arc=[(6.39*cos(i*pi/16),6.39*sin(i*pi/16),pad+.093) for i in range(-14,15)]
-    for a,b in zip(arc,arc[1:]):p.rail(a,b,1.07,1.64,'steel')
+    import lookout
+    lookout.build(s,z+shelter,floor,z,park)
     # The hill drops to the east. The old mesh ascended eastward through it.
     a,b,d=6.18,14.66,16.89
     upper=max(floor(-d,g) for g in (-1.71,0,1.71))+.112
@@ -145,11 +137,15 @@ def lookout(s,p,t,park):
                        mode='spec',conf=(1,3,4)[j%3])
         for j in range(4):
             u,v=-6.1-j*3.27,k*(4.46+.76*sin(j*.876))
+            # Keep the photographic sector and the two bench ends clear.
+            if j==0 and k==1:u,v=-12.432,8.653
             park.local(p,'tree',u,v,floor(u,v)-.162,.77*j,k=.82+.17*cos(j),
                        mode='spec',conf=(0,3,4,1)[j])
     s.avoid(p,ring(0,0,8.,8.,24))
     s.avoid(p,rect(-12.97,0.,13.45,10.91))
     s.meta['lookout_xyz']=(x,y,z+shelter)
+    from lookout_frame import cameras
+    cameras(s,z+shelter)
     s.meta['lookout_walk']=[(-19.,0.,z+top),(-d,0.,z+upper),(-b,0.,z+upper),
                              (-a,0.,z+low),(-5.21,0.,z+low),(-4.49,0.,z+shelter),
                              (1.21,0.,z+shelter)]
