@@ -130,6 +130,7 @@ def kit(c):
 def build(c,s):
     c.group(q.KEY,"西球场 · 树池、林带与双灯头","veg","VR 3-11 · 3 · 3-03",
             (-429.92,175.15),confidence="Estimated heights, species and hidden rows.")
+    meadow(c,s)
     plants=kit(c)
     r=Random(112947)
     for i,(x,y,label,size) in enumerate(q.court(PITS)):
@@ -138,8 +139,29 @@ def build(c,s):
         # The longest scaffold of the little tree by the southwest
         # wall must clear the cap and the runoff.
         if label=="sapling" and x<-465.:angle=.652
+        if label=="lamp" and x< -480.:angle=.013
         p=plants[label,i%3]
         c.instance(p,x,y,z,angle,size)
         d={"sapling":.254,"lamp":.497}.get(label,.486)*size
         c.obstacle(q.KEY,x,y,d,d,z-.12,3.172*size)
         s.free(x,y,1.88,1.87)
+    z=banks.COURT
+    c.camera("BankRunoffView","北排篮架 · 灰色边带与树干",
+             (-485.683,239.348,z+1.66),(-486.831,259.911,z+1.56),28.)
+    c.camera("BankWestWood","坡边树列与双头灯",(-465.721,219.821,23.762),
+             (-484.003,249.211,5.847),31.)
+    c.camera("BankNine","西篮球场九片全貌",(-401.103,157.211,96.254),
+             (-453.354,201.39,4.362),27.)
+    c.camera("BankWestLow","看台旁的灯与树干",(-461.394,244.634,5.481),
+             (-489.325,247.343,6.748),32.)
+
+
+def meadow(c,s):
+    """Seasonally pale patch between trees. Light grass, not extra kerbs."""
+    import shapely as sh
+    from ribbons import cover
+    lawn=sh.Polygon([(-488.446,270.907),(-488.446,238.152),(-467.312,238.152),
+         (-467.312,213.441),(-478.633,210.25),(-486.216,207.084),(-493.952,218.122),
+         (-499.274,230.436),(-499.015,247.134),(-503.309,260.138),(-499.238,265.718),
+         (-491.43,269.442)])
+    cover(s,c.part("ball","westGrass"),lawn,"turf_straw",.009,skirt=False)

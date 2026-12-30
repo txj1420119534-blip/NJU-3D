@@ -43,6 +43,23 @@ def court(pits):
         yield (-426.157 if y<216 else -424.704)+(.423,-.184,.0)[i%3],y,"shade",(.712,.883,.781)[i%3]
     for i,(x,y) in enumerate(LAMPS):yield x,y,"lamp",1.
 
+    # Same terrace and five measured root centres west of the ninth court.
+    # Append after the original kit so random turns and all old plantings
+    # keep their identities, including the three occupied pits.
+    import west_runoff as w
+    for (x,y),size in zip(w.BASES,w.SIZES):yield x,y,"plane",size
+    yield *w.LIGHT,"lamp",w.HEIGHT/HEIGHT
+    yield *w.OTHER,"plane",1.137
+    for x,y,h,_,_ in w.BELOW:yield x,y,"sapling" if h<.81 else "plane",h
+    for x,y,h in [(-489.144,264.285,.964),(-489.113,269.112,1.107),
+                  (-492.624,229.576,.783),(-495.714,224.583,.816),
+                  (-499.837,229.178,.726),(-500.493,223.286,.806),
+                  (-499.712,235.492,.899),(-495.789,237.417,.962),
+                  (-499.616,243.256,.78),(-501.084,247.439,.79),
+                  (-496.676,249.294,.849),(-497.619,259.812,1.186),
+                  (-500.21,252.786,.939),(-504.811,241.31,.883)]:
+        yield x,y,"sapling" if h<.84 else "plane",h
+
 
 def replace(x,y):
-    return -475.<=x<=-420. and 125.7<=y<=272.
+    return (-475.<=x<=-420. and 125.7<=y<=272.) or (-505.<=x< -475. and 225.<=y<=273.)

@@ -66,7 +66,7 @@ def courts(c,s):
     def basketball(x,y,z,rot=0,span=17.19,west=False,number=None):
         with p.at(x,y,z,rot),d.at(x,y,z,rot):
             p.box(0,0,-.391,span,30.7,.776,"rubber")
-            painted=west and number<4
+            painted=west
             if painted:
                 with film.at(x,y,z,rot):court_finish.paint(film,number,span)
             else:p.top(0,0,0,15,28,"surf_2" if west else "court_green")
@@ -89,7 +89,7 @@ def courts(c,s):
                     r,t,_=p.pos(0.,14.671*i)
                     c.obstacle(key,r,t,.471,.789,z,2.443,rot)
                 else:c.obstacle(key,u,v,.61,.93,z,2.15,rot)
-            ink=["key_2","key_3","key_1","key_2"][number] if painted else "track_b"
+            ink=["key_2","key_3","key_1","key_2","key_1","key_2","key_3","key_2","key_3"][number] if painted else "track_b"
             p.cyl(0,0,.0004,1.794,.002,ink,42)
             arc(p,0,0,.006,1.81,width=.069)
             p.top(0,0,.0064,15,.061,"paint")

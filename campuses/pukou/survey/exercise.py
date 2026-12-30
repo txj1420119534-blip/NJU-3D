@@ -9,6 +9,7 @@ from math import pi,cos,sin
 import banks as b
 import hoop_steps as hs
 import sentry_site
+import west_runoff
 
 KEY="sportAnnex"
 HIGH=1.4655
@@ -80,6 +81,7 @@ def walks():
     import stand_trees
     yield from press.walks()
     yield from sentry_site.walks()
+    yield from west_runoff.walks()
     yield from stand_trees.walks()
     yield from lanshan.walks()
     yield from poly_site.walks()
@@ -110,6 +112,8 @@ def walks():
 
 
 def gaze(key,x,y,z,a,d,h,s,blend):
+    if key=="BankRunoff":
+        return west_runoff.gaze(x,y,z,a,d,s,blend)
     if key.startswith("BankXishan"):
         return sentry_site.gaze(key,x,y,z,a,d,s,blend)
     if key in ("BankNetLane","BankRally","BankVolleys"):

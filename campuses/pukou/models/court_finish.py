@@ -1,12 +1,14 @@
-"""Faded PU finish for the first four western outdoor courts.
+"""Faded PU finish for the nine western outdoor courts.
 
 3-11_d shows uneven wear in the eastern pair and dark seams across
-the lanes. The fields below are drawn from scratch in court space.
+the lanes. View 3-11_f has deeper grey tones at the northwest basket.
+The fields below are drawn from scratch in court space.
 Nothing depends on a panorama texture, a UV unwrap or vertex colours.
 """
 import numpy as np
 from scipy.spatial import Delaunay
 from materials import MAT
+import west_runoff as outer
 
 # Approximate centre lines and half widths of the darker seams. The
 # same direction is used on both sides of the pedestrian crossing.
@@ -20,7 +22,10 @@ SCARS=(
      (-.23,2.4,-.41,9.7,.109)],
     [(-8.15,-14.1,-8.2,2.4,.2),(-8.11,-5.76,.43,-5.84,.283),
      (-6.78,-8.,-6.55,-4.7,.208),(-8.14,.12,-.15,.13,.131),
-     (4.94,-9.45,5.08,10.39,.238)])
+     (4.94,-9.45,5.08,10.39,.238)],
+    # The trees hide individual cracks in the upper rows. Preserve
+    # the broad colour transitions without adding spurious repair lines.
+    [],[],[],[],[])
 GREEN=np.array([MAT["surf_"+str(j)] for j in range(10)])
 RED=np.array([MAT["key_"+str(j)] for j in range(5)])
 
@@ -36,13 +41,14 @@ def wear(x,y,j):
     # The finish is greener towards the western trees. Leave grey
     # margins outside the paint and broad bands in the eastern pair.
     clip=lambda t:np.minimum(1.,np.maximum(0.,t))
-    base=(.273,.398,.147,.312)[j]
+    base=(.273,.398,.147,.312,.143,.242,.316,.181,.336)[j]
     end=clip((abs(y)-11.6)/3.65)
     side=clip((abs(x)-5.87)/2.29)
     faded=clip(base+.075*soft+.096*fine+.231*end+.189*side)
-    if j%2:
+    if j in (1,3):
         faded+=.188*clip((x+.71)/4.97)+.074*clip((y+8.)/13.1)
     if j==0:faded+=.224*clip((-y-3.)/10.)
+    if j==6:faded+=.332*clip((-x+1.1)/6.)+.149*clip((-y-1.)/9.)
     repair=0.
     for u,v,a,b,w in SCARS[j]:
         f=clip(((x-u)*(a-u)+(y-v)*(b-v))/((a-u)**2+(b-v)**2))
@@ -87,6 +93,27 @@ def paint(p,j,span):
         layer(p,j,0.,y,4.9,5.8,.002,True)
 
 
+def asphalt(p,level):
+    """Broken grey surfacing just outside the first north basket."""
+    left=outer.WEST
+    a,b=outer.END
+    right=-484.066
+    nx,ny=14,109
+    grid=np.indices((nx+1,ny+1),dtype=float).reshape(2,-1).T
+    r=np.random.default_rng(37181)
+    grid+=r.uniform(-.376,.376,grid.shape)*((grid>0)&(grid<[nx,ny]))
+    xy=[left,a]+grid/[nx,ny]*[right-left,b-a]
+    faces=Delaunay(xy).simplices
+    x,y=xy[faces].mean(axis=1).T
+    age=.111*np.sin(x*3.54+y*.898)+.116*np.cos(y*2.31+np.sin(x*4.3))
+    age+=r.normal(0.,.087,len(x))+.181*np.cos(x*.968)*np.sin(y*1.19)
+    grad=np.searchsorted([-.225,-.113,.117,.28],age)
+    shades=np.array([MAT[k] for k in ("surf_8","surf_7","surf_joint","surf_6","surf_5")])
+    points=np.c_[xy,np.full(len(xy),level-.008)]
+    p.add(points.tolist(),faces.tolist(),"surf_joint")
+    p.materials[-len(faces):]=shades[grad].tolist()
+
+
 def crossing(c,level):
     """Grey square inserts across the pedestrian gap on 3-11_d."""
     from random import Random
@@ -122,12 +149,14 @@ def crossing(c,level):
             d.top(x+side,y,level+.205,.097,1.228,"cap_warm")
             d.top(x,y+side,level+.205,.996,.105,"cap_warm")
         c.obstacle("ball",x,y,1.22,1.22,level-.04,.307)
+    # Continue the substrate under the rotated green deck.
+    asphalt(c.part("ball","runoff"),level)
     # The tower and track are on opposite sides. Both outside lines
     # in D and U have a low curb.
     p=c.part("ball","kerbs")
     for x,lo,hi in ((-465.697,134.873,198.922),(-467.423,204.985,237.98),
                     (-431.392,134.873,198.395),(-430.413,204.489,271.135),
-                    (-484.568,238.093,271.135)):
+                    (outer.WEST+.119,*outer.END)):
         n=round((hi-lo)/1.584)
         for j in range(n):
             p.box(x,lo+(hi-lo)*(j+.5)/n,level-.11,.226,(hi-lo)/n-.009,.298,"surf_trim")

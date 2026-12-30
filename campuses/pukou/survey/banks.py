@@ -7,6 +7,7 @@ All remain estimates. Positions refer to the avenue before grid rotation.
 from math import radians,cos,sin
 import vault
 import lanshan
+import west_runoff
 
 # Kerb-to-kerb. The paint on the asphalt sits 94 mm inside both edges.
 WIDTH=5.145
@@ -125,6 +126,7 @@ def grade(s):
         foot=(x>=-348.)&(x<=-328.)&(y>=128.)&(y<=296.)
         z[foot]=np.minimum(z[foot],-.82)
         lanshan.grade(s)
+        west_runoff.grade(s)
 
 
 def local(x,y):
@@ -149,7 +151,7 @@ def rows():
 # shared deck runs across the pedestrian gap between the middle bays.
 YARD=((-465.818,-431.273,134.717,200.387),
       (-467.543,-430.294,200.387,271.135),
-      (-484.687,-467.543,238.093,271.135))
+      (west_runoff.WEST,-467.543,*west_runoff.END))
 
 
 def within(x,y):
