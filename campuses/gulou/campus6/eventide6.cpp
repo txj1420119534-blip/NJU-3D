@@ -3,6 +3,9 @@
 #include "cinema6.hpp"
 #include <filesystem>
 #include <limits>
+#ifdef NJU_WET_SILVER
+#include "lightpool6.hpp"
+#endif
 using namespace Negative6;
 namespace Eventide {
 struct Pane{V center,extent;};
@@ -96,6 +99,10 @@ inline V zenith(V d){
         // Two stratified layers intersected at constant altitudes.
         float t=1.f/(.064f+z);
         float a=d.x*t*1.32f+.495f,b=d.y*t*1.01f+.069f*d.x;
+#ifdef NJU_NORTHLIGHT
+        a-=.524f*Change6::phase;
+        b+=.082f*Change6::phase;
+#endif
         float puff=.53f*noise(a*2.4f,b*3.8f)+.275f*noise(a*6.f,b*8.3f)
                    +.132f*noise(a*12.7f,b*17.4f)+.063f*noise(a*35.7f,b*37.4f);
         float longwave=noise(a*.695f,b*.719f);
@@ -109,6 +116,9 @@ inline V zenith(V d){
     }
 #ifdef NJU_DUSK_LAWN
     sky=LateGarden::afterglow(d,sky);
+#ifdef NJU_NORTHLIGHT
+    sky=Change6::sky(sky,d);
+#endif
 #endif
     return sky*exp2f(-1.2f*hour);
 }
@@ -142,7 +152,11 @@ inline V pane(const RTCRayHit& h,V p,V n,V d,int k){
     int bay=int(floorf((x+2.43f)/5.64f)),floor=int(floorf((c.z+.4f)/3.77f));
     int wing=int(floorf((fabsf(n.x)>.7071f?gridX:gridY)/6.8f));
     float chance=hash(bay+113*wing,floor-9382);
+#ifdef NJU_NORTHLIGHT
+    if(chance<.49f)return {};
+#else
     if(chance<.476f+.079f*hour)return {};
+#endif
     V across=unit({-n.y,n.x,0});
     float depth=-1.f/min(-.135f,dot(n,d));
     V arrival=p+d*(depth*(.38f+min(.55f,width*.22f)));
@@ -158,6 +172,9 @@ inline V pane(const RTCRayHit& h,V p,V n,V d,int k){
     float dark=fade((.52f+v)*3.1f)*(.626f+.374f*side);
     float bright=(.189f+.511f*chance)*(.38f+.28f*bands+.33f*side+.837f*strip)*(.72f+.28f*dark);
     bright*=1.f-blinds*(1.f-slat)*.85f;
+#ifdef NJU_NORTHLIGHT
+    bright*=Change6::room(wing+bay*7,floor);
+#endif
     float lamp=hash(9231+floor+wing,bay);
     V tint=mix(V{1.07f,.534f,.23f},V{.81f,.856f,1.f},fade((lamp-.655f)*4.6f));
     return tint*(bright*(.53f+.47f*fade((height-.1f)*.93f)));
@@ -173,11 +190,22 @@ inline V tower(V p,V n,int k,float t){
     float width=fade((.425f-fabsf(fract(u)-.5f))*24.f);
     float band=fade((.281f-fabsf(fract(z)-.536f))*17.f);
     float strength=width*band*sat(2.f*(rnd-.47f))*(.538f+.162f*fade((270-t)*.008f));
+#ifdef NJU_NORTHLIGHT
+    strength*=Change6::room(wing+bay,line);
+#endif
     return mix(V{1,.568f,.287f},V{.643f,.867f,1.f},hash(line,wing))*(strength*(k==2?.669f:.312f));
 }
 inline V luminous(const RTCRayHit &q,V p,V n,V d,float t,int k,Material m){
+#ifdef NJU_NORTHLIGHT
+    if(k==4){
+        V off=V{.058f,.072f,.097f}*((.61f+.27f*n.z)*exp2f(-hour));
+        return mix(off,V{8.23f,4.33f,1.61f},Change6::street);
+    }
+    if(k==1)return m.color*mix(V{.31f,.32f,.39f},V{5.37f,3.715f,2.211f},Change6::interior);
+#else
     if(k==4)return V{8.23f,4.33f,1.61f};
     if(k==1)return m.color*V{5.37f,3.715f,2.211f};
+#endif
     if(k==3)return pane(q,p,n,d,k);
 #ifdef NJU_DUSK_LAWN
     if(k==2&&q.hit.instID[0]==LateGarden::towerId)
@@ -211,10 +239,17 @@ inline V flash(V p,V n,V d,float t,Material m,float dx,float dy){
     if(low<=0||t>=430.f)return {};
     if(!shadow(p+n*(f<0?-.0018f:.0018f),west,450.f))return {};
     V tint=V{.244f,.096f,.038f}*exp2f(-1.7f*hour);
+#ifdef NJU_NORTHLIGHT
+    tint=tint*(1.f-.778f*fade((Change6::phase-.49f)*2.5f));
+#endif
     float spec=powf(sat(dot(unit(west-d),n)),17.f);
     return tint*(m.color*low+gray6(.244f*spec));
 }
-inline V reflection(V p,V n,V d){
+inline V reflection(V p,V n,V d
+#ifdef NJU_WET_SILVER
+                    ,bool* lamp=nullptr
+#endif
+                    ){
     V ray=d-n*(2*dot(n,d));
     V start=p+n*.003f;
     auto q=trace(start,ray,1370.f);
@@ -227,6 +262,9 @@ inline V reflection(V p,V n,V d){
     Summer6::dye(m,at,t,r);
 #endif
     int c=code(q);
+#ifdef NJU_WET_SILVER
+    if(lamp)*lamp=(c==1||c==4);
+#endif
     V k=luminous(q,at,r,ray,t,c,m);
     if(c!=1&&c!=4){
         k=k+diffuse(m,at,r,ray,t);
@@ -252,7 +290,14 @@ inline V rings(V p,float time,float dist){
 }
 inline Pixel photograph(V origin,V dir,float dx,float dy,float roughX,float roughY,
                         MotionTag* motion=nullptr,float lag=0.f,const RTCRayHit* primary=nullptr,
-                        DeferredLight* pending=nullptr){
+                        DeferredLight* pending=nullptr
+#ifdef NJU_WET_SILVER
+                        ,LightPool6::Return* ink=nullptr
+#endif
+                        ){
+#ifdef NJU_WET_SILVER
+    if(ink)*ink={};
+#endif
     if(motion)*motion={};
     auto q=primary?*primary:trace(origin,dir,FAR06);
     float offset=0.f,through=1;
@@ -290,6 +335,9 @@ inline Pixel photograph(V origin,V dir,float dx,float dy,float roughX,float roug
             c=mix(diffuse(m,p,n,dir,t)+c,reflected,fresnel);
         }else{
             V ground=diffuse(m,p,n,dir,t)+flash(p,n,dir,t,m,dx,dy);
+#ifdef NJU_NORTHLIGHT
+            ground=ground+Change6::direct(p,n,dir,t,m,dx,dy);
+#endif
             float wet=0.f;
             bool matWet=m.mode==4||m.mode==11||m.mode==13||m.mode==21||m.mode==23;
 #ifdef NJU_DUSK_LAWN
@@ -306,7 +354,25 @@ inline Pixel photograph(V origin,V dir,float dx,float dy,float roughX,float roug
                                 +rings(p,seconds,t)*wet);
                 float f=.039f+.778f*powf(sat(graze),3.37f);
                 float alpha=wet*f;
+#ifdef NJU_WET_SILVER
+                bool mirrorLamp=false;
+                V b=Eventide::reflection(p,warped,dir,&mirrorLamp);
+                if(ink&&alpha>0.f){
+                    ink->receiver=((1u+q.hit.instID[0])<<8)|unsigned(m.mode);
+                    if(mirrorLamp&&max6(b)>.26f){
+                        V peak=b*max(0.f,1.f-.137f/max6(b));
+#ifdef NJU_DUSK_LAWN
+                        if(m.mode==35)peak=peak*(1.f/max(1.f,max6(b)*.518f));
+#endif
+                        // Separate attenuation on the return leg, without
+                        // collecting the in-scattering a second time.
+                        V bright=extinct(peak,p,dir,t)-extinct(V{},p,dir,t);
+                        ink->energy=mx6(bright,V{})*(through*alpha*.975f);
+                    }
+                }
+#else
                 V b=Eventide::reflection(p,warped,dir);
+#endif
 #ifdef NJU_DUSK_LAWN
                 if(m.mode==35) b=LateGarden::stone(p,dir,n,warped,b);
 #endif
@@ -375,6 +441,9 @@ void expose(const Gate6 &g,int w,int h,int spp,int id){
     footprint=1/cam.focal;
     vector<V> hdr(size_t(w)*h);
     vector<Pixel> pixels(hdr.size());
+#ifdef NJU_WET_SILVER
+    LightPool6::Film wet(w,h);
+#endif
     for(int i=0;i<spp;i++){
         float u=(i+.5f)/spp-.5f;
         float v=fract(.5f+(i-(spp-1)*.5f)*.61803399f)-.5f;
@@ -392,9 +461,16 @@ void expose(const Gate6 &g,int w,int h,int spp,int id){
             photographRow(w,cam.eye+shift,pixels.data()+w*y,ray,[&](int x,V d,const RTCRayHit* hit,DeferredLight* lights){
                 float a=2*pi*hash(x,y);
                 float x1=rx*cosf(a)-ry*sinf(a),y1=rx*sinf(a)+ry*cosf(a);
-                return photograph(cam.eye+shift,d,rx,ry,x1,y1,nullptr,0,hit,lights);
+                return photograph(cam.eye+shift,d,rx,ry,x1,y1,nullptr,0,hit,lights
+#ifdef NJU_WET_SILVER
+                                  ,&wet.hits[w*y+x]
+#endif
+                                  );
             });
         }
+#ifdef NJU_WET_SILVER
+        wet.scatter(pixels,i);
+#endif
         #pragma omp parallel for
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){
             int idx=y*w+x;
@@ -416,21 +492,29 @@ void expose(const Gate6 &g,int w,int h,int spp,int id){
     if(fwrite(image.data(),1,image.size(),stdout)!=image.size()||fflush(stdout))throw std::runtime_error("Print");
 }
 }
-#ifndef NJU_DUSK_LAWN
+#if !defined(NJU_DUSK_LAWN) || defined(NJU_NORTHLIGHT)
 namespace Eventide{
 struct Frame{
     const Gate6& camera;
     Lens lens;
     float pupil;
     int w,h;
+#ifdef NJU_WET_SILVER
+    mutable LightPool6::Film wet;
+#endif
     Frame(const Gate6& g,int width,int height):camera(g),lens(g.pose,width),
-            pupil(g.aperture>0?g.pose.lens*.0005f/g.aperture:0.f),w(width),h(height){
+            pupil(g.aperture>0?g.pose.lens*.0005f/g.aperture:0.f),w(width),h(height)
+#ifdef NJU_WET_SILVER
+            ,wet(w,h)
+#endif
+            {
         illuminate(g.pose,g.clock);
         footprint=1.f/lens.focal;
         cloud=0;
     }
     void expose(float dx,float dy,float ax,float ay,float px,float py,vector<Pixel>& raw,
-                vector<History>& light,int /*phase*/,MotionTag* tag,float lag)const{
+                vector<History>& light,int phase,MotionTag* tag,float lag)const{
+        (void)phase;
         V shift=(lens.right*px+lens.up*py)*pupil;
         V f=lens.fwd-shift*(1.f/camera.focus);
         V o=lens.eye+shift;
@@ -441,15 +525,25 @@ struct Frame{
             photographRow(w,o,raw.data()+w*y,ray,[&](int x,V d,const RTCRayHit* hit,DeferredLight* lights){
                 int j=w*y+x;
                 float a=2*pi*hash(x,y),c=cosf(a),s=sinf(a);
-                return photograph(o,d,ax,ay,ax*c-ay*s,ax*s+ay*c,&tag[j],lag,hit,lights);
+                return photograph(o,d,ax,ay,ax*c-ay*s,ax*s+ay*c,&tag[j],lag,hit,lights
+#ifdef NJU_WET_SILVER
+                                  ,&wet.hits[j]
+#endif
+                                  );
             });
         }
+#ifdef NJU_WET_SILVER
+        wet.scatter(raw,-1);
+#endif
         #pragma omp parallel for
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){
             int i=w*y+x;
             auto& p=raw[i];
             V c=p.c;
             if(p.dist<72)c=mix(c,ambient(raw,w,h,x,y,lens),.776f*fade((72.f-p.dist)*.025f));
+#ifdef NJU_NORTHLIGHT
+            c=c+LateGarden::mist(o,p,fract(hash(x,y)+.61803399f*phase));
+#endif
             light[i]={c*(1.f/max(1.f,max6(c)*.128f)),p.dist};
         }
     }
@@ -462,6 +556,7 @@ void output6(const vector<uint8_t>& bytes){
 double stamp(){return omp_get_wtime();}
 #define NJU_EVENING
 #include "transport6.hpp"
+#ifndef NJU_NORTHLIGHT
 int main(int argc,char**argv){
     if(argc!=12&&argc!=14){
         fprintf(stderr,"eventide6 scene.geo atlas cameras width height samples probes interior.lights setup hour wetness [first count]\n");
@@ -490,4 +585,5 @@ int main(int argc,char**argv){
     for(auto& m:meshes)rtcReleaseScene(m.scene);
     rtcReleaseDevice(dev);
 }
+#endif
 #endif

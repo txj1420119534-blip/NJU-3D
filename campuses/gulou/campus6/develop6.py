@@ -85,7 +85,8 @@ def encode(settings,temp):
     w,h=settings['size']
     # The 4:4:4 UHD insert has a larger working set. Limit the encoder
     # lookahead there while two frames of geometric radiance are live.
-    flow=':rc-lookahead=12:sync-lookahead=2' if w==3840 and h==1620 else ''
+    bounded=(w==3840 and h==1620) or settings.get('bounded',False)
+    flow=':rc-lookahead=12:sync-lookahead=2' if bounded else ''
     cmd=['ffmpeg','-nostdin','-v','error','-xerror','-n','-f','rawvideo','-pix_fmt','rgb24',
          '-video_size',f'{w}x{h}','-framerate','24','-i','-','-an','-filter_threads','1',
          '-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format='+settings['format'],

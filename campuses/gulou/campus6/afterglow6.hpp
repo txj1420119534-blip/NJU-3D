@@ -59,6 +59,9 @@ inline V office(u32 tri,V p,V n,V d){
     // Let the much closer historic building carry the warm highlights.
     // Keep the occupied offices in the background and dim behind blinds.
     strength*=(.73f+.27f*blind)*(.257f+.276f*hash(j+736,i-332));
+#ifdef NJU_NORTHLIGHT
+    strength*=Change6::room(i,j);
+#endif
     return mix(V{1.f,.566f,.351f},V{.641f,.799f,1.f},hash(j-49,i+112))*strength;
 }
 inline void rig(int count){
@@ -77,12 +80,19 @@ inline V afterglow(V ray,V sky){
     // Look north from the lawn. The western sky is on camera left.
     float t=1.f/(.044f+h);
     float a=ray.x*t,b=ray.y*t;
+#ifdef NJU_NORTHLIGHT
+    a-=.746f*Change6::phase;
+    b+=.119f*Change6::phase;
+#endif
     float clouds=.51f*noise(a*1.16f,b*3.77f)+.263f*noise(a*3.8f,b*6.9f)+
                  .149f*noise(a*9.4f,b*14.84f)+.078f*noise(a*24.86f,b*26.26f);
     float veil=fade((clouds-.244f)*1.88f);
     float rim=fade(1.f-5.21f*fabsf(clouds-.474f));
     float sunward=low*(.222f+.778f*sx);
     sky=sky*V{.804f,1.028f,1.105f}*(1.12f-.38f*veil);
+#ifdef NJU_NORTHLIGHT
+    sunward*=.071f+1.214f*fade((.811f-Change6::phase)*2.751f);
+#endif
     return sky+V{.531f,.171f,.093f}*(sunward*(.374f+.42f*rim+.206f*veil));
 }
 inline V stone(V p,V d,V n,V warp,V c){
@@ -110,7 +120,11 @@ inline V stone(V p,V d,V n,V warp,V c){
 // the inverse-square falloff by the angle at the light. Clip the segment
 // to the camera's actual first hit, then test the return leg for shadows.
 inline V mist(V o,const Pixel& p,float xi){
+#ifdef NJU_NORTHLIGHT
+    if(p.dist<13.f||Change6::street<=0.f)return {};
+#else
     if(p.dist<38.f)return {};
+#endif
     V ray=unit(p.pos-o),sum{};
     for(const auto &f:globes){
         xi=fract(xi+.61803399f);
@@ -154,6 +168,9 @@ inline V rebound(V ground,Material m,V p,V n,V d,float t,float dx,float dy,float
         if(q>.001f&&mask>0&&l>.05f){
             float visible=shadow(p+n*(cosA<0?-.0025f:.0025f),dir,l-.024f);
             float light=(28.f/(52.f+l*l))*h*mask*(.071f+.929f*visible);
+#ifdef NJU_NORTHLIGHT
+            light*=.18f+.67f*Change6::street;
+#endif
             float rim=powf(sat(1.f+dot(d,n)),2.4f);
             float shine=powf(sat(dot(n,unit(dir-d))),34.f);
             float level=wet*.83f*shine;
@@ -161,9 +178,11 @@ inline V rebound(V ground,Material m,V p,V n,V d,float t,float dx,float dy,float
             if(plant)level+=.038f*rim+.101f*shine;
             ground=ground+(m.color*q+gray6(level))*V{1,.505f,.206f}*light;
         }
+#ifndef NJU_NORTHLIGHT
         // Local AO is tied to the fitted shoes, not a texture on the path.
         if(!plant&&t<41.f&&n.z>.37f)
             ground=ground*Dress6::contact(p,n,atan2f(dy,dx),sat(.5f+.5f*dy));
+#endif
         // Low sky reflected by the damp courtyard on the east side.
         // Resolve this separately from the two warm practical lamps.
         if(t<39.f&&g.x>-.9f&&p.z<1.67f){

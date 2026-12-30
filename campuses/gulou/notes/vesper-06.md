@@ -68,3 +68,32 @@ node "$s/twilightcheck6.cjs" "$out/LightTrial.html" "$out/screens"
 ~~~
 
 对照页按逐张清单校验场景与镜头。拖动分界时只改变可见宽度，原始左右图不做几何变换来对齐。七组均逐一查看，使用本机 Playwright 和 Chromium 做离线测试。浏览器直接拦截测试网址，返回交付文件的原始字节，不连接网络。分别检查了 1440 × 900、390 × 844、320 × 694 和 667 × 375 四种窗口，包括换景、滑块、放大、全屏与下载。桌面下载的 14 个 WebP 逐一比对了摘要。横屏版初次试拍选景后会停留在缩略图处，已改为将选中的照片移回视口。没有在不同厂商手机或操作系统上实测。
+
+## 额外灯光与反射
+
+![左图为入口已有灯光，右图为屋面加光试拍，先校史博物馆后大礼堂](../../../docs/evidence/campus-06/raking.jpg)
+
+校史博物馆用原图书馆的位置，区别于东大楼科学馆。它的深色屋面在原灯光下与身后教学楼接近。礼堂的山墙和入口也失去了层次。上图两列均为 768 × 324 试拍，假定相同的天色、镜头、曝光和天气。右侧在原有 397 盏光源外增加 7 个摄影灯，启用下面的灯光反射计算。A 有一处很硬的光斑落在左侧瓦面，B 把补光范围放宽后照到了后楼。C 限制两盏灯的范围，保留檐口下的阴影和瓦面冷色。礼堂红门和台阶采用首次试拍的补光，A、B、C 的礼堂试片像素相同。布光服务于电影取景，不能据此在现场安放灯具。
+
+湿地面反射到很小的灯头时，20 次采样的 4K 图片上仍可见成串的亮点。保留旧版，单独计算湿地面射线击中发光灯具时返回的高光贡献。在计算空气衰减以后、曝光和调色以前，沿像素行、列各交换至多 6 像素的这部分光。交换时检查同一实例、材质类别、表面法向和切面距离。每一对样本权重对称，遇到台阶、路缘或遮挡就停止。没有在成图上涂抹、减去整段反射或给字牌锐化。台阶立面、建筑物倒影和直接照明不参与交换。极小的 RGB 码值差别可能来自编译器和镜头散射。
+
+复核过的两轴、无边界与四种边界合成试验共 10 组。单线程和三线程结果相同。三处 768 像素试片中，汉口路门额、图书馆馆名和教学楼台阶见证区的最大 RGB 码值差分别是 1、0、0。按原参数重编译《雨歇》和 W47 暮色版的程序，两者分别与之前的二进制逐字节一致。另见[《北园初灯》运动试拍](northlight-06.md)。
+
+~~~bash
+base=(-std=c++17 -O3 -march=native -ffast-math -fopenmp -Wall -Wextra -I"$headers")
+g++ "${base[@]}" "$s/poolcheck6.cpp" -l:libembree4.so.4 -o "$out/poolcheck"
+OMP_NUM_THREADS=1 "$out/poolcheck" > "$out/one.log"
+OMP_NUM_THREADS=3 "$out/poolcheck" > "$out/three.log"
+cmp "$out/one.log" "$out/three.log"
+g++ "${base[@]}" -DNJU_DUSK_BATCH -DNJU_DUSK_LIGHTS -DNJU_WET_SILVER \
+  "$s/eventide6.cpp" -l:libembree4.so.4 -o "$out/wet"
+"$py" -I "$s/footlights6.py" "$WORK" "$light" "$out/bounce" --feather --flag
+wide=("$py" -I "$s/bluephoto6.py" "$WORK" "$maps" "$field" "$take" "$out/bounce" "$out/wet")
+flat=("$py" -I "$s/bluephoto6.py" "$WORK" "$maps" "$field" "$take" "$light" "$out/wet")
+tone=(--hour .075 --ev .96 --balance -.092 --chroma 1.021)
+"${wide[@]}" "$out/fill" museum hall --wide --width 768 --passes 4 --against "$day" "${tone[@]}"
+"${flat[@]}" "$out/wet-test" gate library steps --width 768 --passes 4 --against "$day"
+"$py" -I "$s/poolmeter6.py" "$out/flat" "$out/wet-test" "$out/water"
+~~~
+
+以上所有程序均为第六稿的离线计算。试验期间与宽银幕骑行片共享 4 核 CPU 额度，分开运行单个灯光试验。磁盘不足，原始试片和不同的光照分支在临时工作区，Git 保留程序和对比图。
