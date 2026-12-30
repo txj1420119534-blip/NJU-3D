@@ -45,7 +45,7 @@ def check(root):
             if allowed:mask&=np.isin(names[src[k+"m"]],allowed)
             return q[mask]
         items={"training":faces("sportAnnex_pad",["tread"]),
-               "courts":faces("ball_surfaces",["rubber","turf","dirt","clay","runoff"])}
+               "courts":faces("ball_surfaces",["rubber","turf","dirt","clay","runoff","surf_rim"])}
         # Also read old campuses. The grey rectangular apron on the old
         # track is not sampled in lieu of the marked running surface.
         current="track_arena" in parts

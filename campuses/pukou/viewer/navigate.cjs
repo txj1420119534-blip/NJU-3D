@@ -89,7 +89,11 @@ if(scene.metadata.banks){
  }
  if(base.valid(xc+wc*.5+.08,front+.43)||base.valid(xc-wc*.5-.08,front+.43))
   throw new Error('Missing cheek walls');
- report.sports={count,blocked};
+ const pits=scene.barriers.filter(([id,x,y,w,h])=>
+  id==='ball'&&y>199&&y<204&&Math.abs(w-1.22)<.001&&Math.abs(h-1.22)<.001);
+ if(pits.length!==5)throw new Error('Tree surrounds');
+ for(const [,x,y] of pits)if(base.valid(x,y))throw new Error('Walk through tree bed');
+ report.sports={count,blocked,pits:pits.length};
 }
 for(const [k,[i,j,x,y,w,l,n,d,b,h]] of (scene.metadata.service_exits||[]).entries()){
  if(base.valid(x+i*.32,y+j*.32))throw new Error('Closed service door missing at '+k);

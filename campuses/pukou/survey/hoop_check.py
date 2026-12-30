@@ -17,11 +17,45 @@ from monument_check import profile
 from platform_fit import project
 
 
+def crossing(m,parts,colors):
+    """Validate the triangulated paint, brickwork and five tree pits."""
+    def read(name):
+        k=parts["ball_"+name]["key"]
+        return m[k+"v"].astype(float)[m[k+"f"]],m[k+"m"]
+    paint,mat=read("finish")
+    coat=.5*normal(paint)[:,2]
+    if coat.min()<=0.:raise ValueError("Inverted paint")
+    base=paint[:,0,2]<b.COURT+.001
+    sqm=[float(coat[base].sum()),float(coat[~base].sum())]
+    if abs(sqm[0]-4*16.47*30.7)>.002 or abs(sqm[1]-8*4.9*5.8)>.002:
+        raise ValueError(("Short coating",sqm))
+    band,ink=read("passage")
+    if not all(b.within(x,y) for x,y,z in band.reshape(-1,3)):
+        raise ValueError("Pavement outside deck")
+    top=band[(normal(band)[:,2]>0.)&np.isin(ink,[colors.index("soil"),colors.index("turf_straw")])]
+    if len(top)!=10:raise ValueError("Five surrounds expected")
+    points=np.array([t.reshape(-1,3).mean(0) for t in top.reshape(-1,2,3,3)])
+    # Manual D readings in a window enlarged for inspection.
+    sample=np.array([[892.,69.],[1022.,89.],[1166.,113.],[872.,175.],[1149.,218.]])/1.24+[368.,0.]
+    delta=project(fit.M["D"],points)-sample
+    if abs(delta).max()>6.:raise ValueError(("Pits",delta))
+    blocks,_=read("pavers")
+    blocks=blocks[np.isclose(blocks[:,0,2],b.COURT+.005)]
+    if len(blocks)!=2*86*15:raise ValueError("Paver count")
+    centre=np.array(np.meshgrid(np.linspace(-465.,-431.47,201),np.linspace(200.65,202.54,51)))
+    foot=centre.reshape(2,-1).T
+    dz=profile(np.vstack([band,blocks]),foot,False)-b.COURT
+    if not np.all((dz>.001)&(dz<.017)):raise ValueError(("Crossing not clear",dz.min(),dz.max()))
+    return dict(area_m2=sqm,tones=len(np.unique(mat)),bricks=len(blocks)//2,
+                tree_pits=fit.stats(delta),samples=len(dz),range_m=[float(dz.min()),float(dz.max())])
+
+
 def check(root):
     scene=json.loads((root/"scene.json").read_text())
     parts={p["name"]:p for p in scene["parts"]}
     colors=[m["name"] for m in scene["materials"]]
     with np.load(root/"meshes.npz",allow_pickle=False) as m:
+        passage=crossing(m,parts,colors)
         def top(name,mat=None):
             k=parts[name]["key"]
             t=m[k+"v"].astype(float)[m[k+"f"]]
@@ -110,7 +144,7 @@ def check(root):
         raise ValueError(("Footing off rubber",overlap))
     path=root/"meshes.npz"
     return dict(mesh_sha256=sha256(path.read_bytes()).hexdigest(),
-                fill=fill,tests=len(xy),slope=slope,above=float(above.min()),
+                fill=fill,crossing=passage,tests=len(xy),slope=slope,above=float(above.min()),
                 largest_joint_m=float(threshold),drops_m=[float(large.min()),float(large.max())],
                 bearing_vertices=len(contacts),bearing_m=[float(overlap.min()),float(overlap.max())],
                 steps_px=fit.stats(residual),post_px=fit.stats(tops),cross_px=cross.tolist(),

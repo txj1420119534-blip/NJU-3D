@@ -101,7 +101,7 @@ def audit(model):
             q=q[m]
             return q[normal(q)[:,2]>1.e-8]
         dem=above("land_terrain")
-        decks={"court":above("ball_surfaces","runoff","rubber"),
+        decks={"court":above("ball_surfaces","runoff","rubber","surf_rim"),
                "clay":above("ball_surfaces","clay"),
                "mat":above("sportAnnex_pad","tread"),
                "oval":above("track_arena","track","runoff"),

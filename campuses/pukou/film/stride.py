@@ -87,6 +87,11 @@ def measure(engine,model,route,output):
                 "normal":np.abs(normals).min(axis=1)<LIMITS["min_abs_support_normal_z"],
                 "clearance":body<LIMITS["min_body_radius_m"],
                 "head":overhead<LIMITS["min_headroom_m"]}
+        if key=="BankGap":
+            # Flat cross-passage. A tree pit cap can be as low as
+            # 205 mm, just within the allowance for full stairs.
+            caps=[i for i,v in enumerate(names) if v in ("ash2","cap_warm")]
+            checks["pit"]=(dz>=.017)|np.isin(mats,caps).any(axis=1)
         issues=[]
         for kind,bad in checks.items():
             idx=np.flatnonzero(bad)
