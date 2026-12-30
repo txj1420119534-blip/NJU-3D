@@ -20,14 +20,15 @@ cv2.setNumThreads(1)
 cv2.ocl.setUseOpenCL(False)
 
 
-def images(path):
+def images(path,size=(W,H)):
+    w,h=size
     args=['ffmpeg','-nostdin','-v','error','-xerror','-threads','1','-i',path,'-map','0:v:0','-an',
-        '-filter_threads','1','-vf',f'scale={W}:{H}:in_range=tv:out_range=full:flags=area,format=gray',
+        '-filter_threads','1','-vf',f'scale={w}:{h}:in_range=tv:out_range=full:flags=area,format=gray',
         '-threads','1','-f','rawvideo','-pix_fmt','gray','-']
     with subprocess.Popen(args,stdout=subprocess.PIPE) as stream:
-        while raw:=stream.stdout.read(W*H):
-            if len(raw)!=W*H:raise ValueError('Partial frame')
-            yield np.frombuffer(raw,np.uint8).reshape(H,W)
+        while raw:=stream.stdout.read(w*h):
+            if len(raw)!=w*h:raise ValueError('Partial frame')
+            yield np.frombuffer(raw,np.uint8).reshape(h,w)
         if stream.wait():raise RuntimeError('Decoder failed')
 
 
@@ -36,7 +37,8 @@ def neighbour(a,b,points):
         criteria=(cv2.TERM_CRITERIA_EPS|cv2.TERM_CRITERIA_COUNT,18,.02))
     q,good,_=cv2.calcOpticalFlowPyrLK(a,b,points,None,**parms)
     back,ok,_=cv2.calcOpticalFlowPyrLK(b,a,q,None,**parms)
-    inside=((q>4)&(q<[W-5,H-5])).all(axis=1)
+    h,w=a.shape
+    inside=((q>4)&(q<[w-5,h-5])).all(axis=1)
     valid=good[:,0].astype(bool)&ok[:,0].astype(bool)&inside&(np.linalg.norm(back-points,axis=1)<.55)
     return q,valid
 
@@ -58,7 +60,8 @@ def evaluate(a,b,c,index):
     pts=corners[:,0,:].copy()
     pre,u=neighbour(b,a,pts)
     post,v=neighbour(b,c,pts)
-    ok=u&v&((pts>4)&(pts<[W-5,H-5])).all(1)
+    h,w=b.shape
+    ok=u&v&((pts>4)&(pts<[w-5,h-5])).all(1)
     result=dict(index=index,count=int(ok.sum()),candidates=len(pts))
     if result['count']<15:return result
     x,y,z=(p[ok] for p in (pre,pts,post))
@@ -80,7 +83,7 @@ def pack(records,key):
                 max_p95=high,frame=index)
 
 
-def audit(movie,metadata,output,expected=SIZE):
+def audit(movie,metadata,output,expected=SIZE,track=(W,H)):
     m=rd(metadata)
     source=m['source']
     media=m['media']
@@ -93,14 +96,14 @@ def audit(movie,metadata,output,expected=SIZE):
     records=[]
     repeats=[]
     n=0
-    for i,img in enumerate(images(movie),shot['first']):
+    for i,img in enumerate(images(movie,track),shot['first']):
         n+=1
         if previous is not None and np.array_equal(img,previous):repeats.append(i)
         previous=img
         frames.append(img)
         if len(frames)==3:records.append(evaluate(*frames,i-1))
     if n!=shot['frames'] or len(records)!=n-2:raise ValueError('Wrong count')
-    scene=dict(name=shot['name'],title=shot['title'],start=shot['first'],count=n,size=[W,H],
+    scene=dict(name=shot['name'],title=shot['title'],start=shot['first'],count=n,size=list(track),
                frames_sha256=media['sha256'],measurement='p50 p90 p95',rate=FPS,opencv=cv2.__version__,
                sparse=[r['index'] for r in records if 'light' not in r],repeats=repeats,
                points=sum(r['count'] for r in records if 'light' in r),

@@ -1,0 +1,36 @@
+{
+  "files": {
+    "glb": "a2f9a517965d709cc0c83f860bc691129c25f24ea7fd41eb52cf9e0436846a26",
+    "usda": "0dba5e5cb421209162838d5e925d78757c7da624e1e85d8d4823771ca198087f"
+  },
+  "version": "4.5.16 LTS",
+  "cue": "2658454b4f06d22b4a82b8313d567bf5f48f54be8e5fb6aefe2b1cb6424d3a22",
+  "glb": {
+    "maxima": {
+      "position_mm": 0.0038135969176319273,
+      "basis": 4.458797044359919e-07,
+      "projection_px": 0.0012843107361184803
+    },
+    "first": 0,
+    "count": 240,
+    "projection_lens": "opticalSamples in node extras",
+    "raw_optics": 240,
+    "hold": 240,
+    "initial_yfov": 0.8651486896007138
+  },
+  "usda": {
+    "maxima": {
+      "position_mm": 0.0038135969176319273,
+      "basis": 2.9774487986244935e-08,
+      "projection_px": 0.00013627101679042426,
+      "focal_length_mm": 6.280312504713947e-06,
+      "focus_mm": 0.0036863671937226172,
+      "f_number": 9.536743128535363e-08,
+      "sensor_width_mm": 0.0,
+      "sensor_height_mm": 1.9073486328125e-06
+    },
+    "first": 1,
+    "count": 240,
+    "projection_lens": "imported camera"
+  }
+}
