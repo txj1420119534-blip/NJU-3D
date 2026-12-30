@@ -204,6 +204,9 @@ class Site:
         color[outside]=(MAT["turf0"]+fields)[outside]
         if getattr(self.c,"stadium",False):
             color[(tx>=-434.)&(tx<-162.)&(ty>127.)&(ty<462.)]=MAT["turf1"]
+            # The same continuous field reaches down to the dormitory 8
+            # fence and the turn onto the south side of Siyuan.
+            color[(tx>=-434.)&(tx<-283.)&(ty>41.)&(ty<=127.)]=MAT["turf1"]
         for g in self.water:
             color[contains_xy(g,tx,ty)]=MAT["peat"]
         t.vertices=p

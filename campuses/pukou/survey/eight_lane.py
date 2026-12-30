@@ -67,6 +67,17 @@ def grade(s):
     # Keep a smooth verge on the opposite side of the parking strip.
     try_pad=zone&(y>56.)
     z[try_pad]=h[try_pad]-.184
+    # X shows one continuous grass shoulder between the short posts
+    # and the next street. Interpolate only the unmeasured interior
+    # between the two constrained rows. Leave both road datums intact.
+    if s.step in (4,8):
+        i=np.flatnonzero(s.Y==64.)[0]
+        j=np.flatnonzero(s.Y==88.)[0]
+        t=(y-64.)/24.
+        ramp=t*t*(3.-2.*t)
+        slope=z[i]+ramp*(z[j]-z[i])
+        mask=(x>=-376.)&(x<-312.)&(y>64.)&(y<88.)
+        z[mask]=slope[mask]
     if s.step==8:
         # The outside track of the ring just touches this western DEM
         # cell. Split the cut between its two rows below the plinth.

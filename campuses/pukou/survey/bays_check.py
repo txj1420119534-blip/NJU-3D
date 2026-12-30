@@ -182,6 +182,40 @@ def aperture(read,i):
                 coping_m=float(heights.max()))
 
 
+def hillside(read,scene,earth):
+    """Check root stations against the exported soil, not the nominal DEM.
+    Test crown vertices against a conservative envelope around each roof.
+    """
+    rows={p["name"]:p["instances"] for p in scene["parts"] if p["group"]=="eightWood"
+          and p["name"] not in {"eightWood_ramp","eightWood_returns","eightWood_earth"}}
+    base=np.concatenate([earth,read("eightWood_earth","bay8_bank")])
+    if not rows or any(not q for q in rows.values()):raise ValueError("Unplaced grove prototype")
+    origins=np.array([t[:3] for instances in rows.values() for t in instances])
+    bed=profile(base,origins[:,:2],False)
+    root=origins[:,2]-bed
+    if not np.isfinite(bed).all() or max(abs(root))>.06:
+        raise ValueError(("Soil under grove",origins[np.argmax(abs(root))],max(abs(root))))
+    total=0
+    for name,places in rows.items():
+        v=np.unique(read(name).reshape(-1,3),axis=0)
+        for x,y,z,q,f in places:
+            c,s=np.cos(q),np.sin(q)
+            u=x+f*(c*v[:,0]-s*v[:,1])
+            t=y+f*(s*v[:,0]+c*v[:,1])
+            h=z+f*v[:,2]
+            stop=(u>=-344.578)&(u<=-337.)&(t>=57.285)&(t<=60.762)&(h<4.725)
+            aisle=(u>=-373.621)&(u<=-336.72)&(t>=54.764)&(t<=55.793)&(h<7.934)
+            for a0,a1,b0,b1,H,L in [(-327.987,-318.238,55.626,59.985,3.304,2.914),
+                                    (-337.106,-331.984,57.402,60.510,4.099,3.264)]:
+                cap=H+(L-H)*(t-b0)/(b1-b0)
+                stop|=(u>=a0)&(u<=a1)&(t>=b0)&(t<=b1)&(abs(h-cap)<.175)
+            if (stop|aisle).any():
+                raise ValueError(("Crown interference",name,x,y,int(stop.sum()),int(aisle.sum())))
+            total+=len(v)
+    return dict(roots=len(origins),stations_m=[root.min(),root.max()],
+                envelopes=total,prototype_count=len(rows))
+
+
 def street_detail(read,scene):
     """Check the actual lowest tyre vertices after applying all instances."""
     ids={r["name"]:r["instances"] for r in scene["parts"]}
@@ -281,6 +315,7 @@ def audit(root,out=None):
         surfaces["8"]["hut"]=aperture(read,8)
         surfaces["8"]["cover"]=shed(read,d)
         surfaces["8"]["parking"]=street_detail(read,d)
+        surfaces["8"]["grove"]=hillside(read,d,earth)
         low=read(*[b.KEY+"_porch8_"+str(k) for k in range(4)])
         for i in blocks:
             apron=high if i==11 else low

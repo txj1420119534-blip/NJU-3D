@@ -114,10 +114,11 @@ def build(c,s):
     deck=street(c,s)
     route(c,s)
     flights(c,s)
-    import eight_yard,eight_street
+    import eight_yard,eight_street,eight_wood
     key=eight_yard.gateway(c,s)
     eight_yard.wall(c,s,key)
     eight_street.build(c,s,deck)
+    eight_wood.build(c,s)
     c.camera("BankEightNorth","八舍 · 北路与三级台地",(-334.149,101.246,23.639),
              (-341.216,54.641,3.253),24)
     c.camera("BankEightDoor","八舍 · 由北路望主梯",(-334.772,63.511,2.439),
