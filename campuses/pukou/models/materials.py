@@ -137,6 +137,7 @@ def style(label):
     if label.startswith(("surf_","key_","nets_hard","nets_red","nets_mint")):return "asphalt"
     if label.startswith("rig_") or label in ("hoop_green","rim_red"):return "alloy"
     if label.startswith("trunk_"):return "concrete"
+    if label.startswith("retaining_"):return "wall"
     if label.startswith("canopy_"):return "alloy"
     if label.startswith("slope_"):return "ceramic"
     if label in ("guide_blue","collector_edge"):return "alloy"
@@ -223,6 +224,10 @@ COLORS.update(seat_lemon="ecbf44",seat_ochre="e6ac35",mural_grey="b5bfbd",
               mural_lime="86a489",mural_teal="7daeb4",mural_blue="7493ae",
               mural_sun="b6b286",mural_pale="cbd2cc")
 COLORS.update(canopy_bay="478984",canopy_fold="7ca9a1",canopy_straw="dbc77e",canopy_zinc="efe1ab")
+
+COLORS.update(retaining_mortar="c6bfb4",retaining_slate="7c7c81",
+              retaining_brown="847b73",retaining_dark="6a686f",retaining_grey="898887",
+              retaining_sand="99938b")
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

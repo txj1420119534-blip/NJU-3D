@@ -8,7 +8,7 @@ import shapely as sh
 import gables as g
 import student_entries as e
 
-LANE=4.186
+LANE=4.184729
 GATE=-335.298
 PORCH=.766
 Z=(5.811,2.637,-.264)
@@ -25,7 +25,7 @@ REACH=FIRST+17*.321+1.316
 
 
 def line_y(x):
-    return 62.694-.04225*(x+337.)
+    return 62.962076-.03924888*(x+337.)
 
 
 def path():

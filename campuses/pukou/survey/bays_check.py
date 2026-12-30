@@ -182,6 +182,27 @@ def aperture(read,i):
                 coping_m=float(heights.max()))
 
 
+def shed(read,scene):
+    """Use the actual lowest roof strut and each descending tread."""
+    import eight_lane as a
+    sky=read("bay8_covered","bay8_piers","bay8_rails")
+    step=read(b.KEY+"_flight8",b.KEY+"_porch8_3")
+    x,y=np.meshgrid(a.GATE+np.linspace(-.842,.842,67),np.linspace(57.419,60.498,303))
+    query=np.c_[x.ravel(),y.ravel()]
+    h=profile(sky,query,True)-profile(step,query,False)
+    if not np.isfinite(h).all() or h.min()<2.15:
+        raise ValueError(("Eight eaves",h.min(),query[h.argmin()]))
+    parts={r["name"]:r["instances"] for r in scene["parts"]}
+    hinges=[]
+    for tag in ("East","West"):
+        rows=parts["bay8_leaf"+tag]
+        if len(rows)!=1:raise ValueError(("Gate leaf must have own pivot",tag))
+        hinges.append(rows[0][:3])
+    if abs(hinges[1][0]-hinges[0][0])<3.4:
+        raise ValueError(("Gate throat",hinges))
+    return dict(probes=len(h),clear_m=float(h.min()),hinges=hinges)
+
+
 def clearance(read,high):
     """Clear strip at the gate and beneath both sheet roofs, between posts."""
     tin=read("bay11_roof","bay11_iron")
@@ -230,6 +251,8 @@ def audit(root,out=None):
         surfaces["11"]["cover"]=clearance(read,high)
         surfaces["11"]["junction"]=junction(high,shape,roads,street,[0.,.0002])
         surfaces["8"]=terraces(read,keys,earth,roads,known,data)
+        surfaces["8"]["hut"]=aperture(read,8)
+        surfaces["8"]["cover"]=shed(read,d)
         low=read(*[b.KEY+"_porch8_"+str(k) for k in range(4)])
         for i in blocks:
             apron=high if i==11 else low

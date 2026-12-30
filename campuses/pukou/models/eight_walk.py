@@ -32,7 +32,7 @@ def street(c,s):
     xy,f=long_sections(s,shape.segmentize(1.41),[-375.,-359.,-344.,-337.38,-327.002,-316.,-304.])
     z=ground(s,xy)
     x,y=xy.T
-    h=a.datum(x)
+    h=np.maximum(a.datum(x),z+.055)
     # triangulate already rounds to binary32. Up to 15.26 micrometres
     # of rounding here must not turn an edge control into a free vertex.
     ring=sh.distance(sh.points(xy),west)<.00004
@@ -114,6 +114,9 @@ def build(c,s):
     street(c,s)
     route(c,s)
     flights(c,s)
+    import eight_yard
+    key=eight_yard.gateway(c,s)
+    eight_yard.wall(c,s,key)
     c.camera("BankEightNorth","八舍 · 北路与三级台地",(-334.149,101.246,23.639),
              (-341.216,54.641,3.253),24)
     c.camera("BankEightDoor","八舍 · 由北路望主梯",(-334.772,63.511,2.439),
