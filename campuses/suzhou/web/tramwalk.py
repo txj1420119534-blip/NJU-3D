@@ -26,7 +26,7 @@ def cases(track):
             else:
                 path=[pos(-26.472,.66+off*.854),pos(-31.957,.24+off*.521),
                       pos(-47.,.752+off*.463),pos(-91.232,.892+off*.374),
-                      pos(-94.834,2.383),pos(-102.5,2.472),pos(-103.126,12.914),
+                      pos(-94.834,2.383),pos(-98.62,2.472),pos(-98.62,12.914),
                       pos(-120.,12.914,.027),pos(-124.342,12.914,.008)]
             name='tram_'+str(i)+'_'+side
             for j,pts in enumerate([walk,walk[::-1]+path]):
@@ -37,4 +37,20 @@ def cases(track):
             x=END[i]
             cases.append(track(name+'_stop',[walk[-2],pos(x+1.31,mid(i,x)+off,PLATFORM)],
                                True,(*pos(x-.121,mid(i,x)+off)[:2],.429)))
+    # A pair of pedestrian approaches either side of the two closed arms.
+    # Test the complete pedestrian width, not a path through the glass booths.
+    from gate_frame import ARM_X,AXIS_Y
+    for side in (-1,1):
+        y=AXIS_Y+side*16.122
+        lane=AXIS_Y+side*7.143
+        mark='island_'+('south' if side<0 else 'north')
+        for line,off in enumerate((-.225,.225)):
+            path=[(x,y+off,.008) for x in (48.19,42.624,37.423,32.146)]
+            for suffix,run in [('',path),('_out',path[::-1])]:
+                item=mark+'_'+str(line)+suffix
+                cases.append(track(item,run))
+                cases.append(dict(track(item+'_roll',run),stepFree=True))
+        for suffix,start,end in [('',49.94,43.18),('_out',43.18,49.94)]:
+            cases.append(track(mark+'_arm'+suffix,[(start,lane,.053),(end,lane,.053)],
+                               True,(ARM_X,lane,.446)))
     return cases

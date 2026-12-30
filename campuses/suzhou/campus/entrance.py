@@ -59,49 +59,6 @@ def forecourt(s, park):
     signs.waterline(s, Y)
 
 
-def guardhouses(s, park):
-    p = s.east('east_gate', '东门 | 门岗与分车岛', tags=(44,))
-    p.slab('step', 28., 34., 61.2, 80., -.191, .008)
-    p.slab('step', 45.4, Y-10., 71.7, Y+10., -.16, .04)
-    p.slab('lawn', 36.87, Y-4.48, 58.76, Y+4.48, .039, .094)
-    p.slab('stone', 36.63, Y-4.72, 58.94, Y+4.72, -.01, .075)
-    for side in (-1, 1):
-        y = Y+side*12.39
-        # Two opposing glazed control rooms with a brick return at the back.
-        p.box('base', 42.6, y, .077, 12.28, 5.61, .181)
-        p.box('box', 42.6, y, .203, 11.89, 5.23, .127)
-        p.box('stone', 42.6, y, .24, 9.04, 4.62, .229)
-        p.box('roof', 42.6, y, 3.83, 9.42, 4.84, .237)
-        p.box('tar', 42.6, y, 4.013, 9.11, 4.59, .146)
-        for k in (-1, 1):
-            glazed(p, (38.3, y+2.13*k), (46.9, y+2.13*k), .33, 3.72,
-                   1.46, 'jade', 'charcoal', cross=1)
-            for i in range(6):
-                p.box('lightbrick', 38.57+i*.797, y+2.19*k, 2.096,
-                      .33, .581, 3.57)
-            glazed(p, (42.6+k*4.3, y-2.12), (42.6+k*4.3, y+2.12), .34, 3.81,
-                   1.43, 'graphite', 'anodized', cross=1)
-        for i in range(5):
-            park.local(p, 'shrub', 37.45, y-1.76+.88*i, .23, 2*i, k=.62, conf=i)
-        lane = Y+side*7.23
-        p.box('grey_tile', 46.28, lane, .017, 21.1, 4.78, .055)
-        for j in (-1, 1):
-            p.box('line', 46.19, lane+j*2.28, .048, 20.48, .086, .011)
-        p.box('charcoal', 46.68, lane+side*2.08, .67, .46, .36, 1.31)
-        p.box('pearl', 46.68, lane, 1.086, .069, 4.1, .098)
-        for j in range(6):
-            p.box('scarlet', 46.72, lane-1.72+.64*j, 1.086, .035, .21, .101)
-        # Accessible pedestrian lane on the outside of each booth.
-        for j in range(5):
-            t = y+side*(3.31+1.35*j)
-            p.cylinder('iron', 41., t, .008, .686, .114, 10)
-            p.cylinder('alum', 41., t, .57, .647, .123, 10)
-        for x in (38.4, 48.31):
-            park.local(p, 'tree', x, y+side*8.56, .004, side, k=.81, mode='spec')
-    signs.boulder(s, Y)
-    s.avoid(p, rect(48., Y, 39.2, 45.))
-
-
 def arcades(s, park):
     p = s.east('east_arcade', '天枢楼 | 青砖列柱与检修天窗')
     for side in (-1, 1):
@@ -455,8 +412,9 @@ def returns(s, park):
 
 
 def build(s, park):
+    import gate_island
     forecourt(s, park)
-    guardhouses(s, park)
+    gate_island.build(s, park)
     arcades(s, park)
     west_garden(s, park)
     folds(s)

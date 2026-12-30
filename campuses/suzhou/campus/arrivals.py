@@ -52,7 +52,7 @@ POINTS={
     41:('QuayBridge','望朴园',0.000,0.0178,'retail_water'),
     42:('RenShops','商铺外廊',4.260,0.0010,'ren_yard'),
     43:('YongPost','勇园甲栋',-2.570,0.0160,'link_upper'),
-    44:('GateEye','入口题名',-5.430,0.0400,'east_gate'),
+    44:('GateWalk','入口题名',0.000,0.0420,'link_east_main'),
     45:('SEApproach','北望校内',0.000,0.0520,'link_se_gate_link'),
     46:('SouthEntry','南侧广场',0.720,0.0370,'gate_46'),
     47:('WestApproach','分流岛',0.000,0.0520,'gate_47_car'),

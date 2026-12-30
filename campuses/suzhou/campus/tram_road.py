@@ -224,16 +224,15 @@ def turning(m):
             m.cylinder('iron',x,y,.232,4.178,.079,8)
             m.tube('charcoal',(x,y,4.147),(x,y-k*1.17,4.415),.056,n=7)
             m.box('opal',x,y-k*1.24,4.363,.336,.621,.085)
-    for x in np.arange(-98.,-91.,.841):
-        m.box('line',x,.195,.043,.464,4.863,.004)
-    # Pedestrian passage from the median to the public square, clear
-    # of the traffic channels and both glazed booths.
+    # The approach merges with the yellow grid of the gate. The actual
+    # marked crosswalk turns north from here toward the outer pavement.
     m.slab('step',-106.31,-4.54,-97.413,15.451,-.187,.043)
     m.slab('walk',-121.61,12.044,-102.79,14.039,-.209,.027)
     m.inclined('step',[(-123.721,12.044),(-121.563,12.044),(-121.563,14.039),(-123.721,14.039)],
                [-.008,.027,.027,-.008],.217)
+    # Keep the crossing off the shoulder of 44, beyond the yellow hatch.
     for j in range(12):
-        m.box('line',-102.734,2.641+j*.743,.044,4.589,.326,.003)
+        m.box('line',-98.621,2.641+j*.743,.049,4.132,.326,.004)
     m.slab('step',-26.67,-5.76,-23.04,6.226,-.141,.044)
     for j in range(3):
         a=-24.+.361*j

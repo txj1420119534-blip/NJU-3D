@@ -33,8 +33,12 @@ def cases(track):
                 (49.114,-15.342,.017),(49.114,-26.333,.013)])
     for j,(x,y) in enumerate(((60.78,-6.81),(49.093,-6.486),(31.48,10.621))):
         tests.append(track(f'lawn_stop_{j+1}',[(x-1.547,y,0.),(x+.741,y,0.)],True,(x,y,.51)))
-    barrier=track('lawn_stop_bollard',[(43.876,39.95,.008),(39.47,39.95,.008)],
-                  True,(41.,39.95,.573))
-    barrier['stepFree']=True
-    tests.append(barrier)
+    # First bollard outside each bank of pedestrian gates at 44. Require
+    # contact with the bollard itself before the much wider gate housing.
+    # 385 mm step-free body radius, 87 mm cap, 6 mm contact tolerance.
+    for suffix,y,z in [('',40.095,.008),('_north',73.905,.027)]:
+        barrier=track('lawn_stop_bollard'+suffix,[(45.654,y,z),(39.47,y,z)],
+                      True,(43.316,y,.385+.087+.006))
+        barrier['stepFree']=True
+        tests.append(barrier)
     return tests

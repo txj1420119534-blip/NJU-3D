@@ -61,16 +61,18 @@ def waterline(s, axis):
 
 
 def boulder(s, axis):
+    from gate_frame import ROCK,HALF,CREST
     p = s.east('gate_stone', '东门 | 切面山石和印刷体校名', tags=(44,))
     # Broken crown, tapered ends, nearly flat cut on the eastern face.
-    outline = [(-4.03, -.09), (-3.94, .62), (-3.31, 1.36), (-2.51, 1.65),
-               (-1.18, 1.86), (.05, 2.09), (.78, 2.12), (2.34, 1.91),
-               (3.29, 1.49), (3.79, .78), (4.03, -.09)]
+    outline = [(-HALF, .09),(-4.01, .64),(-3.71, 1.17),(-3.28, 1.66),
+               (-2.61,2.),(-2.03,2.142),(-1.61,2.155),(-.32,2.391),
+               (.19,2.482),(.77,CREST),(1.206,2.439),(2.13,2.095),
+               (2.79,1.744),(3.31,1.27),(3.75,.708),(HALF,.09)]
     outline.reverse()
-    rings = [(39.71, .72, .63), (40.45, 1.03, 1.02), (41.75, 1., 1.)]
+    rings = [(ROCK-2.13, .69, .58), (ROCK-1.17, 1.017, .96), (ROCK, 1., 1.)]
     n = len(outline)
     base = p.verts((x + (.18*sin(i*7.5) if j == 1 else 0),
-                    axis+y*w, h*z+.008*cos(j+i*4.2))
+                    axis+y*w, h*z+(.008*cos(j+i*4.2) if j<2 else 0.))
                    for j, (x, w, h) in enumerate(rings) for i, (y, z) in enumerate(outline))
     for j in range(2):
         for i in range(n):
@@ -81,7 +83,7 @@ def boulder(s, axis):
         for i in range(n):
             a, b = base+j*n+i, base+j*n+(i+1)%n
             p.index(0, [(q, a, b) if j else (q, b, a)], 'limestone')
-    relief(p, 'brass', 'stone', 41.808, axis, .947, .074)
+    relief(p, 'gilt', 'stone', ROCK+.046, axis, 1.147, .062,1.023,1.143)
     for v in (-2.39, 0., 2.39):
-        p.cylinder('anodized', 42.67, axis+v, .09, .135, .119, 10)
-        p.cylinder('light', 42.67, axis+v, .131, .15, .092, 10)
+        p.cylinder('anodized', ROCK+.986, axis+v, .099, .157, .119, 10)
+        p.cylinder('light', ROCK+.986, axis+v, .154, .173, .092, 10)
