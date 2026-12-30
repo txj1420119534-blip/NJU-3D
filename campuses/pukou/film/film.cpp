@@ -443,6 +443,11 @@ struct Cylinder {
 // trace exactly the rays of the same pixels in a full image.
 struct Window {
     int width=0,height=0,x=0,y=0;
+    void check(int w,int h) const {
+        if(w<8||w>8192||h<8||h>4096||width<w||width>32768||height<h||height>32768||
+           x<0||y<0||x>width-w||y>height-h)
+            throw runtime_error("window outside sensor");
+    }
 };
 vector<unsigned char> frame(const Source&scene,size_t i,int width,int height,int spp,float t,
                             Cylinder lens,Window sensor){
@@ -575,6 +580,34 @@ struct Closest {
 };
 int main(int argc,char **argv){
     try{
+        // Different windows on consecutive views, one geometry load.
+        // The view index must match the single-frame mode, including
+        // elapsed scene time for the moving water.
+        if(argc==6&&!strcmp(argv[1],"--details")){
+            int spp=stoi(argv[4]),threads=stoi(argv[5]);
+            if(spp<1||spp>4||threads<1||threads>32)throw runtime_error("range");
+            omp_set_num_threads(threads);
+            Source scene(argv[2],threads);
+            scene.poses(argv[3]);
+            struct Sample{int w,h;Window sensor;};
+            vector<Sample> jobs(scene.views.size());
+            for(auto& j:jobs){
+                auto& s=j.sensor;
+                if(!(cin>>j.w>>j.h>>s.width>>s.height>>s.x>>s.y))
+                    throw runtime_error("missing sensor window");
+                s.check(j.w,j.h);
+            }
+            string more;
+            if(cin>>more)throw runtime_error("trailing window data");
+            for(size_t i=0;i<jobs.size();++i){
+                auto& j=jobs[i];
+                auto img=frame(scene,i,j.w,j.h,spp,float(i)/24.f,Cylinder{},j.sensor);
+                if(fwrite(img.data(),1,img.size(),stdout)!=img.size())
+                    throw runtime_error("short output");
+            }
+            cerr<<"completed "<<jobs.size()<<" sensor windows\n";
+            return 0;
+        }
         if(argc==3&&!strcmp(argv[1],"--profile")){
             Source source(argv[2],2);
             Closest{source}.profile();
@@ -615,9 +648,7 @@ int main(int argc,char **argv){
         int first=stoi(argv[6]),end=stoi(argv[7]);float fps=stof(argv[8]);
         if(width<8||width>8192||height<8||height>4096||spp<1||spp>4||threads<1||threads>32||fps<1)throw runtime_error("range");
         if(!crop)sensor={width,height,0,0};
-        if(sensor.width<width||sensor.width>32768||sensor.height<height||sensor.height>32768||
-           sensor.x<0||sensor.y<0||sensor.x>sensor.width-width||sensor.y>sensor.height-height)
-            throw runtime_error("window outside sensor");
+        sensor.check(width,height);
         omp_set_num_threads(threads);
         Source scene(argv[1],threads);
         if(!rig.empty()){

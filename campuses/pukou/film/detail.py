@@ -35,7 +35,8 @@ WINDOWS={
 }
 
 
-def run(cpu,source,out,keys,samples,threads):
+def run(cpu,source,out,keys,samples,threads,single=False):
+    if len(keys)!=len(set(keys)):raise ValueError("Duplicate sensor windows")
     out.mkdir(parents=True,exist_ok=False)
     selected=[]
     frames=[]
@@ -47,15 +48,37 @@ def run(cpu,source,out,keys,samples,threads):
                            camera=list(cam),roll=roll))
     rig=out/"rig.pkv"
     write_cases(source,rig,*zip(*selected),compact=True)
-    for i,frame in enumerate(frames):
-        side=frame["side"]
-        x,y,w,h=frame["window"]
-        args=[cpu,source,w,h,samples,threads,i,i+1,24,"--rig",rig,"--window",side,side,x,y]
-        data=subprocess.run(list(map(str,args)),check=True,stdout=subprocess.PIPE).stdout
+    def save(frame,data):
+        w,h=frame["window"][2:]
         if len(data)!=w*h*3:raise ValueError("Incorrect frame length")
         frame["raw_sha256"]=sha256(data).hexdigest()
         picture=Image.frombytes("RGB",(w,h),data)
         picture.save(out/(frame["name"]+".jpg"),quality=94,subsampling=0)
+    if single:
+        for i,frame in enumerate(frames):
+            side=frame["side"]
+            x,y,w,h=frame["window"]
+            args=[cpu,source,w,h,samples,threads,i,i+1,24,"--rig",rig,"--window",side,side,x,y]
+            save(frame,subprocess.run(list(map(str,args)),check=True,stdout=subprocess.PIPE).stdout)
+    else:
+        args=[cpu,"--details",source,rig,samples,threads]
+        # Send a bounded list of jobs, close stdin, and stream one image
+        # at a time. A frame is never written to the build as raw RGB.
+        with subprocess.Popen(list(map(str,args)),stdin=subprocess.PIPE,stdout=subprocess.PIPE) as job:
+            try:
+                for frame in frames:
+                    side=frame["side"]
+                    x,y,w,h=frame["window"]
+                    job.stdin.write(f"{w} {h} {side} {side} {x} {y}\n".encode("ascii"))
+                job.stdin.close()
+                for frame in frames:
+                    w,h=frame["window"][2:]
+                    save(frame,job.stdout.read(w*h*3))
+                if job.stdout.read(1):raise ValueError("Trailing renderer output")
+                if job.wait():raise subprocess.CalledProcessError(job.returncode,args)
+            except BaseException:
+                if job.poll() is None:job.terminate()
+                raise
     with (out/"views.json").open("x") as f:
         json.dump(dict(rig_sha256=sha256(rig.read_bytes()).hexdigest(),samples=samples,
                        frames=frames),f,indent=1)
@@ -69,5 +92,6 @@ if __name__=="__main__":
     ap.add_argument("views",nargs="+",choices=WINDOWS)
     ap.add_argument("--samples",type=int,choices=range(1,5),default=2)
     ap.add_argument("--threads",type=int,default=2)
+    ap.add_argument("--single",action="store_true",help="Render each crop with a separate process")
     opt=ap.parse_args()
-    run(opt.cpu,opt.source,opt.out,opt.views,opt.samples,opt.threads)
+    run(opt.cpu,opt.source,opt.out,opt.views,opt.samples,opt.threads,opt.single)
