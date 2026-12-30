@@ -11,6 +11,12 @@ from stills6 import digest,common,sheet,read
 def record(o):
     meta=read(o.look/'source.json')
     src,values=common(o)
+    env=os.environ.copy()
+    env.pop('NJU_PAINT6',None)
+    if getattr(o,'paint',None):
+        from stripe6 import setup
+        if o.views!=['gate']:raise ValueError('Use the paint only at the gate')
+        setup(o.paint,o.stage,env,o.renderer,values,values['scene'])
     for path,sig in [(src['scene'],meta['source']),(o.stage/'survey.parts.json',meta['materials']),
                      (o.look/'panes.bin',meta['panes']),(o.look/'lamps.txt',meta['fixtures'])]:
         if digest(path)!=sig:raise ValueError(('Lighting setup and model disagree',path))
@@ -31,6 +37,7 @@ def record(o):
                 or day['file']!=stem+'.png' or day['pose']!=spec['pose']
                 or day['width']!=3840 or day['width']*h!=w*day['height']
                 or day['sha256']!=digest(o.against/day['file'])
+                or day['source'].get('paint')!=values.get('paint')
                 or any(day['source'][k]!=v for k,v in values.items())):
                 raise ValueError(('Different daylight plate, camera or stage',key))
             pairs[key]=day['sha256']
@@ -61,7 +68,6 @@ def record(o):
                              samples=o.passes,hour=o.hour,rain=o.wet))
             if pairs:rows[-1]['daylight']=pairs[key]
     values.update(renderer=digest(o.renderer),plan=meta,views=digest(o.out/'views.txt'))
-    env=os.environ.copy()
     for k in ['NJU_LEAVES','NJU_PROJECTION','NJU_RIDER']:env.pop(k,None)
     cmd=[o.renderer.resolve(),src['scene'],o.maps,o.out/'views.txt',str(w),str(h),str(o.passes),o.field,
          src['irradiance'],o.look,str(o.hour),str(o.wet)]
@@ -83,6 +89,9 @@ def record(o):
                 json.dump(row,f,indent=2,ensure_ascii=False,allow_nan=False)
             print(path.name,row['bytes'],row['seconds'],row['sha256'],flush=True)
         if p.stdout.read(1) or p.wait():raise ValueError('Exposure sequence')
+    if 'paint' in values:
+        from stripe6 import checklog
+        checklog(o.out/'lens.log',values['paint'])
 
 
 if __name__=='__main__':
@@ -99,4 +108,5 @@ if __name__=='__main__':
     p.add_argument('--balance',type=float,default=-.08)
     p.add_argument('--chroma',type=float,default=.983)
     p.add_argument('--extra',type=Path)
+    p.add_argument('--paint',type=Path)
     record(p.parse_args())

@@ -166,6 +166,9 @@ int main(int argc,char** argv){
     while(camera6(src,gate))seq.push_back(gate);
     if(seq.size()!=576)return 3;
     load(argv[1]);
+#ifdef NJU_STRIPE6
+    Stripe6::set();
+#endif
     atlas(argv[2]);skylight(argv[6]);lights(argv[7]);
     Finish6::read((std::filesystem::path(argv[1]).parent_path()/"film.bin").c_str());
     identify(argv[1]);

@@ -340,6 +340,9 @@ inline Pixel photograph(V origin,V dir,float dx,float dy,float roughX,float roug
 #endif
             float wet=0.f;
             bool matWet=m.mode==4||m.mode==11||m.mode==13||m.mode==21||m.mode==23;
+#ifdef NJU_STRIPE6
+            matWet=matWet||Stripe6::isPaint(q);
+#endif
 #ifdef NJU_DUSK_LAWN
             matWet=matWet||m.mode==35||m.mode==36;
 #endif
@@ -569,6 +572,9 @@ int main(int argc,char**argv){
     std::ifstream in(argv[3]);Gate6 g;
     std::filesystem::path path=std::filesystem::path(argv[9]);
     load(argv[1]);atlas(argv[2]);skylight(argv[7]);
+#ifdef NJU_STRIPE6
+    Stripe6::set();
+#endif
     location(argv[8],(path/"lamps.txt").c_str());
     Finish6::read((std::filesystem::path(argv[1]).parent_path()/"film.bin").c_str());
     survey((path/"panes.bin").c_str());

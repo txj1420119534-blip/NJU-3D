@@ -76,7 +76,7 @@ def verify(index,d,n,record,width):
             or x['source']!=r['scene'] or r['daylight']!=digest(record)
             or any(x[k]!=r[k] for k in ['layer','detail','index','planting'])):
             raise ValueError('Summer setup')
-    elif (d['name']!=n['name'] or n['daylight']!=d['sha256']
+    elif (d['name']!=n['name'] or n['daylight']!=d['sha256'] or d['source'].get('paint')!=r.get('paint')
           or any(d['source'][k]!=r[k] for k in ['scene','detail','maps','field','irradiance','plates','cameras'])):
         raise ValueError('Different sets')
     return [float(v) for v in a]

@@ -99,13 +99,23 @@ def assemble(o):
     recording=rd(o.score.with_suffix('.json'))
     if (n!=STOP or doc!=edit or recording['rider']!=edit['rider']
         or recording['route']!=edit['route']):raise ValueError('Music or edit')
-    source=clips[0][1]['source']['inputs']
+    source=clips[1][1]['source']['inputs']
+    opening=source.copy()
+    if o.gate_retake:
+        from stripe6 import setup,checklog
+        exe,plan,stage=o.gate_retake
+        if 'paint' in source or sha(stage/'survey.geo')!=source['geometry']:
+            raise ValueError('Retake must use the base geometry')
+        opening['camera']=sha(exe)
+        setup(plan,stage,{},exe,opening,source['geometry'])
+        clip,meta=clips[0]
+        checklog(clip.parent/meta['log'],opening['paint'])
     checks=dict(track=edit['hash'],check=sha(o.cut/'sweep.json'),geometry=sweep['geometry_sha256'],
                 rider=edit['rider'],leaves=edit['leaves'],route=edit['route'],rig=edit['rig'])
     if any(source[k]!=v for k,v in checks.items()):raise ValueError('Camera or motion input')
-    for _,meta in clips:
+    for i,(_,meta) in enumerate(clips):
         r=meta['source']
-        if (r['inputs']!=source or r['settings']['passes']<3 or r['shutter_degrees']!=136
+        if (r['inputs']!=(source if i else opening) or r['settings']['passes']<3 or r['shutter_degrees']!=136
             or r['settings']['size']!=[WIDTH,HEIGHT] or meta['field_sha256']!=source['field']):
             raise ValueError('Mixed rolls')
     work=o.out.with_suffix('.work')
@@ -123,6 +133,7 @@ if __name__=='__main__':
     p.add_argument('--folders',nargs='+',type=Path)
     p.add_argument('--out',type=Path)
     p.add_argument('--score',type=Path)
+    p.add_argument('--gate-retake',nargs=3,type=Path,metavar=('CAMERA','PLAN','STAGE'))
     p.add_argument('--threads',type=int,default=4)
     p.add_argument('--preset',default='medium')
     p.add_argument('--crf',type=float,default=16.5)

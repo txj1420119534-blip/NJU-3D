@@ -3,6 +3,9 @@
 // The geometry is the evaluated campus frame, including the surrounding city.
 #pragma once
 #include "sunlight.hpp"
+#ifdef NJU_STRIPE6
+#include "stripe6.hpp"
+#endif
 #include "print6.hpp"
 #include "vignette6.hpp"
 #include "wind6.hpp"

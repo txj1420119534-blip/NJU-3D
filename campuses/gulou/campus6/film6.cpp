@@ -59,6 +59,9 @@ int main(int argc,char** argv){
     if(first<0||count<1||first+count>int(sequence.size()))return 3;
     double start=stamp();
     load(argv[1]);atlas(argv[2]);skylight(argv[7]);lights(argv[8]);
+#ifdef NJU_STRIPE6
+    Stripe6::set();
+#endif
     Finish6::read((std::filesystem::path(argv[1]).parent_path()/"film.bin").c_str());
 #ifndef NEGATIVE6_PLATES
     if(!spp)Negative6::identify(argv[1]);

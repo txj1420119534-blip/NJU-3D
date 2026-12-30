@@ -89,6 +89,11 @@ def plate(o,source,stamp,sequence,tag):
     spec['renderer']=digest(exe)
     env=os.environ.copy()
     carry(o,mode,spec,env)
+    env.pop('NJU_PAINT6',None)
+    if getattr(o,'paint',None):
+        from stripe6 import setup
+        if o.only!=['gate']:raise ValueError('Wet pavement correction is for the gate')
+        setup(o.paint,o.stage,env,exe,spec,spec['scene'])
     folder=o.out/(sequence[0]['filename']+'.log')
     txt=folder.with_suffix('.txt')
     with txt.open('x',encoding='ascii') as fp:
@@ -136,6 +141,9 @@ def plate(o,source,stamp,sequence,tag):
                 json.dump(record,file,ensure_ascii=False,allow_nan=False,indent=2)
             print(image.name,record['bytes'],record['seconds'],record['sha256'],flush=True)
         if stream.stdout.read(1) or stream.wait():raise ValueError('Excess pixels or capture error')
+    if 'paint' in spec:
+        from stripe6 import checklog
+        checklog(folder,spec['paint'])
 
 
 def run(o):
@@ -162,6 +170,7 @@ if __name__=='__main__':
     for key in ('stage','maps','field','take','film','out'):p.add_argument(key,type=Path)
     for key in ('rider','leaves','portrait','mist'):p.add_argument('--'+key,type=Path)
     p.add_argument('--courtyard',type=Path)
+    p.add_argument('--paint',type=Path)
     p.add_argument('--brass',type=Path)
     p.add_argument('--arts',type=Path)
     p.add_argument('--mist-density',type=float,default=.00445)
