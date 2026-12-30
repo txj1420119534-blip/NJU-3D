@@ -100,11 +100,13 @@ def beds(s,top,detail):
         box=sh.box(u-4.,a-4.,max(q.west(a),q.west(b))-1.951,b+4.)
         lip=turf.buffer(-.978,join_style="mitre").buffer(.978,quad_segs=11).intersection(box)
         lip=lip.union(turf.difference(box))
-        cover(s,top,lip,"turf_straw" if i%3 else "turf3",q.BED)
+        # The edging closes the outer vertical face. A second skirt
+        # in exactly the same plane caused speckling at eye height.
+        cover(s,top,lip,"turf_straw" if i%3 else "turf3",q.BED,False)
         cover(s,detail,lip.difference(lip.buffer(-.163)),"edge",q.CURB)
         inner=turf.intersection(sh.box((u+v)*.5+3.409,a+.173,-350.,b-.173))
         inner=inner.buffer(-.824,join_style="mitre").buffer(.824,quad_segs=9)
-        cover(s,top,inner,"turf3" if i%2 else "turf2",q.BED+q.UP)
+        cover(s,top,inner,"turf3" if i%2 else "turf2",q.BED+q.UP,False)
         cover(s,detail,inner.difference(inner.buffer(-.14)),"edge",q.CURB+q.UP)
         s.reserve.append(turf)
     # Divide the walk at the scale of the visible transverse panels.

@@ -104,6 +104,7 @@ class Limits:
 
 def place(c,s):
     import courtshade
+    import fieldgarden
     # Preserve the seeded nursery and good locations. Correct only inferred
     # dressing, never move a surveyed building, plinth, road or water body.
     limits=Limits(c.lanes,c.barriers)
@@ -129,8 +130,10 @@ def place(c,s):
         marked=group in {"grove","garden"}
         measured=court_planting.KEY in c.groups and marked
         fixed=courtshade.KEY in c.groups and marked
+        paths=fieldgarden.KEY in c.groups and marked
         def replanted(x,y):
-            return (measured and court_planting.replace(x,y)) or (fixed and courtshade.replace(x,y))
+            return ((measured and court_planting.replace(x,y)) or (fixed and courtshade.replace(x,y)) or
+                    (paths and fieldgarden.replace(x,y)))
         for q in points:
             if replanted(*q[:2]):
                 removed[group]+=1

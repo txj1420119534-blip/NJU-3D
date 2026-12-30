@@ -32,6 +32,7 @@ import laneway
 import gables
 import lixing
 import upper
+import fieldgarden
 
 
 def pose(key,camera,back=False,width=640):
@@ -222,6 +223,7 @@ SECTIONS={
     "fields":((1024,1024),sports()),
     "gymfront":((640,640),east_views("3-03",court_eye(),("ff",),None)),
     "gymroad":((640,640),east_views("3-03",court_eye(),("ll","ff","rr","bb"),None)),
+    "gymverge":((640,640),east_views("3-03",fieldgarden.EYE,("ll","ff","rr","bb"),None)),
     "gymroof":((1024,1024),east_views("3",gables.GYM,("ff","dd"),None)),
     "rink":((1280,720),[toward("3-03",court_eye(),10.5,40.),
                         toward("3",gables.GYM,13.,48.)]),

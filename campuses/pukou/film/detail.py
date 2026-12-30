@@ -14,6 +14,7 @@ from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from section import court_eye,east_views,gables,lixing,upper,write_cases
+import fieldgarden
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
@@ -21,6 +22,7 @@ WINDOWS={
     "bend":("3","d",gables.GYM,2112,768,1280,1280,640),
     "risers":("3-05","d",upper.WEST,4224,1024,0,576,1728),
     **{"lane"+k:("3-03",k,court_eye(),640,0,0,640,640) for k in "lfrb"},
+    **{"verge"+k:("3-03",k,fieldgarden.EYE,640,0,0,640,640) for k in "lfrb"},
     "islet":("3-05","d",upper.WEST,2112,0,0,768,896),
     "arch":("3","f",gables.GYM,2112,512,1280,1024,768),
     "oblique":("3-11","r",gables.COURTS,2176,0,1280,768,512),
