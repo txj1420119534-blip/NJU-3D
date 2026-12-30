@@ -87,7 +87,8 @@ def add_vegetation(s,t,net,park):
            or key=='services' and 'service_mass' in s.meta
            or key=='activities' and 'club_terrace' in s.meta
            or key=='retail_water' and 'water_street' in s.meta
-           or key.startswith(('dorm_26_a','dorm_26_b')) and 'pu_pair' in s.meta
+           or key.startswith(('dorm_25_','dorm_26_','dorm_27_b','dorm_27_c','dorm_27_d',
+                              'dorm_28_')) and 'dorm_rows' in s.meta
            or key.startswith(('lane_','oval_west_','tech_portico','tech_west','forum_court',
                               'forum_podium','link_forum_','dorm_22_','zhi_'))]
     if track:

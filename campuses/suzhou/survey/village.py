@@ -15,7 +15,8 @@ import shapely as sh
 
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'campus'))
 from geometry import SCALE,mapxy,uv,read_model
-from residence import plan_rows,PIXEL,GABLES,CENTER,FRONT,VILLAGE,TARGET,LENS,TOP
+from residence import PIXEL,GABLES,CENTER,FRONT,VILLAGE,TARGET,LENS
+from dorm_frame import BLOCKS,ORIGIN
 
 # M2 crop x674 y236 scaled to 3x, M1 crop x813 y599 native pixels.
 MATCHES=[
@@ -57,11 +58,12 @@ def photo_controls():
     # 900x600 copy. Two ridge peaks, wall feet in shadow, west corners of the
     # short elevation of Cheng B and the student centre curtain wall centre.
     a,b=GABLES
-    _,_,_,u,v,w,d,west,_=next(x for x in plan_rows() if x[0]==25 and x[1]=='a')
+    _,x,_,y,_,north,_,h,_=BLOCKS['25a']
+    u=ORIGIN[0]+x/SCALE
     return np.array([(*a,12.54,185,161),(*b,12.54,716,164),
                      (*a,.0,186,435),(*b,.0,716,436),
-                     (u-w/2/SCALE,v-(d/2+west)/SCALE,TOP,374,51),
-                     (u-w/2/SCALE,v+d/2/SCALE,TOP,635,52),
+                     (u,ORIGIN[1]-north/SCALE,h,374,51),
+                     (u,ORIGIN[1]-y/SCALE,h,635,52),
                      (FRONT,CENTER[1],8.60,449,254),(FRONT,CENTER[1],.0,449,433)])
 
 

@@ -4,11 +4,11 @@ Input crop M starts at pixel (813,599) on the original 3308x3544 sheet.
 For the detached north building it starts at (813,344). Use 1.13058856
 m per normalized pixel. Details and heights are inferred from photos.
 """
-from math import pi,cos,sin,hypot,atan2
+from math import pi,cos,sin
 import random
 
 from geometry import SCALE,rect,ring
-from facade import local,glazed,block,hip
+from facade import glazed,block,hip
 from plants import bulb,spray
 from borders import curve,strip
 
@@ -27,9 +27,6 @@ READINGS=[
 ]
 NAMES={28:'真园',27:'勤园',26:'朴园',25:'诚园'}
 PIXEL=1500/3308
-TOP=34.73
-BASE=4.08
-PITCH=3.36
 CENTER=(555.0,493.54)
 GABLES=((545.3,482.94),(546.,504.09))
 FRONT=547.61
@@ -44,156 +41,6 @@ def plan_rows():
         v=((344 if place==28 else 599)+(n+j)/2)*PIXEL
         w,d,west,east=[x*PIXEL*SCALE for x in (r-l,j-n,n-a,n-b)]
         yield place,code,wing,u,v,w,d,west,east
-
-
-def face(p,A,B):
-    angle=atan2(B[1]-A[1],B[0]-A[0])
-    length=hypot(B[0]-A[0],B[1]-A[1])
-    def panel(mat,x,z,w,h,t=.17,gap=.0):
-        p.box(mat,*local(A,B,x,gap),z,w,t,h,angle)
-    return panel,length
-
-
-def flank(p,sign,x,south,north,seed):
-    """G photographs. Broad opaque riser, narrow slot and two paired bays.
-
-    Read in the same north-to-south order on both ends. The tower above
-    the student centre should present its west short elevation.
-    """
-    a,b=(x,north),(x,south)
-    panel,L=face(p,a,b)
-    glass=.555*L
-    jamb=.068*L
-    band=glass+jamb
-    def box(mat,q,z,w,h,t=.135,offset=.02):
-        panel(mat,q,z,w,h,t,-sign*offset)
-    box('inside',L/2,TOP/2,L,TOP-.22,.415,-.172)
-    # Riser cladding is a rectangular tile field. Narrow tone changes are
-    # offset between floors while the vertical shadow gap remains fixed.
-    n=max(5,round((L-band)/1.42))
-    w=(L-band)/n
-    for i in range(n):
-        q=band+w*(i+.5)
-        for j in range(10):
-            z=0 if j==0 else BASE+(j-1)*PITCH
-            h=BASE if j==0 else (PITCH if j<9 else TOP-z)
-            tone=('cloud','ivory','shell','pearl','alabaster','shell')[(i*23+j*2+j//3+seed)%6]
-            box(tone,q,z+h/2,w-.011,h-.012,.183,.142)
-    for j in range(10):
-        z=0 if j==0 else BASE+(j-1)*PITCH
-        h=BASE if j==0 else PITCH
-        box('graphite',glass+.5*jamb,z+.572*h,jamb,.613*h,.124,.062)
-        box('iron',glass+.5*jamb,z+.572*h,.067,.613*h,.118,.137)
-        box('steel',glass+.5*jamb,z+.238*h,jamb,.141,.154,.159)
-        box('dust',glass+.5*jamb,z+.139*h,jamb,.25*h,.104,.102)
-    for x in (glass+.026,band-.044):
-        box('alum',x,TOP*.493,.097,TOP*.986,.474,.107)
-    # Recess the two window strips into a continuous shadow backup.
-    for i in range(2):
-        q=glass*(.25+.5*i)
-        w=glass*.349
-        for j in range(10):
-            h=BASE if j==0 else PITCH
-            z=0. if not j else BASE+(j-1)*PITCH
-            zh=z+.523*h
-            if j==9:
-                for k in range(5):
-                    box('shell',q+(k-2)*w/5,(TOP+z)/2,w/5-.043,TOP-z,.33,.184)
-                continue
-            box('ink' if j%4 else 'bluecoat',q,zh,w,1.844,.086,.089)
-            for k in (-1,0,1):
-                box('iron',q+w*k*.249,zh,.074,1.865,.127,.167)
-            box('iron',q,zh-.919,w,.097,.178,.163)
-            box('iron',q,zh+.920,w,.097,.173,.162)
-            for k in range(5):
-                t=w/5
-                box('cloud' if k%2 else 'ivory',q+t*(k-2),z+.404,t-.047,.808,.21,.179)
-                box('shell' if k%3 else 'ivory',q+t*(k-2),z+h-.341,t-.047,.682,.22,.168)
-    for x,w in [(glass*.039,glass*.078),(glass*.5,glass*.151),(glass*.963,glass*.074)]:
-        box('cloud',x,TOP/2,w,TOP,.35,.14)
-        for i in range(4):
-            box('alum',x+(i-1.5)*.243*w,TOP/2,.056,TOP,.117,.366)
-    box('cloud',glass/2,TOP-.24,glass,.472,.425,.121)
-
-
-def long_face(p,A,B,seed,entrance=False):
-    panel,L=face(p,A,B)
-    floor=BASE
-    upper=TOP-floor
-    panel('shell',L/2,floor+upper/2,L,upper,.31,-.109)
-    n=max(2,round((L-1.8)/4.53))
-    d=(L-1.8)/n
-    for i in range(n):
-        q=.9+(i+.5)*d
-        for j in range(8):
-            z=BASE+PITCH*(j+.518)
-            tone=('vision','ink','ink','graphite','ink','bluecoat')[(seed*5+i*13+j*7+j//2)%6]
-            panel('iron',q,z,d-.152,1.91,.14,.12)
-            panel(tone,q,z,d-.278,1.78,.086,.224)
-            for k in (-1,0,1):
-                panel('charcoal',q+k*(d-.26)*.246,z,.066,1.79,.132,.264)
-        for j in range(5):
-            panel('pearl' if j in (0,4) else 'shell',q+d*(j-2)/5,TOP-1.859,
-                  d/5-.037,3.718,.215,.177)
-        if not i%3:panel('cloud',q-d/2,(TOP+floor)/2,.187,upper,.45,.18)
-    groups=[(0,L)]
-    if entrance:
-        groups=[(0,L*.5-1.745),(L*.5+1.745,L)]
-        panel('iron',L/2,3.61,3.53,.939,.398)
-        panel('alum',L*.5,3.67,9.32,.152,4.51,2.09)
-        panel('charcoal',L*.5,3.51,9.54,.184,4.61,2.12)
-        panel('opal',L/2,3.4,7.8,.048,.09,3.5)
-        for i in (-1,1):
-            panel('steel',L/2+4.18*i,1.8,.15,3.56,.15,4.18)
-            panel('stone',L/2+2.03*i,1.75,.63,3.5,.82,.195)
-    for a,b in groups:
-        glazed(p,local(A,B,a),local(A,B,b),.031,floor,1.68,'vision','charcoal')
-    for i in range(n+1):
-        q=.9+i*d
-        if entrance and abs(q-L/2)<1.84:continue
-        panel('ivory',q,floor/2,.408,floor,.84)
-    panel('ivory',L/2,3.867,L,.442,.46,.116)
-
-
-def tower(s,park,place,code,wing,u,v,w,d,west,east):
-    key=f'dorm_{place}_{code}'
-    p=s.site('05_housing',key,NAMES[place]+' | '+wing,u,v,tags=(place,))
-    h=w/2
-    b=d/2
-    ribbon=min(13.18,w*.212)
-    y1=b+west
-    y2=b+east
-    boundary=[(-h,-b),(h,-b),(h,y2),(h-ribbon,y2),(h-ribbon,b),
-              (-h+ribbon,b),(-h+ribbon,y1),(-h,y1)]
-    s.avoid(p,boundary)
-    for x,y,w0,d0 in [(0,0,w,d),(-h+ribbon/2,b+west/2,ribbon,west),
-                       (h-ribbon/2,b+east/2,ribbon,east)]:
-        p.box('inside',x,y,(TOP+BASE)/2,w0-.627,d0-.621,TOP-BASE-.688)
-        p.box('base',x,y,-.071,w0+.389,d0+.384,.189)
-        p.box('tar',x,y,TOP-.416,w0,d0,.214)
-    p.path('pearl',boundary,.35,.428,TOP,closed=True)
-    long_face(p,*boundary[0:2],place,True)
-    for j in (2,3,4,5,6):
-        long_face(p,boundary[j],boundary[j+1],j+place)
-    flank(p,-1,-h,-b,y1,place)
-    flank(p,1,h,-b,y2,place+1)
-    p.box('cloud',w*.28,b-.43,TOP+.58,8.93,7.15,1.97)
-    p.box('roof',w*.28,b-.43,TOP+1.607,9.21,7.38,.21)
-    for j in range(4):
-        p.box('alum',-.29*w+2.09*j,b-4.34,TOP+.144,1.63,3.74,1.048)
-    # One accessible ground-level foyer, the rest of each wing is a shell.
-    p.box('step',0,-b-2.23,-.07,10.08,4.742,.187)
-    p.box('oak',0,2.22,.662,6.25,.885,1.262)
-    p.box('teak',0,2.22,1.336,6.36,.988,.116)
-    for i in (-1,1):
-        p.box('stone',13.6*i,0,2.,.449,d-.21,4.)
-        p.box('pearl',5.06*i,-4.58,1.96,.53,.512,3.9)
-    p.box('slate',.0,0,3.941,w-.64,d-.35,.28)
-    for j in range(4):
-        park.local(p,'bike',-8.+j*.82,-b-2.27,.021,pi*.51)
-    park.local(p,'human',2.55,-b-1.51,.025,1.28,conf=place%8)
-    return dict(key=key,u=u,v=v,w=w,d=d,north_add_w=west,north_add_e=east,
-                parapet=TOP,plan=boundary)
 
 
 def xy(u,v):
@@ -458,11 +305,11 @@ def community(s,park):
 
 
 def build(s,park):
-    import pu_tower
+    import pu_tower,dorms
     units=pu_tower.kit(s)
     s.meta['residences']=[
         pu_tower.pair(s,park,spec[1],spec[2],units)
-        if spec[0]==26 and spec[1] in ('a','b') else tower(s,park,*spec)
+        if spec[0]==26 and spec[1] in ('a','b') else dorms.Block(s,park,*spec[:3]).build()
         for spec in plan_rows()]
     # The asymmetric north-west base at Qin has no unambiguous independent
     # tower label. Keep the podium editable and low pending survey evidence.
@@ -476,3 +323,5 @@ def build(s,park):
     puyuan.build(s,park)
     from pu_frame import cameras
     cameras(s)
+    import dorm_frame
+    dorm_frame.cameras(s)

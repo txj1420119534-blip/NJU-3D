@@ -174,13 +174,13 @@ def rear(p,a,b,add,seed):
     panel('alum',length/2,TOP-.051,length,.114,.825,.056)
 
 
-def roof(m,outline):
+def roof(m,outline,*,L=L,TOP=TOP,REAR=REAR,END=END,west=DEPTH,east=DEPTH,inset=0.):
     z=TOP-1.384
     m.prism('tar',outline,z-.387,z)
     m.path('shell',outline,.373,TOP-z+.022,TOP,closed=True)
-    for a,b,c,d in [(1.075,L-1.075,1.12,REAR-.93),
-                    (1.04,END-1.,REAR-.23,DEPTH-.98),
-                    (L-END+.79,L-1.03,REAR-.23,DEPTH-.99)]:
+    for a,b,c,d in [(1.075,L-1.075,1.12+inset,REAR-.93),
+                    (1.04,END-1.,REAR-.23,west-.98),
+                    (L-END+.79,L-1.03,REAR-.23,east-.99)]:
         m.slab('pearl',a,c,b,d,z-.014,z+.057)
         for i in range(1,int((b-a)/2.1)):
             m.box('base',a+i*2.1,(c+d)*.5,z+.054,.031,d-c,.026)
@@ -214,7 +214,7 @@ def roof(m,outline):
     for x in (21.14,41.213):
         for j in range(3):
             m.cylinder('steel',x,3.52+j*1.258,z-.02,z+2.517+(j%2)*.646,.207,12)
-    for x,y in ((4.37,22.39),(L-4.77,22.81)):
+    for x,y in ((4.37,min(22.39,west-5.05)),(L-4.77,min(22.81,east-5.05))):
         for i in range(4):
             m.box('cloud',x,y+(i-1.5)*2.517,z+.87,1.649,1.673,1.719)
             m.box('steel',x,y+(i-1.5)*2.517,z+1.771,1.741,1.778,.176)
@@ -336,9 +336,9 @@ def pair(s,park,code,wing,units):
 
 
 def legacy():
+    """All M1 envelopes used in the earlier vegetation sampler."""
     from residence import plan_rows
     for place,code,_,u,v,w,d,west,east in plan_rows():
-        if place!=26 or code not in ('a','b'):continue
         h,b,r=w/2,d/2,min(13.18,w*.212)
         a,c=mapxy(u,v)
         boundary=[(-h,-b),(h,-b),(h,b+east),(h-r,b+east),(h-r,b),

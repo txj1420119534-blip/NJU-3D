@@ -136,6 +136,21 @@ class Network:
             lift=np.clip((d-14.)/11.,0.,1.)
             grade=grade*(1.-lift)+(.045-GRADE)*lift
             curb_z=.007
+        if key in ('clinic','dorm_n','qin_e','pu_e','pu_n','cheng_s','north_service','food'):
+            # Earlier footways sat on the lawn at -0.06 m. Ease each end
+            # into the public lobbies instead of leaving a single high step.
+            lift=np.ones(len(d))
+            if key in ('clinic','cheng_s','north_service'):
+                lift=np.clip(np.minimum(d,d[-1]-d)/9.,0.,1.)
+            if key=='dorm_n':
+                lift=np.clip(d/9.,0.,1.)
+            if key=='food':
+                lift=np.clip((d-13.)/8.,0.,1.)
+            if key=='north_service':
+                x=np.array([uv(*q)[0]-253. for q in A])*SCALE
+                lift=np.minimum(lift,np.clip((x-271.)/11.,0.,1.))
+            grade=grade*(1.-lift)+(.044-GRADE)*lift
+            curb_z=.008
         if key=='dorm':
             # The stretch in V272.70 is a light shared apron. No readable
             # centre marking in front of the low roofs. Keep the rest.
@@ -346,9 +361,10 @@ class Network:
             ('food','社区步道',[(500,568),(499.2,533),(498.5,512),(510,493.4),
                                  (512.8,464.1),(528.,463.41),(536.63,462.61),
                                  (536.63,451.87),(536.63,416.66),(535.71,410.11),
-                                 (512.91,409.72),(507.83,384),(507.93,352),
-                                 (510,326)],3.5,'walk'),
-            ('qin_e','勤园北场',[(505,368),(508,334),(520,327),(560,326),(569,344)],2.6,'walk'),
+                                 (512.91,409.72),(507.83,384),(511.51,355.5),
+                                 (511.51,326)],3.5,'walk'),
+            ('qin_e','勤园北场',[(511.51,355.5),(540,355.5),(557,355),(564,348),
+                                  (564,334),(560,326)],2.6,'walk'),
             ('pu_e','朴园东径',[(514,462),(527,463),(552,462),(596,462),(617,450)],3.1,'walk'),
             ('pu_n','朴园北径',[(511,409),(535,408),(577,408),(598,397)],2.6,'walk'),
             ('cheng_s','诚园南径',[(498,552),(551,552),(567,546),(565,515),(598,515),
