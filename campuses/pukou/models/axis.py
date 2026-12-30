@@ -257,9 +257,6 @@ def gate(c):
     with q.at(0,GATE,ENTRY):
         # White street edge at 1-01, about 3.08 m in front of the camera.
         q.top(0,-44.77,.097,75.8,.568,"paint")
-        for side in (-1,1):
-            q.box(side*16.341,-.94,.927,.159,5.021,1.835,"slate")
-            for j in range(10):q.box(side*16.444,-3.24+j*.506,.948,.078,.043,1.848,"metal")
         for t in (-1,1):
             for j in range(7):
                 q.top(t*9.02,1.58*j+2.07,.099,.138,.851,"paint")

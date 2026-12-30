@@ -241,6 +241,9 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         lotus_garden.cameras(c)
     if not partial:
         for build in (hall,star,gate):build(c)
+        import gate_square
+        gate_square.footprint(c)
+        gate_square.trees(c)
         teaching(c,terrain)
         from west_road import verge
         verge(c,terrain)

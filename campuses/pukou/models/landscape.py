@@ -525,7 +525,7 @@ def plants(c,s):
     # Plant last so the reference adjustment cannot re-seed the old groves.
     n.r=Random(17121)
     for side in (-1,1):
-        for j,(x,y,h) in enumerate(((18.87,-397.2,1.04),(20.56,-390.3,1.13),
+        for j,(x,y,h) in enumerate(((44.21,-406.36,1.04),(48.17,-410.68,1.13),
                                     (23.1,-381,1.09),(29,-379.16,1.153),
                                     (35.99,-378.11,1.26),(39.41,-395,1.41),
                                     (46.09,-399.5,1.18),(49.63,-386.64,1.27),
