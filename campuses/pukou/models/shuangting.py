@@ -188,7 +188,9 @@ def portal(c):
             p.box(x,F+1.353,B+.336,.431,2.486,.677,"pale")
             p.box(x,14.673,H-2.166,.351,.422,2.794,"pale")
             p.box(0.61*x,F+1.35,U-.357,1.173,.174,.041,"tube_light")
-            p.box(x,17.386,H-.973,.39,4.787,.368,"wall")
+            # Bear on the upper post, ending just inside the membrane.
+            # Extending this profile past the slab put beams in the open sky.
+            p.block(x-.195,x+.195,14.664,18.406,H-1.157,H-.789,"wall")
             for j in range(4):
                 p.box(side*(1.197+j*1.324),F+1.711,G+.0007,.006,3.507,.0018,"shadowline")
 

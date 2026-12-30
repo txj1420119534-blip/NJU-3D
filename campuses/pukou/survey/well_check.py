@@ -87,12 +87,47 @@ def lining(parts):
     return out
 
 
+def beams(parts):
+    """The runners start over the posts and stop inside the edge of the well."""
+    cap=parts["twin_facade"].reshape(-1,3)
+    _,v=t.local(*cap[:,:2].T)
+    z=cap[:,2]-t.CROWN
+    membrane=v[abs(z+.708)<.00012]
+    end=float(membrane.max())
+    pts=parts["twin_ceiling"].reshape(-1,3)
+    u,v=t.local(*pts[:,:2].T)
+    dz=pts[:,2]-t.CROWN
+    out=[]
+    for side in (-1,1):
+        x=side*t.PITCH
+        near=abs(u-x)<.21
+        post=v[near&(abs(dz+.769)<.00012)]
+        beam=v[near&(abs(dz+1.157)<.00012)]
+        low,high=map(float,(beam.min(),beam.max()))
+        land=float(post.max())-low
+        limit=end-high
+        if not .15<land<.4 or not .01<limit<.11:
+            raise ValueError(("roof support",side,land,limit))
+        # Compare both sides of the soffit to the actual flat slab.
+        roof=parts["twin_facade"]
+        roof=roof[roof[:,:,2].min(1)>t.CROWN-1.]
+        a,b=np.meshgrid(x+np.linspace(-.184,.184,13),np.linspace(low+.002,high-.002,109))
+        xy=np.array(t.place(a.ravel(),b.ravel())).T
+        recess=profile(roof,xy,True)
+        if np.max(abs(recess-(t.CROWN-.94)))>.001:
+            raise ValueError(("uncovered beam",side))
+        out.append(dict(centre_u_m=x,span_m=high-low,bearing_m=land,
+                        roof_margin_m=limit,covered=len(xy)))
+    return out
+
+
 def check(model):
     obj=json.loads((model/"scene.json").read_text())
     with np.load(model/"meshes.npz",allow_pickle=False) as data:
         parts,_=meshes(obj["parts"],data,"twin")
     border=parts["twin_well_ring"]
-    report=dict(ring=ring(border),aisles=underpass(parts),lining=lining(parts),beds=[])
+    report=dict(ring=ring(border),aisles=underpass(parts),lining=lining(parts),
+                beams=beams(parts),beds=[])
     for i,(x,y,r,h,d) in enumerate(w.STEMS):
         tree=parts[f"twin_slender{i}"].reshape(-1,3)
         tip=tree[tree[:,2]<t.DECK+.1]

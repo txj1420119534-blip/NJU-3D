@@ -142,3 +142,14 @@ A 版使用旧弯道，有 6 个丛径包络进入铺地。B 版以相机校准�
 
 - D 版 4 m 西区有 17 组分栋交换，3,887,965 个实展开三角面，导入前后 218 材质。E 版调整分组后，对两个相关组内 233,857 个源面按材质号、三个顶点坐标排序，散列及实例位置清单与 D 版一致。再跑 `twin_check.py`、`arcade_check.py`、`green_check.py`、`backcourt_check.py`、`well_check.py`。平台 21,960 点、巷口 2,394 点、屋顶蓝棚 8,424 点、13 级外梯 6,552 点均通过，所有店面与设备仍参与检测。E 版模型、沙盘、分栋和图约 218 MiB。
 - 以 E 版 `exchange.py export "$m" "$r/portable" --only twin westmarket` 后 `verify "$r/portable" --all`，再运行 `.venv-bpy/bin/python -I "$p/survey/arcade_assets.py" "$r/portable" "$r/owned.json"`。检查两份源文件和两份 GLB 中附属零件的对象列表。双亭园各有四组各一份，西店无重复。实回读 351,806 和 27,145 个三角面，合并资产包围盒最大偏差约 0.031 mm。没有在 Unity 或 UE 中测试。
+
+## P43 K · 楼梯口两根梁
+
+![双亭园同机位复查](../evidence/P43-landing.jpg)
+
+2026-12-30 UTC。在 P31 的 Cycles `TwinFork` 发现两根上梁伸向天井，复查[校方全景](https://vr.nju.edu.cn/static/krpano/pukou.xml) 2-02 正面和 2-08 下视。只能辨认门楼、内梯、天井和直线屋面边，树冠与门楣遮挡了节点，梁的做法为可修改推定。没有新图纸。图源与权利同上。
+
+- 从旧网格的柱顶、梁底、板边读到梁与上柱错开 108.5 mm，靠天井端头伸出屋面 1.3435 m。[新梁](../models/shuangting.py)改为院内 v = 14.664 到 18.406 m，两侧各长 3.742 m。与上柱相交约 0.220 m，离屋面边约 0.030 m。[复查](../survey/well_check.py)直接读面，两侧各按 13 × 109 线格验证上方平板连续。这是模型几何检查。
+- 按上文 `--layout orchard --step 4` 构建，在 `build/pukou/run-P43-lintel-k` 保留结果。原台阶 90 级、37,836 点，两个低通道各 8,189 点，净高最小约 2.575 m。36 条路线检查 52,233 次，离线导航 119 路、62,348 点，未报告问题。
+- 逐张对读 `TwinFork TwinLow TwinWell` 的前后 Cycles 实渲，沿用 2026-09-24T09:38 的仿真日照、912 × 513、每像素 5 采样。另看六处原生透视和 `TwinCourt TwinReturn` 上下行各 12 帧。转角仍可看见花钵、采光井和两边的低通道。天井树冠与店铺内部未经现场逐一核实。
+- 30 资产、286 部件，源 2,089,269 面，展开 5,220,539。原生模型和 Blender 用内存暂存，Cycles 日志峰值约 1,036 MiB。本轮本机留约 3.9 MiB，构建区约 4,390 MiB，盘余 2,585 MiB。未测 Unity、UE 或异地恢复。下一步用独立档案照片核对南一门门房。
