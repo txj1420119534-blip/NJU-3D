@@ -29,6 +29,7 @@ import orchard
 import four_wings
 import hill
 import hillside
+import century_road
 import lawn
 import garden_stone
 import refectory
@@ -127,6 +128,7 @@ def cameras(c):
     cam("Music","音乐台 · 三拱",(-143,72,4.9),(-129,103,.85),26)
     cam("Willow","明湖 · 荷塘",(-86,-376,-3.49),(-123,-331,-1.16),28)
     hillside.cameras(c)
+    century_road.cameras(c)
     garden_stone.cameras(c)
     cam("West","西侧生活区",(-813,-503,153),(-586,-89,7),32)
     cam("Rear","会堂北面与东北门",(42,147,29),(-2,39,5),40)
@@ -198,6 +200,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         four_wings.build(c,terrain)
     if layout in ("orchard","blocks","campus"):
         hillside.build(c,terrain)
+        century_road.build(c,terrain)
         garden_stone.build(c,terrain)
     if layout=="art":
         from artcourt import precinct,plant

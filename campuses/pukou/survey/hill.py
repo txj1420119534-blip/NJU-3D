@@ -8,6 +8,7 @@ from math import hypot,cos,sin,pi
 from bisect import bisect_right
 from functools import lru_cache
 import century as c
+import verge
 
 # First nose center, height *before* it, azimuth from north (radians),
 # riser size, tread depths and half-width.
@@ -200,7 +201,17 @@ def walks():
     return [
       ("HillsideWest","百年纪念亭 · 西阶登亭",.941,w+porch),
       ("HillsideEast","百年纪念亭 · 由双顶下东阶",.915,(e+porch)[::-1]),
-      ("HillsideBoth","百年纪念亭 · 两阶间的山径",1.054,connection)]
+      ("HillsideBoth","百年纪念亭 · 两阶间的山径",1.054,connection),
+      ("HillsideRoad","百年亭 · 沿黄线弯道至草坪南段",1.479,
+       [verge.road(s,-1.581) for s in (-7.52,-1.484,6.61,12.74,19.23,25.347,
+                 31.5,36.77,42.831,47.31,52.716,58.184,63.6,70.881,78.75,88.6,98.119)]),
+      ("HillsideLane","百年亭 · 从弯道到林中步道口",1.426,
+       [(-341.912,-193.884),(-338.26,-196.207),(-334.872,-200.217),
+        (-332.779,-202.035),(-330.785,-202.683),(-327.494,-202.351),
+        (-323.79,-201.861),(-317.54,-200.554),(-313.981,-199.756),
+        (-309.718,-198.748),(-303.416,-197.258),(-295.812,-195.848),
+        (-290.593,-194.941),(-287.612,-194.432),(-284.292,-193.82),
+        verge.BARRIER,(-279.63,-192.755),(-276.586,-191.857)])]
 
 
 def gaze(key,x,y,z,u,v,h,t,blend):
@@ -224,5 +235,17 @@ def gaze(key,x,y,z,u,v,h,t,blend):
         # At a nearly level exit an eye-height ray would miss the
         # paving completely, especially above the steeper east slope.
         h-=.307*hypot(x-u,y-v)*blend(t,1.41,5.79)*blend(t,31.,26.1)
+    if key=="HillsideRoad":
+        # Turn briefly to the dark stone as its crest comes into view.
+        length=hypot(u-x,v-y)
+        phi=.373*blend(t,6.,19.)*blend(t,35.,26.)
+        phi+=.78*blend(t,42.,58.)*blend(t,76.,62.)
+        cx,cy=(u-x)/length,(v-y)/length
+        return (x+5.*(cx*cos(phi)-cy*sin(phi)),y+5.*(cx*sin(phi)+cy*cos(phi)),
+                z+.438*sin(phi)-.139)
+    if key=="HillsideLane":
+        angle=-.723*blend(t,17.,25.)*blend(t,34.,27.)
+        angle-=.774*blend(t,42.,50.)*blend(t,58.,53.)
+        return x+(u-x)*cos(angle)-(v-y)*sin(angle),y+(u-x)*sin(angle)+(v-y)*cos(angle),h+.194
     if key=="HillsideBoth":h-=.894
     return u,v,h

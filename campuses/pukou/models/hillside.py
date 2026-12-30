@@ -7,6 +7,7 @@ from scipy.spatial import cKDTree
 from shapely.geometry import LineString
 
 import hill as h
+import verge
 import century as t
 import twin_roof
 
@@ -36,6 +37,13 @@ def grade(s,level):
     # so changing the large campus DEM spacing does not remove the steps.
     pad=6.927+np.clip(x+313.35,-3.4,29.9)*.0195
     level(-318,-277,-225,-191,pad,9.1)
+    around=(x>-392.)&(x<-252.)&(y<-130.)&(y>-323.)
+    along,left=verge.distances(x[around],y[around])
+    join=smooth((along+46.)/17.)*smooth((159.-along)/8.)
+    amp=join*smooth((13.821-abs(left))/7.088)
+    s.zz[around]+=amp*(verge.level(along)-verge.HEIGHT-s.zz[around])
+    level(-317.17,-310.29,-201.487,-195.146,6.931,3.14)
+    level(-294.244,-287.457,-198.38,-193.27,7.256,4.614)
 
 
 def ground_grid(s,x,y):
@@ -98,11 +106,21 @@ def relief(c,s,key):
         v=np.clip(t,0.,1.)
         return v*v*(3-2*v)
     # Keep away from the curved road on the west and the northern path.
-    edge=np.interp(y,[-266,-245,-230,-215,-204,-196],[-286.,-298.1,-309.3,-320.2,-330.7,-337.])
+    along,left=verge.distances(x,y)
     n=-199.773+.22*(x+313.7)
-    weight=blend((n-y-1.949)/3.756)*blend((x-edge-4.017)/5.264)
+    weight=blend((n-y-2.025)/3.756)*blend((left-3.849)/4.476)
     weight*=blend((-269-x)/11.)*blend((y+247.)/13.)*blend((x+329.)/10.)
     height=earth+(np.maximum(z-earth,.0)+.061)*weight-.059
+    # Buttressed wall. Fill the land immediately behind its coping. The
+    # exposed face stays free of grass. The shelf blends back to the RBF.
+    join=blend((along-verge.START+.17)/1.543)*blend((verge.END+.17-along)/1.543)
+    fringe=blend((left-3.973)/.788)
+    shoulder=verge.crest(along)-.077+.276*np.maximum(left-4.701,0.)
+    w=join*fringe*blend((10.743-left)/5.26)
+    height+=w*(shoulder-height)
+    flat=blend((along-verge.LOW)/2.31)*blend((verge.START+.047-along)/.619)
+    flat*=blend((left-3.878)/.689)*blend((8.594-left)/3.617)
+    height+=flat*(7.29+.252*np.maximum(0.,left-4.612)-height)
     mask=(height-earth)>.0007
     # Omit entirely buried cells. Underlap the boundary for a clean seam.
     cells=mask[1:,1:]|mask[:-1,:-1]|mask[1:,:-1]|mask[:-1,1:]

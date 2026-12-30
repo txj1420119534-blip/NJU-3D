@@ -109,3 +109,17 @@ read -r w h cy ratio < <(.venv/bin/python -I "$p/film/panorama.py" "$m/scene.pk4
 .venv/bin/python -I "$p/survey/porch_fit.py" "$r/porch-fit.json"
 .venv/bin/python -I "$p/survey/orchard_check.py" "$m" "$r/porch-test.json"
 ```
+
+## 弯道与石墙
+
+- [曲线](../survey/verge.py)以朝孔子路的黄线首段为里程起点，往东南为正，向亭为左。[读点](../survey/verge_fit.py)用 2_d、2-09_f 的解姿和 2-04_d 的后段路形。5 道标线 10 个端点相对拟合中线横向 RMS 5.0 cm，标段长 1.76–1.96 m，起点间距 5.54–5.83 m。路缘偏移 2.64–3.20 m。按宽 6.14 m、标线长 1.886 m、间距 5.672 m 暂做。控制集中在路口，向南、北远段使用平滑外推。道路名是模型检索名。
+- 2018 原幅先读路侧高墙，再局部放大看见较矮北段和八座清楚的扶壁。假设墙面离中线 3.72 m，扶壁表面取 3.49 m，据光线与偏移线的交点估计位置。高段始约 (−313.7, −220.6)，终约 (−301.2, −235.2)。高墙在道路以上约 2.5 m，短墙约 0.8 m。墙距沿线左右调整 0.5 m 时相交点纵向变化最多 0.63 m，顶高最多 4.4 cm。这项敏感度仅比较墙距假设。道路本身有配准误差。
+- [道路模型](../models/century_road.py)和[地表切分](../models/ribbons.py)把路面及路口按地形三角形切片。墙后新设接缝控制。A 查路形五视图，B 加墙，C 纠正路口尖角、短墙、扶壁数量和毛石分块，D 收浅石面，补树列、路灯、白杆、护栏桩、井盖和绿篱。B、C、D 各看九幅同位实渲，D 另查弯道、林边各十二幅行走视角。北坡草地、树种、灯具、矮墙末端、灌木均为推定。无原照片像素随模型分发。
+- Cloud 分区 `run-P30-curve-d` 11 组 84 部，803,000 源面、1,131,628 展开面。8 路径共 9,752 个体量检查姿态。新路径 105.28 m 和 69.83 m，最小水平净半径分别 0.471、0.320 m。最窄处过隔离桩，不能推论实际无障碍条件。[实模复测](../survey/verge_check.py)检查 22,457 个路面点、4,704 个虚线点、206 个墙顶与土坡断面点。实测路标离路面 3.599–3.602 mm，墙顶与设计控制最大差 6.55 mm。石墙和饰面分别检查有向边。构建目录 4,493 MiB，盘余 14,694 MiB。跨日 `bash tools/check.sh --lts` 通过，已看 `run-MpGzl1` 四张样例。
+- 遗留问题是东侧过桩后，旧底网约九米内跌落超过五米，末端画面不合理。后续须重校，不能把目前的体量测试解释成整条路已连通。草坪折线、过密树点、北侧店铺和亭后林区也尚待接续。
+
+```bash
+.venv/bin/python -I "$p/survey/verge_fit.py" "$r/verge-fit.json"
+.venv/bin/python -I "$p/survey/verge_check.py" "$m" "$r/verge-check.json"
+.venv/bin/python -I "$p/survey/mark_check.py" "$m" "$r/mark-check.json"
+```
