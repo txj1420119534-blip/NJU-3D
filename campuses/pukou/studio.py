@@ -186,6 +186,26 @@ def loggia_lights(scene,sites):
         collection.objects.link(obj)
 
 
+def lixing_lights(scene):
+    """Four temporary lights 19 mm below the four flush fixtures."""
+    import lixing as a
+    collection=bpy.data.collections.new("力行馆南廊 · 假设开灯")
+    scene.collection.children.link(collection)
+    for n in range(4):
+        name=f"pukou_lixing_{n+1}"
+        src=bpy.data.lights.new(name,"AREA")
+        src.shape="RECTANGLE"
+        src.size=.518
+        src.size_y=.47
+        src.energy=37.
+        src.color=(1.,.956,.897)
+        obj=bpy.data.objects.new(name+"_light",src)
+        x=.5*a.PIER+a.BAY*(n+.5)
+        obj.location=(*grid(*a.world(x,1.348)),a.BEAM-.1695)
+        obj.rotation_euler.z=radians(ANGLE)+a.ANGLE
+        collection.objects.link(obj)
+
+
 def atelier_lights(scene):
     # Two existing ceiling discs at -334.19 - 2.762 m. Position area
     # sources just below the diffusers, inside the estimated vestibule.
@@ -465,6 +485,8 @@ def assemble(root,output,threads,when=None):
         orchard_lights(scene)
     if desc["metadata"].get("student_walk"):
         loggia_lights(scene,desc["metadata"]["student_walk"])
+    if "lixing" in desc["assets"]:
+        lixing_lights(scene)
     daylight(scene,when)
     col=bpy.data.collections.new("08 · Viewpoints");scene.collection.children.link(col)
     for key,cfg in desc["cameras"].items():camera(scene,col,key,cfg)
@@ -531,6 +553,8 @@ FACADES={
                               "backwall_trim","garden_walk","brickwork","garden_stone")),
     "ArtSalonOrtho":("salon",("court","ground_trim")),
     "ArtGateOrtho":("porch",()),
+    **{"Lixing"+k:("lixing",("hedge_*","tussock_*","sapling","beds"))
+       for k in ("South","North","Left","Right")},
     "Dorm25Ortho":("home25",()),
     **{k:("home23",("street_apron","parking",*(f"rotunda_hedge{j}" for j in range(3)),
                    *(f"student_bike_{col}" for col in ("chrome","teal","car_red","blue"))))

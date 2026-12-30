@@ -121,6 +121,8 @@ class Site:
             import student_paths
             gables.south_cut(self)
             student_paths.grade(self)
+            import lixing
+            lixing.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -374,11 +376,17 @@ class Site:
         if getattr(self.c,"gables",False):
             import student_lanes
             openings=student_lanes.knot()
-        self.road("宿舍环道",[(-380,100),(-392,97),(-396,75),(-397,-22),(-402,-111),
+        ring=[(-380,100),(-392,97),(-396,75),(-397,-22)]
+        rear=[(-487,122.63),(-435,122.19),(-429,120.24),
+              (-425,115.46),(-420,106.55),(-413,103.48),(-402,102),(-380,100)]
+        if getattr(self.c,"gables",False):
+            import lixing
+            ring=lixing.RING
+            rear=lixing.BACK
+        self.road("宿舍环道",[*ring,(-402,-111),
                          (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
                          (-417.43,-322.04)],7.3,offset=.083,openings=openings)
-        self.road("力行馆北",[(-487,122.63),(-435,122.19),(-429,120.24),
-                  (-425,115.46),(-420,106.55),(-413,103.48),(-402,102),(-380,100)],6.3,offset=.088)
+        self.road("力行馆北",rear,6.3,offset=.088)
         self.road("西山路",[(-493,-322),(-490,-198),(-489,-44),(-487,108),(-489,252)],7.2,offset=.098)
         self.road("竹山径",[(-641,112),(-564,112),(-555,72),(-537,51),(-544,13),(-534,-12),(-534,-34),(-535,-58),(-494,-71)],2.66,"walk",False)
         self.road("竹山径",[(-564,-5),(-540,-62),(-530,-161),(-521,-216),(-524,-311)],2.56,"walk",False)

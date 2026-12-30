@@ -28,6 +28,7 @@ import ming_walks
 import atelier
 import orchard
 import gables
+import lixing
 import student_entries
 import twin
 import backcourt
@@ -179,6 +180,7 @@ WALKS=[
  *atelier.WALKS,
  *orchard.WALKS,
  *gables.WALKS,
+ *lixing.walks(),
  *student_entries.walks(),
  *twin.WALKS,
  *backcourt.WALKS,
@@ -259,6 +261,9 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key.startswith("Lixing"):
+        level=lixing.height(*lixing.local(x,y))
+        if level is not None:return level
     if key.startswith("Gable"):
         if key in student_entries.ENTRANCES and grid.get("student"):
             top=student_entries.height(grid["student"],x,y)
@@ -336,7 +341,9 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if only and only!=key:continue
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
-        if scene["metadata"]["variant"]=="gables" and not key.startswith("Gable"):continue
+        if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing")):continue
+        if scene["metadata"]["variant"]=="north" and not key.startswith("Lixing"):continue
+        if key.startswith("Lixing") and "lixing" not in scene["assets"]:continue
         if key.startswith("Gable") and "home01" not in scene["assets"]:continue
         if key in student_entries.ENTRANCES and not grid["student"]:continue
         if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside","Art","Meadow","Twin")):continue
@@ -576,6 +583,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in student_entries.ENTRANCES:
                 h=z-.28+.332*blend(s[j],1.,6.)-.382*blend(s[j],length[-1]-6.,length[-1])
             elif key.startswith("Gable"):u,v,h=gables.gaze(key,x,y,z,u,v,h,s[j],blend)
+            elif key.startswith("Lixing"):u,v,h=lixing.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Hillside"):u,v,h=hill.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in ("GymWalk","GymWing"):

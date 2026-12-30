@@ -173,7 +173,7 @@ def cameras(c):
 def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="review",
          ming_season="late",garden_era="map"):
     started=time.time()
-    partial=layout in ("art","orchard","gables")
+    partial=layout in ("art","orchard","gables","north")
     vec=shapes()
     c=Campus()
     c.lecture=lecture
@@ -181,7 +181,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     c.gym_era=gym_era
     c.west_era=west_era
     c.xinghu=layout in ("blocks","campus")
-    c.gables=layout in ("gables","blocks","campus")
+    c.gables=layout in ("gables","blocks","campus","north")
     c.minghu=layout in ("blocks","campus")
     c.ming_season=ming_season
     c.garden_era=garden_era
@@ -190,7 +190,12 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     terrain.paths_main()
     if c.gables:
         import dormcourt
-        dormcourt.build(c,terrain)
+        import lixing_hall
+        if layout=="north":
+            for number in (7,8,9,10,11):dormcourt.body(c,terrain,number)
+            dormcourt.cameras(c)
+        else:dormcourt.build(c,terrain)
+        lixing_hall.build(c,terrain)
         if layout=="gables":
             # Keep the actual tree row and bicycle bays across from
             # building 4, even without the full Shuangtingyuan set.
@@ -270,6 +275,9 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     if layout=="gables":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Gable","Lixing"))}
+    if layout=="north":
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith((
+            "Lixing","Gable7","Gable8","Gable9","Gable10","Gable11","GableTen","GableStep","GableBack","GableRoof"))}
     if layout=="orchard":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden","Meadow","Twin"))}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
@@ -307,7 +315,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("output",type=Path)
-    ap.add_argument("--layout",choices=["axis","blocks","campus","art","orchard","gables"],default="campus")
+    ap.add_argument("--layout",choices=["axis","blocks","campus","art","orchard","gables","north"],default="campus")
     ap.add_argument("--step",type=int,choices=[4,8],default=4)
     ap.add_argument("--lecture",choices=("vr","review"),default="review",
                     help="Room study based on VR 1-22 or the provisional April 2025 match")

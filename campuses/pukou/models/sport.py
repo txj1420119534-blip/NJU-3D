@@ -1,7 +1,6 @@
 """Athletics, court markings, stand seating and ribbed arch sports hall."""
 from math import cos,sin,pi,tau,radians,atan2,hypot
 from blocks import wing
-from details import sign, stairs
 
 def arc(p,x,y,z,r,m="paint",a=0,b=tau,width=.091,n=48):
     pairs=[];faces=[]
@@ -27,17 +26,6 @@ def athletics(c,s):
 def gym(c,s):
     from gymnasium import build
     build(c,s)
-    key=c.group("lixing","力行馆",ref="2024 guide",xy=(-407,72))
-    wing(c,key,-414,72,4.94,23.7,35.2,2,"school",h=3.91,roof="flat",mat="sand")
-    f=c.part(key,"porch")
-    stairs(f,-414,48.62,3.42,9.42,10,.36,.152,base=2.84)
-    f.box(-414,54,4.41,9.89,4,.98,"sandstone")
-    for i in (-1,1):
-        f.box(-414+4.41*i,52.54,6.61,.63,.72,4.47,"pale")
-    f.box(-414,53.32,8.86,11.53,4.91,.51,"clad")
-    f.box(-414,54.14,12.87,6.95,1.27,2.36,"stone")
-    sign(f,"力行馆",-414,53.44,12.82,1.13,"brass",spacing=1.4,serif=True)
-    s.free(-414,50,20,9)
     key=c.group("northCourt","北区 · 风雨体育馆及高分子工程材料研究中心",ref="2024 guide",xy=(-384,361),confidence="provisional")
     wing(c,key,-394,356,2.3,40,19,4,"office",mat="pale",angle=.339,roof="tile")
     wing(c,key,-404,386,2.3,49,13,3,"school",mat="sand",angle=.339)
