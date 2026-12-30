@@ -11,6 +11,7 @@ from shapely.geometry import Point, LineString, box
 from shapely.affinity import rotate
 from fields import apron
 import court_planting
+import lanshan_row
 import siyuan
 import plaza
 import yu
@@ -130,10 +131,11 @@ def place(c,s):
         marked=group in {"grove","garden"}
         measured=court_planting.KEY in c.groups and marked
         fixed=courtshade.KEY in c.groups and marked
+        avenue=lanshan_row.KEY in c.groups and group in {"grove","garden","copse"}
         paths=fieldgarden.KEY in c.groups and marked
         def replanted(x,y):
             return ((measured and court_planting.replace(x,y)) or (fixed and courtshade.replace(x,y)) or
-                    (paths and fieldgarden.replace(x,y)))
+                    (paths and fieldgarden.replace(x,y)) or (avenue and lanshan_row.replace(x,y)))
         for q in points:
             if replanted(*q[:2]):
                 removed[group]+=1

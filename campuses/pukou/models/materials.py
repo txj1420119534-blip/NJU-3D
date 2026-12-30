@@ -200,6 +200,7 @@ def style(label):
     return "matte"
 
 
+COLORS.update(lanshan_blue="2d6fb9")
 COLORS.update(steel_sheet="748eb8",sheet_fade="909fc1")
 COLORS.update(rig_green="227356",rig_fade="429276",rig_yellow="f4c63a",
               rig_dark="38433e",rig_grey="7f9989",mat_a="303139",

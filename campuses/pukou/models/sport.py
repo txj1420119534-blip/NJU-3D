@@ -146,9 +146,13 @@ def stadium(c,s):
     import ball_grove
     import fieldwalk
     import field_garden
+    import north_street
+    import north_wood
     athletics(c,s)
     gym(c,s)
     courts(c,s)
     fieldwalk.build(c,s)
     ball_grove.build(c,s)
     field_garden.build(c,s)
+    north_street.build(c,s)
+    north_wood.build(c,s)
