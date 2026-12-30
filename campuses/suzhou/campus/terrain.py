@@ -54,6 +54,11 @@ def chaikin(a,times=2,closed=False):
     return v.tolist()
 
 
+def canal_line():
+    return sh.LineString(chaikin(pts([(154,273),(355,271),(475,267),(517,266),
+        (529,262),(549,231),(573,180),(605,143),(651,92),(705,67),(754,57)]),2))
+
+
 def water_shapes(legacy=False):
     l=sh.Polygon(chaikin(pts(LIZE),2,True))
     island=sh.Polygon([(x,y) for x,y in ring(*mapxy(664.2,858.1),4.13,9.86,24)])
@@ -65,9 +70,9 @@ def water_shapes(legacy=False):
         +pts(RIVER_E)+geo([(415,410),(424,408),(427,414),(417,416),(410,417)])
         +pts(WEST_BANK))
     river=sh.Polygon(chaikin(perimeter,2,True))
-    canal=sh.LineString(chaikin(pts([(154,273),(355,271),(475,267),(517,266),
-        (529,262),(549,231),(573,180),(605,143),(651,92),(705,67),(754,57)]),2))
-    river=water_extension(river.buffer(0),canal.buffer(10.14,quad_segs=5),legacy)
+    from north_bend import channel
+    canal=canal_line().buffer(10.14,quad_segs=5) if legacy else channel(canal_line())
+    river=water_extension(river.buffer(0),canal,legacy)
     return {'lize':l,'kui':k,'river':river}
 
 

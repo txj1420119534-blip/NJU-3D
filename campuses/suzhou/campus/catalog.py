@@ -26,6 +26,7 @@ OWNERS={'east_forecourt':9,'east_basketball':33,'east_housing_court':23,
         'west_basketball':32,'west_tennis':32,'residence_courts':25,'innovation_cafe':21,
         'yong_post':24,'post_letters':24}
 EAST_PIVOTS={8:(0.,0.),9:(-17.65,57.),10:(2.8875,124.04),11:(-29.,158.),44:(58.,57.)}
+UNNUMBERED={'bank_hall':'北渠 · 变电站外壳','bank_shed':'北渠 · 垃圾站外壳'}
 NORTH_PIVOTS={23:(0.,2.03),24:(-82.21,122.26),37:(54.91,42.83)}
 FORWARD={8:(0,1),9:(1,0),11:(1,0),44:(1,0),30:(-1,0),32:(1,0),33:(0,1),35:(0,-1)}
 DEFAULT=(0.,0.,0.,0.)
@@ -55,8 +56,10 @@ def bundles(data,streams):
         tags=p['tags']
         n=OWNERS.get(p['key'],tags[0] if tags else None)
         if n in NAMES:grouped[n].append(p)
+        if p['key'] in UNNUMBERED:grouped[p['key']].append(p)
     assets={}
-    for n,name in NAMES.items():
+    entries=list(NAMES.items())+[(k,k) for k in UNNUMBERED if k in grouped]
+    for n,name in entries:
         parts=grouped[n]
         if not parts:raise ValueError(name)
         anchor=tuple(map(float,streams(parts[0])[-1][0,:4]))
@@ -64,6 +67,11 @@ def bundles(data,streams):
         if n in NORTH_PIVOTS:anchor=(*site(*NORTH_PIVOTS[n]),0.,AXIS+ANGLE)
         if n==13 and 'quad_two' in data['meta']:
             anchor=tuple(data['meta']['quad_two']['anchor'])
+        if n==6 and 'health' in data['meta']:
+            from civic import xyz
+            from geometry import GRID
+            h=data['meta']['health']
+            anchor=(*xyz(h['origin'],*h['anchor']),GRID)
         if n==48 and 'north_entry' in data['meta']:
             from civic import xyz
             from geometry import GRID
@@ -83,7 +91,7 @@ def bundles(data,streams):
             side='east' if n==54 else 'west'
             anchor=(*xyz(CENTER,*data['meta']['garden_pair'][side]['anchor']),GRID)
         fw=FORWARD.get(n,(0,-1))
-        label=PLACES[n]['name']
+        label=UNNUMBERED[n] if n in UNNUMBERED else PLACES[n]['name']
         boxes=[];pieces=[];tris=0;maximum=0;placed=[]
         for p in parts:
             v,f,m,ins=streams(p)
@@ -98,7 +106,7 @@ def bundles(data,streams):
                 tris+=p['triangles']
         a,b=np.min(boxes,0),np.max(boxes,0)
         if maximum>1e-5:raise ValueError((name,maximum))
-        assets[name]=dict(id=f'suzhou_bld_{name}_01',title=label,map_id=n,
+        assets[name]=dict(id=f'suzhou_bld_{name}_01',title=label,map_id=0 if n in UNNUMBERED else n,
             anchor=anchor,forward=[*fw,0],bounds_m=[a.tolist(),b.tolist()],
             pieces=pieces,triangles=tris,max_pose_roundtrip=maximum,
             perspective=framing(a,b,fw,n,placed))

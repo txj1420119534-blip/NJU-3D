@@ -32,6 +32,9 @@ def test():
     nanyong.entry(s,park)
     t=Terrain()
     net=Network(s,t,park)
+    # Keep the building footprints separate from the planting exclusion
+    # strips that roads() adds to Scene.coverage.
+    bodies=list(s.coverage)
     net.roads()
     roads={}
     for key,line,width,kind,_,_ in net.routes:
@@ -51,7 +54,7 @@ def test():
     assert dz<.01
     out=dict(shared_node=branch,join_gap_m=round(float(gap),6),
              join_surface_delta_m=round(dz,6),bodies=[],routes=[])
-    for key,p in s.coverage:
+    for key,p in bodies:
         if key in ('ren_yard','yuanhe_gallery'):continue
         # The first eight entries of yong_edges are direct footpath connections.
         if key=='yong_edges' and len(p)==4:

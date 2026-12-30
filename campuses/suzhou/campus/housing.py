@@ -2,7 +2,6 @@
 from math import pi
 from geometry import rect
 from facade import glazed
-from research import lab
 
 
 def tower(s,park,id,code,u,v,w,d,floors=9,angle=0,front='ivory'):
@@ -73,8 +72,13 @@ def build_west(s,park):
     service_house.build(s,park)
     import north_frame
     north_frame.cameras(s)
-    q=s.site('05_housing','clinic','校医院苏州校区分院',526,182,tags=(6,))
-    lab(s,q,0,0,29,23,5,4.13,'cloud','graphite','plain',end=False)
+    import health_frame
+    health_frame.views(s)
+    import north_aux
+    north_aux.build(s)
+    import health
+    health.build(s,park)
+    north_aux.commons(s)
 
 
 def build_east(s,park):

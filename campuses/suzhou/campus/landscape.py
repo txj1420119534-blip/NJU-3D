@@ -81,4 +81,11 @@ def build(s,park,plant=True):
     if plant and 'gym_lane' in s.meta:
         from gym_ground import relocate
         relocate(s,park)
+    if plant and 'bank_silhouettes' in s.meta:
+        from north_bend import keep_clear
+        keep_clear(s,t,park)
+        from health import furniture
+        furniture(s,park)
+        from north_aux import verge
+        verge(s,t,park)
     return t,net
