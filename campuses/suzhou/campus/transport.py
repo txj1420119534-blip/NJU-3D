@@ -120,6 +120,11 @@ class Network:
         lw=width*.5
         curb_z=.009 if mountain or redway else .083 if vehicle else .035
         west='west_drive' in s.meta
+        if 'quad_three' in s.meta and key in ('south','dining_e','lize_w'):
+            from three_garden import streets
+            path,d,A,N=streets(self,key,path,width,shoulder,p)
+            grade={'south':.041,'dining_e':.039,'lize_w':.038}[key]-GRADE
+            curb_z=.007
         if west and key=='n_lake':
             from trail_frame import centre,record
             path,d,A,N=station_points(centre(self),1.312)
@@ -463,6 +468,7 @@ class Network:
         for u,v,deg in [(425,575,0),(317,575,0),(221,575,0),(543,575,0),(388,887,0),
                         (458,887,0),(575,887,0),(320,737,0),(425,737,0),
                         (424,783,0),(710,709,71),(1245,977,0)]:
+            if 'quad_three' in self.s.meta and v==887:continue
             base=mapxy(u,v);a=GRID+deg*pi/180.
             for j in range(8):
                 x,y=rotate(0,.91*j-3.16,a)
@@ -470,6 +476,8 @@ class Network:
         # Keep highway furniture simple at this stage.
         for key,path,w,k,spacing,trees in self.placement:
             if not spacing:continue
+            if 'quad_three' in self.s.meta and key in ('south','dining_e','lize_w'):
+                path=next(q[1] for q in self.routes if q[0]==key)
             if key=='clinic' and 'north_entry' in self.s.meta:
                 from north_lane import LIGHTS,site_xy
                 for j,u in enumerate(LIGHTS):
@@ -490,6 +498,16 @@ class Network:
                 if key=='east_inner' and -137<rotate(x,y,-AXIS)[1]<-7:continue
                 side=(-1 if j%2 else 1)
                 x-=sin(a)*side*(w/2+1.18);y+=cos(a)*side*(w/2+1.18)
+                if key=='south' and 'quad_three' in self.s.meta:
+                    # Leave both walks on the library axis clear.
+                    from library_frame import CENTER
+                    east,n=rotate(x-mapxy(*CENTER)[0],y-mapxy(*CENTER)[1],-GRID)
+                    if abs(abs(east)-39.686)<3.15:
+                        x+=4.151*cos(a)
+                        y+=4.151*sin(a)
+                    elif abs(east)<39. and abs(n+45.381)<1.943:
+                        x-=2.335*sin(GRID)
+                        y+=2.335*cos(GRID)
                 if key=='dorm' and 'north_entry' in self.s.meta:
                     from north_lane import lamps
                     x,y=lamps(x,y)

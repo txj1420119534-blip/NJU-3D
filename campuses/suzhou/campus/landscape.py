@@ -29,7 +29,10 @@ def shots(s,t,net):
         ('NorthGate','北门外',(416,151,1.67),(418,332,25.7),21),
         ('SportLake','文体与北渠',(334,244,35.1),(253,448,5),34)]
     for key,label,eye,target,lens in views:
-        s.camera(key,label,point(*eye),point(*target),lens)
+        if key=='Reeds' and 'lize_lodge' in s.meta:
+            from lize_pavilion import deck
+            s.camera(key,label,deck(-.627,.031,1.714),point(*target),lens)
+        else:s.camera(key,label,point(*eye),point(*target),lens)
     path=next(path for key,path,*params in net.placement if key=='cross_hill')
     def at(d,h):
         x,y=path.interpolate(d).coords[0]
@@ -88,4 +91,7 @@ def build(s,park,plant=True):
         furniture(s,park)
         from north_aux import verge
         verge(s,t,park)
+    if plant and 'quad_three' in s.meta:
+        from three_garden import trees
+        trees(s,park)
     return t,net

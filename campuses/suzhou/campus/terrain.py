@@ -63,6 +63,9 @@ def water_shapes(legacy=False):
     l=sh.Polygon(chaikin(pts(LIZE),2,True))
     island=sh.Polygon([(x,y) for x,y in ring(*mapxy(664.2,858.1),4.13,9.86,24)])
     l=l.difference(island)
+    if not legacy:
+        from three_garden import bank
+        l=bank(l)
     k=sh.Polygon(chaikin(pts(KUI),2,True))
     from surroundings import water_extension,geo
     perimeter=(pts(RIVER_NE)+geo([(391,352),(399,345),(415,349),(429,341),
@@ -98,7 +101,9 @@ class Terrain:
         from lake_bay import coast,BASE
         # A sub-metre change to the old, coarsely simplified canal can
         # alter the seed progression of every following tree placement.
-        self.sampling_water=sh.union_all(list(water_shapes(legacy=True).values()))
+        sample=water_shapes(legacy=True)
+        self.sampling_water=sh.union_all(list(sample.values()))
+        self.sampling_lize=sample['lize']
         self.water=water_shapes()
         self.bay=coast()
         near=self.bay.intersection(BASE)
@@ -191,10 +196,19 @@ class Terrain:
                     for a,b in zip(coords,coords[1:]):
                         p.poly('base' if i==0 else 'earth',[(*a,level-.13),(*b,level-.13),(*b,GRADE+.011),(*a,GRADE+.011)])
                     if i==0:waterside.bank(p,coords)
-                    if i<2:
+            if i<2:
+                # Preserve reed spacing and the shared random sequence.
+                # Only move points on the small, corrected lakeshore.
+                edge=self.water[key].boundary
+                sample=self.sampling_lize if not i else self.water[key]
+                for shape in polygons(sample):
+                    for curve in [shape.exterior,*shape.interiors]:
                         for d in np.arange(0,curve.length,.89):
                             if .25<sin(d*.067)+.4*sin(d*.31)<1.42:
-                                x,y=curve.interpolate(d).coords[0]
+                                q=curve.interpolate(d)
+                                if not i and edge.distance(q)>.01:
+                                    q=edge.interpolate(edge.project(q))
+                                x,y=q.coords[0]
                                 park.put('reed',x,y,level+.05,k=1.07+.21*cos(d*.96))
         s.meta['shores']=allrings
         waterside.piers(s,park)

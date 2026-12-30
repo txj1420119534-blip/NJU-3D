@@ -83,6 +83,8 @@ def add_vegetation(s,t,net,park):
                                                 'east_garden','west_garden','link_lower','link_east_loop','link_dorm_mid')
            or key=='research_1' and 'quad_one' in s.meta
            or key=='research_2' and 'quad_two' in s.meta
+           or (key.startswith('research_3') or key in ('link_south','link_dining_e','link_lize_w')) and 'quad_three' in s.meta
+           or key=='lakeside' and 'lize_lodge' in s.meta
            or key in ('west_basketball','west_tennis') and 'blue_courts' in s.meta
            or key=='services' and 'service_mass' in s.meta
            or key=='activities' and 'club_terrace' in s.meta
@@ -144,6 +146,15 @@ def add_vegetation(s,t,net,park):
         if 'quad_two' in s.meta:
             from two_frame import previous as east_quads
             former.extend(east_quads())
+        if 'quad_three' in s.meta:
+            from three_frame import previous as southern_quads
+            former.extend(southern_quads())
+        if 'lize_lodge' in s.meta:
+            a,b=mapxy(628,870)
+            theta=atan2(13,16)
+            for outline in [rect(*rotate(-13.99,0.,theta),21.86,4.52,theta),
+                        ring(0.,0.,6.49,6.49,20)]:
+                former.append([(a+x,b+y) for x,y in (rotate(*q,GRID) for q in outline)])
         if 'swimming' in s.meta:
             a,b=mapxy(254,539)
             former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)

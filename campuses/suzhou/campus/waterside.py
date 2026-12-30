@@ -59,16 +59,8 @@ def boards(p,x0,x1,width,angle=0,z=.1,closed=True,spacing=.246):
 
 
 def piers(s,park):
-    q=s.site('10_places','lakeside','丽泽湖 | 六角水亭与栈桥',628,870,tags=(52,))
-    angle=atan2(13,16)
-    pavilion(q,0,0,-.014,5.13,6,angle-pi/6,(3,))
-    for i in range(6):
-        a=angle-pi/6+pi*i/3
-        q.cylinder('slate',4.61*cos(a),4.61*sin(a),-1.42,.02,.373,8)
-    boards(q,-22.46,-4.98,3.57,angle,.089,False)
-    q.box('step',*rotate(-23.32,0,angle),-.116,1.76,3.58,.235,angle)
-    s.avoid(q,rect(*rotate(-13.99,0,angle),21.86,4.52,angle))
-    s.avoid(q,ring(0,0,6.49,6.49,20))
+    import lize_pavilion
+    lize_pavilion.build(s,boards)
     # Short landing visible at the east-shore bend on the campus plan.
     a=s.site('10_places','lize_east','丽泽湖 | 东岸临水小台',680,884,tags=(52,))
     boards(a,-8.21,8.41,5.23,z=.096)

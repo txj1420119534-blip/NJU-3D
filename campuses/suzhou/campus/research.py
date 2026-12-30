@@ -108,25 +108,10 @@ def public_platforms(s,park):
 
 
 def labs_south(s,park):
-    p=s.site('04_science','research_3','科研综合体三 | 井院与东侧塔楼',544,947,tags=(14,))
-    for side in (-1,1):
-        lab(s,p,-9.9,42.1*side,94.1,29.9,5,4.59,accent='rouge')
-    # Upper service towers with projected metal frames at the corner.
-    lab(s,p,50.42,0,24.43,114.1,6,4.61,'cloud','vision','service',end=True)
-    lab(s,p,-61.43,0,12.69,111.,4,4.58,'ivory','jade','plain',end=True)
-    link(p,-8.,-.6,83.,5.12,9.17,False)
-    for x in (-40.,-.45,24.69):
-        p.box('lightbrick',x,-.6,4.62,.559,.61,9.22)
-    p.box('walk',-.3,0,-.062,117.,53.1,.20)
-    for j in range(6):
-        p.box('clay',67.44,-44+j*16.9,7.84,8.55,16.13,15.69)
-        p.box('roof',67.44,-44+j*16.9,15.82,9.3,16.83,.33)
-    # Detached red annexes at the east bank. Keep water clear at the north.
-    for i in range(3):
-        q=s.site('04_science',f'research_3_annex_{i}','科研综合体三 | 湖畔配楼',634,925+i*27,tags=(14,))
-        block(q,0,0,23.,18.,0,3,4.18,'glass','rouge','graphite',1.61)
-        hip(q,0,0,24.,17.92,13.16,.744,1.66,'winery',False)
-        s.avoid(q,rect(0,0,26,21))
+    import three_frame
+    three_frame.views(s)
+    import three
+    three.build(s,park)
     p=s.site('04_science','research_4','科研综合体四 | 六栋科研楼及连廊',287,906,tags=(15,))
     # A, B, C, D, E, F. The south face is warmer, without exposed fins.
     entries=[(31,-72,111,28,5), (47,-33.41,49,46,5), (3.51,-11,31.37,27,4),

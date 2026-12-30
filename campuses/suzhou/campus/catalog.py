@@ -21,7 +21,7 @@ NAMES={
     30:'gym',31:'activities',32:'west_sport',33:'east_sport',34:'community',35:'forum',
     37:'canteen_17',38:'canteen_18',39:'canteen_19',41:'retail_water',
     44:'east_gate',45:'southeast_gate',46:'south_gate',47:'west_gate',48:'north_gate',
-    49:'tram_1',50:'tram_2',54:'east_garden',55:'west_garden',57:'lookout'}
+    49:'tram_1',50:'tram_2',52:'lakeside',54:'east_garden',55:'west_garden',57:'lookout'}
 OWNERS={'east_forecourt':9,'east_basketball':33,'east_housing_court':23,
         'west_basketball':32,'west_tennis':32,'residence_courts':25,'innovation_cafe':21,
         'yong_post':24,'post_letters':24}
@@ -55,6 +55,8 @@ def bundles(data,streams):
     for p in data['parts']:
         tags=p['tags']
         n=OWNERS.get(p['key'],tags[0] if tags else None)
+        # The water, island and shore pier are retained in the campus.
+        if n==52 and p['key']!='lakeside':continue
         if n in NAMES:grouped[n].append(p)
         if p['key'] in UNNUMBERED:grouped[p['key']].append(p)
     assets={}
@@ -67,6 +69,10 @@ def bundles(data,streams):
         if n in NORTH_PIVOTS:anchor=(*site(*NORTH_PIVOTS[n]),0.,AXIS+ANGLE)
         if n==13 and 'quad_two' in data['meta']:
             anchor=tuple(data['meta']['quad_two']['anchor'])
+        if n==14 and 'quad_three' in data['meta']:
+            anchor=tuple(data['meta']['quad_three']['anchor'])
+        if n==52 and 'lize_lodge' in data['meta']:
+            anchor=tuple(data['meta']['lize_lodge']['anchor'])
         if n==6 and 'health' in data['meta']:
             from civic import xyz
             from geometry import GRID
@@ -92,6 +98,7 @@ def bundles(data,streams):
             anchor=(*xyz(CENTER,*data['meta']['garden_pair'][side]['anchor']),GRID)
         fw=FORWARD.get(n,(0,-1))
         label=UNNUMBERED[n] if n in UNNUMBERED else PLACES[n]['name']
+        if n==52:label+=' · 双檐水亭与栈桥'
         boxes=[];pieces=[];tris=0;maximum=0;placed=[]
         for p in parts:
             v,f,m,ins=streams(p)
