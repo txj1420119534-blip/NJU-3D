@@ -120,7 +120,7 @@ class BuildingStudy{
       this.hint('此处净空不足，请选另一处步行点');
       return;
     }
-    this.leave();lifts.leaveScene();
+    this.leave();guide?.release();lifts.leaveScene();
     const src=point.ref?meta.cameras[point.ref]:null;
     camera={eye:ok.eye,target:[...point.target],lens:src?.lens||21};
     selected=null;mode='walk';orient();

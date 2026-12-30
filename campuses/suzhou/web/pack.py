@@ -219,12 +219,26 @@ def generate(args):
     if args.file.exists():raise FileExistsError(args.file)
     args.file.parent.mkdir(parents=True,exist_ok=True)
     meta,raw=pack_assets(args.model)
+    guide=args.guide or BASE.parent/'guide'/'pathways.json'
+    if guide.is_file():
+        data=json.loads(guide.read_text())
+        if (data['model']==meta['model'] and data['version']==1 and
+                data['scene']==hashlib.sha256((args.model/'campus.json').read_bytes()).hexdigest()):
+            meta['guide']=data
+            print('ground network',len(data['stops']),'stops',len(data['edges']),'links',
+                  hashlib.sha256(guide.read_bytes()).hexdigest())
+        elif args.guide:
+            raise ValueError('Model or camera coordinates changed. Rebuild and replay the walk network.')
+        else:
+            print('No matching ground network for this build')
+    elif args.guide:
+        raise FileNotFoundError(args.guide)
     blob=base64.b64encode(gzip.compress(raw,compresslevel=6,mtime=0)).decode()
     template=(BASE/'index.html').read_text()
     blocks={'CSS':(BASE/'style.css').read_text(),'DATA':terse(meta).replace('</','<\\/'),
             'RENDER':'\n'.join((BASE/f).read_text() for f in ('reflection.js','sectors.js','draw.js')),
-            'STEP':'\n'.join((BASE/f).read_text() for f in ('walk.js','lifts.js')),
-            'APP':'\n'.join((BASE/f).read_text() for f in ('planes.js','study.js','links.js','app.js')),
+            'STEP':'\n'.join((BASE/f).read_text() for f in ('walk.js','lifts.js','path.js')),
+            'APP':'\n'.join((BASE/f).read_text() for f in ('planes.js','study.js','links.js','guide.js','app.js')),
             'PAYLOAD':blob}
     for k,v in blocks.items():
         tag='@@'+k+'@@'
@@ -238,4 +252,5 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('model',type=Path)
     ap.add_argument('file',type=Path)
+    ap.add_argument('--guide',type=Path,help='Require this model-specific pathways.json')
     generate(ap.parse_args())

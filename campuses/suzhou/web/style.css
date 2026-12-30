@@ -261,3 +261,45 @@ header {position:absolute;inset:var(--top) var(--side) auto;display:flex;align-i
  #studyQuick.many {flex:1;margin-right:8px;column-gap:4px}
  #sliceSlider {flex:1}
 }
+
+/* A route is chosen explicitly. Progress shares the existing media bar. */
+.tabs:has(#guideTab:not([hidden])) {gap:3px}
+.tabs:has(#guideTab:not([hidden])) button {padding-inline:3px}
+#guideTab:not([hidden]) {flex:.76;font-weight:600}
+#planner {padding:3px 5px 0 2px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0}
+.endpoints {display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;gap:7px 8px}
+.endpoints label {display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:13px}
+.endpoints select {font:inherit;font-size:14px;flex:1;min-width:0;width:100%;padding:8px 5px;background:#fbfaf8;color:var(--ink);border:1px solid #d7d6d2;border-radius:7px}
+#reverseWalk {grid-area:1 / 2 / 3 / 3;border:1px solid var(--line);color:var(--wine);padding:5px;height:48px}
+.goRow {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}
+#walkEstimate {color:var(--wine);font-weight:500;font-size:14px}
+#goWalk,#walkPlay {background:var(--wine);color:white;font-size:14px}
+#goWalk:disabled {background:var(--line);color:var(--muted);cursor:default}
+#goWalk:enabled:hover,#walkPlay:hover {background:#54172a}
+#routePreview {display:block;width:100%;height:auto;border-radius:8px}
+#planner p {font-size:13px;color:var(--muted);line-height:1.68;margin:9px 2px 3px}
+#planner #waypoints {color:var(--ink)}
+#guidePlayer {display:flex;align-items:center;height:55px;padding:5px;gap:4px;min-width:0}
+#guidePlayer button {padding:6px 9px;font-size:14px}
+#guideRail {min-width:0;width:clamp(126px,13vw,222px);font:500 13px/1.6 system-ui;margin:0 5px 2px}
+#remaining {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guideProgress {height:5px;width:100%;display:block;accent-color:var(--wine)}
+#pace {min-width:40px;color:var(--wine);font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:710px){
+  #guidePlayer {width:min(405px,100%)}
+  #guideRail {width:auto;flex:1}
+}
+@media(max-height:515px){
+  #guidePlayer {width:clamp(285px,48vw,388px)}
+  #guideRail {width:auto;flex:1}
+  #bottom:has(#guidePlayer:not([hidden])) #modes {display:none}
+}
+@media(max-height:390px){
+  #planner .endpoints select {padding-block:5px}
+  #drawer:has(#planner:not([hidden])) .head {margin-bottom:1px}
+  #drawer:has(#planner:not([hidden])) .tabs {margin-top:0}
+}
+@media(max-width:355px){
+  .tabs:has(#guideTab:not([hidden])) button {font-size:12px;letter-spacing:-.02em}
+  #guidePlayer button {padding:6px 7px}
+}

@@ -46,12 +46,26 @@
     <div class="head"><h2 id="drawerTitle"></h2><button id="close" aria-label="关闭">×</button></div>
     <div id="searchBox">
       <input id="search" type="search" placeholder="输入编号、地点或机位" autocomplete="off" aria-label="搜索编号、地点或机位">
-      <div class="tabs" role="group" aria-label="选择浏览方式"><button id="poiTab">校图编号</button><button id="walkTab">步行起点</button><button id="cameraTab">全部机位</button></div>
+      <div class="tabs" role="group" aria-label="选择浏览方式"><button id="poiTab">校图编号</button><button id="walkTab">步行起点</button><button id="cameraTab">全部机位</button><button id="guideTab" hidden>带路</button></div>
+    </div>
+    <div id="planner" hidden>
+      <div class="endpoints">
+        <label>从<select id="walkFrom" aria-label="出发地点"></select></label>
+        <label>至<select id="walkTo" aria-label="目的地"></select></label>
+        <button id="reverseWalk" title="交换起点和终点" aria-label="交换起点和终点">
+          <svg viewBox="0 0 24 24"><path d="M8 20V4L4 8M16 4v16l4-4"/></svg>
+        </button>
+      </div>
+      <div class="goRow"><strong id="walkEstimate" role="status"></strong><button id="goWalk">跟随步行</button></div>
+      <canvas width="570" height="432" id="routePreview" aria-label="步行路线，北朝上"></canvas>
+      <p id="waypoints"></p>
+      <p>行程从所选起点开始。可能经过台阶、草地和山坡，仅供体验模型，不能用于实地导航。</p>
     </div>
     <div id="rows"></div>
     <div id="instructions" hidden>
       <h3>从校图走进校园</h3>
       <p>在“地点”输入校图编号或名称。选“步行起点”可直接到达，选“校图编号”可俯瞰该处。用左上角的按钮或 G 键往返。编号位置与落脚点分开标记，湖泊从岸边或桥上看。</p>
+      <p id="guideHelp" hidden>选“地点”里的“带路”，挑选两处编号，预览后跟随步行。按空格暂停或继续。拖动转头会暂停带路，向前移动就能接手。14 号从中庭北侧铺装起步，原机位在草坪上。</p>
       <h3>旋转与移动</h3>
       <p>按 C 或点“剖切”单独查看建筑。选平面、横剖或纵剖，拖动滑尺，点“立体剖切”可旋转切开的模型。返回键或 Esc 回到原视角。</p>
       <p>南雍楼、图书馆和十七食堂的楼层平面上，点青色眼睛可到室内步行点，点紫色双箭头可到梯厅。图标过密时可用左上角的步行点列表。梯厅定位与现场通行条件仍待实测。</p>
@@ -99,6 +113,12 @@
         <input type="range" id="seek" aria-label="摄影路线进度" min="1" max="1" step="1" value="1"></div>
       <button id="next" aria-label="下一段" title="下一段"><svg viewBox="0 0 24 24"><path d="M5 5l11 7-11 7ZM19 5v14"/></svg></button>
     </div>
+    <section class="panel" id="guidePlayer" aria-label="步行带路" hidden>
+      <button id="pace" aria-label="行走速度" title="切换行走速度">1×</button>
+      <div id="guideRail"><span id="remaining"></span><progress id="guideProgress" aria-label="行走进度" max="1" value="0"></progress></div>
+      <button id="walkPlay" aria-keyshortcuts="Space">暂停</button>
+      <button id="walkEnd" aria-label="结束带路，自由步行">接手</button>
+    </section>
   </div>
   <section class="panel" id="liftPanel" aria-label="电梯" hidden>
     <strong id="liftTitle"></strong>

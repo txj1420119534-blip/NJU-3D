@@ -4,6 +4,11 @@ function catalogueDestination(hash,data){
   if(!hash)return {kind:'view',key:'All'};
   if(hash.length>120)return null;
   let m;
+  if((m=/^#journey\/(\d{2})\/(\d{2})$/.exec(hash))){
+    const a=+m[1],b=+m[2];
+    return data.guide&&a!==b&&data.guide.stops[a]&&data.guide.stops[b]?
+      {kind:'journey',a,b}:null;
+  }
   if((m=/^#(walk|map)\/(\d{2})$/.exec(hash))){
     const mark=data.marks.find(p=>p.id===+m[2]);
     return mark?{kind:m[1],mark}:null;
@@ -37,6 +42,7 @@ function openCatalogueDestination(dest){
   $('stick').firstChild.style.transform='';
   canvas.focus({preventScroll:true});
   switch(dest.kind){
+    case 'journey':guide.open(dest.a,dest.b);break;
     case 'map':showMark(dest.mark);break;
     case 'walk':setCamera(dest.mark.walk);break;
     case 'view':setCamera(dest.key);break;
