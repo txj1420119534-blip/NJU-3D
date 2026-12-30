@@ -21,8 +21,18 @@ def cases(track):
                   (PASS,96.111),(PASS,N+3.),(PASS,117.036)])
     line('court',[(PASS,-9.12),(PASS,30.81),(11.24,30.81),
                   (11.24,54.039),(PASS,54.039),(PASS,117.036)])
-    line('west',[(PASS,116.91),(PASS,79.4),(28.41,79.4),
-                 (28.41,31.104),(11.48,31.104),(11.48,53.97)])
+    approach=[(PASS,116.91),(PASS,79.4),(28.41,79.4)]
+    departure=[(28.41,31.104),(11.48,31.104),(11.48,53.97)]
+    # Bench 118 projects into the old aisle. Keep the entire original line
+    # as a negative control from both ends, including its approaches.
+    old=[pos(*p) for p in approach+departure]
+    for suffix,row,y in [('',old,51.945),('_back',old[::-1],51.275)]:
+        item=track('third_seat_contact'+suffix,row,True,(*pos(28.291,y)[:2],.57))
+        item['stepFree']=True
+        routes.append(item)
+    line('west',approach+[(28.41,57.1),(29.302,54.2),(29.302,49.1),(28.41,46.4)]+departure)
+    for key,x in [('inner',29.302-.27),('outer',29.302+.27)]:
+        line('seat_'+key,[(x,54.2),(x,49.1)])
     line('bridge',[(PASS,-8.),(135.62,-7.3),(136.32,54.142),
                    (136.312,98.08),(133.179,104.81),(132.147,112.635),
                    (130.558,115.422),(125.771,116.993),(119.887,117.08),(PASS,117.054)])

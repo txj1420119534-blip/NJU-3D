@@ -35,7 +35,7 @@ CAMERAS={
 }
 
 
-def render(root,site,tool,out,width,samples,threads):
+def render(root,site,tool,out,width,samples,threads,names=CAMERAS):
     out.mkdir()
     data=(site/'campus.json').read_bytes()
     job=out/'layout.txt'
@@ -47,7 +47,7 @@ def render(root,site,tool,out,width,samples,threads):
               samples=samples,threads=threads,images={})
     with (out/'renderer.log').open('x') as log:
         with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=log) as proc:
-            for name in CAMERAS:
+            for name in names:
                 buf=proc.stdout.read(width*height*3)
                 if len(buf)!=width*height*3:raise ValueError(('truncated image',name))
                 Image.frombytes('RGB',(width,height),buf).save(out/(name+'.jpg'),quality=95,subsampling=0)

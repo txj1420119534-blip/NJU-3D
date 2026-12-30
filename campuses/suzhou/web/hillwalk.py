@@ -14,7 +14,7 @@ def pool(track):
            (-50.174,-104.527,.016),b]
     for name,points in [('north',north),('south',south)]:
         for suffix,p in [('',points),('_return',points[::-1])]:
-            t=track('pool_'+name+suffix,p)
+            t=track('stonepool_'+name+suffix,p)
             t['stepFree']=True
             tests.append(t)
     from pool import APPROACH

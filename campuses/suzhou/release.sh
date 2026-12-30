@@ -68,10 +68,16 @@ case "$mode" in
         ;;
     web) "$p" -I "$z/web/pack.py" "$site" "$r/Suzhou.html" ;;
     walk)
-        "$p" -I "$z/web/inspect.py" "$site" --report "$q/walk.json"
+        "$p" -I "$z/web/inspect.py" "$site" --report "$q/walk-full.json"
         "$p" -I "$z/survey/furniture.py" "$site" "$q/bearing.json" --strict
         "$p" -I "$z/web/people.py" "$site" "$q/figures.json"
         "$p" -I "$z/film/walktest.py" "$site" "$q/film-walk.json"
+        "$p" -I "$z/web/accessible.py" "$site" "$q/access.json"
+        "$p" -I "$z/web/accessible.py" "$site" "$q/access-library.json" --library
+        "$p" -I "$z/web/accessible.py" "$site" "$q/access-platforms.json" --platforms
+        "$p" -I "$z/web/accessible.py" "$site" "$q/access-seventeen.json" --seventeen
+        "$p" -I "$z/web/walkreport.py" "$q" "$q/mobility.json"
+        "$p" -I "$z/survey/seatwalk.py" "$r/ray" "$site" "$q/walk-full.json" "$q/seats"
         ;;
     review)
         "$p" -I "$z/film/review.py" "$site" "$r/film" "$q/decoded" --final "$r/film/${3:-cut_01}"

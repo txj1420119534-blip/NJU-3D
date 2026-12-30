@@ -116,4 +116,6 @@ if __name__ == '__main__':
     ap.add_argument('--platforms', action='store_true',
                     help='Include two public-platform loops in the library walk')
     args = ap.parse_args()
-    run(args.model, args.report, args.library, args.platforms)
+    if args.seventeen and (args.library or args.platforms):
+        ap.error('--seventeen cannot be combined with a library route')
+    run(args.model, args.report, library=args.library, platforms=args.platforms, seventeen=args.seventeen)

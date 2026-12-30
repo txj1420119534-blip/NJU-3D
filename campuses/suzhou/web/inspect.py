@@ -357,6 +357,13 @@ def main(args):
     props=json.loads((args.model/'campus.json').read_text())['meta']
     suites=tests(meta['cameras'],props.get('lookout_walk'),meta['parts'],
                  props.get('south_hill'),props.get('kuixing'),props.get('jiu'))
+    index={t['key']:t for t in suites}
+    if len(index)!=len(suites):
+        raise ValueError('Non-unique route keys')
+    if args.keys:
+        if len(set(args.keys))!=len(args.keys):
+            raise ValueError('Duplicate keys requested')
+        suites=[index[key] for key in args.keys]
     spec=terse(dict(meta=meta,tests=suites)).encode('utf8')
     src='\n'.join((BASE/(n+'.js')).read_text() for n in ('reflection','draw','walk','test_stream','inspect'))
     out=subprocess.run(['node','-e',src],input=len(spec).to_bytes(4,'little')+spec+raw,
@@ -374,5 +381,6 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('model',type=Path)
     ap.add_argument('--report',type=Path)
+    ap.add_argument('--keys',nargs='+',help='Run named cases only, e.g. during clearance studies')
     ap.add_argument('--explore',action='store_true')
     main(ap.parse_args())

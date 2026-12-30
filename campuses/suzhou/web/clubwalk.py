@@ -47,7 +47,17 @@ def cases(track):
     top=[(hi,FOOT-1.272),(hi,130.521),(43.354,125.66),(40.917,130.278),
          (36.166,132.35),(30.717,151.341),(27.442,157.111),(18.416,157.386),
          (5.357,156.384),(-18.1,155.797),(-23.225,144.239)]
-    both('top',[(x,y,DECK) for x,y in top])
+    # Bench 85 on the roof. An obstruction anywhere earlier along either
+    # approach must still fail the original full-length control.
+    old=[v(x,y,DECK) for x,y in top]
+    for suffix,row,x in [('',old,-16.37),('_back',old[::-1],-18.47)]:
+        item=track('club_seat_contact'+suffix,row,True,(*v(x,155.965,DECK)[:2],.575))
+        item['stepFree']=True
+        out.append(item)
+    path=top[:-2]+[(-12.33,155.6),(-15.18,154.83),(-18.98,154.83),top[-1]]
+    both('top',[(x,y,DECK) for x,y in path])
+    for key,y in [('inner',154.83+.27),('outer',154.83-.27)]:
+        both('seat_'+key,[(-15.18,y,DECK),(-18.98,y,DECK)])
     block('glass',(2.753,82.65),(2.753,91.749),(2.753,88.35))
     block('guard',(48.267,115.686,DECK),(53.43,115.686,DECK),(50.11,115.686))
     block('return',(WAY,CROSS+.788,(FLOORS[0]+FLOORS[1])*.5),
