@@ -9,6 +9,22 @@ import kongzi as k
 from ribbons import cover,lane
 
 
+def stone_ends():
+    """Reserve the inserted stone thresholds in the draped northern walk.
+
+    Keep a narrow overlap at the irregular stone perimeter. Without this
+    cut, coarse triangular terrain may put asphalt *above* the flush pad.
+    """
+    from hill import ribbon,TRACKS
+    inserts=[]
+    for name in ("west_toe","east_toe"):
+        pts,right=ribbon(name)
+        wings=right*(TRACKS[name][0]*.5-.016)
+        xy=pts[:,:2]
+        inserts.append(Polygon(np.vstack([xy-wings,(xy+wings)[::-1]])))
+    return union_all(inserts)
+
+
 def roads(s):
     # Avoid changing non-local points on the west cross street.
     a=v.axis()
@@ -40,7 +56,7 @@ def roads(s):
     s.reserve.extend([slab,side,path])
     cover(s,s.p,slab,"asphalt",v.HEIGHT)
     cover(s,s.p,side,"concrete",.083)
-    cover(s,s.paths,path,"service",.072)
+    cover(s,s.paths,path.difference(stone_ends()),"service",.072)
     # Slim white edge strip, interrupted at the two flush junctions.
     border=a.buffer(3.101,cap_style="flat").difference(
         a.buffer(2.97,cap_style="square"))

@@ -177,3 +177,7 @@ read -r w h cy ratio < <(.venv/bin/python -I "$p/film/panorama.py" "$m/scene.pk4
 .venv/bin/python -I "$p/survey/meadow_check.py" "$m" "$r/walks.json" "$r/meadow-check.json"
 .venv/bin/python -I "$p/survey/garden_check.py" "$m" "$r/garden-check.json"
 ```
+
+### P31D 邻区复查
+
+2026-12-30 UTC。后院 8 m 版的门楼、后院和弯道通过，但延伸至百年亭的旧 `hill_check` 在东阶下口报告两处超出 14 mm 的检查阈值。追查原三角面，`land_walkways` 在 (−290.041, −195.047) 处比石路高 15.14 mm。回查前一版 8 m 也有 16.11 mm，4 m 版该处低 29.56 mm。以 `hill.ribbon` 东西踏步下方接驳段的同一条曲线，在 [century_road.py](../models/century_road.py) 裁掉重叠铺面，沿边保留 16 mm 搭接。东口上方 1.6 m、西口上方 1.55 m 和东口近地三机位重渲复看，东口第一排石块恢复完整。8 m E 版和 4 m F 版均重新通过原门楼、后院、道路、山亭和 28 条路线检查，未放宽检查限值。
