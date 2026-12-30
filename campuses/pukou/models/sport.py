@@ -32,7 +32,7 @@ def gym(c,s):
 
 
 def courts(c,s):
-    key=c.group("ball","篮、网、排球与垒球场",ref="VR 3-11 / 3-12 · guide",xy=(-454,196))
+    key=c.group("ball","篮球与垒球场",ref="VR 3-11 / 3-12 · guide",xy=(-454,196))
     p=c.part(key,"surfaces");d=c.part(key,"fences",1)
     from fields import CX,CY,CZ,CA,PITCH,rotate
     from math import asin
@@ -113,31 +113,8 @@ def courts(c,s):
     s.free(CX,CY,90.74,31.81,radians(CA))
     for i in range(-2,3):basketball(*rotate(CX,CY,CA,i*PITCH,0),CZ,radians(CA))
     court_finish.crossing(c,z)
-    for i in range(3):
-        for j in range(2):
-            with p.at(-488,325,2.32,.34),p.at(21*i-31.5,35.5*j-17.75):
-                p.box(0,0,-1.2,20.53,34.84,2.37,"clay")
-                p.top(0,0,0,10.97,23.77,"rubber")
-                for a in (-1,1):
-                    p.top(5.485*a,0,.02,.1,23.77,"paint")
-                    p.top(4.115*a,0,.02,.08,23.77,"paint")
-                    p.top(0,a*11.885,.02,11,.1,"paint")
-                    p.top(0,a*6.4,.02,8.23,.1,"paint")
-                    p.box(a*6,0,.55,.12,.1,1.1,"iron")
-                p.top(0,0,.02,.09,12.8,"paint")
-                for k in range(4):p.box(0,0,.28*k+.08,12,.06,.06,"white" if k==3 else "iron")
-    s.free(-498,322,64,74,.34)
-    for i in range(4):
-        with p.at(-445,341,2.32,.34),p.at(0,-29+i*18):
-            p.box(0,0,-1.12,28.57,17.79,2.21,"clay")
-            p.top(0,0,0,18,9,"rubber")
-            for t in (-1,1):
-                p.top(9*t,0,.02,.1,9,"paint")
-                p.top(0,4.5*t,.02,18,.1,"paint")
-                p.box(0,5*t,1.18,.08,.125,2.36,"iron")
-            p.box(0,0,2.33,.071,10,.11,"paint")
-            p.box(0,0,1.59,.065,10,.073,"iron")
-    s.free(-445,341,31,74,.34)
+    import net_games
+    net_games.build(c,s)
     from ballpark import build as baseball_ground
     baseball_ground(c,s)
 

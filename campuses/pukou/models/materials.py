@@ -211,5 +211,12 @@ COLORS.update(surf_0="398c71",surf_1="42896e",surf_2="4d856f",surf_3="58836f",
               surf_8="58665d",surf_9="53645a",surf_rim="557866",surf_trim="726f61",
               surf_gray="909184",surf_old="8a8c84",surf_light="a9a99e",surf_joint="707470",
               key_0="c4523d",key_1="c45b46",key_2="bb6152",key_3="ad6a5a",key_4="916f5f")
+COLORS.update(nets_hard0="515852",nets_hard1="57635b",nets_hard2="5c6a60",
+              nets_hard3="627267",nets_hard4="66776b",nets_red0="a8574b",nets_red1="b95f51",
+              nets_red2="bf6858",nets_red3="c66b5c",nets_red4="cc7363",
+              nets_mint1="78a799",nets_mint2="82ad9f",nets_pink="ddba9d",
+              nets_stripe="e1e2d7",nets_past="afb2a2",nets_skirt="81878b",
+              nets_render="c3c3bd",nets_post="315345",nets_wire="34433b",
+              nets_cable="252f2c",nets_clamp="62746a",nets_tape="eeebe2")
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

@@ -56,6 +56,7 @@ def check(root):
                 items["westStand"]=faces("press_levels")
         else:
             items["athletics"]=faces("track_track",["track","clay","turf"])
+        if "nets_bed" in parts:items["northCourts"]=faces("nets_bed")
         earth=faces("land_terrain")
         across=("grove","garden","bikes","lighting","cars","copse","bamboo")
         for name,tri in items.items():

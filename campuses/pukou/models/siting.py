@@ -120,7 +120,13 @@ def place(c,s):
         keep=np.isin(p.materials,[MAT[m] for m in ("rubber","turf","dirt","clay","runoff")])
         tri=np.asarray(p.vertices)[np.asarray(p.faces)[keep]]
         top=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])[:,2]>1.e-8
-        limits.court=STRtree(polygons(tri[top,:,:2]))
+        planes=tri[top,:,:2]
+        if "nets_bed" in c.parts:
+            g,_=c.parts["nets_bed"]
+            surface=np.asarray(g.vertices)[np.asarray(g.faces)]
+            mask=np.cross(surface[:,1]-surface[:,0],surface[:,2]-surface[:,0])[:,2]>1.e-8
+            planes=np.vstack([planes,surface[mask,:,:2]])
+        limits.court=STRtree(polygons(planes))
     removed=Counter()
     moved=Counter()
     used={}

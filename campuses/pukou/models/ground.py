@@ -137,6 +137,8 @@ class Site:
             if getattr(c,"stadium",False):
                 import poly_site
                 poly_site.grade(self)
+                import net_site
+                net_site.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -496,8 +498,8 @@ class Site:
         self.road("场外小径",[dining.world(-154.1,-175.6),dining.world(-133.1,-176.8),
                   dining.world(-106.219,-178.736),dining.world(-78.23,-180.839),dining.world(-44.1,-180.54)],
                   2.377,"walk",False,offset=.076)
-        self.road("北场网球场",[(-448,293.83),(-451.72,302.18),(-464.04,336.75),(-474.21,365.1)],4.4,offset=.079)
         if not branch:
+            self.road("北场网球场",[(-448,293.83),(-451.72,302.18),(-464.04,336.75),(-474.21,365.1)],4.4,offset=.079)
             self.road("球场外路",[(-408.4,306.11),(-412.6,315.54),(-422.3,342.2),(-433.37,373.3)],4.42,offset=.082)
         # The hall asset owns its 600 mm grid and off-axis inlay.
         self.free(0,-274,66,42)
