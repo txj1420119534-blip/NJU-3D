@@ -639,6 +639,43 @@ function grounds(scene,buffer,offset){
   return t>k?front(v)+k*(flank(hi)-front(hi)):
              flank(v)+(1-k)*(front(lo)-flank(lo));
  }
+ const eighth=scene.metadata.eighth;
+ function refectory(x,y,h,previous){
+  const [ox,oy]=eighth.origin,u=y-oy,v=ox-x;
+  const [steps,step,rise,toe,half]=eighth.entry;
+  const [count,tread,lift,start,span,last,rear]=eighth.flight;
+  const [end,n,jump,wall,bound]=eighth.turn;
+  const [left,right,foot,lip]=eighth.ramp;
+  const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const stepsAt=(v,s,d,k,rise)=>{
+   let dh=0;
+   for(let j=0;j<k;j++)dh+=rise*smooth(v,s+j*d-.074,s+j*d+.074);
+   return dh;
+  };
+  const w=Math.abs(u);
+  if(u>=left&&u<=right&&v>=foot&&v<=lip)return eighth.grade+(eighth.porch-eighth.grade)*smooth(v,foot,lip);
+  if(v<0&&u> -8.324&&u<8.227){
+   // The ends of the four nosings are splayed toward the side walls.
+   let h=eighth.grade;
+   for(let j=0;j<steps;j++){
+    const side=half+.986-j*.243;
+    const p=toe+j*step+Math.max(0,w-side)*(u<0?1.305:1.158)/((u<0?8.319:8.201)-side);
+    h+=rise*smooth(v,p-.074,p+.074);
+   }
+   if(v>toe-.53)return h;
+  }
+  if(v>=0&&v<25.121&&w<8.33){
+   const top=eighth.porch+count*lift;
+   if(w<span/2&&v<rear)return eighth.porch+stepsAt(v,start-.019,tread,count,lift);
+   // Two floor levels share the same (x, y). Keep the level of the
+   // walker through the lower passage, including when exiting backwards.
+   if(previous>top-.46&&w>=span/2&&w<bound&&v>wall&&v<rear)
+    return top+stepsAt(last-v,0,(last-end)/n,n,jump);
+   return eighth.porch;
+  }
+  if(v>31.91&&v<41.854&&u> -6.05&&u<6.41)return eighth.service+.003;
+  return h;
+ }
  const student=scene.metadata.student_walk;
  const studentCos=student&&Math.cos(student.angle),studentSin=student&&Math.sin(student.angle);
  function studentFloor(x,y){
@@ -688,6 +725,7 @@ function grounds(scene,buffer,offset){
    }
   }
   if(x< -238&&x>-438&&y>-285&&y<-104)h=western(x,y,h,previous);
+  if(eighth&&x> -459&&x< -408&&y> -33&&y< -13)h=refectory(x,y,h,previous);
   if(lixing&&x> -430&&x< -391&&y>46&&y<73){
    const z=hallDeck(x,y);
    if(z!==undefined)return z;
@@ -846,7 +884,7 @@ function mapLayer(scene){
  for(const lane of scene.lanes)poly(lane.points,'#fdf9ee',Math.max(1.8,unit*lane.width));
  for(const [id,x,y,w,d,z,h,a] of scene.barriers){
   ctx.save();ctx.translate(...xy([x,y]));ctx.rotate(-a);
-  ctx.fillStyle=['hall','yuhui','teaching','star','siyuan','lixing'].includes(id)?'#568878':'#96aa94';
+  ctx.fillStyle=['hall','yuhui','teaching','star','siyuan','lixing','bagua'].includes(id)?'#568878':'#96aa94';
   ctx.fillRect(-w*.5*unit,-d*.5*unit,Math.max(w*unit,1),Math.max(d*unit,1));ctx.restore();
  }
  if(!detail){
@@ -914,12 +952,12 @@ async function main(){
   help.querySelector('h2').textContent='浦口北坡 · 分区导览';
   const ps=help.querySelectorAll('p');
   ps[0].textContent='拖动环视，滚轮或双指缩放，按 G 接管步行，按 R 返回力行馆南面的台地。';
-  ps[1].textContent='按空格从草坪登阶，再按一次暂停。步行时用 W A S D 或方向键移动。';
+  ps[1].textContent='按空格从草坪登阶，再按一次暂停。用 W A S D 或方向键步行，按住 C 慢行。';
   ps[3].textContent='本分区按校图和公开全景估建。立面、台阶、坡度及绿化都需现场核实。请沿路面行走，斜坡带不代表无障碍通行。';
   ps[4].hidden=true;
  }
  const choices=slope?[['LixingLower','草坪'],['LixingPorch','力行馆'],['LixingEntrance','门廊'],
-             ['LixingCross','平台'],['LixingHigher','天窗'],['Gable8Main','八舍'],['GableTen','十舍']]:
+             ['LixingCross','平台'],['EighthFront','原八食堂'],['EighthInner','内院'],['Gable8Main','八舍'],['GableTen','十舍']]:
             courtyard?[['ArtLane','门楼'],['ArtMoon','月洞门'],['Arts','红廊'],['ArtWest','西庭'],
             ['ArtSalon','沙龙'],['ArtKiln','陶艺'],['ArtRoof','鸟瞰']]:
             [['Stone','南一门'],['Cross','中央大道'],['Platform','大平台'],['Yuhui','玉辉楼'],
@@ -955,7 +993,7 @@ async function main(){
   el('phase').textContent=scene.works?'同机位隐藏防护网':current===layer?.comparison?'同机位显示防护网':'查看施工阶段';
   el('place').textContent=title;
   el('viewtype').textContent=kind||(mode==='walk'?'步行 · 视高 1.66 m':'浦口校区    /    自由视角');
-  el('hint').textContent=playing?'按空格暂停 · 拖动退出':mode==='walk'?'拖动环视 · W A S D 移动 · Shift 加速':'拖动环视 · 右键平移 · 滚轮缩放';
+  el('hint').textContent=playing?'按空格暂停 · 拖动退出':mode==='walk'?'拖动环视 · W A S D 移动 · C 慢行 · Shift 加速':'拖动环视 · 右键平移 · 滚轮缩放';
   el('pad').hidden=mode!=='walk'||playing;el('mode').textContent=mode==='walk'?'鸟瞰':'步行';
   el('mode').setAttribute('aria-pressed',String(mode==='walk'));
   el('play').setAttribute('aria-pressed',String(playing));
@@ -1076,7 +1114,7 @@ async function main(){
   if(now<=inputTime)return;
   const dt=Math.min(2,(now-inputTime)*.001);inputTime=now;
   if(!keys.size||playing)return;
-  const speed=(keys.has('shift')?2.4:1)*dt*(mode==='walk'?2.31:Math.max(6,look.r*.38));
+  const speed=(keys.has('c')?.192:keys.has('shift')?2.4:1)*dt*(mode==='walk'?2.31:Math.max(6,look.r*.38));
   const f=Number(keys.has('w'))-Number(keys.has('s')),r=Number(keys.has('d'))-Number(keys.has('a'));
   const norm=Math.hypot(f,r);
   if(norm>0)move(f*speed/norm,r*speed/norm);
@@ -1089,7 +1127,7 @@ async function main(){
   if(e.key==='/'){e.preventDefault();if(!e.repeat)el('guide').click();return;}
   const s=e.key.toLowerCase(),key=keyMap[s]||s;
   if(key===' '){e.preventDefault();if(!e.repeat)play();return;}
-  if(['w','a','s','d','shift'].includes(key)){e.preventDefault();exit();press(key);}
+  if(['w','a','s','d','shift','c'].includes(key)){e.preventDefault();exit();press(key);}
   else if(key==='g'&&!e.repeat)walk();else if(key==='r')go(home);else if(key==='escape')exit();
  });
  window.addEventListener('keyup',e=>{const s=e.key.toLowerCase();release(keyMap[s]||s);});
@@ -1129,7 +1167,7 @@ async function main(){
                        'gardenStone','meadow','yuying','kongzi']);
  const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||sites.has(a.key));
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
- const places={lixing:'LixingPorch',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
+ const places={lixing:'LixingPorch',bagua:'EighthFront',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
                home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',
                woodway:'HillsideWoodTop',gardenStone:'GardenBronze',meadow:'MeadowAir',kongzi:'OrchardStreetWest',

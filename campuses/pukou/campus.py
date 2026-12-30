@@ -37,6 +37,7 @@ import kongzi_road
 import great_lawn
 import lawn
 import lixing
+import upper
 import garden_stone
 import refectory
 from academy import teaching,cameras as teaching_views
@@ -192,11 +193,13 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if c.gables:
         import dormcourt
         import lixing_hall
+        import eighth
         if layout=="north":
             for number in (7,8,9,10,11):dormcourt.body(c,terrain,number)
             dormcourt.cameras(c)
         else:dormcourt.build(c,terrain)
         lixing_hall.build(c,terrain)
+        eighth.build(c,terrain)
         if layout=="gables":
             # Keep the actual tree row and bicycle bays across from
             # building 4, even without the full Shuangtingyuan set.
@@ -275,10 +278,10 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     if layout=="gables":
-        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Gable","Lixing"))}
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Gable","Lixing","Eighth"))}
     if layout=="north":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith((
-            "Lixing","Gable7","Gable8","Gable9","Gable10","Gable11","GableTen","GableStep","GableBack","GableRoof"))}
+            "Lixing","Eighth","Gable7","Gable8","Gable9","Gable10","Gable11","GableTen","GableStep","GableBack","GableRoof"))}
     if layout=="orchard":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden","Meadow","Twin"))}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
@@ -287,6 +290,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "westmarket":arcade.guide() if "westmarket" in c.groups else None,
               "student_walk":getattr(terrain,"student_walk",None),
               "lixing":lixing.guide() if "lixing" in c.groups else None,
+              "eighth":upper.guide() if upper.KEY in c.groups else None,
               "orchard":orchard.META if layout in ("orchard","blocks","campus") else None,
               "hill":dict(**hill.guide(),ground=terrain.hill_grid,
                           shoulder=terrain.wood_grid) if hasattr(terrain,"hill_grid") else None,

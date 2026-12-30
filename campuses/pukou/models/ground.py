@@ -123,6 +123,8 @@ class Site:
             student_paths.grade(self)
             import lixing
             lixing.grade(self)
+            import upper
+            upper.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -400,7 +402,8 @@ class Site:
             rear=lixing.BACK
             west_tie=[(-497.,130.522),rear[0]]
             west=LineString([west_tie[0],rear[0],rear[1]]).buffer(3.46)
-            openings=openings.union(Point(*ring[0]).buffer(5.131))
+            import upper
+            openings=openings.union(Point(*ring[0]).buffer(5.131)).union(upper.intersection())
         self.road("宿舍环道",[*ring,(-402,-111),
                          (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
                          (-417.43,-322.04)],7.3,offset=.083,openings=openings)

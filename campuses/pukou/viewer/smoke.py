@@ -234,7 +234,8 @@ def sheets(page,shot,report,target):
                    "LibrarySideOrtho","TeachingOrtho","GymOrtho","XipingOrtho","SouthTwoOrtho",
                    "Dorm25Ortho","HillsideWestOrtho","OrchardSouthOrtho","ArtMoonOrtho",
                    "DiningOrtho","Gable8Main","Gable10Main","Gable11Return",
-                   "LixingSouth","LixingNorth","LixingLeft","LixingRight"):
+                   "LixingSouth","LixingNorth","LixingLeft","LixingRight",
+                   "EighthEastOrtho","EighthNorthOrtho","EighthSouthOrtho","EighthWestOrtho"):
             shot(key)
     key="Gable10Main" if "Gable10Main" in poses else next(iter(poses))
     selector.select_option(key)
@@ -261,6 +262,39 @@ def sheets(page,shot,report,target):
     ready("")
     shot("reset")
     if switch.is_visible():raise ValueError("Isolation leaked to home")
+
+
+def upper(page,shot,report):
+    """Test both levels of one gallery, not just automatic playback."""
+    page.keyboard.press("/")
+    page.locator("#query").fill("原八食堂")
+    page.locator('#buildings [data-key="bagua"]').click()
+    shot("campusGate")
+    if "原八食堂" not in report["views"]["campusGate"]["place"]:raise ValueError("Building lookup")
+    page.locator("#all").select_option("EighthStair")
+    page.locator("#mode").click()
+    march(page,"w","e< -426.81 && z>8.14")
+    shot("landing")
+    march(page,"s","e> -419.41 && z<5.53")
+    shot("foot")
+    page.keyboard.down("c")
+    try:march(page,"a","n< -34.81 && z<5.53")
+    finally:page.keyboard.up("c")
+    shot("side")
+    march(page,"w","e< -431.77 && z<5.55")
+    shot("under")
+    march(page,"s","e> -410.91 && z<4.87")
+    shot("out")
+    for name in ("EighthCounter","EighthDogleg","EighthWestOrtho","EighthInner","EighthOver"):
+        page.locator("#all").select_option(name)
+        shot(name)
+    page.keyboard.press("/")
+    page.locator("#query").fill("绕院")
+    page.locator('#paths [data-key="EighthYard"]').click()
+    page.wait_for_timeout(1220)
+    page.keyboard.press("Space")
+    shot("cross")
+    if "绕院" not in report["views"]["cross"]["place"]:raise RuntimeError("EighthYard missing")
 
 
 def northern(page,shot,report):
@@ -403,7 +437,7 @@ def arts(page,shot,report):
 
 
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
-         content=True, art=False, promenade=False, north=False, elevations=False):
+         content=True, art=False, promenade=False, north=False, elevations=False, refectory=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -435,8 +469,9 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art or promenade or north or elevations:
+        if district or apartments or western or ponds or art or promenade or north or elevations or refectory:
             if elevations:sheets(page,shot,report,target)
+            elif refectory:upper(page,shot,report)
             else:
                 (northern if north else garden if promenade else arts if art else lakes if ponds else west if western else
                  courts if apartments else precinct)(page,shot,report)
@@ -581,7 +616,8 @@ if __name__ == "__main__":
     group.add_argument("--arts",action="store_true",help="Art salon, gate, portico and ramp")
     group.add_argument("--garden",action="store_true",help="Dormitory entrance, Shuangtingyuan and wooded hillside")
     group.add_argument("--north",action="store_true",help="Lixing Hall approach, stairs, terrace and landing")
+    group.add_argument("--eighth",action="store_true",help="Two storeys in the eastern gallery of the former Eighth Dining Hall")
     group.add_argument("--elevations",action="store_true",help="Inspect isolation and restore context")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file,args.arts,args.garden,args.north,args.elevations)
+         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth)

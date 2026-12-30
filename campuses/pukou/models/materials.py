@@ -176,7 +176,8 @@ def style(label):
         return "window"
     if label in {"glass","green_glass"}:
         return "glass"
-    if label in {"iron","chrome","brass","metal","gold","rail","logo","bronze","silver"}:
+    if label in {"iron","chrome","brass","metal","gold","rail","logo","bronze","silver",
+                  "steel_sheet","sheet_fade"}:
         return "alloy"
     if label.startswith(("terrain","turf")) or label in {"grass","soil","dirt","peat","outer","woodland","ridge"}:
         return "grass"
@@ -194,5 +195,6 @@ def style(label):
     return "matte"
 
 
+COLORS.update(steel_sheet="748eb8",sheet_fade="909fc1")
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

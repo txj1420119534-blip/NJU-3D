@@ -29,6 +29,7 @@ import atelier
 import orchard
 import gables
 import lixing
+import upper
 import student_entries
 import twin
 import backcourt
@@ -181,6 +182,7 @@ WALKS=[
  *orchard.WALKS,
  *gables.WALKS,
  *lixing.walks(),
+ *upper.walks(),
  *student_entries.walks(),
  *twin.WALKS,
  *backcourt.WALKS,
@@ -261,6 +263,7 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key.startswith("Eighth"):return upper.height(key,x,y,base)
     if key.startswith("Lixing"):
         if key in ("LixingLoop","LixingMat"):return base+.012
         level=lixing.height(*lixing.local(x,y))
@@ -342,8 +345,9 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if only and only!=key:continue
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
-        if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing")):continue
-        if scene["metadata"]["variant"]=="north" and not key.startswith("Lixing"):continue
+        if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing","Eighth")):continue
+        if scene["metadata"]["variant"]=="north" and not key.startswith(("Lixing","Eighth")):continue
+        if key.startswith("Eighth") and upper.KEY not in scene["assets"]:continue
         if key.startswith("Lixing") and "lixing" not in scene["assets"]:continue
         if key=="LixingMat" and "sportAnnex" not in scene["assets"]:continue
         if key.startswith("Gable") and "home01" not in scene["assets"]:continue
@@ -586,6 +590,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 h=z-.28+.332*blend(s[j],1.,6.)-.382*blend(s[j],length[-1]-6.,length[-1])
             elif key.startswith("Gable"):u,v,h=gables.gaze(key,x,y,z,u,v,h,s[j],blend)
             elif key.startswith("Lixing"):u,v,h=lixing.gaze(key,x,y,z,u,v,h,s[j],blend)
+            elif key.startswith("Eighth"):u,v,h=upper.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Hillside"):u,v,h=hill.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in ("GymWalk","GymWing"):
@@ -620,7 +625,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin")):
+        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

@@ -3,7 +3,7 @@ and mapped footprints, storeys and circulation reconstructed from photographs.
 """
 from math import cos, sin, pi, tau, radians
 from blocks import wing, pitch_roof
-from details import canopy, sign, glass_wall
+from details import sign
 
 # The four northwestern buildings are located and numbered from the
 # 2024 map alone. 29 and 27 lie west of 28 and 26, respectively.
@@ -78,23 +78,6 @@ def clinic(c,s):
     p.box(-619,84.7,12.35,.26,3.84,.91,"red")
     p.box(-619,84.7,12.35,.24,.91,3.84,"red")
     s.hard(-632,87,23,32)
-    key=c.group("bagua","原八食堂 · 创业园（全景时期）",ref="w89782183 · VR 3-06, 3-13",xy=(-442,-17))
-    for i in range(4):
-        a=pi/4+i*pi/2
-        wing(c,key,-442+21.37*cos(a),-17+21.37*sin(a),3.23,28.71,15.21,4,"office",
-             mat="sand",h=3.63,angle=a,roof="tile")
-    p=c.part(key,"hub")
-    p.cyl(-442,-17,1.37,12.54,16.11,"porcelain",8)
-    p.frustum(-442,-17,17.46,13.76,4.11,3.56,"terra",8)
-    p.cyl(-442,-17,20.99,4.6,.4,"rust",8)
-    for i in range(4):
-        a=i*pi/2
-        with p.at(-442+11.72*sin(a),-17-11.72*cos(a),3.22,a):
-            glass_wall(p,0,-.91,.35,6.2,12.49,5,4,"reflect")
-            canopy(p,0,-2.3,3.49,8.67,4)
-    s.free(-442,-17,64,66)
-    c.obstacle(key,-442,-17,23,23,3.18,14.2)
-    s.road("原八食堂东侧",[(-421,-17),(-393,-17)],4.41,"walk")
     from west_court import build as xiping
     from south_two import build as secondary_gate
     xiping(c,s)

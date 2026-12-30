@@ -206,6 +206,24 @@ def lixing_lights(scene):
         collection.objects.link(obj)
 
 
+def eighth_lights(scene):
+    """Reversible lighting below the porch and behind the street glass."""
+    import upper as a
+    layer=bpy.data.collections.new("原八食堂东廊 · 假设开灯")
+    scene.collection.children.link(layer)
+    for i,(u,v,z,w,power) in enumerate([
+            *((u,v,a.SOFFIT-.141,.317,47.) for v in (1.361,5.84) for u in (-2.806,2.806)),
+            *((6.218+x,2.032,a.FLOOR+2.851,.654,81.) for x in (-.815,.815))]):
+        light=bpy.data.lights.new(f"pukou_eighth_{i+1}","AREA")
+        light.shape="DISK"
+        light.size=w
+        light.energy=power
+        light.color=(1.,.936,.843)
+        obj=bpy.data.objects.new(light.name+"_light",light)
+        obj.location=(*grid(*a.world(u,v)),z)
+        layer.objects.link(obj)
+
+
 def atelier_lights(scene):
     # Two existing ceiling discs at -334.19 - 2.762 m. Position area
     # sources just below the diffusers, inside the estimated vestibule.
@@ -487,6 +505,8 @@ def assemble(root,output,threads,when=None):
         loggia_lights(scene,desc["metadata"]["student_walk"])
     if "lixing" in desc["assets"]:
         lixing_lights(scene)
+    if desc["metadata"].get("eighth"):
+        eighth_lights(scene)
     daylight(scene,when)
     col=bpy.data.collections.new("08 · Viewpoints");scene.collection.children.link(col)
     for key,cfg in desc["cameras"].items():camera(scene,col,key,cfg)

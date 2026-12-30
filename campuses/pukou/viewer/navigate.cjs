@@ -106,6 +106,37 @@ if(scene.metadata.lixing){
   check('Lixing/Return/'+v,[...path].reverse());
  }
 }
+if(scene.metadata.eighth){
+ const d=scene.metadata.eighth;
+ const [x,y]=d.origin,[count,going,rise,toe]=d.entry;
+ const [n,run,lift,foot,width,end,back]=d.flight;
+ const [finish,last,jump]=d.turn;
+ const eye=(u,v,h)=>[x-v,y+u,h+1.66];
+ const flat=d.porch,top=flat+n*lift;
+ // A continuous walk must travel the upper return in both directions,
+ // then walk underneath it on the way into the courtyard.
+ for(const side of [-1,1]){
+  const m=side*2.656;
+  const approach=[eye(0,toe-.533,d.grade),eye(0,toe-.5*going,d.grade)];
+  for(let i=1;i<=count;i++)approach.push(eye(0,toe+(i-.5)*going,d.grade+i*rise));
+  approach.push(eye(0,foot-run*.5,flat));
+  for(let i=1;i<=n;i++)approach.push(eye(0,foot+(i-.5)*run,flat+i*lift));
+  const landing=back-.922;
+  approach.push(eye(0,landing,top),eye(m,landing,top));
+  const t=(end-finish)/last;
+  approach.push(eye(m,end+t*.5,top));
+  for(let i=1;i<=last;i++)approach.push(eye(m,end-(i-.5)*t,top+i*jump));
+  approach.push(eye(m,8.64,top+last*jump));
+  const retreat=approach.slice(0,-1).reverse();
+  check('Eighth/UpAndBack/'+side,[...approach,...retreat]);
+  for(const extra of [-.27,0,.27]){
+   const u=m+extra;
+   check('Eighth/Below/'+side+'/'+extra,[eye(u,0.,flat),eye(u,17.95,flat),eye(u,0.,flat)]);
+  }
+  const lane=side*width*.5;
+  if(base.valid(x-foot-1,y+lane,flat))throw new Error('Stair rail missing');
+ }
+}
 if(scene.metadata.student_walk){
  const {ports,angle,step,foot}=scene.metadata.student_walk;
  const c=Math.cos(angle),s=Math.sin(angle);
