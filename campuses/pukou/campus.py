@@ -173,7 +173,7 @@ def cameras(c):
 def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="review",
          ming_season="late",garden_era="map"):
     started=time.time()
-    partial=layout in ("art","orchard")
+    partial=layout in ("art","orchard","gables")
     vec=shapes()
     c=Campus()
     c.lecture=lecture
@@ -181,12 +181,16 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     c.gym_era=gym_era
     c.west_era=west_era
     c.xinghu=layout in ("blocks","campus")
+    c.gables=layout in ("gables","blocks","campus")
     c.minghu=layout in ("blocks","campus")
     c.ming_season=ming_season
     c.garden_era=garden_era
     terrain=Site(c,vec,step=step)
     terrain.mesh()
     terrain.paths_main()
+    if c.gables:
+        import dormcourt
+        dormcourt.build(c,terrain)
     if c.minghu:
         import lotus_garden
         lotus_garden.build(c,terrain)
@@ -250,6 +254,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     c.camera("LectureSide",label+" · 楼梯",(-160,-221.56,-1.79),(-169.43,-220,.05),17)
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
+    if layout=="gables":
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Gable","Lixing"))}
     if layout=="orchard":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden","Meadow","Twin"))}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
@@ -286,7 +292,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("output",type=Path)
-    ap.add_argument("--layout",choices=["axis","blocks","campus","art","orchard"],default="campus")
+    ap.add_argument("--layout",choices=["axis","blocks","campus","art","orchard","gables"],default="campus")
     ap.add_argument("--step",type=int,choices=[4,8],default=4)
     ap.add_argument("--lecture",choices=("vr","review"),default="review",
                     help="Room study based on VR 1-22 or the provisional April 2025 match")

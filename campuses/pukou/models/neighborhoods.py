@@ -9,12 +9,6 @@ from details import canopy, sign, glass_wall
 # 2024 map alone. 29 and 27 lie west of 28 and 26, respectively.
 RESIDENCE = (
     # no., x, y, width, depth, floors, source way, absolute plinth
-    (1,-237,-58,38,11,5,89782125,2.54), (2,-282,-78,48,13,5,89782180,2.54),
-    (3,-280,-37,43,13,5,89782145,2.54), (4,-359,-110,42,14,5,89782153,2.54),
-    (5,-357,-79,42,11,5,89782172,2.54), (6,-348,-44,64,15,5,89782154,2.54),
-    (7,-323,6,68,15,5,89782148,2.54), (8,-346,47,67,14,5,89782142,3.53),
-    (9,-455,38,43,12,5,89782147,3.73), (10,-454,72,45,14,5,89782156,3.53),
-    (11,-453,108,45,14,5,89782134,3.63),
     (27,-738,166,48,11,5,0,2.92), (26,-676,166,48,11,5,0,2.92),
     (29,-738,202,48,11,5,0,2.92), (28,-676,202,48,11,5,0,2.92),
 )
@@ -26,8 +20,8 @@ def dorms(c,s):
         key=c.group(f"home{i:02}","学生公寓 · "+str(i)+" 幢",ref=origin,xy=(x,y),
                     confidence="estimate" if mapped else "provisional")
         height=3.22
-        a=.094 if i==7 else -.059 if i==8 else 0
-        wing(c,key,x,y,z,w,d,n,"neutral",h=height,mat="porcelain" if i>=12 else "wall",
+        a=0
+        wing(c,key,x,y,z,w,d,n,"neutral",h=height,mat="porcelain",
              bay=3.65,roof="flat",sides=(0,2),angle=a)
         p=c.part(key,"stairwell")
         for side in (-1,1):
@@ -40,14 +34,6 @@ def dorms(c,s):
                     offset=d*.374
                     p.box(offset,-.3,10.87,1.71,.69,1.71,"tile")
                     sign(p,str(i),offset,-.69,10.85,.831,"white",spacing=.62)
-        if i<=11:
-            with p.at(x,y,z,a):
-                for j in range(max(1,round(w/22))):
-                    u=((j+.5)/max(1,round(w/22))-.5)*w
-                    p.box(u,-d/2-.43,n*height/2,3.2,1.16,n*height+.86,"stone")
-                    for k in range(n):p.wall(u,-d/2-1.03,k*height+1.33,1.97,1.48,"pane1")
-                for j in range(round(w/11)):
-                    p.box(-w/2+5+j*11,d*.29,height*n+1.31,2.19,.94,1.14,"metal")
         s.free(x,y,w+6,d+3,a)
     from jinling import houses
     houses(c,s)

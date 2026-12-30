@@ -115,7 +115,20 @@ COLORS.update(checker_red="96584b",checker_rose="a86454",checker_grit="aa927f",
               weatherboard="d9cdbb",bracket="7b786e",tile_amber="bb865f")
 
 
+COLORS.update(slope_fawn="b09485",slope_sand="b49a89",slope_ochre="a78779",
+              slope_sun="b89e89",slope_soot="5c5452",slope_dark="544e4e",
+              slope_plum="924a43",slope_patch="a1574d",slope_rose="af685e",
+              slope_red="ba5445",slope_scarlet="b14d43",slope_drain="70504b",
+              tile_grey="c5b6a5",tile_cream="e2d9c1",tile_brown="a88e72",
+              service_duct="ede2c7",guide_blue="2c3d72",collector="333345",
+              collector_sky="434456",collector_edge="a3acb0")
+
+
 def style(label):
+    if label.startswith("slope_"):return "ceramic"
+    if label in ("guide_blue","collector_edge"):return "alloy"
+    if label in ("collector","collector_sky"):return "ceramic"
+    if label in ("tile_grey","tile_cream","tile_brown","service_duct"):return "wall"
     if label=="gilt":return "alloy"
     if label=="weatherboard":return "wall"
     if label.startswith(("checker_","flamed_")):return "paver"

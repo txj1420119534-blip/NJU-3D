@@ -20,8 +20,10 @@ from siting import Limits
 def audit(root):
     scene=load(root/"scene.json")
     assets=scene["assets"]; mode=scene["metadata"]["variant"]
-    if mode not in ("axis","campus","blocks","art","orchard"):raise ValueError("Unknown construction scope")
+    if mode not in ("axis","campus","blocks","art","orchard","gables"):raise ValueError("Unknown construction scope")
     whole=mode in ("campus","blocks")
+    if mode=="gables" or whole:
+        assert all(f"home{i:02}" in assets for i in range(1,12))
     if mode=="orchard" or whole:
         assert {"home12","home13","home14","home15","lobby13","lobby14"}<=assets.keys()
     if mode=="art":

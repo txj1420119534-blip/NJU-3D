@@ -27,6 +27,7 @@ import minghu
 import ming_walks
 import atelier
 import orchard
+import gables
 import twin
 import backcourt
 import laneway
@@ -176,6 +177,7 @@ WALKS=[
    (-1.146,-.031),(1.457,.073),(4.167,.031),(8.712,.0)]),
  *atelier.WALKS,
  *orchard.WALKS,
+ *gables.WALKS,
  *twin.WALKS,
  *backcourt.WALKS,
  *laneway.WALKS,
@@ -326,6 +328,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if only and only!=key:continue
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
+        if scene["metadata"]["variant"]=="gables" and not key.startswith("Gable"):continue
+        if key.startswith("Gable") and "home01" not in scene["assets"]:continue
         if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside","Art","Meadow","Twin")):continue
         if key in ("GymWalk","GymWing"):
             control=[vault.place(*point) for point in control]
@@ -560,6 +564,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             elif key in arcade.KEYS:u,v,h=arcade.gaze(key,x,y,z,u,v,h,s[j],blend)
             elif key.startswith("Twin"):u,v,h=twin.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Orchard"):u,v,h=orchard.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key.startswith("Gable"):u,v,h=gables.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Hillside"):u,v,h=hill.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in ("GymWalk","GymWing"):

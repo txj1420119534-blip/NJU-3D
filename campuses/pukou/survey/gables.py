@@ -84,3 +84,92 @@ def profile(i,j,bay):
     k=bay%2
     more=TOWER if k and (i,j) in HIGH_ROOMS else 0.
     return (*ENDS[bay*2:bay*2+2],HIGH_Y[k],HIGH_Z[k]+more,EAVE_Y[k],EAVE_Z[k]+more)
+
+# Heights derived from the small windows and the stack of AC supports
+# on the south wall. The fourth block is one level shorter. Floors
+# measured relative to first-floor finish, not to the varying terrain.
+LEVELS=(0,6,6,6,5,6,6,6,6,6,6,6)
+STOREY=(0.,3.292,3.298,3.288,3.174,3.284,3.322,3.201,3.293,3.323,3.327,3.329)
+FRIEZE=(0.,.556,.598,.557,.658,.549,.498,.516,.466,.451,.455,.452)
+SINGLE=(9,10)
+
+
+def height(i):
+    return LEVELS[i]*STOREY[i]+FRIEZE[i]
+
+
+def plinth(i,j=0):
+    return BASE[i][2]+offset(i,j)[2]-height(i)
+
+
+def depth(i,j):
+    return 3.834 if i==8 and j<2 else 1.754
+
+
+def south_cut(s):
+    """Keep the crown of Yuying Rd and lower the bank by the fourth block.
+
+    The ground falls away from the blue fence. Avoid a smooth influence
+    across the entire first storey as the street crosses the old DEM.
+    """
+    import numpy as np
+    x,y=s.xx,s.yy
+    k=(x>=-394.)&(x<=-327.)&(y>=-123.98)&(y<=-96.)
+    u,v=x[k],y[k]
+    blend=lambda q:np.clip(q,0.,1.)
+    w=blend((u+393.)/10.32)*blend((-u-327.)/7.)*blend((-v-96.)/5.12)
+    # A grid cell spans most of the roadside bank at the east end.
+    start=np.interp(u,[-394.,-370.,-356.,-350.,-338.],[-123.,-123.95,-122.9,-120.,-120.])
+    w*=blend((v-start)/4.)
+    z=plinth(4)-.412-.824*blend((u+364.)/13.8)*blend(1.-abs(v+116.)/4.)
+    s.zz[k]+=w*(z-s.zz[k])
+    if s.step==8:
+        # On the 8 m preview there is no intervening -116 m grid line.
+        # Share the cut between the two adjacent nodes under the east wing.
+        mask=blend((u+361.41)/9.14)*blend((-u-328.31)/7.1)
+        s.zz[k]-=mask*(.958*blend(1.-abs(v+120.)/8.)+.731*blend(1.-abs(v+112.)/8.))
+
+
+def grade(s):
+    """Soft terraces for single units on the north slope."""
+    import numpy as np
+    from scipy.interpolate import PchipInterpolator
+    from numpy import clip
+    def soft(t):
+        q=clip(t,0.,1.)
+        return q*q*(3.-2.*q)
+    # Avoid modifying the measured faces of the street or training squares.
+    x,y=s.xx,s.yy
+    incoming=soft((y+119.99)/5.23)*soft((-x-207.)/8.8)*soft((x+489.)/9.18)
+    incoming*=soft((124.54-y)/6.3)
+    old=s.zz.copy()
+    for i in range(1,12):
+        u,v=local(i,x,y)
+        bounds=[offset(i,n) for n in range(count(i))]
+        west=-2.65
+        east=bounds[-1][0]+WIDTH+2.64
+        ay=min(q[1] for q in bounds)-3.01
+        by=max(q[1] for q in bounds)+13.23
+        d=np.hypot(np.maximum(np.maximum(west-u,0.),u-east),
+                   np.maximum(np.maximum(ay-v,0.),v-by))
+        w=soft(1.-d/(13.7 if i in (7,8) else 9.6))
+        high=plinth(i)-.412
+        if i==8:
+            right=(35.417,41.63) if s.step==8 else (36.5,43.53)
+            step=PchipInterpolator([4.,14.6,21.67,*right,60.],
+                               np.repeat([plinth(8,j)-.41 for j in range(3)],2))
+            high=step(clip(u,4.,60.))
+        s.zz+=w*(high-s.zz)
+    s.zz[:]=old+incoming*(s.zz-old)
+
+
+WALKS=[("GableLane","生活区 · 由六舍到三舍北侧",1.237,[
+    (-371.7,-24.),(-359.2,-24.),(-345.6,-23.96),(-328.5,-23.91),
+    (-316.7,-23.16),(-305.3,-23.05),(-294.,-23.17),(-279.4,-23.25),(-267.9,-23.27)])]
+
+
+def gaze(key,x,y,z,u,v,h,d,blend):
+    look=blend(x,-370.,-353.)*(1.-blend(x,-331.,-315.))
+    u+=look*(-338.7-u)
+    v+=look*(-42.22-v)
+    return u,v,z+.362+look*5.65

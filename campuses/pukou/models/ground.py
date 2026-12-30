@@ -93,6 +93,9 @@ class Site:
             d=np.hypot(np.maximum(0,np.maximum(x0-x,x-x1)),np.maximum(0,np.maximum(y0-y,y-y1)))
             self.zz+=(h-self.zz)*ramp(1-d/width)
         for spec in PADS:level(*spec)
+        if getattr(c,"gables",False):
+            import gables
+            gables.grade(self)
         # Preserve a continuous grade on the south approach to Jinling
         # Avenue, following the measured seaming instead of the DEM dip.
         level(-666,-636,-389,-306,1.076+1.524*ramp((y+382.)/70.),7.)
@@ -114,6 +117,7 @@ class Site:
         laneway.grade(self,level)
         import green
         green.grade(self)
+        if getattr(c,"gables",False):gables.south_cut(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -359,8 +363,9 @@ class Site:
                   (-361.65,281),(-353,299),(-321,313),(-283,327)],6.1,"service",offset=.097)
         self.road("东侧看台",[(-183,81.32),(-183.2,98.61),(-191,102.54),
                            (-205,105.37),(-218.7,115),(-219.9,225)],4.81,"walk",offset=.091)
-        for y in (-45,-4,43):
-            self.road("宿舍支路",[(-392,y-12),(-316,y-13),(-266,y-16)],3.43,"walk",False,offset=.066)
+        if not getattr(self.c,"gables",False):
+            for y in (-45,-4,43):
+                self.road("宿舍支路",[(-392,y-12),(-316,y-13),(-266,y-16)],3.43,"walk",False,offset=.066)
         self.road("宿舍环道",[(-380,100),(-392,97),(-396,75),(-397,-22),(-402,-111),
                          (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
                          (-417.43,-322.04)],7.3,offset=.083)
