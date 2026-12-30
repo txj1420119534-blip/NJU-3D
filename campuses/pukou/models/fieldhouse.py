@@ -29,6 +29,12 @@ class Approach:
                 i,x=lixing.LINKS[name]
                 ends[i]=lixing.crossing(x)
                 kwargs["offset"]=.085
+                # The rising west branch is itself kerbed. Open its
+                # lip too, across the full width of the back lane.
+                if name=="运动馆西侧":
+                    from shapely import LineString
+                    import palm
+                    kwargs["openings"]=LineString(lixing.BACK).buffer(2.64).union(palm.road())
         self.site.road(name,ends,width*SCALE,*args,**kwargs)
 
     def strip(self,p,a,b,width,mat):

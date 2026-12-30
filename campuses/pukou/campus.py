@@ -173,7 +173,8 @@ def cameras(c):
 
 
 def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="review",
-         ming_season="late",garden_era="map"):
+         ming_season="late",garden_era="map",north_fields=False):
+    if north_fields and layout!="north":raise ValueError("--north-fields requires --layout north")
     started=time.time()
     partial=layout in ("art","orchard","gables","north")
     vec=shapes()
@@ -230,9 +231,11 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         library(c,terrain)
     if layout in ("blocks","campus"):
         from neighborhoods import neighborhoods
-        from sport import stadium
         neighborhoods(c,terrain)
+    if layout in ("blocks","campus") or north_fields:
+        from sport import stadium
         stadium(c,terrain)
+    if layout in ("blocks","campus"):
         import lake_edges
         lake_edges.build(c,terrain)
         lake_edges.cameras(c)
@@ -291,7 +294,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout=="gables":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Gable","Lixing","Eighth","Palm","Ridge"))}
     if layout=="north":
-        c.cameras={k:v for k,v in c.cameras.items() if k.startswith((
+        extra=("CourtsWest","Gym","Hoops","Oval","Pitch") if north_fields else ()
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(extra+(
             "Lixing","Eighth","Palm","Ridge","Gable7","Gable8","Gable9","Gable10","Gable11","GableTen","GableStep","GableBack","GableRoof"))}
     if layout=="orchard":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden","Meadow","Twin"))}
@@ -315,9 +319,9 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "minghu":dict(minghu.META,season=ming_season) if c.minghu else None,
               "residence":residence.META if layout in ("campus","blocks") else None,
               "works":hoarding.views(c) if not partial else None,
-              "gym":vault.SPORTS_BASE if layout in ("campus","blocks") else None,
-              "gym_scale":vault.SCALE if layout in ("campus","blocks") else None,
-              "track":fields.TRACK_META if layout in ("campus","blocks") else None,
+              "gym":vault.SPORTS_BASE if "gym" in c.groups else None,
+              "gym_scale":vault.SCALE if "gym" in c.groups else None,
+              "track":fields.TRACK_META if "track" in c.groups else None,
               "star":(SX,SY,SZ,RINGS) if not partial else None,
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if not partial else [],
               "crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
@@ -334,6 +338,8 @@ if __name__=="__main__":
     ap.add_argument("output",type=Path)
     ap.add_argument("--layout",choices=["axis","blocks","campus","art","orchard","gables","north"],default="campus")
     ap.add_argument("--step",type=int,choices=[4,8],default=4)
+    ap.add_argument("--north-fields",action="store_true",
+                    help="Include sports grounds and approaches in the north review")
     ap.add_argument("--lecture",choices=("vr","review"),default="review",
                     help="Room study based on VR 1-22 or the provisional April 2025 match")
     ap.add_argument("--gate-era",choices=["review","vr"],default="review")
@@ -346,4 +352,5 @@ if __name__=="__main__":
     ap.add_argument("--garden-era",choices=["map","covered","2012","2018"],default="map",
                     help="One lawn bust (map, 2-17), a covered patch (2 and 2-04), 2012 pavilion, or 2018 rock")
     a=ap.parse_args()
-    main(a.output,a.layout,a.step,a.lecture,a.gate_era,a.gym_era,a.west_era,a.ming_season,a.garden_era)
+    main(a.output,a.layout,a.step,a.lecture,a.gate_era,a.gym_era,a.west_era,a.ming_season,a.garden_era,
+         a.north_fields)
