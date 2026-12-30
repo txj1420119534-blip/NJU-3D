@@ -75,7 +75,7 @@ WINDOWS={
 }
 
 
-def run(cpu,source,out,keys,samples,threads,single=False):
+def run(cpu,source,out,keys,samples,threads,single=False,strata=False):
     if len(keys)!=len(set(keys)):raise ValueError("Duplicate sensor windows")
     out.mkdir(parents=True,exist_ok=False)
     selected=[]
@@ -99,9 +99,11 @@ def run(cpu,source,out,keys,samples,threads,single=False):
             side=frame["side"]
             x,y,w,h=frame["window"]
             args=[cpu,source,w,h,samples,threads,i,i+1,24,"--rig",rig,"--window",side,side,x,y]
+            if strata:args.append("--strata")
             save(frame,subprocess.run(list(map(str,args)),check=True,stdout=subprocess.PIPE).stdout)
     else:
         args=[cpu,"--details",source,rig,samples,threads]
+        if strata:args.append("--strata")
         # Send a bounded list of jobs, close stdin, and stream one image
         # at a time. A frame is never written to the build as raw RGB.
         with subprocess.Popen(list(map(str,args)),stdin=subprocess.PIPE,stdout=subprocess.PIPE) as job:
@@ -121,7 +123,7 @@ def run(cpu,source,out,keys,samples,threads,single=False):
                 raise
     with (out/"views.json").open("x") as f:
         json.dump(dict(rig_sha256=sha256(rig.read_bytes()).hexdigest(),samples=samples,
-                       frames=frames),f,indent=1)
+                       frames=frames,stratified=strata or samples>4),f,indent=1)
 
 
 if __name__=="__main__":
@@ -130,8 +132,9 @@ if __name__=="__main__":
     ap.add_argument("source",type=Path)
     ap.add_argument("out",type=Path)
     ap.add_argument("views",nargs="+",choices=WINDOWS)
-    ap.add_argument("--samples",type=int,choices=range(1,5),default=2)
+    ap.add_argument("--samples",type=int,choices=(1,2,3,4,8,16),default=2)
     ap.add_argument("--threads",type=int,default=2)
     ap.add_argument("--single",action="store_true",help="Render each crop with a separate process")
+    ap.add_argument("--strata",action="store_true",help="Balance the subpixel samples, as in render.py")
     opt=ap.parse_args()
-    run(opt.cpu,opt.source,opt.out,opt.views,opt.samples,opt.threads,opt.single)
+    run(opt.cpu,opt.source,opt.out,opt.views,opt.samples,opt.threads,opt.single,opt.strata)

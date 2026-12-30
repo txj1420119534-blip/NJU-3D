@@ -35,6 +35,7 @@ def run(a):
     a.out.mkdir(parents=True,exist_ok=True)
     conf=dict(width=a.width,height=a.height,spp=a.spp,fps=fps,frames=end,batch=a.batch,
               scene_sha256=digest(a.scene),route_sha256=digest(a.route),binary_sha256=digest(a.engine))
+    if getattr(a,"strata",False):conf["stratified"]=True
     if a.sun:conf["sun"]=direction(a.sun)
     settings=a.out/"job.json"
     if settings.exists():
@@ -54,6 +55,7 @@ def run(a):
             log=recording.with_suffix(".txt")
             cmd=[str(a.engine),str(a.scene),str(a.width),str(a.height),str(a.spp),str(a.threads),str(i),str(j),str(fps)]
             if a.sun:cmd.extend(map(str,conf["sun"]["working"]))
+            if conf.get("stratified"):cmd.append("--strata")
             if a.lock:cmd=["flock",str(a.lock)]+cmd
             print("render",i,j,flush=True)
             with log.open("x") as output:
@@ -99,7 +101,8 @@ if __name__=="__main__":
     for n in ("engine","scene","route","out"):ap.add_argument(n,type=Path)
     ap.add_argument("--width",type=int,default=1280)
     ap.add_argument("--height",type=int,default=720)
-    ap.add_argument("--spp",type=int,default=2)
+    ap.add_argument("--spp",type=int,default=2,choices=(1,2,3,4,8,16))
+    ap.add_argument("--strata",action="store_true",help="Balanced subpixel samples (automatic above 4)")
     ap.add_argument("--threads",type=int,default=2)
     ap.add_argument("--batch",type=int,default=168)
     ap.add_argument("--resume",action="store_true")

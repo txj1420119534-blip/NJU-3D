@@ -449,8 +449,23 @@ struct Window {
             throw runtime_error("window outside sensor");
     }
 };
+// One stratum in each row and each column. This helps nearly horizontal
+// court markings without changing the dimensions of their geometry.
+// The same sensor pixel sees the same pattern in every window and frame.
+inline bool sampleCount(int n){return (n>=1&&n<=4)||n==8||n==16;}
+inline array<float,2> strata(int n,int j,int x,int y){
+    static constexpr int p2[]={0,1},p3[]={1,2,0},p4[]={1,3,0,2};
+    static constexpr int p8[]={3,6,1,4,7,2,5,0};
+    static constexpr int p16[]={1,10,5,14,3,8,15,4,11,0,13,6,9,2,7,12};
+    int k=n==16?p16[j]:n==8?p8[j]:n==4?p4[j]:n==3?p3[j]:n==2?p2[j]:0;
+    // Reflections disperse parallel patterns at shallow oblique edges.
+    const unsigned turn=(unsigned(x)*316423u)^(unsigned(y)*160981u);
+    if((turn>>2)&1u)k=n-1-k;
+    if((turn>>5)&1u)j=n-1-j;
+    return {(k+.5f)/n,(j+.5f)/n};
+}
 vector<unsigned char> frame(const Source&scene,size_t i,int width,int height,int spp,float t,
-                            Cylinder lens,Window sensor){
+                            Cylinder lens,Window sensor,bool stratified){
     const View view=scene.views.at(i);
     V forward=unit(view.target-view.eye);
     V right=unit(cross(forward,up)),vert=unit(cross(right,forward));
@@ -465,7 +480,13 @@ vector<unsigned char> frame(const Source&scene,size_t i,int width,int height,int
         for(int x=0;x<width;x++){
             V sum{};
             for(int j=0;j<spp;j++){
-                float a=spp==1?.5f:ux[j],b=spp==1?.5f:uy[j];
+                float a,b;
+                if(stratified||spp>4){
+                    auto uv=strata(spp,j,x+sensor.x,y+sensor.y);
+                    a=uv[0];b=uv[1];
+                }else{
+                    a=spp==1?.5f:ux[j];b=spp==1?.5f:uy[j];
+                }
                 float u=(x+sensor.x+a-.5f*sensor.width)*footprint;
                 V d;
                 if(lens.ratio>0.f){
@@ -580,12 +601,14 @@ struct Closest {
 };
 int main(int argc,char **argv){
     try{
+        const bool stratified=argc>=7&&!strcmp(argv[argc-1],"--strata");
+        if(stratified)--argc;
         // Different windows on consecutive views, one geometry load.
         // The view index must match the single-frame mode, including
         // elapsed scene time for the moving water.
         if(argc==6&&!strcmp(argv[1],"--details")){
             int spp=stoi(argv[4]),threads=stoi(argv[5]);
-            if(spp<1||spp>4||threads<1||threads>32)throw runtime_error("range");
+            if(!sampleCount(spp)||threads<1||threads>32)throw runtime_error("range");
             omp_set_num_threads(threads);
             Source scene(argv[2],threads);
             scene.poses(argv[3]);
@@ -601,7 +624,7 @@ int main(int argc,char **argv){
             if(cin>>more)throw runtime_error("trailing window data");
             for(size_t i=0;i<jobs.size();++i){
                 auto& j=jobs[i];
-                auto img=frame(scene,i,j.w,j.h,spp,float(i)/24.f,Cylinder{},j.sensor);
+                auto img=frame(scene,i,j.w,j.h,spp,float(i)/24.f,Cylinder{},j.sensor,stratified);
                 if(fwrite(img.data(),1,img.size(),stdout)!=img.size())
                     throw runtime_error("short output");
             }
@@ -638,7 +661,7 @@ int main(int argc,char **argv){
             if(rig.empty())throw runtime_error("empty rig name");
             argc-=2;
         }
-        if(argc!=9&&argc!=12)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS [SUN_X SUN_Y SUN_Z] [--rig CAMERAS] [--cylinder CY_OVER_HEIGHT FY_OVER_FX] [--window FULL_WIDTH FULL_HEIGHT LEFT TOP]");
+        if(argc!=9&&argc!=12)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS [SUN_X SUN_Y SUN_Z] [--rig CAMERAS] [--cylinder CY_OVER_HEIGHT FY_OVER_FX] [--window FULL_WIDTH FULL_HEIGHT LEFT TOP] [--strata]");
         if(argc==12){
             sun=unit({stof(argv[9]),stof(argv[10]),stof(argv[11])});
             if(!(sun.z>.069f))throw runtime_error("Use a daytime sun above four degrees");
@@ -646,7 +669,7 @@ int main(int argc,char **argv){
         }
         int width=stoi(argv[2]),height=stoi(argv[3]),spp=stoi(argv[4]),threads=stoi(argv[5]);
         int first=stoi(argv[6]),end=stoi(argv[7]);float fps=stof(argv[8]);
-        if(width<8||width>8192||height<8||height>4096||spp<1||spp>4||threads<1||threads>32||fps<1)throw runtime_error("range");
+        if(width<8||width>8192||height<8||height>4096||!sampleCount(spp)||threads<1||threads>32||fps<1)throw runtime_error("range");
         if(!crop)sensor={width,height,0,0};
         sensor.check(width,height);
         omp_set_num_threads(threads);
@@ -658,7 +681,7 @@ int main(int argc,char **argv){
         if(first<0||end>int(scene.views.size())||first>=end)throw runtime_error("frames");
         auto start=chrono::steady_clock::now();
         for(int i=first;i<end;i++){
-            auto img=frame(scene,i,width,height,spp,i/fps,lens,sensor);
+            auto img=frame(scene,i,width,height,spp,i/fps,lens,sensor,stratified);
             if(fwrite(img.data(),1,img.size(),stdout)!=img.size())throw runtime_error("short output");
             if((i-first)%24==0||i+1==end){
                 double elapsed=chrono::duration<double>(chrono::steady_clock::now()-start).count();
