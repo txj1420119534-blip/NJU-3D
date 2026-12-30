@@ -188,6 +188,7 @@ MATS = {
     'two_stone': ('897e79',.66,'stone'), 'two_slate': ('736669',.69,'stone'),
     'two_shade': ('615861',.69,'stone'), 'two_limestone': ('a4988c',.73,'stone'),
     'two_sill': ('908984',.47,'metal'), 'two_silver': ('d2d0c7',.41,'metal'),
+    'net_hem': ('eeeeda',.63,'plain'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}

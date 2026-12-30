@@ -27,6 +27,8 @@ def track(s,park,east=False):
                  (*wing(CX,-CD),0),HEADING,tags=(33,))
         run.oval(s,p)
     else:
+        import goal_frame
+        goal_frame.views(s)
         p=s.site('06_sport','west_field','西区运动场 | 足球场和八道环跑',366,452,tags=(32,))
         p.prism('step',capsule(47.51),-.158,-.061)
         p.prism('track',capsule(46.71),-.059,level)
@@ -57,14 +59,17 @@ def track(s,park,east=False):
         y=52.42*i
         for x in (-3.66,3.66):
             p.cylinder('line',x,y,-.03,2.44,.064,8)
-            p.beam('pearl',(x,y,2.39),(x,y+i*1.99,0),.044)
+            if east:p.beam('pearl',(x,y,2.39),(x,y+i*1.99,0),.044)
         p.beam('line',(-3.66,y,2.44),(3.66,y,2.44),.13)
-        for j in range(18):
-            x=-3.64+j*7.28/17
-            p.beam('pearl',(x,y,2.37),(x,y+i*1.89,.042),.012)
-        for j in range(7):
-            p.beam('pearl',(-3.63,y+i*j*.314,2.38-j*.39),(3.63,y+i*j*.314,2.38-j*.39),.011)
-        if east:continue
+        if east:
+            for j in range(18):
+                x=-3.64+j*7.28/17
+                p.beam('pearl',(x,y,2.37),(x,y+i*1.89,.042),.012)
+            for j in range(7):
+                p.beam('pearl',(-3.63,y+i*j*.314,2.38-j*.39),(3.63,y+i*j*.314,2.38-j*.39),.011)
+            continue
+        import goal
+        goal.one(s,i)
         for side in (-1,1):
             x=side*36.83;y=i*69.73
             p.tube('steel',(x,y,-.11),(x,y,21.21),.197,.129,8)
