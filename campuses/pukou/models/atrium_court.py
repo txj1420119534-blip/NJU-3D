@@ -104,20 +104,19 @@ def paths(p,f):
         box(70.131,40.562,74.161,63.271),
         box(37.104,56.345,42.871,foot),
         sh.Polygon([(39.591,o.V+o.STEPS[0].right),(42.033,o.V+o.STEPS[0].right),
-                    (42.033,64.484),(40.176,66.404),(40.176,81.439),
-                    (37.517,81.439),(37.517,65.844),(39.591,64.011)]),
-        box(37.56,79.944,77.815,82.384),
-        box(69.683,66.557,72.814,81.838)])
+                    (42.033,64.484),(40.176,66.404),(37.517,66.404),
+                    (37.517,65.844),(39.591,64.011)]),
+        box(69.683,66.557,72.814,79.353)])
     # Both banks meet the actual ends of the sloped southern approach.
-    if len(sh.get_parts(network))!=2:
-        raise ValueError("Two paths must meet the sides of the link")
+    if len(sh.get_parts(network))!=3:
+        raise ValueError("Two paths and the north link must reach the street")
     for a in sh.get_parts(network):
         if a.area<.001:continue
         p.prism(a,s.GROUND-.171,s.GROUND,"concrete")
         seam(f,a.buffer(-.021,join_style=2),s.GROUND,2.368,0.,"seam",.013)
 
 
-def rows(c,p,f,trees):
+def rows(c,p,f,trees,site):
     # Canopy centres are approximated from shadows and the oblique view.
     # Keep the signed frontages, stone treads and window openings free.
     points=[
@@ -134,23 +133,25 @@ def rows(c,p,f,trees):
         (68.301,74.109,.583),(68.755,69.22,.488),
         (36.51,68.296,.612),(36.371,73.197,.587),(36.398,77.304,.618),
         (55.173,78.653,.693),(61.361,79.391,.406),(71.869,78.211,.677)]
+    def root(u,v):return site.z(*s.world(u,v))-s.Z
     for i,(x,y,k) in enumerate(points):
-        trees.plant(x,-y,i%2,k,i*1.727,s.GROUND-.079)
+        trees.plant(x,-y,i%2,k,i*1.727,root(x,y))
     for x,y in ((36.829,33.39),(40.522,40.172),(62.914,39.803),
                 (67.753,49.269),(42.915,56.418),(42.871,69.27)):
-        f.cyl(x,y,s.GROUND-.21,.135,.373,"concrete",10)
-        f.frustum(x,y,s.GROUND+.087,.077,.041,3.126,"rail",9)
-        f.cyl(x,y,s.GROUND+3.203,.126,.076,"rail",10)
-        f.frustum(x,y,s.GROUND+3.274,.112,.187,.299,"clerestory",8)
-        f.frustum(x,y,s.GROUND+3.556,.233,.084,.094,"teal",9)
-        obstacle(c,x,y,.232,.234,s.GROUND,3.71)
+        z=root(x,y)+.079
+        f.cyl(x,y,z-.21,.135,.373,"concrete",10)
+        f.frustum(x,y,z+.087,.077,.041,3.126,"rail",9)
+        f.cyl(x,y,z+3.203,.126,.076,"rail",10)
+        f.frustum(x,y,z+3.274,.112,.187,.299,"clerestory",8)
+        f.frustum(x,y,z+3.556,.233,.084,.094,"teal",9)
+        obstacle(c,x,y,.232,.234,z,3.71)
 
 
-def court(c,trees):
+def court(c,trees,site):
     with local(c,"west_court") as p,local(c,"west_foliage",1) as f:
         green(c,p,f)
         paths(p,f)
-        rows(c,p,f,trees)
+        rows(c,p,f,trees,site)
 
 
 def north_roof(p,f,l,r,a,b,z):

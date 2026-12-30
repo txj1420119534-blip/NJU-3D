@@ -163,9 +163,15 @@ def populate(c,s):
         if lane["name"] not in ("孔子路","育英路","行知路","西山路","金陵大道","东环路","翠坪路","学府路","宿舍环道"):continue
         line=LineString(lane["points"])
         for j in range(1,round(line.length/29)):
-            u=line.interpolate(j*29);v=line.interpolate(j*29-.89)
+            station=j*29.
+            # Keep the posts beside the two west portals and the side
+            # paths. Stagger west-side lamps between the plane trees.
+            if lane["name"]=="行知路":
+                station+={4:-1.643,5:-4.563,6:3.727,7:4.74}.get(j,0.)
+            u=line.interpolate(station);v=line.interpolate(station-.89)
             if lane["name"]=="金陵大道" and u.y<40: continue
             if lane["name"]=="育英路" and u.x<-258.:continue
+            if lane["name"]=="育英路" and -209.<u.x<-160. and j%2==0:continue
             if lane["name"]=="孔子路" and -366.24<u.x<-229.:continue
             a=atan2(u.y-v.y,u.x-v.x)+pi*.5*(-1)**j
             r=lane["width"]/2+.79

@@ -240,7 +240,11 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         lotus_garden.build(c,terrain)
         lotus_garden.cameras(c)
     if not partial:
-        for build in (hall,star,gate,teaching,west_atrium,yuhui,humanities):build(c)
+        for build in (hall,star,gate):build(c)
+        teaching(c,terrain)
+        from west_road import verge
+        verge(c,terrain)
+        for build in (west_atrium,yuhui,humanities):build(c)
         library(c,terrain)
     if layout in ("blocks","campus"):
         from neighborhoods import neighborhoods

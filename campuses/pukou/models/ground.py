@@ -114,6 +114,8 @@ class Site:
         meadow.grade(self)
         import twin
         twin.grade(self,level)
+        import xingzhi
+        xingzhi.grade(self)
         import backcourt
         backcourt.grade(self,level)
         import laneway
@@ -386,13 +388,9 @@ class Site:
         self.road("文科东侧",[(-26,-155),(-26,-53)],4.5,"walk",offset=.096)
         self.road("文科西侧",[(-128,-158),(-128,-62),(-155,-62)],6,"service",offset=.067)
         self.hard(-73,-124,65,12,"plaza",.1)
-        self.road("行知路",[(-185,-393),(-184,-322),(-181,-164),(-165,-152),(-161,-45)],8,offset=.073)
+        import west_road
+        west_road.streets(self)
         self.road("东北通道",[(-161,-44),(-136,-41.4),(-107,-36),(-35,-36),(16,-36)],6.5,"concrete",offset=.086)
-        import laneway
-        import twin
-        # Western curve and its T junction are inserted in century_road.
-        self.road("育英路",[p for p in twin.course() if p[0]>=laneway.END],
-                  10,"asphalt",offset=.097,record=False)
         # w89782185. A straight approximation cut through the substation.
         east=((-183.49,-322.52),(-4.03,-326.53),(114,-325))
         if getattr(self.c,"minghu",False):

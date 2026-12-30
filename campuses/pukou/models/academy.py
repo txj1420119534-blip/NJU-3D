@@ -223,8 +223,13 @@ def wings(c,walls):
             yaw=-side*NINETY
             wall_spans=sorted([(-side*a,w,n) for a,w,n in openings])
             a,b=sorted((-side*LIP,-side*FAR))
-            walls.face(p,x,0.,yaw,a,b,GROUND,h,lv,wall_spans,
-                       skirting=s.SILL,seed=9+side,sash="iron")
+            # The undercrofts in 1-02 have doors, vents and plain returns,
+            # not another pair of guarded classroom windows.
+            lower=[q for q in wall_spans if abs(q[0])+q[1]*.5<REAR+.1]
+            walls.face(p,x,0.,yaw,a,b,GROUND,5.227,lv[:1],lower,
+                       skirting=s.SILL,seed=9+side,sash="iron",crown=False)
+            walls.face(p,x,0.,yaw,a,b,5.227,h,lv[1:],wall_spans,
+                       guard=False,seed=12+side,sash="iron")
             coping(f,x+side*.135,(LIP+FAR)/2,h+.031,FAR-LIP,NINETY)
             # Outer lateral elevation. Weathered breaks at the drain stacks.
             by=13.365 if side<0 else 14.638
@@ -373,8 +378,13 @@ def yard(c,walls):
         # The joints and mottling are worn into the concrete, not raised curbs.
         for side in (-1,1):
             a,b=sorted([side*12.46,side*INSIDE])
-            p.block(a,b,REAR,FAR+.286,APRON,LAWN+.015,"concrete")
-            p.block(*sorted([side*s.CENTER,side*12.46]),REAR,FAR+.286,APRON,LAWN+.015,"concrete")
+            l,r=sorted((side*s.CENTER,side*INSIDE))
+            if side<0:
+                q=s.UNDERPASS
+                p.block(l,r,REAR,q.lo,APRON,s.YARD_DECK,"concrete")
+                p.block(l,r,q.hi+q.tread,FAR+.286,APRON,q.z2,"concrete")
+            else:
+                p.block(l,r,REAR,FAR+.286,APRON,s.YARD_DECK,"concrete")
             p.block(a,b,s.RAMP,REAR,LAWN-.113,LAWN+.008,"walk")
             for j in range(22):
                 v=s.RAMP+1.1+2.075*j
@@ -681,7 +691,7 @@ def ring(c,walls):
         p.block(19.556,33.821,-8.012,-7.808,3.27,8.131,"white_tile")
 
 
-def teaching(c):
+def teaching(c,site):
     from academy_lane import east
     from atrium_court import court
     import academy_east
@@ -694,13 +704,16 @@ def teaching(c):
     passage(c,walls)
     wings(c,walls)
     yard(c,walls)
+    from teaching_passage import portals
+    portals(c)
     towers(c,walls)
     a_block(c,walls)
     trees=east(c,walls)
-    court(c,trees)
+    court(c,trees,site)
     academy_east.block(c,walls)
     ring(c,walls)
     room109(c)
+    c.glazing("teaching")
 
 def cameras(c):
     for key,title,eye,target,lens in [
@@ -735,6 +748,12 @@ def cameras(c):
         ("SouthService","教学楼 · 南端设备凹廊",(-51.22,8.21,11.73),(-32.98,6.64,9.28),30),
         ("TowerBeams","教学楼 · 东南角横梁",(-5.13,-29.776,23.15),(-29.6,1.64,12.535),42),
         ("LakeWindows","教学楼 · 临湖窗列",(-61.117,10.21,14.011),(-34.7,28.63,8.911),29),
+        ("XingzhiClimb","行知路 · 林边回望教学楼",(53.024,82.824,GROUND+1.996),(26.921,79.611,2.114),25),
+        ("XingzhiTurn","行知路 · 育英路口",(96.17,82.918,GROUND+2.065),(111.414,94.713,.712),21),
+        ("XingzhiGateway","行知路 · 南洞口",(-14.311,84.316,s.UNDERPASS.z2+1.62),(-14.647,70.274,3.417),22),
+        ("XingzhiNorth","行知路 · 北洞口",(14.611,84.663,LAWN+1.634),(14.492,72.716,3.632),22),
+        ("ThroughSteps","孔子像西侧 · 上行",(-14.56,59.312,LAWN+1.645),(-14.507,70.699,2.789),21),
+        ("ThroughGrade","孔子像西侧 · 平接",(14.623,59.883,LAWN+1.635),(14.619,69.765,2.757),21),
         ("TeachingRear","教学楼 · 西北回望",(94.54,149.8,49.371),(29.,38.73,6.357),24),
         ("FlagGarden","大平台 · 南边旗台",(-13.284,-52.03,s.MID+1.66),(-18.33,-26.,8.738),15.47),
     ]:c.camera(key,title,s.world(*eye),s.world(*target),lens)

@@ -32,10 +32,11 @@ def triangulate(s,shape):
     return points.astype(float),tri
 
 
-def cover(s,p,shape,mat,offset,skirt=True):
+def cover(s,p,shape,mat,offset,skirt=True,*,adjust=None):
     xy,faces=triangulate(s,shape)
     if len(faces)==0:raise ValueError((shape.bounds,mat))
     xyz=np.c_[xy,ground(s,xy)+offset]
+    if adjust is not None:xyz[:,2]=adjust(xy,xyz[:,2])
     if skirt:
         # Original orientation -> exterior points to the right of each edge.
         pairs=faces[:,[0,1,1,2,2,0]].reshape(-1,2)

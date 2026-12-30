@@ -54,8 +54,13 @@ class Limits:
         pad={"grove":.25,"copse":.21,"bamboo":1.24,"garden":.42,"bikes":.53,
              "cars":1.01,"lighting":.14,"walkers":.26}[group]*scale
         if "bench" in name:pad=.71
+        if self.teaching and -202.-pad<x<-167.+pad and -152.-pad<y<-147.+pad:
+            return "yuying_parking"
         if self.teaching and -177<x<-7 and -316<y<-164:
             u,v=plaza.local(x,y)
+            if 76.-pad<v<79.5+pad and (11.-pad<abs(u)<18.46+pad or
+                  37.-pad<u<40.8+pad or 69.1-pad<u<73.45+pad):
+                return "xingzhi_access"
             if plaza.SIDEWAY.hi-.67-pad<u<plaza.NORTH_TOE+pad and -73.36-pad<v<-56.:return "teaching_apron"
             if 31.-pad<u<plaza.NORTH_TOE+pad and -56.-pad<v<-6.9+pad:return "teaching_garden"
             if -35.-pad<u<35.+pad and -57.-pad<v<78.+pad:return "teaching_courts"

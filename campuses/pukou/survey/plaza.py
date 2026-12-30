@@ -131,8 +131,13 @@ PASSAGE_LAMPS=(54.783,52.151,48.387,44.284,39.93,36.7)
 BACK_STEPS=tuple(Flight(k,1,l,r,-8.957,-7.991,4,GARDEN,LANE)
                  for k,l,r in [("gallery_south",35.653,39.726),
                                 ("gallery_north",63.783,67.619)])
+# Southern tunnel shows a raised sill in 1-02. Four equal rises
+# are a hypothesis. Keep the northern tunnel open at the lawn level.
+YARD_DECK=LAWN+.015
+UNDERPASS=Flight("west_portal",1,-INSIDE,-CENTER,REAR+.174,REAR+1.128,4,
+                 YARD_DECK,YARD_DECK+.642)
 FLIGHTS=(BOTTOM,MIDDLE,MAIN,SIDEWAY,DOOR,FOYER,SOUTH_GARDEN,NORTH_GARDEN,
-         *EXITS,*ARCHES,*BACK_STEPS)
+         *EXITS,*ARCHES,*BACK_STEPS,UNDERPASS)
 GALLERY_EDGE=BACK_STEPS[0].lo-BACK_STEPS[0].tread
 RAMP_END=10.196
 
@@ -169,7 +174,10 @@ def patches():
          flat(BAND,EDGE,UPPER,TOE,0.),
          flat(-HALF,HALF,TOE,0.,DECK),
          flat(-INSIDE,INSIDE,0.,LIP+.051,DECK),
-         flat(-INSIDE,INSIDE,LIP+.051,FAR+.38,LAWN),
+         flat(-INSIDE,INSIDE,LIP+.051,FAR+.286,LAWN),
+         flat(CENTER,INSIDE,REAR,FAR+.286,YARD_DECK),
+         flat(-INSIDE,-CENTER,REAR,UNDERPASS.lo,YARD_DECK),
+         flat(-INSIDE,-CENTER,UNDERPASS.hi,FAR+.286,UNDERPASS.z2),
          flat(EDGE,SIDE,DOCK-3.41,DOCK+3.41,0.),
          (SIDEWAY.hi,NORTH_WALL,-EAVE,0.,0,SIDEWAY.hi,NORTH_WALL,GROUND,LANE),
          flat(NORTH_WALL,DOOR.lo,DOCK-3.11,DOCK+3.11,LANE),
