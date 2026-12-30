@@ -243,7 +243,7 @@ def relocate(data,s,grade):
                          before=prev.tolist(),matrix=tr.tolist()))
 
 
-def visitors(data,ground):
+def visitors(data,ground,tailored=False,gesture=False):
     # The first four adults stand approximately at the scale references
     # in W47. Clothing, profiles, gestures and positions are invented.
     _,v,t,_=data.meshes[0]
@@ -260,7 +260,8 @@ def visitors(data,ground):
         return f
     def add(n,x,y,h,heading,step,scheme,**options):
         z=surf(x,y) if -71<y<-41.1 else ground.point(x,y)
-        student(data,n,x,y,z-.001,h,heading,step,dict(palette=scheme.split(),**options),floor)
+        style=dict(palette=scheme.split(),tailored=tailored,gesture=gesture,**options)
+        student(data,n,x,y,z-.001,h,heading,step,style,floor)
     add(1,-.922,-54.53,1.716,-10.,-.205,'617387 657582 e9e3cf 29211e 2d3544 b27754',
         sidebag=True,carry=True,loose=True)
     add(2,-.089,-54.31,1.758,6.,.157,'343849 263450 e2dccb 221d1a 292a30 b8805f',
@@ -291,7 +292,8 @@ def make(o):
     check=clearance(grade)
     relocate(layer,asset,grade)
     lot(layer)
-    visitors(layer,grade)
+    if o.gesture and not o.tailor:raise ValueError('Use --gesture together with --tailor')
+    visitors(layer,grade,o.tailor,o.gesture)
     turf(layer,8702,o.full)
     soil(layer,height,centre)
     pines(layer,height,o.full)
@@ -304,6 +306,11 @@ def make(o):
     if o.shade_tree:
         from summerwest6 import shade_tree
         info['west_tree']=shade_tree(layer,grade)
+    if o.tailor:
+        info['tailored']={title:dict(vertices=len(v),triangles=len(t))
+                          for title,v,t,m in layer.meshes if title.startswith('summer_walk_')}
+        if len(info['tailored'])!=8:raise ValueError('Summer cast')
+    if o.gesture:info['gestures']=layer.gestures
     layer.save(o.out,info)
 
 
@@ -311,5 +318,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('stage','fits','levels','out'):p.add_argument(name,type=Path)
     p.add_argument('--full',action='store_true')
+    p.add_argument('--tailor',action='store_true',help='subdivide clothing, add hands and individual trim')
+    p.add_argument('--gesture',action='store_true',help='aim the walking poses, eyes and phones')
     p.add_argument('--shade-tree',action='store_true',help='test broken shade from the west')
     make(p.parse_args())

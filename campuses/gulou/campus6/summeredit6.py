@@ -13,6 +13,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from geometry6 import Stage
 
 
+# Principled approximations for the summer insert. The renderer additionally
+# accounts for the local weave, light through thin skin and ambient contact.
+FABRICS={
+    41:{'Roughness':.77,'Sheen Weight':.19,'Sheen Roughness':.59},
+    42:{'Roughness':.53,'Subsurface Weight':.117,'Subsurface Scale':.0027},
+    43:{'Roughness':.415,'Specular IOR Level':.308,'Sheen Weight':.047},
+    44:{'Roughness':.585,'Sheen Weight':.085,'Sheen Roughness':.41}}
+
+
 def checksum(p):
     h=hashlib.sha256()
     with p.open('rb') as f:
@@ -37,6 +46,9 @@ def make(group,data,meta,root_label='Summer | Metres'):
         bsdf.inputs['Base Color'].default_value=m.diffuse_color
         bsdf.inputs['Roughness'].default_value=.695 if k==0 else .833
         if k==0:bsdf.inputs['Sheen Weight'].default_value=.064
+        if k in FABRICS:
+            m['summer_finish']=int(k)
+            for name,x in FABRICS[k].items():bsdf.inputs[name].default_value=x
         slots.append(m)
     meshes=[]
     for desc,(v,t,a) in zip(data.parts,data.geo):
@@ -134,8 +146,29 @@ def audit(scene,layer,meta,assembly,location_tolerance=1.e-5):
         table={x['label']:j for j,x in enumerate(layer.palette)}
         lookup=np.array([table[x.name] for x in b.materials])
         if not np.array_equal(lookup[idx],slot):raise ValueError(('Material slots',b.name))
-    return dict(placements=len(errs),max_matrix_error=max(errs),forms=len(layer.parts),
+    record=dict(placements=len(errs),max_matrix_error=max(errs),forms=len(layer.parts),
                 full_campus=bool(assembly),camera=cam.name,sha256=meta['layer'])
+    if 'tailored' in meta:
+        kinds={k:0 for k in FABRICS}
+        for e in layer.palette:
+            key=e['mode']
+            if key not in kinds:continue
+            m=bpy.data.materials[e['label']]
+            node=m.node_tree.nodes['Principled BSDF']
+            if m['summer_finish']!=key or any(
+                    abs(node.inputs[a].default_value-x)>1.e-6 for a,x in FABRICS[key].items()):
+                raise ValueError(('Lost a garment finish',m.name))
+            kinds[key]+=1
+        if not all(kinds.values()) or len(meta['tailored'])!=8:raise ValueError('Incomplete cast')
+        for name,v in meta['tailored'].items():
+            mesh=bpy.data.meshes[name]
+            smooth=np.empty(len(mesh.polygons),dtype='?')
+            mesh.polygons.foreach_get('use_smooth',smooth)
+            if len(mesh.vertices)!=v['vertices'] or len(smooth)!=v['triangles'] or not smooth.all():
+                raise ValueError(('Changed figure',name))
+        record['cast']=meta['tailored']
+        record['finishes']=kinds
+    return record
 
 
 def build(o):

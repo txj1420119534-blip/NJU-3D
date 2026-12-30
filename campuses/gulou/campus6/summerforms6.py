@@ -108,7 +108,13 @@ def student(stage,index,x,y,z,height,yaw,stride,style,floor):
     mark=style.get('stripe',False)
     incline=style.get('lean',.015)
     turn=style.get('turn',.11)
-    g=Mesh(stage,'summer_walk_%02d'%index)
+    tailored=style.get('tailored',False)
+    gesture=style.get('gesture',False)
+    hand=-1 if gesture and index==3 else 1
+    if tailored:
+        from tailor6 import Cloth
+        g=Cloth(stage,'summer_walk_%02d'%index,style['palette'])
+    else:g=Mesh(stage,'summer_walk_%02d'%index)
     ankle=.095
     legs=[]
     for sign in (-1,1):
@@ -167,12 +173,14 @@ def student(stage,index,x,y,z,height,yaw,stride,style,floor):
                    [.0029]*len(pants),bag,4)
         legs.append((first,sole,g.n))
     g.loft([(0,0,.826,.107,.108),(0,0,.889,.153,.127),(0,0,.988,.145,.114)],jeans,20)
-    g.loft([(0,0,.827 if long else .902,.175,.138),(0,0,.932,.167,.129),
+    torso=[(0,0,.827 if long else .902,.175,.138),(0,0,.932,.167,.129),
             (0,0,.965,.17,.133),(0,.001,.991,.168,.131),
             (0,0,1.017,.155,.121),(0,.005,1.103,.152,.111),
             (0,incline,1.23,.168,.122),(0,incline,1.347,.185,.119),
             (0,incline+.012,1.401,.172,.108),(0,incline+.012,1.437,.095,.085),
-            (0,incline+.012,1.451,.078,.079)],garment,24,.876,.04,turn)
+            (0,incline+.012,1.451,.078,.079)]
+    g.loft(torso,garment,24,.876,.04,turn)
+    if tailored:g.trim(torso,garment,jeans,bag,incline,turn,backpack,sidebag)
     neck=incline+.042
     g.tube([(0,incline,1.382),(0,neck,1.55)],[.062,.052],skin)
     g.loft([(0,incline+.016,1.404,.098,.091),(0,incline+.016,1.446,.081,.085),
@@ -184,20 +192,27 @@ def student(stage,index,x,y,z,height,yaw,stride,style,floor):
         upper=np.array([ax,ay,1.359])
         elbow=np.array([sign*.225,ay+.51*a-.041,1.10])
         wrist=np.array([sign*.213,ay+a+.05,.89+.09*abs(a)])
-        if sign==1 and style.get('carry',False):
-            elbow+=np.array([.032,.023,0.])
-            wrist=np.array([.169,ay+.223,1.283])
-        g.ball(upper,[.065,.068,.069],garment)
-        g.tube([upper,upper*.85+elbow*.15,upper*.54+elbow*.46,upper*.33+elbow*.67],
-               [.064,.066,.064,.06],garment,n=14)
-        g.tube([upper*.368+elbow*.632,elbow,.54*elbow+.46*wrist,wrist],
-               [.048,.044,.037,.026],garment if long else skin,n=12)
-        if mark:
-            g.tube([.384*upper+.616*elbow,.338*upper+.662*elbow],[.061,.061],'eeeae2')
-        v=unit(wrist-elbow)
-        g.tube([wrist,wrist+.057*v,wrist+.093*v,wrist+.109*v],
-               [.024,.033,.025,.013],skin,10,.817)
-        g.ball(wrist+.054*v-sign*.023*SIDE,[.015,.017,.029],skin,n=7,k=5)
+        if sign==hand and style.get('carry',False):
+            elbow+=np.array([.032*sign,.023,0.])
+            wrist=np.array([sign*.169,ay+.223,1.283])
+            if gesture and index==3:
+                elbow+=np.array([.013,.057,.033])
+                wrist+=np.array([-.027,.041,.027])
+        if tailored:
+            g.sleeve(upper,elbow,wrist,sign,garment,skin,long,mark,
+                     sign==hand and style.get('carry',False),gesture)
+        else:
+            g.ball(upper,[.065,.068,.069],garment)
+            g.tube([upper,upper*.85+elbow*.15,upper*.54+elbow*.46,upper*.33+elbow*.67],
+                   [.064,.066,.064,.06],garment,n=14)
+            g.tube([upper*.368+elbow*.632,elbow,.54*elbow+.46*wrist,wrist],
+                   [.048,.044,.037,.026],garment if long else skin,n=12)
+            if mark:
+                g.tube([.384*upper+.616*elbow,.338*upper+.662*elbow],[.061,.061],'eeeae2')
+            v=unit(wrist-elbow)
+            g.tube([wrist,wrist+.057*v,wrist+.093*v,wrist+.109*v],
+                   [.024,.033,.025,.013],skin,10,.817)
+            g.ball(wrist+.054*v-sign*.023*SIDE,[.015,.017,.029],skin,n=7,k=5)
         if backpack:
             g.tube([(sign*.105,ay+.069,1.012),(sign*.163,ay+.083,1.165),
                     (sign*.147,ay+.098,1.318),(sign*.122,ay+.062,1.411),
@@ -223,11 +238,14 @@ def student(stage,index,x,y,z,height,yaw,stride,style,floor):
                 (.021,-.114,1.242),(.13,-.086,1.41),(.126,.016,1.433)]],[.013]*5,bag)
         g.loft([(-.175,-.1,.671,.092,.051),(-.174,-.1,.701,.112,.064),
                 (-.174,-.1,.86,.108,.063),(-.175,-.078,.895,.095,.041)],bag,14,.71)
-    g.loft([(0,neck+.034,1.497,.037,.044),(0,neck+.028,1.53,.065,.074),
-            (0,neck+.017,1.588,.082,.092),(0,neck+.007,1.65,.08,.095),
-            (0,neck+.008,1.697,.057,.068),(0,neck,1.714,.027,.027)],skin,n=22)
+    start=len(g.p)
+    if gesture:g.profile(neck,skin,hair,index)
+    else:
+        g.loft([(0,neck+.034,1.497,.037,.044),(0,neck+.028,1.53,.065,.074),
+                (0,neck+.017,1.588,.082,.092),(0,neck+.007,1.65,.08,.095),
+                (0,neck+.008,1.697,.057,.068),(0,neck,1.714,.027,.027)],skin,n=22)
+        g.ball((0,neck+.108,1.579),(.012,.013,.019),skin,n=8)
     for f in (-1,1):g.ball((f*.081,neck,1.576),(.014,.019,.028),skin,n=10)
-    g.ball((0,neck+.108,1.579),(.012,.013,.019),skin,n=8)
     g.loft([(0,neck-.049,1.547,.041,.033),(0,neck-.042,1.592,.086,.073),
             (0,neck-.008,1.63,.092,.098),(0,neck+.005,1.676,.09,.105),
             (0,neck+.009,1.711,.072,.082),(0,neck,1.735,.029,.037)],
@@ -239,6 +257,8 @@ def student(stage,index,x,y,z,height,yaw,stride,style,floor):
         g.ball((0,neck-.113,1.652),(.048,.041,.049),hair)
         g.tube([(0,neck-.113,1.64),(-.014,neck-.164,1.57),
                 (-.061,neck-.181,1.425)],[.032,.047,.021],hair,n=14)
+    if tailored:g.head(index,neck,skin,hair,gesture)
+    if gesture:g.sight(index,start,neck)
     a=math.radians(yaw)
     rot=height/1.735*np.array([[cos(a),-sin(a),0],[sin(a),cos(a),0],[0,0,1]])
     def touch(vertices):

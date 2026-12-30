@@ -2,6 +2,7 @@
 // Trace a finite solar disc, sky rays, one diffuse bounce and glass.
 // Does not read the daylight probe cache, plate images or movie composites.
 #include "gardenlayer6.hpp"
+#include "wardrobe6.hpp"
 namespace Summer6{
 constexpr float PI=3.141592654f;
 struct Weather{
@@ -82,7 +83,7 @@ inline void dye(Material& m,V p,float t,V n){
     }else if(k==0&&t<37.f){
         float pat=noise(26.58f*p.x+p.y*31.23f,p.z*31.63f);
         m.color=a*(.926f+pat*.137f);
-    }
+    }else if(k>=41&&k<=44)Dress6::linen(m,p,t);
 }
 inline bool leaves(const Material& m){return m.mode==1||m.mode==18;}
 inline float keyVisibility(V p,V n,V wi,Material m){
@@ -137,6 +138,9 @@ inline Hit capture(const Weather& e,V o,V d,V wi,float hemiR,float hemiA){
     float nu=sat(facing);
     float hot=sat(dot(n,unit(wi-d)));
     V sky=e.skyTint*(.071f+.044f*n.z);
+    float nearby=(t<44.f&&k!=1&&k!=5&&k!=18&&k<41)?
+        Dress6::contact(p,geom,hemiA,hemiR):1.f;
+    sky=sky*nearby;
     V shine{};
     if(organic){
         nu=.837f*fabsf(facing)+.074f;
@@ -148,6 +152,7 @@ inline Hit capture(const Weather& e,V o,V d,V wi,float hemiR,float hemiA){
         shine=V{.153f,.212f,.345f}*(.023f+.279f*sq(edge))+
               V{1,.924f,.816f}*(.26f*powf(hot,54.f)*direct);
     }else if(k==35)shine=e.sunTint*(direct*.094f*powf(hot,17.f));
+    else if(k>=41&&k<=44)shine=Dress6::glancing(k,e.sunTint,e.skyTint,direct,nu,hot,edge);
     V total=alb*(sky+e.sunTint*(direct*nu))+shine;
     float diffuse=.93f;
     if(k==2||k==19||k==27){
@@ -170,17 +175,21 @@ inline Hit capture(const Weather& e,V o,V d,V wi,float hemiR,float hemiA){
     }else if(organic)bounce=bounce*.576f+e.skyTint*.169f;
     else if(k==35||k==36)bounce=bounce*.93f+e.skyTint*.056f;
     else if(k==37)bounce=bounce*.229f;
-    else if(t<37.f&&k==0)bounce=bounce+e.skyTint*.112f;
+    else if(t<37.f&&(k==0||(k>=41&&k<=44)))bounce=bounce+e.skyTint*.112f;
+    bounce=bounce*nearby;
     float transmission=1.f-sat(e.air({},d,t).z*.954f);
     return {e.air(total,d,t),bounce*(diffuse*transmission),n,alb,t};
 }
 
-void expose(const Gate6& gate,int w,int h,int count,int index,Weather env){
+void expose(const Gate6& gate,int w,int h,int count,int index,Weather env,
+            int x0=0,int y0=0,int x1=0,int y1=0){
+    if(!x1&&!y1){x1=w;y1=h;}
+    if(x0<0||x1>w||x0>=x1||y0<0||y1>h||y0>=y1)throw std::runtime_error("Crop");
     Lens camera(gate.pose,w);
     illuminate(gate.pose,0);
     breeze=.5f;footprint=1.f/camera.focal;
     vector<V> hdr(w*h),bounce(w*h),albedo(w*h),n(w*h);
-    vector<float> depth(w*h);
+    vector<float> depth(w*h,FAR06);
     float pupil=gate.pose.lens*.0005f/max(gate.aperture,.4f);
     for(int sample=0;sample<count;sample++){
         float ox=count==1?0.f:(sample+.5f)/count-.5f;
@@ -194,9 +203,9 @@ void expose(const Gate6& gate,int w,int h,int count,int index,Weather env){
         V origin=camera.eye+shift;
         V f=camera.fwd-shift*(1.f/gate.focus);
         #pragma omp parallel for schedule(dynamic,2)
-        for(int y=0;y<h;y++){
+        for(int y=y0;y<y1;y++){
             V row=f+camera.up*((.5f*h-y-.5f-oy)/camera.focal);
-            for(int x=0;x<w;x++){
+            for(int x=x0;x<x1;x++){
                 int j=w*y+x;
                 V d=unit(row+camera.right*((x+.5f+ox-.5f*w)/camera.focal));
                 float u=fract(hash(x+1857,y-47)+sample*.75487766f);
@@ -242,8 +251,8 @@ void expose(const Gate6& gate,int w,int h,int count,int index,Weather env){
 }
 #ifndef NJU_LAWN_LIBRARY
 int main(int argc,char**argv){
-    if(argc!=7){
-        fprintf(stderr,"meadow6 stage accessory path.txt width height samples\n");return 1;
+    if(argc!=7&&argc!=11){
+        fprintf(stderr,"meadow6 stage accessory path.txt width height samples [left top right bottom]\n");return 1;
     }
     namespace fs=std::filesystem;
     fs::path base(argv[1]);
@@ -253,13 +262,17 @@ int main(int argc,char**argv){
     if(!path)return 3;
     load((base/"survey.geo").c_str());
     Finish6::read((base/"film.bin").c_str());
+    size_t baseMesh=meshes.size();
     Summer6::plants(argv[2]);
+    Dress6::prepare(baseMesh);
+    int rect[4]={0,0,w,h};
+    if(argc==11)for(int j=0;j<4;j++)rect[j]=std::stoi(argv[7+j]);
     Gate6 gate;int i=0;
     while(camera6(path,gate)){
         std::string line;if(!std::getline(path,line))return 4;
         std::istringstream values(line);float a,b,k,f,t;
         if(!(values>>a>>b>>k>>f>>t))return 5;
-        Summer6::expose(gate,w,h,n,i++,Summer6::Weather(a,b,k,f,t));
+        Summer6::expose(gate,w,h,n,i++,Summer6::Weather(a,b,k,f,t),rect[0],rect[1],rect[2],rect[3]);
     }
     rtcReleaseScene(scene);rtcReleaseDevice(dev);
     return i==0?6:0;
