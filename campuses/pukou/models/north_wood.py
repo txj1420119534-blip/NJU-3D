@@ -105,9 +105,11 @@ def low(p,r,shade):
 
 
 def plant_meshes(c):
+    from arbor import topiary
+    from court_tree import crown
     result={}
     for i in range(4):
-        for label in ("high","young","deep","bush"):
+        for label in ("high","young","deep","bush","broad","privet"):
             if label=="young" and i>=2:continue
             p=c.part(q.KEY,label+str(i))
             r=Random(353381+700*i+len(label))
@@ -115,6 +117,10 @@ def plant_meshes(c):
             if label=="young":small(p,r,i)
             if label=="deep":distant(p,r,(2,0,2,1)[i],False)
             if label=="bush":low(p,r,(2,1,0,2)[i])
+            if label=="broad":crown(p,357761+i,False,(1,2,0,2)[i])
+            if label=="privet":
+                topiary(p,r,(2,2,0,1)[i])
+                p.vertices[:]=[(x*.674,y*.674,z) for x,y,z in p.vertices]
             result[label,i]=(p,max(z for x,y,z in p.vertices))
     return result
 
@@ -182,6 +188,20 @@ def positions(s):
     for a,x,y,z,h in row(urban,3.2,urban.length,6.33,"young",4.876,.578,.071):
         if hypot(x-q.SIGN[0]-q.BRACKET,y-q.SIGN[1])>3.95:
             yield a,x,y,z+.17,h
+    # The extra shoulder triangles beneath the last grandstand replace
+    # two DEM chords. Sample that actual surface along the opening.
+    import numpy as np
+    from monument_check import profile
+    roots=list(q.corner())
+    ground=s.c.parts["land_terrain"][0]
+    faces=np.asarray(ground.faces)
+    vertices=np.asarray(ground.vertices)
+    x,y,z=vertices[faces].transpose(2,0,1)
+    near=(x.max(1)>-388.)&(x.min(1)<-330.)&(y.max(1)>284.)&(y.min(1)<324.)
+    base=profile(vertices[faces[near]],np.array([r[1:3] for r in roots]),False)
+    if not np.isfinite(base).all():raise ValueError("Missing west ground")
+    for (label,x,y,h),z in zip(roots,base):
+        yield label,x,y,float(z),h
 
 
 def build(c,s):
@@ -194,7 +214,7 @@ def build(c,s):
         p,H=kinds[kind,r.randrange(2 if kind=="young" else 4)]
         scale=h/H
         c.instance(p,x,y,z,r.uniform(-3.14,3.14),scale)
-        w={"high":.577,"deep":.557,"bush":2.786,"young":.308}[kind]*scale
+        w={"high":.577,"deep":.557,"bush":2.786,"young":.308,"broad":.475,"privet":1.626}[kind]*scale
         c.obstacle(q.KEY,x,y,w,w,z-.26,h+.26)
         s.free(x,y,max(.777,w),max(.777,w))
     c.camera("BankPoplar","金陵大道北段 · 林下向西",

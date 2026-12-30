@@ -99,6 +99,46 @@ def upper_path(t,datum):
     return dict(samples=h.size,width_m=w,north_width_m=float(w-start.max()),across_m=float(across.max()),web_m=float(delta.max()))
 
 
+def corner(guide,verge,road,trim,trees,earth,turn):
+    """Across the whole opening, then from the last flight onto Xishan."""
+    a,b=np.asarray(turn)
+    x=np.linspace(.0002,.9998,183)
+    rows=np.linspace(.001,.999,51)
+    y,u,h,v,z=(a+rows[:,None]*(b-a)).T
+    grid=np.stack([u[:,None]+(v-u)[:,None]*x,np.broadcast_to(y[:,None],(len(y),len(x)))],axis=2)
+    ref=h[:,None]+(z-h)[:,None]*x
+    xy=grid.reshape(-1,2)
+    deck=profile(verge,xy,False).reshape(ref.shape)
+    if not np.isfinite(deck).all():raise ValueError(("Link surface",xy[~np.isfinite(deck.ravel())][0]))
+    delta=np.max(abs(ref-deck))
+    rim=profile(trim,xy,False)
+    base=profile(earth,xy,False)
+    margin=(deck.ravel()-base).min()
+    if not np.isfinite(margin) or margin<.05 or delta>.004 or np.max(rim-deck.ravel())>.006:
+        raise ValueError(("Link elevation",delta,margin,np.max(rim-deck.ravel())))
+    # Measure 3 mm either side of both joints, away from skirts.
+    q=np.vstack([np.c_[u,y],np.c_[v,y]])
+    joint=abs(profile(road,q+[.003,0.],False)-profile(road,q-[.003,0.],False))
+    if not np.isfinite(joint).all() or max(joint)>.0008:raise ValueError(("Link seam",joint))
+    # Height on the local line alone would miss any curb spanning its ends.
+    shot=next(q for q in guide["shots"] if q["key"]=="BankReconnect")
+    i=shot["first"]
+    line=sh.LineString(np.array(guide["frames"][i:i+shot["count"]])[:,:2])
+    pts=sh.get_coordinates(sh.line_interpolate_point(line,np.linspace(0,line.length,3613)))
+    g=np.gradient(pts,axis=0)
+    normal=np.c_[-g[:,1],g[:,0]]/np.linalg.norm(g,axis=1)[:,None]
+    p=(pts[:,None,:]+normal[:,None,:]*np.linspace(-.266,.266,7)[None,:,None]).reshape(-1,2)
+    floor=profile(road,p,False)
+    hi=np.maximum(profile(trim,p,False),profile(trees,p,False))
+    bad=~np.isfinite(floor)|(hi-floor>.008)
+    if bad.any():raise ValueError(("Return",int(bad.sum()),p[bad][0]))
+    change=abs(np.diff(floor.reshape(-1,7),axis=0)).max()
+    if change>.009:raise ValueError(("Step",change))
+    return dict(width_m=float(b[0]-a[0]),samples=len(xy),ground_margin_m=float(margin),
+                vs_web_m=float(delta),seams=len(joint),joint_m=float(max(joint)),
+                approach_m=line.length,swept_samples=len(p),rise_m=float(change))
+
+
 def check(root,walks):
     scene=json.loads((root/"scene.json").read_text())
     key={p["name"]:p["key"] for p in scene["parts"]}
@@ -110,7 +150,7 @@ def check(root,walks):
             t=meshes[k+"v"].astype(float)[meshes[k+"f"]]
             if mats:t=t[np.isin(meshes[k+"m"],[colors.index(m) for m in mats])]
             x,y,_=t.transpose(2,0,1)
-            t=t[(x.min(1)<-279.)&(x.max(1)>-422.)&(y.min(1)<293.)&(y.max(1)>88.)]
+            t=t[(x.min(1)<-279.)&(x.max(1)>-422.)&(y.min(1)<305.)&(y.max(1)>88.)]
             return t[normal(t)[:,2]>1.e-8]
         earth=top("land_terrain")
         tar=top("westwalk_lane","asphalt")
@@ -121,6 +161,7 @@ def check(root,walks):
         tests={name:covered(guide,name,earth,road,trim,soil) for name in ("BankVerge","BankSlope")}
         return dict(arrays=sha256((root/"meshes.npz").read_bytes()).hexdigest(),
                     route=sha256(walks.read_bytes()).hexdigest(),cuts=edges(top("land_marks","paint"),tar),
+                    north=corner(guide,verge,road,trim,soil,earth,scene["metadata"]["banks"]["turn"]),
                     routes=tests,promenade=upper_path(verge,scene["metadata"]["banks"]["promenade"]))
 
 

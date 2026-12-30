@@ -357,7 +357,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "track":fields.TRACK_META if "track" in c.groups else None,
               "north_opening":c.groups.get("northGate",{}).get("xy"),
               "outline":list(terrain.boundary.exterior.coords),
-              "banks":exercise.guide() if exercise.KEY in c.groups else None,
+              "banks":exercise.guide(terrain) if exercise.KEY in c.groups else None,
               "star":(SX,SY,SZ,RINGS) if not partial else None,
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if not partial else [],
               "crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,

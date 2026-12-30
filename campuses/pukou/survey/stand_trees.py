@@ -35,6 +35,35 @@ LAWN=(-361.827,234.108,284.058,Z)
 SIDES=(BAY,LAWN)
 
 
+# In the guide, a short transverse lane closes the gap to Xishan Rd.
+# The tree canopy hides its exact outline. Follow the right edge of
+# the swept 4.352 m lane to keep the tarmac and the bridge disjoint.
+RET=(284.143,286.321)
+
+
+def road_edge(y):
+    import banks
+    x0,y0=banks.OUTLET
+    x1,y1=banks.lanshan.WALK[0]
+    t=(x1-x0)/(y1-y0)
+    return x0+t*(y-y0)+.5*banks.LANE*(1.+t*t)**.5
+
+
+def tie(s):
+    # Bind both walk height functions to the same ground sample at
+    # each end of the kerb opening. The lower surface is not horizontal.
+    return [[y,road_edge(y),s.z(road_edge(y),y)+.089,q.start(y),Z] for y in RET]
+
+
+def top(edge,x,y):
+    a,b=edge
+    if not a[0]<=y<=b[0]:return None
+    t=(y-a[0])/(b[0]-a[0])
+    u,h,v,z=(lo+t*(hi-lo) for lo,hi in zip(a[1:],b[1:]))
+    if u<=x<=v:return h+(x-u)*(z-h)/(v-u)
+    return None
+
+
 def board(y):
     return q.west(y)-OFFSET,y
 
@@ -63,3 +92,10 @@ def walks():
                              225.93,227.4,228.32,229.644,232.42,234.371,
                              236.384,241.24,247.4,252.382,257.331,262.511,
                              267.012,272.123,277.61,281.985)]]
+    z=(RET[0]+RET[1])*.5
+    yield "BankReconnect","西看台 · 从北端回西山路",1.34,[
+        *[side(y) for y in (269.242,274.043,278.31,281.47,282.643,283.65)],
+        (-351.409,284.359),(-351.761,284.84),(-352.482,285.135),
+        (-353.397,z),(-355.964,z),(-358.128,z),(-360.037,z),(-361.77,z),
+        (-362.947,285.357),(-363.517,285.647),(-363.968,286.212),
+        (-364.094,287.385),(-364.11,289.446),(-363.991,295.336),(-363.843,302.443)]

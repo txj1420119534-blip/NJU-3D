@@ -262,14 +262,15 @@ def terrain(root,scene):
         v=file[land+"v"][:scene["metadata"].get("terrain_nodes")]
         x,y,_=v[0];step=v[1,0]-x
         return dict(x=float(x),y=float(y),step=float(step),z=v[:,2].reshape((-1,len(np.unique(v[:,0])))),
-                    student=scene["metadata"].get("student_walk"))
+                    student=scene["metadata"].get("student_walk"),
+                    turn=(scene["metadata"].get("banks") or {}).get("turn"))
 
 
 def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
-    if key.startswith("Bank"):return exercise.level(x,y,base,grid.get("student"))
+    if key.startswith("Bank"):return exercise.level(x,y,base,grid.get("student"),grid.get("turn"))
     if key.startswith("Eighth"):return upper.height(key,x,y,base)
     if key.startswith("Ridge"):return terraces.height(grid.get("student"),x,y,base)
     if key.startswith("Palm"):return palm.height(grid.get("student"),x,y,base)

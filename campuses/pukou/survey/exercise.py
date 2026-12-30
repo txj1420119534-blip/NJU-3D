@@ -23,13 +23,17 @@ BARS=((-14.737,11.748,10),(-7.527,-8.318,5),(3.744,-8.381,5),(-6.17,-11.754,10))
 PITCH=2.038
 
 
-def guide():
+def guide(site):
     import inlet,press,stand_trees
     return dict(press=press.guide(),sides=stand_trees.SIDES,pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,
-                steps=hs.OPTIONS,promenade=inlet.datum())
+                steps=hs.OPTIONS,promenade=inlet.datum(),turn=stand_trees.tie(site))
 
 
-def level(x,y,base,student):
+def level(x,y,base,student,turn=None):
+    if turn and -364.<x< -352. and 284.<y<287.:
+        import stand_trees
+        h=stand_trees.top(turn,x,y)
+        if h is not None:return h
     if -359.<x< -342. and 129.<y<287.:
         import inlet as q
         import press
@@ -101,6 +105,7 @@ def gaze(key,x,y,z,a,d,h,s,blend):
         turn=-.864*blend(s,1.34,4.7)*blend(s,10.18,7.3)-.613*blend(y,239.,246.)*blend(y,273.,263.)
         return x+(a-x)*cos(turn)-(d-y)*sin(turn),y+(a-x)*sin(turn)+(d-y)*cos(turn),z-.182
     if key=="BankSlope":return a,d,z-.216
+    if key=="BankReconnect":return a,d,z-.371
     if key=="BankVerge":
         turn=-.668*blend(s,45.,49.)*blend(s,67.,60.)
         return x+(a-x)*cos(turn)-(d-y)*sin(turn),y+(a-x)*sin(turn)+(d-y)*cos(turn),z-.28

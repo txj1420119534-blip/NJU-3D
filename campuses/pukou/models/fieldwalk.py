@@ -9,11 +9,14 @@ from ribbons import cover,lane,triangulate,ground
 
 def end(s,p,start,op):
     """Clip the loop to the visible north segment at the exercise apron."""
+    import stand_trees
     line=sh.LineString(banks.RING)
     base=start.intersection(sh.box(-398.,167.48,-247.,334.))
     cover(s,p,base,"concrete",.089)
     lip=base.difference(line.buffer(banks.LANE*.5-.24)).difference(op)
     lip=lip.difference(sh.box(-364.46,160.,-362.97,191.508))
+    lo,hi=stand_trees.RET
+    lip=lip.difference(sh.box(-363.1,lo,-361.5,hi))
     cover(s,s.grades,lip,"edge",.118)
     # Two different materials meet diagonally. The south branch and
     # the approach from block 11 run into the same asphalt triangle.

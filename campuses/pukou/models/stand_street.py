@@ -93,11 +93,48 @@ def cycles(c,s,key):
         s.free(x,y,.584,1.847,a,.35)
 
 
+def turn(c,s,key):
+    from ribbons import lane
+    a,b=st.RET
+    h=(a+b)*.5
+    # The street falls very gently, the grandstand is level. Use
+    # ramps with exactly the road height at every grid intersection.
+    line=sh.LineString([(st.road_edge(h),h),(q.centre(h),h)])
+    shell=sh.Polygon([(st.road_edge(a),a),(q.start(a),a),(q.start(b),b),(st.road_edge(b),b)])
+    from ribbons import triangulate,ground
+    import numpy as np
+    v,faces=triangulate(s,shell)
+    def seat(x,y):
+        u=st.road_edge(y)
+        a=s.z(u,y)+.089
+        return a+(st.Z-a)*(x-u)/(q.start(y)-u)
+    xyz=np.c_[v,np.array([seat(x,y) for x,y in v])]
+    p=c.part(key,"lane")
+    p.add(xyz.tolist(),faces.tolist(),"concrete")
+    # Only the open edges need vertical faces. At the road and at
+    # the terrace there are already foundation triangles.
+    edges=faces[:,[0,1,1,2,2,0]].reshape(-1,2)
+    _,indices,n=np.unique(np.sort(edges,axis=1),axis=0,return_index=True,return_counts=True)
+    base=np.c_[v,ground(s,v)-.14]
+    for i,j in edges[indices[n==1]]:
+        if abs(v[i,1]-v[j,1])<.0001:p.panel([xyz[i],base[i],base[j],xyz[j]],"foundation")
+    lane(s,"看台北端回接",line,b-a)
+    detail=c.part(key,"rim",1)
+    for x in (-360.292,-358.321,-356.35,-354.379):
+        detail.panel([(x+dx,y,seat(x+dx,y)+.0025)
+                       for dx,y in ((0,a),(.014,a),(.014,b),(0,b))],"granite")
+    c.camera("BankJoin","西山路 · 看台北口向西",
+             (q.centre(284.575),284.575,st.Z+1.66),(-362.52,h,4.118),22)
+    c.camera("BankReturnEnd","西山路 · 望向看台北口",
+             (-365.835,285.394,5.06),(-353.196,h,4.281),22)
+
+
 def build(c,s,key):
     floor(c,s,c.part(key,"lane"))
     board(c,s,key)
     cycles(c,s,key)
     trees(c,s,key)
+    turn(c,s,key)
     c.camera("BankDisplay","西山路 · 主席台后布告栏",(-367.452,213.26,5.08),
              (-358.378,208.17,4.867),24)
     c.camera("BankAisle","西山路 · 看台北段甬道",

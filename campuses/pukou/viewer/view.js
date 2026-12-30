@@ -814,6 +814,14 @@ function grounds(scene,buffer,offset){
   }else if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
   const banks=scene.metadata.banks;
   if(banks){
+   if(banks.turn&&x> -364&&x< -352&&y>284&&y<287){
+    const [a,b]=banks.turn;
+    if(y>=a[0]&&y<=b[0]){
+     const t=smooth(y,a[0],b[0]);
+     const [,u,h,v,z]=a.map((x,i)=>x+t*(b[i]-x));
+     if(x>=u&&x<=v)return h+(z-h)*(x-u)/(v-u);
+    }
+   }
    if(banks.promenade){
     const [left,right,start,end,width,a,b,z0,z1,p,q,r,s,shift,margins,taper]=banks.promenade;
     const bend=shift?shift*(smooth(y,p,q)-smooth(y,r,s)):0;

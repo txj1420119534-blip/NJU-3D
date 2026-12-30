@@ -19,6 +19,37 @@ import lanshan_row as q
 from oval_check import footprint
 
 
+def opening(turn,parts,pave):
+    import banks
+    a,b=np.asarray(turn)
+    t=np.linspace(.013,.987,26)
+    u,v,w,e,h=(a+t[:,None]*(b-a)).T
+    # Leave less than 3 cm at each curb. Continue onto the upper
+    # walk and west to both wheel paths of Xishan Road.
+    f=np.linspace(-.392,1.213,202)
+    xx=v[:,None]+(e-v)[:,None]*f
+    crossing=np.c_[xx.ravel(),np.repeat(u,len(f))]
+    path=sh.LineString([banks.OUTLET,*lanshan.WALK])
+    axis=sh.get_coordinates(sh.line_interpolate_point(path,np.linspace(.25,41.6,563)))
+    g=np.gradient(axis,axis=0)
+    side=np.c_[-g[:,1],g[:,0]]/np.linalg.norm(g,axis=1)[:,None]
+    lane=(axis[:,None,:]+side[:,None,:]*np.linspace(-2.131,2.131,51)[None,:,None]).reshape(-1,2)
+    pts=np.concatenate([crossing,lane])
+    floor=profile(pave,pts,False)
+    if not np.isfinite(floor).all():raise ValueError(("Return pavement",pts[~np.isfinite(floor)][0]))
+    cloud=np.concatenate(parts)
+    x,y,_=cloud.transpose(2,0,1)
+    cut=cloud[(x.min(1)<-349.)&(x.max(1)>-368.)&(y.min(1)<321.)]
+    # Include both normals of single-sided foliage.
+    top=profile(np.concatenate([cut,cut[:,::-1]]),pts,True)
+    gap=top-floor
+    if gap.min()<2.52:raise ValueError(("Return overhead",gap.min(),pts[gap.argmin()]))
+    def meter(a):
+        return dict(rays=len(a),hits=int(np.isfinite(a).sum()),
+                    least_m=float(min(a)) if np.isfinite(a).any() else None)
+    return dict(crossing=meter(gap[:len(xx.ravel())]),road=meter(gap[len(xx.ravel()):]))
+
+
 def audit(root):
     scene=json.loads((root/"scene.json").read_text())
     parts={item["name"]:item for item in scene["parts"]}
@@ -29,12 +60,12 @@ def audit(root):
         t=data[k+"v"].astype(float)[data[k+"f"]]
         if mats:t=t[np.isin(data[k+"m"],[names.index(m) for m in mats])]
         x,y,z=t.transpose(2,0,1)
-        keep=(x.min(1)<-148.)&(x.max(1)>-357.)&(y.max(1)>124.)&(y.min(1)<429.)
+        keep=(x.min(1)<-148.)&(x.max(1)>-392.)&(y.max(1)>124.)&(y.min(1)<429.)
         t=t[keep]
         return t[normal(t)[:,2]>1.e-8]
     soil=np.vstack((top("land_terrain"),top("track_embankment"),top("lanDetails_verge","clay")))
     pave=np.vstack([top(n) for n in ("land_tracks","land_walkways","track_arena",
-                                    "track_stands","northGate_wall")])
+                                    "track_stands","northGate_wall","westwalk_lane")])
     roots=[]
     lower=[]
     counts=Counter()
@@ -52,7 +83,7 @@ def audit(root):
             radius=np.max(np.linalg.norm(v[(v[:,2]>0)&(v[:,2]<.8),:2],axis=1),initial=.0)
             roots.append([x,y,z,h*s+z,v[:,2].min()+z,radius])
             evaluated+=len(faces)
-            if x< -349. or y<302. or y>368. or x> -185.:continue
+            if x< -390. or y<283. or y>368. or x> -185.:continue
             c,d=np.cos(a),np.sin(a)
             v[:,:2]=v[:,:2]@np.array([[c,d],[-d,c]])
             v+=[x,y,z]
@@ -99,6 +130,7 @@ def audit(root):
     if clearance<4.56:raise ValueError(("Low sign",clearance))
     return dict(sha256=sha256((root/"meshes.npz").read_bytes()).hexdigest(),
                 trees=len(xy),by_type=counts,triangles=evaluated,control_m=stats(residual),
+                turn=opening(scene["metadata"]["banks"]["turn"],lower,pave),
                 soil_delta_m=[float(embed.min()),float(embed.max())],
                 least_depth_m=float(-under.max()),road_gap_m=float(separation.min()),
                 overhead_rays=len(xys),below_limit=int(np.isfinite(height).sum()),

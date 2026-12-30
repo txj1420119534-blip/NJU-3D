@@ -107,6 +107,19 @@ if(scene.metadata.banks){
    check('Bank/Verge/'+fraction,line);
   }
  }
+ if(scene.metadata.banks.turn){
+  const [a,b]=scene.metadata.banks.turn;
+  for(const t of [.005,.2,.5,.8,.995]){
+   const [y,u,h,v,z]=a.map((x,i)=>x+t*(b[i]-x));
+   const line=[];
+   for(let i=1;i<200;i++){
+    const x=u+(v-u)*i/200,w=h+(z-h)*i/200;
+    deck(x,y,w);
+    line.push([x,y,w+1.66]);
+   }
+   check('Bank/Turn/'+t,line);
+  }
+ }
  if(scene.metadata.banks.press){
   const {toe:[x0,t],stairs:[landing,lip,depth,rows,gaps],aisles,porches,returns}=scene.metadata.banks.press;
   const [y0,y1,face,pitch]=porches;
