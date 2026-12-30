@@ -1,4 +1,4 @@
-"""Reproject the auditorium's south eave, screen and exhibition wall.
+"""Reproject the auditorium's west eave, screen and exhibition wall.
 
 Manual outline observations, school guide M1 and gallery photograph G02.
 Read at 672 x 448. 28 mm is in the image metadata. Full-frame gate, camera
@@ -88,9 +88,13 @@ def check(model,tool=None,out=None,spp=3,previous=False):
     checks=fitter.actual(model,params,cams,out,tool,spp)
     assert np.allclose([WIDTH,DEPTH,HEIGHT],params[2:5],atol=.0001,rtol=0.)
     q=checks['G02']
+    if 'west_wall' in meta['meta']:
+        from hall_frame import DIST,EYE,CY
+        params[11:14]=[DIST,EYE,CY]
     roof=data(keys['hall_roof'])[0]
     actual=np.ptp(roof[roof[:,2]>HEIGHT-.001,:2],axis=0)
     result=dict(width_px=W,height_px=H,nominal_mm=28,fx_px=FX,
+                side='west' if 'west_wall' in meta['meta'] else 'south',
                 principal_px=[CX,params[13]],centre_uv=here,eye_z=params[12],
                 map_eave_m=fitter.MAP_SPAN.round(3).tolist(),
                 mesh_eave_m=actual.astype(float).round(3).tolist(),

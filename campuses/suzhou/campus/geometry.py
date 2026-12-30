@@ -236,6 +236,7 @@ MATS = {
     'mulberry': ('682238',.48,'metal'), 'rush': ('af405d',.41,'metal'),
     'raspberry': ('9c2f50',.46,'paint'), 'parchment': ('e9dfd7',.59,'stone'),
     'green_lane': ('50827c',.73,'asphalt'), 'brick_lane': ('aa5260',.71,'asphalt'),
+    'hall_zinc': ('677587',.49,'metal'),
     'porcelain19': ('f8f9fd',.31,'paint'), 'brim19': ('dbdfe4',.49,'metal'),
     'seam19': ('a1aeb6',.48,'metal'), 'opal19': ('f7f3e9',.66,'paint'),
     'pier19': ('41596b',.23,'metal'), 'rail19': ('254359',.26,'metal'),

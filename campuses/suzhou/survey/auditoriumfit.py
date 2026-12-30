@@ -1,8 +1,8 @@
 """Check the auditorium in the two solved flight cameras and 28 mm front view.
 
-The fixed-camera solution is retained for comparison. The joint fit keeps
-the administration and teaching buildings fixed, and refines only the poses
-of the flight cameras, the auditorium and its south photographic camera.
+The fixed-camera and joint trials keep their original south-facing
+assumption for reproducibility of the roof fit. New models use a second
+solve for the actual west face. See hallfront.py and notes/hall-02.md.
 """
 from pathlib import Path
 import sys
@@ -10,8 +10,8 @@ import numpy as np
 from scipy.optimize import least_squares
 
 HERE=Path(__file__).resolve().parent
-sys.path[:0]=[str(HERE),str(HERE.parent/'campus')]
-from geometry import SCALE
+sys.path[:0]=[str(HERE.parent/'campus'),str(HERE)]
+from geometry import SCALE,read_model
 from civic import OFFICE, PODIUM
 from westfit import solve as fly,loss as west_loss,pairs as west_points
 from forumfit import project
@@ -124,13 +124,24 @@ def actual(model,p,cameras,out=None,tool=None,spp=3):
                 rows=held if 4*k+i in HOLD_VIDEO[j] else fit
                 rows[j].append((key,'hall_roof',q,mark.round(3).tolist()))
     data=assess(model,FLIGHTS,cameras,fit,held,OFFICE,.36,out=out,tool=tool,spp=spp)
-    pos=np.array([0.,-p[11],p[12],90.,0.,FX,CX,p[13]])
-    coords,_=south(p)
+    # Before the quarter-turn correction the wall was on the south.
+    # Keep old saved models readable for historical comparison.
+    current='west_wall' in read_model(model)[0]['meta']
+    if current:
+        from hallfront import solve as fit_wall,axes,HOLD_G
+        wall,_=fit_wall()
+        coords=axes(wall)[:6].reshape(-1,3)
+        coords=np.c_[coords[:,1],-coords[:,0],coords[:,2]]
+        pos=np.array([-wall[0],0.,wall[1],0.,0.,FX,CX,wall[2]])
+    else:
+        coords,_=south(p)
+        pos=np.array([0.,-p[11],p[12],90.,0.,FX,CX,p[13]])
+        HOLD_G=HOLD_G02
     front,extra=[],[]
     for i,(q,r) in enumerate(zip(coords,G02)):
         level=['eave','soffit','glass_top','glass_bottom','relief_top','relief_bottom'][i//2]
-        (extra if i in HOLD_G02 else front).append((
-            level+('_e' if i%2 else '_w'),'hall_roof' if i<2 else 'auditorium',q,r[3:]))
+        (extra if i in HOLD_G else front).append((
+            level+(('_s' if i%2 else '_n') if current else ('_e' if i%2 else '_w')),'hall_roof' if i<2 else 'auditorium',q,r[3:]))
     ground=assess(model,[('G02','HallShift',(672,448))],pos,[front],[extra],CENTRE,
                   .19,out=out,tool=tool,spp=spp)
     data.update(ground)
@@ -155,9 +166,18 @@ def report(model,out,tool=None,spp=3):
             neighbours.append(rms(diff))
         trials[key]=dict(g02_px=rms(a),outer_px=[rms(rows[0]) for rows in b],
                          all_roof_px=[rms(rows) for rows in b],neighbours_px=neighbours)
-    print('before and after pose adjustment',trials)
+    current='west_wall' in read_model(model)[0]['meta']
+    wall=None
+    if current:
+        from hallfront import solve as fit_wall
+        v,u=fit_wall()
+        wall=dict(WALL=v.tolist(),WING=u.tolist())
+    print('historical trials before and after pose adjustment',trials)
     return dict(guide=tuple(np.round(center(p),6)),map_span_m=MAP_SPAN.round(4).tolist(),
-                parameters=dict(zip(PARAMETERS,p.round(5).tolist())),views=data,trials=trials)
+                side='west' if current else 'south',wall_current=wall,
+                trials_note='parameters and trials retain the original south assumption',
+                parameters=dict(zip(PARAMETERS,p.round(5).tolist())),views=data,trials=trials,
+                facade_pose=data['G02']['pose'])
 
 
 if __name__=='__main__':

@@ -7,10 +7,10 @@ from math import pi,cos,sin
 import shapely as sh
 from geometry import rect,arc,lerp
 from contour import extrude
-from hall_frame import PROFILES,WIDTH,DEPTH,HEIGHT
+from hall_frame import (PROFILES,WIDTH,DEPTH,HEIGHT,WX,WY,WV,WZ,FX,FY,FV,DECK,
+                        LEDGE,HX,HY,HV)
 from facade import glazed
 
-DECK=4.398
 LO=.048
 
 
@@ -26,7 +26,7 @@ def roof(m,park):
             a,b=lower[i-1],lower[i]
             c,d=seam[i-1],seam[i]
             u,v=upper[i-1],upper[i]
-            m.poly('roof',[a,b,d,c])
+            m.poly('hall_zinc',[a,b,d,c])
             m.poly('charcoal',[c,d,v,u])
             m.beam('slate',a,c,.207,.174)
             m.beam('alum',u,v,.183,.129)
@@ -64,61 +64,85 @@ def roof(m,park):
 
 def frame(m,park):
     # The centre remains a closed hall. Recess the column ring and lift the
-    # west and east wings off the promenade to allow continuous passage.
+    # north and south wings off the promenade to allow continuous passage.
     m.slab('limestone',-19.97,-22.16,19.97,9.842,.016,8.091)
     m.slab('walk',-31.32,-23.68,31.32,24.19,-.251,.034)
     m.slab('base',-20.11,-22.19,20.11,9.94,7.876,8.323)
     m.slab('stone',-21.58,9.17,21.58,18.48,8.06,19.37)
     for k in (-1,1):
-        # Slender fins over a recessed pane beneath a planted roof.
-        x=k*24.68
-        m.box('inside',x,-1.12,10.,5.31,37.68,11.24)
-        # The jamb and lintel leave a real opening to the external deck.
-        m.slab('cloud',k*19.965,-20.465,k*23.175,13.273,4.554,17.134)
-        m.slab('cloud',k*19.965,13.273,k*23.175,18.045,7.291,17.134)
-        m.slab('stone',k*21.904,13.273,k*22.146,17.797,DECK,7.343)
-        m.box('teak',x,-1.18,16.892,9.19,40.43,.255)
-        m.box('slate',x,-1.18,17.143,9.237,40.51,.268)
-        m.box('field_lawn',x,-1.18,17.316,8.656,39.594,.117)
-        m.path('alum',rect(x,-1.18,9.097,40.123),.164,.394,17.47,True)
+        # Two-storey glass wings. The north side is inferred. The south
+        # fascia and ledge each have their own surveyed extent.
+        m.slab('inside',k*22.917,FY+.317,k*(FX-.429),FV-.336,DECK+.047,WZ-.34)
+        m.slab('cloud',k*19.965,-20.465,k*23.175,13.273,DECK,17.134)
+        m.slab('cloud',k*19.965,13.273,k*23.175,18.045,DECK+2.39,17.134)
+        m.slab('stone',k*21.904,13.273,k*22.146,17.797,DECK,DECK+2.517)
+        m.slab('teak',k*20.44,WY-.016,k*(WX-.116),WV+.019,WZ-.487,WZ-.266)
+        m.slab('slate',k*20.348,WY,k*WX,WV,WZ-.279,WZ)
+        m.slab('field_lawn',k*20.673,WY+.344,k*(WX-.318),WV-.337,WZ-.012,WZ+.048)
+        for x in (20.627,WX-.193):
+            m.box('alum',k*x,.5*(WY+WV),WZ+.041,.224,WV-WY-.213,.234)
+        for y in (WY+.197,WV-.202):
+            m.slab('cloud',k*20.628,y-.114,k*(WX-.118),y+.114,WZ-.121,WZ+.152)
         for i in range(3):
-            m.box('base',k*26.129,-15.2+11.8*i,17.403,1.14,1.03,.074)
-        for z0,z1 in [(DECK,7.983),(8.18,16.689)]:
-            glazed(m,(27.823*k,-20.66),(27.823*k,18.326),z0,z1,1.77,'graphite',
-                   'charcoal',cross=2,splits=21)
-        glazed(m,(k*21.116,-20.87),(k*27.84,-20.87),8.08,16.832,
-               1.57,'vision','charcoal',cross=3)
-        m.box('limestone',k*27.634,-1.189,8.075,2.111,40.457,.296)
-        m.box('stone',k*21.681,-20.942,12.241,1.502,1.858,9.55)
-        for i in range(22):
-            y=-20.67+1.857*i
-            m.box('gunmetal',28.146*k,y,12.47,.749,.154,8.431)
-            m.box('iron',28.48*k,y,12.47,.107,.193,8.411)
-        # Continuous low-level arcade and accessible north connection.
-        m.slab('stone',k*19.941,-24.81,k*31.12,23.63,DECK-.561,DECK)
-        for j in range(8):
-            y=-23.8+j*6.559
-            for u in (21.183,29.81):
-                m.box('cloud',u*k,y,2.117,.669,.703,4.378)
-                m.box('stone',u*k,y,.292,.817,.848,.643)
-                m.box('base',u*k,y,3.894,.887,.913,.521)
-            m.box('limestone',25.55*k,y,3.806,9.541,.435,.381)
-            if j<7:
-                m.box('opal',25.415*k,y+3.172,3.776,1.32,.34,.067)
-        for a,b in [((31.014*k,23.47),(31.014*k,-24.644)),
-                    ((31.014*k,-24.644),(20.55*k,-24.644)),
-                    ((31.014*k,23.47),(20.51*k,23.47))]:
-            m.rail((*a,DECK),(*b,DECK),1.146,1.48,'iron')
+            m.box('base',k*24.836,-12.751+11.964*i,WZ+.06,1.134,1.093,.069)
+        for z0,z1 in [(DECK,LEDGE-.168),(LEDGE,WZ-.422)]:
+            # FX is the outside face of the 45 mm glazing assembly.
+            glazed(m,((FX-.0225)*k,FY),((FX-.0225)*k,FV),z0,z1,1.51,'greyblue' if z0==DECK else 'lab_bay',
+                   'charcoal',cross=2,splits=22)
+        glazed(m,(k*21.116,FY),(k*FX,FY),DECK,WZ-.343,
+               1.57,'graphite','charcoal',cross=3)
+        # A glazed head above the gallery opening, no pane at walking height.
+        glazed(m,(k*20.449,FV),(k*22.146,FV),DECK+2.351,WZ-.343,
+               1.23,'graphite','charcoal',cross=2)
+        glazed(m,(k*22.146,FV),(k*FX,FV),DECK,WZ-.343,
+               1.57,'graphite','charcoal',cross=3)
+        m.slab('limestone',k*(FX-1.297),FY,k*(FX+.6),FV,LEDGE-.242,LEDGE)
+        m.slab('stone',k*21.005,FY-.691,k*22.464,FY+.726,DECK,WZ-.123)
+        for i in range(23):
+            y=FY+(FV-FY)*i/22.
+            m.box('gunmetal',(FX+.262)*k,y,(WZ+LEDGE)/2.,.643,.135,WZ-LEDGE-.167)
+            m.box('iron',(FX+.553)*k,y,(WZ+LEDGE)/2.,.082,.174,WZ-LEDGE-.275)
+            if i in (2,4,5,9,13,15,18,19):
+                # Projecting awning windows above the lower mullion.
+                at=FX+.625
+                m.wall('alloy',(k*at,y+.078),(k*at,y+.673),12.023,12.089,.127)
+                for r in (.082,.65):
+                    m.beam('anodized',(k*(FX+.833),y+r,11.881),
+                           (k*(FX+.595),y+r,13.422),.079,.066)
+                m.poly('sky',[(k*(FX+a),y+v,z) for a,v,z in [
+                    (.843,.085,11.901),(.843,.65,11.901),(.595,.65,13.41),(.595,.085,13.41)]])
+        # The clear opening is kept at each end of the street arcade.
+        m.slab('stone',k*19.941,HY,k*HX,HV,DECK-.651,DECK)
+        m.slab('opal19',k*19.96,HY+.046,k*(HX-.032),HV-.04,DECK-.735,DECK-.645)
+        m.slab('walk',k*30.999,HY-1.37,k*(HX+.893),HV+3.383,-.208,.035)
+        m.slab('walk',k*21.101,HY-1.421,k*(HX+.891),HY+.314,-.209,.036)
+        for j in range(6):
+            y=HY+.837+j*(HV-HY-1.72)/5.
+            for u in (21.183,HX-.661):
+                m.box('cloud',u*k,y,DECK/2.,.878,.894,DECK+.109)
+                m.box('stone',u*k,y,.292,.959,1.01,.643)
+                m.box('base',u*k,y,DECK-.939,.928,.967,.572)
+            m.box('limestone',27.228*k,y,DECK-.921,12.387,.563,.487)
+            m.box('stone',(HX-.563)*k,y,DECK-.904,.945,1.34,.652)
+            if j<5:
+                m.box('opal',27.171*k,y+3.342,DECK-.771,1.37,.437,.069)
+        m.slab('cloud',k*(HX-.834),HY+.13,k*(HX-.086),HV-.118,DECK-1.319,DECK-.531)
+        m.slab('stone',k*19.94,HY-3.286,k*30.117,HY+.121,DECK-.613,DECK-.003)
+        m.rail((30.014*k,-23.292,DECK),(30.006*k,HY+.115,DECK),1.08,1.48,'iron',True)
+        m.slab('stone',k*19.942,HV-.084,k*30.989,HV+3.213,DECK-.633,DECK-.002)
+        for a,b in [(((HX-.157)*k,HV-.151),((HX-.157)*k,HY+.115)),
+                    (((HX-.157)*k,HY+.115),(30.006*k,HY+.115)),
+                    (((HX-.157)*k,HV-.151),(30.741*k,HV-.151))]:
+            m.rail((*a,DECK),(*b,DECK),1.147,1.475,'iron',True)
         for j in range(4):
-            park.local(m,'human',29.536*k,16.02-10.61*j,DECK,k*1.61+.12*j,conf=j+1)
+            park.local(m,'human',30.658*k,16.02-10.61*j,DECK,k*1.61+.12*j,conf=j+1)
         m.wall('stone',(k*20.2,9.43),(k*20.2,-21.68),LO,DECK,.381)
         for j in range(5):
             glazed(m,(k*20.512,7.27-5.91*j),(k*20.512,3.42-5.91*j),
                    .916,3.18,1.29,'greyblue','anodized',cross=1)
-    # On V124 the undercroft extends along the glass hall. The bow is
-    # visible in both guides, with the step height unresolved.
-    A=arc(-29.46,0.,8.24,23.786,.54*pi,1.46*pi,37)
-    B=arc(-29.46,0.,4.682,22.66,.54*pi,1.46*pi,37)
+    # The northern curved passage is a retained plan interpretation.
+    A=arc(-32.98,0.,8.24,23.786,.54*pi,1.46*pi,37)
+    B=arc(-32.98,0.,4.682,22.66,.54*pi,1.46*pi,37)
     for a,b,c,d in zip(A,A[1:],B,B[1:]):
         m.prism('stone',[a,b,d,c],-.191,.071)
         m.prism('slate',[a,b,d,c],4.097,4.309)
@@ -132,14 +156,14 @@ def frame(m,park):
         m.cylinder('white',x,y,.013,4.09,.169,12)
         m.cylinder('bluebrick',x,y,.044,.572,.216,12)
     for k in (-1,1):
-        m.slab('walk',-32.774,21.37*k,-29.989,23.691*k,-.212,.047)
+        m.slab('walk',-36.154,21.37*k,-29.989,23.691*k,-.212,.047)
     m.slab('walk',-30.63,23.934,30.63,27.33,-.223,.039)
     for j in range(4):
         park.local(m,'human',25.13*(-1 if j%2 else 1),-15.+10.81*j,.034,.937*j,conf=2+j)
 
 
 def lounge(m,park):
-    # North entry hall, with a centre opening to the lower level.
+    # East entry hall, with a centre opening to the lower level.
     m.slab('terrazzo',-20.72,9.91,20.72,23.88,-.232,LO)
     m.slab('step',-21.03,23.88,21.03,33.76,-.153,.044)
     m.slab('stone',-23.037,33.76,23.037,36.65,-.219,.025)
@@ -153,24 +177,44 @@ def lounge(m,park):
         x=-19.122+1.592*i
         m.box('iron',x,16.526,8.061,.097,13.114,.126)
         m.box('opal',x+.612,16.304,8.032,.111,11.52,.089)
-    m.slab('slate',-20.611,22.889,20.611,28.22,5.141,5.469)
-    m.slab('teak',-20.577,22.91,20.577,28.171,5.031,5.186)
-    m.slab('coalbrick',-20.61,21.814,20.61,22.181,8.347,18.872)
-    for i in range(13):
-        x=-19.29+i*3.215
-        m.box('opal',x,25.431,5.,1.163,.167,.053)
-        m.box('stone',x,22.132,13.423,.501,1.711,10.024)
+    # G07: a projecting east window above eight slender openings.
+    # The lower vestibule remains accessible underneath the colonnade.
+    m.slab('ivory',-20.683,18.121,20.683,23.494,DECK,19.369)
+    m.slab('sand',-17.083,23.113,17.083,24.831,DECK,17.765)
+    m.slab('stone',-20.623,23.347,20.623,25.918,DECK-.711,DECK)
+    m.slab('charcoal',-16.42,24.79,16.42,27.621,16.998,17.201)
+    m.slab('teak',-16.728,24.671,16.728,27.353,16.848,17.012)
+    m.slab('lab_bay',-11.497,24.672,11.497,26.747,9.49,16.939)
+    glazed(m,(-11.519,26.813),(11.519,26.813),9.547,16.866,1.23,'lab_bay','anodized',
+           cross=3,splits=18)
+    m.box('rail19',0.,26.732,9.494,23.286,.412,.213)
+    for j in range(8):
+        x=-10.481+j*2.998
+        m.box('service_ink',x,24.916,7.231,1.257,.347,4.323)
+        m.box('alloy',x,25.128,7.443,.051,.077,3.832)
+    for j in range(10):
+        m.box('lab_bay',-13.709+j*3.037,24.083,17.986,1.791,.164,.353)
     for k in (-1,1):
-        glazed(m,(k*3.216,23.51),(k*20.349,23.51),LO,4.646,1.492,'clear','iron',cross=1)
-        glazed(m,(k*.021,23.51),(k*20.349,23.51),4.65,8.416,1.686,'clear','iron',cross=2)
-        glazed(m,(k*.021,22.774),(k*20.349,22.774),8.41,17.929,1.551,
-               ('greyblue','vision'),'iron',cross=3)
-        m.box('charcoal',k*3.189,23.47,2.554,.213,.448,5.)
-        for x in (5.54,11.973,18.409):
-            m.box('cloud',k*x,27.397,2.596,.427,.474,5.184)
-            m.box('base',k*x,27.397,.411,.525,.579,.849)
+        m.box('ivory',k*16.374,25.271,11.061,.669,3.071,12.06)
+        m.box('limestone',k*18.536,23.676,11.773,3.616,1.016,13.302)
+        m.box('charcoal',k*20.303,23.523,12.389,.257,.364,13.881)
+    m.slab('stone',-30.732,25.341,30.732,31.557,DECK-.677,DECK)
+    m.slab('brim19',-30.694,25.376,30.694,31.535,DECK-.801,DECK-.675)
+    m.box('ivory',0.,31.242,DECK-.809,60.435,.514,.616)
+    for x in (-30.641,30.641):
+        m.rail((x,HV-.117,DECK),(x,31.405,DECK),1.146,1.472,'iron',True)
+    m.rail((-30.641,31.419,DECK),(30.641,31.419,DECK),1.146,1.451,'iron',True)
+    for j in range(19):
+        m.box('opal',-27.008+3.004*j,28.164,DECK-.817,1.163,.167,.053)
+    for k in (-1,1):
+        m.slab('walk',k*20.939,24.302,k*31.32,31.78,-.183,.032)
+        glazed(m,(k*3.216,23.51),(k*20.349,23.51),LO,4.33,1.492,'clear','iron',cross=1)
+        m.box('charcoal',k*3.189,23.47,2.254,.213,.448,4.525)
+        for x in (5.54,11.973,18.409,26.714):
+            m.box('cloud',k*x,30.994,2.336,.737,.728,4.701)
+            m.box('base',k*x,30.994,.411,.827,.834,.849)
         # The exterior deck is reached through the side opening upstairs.
-        m.box('dovebrick',k*20.359,16.674,2.138,.43,13.419,4.398)
+        m.box('dovebrick',k*20.359,16.674,2.517,.43,13.419,DECK)
         for a,b in [(9.946,13.324),(18.726,23.54)]:
             glazed(m,(k*20.383,a),(k*20.383,b),DECK,8.21,1.151,
                    'clear','iron',cross=2)
@@ -186,9 +230,9 @@ def lounge(m,park):
         rise=(DECK-LO)*.5
         middle=foot-flight
         between=start+flight
-        m.stair('step',x,foot,LO,flight,3.418,rise,13,-pi/2,'limestone',.394)
+        m.stair('step',x,foot,LO,flight,3.418,rise,15,-pi/2,'limestone',.394)
         m.slab('terrazzo',x-1.709,between,x+1.709,middle,LO+rise-.394,LO+rise)
-        m.stair('step',x,between,LO+rise,flight,3.418,rise,13,-pi/2,'limestone',.394)
+        m.stair('step',x,between,LO+rise,flight,3.418,rise,15,-pi/2,'limestone',.394)
         for side in (-1,1):
             X=x+side*1.628
             path=[(X,foot,LO),(X,middle,LO+rise),(X,between,LO+rise),(X,start,DECK)]
