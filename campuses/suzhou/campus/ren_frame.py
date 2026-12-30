@@ -24,6 +24,8 @@ def views(s):
     from math import radians, cos, sin, tan
     import seventeen_frame
     seventeen_frame.views(s)
+    from ren_east import wings
+    wings(s)
     def pt(x,y,z):
         return *site(x,y),z
     for key,name,a,b,lens in [

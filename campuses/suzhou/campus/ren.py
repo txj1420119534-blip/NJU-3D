@@ -1,5 +1,5 @@
 """Northern living district: Ren, Yong, the street and canteen 17.
-Estimates from M2 roof contours and F 49–53 s. Only the public areas are
+Estimates from M2 roof contours and F 49–53 and 110–115 s. Only the public areas are
 laid out. No individual dwelling layout is inferred behind the façades.
 """
 from math import pi, radians
@@ -8,6 +8,7 @@ from geometry import AXIS, rect, rotate
 from ren_frame import ANGLE, site
 from facade import glazed
 from signs import relief
+import ren_east
 
 STEP = 3.78
 PITCH = 3.72
@@ -65,15 +66,15 @@ def balcony(p,k):
     p.box('steel',-.734,-.047,3.489,.012,.062,.555)
 
 
-def back_window(p):
-    p.box('alabaster',0.,.124,STEP*.5,PITCH-.005,.165,STEP)
+def back_window(p,step=STEP):
+    p.box('alabaster',0.,.124,step*.5,PITCH-.005,.165,step)
     p.box('jade',.073,.015,1.983,2.379,.056,1.786)
     for x in (-1.117,-.412,.259,1.269):
         p.box('iron',x,-.046,1.983,.047,.134,1.84)
     for z in (1.101,2.333,2.881):
         p.box('iron',.074,-.041,z,2.413,.131,.059)
     p.box('limestone',.072,-.082,1.056,2.486,.382,.114)
-    p.box('stone',-1.624,-.051,1.899,.289,.216,STEP-.049)
+    p.box('stone',-1.624,-.051,step*.5+.009,.289,.216,step-.049)
 
 
 def upper_vent(p):
@@ -181,7 +182,7 @@ def terrace(m,w,d,h,n):
             m.box('steel',x+a,-1.49,h-.847,.07,.067,1.39)
 
 
-def tower(s,park,n,row,sk,idx):
+def tower(s,park,n,row,sk,idx,riverside=None):
     mark,x,y,w,d,deg,stories,bays,top=row
     angle=radians(deg)
     title=('仁园' if n==23 else '勇园')+mark
@@ -195,40 +196,58 @@ def tower(s,park,n,row,sk,idx):
     p.box('inside',0.,.316,(FIRST+top-1.61)*.5,w-.616,d-3.17,top-FIRST-1.64)
     p.box('base',0,0,FIRST-.211,w,d,.407)
     p.box('jade',0,.23,2.127,w-4.,d-4.48,4.162)
+    river=deg==90
+    outer=n==24 and idx==2
     for side in (-1,1):
         wall=side*(d*.5-2.04)+.23
         glazed(p,(-w/2+1.64,wall),(w/2-1.64,wall),.038,FIRST-.286,1.54,'jade','anodized')
         for j in range(bays+1):
             t=(j-bays/2)*PITCH
             p.box('stone',t,side*(d*.5-.86),2.13,.39,.45,4.263)
-        endwall(p,w/2*side,side,d,FIRST,top,deg==90,idx)
+        if side==1 and river:ren_east.north(p,w*.5,d,top,idx)
+        elif side==1 and outer:ren_east.yong_c(p,w*.5,d,top)
+        else:endwall(p,w/2*side,side,d,FIRST,top,river,idx)
         p.box('ivory',side*(w*.5-.461),0.,2.148,.534,1.907,4.288)
     def add(item,u,v,z,turn=0.):
         a,b=rotate(u,v,angle)
         item.add(*site(x+a,y+b),z,THETA+angle+turn)
-    for j in range(bays):
-        u=(j-(bays-1)*.5)*PITCH
-        for i in range(stories):
-            z=FIRST+STEP*i
-            key=1 if (i+3*j+idx)%9==1 else (2 if (i+j)%3 else (3 if i%2 else 0))
-            add(sk[key],u,-d*.5,z)
-            add(sk[4],u,d*.5,z,pi)
+    if river:
+        ren_east.river(p,w,d,top,idx,add,riverside)
+    else:
+        for j in range(bays):
+            u=(j-(bays-1)*.5)*PITCH
+            for i in range(stories):
+                z=FIRST+STEP*i
+                key=1 if (i+3*j+idx)%9==1 else (2 if (i+j)%3 else (3 if i%2 else 0))
+                add(sk[key],u,-d*.5,z)
+                add(sk[4],u,d*.5,z,pi)
+            z=FIRST+STEP*stories
+            add(sk[5],u,-d*.5,z)
+        for side in (-1,1):
+            gap=w*.5-PITCH*bays*.5
+            # Leave the small window and curtain wall clear at the river end.
+            if outer and side==1:gap-=.298
+            u=side*(PITCH*bays+gap)*.5
+            p.box('ivory',u,-d*.5+.771,(top+FIRST)*.5,gap,1.6,top-FIRST)
+            p.box('stone',u,d*.5-.433,(top+FIRST)*.5,gap,.907,top-FIRST)
         z=FIRST+STEP*stories
-        add(sk[5],u,-d*.5,z)
-    for side in (-1,1):
-        gap=w*.5-PITCH*bays*.5
-        p.box('ivory',side*(w*.5-gap*.5),-d*.5+.771,(top+FIRST)*.5,gap,1.6,top-FIRST)
-        p.box('stone',side*(w*.5-gap*.5),d*.5-.433,(top+FIRST)*.5,gap,.907,top-FIRST)
-    z=FIRST+STEP*stories
-    p.box('shell',0.,d*.5-.362,(top+z)*.5,w,.723,top-z)
-    p.box('shell',0.,-d*.5+.251,(top+z+2.78)*.5,w,.641,top-z-2.78)
+        p.box('shell',0.,d*.5-.362,(top+z)*.5,w,.723,top-z)
+        p.box('shell',0.,-d*.5+.251,(top+z+2.78)*.5,w,.641,top-z-2.78)
     terrace(m,w,d,top,bays)
     if n==23 and mark=='乙':
-        # Only B's upper lettering is confirmed by the flight (50-51 s).
+        # South lettering read at F 50-51 s.
         q=part(s,'ren_b_letters','仁园乙 | 南端竖牌',x,y,angle+pi,(n,))
         for j,glyph in enumerate(title):
             relief(q,'scarlet',glyph,w*.5+.261,3.415,top-1.393-1.104*j,.164,
                    1.094,1.045,source='residence-signs.json')
+    if outer or (river and idx==5):
+        # F 114.80 s. Signs attached to the +X wall in each tower frame.
+        key='yong_c_letters' if outer else 'ren_f_letters'
+        q=part(s,key,title+' | 端墙竖牌',x,y,angle,(n,))
+        mat,offset,h,spacing=('renblue',-1.42,1.894,1.391) if outer else ('scarlet',-2.099,1.567,1.334)
+        for j,glyph in enumerate(title):
+            relief(q,mat,glyph,w*.5+.264,offset,top-h-spacing*j,.18,
+                   1.24,1.21,source='residence-signs.json')
     for j in range(4):
         park.local(p,'bike',2.35+3.72*j,-d*.5+.292,.062,.346)
 
@@ -236,7 +255,8 @@ def tower(s,park,n,row,sk,idx):
 def build(s,park):
     for n,blocks in ((23,REN),(24,YONG)):
         sk=kit(s,n)
+        riverside=ren_east.kit(s) if n==23 else None
         for i,row in enumerate(blocks):
-            tower(s,park,n,row,sk,i)
+            tower(s,park,n,row,sk,i,riverside)
     import ren_yard
     ren_yard.build(s,park)

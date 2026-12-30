@@ -302,3 +302,5 @@ r=$(mktemp -d build/suzhou/landing-XXXXXX)
 ## 37 号十七食堂
 
 [五视角量读、外梯开洞与两层通行](notes/seventeen-01.md) · [18 组同机位](evidence/seventeen-turn.jpg) · [入口、室内与背面](evidence/seventeen-inside.jpg)。按校方穿越机末段改成两片折檐和架空连桥。南门经两厅、北厅电梯和上层桥到南厅角桌，沿原线返回 325.38 m。室内布置和梯位为推定。
+
+- 2026-12-30 追加[十七食堂独立立面与电梯复查](notes/seventeen-02.md)和[仁园临河凹窗与勇园丙东端墙](notes/ren-terraces.md)。

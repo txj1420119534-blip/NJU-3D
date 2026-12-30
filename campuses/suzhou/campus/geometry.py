@@ -249,6 +249,8 @@ MATS = {
     'joint17': ('565e62',.42,'metal'), 'plinth17': ('999797',.67,'plain'),
     'blue17': ('384745',.14,'glass'), 'amber17': ('605a41',.18,'glass'),
     'green17': ('495e53',.17,'glass'), 'felt17': ('7a776e',.72,'plain'),
+    'renochre': ('b34830',.66,'plain'), 'renblue': ('345fa6',.57,'paint'),
+    'renjade': ('324f59',.16,'glass'), 'renash': ('a5a6a4',.64,'stone'),
 }
 NAMES = list(MATS)
 COLOR = {n:i for i,n in enumerate(NAMES)}
