@@ -13,7 +13,7 @@ from ridge import height,trail
 from dining import CENTRE,DEG
 
 
-def tests(cameras,walk=None,parts=()):
+def tests(cameras,walk=None,parts=(),trails=None):
     keys={p['key'] for p in parts}
     def track(key,points,stop=False,contact=None):
         poses=[]
@@ -114,6 +114,12 @@ def tests(cameras,walk=None,parts=()):
     if 'garage_drive' in keys:
         from drivewalk import cases as drive_cases
         cases.extend(drive_cases(track))
+    if 'huqiu_apron' in keys:
+        from huqiuwalk import cases as huqiu_cases
+        cases.extend(huqiu_cases(track))
+        if trails:
+            spine=trails['spine']
+            cases.extend([track('huqiu_south',spine),track('huqiu_south_back',spine[::-1])])
     if 'lab_station' in keys:
         from labwalk import cases as teaching_cases
         cases.extend(teaching_cases(track))
@@ -207,8 +213,9 @@ def tests(cameras,walk=None,parts=()):
 
 def main(args):
     meta,raw=pack_assets(args.model,contacts_only=True)
-    walk=json.loads((args.model/'campus.json').read_text())['meta'].get('lookout_walk')
-    spec=terse(dict(meta=meta,tests=tests(meta['cameras'],walk,meta['parts']))).encode('utf8')
+    props=json.loads((args.model/'campus.json').read_text())['meta']
+    suites=tests(meta['cameras'],props.get('lookout_walk'),meta['parts'],props.get('south_hill'))
+    spec=terse(dict(meta=meta,tests=suites)).encode('utf8')
     src='\n'.join((BASE/(n+'.js')).read_text() for n in ('reflection','draw','walk','test_stream','inspect'))
     out=subprocess.run(['node','-e',src],input=len(spec).to_bytes(4,'little')+spec+raw,
                        stdout=subprocess.PIPE,check=True)

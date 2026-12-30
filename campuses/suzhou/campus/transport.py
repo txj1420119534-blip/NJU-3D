@@ -51,6 +51,7 @@ class Network:
         self.count=0
         self.adjustments=[]
         self.info=[]
+        self.trim={}
 
     def from_road(self,id,key,label,width,axis=None,plan=None,kind='drive',**kw):
         a=adjusted(id,axis,plan)
@@ -96,6 +97,11 @@ class Network:
         if hill:grade=.136
         lw=width*.5
         curb_z=.009 if mountain or redway else .083 if vehicle else .035
+        west='west_drive' in s.meta
+        if west and key=='n_lake':
+            from trail_frame import centre,record
+            path,d,A,N=station_points(centre(self),1.312)
+            record(s,A,t)
         if key=='lower':
             from zhi_road import LANE,xyz,CENTER
             way=chaikin([xyz(CENTER,x,y,0.)[:2] for x,y in LANE],2)
@@ -134,25 +140,37 @@ class Network:
                 'nodes':[list(rotate(x,y,-AXIS))+[float(z+GRADE),float(e)]
                          for (x,y),z,e,on in zip(A,grade,edge_z,adjustment) if on]}
 
+        import huqiu
+        skip=set()
+        if west and key in huqiu.ROADS:
+            A,left,right,side,skip,self.trim[key]=huqiu.approach(key,A,N,lw,shoulder)
+            path=sh.LineString(A)
+            if redway:grade=.066
+        else:
+            left,right=A+N*lw,A-N*lw
+            side={sign:A+N*(lw+shoulders)*sign for sign in (-1,1)}
         def uphill(X):
             # The OSM crossing here is at grade. Drop the raised edges
             # and taper in the hillside grade beyond the forest path.
-            return np.clip((-X[:,0]*cos(AXIS)-X[:,1]*sin(AXIS)-107.6)/8.66,0.,1.)
+            return np.clip((-X[:,0]*cos(AXIS)-X[:,1]*sin(AXIS)-(110.4 if skip else 107.6))/8.66,0.,1.)
         def sample(X):
             z=np.array([t.ground(x,y) for x,y in X])
             if key=='cross_hill':
-                return np.c_[X,z+.069+uphill(X)*(grade-.069)]
+                low=.066 if skip else .069
+                return np.c_[X,z+low+uphill(X)*(grade-low)]
             return np.c_[X,z+grade]
-        left=sample(A+N*lw)
-        right=sample(A-N*lw)
+        left=sample(left)
+        right=sample(right)
         center=sample(A)
         water=sh.contains_xy(t.all_water,A[:,0],A[:,1])
-        side={}
         for sign in (-1,1):
-            side[sign]=sample(A+N*(lw+shoulders)*sign)
+            side[sign]=sample(side[sign])
         length=path.length
         data=dict(key=key,label=label,source=source,width=width,kind=kind,
                   length=round(length,2),points=np.round(center[::3],3).tolist())
+        if skip and redway:
+            data.update(width=huqiu.GREY+huqiu.RED,original_width=width,
+                        section='local d=16..128. Red-grey seam. Taper to original beyond.')
         if controls:
             keep=set(range(0,len(center),3))
             keep.update(int(np.argmin(np.linalg.norm(A-p,axis=1))) for p in controls)
@@ -163,6 +181,7 @@ class Network:
         if key!='east_loop':
             edge_z=.009+.026*uphill(A) if key=='cross_hill' else np.full(len(A),curb_z)
         for j in range(len(d)-1):
+            if j in skip:continue
             # Left and right ribbons split at the centre so a curved road
             # follows the same height surface as the environmental samples.
             a,b,c,d0=left[j],left[j+1],right[j],right[j+1]
@@ -171,8 +190,12 @@ class Network:
             # A11 looks south. OSM's east_wood also runs southward so
             # the red strip is the right (hill) half of that path.
             surface='walk' if paving is not None and paving[j] else material
+            if skip and key=='cross_hill':surface='asphalt'
             p.poly('jog' if redway else surface,[c,d0,f,e])
             p.poly('asphalt' if redway else surface,[e,f,b,a])
+            if skip and key=='cross_hill':
+                from huqiu_marks import return_lanes
+                return_lanes(p,j-len(skip),a,b,c,d0,e,f)
             for sign,u,v in [(-1,c,d0),(1,a,b)]:
                 x,y=side[sign][j:j+2]
                 lift=np.array([0.,0.,edge_z[j]])
@@ -196,6 +219,11 @@ class Network:
                 # Share the boundary station coordinates around each bend.
                 marks=[(.978,.042),(-.978,.042)]
                 if mountain or redway:marks.insert(0,(0 if redway else SIDE/lw-1,.053))
+                if skip and redway:
+                    # Keep the separator on the actual seam, even where
+                    # asphalt and the red strip have unequal widths.
+                    p.beam('line',e+[0,0,.004],f+[0,0,.004],.096,.004)
+                    marks=marks[1:]
                 for k,r in marks:
                     def edge(U,V,t):return (U+V)*.5+(U-V)*.5*t+[0.,0.,.006]
                     h=r/lw
@@ -333,6 +361,9 @@ class Network:
         self.sampled('east_main','东门外道路',[(949,305),(1052,244),(1228,138),(1409,37)],16.5,'main')
         self.sampled('tram_a','太湖大道有轨电车',[(87,1068),(253,1074),(513,1083),(849,1057),(1452,1014)],12.3,'rail')
         self.sampled('tram_b','东门站有轨电车',[(937,304),(978,280),(1099,209),(1381,41)],12.3,'rail')
+        if self.trim:
+            from huqiu import junction
+            junction(self)
         self.s.meta.update(routes_xy=self.info,road_edits=self.adjustments)
 
     def paint(self):

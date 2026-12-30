@@ -37,7 +37,8 @@ def bank(s,park,net):
                         [(-77.,-111.),(-49.,-111.),(-49.,-96.),(-77.,-96.)]])
     light=park.proto('mountain_lamp','沿山路 | 单挑灯具',0,lamp)
     ties=park.proto('mountain_ties','沿山路 | 树木三角支撑',1,support)
-    for d in (17.,44.79,71.06,97.34,123.62):
+    from huqiu import LAMPS
+    for d in LAMPS:
         x,y=wing(*line(d,3.978))
         light.add(x,y,-.097,AXIS-.12743,1.)
     for j in range(20):
@@ -50,7 +51,7 @@ def bank(s,park,net):
         ties.add(x,y,-.093,a,1.)
     # The projecting paving at d=168 links the stand to the drive. Leave
     # the plane at d=106 clear for a second, step-free crossing to the trail.
-    woods=next(q for k,q,*_ in net.routes if k=='east_wood')
+    woods=next(q for k,q,*_ in net.placement if k=='east_wood')
     import shapely as sh
     path=[]
     for d in (107.,168.):
@@ -61,7 +62,12 @@ def bank(s,park,net):
         m=s.part('09_roads','foothill_'+str(int(d)),'庄里山 | 东路与步道接缝 '+str(int(d)),theta=AXIS)
         a=(u,v)
         b=line(d,-HALF-.081) if d<124 else (-93.91,-d)
-        m.wall('walk',a,b,-.194,-.039,2.6 if d==107. else 3.221)
+        junction=a
+        if 'huqiu' in s.meta:
+            from huqiu import GREY,west
+            junction=west(-v,GREY-.287) if d<124 else (u+GREY-.226,v)
+        m.wall('meadow' if d==107. and 'huqiu' in s.meta else 'walk',
+               junction,b,-.194,-.039,2.6 if d==107. else 3.221)
         s.avoid(m,[(a[0],a[1]-1.9),(b[0],b[1]-1.9),(b[0],b[1]+1.9),(a[0],a[1]+1.9)])
     s.meta['foothill_links']=path
 

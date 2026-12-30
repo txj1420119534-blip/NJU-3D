@@ -30,7 +30,7 @@ def shots(s,t,net):
         ('SportLake','文体与北渠',(334,244,35.1),(253,448,5),34)]
     for key,label,eye,target,lens in views:
         s.camera(key,label,point(*eye),point(*target),lens)
-    path=next(path for key,path,*params in net.routes if key=='cross_hill')
+    path=next(path for key,path,*params in net.placement if key=='cross_hill')
     def at(d,h):
         x,y=path.interpolate(d).coords[0]
         return x,y,t.ground(x,y)+h
@@ -64,4 +64,9 @@ def build(s,park,plant=True):
     if 'north_colonnade' in s.meta:
         import river_ground
         river_ground.build(s,t,park,net,plant)
+    if 'huqiu' in s.meta:
+        from huqiu_marks import avenue
+        from trail_frame import margins
+        avenue(park)
+        margins(s,t,net,park)
     return t,net

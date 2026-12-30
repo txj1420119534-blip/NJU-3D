@@ -91,7 +91,12 @@ def strip_error(model,*,pose=None,key='RoadA12',samples=None,roll=0.,limit=(15.9
         # The west and east edges go around the northern bend. A12 is
         # still tested against just the original long straight segment.
         assert len(asphalt)%2==0 and len(paint)==3*len(asphalt)//2
-        left,right,centre=left[1::2],right[::2],centre[::3]
+        # Both ends of the west half. The start of the section at the
+        # new Huqiu cut is no longer the end of a preceding strip.
+        west=asphalt[1::2]
+        left=np.unique(west[:,[2,3]].reshape(-1,3),axis=0)
+        left=left[left[:,1].argsort()]
+        right,centre=right[::2],centre[::3]
     for i,(xyz,x) in enumerate([(left,-HALF),(centre,HALF-SIDE),(right,HALF)]):
         if bend:
             A=xyz[(xyz[:,1]>=-limit[1])&(xyz[:,1]<=-limit[0])&(xyz[:,0]<-61.)]
