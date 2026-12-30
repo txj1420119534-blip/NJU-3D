@@ -405,29 +405,46 @@ void frame(const Cam &cam, vector<uint8_t> &out){
     }
     if(motion)resolve(out);
 }
+// The 35 original frustum probes and 96 near-field probes remain unchanged.
+// Independently sample the rendered 36 mm gate for nearby leaves across the
+// screen and in the central third by width and height.
+void inspect_camera(std::ostream &output,int count,const Cam &c){
+    V d=unit(c.q-c.p),right=unit(cross(d,UP)),up=unit(cross(right,d));
+    float range=20000,nearest=20000,down=20000,above=20000,centre=20000;
+    Hit h;int mat=-1;
+    for(int i=0;i<96;i++){
+        float a=2*PI*.61803399f*i,z=1-2*(i+.5f)/96;
+        float t=std::sqrt(1-z*z);
+        V u={std::cos(a)*t,std::sin(a)*t,z};
+        if(hit(c.p,u,h)&&h.dist<nearest){nearest=h.dist;mat=h.mat;}
+    }
+    for(int y=-2;y<=2;y++)for(int x=-3;x<=3;x++){
+        V u=unit(d+(right*(x/3.f)+up*(y*9/32.f))*(17.6f/c.lens));
+        if(hit(c.p,u,h,1))range=std::min(range,h.dist);
+    }
+    int leaves=0,focus=0;
+    for(int y=-7;y<=7;y++)for(int x=-13;x<=13;x++){
+        V u=unit(d+(right*(x/13.5f)+up*(y*9.f/120.f))*(18.f/c.lens));
+        if(!hit(c.p,u,h,1,12.f))continue;
+        range=std::min(range,h.dist);
+        if(material[h.mat].type==LEAF){
+            ++leaves;
+            if(std::abs(x)<=4&&std::abs(y)<=2)++focus;
+        }
+    }
+    if(hit(c.p,-UP,h))down=h.dist;
+    if(hit(c.p,UP,h))above=h.dist;
+    if(hit(c.p,d,h,1))centre=h.dist;
+    output<<count<<","<<centre<<","<<range<<","<<nearest<<","<<down<<","<<above<<","<<mat
+          <<","<<leaves/405.f<<","<<focus/45.f<<"\n";
+}
 int probes(char **argv){
     threads=1;
     load(argv[2],argv[3]);
     std::ifstream f(argv[4]);Cam c;int count=0;
-    std::cout<<"frame,front,front_min,near,down,up,closest_material\n";
+    std::cout<<"frame,front,front_min,near,down,up,closest_material,leaves,focus_leaves\n";
     while(f>>c.p.x>>c.p.y>>c.p.z>>c.q.x>>c.q.y>>c.q.z>>c.lens>>c.ortho){
-        V d=unit(c.q-c.p),right=unit(cross(d,UP)),up=unit(cross(right,d));
-        float range=20000,nearest=20000,down=20000,above=20000,centre=20000;
-        Hit h;int mat=-1;
-        for(int i=0;i<96;i++){
-            float a=2*PI*.61803399f*i,z=1-2*(i+.5f)/96;
-            float t=std::sqrt(1-z*z);
-            V u={std::cos(a)*t,std::sin(a)*t,z};
-            if(hit(c.p,u,h)&&h.dist<nearest){nearest=h.dist;mat=h.mat;}
-        }
-        for(int y=-2;y<=2;y++)for(int x=-3;x<=3;x++){
-            V u=unit(d+(right*(x/3.f)+up*(y*9/32.f))*(17.6f/c.lens));
-            if(hit(c.p,u,h,1))range=std::min(range,h.dist);
-        }
-        if(hit(c.p,-UP,h))down=h.dist;
-        if(hit(c.p,UP,h))above=h.dist;
-        if(hit(c.p,d,h,1))centre=h.dist;
-        std::cout<<++count<<","<<centre<<","<<range<<","<<nearest<<","<<down<<","<<above<<","<<mat<<"\n";
+        inspect_camera(std::cout,++count,c);
     }
     rtcReleaseScene(world);rtcReleaseDevice(device);
     return 0;

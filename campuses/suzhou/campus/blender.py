@@ -786,21 +786,42 @@ def sequence(scene,rig,route):
     first=route[0]
     o=camera(rig,"Suzhou_Walk",dict(label="苏州 | 01",**{k:first[k] for k in ("eye","target","lens")}))
     o.rotation_mode='QUATERNION'
+    o.rotation_quaternion=(Vector(first['target'])-o.location).to_track_quat('-Z','Y')
+    # Ask Blender to allocate the object and camera action slots. Blender
+    # 4.5 stores both slots on the same action. Its legacy fcurves collection
+    # only visits the first one, which silently left the lens on Bezier.
+    for block,path in [(o,'location'),(o,'rotation_quaternion'),(o.data,'lens')]:
+        block.keyframe_insert(path,frame=1)
+    n=len(route)
+    values={'location':np.empty((n,3)),'rotation_quaternion':np.empty((n,4)),
+            'lens':np.empty((n,1))}
     prev=None
+    stops=set()
     for i,a in enumerate(route):
-        f=i+1
-        o.location=a["eye"]
-        q=(Vector(a["target"])-o.location).to_track_quat('-Z','Y')
+        # Subtract at source precision before conversion to mathutils floats.
+        v=Vector(tuple(t-e for t,e in zip(a['target'],a['eye'],strict=True)))
+        q=v.to_track_quat('-Z','Y')
         if prev is not None and q.dot(prev)<0:q.negate()
-        o.rotation_quaternion=q; prev=q.copy()
-        o.data.lens=a["lens"]
-        o.keyframe_insert("location",frame=f)
-        o.keyframe_insert("rotation_quaternion",frame=f)
-        o.data.keyframe_insert("lens",frame=f)
-        if "title" in a:scene.timeline_markers.new(a["title"],frame=f)
-    for a in (o,o.data):
-        for c in a.animation_data.action.fcurves:
-            for k in c.keyframe_points:k.interpolation="LINEAR"
+        prev=q.copy()
+        values['location'][i]=a['eye']
+        values['rotation_quaternion'][i]=q
+        values['lens'][i,0]=a['lens']
+        if 'title' in a:
+            scene.timeline_markers.new(a['title'],frame=i+1)
+            if i and not a.get('continue_walk'):stops.add(i-1)
+    for block in (o,o.data):
+        ad=block.animation_data
+        if hasattr(ad,'action_slot'):
+            curves=ad.action.layers[0].strips[0].channelbag(ad.action_slot).fcurves
+        else:curves=ad.action.fcurves
+        for c in curves:
+            co=np.column_stack([np.arange(1,n+1),values[c.data_path][:,c.array_index]])
+            points=c.keyframe_points
+            points.add(n-1)
+            points.foreach_set('co',co.astype(np.float32).ravel())
+            for j,k in enumerate(points):
+                k.interpolation='CONSTANT' if j in stops else 'LINEAR'
+            c.update()
     scene.frame_start=1;scene.frame_end=len(route)
     scene.frame_set(1)
     scene.camera=o

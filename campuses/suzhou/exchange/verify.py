@@ -18,6 +18,7 @@ from zipfile import ZipFile
 import bpy
 import numpy as np
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
 sys.path.insert(0,str(HERE.parent/'campus'))
 from geometry import read_model
 from catalog import DEFAULT,bundles,local_pose,viewset
@@ -183,6 +184,7 @@ def verify(file,asset,data,read,preview=None,*,path=None):
         raise ValueError(('building provenance',file.name))
     lights=[o for o in scene.objects if o.type=='LIGHT' and o.get('interior_rig')]
     framing=None
+    motion=None
     if not glb:
         rigs={1:'95_office',3:'96_teaching',4:'97_library',8:'91_interior',
               9:'92_tianshu',10:'93_wenzheng',11:'94_yuanhe',33:'89_east_track',
@@ -206,6 +208,9 @@ def verify(file,asset,data,read,preview=None,*,path=None):
             if not obj.parent or (root and obj.parent!=root) or obj.data.energy<=0:
                 raise ValueError(('detached interior light',obj.name))
         framing=check_views(scene,asset) if asset else campus_views(scene,data)
+        if not asset and data.get('route'):
+            from timeline import check
+            motion=check(scene,data)
     summaries={}
     by_id={}
     for obj in scene.objects:
@@ -284,7 +289,7 @@ def verify(file,asset,data,read,preview=None,*,path=None):
         if preview.exists():raise FileExistsError(preview)
         bpy.ops.wm.save_as_mainfile(filepath=str(preview.resolve()),compress=True)
     return dict(filename=file.name,instances=count,meshes=len(summaries),materials=len(bpy.data.materials),
-                interior_lights=len(lights),framing=framing,
+                interior_lights=len(lights),framing=framing,motion=motion,
                 local_attributes=summaries,triangles=total,packed_images=len(media),missing=missing,
                 translation_error=delta_translation,max_world_error_bound=float(maximum),worst_instance=ex)
 
