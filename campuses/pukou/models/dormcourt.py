@@ -223,7 +223,8 @@ def loggia(c,p,key,i,j):
                     with p.at(u*(n*.5-.032),-1.384,0,-u*pi/2):
                         p.wall(0,0,1.701,.743,1.295,"pane0")
         for x in (lo+.011,hi-.014):
-            p.cyl(x,8.567,-h-.249,.053,h+.148,"metal",8)
+            p.cyl(x,8.567,-h-.919,.053,h+.818,"metal",8)
+            for z in (.146,1.712,2.875):p.cyl(x,8.567,-h+z,.061,.034,"rail",8)
         if j==0:
             # Direction of the canopy and landing taken from the northern flight.
             p.box(middle,9.062,-h+3.001,n+.72,2.152,.116,"stone")

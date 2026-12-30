@@ -226,6 +226,13 @@ def grade(s):
     q=unit((x+306.)/5.94)*unit((-x-285.7)/6.993)
     value-=q*unit(1.-abs(y)/4.)*np.maximum(0.,value+.026)
     if s.step==8:
+        # A single coarse cell also spans the street and the terrace at
+        # block 3. Preserve the east landing here instead of letting the
+        # north bank cut obliquely through the bottom riser.
+        q=unit((x+304.)/16.)*unit((-x-248.)/16.)
+        t=unit((y+40.)/8.)*unit((-y-16.)/8.)
+        shelf=np.interp(x,[-296.,-264.,-256.],[1.868,1.793,1.694])
+        value+=q*t*np.maximum(0.,shelf-value)
         # The coarse diagonal can span both 7's south balcony and a
         # piece of the N6 path. Give the two windows on the low wing
         # precedence over the photographic street gradient here.

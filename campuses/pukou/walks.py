@@ -28,6 +28,7 @@ import ming_walks
 import atelier
 import orchard
 import gables
+import student_entries
 import twin
 import backcourt
 import laneway
@@ -178,6 +179,7 @@ WALKS=[
  *atelier.WALKS,
  *orchard.WALKS,
  *gables.WALKS,
+ *student_entries.walks(),
  *twin.WALKS,
  *backcourt.WALKS,
  *laneway.WALKS,
@@ -249,14 +251,19 @@ def terrain(root,scene):
         land=next(p["key"] for p in scene["parts"] if p["name"]=="land_terrain")
         v=file[land+"v"]
         x,y,_=v[0];step=v[1,0]-x
-        return dict(x=float(x),y=float(y),step=float(step),z=v[:,2].reshape((-1,len(np.unique(v[:,0])))))
+        return dict(x=float(x),y=float(y),step=float(step),z=v[:,2].reshape((-1,len(np.unique(v[:,0])))),
+                    student=scene["metadata"].get("student_walk"))
 
 
 def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
-    if key.startswith("Gable"):return base+.021
+    if key.startswith("Gable"):
+        if key in student_entries.ENTRANCES and grid.get("student"):
+            top=student_entries.height(grid["student"],x,y)
+            if top is not None:return top
+        return base+.021
     if key.startswith("Hillside"):
         level=hill.height(x,y)
         if level is not None:return level
@@ -331,6 +338,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
         if scene["metadata"]["variant"]=="gables" and not key.startswith("Gable"):continue
         if key.startswith("Gable") and "home01" not in scene["assets"]:continue
+        if key in student_entries.ENTRANCES and not grid["student"]:continue
         if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside","Art","Meadow","Twin")):continue
         if key in ("GymWalk","GymWing"):
             control=[vault.place(*point) for point in control]
@@ -565,7 +573,9 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             elif key in arcade.KEYS:u,v,h=arcade.gaze(key,x,y,z,u,v,h,s[j],blend)
             elif key.startswith("Twin"):u,v,h=twin.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Orchard"):u,v,h=orchard.gaze(key,x,y,z,u,v,h,s[j],blend)
-            if key.startswith("Gable"):u,v,h=gables.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key in student_entries.ENTRANCES:
+                h=z-.28+.332*blend(s[j],1.,6.)-.382*blend(s[j],length[-1]-6.,length[-1])
+            elif key.startswith("Gable"):u,v,h=gables.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Meadow"):u,v,h=meadow.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Hillside"):u,v,h=hill.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in ("GymWalk","GymWing"):
@@ -600,7 +610,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin")):
+        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

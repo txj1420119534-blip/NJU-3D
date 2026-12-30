@@ -574,6 +574,27 @@ function grounds(scene,buffer,offset){
   }
   return h;
  }
+ const student=scene.metadata.student_walk;
+ const studentCos=student&&Math.cos(student.angle),studentSin=student&&Math.sin(student.angle);
+ function studentFloor(x,y){
+  const c=studentCos,s=studentSin;
+  for(const [,,,a,b,level,n,rise] of student.ports){
+   const dx=x-a,dy=y-b;
+   if(Math.abs(dy)>6.03||Math.abs(dx)>1.05)continue;
+   const u=c*dx+s*dy,back=s*dx-c*dy;
+   if(Math.abs(u)>.5*student.width||back<0||back>student.foot-5.752)continue;
+   let h=level;
+   for(let k=0;k<n;k++)h-=rise*clamp(.5+(k*student.step-back)/.144,0,1);
+   return h;
+  }
+  for(const [x1,y1,x2,y2,faces] of student.aprons){
+   if(x<x1-.006||x>x2+.006||y<y1-.006||y>y2+.006)continue;
+   for(const [a,b,c] of faces){
+    const h=triangle(x,y,a,b,c);
+    if(h!==undefined)return h;
+   }
+  }
+ }
  function height(x,y,previous){
   const u=clamp((x-q.x)/q.step,0,q.width-1.001),v=clamp((y-q.y)/q.step,0,q.height-1.001);
   const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*q.width+i;
@@ -602,6 +623,10 @@ function grounds(scene,buffer,offset){
    }
   }
   if(x< -238&&x>-438&&y>-285&&y<-104)h=western(x,y,h,previous);
+  if(student&&x< -202&&x> -485&&y> -111&&y<123){
+   const z=studentFloor(x,y);
+   if(z!==undefined)return z;
+  }
   const yard=scene.metadata.atelier;
   if(yard&&yard.salon){
    const [toe,north,step,rise,top]=yard.salon;

@@ -68,6 +68,21 @@ for(const [k,[i,j,x,y,w,l,n,d,b,h]] of (scene.metadata.service_exits||[]).entrie
   check('Exit'+k+'/'+a,points);
  }
 }
+if(scene.metadata.student_walk){
+ const {ports,angle,step,foot}=scene.metadata.student_walk;
+ const c=Math.cos(angle),s=Math.sin(angle);
+ for(const [i,j,k,x,y,h,n,r] of ports){
+  const name='Gable/'+i+'/'+j+'/'+k;
+  const eye=(u,v,z)=>[x+u*c-v*s,y+u*s+v*c,z+1.66];
+  if(base.valid(...eye(0,5.833-foot,h).slice(0,2)))throw new Error('Missing closed door at '+name);
+  for(const a of [-.51,0,.51]){
+   const path=[eye(a,.761,h-n*r),eye(a,.153,h-n*r)];
+   for(let b=1;b<=n;b++)path.push(eye(a,-(b-.5)*step,h-(n-b)*r));
+   path.push(eye(a,6.527-foot,h));
+   check(name+'/'+a,path);
+  }
+ }
+}
 if(scene.metadata.residence){
  const [tx,ty,tz,az,head,go,theta,back,apron,half,,,splay,entries]=scene.metadata.residence;
  const c=Math.cos(az),s=Math.sin(az);

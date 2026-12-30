@@ -269,6 +269,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "atelier":atelier.META if layout in ("art","orchard","blocks","campus") else None,
               "twin":twin.guide() if "twin" in c.groups else None,
               "westmarket":arcade.guide() if "westmarket" in c.groups else None,
+              "student_walk":getattr(terrain,"student_walk",None),
               "orchard":orchard.META if layout in ("orchard","blocks","campus") else None,
               "hill":dict(**hill.guide(),ground=terrain.hill_grid,
                           shoulder=terrain.wood_grid) if hasattr(terrain,"hill_grid") else None,
