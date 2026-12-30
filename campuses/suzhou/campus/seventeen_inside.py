@@ -2,7 +2,7 @@
 import shapely as sh
 from ren import THETA
 from ren_frame import site
-from seventeen_frame import ENTRY,DECK,stair_xy,REAR,LOW,N_TOP,HIGH,WIDTH
+from seventeen_frame import ENTRY,DECK,stair_xy,REAR,LOW,N_TOP,HIGH,WIDTH,LIFT
 from seventeen_roof import heights
 from canteen16 import lunch,booth,counter
 
@@ -70,7 +70,9 @@ def interior(s,make):
                 x=west+1.15+j*.513
                 end=b-1.795
                 start=a+1.8 if h or i else 44.549
-                if h and i and x<18.72:start=91.03
+                # Do not run even the lower-floor battens through the
+                # moving cabin. The hoistway cuts both ceiling planes.
+                if i and x<LIFT[0]+1.62:start=LIFT[1]+2.36
                 top=BRIM if not h else 9.664
                 part.box('oak',x,(start+end)*.5,top-.097,.134,end-start,.197)
                 if j%3==1:part.box('light',x,(start+end)*.5,top-.211,.085,end-start-.19,.042)

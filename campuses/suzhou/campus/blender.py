@@ -349,10 +349,13 @@ def area_rig(scene,anchor,label,root,center=None):
             to=Vector(local_point(point(u,v,h),anchor))
             obj.rotation_euler=(to-obj.location).to_track_quat('-Z','Y').to_euler()
         rig.objects.link(obj)
+        return obj
     return area
 
 
 def hall_light(scene,anchor=DEFAULT,number=None,root=None,land=None):
+    if number in (None,37):
+        meal17_lights(area_rig(scene,anchor,"83_seventeen",root))
     if number in (None,1):
         from civic import OFFICE
         area=area_rig(scene,anchor,"95_office",root,OFFICE)
@@ -722,6 +725,34 @@ def conference_light(area):
         area(f'交流中心.贯通厅.{j+1}',86.947,-182.12+15.126*j,10.371,9.312,12.672,1284.)
     for j,y in enumerate((-173.189,-156.343,-132.871,-107.438)):
         area(f'交流中心.夹层下.{j+1}',77.935,y,4.651,5.38,9.437,613.)
+
+
+def meal17_lights(emit):
+    """Two canopies of warm indirect light, aligned with the Ren court."""
+    from ren_frame import east,ANGLE
+    for i,(u,v) in enumerate([(44.48,44.28),(18.42,85.47)]):
+        name='十七食堂.'+('北' if i else '南')
+        for floor,(z,power) in enumerate([(3.26,181.),(8.394,242.)]):
+            for j in range(5):
+                x=u+(.94 if i and j==0 else 0.)+1.679
+                y=v+2.774+6.109*j
+                lamp=emit(f'{name}.{floor+1}F.长桌{j+1}',*east(x,y),z,
+                          4.125,5.726,power)
+                lamp.rotation_euler.z+=ANGLE
+            for j in range(3):
+                x=u+11.73-1.97*j
+                y=v+3.334+7.471*j
+                lamp=emit(f'{name}.{floor+1}F.窗侧{j+1}',*east(x,y),z if not floor else 7.114,
+                          4.317,5.937,power*.72)
+                lamp.rotation_euler.z+=ANGLE
+    for key,x,y,z,power in [('南入口',55.1,41.529,3.216,142.),
+                            ('架空路口',35.16,80.66,3.438,200.),
+                            ('上层雨廊',37.49,80.66,8.178,191.)]:
+        lamp=emit('十七食堂.'+key,*east(x,y),z,5.64,2.58,power)
+        lamp.rotation_euler.z+=ANGLE
+    for level,z in enumerate((3.18,7.15)):
+        emit(f'十七食堂.候梯区{level+1}',*east(20.21,88.67),z,1.68,1.42,63.,
+             (*east(18.28,88.67),z-1.58))
 
 
 def camera(collection,key,info):

@@ -134,19 +134,45 @@ def bundles(data,streams):
             anchor=anchor,forward=[*fw,0],bounds_m=[a.tolist(),b.tolist()],
             pieces=pieces,triangles=tris,max_pose_roundtrip=maximum,
             perspective=framing(a,b,fw,n,placed))
+        if n==37 and 'seventeen' in data['meta']:
+            # The south door stays the front. Both long elevations run
+            # obliquely across that grid and need their own parallel views.
+            from seventeen_frame import SKEW
+            assets[name]['elevations']=parallel(placed,(1.,SKEW,0.))
+            assets[name]['elevations']['Asset_Court']=dict(
+                label='宿舍侧斜视',**framing(a,b,fw,n,placed,reverse=True))
         if local_event:
             assets[name].update(id='suzhou_prop_grove_event_01',local_only=True,
                                 title='院士林 · 2023 揭牌布置，独立参考件，位置未定')
     return assets
 
 
-def framing(a,b,fw,n,placed):
+def parallel(placed,direction):
+    """Fit an opposed pair to the actual mesh in the desired plane."""
+    f=np.array(direction,dtype=float)
+    f/=np.linalg.norm(f)
+    basis=np.stack([[f[1],-f[0],0.],f,[0.,0.,1.]],axis=1)
+    bounds=[]
+    for vertices in placed:
+        q=vertices@basis
+        bounds.extend((q.min(0),q.max(0)))
+    lo,hi=np.min(bounds,0),np.max(bounds,0)
+    aim=basis@((hi+lo)*.5)
+    w,d,h=hi-lo
+    width=float(max(w,h*16/9)*1.16)
+    return {name:dict(label=label,target=aim.tolist(),eye=(aim+side*f*(d+30)).tolist(),
+                      lens=35.,ortho=width)
+            for name,label,side in (('Asset_River','临河长立面',1),('Asset_Return','靠宿舍一面',-1))}
+
+
+def framing(a,b,fw,n,placed,reverse=False):
     """Focus the perspective on the projected geometry. Fit a 16:9 gate."""
     center=(a+b)*.5
     fw=np.array([*fw,0.])
     side=np.array([fw[1],-fw[0],0.])
     # Both sports grounds extend back along their presentation axis.
     front,lateral=(.596,.936) if n in (32,33) else (.89,.59)
+    if n==37 and not reverse:front,lateral=.266,-1.077
     eye=center+np.linalg.norm(b-a)*(front*fw+lateral*side+[0.,0.,.736])
     forward=center-eye
     forward/=np.linalg.norm(forward)
@@ -182,6 +208,7 @@ def viewset(asset):
                                  lens=35,ortho=float(width*1.16))
     views['Asset_Plan']=dict(label='俯视',eye=top.tolist(),target=center.tolist(),
                              lens=35,ortho=float(top_width*1.13))
+    views.update(asset.get('elevations',{}))
     return views
 
 

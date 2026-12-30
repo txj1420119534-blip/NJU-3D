@@ -118,6 +118,11 @@ def install_lift(scene, make, key, label, building, x, y, levels, labels, xy, an
     shell = make(prefix + '_shaft', name + '电梯井与层站')
     bottom, top = levels[0], levels[-1] + 3.04
     shell.box('slate', x, y, bottom - .52, 2.6, 2.94, .23)
+    # Keep the bottom slab connected in standalone assets as well as
+    # underground. The box stays clear of the full travelling car.
+    for side in (-1.,1.):
+        shell.box('coalbrick',x+side*1.2365,y,bottom-.203,.113,2.656,.424)
+        shell.box('coalbrick',x,y+side*1.3925,bottom-.203,2.586,.141,.424)
     shell.box('steel', x, y, top, 2.6, 2.94, .21)
     for sign in (-1, 1):
         shell.box('lightbrick', x, y + sign * 1.389, (top + bottom) / 2,
