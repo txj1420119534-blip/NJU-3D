@@ -88,6 +88,7 @@ def add_vegetation(s,t,net,park):
            or (key.startswith('ring_') or key=='link_west_loop') and 'south_ring' in s.meta
            or key=='lakeside' and 'lize_lodge' in s.meta
            or key.startswith('canteen_19') and 'refectory' in s.meta
+           or key=='canteen_17' and 'seventeen' in s.meta
            or key.startswith(('auditorium','hall_')) and 'west_wall' in s.meta
            or key.startswith('lize_bridge') and 'stone_arch' in s.meta
            or key in ('west_basketball','west_tennis') and 'blue_courts' in s.meta
@@ -109,6 +110,11 @@ def add_vegetation(s,t,net,park):
         legacy=[wing(x-4.5,y-261.45) for x,y in capsule(49.63)]
         ids={id(v) for v in track}
         former=[legacy]
+        if 'seventeen' in s.meta:
+            from ren_frame import site
+            former.extend([[site(*q) for q in run] for run in (
+                [(15.73,119.61),(26.12,119.61),(65.16,42.83),(44.71,42.83)],
+                rect(22.19,99.66,11.90,35.47))])
         if 'bank_silhouettes' in s.meta:
             a,b=mapxy(526,182)
             former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)

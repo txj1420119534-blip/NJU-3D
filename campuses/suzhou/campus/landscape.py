@@ -138,6 +138,9 @@ def build(s,park,plant=True):
             west_verge.plant(s,park)
             west_verge.cars(s)
     if plant:
+        if 'seventeen' in s.meta:
+            from seventeen import clear
+            clear(park,s)
         from jiu import populate
         populate(s,t,park,net)
     return t,net

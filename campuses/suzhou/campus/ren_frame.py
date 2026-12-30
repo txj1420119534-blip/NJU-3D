@@ -22,6 +22,8 @@ CANOPY = tuple(east(*q) for q in ((45.26,-42.07),(45.26,-25.85),(37.34,-25.85),(
 
 def views(s):
     from math import radians, cos, sin, tan
+    import seventeen_frame
+    seventeen_frame.views(s)
     def pt(x,y,z):
         return *site(x,y),z
     for key,name,a,b,lens in [

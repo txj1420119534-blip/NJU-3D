@@ -383,9 +383,11 @@ function bind(){
   for(const k of ['poi','walk','camera'])$(k+'Tab').onclick=()=>{tab=k;fillRows();};
   $('changeView').onclick=changeView;
   $('home').onclick=()=>setCamera('All');
-  $('liftStart').onclick=()=>{closePanel();setCamera('LiftLobby');canvas.focus();};
-  $('reportLift').onclick=()=>{closePanel();setCamera('ReportStation');canvas.focus();};
-  $('libraryLift').onclick=()=>{closePanel();setCamera('LibraryLift');canvas.focus();};
+  for(const [id,key] of Object.entries({liftStart:'LiftLobby',reportLift:'ReportStation',
+                                         libraryLift:'LibraryLift',mealLift:'MealCab'})){
+    $(id).hidden=!meta.cameras[key];
+    $(id).onclick=()=>{closePanel();setCamera(key);canvas.focus();};
+  }
   $('stepFree').onclick=()=>{
     surface.stepFree=!surface.stepFree;
     $('stepFree').setAttribute('aria-pressed',String(surface.stepFree));

@@ -167,6 +167,9 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None):
     if 'RenPhoto' in cameras:
         from renwalk import cases as housing_cases
         cases.extend(housing_cases(track))
+    if 'canteen_17_steps' in keys:
+        from meal17 import cases as halls
+        cases.extend(halls(track))
     if 'OfficeShift' in cameras:
         from civicwalk import office
         cases.extend(office(track))

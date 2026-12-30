@@ -60,10 +60,10 @@ function travel(q) {
   }
   info.segments++;
 }
-function motion(car,to,riding) {
+function motion(car,to,riding,caller=eye) {
   const z=eye[2],t0=3000, spec=car.spec;
   const distance=spec.levels[to]-spec.levels[car.at];
-  check(bank.request(eye,to,t0),'request rejected');
+  check(bank.request(caller,to,t0),'request rejected');
   const job=bank.job;
   check(job.passenger===riding&&!bank.request(eye,to,t0+53),'interlock');
   const n=Math.ceil(job.duration/65);
@@ -85,7 +85,8 @@ function motion(car,to,riding) {
   if(riding){
     info.rides++;
     info[distance>0?'ascent_m':'descent_m']+=Math.abs(distance);
-  }else info.calls++;
+  }else if(caller===eye)info.calls++;
+  else info.otherCalls=(info.otherCalls||0)+1;
   info.events.push({lift:spec.key,to:spec.labels[to],riding,xyh:localPosition(eye)});
 }
 function takeLift(command) {
@@ -93,6 +94,15 @@ function takeLift(command) {
   const door=bank.nearby(eye);
   check(door&&door.outside&&door.car.spec.key===name,'not at lobby');
   const {car,floor}=door, {spec}=car, start=eye.slice(0,2);
+  if(circuit.remote){
+    // Another visitor calls the only car away before each boarding. The
+    // test passenger must wait, recall it and clear the threshold on foot.
+    check(spec.levels.length===2&&car.at===floor,'unexpected service level');
+    const away=1-floor;
+    const other=surface.snap([...start,spec.levels[away]+EYE]);
+    check(other&&bank.nearby(other)?.floor===away,'missing opposite lobby');
+    motion(car,away,false,other);
+  }
   if(car.at!==floor){
     // A closed gate must physically block entry at this landing.
     const before=surface.move(eye,spec.xy[0]-eye[0],spec.xy[1]-eye[1]);
@@ -113,7 +123,8 @@ const origin=eye.slice();
 for(section=1;section<tests.length;section++){
   const q=tests[section];
   if(q===circuit.label){
-    check(info.rides===circuit.rides&&info.calls>=3,'incomplete circuit');
+    check(info.rides===circuit.rides&&(circuit.remote?
+      info.calls===1&&info.otherCalls===1:info.calls>=3),'incomplete circuit');
     check(Math.abs(eye[2]-EYE-circuit.height)<.003,q+' arrival');
     info[q]=localPosition(eye);
     info.outbound_m=round(info.walk_m);
@@ -121,6 +132,7 @@ for(section=1;section<tests.length;section++){
   else travel(q);
 }
 check(info.rides===2*circuit.rides&&info.calls===info.locked_doors,'incomplete round trip');
+if(circuit.remote)check(info.otherCalls===2&&info.calls===2,'missing remote calls');
 check(Math.abs(info.ascent_m-info.descent_m)<.001,'elevator round trip');
 check(Math.hypot(...V.sub(eye,origin))<.003,'entrance arrival');
 info.destination=localPosition(eye);

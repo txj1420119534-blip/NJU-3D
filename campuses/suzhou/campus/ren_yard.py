@@ -33,7 +33,7 @@ def gallery(s,p,a,b,width=4.1):
 def canopy(s,p):
     spans=[((25.09,-3.21),(47.1,-3.21)),((37.34,-3.26),(37.34,37.13)),
            ((18.85,35.32),(46.67,35.32)),((-.54,38.18),(21.99,38.18)),
-           ((-26.41,80.53),(-4.81,80.53)),((55.1,34.19),(55.1,42.85))]
+           ((-26.41,80.53),(-4.81,80.53)),((55.1,34.19),(55.1,40.805))]
     roof=sh.union_all([gallery(s,p,a,b) for a,b in spans])
     edge=roof.buffer(.039,join_style='mitre').difference(roof.buffer(-.04,join_style='mitre'))
     extrude(p,'walk',roof.buffer(.226,join_style='mitre'),-.173,LEVEL+.021,edge='stone')
@@ -121,60 +121,6 @@ def streetfront(s,park):
         letters=part(s,key+'_letters','勇园 | '+name+'入口标识',x+u,y+v,a-pi/2,tags=(tag,24))
         relief(letters,'white',key,3.574,0.,3.573,.081,source='residence-signs.json')
         s.avoid(m,rect(0,-1.46,15.21,5.88))
-
-
-def seventeen(s,park):
-    # Long wedge against the river, with a lower western return on M2.
-    p=part(s,'canteen_17','十七食堂 | 临河楔形餐厅与折檐',tags=(37,))
-    A,B=(15.73,119.61),(26.12,119.61)
-    C,D=(65.16,42.83),(44.71,42.83)
-    p.prism('inside',(A,B,C,D),.061,12.49)
-    p.prism('walk',(A,B,C,D),-.14,.071)
-    p.prism('steel',(A,B,C,D),12.49,12.74)
-    p.prism('limestone',(A,B,C,D),12.74,12.887)
-    p.path('stone',[A,B,C,D],.237,.653,13.246,True)
-    s.avoid(p,[A,B,C,D])
-    for i,(a,b) in enumerate(((B,A),(A,D),(D,C),(C,B))):
-        dx,dy=b[0]-a[0],b[1]-a[1]
-        length=hypot(dx,dy)
-        angle=atan2(dy,dx)
-        def q(t,off):
-            x,y=lerp(a,b,t)
-            return x+off*dy/length,y-off*dx/length
-        for j in range(3):
-            z=.083+j*4.13
-            glazed(p,q(0,.057),q(1,.057),z+.116,z+3.907,1.358,'graphite' if i==3 else 'jade','iron')
-            p.wall('base',q(0,.068),q(1,.068),z+3.79,z+4.22,.45)
-        count=round(length/3.12)
-        for j in range(count+1):
-            p.box('alum',*q(j/count,.239),6.31,.186,.76,12.535,angle)
-        if i in (1,3):
-            p.wall('pearl',q(0,.991),q(1,.991),4.16,4.39,2.24)
-            for j in range(round(length/5.8)):
-                p.box('stone',*q((j+.5)/round(length/5.8),1.76),2.142,.27,.33,4.31,angle)
-    for j in range(35):
-        u=.057+j*.025
-        v=u+.022
-        def roof(t,h):
-            a,b=lerp(A,D,t),lerp(B,C,t)
-            return lerp(a,b,h)
-        p.inclined('roof',[roof(u,.321),roof(u,.921),roof(v,.921),roof(v,.321)],
-                   [13.17,15.23,15.23,13.17],.177)
-        p.beam('alum',(*roof(u,.322),13.26),(*roof(u,.921),15.31),.084,.106)
-    p.slab('jade',16.52,81.97,28.08,117.33,.07,8.07)
-    p.slab('roof',16.34,81.84,28.49,117.46,8.08,8.356)
-    p.slab('walk',16.69,82.03,28.04,117.07,8.35,8.468)
-    p.path('alloy',rect(22.19,99.66,11.90,35.47),.144,.38,8.74,True)
-    s.avoid(p,rect(22.19,99.66,11.90,35.47))
-    p.slab('step',44.32,39.78,65.53,42.89,-.176,.069)
-    p.box('slate',54.91,42.039,3.743,8.75,1.124,.834)
-    p.box('cloud',54.91,41.42,4.213,9.25,3.62,.155)
-    p.box('alum',54.91,39.61,4.242,9.29,.079,.187)
-    m=part(s,'food_17_letters','十七食堂 | 门楣',54.91,42.83,-pi/2,tags=(37,))
-    relief(m,'white','food',1.431,0.,3.761,.091,1.27,1.27,source='residence-signs.json')
-    for sign in (-1,1):
-        for i in range(5):
-            park.local(p,'bike',54.91+sign*(4.51+.83*i),40.92,.073,pi*.477)
 
 
 def courtyard(s,park):
@@ -265,8 +211,9 @@ def frontage(s,park):
 
 
 def build(s,park):
+    import seventeen
     podium(s,park)
     streetfront(s,park)
-    seventeen(s,park)
+    seventeen.build(s,park)
     courtyard(s,park)
     frontage(s,park)

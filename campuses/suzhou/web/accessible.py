@@ -43,13 +43,13 @@ ROUTE = [
 ]
 
 
-def run(model, out, library=False, platforms=False):
+def run(model, out, library=False, platforms=False, seventeen=False):
     meta, raw = pack_assets(model, contacts_only=True)
     if not meta['lifts']:
         raise ValueError('Model does not contain lifts')
     route, transform = ROUTE, wing
     target = dict(label='garden', car='west', rides=10, height=5.435)
-    if not (library or platforms) and any(car['key']=='report' for car in meta['lifts']):
+    if not (library or platforms or seventeen) and any(car['key']=='report' for car in meta['lifts']):
         from reportwalk import lift_trip
         at=route.index('well/1')+1
         route=route[:at]+[(15.09,-86.22),(15.09,-97.86),*lift_trip(),(15.09,-97.86)]+route[at+1:]
@@ -67,9 +67,16 @@ def run(model, out, library=False, platforms=False):
         def transform(x,y):
             return xyz(CENTER,x,y,0.)[:2]
         target = dict(label='reading', car='library', rides=7, height=34.042)
+    if seventeen:
+        if library or platforms:raise ValueError('Choose a single route')
+        from meal17 import trip
+        from ren_frame import site
+        from seventeen_frame import DECK
+        route,transform=trip(),site
+        target=dict(label='canteen',car='seventeen',rides=1,height=DECK,remote=True)
     target['origin'] = transform(0.,0.)
     meta['circuit'] = target
-    # Return from the garden along the same polyline. Each outbound trip
+    # Return from the destination along the same polyline. Each outbound trip
     # records the original landing, independent of where the car was parked.
     legs = []
     floor = '1'
@@ -105,6 +112,7 @@ if __name__ == '__main__':
     ap.add_argument('model', type=Path)
     ap.add_argument('report', type=Path)
     ap.add_argument('--library', action='store_true')
+    ap.add_argument('--seventeen',action='store_true',help='Canteen 17 and its two-stop lift')
     ap.add_argument('--platforms', action='store_true',
                     help='Include two public-platform loops in the library walk')
     args = ap.parse_args()

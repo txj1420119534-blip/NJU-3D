@@ -298,3 +298,7 @@ r=$(mktemp -d build/suzhou/landing-XXXXXX)
 ## 59 号九曲河
 
 [卫星格网、三岔口、沿岸草坡和实渲复读](notes/jiu-01.md) · [十二组同机位](evidence/jiu-banks.jpg)。收窄汇合处，恢复北侧绿地，去掉南支重复水道。新增 711 株乔木和三段坡岸。整校 11,703 处树位检查与含临水止步的 320 项行走回归通过。
+
+## 37 号十七食堂
+
+[五视角量读、外梯开洞与两层通行](notes/seventeen-01.md) · [18 组同机位](evidence/seventeen-turn.jpg) · [入口、室内与背面](evidence/seventeen-inside.jpg)。按校方穿越机末段改成两片折檐和架空连桥。南门经两厅、北厅电梯和上层桥到南厅角桌，沿原线返回 325.38 m。室内布置和梯位为推定。
