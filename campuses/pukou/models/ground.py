@@ -149,6 +149,8 @@ class Site:
         level(-30,30,-464,90,line,19)
         import lion_site
         lion_site.hill(self,ramp)
+        import bend_site
+        bend_site.grade(self,ramp)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
         for i,z in [(1525414332,-1.96),(89782241,-6.12),(593198433,-6.12),(89782243,1.12)]:
             g=vec[i][1].intersection(self.boundary.buffer(-1.3)).buffer(0)

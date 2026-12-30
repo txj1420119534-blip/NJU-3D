@@ -17,6 +17,7 @@ from section import court_eye,east_views,gables,lixing,upper,write_cases
 import fieldgarden
 import octagon
 import lion_site
+import twin
 import lecture_site as hall
 import plaza
 
@@ -41,6 +42,11 @@ WINDOWS={
     "noticeLine":("2-01","l",lion_site.CAM,2560,0,768,1280,768),
     "noticeEnd":("2-01","b",lion_site.CAM,2560,1280,768,1280,768),
     "noticeAir":("2-07","d",octagon.AIR,4224,0,256,2048,1024),
+    "turnRoad":("2-01","l",lion_site.CAM,2560,384,896,1792,896),
+    "turnScreen":("2-01","l",lion_site.CAM,5120,2160,2120,832,528),
+    "turnEdge":("2-07","d",octagon.AIR,4224,0,0,1216,864),
+    "turnShop":("2-07","l",octagon.AIR,4224,2560,2560,1664,1664),
+    "turnReturn":("2-02","l",twin.EYE,5184,602,2212,1832,841),
     **{"stone"+k.upper():("2-01",k,lion_site.CAM,640,0,0,640,640) for k in "flrb"},
     "underWest":("1-02","f",plaza.campus(plaza.YARD),2432,726,1016,1012,464),
     "underSouth":("1-02","f",plaza.campus(plaza.YARD),4864,1440,2112,624,448),

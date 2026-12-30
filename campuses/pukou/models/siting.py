@@ -23,6 +23,8 @@ TESTED = STREET | {"cars", "walkers"}
 
 class Limits:
     def __init__(self, lanes, barriers):
+        import lion_site
+        self.knoll=LineString(lion_site.TRAIL[9:20])
         self.lanes = lanes
         self.barriers = barriers
         self.court=None
@@ -56,6 +58,15 @@ class Limits:
         if "bench" in name:pad=.71
         if self.teaching and -202.-pad<x<-167.+pad and -152.-pad<y<-147.+pad:
             return "yuying_parking"
+        if self.teaching and -219.-pad<x<-199.+pad and -155.-pad<y<-140.+pad:
+            return "yuying_outer_bays"
+        if self.teaching and -233.1-pad<x<-216.7+pad and -167.7-pad<y<-149.4+pad:
+            return "yuying_screen"
+        if self.teaching and -255.2-pad<x<-247.9+pad and -157.-pad<y<-145.2+pad:
+            return "yuying_path"
+        if self.teaching and -245.<x<-171. and -141.<y<-105. and group in STREET:
+            space=3.988 if group in {"grove","copse","bamboo"} else 1.413
+            if self.knoll.distance(Point(x,y))<space+pad:return "knoll"
         if self.teaching and -190.-pad<x<-158.+pad and -149.4-pad<y<-116.+pad:
             return "stone_garden"
         if self.teaching and (-213.-pad<x<-170.9+pad and -172.8-pad<y<-158.+pad or

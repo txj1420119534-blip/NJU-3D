@@ -466,6 +466,18 @@ if(scene.metadata.westmarket){
   check('WestShop/'+v,rows);
  }
 }
+if(scene.metadata.bend_steps){
+ const [x,y,z,c,s,w,t,d,n,end]=scene.metadata.bend_steps;
+ for(const side of [-.34,0,.34]){
+  const at=(a,k)=>[x+a*c-s*w*side,y+a*s+c*w*side,z+d*k+1.66];
+  const rows=[at(-.102,0)];
+  for(let j=1;j<=n;j++)rows.push(at(t*(j-.5),j));
+  rows.push(at(end-.66,n));
+  check('BendUp/'+side,rows);
+  check('BendDown/'+side,rows.reverse());
+  if(base.valid(...at(end+.119,n).slice(0,2)))throw new Error('Bend terrace open into hillside');
+ }
+}
 if(scene.metadata.twin){
  const a=scene.metadata.twin,[x,y]=a.origin,c=Math.cos(a.angle),s=Math.sin(a.angle);
  function point(u,v,z){return [x+c*u-s*v,y+s*u+c*v,z+1.66];}

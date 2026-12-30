@@ -5,6 +5,7 @@ import plaza as p
 import xingzhi as x
 import lion_site as rock
 import gallery_site as notice
+import bend_site as sign
 from ribbons import cover,lane
 
 
@@ -20,7 +21,8 @@ def streets(s):
     lane(s,"行知路",route,x.WIDTH)
     west=route.buffer(x.WIDTH/2,cap_style="flat")
     rim=west.difference(route.buffer(x.WIDTH/2-.187))
-    cross=sh.LineString([(END,-160.),*x.NORTH_ROAD])
+    assert END==sign.TURN[0][0]
+    cross=sh.LineString([sign.TURN[0],*x.NORTH_ROAD])
     street=cross.buffer(5.,cap_style="flat")
     s.reserve.append(cross.buffer(6.15))
     curb=street.difference(cross.buffer(4.774))
@@ -35,10 +37,17 @@ def streets(s):
     # Local v is measured south from the row of posts. The slight overlap
     # under the deck is intentional so no turf is visible along its foot.
     tip=notice.xy(notice.EAST,notice.EDGE+.104)
-    apron=sh.Polygon([(-216.03,-156.97),(-210.136,-166.107),
+    apron=sh.Polygon([(-217.518,-150.943),(-210.136,-166.107),
                        notice.xy(notice.WEST,notice.EDGE+.104),tip,
                        (-170.492,-166.492),(-169.121,-155.356)])
-    east=sh.union_all([street,bays,turn,apron])
+    white=sh.LineString(sign.WHITE)
+    outer=white.offset_curve(x.DEPTH+.042,join_style="mitre")
+    inner=white.offset_curve(-.578,join_style="mitre")
+    extension=sh.Polygon([*inner.coords,*reversed(outer.coords)])
+    s.reserve.append(extension.buffer(1.145))
+    pullout=sign.turnout()
+    east=sh.union_all([street,bays,turn,apron,extension,pullout])
+    s.reserve.append(pullout.buffer(.492))
     s.reserve.append(apron.buffer(.814))
     stand=sh.Polygon([tip,(-170.492,-166.492),(-170.46,-171.104),
                       (-170.871,-189.458),(-175.658,-189.03)])
@@ -49,10 +58,17 @@ def streets(s):
     s.reserve.append(bays.buffer(1.668))
     exterior=sh.Polygon([x.bay(i,d) for i,d in [(0,x.DEPTH-.052),(6,x.DEPTH-.052),
                                                     (6,x.DEPTH+.129),(0,x.DEPTH+.129)]])
-    curb=curb.difference(bays.buffer(.074)).difference(turn.buffer(.074))
+    curb=curb.difference(bays.buffer(.074)).difference(turn.buffer(.074)).difference(extension.buffer(.095))
     lip=exterior.union(bend.buffer(.091,cap_style="flat"))
     cover(s,s.p,west,"service",x.LIP)
     cover(s,s.p,east,"asphalt",.097)
+    s.markings.append((s.grades,white.buffer(.063,cap_style="flat"),"paint"))
+    for d in (5.49,10.99,16.203):
+        a=white.interpolate(white.length-d)
+        b=white.interpolate(white.length-d+.15)
+        dx,dy=(b.x-a.x)/.15,(b.y-a.y)/.15
+        s.strip(s.grades,(a.x,a.y),(a.x-1.886*dy,a.y+1.886*dx),.107,"paint")
+    cover(s,s.grades,outer.buffer(.085,cap_style="flat"),"edge",.18)
     s.strip(s.grades,x.bay(0,0),x.bay(6,0),.126,"paint")
     for i in range(7):
         s.strip(s.grades,x.bay(i,.047),x.bay(i,1.89),.118,"paint")
@@ -69,7 +85,8 @@ def streets(s):
         near=np.where(u>30.,66.404,p.FAR+.286)
         return np.where(abs(v-near)<.0002,h,z)
     cover(s,s.paths,sh.union_all(courts),"concrete",x.LIP,adjust=threshold)
-    eastcuts=sh.union_all([west.buffer(.347),apron.buffer(.164),sh.box(-132.,-167.,-124.,-154.),
+    eastcuts=sh.union_all([west.buffer(.347),apron.buffer(.164),pullout.buffer(.139),
+                  sh.box(-132.,-167.,-124.,-154.),
                   sh.box(-30.,-169.,-22.,-151.),sh.box(-20.,-172.,21.,-153.)])
     northcuts=sh.union_all([street.buffer(.266),turn.buffer(.103),apron.buffer(.13),adj.buffer(.32),
                   sh.box(-160.,-138.14,-157.,-135.65),

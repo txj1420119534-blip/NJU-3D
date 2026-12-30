@@ -6,6 +6,7 @@ See notes/xingzhi.md. No absolute heights are known on this part of campus.
 """
 import numpy as np
 import plaza as p
+import bend_site
 
 SIDE=79.353
 WIDTH=7.862
@@ -24,8 +25,7 @@ ROAD=[-1.99,-1.95,-2.067,-1.97,-1.527,-.291,SOUTH,SOUTH,
 
 # The northern road brushes the parking row. Its far western end and
 # the tangent to Central Avenue stay at the old control points.
-NORTH_ROAD=[(-242.,-160.),(-232.412,-159.838),(-220.823,-158.241),
-            (-207.115,-155.517),(-201.46,-154.827),(-196.093,-154.814),
+NORTH_ROAD=[*bend_site.TURN[1:],
             (-171.19,-155.549),(-166.84,-155.772),(-135.231,-158.33),
             (-91.336,-160.915),(-47.604,-162.229),(0.,-163.),(118.,-165.)]
 

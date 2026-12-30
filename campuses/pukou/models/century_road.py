@@ -82,6 +82,11 @@ def roads(s):
     shoulder=shoulder.difference(box(-389.41,-136.,-319.933,-111.))
     shoulder=shoulder.difference(box(l.END-.224,-210.,l.END+1.,-111.))
     cover(s,s.grades,shoulder,"edge",v.HEIGHT+.013)
+    import bend_site
+    neck=LineString(bend_site.EXIT)
+    lane(s,"百年亭林径 · 育英路下口（推定）",neck,ridge.WIDE)
+    approach=neck.buffer(ridge.WIDE/2,cap_style="square")
+    cover(s,s.paths,approach.difference(slab.buffer(-.012)),"walk",v.HEIGHT-.003)
     cover(s,s.grades,border,"edge",v.HEIGHT+.015)
     for i in range(-10,27):
         t=i*v.SPACING
@@ -191,12 +196,24 @@ def retaining(c,s,key):
 
 
 def build(c,s):
+    c.camera("BendHigh","育英路 · 双亭园与东弯",(-203.823,-190.633,59.171),
+             (-235.599,-145.571,.908),23.)
+    c.camera("BendEast","育英路 · 从沿街台地向西",(-196.364,-155.77,-.728),
+             (-225.319,-154.179,1.49),31.)
+    c.camera("BendFace","育英路 · 屏幕正面",(-212.729,-155.304,-.217),
+             (-225.819,-155.601,1.792),35.)
+    c.camera("BendWest","育英路 · 双亭园东侧向下",(-262.14,-139.455,5.024),
+             (-225.455,-146.901,1.037),29.)
+    c.camera("BendArm","育英路 · 林径下口",(-247.871,-150.062,4.235),
+             (-263.577,-137.091,4.61),25.)
     key=c.group("verge","百年亭西侧 · 弯道与石砌挡土墙","prop",
                 "NJU VR 2 / 2-04 / 2-09 · 2018 全景",(-315.3,-218.8))
     retaining(c,s,key)
     fittings(c,s,key)
     from woodway import build as forest
     forest(c,s,key)
+    import bend_screen
+    bend_screen.build(c,s)
 
 
 def cameras(c):

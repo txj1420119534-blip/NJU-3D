@@ -751,6 +751,12 @@ function grounds(scene,buffer,offset){
     if(south<edge)return h+.024;
    }
   }
+  if(scene.metadata.bend_steps&&x>-230&&x<-210&&y>-170&&y<-157){
+   const [ox,oy,z,c,s,w,t,d,n,end]=scene.metadata.bend_steps;
+   const a=(x-ox)*c+(y-oy)*s,b=(y-oy)*c-(x-ox)*s;
+   if(a>=0&&a<=end&&Math.abs(b)<=w/2)return z+d*Math.min(n,1+Math.floor(a/t));
+   if(a<0&&Math.abs(b)<w/2)return h+.024;
+  }
   const flights=scene.metadata.flights;
   if(flights&&y>=flights[0][2]-.3&&y<.1){
    const [cx,width]=y<flights[1][2]-.2?flights[0]:flights[1];
@@ -1333,6 +1339,7 @@ async function main(){
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
  const places={substation:'PalmStation',lixing:'LixingPorch',bagua:'EighthFront',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
                lion:'StoneFront',lionVerge:'StoneRise',lionGarden:'StoneCorner',noticeGallery:'NoticeRow',noticeGarden:'NoticeLane',
+               bendScreen:'BendFace',bendGrove:'BendEast',bendParking:'BendHigh',
                northCourt:'PolyApproach',northWorks:'PolyYard',
                home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',

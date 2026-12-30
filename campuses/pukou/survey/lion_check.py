@@ -87,7 +87,12 @@ def section(xyz):
     rise=abs(np.diff(centers)/.18)
     i=int(np.argmax(rise))
     if rise[i]>.2:raise ValueError(("Rise",i,rise[i]))
+    # Retain the across-path diagnostic in addition to centreline grade.
+    bank=(stations>28.)&(stations<96.)
+    cross=np.abs(np.diff(path.reshape(len(stations),9)[bank],axis=1))/.21
+    if cross.max()>.18:raise ValueError(("Side slope",cross.max()))
     return dict(length=float(q.length),samples=len(path),maximum_slope=float(rise[i]),
+                bank_cross_slope=float(cross.max()),
                 near=positions(0.)[i].round(3).tolist(),max_error_mm=float(np.max(abs(dif))*1000.))
 
 

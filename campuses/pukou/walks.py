@@ -45,6 +45,7 @@ import meadow
 import hill
 import lion_site
 import gallery_site
+import bend_site
 
 
 def entrance(i,reverse=False):
@@ -258,6 +259,8 @@ WALKS=[
  *twin.WALKS,
  *backcourt.WALKS,
  *laneway.WALKS,
+ bend_site.walk(),
+ bend_site.visit(),
  *arcade.WALKS,
  *kongzi.walks(),
  *meadow.walks(),
@@ -340,6 +343,7 @@ def elevation(grid,key,x,y):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
     if key=="StonePosters":return gallery_site.level(x,y,base,grid["notice"])
+    if key=="TwinLanding":return bend_site.level(x,y,base)
     if key.startswith("Bank"):return exercise.level(x,y,base,grid.get("student"),grid.get("turn"))
     if key.startswith("Eighth"):return upper.height(key,x,y,base)
     if key.startswith("Ridge"):return terraces.height(grid.get("student"),x,y,base)
@@ -361,7 +365,7 @@ def elevation(grid,key,x,y):
         # The gaze extends beyond the final point and reaches the main flight.
         if z is not None:return z
     if key=="TwinService":return base+backcourt.DEPTH-.073
-    if key in ("TwinLane","TwinRide"):return base+.021
+    if key in ("TwinLane","TwinRide","TwinBend"):return base+.021
     if key in arcade.KEYS:return arcade.height(x,y,base+.021)
     if key.startswith("Twin"):
         level=twin.height(x,y)
@@ -446,6 +450,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if key=="LixingMat" and "sportAnnex" not in scene["assets"]:continue
         if key.startswith("Stone") and "lion" not in scene["assets"]:continue
         if key=="StonePosters" and gallery_site.KEY not in scene["assets"]:continue
+        if key in ("TwinBend","TwinLanding") and bend_site.KEY not in scene["assets"]:continue
         if key.startswith("Bank") and exercise.KEY not in scene["assets"]:continue
         if key.startswith("Gable") and "home01" not in scene["assets"]:continue
         if key in student_entries.ENTRANCES and not grid["student"]:continue
@@ -728,6 +733,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key.startswith("Art"):u,v,h=atelier.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="TwinService":u,v,h=backcourt.gaze(x,y,z,u,v,h,s[j],blend)
             elif key in ("TwinLane","TwinRide"):u,v,h=laneway.gaze(key,x,y,z,u,v,h,s[j],blend)
+            elif key=="TwinBend":u,v,h=bend_site.gaze(x,y,z,u,v,h,s[j],blend)
+            elif key=="TwinLanding":u,v,h=bend_site.look(x,y,z,s[j],blend)
             elif key in arcade.KEYS:u,v,h=arcade.gaze(key,x,y,z,u,v,h,s[j],blend)
             elif key.startswith("Twin"):u,v,h=twin.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Orchard"):u,v,h=orchard.gaze(key,x,y,z,u,v,h,s[j],blend)

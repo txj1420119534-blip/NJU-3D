@@ -3,6 +3,7 @@ from functools import lru_cache
 from math import cos,sin,radians
 import numpy as np
 import verge as v
+import bend_site as bend
 
 X,Y,Z=-275.866,-191.775,7.521
 AZ=radians(50.011)
@@ -103,7 +104,7 @@ def walks():
     use=[p[:2] for k in (UPPER,LOWER) for p in k]
     track=[(-290.735,-194.965),(-287.791,-194.387),(-284.332,-193.799)]
     track+=use[:len(UPPER)]+[point(u) for u in (1.08,3.,5.1,7.,8.1,10.37,12.46)]
-    track+=use[len(UPPER):]+[(-251.141,-156.334),(-250.06,-155.924)]
+    track+=use[len(UPPER):]+bend.EXIT[1:]+bend.ELBOW
     return [("HillsideWood","百年亭北径 · 过桩下阶至育英路（下口推定）",1.117,track),
             ("HillsideRise","百年亭北径 · 从林下回登",1.041,track[-2::-1])]
 
@@ -167,4 +168,4 @@ def trim(s):
 def apron():
     """Leave a break in the south kerb of the arterial road."""
     from shapely.geometry import LineString
-    return LineString([p[:2] for p in LOWER[-4:]]).buffer(WIDE*.5+.282)
+    return LineString([*bend.EXIT,*bend.ELBOW]).buffer(WIDE*.5+.282)

@@ -352,7 +352,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(extra+(
             "Lixing","Eighth","Palm","Ridge","Gable7","Gable8","Gable9","Gable10","Gable11","GableTen","GableStep","GableBack","GableRoof"))}
     if layout=="orchard":
-        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden","Meadow","Twin"))}
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden","Meadow","Twin","Bend"))}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
               "atelier":atelier.META if layout in ("art","orchard","blocks","campus") else None,
               "twin":twin.guide() if "twin" in c.groups else None,
@@ -370,6 +370,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "auditorium109":lecture_site.guide() if "room109" in c.groups else None,
               "octagon":octagon.plate() if octagon.KEY in c.groups else None,
               "notice_gallery":getattr(terrain,"notice",None),
+              "bend_steps":getattr(terrain,"bend_steps",None),
               "yu":yu.META if not partial else None,
               "dining":dining.META if layout in ("campus","blocks") else None,
               "xiping":xiping.META if layout in ("campus","blocks") else None,
