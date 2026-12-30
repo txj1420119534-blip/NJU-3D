@@ -10,7 +10,7 @@ from photogates import command
 from pufit import hidden
 from clubfit import stats
 from geometry import read_model
-from north_frame import GATE,ORIGIN
+from north_frame import AIR_ONLY,GATE,ORIGIN
 from courtfit import image
 from stand_frame import AIR
 from scipy.optimize import least_squares
@@ -63,7 +63,8 @@ def bridges(meta,read):
 
 def run(model,out=None,tool=None,spp=4):
     meta,read=read_model(model)
-    assert np.allclose(fit(),GATE,rtol=0,atol=.000005)
+    # The original aerial-only solution is the prior for pierfit.py.
+    assert np.allclose(fit(),AIR_ONLY,rtol=0,atol=.000005)
     parts=[p for p in meta['parts'] if p['key'] in ('gate_48','gate_48_fold')]
     verts=np.vstack([read(p)[0] for p in parts])
     targets=mark(GATE)

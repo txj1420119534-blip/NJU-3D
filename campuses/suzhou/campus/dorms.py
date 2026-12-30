@@ -196,10 +196,39 @@ class Block:
             panel('steel',t,(h+low)*.5,.079,h-low,.466,.143)
         panel('pearl',x(length-.068),(h+low)/2,.151,h-low,.509,.136)
 
+    def qin_return(self,L,panel):
+        # Seen from the north gate behind Zhen. One narrow vertical light
+        # on the north face of the west wing. The east wing remains inferred.
+        low,h=self.first,self.top
+        a,b=1.462,4.204
+        panel('inside',L*.5,(h+low)*.5,L,h-low,.244,-.127)
+        for r,s,n in [(0.,a,2),(b,L,9)]:
+            w=(s-r)/n
+            for i in range(n):
+                u=r+(i+.5)*w
+                for j in range(self.rows+1):
+                    z=low+j*STEP
+                    z1=h if j==self.rows else z+STEP
+                    mat=STONES[(i*17+j*5+j//3)%len(STONES)]
+                    panel(mat,u,(z+z1)*.5,w-.022,z1-z-.015,.39,.118)
+        for j in range(self.rows+1):
+            z=low+j*STEP
+            z1=h if j==self.rows else z+STEP
+            panel('sky' if j%3 else 'greyblue',(a+b)*.5,(z+z1)*.5,b-a+.016,z1-z,.134,.084)
+            panel('steel',(a+b)*.5,z+.051,b-a,.091,.093,.162)
+            panel('grey_tile',(a+b)*.5,z+.203,b-a,.241,.074,.153)
+        for u in (a,(a+b)*.5,b):
+            panel('alum',u,(h+low)*.5,.112 if u!=a else .259,h-low,.261,.175)
+        panel('pearl',a+.161,(h+low)*.5,.28,h-low+.004,.461,.217)
+        panel('alum',L*.5,h-.074,L,.151,.807,.062)
+
     def rear(self):
         # Faces inside both north returns and the back at the central court.
         for i,(a,b) in enumerate(zip(self.plan[-6:],self.plan[-5:])):
             L,panel=facade(self.p,a,b)
+            if i==4 and self.id=='27c':
+                self.qin_return(L,panel)
+                continue
             n=max(1,int((L+.31)/self.pitch))
             pitch=L/n
             positions=[]
