@@ -107,12 +107,18 @@ def check(root):
             if abs(measure-400.)>.031:issues.append(["lane_length",measure])
             facts.update(measure_m=round(measure,5),lane_one_mid_m=round(mid,5))
             if tuple(data["metadata"]["track"])!=fields.TRACK_META:raise ValueError("wrong tracking metadata")
+            rigs=[("ball_hoop",28)]
+            if "ball_west" in parts:
+                rigs=[("ball_west",18),("ball_hoop",10)]
+                if parts["ball_west"]["instances"]!=parts["ball_west_glazing"]["instances"]:
+                    issues.append("detached backboard")
             for part,n in (("track_goal",2),("track_portable_goal",4),("track_lights",4),
-                           ("ball_hoop",28),("ball_chain",28)):
+                           *rigs,("ball_chain",28)):
                 count=len(parts[part]["instances"])
                 if count!=n:issues.append([part,count,n])
                 facts[part]=count
-            if parts["ball_hoop"]["instances"]!=parts["ball_chain"]["instances"]:
+            all_hoops=[item for name,_ in rigs for item in parts[name]["instances"]]
+            if all_hoops!=parts["ball_chain"]["instances"]:
                 issues.append("detached net")
     return dict(source_sha256=sha256((root/"meshes.npz").read_bytes()).hexdigest(),
                 areas=areas,facts=facts,overlap=collisions,issues=issues)

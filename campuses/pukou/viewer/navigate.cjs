@@ -75,6 +75,20 @@ if(scene.metadata.banks){
   blocked++;
  }
  if(blocked<70)throw new Error('Exercise obstacles missing');
+ const [xc,wc,front,tread,rise,rungs,head]=scene.metadata.banks.steps;
+ if(rungs!==4||Math.abs(head-rungs*rise-court)>.001)throw new Error('Stair at court');
+ for(const shift of [-.52,-.26,0,.26,.52]){
+  const path=[];
+  for(let i=0;i<=rungs;i++){
+   const y=front+(i+.5)*tread,h=head-i*rise;
+   if(Math.abs(base.height(xc+shift,y)-h)>.001)throw new Error('Tread '+i);
+   path.push([xc+shift,y,h+1.66]);
+  }
+  check('Bank/Down/'+shift,path);
+  check('Bank/Up/'+shift,[...path].reverse());
+ }
+ if(base.valid(xc+wc*.5+.08,front+.43)||base.valid(xc-wc*.5-.08,front+.43))
+  throw new Error('Missing cheek walls');
  report.sports={count,blocked};
 }
 for(const [k,[i,j,x,y,w,l,n,d,b,h]] of (scene.metadata.service_exits||[]).entries()){

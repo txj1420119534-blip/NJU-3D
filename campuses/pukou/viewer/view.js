@@ -730,7 +730,7 @@ function grounds(scene,buffer,offset){
    const z=hallDeck(x,y);
    if(z!==undefined)return z;
   }
-  if(student&&x< -202&&x> -485&&y> -111&&y<126){
+  if(student&&x< -202&&x> -485&&y> -111&&y<135){
    const z=studentFloor(x,y);
    if(z!==undefined)return z;
   }
@@ -813,6 +813,12 @@ function grounds(scene,buffer,offset){
   }else if(x>-330&&x<-250&&y>135&&y<279)h=-.54;
   const banks=scene.metadata.banks;
   if(banks){
+   const [x0,wide,start,run,rise,steps,top]=banks.steps;
+   if(Math.abs(x-x0)<wide*.5&&y>=start&&y<=start+steps*run+.12){
+    let z=top;
+    for(let i=1;i<=steps;i++)z-=rise*smooth(y,start+i*run-.0815,start+i*run+.0815);
+    return z;
+   }
    for(const [l,r,front,back] of banks.yard)
     if(x>=l&&x<=r&&y>=front&&y<=back)return banks.court;
    const [tx,ty,w,d,t]=banks.pad,c=Math.cos(t),s=Math.sin(t);

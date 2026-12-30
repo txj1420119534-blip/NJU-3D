@@ -13,7 +13,9 @@ def build(s,line,p,area,width,lift,openings):
     bright=area.difference(black)
     cover(s,p,dark,"asphalt",lift)
     cover(s,p,bright,"service",lift)
-    rim=bright.difference(line.buffer(.5*width-.24)).difference(openings)
+    import hoop_steps as q
+    last=sh.box(q.X-.5*q.W-.046,129.1,q.X+.5*q.W+.046,132.)
+    rim=bright.difference(line.buffer(.5*width-.24)).difference(openings).difference(last)
     cover(s,s.grades,rim,"edge",lift+.029)
     # Retain the cross-road and both turning areas as entirely flush.
     stripe=dark.intersection(line.buffer(.5*width-.028)).difference(

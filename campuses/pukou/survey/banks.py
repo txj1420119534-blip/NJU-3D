@@ -51,7 +51,9 @@ def grade(s):
     # Cut below the retaining wall at the south edge. The bed behind
     # it will be backfilled locally up to the visible concrete lip.
     edge=(y==136.)&(x>=-472.)&(x<=-444.)
-    z[edge]=np.minimum(z[edge],3.404)
+    # At 8 m the diagonal through the cut also touches the road,
+    # over three metres back. Preserve enough soil under the approach.
+    z[edge]=np.minimum(z[edge],3.404+min(.109,max(0.,.02725*(s.step-4))))
     # East of 11, the back street and the exercise mat are close in
     # height. Limit the change southwards to the west and east ring.
     k=(x>=-432.)&(x<=-336.)&(y>=64.)&(y<=200.)

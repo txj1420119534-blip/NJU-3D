@@ -63,7 +63,7 @@ def courts(c,s):
         for k in (-1,1):
             for q in range(4):
                 net.tube(ring(j+q*k,q/4),ring(j+(q+1)*k,(q+1)/4),.005,"white",3)
-    def basketball(x,y,z,rot=0,span=17.19):
+    def basketball(x,y,z,rot=0,span=17.19,west=False):
         with p.at(x,y,z,rot),d.at(x,y,z,rot):
             p.box(0,0,-.391,span,30.7,.776,"rubber")
             p.top(0,0,0,15,28,"court_green")
@@ -79,10 +79,13 @@ def courts(c,s):
                     d.top(k*2.45,11.1*i,.006,.068,5.8,"paint")
                     d.top(k*6.694,12.778*i,.006,.066,2.448,"paint")
                 d.top(0,8.2*i,.006,4.931,.066,"paint")
-                u,v,_=p.pos(0,14.08*i)
+                u,v,_=p.pos(0,(14.285 if west else 14.08)*i)
                 a=rot+(0 if i>0 else pi)
-                for obj in (rig,net):c.instance(obj,u,v,z,a)
-                c.obstacle(key,u,v,.61,.93,z,2.15,rot)
+                for obj in ((backstop,pane,net) if west else (rig,net)):c.instance(obj,u,v,z,a)
+                if west:
+                    r,t,_=p.pos(0.,14.671*i)
+                    c.obstacle(key,r,t,.471,.789,z,2.443,rot)
+                else:c.obstacle(key,u,v,.61,.93,z,2.15,rot)
             p.cyl(0,0,.0004,1.794,.002,"track_b",42)
             arc(p,0,0,.006,1.81,width=.069)
             p.top(0,0,.0064,15,.061,"paint")
@@ -90,12 +93,16 @@ def courts(c,s):
     # A different footprint on the far side of the broad crossing.
     # Keep the regulation lines separate from the estimated runoff.
     import banks
+    import hoop_side
+    hoop_side.wall(c,s)
+    backstop,pane=hoop_side.frame(c)
+    for j in range(18):backstop.tube(ring(j),ring(j+1),.013,"rim_red",9)
     z=banks.COURT
     for a,b,l,r in banks.YARD:
         p.block(a,b,l,r,z-4.89,z-.014,"runoff")
         s.free((a+b)/2,(l+r)/2,b-a,r-l)
     for j,(x,y,angle) in enumerate(banks.rows()):
-        basketball(x,y,z,angle,16.47 if j<4 else 17.19)
+        basketball(x,y,z,angle,16.47 if j<4 else 17.19,west=True)
     p.box(CX,CY,CZ-.36,90.74,31.81,.692,"runoff",radians(CA))
     s.free(CX,CY,90.74,31.81,radians(CA))
     for i in range(-2,3):basketball(*rotate(CX,CY,CA,i*PITCH,0),CZ,radians(CA))

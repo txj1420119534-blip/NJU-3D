@@ -7,6 +7,7 @@ the fixed parallel bars are typological estimates, not construction data.
 """
 from math import pi,cos,sin
 import banks as b
+import hoop_steps as hs
 
 KEY="sportAnnex"
 HIGH=1.4655
@@ -23,10 +24,17 @@ PITCH=2.038
 
 
 def guide():
-    return dict(pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT)
+    return dict(pad=b.PAD,mat=b.TREAD+.004,yard=b.YARD,court=b.COURT,steps=hs.OPTIONS)
 
 
-def level(x,y,base):
+def level(x,y,base,student):
+    if -467.<x< -430. and 124.<y<136.:
+        h=hs.height(x,y)
+        if h is not None:return h
+        if student is not None:
+            from student_entries import height
+            h=height(student,x,y)
+            if h is not None:return h
     if b.within(x,y):return b.COURT
     u,v=b.local(x,y)
     if abs(u)<=b.PAD[2]/2 and abs(v)<=b.PAD[3]/2:return b.TREAD+.004
@@ -35,6 +43,7 @@ def level(x,y,base):
 
 
 def walks():
+    yield from hs.walks()
     rows=[(-18.26,-2.873),(-16.04,-2.912),(-12.,-2.84),(-7.34,-2.68),(-3.16,-2.64),
           (-1.61,-2.552),(-.618,-2.34),(-.118,-1.848),(.027,-1.21),(.043,.27),(.038,1.57),
           (-.036,3.536),(-.092,5.388),(-.113,7.61),(-.077,8.269),(.055,8.733),
@@ -52,6 +61,9 @@ def walks():
 
 
 def gaze(key,x,y,z,a,d,h,s,blend):
+    if key in ("BankFlight","BankReturn"):
+        head=blend(y,130.,132.4)*blend(y,138.8,134.45)
+        return a,d,z-.119-head*(.941 if key=="BankFlight" else .751)
     # Glance across the handrails while preserving the walking tangent.
     if key=="BankRows":
         turn=.438*blend(s,0.,3.)*blend(s,12.,8.)-.79*blend(s,31.,35.)
