@@ -71,3 +71,48 @@ node "$s/loupecheck6.cjs" "$WORK/Gulou-Prints.html" "$WORK/check-small"
 测试使用已有 Playwright 和 Chromium，在断网的浏览器上下文中只读取本册文件。桌面逐张解码并检查宽高、标题、片号、缩略图位置与 1∶1。另用 390 × 844、320 × 694 和 844 × 390 三种视口检查翻页、藏地名、说明面板与收起操作栏，390 宽的视口还测试滑动和双指缩放。摄影点的中心像素和图号另作核对。浏览器模拟并不覆盖所有真机、色彩管理和文件预览器。
 
 试制时，原本的网格会跟着全部底片一起变宽，首张图就溢出。限制主栏宽度后复测，320 像素宽的手机只剩 156 像素空隙，小地图又被隐藏。把小屏地图收为 124 像素高并重新核对。用同一批试拍图新建了 6,221,038 字节解压包和 4,440,872 字节屏幕版。两版分别完成四种视口检查，桌面版读到 30 个本地文件，屏幕版不另取图片。复看了北大楼首图、爬山虎放大图、回望塔楼的图说和地图位置。试拍册不用于评定最终原幅的混叠与压缩质量。
+
+## 选入放映合辑的三十幅
+
+[下载单页图册](../../../docs/evidence/campus-06/Gulou-Prints.html)后用现代浏览器打开。选中“看说明”可定位摄影机。点“认一认”隐藏地点提示。下图以解压得到的三十张照片排版。
+
+![梧桐深处 · 三十张定稿照片](../../../docs/evidence/campus-06/thirty.jpg)
+
+第 6、7 幅重拍了骑行的正反面。背包、头盔、轮轴和 100 节链条来自[骑行短片](lane-06.md)的同一个人物。没有更改取景距离。第 11、15、20 幅分别采用[校史馆入口](entrance-06.md)、[拉贝旧居](courtyard-06.md)和[东大楼](arts-06.md)的补拍层。第 18 幅用[甲乙楼窗边](windows-06.md)的独立 Blender 场景重拍。采用 F2745 相机位置和光圈，关闭运动模糊，保留织物和墙面凹凸，Cycles CPU 16 次采样，最大反弹 5 次。放大查看书桌上的台灯边缘、暖瓶、眼镜与杯沿。床边用时 49 分 3 秒，CPU 约 37 分钟。骑行两幅一共用时 40 分 7 秒，CPU 约 28 分钟。
+
+从零复建可以直接按 24 + 2 + 3 + 1 张分组。以下命令沿用上面的数组和[骑行短片](lane-06.md)的 person。plate_lion、plate_rabe、plate_east 为上面三个建筑补拍命令各自的照片输出目录。brass、yard、doors 为对应的三维资产文件夹。rooms 中有 jia.blend 及同名元数据。
+
+~~~bash
+album=$(mktemp -d "$WORK/album-XXXXXXXX")
+mapfile -t base < <(tail -n +2 "$s/stills6.csv" | cut -d, -f1 |
+    grep -Ev '^(track|return|lion|rabe|bottle|east)$')
+test "${#base[@]}" -eq 24
+"${camera[@]}" "$album/base" "${motion[@]}" --only "${base[@]}"
+for exe in film mist; do
+  g++ -std=c++17 -O3 -march=native -ffast-math -fopenmp -Wall -Wextra \
+    -DNEGATIVE6_PLATES -DNJU_PORTRAIT -DNJU_LANE6 -I"$headers" \
+    "$s/${exe}6.cpp" -l:libembree4.so.4 -o "$album/$exe"
+done
+"$py" -I "$s/stills6.py" "$WORK" "$WORK/maps.bin" "$WORK/light.field" "$take" \
+    "$album/film" "$album/ride" --only track return --mist "$album/mist" \
+    --leaves "$WORK/autumn/drop.txt" --rider "$person" --portrait "$person"
+.venv-bpy/bin/python -I "$s/roomlens6.py" "$rooms/jia.blend" "$take" "$album/neg" \
+    --width 3840 --samples 16 --frames 45 --still
+"$py" -I "$s/roomplate6.py" "$take" "$rooms/jia.blend" "$album/neg" "$album/dorm"
+"$py" -I "$s/edition6.py" "$take" "$album/selected" "$person" "$rooms/jia.blend" \
+    "$yard" "$brass" "$doors" "$album/base" "$album/ride" "$plate_lion" \
+    "$plate_rabe" "$plate_east" "$album/dorm"
+"$py" -I "$s/folio6.py" "$take" "$album/Gulou-06-Stills.zip" "$album/selected" \
+    --plan "$WORK/plan.json"
+"$py" -I "$s/loupe6.py" "$album/Gulou-06-Stills.zip" "$album/Gulou-Prints.html" \
+    --plan "$WORK/plan.json" --width 1344
+~~~
+
+选片时核对取景表、快门位置及各个补拍资产的 SHA-256。允许同时提供旧底片与该位置的重拍，旧版仅跳过，不改写文件。首次合辑在九个输出批次中剔除五个旧版本。JPEG 采用 sRGB、4∶4∶4、质量 96。相对原始无损像素的 RGB 峰值信噪比最低 40.896 dB，逐幅取平均为 44.806 dB。此数仅反映存储损失。实景定位偏差、推定色彩和建筑分级仍按[测绘记录](survey-06.md)解释。
+
+| 已打开核对 | 字节 | SHA-256 |
+|---|---:|---|
+| Gulou-06-Stills.zip | 84,939,957 | `7c7ac1eeb23a89ff2fbe095dac8ec719620aef4db7fcf9e3dd462b115d47eb58` |
+| Gulou-Prints.html | 10,424,453 | `36299bb500353349b656bab954e8f342bb332fc957de9d8ff8120da812904ca7` |
+
+两种图册均在断网 Chromium 上复验桌面、竖屏、窄屏和横屏。检查解压版的 30 个原幅 JPEG 及全部摘要，复看北大楼塔身 1∶1 局部、说明、扇形机位图和隐藏地名的画面。未测实体手机和纸面打样。Git 只保存屏幕版和缩略总览。4K 卷仍在 Cloud，工作盘余量约 1 GiB。
