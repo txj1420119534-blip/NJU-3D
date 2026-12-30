@@ -25,7 +25,7 @@ async function check(page,report){
     if(backend){
         if(!['webgl','cpu'].includes(backend))throw Error('BACKEND must be webgl or cpu');
         await page.evaluate(fragment=>{location.hash=fragment},backend);
-    }
+    }else if(which==='retakes')await page.evaluate(()=>{location.hash='F1960'});
     await page.setContent(bytes.toString('utf8'));
     await page.waitForFunction(()=>document.getElementById('welcome').hidden||document.body.dataset.error);
     const error=await page.evaluate(()=>document.body.dataset.error);
@@ -92,14 +92,16 @@ async function check(page,report){
         byId('toast').hidden=true;
         return {door,chosen,nearby,inactive,success,invalid,maxEye,views,stage:world.camera,
             mesh:world.mesh.length,plants:world.botanical,cuts:world.cuts.length,
-            count:world.buildings.length,moving:world.moving.length};
+            count:world.buildings.length,moving:world.moving.length,
+            retakes:world.additions||null,open:world.mesh.filter(m=>m.door==='open').length,
+            closed:world.mesh.filter(m=>m.door==='closed').length};
     });
     console.log(JSON.stringify(audit).slice(0,530));
     assert.equal(audit.views,5742);
     assert.equal(audit.count,131);
     assert.equal(audit.cuts,52);
     assert.equal(audit.nearby,12);
-    assert.equal(audit.moving,43);
+    assert.equal(audit.moving,audit.retakes?143:43);
     assert.equal(audit.door,131);
     assert.equal(audit.chosen,131);
     assert.deepEqual(audit.invalid,[]);
@@ -109,6 +111,27 @@ async function check(page,report){
     const seek=async n=>page.evaluate(n=>{
         const s=byId('progress');s.value=n;s.dispatchEvent(new Event('input'));
     },n);
+    if(which==='retakes'){
+        assert.equal(audit.open,4);assert.equal(audit.closed,8);
+        assert.ok(audit.retakes&&audit.retakes.track===audit.stage);
+        if(!backend){
+            assert.equal(saved[0].shot,1960);
+            assert.equal(saved[0].mode,'director');
+        }
+        for(const n of [1961,720,1206,1287,3285,3375,4901]){
+            await page.evaluate(n=>{location.hash='F'+String(n).padStart(4,'0')},n);
+            await page.waitForFunction(n=>tour.frame===n&&tour.mode==='director'&&!tour.playing,n);
+            const frame=await save('frame'+n);
+            assert.equal(frame.shot,n);
+            assert.equal(await page.evaluate(()=>closedArts(tour.frame)),n===3285||n===3375);
+        }
+        await mode('walk');
+        const entered=await save('resume');
+        assert.equal(entered.mode,'walk');
+        const separation=await page.evaluate(()=>norm3(minus(tour.current.p,tour.path(4901).p)));
+        report.rejoin_m=separation;
+        assert.ok(separation<1.62);
+    }
     if(which==='desktop'){
         await click('#mini');await save('chart');
         await click('#plan button.close');
@@ -183,7 +206,7 @@ async function check(page,report){
 }
 
 async function run(){
-    if(!html||!out||!['desktop','screen','mobile','init'].includes(which))throw Error('node rehearse6.cjs input.html fresh-folder [desktop|screen|mobile|init]');
+    if(!html||!out||!['desktop','screen','mobile','init','retakes'].includes(which))throw Error('node rehearse6.cjs input.html fresh-folder [desktop|screen|mobile|init|retakes]');
     fs.mkdirSync(out);
     const browser=await chromium.launch({
         executablePath:process.env.CHROME||'/usr/bin/chromium',headless:true,timeout:250000,

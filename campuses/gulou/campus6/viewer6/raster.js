@@ -208,9 +208,9 @@ class SoftCampus{
         let center=target||plus(v.p,times(v.dir,20));
         const dist=norm3(minus(center,v.p));
         let r=dist<90?59:dist<200?128:dist<360?231:555;
-        const old=this.shadow,tick=frame>=540&&frame<870?frame:-1;
+        const old=this.shadow,tick=lightTime(frame);
         if(old&&light===old.light){
-            if(active)return old;
+            if(active&&closedArts(old.tick)===closedArts(tick))return old;
             if(old.r===r&&norm3(minus(center,old.center))<r*.24&&tick===old.tick)return old;
         }
         const size=r>300?1792:1360;
@@ -321,6 +321,14 @@ class SoftCampus{
                     if(plant){
                         const k=light*(.19+.44*sat(-cosine));
                         R+=1.22*l*k+.082*glint*light;G+=.92*m*k+.055*glint*light;B+=.49*n*k+.02*glint*light;
+                    }else if(mat===45){
+                        const q=sat(.26+.87*(d/length+2*D*incidence)),k=.038*glint;
+                        R=.021+.148*q+k;G=.029+.188*q+k;B=.028+.215*q+k;
+                    }else if(mat===46){
+                        const q=cubic(.5+.5*(.145076215*(X-60.890148)-.989420474*(Y+38.863121)));
+                        R=.143-.106*q+.026*R;G=.019-.007*q+.026*G;B=.027+.065*q+.026*B;
+                    }else if(mat===48||mat===49){
+                        R=.654*l+.167*R;G=.654*m+.167*G;B=.654*n+.167*B;
                     }else if(mat===2||mat===19||mat===27){
                         const q=sat(.26+.87*(d/length+2*D*incidence)),k=.25+.54*glint;
                         R=mix(R,.042+.478*q,k);G=mix(G,.063+.631*q,k);B=mix(B,.055+.725*q,k);

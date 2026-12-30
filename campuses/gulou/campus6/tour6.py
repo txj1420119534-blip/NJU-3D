@@ -76,6 +76,12 @@ def landing(o):
     atlas=rd(index)
     take=rd(o.take/'edit.json')
     poses=take['hash']
+    if o.linked:
+        w=rd(o.walk.with_suffix('.json'))
+        if (w['sha256']!=digest(o.walk) or w['camera']!=poses or w['safe']!=131 or
+                w['placements']!=131 or w['sources']['glass']!='single-rear-v1'
+                or w['closed_range']!=[3234,3414]):
+            raise ValueError('Rebuild the linked 3D edition')
     # The comparison page has a subset of the film. Never invent a substitute
     # location for an unpaired camera. Confirm the hash links against its data.
     src=o.compare.read_text('utf8').partition('const DATA=')[2]
@@ -113,6 +119,7 @@ def landing(o):
             cinema=(f'<a href="Screen.html#F{frame:04d}">正片'
                     f'<span class="mono">{stamp(frame)}</span></a>')
         comparison=f'<a href="Gulou-06-Compare.html#{pair}">对照</a>' if pair else ''
+        if o.linked:comparison+=f'<a href="Gulou-06.html#F{frame:04d}">三维</a>'
         cells.append(f'''<article>
 <a class="still" aria-label="环顾{ESC(n['title'])}" href="Gulou-360.html#{key}">
 <img alt="" loading="lazy" src="{picture(pic,550,91)}"><span class="mono">360°　↗</span></a>
@@ -120,6 +127,11 @@ def landing(o):
 <div class="hot">{cinema}<a href="Gulou-Prints.html#{plate}">图册</a>
 {comparison}</div></article>''')
     page=Path(__file__).with_suffix('.html').read_text('utf8')
+    if o.linked:
+        page=page.replace('对照页与沙盘保留基础总装，影片及全景中的拉贝旧居另有修订。',
+            '影片、全景和三维沙盘都已换用修订后的拉贝旧居。对照页保留较早的总装。'
+            '放映时点机位图上的「进入三维」可停在同一帧。拖动转头，或点「步行」。'
+            '重新进入跟拍后，时间轴右端的「正片」可回到对应镜头。')
     if rain is None:
         a,b=page.index('<section id="rain">'),page.index('<section id="places">')
         page=(page[:a]+page[b:]).replace('<a href="#rain" class="extra">雨歇</a>','')
@@ -143,10 +155,23 @@ def pack(o):
             'Gulou-06-Compare.html':o.compare}
     if o.guide:assets['Gulou-06-Guide.zh.srt']=o.guide
     if o.rain:assets['Rain.mp4']=o.rain
+    if o.linked:
+        # Keep the separate film and walk fully independent. Only the
+        # two files in this archive can rely on a neighbouring page.
+        bridge=Path(__file__).with_name('bridge6.js').read_text('utf8')
+        shot=clip(o.movie)
+        body=(f'<script data-first="{shot["start"]}" data-last="{shot["end"]}">'+bridge+'</script>')
+        for filename in ('Screen.html','Gulou-06.html'):
+            source=assets[filename].read_text('utf8')
+            if source.count('</body>')!=1 or 'id="crossing"' in source:
+                raise ValueError('Not a standalone viewer')
+            assets[filename]=source.replace('</body>',body+'</body>').encode('utf8')
     c=Check(set(assets)|{'SHA256SUMS.txt'})
     c.feed(page)
     if not o.trial and sum(p.startswith('Screen.html#F') for p in c.links)!=12:
         raise ValueError('Film entry links')
+    if o.linked and sum(p.startswith('Gulou-06.html#F') for p in c.links)!=12:
+        raise ValueError('3D entry links')
     items={}
     with zipfile.ZipFile(o.out,'x',allowZip64=True) as z:
         def store(name,data):
@@ -164,7 +189,7 @@ def pack(o):
         for name,row in items.items():
             if hashlib.sha256(z.read(name)).hexdigest()!=row['sha256']:raise ValueError(name)
     meta=dict(file=o.out.name,bytes=o.out.stat().st_size,sha256=digest(o.out),assets=items,
-              links=c.links,trial=o.trial,credit=ATTRIBUTION)
+              links=c.links,trial=o.trial,linked=o.linked,credit=ATTRIBUTION)
     with o.out.with_suffix('.json').open('x',encoding='utf8') as f:
         json.dump(meta,f,indent=2,ensure_ascii=False,allow_nan=False)
     print(o.out,len(items),'files',len(c.links),'links',meta['bytes'],meta['sha256'])
@@ -175,6 +200,7 @@ if __name__=='__main__':
     for k in ['take','screen','movie','pan','atlas','prints','walk','compare','cover','blue','out']:
         p.add_argument(k,type=Path)
     p.add_argument('--trial',action='store_true')
+    p.add_argument('--linked',action='store_true',help='allow frame links between the film and 3D walk')
     p.add_argument('--rain',type=Path)
     p.add_argument('--guide',type=Path)
     pack(p.parse_args())

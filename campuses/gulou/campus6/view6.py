@@ -48,6 +48,12 @@ def special(root):
     # Re-index corners with their per-face colour, then store paired
     # transforms in frame order for the director's view.
     meta,v,parts,t,rgb,poses=load_rig(root/'rider.bin')
+    if 'drive' in meta:
+        # Thousands of near-identical linear swatches. Re-index at a
+        # perceptual precision higher than 8-bit before packing corners.
+        if len(meta['parts'])!=121 or np.min(np.diff(parts.astype(int)))<0:
+            raise ValueError('Drive vertex order')
+        rgb=(np.rint(np.sqrt(rgb)*1023.)/1023.)**2
     tints,ix=np.unique(rgb,axis=0,return_inverse=True)
     meshes=[]
     for i,label in enumerate(meta['parts']):
@@ -81,7 +87,7 @@ def projector(cut,s,rig):
     return zlib.compress(data[:88]+picture.tobytes(),6)
 
 
-def assemble(opt):
+def assemble(opt,*,model=None):
     rig=read(opt.cut/'edit.json')
     earth=read(opt.nav.with_suffix('.json'))
     static=read(opt.render.with_suffix('.json'))
@@ -95,7 +101,11 @@ def assemble(opt):
     if any(v['blocked'] for v in earth['paths'].values()):
         raise ValueError('Blocked walking sample')
     world=catalogue(opt.render)
-    s=Stage(opt.src)
+    s=Stage(opt.src) if model is None else model
+    if model is not None and (world.get('additions')!=model.additions or
+            model.additions['walkable']!=digest(opt.src/'survey.geo') or
+            model.additions['bike']!=rider['rider']):
+        raise ValueError('A different photographic edition has been baked')
     owners=source_parts(s,world)
     if len(owners)!=static['instances']:raise ValueError('Instance map')
     views=read(opt.landings)

@@ -6,6 +6,19 @@ async function start(){
     await delayDraw();
     tour=new Navigation(world,engine);
     tour.attach();
+    // Deep links use zero-based exposure numbers from the 24 fps film.
+    // Never start moving when entering from a still or from the player.
+    function joinFilm(){
+        const m=/^#F([0-9]{4})$/.exec(location.hash);
+        if(!m)return;
+        const n=Number(m[1]);
+        if(n>=world.sample_count){notice('此帧超出三维摄影机轨迹');return}
+        tour.play(false);
+        tour.setMode('director');
+        tour.seek(n);
+    }
+    joinFilm();
+    window.addEventListener('hashchange',joinFilm);
     engine.check();
     tone('校区已展开',100);
     await delayDraw();

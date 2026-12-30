@@ -55,6 +55,13 @@ def split(s,i):
     name=s.parts[i]['name']
     group=family(s.objects[s.users[i][0]][0],name)
     p,t,k=s.geo[i]
+    if name.startswith('Retake | '):
+        # Keep the counters and thin strokes of both inscriptions intact.
+        # At a distance thin the removable little branches and flowers.
+        far=np.ones(len(t),bool)
+        if 'leaf_spray' in name or 'garden_mum' in name:
+            far=(np.arange(len(t))//6)%5==0
+        return p,t,k,far,group
     if kind(name):
         q,faces,slot=fitted(p,t,k,s.mode,s.rgb,name,i,group=='tree')
         return q,faces,slot,np.ones(len(faces),bool),group
@@ -294,10 +301,17 @@ def world(s):
         name=m['name']
         near=len(t)
         extra={}
+        if i in getattr(s,'appearances',{}):
+            extra['door']=s.appearances[i]
         if g=='tree':
             far_t,far_k=sparse_tree(p,t,k)
             ft=len(far_t)
             q,detail,tints,reach=original_tree(s,i)
+            if hasattr(s,'appearances'):
+                # The long east elevation is framed from about 60 m. Keep
+                # individual branchlets across that facade on the second
+                # draw, after an orbit or slider move has settled.
+                reach=max(reach,62)
             t=np.concatenate((far_t,t,detail+len(p)))
             k=np.concatenate((far_k,k,tints))
             p=np.vstack((p,q))
@@ -353,10 +367,10 @@ def terrain(s):
                 origin=site['report']['origin'])
 
 
-def scene(src,cut,dest):
+def scene(src,cut,dest,*,model=None):
     from travelling6 import digest
     if dest.exists() or dest.with_suffix('.json').exists():raise FileExistsError(dest)
-    s=Stage(src)
+    s=Stage(src) if model is None else model
     edit=json.loads((cut/'edit.json').read_text())
     camera=np.loadtxt(cut/'camera.txt')[:,:6].astype('<f4')
     if edit['hash']!=digest(cut/'camera.txt') or len(camera)!=edit['frames']:
@@ -367,6 +381,7 @@ def scene(src,cut,dest):
     info.update(palette=[[*np.round(c.astype(float),6),int(tag)] for c,tag in zip(s.rgb,s.mode)],
         tones=[k['label'] for k in s.palette],camera=edit['hash'],cuts=edit['shots'])
     info['sample_count']=len(camera)
+    if model is not None:info['additions']=model.additions
     header=json.dumps(info,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode('utf-8')
     header+=b' '*(-len(header)%4)
     preamble=struct.pack('<8s6I',b'GULOU6V2',len(header),len(v),len(idx),len(tr),len(camera),len(info['palette']))

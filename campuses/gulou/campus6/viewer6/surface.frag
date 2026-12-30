@@ -130,6 +130,14 @@ void main(){
   if(green){
     rgb+=base*vec3(1.22,.92,.49)*light*(.19+.44*sat(-front));
     rgb+=vec3(.082,.055,.02)*refl*light;
+  }else if(material==45){
+    float h=sat(reflect(-view,n).z*.87+.26);
+    rgb=mix(vec3(.021,.029,.028),vec3(.169,.217,.243),h)+.038*refl;
+  }else if(material==46){
+    float u=dot(pos.xy-vec2(60.890148,-38.863121),vec2(.145076215,-.989420474));
+    rgb=mix(vec3(.143,.019,.027),vec3(.037,.012,.092),smoothstep(-1.,1.,u))+.026*rgb;
+  }else if(material==48||material==49){
+    rgb=.654*base+.167*rgb;
   }else if(glass){
     float h=sat(reflect(-view,n).z*.87+.26);
     vec3 panes=mix(vec3(.042,.063,.055),vec3(.52,.694,.78),h);

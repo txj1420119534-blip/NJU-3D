@@ -71,6 +71,10 @@ function lightView(center,r,sun){
     mat[15]=1;
     return {mat,side,up,center,r};
 }
+// The archive doors are closed for the two photographic views alone.
+// The open version is used both to navigate and to bake head clearance.
+function closedArts(frame){return frame>=3234&&frame<3414}
+function lightTime(frame){return frame>=540&&frame<870?frame:closedArts(frame)?3234:-1}
 function decodeInstance(out,offset,part,m,tr,owner,seed=0,bounds=null,base=0){
     const {low,extent,group}=part;
     for(let k=0;k<3;k++){
@@ -250,6 +254,7 @@ class Engine{
         let count=0,faces=0;
         // 0 = culled, 1 = simplified, 2 = regular, 3 = botanical close-up.
         for(const m of this.static){
+            if(m.door&&(m.door==='closed')!==closedArts(frame))continue;
             if(fast&&!m.speed.length)continue;
             const end=m.at+m.instances,radius=m.radius*level;
             let far=0,close=0,detail=0;
@@ -332,7 +337,7 @@ class Engine{
         if(dist>367||v.p[2]>225)return false;
         const focus=orbit?center:plus(v.p,times(v.dir,24));
         let r=dist<100?68:dist<196?110:187;
-        const tick=frame>=540&&frame<870?frame:-1;
+        const tick=lightTime(frame);
         const old=this.detail;
         const stale=!old||old.r!==r||norm3(minus(old.center,focus))>r*.29||
             ((old.tick<0)!==(tick<0))||Math.abs(old.tick-tick)>(active&&this.cpu?10:0);
