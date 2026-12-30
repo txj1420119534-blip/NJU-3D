@@ -233,6 +233,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
     if 'research_4_lobby' in keys:
         from fourwalk import cases as four_cases
         cases.extend(four_cases(track))
+    if 'ring_plaza' in keys:
+        from ringwalk import cases as ring_cases
+        cases.extend(ring_cases(track))
     if 'west_net_s' in keys:
         from goalwalk import cases as ball_cases
         cases.extend(ball_cases(track))

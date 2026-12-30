@@ -57,6 +57,10 @@ class Network:
         a=adjusted(id,axis,plan)
         b=observed(id)
         self.add(key,label,a,width,kind,source=id,**kw)
+        if key=='west_loop' and 'south_ring' in self.s.meta:
+            path=self.routes[-1][1]
+            for i in (*range(33,44),*range(46,52)):
+                a[i]=path.interpolate(path.project(sh.Point(b[i]))).coords[0]
         if key=='east_loop':
             path=self.routes[-1][1]
             for i in (*range(24,31),*range(38,43)):
@@ -205,6 +209,10 @@ class Network:
         if key=='west_loop' and 'gym_envelope' in s.meta:
             import gym_lane
             path,d,A,N,gym_span=gym_lane.realign(path,d,A,N)
+        ring=key=='west_loop' and 'south_ring' in s.meta
+        if ring:
+            import ring_road
+            path,d,A,N=ring_road.realign(s,p,A,N)
         if key=='east_loop':
             from river_ground import realign,road_profile
             import zhi_road
@@ -272,6 +280,7 @@ class Network:
             from north_frame import site_xy
             dist=np.linalg.norm(A-mapxy(*site_xy(367.883,247.541)),axis=1)
             edge_z=np.minimum(edge_z,.006+.077*np.clip((dist-4.86)/6.31,0.,1.))
+        if ring:edge_z=np.where(ring_road.crossings(A),.005,edge_z)
         for j in range(len(d)-1):
             if j in skip or j in replaced:continue
             # Left and right ribbons split at the centre so a curved road
@@ -499,6 +508,9 @@ class Network:
                 if key=='east_loop':
                     from zhi_road import skip_light
                     if skip_light(x,y):continue
+                if key=='west_loop' and 'south_ring' in self.s.meta:
+                    from ring_road import light
+                    if light(x,y):continue
                 if key=='east_inner' and -137<rotate(x,y,-AXIS)[1]<-7:continue
                 side=(-1 if j%2 else 1)
                 x-=sin(a)*side*(w/2+1.18);y+=cos(a)*side*(w/2+1.18)

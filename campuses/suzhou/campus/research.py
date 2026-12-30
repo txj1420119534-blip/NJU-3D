@@ -46,6 +46,10 @@ def labs_south(s,park):
     three.build(s,park)
     import four
     four.build(s)
+    import ring_frame,ring_ramps,ring_garden
+    ring_frame.views(s)
+    ring_ramps.build(s)
+    ring_garden.build(s)
 
 
 def labs_north(s,park):

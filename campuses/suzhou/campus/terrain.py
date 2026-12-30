@@ -148,6 +148,8 @@ class Terrain:
             cuts.append(sh.Polygon([wing(*q) for q in s.meta['west_drive']['opening']]))
         if 'swimming' in s.meta:
             cuts.append(sh.Polygon(s.meta['swimming']['opening']))
+        if 'south_ring' in s.meta:
+            cuts.extend(sh.Polygon(v) for v in s.meta['south_ring']['openings'])
         if 'north_colonnade' in s.meta:
             from river_ground import footprint
             cuts.append(footprint())

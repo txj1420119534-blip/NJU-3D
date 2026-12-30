@@ -161,13 +161,16 @@ def create(which='all'):
             from transport import Network
             research.public_platforms(s,park)
             platform_frame.views(s)
-            net=Network(s,Terrain(),park)
-            net.roads()
-            net.paint()
             if which=='avenue':
                 import gates
                 gates.gate(s,park,46,424,1036,0,30.8)
                 research.labs_south(s,park)
+            net=Network(s,Terrain(),park)
+            net.roads()
+            if which=='avenue':
+                from ring_road import junctions
+                junctions(s,net)
+            net.paint()
         s.meta['study']=which
     if which=='lobby':
         import school_lounge,civic

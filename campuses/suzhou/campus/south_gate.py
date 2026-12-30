@@ -63,6 +63,20 @@ def floor(m):
     m.slab('walk',-41.601,-18.342,41.601,14.136,-.127,FLOOR)
     m.slab('grey_tile',-42.44,-31.783,42.44,-18.229,-.194,.037)
     m.slab('walk',-40.691,25.281,40.691,35.567,-.134,.046)
+    # The pale forecourt runs continuously from the two cabins to the
+    # lawn. Preserve the road's centre vertices beneath the raised paving.
+    m.slab('stone',-41.521,14.107,41.521,25.431,-.129,.052)
+    for i in range(20):
+        u=(i-9.5)*4.092
+        m.box('lab_ash',u,19.697,.053,.036,11.003,.004)
+    for k in (-1,1):
+        a=k*41.517
+        b=k*45.431
+        m.inclined('slate',[(a,15.963),(b,15.963),(b,23.694),(a,23.694)],
+                   (.052,-.042,-.042,.052),.173)
+        for j in (-1,1):
+            v=19.827+j*3.771
+            m.slab('walk',a,19.827+j*5.162,b,v,-.117,.047)
     m.slab('stone',-16.78,-.948,16.78,4.795,.041,.068)
     for i in range(6):
         x=-14.164+i*5.656
@@ -76,10 +90,6 @@ def floor(m):
         for j in range(8):
             v=16.021+1.067*j
             m.box('line',x,v,.059,4.651,.448,.01)
-        for side,u in [(-1,a),(1,b)]:
-            t=u+side*2.418
-            m.inclined('slate',[(u,16.841),(t,16.841),(t,22.787),(u,22.787)],
-                       (.059,-.042,-.042,.059),.203)
         for j in range(5):
             u=(j*1.514+14.34)*k
             for y in (-14.384,12.984):

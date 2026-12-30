@@ -286,7 +286,9 @@ def landscape(s,park):
     for k in (-1,1):
         x=k*39.686
         m.slab('walk',k*35.64,-196.47,k*43.712,-57.33,-.25,.029)
-        for a,b in [(-189.481,-118.027),(-112.609,-63.811)]:
+        # Drop the outer kerb at the two entries to the southern research walks.
+        opening=-167.822 if k<0 else -172.146
+        for a,b in [(-189.481,opening-2.573),(opening+2.573,-118.027),(-112.609,-63.811)]:
             m.slab('step',k*43.53,a,k*43.928,b,.023,.163)
         for j in range(14):
             y=-67.18-j*9.084

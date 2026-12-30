@@ -56,6 +56,9 @@ def build(s,park,plant=True):
     t.hill_sites(s,park)
     net=Network(s,t,park)
     net.roads()
+    if 'south_ring' in s.meta:
+        from ring_road import junctions
+        junctions(s,net)
     net.paint()
     if 'gym_lane' in s.meta:
         from gym_ground import parking
@@ -97,4 +100,7 @@ def build(s,park,plant=True):
     if plant and 'quad_four' in s.meta:
         from four_garden import plant_courts
         plant_courts(s,park)
+    if plant and 'south_ring' in s.meta:
+        from ring_garden import planting
+        planting(s,park,net)
     return t,net
