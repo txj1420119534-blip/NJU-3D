@@ -151,6 +151,8 @@ class Site:
         lion_site.hill(self,ramp)
         import bend_site
         bend_site.grade(self,ramp)
+        import xuefu
+        xuefu.grade(self,ramp)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
         for i,z in [(1525414332,-1.96),(89782241,-6.12),(593198433,-6.12),(89782243,1.12)]:
             g=vec[i][1].intersection(self.boundary.buffer(-1.3)).buffer(0)
@@ -159,9 +161,10 @@ class Site:
         if getattr(c,"xinghu",False):
             from lake_edges import lower_bank
             lower_bank(self)
+        from lotus_garden import drain,support
         if getattr(c,"minghu",False):
-            from lotus_garden import drain
             drain(self)
+        support(self)
         self.root=c.group("land","地形、湖岸与道路","terrain","GLO-30 · OSM · 2024 map",
                           (-300,-50),"graded")
         self.p=c.part(self.root,"tracks")
@@ -193,7 +196,7 @@ class Site:
         # On a coarse preview the last submerged vertex at -376 must
         # not pull the adjoining paved edge under the forecourt.
         z=self.z(x,y)
-        if -177.<x<-11. and -394.58<y<-382.29 and getattr(self.c,"minghu",False):
+        if -177.<x<-11. and -394.58<y<-382.29:
             t=min(1.,(x+177.)/19.)
             return z+(ENTRY-z)*t*t*(3.-2.*t)
         return z
@@ -370,11 +373,8 @@ class Site:
         # east of the glass entrance on the north end of the axis.
         self.road("中央大道",[(-.71,-431),(-.71,-156)],23.93,"concrete",offset=.058)
         from regional import frontage
-        self.road("学府路",frontage(),22,"asphalt",offset=.077)
-        # Keep the OSM Xuefu centreline. Add the asphalt flare crossing
-        # the previous unpaved gap between the sidewalk and the gate plaza.
-        self.hard(0,-410.75,76,55.5,"aggregate",.071)
-        self.hard(0,-443.96,76,11.04,"asphalt",.088)
+        import xuefu
+        xuefu.road(self,frontage())
         self.hard(0,-394,66.4,23,"concrete",.095)
         self.hard(0,-267,56,46,"concrete",.078)
         # The two entrances on the east side use the local grades and

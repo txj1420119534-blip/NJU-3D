@@ -51,13 +51,21 @@ def drain(s):
     h[support]=np.minimum(h[support],Z-.52)
     wet=distance(points(x,y),m.SHORE)<s.step*1.415+.19
     h[wet]=np.minimum(h[wet],m.LEVEL-.382)
+    s.zz[select]=h
+    s.water.extend(m.WATERS)
+
+
+def support(s):
+    # Both the reduced street study and the detailed lake need the
+    # same subgrade. In the former, the original basin is still visible.
     # The safety margin around the old ponds can reach the road even
     # though the shoreline is north of y=-376. On both grids the row
     # at y=-376 remains submerged. Restore only rows strictly south.
+    select=(s.xx>=-180.)&(s.xx<=m.LIMITS[2]+9.)&(s.yy>=-409.)&(s.yy<=-379.01)
+    x,y,h=s.xx[select],s.yy[select],s.zz[select]
     edge=m.curve(-180.,-161.,x)*m.curve(-379.01,-380.,y)*m.curve(-409.,-400.,y)
     h+=(ENTRY-h)*edge
     s.zz[select]=h
-    s.water.extend(m.WATERS)
 
 
 def skin(p,land,formula,base_z,mat):

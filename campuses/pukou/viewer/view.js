@@ -735,6 +735,13 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)*.01+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const street=scene.metadata.crosswalk;
+  if(street&&Math.abs(x)<50&&y>=street.walk[0]&&y<=street.apron[3]){
+   const {walk,apron,south,paving}=street;
+   if(y<south+.113)return h+walk[2]-.073;
+   if(y<apron[2])return h+paving-.073;
+   if(x>=apron[0]&&x<=apron[1])return apron[4];
+  }
   if(scene.metadata.porters&&Math.abs(x)<39&&y>=-438.5&&y<=-382.5){
    const {base:[ox,oy,z,deck],pad:[w,front,back],ramp:[pitch,radius,a,h0,b,h1]}=scene.metadata.porters;
    const u=Math.abs(x)-ox,v=y-oy;
@@ -1026,12 +1033,25 @@ function grounds(scene,buffer,offset){
   return h;
  }
  function valid(x,y,previous){
-  if(x<-798||x>213||y<-446||y>455)return false;
+  if(x<-798||x>213||y>455)return false;
+  // In the public frontage stay within the two painted crossings and the
+  // south footway. Retain the original opening for the avenue's first step.
+  const street=scene.metadata.crosswalk;
+  let outside=false;
+  if(street&&Math.abs(x)<54&&y<street.apron[3]){
+   const [south,north]=street.walk;
+   const square=x>street.apron[0]+.24&&x<street.apron[1]-.24&&y>street.north-2.43;
+   const bands=y>=north-.31&&street.crossings.some(u=>Math.abs(x-u)<1.71);
+   const foot=Math.abs(x)<49.1&&y>south+.24&&y<north-.23;
+   if(!(square||bands||foot))return false;
+   outside=true;
+  }
+  if(y<-446&&!outside)return false;
   if(rotunda&&x>-155&&x<-141&&y>-218&&y<-203&&atriumLevel(x,y,previous,true)===false)return false;
   const westEntry=scene.metadata.xiping&&y< -419&&y> -446&&x> -663.5&&x< -644.19;
   const n=scene.metadata.north_opening;
   const northEntry=n&&x>=n[0]-.08&&x<n[0]+3.04&&Math.abs(y-n[1])<3.071;
-  if(!inside([x,y],scene.boundary)&&!westEntry&&!northEntry&&!(y< -380&&y>-447&&Math.abs(x)<54))return false;
+  if(!inside([x,y],scene.boundary)&&!outside&&!westEntry&&!northEntry&&!(y< -380&&y>-447&&Math.abs(x)<54))return false;
   if((!onDeck(x,y)&&scene.water.some(ring=>inside([x,y],ring)))||Math.hypot(x+130,y-96)<12)return false;
   if(nearLake(x,y)&&inside([x,y],lake.basin)&&lakeFloor(x,y)===undefined)return false;
   const z=height(x,y,previous)+1.66;

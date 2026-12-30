@@ -56,6 +56,25 @@ function check(key,rows,previous){
 for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count));
 }
+if(scene.metadata.crosswalk){
+ const {north,south,crossings,walk,apron}=scene.metadata.crosswalk;
+ const baseZ=apron[4]-.084;
+ const row=walk[0]+2.148;
+ const z=(y,d=.077)=>baseZ+1.66+d+.676*Math.max(0,Math.min(24,-440-y))/(-440-south);
+ for(const x of crossings)for(const dx of [-1.386,0,1.386]){
+  const trace=[row,-464,south,north,north+2.51].map(y=>[x+dx,y,z(y)]);
+  check('Gate/CrossIn/'+x+'/'+dx,trace);
+  check('Gate/CrossOut/'+x+'/'+dx,[...trace].reverse());
+ }
+ for(const d of [-1.43,0,1.43]){
+  const y=row+d;
+  check('Gate/Footway/'+d,[[-47.07,y,z(y,.084)],[47.07,y,z(y,.084)]]);
+ }
+ const stops=[[0,south-1.5],[0,north-9.1],[0,walk[0]-.32],
+              ...crossings.flatMap(u=>[-2.95,2.95].map(v=>[u+v,south+5.3]))];
+ for(const q of stops)if(base.valid(...q))throw new Error('Crosswalk edge missing at '+q);
+ report.crosswalk_stops=stops.length;
+}
 if(scene.metadata.octagon){
  const {origin:[x,y,z,t],bridge:[,,mouth,,,,,deck],stairs}=scene.metadata.octagon;
  const c=Math.cos(t),s=Math.sin(t);

@@ -244,6 +244,10 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         import gate_square
         gate_square.footprint(c)
         gate_square.trees(c)
+        import xuefu
+        import xuefu_green
+        xuefu.traffic(c,terrain)
+        xuefu_green.build(c,terrain)
         teaching(c,terrain)
         from west_road import verge
         verge(c,terrain)
@@ -375,6 +379,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "notice_gallery":getattr(terrain,"notice",None),
               "bend_steps":getattr(terrain,"bend_steps",None),
               "porters":getattr(c,"porters",None),
+              "crosswalk":getattr(c,"crosswalk",None),
               "yu":yu.META if not partial else None,
               "dining":dining.META if layout in ("campus","blocks") else None,
               "xiping":xiping.META if layout in ("campus","blocks") else None,

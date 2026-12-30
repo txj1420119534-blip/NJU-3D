@@ -169,6 +169,7 @@ def populate(c,s):
                 station+={4:-1.643,5:-4.563,6:3.727,7:4.74}.get(j,0.)
             u=line.interpolate(station);v=line.interpolate(station-.89)
             if lane["name"]=="金陵大道" and u.y<40: continue
+            if lane["name"]=="学府路" and abs(u.x)<98.:continue
             if lane["name"]=="育英路" and u.x<-258.:continue
             if lane["name"]=="育英路" and -209.<u.x<-160. and j%2==0:continue
             if lane["name"]=="孔子路" and -366.24<u.x<-229.:continue
@@ -192,6 +193,7 @@ def populate(c,s):
     for i in range(1,round(highway.length/19.15)):
         a=highway.interpolate(19.15*i)
         b=highway.interpolate(19.15*i+8.31)
+        if a.x<49. and b.x>-49.:continue
         if a.distance(b)<2:continue
         s.strip(p,(a.x,a.y),(b.x,b.y),.147,"paint",.17)
     for i in range(-19,25):
@@ -236,7 +238,10 @@ def populate(c,s):
                   (-656,-284,pi),(-640,-109,1.51),(-277,-325,1.56),(-25,-454,1.57),
                   (-75,-458,-1.57),(51,-459,1.57),(-642,-455,1.57),(-73,-159,1.61),(-631,-154,.21),
                   (29.72,-408.26,-1.49),(-29.79,-408.17,1.514)]:
-        spawn(rng.choice(park),x,y,a,z=s.z(x,y)+.071 if -409<y<-407 and abs(x)<31 else None)
+        sedan=rng.choice(park)
+        # Three cars on the new crossfall have separately grounded tyres.
+        if -472.<y<-447. and abs(x)<90.:continue
+        spawn(sedan,x,y,a,z=s.z(x,y)+.071 if -409<y<-407 and abs(x)<31 else None)
     from gate_square import parked
     parked(c,park)
     for x,y,a,n in [(-642,-170,pi/2,4),(-198,-18,0,4),(-477,-185,0,4),

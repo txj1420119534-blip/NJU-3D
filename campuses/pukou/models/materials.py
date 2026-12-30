@@ -242,5 +242,7 @@ COLORS.update(karst_stone="9e998e",karst_band="908a80",karst_base="6f675a",
 COLORS.update(scholar_cast="624f47",scholar_rim="715f54",scholar_oxide="453933",
               scholar_stone="494346",scholar_joint="2f3034",scholar_polish="655c5e")
 
+COLORS.update(signal_go="31e3a1",signal_stop="ff3634",signal_idle="2c3034")
+
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

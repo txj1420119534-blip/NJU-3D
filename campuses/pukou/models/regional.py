@@ -80,7 +80,14 @@ def map_layers(c,s):
                         s.reserve.append(piece.buffer(w/2+.9))
                 elif "waterway" in tags:
                     width={"侨谊河":12.2}.get(name,{"river":27,"stream":3.8,"canal":5.9,"drain":2.3}.get(tags["waterway"],3))
-                    groups["channels"].append(line.buffer(width/2,quad_segs=2))
+                    canal=line.buffer(width/2,quad_segs=2)
+                    if way in (582799603,1148356775):
+                        from xuefu import centreline,WIDTH as ROAD_WIDTH
+                        # The rounded approximate end caps previously
+                        # reached beneath both the apron and the asphalt.
+                        canal=canal.difference(box(-45.88,-446.,45.88,-432.64))
+                        canal=canal.difference(centreline(frontage()).buffer(ROAD_WIDTH/2+.23))
+                    if not canal.is_empty:groups["channels"].append(canal)
                 else:
                     groups["tracks"].append(line.buffer(1.61,quad_segs=2))
         elif "building" in tags:
