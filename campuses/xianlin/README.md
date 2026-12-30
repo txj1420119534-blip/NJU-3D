@@ -6,7 +6,7 @@
 
 [交互地图、沙盘与短片](../../docs/evidence/xianlin-campus-01/README.md) · [总装记录](notes/campus-01.md) · [构建与续算](BUILD.md) · [建筑与机位定位](edit/README.md) · [摄影测量](registration/README.md) · [地理底图](survey/README.md) · [署名与数据许可](survey/NOTICE.txt)
 
-**[《仙林一日》](film/scope/README.md)** 使用同一个校园，以 15 个镜头从清晨的地铁拍到湖畔夜色。可单独回读短片的 Blender 时间线，或用原漫游的镜头位置对照布光、材质与景深。
+**[《仙林一日》](film/scope/README.md)** 使用同一个校园，以 15 个镜头从清晨的地铁拍到湖畔夜色。可单独回读短片的 Blender 时间线，或用原漫游的镜头位置对照布光、材质与景深。[《雨过仙林》](film/scope/README.md#雨过仙林)将四组镜头剪成 90 秒，提供四卷合片、声景和色彩校验流程。
 
 ## 打开工程
 
