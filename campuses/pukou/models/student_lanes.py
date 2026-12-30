@@ -12,6 +12,7 @@ def knot():
 
 def build(c,s):
     import entry_walk
+    import yard_sheds
     import student_entries
     key=c.group(a.KEY,"一至七舍 · 林间支路与思源西弯道","terrain",
                 "VR 3-12_d · 2024 guide",(-309.,-45.))
@@ -31,6 +32,7 @@ def build(c,s):
     edge=edge.difference(student_entries.entries().buffer(.171))
     cover(s,c.part(key,"edging",1),edge,"edge",a.LEVEL+.044)
     entry_walk.build(c,s)
+    yard_sheds.build(c,s)
     def eye(name,title,x,y,u,v,lift,lens):
         c.camera(name,title,(x,y,s.z(x,y)+1.754),(u,v,s.z(u,v)+lift),lens)
     eye("GableTurn","六舍 · 林间弯道",-331.214,-20.83,-298.635,-11.281,2.831,22.)
