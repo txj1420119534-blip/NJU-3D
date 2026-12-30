@@ -107,6 +107,9 @@ inline V zenith(V d){
         sky=mix(sky,shadow+lining,.876f*mass*fade((z-.017f)*9.f));
         sky=sky+V{1,.408f,.223f}*(sq(beam)*.191f*expf(-z*6.f));
     }
+#ifdef NJU_DUSK_LAWN
+    sky=LateGarden::afterglow(d,sky);
+#endif
     return sky*exp2f(-1.2f*hour);
 }
 inline V air(V d){
@@ -120,6 +123,9 @@ inline V extinct(V c,V p,V d,float dist){
     float span=fabsf(b-a)*.058f;
     float mean=span<.004f ? 1.f-.5f*span : (1.f-expf(-span))/span;
     float l=dist*(.00053f+.00264f*expf(-min(a,b)*.058f)*mean);
+#ifdef NJU_DUSK_LAWN
+    l*=.51f+.49f*fade((dist-108.f)*.006f);
+#endif
     return mix(c,air(d),1.f-expf(-l));
 }
 inline V pane(const RTCRayHit& h,V p,V n,V d,int k){
@@ -173,6 +179,10 @@ inline V luminous(const RTCRayHit &q,V p,V n,V d,float t,int k,Material m){
     if(k==4)return V{8.23f,4.33f,1.61f};
     if(k==1)return m.color*V{5.37f,3.715f,2.211f};
     if(k==3)return pane(q,p,n,d,k);
+#ifdef NJU_DUSK_LAWN
+    if(k==2&&q.hit.instID[0]==LateGarden::towerId)
+        return LateGarden::office(q.hit.primID,p,n,d);
+#endif
     if(k==2||m.mode==14)return tower(p,n,k,t);
     return {};
 }
@@ -213,6 +223,9 @@ inline V reflection(V p,V n,V d){
     float t=q.ray.tfar;
     V at=start+ray*t;
     auto m=mat(q);
+#ifdef NJU_DUSK_LAWN
+    Summer6::dye(m,at,t,r);
+#endif
     int c=code(q);
     V k=luminous(q,at,r,ray,t,c,m);
     if(c!=1&&c!=4){
@@ -264,6 +277,9 @@ inline Pixel photograph(V origin,V dir,float dx,float dy,float roughX,float roug
     }
     V p=origin+dir*t,n=worldNormal(q,dir);
     Finish6::shade(q,m,n,p,dir,t);
+#ifdef NJU_DUSK_LAWN
+    Summer6::dye(m,p,t,n);
+#endif
     V c=luminous(q,p,n,dir,t,type,m);
     if(type!=1&&type!=4){
         float graze=1.f+dot(n,dir);
@@ -276,6 +292,9 @@ inline Pixel photograph(V origin,V dir,float dx,float dy,float roughX,float roug
             V ground=diffuse(m,p,n,dir,t)+flash(p,n,dir,t,m,dx,dy);
             float wet=0.f;
             bool matWet=m.mode==4||m.mode==11||m.mode==13||m.mode==21||m.mode==23;
+#ifdef NJU_DUSK_LAWN
+            matWet=matWet||m.mode==35||m.mode==36;
+#endif
             if(matWet&&n.z>.73f&&t<132.f){
                 float u=p.x*.977f+.162f*p.y,v=p.y*.977f-.162f*p.x;
                 float mottle=.573f*noise(.467f*u,.827f*v)+.284f*noise(.911f*u,1.453f*v)+.143f*noise(4.85f*u,5.324f*v);
@@ -288,8 +307,14 @@ inline Pixel photograph(V origin,V dir,float dx,float dy,float roughX,float roug
                 float f=.039f+.778f*powf(sat(graze),3.37f);
                 float alpha=wet*f;
                 V b=Eventide::reflection(p,warped,dir);
+#ifdef NJU_DUSK_LAWN
+                if(m.mode==35) b=LateGarden::stone(p,dir,n,warped,b);
+#endif
                 ground=mix(ground*(1.f-.286f*wet),b,alpha);
             }
+#ifdef NJU_DUSK_LAWN
+            ground=LateGarden::rebound(ground,m,p,n,dir,t,dx,dy,wet);
+#endif
             if(t<565.f){
                 if(pending){
                     pending->pending=true;
@@ -376,6 +401,9 @@ void expose(const Gate6 &g,int w,int h,int spp,int id){
             Pixel &p=pixels[idx];
             V c=p.c;
             if(p.dist<72.f)c=mix(c,ambient(pixels,w,h,x,y,cam),.776f*fade((72.f-p.dist)*.025f));
+#ifdef NJU_DUSK_LAWN
+            c=c+LateGarden::mist(cam.eye+shift,p,fract((i+hash(x,y))/spp));
+#endif
             hdr[idx]=hdr[idx]+c*(1.f/spp/max(1.f,max6(c)*.092f));
         }
         if(!i||i+1==spp||(i+1)%4==0)
@@ -388,6 +416,7 @@ void expose(const Gate6 &g,int w,int h,int spp,int id){
     if(fwrite(image.data(),1,image.size(),stdout)!=image.size()||fflush(stdout))throw std::runtime_error("Print");
 }
 }
+#ifndef NJU_DUSK_LAWN
 namespace Eventide{
 struct Frame{
     const Gate6& camera;
@@ -461,3 +490,4 @@ int main(int argc,char**argv){
     for(auto& m:meshes)rtcReleaseScene(m.scene);
     rtcReleaseDevice(dev);
 }
+#endif
