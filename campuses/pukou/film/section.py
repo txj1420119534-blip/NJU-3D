@@ -102,6 +102,9 @@ def east_views(prefix,camera,faces,frame=yu):
 
 
 SECTIONS={
+    "kongzi":((896,896),east_views("2-14",orchard.KONGZI,("ff","ll","bb","rr","dd"),None)),
+    "meadow":((1120,1120),east_views("2-04",orchard.MEADOW,("ff","dd","bb","rr","ll"),None)+
+                             east_views("2",orchard.GARDEN,("dd",),None)),
     "hillroads":((1408,1408),east_views("2-09",century.JUNCTION,("ff","bb"),None)+
                                east_views("2-08",century.COMMERCIAL,("bb","dd"),None)+
                                east_views("2-04",orchard.ORCHARD,("dd",),None)),

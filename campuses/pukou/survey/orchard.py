@@ -7,6 +7,10 @@ from math import radians,cos,sin
 
 ORCHARD=(-331.629312,267.994446,26.518528,-10.981045,.186433,.222679)
 GARDEN=(-348.68738,216.859754,68.476813,-12.786141,.084203,-.112796)
+# Local resection on the hexagonal flower patterns. The housing station
+# stays available so the difference can be inspected on the same scene.
+MEADOW=(-332.148524,268.221999,26.014493,-10.761854,-.049471,-.244661)
+KONGZI=(-290.734258,318.634245,.114214,-89.542026,-.027046,.090609)
 LENGTH,HALF,ENDS,ANGLE=54.852177,7.699215,(3.6345,2.981539),radians(.183507)
 C,S=cos(ANGLE),sin(ANGLE)
 # x, y, top of parapet. Long wing north at building 15.
