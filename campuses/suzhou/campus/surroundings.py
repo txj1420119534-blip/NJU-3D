@@ -46,6 +46,9 @@ def water_extension(main,canal,legacy=False):
         if w['id']==896837761:
             p=w['p']
             shape=sh.union_all([sh.LineString(p[:13]),sh.LineString(p[21:])])
+        if w['id']==896837763 and not legacy:
+            from jiu_frame import tributary
+            shape=sh.LineString(tributary(w))
         width={'river':16.,'canal':13.,'stream':6.,'ditch':3.6}[w['kind']]
         if w['id'] in (896837761,896837762):width=22.
         if w['id']==243546802:width=45.

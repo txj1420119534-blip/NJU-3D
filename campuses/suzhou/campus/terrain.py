@@ -72,10 +72,14 @@ def water_shapes(legacy=False):
         from wetland_frame import outline
         k=outline()
     from surroundings import water_extension,geo
-    perimeter=(pts(RIVER_NE)+geo([(391,352),(399,345),(415,349),(429,341),
+    context=geo([(391,352),(399,345),(415,349),(429,341),
         (434,351),(437,363),(445,371),(434,371),(419,365),(410,359),(397,361),(390,365)])
-        +pts(RIVER_E)+geo([(415,410),(424,408),(427,414),(417,416),(410,417)])
-        +pts(WEST_BANK))
+    tail=geo([(415,410),(424,408),(427,414),(417,416),(410,417)])
+    if legacy:
+        perimeter=pts(RIVER_NE)+context+pts(RIVER_E)+tail+pts(WEST_BANK)
+    else:
+        from jiu_frame import shoreline
+        perimeter=shoreline(RIVER_NE,RIVER_E,WEST_BANK,context,tail)
     river=sh.Polygon(chaikin(perimeter,2,True))
     from north_bend import channel
     canal=canal_line().buffer(10.14,quad_segs=5) if legacy else channel(canal_line())
@@ -112,9 +116,13 @@ class Terrain:
         self.sampling_water=sh.union_all(list(sample.values()))
         self.sampling_lize=sample['lize']
         self.sampling_kui=sample['kui']
+        self.face_skip=set()
         self.water=water_shapes()
         self.bay=coast()
-        near=self.bay.intersection(BASE)
+        # The distant Taihu crop has already been rounded to 1 cm. Reset
+        # its GEOS precision model before combining it with the unrounded
+        # campus cuts, otherwise the whole shore acquires slivers and gaps.
+        near=sh.set_precision(self.bay.intersection(BASE),0.)
         self.water['river']=self.water['river'].difference(near)
         self.all_water=sh.union_all(list(self.water.values()))
         self.all_water=sh.union_all([self.all_water,near])
@@ -173,6 +181,8 @@ class Terrain:
         for lift in s.meta.get('lifts',[]):
             cuts.append(sh.Polygon(rect(*lift['xy'],2.36,2.68,lift['angle'])))
         cuts.extend(cut(side) for side in ('west','east'))
+        from jiu import graded
+        cuts.append(graded(s,self))
         field=domain.difference(sh.union_all([*cuts,self.all_water]))
         fill(m,'moss',field,GRADE)
         p=s.part('08_land','zhuangli','庄里山 | 双峰与山腰洼地',tags=(58,))
@@ -222,6 +232,7 @@ class Terrain:
                         waterline(s,self.water[key],level)
                         continue
                     for a,b in zip(coords,coords[1:]):
+                        if key=='river' and (a,b) in self.face_skip:continue
                         p.poly('base' if i==0 else 'earth',[(*a,level-.13),(*b,level-.13),(*b,GRADE+.011),(*a,GRADE+.011)])
                     if i==0:waterside.bank(p,coords)
             if i<2:

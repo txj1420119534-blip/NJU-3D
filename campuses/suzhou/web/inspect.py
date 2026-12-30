@@ -13,7 +13,7 @@ from ridge import height,trail
 from dining import CENTRE,DEG
 
 
-def tests(cameras,walk=None,parts=(),trails=None,marsh=None):
+def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None):
     keys={p['key'] for p in parts}
     def track(key,points,stop=False,contact=None):
         poses=[]
@@ -314,6 +314,9 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None):
     if 'lookout_timber' in keys and walk:
         from pinewalk import cases as pine_cases
         cases.extend(pine_cases(track,walk))
+    if river and 'paths' in river:
+        from jiuwalk import cases as bank_tests
+        cases.extend(bank_tests(track,river))
     if 'At01' in cameras:
         from arrivals import POINTS
         for i,(_,_,_,_,base) in POINTS.items():
@@ -337,7 +340,7 @@ def main(args):
     meta,raw=pack_assets(args.model,contacts_only=True)
     props=json.loads((args.model/'campus.json').read_text())['meta']
     suites=tests(meta['cameras'],props.get('lookout_walk'),meta['parts'],
-                 props.get('south_hill'),props.get('kuixing'))
+                 props.get('south_hill'),props.get('kuixing'),props.get('jiu'))
     spec=terse(dict(meta=meta,tests=suites)).encode('utf8')
     src='\n'.join((BASE/(n+'.js')).read_text() for n in ('reflection','draw','walk','test_stream','inspect'))
     out=subprocess.run(['node','-e',src],input=len(spec).to_bytes(4,'little')+spec+raw,

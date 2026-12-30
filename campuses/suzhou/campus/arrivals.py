@@ -74,8 +74,9 @@ POINTS={
 def build(s):
     assert POINTS.keys()==PLACES.keys()
     # The 59 marker is in the channel. Look upstream from the campus side.
-    s.camera('Shore59','九曲河 · 知园向上游',(*mapxy(1133.14,574.32),1.521),
-             (*mapxy(1097,448),2.73),24.1)
+    from jiu import START,UPSTREAM
+    s.camera('Shore59','九曲河 · 知园向上游',(*mapxy(*START),1.521),
+             (*mapxy(*UPSTREAM),2.73),24.1)
     index={}
     for i,(source,title,advance,z,base) in POINTS.items():
         v=s.cameras[source]

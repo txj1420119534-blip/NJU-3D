@@ -6,6 +6,7 @@ from geometry import mapxy,wing
 
 def shots(s,t,net):
     import garden_frame
+    from jiu import LOOK
     garden_frame.views(s)
     def point(u,v,z):return (*mapxy(u,v),z)
     views=[
@@ -23,6 +24,14 @@ def shots(s,t,net):
         ('LizePath','礼堂前的步道',(632,799,1.57),(678,797,1.84),31),
         ('KUI','魁星湖',(1067,922,1.76),(951,826,33.1),26),
         ('River','九曲河岸',(1021,371,2.41),(876,409,10.21),29),
+        ('JiuFall','九曲河 · 看三岔口',(994,694,163.),(1176,509,1.1),23.8),
+        ('JiuAcross','九曲河 · 对岸看知园',(1221,528,7.23),(1129,623,9.03),32.),
+        ('JiuEye','九曲河 · 东场外',(*LOOK,1.521),(1137,566,4.24),21.6),
+        ('JiuBow','九曲河 · 北望南雍楼',(1120,519,11.782),(955,452,9.88),29.),
+        ('JiuBranch','九曲河 · 科创支汊',(1398,709,81.7),(1258,649,4.61),25.),
+        ('JiuNear','九曲河 · 水面看树岸',(1166.52,566.3,-.281),(1118,618,6.476),24.5),
+        ('JiuMouth','九曲河 · 南支回望',(1236,632,7.971),(1118,508,0.),28.),
+        ('JiuField','九曲河 · 东场与两岸',(1043,480,53.24),(1085,542,3.67),21.7),
         ('SouthGate','南门外',(424,1070,1.61),(424,842,29.8),22),
         ('WestGate','西门外',(151,577,1.71),(418,577,34.8),24),
         ('SouthEastGate','东南门外',(1319,1020,1.71),(1291,891,26.16),24),
@@ -128,4 +137,7 @@ def build(s,park,plant=True):
         if plant:
             west_verge.plant(s,park)
             west_verge.cars(s)
+    if plant:
+        from jiu import populate
+        populate(s,t,park,net)
     return t,net
