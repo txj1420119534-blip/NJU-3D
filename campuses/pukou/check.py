@@ -45,6 +45,10 @@ def audit(root):
             if z: zero[part["name"]]=z
             unique+=len(f)
             copies=part["instances"]
+            # A dormant template with no copies becomes static geometry at
+            # world zero. In this campus that is the science hall entrance.
+            if not copies and np.max(np.abs(v[:,:2]))<3. and hypot(*assets[g]["xy"])>40.:
+                errors.append([part["name"],"remote asset at the science hall origin"])
             assert all(len(u)==5 and u[4]>0 for u in copies)
             evaluated+=max(1,len(copies))*len(f)
             counts[g]=counts.get(g,0)+max(1,len(copies))

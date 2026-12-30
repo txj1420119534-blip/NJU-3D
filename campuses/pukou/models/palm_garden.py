@@ -175,7 +175,9 @@ def nursery(c):
     # Small, instanced clipped sprays break the outline of each ruled
     # mass. Retain a darker inner volume between individual leaves.
     kit={}
-    for j in (0,1,2,4,7):
+    # Only these four colours are placed. A filled part with no placements
+    # would be exported at (0, 0), the science hall threshold.
+    for j in (0,1,4,7):
         r=Random(73+j)
         p=c.part(a.GARDEN,"shoot_"+str(j),1)
         p.oval(0.,0.,.014,.29,.281,.152,f"leaf{j}_1",7,4,r,.627)

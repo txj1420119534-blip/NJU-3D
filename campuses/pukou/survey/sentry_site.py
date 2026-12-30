@@ -63,6 +63,13 @@ def grade(s):
     box=(x>=-492.)&(x<=-476.)&(y>=136.)&(y<152.)
     a,b=x[box],y[box]
     shoulder=4.264-.015*(a+480.)
+    if s.step==4:
+        # Spread the grade break across the two triangles at the northeast
+        # corner of the junction. Keep the cut under the basketball deck
+        # east of -468 and the two approaches to the office unchanged.
+        z[(x==-476.)&(y==132.)]=4.442
+        shoulder[a==-476.]=4.112
+        z[(x==-472.)&(y==136.)]=3.716
     z[box]=shoulder+(DATUM-shoulder)*ease((b-136.)/16.)
     if s.step==8:
         # The preview skips the x=-476 shoulder. Prevent its first two
