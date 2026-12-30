@@ -61,6 +61,8 @@ def build(c,s):
     c.group(b.KEY,"山坡宿舍 · 北侧支路与门廊","road","2024 校图 · VR 3-11 · 3",
             (-416.289,88.801),confidence="Estimated oblique profiles. Entrance grades provisional.")
     upper(c,s)
+    import bay_room
+    bay_room.upper(c,s)
     c.camera("BankElevenLow","十一舍 · 北路望门前",
              (-458.585,126.248,5.813),(-458.504,114.317,6.284),24)
     c.camera("BankElevenGate","十一舍 · 西门台阶",

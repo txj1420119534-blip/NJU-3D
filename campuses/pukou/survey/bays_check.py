@@ -72,6 +72,51 @@ def junction(mesh,shape,through,road,delta):
     return dict(width_m=float(length),n=len(diff),maximum_mm=float(max(abs(diff))*1000.))
 
 
+def aperture(read,i):
+    """Read the holes in the shell, independently of the repeated glazing."""
+    x,y,angle,z=b.ROOMS[i]
+    a=np.deg2rad(angle)
+    dx=np.array([np.cos(a),np.sin(a),0.])
+    dy=np.array([-np.sin(a),np.cos(a),0.])
+    mat=np.stack([-dx,[0.,0.,1.],dy]).T
+    shell=(read(f"bay{i}_shell")-[x,y,z])@mat
+    xs=np.arange(b.NOTCH+.012,b.WIDTH-.006,.038)
+    zs=np.arange(.29,b.HEIGHT-.627,.041)
+    uv=np.array(np.meshgrid(xs,zs)).reshape(2,-1).T
+    expected=np.zeros(len(uv),bool)
+    for a in [b.FIRST,b.FIRST+b.PITCH]:
+        expected|=(uv[:,0]>a)&(uv[:,0]<a+b.SPAN)
+    expected&=(uv[:,1]>b.SILL)&(uv[:,1]<b.LINTEL)
+    depth=profile(shell,uv,False)
+    if not np.isfinite(depth).all() or not np.array_equal(depth<-.72,expected):
+        raise ValueError(("Rear wall or casement blocked",i,uv[(depth<-.72)!=expected][:5]))
+    if np.max(np.abs(depth[~expected]))>.0001 or np.min(-depth[expected])<b.DEPTH-.322:
+        raise ValueError(("Rear wall location",i,depth.min(),depth.max()))
+    coping=read(f"bay{i}_coping")
+    heights=profile(coping,np.array([b.world(i,-j,-.084) for j in np.linspace(.3,b.WIDTH-.3,61)]),False)
+    if np.max(abs(heights-z-b.HEIGHT))>.0001:
+        raise ValueError(("Parapet",i,heights.min(),heights.max()))
+    return dict(rays=len(uv),open=int(expected.sum()),depth_m=float(-depth[expected].min()),
+                coping_m=float(heights.max()))
+
+
+def clearance(read,high):
+    """Clear strip at the gate and beneath both sheet roofs, between posts."""
+    tin=read("bay11_roof","bay11_iron")
+    result={}
+    for name,x0,x1,y0,y1 in [
+          ("gate",-459.56,-457.021,116.049,121.413),
+          ("east",-459.56,-438.681,116.037,117.227),
+          ("west",-471.627,-468.029,117.633,121.262)]:
+        grid=np.array(np.meshgrid(np.arange(x0,x1,.044),np.arange(y0,y1,.047))).reshape(2,-1).T
+        z=profile(high,grid,False)
+        head=profile(tin,grid,True)-z
+        if not np.isfinite(head).all() or head.min()<2.15:
+            raise ValueError(("Awning",name,head.min(),grid[head.argmin()],sum(~np.isfinite(head))))
+        result[name]=dict(probes=len(head),lowest_m=float(head.min()))
+    return result
+
+
 def audit(root,out=None):
     raw=root/"scene.json"
     d=json.loads(raw.read_text())
@@ -97,6 +142,8 @@ def audit(root,out=None):
         shape,street=b.landing()
         high=read(b.KEY+"_apron11")
         surfaces["11"]=surface(high,shape,earth,known)
+        surfaces["11"]["hut"]=aperture(read,11)
+        surfaces["11"]["cover"]=clearance(read,high)
         surfaces["11"]["junction"]=junction(high,shape,roads,street,[0.,.0002])
         for i in blocks:
             apron=high

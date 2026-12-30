@@ -222,5 +222,7 @@ COLORS.update(nets_hard0="515c54",nets_hard1="536058",nets_hard2="56655c",
 COLORS.update(seat_lemon="ecbf44",seat_ochre="e6ac35",mural_grey="b5bfbd",
               mural_lime="86a489",mural_teal="7daeb4",mural_blue="7493ae",
               mural_sun="b6b286",mural_pale="cbd2cc")
+COLORS.update(canopy_bay="478984",canopy_fold="7ca9a1",canopy_straw="dbc77e",canopy_zinc="efe1ab")
+
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]
