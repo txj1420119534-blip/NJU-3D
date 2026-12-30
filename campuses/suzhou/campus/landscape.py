@@ -78,9 +78,11 @@ def build(s,park,plant=True):
         from trail_frame import margins
         from knoll_frame import cameras as knoll_views
         from wetland_frame import cameras as marsh_views
+        from scholar_frame import cameras as grove_views
         import glen
         knoll_views(net)
         marsh_views(s)
+        grove_views(s)
         avenue(park)
         margins(s,t,net,park)
         from knoll_frame import margins as rim_margins
@@ -112,4 +114,7 @@ def build(s,park,plant=True):
     if plant and 'south_ring' in s.meta:
         from ring_garden import planting
         planting(s,park,net)
+    if 'south_hill' in s.meta:
+        import scholar
+        scholar.build(s,t,net,park,plant)
     return t,net

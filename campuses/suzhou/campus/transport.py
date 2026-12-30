@@ -297,6 +297,8 @@ class Network:
             dist=np.linalg.norm(A-mapxy(*site_xy(367.883,247.541)),axis=1)
             edge_z=np.minimum(edge_z,.006+.077*np.clip((dist-4.86)/6.31,0.,1.))
         if ring:edge_z=np.where(ring_road.crossings(A),.005,edge_z)
+        if west and key=='n_lake':
+            for i in (225,240):edge_z[i-3:i+4]=.006
         for j in range(len(d)-1):
             if j in skip or j in replaced:continue
             # Left and right ribbons split at the centre so a curved road

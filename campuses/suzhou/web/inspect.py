@@ -118,6 +118,9 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None):
         from huqiuwalk import cases as huqiu_cases
         cases.extend(huqiu_cases(track))
         if trails:
+            if 'scholar' in trails:
+                from scholarwalk import cases as grove_cases
+                cases.extend(grove_cases(track,trails))
             if 'rim' in trails:
                 from rimwalk import cases as rim_cases
                 cases.extend(rim_cases(track,trails,walk))

@@ -101,7 +101,7 @@ def fill(m,mat,geom,z):
 
 
 class Terrain:
-    def __init__(self):
+    def __init__(self,grade_grove=True):
         from lake_bay import coast,BASE
         # A sub-metre change to the old, coarsely simplified canal can
         # alter the seed progression of every following tree placement.
@@ -132,6 +132,8 @@ class Terrain:
                                  (X-self.origin[0])/self.incr],order=3)
         z=k*k*(3-2*k)*np.maximum(.33,sample)
         self.h=np.where(one,GRADE+z,GRADE-.16)
+        from scholar_frame import level
+        if grade_grove:level(self,X,Y)
 
     def ground(self,x,y):
         u=(x-self.x[0])/self.step;v=(y-self.y[0])/self.step
@@ -167,6 +169,7 @@ class Terrain:
         # Keep independent 5 m strips. Terrain heights use these exact two
         # diagonal planes when planting and setting the paths.
         h=self.h; num=len(self.x)
+        from scholar_frame import cut as pond_cut
         from glen import PALE
         v=p.verts(((x,y,h[j,i]) for j,y in enumerate(self.y) for i,x in enumerate(self.x)))
         for j,y in enumerate(self.y[:-1]):
@@ -181,6 +184,7 @@ class Terrain:
                     X,Y=rotate(x+.5*self.step,y+.5*self.step,-AXIS)
                     if -188.<Y<24. and X>float(PALE(np.clip(-Y,47.,124.)))-5.36:
                         mat='moss'
+                if pond_cut(self,p,x,y,mat):continue
                 p.index(v,[(a,a+1,a+1+num),(a,a+1+num,a+num)],mat)
         j,i=np.unravel_index(h.argmax(),h.shape)
         s.meta.update(grade=GRADE,water_level=LAKE,terrain_peak=[self.x[i],self.y[j],h[j,i]],
@@ -243,11 +247,10 @@ class Terrain:
             if id==57:
                 waterside.lookout(s,p,self,park)
             else:
-                for j in range(24):
-                    x1,y1=mapxy(u-27+(j%8)*7.54,v-11.+(j//8)*8.51)
-                    h=self.ground(x1,y1)
-                    p.box('slate',x1-x+1.73,y1-y,h-z+.226,.69,.42,.922)
-                    park.put('tree',x1,y1,h-.02,conf=(3*j)%6,k=.9,mode=1)
+                # Preserve the old planting mask and random sequence.
+                for _ in range(24):park.rng.random()
+                from scholar import marker
+                marker(p,z)
                 s.avoid(p,rect(0,0,67.48,34.6))
         import gardens
         gardens.build(s,park)
