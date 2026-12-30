@@ -1,7 +1,8 @@
 """Teaching block III, rooms 117–120. Local u north, v west, heights from
 the plaza datum. Fitted to 2-07 and 1-24, with uncertain outer elevations.
-See notes/octagon.md and the two survey programmes for controls.
+See notes/octagon.md and notes/atrium.md for controls.
 """
+from math import pi
 import plaza as s
 
 KEY="octagon"
@@ -9,18 +10,21 @@ U,V=55.060468,63.268973
 M=3.607550
 SOUTH,NORTH=33.821,79.624
 FLOOR=s.GROUND
-UPPER=FLOOR+3.946
 SOFFIT=FLOOR+2.753
 HIGH=FLOOR+7.2565
 ROOF=6.4
 TOP=FLOOR+9.3835
-RAIL=FLOOR+5.0334
 AIR=(-164.46689,195.911921,63.188886,-5.107207,.27864,.268747)
 EYE=s.campus((U-.04949,-V+.033435,FLOOR+1.379391,-95.191609,1.597218,-3.113637))
 
 # Relative u and v of the north-west roof, in multiples of M. Rotate
 # to obtain each of the four classrooms. The centre is a light well.
 CELL=((2,1),(3,2),(3,3),(2,4),(1,4),(0,3),(-1,3),(-1,2),(0,1),(1,0))
+# The eaves and roof joints include part of the corridors. Preserve
+# that lattice for image registration. Split the interiors separately.
+ROOM=((1,4),(2,4),(3,3),(3,2),(2,1),(1,1),(0,2),(0,3))
+ARM=((1,1),(3,1),(3,0),(2,0),(1,-1))
+NUMBERS=(117,118,120,119)
 
 
 def world(u,v,h=None):
@@ -30,3 +34,84 @@ def world(u,v,h=None):
 def local(x,y):
     u,v=s.local(x,y)
     return u-U,v-V
+
+
+# Joint north staircase hypothesis from atrium_stair_fit, n=6.
+# H subtracts FLOOR, in metres. The first 0.105 m is taken up in the
+# short slope under the windows, not an extra concealed riser.
+SOUTH_END=SOUTH-U
+NORTH_END=NORTH-U
+MOUTH=10.924
+BASE=.105023
+MIDDLE=BASE+9*.1654193
+TURN=MIDDLE+13*.1461333
+HEIGHT=TURN+6*.1391244
+UPPER=FLOOR+HEIGHT
+WELL=3.357734
+CLIP=.156287
+GUIDE=3.720452
+RAIL=FLOOR+5.178055
+WEST_FACE=3.414376
+EAST_FACE=.179188
+DIVIDE=1.785848
+DROP=-.04821
+SILL=DROP+5*.115376
+# Relative u, v and local height. Store negative slopes in ascending
+# coordinate order, so a complete walk can use the same rule in reverse.
+STEPS=(
+    s.Flight("south_link",0,-2.568,.347,-16.488-4*.28771,-16.488,5,SILL,DROP),
+    s.Flight("full",0,EAST_FACE,WEST_FACE,11.894972,11.894972+8*.292322,9,BASE,MIDDLE),
+    s.Flight("half",0,EAST_FACE,DIVIDE-.075,15.66493,15.66493+12*.273563,13,MIDDLE,TURN),
+    s.Flight("upper",0,DIVIDE+.075,WEST_FACE,15.457429,15.457429+5*.256535,6,HEIGHT,TURN))
+RAMP_START=8.9
+JOINT=STEPS[1].lo-.5*STEPS[1].tread
+GATE_START=STEPS[0].hi+.5*STEPS[0].tread
+LINK=15.457429
+STATION=s.campus((U+24.089803,-V-1.445782,FLOOR+5.415102,-86.757016,.351239,.078658))
+
+
+def plate():
+    return dict(origin=(*world(0.,0.,FLOOR),s.ANGLE),M=M,
+                stairs=[list(g.patch()) for g in STEPS],
+                bridge=(SOUTH_END,NORTH_END,MOUTH,RAMP_START,JOINT,DIVIDE,LINK,HEIGHT),
+                opening=(WELL,CLIP,GUIDE),entry=(GATE_START,DROP,BASE))
+
+
+def height(x,y,previous=None):
+    # Relative levels under each bridge are distinct. Follow the previous
+    # support only where both the upper and the lower gallery are possible.
+    u,v=local(x,y)
+    z=s.Z+FLOOR
+    above=previous is not None and previous>z+TURN-.612
+    east,first,second,last=STEPS
+    if u>=LINK and v>DIVIDE:
+        return z+last.height(u)
+    if u>LINK and v<=DIVIDE:
+        return z+second.height(u)
+    if above:return z+HEIGHT
+    if u< -MOUTH:
+        if u<=GATE_START:return z+east.height(u)
+        return z+DROP*(u+MOUTH)/(GATE_START+MOUTH)
+    if u>=JOINT:
+        if u<LINK:return z+first.height(u)
+        return z+second.height(u)
+    return z+BASE*max(0.,(u-RAMP_START)/(JOINT-RAMP_START))
+
+
+def chamber(i,outline=ROOM):
+    # Real dimensions in the local u,v system. Use CELL for roof panels.
+    p=[(u*M,v*M) for u,v in outline]
+    for j in range(i):p=[(v,-u) for u,v in p]
+    return p
+
+
+def at_angle(i):
+    # In an arm, x points right when facing away from the central well,
+    # y points towards the outer wall. Arms start at north and turn east.
+    return -(i+1)*pi/2
+
+
+def in_arm(i,x,y):
+    u,v=y,-x
+    for _ in range(i):u,v=v,-u
+    return u,v

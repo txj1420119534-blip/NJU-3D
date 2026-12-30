@@ -29,6 +29,7 @@ WINDOWS={
     "teachingRoof":("1-11","r",plaza.campus(plaza.AIR),2112,1280,1280,832,768),
     **{"aud"+k.upper():("1-22",k,hall.camera(),640,0,0,640,640) for k in "frblud"},
     **{"old109"+k.upper():("1-22",k,hall.legacy(),640,0,0,640,640) for k in "frblud"},
+    "octReturn":("209-1","f",octagon.STATION,2240,696,817,848,606),
     "octAir":("2-07","d",octagon.AIR,2112,804,731,1072,1144),
     "octSE":("2-07","r",octagon.AIR,2112,163,1152,1744,960),
     "room109":("1-11","r",plaza.campus(plaza.AIR),2112,128,1071,1788,1041),
