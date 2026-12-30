@@ -10,9 +10,14 @@ RADIUS,CORE=3.237357,2.45453
 TOP=.014
 # local X, local Y, radius of bed, height, total fork spread in X
 STEMS=[(-3.710494,24.151001,.578,5.86,2.84),(3.548207,23.981658,.548,6.183,2.727),
-       (2.234,30.954,.681,6.102,3.684),(-.806,31.674,.563,5.041,2.77)]
+       (2.234,30.954,.681,6.102,3.684),(-.806,31.453,.563,5.041,2.77)]
 LANE,START=2.329,9.692
-FAR=34.694
+# Rear wall from courtwall_fit. This plane is in front of the old
+# service tower. Do not shift the observed service doors with it.
+PLANE,ORIGIN,PITCH,OPENING=33.087131,-.141694,3.415735,3.079845
+UPPER,LOWER=(12.538082,1.568501),(8.834159,1.704547)
+CROWN=14.190177
+FAR=PLANE-.123
 
 
 def chain():

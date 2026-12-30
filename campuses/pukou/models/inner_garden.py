@@ -108,6 +108,6 @@ def build(c):
     c.camera("TwinWell","双亭园 · 内院低环（推定）",
              t.station(2.324,16.833,z+1.66),t.station(.194,30.62,z+1.98),22.44)
     c.camera("TwinLow","双亭园 · 内院回望（推定）",
-             t.station(.25,33.16,z+1.66),t.station(-.24,13.04,z+2.785),19.22)
+             t.station(.574,32.41,z+1.66),t.station(-.24,13.04,z+2.785),19.22)
     c.camera("TwinWalk","双亭园 · 由门洞入院（推定）",
              t.station(w.LANE,10.173,z+1.66),t.station(w.LANE,21.73,z+1.702),22.66)

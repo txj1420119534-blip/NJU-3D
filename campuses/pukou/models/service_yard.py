@@ -11,6 +11,7 @@ from shapely.geometry import box
 from shapely.affinity import rotate
 from library import conditioner
 from motor import on_slope
+import well as w
 import twin as t
 import backcourt as b
 from shuang_steps import grid,K,guard,polygons
@@ -241,27 +242,52 @@ def court(c,s):
             p.box(0.,21.174+i,floor+.001,10.53,.012,.003,"seam")
         for i in range(-4,5):
             p.box(i*1.048,27.952,floor+.003,.012,13.931,.003,"seam")
-        # Two levels face the open well. Upper sill follows the high
-        # landing, not the yard below.
+        # Window lintels seen between the stairs belong to a lower
+        # two-storey wall in front of the taller service tower.
+        depth=w.PLANE
+        height=w.CROWN
+        p.block(-5.578,5.757,depth,T+.082,floor-.274,height-.478,"pale")
+        p.block(-5.58,5.768,depth-.018,T+.092,height-.482,height-.384,"bitumen")
+        p.block(-5.553,5.411,depth-.023,depth+.124,height-.392,height-.044,"weatherboard")
+        p.block(-5.597,5.461,depth-.069,depth+.171,height-.044,height,"sand")
+        # The long west return steps down outside the well. The upper
+        # windows need their own backing above the low outer workroom.
+        p.block(5.243,6.693,25.748,T+.069,b.WEST_TOP-.715,height-.439,"pale")
+        p.block(5.231,6.714,25.733,T+.084,height-.444,height-.318,"bitumen")
+        p.block(5.249,5.417,25.923,depth+.139,height-.321,height-.051,"weatherboard")
+        p.block(5.215,5.436,25.936,depth+.184,height-.051,height+.012,"sand")
+        # Both outer shells already supply continuous walls below.
         for side,u in ((1,5.26),(-1,-5.501)):
-            with p.at(u,27.519,0.,-side*pi*.5):
-                for i in (-1,0,1):
-                    metal(p,i*4.453,-.057,t.UPPER+.85,3.969,1.982,6,False)
-                    if i==-side:
-                        frontage(p,i*4.453,-.082,floor+.043,3.284,2.866)
-                    else:metal(p,i*4.453,-.109,floor+1.151,3.412,1.832,5)
-                p.box(0.,-.149,t.UPPER-.327,14.771,.383,.384,"pearl")
-                p.box(0.,-.036,t.CROWN-.633,14.77,.324,.132,"shadowline")
-            guard(c,u,27.59,.32,14.724,floor-.145,7.444)
+            with p.at(u,0.,0.,-side*pi*.5):
+                # Local x along the wall goes towards the lobby on the west.
+                for v in (22.953,27.061,30.961):
+                    if side<0 and v>24.:
+                        a,span,n=(30.936,1.103,2) if v>29. else (28.112,2.978,4)
+                        metal(p,a,-.074,10.687,span,1.718,n,True)
+                    else:metal(p,-side*v,-.057,w.UPPER[0]-w.UPPER[1],3.292,1.571,5,False)
+                    if v<24.:
+                        frontage(p,-side*v,-.082,floor+.043,3.284,2.866)
+                    elif side<0 and v>29.:
+                        metal(p,v,-.107,8.128,.897,.568,1,False)
+                        conditioner(p,v-1.231,-.317,8.306)
+                    else:metal(p,-side*v,-.109,7.369,3.104,1.541,5)
+                p.box(-side*26.974,-.092,t.UPPER-.556,12.167,.213,.186,"pearl")
+                p.box(-side*26.979,-.065,height-.479,12.231,.178,.087,"shadowline")
+            guard(c,u,27.064,.32,12.397,floor-.145,7.444)
+        # A drain at the junction with the side grilles and the upper cable.
+        p.cyl(-5.337,depth-.244,floor+.036,.062,height-floor-.053,"metal",11)
+        for j in range(4):
+            p.box(-5.383,depth-.225,7.073+1.818*j,.231,.193,.039,"bracket")
+        line=[(-5.35,depth-.249,13.66),(-2.211,depth-.332,13.213),
+              (1.56,depth-.305,13.262),(5.14,depth-.283,13.689)]
+        for a,m in zip(line,line[1:]):p.tube(a,m,.012,"dark",6)
         for j in (-1,0,1):
-            u=3.447*j
-            metal(p,u,-.031+T,t.UPPER+.776,3.196,1.929,5,False)
-            if j:metal(p,u,-.041+T,floor+1.174,2.783,1.778,4,False)
-            else:frontage(p,0.,T-.14,floor+.017,2.89,2.725)
-        p.box(0.,T-.194,t.UPPER-.276,10.71,.454,.337,"pearl")
-        p.box(0.,T-.068,13.059,10.87,.263,.296,"pale")
-        p.box(0.,T-.106,13.374,10.989,.301,.089,"bracket")
-        p.box(0.,T-.644,floor+3.052,3.916,1.412,.167,"stone")
+            u=w.ORIGIN+w.PITCH*j
+            for z,h in (w.UPPER,w.LOWER):
+                metal(p,u,depth-.051,z-h,w.OPENING,h,4,False)
+            p.box(u,depth-.164,w.UPPER[0]-.379,w.OPENING,.063,.054,"metal")
+        p.box(-.15,depth-.014,t.UPPER-.621,10.742,.049,.038,"ash2")
+    guard(c,-.092,w.PLANE+.853,10.917,1.709,floor-.269,7.947)
     import inner_garden
     inner_garden.build(c)
     s.free(*t.place(0.,27.49),14.177,18.216,t.ANGLE)

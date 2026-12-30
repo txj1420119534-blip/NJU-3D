@@ -66,12 +66,33 @@ def underpass(parts):
     return side
 
 
+def lining(parts):
+    """Shoot horizontal rays from inside. There was daylight behind the west sashes."""
+    tri=np.concatenate([parts["twin_"+key] for key in ("court","wings","kitchen")])
+    x,y=t.local(*tri[:,:,:2].transpose(2,0,1))
+    z=tri[:,:,2]
+    out={}
+    for name,u,v,dist,cols,top in [
+        ("west",y,z,x,[21.,32.65],5.26),
+        ("east",-y,z,-x,[-32.65,-21.],5.501),
+        ("back",-x,z,y,[-5.149,5.328],w.PLANE)]:
+        cuts=np.stack([u,v,dist],axis=2)
+        cuts=cuts[cuts[:,:,2].max(1)>top-.163]
+        px=np.stack(np.meshgrid(np.linspace(*cols,193),
+                     np.linspace(t.DECK+.05,13.65,121)),axis=2).reshape(-1,2)
+        depth=profile(cuts,px,True)
+        if not (depth.max()<top+.039 and depth.min()>top-1.21):
+            raise ValueError((name,depth.min(),depth.max(),px[np.argmax(depth)]))
+        out[name]=dict(samples=len(depth),maximum_depth_m=float(depth.max()))
+    return out
+
+
 def check(model):
     obj=json.loads((model/"scene.json").read_text())
     with np.load(model/"meshes.npz",allow_pickle=False) as data:
         parts,_=meshes(obj["parts"],data,"twin")
     border=parts["twin_well_ring"]
-    report=dict(ring=ring(border),aisles=underpass(parts),beds=[])
+    report=dict(ring=ring(border),aisles=underpass(parts),lining=lining(parts),beds=[])
     for i,(x,y,r,h,d) in enumerate(w.STEMS):
         tree=parts[f"twin_slender{i}"].reshape(-1,3)
         tip=tree[tree[:,2]<t.DECK+.1]
