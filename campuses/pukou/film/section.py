@@ -27,6 +27,7 @@ import atelier
 import orchard
 import century
 import lawn
+import twin
 
 
 def pose(key,camera,back=False,width=640):
@@ -102,6 +103,9 @@ def east_views(prefix,camera,faces,frame=yu):
 
 
 SECTIONS={
+    "shuang":((1152,1152),east_views("2-02",twin.EYE,("ff","ll","rr","bb","dd"),None)),
+    "commercial":((1408,1408),east_views("2-08",century.COMMERCIAL,("dd",),None)+
+                                east_views("2",orchard.GARDEN,("dd","rr"),None)),
     "kongzi":((896,896),east_views("2-14",orchard.KONGZI,("ff","ll","bb","rr","dd"),None)),
     "meadow":((1120,1120),east_views("2-04",orchard.MEADOW,("ff","dd","bb","rr","ll"),None)+
                              east_views("2",orchard.GARDEN,("dd",),None)),
