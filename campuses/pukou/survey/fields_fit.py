@@ -13,7 +13,7 @@ from scipy.optimize import least_squares
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from vault import (X,Y,Z,BACK,SPAN,CROWN,REACH,SPRING,EAVE,OUTSIDE,INSIDE,DEPTH,
-                   HEIGHT,AIR,nominal,SCALE)
+                   HEIGHT,AIR,nominal,LEGACY as SCALE)
 
 BASE=(-298,-134,120,-11.8,0,0,-291,214,.15,68,105,46.27,42.195,-246,85,.1,17.37,1.)
 LOW=(-318,-155,95,-16.3,-4,-5,-313,193,-4,59,90,41.5,36,-272,65,-5,14.9,.76)

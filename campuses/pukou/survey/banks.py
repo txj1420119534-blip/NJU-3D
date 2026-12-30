@@ -1,10 +1,11 @@
 """West basketball terrace, exercise square and the access from block 11.
 
 P34. The local datums follow the cross-sightings in banks_fit. Heights
-blend north to the P21 parking apron and east to the running track.
+blend north to the registered parking apron and east to the running track.
 All remain estimates. Positions refer to the avenue before grid rotation.
 """
 from math import radians,cos,sin
+import vault
 
 # Kerb-to-kerb. The paint on the asphalt sits 94 mm inside both edges.
 WIDTH=5.145
@@ -19,7 +20,18 @@ PAD=(-401.624,146.534,33.706,27.766,radians(-.527))
 # Limit the slope to the north walkway. A shared underlay follows
 # every curb and deck on the ring, including the narrow corner triangles.
 GROUND=3.655
-PARK=-.82
+PARK=vault.ANCHOR[2]-.074
+
+# 3-03 front and right constrain the two kerbs past the garden island.
+# The bend by the service gate and the road north of the gym are inferred.
+LANE=4.352
+LINK=(-365.993,129.237)
+KNOT=(-365.723,164.282)
+INLET=(-365.723,210.339)
+OUTLET=(-364.382,278.507)
+RING=[(-380.,100.),(-374.019,111.437),(-367.112,124.483),LINK,
+      (-365.751,144.762),KNOT,INLET,(-365.64,226.),OUTLET,
+      (-353.,299.),(-321.,313.),(-283.,327.)]
 
 
 def drop(y):
@@ -56,9 +68,9 @@ def grade(s):
     z[edge]=np.minimum(z[edge],3.404+min(.109,max(0.,.02725*(s.step-4))))
     # East of 11, the back street and the exercise mat are close in
     # height. Limit the change southwards to the west and east ring.
-    k=(x>=-432.)&(x<=-336.)&(y>=64.)&(y<=200.)
+    k=(x>=-432.)&(x<=-336.)&(y>=64.)&(y<=304.)
     a,b=x[k],y[k]
-    north=GROUND-(GROUND-PARK)*np.clip((b-160.)/40.,0.,1.)
+    north=GROUND-(GROUND-PARK)*np.clip((b-160.)/40.,0.,1.)*fade((a+432.)/8.)
     edges=fade((a+432.)/8.)*fade((b-88.)/24.)
     # The east lane passes behind 8, well away from the covered entry
     # at the lower end of the wing. Blend from its southern fork.
@@ -72,7 +84,8 @@ def grade(s):
     edges*=(1.-high)*np.clip((-a-340.)/28.,0.,1.)+high*np.clip((-a-344.)/16.,0.,1.)
     # Stay on the same plane under the full garden island. Its planted
     # corner and the walls share a constant descent to the parking apron.
-    edges[(a<=-360.)&(a>=-424.)&(b>=144.)]=1.
+    edges[(a<=-360.)&(b>=144.)]=1.
+    edges*=fade((304.-b)/16.)
     z[k]+=edges*(north-z[k])
     # Match the terrain immediately under the north return. The street
     # below uses its own paved surface, clear of the swept triangle.

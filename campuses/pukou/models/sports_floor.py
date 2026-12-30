@@ -117,9 +117,9 @@ def wing_rooms(c,part,stop):
     d=part("changing",1)
     mid=(INSIDE+OUTSIDE)*.5
     w=OUTSIDE-INSIDE
-    p.box(mid,-DEPTH/2,FLOOR+.006,w-.291,DEPTH-.21,.017,"blue_rubber")
-    for j in range(24):d.top(INSIDE+.42+j*.768,-DEPTH/2,FLOOR+.017,.009,DEPTH-.33,"black")
-    for j in range(6):d.top(mid,-DEPTH+.69+j*.774,FLOOR+.017,w-.3,.011,"black")
+    p.box(mid,-DEPTH/2,FLOOR+.002,w-.291,DEPTH-.21,.012,"blue_rubber")
+    for j in range(24):d.top(INSIDE+.42+j*.768,-DEPTH/2,FLOOR+.009,.009,DEPTH-.33,"black")
+    for j in range(6):d.top(mid,-DEPTH+.69+j*.774,FLOOR+.009,w-.3,.011,"black")
     for side in (-1,1):
         for j in range(4):
             u=side*(INSIDE+2.71+4.38*j)
@@ -132,7 +132,7 @@ def wing_rooms(c,part,stop):
     for j in range(4):
         x=13.34+4.15*j
         layout(c,frame,x,-1.674)
-        stop(c,x,-1.674,2.16,1.975)
+        stop(c,x,-1.674,2.16/SCALE,1.975/SCALE)
         d.box(x+.17,-1.411,3.124,.76,.086,.341,"wall")
     for j in range(21):
         x=-INSIDE-1.235-j*.823
@@ -145,7 +145,7 @@ def wing_rooms(c,part,stop):
     for j in range(4):
         x=-13.23-j*4.08
         layout(c,c.part("gym","benches"),x,-3.387)
-        stop(c,x,-3.387,2.59,.533)
+        stop(c,x,-3.387,2.59/SCALE,.533/SCALE)
 
 
 def install(c,part,stop):
@@ -183,12 +183,14 @@ def install(c,part,stop):
         # Counter walls break at the front and in the corridors. This keeps
         # sight and movement through the central aisle possible.
         for k in range(6):
-            y=5.81+k*9.96
+            # The seating closest to the entry divider must clear the
+            # padding. Both cabinets retain their original metric width.
+            y=6.076+k*9.96
             layout(c,benches,side*21.094,y,-side*pi/2)
-            stop(c,side*21.094,y,.579,2.609)
+            stop(c,side*21.094,y,.579/SCALE,2.609/SCALE)
             for j in (-1,1):
-                layout(c,cool,side*21.724,y+3.321+j*.357,-side*pi/2)
-            stop(c,side*21.724,y+3.321,.547,1.426)
+                layout(c,cool,side*21.724,y+3.055+j*.368/SCALE,-side*pi/2)
+            stop(c,side*21.724,y+3.055,.637/SCALE,1.426/SCALE)
         for j in range(20):
             y=(j+.5)*BACK/20
             p.box(side*22.614,y,FLOOR+1.073,.296,BACK/20-.052,2.152,"court_red")

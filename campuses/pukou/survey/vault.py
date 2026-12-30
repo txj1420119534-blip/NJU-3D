@@ -26,26 +26,31 @@ def nominal(camera):
     return (X+x,s-Y,Z+z,*ang)
 
 
-# P21 cross-registration against the 3_r penalty areas and 3-05_d
-# bends. The original local coordinates stay editable at their first
-# scale. Anchor the fieldhouse centre on w89782162. Outdoor sports
-# equipment, the track and the campus frame keep their own metres.
-SCALE=.953
+# P34. Use the F/D solution in gym_register, keeping the local drawing
+# coordinates and the earlier P21 calibration reproducible. The new
+# anchor is on the centre line at the south wall, level with the lot.
+LEGACY=.953
 PIVOT=(X,Y+BACK*.5,Z)
+ANCHOR=(-394.669711,219.753602,3.42486)
+SCALE=.891572
+PAINT=(-396.183246,209.997594,2.505396)
 
 
-def place(x,y,z=None,*,scale=SCALE):
+def place(x,y,z=None):
     q=(x,y) if z is None else (x,y,z)
-    return tuple(a+(b-a)*scale for a,b in zip(PIVOT,q))
+    return tuple(a+(u-b)*SCALE for a,b,u in zip(ANCHOR,(X,Y,Z),q))
 
 
 def unplace(x,y):
-    return place(x,y,scale=1./SCALE)
+    return X+(x-ANCHOR[0])/SCALE,Y+(y-ANCHOR[1])/SCALE
 
 
-def campus(camera):
+def campus(camera,*,legacy=False):
     x,s,z,*ang=nominal(camera)
-    u,v,w=place(x,-s,z)
+    if legacy:
+        u,v,w=tuple(a+(b-a)*LEGACY for a,b in zip(PIVOT,(x,-s,z)))
+    else:
+        u,v,w=place(x,-s,z)
     return u,-v,w,*ang
 
 
@@ -82,7 +87,7 @@ def ground(x,y):
     u,v=u-X,v-Y
     if abs(u)<INSIDE and FIRST-.2<=v<0:
         start=FIRST if abs(u-RAMP)<=WIDTH/2 else FIRST-GOING/2
-        return Z+SCALE*FLOOR*min(1.,max(0.,(v-start)/(N*GOING)))
+        return ANCHOR[2]+SCALE*FLOOR*min(1.,max(0.,(v-start)/(N*GOING)))
     if abs(u)<=WALL and 0<=v<BACK or INSIDE<=abs(u)<OUTSIDE and -DEPTH<=v<0:
-        return Z+SCALE*FLOOR
+        return ANCHOR[2]+SCALE*FLOOR
     return None

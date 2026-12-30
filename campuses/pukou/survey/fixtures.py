@@ -76,7 +76,8 @@ if __name__=="__main__":
     args=cmd.parse_args()
     gym=json.loads((args.root/"scene.json").read_text())["metadata"]["gym"]
     doc=detect(args.root,"gym",gym[2]+gym[9],
-               ["walls","mullions","wings","gym_floor","forecourt","canopy","plant"],
+               ["walls","mullions","wings","gym_floor","forecourt","canopy","plant",
+                "interior","fitness","changing"],
                ["badminton","mesh","pingpong","ac","benches","weight_rack"])
     with args.out.open("x") as f:json.dump(doc,f,indent=2)
     print(doc["placed"],doc["pairs"],len(doc["contacts"]),doc["contacts"][:2])

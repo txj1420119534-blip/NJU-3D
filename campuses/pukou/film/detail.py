@@ -13,10 +13,12 @@ import subprocess
 from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from section import east_views,gables,lixing,upper,write_cases
+from section import court_eye,east_views,gables,lixing,upper,write_cases
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    **{"lane"+k:("3-03",k,court_eye(),640,0,0,640,640) for k in "lfrb"},
+    "islet":("3-05","d",upper.WEST,2112,0,0,768,896),
     "arch":("3","f",gables.GYM,2112,512,1280,1024,768),
     "oblique":("3-11","r",gables.COURTS,2176,0,1280,768,512),
     "marker":("3-05","d",upper.WEST,2112,0,0,768,512),

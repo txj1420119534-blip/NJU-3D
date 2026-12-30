@@ -28,9 +28,9 @@ def square(c,s):
     south=lixing.crossing(lixing.LINKS["器材区南步道"][1])
     s.road("器材区南步道",[(-401.893,131.38),south],3.106,"walk",False,offset=.085)
     s.road("器材区东步道",[(-383.5,131.793),(-383.289,160.89)],2.103,"walk",False)
-    s.road("器材区北步道",[(-419.942,161.699),(-383.372,161.282)],2.041,"walk",False)
+    s.road("器材区北步道",[(-422.981,161.734),(-383.372,161.282)],2.041,"walk",False)
     s.road("器材区西步道",[(-419.789,132.383),(-419.526,161.623)],2.095,"walk",False)
-    s.road("器材区横道",[(-383.717,137.33),(-372.397,137.156),(-367.36,133.265)],3.021,
+    s.road("器材区横道",[(-383.717,137.33),(-372.397,137.156),(-365.927,132.938)],3.021,
            "walk",False,offset=.089)
 
 
@@ -137,29 +137,32 @@ def island(c,s,key):
 
 
 def routes(c,s,key):
+    import banks
+    import vault
     # The east road in 3_d and 3_f is one lane. Avoid stacking a second
     # curb through the middle of the junction as in the earlier layout.
-    s.hard(X,209.74,59.01,15.553,"concrete",.074)
-    s.hard(-373.43,160.4,21.66,6.87,"concrete",.066)
-    s.hard(-364.34,178.91,1.79,31.09,"concrete",.062)
+    s.hard(X,208.83,59.01,17.1,"concrete",.074)
+    s.hard(-373.43,160.4,21.66,6.87,"concrete",.082)
     s.hard(X,282.22,49.21,7.01,"concrete",.074)
     s.free(X,249,59.51,83)
-    s.road("运动馆南通道",[(-424.72,156.76),(-394.67,157.41),(-370.76,157.64),(-361.45,158.76)],5.7,
-           "concrete",False)
-    s.road("运动馆绿岛西侧",[(-386.18,157.52),(-386.45,188.3),(-401.11,197.05),(-419.25,206.88)],
-           4.52,"walk",False)
+    # The three links below already use the registered campus frame.
+    s.site.road("运动馆南通道",[(-383.617,164.567),(-377.272,164.702),banks.KNOT],
+                7.602,"concrete",False,offset=.078)
+    s.site.road("运动馆绿岛西侧",[(-380.301,165.551),(-385.336,170.038),(-387.135,173.515),
+                (-391.697,183.521),(-400.81,194.225),(-409.882,205.634)],4.03,"walk",False,offset=.073)
     s.road("运动馆西侧",[(-425.46,104.96),(-425.59,183.64),(-425.56,215.25),
                            (-421.69,224.86),(-421.91,284.47),(-408.4,306.11)],3.454,"walk")
-    s.road("运动馆东入口",[(-361.64,207.22),(-373.13,207.25)],7.39,"concrete",False,offset=.092)
+    s.site.road("运动馆东入口",[banks.INLET,vault.place(-373.13,207.25)],6.59,"concrete",
+                False,offset=.082)
     s.road("馆后横道",[(-421.99,284.56),(-412.21,284.35),(-376.39,284.04),(-362.4,283.59)],4.68,
-           "concrete",False)
+           "concrete",False,offset=.079)
     # The parking paint sits on the actual apron. No painted steps.
     f=c.part(key,"parking",1)
-    for j in range(16):
-        x=-412.93+j*2.74
-        if j not in (6,7):
-            s.strip(f,(x,202.32),(x,207.19),.08,"paint")
-            s.strip(f,(x-.53,207.19),(x+.53,207.19),.08,"paint")
+    first,back,step=vault.PAINT
+    for j in range(-3,10):
+        x,y=vault.unplace(first+j*step,back)
+        s.strip(f,(x,y-4.64/vault.SCALE),(x,y),.08,"paint")
+        s.strip(f,(x if j==-3 else x-.53,y),(x if j==9 else x+.53,y),.08,"paint")
     for side in (-1,1):
         x=X+side*(OUTSIDE-.23)
         s.strip(f,(x,210.71),(x,Y-DEPTH-.145),.075,"paint")

@@ -122,9 +122,9 @@ def result():
                south=plane("D",D_CENTRES,court_z).tolist(),north=plane("U",U_CENTRES,court_z).tolist(),
                steps=plane("H",STEPS[:2],court_z+.64).tolist()+plane("H",STEPS[2:],court_z).tolist())
     training=dict(ties=bar,relative_m=(corner[1:,2]-mat_z).tolist(),
-                  mat=plane("K",MAT,mat_z).tolist(),below=plane("K",MAT,vault.Z+.053*vault.SCALE).tolist())
+                  mat=plane("K",MAT,mat_z).tolist(),below=plane("K",MAT,vault.Z+.053*vault.LEGACY).tolist())
     return dict(sha256=sha256(Path(__file__).read_bytes()).hexdigest(),curb=curb,
-                court=court,training=training,station=np.subtract(g.GYM,vault.campus(vault.AIR)).tolist())
+                court=court,training=training,station=np.subtract(g.GYM,vault.campus(vault.AIR,legacy=True)).tolist())
 
 
 if __name__=="__main__":

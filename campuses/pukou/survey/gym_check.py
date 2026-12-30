@@ -115,7 +115,7 @@ def review(model):
                                          if k=="walls" or k.startswith("walls_")]))
         for k in sets:
             for u,v,h,angle,scale in parts[k]["instances"]:
-                if abs(h-Z-SCALE*FLOOR)>.0001 or scale!=1:raise ValueError("support or scale")
+                if abs(h-place(X,Y,Z)[2]-SCALE*FLOOR)>.0001 or scale!=1:raise ValueError("support or scale")
     return dict(sha256=sha256((model/"meshes.npz").read_bytes()).hexdigest(),era=era,
                 surface_materials=sorted(seen),controls=len(corners),
                 scale=SCALE,max_error_mm=round(float(max(distance)*1000*SCALE),5),

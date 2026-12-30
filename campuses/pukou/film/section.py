@@ -45,10 +45,11 @@ def pose(key,camera,back=False,width=640):
     return (key,key,eye,aim,lens),signed*radians(r)
 
 
-def down(key,camera):
-    from gym_site import axes
-    eye,forward,right,up=axes(camera)
-    return cube_pose(key,eye,-up,right,forward)
+def court_eye():
+    # Register the camera with the surface of the sloping approach.
+    import banks
+    x,s,z,*angles=vault.campus(vault.EYE)
+    return x,s,z+banks.drop(-s),*angles
 
 
 def cube_pose(key,eye,axis,right,sky):
@@ -64,16 +65,14 @@ def cube_pose(key,eye,axis,right,sky):
 
 
 def sports():
-    from fields_fit import axes
-    front=pose("3-05_f",fields.MUSIC)
-    e,r,f,u=axes(fields.MUSIC,True)
-    d=cube_pose("3-05_d",e,f,r,u)
-    e,r,f,u=axes(vault.campus(vault.AIR),False)
-    return [d,front,cube_pose("3_r",e,r,-f,u)]
+    # The historic P21 fit remains in fields_fit. All the fieldhouse
+    # comparisons below now use the shared P32/P33 cube centres.
+    return (east_views("3-05",upper.WEST,("dd","ff"),None)
+            +east_views("3",gables.GYM,("rr",),None))
 
 
 def toward(key,camera,height,lens):
-    x,south,z,*angles=vault.campus(camera)
+    x,south,z,*angles=camera
     return ((key,key,(x,-south,z),vault.place(vault.X,vault.Y,vault.Z+height),lens),0.)
 
 
@@ -221,10 +220,11 @@ SECTIONS={
     "reading":((1680,1680),books("1-09",siyuan.AIR)),
     "spine":((1280,1280),roof()),
     "fields":((1024,1024),sports()),
-    "gymfront":((640,640),[pose("3-03_f",vault.campus(vault.EYE))]),
-    "gymroof":((1024,1024),[pose("3_f",vault.campus(vault.AIR)),down("3_d",vault.AIR)]),
-    "rink":((1280,720),[toward("3-03",vault.EYE,10.5,40.),
-                        toward("3",vault.AIR,13.,48.)]),
+    "gymfront":((640,640),east_views("3-03",court_eye(),("ff",),None)),
+    "gymroad":((640,640),east_views("3-03",court_eye(),("ll","ff","rr","bb"),None)),
+    "gymroof":((1024,1024),east_views("3",gables.GYM,("ff","dd"),None)),
+    "rink":((1280,720),[toward("3-03",court_eye(),10.5,40.),
+                        toward("3",gables.GYM,13.,48.)]),
     "hall":((640,640),[pose("1-18_f",VANTAGE),pose("1-18_b",VANTAGE,True)]),
     "terrace":((1280,720),[pose("NJU421611",PHOTO,width=1280)]),
     "star":((640,640),[pose("1-03_f",LAWN),pose("1-03_b",LAWN,True)]),

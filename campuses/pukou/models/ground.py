@@ -260,7 +260,7 @@ class Site:
         if getattr(self.c,"gables",False) and name in {
                 "宿舍环道","力行馆北","西山路","西环道","器材区南步道","运动馆西侧",
                 "器材区东步道","器材区北步道","器材区西步道","器材区横道","运动馆南通道",
-                "运动馆绿岛西侧","体育场内环","体育场南门"}:
+                "运动馆绿岛西侧","体育场内环","体育场南门","运动馆东入口","馆后横道"}:
             # Clip to each DEM triangle, including on the inside of
             # the hairpin. A centre fan can cut through the hillside.
             from ribbons import cover
@@ -392,13 +392,14 @@ class Site:
         if not getattr(self.c,"gables",False):
             self.road("思源南", [(-161,-44),(-215,-45),(-244,-26),(-273,22),(-305,79),(-343,96),(-380,100)],7.13,"service",offset=.078)
         self.road("桃花山小径",[(-181,-143),(-225,-144),(-241,-127),(-220,-110),(-238,-88),(-212,-69),(-208,-44)],2.53,"walk",False)
+        import banks
         athletic=None
         if getattr(self.c,"gables",False):
             athletic=Point(-380,100).buffer(5.417)
-            for pos,radius in (((-362.,129.),5.225),((-361.61,162.92),5.377)):
+            for pos,radius in ((banks.LINK,5.225),(banks.KNOT,5.377),(banks.INLET,4.372),
+                               (banks.OUTLET,3.236),((-365.92,132.93),3.167)):
                 athletic=athletic.union(Point(pos).buffer(radius))
-        self.road("体育场内环",[(-380,100),(-373,112),(-362,124),(-361.56,164),(-361.72,213),
-                  (-361.65,281),(-353,299),(-321,313),(-283,327)],6.1,"service",offset=.097,
+        self.road("体育场内环",banks.RING,banks.LANE,"concrete",offset=.089,
                   openings=athletic)
         self.road("东侧看台",[(-183,81.32),(-183.2,98.61),(-191,102.54),
                            (-205,105.37),(-218.7,115),(-219.9,225)],4.81,"walk",offset=.091)

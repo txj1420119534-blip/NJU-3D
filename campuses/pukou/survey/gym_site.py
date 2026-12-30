@@ -37,7 +37,7 @@ GROUND={
 
 
 def axes(cam):
-    x,s,z,yaw,pitch,roll=campus(cam)
+    x,s,z,yaw,pitch,roll=campus(cam,legacy=True)
     h,p,r=map(radians,(yaw,pitch,roll))
     f=np.array([sin(h)*cos(p),cos(h)*cos(p),sin(p)])
     right=np.array([cos(h),-sin(h),0])

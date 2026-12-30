@@ -25,10 +25,7 @@ class Approach:
         if name=="运动馆西侧":
             ends[0],ends[-1]=(-423.1,111.8),(-408.4,306.11)
             ends[1:3]=[(-422.779,186.692),(-422.282,215.91)]
-        if name=="运动馆南通道":
-            ends=[(-422.973,163.779),(-410.663,163.628),(-393.961,163.384),
-                  (-384.76,163.256),(-380.052,161.971),(-371.937,161.979),ends[-1]]
-        if name=="运动馆绿岛西侧":ends[0]=(-386.586,163.421)
+        if name=="馆后横道":ends[-1]=banks.OUTLET
         if getattr(self.site.c,"gables",False):
             import lixing
             if name in lixing.LINKS:
@@ -40,7 +37,8 @@ class Approach:
                 if name=="运动馆西侧":
                     from shapely import LineString
                     import palm
-                    kwargs["openings"]=LineString(lixing.BACK).buffer(2.64).union(palm.road())
+                    a=LineString(lixing.BACK).buffer(2.64).union(palm.road())
+                    kwargs["openings"]=a.union(LineString([(-422.98,161.734),(-418.,161.676)]).buffer(1.07))
         self.site.road(name,ends,width*SCALE,*args,**kwargs)
 
     def strip(self,p,a,b,width,mat):
