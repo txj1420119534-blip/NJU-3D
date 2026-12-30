@@ -32,6 +32,7 @@ class Limits:
         self.dining=any(b[0]=="dining15" for b in barriers)
         self.xiping=any(b[0]=="xiping" for b in barriers)
         self.xinghu=any(b[0]=="xinghu" for b in barriers)
+        self.palms=any(b[0]=="palmcourt" for b in barriers)
         self.minghu=any(b[0]=="minghu" for b in barriers)
         self.residence=any(b[0]=="jinling" for b in barriers)
         self.traffic = STRtree([LineString(q["points"]).buffer(q["width"]*.5) for q in lanes])
@@ -45,6 +46,9 @@ class Limits:
         x,y,z,a,scale=instance
         if self.minghu and -173.<x<-17.65 and -384.75<y<-320.:
             return "minghu"
+        if self.palms and (-429.<x<-373. and -4.74<y<48.85 and x+.992*y>-404.95
+                           or -392.1<x<-380. and 48.8<y<64.2):
+            return "palmcourt"
         center=Point(x,y)
         pad={"grove":.25,"copse":.21,"bamboo":1.24,"garden":.42,"bikes":.53,
              "cars":1.01,"lighting":.14,"walkers":.26}[group]*scale

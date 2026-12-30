@@ -73,6 +73,8 @@ def build(c,s):
         (l.LOW_EAST-.012,l.Y0-9*l.DY))])
     pave(c,s,shape,"across")
     lane(s,"力行馆东路口",sh.LineString([l.world(l.LOW_EAST,-18.03),l.world(35.77,-18.03)]),3.064)
+    import palm_street
+    palm_street.build(c,s)
     cameras(c)
 
 

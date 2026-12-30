@@ -15,6 +15,51 @@ import palm as a
 import lixing as l
 
 
+def planting(d,read,earth,top):
+    # Check the saved instance origins (not the nominal design array).
+    # Trunk bottoms are buried a little for the flared roots.
+    trees=[]
+    for q in d["parts"]:
+        name=q["name"]
+        if not name.startswith(tuple(a.GARDEN+"_"+k for k in ("fan_","clump_","avenue_","highwest"))):
+            continue
+        for x,y,z,angle,r in q["instances"]:
+            if "_fan_" in name:
+                j=int(name.rsplit("_",1)[-1])-1
+                ox,oy,foot,crown=a.PALMS[j]
+                if np.hypot(x-ox,y-oy)>.001 or abs(z-foot)>.449:
+                    raise ValueError(("Check palm tie",name,x,y,z,foot,crown))
+            trees.append([x,y,z])
+    expected=sum(map(len,(a.PALMS,a.SCREEN,a.BUSHES,a.STREET)))
+    if len(trees)!=expected:raise ValueError(("Missing street trees",len(trees),expected))
+    xyz=np.array(trees)
+    pts=xyz[:,:2]
+    gap=np.abs(profile(earth,pts,False)-xyz[:,2])
+    paved=profile(top,pts,False)
+    if gap.max()>.001 or np.isfinite(paved).any():
+        i=int(paved.argmax() if np.isfinite(paved).any() else gap.argmax())
+        raise ValueError(("Check stem contact",xyz[i],paved[i],gap[i]))
+    x,y=np.meshgrid(np.linspace(-424.09,-421.3,26),np.linspace(18.,48.87,200))
+    pts=np.c_[x.ravel(),y.ravel()]
+    layer=profile(read(a.GARDEN+"_slope"),pts,False)-profile(earth,pts,False)
+    if layer.min()<.098 or layer.max()>2.397:
+        raise ValueError(("Check garden fill",layer.min(),layer.max()))
+    result=dict(roots=len(trees),error_m=float(gap.max()),bank=len(pts),
+                fill_m=[float(layer.min()),float(layer.max())])
+    for label,lo,hi in (("pavement",.001,.007),("rubber",-.005,.041),("discs",.0005,.013)):
+        # Upward faces, including the recessed ends of the black and
+        # yellow speed table. Its bolts stand higher than the rubber.
+        tri=read(a.KEY+"_"+label)
+        up=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])[:,2]>1.e-8
+        samples=np.r_[tri[up].reshape(-1,3),tri[up].mean(1)]
+        dz=samples[:,2]-profile(top,samples[:,:2],False)
+        if dz.min()<lo or dz.max()>hi:
+            i=int(dz.argmax() if dz.max()>hi else dz.argmin())
+            raise ValueError((label,samples[i],dz.min(),dz.max()))
+        result[label]=dict(count=len(dz),min_m=float(dz.min()),max_m=float(dz.max()))
+    return result
+
+
 def inspect(model):
     scene=model/"scene.json"
     d=json.loads(scene.read_text())
@@ -26,7 +71,7 @@ def inspect(model):
                 key=parts[n]
                 tri=data[key+"v"].astype(float)[data[key+"f"]]
                 x,y,_=tri.transpose(2,0,1)
-                use=(x.max(1)>-438.)&(x.min(1)<-372.)&(y.max(1)>-17.)&(y.min(1)<139.)
+                use=(x.max(1)>-438.)&(x.min(1)<-372.)&(y.max(1)>-24.)&(y.min(1)<139.)
                 selected.append(tri[use])
             return np.concatenate(selected)
         earth=read("land_terrain")
@@ -35,6 +80,7 @@ def inspect(model):
         curb=read("land_marks")
         sky=read("land_tracks","land_walkways","lixing_landings","bagua_apron")
         all_=np.concatenate([sky,ridge,cross])
+        street=planting(d,read,earth,all_)
     def surface(tri):
         # Use every upward-facing triangle, including slivers beside
         # changes of curvature. The vertical retaining faces are ignored.
@@ -88,7 +134,7 @@ def inspect(model):
                         np.linspace(l.WEST_Y+.209,l.Y1-.389,84)).transpose(1,0,2),all_,.016)
     strip("south",slab(np.linspace(l.LOW_X+.064,l.LOW_EAST-.062,211),
                          np.linspace(l.LOW_Y-.48,l.LOW_Y+.391,21)),np.r_[all_,earth],.025)
-    return dict(sha256=sha256(scene.read_bytes()).hexdigest(),surfaces=result,checks=tests,
+    return dict(sha256=sha256(scene.read_bytes()).hexdigest(),surfaces=result,checks=tests,street=street,
                 samples=sum(x["samples"] for x in tests.values()))
 
 
@@ -99,4 +145,5 @@ if __name__=="__main__":
     args=parser.parse_args()
     report=inspect(args.model)
     dump(args.out,report)
+    print("Palm garden",report["street"])
     print("Palm lane",report["samples"],report["surfaces"],report["checks"])

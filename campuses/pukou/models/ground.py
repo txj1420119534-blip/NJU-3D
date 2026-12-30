@@ -181,6 +181,8 @@ class Site:
         # and soil variations in the surface shader instead of 4 m squares.
         import meadow
         color[meadow.grass(tx,ty)]=MAT["turf1"]
+        if getattr(self.c,"gables",False):
+            color[(tx>-433.)&(tx<-357.)&(ty>-9.)&(ty<83.)]=MAT["turf1"]
         outside=~contains_xy(self.boundary,tx,ty)
         fields=np.clip(np.rint(1.63+.91*np.sin(tx*.024-ty*.046)+.47*np.sin(tx*.061+ty*.038)),0,4).astype(int)
         color[outside]=(MAT["turf0"]+fields)[outside]
