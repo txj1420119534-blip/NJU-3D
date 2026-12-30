@@ -116,3 +116,33 @@ done
 | Gulou-Prints.html | 10,424,453 | `36299bb500353349b656bab954e8f342bb332fc957de9d8ff8120da812904ca7` |
 
 两种图册均在断网 Chromium 上复验桌面、竖屏、窄屏和横屏。检查解压版的 30 个原幅 JPEG 及全部摘要，复看北大楼塔身 1∶1 局部、说明、扇形机位图和隐藏地名的画面。未测实体手机和纸面打样。Git 只保存屏幕版和缩略总览。4K 卷仍在 Cloud，工作盘余量约 1 GiB。
+
+## 影片摄影图册
+
+[75 页便携版 PDF](../../../docs/evidence/campus-06/Gulou-Guide.pdf)与放映拷贝配套。第 3 页按地图找机位，第 34 页起左右对照六处实景。点击北大楼夏末复拍图可切到同机位秋夏两景，点“返回实景对照”回到原照。第 40 页起挑选十对第五稿和第六稿画面，并交代塔顶复测。其余对照见[可拖动的 31 组图](../../../docs/evidence/campus-06/Gulou-06-Compare.html)。第 51 页起沿剖面上台阶，第 54 页起按 24 帧时间码查找影片里的 52 个镜头。第 68 至 73 页为[《雨歇》](rain-06.md)的灯光试拍。
+
+摄影画面来自实际渲染和正片。对照用的六幅现场照片按比例缩小并重编码，单独保留作者署名、许可及图片页。照片原有授权仍逐项有效，图册未取得这些作者对模型的背书。缩图与三维画面分列，复拍部分未将现场照片贴在建筑上。另见[六张原图与许可](../campus6/photographs6.csv)。地图衍生数据来自 © OpenStreetMap contributors，受 ODbL 1.0 约束。
+
+### 复建
+
+图片包采用上面的 selected。按[看样记录](dailies-06.md)为最终选中的每一镜产生 review.json 与 middle.jpg。pairs 对应[新旧对照](pairs-06.md)的两套输出和 pairs.json。originals 只在本机放置上述表中按来源编号小写命名的照片。site 及 north_fit 对应[草坪试拍](lawn-06.md)的实景匹配和 eye 方案。garden、summer、dusk 按草坪与雨后记录生成。排版使用系统 Python、Noto CJK、fontTools、ReportLab 和 Pillow。复核还需要 PyMuPDF。工作目录用空目录，照片与已有手修文件不参与覆盖写入。
+
+~~~bash
+"$py" -I "$s/planprint6.py" "$WORK" "$take" "$out/planbook.json"
+inputs=(--album "$album/selected" --pairs "$pairs" --originals "$originals" --site "$site"
+        --north-fit "$north_fit" "$eye" eye --summer "$garden" "$summer/ceramic.png" --dusk "$dusk")
+python3 -I "$s/journal6.py" "$take" "$out/planbook.json" "$dailies" "$out/Gulou-06.pdf" \
+    --quality 91 "${inputs[@]}"
+python3 -I "$s/journal6.py" "$take" "$out/planbook.json" "$dailies" "$out/Gulou-Guide.pdf" \
+    --pocket --quality 82 "${inputs[@]}"
+python3 -I "$s/bookcheck6.py" "$take" "$out/Gulou-06.pdf" "$out/Gulou-Guide.pdf" "$out/book.json"
+~~~
+
+### 2026-12-30 回读
+
+| 文件 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| Gulou-06.pdf | 39755182 | d4fa6fbed3ff6da7d24beac915404616221a24066f2951863d0898e37e6badcc |
+| Gulou-Guide.pdf | 11130414 | 6a7130cba5c2a22e4263fd8d5b7703ce6d97405ea4e42b711f2bf38df0154eea |
+
+核对 75 页文字、19 个书签、199 处文内跳转和 172 条外链标注。52 个镜头标题和入点与摄影表一致。按 1024 × 576 光栅化两册逐页比较。两册最大整页平均通道差为 4.6711，分成 4 × 4 个区域后最大局部均差为 13.89，均位于封面。按 0 至 255 计。检查过全册缩略图与地图、北大楼照片、门槛剖面、分镜、季节和资料页的放大图。校验外链格式与来源记录，未逐项实测外站当前的连通性。
