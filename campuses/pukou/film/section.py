@@ -30,6 +30,7 @@ import lawn
 import twin
 import laneway
 import gables
+import lixing
 
 
 def pose(key,camera,back=False,width=640):
@@ -140,6 +141,7 @@ def inner_garden():
 
 
 SECTIONS={
+    "lixing":((1056,1056),east_views("3-01",lixing.EYE,("ff","ll","rr","bb"),None)),
     "gables":((1256,1256),east_views("3-12",gables.WINTER,("dd","ll","ff","rr","bb"),None)),
     "northtiles":((1200,1200),east_views("3",gables.GYM,("bb","ll","dd"),None)+
                   east_views("3-11",gables.COURTS,("bb","dd"),None)+
