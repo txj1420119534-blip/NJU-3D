@@ -125,7 +125,8 @@ def southern_garden(s,park):
                     if not row:
                         m.box('charcoal',4.378*i,y,.332,.526,3.016,.374)
                         m.box('cedar',4.337*i,y,.537,.647,3.025,.074)
-        for y in (-65.5,-35.7,-16.7):
+        # Clear the 3.025 m long seats in each of the three beds.
+        for y in (-61.622,-37.274,-17.63):
             park.local(m,'light',4.03*i,y,.024,0.,k=.81)
     # Circular planting in the roundabout. No pavement on top of the tree.
     m.cylinder('stone',0.,-85.593,-.131,.241,7.119,44)
@@ -137,10 +138,12 @@ def southern_garden(s,park):
         a=2*pi*k/21.
         park.local(m,'shrub',3.756*cos(a),-85.593+3.756*sin(a),.301,a,
                    conf=3 if k%2 else 0,k=.832)
+    # Five pairs between the columns and the first lane. Separate the
+    # two rows by the length of a bicycle plus a small aisle.
     for i in (-1,1):
         for j in range(5):
-            x=-31.496+j*4.037
-            park.local(m,'bike',x,-75.131+i*.493,.04,.863+.15*j)
+            x=-32.631+j*3.5
+            park.local(m,'bike',x,-77.59+i*1.423,.03,1.28+.06*j)
     port=part(s,'portico','A 座南侧 | 折边雨棚与柱廊')
     s.avoid(port,rect(-38.02,-87.406,47.43,32.069))
     port.slab('stone',-61.046,-100.707,-16.417,AY,-.169,.03)

@@ -145,7 +145,9 @@ def deck(s,park):
                 m.prism('stone',ring(0.,y,5.762,5.152,6),PLAZA-.013,PLAZA+.263)
                 m.prism('lawn',ring(0.,y,5.595,4.967,6),PLAZA+.262,PLAZA+.312)
         for y in (Y0+17.3,Y0+38.01,Y0+53.914):
-            park.local(h,'light',i*11.774,y,PLAZA,0.,k=.851)
+            # The last bay abuts the stair. Stop beside the planter
+            # instead of hiding the entire lamp base in its soil.
+            park.local(h,'light',i*(14.115 if y>Y0+50 else 11.774),y,PLAZA,0.,k=.851)
         park.local(h,'human',i*7.467,58.337+i*.31,PLAZA,-1.692,conf=2 if i>0 else 1)
         m.rail((i*3.005,Y0+.142,PLAZA),(i*15.677,Y0+.142,PLAZA),mat='steel',glass=True)
     s.meta['tech_steps']=dict(first=START,last=LAST,rise=PLAZA-BEG,

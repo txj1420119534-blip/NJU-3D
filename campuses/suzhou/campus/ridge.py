@@ -47,6 +47,10 @@ def west(d):
     return -13.2+4.41*smooth((d-17)/25)*smooth((127-d)/25)
 
 
+# Parallel to the roof contours. Shared by the stone plinths and grass.
+SEATS={27:2.81,56:2.81,112:west(112)+2.06}
+
+
 def slope(m,material,L,R,d,D,z,Z,t):
     m.inclined(material,[(L,-D),(R,-D),(R,-d),(L,-d)],[Z,Z,z,z],t)
 
@@ -63,13 +67,16 @@ def plant_walk(s,planters):
         n=int(d/2)*2
         return height(n)+(height(n+2)-height(n))*(d-n)*.5
     def tuft(x,d,base,width,maximum,count):
+        covered=any(abs(d-D)<.62 and abs(x-X)<1.37 for D,X in SEATS.items())
         for j in range(count):
             a=rng.random()*2*pi
             w=width*rng.uniform(.56,1.21)
             h=maximum*rng.uniform(.42,1.09)
             dx=sin(a)*w;dy=cos(a)*w;t=rng.uniform(1.29,4.59)
             px=x+rng.uniform(-.044,.044);py=-d+rng.uniform(-.051,.051)
-            bed.poly(rng.choice(['grass_dark','spring','spring','flax','pale']),
+            mat=rng.choice(['grass_dark','spring','spring','flax','pale'])
+            if covered:continue  # keep the random stream unchanged elsewhere
+            bed.poly(mat,
                      [(px-dx,py-dy,base-.014),(px+dx,py+dy,base-.014),
                       (px-dy*t+.24*h,py+dx*t,base+h)])
     for j in range(6900):

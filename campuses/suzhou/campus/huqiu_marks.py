@@ -121,7 +121,9 @@ def parking(s):
                 ((.127,.034),(.057,-.019)),((.057,-.019),(-.106,-.019))]:
         p.beam('white',(x-.038,y-a[0],1.674+a[1]),(x-.038,y-b[0],1.674+b[1]),.043,.033)
     x,y=-82.083,-125.574
-    p.box('steel',x,y,.736,.162,1.232,1.587)
+    # Preserve the panel head. The street here is at -109 mm, lower
+    # than the road crown. Extend the foot to -120.5 mm.
+    p.box('steel',x,y,.7045,.162,1.232,1.65)
     p.box('lilac',x,y,1.586,.182,1.234,.142)
     p.box('display',x-.083,y,1.069,.042,1.13,.849)
     # Temporary obstacle in F33.4. Keep it off the functioning path.

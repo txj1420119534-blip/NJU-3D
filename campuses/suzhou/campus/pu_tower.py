@@ -276,6 +276,9 @@ def lobby(m,park,outline,wing):
         m.box('steel',CORE+4.316*i,-3.773,1.646,.178,.172,3.271)
     park.local(m,'human',CORE+4.07,8.613,.073,-pi/2,conf=6)
     park.local(m,'seated',CORE-4.627,6.614,.063,0.,conf=4)
+    # Provisional parking apron, flush with the lobby approach. Keep
+    # the two rows of cycles off the soft ground between paths.
+    m.slab('walk',CORE+5.338,-3.31,CORE+12.172,-.033,-.159,.046)
     for j in range(5):park.local(m,'bike',CORE+7.628+j*.935,-1.49,.046,1.24)
 
 

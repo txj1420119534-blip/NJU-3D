@@ -178,31 +178,88 @@ def seated(m,conf):
     pose(m,conf)
 
 
+def wheel(m,x):
+    # Outside radius 334 mm. Both tyres meet local Z=0 at the
+    # six-o'clock sample. The mesh closes on both sides of the rim.
+    count,section=28,8
+    v=[]
+    for i in range(count):
+        a=i*2*pi/count
+        for j in range(section):
+            b=j*2*pi/section
+            radius=.313+.021*cos(b)
+            v.append((x+radius*cos(a),.021*sin(b),.334+radius*sin(a)))
+    start=m.verts(v)
+    faces=[];mats=[]
+    for i in range(count):
+        ix=lambda j:section*i+j%section
+        for j in range(section):
+            a,b=ix(j),ix(j+1)
+            faces.append((a,b,(b+section)%len(v),(a+section)%len(v)))
+            mats.append('alum' if j in (3,4) else 'iron')
+    m.index(start,faces,mats)
+    m.tube('steel',(x,-.062,.334),(x,.062,.334),.033,n=8)
+    for i in range(16):
+        a=2*pi*i/16;sgn=(-1)**i
+        m.beam('alum',(x,.028*sgn,.334),(x+.3*cos(a),0,.334+.3*sin(a)),.005)
+
+
 def cycle(m):
-    for j in (-1,1):
-        x=.566*j
-        count=16
-        for i in range(count):
-            a,b=2*pi*i/count,2*pi*(i+1)/count
-            def at(t):return (x+.327*cos(t),0,.334+.327*sin(t))
-            m.beam('iron',at(a),at(b),.042)
-            if i%2==0:m.beam('alum',(x,0,.334),at(a),.008)
-        m.tube('steel',(x,-.066,.334),(x,.066,.334),.044,n=6)
-    for p,q in [((-.566,.334),(-.147,.331)),((-.147,.331),(.46,.72)),
-                ((.46,.72),(-.215,.724)),((-.215,.724),(-.566,.334)),
-                ((-.147,.331),(-.246,.903)),((.566,.334),(.394,1.014))]:
-        m.tube('ochre',(p[0],0,p[1]),(q[0],0,q[1]),.031,n=5)
-    m.box('iron',-.233,0,.925,.251,.145,.064)
-    m.tube('iron',(.394,-.284,1),(.394,.284,1),.028,n=6)
-    m.beam('steel',(0,0,.34),(-.057,.174,.02),.022)
+    # Shared, unbranded campus cycle. Rack and shallow basket use open rails.
+    for x in (-.566,.566):wheel(m,x)
+    def bar(p,q,r=.017,mat='ochre'):
+        m.tube(mat,p,q,r,n=6)
+    joint=(-.119,0,.317);saddle=(-.219,0,.888)
+    bar(joint,(.433,0,.732),.025)
+    bar(joint,saddle,.022)
+    bar((-.187,0,.703),(.416,0,.794),.022)
+    bar((.455,0,.687),(.379,0,1.026),.02,'steel')
+    for side in (-1,1):
+        axle=(-.566,.054*side,.334)
+        bar(axle,(-.124,.034*side,.32),.014)
+        bar(axle,(-.189,.019*side,.718),.013)
+        bar((.566,.054*side,.334),(.448,.034*side,.712),.017)
+        bar(axle,(-.664,.089*side,.742),.009,'steel')
+        bar((-.19,.026*side,.711),(-.802,.096*side,.752),.009,'steel')
+        bar((-.369,.084*side,.74),(-.797,.084*side,.74),.015,'iron')
+        end=(.319,.293*side,.999)
+        bar((.38,0,1.01),end,.014,'steel')
+        bar((.342,.186*side,1.003),end,.021,'iron')
+        pedal=(-.119+.109*side,.083*side,.317-.115*side)
+        bar((-.119,.083*side,.317),pedal,.016,'alum')
+        m.box('iron',pedal[0],.139*side,pedal[2],.078,.122,.023)
+    for t in (-.751,-.601,-.441):
+        m.box('steel',t,0,.742,.027,.179,.019)
+    m.box('scarlet',-.806,0,.731,.027,.118,.049)
+    m.tube('iron',(-.119,-.085,.317),(-.119,.085,.317),.041,n=8)
+    m.tube('steel',(-.119,-.067,.317),(-.119,-.077,.317),.083,n=14)
+    for sign in (-1,1):
+        m.beam('iron',(-.566,-.064,.334+sign*.035),(-.119,-.071,.317+sign*.083),.011)
+    bulb(m,'iron',-.223,0,.907,.142,.093,.043,10,4)
+    # Load path through the stem and braces, clear of the front tyre.
+    for side in (-1,1):
+        bar((.428,0,.82),(.634,.116*side,.734),.011,'steel')
+        for x in (.515,.642,.762):
+            bar((x,.113*side,.732),(x,.144*side,.933),.006,'charcoal')
+    m.box('charcoal',.638,0,.739,.266,.244,.019)
+    for h,w in ((.81,.253),(.932,.292)):
+        for j in (-1,1):
+            m.box('charcoal',.638,j*w*.5,h,.276,.011,.012)
+            m.box('charcoal',.638+j*.133,0,h,.011,w,.012)
+    m.box('opal',.782,0,.821,.029,.061,.043)
+    bar((-.202,.051,.341),(-.057,.174,.009),.011,'steel')
+    m.box('iron',-.057,.174,.008,.055,.031,.016)
 
 
 def bench(m):
     for j in range(5):
-        m.box('cedar',0,.137*j-.274,.446,2.1,.122,.079)
+        y=.137*j-.274
+        m.box('cedar',0,y,.446,2.1,.122,.079)
+        for x in (-.83,.83):
+            m.cylinder('steel',x,y,.481,.487,.009,6)
     for x in (-.83,.83):
         m.box('iron',x,0,.237,.121,.58,.42)
-        m.box('steel',x,0,.053,.217,.609,.102)
+        m.box('steel',x,0,.052,.217,.609,.104)
 
 
 def luminaire(m):

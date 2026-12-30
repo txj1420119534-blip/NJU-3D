@@ -4,7 +4,7 @@ from geometry import rect, wing, AXIS, lerp, arc
 from nanyong import COURTS
 import mountain
 import court_plants
-from ridge import height,west as roof_edge,trail
+from ridge import SEATS,height,west as roof_edge,trail
 
 
 def garden(s,park):
@@ -80,9 +80,20 @@ def garden(s,park):
         if abs(x-trail(d))<1.58:x=.15
         if any(abs(x-X)<2.1 and abs(d+Y)<3.08 for X,Y,Z,K in s.meta['roof_trees']):continue
         z=height(d)
-        if i in (1,2,3,6):park.local(east,"bench",x,-d,z+.066,pi/2)
-        else:park.local(east,"light",x,-d,z,0,k=.78)
-        east.cylinder("slate",x,-d,z-.38,z+.052,.25,9)
+        if d in SEATS:
+            # Put the long sides on a contour. A horizontal seat cannot
+            # bear on a single peg 830 mm from both support brackets.
+            x=SEATS[d]
+            def grass(v):
+                n=int(v//2)*2
+                return height(n)+(height(n+2)-height(n))*(v-n)*.5
+            ends=[grass(d+u) for u in (-.421,0,.421)]
+            top=max(ends)+.032
+            east.slab('limestone',x-1.142,-d-.421,x+1.142,-d+.421,min(ends)-.047,top)
+            park.local(east,"bench",x,-d,top,0)
+        else:
+            park.local(east,"light",x,-d,z,0,k=.78)
+            east.cylinder("slate",x,-d,z-.38,z+.052,.25,9)
     for u,v,z,t in [(2.48,-26,0,1.8),(-3.51,-19.7,0,2.4),(.6,-51,0,-1.2),
                     (-.07,-53,0,2.3),(1.5,-93,0,1.8),(-7.,-38.6,0,1.7),
                     (33,-83.71,.019,2.4),(-4.21,-119,height(119),-.518),

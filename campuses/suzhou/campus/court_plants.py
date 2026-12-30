@@ -128,6 +128,10 @@ def study(p,park,x0,x1,y):
                 p.box('oak',x,Y,.894,2.84,1.01,.092)
                 for u in (-1,1):
                     p.box('steel',x+u*1.02,Y,.483,.128,.791,.746)
+                    # The seated figures use a 152 mm datum. Retain the
+                    # seat plane and close the 11.5 mm joint to the terrace.
+                    for dx in (-.83,.83):
+                        p.box('slate',x+dx,Y+u*1.19,.143,.236,.623,.018)
                     park.local(p,'bench',x,Y+u*1.19,.152,pi)
             park.local(p,'seated',X+.54,Y+1.19,.1405,-pi*.5,conf=3)
             park.local(p,'seated',X-.39,Y-1.19,.1405,pi*.5,conf=0)

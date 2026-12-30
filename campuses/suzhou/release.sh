@@ -69,6 +69,7 @@ case "$mode" in
     web) "$p" -I "$z/web/pack.py" "$site" "$r/Suzhou.html" ;;
     walk)
         "$p" -I "$z/web/inspect.py" "$site" --report "$q/walk.json"
+        "$p" -I "$z/survey/furniture.py" "$site" "$q/bearing.json" --strict
         "$p" -I "$z/web/people.py" "$site" "$q/figures.json"
         "$p" -I "$z/film/walktest.py" "$site" "$q/film-walk.json"
         ;;
