@@ -112,6 +112,7 @@ def audit(root):
         pits=surface("pit_apron")
         apron=surface("runoff")
         stands=local(top("track_stands"))
+        if "press_levels" in p:stands=np.vstack((stands,local(top("press_levels"))))
         lamps=np.asarray(p["track_lights"]["instances"])
         feet=(lamps[:,:2]-[f.X,f.Y])@fit.rotation(f.AZ)
         if np.max(abs(feet-f.MASTS))>.001 or np.max(abs(lamps[:,2]-f.Z))>.001:

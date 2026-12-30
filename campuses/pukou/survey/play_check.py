@@ -52,6 +52,8 @@ def check(root):
         if current:
             items["athletics"]=np.vstack([faces("track_arena",["runoff","track"]),
                                           faces("track_stands")])
+            if "press_levels" in parts:
+                items["westStand"]=faces("press_levels")
         else:
             items["athletics"]=faces("track_track",["track","clay","turf"])
         earth=faces("land_terrain")

@@ -85,10 +85,11 @@ def edges(paint,tar):
 def upper_path(t,datum):
     # Independent sweep of the support beneath the metadata-driven
     # web viewer. Keep 3 mm off the edge to avoid rounding the boundary.
-    x,u,a,b,w,low,high,z,v=datum
+    x,u,a,b,w,low,high,z,v,t0,t1,t2,t3,step,margins=datum
     y=np.linspace(a+.003,b-.003,1601)
-    xx=x+(u-x)*(y-a)/(b-a)
-    pts=np.array([np.c_[xx+offset,y] for offset in np.linspace(.003,w-.003,19)])
+    xx=x+(u-x)*(y-a)/(b-a)-np.interp(y,[t0,t1,t2,t3],[0.,step,step,0.])
+    extra=np.interp(y,*zip(*margins))
+    pts=np.array([np.c_[xx+f*w+extra*(2*f-1),y] for f in np.linspace(.001,.999,19)])
     h=profile(t,pts.reshape(-1,2),False).reshape(19,-1)
     delta=np.abs(h-np.interp(y,[low,high],[z,v]))
     across=np.ptp(h,axis=0)
@@ -108,7 +109,7 @@ def check(root,walks):
             t=meshes[k+"v"].astype(float)[meshes[k+"f"]]
             if mats:t=t[np.isin(meshes[k+"m"],[colors.index(m) for m in mats])]
             x,y,_=t.transpose(2,0,1)
-            t=t[(x.min(1)<-279.)&(x.max(1)>-422.)&(y.min(1)<277.)&(y.max(1)>88.)]
+            t=t[(x.min(1)<-279.)&(x.max(1)>-422.)&(y.min(1)<293.)&(y.max(1)>88.)]
             return t[normal(t)[:,2]>1.e-8]
         earth=top("land_terrain")
         tar=top("westwalk_lane","asphalt")

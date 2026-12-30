@@ -83,7 +83,7 @@ def beds(s,top,detail):
     axis=sh.Polygon(q.border(q.SOUTH,q.NORTH))
     promenade(s,top,axis)
     s.reserve.append(axis)
-    a=sh.LineString([(q.west(y)+q.WAY*.5,y) for y in (q.SOUTH,q.NORTH)])
+    a=sh.LineString([(q.west(y)+q.WAY*.5,y) for y in q.cuts(q.SOUTH,q.NORTH)])
     lane(s,"看台上沿",a,q.WAY)
     # Three breaks in four separate beds. The higher grass along the
     # promenade has its own masonry edging and a shallow vertical face.
@@ -96,7 +96,7 @@ def beds(s,top,detail):
         limits.append((y+w*.5,b-d*.5))
     for i,(a,b) in enumerate(limits):
         u,v=q.rim(a),q.rim(b)
-        turf=sh.Polygon([(u,a),(q.west(a),a),(q.west(b),b),(v,b)])
+        turf=sh.Polygon([(u,a),(q.west(a)-q.extra(a),a),(q.west(b)-q.extra(b),b),(v,b)])
         box=sh.box(u-4.,a-4.,max(q.west(a),q.west(b))-1.951,b+4.)
         lip=turf.buffer(-.978,join_style="mitre").buffer(.978,quad_segs=11).intersection(box)
         lip=lip.union(turf.difference(box))
@@ -110,7 +110,7 @@ def beds(s,top,detail):
         cover(s,detail,inner.difference(inner.buffer(-.14)),"edge",q.CURB+q.UP)
         s.reserve.append(turf)
     # Divide the walk at the scale of the visible transverse panels.
-    for j in range(47):
+    for j in range(51):
         y=131.137+3.048*j
         seam=q.border(y,y+.023)
         detail.panel([(u,v,q.top(v)+.0032) for u,v in reversed(seam)],"granite")

@@ -92,16 +92,51 @@ if(scene.metadata.banks){
  }
  if(blocked<70)throw new Error('Exercise obstacles missing');
  if(scene.metadata.banks.promenade){
-  const [u,v,lo,hi,width,a,b,z0,z1]=scene.metadata.banks.promenade;
+  const [u,v,lo,hi,width,a,b,z0,z1,p,q,r,s,shift]=scene.metadata.banks.promenade;
   for(const fraction of [.002,.21,.5,.79,.998]){
    const line=[];
    for(let i=0;i<=800;i++){
-    const y=lo+(hi-lo)*i/800,x=u+(v-u)*i/800+width*fraction;
+    const y=lo+(hi-lo)*i/800;
+    const jog=shift?shift*Math.max(0,Math.min((y-p)/(q-p),(s-y)/(s-r),1)):0;
+    const x=u+(v-u)*i/800+width*fraction-jog;
     const z=z0+(z1-z0)*Math.max(0,Math.min(1,(y-a)/(b-a)));
     deck(x,y,z);
     line.push([x,y,z+1.66]);
    }
    check('Bank/Verge/'+fraction,line);
+  }
+ }
+ if(scene.metadata.banks.press){
+  const {toe:[x0,t],stairs:[landing,lip,depth,rows,gaps],aisles,porches,returns}=scene.metadata.banks.press;
+  const [y0,y1,face,pitch]=porches;
+  const [s,p,q,n,low,count,going]=returns;
+  const [,,,,,u,v,a,b]=scene.metadata.banks.promenade;
+  const top=y=>a+(b-a)*Math.max(0,Math.min(1,(y-u)/(v-u)));
+  const point=(d,y,z)=>[x0-y*t-d,y,z+1.66];
+  if(rows!==4||rows*gaps!==12||aisles.length!==6||count!==11)throw new Error('Stair count');
+  // Sample both shoulders and the centre of every flight. Use analytic
+  // centre levels independently of the polygon lookup in grounds().
+  for(const shift of [-.42,0,.42]){
+   for(const y of [...aisles,y0,y1]){
+    const porch=y===y0||y===y1;
+    const d0=porch?face:lip,run=porch?pitch:depth/gaps;
+    const dz=(top(y+shift)-landing)/(rows*gaps);
+    const line=Array.from({length:rows*gaps+1},(_,i)=>
+      point(d0+run*(i-.5),y+shift,landing+dz*i));
+    check('Bank/Transverse/'+y+'/'+shift,line);
+   }
+   for(const y of [s,p,q,n]){
+    const sign=y===s||y===p?1:-1;
+    const line=Array.from({length:count+5},(_,i)=>
+      point(.773+shift,y+sign*(i-.5)*going,low+(landing-low)*Math.min(i,count)/count));
+    check('Bank/Return/'+y+'/'+shift,line);
+   }
+  }
+  for(const y of aisles){
+   for(const sign of [-1,1]){
+    const [x,v]=point(lip+depth*1.5,y+sign*1.63,landing);
+    if(base.valid(x,v))throw new Error('Steep seating row '+y);
+   }
   }
  }
  const [xc,wc,front,tread,rise,rungs,head]=scene.metadata.banks.steps;

@@ -203,7 +203,7 @@ class Site:
                 k=j*n+i
                 t.faces.extend([(k,k+1,k+1+n),(k,k+n+1,k+n)])
         t.materials=color.ravel().repeat(2).tolist()
-        if getattr(self.c,"stadium",False) and self.step==8:
+        if getattr(self.c,"stadium",False) and self.step in (4,8):
             from ovalfield import footing
             footing(self,t)
         self.pools()

@@ -34,7 +34,14 @@ DOWN=((-382.672,109.343),(-375.398,108.041),(-368.614,105.44),
 WIDTH=7.581
 # Footway facing the pitch. The curb on its west side is the
 # datum in 3_d. The width is less certain than that edge.
-SOUTH,NORTH=129.812,272.13
+SOUTH,NORTH=129.812,286.374
+# The west wall projects over the unadjusted sidewalk. Bend around
+# the room, retaining the observed straight behind both seating runs.
+DIVERT=(193.282,197.932,221.361,228.294,3.869)
+# Width is normal to the path. A constant X-width clips the two bends.
+# Expand the slab around the fixed control axis, including both mitres.
+MARGINS=[(191.641,.009),(192.274,.514),(199.014,.514),(199.89,.009),
+         (219.56,.009),(220.394,.278),(229.308,.278),(229.902,.009)]
 WAY=3.148
 RIM=-363.547
 AISLES=((147.327,3.047),(165.182,2.876),(183.217,2.856))
@@ -45,15 +52,31 @@ UP=.149
 
 
 def west(y):
-    return -354.683+.0128*(y-165.)
+    a,b,c,d,w=DIVERT
+    turn=max(0.,min((y-a)/(b-a),1.,(d-y)/(d-c)))
+    return -354.683+.0128*(y-165.)-w*turn
+
+
+def extra(y):
+    for (a,x),(b,w) in zip(MARGINS,MARGINS[1:]):
+        if a<=y<=b:return x+(w-x)*(y-a)/(b-a)
+    return .009
+
+
+def east(y):
+    return west(y)+WAY+extra(y)
 
 
 def rim(y):
     return RIM+.0077*min(0.,y-banks.KNOT[1])
 
 
+def cuts(a,b):
+    return sorted({a,b,*[t for t in [*DIVERT[:4],*[k for k,_ in MARGINS]] if a<t<b]})
+
+
 def border(a,b):
-    return [(west(a),a),(west(b),b),(west(b)+WAY,b),(west(a)+WAY,a)]
+    return [(west(y)-extra(y),y) for y in cuts(a,b)]+[(east(y),y) for y in cuts(a,b)[::-1]]
 
 
 def top(y):
@@ -61,7 +84,7 @@ def top(y):
 
 
 def datum():
-    return [west(SOUTH),west(NORTH),SOUTH,NORTH,WAY,160.,200.,top(160.),top(200.)]
+    return [west(SOUTH),west(NORTH),SOUTH,NORTH,WAY,160.,200.,top(160.),top(200.),*DIVERT,MARGINS]
 
 
 def walks():

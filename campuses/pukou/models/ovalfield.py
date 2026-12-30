@@ -19,16 +19,16 @@ def sector(p,x,y,r1,r2,a,b,z,material,n=64):
 
 
 def footing(s,t):
-    # An 8 m DEM cell spans the entire west stand. Add a buried edge
-    # below it at the same X and elevation as the corresponding 4 m
-    # samples. Keep the regular grid as the prefix of the vertex list.
+    # The lower stairs descend below the chord of both the 4 and 8 m
+    # DEM. Insert a buried shoulder under the western risers, preserving
+    # the regular grid as the prefix of the vertex list.
     i=int((-352.-s.X[0])/s.step)
     n=len(s.X)
     extra={}
     for j,y in enumerate(s.Y):
         if 128.<=y<=296.:
             extra[j]=len(t.vertices)
-            t.vertices.append((-348.,float(y),-.82))
+            t.vertices.append((-350.086,float(y),-.82))
     for j in range(min(extra)-1,max(extra)+1):
         a=j*n+i
         b,c,d=a+1,a+1+n,a+n
@@ -140,22 +140,6 @@ def goal(p,w=7.32,h=2.44,depth=1.61):
 def terraces(c,p,d,key):
     import track_rim
     track_rim.build(c,p,d,key)
-    toe,dx,rise,base,span=60.612,.941,.521,1.61,14.714
-    for j in range(4):
-        u=-(toe+(j+.5)*dx)
-        h=base+(j+1)*rise
-        for k in range(-3,4):
-            p.box(u,k*span,(h-.814)*.5,dx,span-1.76,h+.814,"stone")
-            d.top(u,k*span,h+.004,dx*.56,span-1.78,"clad")
-        for k in range(-4,4):
-            for i in range(3):
-                z=h-rise+(i+1)*rise/3
-                x=u-dx*((i+.5)/3-.5)
-                y=(k+.5)*span
-                p.box(x,y,(z-.814)*.5,dx/3,1.76,z+.814,"concrete")
-                d.top(x+.108,y,z+.003,.046,1.66,"pale")
-    x,y=oval(-(toe+2*dx),0)
-    c.obstacle(key,x,y,4*dx,7*span+1.76,Z,base+4*rise+.1,radians(AZ))
 
 
 def build(c,s):
@@ -172,6 +156,8 @@ def build(c,s):
         import track_bank
         track_bank.bed(c,key,part("embankment"))
         track_bank.stones(part("garden"),part("crest",1))
+    import west_stand
+    west_stand.build(c,s)
     a=radians(AZ)
     main=c.part(key,"goal")
     aux=c.part(key,"portable_goal",1)

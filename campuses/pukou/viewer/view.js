@@ -815,9 +815,27 @@ function grounds(scene,buffer,offset){
   const banks=scene.metadata.banks;
   if(banks){
    if(banks.promenade){
-    const [left,right,start,end,width,a,b,z0,z1]=banks.promenade;
-    const dx=x-left-(right-left)*smooth(y,start,end);
-    if(y>=start&&y<=end&&dx>=0&&dx<=width)return z0+(z1-z0)*smooth(y,a,b);
+    const [left,right,start,end,width,a,b,z0,z1,p,q,r,s,shift,margins]=banks.promenade;
+    const bend=shift?shift*(smooth(y,p,q)-smooth(y,r,s)):0;
+    const dx=x-left-(right-left)*smooth(y,start,end)+bend;
+    let flare=0;
+    if(margins){
+     flare=margins[0][1];
+     for(let i=1;i<margins.length;i++){
+      const [y0,e0]=margins[i-1],[y1,e1]=margins[i];
+      flare+=(e1-e0)*smooth(y,y0,y1);
+     }
+    }
+    if(y>=start&&y<=end&&dx>=-flare&&dx<=width+flare)return z0+(z1-z0)*smooth(y,a,b);
+   }
+   const press=banks.press;
+   if(press&&x> -359&&x< -342&&y>=press.end[0]&&y<=press.end[1]){
+    const d=press.toe[0]-press.toe[1]*y-x;
+    for(const [a,b,start,u,v,low,high] of press.cells){
+     if(y<a||y>b||d<start)continue;
+     const t=(y-a)/(b-a);
+     if(d<=u+(v-u)*t)return low+(high-low)*t;
+    }
    }
    const [x0,wide,start,run,rise,steps,top]=banks.steps;
    if(Math.abs(x-x0)<wide*.5&&y>=start&&y<=start+steps*run+.12){

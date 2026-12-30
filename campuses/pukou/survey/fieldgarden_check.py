@@ -64,7 +64,7 @@ def survey(root):
             t=file[k+"v"].astype(float)[file[k+"f"]]
             if mats:t=t[np.isin(file[k+"m"],[colors.index(m) for m in mats])]
             x,y,_=t.transpose(2,0,1)
-            t=t[(x.min(1)<-350.)&(x.max(1)>-425.)&(y.min(1)<228.)&(y.max(1)>116.)]
+            t=t[(x.min(1)<-350.)&(x.max(1)>-425.)&(y.min(1)<289.)&(y.max(1)>116.)]
             return t[normal(t)[:,2]>1.e-8]
         soil=np.vstack([top("land_terrain"),top("gymgrove_soil"),
                         top("westwalk_lane","turf3","turf2","turf_straw"),top("gym_verge","turf3")])
