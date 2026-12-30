@@ -53,6 +53,9 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None):
         track('east_wall',[(0,-6.,0),(20.,-6.,0)],True),
         track('mirror_pool',[(31.,48.,.025),(17.,48.,.025)],True)]
     if 'Court' not in cameras:cases=[]
+    if 'oval_pool' in keys:
+        from hillwalk import pool as pool_cases
+        cases.extend(pool_cases(track))
     if 'court_shell' in keys:
         # Enter below the concept classroom, then turn out to the sheltered
         # east walk. The other door opens directly to the ground-floor bar.

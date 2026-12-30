@@ -79,8 +79,14 @@ def entry(p,park):
     entrance(p.scene)
     p.prism('walk',[C,D,(-49.02,-105.591),(-49.02,-101.956)],-.193,.022)
     p.slab('stone',-65.22,-109.73,-49.13,-105.465,-.168,.012)
+    # Level north skirt beside the red projection and a second return
+    # between the bank and the flank of the southwest lecture room.
+    p.slab('step',-66.921,-103.624,-52.238,-99.178,-.153,.023)
+    p.slab('walk',-70.351,-110.573,-49.149,-108.292,-.132,.018)
+    p.slab('walk',-69.384,-109.687,-65.183,-104.791,-.132,.016)
+    p.slab('walk',-51.273,-109.867,-49.149,-104.127,-.132,.016)
     for i in range(27):
-        p.box('base',-71.71+.822*i,-104.003,.0226,.014,3.334,.004)
+        p.box('base',-71.71+.822*i,-103.129,.024,.014,1.936,.003)
     # The smaller entrance in the gap between the two elliptical rooms.
     a,b=[line(d,HALF+.109) for d in (45.7,49.88)]
     p.inclined('step',[a,b,(-66.117,-49.88),(-66.117,-45.7)],[-.031,-.031,.016,.016],.143)
@@ -91,7 +97,7 @@ def entry(p,park):
         p.box('steel',x,y,.445,.166,.178,.054)
     rng=random.Random(1207)
     for i,(x,y) in enumerate([(-79.67,-102.639),(-75.21,-108.03),(-75.42,-100.34),
-                              (-69.214,-107.93),(-71.93,-108.721)]):
+                              (-70.049,-107.93),(-71.93,-108.721)]):
         for j in range(10):
             u=x+.791*cos(j*.6)+rng.uniform(-.64,.64)
             v=y+.577*sin(j*.6)+rng.uniform(-.344,.344)

@@ -167,6 +167,8 @@ def upper(s,levels):
         for z in (9.058,13.332,21.841):
             d.beam('steel',(x,y,z),(tip,y,z),.224,.192)
     folding(s)
+    import tongue
+    tongue.pool_screen(s)
     s.meta['mountain_screen']=list(SCREEN)
 
 

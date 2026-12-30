@@ -176,6 +176,7 @@ MATS = {
     'yellow': ('ffdd13',.53,'plain'),
     'veilglass': ('8ba6b6',.077,'clear'),
     'perforated': ('76787a',.49,'clear'),
+    'silver_frit': ('a5abb1',.43,'clear'),
     'lane_blue': ('216092',.78,'sport'), 'infield': ('3288ad',.8,'sport'),
     'display': ('1b303d',.44,'plain'), 'lcd': ('408ca7',.47,'plain'),
     'court_pale': ('98b6dc',.85,'sport'), 'court_mid': ('6891c5',.8,'sport'),

@@ -57,6 +57,7 @@ function sync(){
   }
   camera.ortho=0;
   delete camera.offset;
+  delete camera.gate;
   delete camera.roll;
   invalidate();
 }

@@ -48,7 +48,7 @@ def shade(params):
             mix.inputs[0].default_value=.954
             glass.inputs['Color'].default_value=(.988,.995,1.,1.)
             body.inputs['Metallic'].default_value=.27
-        if key=='perforated':
+        if key in ('perforated','silver_frit'):
             # Coordinates in the architectural mesh, before placement.
             # A 38 mm pitch at close range, open area at longer distances.
             tc=node("TexCoord",-1850,1060)
@@ -69,7 +69,9 @@ def shade(params):
             hole=node("MapRange",-433,1240)
             hole.clamp=True;hole.interpolation_type='SMOOTHSTEP'
             link(radius.outputs['Value'],hole.inputs['Value'])
-            for pin,value in [('From Min',.349),('From Max',.394),('To Min',1.),('To Max',0.)]:
+            radius_fraction=.2035 if key=='silver_frit' else .3715
+            for pin,value in [('From Min',radius_fraction-.0225),('From Max',radius_fraction+.0225),
+                              ('To Min',1.),('To Max',0.)]:
                 hole.inputs[pin].default_value=value
             cam=node('CameraData',-428,797)
             coverage=node('MapRange',-183,1051)
@@ -78,7 +80,7 @@ def shade(params):
             coverage.inputs['From Min'].default_value=3.
             coverage.inputs['From Max'].default_value=12.
             link(hole.outputs[0],coverage.inputs['To Min'])
-            coverage.inputs['To Max'].default_value=.4336
+            coverage.inputs['To Max'].default_value=.1301 if key=='silver_frit' else .4336
             link(coverage.outputs[0],mix.inputs[0])
             glass.inputs['Color'].default_value=(1.,1.,1.,1.)
         if key=='veilglass':

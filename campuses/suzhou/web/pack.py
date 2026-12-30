@@ -22,7 +22,7 @@ from geometry import read_model,PLACES,mapped,SURVEY,wing
 from check import tri,apply
 
 KINDS=['plain','stone','brick','paving','paint','timber','metal','glass','clear',
-       'water','asphalt','lawn','leaf','roof','tile','lamp','sport','turf','soil','terrazzo','veilglass','perforated','taihu']
+       'water','asphalt','lawn','leaf','roof','tile','lamp','sport','turf','soil','terrazzo','veilglass','perforated','taihu','silver_frit']
 THRESHOLDS=np.array([0,.0025,.033,.19,1.2,6.5],float)
 
 
@@ -89,7 +89,7 @@ def draw_data(raw,p,v,t,m,ins,palette,far=0,indicator=None):
     io_size=2 if len(pos)<65536 else 4
     ids=reindex.reshape(-1,3).astype('<u2' if io_size==2 else '<u4')
     area=.5*np.linalg.norm(np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]),axis=1)
-    clear=(palette[m,3]==8)|(palette[m,3]==20)|(palette[m,3]==21)
+    clear=(palette[m,3]==8)|(palette[m,3]==20)|(palette[m,3]==21)|(palette[m,3]==23)
     slices=[]
     for marked in (False,True):
         eligible=np.flatnonzero(marked==clear)
@@ -136,7 +136,7 @@ def polished(floors,xyz):
 def pack_assets(model,contacts_only=False):
     data,read=read_model(model)
     pal=np.array([[int(color[j:j+2],16) for j in (0,2,4)]+
-                  [KINDS.index(key if key in ('terrazzo','veilglass','perforated','taihu') else kind)]
+                  [KINDS.index(key if key in ('terrazzo','veilglass','perforated','taihu','silver_frit') else kind)]
                    for key,color,r,kind in data['materials']],dtype='u1')
     bark=next(i for i,row in enumerate(data['materials']) if row[0]=='bark')
     payload=io.BytesIO()
@@ -176,6 +176,8 @@ def pack_assets(model,contacts_only=False):
         return dict(parts=draws,cameras=data['cameras'],lifts=lifts),payload.getvalue()
     marks=[]
     meta=data['meta']
+    for key,gate in meta.get('photo_gates',{}).items():
+        if key in data['cameras']:data['cameras'][key]['gate']=gate
     if 'arrivals' not in meta:
         raise ValueError('Rebuild the full campus with its 59 standing views.')
     for i,p in PLACES.items():
@@ -190,6 +192,9 @@ def pack_assets(model,contacts_only=False):
     if 'swimming' in meta:
         tank=meta['swimming']
         reflectors.insert(0,[float(tank['level']),np.array(tank['reflection']).round(2).tolist()])
+    if 'oval_water' in meta:
+        pond=meta['oval_water']
+        reflectors.insert(0,[float(pond['level']),np.array(pond['reflection']).round(3).tolist()])
     if 'forecourt' in meta:
         x,y,X,Y=meta['forecourt']['pool']
         reflectors.insert(0,[.108,[wing(u,v) for u in np.linspace(x,X,5) for v in np.linspace(y,Y,12)]])

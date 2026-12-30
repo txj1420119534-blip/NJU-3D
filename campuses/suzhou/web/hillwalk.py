@@ -3,6 +3,33 @@ from math import sin,cos
 from road_frame import line
 
 
+def pool(track):
+    """North and south paths through the stone garden, including its rim."""
+    tests=[]
+    a=(-70.48,-103.47,.022)
+    b=(-49.47,-103.25,.019)
+    north=[a,(-64.334,-103.09,.023),(-60.163,-103.139,.023),b]
+    south=[a,(-68.257,-104.543,.022),(-67.811,-109.53,.018),
+           (-64.31,-109.53,.018),(-50.326,-109.53,.018),
+           (-50.174,-104.527,.016),b]
+    for name,points in [('north',north),('south',south)]:
+        for suffix,p in [('',points),('_return',points[::-1])]:
+            t=track('pool_'+name+suffix,p)
+            t['stepFree']=True
+            tests.append(t)
+    from pool import APPROACH
+    for name,ab in [('in',APPROACH),('out',APPROACH[::-1])]:
+        t=track('pool_diagonal_'+name,[(*q,.022) for q in ab])
+        t['stepFree']=True
+        tests.append(t)
+    for name,x,y,Y,q in [('water_n',-61.263,-103.176,-106.18,-104.132),
+                         ('water_s',-61.432,-109.302,-106.84,-108.032),
+                         ('red',-60.162,-103.17,-100.92,-102.062),
+                         ('stone',-57.239,-109.616,-111.96,-110.623)]:
+        tests.append(track('pool_'+name,[(x,y,.022),(x,Y,.022)],True,(x,q,.679)))
+    return tests
+
+
 def cases(track):
     out=[]
     def both(name,route,free=True):

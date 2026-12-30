@@ -9,6 +9,7 @@ from geometry import arc,ring,lerp,rect
 from facade import glazed,local
 from plants import bulb
 from road_frame import OUT
+import tongue
 
 # Local metres in the +Y northward architectural frame. Two projected ovals
 # from the floor plans, and a separately fitted outline of the garden edge.
@@ -124,49 +125,6 @@ def scoop(p,x,y,r,h):
     p.prism('vision',B,h-.079,h-.009)
 
 
-def cheek(p):
-    """A12, E1 and E2: exposed south end of the second elliptical room.
-
-    Two canted petals and an inset glazed slot. Each pair of coordinates
-    describes one bottom station and its displaced coping. The angled
-    return panels abut the outside of the oval, never the seating.
-    """
-    west=[((-68.036,-97.34),(-67.09,-97.21,6.71)),
-          ((-66.04,-99.66),(-66.52,-99.04,6.704)),
-          ((-63.762,-101.426),(-64.02,-100.54,6.838)),
-          ((-62.705,-101.611),(-63.573,-100.611,6.838)),
-          ((-62.39,-100.28),(-62.33,-100.248,6.673))]
-    east=[((-55.483,-100.471),(-55.503,-100.566,5.576)),
-          ((-55.373,-101.631),(-54.714,-99.881,6.461)),
-          ((-55.067,-101.529),(-54.311,-99.758,6.459)),
-          ((-53.717,-100.131),(-53.192,-98.719,6.225)),
-          ((-52.089,-97.251),(-52.097,-97.293,6.159))]
-    for leaf in (west,east):
-        for (a,A),(b,B) in zip(leaf,leaf[1:]):
-            def station(c,C,j):
-                t=j/13
-                return (*lerp(c,C[:2],t),.026+(C[2]-.026)*t)
-            for j in range(13):
-                U,V=station(a,A,j),station(b,B,j)
-                P,Q=station(a,A,j+1),station(b,B,j+1)
-                p.poly('scarlet' if j%3 else 'vermilion',[U,V,Q,P])
-                p.beam('rouge',P,Q,.047,.043)
-            p.beam('rouge',A,B,.139,.133)
-            p.beam('vermilion',(*a,0.),A,.063,.06)
-    # Sloped glazing across the scallop, set back from the raised tips.
-    for i in range(8):
-        a=-2.102+i*.136
-        def station(t,z):
-            return (-58.88+7.31*cos(t),-88.18+13.61*sin(t),z)
-        A,B=station(a,.024),station(a+.136,.024)
-        C,D=station(a,5.782),station(a+.136,5.782)
-        p.poly('vermilion',[A,B,(*B[:2],3.6),(*A[:2],3.6)])
-        p.poly('bronze',[(*A[:2],3.6),(*B[:2],3.6),D,C])
-        p.beam('iron',(*A[:2],3.58),C,.074,.083)
-        for z in (3.62,4.621,5.781):
-            p.beam('iron',(*A[:2],z),(*B[:2],z),.076,.067)
-
-
 def build(s,levels):
     import shapely as sh
     balconies(s,levels)
@@ -182,7 +140,8 @@ def build(s,levels):
     assert deck_poly.is_valid,sh.is_valid_reason(deck_poly)
     for triangle in sh.get_parts(sh.constrained_delaunay_triangles(deck_poly)):
         m.prism('step',list(triangle.exterior.coords)[:-1],-.28,.021)
-    rooms=sh.union_all([sh.Polygon(ring(x,y,u+.14,v+.14,96)) for x,y,u,v in ROOMS])
+    rooms=sh.union_all([sh.Polygon([(a,tongue.inset(b)) for a,b in ring(x,y,u+.14,v+.14,96)])
+                        for x,y,u,v in ROOMS])
     gaps=[]
     for x,y,r,h in SCOOPS:
         external=sh.Polygon(ring(x,y,r+.035,r*1.05+.035,48))
@@ -234,11 +193,13 @@ def build(s,levels):
         room=s.east(f'mountain_room_{r+1}',f'南雍楼 | 西侧阶梯教室 {r+1}')
         counts=lecture(s,room,ROOMS[r],r)
         s.meta.setdefault('western_lecture',[]).append(dict(x=x,y=y,rx=rx,ry=ry,rows=counts,estimate_seats=sum(counts),wheelchair_bays=2))
+        start=len(deck.xyz)
         deck.circlewall('iron',x,y,rx+.228,ry+.236,.151,5.218,5.344,n=48)
         for i in range(3):
             deck.circlewall('rouge',x,y,rx+.138,ry+.138,.177,5.62+i*.39,5.684+i*.39,n=48)
+        if r==1:tongue.return_end(deck,start)
     relief=s.east('mountain_cheeks','南雍楼 | 椭圆厅南端折板与采光缝')
-    cheek(relief)
+    tongue.end_panels(relief)
     # Material laps are real beams. Test their edges as well as the panel
     # centre lines against an expanded, high-resolution room footprint.
     import numpy as np
@@ -281,7 +242,9 @@ def planting(parent,park):
     p=parent
     from roadside import entry
     entry(p,park)
-    for i,(x,y,k) in enumerate([(-71.27,-109.12,1.421),(-57.71,-108.8,1.04),
+    from pool import build as water
+    water(p.scene,park)
+    for i,(x,y,k) in enumerate([(-71.27,-109.12,1.421),(-56.31,-106.942,.667),
                                 (-72.51,-95.67,1.317),(-74.62,-89.92,1.091),
                                 (-73.03,-71.45,1.157),(-70.87,-52.19,1.051),
                                 (-70.55,-38.82,1.04),(-69.46,-19.39,.951),
@@ -291,11 +254,6 @@ def planting(parent,park):
         for j in range(8):
             park.local(p,'shrub',x+1.02*cos(.789*j),y+1.11*sin(.789*j),.024,
                        .43*j,k=.651,conf=(j+i)%4,mode='spec')
-    for i in range(22):
-        x=-66.94+i*.71
-        y=-107.17-.615*sin(i*.44)
-        park.local(p,'shrub',x,y,.028,.52*i,k=.57,conf=i%4,mode='spec' if i%2 else 1)
-        if i%3==0:park.local(p,'reed',x,y-.45,.033,k=.53)
     for j in range(5):
         p.box('slate',-71.8+4.23*j,-110.8,.368,.18,.182,.805)
         p.box('opal',-71.8+4.23*j,-110.8,.79,.136,.151,.172)

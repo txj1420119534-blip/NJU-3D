@@ -158,6 +158,8 @@ class Container:
             opacity,metal=.515,.625
         elif name=='perforated':
             opacity,metal=.5664,.634
+        elif name=='silver_frit':
+            opacity,metal=.8699,.634
         pbr=dict(baseColorFactor=linear(color,1.13 if tiled else 1.)+[opacity],
                  roughnessFactor=r,metallicFactor=metal)
         if tiled:

@@ -20,8 +20,11 @@ function frameBasis(camera,aspect){
   }
   const lens=camera.lens||28,ortho=camera.ortho||0;
   const portrait=!camera.offset&&!ortho&&e[2]<46?Math.min(1,Math.sqrt(aspect/.86)):1;
-  const sx=ortho?ortho/2:(18/lens)*portrait,sy=sx/aspect;
-  const ox=2*(camera.offset?.[0]||0),oy=-2*aspect*(camera.offset?.[1]||0);
+  // Retain the full measured crop of an architectural photograph when
+  // the viewport is wider. Shifts are expressed in sensor-width units.
+  const fit=camera.gate&&camera.offset?Math.max(1,aspect*camera.gate[1]/camera.gate[0]):1;
+  const sx=ortho?ortho/2:(18/lens)*portrait*fit,sy=sx/aspect;
+  const ox=2*(camera.offset?.[0]||0)/fit,oy=-2*aspect*(camera.offset?.[1]||0)/fit;
   const h=ortho?1:0;
   // Ground paint may stand only millimetres proud of its supporting slab.
   // Keep a tight clip interval above the tallest point of the campus.
@@ -74,12 +77,13 @@ void main(){
 }`;
 
 const perforations=`
-float screenAlpha(vec3 p){
+float screenAlpha(vec3 p,bool dense){
   vec2 uv=vec2(dot(p.xy,vec2(1.495,-.293)),p.z)/.038;
   vec2 footprint=fwidth(uv);
   float r=length(fract(uv)-.5),w=max(.014,length(footprint)*.39);
-  float cov=smoothstep(.3715-w,.3715+w,r);
-  return mix(cov,.5664,smoothstep(.17,.91,max(footprint.x,footprint.y)));
+  float radius=dense?.2035:.3715;
+  float cov=smoothstep(radius-w,radius+w,r);
+  return mix(cov,dense?.8699:.5664,smoothstep(.17,.91,max(footprint.x,footprint.y)));
 }`;
 
 const frag=`#version 300 es
@@ -149,9 +153,9 @@ void main(){
   vec3 ref=reflect(-v,n);
   vec3 dome=mix(vec3(.32,.395,.425),vec3(.749,.862,.95),smoothstep(-.26,.47,ref.z));
   float alpha=1.;
-  if(k==21){
+  if(k==21||k==23){
     c=mix(c,dome,.105+.312*fres);
-    alpha=screenAlpha(point);
+    alpha=screenAlpha(point,k==23);
   }else if(k==20){
     c=mix(c,dome,.568+.29*fres);
     alpha=(gl_FrontFacing != mirrorPass) ? .643+.24*fres : .21+.48*fres;
@@ -203,9 +207,9 @@ void main(){
   }
   vec3 c=tint.rgb*(vec3(.59,.65,.72)*(.8+.2*n.z)+vec3(.615,.56,.475)*max(0.,d));
   float t=length(eye-point);
-  if(k==21){
+  if(k==21||k==23){
     c=mix(c,vec3(.543,.703,.797),.096);
-    a=screenAlpha(point);
+    a=screenAlpha(point,k==23);
   }else if(k==20){
     c=mix(c,vec3(.543,.703,.797),.65);
     a=gl_FrontFacing!=mirrorPass?.681:.248;

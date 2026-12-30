@@ -33,6 +33,7 @@ def gates(s,views):
         s.camera(key,'南雍楼 · 实景复核 '+ref,point(x,y,z),
                  point(x+20*cos(a),y+20*sin(a),z+20*tan(e)),
                  f*36/w,offset=(u/w-.5,(v-h/2)/w))
+        s.meta.setdefault('photo_gates',{})[key]=[w,h]
 
 
 def views(s):

@@ -253,6 +253,18 @@ async function inspect(){
         }else check(a.mode==='walk',name+' floor contact');
       }
     }
+    if(part==='stonepool'||part==='stonepool-touch'){
+      for(const name of ['PoolA16','PoolTurn','PoolBank','RoadA12']){
+        await camera(name);
+        const a=await sample(name);
+        check(a.triangles>0&&a.eye.every(Number.isFinite),name+' empty frame');
+        if(['PoolA16','RoadA12'].includes(name)){
+          check(a.offset?.length===2&&a.mode==='fly',name+' missing film gate');
+        }else check(a.mode==='walk',name+' floor contact');
+        if(name==='PoolA16'||name==='PoolTurn')
+          check(a.mirror?.kind===9&&a.mirror.z===.043&&a.mirror.triangles>0,name+' pond reflection');
+      }
+    }
     if(part==='labs'||part==='labs-touch'){
       for(const key of ['LabGoal','LabTwoFlight','LabTwoDeck','LabTwoUnder','QuadCourt','QuadUpper']){
         await camera(key);

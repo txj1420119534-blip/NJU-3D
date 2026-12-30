@@ -35,8 +35,12 @@ def run(args):
         params.extend(src.get('offset', (0.,0.) if src.get('roll') else ()))
         if src.get('roll'):params.append(src['roll'])
         cc.append(params)
-    w=args.width; h=round(w*9/16)
-    h+=h%2
+    w=args.width; h=getattr(args,'height',None)
+    if h is None:
+        h=round(w*9/16)
+        h+=h%2
+    if min(w,h)<1 or (args.movie and (w%2 or h%2)):
+        raise ValueError('positive dimensions required, both even for 4:2:0 film')
     with (args.out/"camera.txt").open("x") as camfile:
         for c in cc:print(*c,file=camfile)
     full=[args.tool,model/"mesh.bin",job,args.out/"camera.txt",str(w),str(h),
@@ -87,6 +91,7 @@ if __name__=='__main__':
     ap.add_argument("out",type=Path)
     ap.add_argument("cameras",nargs="+")
     ap.add_argument("-w","--width",type=int,default=720)
+    ap.add_argument("--height",type=int,help="match the source crop for architectural survey views")
     ap.add_argument("-s","--samples",type=int,default=4)
     ap.add_argument("-j","--threads",type=int,default=1)
     ap.add_argument("--sun",type=float,default=1.)

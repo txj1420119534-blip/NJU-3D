@@ -19,8 +19,8 @@ def brook(p,park,y):
     rng=Random(812)
     n=32
     banks=[]
-    # The canal and side paths sit a few centimetres above the courtyard
-    # slab. Keep the centre crossing open and align the paving with the door.
+    # Dry rill retained as a design assumption. The pool visible together
+    # with the red end in A16L belongs to the southern room, see pool.py.
     for i in range(n+1):
         t=i/n
         x=-48.53+16.05*t
@@ -28,7 +28,7 @@ def brook(p,park,y):
         span=(sin(t*pi)**.32)*(.992+.228*cos(15.8*t)+.518*sin(11.6*t)**2)+.183
         banks.append(((x,center-span),(x,center+span)))
     for i,((A,B),(C,D)) in enumerate(zip(banks,banks[1:])):
-        p.prism('pond',[A,C,D,B],-.037,.069)
+        p.prism('gravel',[A,C,D,B],-.037,.069)
         for sign,(L,R) in zip((-1,1),((A,C),(B,D))):
             p.prism('earth',[L,R,(R[0],R[1]+sign*.41),(L[0],L[1]+sign*.41)],.024,.093)
             X,Y=lerp(L,R,.53)

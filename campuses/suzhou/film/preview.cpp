@@ -50,7 +50,7 @@ struct Seed {
     float rand(){n+=0x9e3779b9u;return h(n);}
     V normal(){float z=2*rand()-1,phi=2*PI*rand(),w=std::sqrt(std::max(0.f,1-z*z));return {w*std::cos(phi),w*std::sin(phi),z};}
 };
-struct Material {V color;float r;int type;};
+struct Material {V color;float r;int type;bool dense=false;};
 enum {PLAIN,STONE,BRICK,PAVING,PAINT,TIMBER,METAL,GLASS,CLEAR,WATER,ASPHALT,LAWN,LEAF,ROOF,TILE,LAMP,SPORT,TURF,SOIL,TERRAZZO,COATED,SCREEN,BAY};
 struct Tri {uint32_t a,b,c;};
 struct Face {uint32_t a,b,c,d;};
@@ -90,9 +90,9 @@ void load(const char *bin,const char *layout){
         int color,kind;float r;ls>>key>>color>>r>>kind;
         if(key=="terrazzo")kind=TERRAZZO;
         if(key=="veilglass")kind=COATED;
-        if(key=="perforated")kind=SCREEN;
+        if(key=="perforated"||key=="silver_frit")kind=SCREEN;
         if(key=="taihu")kind=BAY;
-        material.push_back({{raw(color>>16),raw(color>>8),raw(color)},r,kind});
+        material.push_back({{raw(color>>16),raw(color>>8),raw(color)},r,kind,key=="silver_frit"});
     }
     for(int i=0;i<np;++i){
         long offset;int n,f,c,lod;
@@ -250,12 +250,13 @@ V trace(V p,V d,Seed &rng){
             return a+tr*fog(mix(c,R,.114f+.236f*fr),d,total);
         }
         if(kind==SCREEN){
-            // Circular 37.15% radius perforations. Integrate the open area
+            // 37.15% radius, or 20.35% on the north return. Integrate the open area
             // when an individual slot becomes too small to sample stably.
             float u=fract((1.495f*at.x-.293f*at.y)/.038f)-.5f;
             float v=fract(at.z/.038f)-.5f;
-            float f=blend(smoothstep(std::sqrt(u*u+v*v),.349f,.394f),
-                          .5664f,smoothstep(total,3.f,12.f));
+            float radius=m.dense?.2035f:.3715f;
+            float f=blend(smoothstep(std::sqrt(u*u+v*v),radius-.0225f,radius+.0225f),
+                          m.dense?.8699f:.5664f,smoothstep(total,3.f,12.f));
             V R=sky(reflect(d,n),false);
             float direct=std::max(0.f,dot(n,sun));
             V color=m.color*(.46f+bright*.96f*direct);

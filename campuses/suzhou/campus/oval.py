@@ -222,4 +222,7 @@ def lining(m,room):
 def fitout(s,m,room,index):
     front(m,room)
     lining(m,room)
+    if index==1:
+        import tongue
+        tongue.return_end(m)
     return fan(s,m,room,index)
