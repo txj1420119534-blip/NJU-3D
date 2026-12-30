@@ -123,7 +123,9 @@ def walks():
     yield "BankEightClimb","八舍 · 穿中门登上两段高坡",.99,stop(0,0)
     yield "BankEightBack","八舍 · 由西侧台地经长梯下行",.92,stop(0,1)[::-1]
     yield "BankEightEast","八舍 · 下到东翼门廊",1.067,stop(2,1)
-    route=[(x,line_y(x)) for x in (-385.991,-382.88,-368.161,-352.314,-332.145,
+    # Keep the walk on the clear half of the lane by the cycle parking.
+    route=[(x,line_y(x)+np.interp(x,[-373.,-363.,-344.,-338.],[0.,.331,.331,0.]))
+           for x in (-385.991,-382.88,-373.,-363.,-352.314,-344.,-338.,-332.145,
                                     -317.234,-302.708,-297.511,-293.473)]
     yield "BankEightLane","八舍 · 沿挡墙从宿舍环道到思源南路",1.332,route
 

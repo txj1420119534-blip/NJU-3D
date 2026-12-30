@@ -182,6 +182,33 @@ def aperture(read,i):
                 coping_m=float(heights.max()))
 
 
+def street_detail(read,scene):
+    """Check the actual lowest tyre vertices after applying all instances."""
+    ids={r["name"]:r["instances"] for r in scene["parts"]}
+    road=read(b.KEY+"_lane8")
+    contacts=[]
+    for i in range(3):
+        name="bayStops_cycle"+str(i)
+        mesh=np.unique(read(name).reshape(-1,3),axis=0)
+        for x,y,z,q,f in ids[name]:
+            u,v=np.cos(q),np.sin(q)
+            for side in (-1,1):
+                # Remove the centre stand and evaluate the tyre ring.
+                wheel=mesh[(mesh[:,1]*side>.37)&(mesh[:,2]<.067)]
+                pts=wheel@np.array([[u,v,0.],[-v,u,0.],[0.,0.,1.]])*f+[x,y,z]
+                h=pts[:,2]-profile(road,pts[:,:2],False)
+                if not np.isfinite(h).all() or abs(h.min())>.004:
+                    raise ValueError(("Ground contact",name,side,h.min(),pts[h.argmin()]))
+                contacts.append(float(h.min()))
+    if len(contacts)!=6:raise ValueError("Missing wheel")
+    paint=read("bayStops_lines")
+    sample=paint.mean(axis=1)
+    lift=sample[:,2]-profile(road,sample[:,:2],False)
+    if not np.allclose(lift,.0036,rtol=0.,atol=2.e-6):
+        raise ValueError(("Floating paint",lift.min(),lift.max()))
+    return dict(wheel_m=contacts,paint_triangles=len(lift),paint_lift_m=[lift.min(),lift.max()])
+
+
 def shed(read,scene):
     """Use the actual lowest roof strut and each descending tread."""
     import eight_lane as a
@@ -253,6 +280,7 @@ def audit(root,out=None):
         surfaces["8"]=terraces(read,keys,earth,roads,known,data)
         surfaces["8"]["hut"]=aperture(read,8)
         surfaces["8"]["cover"]=shed(read,d)
+        surfaces["8"]["parking"]=street_detail(read,d)
         low=read(*[b.KEY+"_porch8_"+str(k) for k in range(4)])
         for i in blocks:
             apron=high if i==11 else low
