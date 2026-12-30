@@ -297,6 +297,64 @@ def upper(page,shot,report):
     if "绕院" not in report["views"]["cross"]["place"]:raise RuntimeError("EighthYard missing")
 
 
+def grandstand(page,shot,report):
+    """Keyboard checks at the south steps, doorway, room and pitch rail."""
+    from math import cos,sin,radians
+    import re
+    angle=radians(1.35)
+    x=f"(e*{cos(angle)!r}+n*{sin(angle)!r})"
+    y=f"(n*{cos(angle)!r}-e*{sin(angle)!r})"
+    def step(key):
+        page.locator("#all").select_option(key)
+        page.locator("#mode").click()
+        if page.locator("#mode").get_attribute("aria-pressed")!="true":
+            raise RuntimeError("Ground mode failed at "+key)
+    page.keyboard.press("/")
+    page.locator("#query").fill("主席台")
+    page.locator('#buildings [data-key="press"]').click()
+    shot("stadium")
+    if "主席台" not in report["views"]["stadium"]["place"]:raise ValueError("Wrong stand")
+    step("BankWing")
+    shot("wing")
+    march(page,"w",y+">206.12 && z>5.03 && z<5.18")
+    shot("insideRoom")
+    march(page,"w",y+">216.76 && z>5.03 && z<5.18")
+    shot("exitNorth")
+    march(page,"s",y+"<202.61")
+    shot("southAgain")
+    step("BankLower")
+    shot("lower")
+    # Use the viewer's precision walking mode at the short flight.
+    # A single slow software-rendered frame can span 4.62 m at full
+    # speed and skip the entire mid-stair observation.
+    page.keyboard.down("c")
+    try:
+        march(page,"w","z>3.77 && z<4.67")
+        shot("risers")
+        march(page,"w","z>5.03 && "+x+"< -351.56")
+        shot("topLanding")
+        march(page,"s","z<2.98")
+    finally:page.keyboard.up("c")
+    page.keyboard.down("s")
+    try:page.wait_for_timeout(2130)
+    finally:page.keyboard.up("s")
+    shot("frontStop")
+    e,n,z=map(float,re.findall(r"-?\d+\.\d+",report["views"]["frontStop"]["coords"]))
+    stop=[e*cos(angle)+n*sin(angle),n*cos(angle)-e*sin(angle),z]
+    report["rail_stop_m"]=stop
+    if not (-346.71<stop[0]<-346.24 and 199.83<stop[1]<200.91 and 2.84<z<3.02):
+        raise ValueError(("Front rail not reached or crossed",stop))
+    page.locator("#all").select_option("Bleacher")
+    shot("pitch")
+    page.keyboard.press("/")
+    page.locator("#query").fill("主席台")
+    page.locator('#paths [data-key="BankPodium"]').click()
+    page.wait_for_timeout(1330)
+    page.keyboard.press("Space")
+    shot("path")
+    if "主席台" not in report["views"]["path"]["place"]:raise ValueError("No podium walk")
+
+
 def north_gate(page,shot,report):
     """Select the gate, cross the opening, stop short of traffic and return."""
     from math import cos,sin,radians
@@ -527,7 +585,7 @@ def arts(page,shot,report):
 
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
          content=True, art=False, promenade=False, north=False, elevations=False, refectory=False,
-         training=False,gate=False):
+         training=False,gate=False,stand=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -559,11 +617,12 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate:
+        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand:
             if elevations:sheets(page,shot,report,target)
             elif refectory:upper(page,shot,report)
             elif training:exercises(page,shot,report)
             elif gate:north_gate(page,shot,report)
+            elif stand:grandstand(page,shot,report)
             else:
                 (northern if north else garden if promenade else arts if art else lakes if ponds else west if western else
                  courts if apartments else precinct)(page,shot,report)
@@ -710,8 +769,9 @@ if __name__ == "__main__":
     group.add_argument("--north",action="store_true",help="Lixing Hall approach, stairs, terrace and landing")
     group.add_argument("--eighth",action="store_true",help="Two storeys in the eastern gallery of the former Eighth Dining Hall")
     group.add_argument("--elevations",action="store_true",help="Inspect isolation and restore context")
+    group.add_argument("--stand",action="store_true",help="West stand, press room and stairs")
     group.add_argument("--north-gate",action="store_true",help="Find and pass through the gate on Lanshan Road")
     group.add_argument("--training",action="store_true",help="Free walking under exercise equipment and on the west courts")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training,args.north_gate)
+         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training,args.north_gate,args.stand)

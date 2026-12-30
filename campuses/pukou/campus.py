@@ -14,6 +14,7 @@ from aster import X as SX,Y as SY,Z as SZ,TIP,COLLAR,RINGS,LAWN,DRONE
 import vault
 import fields
 import exercise
+import press
 from forms import Campus
 from axis import hall,star,gate,GATE,LOW,ENTRY
 from ground import Site
@@ -107,7 +108,8 @@ def cameras(c):
     cam("Pitch","足球场 · 中线",(-284.68,206.34,1.011),(-285,276.34,1.443),24)
     cam("Oval","田径场 · 南弯",(-300.14,125.24,.999),(-341.04,180.7,3.42),23)
     cam("OvalHigh","田径场 · 全场",(-224.,36.,153.),(-295.,204.,.104),28)
-    cam("Bleacher","田径场 · 西看台",(-343.52,216.11,4.17),(-254.67,196.32,.77),19)
+    cam("Bleacher","田径场 · 主席台内望向球场",
+        press.world(-1.042,.481,press.YARD+1.66),(-278.647,209.1,.375),27)
     cam("WingGoal","田径场 · 西侧球门",(-328.35,180.52,1.015),(-316.4,182.11,1.32),26)
     cam("Hoops","篮球场 · 场地南看",(-237.91,78.81,.971),(-238.63,67.7,1.47),23)
     cam("HoopsEast","篮球场 · 图书馆北侧",(-274.43,88.72,1.0),(-230,79.25,.9),24)

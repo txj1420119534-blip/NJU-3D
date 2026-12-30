@@ -90,3 +90,7 @@ def build(c,s):
                 "Three views. Rear openings, stairs and room use estimated levels.")
     surfaces(c.part(key,"levels"),c.part(key,"joints",1))
     reserve(c)
+    import west_press
+    west_press.build(c,s)
+    import stand_trim
+    stand_trim.build(c)
