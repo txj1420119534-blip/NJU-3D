@@ -68,6 +68,44 @@ for(const [k,[i,j,x,y,w,l,n,d,b,h]] of (scene.metadata.service_exits||[]).entrie
   check('Exit'+k+'/'+a,points);
  }
 }
+if(scene.metadata.lixing){
+ const d=scene.metadata.lixing;
+ const [ox,oy,angle]=d.origin,c=Math.cos(angle),s=Math.sin(angle);
+ const [b,l,r,foot,run,rise,end,toe,going,up,first,tread,lift,upper,
+        x0,y0,dx,dy,dz,y1,last,limit]=d.stairs;
+ const side=d.stops[0],center=(3*d.bays[0]+d.bays[1])/2;
+ const eye=(u,v,h)=>[ox+c*u-s*v,oy+s*u+c*v,h+1.66];
+ for(const [x,y] of [[center,d.stops[4]],[l-.55,foot+1],[side-.82,toe+.73],[end+.684,toe+.73]]){
+  if(base.valid(...eye(x,y,0).slice(0,2)))throw new Error('Missing porch or bed barrier');
+ }
+ for(const off of [-.75,0,.75]){
+  for(const j of [0,1]){
+   const x=off+(j?22.19:7.164),u=off+(j?22.19:center);
+   const path=[eye(x,d.lawn[2]+.29,b-10*dz)];
+   for(let k=10;k>=0;k--)path.push(eye(x,y0+(.5-k)*dy,b-k*dz));
+   const start=j?toe:foot,t=j?going:run,h=j?up:rise;
+   path.push(eye(u,start-.81,b),eye(u,start-.5*t,b));
+   for(let k=1;k<=9;k++)path.push(eye(u,start+(k-.5)*t,b+k*h));
+   path.push(eye(u,first-.155,upper));
+   if(!j)for(let k=1;k<=3;k++)path.push(eye(u,first+(k-.5)*tread,upper+k*lift));
+   path.push(eye(u,2.41,upper+(j?0:3*lift)));
+   check('Lixing/Stairs/'+j+'/'+off,path);
+   check('Lixing/Back/'+j+'/'+off,[...path].reverse());
+  }
+  const y=-18.593+off;
+  const west=[eye(7.221,y,b-10*dz)];
+  for(let k=10;k>=-3;k--)west.push(eye(x0+(k-.5)*dx,y,b-(k<0?last:dz)*k));
+  west.push(eye(-5.178,y,b+3*last));
+  check('Lixing/West/'+off,west);
+  check('Lixing/East/'+off,[...west].reverse());
+ }
+ for(const v of [-1.164,-1.546,-1.936]){
+  const path=[eye(22.391,v,upper+(b+9*up-upper)*v/(toe+8*going)),
+              eye(4.214,v,upper+(b+9*rise-upper)*(v-first)/(foot+8*run-first))];
+  check('Lixing/Across/'+v,path);
+  check('Lixing/Return/'+v,[...path].reverse());
+ }
+}
 if(scene.metadata.student_walk){
  const {ports,angle,step,foot}=scene.metadata.student_walk;
  const c=Math.cos(angle),s=Math.sin(angle);

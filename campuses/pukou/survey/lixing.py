@@ -177,3 +177,10 @@ def gaze(key,x,y,z,u,v,h,d,blend):
         left,right,up=world(3.693,3.028,UPPER+1.604)
         return u+end*(left-u),v+end*(right-v),h+.069+end*(up-h-.069)
     return u,v,h-.035
+
+
+def guide():
+    """One copy of the measured dimensions for the offline viewer."""
+    return dict(origin=(X,Y,ANGLE),stairs=STAIRS,lawn=(TERRACE,LOW_EAST,LOW_Y,LOW_X,RAMP),
+                stops=(SIDE,WEST_END,WEST_Y,INNER,VESTIBULE,BRINK),
+                bays=(BAY,PIER,WIDTH))

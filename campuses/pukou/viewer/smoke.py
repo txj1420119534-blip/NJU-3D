@@ -193,6 +193,47 @@ def march(page,key,condition):
         page.keyboard.up(key)
 
 
+def northern(page,shot,report):
+    """Walk on five real flights, separate from the route player."""
+    def walk(key):
+        page.locator("#all").select_option(key)
+        page.locator("#mode").click()
+        if page.locator("#mode").get_attribute("aria-pressed")!="true":
+            raise RuntimeError("Could not enter ground mode at "+key)
+    page.keyboard.press("/")
+    page.locator("#query").fill("力行馆")
+    page.locator('#buildings [data-key="lixing"]').click()
+    shot("southPorch")
+    page.locator("#mode").click()
+    march(page,"w","n>57.12 && z>=6.8")
+    shot("upper")
+    march(page,"w","n>60.08 && z>=7.4")
+    shot("glass")
+    march(page,"s","n<52.01 && z<5.49")
+    shot("porchReturn")
+    for key,start,stop in (
+            ("Lower","n>46.24 && z>5.2","n<39.71 && z<3.92"),
+            ("Across","e< -425.34 && z>5.71","e> -417.48 && z<3.91"),
+            ("Cross","e< -418.58 && z>=6.7","e> -403.54 && z>=6.7"),
+            ("EastWalk","n<41.82 && z<3.88","n>57.53 && z>6.8")):
+        walk("Lixing"+key)
+        march(page,"w",start)
+        shot(key+"Out")
+        march(page,"s",stop)
+        shot(key+"Back")
+    for k in ("LixingHigher","Gable8Main","Gable10Main","Gable11Return"):
+        page.locator("#all").select_option(k)
+        shot(k)
+    page.keyboard.press("/")
+    page.locator("#query").fill("横穿")
+    page.locator('#paths [data-key="LixingArcade"]').click()
+    page.wait_for_timeout(1060)
+    page.keyboard.press("Space")
+    shot("crossPlayer")
+    if "力行馆" not in report["views"]["crossPlayer"]["place"]:
+        raise RuntimeError("Lixing route not found")
+
+
 def garden(page,shot,report):
     """Use ground mode and real keys to ascend and descend independent of the route player."""
     def place(label,key):
@@ -292,7 +333,7 @@ def arts(page,shot,report):
 
 
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
-         content=True, art=False, promenade=False):
+         content=True, art=False, promenade=False, north=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -324,8 +365,8 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art or promenade:
-            (garden if promenade else arts if art else lakes if ponds else west if western else
+        if district or apartments or western or ponds or art or promenade or north:
+            (northern if north else garden if promenade else arts if art else lakes if ponds else west if western else
              courts if apartments else precinct)(page,shot,report)
             browser.close()
             (out / "test.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
@@ -467,6 +508,7 @@ if __name__ == "__main__":
     group.add_argument("--lakes", action="store_true", help="Lake, bank walk and lookout stairs")
     group.add_argument("--arts",action="store_true",help="Art salon, gate, portico and ramp")
     group.add_argument("--garden",action="store_true",help="Dormitory entrance, Shuangtingyuan and wooded hillside")
+    group.add_argument("--north",action="store_true",help="Lixing Hall approach, stairs, terrace and landing")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file,args.arts,args.garden)
+         not args.local_file,args.arts,args.garden,args.north)

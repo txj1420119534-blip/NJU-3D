@@ -574,6 +574,47 @@ function grounds(scene,buffer,offset){
   }
   return h;
  }
+ const lixing=scene.metadata.lixing;
+ function hallDeck(x,y){
+  const [ox,oy,angle]=lixing.origin,c=Math.cos(angle),s=Math.sin(angle);
+  const u=(x-ox)*c+(y-oy)*s,v=(y-oy)*c-(x-ox)*s;
+  const [base,left,right,foot,run,rise,end,toe,going,up,first,tread,lift,upper,
+         x0,y0,dx,dy,dz,y1,last,limit]=lixing.stairs;
+  const [east,lawn,low,elbow,ramp]=lixing.lawn;
+  const [side,west,westFoot,inner,vestibule,brink]=lixing.stops;
+  const [bay,pier,width]=lixing.bays;
+  if(v<low||v>inner||u<west||u>width)return;
+  if(u<=x0&&v<=y1&&v>=westFoot)
+   return base+last*riser(x0-dx-u,dx,3);
+  const head=foot+8*run,other=toe+8*going;
+  if(u<x0-3*dx)return;
+  if(v<y0+.079&&u>x0){
+   if(u>(v>=y0-9*dy?east:lawn))return;
+   if(u>ramp&&u<limit)return base-dz*10*clamp((y0-v)/(10*dy),0,1);
+   return base-dz*riser(Math.min(y0-v,(u-x0)*dy/dx),dy,10);
+  }
+  if(u>east&&v<other)return;
+  if(u>brink&&v<0)return;
+  if(u>=left&&u<=right&&v>=foot-.079&&v<head+.079)
+   return base+rise*riser(v-foot,run,9);
+  if(u>=side&&u<=end&&v>=toe-.079&&v<other+.079)
+   return base+up*riser(v-toe,going,9);
+  if(v>=0&&u>brink)return upper;
+  if(v<(u<=right?head:other))return base;
+  const a=base+9*rise,b=base+9*up;
+  const front=q=>a+(upper-a)*clamp((q-head)/(first-head),0,1);
+  const flank=q=>b+(upper-b)*clamp((q-other)/(-other),0,1);
+  if(u<=right){
+   const flight=u>=bay+pier-.048&&u<=bay*2+.048&&v<=vestibule+.02;
+   return front(v)+(flight?lift*riser(v-first,tread,3):0);
+  }
+  if(u>=side||v>=0)return flank(v);
+  // Interpolate the two actual triangles, with the same split as loft().
+  const lo=v>first?first:other,hi=v>first?0:first;
+  const t=(v-lo)/(hi-lo),k=(u-right)/(side-right);
+  return t>k?front(v)+k*(flank(hi)-front(hi)):
+             flank(v)+(1-k)*(front(lo)-flank(lo));
+ }
  const student=scene.metadata.student_walk;
  const studentCos=student&&Math.cos(student.angle),studentSin=student&&Math.sin(student.angle);
  function studentFloor(x,y){
@@ -623,6 +664,10 @@ function grounds(scene,buffer,offset){
    }
   }
   if(x< -238&&x>-438&&y>-285&&y<-104)h=western(x,y,h,previous);
+  if(lixing&&x> -430&&x< -391&&y>46&&y<73){
+   const z=hallDeck(x,y);
+   if(z!==undefined)return z;
+  }
   if(student&&x< -202&&x> -485&&y> -111&&y<123){
    const z=studentFloor(x,y);
    if(z!==undefined)return z;
@@ -762,8 +807,9 @@ function mapLayer(scene){
  const canvas=el('plan'),base=document.createElement('canvas');
  base.width=canvas.width;base.height=canvas.height;
  const ctx=base.getContext('2d'),draw=canvas.getContext('2d');
- const detail=scene.metadata.variant==='art';
- const unit=detail?2.61:.482,ox=detail?260+281*unit:407,oy=detail?225-354*unit:222;
+ const crop={art:[2.61,-281,-354],north:[2.135,-390,68],gables:[1.605,-351,4]}[scene.metadata.variant];
+ const detail=Boolean(crop),unit=detail?crop[0]:.482,ox=detail?260-crop[1]*unit:407,
+       oy=detail?225+crop[2]*unit:222;
  function xy([x,y]){return [ox+x*unit,oy-y*unit];}
  function poly(points,color,width=0){
   ctx.beginPath();points.map(xy).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
@@ -776,12 +822,14 @@ function mapLayer(scene){
  for(const lane of scene.lanes)poly(lane.points,'#fdf9ee',Math.max(1.8,unit*lane.width));
  for(const [id,x,y,w,d,z,h,a] of scene.barriers){
   ctx.save();ctx.translate(...xy([x,y]));ctx.rotate(-a);
-  ctx.fillStyle=['hall','yuhui','teaching','star','siyuan'].includes(id)?'#568878':'#96aa94';
+  ctx.fillStyle=['hall','yuhui','teaching','star','siyuan','lixing'].includes(id)?'#568878':'#96aa94';
   ctx.fillRect(-w*.5*unit,-d*.5*unit,Math.max(w*unit,1),Math.max(d*unit,1));ctx.restore();
  }
- ctx.save();ctx.translate(...xy([-291,215]));ctx.strokeStyle='#b27765';ctx.lineWidth=5;
- ctx.beginPath();ctx.roundRect(-22,-44,44,88,21);ctx.stroke();ctx.restore();
- poly([[0,-394],[0,0]],'#ad5833',3);
+ if(!detail){
+  ctx.save();ctx.translate(...xy([-291,215]));ctx.strokeStyle='#b27765';ctx.lineWidth=5;
+  ctx.beginPath();ctx.roundRect(-22,-44,44,88,21);ctx.stroke();ctx.restore();
+  poly([[0,-394],[0,0]],'#ad5833',3);
+ }
  ctx.fillStyle='#143d35';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText('N',475,34);
  ctx.beginPath();ctx.moveTo(475,43);ctx.lineTo(464,73);ctx.lineTo(475,63);ctx.lineTo(486,73);ctx.fill();
  return {render(camera){
@@ -812,7 +860,8 @@ async function main(){
  canvas.dataset.setupMs=(performance.now()-decoded).toFixed(1);
  let track=scene.track,trail=null;
  const body={eye:[],direction:[],lens:30,span:0},look={target:[],yaw:0,pitch:-.5,r:590};
- const courtyard=scene.metadata.variant==='art',home=courtyard?'Arts':'Whole';
+ const courtyard=scene.metadata.variant==='art',slope=['north','gables'].includes(scene.metadata.variant);
+ const home=courtyard?'Arts':slope?'LixingPorch':'Whole';
  let mode='orbit',current=home,playing=false,paused=false,playhead=0,dirty=true,settle=0;
  let last=performance.now();const keys=new Set(),pointers=new Map();
  el('attribution').textContent=scene.metadata.notice;
@@ -831,7 +880,23 @@ async function main(){
   ps[3].textContent='本分区以校方全景 2-15 和 2-04 的可见外形估建。室内、背面、柱联文字和坡度含推定。通行检查限于模型。';
   ps[4].hidden=true;
  }
- const choices=courtyard?[['ArtLane','门楼'],['ArtMoon','月洞门'],['Arts','红廊'],['ArtWest','西庭'],
+ if(slope){
+  el('reset').textContent='南廊';el('reset').title='回到力行馆南廊 [R]';
+  document.querySelector('header small').textContent='PUKOU   /   北坡';
+  document.querySelector('.maphead span').textContent='北坡分区';
+  el('outside').closest('label').hidden=true;
+  el('query').placeholder='找宿舍、力行馆或步行路线';
+  const help=el('help');
+  help.querySelector('h2').textContent='浦口北坡 · 分区导览';
+  const ps=help.querySelectorAll('p');
+  ps[0].textContent='拖动环视，滚轮或双指缩放，按 G 接管步行，按 R 返回力行馆南面的台地。';
+  ps[1].textContent='按空格从草坪登阶，再按一次暂停。步行时用 W A S D 或方向键移动。';
+  ps[3].textContent='本分区按校图和公开全景估建。立面、台阶、坡度及绿化都需现场核实。请沿路面行走，斜坡带不代表无障碍通行。';
+  ps[4].hidden=true;
+ }
+ const choices=slope?[['LixingLower','草坪'],['LixingPorch','力行馆'],['LixingEntrance','门廊'],
+             ['LixingCross','平台'],['LixingHigher','天窗'],['Gable8Main','八舍'],['GableTen','十舍']]:
+            courtyard?[['ArtLane','门楼'],['ArtMoon','月洞门'],['Arts','红廊'],['ArtWest','西庭'],
             ['ArtSalon','沙龙'],['ArtKiln','陶艺'],['ArtRoof','鸟瞰']]:
             [['Stone','南一门'],['Cross','中央大道'],['Platform','大平台'],['Yuhui','玉辉楼'],
                 ['Lake','明湖'],['Axis','南大之星'],['Hall','科学会堂'],['Library','图书馆'],['Sport','运动场'],['Dorm','公寓']];
@@ -898,7 +963,9 @@ async function main(){
    let [x,y]=body.eye;
    if(body.eye[2]-ground.height(x,y)>14){[x,y]=look.target;}
    const level=body.eye[2]-1.66;
-   if(!ground.valid(x,y,level)||body.eye[2]>385){[x,y]=courtyard?[-241,-375.2]:[2.3,-381.5];look.yaw=0;}
+   if(!ground.valid(x,y,level)||body.eye[2]>385){
+    [x,y]=slope?scene.cameras.LixingLower.eye:courtyard?[-241,-375.2]:[2.3,-381.5];look.yaw=0;
+   }
    body.eye=[x,y,ground.height(x,y,level)+1.66];look.pitch=clamp(look.pitch,-.13,.21);
    body.lens=23;look.r=18;mode='walk';
   }else{
@@ -940,8 +1007,8 @@ async function main(){
  }
  function play(){
   if(playing){playing=false;paused=true;status(el('place').textContent,'漫游已暂停');dirtyNow();return;}
-  if(!paused&&courtyard){
-   track=scene.walking;trail=track.shots.find(s=>s.key==='ArtNorth');
+  if(!paused&&(courtyard||slope)){
+   track=scene.walking;trail=track.shots.find(s=>s.key===(slope?'LixingWalk':'ArtNorth'));
    playhead=trail.first/track.fps;
    playing=true;mode='orbit';current='';last=performance.now();pose(playhead);
    canvas.focus({preventScroll:true});dirtyNow(true);return;
@@ -1024,7 +1091,7 @@ async function main(){
                        'gardenStone','meadow','yuying','kongzi']);
  const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||sites.has(a.key));
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
- const places={westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
+ const places={lixing:'LixingPorch',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
                home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',
                woodway:'HillsideWoodTop',gardenStone:'GardenBronze',meadow:'MeadowAir',kongzi:'OrchardStreetWest',
@@ -1032,6 +1099,7 @@ async function main(){
                gym:'GymRoad',sportAnnex:'GymSquare',track:'Sport',dining15:'Dining',home15:'Dorm15',home16:'Dorm16',home17:'Dorm17',home18:'Dorm18',
                home19:'Dorm19',home20:'DormEast',home21:'DormBack',home22:'Dorm22',home23:'Dorm',
                home24:'Dorm24',home25:'Dorm25',xiping:'Xiping',services:'XipingUtilities',south2:'SouthTwo',ballpark:'WestField',xinghu:'XinghuAir',minghu:'MinghuAir',music:'Music',century:'Temple'};
+ for(let i=1;i<=11;i++)places['home'+String(i).padStart(2,'0')]='Gable'+i+'Main';
  function visit(asset){
   el('directory').close();
   if(places[asset.key]&&scene.cameras[places[asset.key]]){go(places[asset.key]);return;}
@@ -1070,7 +1138,7 @@ async function main(){
   }
   el('matches').textContent=el('buildings').children.length?
     el('buildings').children.length+' 个地点    /    楼宇与标志物':
-    el('paths').hidden?(courtyard?'试试「艺术楼」或「月洞门」':'未找到相符地点，试试「玉辉楼」或「19 幢」'):'';
+    el('paths').hidden?(slope?'试试「力行馆」或「宿舍」':courtyard?'试试「艺术楼」或「月洞门」':'未找到相符地点，试试「玉辉楼」或「19 幢」'):'';
  }
  el('guide').onclick=()=>{
   if(playing)play();

@@ -36,6 +36,7 @@ import century_road
 import kongzi_road
 import great_lawn
 import lawn
+import lixing
 import garden_stone
 import refectory
 from academy import teaching,cameras as teaching_views
@@ -285,6 +286,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "twin":twin.guide() if "twin" in c.groups else None,
               "westmarket":arcade.guide() if "westmarket" in c.groups else None,
               "student_walk":getattr(terrain,"student_walk",None),
+              "lixing":lixing.guide() if "lixing" in c.groups else None,
               "orchard":orchard.META if layout in ("orchard","blocks","campus") else None,
               "hill":dict(**hill.guide(),ground=terrain.hill_grid,
                           shoulder=terrain.wood_grid) if hasattr(terrain,"hill_grid") else None,

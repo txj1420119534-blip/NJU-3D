@@ -158,3 +158,11 @@ done
 - 3-12 俯拍可见花池止于平台边，阶顶应能横向走通。A 版本未留通道，B 版本的试走在西端穿过石栏压顶，C 起收回停止点、转向窗门。按 4 m 和 8 m 两档复测，四线均通过。4 m D 版 2,323 个截面，中心线距障碍物最少 0.356 m，三线最大支撑差约 0.099 m。靠草坪的纵向带只测几何，未认定轮椅可用。D 另调了上部退窗和雨篷的可见比例。四个 37 W 面光模拟开灯，可在 Blender 的「力行馆南廊」集合中关闭。
 - 目视 A、B、C、D 各四个 3-01 匹配方向和 10 个近景、侧背、航拍及天窗视角，另检 C 上台与横廊各 8 帧。Cloud `build/pukou/run-P32-lixing-porch-d`，7 项资产、220 部件、600,382 源三角形，展开 1,353,714 片。
 - Blender 4.5.16 LTS、Cycles CPU、832 × 468、6 采样，采用 2026-10-08T10:13 校区当地日照。检查四向独立立面及 Porch、East、Entrance、Higher 和 Arris。正投影隐藏地形、其他楼和花池，会露出基础。最近页边距约 4.31%。运行 `exchange.py export "$m" "$r/portable" --only lixing`，随后 `exchange.py verify "$r/portable" --all` 和 `glbcheck.py "$r/portable" "$r/lixing-geometry.json"`。两份 GLB 分别回读，另重开独栋 .blend。单体展开 600,572 片、75 材质、278 网格对象。GLB 内透光门片 24 面保留 BLEND，采光锥 56 面保留磨砂色近似。静态网格格网坐标最大偏差 0.012 mm 以内。未测试 Unity、UE 或运行时遮挡。构建区 4,731 MiB，余 5,945 MiB。下一步把高度和阻挡写入交互沙盘，再查侧路和草坪衔接。
+
+## P32M　沙盘中的踏步、横穿与原路返回
+
+[浏览器行走](../viewer/view.js)　[导航验证](../viewer/navigate.cjs)　[键盘实走](../viewer/smoke.py)
+
+- 从模型元数据读取 P32K 踏宽、踏高、局部原点和平台跨度。西南角由两边距踏沿较短的一侧决定落脚高度，横廊采用与几何相同的三角形对角线。地面模式在人过棱角时平滑眼高。楼名索引接入南廊，`north` 和 `gables` 分区另设起点、地图比例和默认漫游。
+- Cloud `build/pukou/run-P32-porch-ui/Guide.html`，5,831,794 字节。执行 `node viewer/navigate.cjs "$r/Guide.html" "$r/nav.json"`，4 条主线及 24 条试走，含上行、下行、横穿和西拐，并查闭门与花池阻挡。11,935 个位置，无阻断，最大视高偏差约 81 mm，单步最大高程变化 125 mm。原网格 600,382 片的打包调色板复核通过。
+- 执行 `python viewer/smoke.py "$r/Guide.html" "$r/browser" --north`。Chromium 156 离线载入 HTML 内容，按 W、S 键，入口停点眼高 7.4 m，低处 3.7 m。逐张检查 17 张截图。浏览器未报告脚本错误。回望时侧方与楼间仍缺树和道路，正投影可见邻楼，需要继续处理遮挡。未实测 file 协议、移动端、Unity 和 UE。构建区 4,746 MiB，余 5,930 MiB。
