@@ -16,6 +16,8 @@ bash "$z/release.sh" blend "$r"
 bash "$z/release.sh" glb "$r"
 bash "$z/release.sh" web "$r"
 bash "$z/release.sh" walk "$r"
+bash "$z/release.sh" survey "$r"
+bash "$z/release.sh" exchange "$r"
 bash "$z/release.sh" review "$r"
 bash "$z/release.sh" storage "$r"
 ```
@@ -26,6 +28,8 @@ bash "$z/release.sh" storage "$r"
 - [Blender 整校与资产包](blend-01.md)同时检查三角面和四边面的顺序、材质和逐角 UV，并写出 `Suzhou-Blender.zip`。下载压缩包后先解压，保留 `NOTICE.txt`，可在解压目录运行 `sha256sum -c SHA256SUMS`。整校和单栋共享建筑，勿合并叠放。[GLB 读回与 Khronos 校验](glb-01.md)另列。
 - `web` 生成单文件沙盘，直接用桌面浏览器打开 `Suzhou.html`。`walk` 复验通路、人物与影片中的步行段。另按 [Web 说明](../web/README.md) 执行浏览器及触摸测试。
 - `storage` 只读汇报使用量。完整成品可能使后续 LTS 的起跑检查暂停。遵循根目录的存储规定保留验收证据和归档，不能自动删除旧产物。
+
+在 `walk` 后做 `survey`，后者会复用接触检测。完成 `blend`、`glb` 和 `survey` 后，可用 `exchange` 同时核对两套文件和压缩包。先确认 Node 可解析 `gltf-validator@2.0.0-dev.3.10`，缺失时按[单独检查的说明](glb-01.md#从实际交付包复核)只补项目工具。不要重复解包。如果已经单独完成解包和 Khronos 两项验证，直接执行 `.venv/bin/python -I "$z/atlas/evidence.py" exchange "$r"` 即可。报告见[整校验收索引](exchange-final.md)。
 
 ## 长片中的局部核看
 

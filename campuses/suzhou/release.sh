@@ -5,7 +5,7 @@ export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1
 z=campuses/suzhou
 p=.venv/bin/python
 b=.venv-bpy/bin/python
-mode=${1:?prepare|film|resume|blend|glb|web|walk|review|storage}
+mode=${1:?prepare|film|resume|blend|glb|web|walk|survey|exchange|review|storage}
 r=${2:?build/suzhou/run-<new-name>}
 [[ $r =~ ^build/suzhou/run-[A-Za-z0-9_-]+$ ]] || { echo 'Use build/suzhou/run-<name>' >&2; exit 2; }
 site=$r/site
@@ -78,6 +78,30 @@ case "$mode" in
         "$p" -I "$z/web/accessible.py" "$site" "$q/access-seventeen.json" --seventeen
         "$p" -I "$z/web/walkreport.py" "$q" "$q/mobility.json"
         "$p" -I "$z/survey/seatwalk.py" "$r/ray" "$site" "$q/walk-full.json" "$q/seats"
+        ;;
+    survey)
+        sv="$q/survey"
+        mkdir "$sv"
+        "$p" -I "$z/survey/check.py" "$sv/controls"
+        "$p" -I "$z/survey/sections.py" "$site" "$sv/sections.json"
+        for name in tree room shaft stair stand bay garden; do
+            "$p" -I "$z/survey/${name}check.py" "$site" "$sv/$name.json" --strict
+        done
+        "$p" -I "$z/survey/branchcheck.py" "$site" "$sv/branch.json"
+        for name in trail rim slab; do
+            "$p" -I "$z/survey/${name}check.py" "$site" "$sv/$name"
+        done
+        "$p" -I "$z/exchange/repeats.py" "$r/ray" "$site" "$q/repeats.json" -j 2
+        "$p" -I "$z/atlas/evidence.py" survey "$r"
+        ;;
+    exchange)
+        # Check the selected validator before unpacking anything.
+        export NODE_PATH="$r/tools/node_modules${NODE_PATH:+:$NODE_PATH}"
+        node -e 'if(require("gltf-validator").version()!=="2.0.0-dev.3.10")process.exit(1)'
+        "$p" -I "$z/exchange/unpack.py" "$r/Suzhou-GLB.zip" "$r/glb"
+        node "$z/exchange/khronos.js" "$r/glb" "$q/khronos" individual
+        node --max-old-space-size=5600 "$z/exchange/khronos.js" "$r/glb" "$q/khronos_site" campus
+        "$p" -I "$z/atlas/evidence.py" exchange "$r"
         ;;
     review)
         "$p" -I "$z/film/review.py" "$site" "$r/film" "$q/decoded" --final "$r/film/${3:-cut_01}"

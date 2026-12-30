@@ -1,0 +1,224 @@
+"""Build the atlas index from source data and measured delivery artefacts."""
+from pathlib import Path
+from collections import Counter
+import csv
+import hashlib
+import json
+import math
+import re
+import sys
+
+from PIL import Image
+
+HERE=Path(__file__).resolve().parent
+BASE=HERE.parent
+sys.path[:0]=[str(BASE/'campus'),str(BASE/'film'),str(HERE)]
+from ridge import PROFILE
+from stops import entries
+from plan import layout
+
+ANGLES={'Asset_View':'斜视','Asset_Plan':'俯视','Asset_Front':'正面',
+        'Asset_Right':'右面','Asset_Back':'背面','Asset_Left':'左面',
+        'Asset_Court':'庭院','Asset_River':'临水','Asset_Return':'回廊'}
+
+
+def require(ok,reason):
+    if not ok:raise ValueError(reason)
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf8'))
+
+
+def digest(path):
+    with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+
+
+def site_info(root,html):
+    # Do not decode or re-encode the mesh. Compare its embedded identity to
+    # the same SJ01 file consumed by Blender, the GLBs and the camera paths.
+    scene=root/'site'/'campus.json'
+    campus=read(scene)
+    with html.open('rb') as f:header=f.read(16*1024*1024)
+    data=json.loads(header.split(b'<script id="data" type="application/json">',1)[1]
+                    .split(b'</script>',1)[0])
+    require(data['model']==digest(root/'site'/'mesh.bin'),'walk and campus meshes differ')
+    require(len(campus['cameras'])==len(data['cameras'])==1406 and
+            data['cameras'].keys()==campus['cameras'].keys(),'camera catalogue')
+    require(len(data['route'])==len(campus['route'])==6330 and data['fps']==24,'frame count')
+    chapters=campus['meta']['chapters']
+    require(len(chapters)==len(data['chapters'])==59,'chapter count')
+    frame=1
+    for original,web in zip(chapters,data['chapters'],strict=True):
+        require(original['first']==frame and original['last']>=frame and
+                all(web[k]==original[k] for k in ('first','last','title','kind')),original)
+        frame=1+original['last']
+    require(frame-1==len(data['route']),'last film frame')
+    require(read(root/'qa/site.json')['summary']==campus['summary'],'different geometry report')
+    return campus,data,digest(scene)
+
+
+def get_plan(root,site,web,scene_hash,files):
+    rows=list(entries(site))
+    require(len(rows)==len(web['marks'])==59,'map control count')
+    require(len({r['camera'] for r in rows})==59,'duplicate arrival camera')
+    ortho=root/'ortho'
+    record=read(ortho/'run.json')
+    require(record['source_sha256']==scene_hash and record['frames']==['Both'],'plan render')
+    with Image.open(ortho/'Both.jpg') as image:
+        require(image.size==(record['width'],record['height']),'orthophoto size')
+        plan=layout(site['cameras']['Both'],rows,*image.size)
+    plan['src']=files.add(ortho/'Both.jpg','ortho/Both.jpg')
+    files.add(ortho/'run.json','proof/ortho.json')
+    if not files.preview:
+        rec=read(root/'stills/run.json')
+        require(rec['source_sha256']==scene_hash and rec['frames']==[p['camera'] for p in rows] and
+                (rec['width'],rec['height'],rec['spp'])==(1280,720,9),'arrival renders')
+        files.add(root/'stills/run.json','proof/stills.json')
+        csvfile=root/'starts/positions.csv'
+        with csvfile.open() as stream:table=list(csv.DictReader(stream))
+        require(len(table)==len(rows) and all(all(str(v)==b[k] for k,v in a.items()
+            if k not in ('standing','point','tag')) for a,b in zip(rows,table,strict=True)),'CSV positions')
+        files.add(csvfile,'starts/positions.csv')
+        for i in range(1,5):
+            name=f'starts/starts-{i}.jpg'
+            files.add(root/name,name)
+    for i,(p,m) in enumerate(zip(rows,web['marks'],strict=True),1):
+        require(int(p['id'])==i==m['id'] and p['camera']==m['walk'] and p['name']==m['name'] and
+                p['view']==m['stop'] and p['map_confidence']==m['grade'] and
+                math.dist([p['map_x_m'],p['map_y_m']],m['xy'])<.002,p['camera'])
+        for k in ('kind','study','relation'):p[k]=m[k]
+        name=f"stills/{p['camera']}.jpg"
+        p['photo']=None
+        if not files.preview or (root/name).is_file():
+            with Image.open(root/name) as image:
+                require(image.size==(1280,720),name)
+                image.verify()
+            p['photo']=files.add(root/name,name)
+    require(Counter(m['relation'] for m in rows)==dict(primary=52,host=4,nearby=3),
+            'site/building links')
+    return rows,plan
+
+
+def verify_exports(root,files,group,site):
+    """Require a real readback for every member. No files selected by glob."""
+    names={'Suzhou'}|{v['id'] for v in group.values()}
+    qa=root/'qa'
+    for ext,directory in [('blend','Blender'),('glb','GLB')]:
+        checks=[]
+        for suffix in ('','_site'):
+            fp=qa/(ext+suffix)/'checks.json'
+            report=read(fp)
+            require(report['blender'].startswith('4.5.16'),fp)
+            checks.extend(report['items'])
+            files.add(fp,'proof/'+ext+suffix+'.json')
+        require({row['filename'] for row in checks}=={n+'.'+ext for n in names} and
+                len(checks)==len(names)==77,ext)
+        manifest={row['filename']:row for row in checks}
+        for name,row in manifest.items():
+            require(row['max_world_error_bound']<.001 and not row['missing'],name)
+            # A visitor pack carries the reports but not the editable binaries.
+            if files.full:files.add(root/ext/name,directory+'/'+name,row['sha256'])
+        main=manifest['Suzhou.'+ext]
+        require(main['instances']==site['summary']['instances'] and
+                main['meshes']==site['summary']['parts'] and
+                main['triangles']==site['summary']['triangles'],ext)
+        if ext=='blend':
+            require(main['framing']['count']==len(site['cameras']) and
+                    main['motion']['frames']==len(site['route']),'Blender cameras')
+        else:
+            names_seen=[]
+            for suffix in ('','_site'):
+                fp=qa/('khronos'+suffix)/'summary.json'
+                validation=read(fp)
+                require(validation['validator']=='2.0.0-dev.3.10' and
+                        not any(validation[k] for k in ('errors','warnings','truncated')),fp)
+                for item in validation['assets']:
+                    name=item['name']
+                    require(manifest[name]['sha256']==item['sha256'],name)
+                    names_seen.append(name)
+                files.add(fp,'proof/khronos'+suffix+'.json')
+            require(sorted(names_seen)==sorted(manifest),'validator coverage')
+    if files.full:
+        for src,dst in [('blend','Blender'),('glb','GLB')]:
+            files.add(root/src/'catalog.json',dst+'/catalog.json')
+            files.add(BASE/'survey/NOTICE.txt',dst+'/NOTICE.txt')
+        files.add(root/'glb/manifest.json','GLB/manifest.json')
+
+
+def asset_info(root,site,web,scene_hash,files):
+    catalog=read(root/'blend/catalog.json')['bundles']
+    study={a['key']:a for a in web['studies']}
+    require(len(catalog)==len(study)==76 and catalog.keys()==study.keys(),'incomplete assets')
+    ids={v['id'] for v in catalog.values()}
+    require(len(ids)==76 and all(re.fullmatch(r'suzhou_[a-z0-9_]+',s) for s in ids),'asset ID')
+    plates={}
+    pairs={}
+    if not files.preview:
+        verify_exports(root,files,catalog,site)
+        for k in ['plates','details']:
+            files.add(root/k/'index.json','proof/'+k+'.json')
+        plate_doc=read(root/'plates/index.json')
+        plates=plate_doc['items']
+        require(plate_doc['studio'] and plate_doc['width']==1280 and plate_doc['spp']==9
+                and plates.keys()==catalog.keys(),'elevations')
+        require(sum(len(p['views']) for p in plates.values())==459,'elevation count')
+        detail_doc=read(root/'details/index.json')
+        pairs=detail_doc['items']
+        require(len(pairs)==13 and detail_doc['total_pairs']==41 and
+                detail_doc['source']==scene_hash and pairs.keys()<=catalog.keys(),'detail views')
+    result=[]
+    for key,a in catalog.items():
+        w=study[key]
+        require(w['title']==a['title'] and w['triangles']==a['triangles'] and
+                w['id']==a['map_id'] and len(a['pieces'])==w['instances'] and
+                max(abs(i-j) for i,j in zip(w['anchor'],a['anchor'],strict=True))<.0002,key)
+        row={k:a[k] for k in ('title','id','map_id','forward','anchor','bounds_m','triangles')}
+        parent=a.get('alternate_of',[])
+        require(set(parent)<=ids and bool(parent)==w['unit'],key)
+        children=[q['id'] for q in catalog.values() if a['id'] in q.get('alternate_of',[])]
+        labels=[label for label,z in w.get('below',[])]
+        labels.extend(str(i+1)+'F' for i in range(len(w.get('levels',[]))))
+        row.update(key=key,instances=len(a['pieces']),levels=labels,alternate_of=parent,contains=children)
+        if files.full and not files.preview:
+            row.update(blend='Blender/'+a['id']+'.blend',glb='GLB/'+a['id']+'.glb')
+        row['images']=asset_images(root,key,a,plates.get(key),pairs.get(key),files)
+        result.append(row)
+    require(sum(bool(a['alternate_of']) for a in result)==22,'standalone units')
+    return result
+
+
+def asset_images(root,key,a,plate,pairs,files):
+    images=[]
+    def record(family,label,path,sha=None):
+        if files.preview and not (root/path).is_file():return
+        src=files.add(root/path,path,sha)
+        images.append(dict(group=family,label=label,src=src))
+    if plate:
+        require(plate['id']==a['id'] and set(plate['views'])<=ANGLES.keys(),key)
+        require(set(list(ANGLES)[:6])<=plate['views'].keys(),key)
+    record('整栋图版','整栋图版','plates/'+key+'/plate.jpg',plate and plate['plate_sha256'])
+    for name,label in ANGLES.items():
+        if plate and name not in plate['views']:continue
+        spec=plate and plate['views'][name]
+        if spec:require(spec['file']==name+'.jpg',name)
+        record('逐面',label,'plates/'+key+'/'+name+'.jpg',spec and spec['sha256'])
+    if pairs:
+        require(pairs['asset']==a['id'],key)
+        record('局部对照','分栋与整校','details/'+key+'/pair.jpg',pairs['pair_sha256'])
+        for number,c in enumerate(pairs['cameras'].values(),1):
+            record('局部对照',f'{number} 分栋','details/'+c['local'],c['local_sha256'])
+            record('局部对照',f'{number} 整校','details/'+c['campus'],c['campus_sha256'])
+    return images
+
+
+def index_data(root,html,files):
+    site,web,source=site_info(root,html)
+    places,plan=get_plan(root,site,web,source,files)
+    assets=asset_info(root,site,web,source,files)
+    require({p['study'] for p in places}<={a['key'] for a in assets},'broken location target')
+    frame={k:site['frame'][k] for k in ('epsg','E0','N0')}
+    result=dict(places=places,plan=plan,assets=assets,summary=site['summary'],profile=PROFILE,
+                chapters=site['meta']['chapters'],frame=frame,model=web['model'],scene=source,
+                full=files.full,preview=files.preview)
+    return result,site

@@ -1,0 +1,153 @@
+{
+ "walk": {
+  "cases": 2484,
+  "starts": 966,
+  "complete": 1863,
+  "stopped": 621,
+  "localized": 471,
+  "step_free_complete": 1197,
+  "step_free_stopped": 98,
+  "max_step_free_m": 0.024,
+  "arrival_pairs": 59
+ },
+ "lifts": {
+  "access": {
+   "walk_m": 3703.654,
+   "ascent_m": 75.7998,
+   "descent_m": 75.7998,
+   "max_step_m": 0.019,
+   "steps": 27636,
+   "rides": 26,
+   "calls": 8,
+   "locked_doors": 8,
+   "move_samples": 2966,
+   "display_changes": 128,
+   "segments": 408,
+   "garden": [
+    0,
+    -130.74,
+    5.435
+   ],
+   "outbound_m": 1851.827,
+   "destination": [
+    0,
+    3.81,
+    0.015
+   ],
+   "cars": {
+    "west": 6,
+    "north": 4,
+    "south": 6,
+    "well": 4,
+    "report": 6
+   }
+  },
+  "access-library": {
+   "walk_m": 511.436,
+   "ascent_m": 33.9812,
+   "descent_m": 33.9812,
+   "max_step_m": 0.016,
+   "steps": 3812,
+   "rides": 14,
+   "calls": 11,
+   "locked_doors": 11,
+   "move_samples": 1857,
+   "display_changes": 83,
+   "segments": 66,
+   "reading": [
+    0,
+    -30.22,
+    34.0422
+   ],
+   "outbound_m": 255.718,
+   "destination": [
+    0,
+    -69,
+    0.043
+   ],
+   "cars": {
+    "library": 8,
+    "stacks": 6
+   }
+  },
+  "access-platforms": {
+   "walk_m": 2302.2892,
+   "ascent_m": 33.9812,
+   "descent_m": 33.9812,
+   "max_step_m": 0.016,
+   "steps": 17108,
+   "rides": 14,
+   "calls": 11,
+   "locked_doors": 11,
+   "move_samples": 1857,
+   "display_changes": 83,
+   "segments": 146,
+   "reading": [
+    0,
+    -30.22,
+    34.0422
+   ],
+   "outbound_m": 1151.1446,
+   "destination": [
+    0,
+    -69,
+    0.043
+   ],
+   "cars": {
+    "library": 8,
+    "stacks": 6
+   }
+  },
+  "access-seventeen": {
+   "walk_m": 325.3772,
+   "ascent_m": 3.9772,
+   "descent_m": 3.9772,
+   "max_step_m": 0.022,
+   "steps": 2428,
+   "rides": 2,
+   "calls": 2,
+   "locked_doors": 2,
+   "move_samples": 414,
+   "display_changes": 26,
+   "segments": 42,
+   "otherCalls": 2,
+   "canteen": [
+    56.16,
+    48.14,
+    4.0462
+   ],
+   "outbound_m": 162.6886,
+   "destination": [
+    55.1,
+    35.32,
+    0.047
+   ],
+   "cars": {
+    "seventeen": 2
+   }
+  }
+ },
+ "film": {
+  "takes": 47,
+  "frames": 5016,
+  "metres": 308.7300738075811,
+  "failures": 0
+ },
+ "people": {
+  "instances": 559,
+  "seated": 81,
+  "max_sole_centre_m": 0.010000000494574448,
+  "max_sole_edge_m": 0.02099999984481636,
+  "max_seat_m": 0.012499996444390538,
+  "failures": 0
+ },
+ "reports": {
+  "walk-full": "6a3ea8dc02414e22a422dedd9d897357da16c086090432d8503c5d4e29d6636b",
+  "access": "8358ddd47bb0693e8ae0643aa51cd91e58285117c5e5e5c0945d0b4c4bf63310",
+  "access-library": "d1284dbf1d622577d16500001a72f1a830803f6f5dbaf673ce8bb74fab7f26d8",
+  "access-platforms": "62650e33571eaeb5809eac45685db5cfb18074c13dcac091ce95e3bc8cad76b2",
+  "access-seventeen": "4294c5fed3e47e88e8d385efd542504fd80562b64408be4979b459f0e5b14de8",
+  "film-walk": "5e647cac6bd219a0e4bee2c38aaff6cd70766cac61f5ccfeac697cba0d35a874",
+  "figures": "820d44fc871d5f880fc6594c58797711b00fe1669b22b909bd5ec5f7beaa815d"
+ }
+}

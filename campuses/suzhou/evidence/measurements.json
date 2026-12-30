@@ -1,0 +1,133 @@
+{
+ "controls": {
+  "original": false,
+  "places": 59,
+  "osm_bounds_m2": 1091968.71,
+  "fit": {
+   "count": 9,
+   "rms_m": 5.541,
+   "median_m": 3.718,
+   "max_m": 12.164
+  },
+  "validation": {
+   "count": 9,
+   "rms_m": 18.831,
+   "median_m": 15.878,
+   "max_m": 30.056
+  },
+  "peak": [
+   20,
+   -470,
+   50.88
+  ]
+ },
+ "independent_plan_rms_m": 0.8852608468843655,
+ "courts": {
+  "west_north": 1.214,
+  "west_mid": 0.51,
+  "west_south": 2.632,
+  "east_north": 0.826,
+  "east_south": 1.29,
+  "ridge_light": 0.408,
+  "east_mid": 0.495
+ },
+ "profile": {
+  "count": 31,
+  "fit_rms_m": 0.1384916264619057,
+  "max_m": 0.3574468305840865
+ },
+ "rooms": {
+  "report": {
+   "seats": 500,
+   "sightlines": 2500,
+   "min_headroom_m": 3.71356
+  },
+  "southwest": {
+   "seats": 240,
+   "sightlines": 1200,
+   "min_headroom_m": 2.524
+  },
+  "north_oval": {
+   "seats": 159,
+   "sightlines": 795,
+   "min_headroom_m": 4.504
+  },
+  "south_oval": {
+   "seats": 159,
+   "sightlines": 795,
+   "min_headroom_m": 4.463
+  }
+ },
+ "shaft_travel_m": {
+  "west": 18.06,
+  "north": 18.06,
+  "south": 18.06,
+  "well": 4.91,
+  "report": 8.0349,
+  "seventeen": 3.9772,
+  "library": 33.9812,
+  "stacks": 33.9812
+ },
+ "stairs": {
+  "risers": 60,
+  "probes": 1044,
+  "unmatched": 0
+ },
+ "stand_section_rms_m": 0.09432,
+ "slab_checks": 27,
+ "trees": 11730,
+ "min_leaf_m": {
+  "n_lake": 2.318602,
+  "s_lake": 2.529861,
+  "crest": 3.07352
+ },
+ "trail": {
+  "treads": 74,
+  "rise_m": 11.93,
+  "xy_rms_m": 11.987260323248746
+ },
+ "south_bank": {
+  "stations": 577,
+  "treads": 657
+ },
+ "east_west_water_m2": [
+  773.0977954244014,
+  434.72680746555744
+ ],
+ "taihu_intervals": {
+  "118": 1,
+  "471": 1,
+  "1007": 1,
+  "1528": 1,
+  "1920": 1,
+  "2357": 2,
+  "2826": 1,
+  "3294": 1,
+  "3775": 2
+ },
+ "furniture": {
+  "samples": 2882,
+  "instances": 1129,
+  "envelopes": 764,
+  "failures": 0
+ },
+ "scene": "2f40a9fe866da3baced332353870b8e82b4be4502dd668d297802b8205892c5f",
+ "model": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+ "inputs": {
+  "survey/controls/check": "7ebda87b317a8d70190dea317a70229bdfb21f445100de179c08018e6921230a",
+  "survey/sections": "ecc3d218a0f7ef4da0fcecd2e64674fa7a74064f5bcb83a2372a6ec9797cf4e3",
+  "site": "102a9854537a1bed7e4292d6e989197c23f69b3cc260cc4f96df7c1bc0c8c185",
+  "survey/room": "e3242041e0d663ca1842a4843af41bd5b75e11c2331130f7426920e33eb67b27",
+  "survey/shaft": "629a14d94538da6b6af12c873a054f8285bb0a3d86ef0d088094dcfa3e9d1ad1",
+  "survey/stair": "e34307345dbed855429ecdd038e13ed9423c8e852515f9461e9a289a74fb2fb1",
+  "survey/stand": "bbde47605a73bad5ec5ed5ad23e445562c56664f046b9c96c8e2c1b6cdb0742c",
+  "survey/slab/report": "b0ec083ee6e53ffe438d1829b4d31b11c8d7bbca43e2dc9f079b1133f31e799f",
+  "survey/tree": "0e2976a14f48b6ba261da27dae3995ee10a395d498e286d41c21888b9b931369",
+  "bearing": "d51cf84816fc096887825f178402be7526ab991619d9360153e49a628b0f8f4a",
+  "survey/branch": "4308f3c035a896f2bc9ed11bee42924c8f209b2e95d907647c0a8920b42457c1",
+  "survey/rim/report": "e5789c8b6adb903a9e17eb774a92804c911f36afc21d13a88c1ad0f972b71c32",
+  "survey/trail/report": "6ce0edc6b58be65c52564f39f6944a51e2be69fdc3455d9b5db55d7bfcea1454",
+  "survey/garden": "59555d0eea01d9f29b6abe024a205b1c70f1f0b506bdb2bf181dd6c0baac9ee8",
+  "survey/bay": "2b426db959b2a452a569a3c64d56131ee2d85eda7731c2e8af737a280226aa83"
+ }
+}
