@@ -170,11 +170,7 @@ def frontage(c):
         # Shared lower grade to the avenue and the A-block service lane.
         fill(-6.35,EDGE,LOWER-21.68,LOWER,GROUND,"concrete",False)
         with p.at(0.,0.,0.,-pi/2):
-            slope(p,0.,-LOWER,s.SIDEWAY.hi,s.NORTH_WALL,lo,lo,GROUND,s.LANE,"concrete")
-        a,b=s.SIDEWAY.hi,s.NORTH_WALL
-        p.add([(a,LOWER-8.,GROUND-.03),(b,LOWER-8.,GROUND-.03),
-               (b,LOWER,s.LANE),(a,LOWER,GROUND),(b,LOWER,GROUND-.03)],
-              [(0,1,3),(1,2,3),(1,4,2)],"concrete")
+            slope(p,0.,s.EAVE,s.SIDEWAY.hi,s.NORTH_WALL,lo,lo,GROUND,s.LANE,"concrete")
         # Walkable surface at the approach to the recessed doors.
         fill(s.NORTH_WALL,s.DOOR.lo,s.DOCK-3.31,s.DOCK+3.31,s.LANE,"walk",False)
         fill(s.DOOR.hi+s.DOOR.tread,s.FOYER.lo-s.FOYER.tread,

@@ -48,6 +48,44 @@ def slope(t,v="back",h=plaza.GROUND):
 lane=[(501,791),(626,604),(725,451),(755,390),(718,784),(811,604),(884,450),(969,789),(1040,484),(741,485),(764,472),(818,456),(843,463),(714,527),(771,621)]
 
 
+VENTS=[(176,596),(534,627),(319,475),(672,436),(426,373),(281,289),(505,301)]
+SHAFTS=[(115,413),(116,467),(178,262)]
+# Corners of the two-storey raised hall. Near west corner partly
+# hidden by the white tower at (120,463). Use the visible eaves.
+# Pixels on the right face of 2-07 measured after crop and resize.
+W_FRAME=(640*.63*.61,(-1408*.63-415)*.61,4224*.63*.61)
+W_EAVE=[(438,345),(1211,399),(441,219),(1114,255)]
+S_EAVE=[(318,373),(216,467),(391,376)]
+UPPER=[(389,320),(245,319),(125,318),(409,316)]
+SMALL=[(563,409),(607,412),(715,422),(764,424),(873,435),(923,438),(1035,445),(1085,447),
+       (563,480),(1084,524),(447,535),(1212,602),(507,611)]
+
+
+def high():
+    import octagon_fit as of
+    cam=of.report()["after"]
+    def h(v,level):
+        return of.local(cam,W_FRAME,v,level,"right")
+    def a(v,level):
+        return backproject(plaza.AIR,"right",(528,272,528),v,2,level)[:,:2]
+    def residual(x):
+        u,b,l,t,z=x
+        fit=np.array([[b,t],[u,t],[b,l],[u,l]])
+        return np.r_[((h(W_EAVE,z)-fit)/.545).ravel(),
+                      ((a(S_EAVE,z)-fit[[0,3,2]])/.779).ravel(),
+                      (u-34.31)/.313]
+    sol=least_squares(residual,[34.31,69.08,-7.775,2.203,10.67])
+    u,b,l,t,z=sol.x
+    sensor=np.array([*plaza.local(cam[0],-cam[1]),cam[2]-plaza.Z])
+    d=np.c_[h(SMALL,z),np.full(len(SMALL),z)]-sensor
+    p=sensor+d*((t-sensor[1])/d[:,1])[:,None]
+    return dict(u0=u,u1=b,v0=l,v1=t,h=z,west_corner_uv=h(W_EAVE,z).tolist(),
+                south_corner_uv=a(S_EAVE,z).tolist(),west_window_floor_uvh=p.tolist(),
+                high_corner_uv_at_17_92=a(UPPER,17.92).tolist(),
+                round_caps_1_11=slope(VENTS,"right",8.063).tolist(),
+                ducts_1_11=slope(SHAFTS,"right",7.88).tolist())
+
+
 def report():
     out=[]
     for points in [PTS,PTS+HIPS]:
@@ -56,7 +94,7 @@ def report():
                     roof_controls=len(points)-len(PTS),
                     rms_px=np.sqrt(np.sum(r*r)/len(points)),peak_px=np.linalg.norm(r,axis=1).max(),
                     projected_hedges_u_e=ground(v,xy).tolist(),campus_pose=list(plaza.campus(v[:6]))))
-    return dict(photo=out,modern_lane_u_e=slope(lane).tolist(),
+    return dict(photo=out,upper_gallery=high(),modern_lane_u_e=slope(lane).tolist(),
                 southeast_corner_u_e=slope([(358,475)],h=8.136)[0].tolist(),
                 return_corners_u_e=slope([(461,168),(557,241),(346,239),(275,166)],"right",8.136).tolist())
 

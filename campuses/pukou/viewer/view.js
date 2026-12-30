@@ -800,6 +800,15 @@ function grounds(scene,buffer,offset){
    for(const [l,r,b,t,axis,a,d,h0,h1] of patches){
     if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp(((axis?v:u)-a)/(d-a),0,1);
    }
+   if(scene.metadata.teaching_bank){
+    const [a,b,c,d,e,f,g,k,end,west,lift,lo,hi,l,r,grade]=scene.metadata.teaching_bank;
+    if(u>=lo&&u<=hi&&-v>=l&&-v<=l+(r-l)*(u-lo)/(hi-lo))h=tz+grade;
+    if(u>=a&&u<=end&&-v>=(u>=c?west:d)&&-v<=f){
+     const z=g+(k-g)*clamp((u-a)/(b-a),0,1)*clamp((e+v)/(e-d),0,1);
+     const toe=g+lift*clamp((-v-west)/(d-west),0,1);
+     h=tz+z+(toe-z)*clamp((u-c)/(end-c),0,1);
+    }
+   }
   }
   if(scene.metadata.auditorium109&&x>-57&&x<-21&&y>-257&&y<-219){
    const {origin:[cx,cy,z,ang],limit:[side,back,extent],flight:[first,t,r,count],

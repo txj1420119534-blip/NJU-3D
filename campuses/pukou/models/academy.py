@@ -650,34 +650,9 @@ def ring(c,walls):
                 f.box(x,y,h-.168,1.193,1.201,.511,"tar")
                 f.box(x,y,h+.135,1.246,1.301,.099,"metal")
         # NW leg follows the narrowed block behind the polygonal auditorium.
-        school(67.41,83.73,7.423,47.712,17.92,5,6,2,79)
-        school(71.179,83.73,47.712,82.61,14.65,4,5,2,111)
-        school(34.31,79.51,-7.026,7.423,17.93,5,2,7,123)
-        school(67.41,82.57,-56.11,-7.026,8.136,2,7,2,139)
-        school(42.293,58.614,-56.82,-36.919,8.136,2,3,2,152)
-        # Northern covered connection. Its precise use is unconfirmed.
-        for l,r in [(58.614,67.41)]:
-            a=-56.82
-            b=-38.23
-            p.block(l,r,a,b,2.427,2.69,"pearl")
-            roof(p,l-.139,r+.139,a-.04,b,7.916)
-            for turn,v1,v2,v in [(0.,l,r,a),(pi,-r,-l,b)]:
-                walls.face(p,0.,v,turn,v1,v2,2.427,8.136,[(3.832,5.782)],
-                           windows(v1,v2,1,.632,6),guard=False,sash="iron")
-                coping(f,(l+r)/2,v+.175*cos(turn),8.152,r-l)
-            for u in (l+.427,r-.471):
-                for v in (a+.56,(a+b)/2,b-.561):
-                    post(c,p,u,v,.781,.853,GROUND,2.486)
-                p.box(u,(a+b)*.5,7.802,.242,b-a,.624,"white_tile")
-            # Cut corner faces visible behind the trees.
-            d,u=-1,r
-            pts=[(u,b),(u,b+4.754),(u+4.777*d,b)]
-            p.prism(pts,2.449,2.669,"cool_tile")
-            p.prism(pts,7.677,7.934,"membrane")
-            p.girder(pts[1],pts[2],2.466,8.136,.317,"cool_tile")
-            p.girder(pts[0],pts[1],2.466,8.136,.317,"white_tile")
-            f.box((l+r)/2,a+4.2,8.239,1.148,.931,.64,"rail")
-            f.box((l+r)/2,a+4.2,8.591,1.267,1.009,.094,"cool")
+        school(69.08,87.482,-7.948,33.545,17.92,5,6,2,79)
+        school(79.468,97.041,33.545,78.025,14.65,4,6,2,111)
+        school(76.38,90.176,-35.307,-7.948,8.136,2,4,2,137)
         # Lifted glass hall in the low L-shaped roof behind A.
         p.block(19.556,33.821,-8.012,0.,3.156,3.46,"stone")
         roof(p,19.556,33.821,-8.151,.138,7.93)
@@ -685,7 +660,7 @@ def ring(c,walls):
             p.box(x,-4.006,5.629,.219,8.016,4.98,"white_tile")
         p.block(19.556,33.821,-8.012,-7.808,3.27,8.131,"white_tile")
         # Green pocket between the two high blocks.
-        for u,v,w,d in ((49.683,36.632,26.513,43.617),(49.748,-22.183,27.419,24.797)):
+        for u,v,w,d in ((51.431,26.616,27.513,32.317),):
             p.box(u,v,GROUND-.138,w,d,.343,"turf2")
             for i in range(6):
                 x0=u+(i%2-.5)*(w-2.213)
@@ -695,6 +670,8 @@ def ring(c,walls):
 
 
 def teaching(c):
+    from academy_lane import east
+    import academy_east
     from lecture import room109
     key=c.group("teaching","教学楼 · 大平台与内院",
                 ref="校方 VR 1-15 / 1-11 / 1 / 1-02 / 1-10，校图，w89782170",
@@ -706,6 +683,8 @@ def teaching(c):
     yard(c,walls)
     towers(c,walls)
     a_block(c,walls)
+    east(c,walls)
+    academy_east.block(c,walls)
     ring(c,walls)
     room109(c)
 
@@ -723,6 +702,19 @@ def cameras(c):
         ("QuadPlinth","庭院 · 固定铜像",(4.219,31.009,LAWN+1.66),(0.,s.BASE,4.167),24),
         ("TerraceA","A 区 · 南立面",(-6.73,-31.84,1.66),(19.42,-31.84,3.149),19.63),
         ("TerraceStair","A 区 · 入口平台",(15.32,-31.76,-.1),(22.38,-32.273,.71),19.27),
+        ("TeachingLane","A 区 · 绿岛夹道",(15.397,-75.31,GROUND+1.66),(15.387,-58.731,.176),23),
+        ("TeachingTurn","A 区 · 东南转角",(36.205,-64.418,s.bank(36.205,64.418)+1.66),(24.214,-57.697,.985),20),
+        ("TeachingCourt","B、C 区 · 东立面",(57.447,-88.06,1.937),(57.312,-56.803,2.872),16),
+        ("TeachingB","B 区 · 穿堂",(44.372,-68.141,-.196),(44.489,-50.636,.977),23),
+        ("TeachingC","C 区 · 入口",(72.401,-71.386,-.307),(72.394,-51.67,1.173),24),
+        ("TeachingShade","C 区 · 阴影下的短梯",(72.333,-53.02,.314),(72.48,-48.212,-.467),19),
+        ("TeachingHedge","B、C 区 · 侧视矮栏",(39.21,-61.041,.182),(60.025,-56.119,.281),24),
+        ("TeachingLoop","B、C 区 · 内院回望",(63.271,-28.157,.913),(44.194,-33.08,.926),19),
+        ("TeachingGallery","北教学楼 · 内院西面",(49.993,24.785,3.661),(50.417,2.371,4.674),17),
+        ("TeachingTop","北教学楼 · 东北屋顶",(106.613,-76.922,37.941),(63.599,-38.359,4.61),24),
+        ("TeachingRearC","北教学楼 · 后侧",(106.022,-51.031,1.56),(89.389,-32.923,3.811),18),
+        ("TeachingService","A 区 · 石球和树池",(15.526,-54.65,s.bank(15.526,54.65)+1.66),(15.479,-68.751,.162),20),
+        ("TeachingIslands","A 区 · 道口",(37.45,-89.531,34.),(29.415,-57.402,2.437),33),
         ("EastTower","北塔 · 蓝玻璃采光面",(14.307,-16.206,14.476),(27.68,2.391,20.4),19),
         ("TeachingAerial","教学楼 · 北侧院落",(130.3,-112.337,89.16),(26.6,10.71,3.75),30),
         ("TeachingLake","教学楼 · 湖岸面",(-79.51,24.24,22.33),(-31.3,31.163,6.37),21),

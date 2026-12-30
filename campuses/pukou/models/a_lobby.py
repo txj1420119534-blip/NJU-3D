@@ -78,16 +78,17 @@ def hall_skin(c,p,f,walls):
     # that neither a straight wall nor an undercroft crosses the projection.
     a,b,t=s.NORTH_WALL,33.821,8.136
     left,right,east=28.731,35.325,56.82
-    plan=sh.Polygon([(a,-left),(b,-left),(42.293,-37.71),(42.293,-east),(a,-east)])
+    plan=sh.Polygon([(a,-left),(b,-left),(42.293,-37.71),(42.293,-48.485),
+                     (40.8,-48.485),(40.8,-east),(a,-east)])
     footprint=sh.Polygon([hall.uv(*xy) for xy in hall.OUTLINE])
     sill=plan.difference(footprint.buffer(.141,join_style="mitre"))
     stair=sh.box(a,s.DOOR.left,s.FOYER.hi+.372,s.DOOR.right)
     for g in sh.get_parts(sill.difference(stair)):
-        p.prism(g,s.LANE-.347,s.LANE,"concrete")
+        p.prism(g,s.GROUND-.309,s.LANE,"concrete")
     p.prism(plan.difference(footprint.buffer(.194,join_style="mitre")),2.421,2.682,"pearl")
     # A thin return across the stage end follows the angle seen on 1-11.
     join(c,p,f,b,-28.731,42.293,-37.71,s.GROUND,t)
-    join(c,p,f,42.293,-37.71,42.293,-east,2.422,t)
+    join(c,p,f,40.8,-48.485,40.8,-east,2.422,t)
     p.girder((b,-28.731),(42.293,-37.71),t,t+.077,.347,"stone")
     # A bay of classroom wall faces the vestibule on the west.
     p.block(a,b,-left,-left+.26,s.GROUND,t,"cool_tile")
@@ -141,30 +142,27 @@ def hall_skin(c,p,f,walls):
     for x in (right+.42,42.193-.42,49.338,56.401):
         boxwall(c,a,a+(.334 if x==49.338 else .609),-x-.426,-x+.426,s.GROUND,2.417)
     boxwall(c,a,a+.321,-48.918,-42.193,s.GROUND,2.419)
-    for x in (26.079,34.246,41.813):
-        depth=.327 if x!=41.813 else .828
-        for v in ((-56.647,) if x!=41.813 else (-56.396,-49.624,-38.132)):
+    for x in (26.079,34.246,40.391):
+        depth=.327 if x!=40.391 else .828
+        for v in ((-56.647,) if x!=40.391 else (-56.396,-49.624)):
             p.box(x,v,.527,.799,depth,3.796,"cool_tile")
             obstacle(c,x,v,.799,depth,s.LANE,3.796)
     boxwall(c,26.502,33.821,-east,-east+.346,s.GROUND,2.419)
     lvl=[(-.016,2.028),(3.832,5.782)]
     walls.face(p,0.,-east,0.,26.502,33.821,s.GROUND,t,lvl,[(29.843,4.077,7)],
                skirting=-.016,seed=3,sash="iron")
-    for l,r in ((a,26.502),(33.821,42.293)):
+    for l,r in ((a,26.502),(33.821,40.8)):
         walls.face(p,0.,-east,0.,l,r,2.422,t,lvl[1:],[((l+r)/2,4.271,7)],
                    guard=False,sash="iron")
     f.box(a+.31,-east+.233,.292,.636,.475,4.39,"cool_tile")
-    coping(f,(a+42.293)/2,-east+.113,t+.014,42.293-a)
+    coping(f,(a+40.8)/2,-east+.113,t+.014,40.8-a)
     # Felt membrane bends at the inner chamfer. The small lower roof on
     # the entrance is a separate element.
     high=plan.difference(sh.box(a,-right,b,-left))
-    p.prism(high.buffer(-.112,join_style="mitre"),7.524,7.874,"membrane")
-    for i in range(1,22):
-        x=a+.282+i*1.011
+    p.prism(high.buffer(-.112,join_style="mitre"),7.524,7.874,"bitumen")
+    for i in range(1,24):
+        y=-right-.177-i*.918
         lines=high.buffer(-.249,join_style="mitre").intersection(
-            sh.LineString([(x,-58.),(x,-26.)]))
+            sh.LineString([(a,y),(42.5,y)]))
         for line in sh.get_parts(lines):
-            if line.length>.186:p.girder(*line.coords,7.871,7.893,.023,"slate")
-    for y in (-39.499,-17.471):
-        f.box(a+4.526,y,t+.091,1.117,1.148,.953,"slate")
-        f.box(a+4.526,y,t+.641,1.263,1.293,.177,"rail")
+            if line.length>.186:p.girder(*line.coords,7.871,7.893,.026,"membrane")

@@ -120,7 +120,43 @@ NORTH_GARDEN=Flight("beds",0,PLANT[1],TOE,SOUTH_TOE,BAND,6,MID,0.)
 EXITS=tuple(Flight(k,1,*sorted([sign*INNER_EDGE,sign*INSIDE]),
                    LIP+.045,LIP+1.086,4,DECK,RIGHT)
             for sign,k in [(-1,"south_return"),(1,"north_return")])
-FLIGHTS=(BOTTOM,MIDDLE,MAIN,SIDEWAY,DOOR,FOYER,SOUTH_GARDEN,NORTH_GARDEN,*EXITS)
+# Short dark rise visible in historical 198-2 at C. Riser count,
+# B correspondence, and the inner garden datum remain assumptions.
+GARDEN=LANE+.588
+ARCHES=tuple(Flight(k,1,l,r,-50.118,-49.152,4,LANE,GARDEN)
+             for k,l,r in [("block_b",42.556,47.441),("block_c",69.53,75.277)])
+# Two provisional approaches below the gallery. The camera in 1-11
+# shows paving on the inside but foliage conceals the difference in level.
+BACK_STEPS=tuple(Flight(k,1,l,r,-8.957,-7.991,4,GARDEN,LANE)
+                 for k,l,r in [("gallery_south",35.653,39.726),
+                                ("gallery_north",63.783,67.619)])
+FLIGHTS=(BOTTOM,MIDDLE,MAIN,SIDEWAY,DOOR,FOYER,SOUTH_GARDEN,NORTH_GARDEN,
+         *EXITS,*ARCHES,*BACK_STEPS)
+GALLERY_EDGE=BACK_STEPS[0].lo-BACK_STEPS[0].tread
+RAMP_END=10.196
+
+# Graded join to Central Avenue. 1-11_r controls the two hedge lines.
+# Keep the paved apron at grade until the road overlap. No longitudinal
+# survey is available for the internal service lane.
+EAVE=56.82
+END_BANK=70.912
+PATH_EDGE=73.386
+END_BLOCK=42.293
+NORTH_END=90.176
+NORTH_TOE=98.54
+NORTH_BOUND=34.
+NORTH_LIFT=.117
+SPLAY=(33.821,END_BLOCK,28.731,37.71,GARDEN)
+BANK=(SIDEWAY.hi,NORTH_WALL,NORTH_END,EAVE,END_BANK,PATH_EDGE,GROUND,LANE,
+      NORTH_TOE,NORTH_BOUND,NORTH_LIFT,*SPLAY)
+
+
+def bank(u,e):
+    t=min(1.,max(0.,(u-SIDEWAY.hi)/(NORTH_WALL-SIDEWAY.hi)))
+    n=min(1.,max(0.,(u-NORTH_END)/(NORTH_TOE-NORTH_END)))
+    z=GROUND+(LANE-GROUND)*t*min(1.,max(0.,(END_BANK-e)/(END_BANK-EAVE)))
+    toe=GROUND+NORTH_LIFT*min(1.,max(0.,(e-NORTH_BOUND)/(EAVE-NORTH_BOUND)))
+    return z+(toe-z)*n
 
 
 def patches():
@@ -134,9 +170,15 @@ def patches():
          flat(-INSIDE,INSIDE,0.,LIP+.051,DECK),
          flat(-INSIDE,INSIDE,LIP+.051,FAR+.38,LAWN),
          flat(EDGE,SIDE,DOCK-3.41,DOCK+3.41,0.),
-         (SIDEWAY.hi,NORTH_WALL,LOWER,0.,0,SIDEWAY.hi,NORTH_WALL,GROUND,LANE),
+         (SIDEWAY.hi,NORTH_WALL,-EAVE,0.,0,SIDEWAY.hi,NORTH_WALL,GROUND,LANE),
          flat(NORTH_WALL,DOOR.lo,DOCK-3.11,DOCK+3.11,LANE),
-         flat(NORTH_WALL,33.821,-56.82,-28.731,LANE),
+         flat(NORTH_WALL,33.821,-EAVE,-28.731,LANE),
+         flat(33.821,END_BLOCK,-EAVE,-40.384,LANE),
+         flat(END_BLOCK,NORTH_END,-EAVE,-NORTH_BOUND,LANE),
+         flat(33.821,69.08,BACK_STEPS[0].hi,3.011,LANE),
+         (33.821,69.08,3.011,RAMP_END,1,3.011,RAMP_END,LANE,GROUND),
+         flat(END_BLOCK,76.38,ARCHES[0].hi,BACK_STEPS[0].lo,GARDEN),
+         flat(33.821,END_BLOCK,-28.731,BACK_STEPS[0].lo,GARDEN),
          flat(DOOR.hi,FOYER.lo,DOOR.left,DOOR.right,A_SILL)]
     for a in EXITS:out.append((a.left,a.right,a.hi,RAMP,1,a.hi,RAMP,RIGHT,LAWN))
     return out+[a.patch() for a in FLIGHTS]
@@ -147,6 +189,10 @@ META=(X,Y,Z,ANGLE,PATCHES)
 
 
 def level(u,v):
+    a,b,l,r,h=SPLAY
+    if a<=u<=b and l<=-v<=l+(r-l)*(u-a)/(b-a):return h
+    if SIDEWAY.hi<=u<=NORTH_TOE and -PATH_EDGE<=v<=-EAVE:return bank(u,-v)
+    if NORTH_END<=u<=NORTH_TOE and -EAVE<=v<=-NORTH_BOUND:return bank(u,-v)
     for l,r,b,t,axis,x1,x2,h,k in reversed(PATCHES):
         if l<=u<=r and b<=v<=t:
             return h+(k-h)*max(0.,min(1.,((v if axis else u)-x1)/(x2-x1)))

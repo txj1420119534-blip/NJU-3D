@@ -357,6 +357,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "garden":lawn.metadata(garden_era) if hasattr(terrain,"hill_grid") else None,
               "siyuan":siyuan.META if not partial else None,
               "plaza":plaza.META if not partial else None,
+              "teaching_bank":plaza.BANK if not partial else None,
               "auditorium109":lecture_site.guide() if "room109" in c.groups else None,
               "yu":yu.META if not partial else None,
               "dining":dining.META if layout in ("campus","blocks") else None,

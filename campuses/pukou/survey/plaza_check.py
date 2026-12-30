@@ -81,7 +81,7 @@ def check(model):
             tri[name]=v[f]
             material[name]=src[k+"m"]
             if name=="flights":report["steps"]=solid(name,v,f)
-    slab=np.concatenate([tri[k] for k in ("flights","tiers","lawn","portal")])
+    slab=np.concatenate([tri[k] for k in ("flights","tiers","lawn","portal","east_floor","garden_gallery")])
     slab=slab[slab[:,:,2].max(axis=1)<s.DECK+.037]
     count=0
     stairs={}
