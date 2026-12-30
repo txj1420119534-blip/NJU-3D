@@ -99,7 +99,6 @@ def food(c,s):
         for i in range(6):p.cyl(x+3.7*cos(i*pi/3),-163+3.7*sin(i*pi/3),1.12,.24,4.64,"wall",8)
         p.frustum(x,-163,5.54,4.94,.16,2.16,"slate",6)
     s.hard(-319,-166,52,26)
-    s.road("双亭园支路",[(-313,-174),(-310,-196),(-284,-191),(-245,-161)],3.2,"walk",False)
 
 
 def clinic(c,s):

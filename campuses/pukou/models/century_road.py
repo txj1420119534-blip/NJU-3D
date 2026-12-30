@@ -15,7 +15,7 @@ def roads(s):
     east=v.spline(v.HILL)
     lane(s,"百年亭西弯道",a,6.11)
     lane(s,"十五食堂前",west,6.067)
-    lane(s,"名人园西侧步道",east,3.124)
+    lane(s,"百年亭北径",east,3.124)
     bend=a.buffer(3.069,cap_style="flat")
     # Flare the eastern junction out to the traced road shoulders.
     rim=v.spline(v.RIM[:-2],.219)
@@ -150,7 +150,8 @@ def build(c,s):
                 "NJU VR 2 / 2-04 / 2-09 · 2018 全景",(-315.3,-218.8))
     retaining(c,s,key)
     fittings(c,s,key)
-    plants(c,s,key)
+    from woodway import build as forest
+    forest(c,s,key)
 
 
 def cameras(c):
@@ -264,6 +265,9 @@ def hedge(c,s,key,points,high,wide,g,edge=False):
         length=hypot(u-a,w-b)
         dx,dy=(u-a)/length,(w-b)/length
         floor=bed(s,x,y) if edge else s.z(x,y)
+        if edge=="wood":
+            from woodway import soil
+            floor=soil(s,x,y)
         top=floor+high
         cross=[]
         for j,(ab,zz) in enumerate(shape):
@@ -293,6 +297,7 @@ def hedge(c,s,key,points,high,wide,g,edge=False):
 def plants(c,s,key):
     from landscape import broadleaf
     from hillside import bed
+    import ridge
     g=Random("Pukou/2018/trees")
     # The canopies and trunks alternate in shape and height. The actual
     # trunk and branch profile was not measured. Use three editable meshes.
@@ -316,7 +321,8 @@ def plants(c,s,key):
         ([(-311.917,-201.941),(-308.474,-201.166),(-303.73,-200.006),
           (-298.22,-199.136),(-293.874,-198.097),(-291.471,-197.526)],1.056,1.148,False),
         ([(-288.816,-196.994),(-285.862,-196.64),(-279.19,-195.455),
-          (-275.021,-193.306),(-271.115,-190.719)],.978,1.341,False),
+          (-276.137,-195.147),ridge.point(.532,2.91),ridge.point(3.34,2.891),
+          ridge.point(5.752,2.827),ridge.point(8.282,2.741)],.997,1.294,"wood"),
         ([(-315.744,-202.024),(-319.762,-203.176),(-322.06,-204.44),
           (-322.766,-206.27),(-322.891,-208.887),
           v.road(36.907,3.772),v.road(40.761,3.991),v.road(42.544,4.35)],1.104,1.217,False),
@@ -324,3 +330,4 @@ def plants(c,s,key):
         ([v.road(t,5.141) for t in (49.544,53.8,58.8,62.4,65.47)],.358,.751,True)]:
         hedge(c,s,key,coords,h,w,g,edge)
     s.reserve.append(v.axis().buffer(6.947))
+    return trees

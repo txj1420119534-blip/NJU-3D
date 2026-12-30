@@ -215,7 +215,7 @@ class Site:
                 f.append((k,base+i,base+j,ring[j]))
         p.add(v,f,mat)
 
-    def road(self,name,coords,width=7,mat="service",curb=True,record=True,offset=.061):
+    def road(self,name,coords,width=7,mat="service",curb=True,record=True,offset=.061,openings=None):
         p=self.p if width>3.8 else self.paths
         route=LineString(coords)
         self.reserve.append(route.buffer(width/2+1.15))
@@ -230,7 +230,14 @@ class Site:
                 for i in [-1,1]:
                     r=i*(width/2-.12)
                     x,y=-v/n*r,u/n*r
-                    self.strip(self.grades,(a[0]+x,a[1]+y),(b[0]+x,b[1]+y),.24,"edge",offset+.029,2.0)
+                    p0,p1=(a[0]+x,a[1]+y),(b[0]+x,b[1]+y)
+                    if openings is None:
+                        self.strip(self.grades,p0,p1,.24,"edge",offset+.029,2.0)
+                    else:
+                        from shapely import get_parts
+                        for edge in get_parts(LineString([p0,p1]).difference(openings)):
+                            if edge.length>.001:
+                                self.strip(self.grades,edge.coords[0],edge.coords[-1],.24,"edge",offset+.029,2.0)
         for a in coords[1:-1]:
             # A draped centre fan avoids tall cylindrical ends on the slopes.
             ring=[(a[0]+.5*width*cos(i*pi/10),a[1]+.5*width*sin(i*pi/10)) for i in range(20)]
@@ -306,7 +313,9 @@ class Site:
         self.hard(-73,-124,65,12,"plaza",.1)
         self.road("行知路",[(-185,-393),(-184,-322),(-181,-164),(-165,-152),(-161,-45)],8,offset=.073)
         self.road("东北通道",[(-161,-44),(-136,-41.4),(-107,-36),(-35,-36),(16,-36)],6.5,"concrete",offset=.086)
-        self.road("育英路",[(-388,-127),(-322,-123),(-242,-160),(-180,-160),(0,-163),(118,-165)],10,"service",offset=.097)
+        import ridge
+        self.road("育英路",[(-388,-127),(-322,-123),(-242,-160),(-180,-160),(0,-163),(118,-165)],
+                  10,"service",offset=.097,openings=ridge.apron())
         # w89782185. A straight approximation cut through the substation.
         east=((-183.49,-322.52),(-4.03,-326.53),(114,-325))
         if getattr(self.c,"minghu",False):

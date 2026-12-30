@@ -9,6 +9,7 @@ from bisect import bisect_right
 from functools import lru_cache
 import century as c
 import verge
+import ridge
 
 # First nose center, height *before* it, azimuth from north (radians),
 # riser size, tread depths and half-width.
@@ -157,6 +158,7 @@ def path_height(x,y):
 
 
 def height(x,y):
+    if x>-284.:return ridge.height(x,y)
     if not (-316.<x<-286. and -226.<y<-194.):return None
     for f in FLIGHTS:
         h=step_height(f,x,y)
@@ -169,7 +171,7 @@ def height(x,y):
 
 
 def guide():
-    return dict(steps=FLIGHTS,rails=c.ring(),deck=c.DECK,
+    return dict(steps=FLIGHTS,ridge=ridge.guide(),rails=c.ring(),deck=c.DECK,
                 landing=STEPS_IN,center=[c.X,c.Y,c.ANGLE],r=c.R,b=c.B,
                 join=JOIN,perimeter=junction().round(5).tolist(),
                 walks=[(w,interpolate(label).round(5).tolist()) for label,(w,_) in TRACKS.items()])
@@ -211,7 +213,8 @@ def walks():
         (-323.79,-201.861),(-317.54,-200.554),(-313.981,-199.756),
         (-309.718,-198.748),(-303.416,-197.258),(-295.812,-195.848),
         (-290.593,-194.941),(-287.612,-194.432),(-284.292,-193.82),
-        verge.BARRIER,(-279.63,-192.755),(-276.586,-191.857)])]
+        verge.BARRIER,(-279.63,-192.974),(-276.586,-192.245)]),
+      *ridge.walks()]
 
 
 def gaze(key,x,y,z,u,v,h,t,blend):
@@ -246,6 +249,11 @@ def gaze(key,x,y,z,u,v,h,t,blend):
     if key=="HillsideLane":
         angle=-.723*blend(t,17.,25.)*blend(t,34.,27.)
         angle-=.774*blend(t,42.,50.)*blend(t,58.,53.)
-        return x+(u-x)*cos(angle)-(v-y)*sin(angle),y+(u-x)*sin(angle)+(v-y)*cos(angle),h+.194
+        return (x+(u-x)*cos(angle)-(v-y)*sin(angle),y+(u-x)*sin(angle)+(v-y)*cos(angle),
+                h+.194-2.061*blend(x,-286.,-277.))
+    if key.startswith(("HillsideWood","HillsideRise")):
+        d,_=ridge.at(x,y)
+        flight=blend(d,-5.,-.6)*blend(d,ridge.END+3.77,ridge.END-1.1)
+        h-=(.119+.172*flight)*hypot(u-x,v-y)
     if key=="HillsideBoth":h-=.894
     return u,v,h

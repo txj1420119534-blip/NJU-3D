@@ -85,7 +85,7 @@ def pavilion(c,s,x,y,title,key,shade,roof):
 
 
 def lion(c,s):
-    key=c.group("lion","世纪雄狮及名人园",kind="prop",ref="VR 2-01 / 1-21 · 2024 guide",xy=(-284,-217))
+    key=c.group("lion","世纪雄狮（旧占位，待校位）",kind="prop",ref="VR 2-01",xy=(-284,-217))
     p=c.part(key,"stone")
     x,y=-284,-215;z=s.z(x,y)+.06
     with p.at(x,y,z,-.69):
@@ -104,15 +104,6 @@ def lion(c,s):
         p.tube((-1.64,.2,2.34),(-2.02,.58,1.48),.117,"granite",7)
     c.obstacle(key,x,y,5,3,z,4,-.69)
     s.free(x,y,8,8)
-    for x,y in [(-259,-195),(-299,-243),(-240,-145),(61,-112),(66,-75),(36,-45)]:
-        z=s.z(x,y)
-        with p.at(x,y,z):
-            p.cyl(0,0,-.4,2.64,.61,"granite",12)
-            p.box(0,0,1.09,1.21,1.09,1.87,"sandstone")
-            p.box(0,-.57,1.34,.6,.082,.36,"bronze")
-            p.oval(0,0,2.3,.47,.31,.41,"bronze",9)
-            p.oval(0,0,2.73,.218,.223,.311,"bronze",9)
-        s.free(x,y,6,6)
 
 
 def perimeter(c,s):
@@ -257,7 +248,6 @@ def gardens(c,s):
     lion(c,s)
     perimeter(c,s)
     context(c,s)
-    s.road("名人园东",[(-260,-159),(-236,-194),(-277,-227),(-259,-253),(-262,-298)],2.31,"walk",False)
     s.road("共青亭山路",[(-90,21),(-84,41),(-75,45)],2.27,"walk",False)
     # Bend around the estimated mast base, retaining the same gate endpoints.
     s.road("东北门",[(-125,53),(-109,70),(-104,121),(-41,113),(-27,110.6),(43,94),(52,92.4),

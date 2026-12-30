@@ -44,6 +44,7 @@ def grade(s,level):
     s.zz[around]+=amp*(verge.level(along)-verge.HEIGHT-s.zz[around])
     level(-317.17,-310.29,-201.487,-195.146,6.931,3.14)
     level(-294.244,-287.457,-198.38,-193.27,7.256,4.614)
+    h.ridge.grade(s,level)
 
 
 def ground_grid(s,x,y):
