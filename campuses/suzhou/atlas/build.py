@@ -1,6 +1,7 @@
 """Stage a checked offline Suzhou atlas, keeping every source file intact."""
 from pathlib import Path
 import argparse
+import base64
 import json
 import os
 import re
@@ -126,21 +127,28 @@ def feature(root,files,data,args):
         files.add(file,'proof/'+name+'.json')
 
 
-def pictures(root,files,data,site):
+def pictures(root,files,data,site,args):
     # Only imagery authored by the project. Do not copy a reference folder.
     out=[]
     def entry(src,title,section,note,camera=None,thumb=None):
         if camera is not None:require(camera in site['cameras'],camera)
         out.append(dict(src=src,title=title,category=section,note=note,camera=camera,thumb=thumb))
-    gallery=root/'gallery'
+    gallery=args.stills or root/'gallery'
     if not files.preview or (gallery/'index.json').is_file():
         doc=read(gallery/'index.json')
-        require(doc['scene']==data['scene'] and len(doc['items'])>=12,'gallery')
+        require(doc['scene']==data['scene'] and doc['model']==data['model'] and
+                doc['engine']=='Cycles CPU','gallery')
+        if not files.preview:
+            from gallery import SETS
+            require(not doc['preview'] and [im['camera'] for im in doc['items']]==
+                    [k for batch in SETS.values() for k in batch.names()],'missing view')
         for image in doc['items']:
+            require(image['pose']==site['cameras'][image['camera']],'wrong camera')
             src=files.add(gallery/relpath(image['file']),'views/'+image['file'],image['sha256'])
             small=files.add(gallery/relpath(image['thumb']),'views/'+image['thumb'],image['thumb_sha256'])
             entry(src,image['title'],image['category'],image['note'],image.get('camera'),small)
         files.add(gallery/'index.json','proof/gallery.json')
+        measurements(root,args.picks or root/'qa/picking',files,data,doc,site)
     entry(data['plan']['src'],'两区与庄里山','整校正射',
           '上方为格网北。每像素对应地面 0.5 m。放大查看道路、两区和山体间的关系。')
     for key,title,note in [
@@ -154,6 +162,42 @@ def pictures(root,files,data,site):
         entry(files.add(BASE/'evidence'/name,'views/compare-'+name),title,'模型对照',note)
     data['pictures']=out
     data['movie']=dict(src='Suzhou.mp4',poster=out[0]['src'])
+
+
+def measurements(root,folder,files,data,gallery,site):
+    if not (folder/'index.json').is_file() and files.preview:return
+    source=read(folder/'index.json')
+    require(all(source[q]==gallery[q] for q in ('model','scene','project','blender')),
+            'measurements and gallery from different projects')
+    project=read(root/'qa/blend_site/checks.json')['items'][0]
+    require(project['sha256']==source['project'],'wrong Blender project')
+    rows=source['parts']
+    require(len(rows)==data['summary']['parts'] and
+            sum(v['count'] for v in rows)==data['summary']['instances'],'instance coverage')
+    cursor=1
+    for row,prototype in zip(rows,site['parts'],strict=True):
+        require(row['key']==prototype['key'] and row['count']==prototype['instances']
+                and row['first']==cursor,'model and placement index disagree')
+        row['asset_id']=prototype['asset_id']
+        cursor+=row['count']
+    info={}
+    planes={}
+    for item in gallery['items']:
+        key=item['camera']
+        require(re.fullmatch('[A-Za-z_][A-Za-z_0-9]*',key) and key not in planes,key)
+        meta=source['frames'][key]
+        require(all(item['capture'][k]==meta[k] for k in ('width','height')) and
+                meta['matches']>=50 and meta['surface_gap_m']<.02,key)
+        raw=(folder/(key+'.z'))
+        require(not raw.is_symlink() and meta['sha256']==digest(raw),key)
+        files.add(folder/(key+'.json'),'proof/measures/'+key+'.json',meta['witnesses'])
+        # Separate inert elements keep compressed maps out of JSON.parse.
+        # Reading file:// directly never requires fetch or a second origin.
+        planes[key]=base64.b64encode(raw.read_bytes()).decode('ascii')
+        info[key]=meta
+    if not files.preview:require(info.keys()==source['frames'].keys(),'incomplete measurement maps')
+    files.add(folder/'index.json','proof/measures/index.json')
+    data.update(surfaces=rows,measures=info,streams=planes)
 
 
 def proof(root,files,data):
@@ -213,9 +257,12 @@ def source(files):
 
 def page(data):
     html=(HERE/'index.html').read_text()
+    planes=data.pop('streams',{})
     slots={'DATA':encode(data).replace('<','\\u003c'),'STYLE':(HERE/'style.css').read_text(),
+           'PLANES':'\n'.join('<script type="application/octet-stream" id="depth-'+k+'">'+v+
+                                '</script>' for k,v in planes.items()),
            'APP':'\n'.join(p.read_text() for p in (BASE/'web/path.js',BASE/'web/floorplan.js',
-                                                     HERE/'floors.js',HERE/'app.js'))}
+                                                     HERE/'floors.js',HERE/'measure.js',HERE/'app.js'))}
     for key,value in slots.items():
         placeholder='@@'+key+'@@'
         require(html.count(placeholder)==1,key)
@@ -231,7 +278,7 @@ def stage(args):
     data,site=index_data(root,html,files)
     files.add(html,'Suzhou.html')
     feature(root,files,data,args)
-    pictures(root,files,data,site)
+    pictures(root,files,data,site,args)
     proof(root,files,data)
     if not files.preview:
         report=read(root/'qa/final-browser.json')
@@ -266,6 +313,8 @@ if __name__=='__main__':
     ap.add_argument('root',type=Path)
     ap.add_argument('out',type=Path)
     ap.add_argument('--html',type=Path)
+    ap.add_argument('--stills',type=Path)
+    ap.add_argument('--picks',type=Path)
     ap.add_argument('--cut',default='cut_01')
     mode=ap.add_mutually_exclusive_group()
     mode.add_argument('--preview',action='store_true',help='Internal layout check. Partial media only.')

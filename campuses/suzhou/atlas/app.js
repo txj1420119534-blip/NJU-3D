@@ -89,6 +89,12 @@ const walks=D.guide?new CampusPaths(D.guide):null;
 const inside=D.indoor?new FloorReader(D,()=>remember()):null;
 $('insideTab').hidden=!inside;
 const openInside=()=>sectionTo('inside');
+const measure=new SurfaceDialog(D,key=>{
+  const i=assets.findIndex(a=>a.key===key);
+  if(i<0)return;
+  $('findAsset').value='';assetIndex=i;angleIndex=0;
+  listAssets();sectionTo('assets');
+});
 let goalIndex=43,outing=null;
 function address(){
   if(section==='map')return 'map/'+places[placeIndex].id+
@@ -108,6 +114,7 @@ function remember(push=false){
 }
 function sectionTo(id,push=true){
   const changed=section!==id;
+  if(measure.box.open)measure.close();
   if(changed&&section==='route')$('movie').pause();
   if(changed)closeFind();
   for(const button of tabs){
@@ -629,10 +636,12 @@ function showPicture(i){
   $('pictureTitle').textContent=p.title;
   $('pictureNote').textContent=p.note;
   $('viewCamera').hidden=!p.camera;
+  $('measurePicture').hidden=!D.measures?.[p.camera];
   set($('viewCamera'),{href:p.camera?scene('view/'+p.camera):null});
   showPhoto('pictureZoom','picture',p.src,p.title);
   choices($('pictures'),pictureButtons[i]);
 }
+$('measurePicture').onclick=()=>measure.open(pictures[pictureIndex],$('picture'));
 function goPicture(i){
   showPicture(i);remember();updateZoom();
 }
@@ -769,7 +778,7 @@ function advance(by){
 $('last').onclick=()=>advance(-1);
 $('following').onclick=()=>advance(1);
 document.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||measure.box.open)return;
   if(e.key==='Escape'&&!box.open){closeFind();return;}
   if(e.target.matches('input,select,video')||section==='read')return;
   if(['ArrowLeft','ArrowRight'].includes(e.key)){

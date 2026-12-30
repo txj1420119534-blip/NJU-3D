@@ -270,3 +270,59 @@ dialog::backdrop{background:#0a1714c4}
  #courtStops button{font-size:13px;padding:5px 9px}
  .courtText{font-size:13px;gap:6px}.levelZoom button{min-width:29px;min-height:28px}
 }
+
+/* Measured surface picking in the Cycles renders. */
+#measurePicture{font-size:15px;color:white;background:var(--red);padding:7px 15px;min-width:max-content}
+#measurePicture:hover{background:#651a34}
+#probe[open]{grid-template-rows:auto minmax(0,1fr);height:min(94dvh,1150px);width:min(96vw,1980px);overflow:hidden}
+#probeName{font:700 22px/1.3 var(--serif)}
+#probe .line .stepper{flex-shrink:0}
+#probeClear,#probeFit{font-size:14px;padding:7px 10px}
+#probe button:disabled{opacity:.5;cursor:default}
+.probeGrid{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) clamp(285px,25%,362px);gap:19px}
+.probeStage{position:relative;background:#e7eae4;min-height:0;min-width:0;border-radius:4px;overflow:hidden}
+#sampling{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;outline-offset:-3px}
+.probeStage .stepper{position:absolute;left:14px;bottom:12px;background:#fffefbf2;gap:0;padding:2px;border-radius:5px;box-shadow:0 3px 9px #1225190e}
+.probeStage .stepper button{border:0;padding:5px;min-width:39px;min-height:37px}
+.probeSide{overflow:auto;overscroll-behavior:contain;min-width:0;padding:3px 6px 8px 0}
+#probeNotice{font-size:16px;font-weight:600;color:var(--red)}
+.probeOptions{display:flex;align-items:center;gap:6px 13px;flex-wrap:wrap;font-size:14px;margin:9px 0 14px}
+.probeOptions label{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:33px}
+.probeOptions input{accent-color:var(--red);margin:0;width:16px;height:16px}
+#probeNames{border-top:1px solid var(--rule);padding:16px 0 6px}
+#probeNames .kicker{color:var(--muted);font-size:13px}
+#probeTargets{display:flex;flex-wrap:wrap;gap:6px}
+#probeTargets button{font-weight:500;font-size:14px;min-height:36px;border-color:var(--rule);padding:6px 10px}
+#probeTargets button:hover{border-color:var(--red)}
+.probeStats{margin:2px 0 14px;background:#eaf0e9;border-radius:5px;display:grid;grid-template-columns:1fr 1fr;padding:12px;row-gap:8px}
+.probeStats>div:first-child{grid-column:1/-1;display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.probeStats dt{font-size:13px;color:var(--muted)}
+.probeStats dd{font:600 16px/1.35 var(--mono);white-space:nowrap}
+#probeTotal{font-size:22px}
+#pickPoints>div{margin:11px 0 17px;padding-left:11px;border-left:3px solid var(--red)}
+#pickPoints>div+div{border-color:#026554}
+#pickPoints strong{font-size:15px;line-height:1.4;display:block}
+#pickPoints p{font:14px/1.6 var(--mono);margin:6px 0}
+#pickPoints code,#pickPoints small{font-size:13px;color:var(--muted);display:block;overflow-wrap:anywhere}
+#pickPoints button{min-height:32px;padding:3px 0;margin:5px 15px 0 0;font-size:14px;color:var(--red)}
+.meterHint{margin:10px 0;font-size:13px;color:var(--muted);line-height:1.7}
+@media(max-width:790px) and (orientation:portrait){
+ .probeGrid{grid-template-columns:minmax(0,1fr);grid-template-rows:44% minmax(0,1fr);gap:10px}
+ .probeSide{padding:0 4px}
+ .probeOptions{margin:4px 0 9px}.probeStage .stepper{left:5px;bottom:5px;padding:0}
+ .probeStage .stepper button{min-width:32px;min-height:31px;font-size:14px}
+ #probeTargets button{min-height:34px;font-size:13px}
+ #probeName{font-size:16px}
+}
+@media(max-width:790px) and (orientation:landscape){
+ .probeGrid{grid-template-columns:minmax(0,1fr) minmax(196px,32vw);gap:12px}
+ .probeOptions{font-size:12px;gap:0 8px;margin:0}
+ #probeName{font-size:17px}#probeNotice{font-size:14px}
+}
+@media(max-width:660px){
+ #probe[open]{gap:7px;padding:9px}#probeClear,#probeFit{padding:4px;font-size:12px}
+ #probeExit{min-width:33px;min-height:32px}
+ .views>.line{flex-wrap:wrap}
+ .views>.line .stepper{justify-content:flex-end}
+ #measurePicture{font-size:13px;min-height:36px;padding:6px 10px}
+}

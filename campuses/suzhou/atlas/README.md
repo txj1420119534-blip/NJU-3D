@@ -11,6 +11,15 @@
 5. 「分栋」查建筑，点「逐面」看无遮挡立面，点「局部对照」比较独立场景和原位周边的遮挡，点击缩略图看原图。另可直接在沙盘内看轴测、立面、平面、横剖和纵剖。可替换单栋已在组团出现，使用时选择一种粒度。
 6. 「影片」选择章节，播放或暂停时均可定位对应的沙盘帧。时间码最后两位为 24 fps 的帧号，从 00 计。沙盘 `#frame/1` 是第一帧。镜头共用相同的三维轨迹，着色、植被简化和抗锯齿有所差异。
 
+## 在实渲中识别构件
+
+1. 「实渲」的 Cycles 画面可选「识别与量距」。第一幅从校南看两区，左侧为西区，右侧为东区。可直接点两个屋面，也可按建筑按钮选取各自在这幅图中的一个可见点。比较两个构件之间的空间直线、水平投影及带正负的高差。两点都在可见表面，位置与校图标点、建筑中心、入口不同。查步行距离请用「两点步行」。
+2. 放大后直接点图。单指或鼠标拖动平移，双指或滚轮缩放。方向键可逐像素移动准星，同时按 Shift 每步移动十格。用加减号缩放，0 回到全图，回车取点，Esc 返回。选中和标亮的是同一个原位实例，可以是屋顶、成组窗格或一棵树，具体取决于建模分件。已关联的建筑可从读数处跳到分栋页。
+3. 在第二幅山脊斜俯视中点斜玻璃，比较「跳过玻璃与网屏」前后的构件和高度。使用后方不透明层时射线方向不变。若玻璃后只有天空，保留原像素供切回。镜面倒影、光晕和云层没有可选的几何位置。斜入射、遮挡、近重合的薄层和去噪后的边缘要另选角度检查。
+4. 「保存模型取点记录」下载 JSON，含相机、图幅、像素、构件、坐标、差值以及网格和深度表的 SHA-256。相机沿用整校 Blender 机位，`key` 与 `source_index` 对应原位来源，索引从 0 开始。坐标为 X 东、Y 北、Z 上，单位米。保留计算值便于复算，不能当作现场测量精度。每点标注的像素尺度只表示该深度处与成像面平行的长度，实际误差还取决于重建和地理配准。
+
+[像素与构件记录的生成和独立复核](picking.md)
+
 ## 定位链接
 
 下列片段接在 `index.html` 之后。图册自带的沙盘入口在同目录的 `Suzhou.html`。本地设备若只允许网站访问，可按随包说明在解压目录用仅监听本机的静态服务器打开。浏览器需支持 H.264 才能内嵌播放影片。
@@ -36,9 +45,11 @@ z=campuses/suzhou
 export CHROME=/usr/bin/chromium
 .venv/bin/python -I "$z/atlas/build.py" "$r" "$r/visit"
 node "$z/atlas/reader.test.js" "$r/visit" "$r/qa/visit" complete
+node "$z/atlas/measure.test.js" "$r/visit" "$r/qa/visit-points"
 .venv/bin/python -I "$z/atlas/package.py" "$r/visit" "$r/Suzhou-Visit.zip"
 .venv/bin/python -I "$z/atlas/build.py" "$r" "$r/delivery" --full
 node "$z/atlas/reader.test.js" "$r/delivery" "$r/qa/delivery" complete
+node "$z/atlas/measure.test.js" "$r/delivery" "$r/qa/delivery-points"
 .venv/bin/python -I "$z/atlas/package.py" "$r/delivery" "$r/Suzhou-01.zip"
 ```
 
