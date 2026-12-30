@@ -49,6 +49,8 @@ def run(args):
             '-an','-c:v','libx264','-threads','1','-preset','medium','-crf',str(args.crf),
             '-pix_fmt','yuv420p','-movflags','+faststart',str(args.out/"shot.mp4")],stdin=subprocess.PIPE)
     proc=None
+    jpeg=getattr(args,'preview_jpeg',False)
+    checksums={}
     try:
         with (args.out/"renderer.log").open("w") as log:
             proc=subprocess.Popen(full,stdout=subprocess.PIPE,stderr=log)
@@ -60,7 +62,11 @@ def run(args):
                     video.stdin.write(buf)
                 if not video or j==0 or j==len(frames)-1 or j%96==0:
                     img=Image.frombytes("RGB",(w,h),buf)
-                    img.save(args.out/(k+".png"),compress_level=3)
+                    checksums[k]=hashlib.sha256(buf).hexdigest()
+                    if jpeg:
+                        img.save(args.out/(k+".jpg"),quality=93,subsampling=0)
+                    else:
+                        img.save(args.out/(k+".png"),compress_level=3)
                     print(k,w,h,args.samples,flush=True)
             if proc.wait():raise RuntimeError("renderer failed")
     finally:
@@ -70,6 +76,7 @@ def run(args):
             if video.wait():raise RuntimeError("failed to encode film")
     (args.out/"run.json").write_text(json.dumps(dict(width=w,height=h,frames=frames,spp=args.samples,motion=args.motion,
         threads=args.threads,sun=args.sun,ambient=args.ambient,exposure=args.exposure,
+        stills='jpg' if jpeg else 'png',rgb24_sha256=checksums,crf=args.crf if video else None,
         source_sha256=hashlib.sha256((model/"campus.json").read_bytes()).hexdigest())))
 
 
@@ -87,5 +94,7 @@ if __name__=='__main__':
     ap.add_argument("--exposure",type=float,default=1.)
     ap.add_argument("--movie",action="store_true")
     ap.add_argument("--motion",action="store_true")
+    ap.add_argument("--preview-jpeg",action="store_true",
+                    help="Save smaller preview stills. The video always receives RGB24.")
     ap.add_argument("--crf",type=int,default=16)
     run(ap.parse_args())

@@ -37,6 +37,15 @@ def jsonfile(path,value):
         f.write('\n')
 
 
+def render(args,script,folder,start,end):
+    """Keep single-take and checkpoint encoding settings identical."""
+    cmd=[sys.executable,'-I',script,args.tool,args.model,folder,f'{start}-{end}',
+         '-w',str(args.width),'-s',str(args.samples),'-j',str(args.threads),
+         '--crf',str(args.crf),'--motion','--movie']
+    if args.preview_jpeg:cmd.append('--preview-jpeg')
+    subprocess.run(cmd,check=True)
+
+
 def split_render(args,script,first,last,prefix,take,width,height):
     """Store verified ranges separately, preserving partial attempts on disk.
 
@@ -57,15 +66,14 @@ def split_render(args,script,first,last,prefix,take,width,height):
                 report=verify(folder/'shot.mp4',end-start+1,width,height)
                 if report!=json.loads(status.read_text()):raise ValueError(folder)
             else:
-                subprocess.run([sys.executable,'-I',script,args.tool,args.model,folder,
-                                f'{start}-{end}','-w',str(width),'-s',str(args.samples),
-                                '-j','1','--motion','--movie'],check=True)
+                render(args,script,folder,start,end)
                 report=verify(folder/'shot.mp4',end-start+1,width,height)
                 jsonfile(status,report)
             run=json.loads((folder/'run.json').read_text())
             if (run['frames']!=[str(i) for i in range(start,end+1)] or
                     run['source_sha256']!=digest(args.model/'campus.json') or
-                    not run['motion'] or run['spp']!=args.samples):
+                    not run['motion'] or run['spp']!=args.samples or
+                    run['threads']!=args.threads or run['crf']!=args.crf):
                 raise ValueError(('stale range',folder))
             print(prefix,'verified range',start,end,flush=True)
             records.append(dict(file=str(folder.relative_to(args.out))+'/shot.mp4',
@@ -91,11 +99,15 @@ def main(args):
     height=round(width*9/16)
     height+=height%2
     if args.checkpoint<0:raise ValueError('negative checkpoint size')
+    if args.threads<1 or not 0<=args.crf<=51:raise ValueError('invalid thread count or CRF')
     if width%2 or width<320 or args.samples<=0:raise ValueError('invalid dimensions or sample count')
     scene=model/'campus.json'
     data=json.loads(scene.read_text())
     script=Path(__file__).with_name('frame.py')
+    ffmpeg=subprocess.check_output(['ffmpeg','-version'],text=True).splitlines()[0]
     config=dict(renderer=digest(args.tool),script=digest(script),mesh=digest(model/'mesh.bin'),
+                job=digest(Path(__file__)),encoder=ffmpeg,threads=args.threads,crf=args.crf,
+                checkpoint=args.checkpoint,preview_jpeg=args.preview_jpeg,
                 scene=digest(scene),width=width,height=height,samples=args.samples,
                 frames=len(data['route']),fps=data['meta']['fps'])
     if config['fps']!=24:raise ValueError('only 24 fps supported')
@@ -139,8 +151,7 @@ def main(args):
                 if 0<args.checkpoint<last-first+1:
                     split_render(args,script,first,last,prefix,path,width,height)
                 else:
-                    subprocess.run([sys.executable,'-I',script,args.tool,model,path,f'{first}-{last}',
-                                    '-w',str(width),'-s',str(args.samples),'-j','1','--motion','--movie'],check=True)
+                    render(args,script,path,first,last)
                 details=verify(path/'shot.mp4',last-first+1,width,height)
                 jsonfile(path/'verified.json',details)
             take=path
@@ -186,6 +197,9 @@ if __name__=='__main__':
     ap.add_argument('out',type=Path)
     ap.add_argument('-w','--width',type=int,default=960)
     ap.add_argument('-s','--samples',type=int,default=2)
+    ap.add_argument('-j','--threads',type=int,default=1,help='CPU ray tracing threads per shot')
+    ap.add_argument('--crf',type=int,default=16,help='x264 constant rate factor')
+    ap.add_argument('--preview-jpeg',action='store_true',help='Compress only the saved sample stills')
     ap.add_argument('--resume',action='store_true')
     ap.add_argument('--checkpoint',type=int,default=0,metavar='FRAMES',
                     help='Also close and verify smaller frame ranges inside each chapter')

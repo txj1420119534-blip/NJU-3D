@@ -31,7 +31,10 @@ def pair(a, b, shots, dest, width, engine):
             for k in ('samples', 'width', 'solar', 'solar_diameter', 'exposure', 'denoise'):
                 assert reports[0][key].get(k) == reports[1][key].get(k), (key, k)
         for col, base in enumerate(sets):
-            path = base / (key + '.png')
+            suffix = 'png' if engine == 'cycles' else reports[col].get('stills','png')
+            if suffix not in ('png','jpg'):
+                raise ValueError(suffix)
+            path = base / (key + '.' + suffix)
             with Image.open(path) as im:
                 if sheet is None:
                     src = im.size
