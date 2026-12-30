@@ -125,6 +125,7 @@ EXITS=tuple(Flight(k,1,*sorted([sign*INNER_EDGE,sign*INSIDE]),
 GARDEN=LANE+.588
 ARCHES=tuple(Flight(k,1,l,r,-50.118,-49.152,4,LANE,GARDEN)
              for k,l,r in [("block_b",42.556,47.441),("block_c",69.53,75.277)])
+PASSAGE_LAMPS=(54.783,52.151,48.387,44.284,39.93,36.7)
 # Two provisional approaches below the gallery. The camera in 1-11
 # shows paving on the inside but foliage conceals the difference in level.
 BACK_STEPS=tuple(Flight(k,1,l,r,-8.957,-7.991,4,GARDEN,LANE)

@@ -240,6 +240,24 @@ def atelier_lights(scene):
         scene.collection.objects.link(obj)
 
 
+def passage_lights(scene):
+    collection=bpy.data.collections.new("B、C 区 · 穿堂灯光推定")
+    scene.collection.children.link(collection)
+    for lane in plaza.ARCHES:
+        for k,e in enumerate(plaza.PASSAGE_LAMPS):
+            x,y,z=plaza.world((lane.left+lane.right)/2,-e,2.296)
+            light=bpy.data.lights.new("Covered passage","AREA")
+            light.shape="RECTANGLE"
+            light.energy=(32.,97.,116.,92.,72.,36.)[k]
+            light.size=1.087
+            light.size_y=.155
+            light.color=(1.,.919,.834)
+            obj=bpy.data.objects.new(f"pukou_{lane.key}_downlight_{k}",light)
+            obj.location=(*grid(x,y),z)
+            obj.rotation_euler.z=radians(ANGLE)+plaza.ANGLE
+            collection.objects.link(obj)
+
+
 def foyer_lights(scene):
     collection=bpy.data.collections.new("二区 109 · 门厅照明推定")
     scene.collection.children.link(collection)
@@ -521,6 +539,7 @@ def assemble(root,output,threads,when=None):
         layer.hide_render=True
     lights(scene)
     if "room109" in desc["assets"]:foyer_lights(scene)
+    if desc["metadata"].get("teaching_bank"):passage_lights(scene)
     if desc["metadata"].get("atelier"):
         atelier_lights(scene)
     if desc["metadata"].get("orchard"):

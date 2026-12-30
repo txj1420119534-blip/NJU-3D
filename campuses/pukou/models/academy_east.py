@@ -9,7 +9,7 @@ from random import Random
 import shapely as sh
 import plaza as s
 from foresteps import boxwall,local,obstacle,clipped_shrub
-from masonry import coping,roof
+from masonry import coping
 from details import sign
 
 L,B,P,C=40.8,47.88,69.08,75.74
@@ -103,18 +103,27 @@ def passage(c,p,f,walls,k,l,r,flight):
     # Behind the first pair of jambs the opening narrows slightly.
     for x,d in [(x0-.112,-1.),(x1+.112,1.)]:
         off=.386 if k=="B" and d<0 else .257
-        p.box(x,-42.948,.593,.225,15.036,3.705,"cool_tile")
+        p.block(x-.1125,x+.1125,-50.466,-35.43,s.LANE-.121,LOW+.022,"cool_tile")
+        # Close the reveal against the outer wall at each side of the stair.
+        u0,u1=sorted([x,l if d<0 else r])
+        if not (k=="B" and d<0):
+            p.block(u0,u1,-50.478,-50.133,s.LANE-.121,LOW+.016,"cool_tile")
         obstacle(c,x,-42.948,.225,15.036,s.LANE,LOW-s.LANE)
-        for i,j in [(-50.126,-49.144),(-49.144,-47.78)]:
-            def guard(z):
-                return (x-.128*d,z,flight.height(z)+.822)
+        def guard(v):
+            return (x-.214*d,v,flight.height(v)+.822)
+        nodes=[-50.317,flight.lo-.5*flight.tread,flight.hi+.5*flight.tread,-47.78]
+        for i,j in zip(nodes,nodes[1:]):
             f.tube(guard(i),guard(j),.033,"metal",9)
+        for v in (-50.249,-49.557,-48.927,-47.89):
+            u,_,z0=guard(v)
+            f.tube((x-.052*d,v,z0-.081),(u,v,z0-.081),.018,"metal",7)
+            f.tube((u,v,z0-.081),(u,v,z0),.018,"metal",7)
         f.box(x-.12*d,-39.21,.633,.067,1.6,2.409,"timber")
         f.box(x-.167*d,-39.21,1.075,.04,1.411,.8,"frost")
         for e in (49.85,44.11,36.45):
             f.box(x-off*.489*d,-e,1.766,.17,.295,.17,"metal")
             f.box(x-(off*.489+.034)*d,-e,1.756,.151,.23,.103,"beam")
-    for e in (54.783,52.151,48.387,44.284,39.93,36.7):
+    for e in s.PASSAGE_LAMPS:
         f.box((x0+x1)/2,-e,LOW-.057,1.221,.212,.074,"metal")
         f.box((x0+x1)/2,-e,LOW-.096,1.094,.161,.019,"beam")
 

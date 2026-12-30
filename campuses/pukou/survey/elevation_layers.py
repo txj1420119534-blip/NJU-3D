@@ -31,7 +31,8 @@ FACADES={
     **{k:("siyuan",("parking","paving","court"))
        for k in ("LibraryOrtho","LibraryBackOrtho","LibrarySideOrtho","LibraryEastOrtho")},
     "HallEastOrtho":("hall",()),"HallBackOrtho":("hall",()),
-    **{k:("teaching",("tiers","inlay","nosing","flights","lawn","courtyard_detail"))
+    **{k:("teaching",("tiers","inlay","nosing","flights","lawn","courtyard_detail",
+                    "grade","east_lane","hedges","lane_*","inner_hedge*","pedal_cycle*"))
        for k in ("TeachingOrtho","TeachingBackOrtho","TeachingNorthOrtho","TeachingSouthOrtho")},
     **{k:("gym",("island","palm","parking","verge","boxwood0","boxwood1","boxwood2"))
        for k in ("GymOrtho","GymBackOrtho","GymEastOrtho")},
