@@ -206,7 +206,7 @@ def wings(c,walls):
         for side,alpha in [(-1,s.SOUTH),(1,s.NORTH)]:
             entries(c,walls,p,f,side)
             x=side*INSIDE
-            edge=side*WALL if side<0 else 31.2
+            edge=side*WALL if side<0 else 33.821
             l,r=sorted((x,edge))
             v=13.365
             walls.slab(p,l,r,v,FAR,GROUND,h)
@@ -239,8 +239,14 @@ def wings(c,walls):
                 walls.face(p,edge,0.,side*NINETY,a,b,APRON,h,LAKE_LIGHTS,
                            pattern,skirting=GROUND+.933,sash="iron",seed=33)
             else:
-                walls.face(p,edge,0.,side*NINETY,a,b,APRON,h,ext,
-                           windows(a,b,9,.748,8),skirting=GROUND+.877,sash="iron",seed=33)
+                # The southern link of block III meets this elevation.
+                # Keep the lower bays out of the bridge abutment.
+                bases=[q for q in windows(a,b,9,.748,8) if abs(q[0]-61.47)>4.67]
+                for z,top,lv,bays in ((APRON,6.45,ext[:2],bases),
+                                      (6.45,h,ext[2:],windows(a,b,9,.748,8))):
+                    walls.face(p,edge,0.,side*NINETY,a,b,z,top,lv,bays,
+                               skirting=GROUND+.877 if z==APRON else None,
+                               sash="iron",seed=33,crown=top==h)
             walls.face(p,0.,FAR,pi,-r,-l,APRON,h,ext,
                        windows(-r,-l,2,.714,6),skirting=GROUND+.877,sash="iron",seed=25)
             coping(f,edge-side*.149,(by+FAR)*.5,h+.034,FAR-by,NINETY)
@@ -250,7 +256,8 @@ def wings(c,walls):
                     if side<0:
                         if j<2 and k>=3:
                             walls.ac(f,edge,mid,LAKE_LIGHTS[j][1]+.106,-NINETY)
-                    else:walls.ac(f,edge,mid,ext[j][1]+.133,side*NINETY)
+                    elif j>1 or not 58.7<mid<64.1:
+                        walls.ac(f,edge,mid,ext[j][1]+.133,side*NINETY)
             for j in (0,3,6):
                 y=alpha+(j-.5)*SPAN
                 x1=x-side*.148
@@ -634,13 +641,21 @@ def ring(c,walls):
                 (0.,a,0.,l,r,across),(r,0.,NINETY,a,b,along),
                 (0.,b,pi,-r,-l,across),(l,0.,-NINETY,-b,-a,along)]):
                 bays=windows(start,end,n,.677 if levels==2 else .739)
-                walls.face(p,x,y,theta,start,end,APRON,h,lv,bays,
-                           skirting=GROUND+.8,seed=seed+13*i,sash="iron")
+                if i==3 and seed==111:
+                    lower=[q for q in bays if abs(q[0]+65.073)>q[1]*.5+1.87]
+                    walls.face(p,x,y,theta,start,end,APRON,6.456,lv[:2],lower,
+                               skirting=GROUND+.8,seed=seed+13*i,sash="iron",crown=False)
+                    walls.face(p,x,y,theta,start,end,6.456,h,lv[2:],bays,
+                               seed=seed+13*i,sash="iron")
+                else:
+                    walls.face(p,x,y,theta,start,end,APRON,h,lv,bays,
+                               skirting=GROUND+.8,seed=seed+13*i,sash="iron")
                 with f.at(x,y,0.,theta):
                     coping(f,(start+end)/2,.146,h+.024,end-start)
                     if n>3:
                         for j in range(1,n,3):
                             u=start+j*(end-start)/n
+                            if i==3 and seed==111 and -68.1<u<-62.4:continue
                             f.cyl(u,-.073,GROUND,.064,h-GROUND-.136,"clad",8)
                             for k in (1,levels-1) if levels>2 else (1,):
                                 walls.ac(f,u+.692,0.,lv[k][0]-.941)

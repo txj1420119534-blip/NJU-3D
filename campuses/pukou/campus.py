@@ -43,6 +43,8 @@ import upper
 import garden_stone
 import refectory
 from academy import teaching,cameras as teaching_views
+from atrium import octagon as west_atrium,cameras as atrium_views
+import octagon
 from lecture_site import world as in109
 import lecture_site
 import plaza
@@ -68,6 +70,7 @@ def cameras(c):
     cam("Cross","大平台与玉辉楼",(0,-287,20),(0,-185,1),26)
     yuhui_views(c)
     teaching_views(c)
+    atrium_views(c)
     cam("Lake","明湖 · 北岸教学楼",(-87.6,-374.271,-3.446),(-106,-305,2.61),30)
     cam("HallPhoto","科学会堂 · 校方照片试配",(7.02,-46.6,12.61),(7.41,.1,3.73),27.5)
     cam("StarPhoto","星 · 校方航拍近似",(DRONE[0],-DRONE[1],DRONE[2]),(2.218,-73.9,7.212),DRONE[6]*36/1280)
@@ -237,7 +240,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         lotus_garden.build(c,terrain)
         lotus_garden.cameras(c)
     if not partial:
-        for build in (hall,star,gate,teaching,yuhui,humanities):build(c)
+        for build in (hall,star,gate,teaching,west_atrium,yuhui,humanities):build(c)
         library(c,terrain)
     if layout in ("blocks","campus"):
         from neighborhoods import neighborhoods
@@ -359,6 +362,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "plaza":plaza.META if not partial else None,
               "teaching_bank":plaza.BANK if not partial else None,
               "auditorium109":lecture_site.guide() if "room109" in c.groups else None,
+              "octagon":octagon.plate() if octagon.KEY in c.groups else None,
               "yu":yu.META if not partial else None,
               "dining":dining.META if layout in ("campus","blocks") else None,
               "xiping":xiping.META if layout in ("campus","blocks") else None,

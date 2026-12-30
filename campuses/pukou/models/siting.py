@@ -59,6 +59,7 @@ class Limits:
             if plaza.SIDEWAY.hi-.67-pad<u<plaza.NORTH_TOE+pad and -73.36-pad<v<-56.:return "teaching_apron"
             if 31.-pad<u<plaza.NORTH_TOE+pad and -56.-pad<v<-6.9+pad:return "teaching_garden"
             if -35.-pad<u<35.+pad and -57.-pad<v<78.+pad:return "teaching_courts"
+            if 31.-pad<u<98.+pad and 6.9-pad<v<78.35+pad:return "teaching_west"
             if -6.62-pad<u<7.5+pad and -78.-pad<v<-56.:return "plaza_entry"
         if self.court is not None and group!="walkers":
             if len(self.court.query(center,predicate="dwithin",distance=pad)):return "ball"

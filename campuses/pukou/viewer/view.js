@@ -704,6 +704,31 @@ function grounds(scene,buffer,offset){
    }
   }
  }
+ const rotunda=scene.metadata.octagon;
+ function atriumLevel(x,y,previous,passage=false){
+  const {origin:[ox,oy,z,t],M,stairs,bridge,opening:[well,clip],
+         entry:[gate,drop,base]}=rotunda;
+  const c=Math.cos(t),s=Math.sin(t),u=(x-ox)*c+(y-oy)*s,v=(y-oy)*c-(x-ox)*s;
+  const [south,north,mouth,start,joint,split,link,deck]=bridge;
+  function arm(a,b){return a>=M&&a<=3*M&&b>=Math.min(0,a-2*M)&&b<=M;}
+  const central=Math.abs(u)<=M&&Math.abs(v)<=M||arm(u,v)||arm(-v,u)||arm(-u,-v)||arm(v,-u);
+  const covered=u>=south&&u<=-3*M&&v>=-M&&v<=0;
+  const ramp=u>=south&&u<=gate&&v>=stairs[0][2]&&v<=stairs[0][3];
+  if(!central&&!covered&&!ramp&&!(u>=3*M&&u<=north&&v>=0&&v<=M))return;
+  const high=previous>z+stairs[2][8]-.612;
+  if(passage)return !high||Math.max(Math.abs(u),Math.abs(v))>well||
+                           Math.abs(u)+Math.abs(v)>well+clip;
+  function step(i){
+   const [,,,,,a,b,h,k]=stairs[i];
+   return z+h+(k-h)*clamp((u-a)/(b-a),0,1);
+  }
+  if(u>=link&&v>split)return step(3);
+  if(u>link&&v<=split)return step(2);
+  if(high)return z+deck;
+  if(u<-mouth)return u<=gate?step(0):z+drop*(u+mouth)/(gate+mouth);
+  if(u>=joint)return step(u<link?1:2);
+  return z+base*Math.max(0,(u-start)/(joint-start));
+ }
  function height(x,y,previous){
   const u=clamp((x-q.x)/q.step,0,q.width-1.001),v=clamp((y-q.y)/q.step,0,q.height-1.001);
   const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*q.width+i;
@@ -759,7 +784,10 @@ function grounds(scene,buffer,offset){
    else if(p<2.377&&y>=yard.moon&&y< -334.68)h=yard.z+yard.deck;
    else if(p<2.82&&y>-375&&y<yard.foot)h=yard.z+.003;
   }
-  if(Math.abs(x+160)<10.48&&Math.abs(y+217)<10.47)h=-3.378;
+  if(rotunda&&x>-165&&x<-131&&y>-234&&y<-184){
+   const level=atriumLevel(x,y,previous);
+   if(level!==undefined)return level;
+  }
   if(scene.metadata.yu&&x>7&&x<113&&y>-281&&y<-202){
    const [tx,ty,tz,az,patches]=scene.metadata.yu;
    const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
@@ -965,6 +993,7 @@ function grounds(scene,buffer,offset){
  }
  function valid(x,y,previous){
   if(x<-798||x>213||y<-446||y>455)return false;
+  if(rotunda&&x>-155&&x<-141&&y>-218&&y<-203&&atriumLevel(x,y,previous,true)===false)return false;
   const westEntry=scene.metadata.xiping&&y< -419&&y> -446&&x> -663.5&&x< -644.19;
   const n=scene.metadata.north_opening;
   const northEntry=n&&x>=n[0]-.08&&x<n[0]+3.04&&Math.abs(y-n[1])<3.071;
@@ -1291,7 +1320,7 @@ async function main(){
                home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',
                woodway:'HillsideWoodTop',gardenStone:'GardenBronze',meadow:'MeadowAir',kongzi:'OrchardStreetWest',
-               atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtSalon',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
+               atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtSalon',room109:'LectureSeats',octagon:'OctagonFoyer',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
                northGate:'BankNorthEntry',press:'BankPress',gym:'GymRoad',sportAnnex:'GymSquare',track:'OvalHigh',dining15:'Dining',home15:'Dorm15',home16:'Dorm16',home17:'Dorm17',home18:'Dorm18',
                home19:'Dorm19',home20:'DormEast',home21:'DormBack',home22:'Dorm22',home23:'Dorm',
                home24:'Dorm24',home25:'Dorm25',xiping:'Xiping',services:'XipingUtilities',south2:'SouthTwo',ballpark:'WestField',xinghu:'XinghuAir',minghu:'MinghuAir',music:'Music',century:'Temple'};

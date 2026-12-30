@@ -327,7 +327,23 @@ struct Source {
             res=p.z>delta-.024f&&p.z<delta+3.092f&&ux>-7.36f&&uy<12.26f&&
                 (ux<=.014f||ux*ux+uy*uy<21.33f);
         }
-        bool indoor=res||dining||lecture||reading||(p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82);
+        // Four rotating arms of teaching block III. A diffuse daylight
+        // estimate inside the reveal keeps the outdoor faces in sun.
+        bool atrium=false,lantern=false;
+        float ou=0,ov=0,oz=p.z+3.463394f;
+        if(fabsf(p.x+147.77f)<16.f&&fabsf(p.y+210.699f)<25.1f&&oz>-.036f&&oz<9.504f){
+            ou=.01736648f*(p.x+147.769843f)+.9998492f*(p.y+210.698993f);
+            ov=.01736648f*(p.y+210.698993f)-.9998492f*(p.x+147.769843f);
+            auto wing=[](float a,float b){
+                return a>=3.596f&&a<10.841f&&b<3.537f&&b>min(.026f,a-7.334f);
+            };
+            lantern=fabsf(ou)+fabsf(ov)<3.742f&&oz>8.318f;
+            atrium=oz<8.184f&&((fabsf(ou)<3.618f&&fabsf(ov)<3.618f)||
+                    wing(ou,ov)||wing(-ou,-ov)||wing(ov,-ou)||wing(-ov,ou)||
+                    (ou>10.726f&&ou<24.397f&&ov>.119f&&ov<3.472f)||
+                    (ou< -10.666f&&ou> -21.23f&&ov<-.095f&&ov> -3.498f&&oz>4.31f));
+        }
+        bool indoor=res||dining||lecture||reading||atrium||(p.z<12&&p.z>-2.8f&&p.x>-16.7f&&p.x<33&&p.y>.27f&&p.y<82);
         float nl=clip(dot(n,sun));
         bool lit=!indoor&&nl>0&&!blocked(px,sun,265);
         float direct=lit?nl:0;
@@ -443,6 +459,29 @@ struct Source {
                 float unit=.836f+.048f*n.z+.061f*edge(ux,-7.f,2.f)+panel;
                 color=albedo*V{1.062f,1.041f,.993f}*unit;
             }
+            if(atrium){
+                float reach=max(fabsf(ou),fabsf(ov));
+                float stair=edge(ou,9.5f,13.4f)*(1-edge(oz,2.3f,4.45f));
+                float well=1-edge(fabsf(ou)+fabsf(ov),2.334f,6.791f);
+                float window=edge(reach,6.f,9.6f)*(1-edge(reach,10.931f,12.614f));
+                float upper=edge(oz,3.037f,5.201f);
+                float intensity=.653f+.156f*upper+.037f*n.z+.156f*window
+                               +(.312f-.104f*upper)*well-.314f*stair;
+                color=albedo*mix(V{1.088f,1.021f,.949f},V{1.009f,1.011f,1.042f},well*.86f)
+                      *intensity;
+                // Polished terrazzo reflects the apertures at grazing
+                // angles. The material remains opaque and fully solid.
+                if(n.z>.985f&&m==WALL&&oz<4.354f){
+                    float close=1-edge(pix,.006f,.046f);
+                    float grain=noise(128.f*ou,142.f*ov)-.5f;
+                    color=color*(.938f+.361f*grain*close);
+                    float a=clip(1.f+dot(n,d));
+                    if(pix<.05f&&a>.11f){
+                        V mirror=reflect(px,d-n*(2*dot(d,n)));
+                        color=mix(color,mirror,(.031f+.117f*a*a)*(1-edge(pix,.034f,.05f)));
+                    }
+                }
+            }
             if(lecture){
                 float rim=edge(fabsf(rx)+ry,7.67f,14.31f)*edge(ry,.44f,5.4f);
                 color=color*(.907f+.337f*rim);
@@ -479,6 +518,12 @@ struct Source {
             float fresnel=.209f+.63f*graz*graz*graz;
             V tint=through*V{.686f,.786f,.808f};
             color=mix(mix(tint,albedo,.173f),reflection,fresnel);
+            if(atrium||lantern){
+                V transmitted=through*V{.913f,.964f,.975f}*1.013f;
+                if(lantern&&d.z>0)
+                    transmitted=mix(transmitted,V{.973f,.988f,1.f},.63f);
+                color=mix(transmitted,reflection,.072f+.438f*graz*graz*graz);
+            }
         }
         if(m==WATER||m==GLASS||m==WINDOW||m==ALLOY){
             if(m==WATER){

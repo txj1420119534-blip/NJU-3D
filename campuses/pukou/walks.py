@@ -18,6 +18,7 @@ import exercise
 import siyuan
 import plaza
 import lecture_site
+import octagon
 import yu
 import dining
 import residence
@@ -122,6 +123,7 @@ WALKS=[
    (11.603,-32.028),(16.38,-32.028),(19.421,-32.028),(21.06,-32.028),(21.83,-32.028),
    (22.26,-31.98),(22.54,-31.75),(22.626,-31.411),(22.64,-30.79),(22.59,-30.13)]),
  ("LectureLoop","大平台经 A 区入 109 · 登挑廊再回讲台（推定）",.923,lecture_site.journey()),
+ ("OctagonAscent","八角楼 · 南廊入厅、折返登楼、绕天井原路下楼（推定）",.932,octagon.walk()),
  ("CourtLane","中央大道经石球和侧巷至 A 区",1.212,[
    (15.273,-78.31),(15.286,-74.12),(15.295,-70.711),(15.301,-64.991),
    (15.423,-56.79),(15.576,-45.313),(15.481,-36.47),(15.663,-34.467),
@@ -384,6 +386,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
     records=[];cuts=[]
     for key,title,speed,control in WALKS:
         if only and only!=key:continue
+        if key=="OctagonAscent" and not scene["metadata"].get("octagon"):continue
         if key=="LectureLoop" and (not scene["metadata"].get("auditorium109") or
                                    scene["metadata"]["lecture"]!="review"):continue
         if pace is not None:speed=pace
@@ -453,6 +456,27 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             z=elevation(grid,key,x,y)+1.66
             u,v=ahead_xy
             h=elevation(grid,key,u,v)+1.89
+            if key=="OctagonAscent":
+                z=octagon.height(x,y,records[-1][2]-1.66 if j else None)+1.66
+                a,b=octagon.local(x,y)
+                returning=j>len(pos)*.5
+                lead=1.643 if a>12.721 else 2.17
+                ahead=min(n-1,j+round(fps*lead))
+                u,v=pos[ahead]+forward[-1]*max(0.,speed*lead-(s[ahead]-s[j]))
+                high=z>octagon.s.Z+octagon.UPPER+1.22
+                # Keep the look vector on the approached landing, including
+                # the turn between flights. Avoid independent floor picks.
+                h=octagon.height(u,v,z-1.66)+1.578
+                if high and a<8.056:
+                    w=blend(a,8.056,4.719)
+                    tx,ty=octagon.world(0.,0.)
+                    u+=w*.48*(tx-u)
+                    v+=w*.48*(ty-v)
+                    h+=w*(z+.387-1.272*blend(-b,-.885,3.321)-h)
+                elif a<5.886 and not returning:
+                    h+=4.591*blend(a,-5.371,-2.318)*blend(a,3.43,-.543)
+                elif a>11.297:
+                    h-=.216*blend(a,11.297,14.327)
             if key=="BookWalk":
                 h+=1.07*blend(s[j],-4.,12.)*blend(s[j],32.,18.)
                 h+=.89*blend(s[j],43.,48.)*blend(s[j],59.,52.)
@@ -712,7 +736,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank")):
+        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop","OctagonAscent") or key.startswith(("Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

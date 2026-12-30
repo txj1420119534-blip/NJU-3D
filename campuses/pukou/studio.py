@@ -15,6 +15,7 @@ sys.path.insert(0,str(ROOT/"survey"))
 from frame import grid, load, ANGLE
 import lecture_site as chamber
 import plaza
+import octagon
 from sun import direction
 from elevation_layers import FACADES,shown
 ZERO=(0,0,0)
@@ -38,6 +39,10 @@ def material(m):
         "alloy":.32,"glass":.136,"water":.155,"window":.265,"leaf":.75,
         "wall":.635,"paver":.777,"grass":.895,"wood":.456,"concrete":.823}.get(style,.76)
     shader.inputs["Specular IOR Level"].default_value=.32
+    if m["name"] in ("terrazzo","gallery_stone"):
+        shader.inputs["Roughness"].default_value=.295
+        shader.inputs["Coat Weight"].default_value=.25
+        shader.inputs["Coat Roughness"].default_value=.318
     if style=="curtain":
         # A single layer of glazing. A transparent branch preserves parallel
         # rays through flat architectural glass including the back view.
@@ -125,6 +130,9 @@ def material(m):
         noise.inputs["Scale"].default_value={"wall":5,"leaf":3.8,"water":1.73,"grass":1.95,"asphalt":36,"wood":3.54,"concrete":6.41}.get(style,12)
         noise.inputs["Detail"].default_value=4
         noise.inputs["Roughness"].default_value=.72
+        if m["name"] in ("terrazzo","gallery_stone"):
+            noise.inputs["Scale"].default_value=133.
+            noise.inputs["Detail"].default_value=2
         if style=="wood":
             # Stretched grain in local coordinates. Narrower along the boards,
             # wide variation across edges and along the depth of the stage.
@@ -146,6 +154,8 @@ def material(m):
             bump=n.new("ShaderNodeBump");bump.location=(-430,-124)
             bump.inputs["Distance"].default_value={"wall":.003,"grass":.035,"water":.064,"leaf":.11,"concrete":.005,"wood":.0011}.get(style,.009)
             bump.inputs["Strength"].default_value=.58 if style=="leaf" else .27
+            if m["name"] in ("terrazzo","gallery_stone"):
+                bump.inputs["Distance"].default_value=.00016
             link(noise.outputs["Fac"],bump.inputs["Height"])
             link(bump.outputs["Normal"],shader.inputs["Normal"])
     return a
@@ -256,6 +266,36 @@ def passage_lights(scene):
             obj.location=(*grid(x,y),z)
             obj.rotation_euler.z=radians(ANGLE)+plaza.ANGLE
             collection.objects.link(obj)
+
+
+def atrium_lights(scene):
+    collection=bpy.data.collections.new("八角楼 · 天井与廊灯推定")
+    scene.collection.children.link(collection)
+    inst=[]
+    for i in range(4):
+        for x,y,h,w,d,power in ((-1.419,4.731,2.586,1.634,1.992,51.),
+                                 (-1.819,8.294,2.59,1.981,2.615,42.),
+                                 (-1.807,6.41,7.005,2.171,4.317,65.)):
+            inst.append((*octagon.in_arm(i,x,y),h,w,d,power,octagon.at_angle(i)))
+    inst.extend(((0.,0.,7.968,3.233,3.233,469.,pi/4),
+                 (13.281,1.771,4.05,3.16,2.365,42.,0.),
+                 (17.679,.834,6.916,3.433,1.146,43.,0.),
+                 (20.795,1.782,6.913,3.919,2.086,56.,0.),
+                 (12.414,1.686,6.912,3.677,1.875,44.,0.),
+                 (-15.481,-1.772,6.983,5.774,2.088,62.,0.),
+                 (-17.064,-1.577,3.739,3.113,1.896,39.,0.)))
+    for k,(u,v,h,w,d,power,yaw) in enumerate(inst):
+        x,y,z=octagon.world(u,v,octagon.FLOOR+h)
+        light=bpy.data.lights.new(f"Octagon {k:02}","AREA")
+        light.shape="RECTANGLE"
+        light.size=w
+        light.size_y=d
+        light.energy=power
+        light.color=(1.,.939,.855) if k!=12 else (.927,.962,1.)
+        obj=bpy.data.objects.new(f"pukou_octagon_area_{k:02}",light)
+        obj.location=(*grid(x,y),z)
+        obj.rotation_euler.z=radians(ANGLE)+plaza.ANGLE+yaw
+        collection.objects.link(obj)
 
 
 def foyer_lights(scene):
@@ -540,6 +580,7 @@ def assemble(root,output,threads,when=None):
     lights(scene)
     if "room109" in desc["assets"]:foyer_lights(scene)
     if desc["metadata"].get("teaching_bank"):passage_lights(scene)
+    if desc["metadata"].get("octagon"):atrium_lights(scene)
     if desc["metadata"].get("atelier"):
         atelier_lights(scene)
     if desc["metadata"].get("orchard"):

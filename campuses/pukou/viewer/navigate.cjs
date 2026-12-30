@@ -24,8 +24,8 @@ const tolerance=.205; // Same envelope as the independent mesh support test.
 const report={sha256:crypto.createHash('sha256').update(html).digest('hex'),
   tolerance_m:tolerance,interval_m:gap,samples:0,paths:[],issues:[]};
 
-function check(key,rows){
- let max=0,invalid=0,n=0,near,first,levels=0,previous,step=0;
+function check(key,rows,previous){
+ let max=0,invalid=0,n=0,near,first,levels=0,step=0;
  function sample(x,y,z){
   const h=base.height(x,y,previous);
   if(![x,y,h,z].every(Number.isFinite))throw new Error('Non-finite height at '+key);
@@ -55,6 +55,36 @@ function check(key,rows){
 }
 for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count));
+}
+if(scene.metadata.octagon){
+ const {origin:[x,y,z,t],bridge:[,,mouth,,,,,deck],stairs}=scene.metadata.octagon;
+ const c=Math.cos(t),s=Math.sin(t);
+ const xy=(u,v)=>[x+c*u-s*v,y+s*u+c*v];
+ const eye=(u,v,w)=>[...xy(u,v),z+w+1.66];
+ function at(u,v,w){
+  const q=xy(u,v);
+  if(!base.valid(...q,z+w)||Math.abs(base.height(...q,z+w)-(z+w))>.002)
+   throw new Error('Incorrect octagon landing '+[u,v,w]);
+ }
+ at(-mouth,-1.817,0);
+ for(const h of [0,deck]){
+  at(6.412,1.816,h);
+  at(-7.437,-1.822,h);
+  at(1.388,-8.923,h);
+ }
+ at(0,0,0);
+ for(const [u,v,h] of [[0,0,deck],[3.59,0,deck],[15.433,1.142,deck],[16.883,1.793,2.861],
+                        [15.384,2.615,stairs[1][8]],[-mouth,-.505,0],[-mouth,-3.171,0],
+                        [5.277,3.478,0],[-5.277,-3.478,0]]){
+  if(base.valid(...xy(u,v),z+h))
+   throw new Error('Octagon barrier missing '+[u,v,h]);
+ }
+ for(const [i,n] of [5,9,13,6].entries()){
+  const [,,,,,a,b,l,r]=stairs[i],v=[-1.29,.934,.924,2.64][i];
+  const points=Array.from({length:n+1},(_,j)=>eye(a+(b-a)*j/n,v,l+(r-l)*j/n));
+  check('Octagon/Stair/'+i,points,i===3?z+deck:undefined);
+  check('Octagon/Reverse/'+i,points.reverse());
+ }
 }
 if(scene.metadata.auditorium109){
  const {origin:[x,y,z,a],flight:[toe,t,r,n],limit:[side],gallery}=scene.metadata.auditorium109;
