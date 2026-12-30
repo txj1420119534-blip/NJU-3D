@@ -17,6 +17,12 @@ from section import east_views,gables,lixing,upper,write_cases
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    "arch":("3","f",gables.GYM,2112,512,1280,1024,768),
+    "oblique":("3-11","r",gables.COURTS,2176,0,1280,768,512),
+    "marker":("3-05","d",upper.WEST,2112,0,0,768,512),
+    "upperlip":("3-05","f",upper.WEST,2112,0,1546,858,566),
+    "pitch":("3","r",gables.GYM,2112,0,1356,1002,604),
+    "eastrow":("3-11","f",gables.COURTS,2176,0,1536,2176,640),
     "ninth":("3-01","l",lixing.EYE,2272,531,763,896,504),
     "west":("3-05","l",upper.WEST,4224,1184,3204,896,924),
     "south":("3-13","f",upper.AIR,4352,1360,2730,896,756),
