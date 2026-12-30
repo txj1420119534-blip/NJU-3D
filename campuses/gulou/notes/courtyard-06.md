@@ -68,3 +68,15 @@ common=("$WORK" "$maps" "$field" "$take" "$WORK/film6")
 ~~~
 
 把重拍的第 20 镜和第 15 幅照片单独交给剪辑及图册程序。其他镜头组里略过 rabe，避免重复命名。已经有原底片时保留原目录，用符号链接另选一份只含其他镜头的清单。镜头和照片均把庭院摘要写入来源记录。底图与衍生数据源自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依据 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 使用。
+
+## 重新打开独立庭院工程
+
+在[整校 Blender 卷](camera-06.md)解压位置旁生成可改的 90 帧摄影场景。变量 library 指向含 campus.blend 的文件夹。第 1、41、90 帧分别对应 F1920、1960、2009。F1960 也是全景图的站位。原住宅集合仍在原库中，单独关闭它在这一场里的可见性和渲染。
+
+~~~bash
+.venv-bpy/bin/python -I "$s/gardenedit6.py" "$WORK" "$take" "$yard" "$library/Gulou-Court.blend"
+~~~
+
+首轮保存后复查焦距时，Blender 4.5 的同一动画动作中，物体与镜头数据分属两个槽。以旧接口读全局曲线会漏掉数据槽。改用各自的槽，读取 90 组位置、姿态、焦距、焦平面、光圈曲线，在首、中段与末尾再实际求值检查。对于已经写出且还没有 .audit.json 的文件，给上面的指令加 --check 即可对原文件重读。无需覆盖已有场景。
+
+Blender 4.5.16 打开 Gulou-Court.blend，核对 2,348 件对象，逐项对照网格、材质编号和房屋显隐。各曲线与摄影表相应数值的最大绝对差约 0.00003044，跨量纲取最大。文件 4,156,411 字节，SHA-256 为 `02ade6440c17d72623436b28680a7a31b07c516eceb00cb75ed9d125404699c5`。退出时 bpy 报残留约 0.009 MB，进程退出码为 0。已看庭院主镜头、4K 画幅及实时版，独立 Blender 光照与电影光照仍需分开比较。此时 Cloud 工作盘余量约 1.1 GiB。

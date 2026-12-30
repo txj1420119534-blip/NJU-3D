@@ -11,7 +11,7 @@ import bpy
 from mathutils import Vector
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from weatheredit6 import inherit,check_libraries,CREDIT
-from rig6 import setup,book,cameras,saved_view,rd,sha
+from rig6 import setup,book,cameras,saved_view,rd,sha,curves
 from summeredit6 import make,create,audit
 from geometry6 import Stage
 from develop6 import garden
@@ -69,20 +69,27 @@ def check_cameras(scene,rows):
     if (len(scene.timeline_markers)!=1 or scene.frame_start!=1 or scene.frame_end!=90
             or scene.render.fps!=24 or scene.render.fps_base!=1):raise ValueError('Camera range')
     cam=scene.camera
+    # A Blender 4.5 Action can hold different slots for Object transforms
+    # and Camera optics. Its legacy fcurves property exposes only one slot.
+    t,c=curves(cam),curves(cam.data)
+    terms=('lens','dof.focus_distance','dof.aperture_fstop')
+    optics=[c.find(k,index=0) for k in terms]
+    if any(x is None for x in optics):raise ValueError('Optical channels')
     vals=[]
     for i,row in enumerate(rows,1):
         # Read the keyed curves independently. Evaluating linked campus
         # modifiers at all 90 times would not check the stored focal values.
-        t,c=cam.animation_data.action,cam.data.animation_data.action
-        loc=[t.fcurves.find('location',index=k).evaluate(i) for k in range(3)]
-        rot=[t.fcurves.find('rotation_euler',index=k).evaluate(i) for k in range(3)]
+        loc=[t.find('location',index=k).evaluate(i) for k in range(3)]
+        rot=[t.find('rotation_euler',index=k).evaluate(i) for k in range(3)]
         xyz=np.max(abs(row[:3]-loc))
-        lens=[c.fcurves.find(k).evaluate(i) for k in ('lens','dof.focus_distance','dof.aperture_fstop')]
+        lens=[channel.evaluate(i) for channel in optics]
         err=max(np.max(abs(row[5:8]-lens)),xyz,np.max(abs(np.deg2rad([90.+row[4],0.,row[3]])-rot)))
         vals.append(float(err))
     if max(vals)>6.e-5:raise ValueError(('Camera values',max(vals)))
     for ii in [0,40,89]:
         scene.frame_set(ii+1)
+        lens=[cam.data.path_resolve(k) for k in terms]
+        if np.max(abs(rows[ii,5:8]-lens))>6.e-5:raise ValueError('Evaluated optics')
         y,p=np.deg2rad(rows[ii,3:5])
         f=Vector((-math.sin(y)*math.cos(p),math.cos(y)*math.cos(p),math.sin(p)))
         if ((cam.matrix_world.translation-Vector(rows[ii,:3])).length>1.e-4 or
@@ -94,7 +101,8 @@ def check_cameras(scene,rows):
 def build(o):
     path=o.out.resolve()
     log=path.with_suffix('.audit.json')
-    if (not (path.parent/'campus.blend').is_file() or path.exists() or log.exists()
+    if (not (path.parent/'campus.blend').is_file() or log.exists()
+            or (path.exists() if not o.check else not path.is_file())
             or path.suffix!='.blend'):raise FileExistsError('Choose a fresh name beside campus.blend')
     meta=rd(o.garden/'courtyard.json')
     edit=rd(o.take/'edit.json')
@@ -112,6 +120,8 @@ def build(o):
     cut=dict(hash=track,fps=24,frames=90,shots=[dict(shot,first=0,stop=90)])
     source=Stage(o.stage)
     layer=Stage(o.garden)
+    if o.check:
+        return reopen(path,log,base,track,garden_id,layer,meta,rows)
     scene=inherit(path,source,'courtyard',[])
     old=[ob for ob in scene.objects if ob.get('source_object')==NAME]
     if len(old)!=1 or not old[0].instance_collection:raise ValueError('Base Rabe group')
@@ -146,6 +156,10 @@ def build(o):
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(path),copy=True,relative_remap=False,compress=True,check_existing=True)
     print('Written',path,path.stat().st_size,flush=True)
+    reopen(path,log,base,track,garden_id,layer,meta,rows)
+
+
+def reopen(path,log,base,track,garden_id,layer,meta,rows):
     bpy.ops.wm.open_mainfile(filepath=str(path),load_ui=False)
     scene=bpy.context.scene
     libs=check_libraries(path.parent)
@@ -163,4 +177,5 @@ def build(o):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('stage','take','garden','out'):p.add_argument(k,type=Path)
+    p.add_argument('--check',action='store_true',help='audit an existing file with no report yet')
     build(p.parse_args())
