@@ -138,6 +138,8 @@ def walks():
     route=[(x,line_y(x)+np.interp(x,[-373.,-363.,-344.,-338.],[0.,.331,.331,0.]))
            for x in (-385.991,-382.88,-373.,-363.,-352.314,-344.,-338.,-332.145,
                                     -317.234,-302.708,-297.511,-293.473)]
+    import eight_field
+    yield from eight_field.walks()
     yield "BankEightLane","八舍 · 沿挡墙从宿舍环道到思源南路",1.332,route
 
 

@@ -44,9 +44,9 @@ def street(c,s):
     xyz=np.c_[xy,h]
     paving(c,s,"lane8",xyz,f,z,ring|link,"service")
     # The partial north layout omits the southern student network. Retain
-    # just the receiving end in that preview, never duplicate it in campus.
+    # the receiving street between both junctions in this preview only.
     if student_paths.KEY not in c.groups:
-        end=east.intersection(sh.box(-312.,49.,-282.,70.))
+        end=east.intersection(sh.box(-380.601,49.,-282.,104.141))
         cover(s,c.part(b.KEY,"east8"),end,"asphalt",student_paths.LEVEL)
     return xyz[f]
 
@@ -119,6 +119,8 @@ def build(c,s):
     eight_yard.wall(c,s,key)
     eight_street.build(c,s,deck)
     eight_wood.build(c,s)
+    import eight_fieldwalk
+    eight_fieldwalk.build(c,s)
     c.camera("BankEightNorth","八舍 · 北路与三级台地",(-334.149,101.246,23.639),
              (-341.216,54.641,3.253),24)
     c.camera("BankEightDoor","八舍 · 由北路望主梯",(-334.772,63.511,2.439),

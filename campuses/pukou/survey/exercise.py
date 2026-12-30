@@ -34,6 +34,13 @@ def guide(site):
 
 
 def level(x,y,base,student,turn=None):
+    if student is not None and -377.<x< -324. and 68.<=y<101.:
+        from student_entries import height
+        h=height(student,x,y)
+        if h is not None:return h
+        # walks.elevation already adds 73 mm to the terrain. Join the
+        # 94 mm thick Siyuan South asphalt only once at the start.
+        if x< -368. and y>94.:return base+.021
     if student is not None and -387.<x< -290. and 45.<y<68.:
         from student_entries import height
         h=height(student,x,y)

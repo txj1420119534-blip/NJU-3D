@@ -32,7 +32,8 @@ def build(c,s):
     edge=edge.difference(student_entries.entries().buffer(.171))
     if c.stadium:
         import eight_lane
-        edge=edge.difference(eight_lane.outline().buffer(.061))
+        import eight_field
+        edge=edge.difference(eight_lane.outline().buffer(.061)).difference(eight_field.plans()[2].buffer(.126))
     cover(s,c.part(key,"edging",1),edge,"edge",a.LEVEL+.044)
     entry_walk.build(c,s)
     yard_sheds.build(c,s)

@@ -113,6 +113,7 @@ def terraces(read,keys,earth,roads,known,walk):
     result["west"]=junction(route,fill,roads,west,[-.00027,0.])
     path=read(KEY+"_asphalt") if KEY+"_asphalt" in keys else read(b.KEY+"_east8")
     result["east"]=junction(route,fill,path,east,[.00027,0.])
+    result["grass"]=grass_ring(read,earth,known,path)
     beds=[read(b.KEY+"_porch8_"+str(k)) for k in range(4)]
     result["landings"]=[surface(t,q,earth,known) for t,q in zip(beds,a.platforms())]
     result["connection"]=junction(beds[3],a.platforms()[3],route,a.outline(),[0.,.0002])
@@ -180,6 +181,51 @@ def aperture(read,i):
         raise ValueError(("Parapet",i,heights.min(),heights.max()))
     return dict(rays=len(uv),open=int(expected.sum()),depth_m=float(-depth[expected].min()),
                 coping_m=float(heights.max()))
+
+
+def grass_ring(read,earth,known,road):
+    import eight_lane as a
+    import eight_field as f
+    import student_paths as e
+    loop=read(b.KEY+"_ring8")
+    side=read(b.KEY+"_lane8")
+    paths,shape,_=f.plans()
+    result=surface(loop,shape,earth,known)
+    sides=edges(loop)[:,:,:2]
+    for tag,through,adjoining,d in [("north",road,e.patches()[0],.00025),
+                                    ("south",side,a.outline(),-.00025)]:
+        tie=sh.distance(sh.points(sides),adjoining.boundary)<.00006
+        t=sides[tie.all(axis=1)]
+        span=np.linalg.norm(t[:,0]-t[:,1],axis=1).sum()
+        if span<f.WIDTH-.001 or span>2.11:raise ValueError(("Gravel seam",tag,span))
+        xy=np.linspace(t[:,0],t[:,1],97)[1:-1].reshape(-1,2)
+        uv=[0.,d]
+        delta=profile(loop,xy-uv,False)-profile(through,xy+uv,False)
+        if not np.isfinite(delta).all() or max(abs(delta))>.001:
+            raise ValueError(("Gravel tie",tag,delta.min(),delta.max(),xy[abs(delta).argmax()]))
+        result[tag]=dict(span_m=float(span),n=len(xy),max_mm=float(max(abs(delta))*1000.))
+    q=sh.union_all([sh.Polygon(t[:,:2]) for t in loop])
+    probes=np.array([f.at(t) for t in np.linspace(0.,360.,1440,endpoint=False)])
+    dist=sh.distance(sh.points(probes),q.boundary)
+    if not sh.contains_xy(q,*probes.T).all() or dist.min()<.75:
+        raise ValueError(("Broken ring",dist.min()))
+    result["ring"]=dict(minimum_half_width=float(dist.min()),n=len(probes))
+    from eight_fit import FIELD,HEAD
+    from bays_fit import M
+    from platform_fit import project
+    feet=np.c_[f.GREEN,profile(earth,np.asarray(f.GREEN),False)]
+    # The feet set the positions. The tops of six upright tubes are
+    # a separate height check. They do not include the raked arms.
+    vertices=read("bayStops_second").reshape(-1,3)
+    for a0 in feet:
+        t=vertices[np.linalg.norm(vertices[:,:2]-a0[:2],axis=1)<.046]
+        if len(t)<16 or min(abs(t[:,2]-(a0[2]+1.342)))>.0005:
+            raise ValueError(("Missing mesh post",a0))
+    hits=project(M[8],np.r_[feet,feet+[0.,0.,1.342]])
+    err=np.linalg.norm((hits-[451,443])*.86-np.array(FIELD+HEAD),axis=1)
+    if max(err)>2.54:raise ValueError(("Mesh post projection",err))
+    result["post_px"]=dict(foot_max=float(max(err[:6])),head_max=float(max(err[6:])))
+    return result
 
 
 def hillside(read,scene,earth):

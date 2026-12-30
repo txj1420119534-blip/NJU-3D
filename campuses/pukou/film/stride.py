@@ -87,6 +87,9 @@ def measure(engine,model,route,output):
                 "normal":np.abs(normals).min(axis=1)<LIMITS["min_abs_support_normal_z"],
                 "clearance":body<LIMITS["min_body_radius_m"],
                 "head":overhead<LIMITS["min_headroom_m"]}
+        if key in ("BankEightRing","BankEightLoop"):
+            # The gravel circuit and its two flush seams have no steps.
+            checks["gravel"]=(dz>.027)|(jump.max(axis=1)>.021)
         if key=="BankGap":
             # Flat cross-passage. A tree pit cap can be as low as
             # 205 mm, just within the allowance for full stairs.
@@ -104,7 +107,12 @@ def measure(engine,model,route,output):
                     near=compact(pts[i]),left_center_right_m=compact(feet[i]),
                     floor=[material(m) for m in mats[i]],nearby=material(subset[i,11]),
                     clearance_at_m=round(float(subset[i,12]),3)))
-        report=dict(key=key,samples=len(pts),max_abs_support_m=compact(dz.max()),
+        worst=int(np.argmax(dz))
+        report=dict(key=key,samples=len(pts),max_abs_support_m=compact(dz[worst]),
+                    peak_support=dict(frame=int(frames[worst]),near=compact(pts[worst]),
+                        left_center_right_m=compact(feet[worst]),
+                        floor=[material(m) for m in mats[worst]]),
+                    p98_abs_support_m=compact(np.quantile(dz,.98)),
                     high_m=compact(-feet.min()),low_m=compact(feet.max()),max_rise_m=compact(jump.max()),
                     min_headroom_m=compact(overhead.min()),min_body_radius_m=compact(body.min()),
                     min_abs_support_normal_z=compact(np.abs(normals).min()),
