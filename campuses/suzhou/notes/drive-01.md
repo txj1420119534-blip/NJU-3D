@@ -26,3 +26,9 @@ z=campuses/suzhou
 .venv/bin/python -I "$z/survey/drivefit.py" "$SITE" "$QA/drive"
 .venv/bin/python -I "$z/web/inspect.py" "$SITE" --explore --report "$QA/walk.json"
 ```
+
+## 2026-12-30 · 整校步测复查
+
+复跑驱动车道三线时，南侧直段去程在世界坐标约 (18.22, −151.47) 受阻。叶簇实例的树根落在已切掉的地块，原来只查树干向上穿入建筑，没查到下方车道。保留其规格，移到车道南侧草地。[地库边绿化](../campus/garage_drive.py)在种植完成后核对开口，[树木回读](../survey/treecheck.py)直接在保存的开口多边形和树木位置间测距，最小 2.152 m。按 [F33.4 和 F33.6](../survey/drivefit.py) 复验，仍为 13.111 和 16.729 px。
+
+同轮复查发现十八食堂东侧新社区路高于食堂侧坪 37 mm。补入 2.173 m 长的缓接段，[从球场穿过十八食堂到社区路](../web/westcourt.py)双向各约 164.5 m，最大单步高差 11 mm。与[丽泽湖栈桥](lize-02.md)等共 138 项通过，沿用原有半径、高差和探脚条件。未开放或认证车库通行。

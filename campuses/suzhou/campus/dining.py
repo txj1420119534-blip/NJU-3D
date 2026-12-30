@@ -212,6 +212,11 @@ def forecourt(s,p,park):
             p.box('stone',sign*(10.03+.73*i),-49.11,.41,.317,.326,.706)
             p.box('brass',sign*(10.03+.73*i),-49.11,.698,.326,.334,.06)
     p.slab('step',-10.93,33.95,10.93,37.112,-.201,.015)
+    # Meet the rebuilt link_food walk. Grade the full centre aisle before
+    # the walk overlaps the sill, including the west edge of its kerb.
+    p.inclined('step',[(-7.46,33.317),(7.46,33.317),(7.46,35.49),(-7.46,35.49)],
+               [.017,.017,.053,.053],.171)
+    p.slab('step',-7.46,35.49,7.46,36.109,-.119,.053)
     p.slab('grey_tile',-8.761,-21.21,8.769,21.21,-.137,.027)
     s.avoid(p,rect(0.,-5.,65.7,78.4))
     s.avoid(p,rect(-2.,-54.15,23.25,24.8))

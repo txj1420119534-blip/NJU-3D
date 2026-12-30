@@ -131,6 +131,14 @@ def scan(meta,read):
                 if len(above):
                     hits[i,name]=min(float(above.min()),hits.get((i,name),float('inf')))
     result=dict(trees=len(roots),overlap=[],overhead=[])
+    if 'west_drive' in meta.get('meta',{}):
+        # A root in the excavated strip can block the downward lane even
+        # if its projected point hits no roof higher than the local terrain.
+        from geometry import wing
+        cut=sh.Polygon([wing(*q) for q in meta['meta']['west_drive']['opening']])
+        d=sh.distance(cut,sh.points(roots[:,:2]))
+        result['drive']=dict(nearest_m=round(float(d.min()),3),
+                             conflicts=[labels[i] for i in np.where(d<.83)[0]])
     spans=bridge_crowns(meta,read)
     if spans is not None:result['bridges']=spans
     spans=bridge_crowns(meta,read,ridge=True)
@@ -159,6 +167,7 @@ if __name__=='__main__':
     if 'ridge' in result:print('Nanyong',result['ridge'])
     if args.strict:
         assert not result['overlap']
+        if 'drive' in result:assert not result['drive']['conflicts']
         if 'bridges' in result:
             assert result['bridges']['decks']==6
             assert not result['bridges']['intrusions']

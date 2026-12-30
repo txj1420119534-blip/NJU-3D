@@ -149,6 +149,8 @@ def tunnel(s):
 def verge(park):
     """Replant the approach after sampling. Preserve all other seeds."""
     from geometry import AXIS,rotate,wing
+    from shapely.geometry import Polygon,Point
+    clearance=Polygon(opening()).buffer(.84)
     count=trees=0
     for key,p in park.kind.items():
         if key.startswith('leaf_'):
@@ -159,6 +161,12 @@ def verge(park):
                     # the low ground at the edge of the grove for this tree.
                     dest=(-112.932,-73.41) if Y>-139 else (-82.,-149.868)
                     p.transforms[i]=(*wing(*dest),z,a,k)
+                    trees+=1
+                elif -81.<X<-42. and clearance.contains(Point(X,Y)):
+                    # The open driveway lies below the surface checked by
+                    # treecheck. Clear its full footprint after sampling.
+                    station=(X-START[0])*cos(AX)+(Y-START[1])*sin(AX)
+                    p.transforms[i]=(*wing(*pos(station,-W-6.289)),z,a,k)
                     trees+=1
         if not key.startswith('shrub_'):continue
         for i,(x,y,z,a,k) in enumerate(p.transforms):
