@@ -75,6 +75,8 @@ def bundles(data,streams):
             anchor=tuple(data['meta']['quad_four'][str(n)])
         if n==52 and 'lize_lodge' in data['meta']:
             anchor=tuple(data['meta']['lize_lodge']['anchor'])
+        if n==39 and 'refectory' in data['meta']:
+            anchor=tuple(data['meta']['refectory']['anchor'])
         if n==6 and 'health' in data['meta']:
             from civic import xyz
             from geometry import GRID

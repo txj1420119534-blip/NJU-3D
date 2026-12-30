@@ -124,6 +124,10 @@ class Network:
         lw=width*.5
         curb_z=.009 if mountain or redway else .083 if vehicle else .035
         west='west_drive' in s.meta
+        if 'refectory' in s.meta and key=='library_n':
+            lift=np.clip((d-d[-1]+21.44)/10.2,0.,1.)
+            grade=grade*(1.-lift)+(.036-GRADE)*lift
+            curb_z=.006
         if 'quad_three' in s.meta and key in ('south','dining_e','lize_w'):
             from three_garden import streets
             path,d,A,N=streets(self,key,path,width,shoulder,p)

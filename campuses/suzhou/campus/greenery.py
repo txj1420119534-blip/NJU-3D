@@ -87,6 +87,7 @@ def add_vegetation(s,t,net,park):
            or (key.startswith('research_4') or key=='vivarium') and 'quad_four' in s.meta
            or (key.startswith('ring_') or key=='link_west_loop') and 'south_ring' in s.meta
            or key=='lakeside' and 'lize_lodge' in s.meta
+           or key.startswith('canteen_19') and 'refectory' in s.meta
            or key in ('west_basketball','west_tennis') and 'blue_courts' in s.meta
            or key=='services' and 'service_mass' in s.meta
            or key=='activities' and 'club_terrace' in s.meta
@@ -179,6 +180,10 @@ def add_vegetation(s,t,net,park):
                 a,b=mapxy(u,v)
                 former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)
                                for i,j in rect(0.,0.,w,h))])
+        if 'refectory' in s.meta:
+            a,b=mapxy(570,848)
+            former.append([(a+x,b+y) for x,y in (rotate(i,j,GRID)
+                           for i,j in rect(0.,0.,33.,55.))])
         if 'tech_dining' in s.meta:
             a,b=mapxy(1268,782)
             former.append([(a+u,b+v) for u,v in (rotate(x,y,GRID)

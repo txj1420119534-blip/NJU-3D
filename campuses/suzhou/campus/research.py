@@ -1,6 +1,4 @@
 """Academic rings, lecture fan, public research platforms and lab courtyards."""
-from geometry import rect
-from facade import block,hip
 
 
 def shade_bank(p,x,y,z,w,d,n=8,axis=False):
@@ -26,15 +24,16 @@ def shade_bank(p,x,y,z,w,d,n=8,axis=False):
 def public_platforms(s,park):
     import platforms
     platforms.build(s,park)
-    # Dining hall overlooks the lake.
-    p=s.site('04_science','canteen_19','十九食堂 | 丽泽湖西岸',570,848,tags=(39,))
-    s.avoid(p,rect(0,0,33,55))
-    block(p,0,0,27.36,47.,0,3,4.57,'glass','stone','bronze',2.3)
-    for i in (-1,1):
-        p.box('cloud',0,i*23.,13.91,32.2,3.26,.44)
-        for j in range(19):
-            p.box('teak',14.47*i,-23+j*2.52,6.94,.74,.171,13.69)
-    hip(p,0,0,29.37,48.75,14.36,1.31,2.1,'roof',False)
+    import dining_frame
+    dining_frame.views(s)
+    import dining_ribbons,dining_hall,dining_roof,dining_walk
+    from dining_frame import AX,point,ENTRY,Y,GROUND,LEVELS
+    s.meta['refectory']=dict(anchor=(*point(ENTRY,Y+1.855,GROUND),AX),levels=LEVELS,
+                             source='G07 + V125. Access and interiors inferred.')
+    dining_ribbons.build(s)
+    dining_hall.build(s)
+    dining_roof.build(s)
+    dining_walk.build(s,park)
 
 
 def labs_south(s,park):

@@ -230,6 +230,9 @@ def tests(cameras,walk=None,parts=(),trails=None):
     if 'research_3_terrace' in keys:
         from threewalk import cases as three_cases
         cases.extend(three_cases(track))
+    if 'canteen_19_hall' in keys:
+        from diningwalk import cases as dining_cases
+        cases.extend(dining_cases(track))
     if 'research_4_lobby' in keys:
         from fourwalk import cases as four_cases
         cases.extend(four_cases(track))
