@@ -74,7 +74,12 @@ class Wardrobe:
         if not np.isfinite(ref.instances).all():raise ValueError('Undefined placement')
         with (out/'trees.txt').open('x') as f:
             for move in self.mods:
-                f.write(str(move['id'])+' '+' '.join('%.9f'%v for v in np.array(move['matrix'])[:,3])+'\n')
+                vals=list(np.array(move['matrix'])[:,3])
+                if 'growth' in move:vals.append(move['growth'])
+                f.write(str(move['id'])+' '+' '.join('%.9f'%v for v in vals)+'\n')
+        if hasattr(self,'underlay'):
+            with (out/'bed.bin').open('xb') as f:f.write(self.underlay)
+            origin['bed_sha256']=digest(out/'bed.bin')
         ntri=sum(len(k[2]) for k in self.meshes)
         info=dict(**origin,layer=digest(geo),index=digest(side),planting=digest(out/'trees.txt'),
                   trees=self.mods,contacts=self.feet,objects=len(ref.objects),forms=len(ref.parts),
@@ -105,7 +110,7 @@ def surf(x,y):
     return height(y)+np.where(dx>2.081,.072,.009-.0028*dx)
 
 
-def clearance(ground):
+def clearance(ground,verify=True):
     # Exact extrema of the paving above each of the existing ground
     # triangles, including kerb faces. First shear x to align to the walk.
     # On a strip between grade knots the camber is a concave roof with its
@@ -136,7 +141,7 @@ def clearance(ground):
     i=int(np.argmin(gap))
     result=dict(bounds=[-72.,-41.],width=4.05,candidates=len(candidate),checks=len(gap),
                 least=float(gap[i]),local=[float(dx[i]+centre(y[i])),float(y[i]),float(z[i])])
-    if gap[i]<.002:raise ValueError(('Base grade reaches summer paving',result))
+    if verify and gap[i]<.002:raise ValueError(('Base grade reaches summer paving',result))
     return result
 
 
@@ -216,7 +221,7 @@ def turf(data,seed,full):
                 if tile is not None:data.place(key,tile,rot,p)
 
 
-def relocate(data,s,grade):
+def relocate(data,s,grade,gap=False):
     # Branches that frame the archival view stand outside the foreground
     # path. Move only inferred 06 additions inside this study. Positions
     # address object names because the numeric order is export dependent.
@@ -232,12 +237,23 @@ def relocate(data,s,grade):
     }
     # The last spire and two cypress-like crowns fall on the far lawn.
     # Keep their crowns above the original CAD and the surveyed curb.
+    if gap:
+        # With the late key, two western trees block the whole path.
+        # Leave a break in this inferred line of trees. Keep neighbouring
+        # stems clear of one another and of the two edges of the new grade.
+        for i,(x,y) in enumerate([(-26.03,-70.42),(-22.24,-73.07),
+                                   (-17.46,-72.17),(-12.12,-70.71)],20):
+            loc[f'gulou_court_tree_{i:02d}_06']=(x,y)
+            for a in np.arange(36)*(math.pi/18):
+                _,slot=grade.point(x+.57*math.cos(a),y+.57*math.sin(a),True)
+                if s.palette[slot]['label']!='gulou_mat_site_lawn_01':
+                    raise ValueError('West root collar')
     for name,(x,y) in loc.items():
         i,=[j for j,(ob,_,k) in enumerate(s.objects) if ob==name]
         prev=s.instances[i].copy()
         if not s.parts[s.ids[i]]['wind']:raise ValueError(('Unexpected tree',name))
         tr=prev.copy()
-        z=surf(x,y) if y<-41 else grade.point(x,y)
+        z=surf(x,y) if y<-41 and (not gap or abs(x-centre(y))<16.) else grade.point(x,y)
         tr[:,3]=BASIS.T@np.array([x,y,z-.075])
         data.mods.append(dict(id=int(i),name=name,mesh=s.parts[s.ids[i]]['name'],
                          before=prev.tolist(),matrix=tr.tolist()))
@@ -290,7 +306,7 @@ def make(o):
     if reg['resection']!=digest(o.fits):raise ValueError('Unregistered grade')
     layer=Wardrobe()
     check=clearance(grade)
-    relocate(layer,asset,grade)
+    relocate(layer,asset,grade,o.sun_gap)
     lot(layer)
     if o.gesture and not o.tailor:raise ValueError('Use --gesture together with --tailor')
     visitors(layer,grade,o.tailor,o.gesture)
@@ -311,6 +327,16 @@ def make(o):
                           for title,v,t,m in layer.meshes if title.startswith('summer_walk_')}
         if len(info['tailored'])!=8:raise ValueError('Summer cast')
     if o.gesture:info['gestures']=layer.gestures
+    if o.spire:
+        from spire6 import align
+        info['screening']=align(layer,asset,grade,Camera(selected['pose']))
+    if o.trails:
+        from spire6 import trails
+        info['runners']=trails(layer,asset)
+    if o.sun_gap:info['west_opening']=[20,21,22,23]
+    if o.bed:
+        import bed6
+        layer.underlay,info['underlay']=bed6.build(asset,centre,clearance)
     layer.save(o.out,info)
 
 
@@ -321,4 +347,8 @@ if __name__=='__main__':
     p.add_argument('--tailor',action='store_true',help='subdivide clothing, add hands and individual trim')
     p.add_argument('--gesture',action='store_true',help='aim the walking poses, eyes and phones')
     p.add_argument('--shade-tree',action='store_true',help='test broken shade from the west')
+    p.add_argument('--spire',action='store_true',help='fit the line of garden crowns to W47')
+    p.add_argument('--trails',action='store_true',help='summer ivy attached to the tower stems')
+    p.add_argument('--sun-gap',action='store_true',help='leave a light gap in the hypothesized western row')
+    p.add_argument('--bed',action='store_true',help='lower the old curb, grass and verges under the summer walk')
     make(p.parse_args())

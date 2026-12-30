@@ -114,6 +114,17 @@ def lighting(group,scene,values):
     ob.rotation_euler=(-source).to_track_quat('-Z','Y').to_euler()
 
 
+def plant_size(ob,move):
+    if 'growth' not in move:return
+    k=move['growth']
+    before=np.array(move['before'])[:,:3]
+    if (not .36<=k<=1.24 or
+        np.max(abs(np.array(move['matrix'])[:,:3]-before*k))>1.e-6):
+        raise ValueError('Expected uniform garden growth')
+    ob['prior_size']=list(ob.scale)
+    ob.scale=ob.scale*k
+
+
 def audit(scene,layer,meta,assembly,location_tolerance=1.e-5):
     # Verify evaluated placement, including non-uniform slopes, after reopening.
     scene.frame_set(1)
@@ -131,6 +142,9 @@ def audit(scene,layer,meta,assembly,location_tolerance=1.e-5):
             delta=np.array(m['matrix'])[:,3]-np.array(m['before'])[:,3]
             if np.max(np.abs(np.array(ob['prior_location'])+delta-np.array(ob.location)))>1.e-4:
                 raise ValueError('Lost a tree move')
+            if ('growth' in m and
+                np.max(abs(np.array(ob['prior_size'])*m['growth']-np.array(ob.scale)))>1.e-5):
+                raise ValueError('Lost crown size')
     p=np.array(meta['pose'].split(),float)
     cam=scene.camera
     if (np.max(abs(np.array(cam.location)-p[:3]))>location_tolerance or
@@ -195,6 +209,9 @@ def build(o):
                 raise ValueError('Unexpected source location '+ob.name)
             ob['prior_location']=list(ob.location)
             ob.location+=Vector(np.array(m['matrix'])[:,3]-np.array(m['before'])[:,3])
+            plant_size(ob,m)
+        import bed6
+        bed6.apply(scene,o.layer,meta)
     else:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         scene=bpy.context.scene
@@ -228,6 +245,7 @@ def build(o):
     bpy.ops.wm.open_mainfile(filepath=str(o.out.resolve()),load_ui=False)
     scene=bpy.context.scene
     record=audit(scene,layer,meta,o.assembly)
+    if o.assembly:record['underlay']=bed6.audit(scene,o.layer,meta)
     record.update(file=checksum(o.out),bytes=o.out.stat().st_size)
     if o.proof:
         if o.proof.exists():raise FileExistsError(o.proof)

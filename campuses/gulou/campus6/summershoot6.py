@@ -27,12 +27,22 @@ PLATES={
     'slant':(86.,21.15,3.53,.512,.84,.185,-.092,.988),
     'dapple':(86.7,20.86,3.82,.567,.836,.164,-.078,1.011),
     'verge':(88.34,21.02,3.76,.573,.865,.165,-.077,1.008),
+    'cypress':(89.04,20.98,5.36,.584,.799,.182,-.051,1.04),
+    'leader':(94.21,20.64,5.55,.573,.794,.16,-.046,1.039),
+    'slate':(91.78,19.22,5.82,.566,.808,.171,-.056,1.044),
+    'ceramic':(98.56,18.23,5.49,.521,.775,.209,-.018,1.023),
+    'canopy':(97.1,20.45,5.63,.572,.765,.194,-.033,1.018),
+    'flush':(94.54,21.38,5.28,.548,.712,.209,-.024,1.009),
+    'still':(90.31,21.33,5.38,.537,.719,.186,-.048,1.021),
+    'arc':(96.22,19.86,5.32,.561,.729,.179,-.048,1.024),
 }
 
 
 def expose(o):
     b=o.layer
     meta=json.loads((b/'summer.json').read_text())
+    import bed6
+    bed6.verify(b,meta)
     source=dict(inputs=digest(b/'summer.json'),renderer=digest(o.renderer),detail=digest(o.stage/'film.bin'))
     for path,attr in [(o.stage/'survey.geo','source'),(b/'survey.geo','layer'),
                       (b/'survey.parts.json','index'),(b/'trees.txt','planting')]:
@@ -52,9 +62,10 @@ def expose(o):
             pose=meta['pose'].split()
             pose[8:11]=list(map(str,r[5:]))
             view=' '.join(pose)
-            f.write(view+'\n'+' '.join(map(str,r[:5]))+'\n')
+            f.write(view+'\n'+' '.join(map(str,r[:5]))+(' varnish' if o.varnish else '')+'\n')
             pics.append(dict(name=key,title='北园夏景试拍',photo='W47',scene=source,
                 width=w,height=h,passes=o.passes,view=view,lights=list(r[:5]),proof=o.proof))
+            if o.varnish:pics[-1]['finish']='varnish'
     start=time.monotonic()
     with (o.dest/'render.log').open('xb') as log,subprocess.Popen(
             [o.renderer.resolve(),o.stage,b,lines,str(w),str(h),str(o.passes)],stdout=subprocess.PIPE,stderr=log) as p:
@@ -83,4 +94,5 @@ if __name__=='__main__':
     parser.add_argument('--width',type=int,default=960)
     parser.add_argument('--passes',type=int,default=4)
     parser.add_argument('--proof',action='store_true')
+    parser.add_argument('--varnish',action='store_true',help='Use the second sky, leaf pigments and lacquer reflections')
     expose(parser.parse_args())

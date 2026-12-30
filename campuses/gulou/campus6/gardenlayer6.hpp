@@ -2,17 +2,81 @@
 #pragma once
 #include "cinema6.hpp"
 #include <filesystem>
+#include <sstream>
 namespace Summer6{
 namespace fs=std::filesystem;
 using namespace Negative6;
 
+// A single view through the south lawn. Update only the in-memory Embree
+// geometry, before camera rays or secondary shadow rays can access it.
+// Face IDs, reference matrices and the independently fitted grade stay put.
+inline void underlay(const fs::path& path){
+    std::ifstream f(path,std::ios::binary);
+    f.exceptions(std::ios::failbit|std::ios::badbit);
+    // Mesh numbers and shutter buffers in the 06 assembly. The approved
+    // 4th-round turf has two time samples, the paving and verges have one.
+    struct Row{u32 instance,mesh,steps;};
+    const Row jobs[]={{3527,843,1},{9704,873,2},{9725,894,1}};
+    for(const auto& task:jobs){
+        u32 header[4];
+        f.read(reinterpret_cast<char*>(header),sizeof(header));
+        const auto [i,k,n,count]=header;
+        if(i!=task.instance||k!=task.mesh||refs.at(i).mesh!=k||!count||count>n)
+            throw std::runtime_error("Wrong planting plan");
+        const auto& m=meshes.at(k);
+        auto g=rtcGetGeometry(m.scene,0);
+        auto t=static_cast<const Finish6::Tri*>(rtcGetGeometryBufferData(g,RTC_BUFFER_TYPE_INDEX,0));
+        if(!t)throw std::runtime_error("Planting surface");
+        u32 hi=0;
+        for(size_t j=0;j<m.slots.size();j++)hi=max(hi,max(t[j].a,max(t[j].b,t[j].c)));
+        if(n!=hi+1)throw std::runtime_error("Wrong lawn mesh");
+        vector<u32> ids(count);
+        f.read(reinterpret_cast<char*>(ids.data()),sizeof(u32)*count);
+        for(u32 j=0;j<count;j++)
+            if(ids[j]>=n||(j&&ids[j]<=ids[j-1]))throw std::runtime_error("Bad lawn index");
+        for(u32 step=0;step<task.steps;step++){
+            auto v=static_cast<V*>(rtcGetGeometryBufferData(g,RTC_BUFFER_TYPE_VERTEX,step));
+            if(!v)throw std::runtime_error("Missing shutter sample");
+            for(u32 id:ids)v[id].z-=.125f;
+            rtcUpdateGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,step);
+        }
+        rtcCommitGeometry(g);
+        rtcCommitScene(m.scene);
+        rtcCommitGeometry(rtcGetGeometry(scene,i));
+        fprintf(stderr,"Summer footing %u, %u vertices, %u time samples\n",i,count,task.steps);
+    }
+    if(f.peek()!=EOF||rtcGetDeviceError(dev)!=RTC_ERROR_NONE)
+        throw std::runtime_error("Garden update failed");
+}
+
 inline void plants(const fs::path& root,bool relocations=true){
+    if(fs::exists(root/"bed.bin")){
+        if(!relocations||!fs::exists(root/"summer.json"))throw std::runtime_error("Unexpected underlay");
+        underlay(root/"bed.bin");
+    }
     std::ifstream shifts(root/"trees.txt");
     int id;
     size_t changes=0;
-    while(shifts>>id){
+    std::string row;
+    while(std::getline(shifts,row)){
+        if(row.empty())continue;
+        std::istringstream read(row);
+        if(!(read>>id)||id<0)throw std::runtime_error("Plant reference");
         auto& inst=refs.at(id);
-        for(int a:{3,7,11})if(!(shifts>>inst.transform[a]))throw std::runtime_error("Plant depth");
+        for(int a:{3,7,11})if(!(read>>inst.transform[a]))throw std::runtime_error("Plant depth");
+        // A fifth column is a positive, uniform crown-to-root size factor.
+        // Rotating or altering the aspect ratio would invalidate this shortcut.
+        read>>std::ws;
+        if(!read.eof()){
+            float s;
+            std::string junk;
+            if(!relocations||!(read>>s)||!(s>=.36f&&s<=1.24f)||read>>junk)
+                throw std::runtime_error("Plant size");
+            for(int j=0;j<3;j++){
+                for(int k=0;k<3;k++)inst.transform[j*4+k]*=s;
+                inst.norm[j]=inst.norm[j]*(1.f/s);
+            }
+        }
         auto g=rtcGetGeometry(scene,id);
         rtcSetGeometryTransform(g,0,RTC_FORMAT_FLOAT3X4_ROW_MAJOR,inst.transform);
         rtcCommitGeometry(g);

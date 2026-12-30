@@ -79,3 +79,48 @@ g++ -std=c++17 -O3 -march=native -ffast-math -fopenmp -I"$headers" \
 ~~~
 
 新版整幅 PNG 的 SHA-256 为 `88cd01305063b1a7ba8b5d347b958f948f2b424c1265d80520635eb6838b1873`。单线程实拍约 38.5 个 CPU 分钟，渲染时常驻约 2.46 GiB。已查看全幅缩图、原尺寸局部、旧版局部与侧面长焦试拍。逆光人物背面仍较暗，远处高楼的体量和左侧天际线待用多视点重新定位。未进游戏引擎复测。
+
+## 2026-12-30 夏末复拍
+
+[北大楼与南草坪，缩至 1520 像素宽](../../../docs/evidence/campus-06/september.jpg) · [旧路缘露出与修正后的原幅局部](../../../docs/evidence/campus-06/footing.jpg) · [拍摄方向依据 W47](https://commons.wikimedia.org/wiki/File:The_zhongshan_building_in_nanjing_university.jpg)
+
+从南面低机位看，前一版的高树连成一片，西边翼楼和塔楼的三组窗都难辨。保持五个控制点及镜头不动，按实景的树冠上缘调整 27 株的可见轮廓。对 12、13、14 号树，从树干截面的实有轴线接出 680、754、1,002 枝新梢。延续原有塔身和阳台藤蔓，沿原枝发出 77 根新蔓、3,662 片折面叶，留出中间亮窗。塔尖对天空、红星对瓦面分别计算反射。植物的株数、枝条及叶形均含美术推定。
+
+八位行人和整条纵坡沿用前一版。新层总计调整 35 株树的位置，53 种几何、8,647 个摆位、1,188,936 个独立三角面，按实例展开 23,708,348 面。以上计数只含新增层。人和衣着为虚构。林带深度、远处街坊、设备层和高楼天际线仍有误差，左侧高楼朝向和宽度尤其需要其他视角核定。此机位没有使用实景照片作背景或贴图。
+
+### 路面穿插
+
+在 3840 × 2880 原幅的右下角，行人后脚附近出现第二条路缘和旧草叶。按原始网格的编号反查，原地形与新路面之间的净距检查漏掉了原有的三组装饰网格。加入所有可能跨入步道的面，逐片裁切后求最小净距。沿上层路径只在副本内压低相交区域的旧层顶点 0.125 米。形态键和射线程序的风动时间样本同步移动，新路坡度、净宽、鞋底和原有地形均保持不变。下表净距单位为米，负值表示旧物穿过表面。
+
+| 网格 | 受影响顶点 | 修正前最小净距 | 修正后最小净距 |
+| --- | ---: | ---: | ---: |
+| gulou_veg_verges_03 | 49398 | −0.05718 | 0.06782 |
+| gulou_veg_grove4_turf | 25157 | −0.08120 | 0.04380 |
+| gulou_way_edge_garden | 644 | −0.02330 | 0.10170 |
+
+两次全幅均按相同镜头、太阳、画幅和每像素 22 个采样渲染。上下图为左上角 (2040, 2090)、962 × 595 像素的同一局部。修正前后分别编译渲染器，整幅有 63,209 个像素的 RGB 至少一个通道变化，其中 57,016 个在这个局部。核对全幅、局部和原图后，第二条路缘与侵入路面的草叶已消失。保留左下角松树下的露土。单线程复拍约 47 个 CPU 分钟。Blender 重开核对全部 8,647 项矩阵，最大分量差为零。单独对比三组底层网格的原始顶点和形态键，实装与模型程序的一致。
+
+### 再做一份
+
+按前文重编 meadow。WORK 为摄影场景。base 为解压后的原始 Gulou-06-Blender.zip，里面保留 47 个文件和校验表。out 用新目录。按[雨后摄影记录](rain-06.md)准备 lights、dusk 和 evening。weatheredit6.py 在保存自己的副本后自动重开并写出校验记录。
+
+~~~bash
+"$py" -I "$s/summer6.py" "$WORK" "$WORK/res/fit.json" "$WORK/grade.json" \
+    "$out/garden" --full --shade-tree --tailor --gesture --spire --trails --sun-gap --bed
+"$py" -I "$s/summershoot6.py" "$WORK" "$out/garden" "$WORK/meadow" "$out/summer" \
+    --only ceramic --width 3840 --passes 22 --varnish
+.venv-bpy/bin/python -I "$s/weatheredit6.py" summer "$WORK" "$out/garden" \
+    "$base/Gulou-Summer.blend" --capture "$out/summer/ceramic.json"
+.venv-bpy/bin/python -I "$s/weatheredit6.py" rain "$WORK" "$lights" \
+    "$base/Gulou-Rain.blend" --take "$evening"
+"$py" -I "$s/weatherkit6.py" "$base" "$out/garden" "$out/summer/ceramic.png" \
+    "$lights" "$dusk" "$evening" "$out/Gulou-Weather.zip"
+~~~
+
+| 文件 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| ceramic.png | 14389803 | 19fa4676cc5ceafb698e2abf86afee72b8d065640fd7c62a174c695da4eef807 |
+| Gulou-Summer.blend | 57906489 | d8c7173cc17b072ac235451af54de4394002552c1ac5503be747bd06830dc6cf |
+| Gulou-Weather.zip | 99705612 | 352acbcc2042afe08e66c4e0afb7527304a8e988880b02c39fec828f8003da14 |
+
+天气包包含两个独立 Blender 文件、七张无损渲染和参数记录等 30 个文件。逐一对比 11 个共用库与基包校验表，检验压缩内容与像素摘要。工程应解压到基包同一目录。两种天气共用建筑的几何，窗光、叶色和路面明暗仍会随渲染器和色彩管理变化。未在 Unity 或 UE5 实机验证。

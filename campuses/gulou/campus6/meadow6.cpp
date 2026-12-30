@@ -8,6 +8,7 @@ constexpr float PI=3.141592654f;
 struct Weather{
     V key,right,up,sunTint,skyTint;
     float haze;
+    bool varnish=false;
     Weather(float a,float b,float power,float ambient,float fog){
         float az=a*PI/180.f+.158716f;
         float el=b*PI/180.f;
@@ -22,7 +23,8 @@ struct Weather{
         float a=1.f-sat(dot(d,key)),h=sat(d.z);
         // A clear blue eastern sky. Prefer a high, nearly level belt
         // of saturation above the horizon, fading towards the solar disc.
-        V m=mix(V{1.289f,1.934f,2.935f},V{.138f,.391f,1.215f},fade(sqrtf(h)*1.265f));
+        V blue=varnish?V{.122f,.331f,1.323f}:V{.138f,.391f,1.215f};
+        V m=mix(V{1.289f,1.934f,2.935f},blue,fade(sqrtf(h)*1.265f));
         float tint=powf(1.f-h,6.f);
         m=m+V{.224f,.143f,.098f}*tint;
         m=m+V{.564f,.546f,.391f}*powf(sat(.37f+.797f*dot(d,key)),3.f);
@@ -113,6 +115,21 @@ inline V secondary(V start,V d,V wi,const Weather& e,bool spec){
     if(leaves(matl))c=c+e.skyTint*V{.049f,.097f,.022f};
     return spec?e.air(c,d,q.ray.tfar):crop6(c,.0f,.573f);
 }
+// Rough gloss on folded enamel. Trace the reflected ray so that the
+// ridges and adjacent leaves can interrupt it like any other sky path.
+inline V lacquer(const Weather& e,V wi,V d,V p,V n,V geom,V alb,float u,float phi,
+                 float visible,float facing,float edge,float hot){
+    V gloss=d-n*(2.f*dot(n,d));
+    V rough=unit(gloss+hemi(n,u,phi)*.237f);
+    V scene=secondary(p+geom*.003f,dot(rough,geom)>.0f?rough:gloss,wi,e,true);
+    float fr=.048f+.952f*powf(edge,5.f);
+    V paint=alb*V{.472f,.151f,.099f};
+    float a=.341f;
+    float D=sq(a)/max(.0002f,sq(1.f+sq(hot)*(sq(a)-1.f)));
+    float G=sat(facing)/(sat(facing)*.824f+.176f);
+    float key=visible*D*G/(4.f*((1.f-edge)*.824f+.176f));
+    return (scene+e.sunTint*key)*(V{fr,fr,fr}+paint);
+}
 struct Hit{
     V energy{};
     V bounce{};
@@ -146,6 +163,11 @@ inline Hit capture(const Weather& e,V o,V d,V wi,float hemiR,float hemiA){
         nu=.837f*fabsf(facing)+.074f;
         if(facing<0)alb=alb*V{1.13f,1.19f,.71f};
         shine=V{.762f,.863f,.584f}*(.118f*powf(hot,24.f)*direct);
+        if(e.varnish){
+            // Late-summer leaf pigments, strongest on the sunny face.
+            alb=alb*mix(V{1.09f,1.012f,.865f},V{1.283f,.936f,.747f},direct);
+            shine=shine*.74f;
+        }
     }else if(k==26||k==6||k==15){
         shine=V{1.f,.631f,.312f}*(.278f*powf(hot,37.f)*direct);
     }else if(k==10){
@@ -153,12 +175,42 @@ inline Hit capture(const Weather& e,V o,V d,V wi,float hemiR,float hemiA){
               V{1,.924f,.816f}*(.26f*powf(hot,54.f)*direct);
     }else if(k==35)shine=e.sunTint*(direct*.094f*powf(hot,17.f));
     else if(k>=41&&k<=44)shine=Dress6::glancing(k,e.sunTint,e.skyTint,direct,nu,hot,edge);
+    if(e.varnish){
+        if(k==26){
+            // A faded red base under the clear coat. Keep the roof and the
+            // star in the same sunlight, even on the two shadowed points.
+            alb=alb*V{1.24f,1.203f,1.239f};
+            shine=lacquer(e,wi,d,p,n,geom,alb,hemiR,hemiA,direct,facing,edge,hot);
+        }
+        if(k==10){
+            // Retain highlight detail along the tile ribs. The old clay
+            // absorbs more blue than the clean glass next to the roof.
+            alb=alb*V{.92f,.792f,.508f};
+            shine=shine*V{.896f,.811f,.646f};
+        }
+        if(k==35)alb=alb*V{.911f,.877f,.832f};
+        if(k==5||k==18)alb=alb*V{1.435f,1.141f,.965f};
+        if(k==0&&alb.x>.5f&&alb.y>.42f&&alb.z>.38f)
+            shine=shine+e.sunTint*(direct*(.038f+.41f*powf(hot,12.f)));
+    }
     V total=alb*(sky+e.sunTint*(direct*nu))+shine;
     float diffuse=.93f;
     if(k==2||k==19||k==27){
         V reflected=secondary(p+geom*.0035f,d-n*(2*dot(n,d)),wi,e,true);
         float f=sat(.075f+.831f*powf(edge,4.3f));
         float f0=k==27?.227f:.098f;
+        if(e.varnish){
+            f0+=.062f*direct;
+            // The narrow sash windows beneath deep eaves see less sky.
+            // Use a short upper-hemisphere ray to estimate exposure.
+            V local=uvw(p);
+            if(t<120.f&&fabsf(local.x)<5.3f&&local.y<-10.f&&local.y>-12.f&&p.z>9.f){
+                V q=unit(hemi(n,hemiR,hemiA)+V{0,0,.894f});
+                float open=shadow(p+geom*.003f,q,2.82f);
+                reflected=reflected*V{.45f,.436f,.346f}*(.59f+.86f*open);
+                alb=alb*.67f;
+            }
+        }
         total=reflected*(f0+f*.67f)+alb*(.087f+.086f*nu*direct);
         diffuse=.081f;
     }else if(k==8){total=total+alb*.063f;}
@@ -272,7 +324,14 @@ int main(int argc,char**argv){
         std::string line;if(!std::getline(path,line))return 4;
         std::istringstream values(line);float a,b,k,f,t;
         if(!(values>>a>>b>>k>>f>>t))return 5;
-        Summer6::expose(gate,w,h,n,i++,Summer6::Weather(a,b,k,f,t),rect[0],rect[1],rect[2],rect[3]);
+        Summer6::Weather light(a,b,k,f,t);
+        std::string version,unused;
+        if(values>>version){
+            if(version!="varnish"||values>>unused)throw std::runtime_error("Weather finish");
+            light.varnish=true;
+            fprintf(stderr,"Sky and lacquer reflections enabled\n");
+        }
+        Summer6::expose(gate,w,h,n,i++,light,rect[0],rect[1],rect[2],rect[3]);
     }
     rtcReleaseScene(scene);rtcReleaseDevice(dev);
     return i==0?6:0;

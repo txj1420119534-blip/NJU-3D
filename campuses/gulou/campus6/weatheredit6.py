@@ -173,6 +173,7 @@ def inherit(path,stage,kind,moves):
                 raise ValueError(('Unexpected tree',src.name))
             ob['prior_location']=list(src.location)
             ob.location+=Vector(np.array(m['matrix'])[:,3]-prev)
+            summeredit6.plant_size(ob,m)
         stats=finish(ob)
         before+=1
     if table:raise ValueError(('Missing tree',list(table)))
@@ -380,7 +381,10 @@ def build(o):
             raise ValueError('Evening sources')
         moves=[]
     scene=inherit(path,source,o.kind,moves)
-    if layer:caption=summer(scene,layer,meta,shot['lights'])
+    if layer:
+        import bed6
+        bed6.apply(scene,o.data,meta)
+        caption=summer(scene,layer,meta,shot['lights'])
     else:caption=rain(scene,source,o.data,cuts,rows,o.hour)
     scene.frame_set(1)
     doc=bpy.data.texts.new('00 | 说明')
@@ -405,6 +409,7 @@ def build(o):
         raise ValueError('Base object count')
     if layer:
         rec=summeredit6.audit(scene,layer,meta,True)
+        rec['underlay']=bed6.audit(scene,o.data,meta)
         rec.update(full=meta['full'],light=shot['lights'],proof=shot['proof'])
     else:
         light=np.vstack([np.loadtxt(o.data/'lamps.txt'),np.loadtxt(o.stage/'front.light')])
