@@ -43,8 +43,8 @@ ROUTE = [
 ]
 
 
-def run(model, out, library=False, platforms=False, seventeen=False):
-    meta, raw = pack_assets(model, contacts_only=True)
+def program(meta, library=False, platforms=False, seventeen=False):
+    """Metric checkpoints shared by the guide and the round-trip driver."""
     if not meta['lifts']:
         raise ValueError('Model does not contain lifts')
     route, transform = ROUTE, wing
@@ -75,7 +75,6 @@ def run(model, out, library=False, platforms=False, seventeen=False):
         route,transform=trip(),site
         target=dict(label='canteen',car='seventeen',rides=1,height=DECK,remote=True)
     target['origin'] = transform(0.,0.)
-    meta['circuit'] = target
     # Return from the destination along the same polyline. Each outbound trip
     # records the original landing, independent of where the car was parked.
     legs = []
@@ -93,6 +92,12 @@ def run(model, out, library=False, platforms=False, seventeen=False):
     tests.append(target['label'])
     for leg in reversed(legs[:-1]):
         tests.extend(leg[::2])
+    return target, tests
+
+
+def run(model, out, library=False, platforms=False, seventeen=False):
+    meta, raw = pack_assets(model, contacts_only=True)
+    meta['circuit'], tests = program(meta, library, platforms, seventeen)
     payload = terse(dict(meta=meta, tests=tests)).encode()
     code = '\n'.join((BASE / (n + '.js')).read_text()
                      for n in ('reflection', 'draw', 'walk', 'lifts', 'test_stream', 'stepcheck'))

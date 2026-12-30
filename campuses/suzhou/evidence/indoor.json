@@ -1,0 +1,486 @@
+{
+  "model": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+  "scene": "2f40a9fe866da3baced332353870b8e82b4be4502dd668d297802b8205892c5f",
+  "itineraries": "924349889851186bc7ed184a150d3c0f4e83e5b1c7d49cdca034a67f3cd8333d",
+  "totals": {
+    "1": {
+      "walk": 4771.072737169969,
+      "contacts": 35569,
+      "rides": 34,
+      "calls": 21,
+      "aboard": 3014,
+      "waiting": 2399
+    },
+    "8": {
+      "walk": 4771.072737169969,
+      "contacts": 35569,
+      "rides": 34,
+      "calls": 23,
+      "aboard": 410,
+      "waiting": 404
+    }
+  },
+  "stats": {
+    "movers": 100,
+    "updates": 22104,
+    "poses": 77381,
+    "rays": 4797622,
+    "figures": {
+      "figures": 559,
+      "segments": 77365,
+      "within_m": 1.0,
+      "nearest": [
+        {
+          "figure": [
+            "person_2",
+            5
+          ],
+          "m": 0.43570021841046175,
+          "end": 4753,
+          "eye": [
+            72.684,
+            -54.3033,
+            1.645
+          ]
+        },
+        {
+          "figure": [
+            "person_1",
+            5
+          ],
+          "m": 0.43614976615217615,
+          "end": 24748,
+          "eye": [
+            92.2416,
+            -85.1461,
+            1.647
+          ]
+        },
+        {
+          "figure": [
+            "person_4",
+            5
+          ],
+          "m": 0.5186971333690452,
+          "end": 804,
+          "eye": [
+            -14.7159,
+            -45.7469,
+            1.647
+          ]
+        },
+        {
+          "figure": [
+            "sitting_0",
+            2
+          ],
+          "m": 0.5472977198565826,
+          "end": 5143,
+          "eye": [
+            68.1718,
+            -59.1258,
+            1.645
+          ]
+        },
+        {
+          "figure": [
+            "person_1",
+            4
+          ],
+          "m": 0.5793160361095292,
+          "end": 1549,
+          "eye": [
+            0.1535,
+            -84.959,
+            1.634
+          ]
+        },
+        {
+          "figure": [
+            "person_2",
+            4
+          ],
+          "m": 0.6029686232543212,
+          "end": 3806,
+          "eye": [
+            54.4132,
+            -24.1665,
+            1.647
+          ]
+        },
+        {
+          "figure": [
+            "person_4",
+            3
+          ],
+          "m": 0.6208342472065945,
+          "end": 4994,
+          "eye": [
+            84.7695,
+            -47.8737,
+            1.645
+          ]
+        },
+        {
+          "figure": [
+            "person_7",
+            0
+          ],
+          "m": 0.6232585756373384,
+          "end": 2214,
+          "eye": [
+            23.1494,
+            -107.1451,
+            1.642
+          ]
+        }
+      ]
+    },
+    "ground": {
+      "samples": 71154,
+      "side_min_m": 0.40000001,
+      "above_min_m": 0.42739403,
+      "below_min_m": 1.6299992,
+      "below_max_m": 1.6300012
+    },
+    "passenger": {
+      "samples": 3424,
+      "side_min_m": 0.40000001,
+      "above_min_m": 0.5,
+      "below_min_m": 1.6299982,
+      "below_max_m": 1.6300031
+    },
+    "call": {
+      "samples": 2803,
+      "side_min_m": 0.40000001,
+      "above_min_m": 0.5,
+      "below_min_m": 1.6299992,
+      "below_max_m": 1.6300011
+    }
+  },
+  "files": {
+    "poses.txt": "6f48c7301b28576205444d968685c98ed97fb394409dcecfbfae4b514e6a6355",
+    "static.txt": "9bd0907d4e292c2eee6cf248c68710fecf1eac66b38cf35272090392ab524683",
+    "moving.txt": "5dc7d3e9a0c566a6e1e6cc9a5154e45b553a87eecb10aa89d30a54dd33fca143",
+    "verify.csv": "02282bb0c5650cb64cb8949991a356e3666f0b7159b2a62682bc5e33ecd2c744",
+    "check.json": "be3e395da60a3423ae4d6ab768a688e9e99e73049c32b5f7d823c153abdaa967"
+  },
+  "code": {
+    "levelwalk.js": "6ed35d49d97b0af9e4c5da67afc3e5cad187b48c32a2d0fb7fc12ac788ab8e49",
+    "level.test.js": "7126fcb113acb7063b1eb98cb94852017cd890a084b19407a5c144dc9827d364",
+    "lifts.js": "e6e55476b112054ede15f732c687e048b64fe8aabf3720bd8ce3fe40d958e31d",
+    "walk.js": "47375f6a46f630a53f11c9ec35ed839f4d4a414821db423cc006557c774bd5b4",
+    "test_stream.js": "69609b8e28d1922ba9508ef0af9feaca50d71442483cf2eaec38d38fb929c142",
+    "levelcheck.py": "45e30a1a4e062969d1ab287027c0c5eefe0b1f202cd84737b796743a9dc6736e",
+    "levelreport.py": "551ac05a8a128e4bb4facc6f060b623c998b681027f13117c4d4d81a4594f78e",
+    "circuits.py": "b0aabf9778a08a5a98bedf9759b92fa85dd0499475a1a6564974adf17d94179e",
+    "accessible.py": "4e5bad5a5f6036501f4a0c58e1adf970ce7413ee2291980647194e2d7489d44e",
+    "inside.cpp": "9517f5a90f4f08555c9fc42ab3d21067ae24bf03a88e8a181cd233a241fd58b3",
+    "refine.py": "10452f71d189748b8d5eda276bf8ab4e6a3a5a2972e8804d2717b22e121521b8",
+    "figures_check.py": "4f2ab2c48249ac4b7b202a5c0b3906b1fe8f159e676038f6214f150d699bf92a",
+    "preview.cpp": "ba72b41440b0156537dc77c39339a33afdc063070dcbc3ca0fa4c0bd205ae06e"
+  },
+  "results": [
+    {
+      "name": "lift",
+      "rate": 1,
+      "walk": 15.289999999999988,
+      "contacts": 116,
+      "rides": 1,
+      "calls": 0,
+      "carriers": [
+        "west"
+      ],
+      "peak": 0.016000000987405283,
+      "drift": 1.578831323456599e-07,
+      "ride_floor": 4.7185747753530904e-07,
+      "display_samples": 148,
+      "waiting": 1,
+      "aboard": 149,
+      "frames": 324
+    },
+    {
+      "name": "courts",
+      "rate": 1,
+      "walk": 887.7616281059002,
+      "contacts": 6615,
+      "rides": 1,
+      "calls": 0,
+      "carriers": [
+        "south"
+      ],
+      "peak": 0.017999999481016493,
+      "drift": 2.0040135773063445e-08,
+      "ride_floor": 2.3306188090543856e-07,
+      "display_samples": 86,
+      "waiting": 1,
+      "aboard": 87,
+      "frames": 10138
+    },
+    {
+      "name": "hall",
+      "rate": 1,
+      "walk": 359.4593671685985,
+      "contacts": 2689,
+      "rides": 3,
+      "calls": 1,
+      "carriers": [
+        "report"
+      ],
+      "peak": 0.016000000987405283,
+      "drift": 1.4210854715202004e-14,
+      "ride_floor": 4.395321742123315e-07,
+      "display_samples": 365,
+      "waiting": 109,
+      "aboard": 262,
+      "frames": 4442
+    },
+    {
+      "name": "garage",
+      "rate": 1,
+      "walk": 85.58462233834456,
+      "contacts": 644,
+      "rides": 1,
+      "calls": 1,
+      "carriers": [
+        "well"
+      ],
+      "peak": 0.01599979423379061,
+      "drift": 3.1624567675692106e-07,
+      "ride_floor": 3.6630472655119206e-07,
+      "display_samples": 166,
+      "waiting": 84,
+      "aboard": 84,
+      "frames": 1138
+    },
+    {
+      "name": "spine",
+      "rate": 1,
+      "walk": 1853.4259048506356,
+      "contacts": 13831,
+      "rides": 13,
+      "calls": 6,
+      "carriers": [
+        "west",
+        "north",
+        "south",
+        "well",
+        "report"
+      ],
+      "peak": 0.019000053675853223,
+      "drift": 2.0040135773063445e-08,
+      "ride_floor": 1.3581132591866663e-06,
+      "display_samples": 1911,
+      "waiting": 758,
+      "aboard": 1179,
+      "frames": 22927
+    },
+    {
+      "name": "reading",
+      "rate": 1,
+      "walk": 255.7179999999988,
+      "contacts": 1906,
+      "rides": 7,
+      "calls": 6,
+      "carriers": [
+        "library",
+        "stacks"
+      ],
+      "peak": 0.01600074749555347,
+      "drift": 0.00022067550595750163,
+      "ride_floor": 2.1353464205731143e-06,
+      "display_samples": 1079,
+      "waiting": 505,
+      "aboard": 588,
+      "frames": 3992
+    },
+    {
+      "name": "platforms",
+      "rate": 1,
+      "walk": 1151.1445990578713,
+      "contacts": 8554,
+      "rides": 7,
+      "calls": 7,
+      "carriers": [
+        "library",
+        "stacks"
+      ],
+      "peak": 0.01600074749555347,
+      "drift": 0.00022067550595750163,
+      "ride_floor": 2.1353464205731143e-06,
+      "display_samples": 1514,
+      "waiting": 940,
+      "aboard": 588,
+      "frames": 14563
+    },
+    {
+      "name": "canteen",
+      "rate": 1,
+      "walk": 162.6886156486196,
+      "contacts": 1214,
+      "rides": 1,
+      "calls": 0,
+      "carriers": [
+        "seventeen"
+      ],
+      "peak": 0.021999999468095943,
+      "drift": 2.7731805385400464e-07,
+      "ride_floor": 1.1570876257138707e-07,
+      "display_samples": 76,
+      "waiting": 1,
+      "aboard": 77,
+      "frames": 1921
+    },
+    {
+      "name": "lift",
+      "rate": 8,
+      "walk": 15.289999999999988,
+      "contacts": 116,
+      "rides": 1,
+      "calls": 1,
+      "carriers": [
+        "west"
+      ],
+      "peak": 0.016000000987405283,
+      "drift": 1.578831323456599e-07,
+      "ride_floor": 4.4806411381159705e-07,
+      "display_samples": 38,
+      "waiting": 20,
+      "aboard": 20,
+      "frames": 49
+    },
+    {
+      "name": "courts",
+      "rate": 8,
+      "walk": 887.7616281059002,
+      "contacts": 6615,
+      "rides": 1,
+      "calls": 1,
+      "carriers": [
+        "south"
+      ],
+      "peak": 0.017999999481016493,
+      "drift": 2.0040135773063445e-08,
+      "ride_floor": 1.1564290325338789e-07,
+      "display_samples": 22,
+      "waiting": 12,
+      "aboard": 12,
+      "frames": 522
+    },
+    {
+      "name": "hall",
+      "rate": 8,
+      "walk": 359.4593671685985,
+      "contacts": 2689,
+      "rides": 3,
+      "calls": 0,
+      "carriers": [
+        "report"
+      ],
+      "peak": 0.016000000987405283,
+      "drift": 1.4210854715202004e-14,
+      "ride_floor": 4.046153985193257e-07,
+      "display_samples": 34,
+      "waiting": 3,
+      "aboard": 37,
+      "frames": 245
+    },
+    {
+      "name": "garage",
+      "rate": 8,
+      "walk": 85.58462233834456,
+      "contacts": 644,
+      "rides": 1,
+      "calls": 0,
+      "carriers": [
+        "well"
+      ],
+      "peak": 0.01599979423379061,
+      "drift": 3.1624567675692106e-07,
+      "ride_floor": 3.518931506185652e-07,
+      "display_samples": 11,
+      "waiting": 1,
+      "aboard": 12,
+      "frames": 62
+    },
+    {
+      "name": "spine",
+      "rate": 8,
+      "walk": 1853.4259048506356,
+      "contacts": 13831,
+      "rides": 13,
+      "calls": 6,
+      "carriers": [
+        "west",
+        "north",
+        "south",
+        "well",
+        "report"
+      ],
+      "peak": 0.019000053675853223,
+      "drift": 2.0040135773063445e-08,
+      "ride_floor": 1.375963442740158e-06,
+      "display_samples": 247,
+      "waiting": 109,
+      "aboard": 164,
+      "frames": 1322
+    },
+    {
+      "name": "reading",
+      "rate": 8,
+      "walk": 255.7179999999988,
+      "contacts": 1906,
+      "rides": 7,
+      "calls": 7,
+      "carriers": [
+        "library",
+        "stacks"
+      ],
+      "peak": 0.01600074749555347,
+      "drift": 0.00022067550595750163,
+      "ride_floor": 1.604003905697482e-06,
+      "display_samples": 187,
+      "waiting": 124,
+      "aboard": 77,
+      "frames": 351
+    },
+    {
+      "name": "platforms",
+      "rate": 8,
+      "walk": 1151.1445990578713,
+      "contacts": 8554,
+      "rides": 7,
+      "calls": 7,
+      "carriers": [
+        "library",
+        "stacks"
+      ],
+      "peak": 0.01600074749555347,
+      "drift": 0.00022067550595750163,
+      "ride_floor": 1.604003905697482e-06,
+      "display_samples": 187,
+      "waiting": 124,
+      "aboard": 77,
+      "frames": 852
+    },
+    {
+      "name": "canteen",
+      "rate": 8,
+      "walk": 162.6886156486196,
+      "contacts": 1214,
+      "rides": 1,
+      "calls": 1,
+      "carriers": [
+        "seventeen"
+      ],
+      "peak": 0.021999999468095943,
+      "drift": 2.7731805385400464e-07,
+      "ride_floor": 8.268705276037736e-08,
+      "display_samples": 20,
+      "waiting": 11,
+      "aboard": 11,
+      "frames": 114
+    }
+  ],
+  "proof": "dad052e54a7cac3f770a15679572c9e4f82b63c7ea0749223875c9f93a362626"
+}
