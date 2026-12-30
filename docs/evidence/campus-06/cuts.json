@@ -1,0 +1,1870 @@
+{
+  "track": "6c5811da7ac878824f39ac99fbb41a24bd21fd720ee1266f2c0486471de6c91b",
+  "fps": 24,
+  "size": [
+    2048,
+    864
+  ],
+  "shots": 52,
+  "frames": 5742,
+  "metres": 413.03794,
+  "retakes": [
+    "basket",
+    "bottle",
+    "east",
+    "inscription",
+    "lintel",
+    "lion",
+    "office",
+    "rabe"
+  ],
+  "negatives": [
+    {
+      "ordinal": 1,
+      "name": "sprig",
+      "title": "一叶知秋",
+      "first": 0,
+      "stop": 90,
+      "frames": 90,
+      "metres": 0.61981,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 4,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 12
+      },
+      "seconds": 2306.23,
+      "camera_rows": "f3fefe2ab6b177a151f94731f4c58dc503fa34ad53056cdcb1066b9b2626bc8b",
+      "sha256": "2c0834e12b4ff8adfad1dd731933b4d39454a3538faa30af386209c1acedbbf7",
+      "inputs": {
+        "camera": "895d73d6226387472635fe9b8d4d7b638c0d2f3b72ac93ff561b98e16db2cdb6",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "d7c8014fc39430b33be48182500e4d6532cc64a2bdaea0bfd4b5465bfcdc8bbe",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "11f47fc29aabec1dea46d73f3a8cdde53e81f371f87eb7150fb7faf1ef6ae48c",
+        "emulsion": "345811fc2f85e8c8901d2568209f615cf570b3cd2f7354d8b54f1f69fc3a65a6",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 2,
+      "name": "star",
+      "title": "脊上红星",
+      "first": 90,
+      "stop": 180,
+      "frames": 90,
+      "metres": 4.94894,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 4,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 12
+      },
+      "seconds": 1082.795,
+      "camera_rows": "a4874d6c17f0b0e9128b2d041be64085c948d160eb3a90639c7a951de5fcb0d6",
+      "sha256": "bc0e718c861a7496a6fc4535c25c5ecf391c519bd5743a7565bd308714fa92f4",
+      "inputs": {
+        "camera": "895d73d6226387472635fe9b8d4d7b638c0d2f3b72ac93ff561b98e16db2cdb6",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "d7c8014fc39430b33be48182500e4d6532cc64a2bdaea0bfd4b5465bfcdc8bbe",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "11f47fc29aabec1dea46d73f3a8cdde53e81f371f87eb7150fb7faf1ef6ae48c",
+        "emulsion": "345811fc2f85e8c8901d2568209f615cf570b3cd2f7354d8b54f1f69fc3a65a6",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 3,
+      "name": "north",
+      "title": "北大楼",
+      "first": 180,
+      "stop": 312,
+      "frames": 132,
+      "metres": 11.5884,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 12
+      },
+      "seconds": 987.052,
+      "camera_rows": "da8006b31e1062b481e0b5bfcf303fab01d146ab3b7f76f5b8ebcdafd5a476c8",
+      "sha256": "84979d5e4720aeb05c3dcf6bdedfdcb9d4f98c73ba79b04e8a896e3d5ccb2547",
+      "inputs": {
+        "camera": "148d036b006ebb7161a02e0bf07978d14c629a0e03b711a9709b2beb2d23fbaf",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 4,
+      "name": "aerial",
+      "title": "金陵秋色",
+      "first": 312,
+      "stop": 438,
+      "frames": 126,
+      "metres": 57.54256,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 12
+      },
+      "seconds": 1242.993,
+      "camera_rows": "4157e5301c5b9a6f5fcc484dc78292abbc411d0498a38068145beb12b705a9b4",
+      "sha256": "2667fea172b6faf18e9ee69fb62ee139fd79a7807cd1837ee4d89d36a06c9013",
+      "inputs": {
+        "camera": "148d036b006ebb7161a02e0bf07978d14c629a0e03b711a9709b2beb2d23fbaf",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 5,
+      "name": "gate",
+      "title": "汉口路",
+      "first": 438,
+      "stop": 540,
+      "frames": 102,
+      "metres": 4.33749,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 12
+      },
+      "seconds": 932.822,
+      "camera_rows": "e0673b1c64c8d4464f0dd2dc5e0fa2a69b4e943342d61e504038e3de8f525c25",
+      "sha256": "aa44ecf03bde61a2ec4d77feb84164c310d5379a166d819e838a7d512f5fd919",
+      "inputs": {
+        "camera": "148d036b006ebb7161a02e0bf07978d14c629a0e03b711a9709b2beb2d23fbaf",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 6,
+      "name": "arch",
+      "title": "入校",
+      "first": 540,
+      "stop": 648,
+      "frames": 108,
+      "metres": 5.96795,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 1353.009,
+      "camera_rows": "508209c82d70ce7824c884cb5987a42bece18ea5c1e8b3c4d229d228f53ca6d1",
+      "sha256": "cfcb4253773032697ab343289fc5a1199b8ce8bcabb9d9089a98e5222b71b68c",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "rider": "043a120c94d7d1e1a57523f29d4d5d245f320b9d978b6771a0f07481d03fba55",
+        "leaves": "15437510804b4563d123d3ebc31b57b09a3e7d3f6bcd0647f8db673b66712a43"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 7,
+      "name": "canopy",
+      "title": "枝隙",
+      "first": 648,
+      "stop": 738,
+      "frames": 90,
+      "metres": 5.23614,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 1195.78,
+      "camera_rows": "dc3f0cdfe3fcb4a79d702fc21d5f44105716e8a8d39ad647ef0307c7c7e12a58",
+      "sha256": "eab8e2d208c4c6f0b69003b5489d1cdd2d94b7bf5bad5f609cdc67d58855b19a",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "rider": "043a120c94d7d1e1a57523f29d4d5d245f320b9d978b6771a0f07481d03fba55",
+        "leaves": "15437510804b4563d123d3ebc31b57b09a3e7d3f6bcd0647f8db673b66712a43"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 8,
+      "name": "avenue",
+      "title": "梧桐深处",
+      "first": 738,
+      "stop": 870,
+      "frames": 132,
+      "metres": 8.16519,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 2476.504,
+      "camera_rows": "f0191c9db044754303f83b0ec4aad4c4249124ca347d1cb435941da4a832f170",
+      "sha256": "a8a264df5fa4b6fdbf36415c5b75598d633d3b899c63c8ac5969326fa295f709",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "rider": "043a120c94d7d1e1a57523f29d4d5d245f320b9d978b6771a0f07481d03fba55",
+        "leaves": "15437510804b4563d123d3ebc31b57b09a3e7d3f6bcd0647f8db673b66712a43"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 9,
+      "name": "lineage",
+      "title": "二源壁",
+      "first": 870,
+      "stop": 960,
+      "frames": 90,
+      "metres": 2.86988,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 1115.997,
+      "camera_rows": "54b072d4f13a25c3595eeda653405ffa7d7af5995e2c5ef70e802bf922c64d16",
+      "sha256": "09cc93675811d2f179a52a1bae5bb628f7becdb65aca958c43bba4e5cddb422c",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 10,
+      "name": "bell",
+      "title": "钟亭和小礼拜堂",
+      "first": 960,
+      "stop": 1050,
+      "frames": 90,
+      "metres": 1.96435,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 577.596,
+      "camera_rows": "974b2f68ed1011d78ce9e526dde6f3e899c69eae7d0b1070456d645504487e3d",
+      "sha256": "bd46f600b5f7f59031198b32b282f34e4aa248ad388f5a9bdfe425dfb62edbae",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 11,
+      "name": "museum",
+      "title": "校史博物馆",
+      "first": 1050,
+      "stop": 1164,
+      "frames": 114,
+      "metres": 10.08055,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 690.958,
+      "camera_rows": "3d87c1241a2454b08c6a557cc329a57491b1cbde170e384c045ea4d2ad86c613",
+      "sha256": "e0e81c3cb45701fb11cbaaef35d66aca625573a7a53b4303f9e28a5a29ad3e4b",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 12,
+      "name": "lion",
+      "title": "守门石狮",
+      "first": 1164,
+      "stop": 1248,
+      "frames": 84,
+      "metres": 1.55523,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 4,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 13
+      },
+      "seconds": 6122.519,
+      "camera_rows": "36aed98bb20c8b1c41d3cd8c7193b82fdac747558b506c0b2594ae6f9f993556",
+      "sha256": "94af709ace05eff981e0d878797bb5762bcf55738c0a4aad7da469d71d99b56f",
+      "inputs": {
+        "camera": "1bde8fa5eade52b14841380f02af59eb2daa79d37c6e1b426fdbdd36dae054ac",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "brass": "384f1c233e82b3b61d8c81039c5c0d1231ab736d44d4cb895076809b75a9cef4",
+        "rider": "043a120c94d7d1e1a57523f29d4d5d245f320b9d978b6771a0f07481d03fba55",
+        "slides": "5cb70dc3ac880236f83ed19c134a493536da9a3aa40adfedcdb6af6757187613",
+        "leaves": "15437510804b4563d123d3ebc31b57b09a3e7d3f6bcd0647f8db673b66712a43"
+      },
+      "exposure": null,
+      "replaces": "c4900648c07a632677e43ab8ea12278fe7428ad60997ad2e37450f95e3b4cf80"
+    },
+    {
+      "ordinal": 13,
+      "name": "lintel",
+      "title": "金陵旧址",
+      "first": 1248,
+      "stop": 1326,
+      "frames": 78,
+      "metres": 1.43041,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 4,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 13
+      },
+      "seconds": 4176.374,
+      "camera_rows": "b4f359c5ef9880bd64b168e07ad24fe738bcfc3887b1751919f4658215b23fb5",
+      "sha256": "ffffa54fd7a7793a4abcb66e2894f0d6e193b9f2e8cf55b0af5e99d940cf6ca8",
+      "inputs": {
+        "camera": "1bde8fa5eade52b14841380f02af59eb2daa79d37c6e1b426fdbdd36dae054ac",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "brass": "384f1c233e82b3b61d8c81039c5c0d1231ab736d44d4cb895076809b75a9cef4",
+        "rider": "043a120c94d7d1e1a57523f29d4d5d245f320b9d978b6771a0f07481d03fba55",
+        "slides": "5cb70dc3ac880236f83ed19c134a493536da9a3aa40adfedcdb6af6757187613",
+        "leaves": "15437510804b4563d123d3ebc31b57b09a3e7d3f6bcd0647f8db673b66712a43"
+      },
+      "exposure": null,
+      "replaces": "ea156dab31e59ccfda1f81d569f576990138915bcb7f321ade6461b7e4f281c4"
+    },
+    {
+      "ordinal": 14,
+      "name": "history",
+      "title": "展厅门口",
+      "first": 1326,
+      "stop": 1416,
+      "frames": 90,
+      "metres": 2.07047,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 936.247,
+      "camera_rows": "cfdee6a1aecde669b3ae27e233c30e52409778180c4936c48fcd0663ab08e81a",
+      "sha256": "4b3a9f4288117e376824b75f88ccbf382ef3380ef0b670c00ac4363c57610d8d",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 15,
+      "name": "timber",
+      "title": "木梯转折",
+      "first": 1416,
+      "stop": 1512,
+      "frames": 96,
+      "metres": 1.00484,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 810.394,
+      "camera_rows": "5d07478ba3acdbac8a6e04c3b669b0d674054348389d19447817b013fd311f46",
+      "sha256": "b7a731e6a88fbc2623e7d7619e299bb7eaf2f1f609b55b6c2a7012bc7e2b70db",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 16,
+      "name": "archive",
+      "title": "两侧展柜",
+      "first": 1512,
+      "stop": 1614,
+      "frames": 102,
+      "metres": 1.79702,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 1214.881,
+      "camera_rows": "7aafc3192b8502010c06e0700f8dd5a06d58c0b4d86682720b78603eb4d5351a",
+      "sha256": "03f1953aeb96ab2145219808ed47f95ce16223a35152189cfb1ad9aa84fcb36d",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 17,
+      "name": "meng",
+      "title": "树梢上的高楼",
+      "first": 1614,
+      "stop": 1710,
+      "frames": 96,
+      "metres": 9.23763,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 253.303,
+      "camera_rows": "518cee8d557115dd1dc23a41f2da033a65566422debf6289a0aeeaf408f3aacd",
+      "sha256": "81152a2d3da32325daec3760f2c7fa43b887c6f435727df873fa76ecd58558d9",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 18,
+      "name": "library",
+      "title": "汉口路南望",
+      "first": 1710,
+      "stop": 1818,
+      "frames": 108,
+      "metres": 41.57693,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 475.494,
+      "camera_rows": "e1fda153ab72411eb4d648fa68cd96494753afa3a8cd55a225658aa21396d90d",
+      "sha256": "c80f2d618b5a029c5c690a07e8fe9c8b4308ceda6b16529534547e6ad5f63bd6",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 19,
+      "name": "librarydoor",
+      "title": "图书馆前",
+      "first": 1818,
+      "stop": 1920,
+      "frames": 102,
+      "metres": 3.88973,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 776.078,
+      "camera_rows": "b4ef7ea8a9ae5524b2c0384e41eacc70d9aaf751cf8b833609faa38785335bc9",
+      "sha256": "06cc0e0de1f5fba05a35d10c121027cff2542d036719a6e45c491da922f85240",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 20,
+      "name": "rabe",
+      "title": "拉贝旧居",
+      "first": 1920,
+      "stop": 2010,
+      "frames": 90,
+      "metres": 2.87336,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "veryfast",
+        "crf": 11
+      },
+      "seconds": 3461.919,
+      "camera_rows": "69e39080dc435f38957d99164c9370fb15785c45e45620e882cff48c24dfe939",
+      "sha256": "c4197bf0fd69bc87e86d60528c6a33b7c2ce6b02037a5fe7648e5b0e470b3551",
+      "inputs": {
+        "camera": "35fad48862ce25b17f1b6671df4f6b706f83a8cc9edd0f69a6b93790e552931e",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "courtyard": "cc78f35892a6c2902ced0747412a2968493cd953042493d1a03b2b1aa1cab5e5"
+      },
+      "exposure": null,
+      "replaces": "78256132899ac620d3d10a7cfbed60d65f8809c415ccd247f9f77452d6ae4a76"
+    },
+    {
+      "ordinal": 21,
+      "name": "eight",
+      "title": "八号楼",
+      "first": 2010,
+      "stop": 2088,
+      "frames": 78,
+      "metres": 1.91899,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 222.205,
+      "camera_rows": "9b30c4d92c0c76a98631beb93d06c39170f61122e98661685137bef27ed60e77",
+      "sha256": "4dc92068d4fc8d7ff8a8b0a07799729e33ed1033ee8c187e0cb4c472a1a69fa7",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 22,
+      "name": "tao",
+      "title": "陶园秋树",
+      "first": 2088,
+      "stop": 2184,
+      "frames": 96,
+      "metres": 3.35528,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 399.774,
+      "camera_rows": "d5fa89325f07fc7df6b122549970762f15bb27d74ac26be3d3450e00f0f0bd16",
+      "sha256": "3c8ed5e52a6bd667188bc33b7114f326275d45b100b22542a0d324cceaacc4cb",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 23,
+      "name": "stadium",
+      "title": "运动场",
+      "first": 2184,
+      "stop": 2304,
+      "frames": 120,
+      "metres": 67.02648,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 586.602,
+      "camera_rows": "26f57912cf18e58b537ecc04fa3f7e866a87884d23767f80d8e3dd81d12c48e4",
+      "sha256": "e13a0369900a088093ab25e4ea5149fc976e7b605e42b7c39fc5633d4134d00a",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 24,
+      "name": "observatory",
+      "title": "圆顶",
+      "first": 2304,
+      "stop": 2424,
+      "frames": 120,
+      "metres": 20.77171,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 589.38,
+      "camera_rows": "c106c32b20cf0f4984ebeeac48f23b6c8a6db1400cfaaafaac1797d836cae04f",
+      "sha256": "44f31007c1e52ddb0ebdbde6d4b896f092136b512f504fa1ee6de0293d27af86",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 25,
+      "name": "redmaple",
+      "title": "天文楼前",
+      "first": 2424,
+      "stop": 2514,
+      "frames": 90,
+      "metres": 3.4078,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 403.469,
+      "camera_rows": "83224965dfbdb4ae5b562bcc2110f42fa6c6cac3bc814efb6a6ed861f18aa3e4",
+      "sha256": "9b92bd5e5b72ed0806020d5f9a04d6f1328e08e997f36033fa2b023b8be749f9",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 26,
+      "name": "basket",
+      "title": "篮筐里的阳光",
+      "first": 2514,
+      "stop": 2598,
+      "frames": 84,
+      "metres": 0.6203,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 3,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 12
+      },
+      "seconds": 998.876,
+      "camera_rows": "2036fdcf60c1c3a92b2c80fd5cbbd0fe1b689544b8333132369b31085b00535b",
+      "sha256": "357582f7c08b4f17f1c03763b62ce32299e6cee4582154952b77ae4a88dbbb08",
+      "inputs": {
+        "camera": "1d8f2b3d44954a74134fce78c036d521660bd418f34c54ae54a431a78b9a39a5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "rider": "043a120c94d7d1e1a57523f29d4d5d245f320b9d978b6771a0f07481d03fba55",
+        "slides": "5cb70dc3ac880236f83ed19c134a493536da9a3aa40adfedcdb6af6757187613",
+        "leaves": "15437510804b4563d123d3ebc31b57b09a3e7d3f6bcd0647f8db673b66712a43"
+      },
+      "exposure": null,
+      "replaces": "42acd635292973a617af53859def7011e5b92b33cbd189c184d56cbe7dc1416a"
+    },
+    {
+      "ordinal": 27,
+      "name": "dorm",
+      "title": "甲乙楼",
+      "first": 2598,
+      "stop": 2700,
+      "frames": 102,
+      "metres": 6.33326,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 557.366,
+      "camera_rows": "a32452545730a800d8523401f9874b83836d4e0c0a88c1d4fab69f815a9b9d5a",
+      "sha256": "6a496069094dea274d5140e424c14fb0a1e694dcb61f80bddb8eb0d144ae1e5d",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 28,
+      "name": "bottle",
+      "title": "旧舍床前",
+      "first": 2700,
+      "stop": 2790,
+      "frames": 90,
+      "metres": 0.5835,
+      "engine": "Cycles CPU",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 6,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 12
+      },
+      "seconds": 33770.666,
+      "camera_rows": "6408c4254b5f7dbd7f30e8ce9a2c79145009fe7cdf26843062a6f59f403d99ec",
+      "sha256": "3662ccec8fd1233f8180be740484952a13035e5e7bffc75671c1ae8b7eddbb31",
+      "inputs": {
+        "camera": "2da0988e7881f9a541160977c956b0dabcba451377307a2fd51711690fe3a77c",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "cycles": "3746dd8bc66d989ffc138e81532d2063ff988c06971abd92becedf5a79173f73"
+      },
+      "exposure": {
+        "sha256": "2da0988e7881f9a541160977c956b0dabcba451377307a2fd51711690fe3a77c",
+        "track": "6c5811da7ac878824f39ac99fbb41a24bd21fd720ee1266f2c0486471de6c91b",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "shot": "bottle",
+        "size": [
+          2048,
+          864
+        ],
+        "samples": 6,
+        "engine": "Cycles CPU",
+        "version": "4.5.16 LTS",
+        "seed": 61071,
+        "still": false,
+        "fast": true,
+        "denoise": true,
+        "shutter": 0.4129999876022339,
+        "agx": [
+          "AgX - Medium High Contrast",
+          0.18199999630451202
+        ],
+        "lamps": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "replaces": "aaf220baca51293d6e2eea0e1c84524b6603170a340f7a6e4cfcb47524c13374"
+    },
+    {
+      "ordinal": 29,
+      "name": "office",
+      "title": "戊己庚楼",
+      "first": 2790,
+      "stop": 2868,
+      "frames": 78,
+      "metres": 0.74087,
+      "engine": "Cycles CPU",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 6,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 12
+      },
+      "seconds": 19906.662,
+      "camera_rows": "d4128602b41bb384209546e6cfb2203551a84588b0b7836dc5688d4a39a0ca73",
+      "sha256": "24ad4ddd3ce2e32dec16742fed3efe51442832c14df5e0e92ae59552e4ce6813",
+      "inputs": {
+        "camera": "72275d03de51346d9ccf67a0f6dc3aeb8dfd8c75866b3f3470576b8fc1a43aca",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "cycles": "5e28adb2a971d458363946c30838a7a0a0568335416cc41220873f7f2c937606"
+      },
+      "exposure": {
+        "sha256": "72275d03de51346d9ccf67a0f6dc3aeb8dfd8c75866b3f3470576b8fc1a43aca",
+        "track": "6c5811da7ac878824f39ac99fbb41a24bd21fd720ee1266f2c0486471de6c91b",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "shot": "office",
+        "size": [
+          2048,
+          864
+        ],
+        "samples": 6,
+        "engine": "Cycles CPU",
+        "version": "4.5.16 LTS",
+        "seed": 61071,
+        "still": false,
+        "fast": true,
+        "denoise": true,
+        "shutter": 0.4129999876022339,
+        "agx": [
+          "AgX - Medium High Contrast",
+          -0.1899999976158142
+        ],
+        "lamps": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "broader_strokes": 6
+      },
+      "replaces": "6f098d7dbaa38fd566239c9353db48e07a0000cf90473dabf02cde6bc61a152c"
+    },
+    {
+      "ordinal": 30,
+      "name": "bronze",
+      "title": "百年大鼎",
+      "first": 2868,
+      "stop": 2970,
+      "frames": 102,
+      "metres": 3.29997,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 608.195,
+      "camera_rows": "ec8e5979d6f2dba1e36fec6fb55c0e424cd62dc1bf760e8ec08f6f1019d429ff",
+      "sha256": "c25d11962d89dfb5f39e0a9782049a6ba52eac6e95afa2b11580c10264f16848",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 31,
+      "name": "steps",
+      "title": "郑钢楼",
+      "first": 2970,
+      "stop": 3060,
+      "frames": 90,
+      "metres": 3.13728,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 466.961,
+      "camera_rows": "d2e557eaaa2452ba244f8c76810ed3e99e2638d198ae5a621b890a2d2b27befa",
+      "sha256": "5f7fb4a655298721dbd5737a84fdcd6aa8c89d5fce39ba80dfce3ad12f726f01",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 32,
+      "name": "sunlight",
+      "title": "铃声前",
+      "first": 3060,
+      "stop": 3144,
+      "frames": 84,
+      "metres": 1.14857,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 285.2,
+      "camera_rows": "bd7bba1d4c5b0370b9245b6c015ef31464f8ef7dd6a3c6ba8506a064c77e3388",
+      "sha256": "8b263fddba0fe96382cb39ef0c123aa569832b3716e64782e402af86e4cbb24e",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 33,
+      "name": "chalk",
+      "title": "西南楼",
+      "first": 3144,
+      "stop": 3234,
+      "frames": 90,
+      "metres": 0.75668,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 1057.879,
+      "camera_rows": "e8f8502e72ad5b78cf96ee135f6b61a010604964ab05273a14a776d5a1354209",
+      "sha256": "9c600922d7315af90615c15c0d134fc41715cc9014dbf607af3c4aa8a748d3fa",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 34,
+      "name": "east",
+      "title": "东大楼",
+      "first": 3234,
+      "stop": 3336,
+      "frames": 102,
+      "metres": 7.64415,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 4,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 13
+      },
+      "seconds": 3117.591,
+      "camera_rows": "4b4a23c787b41f9b107ad645488c3a475537fe52ead59d739ba0817d874545c7",
+      "sha256": "3471d65496357ce2e56aa2c5d012baeafb6ad37ae7b9d84ab9c5877d46cbb6c9",
+      "inputs": {
+        "camera": "fbd86dabdf2c51c23a9f179325a7e93778305a0c12164dacc8e4be72e4eece0c",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "arts": "f1a84f1c4181357d444388b692491104550e898ee022dbeb67f1d124f8c432c7",
+        "rider": "043a120c94d7d1e1a57523f29d4d5d245f320b9d978b6771a0f07481d03fba55",
+        "slides": "5cb70dc3ac880236f83ed19c134a493536da9a3aa40adfedcdb6af6757187613",
+        "leaves": "15437510804b4563d123d3ebc31b57b09a3e7d3f6bcd0647f8db673b66712a43"
+      },
+      "exposure": null,
+      "replaces": "2306d408b0e425944958aaf2373e901832e573f1664b09efcd64b91983bc1bf1"
+    },
+    {
+      "ordinal": 35,
+      "name": "inscription",
+      "title": "门额",
+      "first": 3336,
+      "stop": 3414,
+      "frames": 78,
+      "metres": 2.22153,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 4,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 13
+      },
+      "seconds": 3004.715,
+      "camera_rows": "cb60628ee87fa06de5714702ebab66f11bd624c49ebe44ccea0c134931b30a12",
+      "sha256": "26f2bdfa4999d6e6c8ebeb5645aedeb912790f4c0dfea0f286c2483c1e03f6e5",
+      "inputs": {
+        "camera": "fbd86dabdf2c51c23a9f179325a7e93778305a0c12164dacc8e4be72e4eece0c",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "arts": "f1a84f1c4181357d444388b692491104550e898ee022dbeb67f1d124f8c432c7",
+        "rider": "043a120c94d7d1e1a57523f29d4d5d245f320b9d978b6771a0f07481d03fba55",
+        "slides": "5cb70dc3ac880236f83ed19c134a493536da9a3aa40adfedcdb6af6757187613",
+        "leaves": "15437510804b4563d123d3ebc31b57b09a3e7d3f6bcd0647f8db673b66712a43"
+      },
+      "exposure": null,
+      "replaces": "8aaad0a495aee3a5676ed240b050e183e8892ee8de2156ade322b2abd9e96249"
+    },
+    {
+      "ordinal": 36,
+      "name": "lecture",
+      "title": "阶梯教室",
+      "first": 3414,
+      "stop": 3510,
+      "frames": 96,
+      "metres": 1.59436,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 399.94,
+      "camera_rows": "8f25a676cebe5ce57afcb167ceb2dc0338dc86787c3c4de77e720a1d027be33a",
+      "sha256": "d2a6bcc43b9b00c623c23e9165e3717dacef27869955f29af3d93dfbd7baadd6",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 37,
+      "name": "west",
+      "title": "西大楼",
+      "first": 3510,
+      "stop": 3612,
+      "frames": 102,
+      "metres": 9.60436,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 434.196,
+      "camera_rows": "0db94cac87d5ea43ce2534e0933462c0851c4ea2275b7e8298c005772d1e54c5",
+      "sha256": "0196948c71a7da26bd7f4ae1ab43694a07b3fb27bb3fbac2dbce97b33eda37fe",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 38,
+      "name": "tiles",
+      "title": "回廊",
+      "first": 3612,
+      "stop": 3696,
+      "frames": 84,
+      "metres": 3.8317,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 637.128,
+      "camera_rows": "52ab2f93f6b3e9c6094e4c72968f1e742200d43847998e942a86b1f33b65b60a",
+      "sha256": "97d3ff75a4619145f13ca5069046abbe47afd308f7e7c3f494da4259e25ba4ae",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 39,
+      "name": "math",
+      "title": "西大楼高厅",
+      "first": 3696,
+      "stop": 3786,
+      "frames": 90,
+      "metres": 1.46024,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 541.977,
+      "camera_rows": "4b278e5af232c47661a7927359c82e88da4c8477ec01d2df3d07a1e0ee16a7b9",
+      "sha256": "5af669a88f47ad7e143737d8121d677c4b0935791f739d2b616cdd78f2c9bbe5",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 40,
+      "name": "memorial",
+      "title": "南京大学革命烈士纪念碑",
+      "first": 3786,
+      "stop": 3894,
+      "frames": 108,
+      "metres": 7.4034,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 544.209,
+      "camera_rows": "b586a2fc6b05d043975f28c7883016155021300240d78e30fbae5cb7da9923ba",
+      "sha256": "f23434b67b4ae52635bf2ee21365e00045e4e9f9d152c49801eb84cbde4599f9",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 41,
+      "name": "memory",
+      "title": "拾级",
+      "first": 3894,
+      "stop": 3984,
+      "frames": 90,
+      "metres": 1.93382,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 534.571,
+      "camera_rows": "781b0267269b8f443434f6af3405c7104b9299ac5654d9a9fa203ddba012a480",
+      "sha256": "972763c388fafa7638ba37b51c9c01bc0ab0e7028b223aebe936f9e0f87abe56",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 42,
+      "name": "hall",
+      "title": "大礼堂",
+      "first": 3984,
+      "stop": 4098,
+      "frames": 114,
+      "metres": 5.79763,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 15
+      },
+      "seconds": 658.26,
+      "camera_rows": "743b299bdff59284c7cf4fc9b1e4b32c409e914c6c66d277b6f6449eb7b733a3",
+      "sha256": "00b6645d081aa8888bc7306e164d9be32f1a2a4f3c2a91667942aee614794245",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 43,
+      "name": "foyer",
+      "title": "礼堂入口",
+      "first": 4098,
+      "stop": 4188,
+      "frames": 90,
+      "metres": 2.13465,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 1408.666,
+      "camera_rows": "2125da1e89b2525275e4980295d891290e6c60e361fadfcba0941f57bc661345",
+      "sha256": "eac9031152ae6b061511cf339dd4ab8b07550e072b81a36e50f013c5d62e1206",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "slides": "5cb70dc3ac880236f83ed19c134a493536da9a3aa40adfedcdb6af6757187613"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 44,
+      "name": "stalls",
+      "title": "池座",
+      "first": 4188,
+      "stop": 4296,
+      "frames": 108,
+      "metres": 4.12742,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 2483.759,
+      "camera_rows": "d079383967f4fb786118d416d8c87943f56d99cc739d199c8129eda2612be139",
+      "sha256": "153a28ecd6c17b2233b52d528da5f398ec304428055a75331252f682782c488c",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "slides": "5cb70dc3ac880236f83ed19c134a493536da9a3aa40adfedcdb6af6757187613"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 45,
+      "name": "lectern",
+      "title": "台口反打",
+      "first": 4296,
+      "stop": 4386,
+      "frames": 90,
+      "metres": 1.94144,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 1019.05,
+      "camera_rows": "23ae91b85b1f68685f8d26d88bcb72262e846709f84cc7f07e48c49956f3f3b8",
+      "sha256": "5b1b220df906e99491c1128100cf31e2e8f6c9acb599851b7f0603f395db330f",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "slides": "5cb70dc3ac880236f83ed19c134a493536da9a3aa40adfedcdb6af6757187613"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 46,
+      "name": "balcony",
+      "title": "楼座",
+      "first": 4386,
+      "stop": 4488,
+      "frames": 102,
+      "metres": 1.87859,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 1282.599,
+      "camera_rows": "7ae4497b7a3305217b1c3a73ed18e64638df90c63f207b6fb8dd056ebac6f260",
+      "sha256": "befa13af5ef35dc6d8c65d1a747d7c10a7f2d318e65710a14994012f71fdfee7",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9",
+        "slides": "5cb70dc3ac880236f83ed19c134a493536da9a3aa40adfedcdb6af6757187613"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 47,
+      "name": "date",
+      "title": "一九一九",
+      "first": 4488,
+      "stop": 4572,
+      "frames": 84,
+      "metres": 0.66696,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 4,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 12
+      },
+      "seconds": 940.494,
+      "camera_rows": "3fd878379ef9330e158a50b5e40adf565e1c1cadc31dcb19979d35117be121bb",
+      "sha256": "4175c18c545f6496e96f08ef1b1ba38513415b97ee4f417d6538d2978ba6ce0b",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 48,
+      "name": "threshold",
+      "title": "从树荫走进北大楼",
+      "first": 4572,
+      "stop": 5280,
+      "frames": 708,
+      "metres": 30.89778,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 12900.42,
+      "camera_rows": "73e49eb0cdc017980782b3f2170fdc5d3099389a7c8efe0c35920ca318f9753d",
+      "sha256": "152bd6173a103d216a467ee2ec551fa4a39de4fd4d6ae32f9746c31c2b0e217a",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 49,
+      "name": "corridor",
+      "title": "走廊",
+      "first": 5280,
+      "stop": 5370,
+      "frames": 90,
+      "metres": 2.42846,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 1776.679,
+      "camera_rows": "cf13b7ee40a18d0b86eec5ef94457120b434efbed484740e4788f757c8025bff",
+      "sha256": "ea55e91585fb065358d16d3a6b5e1f96311cd82a148458022f5b60b8728869e5",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 50,
+      "name": "reading",
+      "title": "灯下",
+      "first": 5370,
+      "stop": 5484,
+      "frames": 114,
+      "metres": 1.12357,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 1488.904,
+      "camera_rows": "ae0336e71f208d77aa5d789a9b8635f73ee5d47bc6efdb55b998b3f11ad60ddc",
+      "sha256": "92103667951d6bafd4fdcb324ed701eaa5ce32dc375d6e36837315ef8d554a93",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 51,
+      "name": "frominside",
+      "title": "回望门口",
+      "first": 5484,
+      "stop": 5586,
+      "frames": 102,
+      "metres": 2.72142,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 2965.781,
+      "camera_rows": "f6a725d67184e80c6d8ef018b0298ecdcc3e3ba9e6ea2ea360502869419468d8",
+      "sha256": "3c2373457028464e67097eb15dd0f96fc94f334c865a38cfdf29a6400cea1b8b",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    },
+    {
+      "ordinal": 52,
+      "name": "depart",
+      "title": "日光中的塔楼",
+      "first": 5586,
+      "stop": 5742,
+      "frames": 156,
+      "metres": 31.76889,
+      "engine": "Embree",
+      "settings": {
+        "size": [
+          2048,
+          864
+        ],
+        "passes": 2,
+        "format": "yuv444p",
+        "preset": "medium",
+        "crf": 14
+      },
+      "seconds": 1389.329,
+      "camera_rows": "9d04a0d23f85dc162e01ec0914fef51d3f6f51770c15ea70a84326528a39d934",
+      "sha256": "73b4712cff0d60fa6fd6bf28c6bb5bc4f37c9b1175fa89ec1ea3a62ace19ad07",
+      "inputs": {
+        "camera": "1dc3587f24eb73b1b9b035a55357eab041b782f1463a2b5cf22d290c1122eba5",
+        "maps": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+        "field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+        "rig": "80746dfa4f93bde6e59049a5c4f9d3cc51cd8256ab954b24ed452712c63fbeb9",
+        "geometry": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+        "emulsion": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+        "lighting": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+      },
+      "exposure": null,
+      "replaces": null
+    }
+  ]
+}

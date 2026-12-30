@@ -1,10 +1,35 @@
-/* Exercise the embedded player directly in memory without network access.
-   Arguments are the companion HTML, the full film, then a new directory. */
+/* Exercise both editions in an offline browser. The fourth argument, if
+   present, names the sibling MP4 of a separate-file distribution. */
 'use strict'
 const {chromium}=require('playwright')
 const fs=require('node:fs'),path=require('node:path')
 const {createHash}=require('node:crypto'), assert=require('node:assert/strict')
-const [html,master,out]=process.argv.slice(2)
+const [html,master,out,print]=process.argv.slice(2)
+const origin='https://gulou.invalid/'
+async function project(page,seed,mobile){
+ if(!print){
+   if(mobile)await page.evaluate(n=>{location.hash='#F'+n},seed+31)
+   return page.setContent(fs.readFileSync(html,'utf8'),{waitUntil:'domcontentloaded'})
+ }
+ assert.equal(path.dirname(path.resolve(html)),path.dirname(path.resolve(print)))
+ const film=origin+encodeURIComponent(path.basename(print)), n=fs.statSync(print).size
+ await page.route('**/*',async route=>{
+   const req=route.request(),u=req.url()
+   if(u===origin+'favicon.ico')return route.fulfill({status:204})
+   if(u===origin+'Screen.html')return route.fulfill({contentType:'text/html',path:html})
+   if(u!==film||req.method()!=='GET')return route.abort()
+   const range=req.headers().range,contentType='video/mp4'
+   if(!range)return route.fulfill({contentType,path:print})
+   const m=/^bytes=(\d+)-(\d*)$/.exec(range)
+   if(!m||+m[1]>=n)return route.fulfill({status:416})
+   const a=+m[1],b=m[2]?Math.min(n-1,+m[2]):n-1
+   if(a>b)return route.fulfill({status:416})
+   const body=fs.readFileSync(print).subarray(a,b+1)
+   return route.fulfill({status:206,contentType,body,headers:{
+     'accept-ranges':'bytes','content-range':'bytes '+a+'-'+b+'/'+n,'content-length':String(body.length)}})
+ })
+ return page.goto(origin+'Screen.html'+(mobile?'#F'+(seed+31):''),{waitUntil:'domcontentloaded'})
+}
 const hash=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex')
 async function examine(browser,mobile){
  const page=await browser.newPage({offline:true,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',
@@ -12,13 +37,15 @@ async function examine(browser,mobile){
  const log=[],remote=[],errors=[]
  const tag=mobile?'phone':'screen'
  page.setDefaultTimeout(240000)
- page.on('request',r=>{if(!['file:','blob:','data:'].includes(new URL(r.url()).protocol))remote.push(r.url())})
+ page.on('request',r=>{
+   if(print&&r.url().startsWith(origin))return
+   if(!['file:','blob:','data:'].includes(new URL(r.url()).protocol))remote.push(r.url())
+ })
  page.on('pageerror',e=>{errors.push(e.message);console.error(e)})
  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text().slice(0,175));console.error(errors.at(-1))}})
  const snap=async name=>page.screenshot({path:path.join(out,tag+'-'+name+'.png'),fullPage:true,timeout:240000})
  const seed=mobile?JSON.parse(fs.readFileSync(master.slice(0,-4)+'.json','utf8')).start||0:0
- if(mobile)await page.evaluate(n=>{location.hash='#F'+n},seed+31)
- await page.setContent(fs.readFileSync(html,'utf8'),{waitUntil:'domcontentloaded'})
+ await project(page,seed,mobile)
  await page.waitForFunction(()=>document.querySelector('#film').dataset.loaded||
     !document.querySelector('#notice').hidden)
  const loaded=await page.evaluate(()=>[document.querySelector('#film').dataset.loaded,document.querySelector('#notice').textContent])
@@ -190,6 +217,7 @@ function pad(n){return String(n).padStart(2,'0')}
 async function run(){
  fs.mkdirSync(out)
  const log={page:hash(html),master:hash(master),checks:[]}
+ if(print)log.print=hash(print)
  const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',headless:true,
         timeout:240000,args:['--disable-background-networking','--disable-breakpad']})
  try{

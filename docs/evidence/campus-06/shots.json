@@ -1,0 +1,3778 @@
+{
+  "trajectory": "6c5811da7ac878824f39ac99fbb41a24bd21fd720ee1266f2c0486471de6c91b",
+  "camera_frames": 5742,
+  "fps": 24,
+  "picture": [
+    2048,
+    864
+  ],
+  "track_size": [
+    1024,
+    432
+  ],
+  "shots": 52,
+  "triplets": 5638,
+  "sparse": 0,
+  "points": 1418441,
+  "strip_views": 324,
+  "repeat_frames": 0,
+  "attention": {},
+  "details": [
+    {
+      "index": 1,
+      "engine": "campus",
+      "review": {
+        "title": "一叶知秋",
+        "clip": "01-sprig.mp4",
+        "clip_sha256": "2c0834e12b4ff8adfad1dd731933b4d39454a3538faa30af386209c1acedbbf7",
+        "frames": 90,
+        "first": 0,
+        "stop": 90,
+        "plate_frame": 45,
+        "still": "d4cccdbcb78f27c08a1ec4d8ff48d2ec897f129e55cc7196941c3774be01bf60",
+        "strip": "e475865857a637e698a0de057e0becb9edcf330b79e29609913d3fde2062eb2f",
+        "samples": [
+          0,
+          18,
+          36,
+          53,
+          71,
+          89
+        ],
+        "mean_y": {
+          "min": 95.0041,
+          "median": 96.6842,
+          "p95": 97.4484,
+          "max": 97.4886
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.8653,
+          "median": 5.6135,
+          "p95": 6.8053,
+          "max": 6.9855
+        },
+        "peak_delta_frame": 50,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22334,
+        "light": {
+          "median_p95": 3.9412,
+          "max_p95": 6.5073,
+          "frame": 7
+        },
+        "speed": {
+          "median_p95": 1.7953,
+          "max_p95": 2.2424,
+          "frame": 47
+        },
+        "second_difference": {
+          "median_p95": 0.1972,
+          "max_p95": 0.3585,
+          "frame": 15
+        }
+      },
+      "review_sha256": "49414f3b2a23e44c9c4e3f5dd3aa4df017c6ff909ac5f3626128103b6b10941d",
+      "motion_sha256": "137c76d81a0aac1846fa889691f0a6b7d59c6a97f1118ba76d2410f419147b9f"
+    },
+    {
+      "index": 2,
+      "engine": "campus",
+      "review": {
+        "title": "脊上红星",
+        "clip": "02-star.mp4",
+        "clip_sha256": "bc0e718c861a7496a6fc4535c25c5ecf391c519bd5743a7565bd308714fa92f4",
+        "frames": 90,
+        "first": 90,
+        "stop": 180,
+        "plate_frame": 135,
+        "still": "2cad989ae577c6c68a293039a91463fbbb518d1f5fc09596510fded223d0c430",
+        "strip": "c7bcea2d77b6ea39388401d6f1d9c5c566d848fb6a2c4f53f25fc557a30f7724",
+        "samples": [
+          90,
+          108,
+          126,
+          143,
+          161,
+          179
+        ],
+        "mean_y": {
+          "min": 138.3804,
+          "median": 144.8806,
+          "p95": 146.2404,
+          "max": 146.3696
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 3.3777,
+          "median": 6.7676,
+          "p95": 7.5533,
+          "max": 7.6101
+        },
+        "peak_delta_frame": 146,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22526,
+        "light": {
+          "median_p95": 5.2123,
+          "max_p95": 6.9721,
+          "frame": 144
+        },
+        "speed": {
+          "median_p95": 3.3807,
+          "max_p95": 3.9633,
+          "frame": 141
+        },
+        "second_difference": {
+          "median_p95": 0.2109,
+          "max_p95": 0.3175,
+          "frame": 122
+        }
+      },
+      "review_sha256": "192b9304640f5b963b63847de815cfeb50c9611a6761a0d3a1b84e2c18be51cc",
+      "motion_sha256": "3dcdd4d46e09c41fdac13e405017d1536413ffb10d65bbb177c8ccf1ca0ba2f2"
+    },
+    {
+      "index": 3,
+      "engine": "campus",
+      "review": {
+        "title": "北大楼",
+        "clip": "03-north.mp4",
+        "clip_sha256": "84979d5e4720aeb05c3dcf6bdedfdcb9d4f98c73ba79b04e8a896e3d5ccb2547",
+        "frames": 132,
+        "first": 180,
+        "stop": 312,
+        "plate_frame": 246,
+        "still": "fc2993633646367673b706da909e527b81db72e43f37ef24efd719d9411b0aa1",
+        "strip": "4106a6b839dc7463a9cad66311a23e5ca4e145f1795c5172cd34da73e54320f5",
+        "samples": [
+          180,
+          206,
+          232,
+          259,
+          285,
+          311
+        ],
+        "mean_y": {
+          "min": 131.6135,
+          "median": 135.0988,
+          "p95": 142.4034,
+          "max": 142.873
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0001,
+          "max": 0.0001
+        },
+        "abs_delta_y": {
+          "min": 1.986,
+          "median": 3.213,
+          "p95": 3.7293,
+          "max": 3.7976
+        },
+        "peak_delta_frame": 252,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 33346,
+        "light": {
+          "median_p95": 6.4467,
+          "max_p95": 8.1425,
+          "frame": 187
+        },
+        "speed": {
+          "median_p95": 1.3272,
+          "max_p95": 1.5857,
+          "frame": 248
+        },
+        "second_difference": {
+          "median_p95": 0.4545,
+          "max_p95": 0.5533,
+          "frame": 244
+        }
+      },
+      "review_sha256": "30073c829bbd99b210c0827d3a5877211edc2a29e6da5639e9dede390e327e89",
+      "motion_sha256": "464aa366a0ce4ef0fff750399bc7008515913e136ae65e91819e3204bfb69542"
+    },
+    {
+      "index": 4,
+      "engine": "campus",
+      "review": {
+        "title": "金陵秋色",
+        "clip": "04-aerial.mp4",
+        "clip_sha256": "2667fea172b6faf18e9ee69fb62ee139fd79a7807cd1837ee4d89d36a06c9013",
+        "frames": 126,
+        "first": 312,
+        "stop": 438,
+        "plate_frame": 375,
+        "still": "8869b2d7efdddbb360ea9a70f1019c1e969bef707b779a6528b58dbaebc065e3",
+        "strip": "8bf32a69c9aa0ec998a6f2558db4516a1af29290a3788418834383c88080c326",
+        "samples": [
+          312,
+          337,
+          362,
+          387,
+          412,
+          437
+        ],
+        "mean_y": {
+          "min": 109.6725,
+          "median": 111.2643,
+          "p95": 112.983,
+          "max": 113.1318
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.9082,
+          "median": 3.2057,
+          "p95": 3.8108,
+          "max": 4.1178
+        },
+        "peak_delta_frame": 384,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 31108,
+        "light": {
+          "median_p95": 6.0857,
+          "max_p95": 7.0726,
+          "frame": 370
+        },
+        "speed": {
+          "median_p95": 1.109,
+          "max_p95": 1.2521,
+          "frame": 380
+        },
+        "second_difference": {
+          "median_p95": 0.3752,
+          "max_p95": 0.4589,
+          "frame": 369
+        }
+      },
+      "review_sha256": "32a9424fd6bb97e185dbd5fba69eef486b4dab12572ffcded41a933e68cec3d3",
+      "motion_sha256": "47e944c90a45c8bb70fb6598b622e1df833d8025f5e58bb50a50a2a7c14aaad4"
+    },
+    {
+      "index": 5,
+      "engine": "campus",
+      "review": {
+        "title": "汉口路",
+        "clip": "05-gate.mp4",
+        "clip_sha256": "aa44ecf03bde61a2ec4d77feb84164c310d5379a166d819e838a7d512f5fd919",
+        "frames": 102,
+        "first": 438,
+        "stop": 540,
+        "plate_frame": 489,
+        "still": "699d3b04e27bf58324a5602a99dc0da65b242129d0219ceca01d8b5d89172de0",
+        "strip": "9e1679857b28eea4c89c909149e411ddf82f78ce21ebc2f1678669391c298bdf",
+        "samples": [
+          438,
+          458,
+          478,
+          499,
+          519,
+          539
+        ],
+        "mean_y": {
+          "min": 118.2304,
+          "median": 119.8283,
+          "p95": 120.1077,
+          "max": 120.1398
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.3922,
+          "median": 2.4009,
+          "p95": 2.8612,
+          "max": 2.9603
+        },
+        "peak_delta_frame": 513,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 25137,
+        "light": {
+          "median_p95": 6.553,
+          "max_p95": 8.8306,
+          "frame": 496
+        },
+        "speed": {
+          "median_p95": 1.0549,
+          "max_p95": 1.3574,
+          "frame": 506
+        },
+        "second_difference": {
+          "median_p95": 0.4896,
+          "max_p95": 0.6213,
+          "frame": 459
+        }
+      },
+      "review_sha256": "4320d949278f2eff47cfa2fd1153ceb4a149d218410f20f2d56acbd851c9cce0",
+      "motion_sha256": "a649399545adf6b93ef791c0e878d9d33737809b3d79f390f8e308983664bd26"
+    },
+    {
+      "index": 6,
+      "engine": "campus",
+      "review": {
+        "title": "入校",
+        "clip": "06-arch.mp4",
+        "clip_sha256": "cfcb4253773032697ab343289fc5a1199b8ce8bcabb9d9089a98e5222b71b68c",
+        "frames": 108,
+        "first": 540,
+        "stop": 648,
+        "plate_frame": 594,
+        "still": "7a6aba9276c10a3d0e367083e69ca6f0221383f72cf77c3fe1db3f907e6c0fa5",
+        "strip": "0008139ee4f999b9cbead64865c971cf7d903cf4429301c913706a47d20d5861",
+        "samples": [
+          540,
+          561,
+          583,
+          604,
+          626,
+          647
+        ],
+        "mean_y": {
+          "min": 73.1292,
+          "median": 80.0584,
+          "p95": 86.4223,
+          "max": 86.5778
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.8994,
+          "median": 4.703,
+          "p95": 6.4249,
+          "max": 6.755
+        },
+        "peak_delta_frame": 562,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 26424,
+        "light": {
+          "median_p95": 7.7964,
+          "max_p95": 9.7088,
+          "frame": 583
+        },
+        "speed": {
+          "median_p95": 1.7218,
+          "max_p95": 3.9461,
+          "frame": 564
+        },
+        "second_difference": {
+          "median_p95": 0.4838,
+          "max_p95": 0.6173,
+          "frame": 642
+        }
+      },
+      "review_sha256": "e8c20ea8c548db374918cb93442458de1570ea7a513ff651503cb24b0b7b06b7",
+      "motion_sha256": "696cfa58f8375d662e1cc1f2a9714f5bbef4956c07c8d3a788900ed4f753020f"
+    },
+    {
+      "index": 7,
+      "engine": "campus",
+      "review": {
+        "title": "枝隙",
+        "clip": "07-canopy.mp4",
+        "clip_sha256": "eab8e2d208c4c6f0b69003b5489d1cdd2d94b7bf5bad5f609cdc67d58855b19a",
+        "frames": 90,
+        "first": 648,
+        "stop": 738,
+        "plate_frame": 693,
+        "still": "eeaed67ae44970a4599fc7289a1d47ee6c91c77c40ce6ae777a82ef60600ba03",
+        "strip": "3ae407f089c4653e785ca7d1192702e7df0b97b5daf3f28206a252aa22aa4330",
+        "samples": [
+          648,
+          666,
+          684,
+          701,
+          719,
+          737
+        ],
+        "mean_y": {
+          "min": 72.599,
+          "median": 75.0337,
+          "p95": 75.6939,
+          "max": 75.7857
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 3.8078,
+          "median": 5.9353,
+          "p95": 6.9438,
+          "max": 7.1598
+        },
+        "peak_delta_frame": 712,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 21887,
+        "light": {
+          "median_p95": 8.2392,
+          "max_p95": 10.3292,
+          "frame": 657
+        },
+        "speed": {
+          "median_p95": 1.9051,
+          "max_p95": 2.1592,
+          "frame": 717
+        },
+        "second_difference": {
+          "median_p95": 0.4866,
+          "max_p95": 0.5914,
+          "frame": 705
+        }
+      },
+      "review_sha256": "b00fe6341283b0353b094026a83245e09ed7f32ffcdc1302109d77421bdded6c",
+      "motion_sha256": "d2e2e0df8f060b0b16e27d447774a9e053356df9443774cd1e052ed6bb9b8d89"
+    },
+    {
+      "index": 8,
+      "engine": "campus",
+      "review": {
+        "title": "梧桐深处",
+        "clip": "08-avenue.mp4",
+        "clip_sha256": "a8a264df5fa4b6fdbf36415c5b75598d633d3b899c63c8ac5969326fa295f709",
+        "frames": 132,
+        "first": 738,
+        "stop": 870,
+        "plate_frame": 804,
+        "still": "e37ed04c2ba345dcc658a07327cfab145dc28ee8b0079465cbb7493df6328b56",
+        "strip": "59ac99fd6f27b7610fa503d57645cc14105754c036f44c5dfdea49466dab66b2",
+        "samples": [
+          738,
+          764,
+          790,
+          817,
+          843,
+          869
+        ],
+        "mean_y": {
+          "min": 79.7391,
+          "median": 80.9868,
+          "p95": 84.0068,
+          "max": 84.1493
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.6607,
+          "median": 3.612,
+          "p95": 3.9952,
+          "max": 4.0945
+        },
+        "peak_delta_frame": 832,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 32551,
+        "light": {
+          "median_p95": 7.5158,
+          "max_p95": 9.9446,
+          "frame": 822
+        },
+        "speed": {
+          "median_p95": 1.6349,
+          "max_p95": 2.2309,
+          "frame": 831
+        },
+        "second_difference": {
+          "median_p95": 0.5213,
+          "max_p95": 0.6126,
+          "frame": 795
+        }
+      },
+      "review_sha256": "0dfa32200b07421c0e30eb54d3687364de096cc873a89abf507c5ec4e9588334",
+      "motion_sha256": "f31e86cd4aad7ba8d2c0de3017192f1b4a94d659fe25d8abc52fffe941451c41"
+    },
+    {
+      "index": 9,
+      "engine": "campus",
+      "review": {
+        "title": "二源壁",
+        "clip": "09-lineage.mp4",
+        "clip_sha256": "09cc93675811d2f179a52a1bae5bb628f7becdb65aca958c43bba4e5cddb422c",
+        "frames": 90,
+        "first": 870,
+        "stop": 960,
+        "plate_frame": 915,
+        "still": "c6d2d74559e7e58c4c6eb97ca7d088627744f9ab1d735c2a68e9fe34fbfdbaa3",
+        "strip": "547690c6bd04144059d19007c7bc2e33155a55e79d0a1b1093ad42ff52d0d65a",
+        "samples": [
+          870,
+          888,
+          906,
+          923,
+          941,
+          959
+        ],
+        "mean_y": {
+          "min": 70.471,
+          "median": 77.0482,
+          "p95": 78.8928,
+          "max": 78.9726
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.4587,
+          "median": 3.6314,
+          "p95": 4.081,
+          "max": 4.154
+        },
+        "peak_delta_frame": 906,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 21564,
+        "light": {
+          "median_p95": 9.5735,
+          "max_p95": 14.4498,
+          "frame": 928
+        },
+        "speed": {
+          "median_p95": 1.2492,
+          "max_p95": 1.4643,
+          "frame": 923
+        },
+        "second_difference": {
+          "median_p95": 0.576,
+          "max_p95": 0.8002,
+          "frame": 927
+        }
+      },
+      "review_sha256": "e56511e969057cc57cec2586027974c3ef178a60d25c97245ff50b708cddc570",
+      "motion_sha256": "2603caefdfc635d84197b301deebac7092d5d0aa318e04c1342f70165b328ccc"
+    },
+    {
+      "index": 10,
+      "engine": "campus",
+      "review": {
+        "title": "钟亭和小礼拜堂",
+        "clip": "10-bell.mp4",
+        "clip_sha256": "bd46f600b5f7f59031198b32b282f34e4aa248ad388f5a9bdfe425dfb62edbae",
+        "frames": 90,
+        "first": 960,
+        "stop": 1050,
+        "plate_frame": 1005,
+        "still": "e50364a9f11d96bbc488c1c201ee9ba4f2ce5ee2d831aca6ae1d92b531f5edb9",
+        "strip": "d3a73c7a2b1bc2dcf6d9e658e38403ffb333b19ef4a0c5761f3a4f08255a7bbb",
+        "samples": [
+          960,
+          978,
+          996,
+          1013,
+          1031,
+          1049
+        ],
+        "mean_y": {
+          "min": 76.1008,
+          "median": 79.8785,
+          "p95": 84.7276,
+          "max": 84.7814
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0001,
+          "max": 0.0001
+        },
+        "abs_delta_y": {
+          "min": 1.3674,
+          "median": 2.1459,
+          "p95": 2.7295,
+          "max": 3.1555
+        },
+        "peak_delta_frame": 1013,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 21667,
+        "light": {
+          "median_p95": 6.0319,
+          "max_p95": 8.1663,
+          "frame": 1009
+        },
+        "speed": {
+          "median_p95": 0.8495,
+          "max_p95": 1.1878,
+          "frame": 1010
+        },
+        "second_difference": {
+          "median_p95": 0.5186,
+          "max_p95": 0.6201,
+          "frame": 967
+        }
+      },
+      "review_sha256": "80cd85daba8f230562a7d1e109a4e096ab6ef50ffa9a8826b15ea3c0bbeffaff",
+      "motion_sha256": "09f8e8c765ddac050ae86b517712745ab9e868e628dbd69355d4bcb27d4ea21b"
+    },
+    {
+      "index": 11,
+      "engine": "campus",
+      "review": {
+        "title": "校史博物馆",
+        "clip": "11-museum.mp4",
+        "clip_sha256": "e0e81c3cb45701fb11cbaaef35d66aca625573a7a53b4303f9e28a5a29ad3e4b",
+        "frames": 114,
+        "first": 1050,
+        "stop": 1164,
+        "plate_frame": 1107,
+        "still": "6d3b6ab3919694bcc2f70a780b4200acec47a51acba026578013e3206cb3106e",
+        "strip": "854611f8ccc8d402a6647c6d25f8b1894cd6d2e8e0ee6b4aaf23f3c18b9364bb",
+        "samples": [
+          1050,
+          1073,
+          1095,
+          1118,
+          1140,
+          1163
+        ],
+        "mean_y": {
+          "min": 93.1197,
+          "median": 96.4544,
+          "p95": 101.233,
+          "max": 101.666
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.5717,
+          "median": 2.8041,
+          "p95": 3.4145,
+          "max": 3.5021
+        },
+        "peak_delta_frame": 1122,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 28425,
+        "light": {
+          "median_p95": 5.6006,
+          "max_p95": 6.6996,
+          "frame": 1091
+        },
+        "speed": {
+          "median_p95": 1.2513,
+          "max_p95": 1.4787,
+          "frame": 1100
+        },
+        "second_difference": {
+          "median_p95": 0.4338,
+          "max_p95": 0.535,
+          "frame": 1152
+        }
+      },
+      "review_sha256": "0143944f6b5fec13cdf1ab9c7489a26e848c235d1c9f01adfcc39ad9e4d408fd",
+      "motion_sha256": "5a6c562f469ae269c089af541fcd286cda181d1547c208a6c27fb18718a26bc5"
+    },
+    {
+      "index": 12,
+      "engine": "campus",
+      "review": {
+        "title": "守门石狮",
+        "clip": "12-lion.mp4",
+        "clip_sha256": "94af709ace05eff981e0d878797bb5762bcf55738c0a4aad7da469d71d99b56f",
+        "frames": 84,
+        "first": 1164,
+        "stop": 1248,
+        "plate_frame": 1206,
+        "still": "1337cd6ae5db3d00e1d0f2d7dfcefb7d8f2fdd4aded8d99ea5a641bd2c81b7c4",
+        "strip": "9cbc0ff8de64cd681658b16a9eb56c3fbddf6f95abcd11602c0a3a53421f578f",
+        "samples": [
+          1164,
+          1181,
+          1197,
+          1214,
+          1230,
+          1247
+        ],
+        "mean_y": {
+          "min": 92.1411,
+          "median": 93.9904,
+          "p95": 98.3192,
+          "max": 98.4545
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.1897,
+          "median": 3.4369,
+          "p95": 3.9873,
+          "max": 4.0321
+        },
+        "peak_delta_frame": 1200,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 20749,
+        "light": {
+          "median_p95": 2.9097,
+          "max_p95": 3.741,
+          "frame": 1182
+        },
+        "speed": {
+          "median_p95": 2.424,
+          "max_p95": 3.0889,
+          "frame": 1214
+        },
+        "second_difference": {
+          "median_p95": 0.1478,
+          "max_p95": 0.2826,
+          "frame": 1196
+        }
+      },
+      "review_sha256": "d8d3ee00daffd3da8c5aed80a2d7e77a27af250662f6c3593d50849d38ed21fc",
+      "motion_sha256": "46d4cbcce82e678e7f8dd028a8a05982cf3386fec89bd31ca497d2cf9c7819c1"
+    },
+    {
+      "index": 13,
+      "engine": "campus",
+      "review": {
+        "title": "金陵旧址",
+        "clip": "13-lintel.mp4",
+        "clip_sha256": "ffffa54fd7a7793a4abcb66e2894f0d6e193b9f2e8cf55b0af5e99d940cf6ca8",
+        "frames": 78,
+        "first": 1248,
+        "stop": 1326,
+        "plate_frame": 1287,
+        "still": "1dcf38630fc6fbaa77bae9523a95f2fb349b049405d35c3ac53e96e7195dffff",
+        "strip": "b41aa84f209411faf4f4f900341d29ad51947427d15e6f55a2c8abf23f719b47",
+        "samples": [
+          1248,
+          1263,
+          1279,
+          1294,
+          1310,
+          1325
+        ],
+        "mean_y": {
+          "min": 88.7625,
+          "median": 89.1839,
+          "p95": 90.1278,
+          "max": 90.217
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.0153,
+          "median": 3.3402,
+          "p95": 3.7692,
+          "max": 3.8111
+        },
+        "peak_delta_frame": 1291,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 19193,
+        "light": {
+          "median_p95": 3.3657,
+          "max_p95": 4.1081,
+          "frame": 1252
+        },
+        "speed": {
+          "median_p95": 1.4909,
+          "max_p95": 1.6985,
+          "frame": 1288
+        },
+        "second_difference": {
+          "median_p95": 0.174,
+          "max_p95": 0.2706,
+          "frame": 1280
+        }
+      },
+      "review_sha256": "71a62820752b846fa190b31cdef86105521040ea5aa054758f35b6c0a785f3cd",
+      "motion_sha256": "1fa7cfdadd4f2c05e3373da5ab08cf504e2c1fac9a4871b16291d304146072ee"
+    },
+    {
+      "index": 14,
+      "engine": "campus",
+      "review": {
+        "title": "展厅门口",
+        "clip": "14-history.mp4",
+        "clip_sha256": "4b3a9f4288117e376824b75f88ccbf382ef3380ef0b670c00ac4363c57610d8d",
+        "frames": 90,
+        "first": 1326,
+        "stop": 1416,
+        "plate_frame": 1371,
+        "still": "b553c7bac8c86c22b12465f96d216dcfe6a20cc52b943b852923643739e2029c",
+        "strip": "a69fa5b92de908a03ceba4b451f031dfab75b117a0c505af4798a235688ba3db",
+        "samples": [
+          1326,
+          1344,
+          1362,
+          1379,
+          1397,
+          1415
+        ],
+        "mean_y": {
+          "min": 76.0982,
+          "median": 83.2978,
+          "p95": 86.5746,
+          "max": 87.1382
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.0391,
+          "median": 3.0914,
+          "p95": 3.3638,
+          "max": 3.4512
+        },
+        "peak_delta_frame": 1362,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22455,
+        "light": {
+          "median_p95": 5.0171,
+          "max_p95": 6.517,
+          "frame": 1379
+        },
+        "speed": {
+          "median_p95": 2.654,
+          "max_p95": 3.2217,
+          "frame": 1382
+        },
+        "second_difference": {
+          "median_p95": 0.5523,
+          "max_p95": 0.6592,
+          "frame": 1398
+        }
+      },
+      "review_sha256": "2ad6418eb3b4069c49246ca6b7f01966c53b0f46d3ab415a998972dac2375703",
+      "motion_sha256": "16b65231eeeaf3471f81204a6fde3e1acd336ffefa7e61ba714687d2f31efe49"
+    },
+    {
+      "index": 15,
+      "engine": "campus",
+      "review": {
+        "title": "木梯转折",
+        "clip": "15-timber.mp4",
+        "clip_sha256": "b7a731e6a88fbc2623e7d7619e299bb7eaf2f1f609b55b6c2a7012bc7e2b70db",
+        "frames": 96,
+        "first": 1416,
+        "stop": 1512,
+        "plate_frame": 1464,
+        "still": "9d437225960c6c54a9e6aa770f57edd97bb273ad52a13ff30fd5374fc06ba3da",
+        "strip": "802a3dcc2826b7e3ed8a993fbb3c6a8277c19299f4d862ec36595014e53c5fbb",
+        "samples": [
+          1416,
+          1435,
+          1454,
+          1473,
+          1492,
+          1511
+        ],
+        "mean_y": {
+          "min": 116.5599,
+          "median": 119.7939,
+          "p95": 126.2723,
+          "max": 126.5884
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.0209,
+          "median": 5.234,
+          "p95": 6.3303,
+          "max": 6.7151
+        },
+        "peak_delta_frame": 1469,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 23845,
+        "light": {
+          "median_p95": 5.4623,
+          "max_p95": 6.9117,
+          "frame": 1510
+        },
+        "speed": {
+          "median_p95": 1.9599,
+          "max_p95": 3.1159,
+          "frame": 1454
+        },
+        "second_difference": {
+          "median_p95": 0.5507,
+          "max_p95": 0.701,
+          "frame": 1473
+        }
+      },
+      "review_sha256": "ab33e23a74aec9da6a63123e52243efbd74c34d720be992df8ca6422447add6b",
+      "motion_sha256": "72f70c22745dc167e05bc54eca3ed8653c215c749ed88f967da64257772c54cf"
+    },
+    {
+      "index": 16,
+      "engine": "campus",
+      "review": {
+        "title": "两侧展柜",
+        "clip": "16-archive.mp4",
+        "clip_sha256": "03f1953aeb96ab2145219808ed47f95ce16223a35152189cfb1ad9aa84fcb36d",
+        "frames": 102,
+        "first": 1512,
+        "stop": 1614,
+        "plate_frame": 1563,
+        "still": "606512417b51e333b8a988087c98a968c7452482c3a9d7c45a0ae88eac0605a6",
+        "strip": "5df3685ab5639e65c81615b5c97de81c50bc01158554a4060a7311b7869ba9ae",
+        "samples": [
+          1512,
+          1532,
+          1552,
+          1573,
+          1593,
+          1613
+        ],
+        "mean_y": {
+          "min": 112.1256,
+          "median": 117.0788,
+          "p95": 122.2001,
+          "max": 122.5056
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.3326,
+          "median": 3.7458,
+          "p95": 4.365,
+          "max": 4.4766
+        },
+        "peak_delta_frame": 1572,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 25502,
+        "light": {
+          "median_p95": 4.9607,
+          "max_p95": 7.743,
+          "frame": 1584
+        },
+        "speed": {
+          "median_p95": 3.5551,
+          "max_p95": 5.0287,
+          "frame": 1554
+        },
+        "second_difference": {
+          "median_p95": 0.5266,
+          "max_p95": 0.745,
+          "frame": 1528
+        }
+      },
+      "review_sha256": "c327264a2372572f25a791574518c18d7de817a41f49bb22780e22163db919d0",
+      "motion_sha256": "47fa5ed5a62d3c3c0e7cbd368478452f39e5492d8ed4f088543ee40b69437e10"
+    },
+    {
+      "index": 17,
+      "engine": "campus",
+      "review": {
+        "title": "树梢上的高楼",
+        "clip": "17-meng.mp4",
+        "clip_sha256": "81152a2d3da32325daec3760f2c7fa43b887c6f435727df873fa76ecd58558d9",
+        "frames": 96,
+        "first": 1614,
+        "stop": 1710,
+        "plate_frame": 1662,
+        "still": "d36f95b20f29f8229c0f8d9634d25e8ac57bcab2ac9a2cbb6270a9499b76dbdc",
+        "strip": "0bbff23d5af3bf0a996cc5e671a7024a2a4984eb167b4709d65d76d729bae391",
+        "samples": [
+          1614,
+          1633,
+          1652,
+          1671,
+          1690,
+          1709
+        ],
+        "mean_y": {
+          "min": 160.2061,
+          "median": 178.4251,
+          "p95": 191.7828,
+          "max": 192.2952
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0001,
+          "median": 0.0003,
+          "p95": 0.0006,
+          "max": 0.0007
+        },
+        "abs_delta_y": {
+          "min": 1.1239,
+          "median": 3.5393,
+          "p95": 4.6377,
+          "max": 4.8736
+        },
+        "peak_delta_frame": 1635,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22897,
+        "light": {
+          "median_p95": 7.4307,
+          "max_p95": 12.7974,
+          "frame": 1652
+        },
+        "speed": {
+          "median_p95": 3.9738,
+          "max_p95": 4.8389,
+          "frame": 1678
+        },
+        "second_difference": {
+          "median_p95": 0.6196,
+          "max_p95": 0.8376,
+          "frame": 1666
+        }
+      },
+      "review_sha256": "528fff093a2fbe37215b7a011062133d287e674862bd29f3942805430125ff29",
+      "motion_sha256": "736ac415e07a662de66d1c72524cafedeb9ac8c91f1a9df2b742df8c50b95653"
+    },
+    {
+      "index": 18,
+      "engine": "campus",
+      "review": {
+        "title": "汉口路南望",
+        "clip": "18-library.mp4",
+        "clip_sha256": "c80f2d618b5a029c5c690a07e8fe9c8b4308ceda6b16529534547e6ad5f63bd6",
+        "frames": 108,
+        "first": 1710,
+        "stop": 1818,
+        "plate_frame": 1764,
+        "still": "b7ec2aa39b7521b5c89c9853013e3997b854d16dead501c50c7636c4d14365b5",
+        "strip": "71f8bd218eced236d49646f7c12f867509d719612da5330e4d33c58499988be8",
+        "samples": [
+          1710,
+          1731,
+          1753,
+          1774,
+          1796,
+          1817
+        ],
+        "mean_y": {
+          "min": 137.0341,
+          "median": 138.1642,
+          "p95": 139.3868,
+          "max": 139.4363
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.0967,
+          "median": 3.0524,
+          "p95": 3.6211,
+          "max": 3.8033
+        },
+        "peak_delta_frame": 1761,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 26641,
+        "light": {
+          "median_p95": 4.3221,
+          "max_p95": 5.6639,
+          "frame": 1718
+        },
+        "speed": {
+          "median_p95": 1.3015,
+          "max_p95": 1.4401,
+          "frame": 1787
+        },
+        "second_difference": {
+          "median_p95": 0.4158,
+          "max_p95": 0.5354,
+          "frame": 1812
+        }
+      },
+      "review_sha256": "3b0e8d369239f23f085c9653750d2a1417e352a351afc17e4d456550d18600b5",
+      "motion_sha256": "63594ade5bb0897ba7566e31ad06c47d746c0da6a05833c5b509abd8d8a4bd9d"
+    },
+    {
+      "index": 19,
+      "engine": "campus",
+      "review": {
+        "title": "图书馆前",
+        "clip": "19-librarydoor.mp4",
+        "clip_sha256": "06cc0e0de1f5fba05a35d10c121027cff2542d036719a6e45c491da922f85240",
+        "frames": 102,
+        "first": 1818,
+        "stop": 1920,
+        "plate_frame": 1869,
+        "still": "bf84cd9daa0b2e0e0074cbdc4a76a86fe9742575f6d885a517c72a9fa3ec1066",
+        "strip": "f676314b6d86d007f76b39e1fcb6c1490a44a65e681b605a9b21a8182f7074cb",
+        "samples": [
+          1818,
+          1838,
+          1858,
+          1879,
+          1899,
+          1919
+        ],
+        "mean_y": {
+          "min": 80.9557,
+          "median": 83.3378,
+          "p95": 84.0614,
+          "max": 84.1174
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.5142,
+          "median": 4.3303,
+          "p95": 5.4344,
+          "max": 5.5677
+        },
+        "peak_delta_frame": 1875,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 25478,
+        "light": {
+          "median_p95": 8.9804,
+          "max_p95": 11.8126,
+          "frame": 1863
+        },
+        "speed": {
+          "median_p95": 1.706,
+          "max_p95": 2.4102,
+          "frame": 1892
+        },
+        "second_difference": {
+          "median_p95": 0.4932,
+          "max_p95": 0.6806,
+          "frame": 1890
+        }
+      },
+      "review_sha256": "99364238a2504206aaf3061cf57a22c870438054b55f9a4efc942d01a4266186",
+      "motion_sha256": "9ca1c60558d891f433e7ffea2006e11846e109ba8adbc2fba5bda81b92921675"
+    },
+    {
+      "index": 20,
+      "engine": "campus",
+      "review": {
+        "title": "拉贝旧居",
+        "clip": "20-rabe.mp4",
+        "clip_sha256": "c4197bf0fd69bc87e86d60528c6a33b7c2ce6b02037a5fe7648e5b0e470b3551",
+        "frames": 90,
+        "first": 1920,
+        "stop": 2010,
+        "plate_frame": 1965,
+        "still": "cc0939b7728b8bc4e06aa81a2516e8bca19c0967f43e556b14dfd60be79295d8",
+        "strip": "2ece10295784e7900b4c585ce51904c007be2c6181eb5049bc6521c31c1f3143",
+        "samples": [
+          1920,
+          1938,
+          1956,
+          1973,
+          1991,
+          2009
+        ],
+        "mean_y": {
+          "min": 91.7085,
+          "median": 96.0366,
+          "p95": 98.7839,
+          "max": 98.8922
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.1833,
+          "median": 4.0797,
+          "p95": 5.0922,
+          "max": 5.4581
+        },
+        "peak_delta_frame": 1973,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22206,
+        "light": {
+          "median_p95": 7.6799,
+          "max_p95": 9.7935,
+          "frame": 1969
+        },
+        "speed": {
+          "median_p95": 0.9163,
+          "max_p95": 1.0934,
+          "frame": 1970
+        },
+        "second_difference": {
+          "median_p95": 0.4929,
+          "max_p95": 0.5932,
+          "frame": 1929
+        }
+      },
+      "review_sha256": "730cfb85271c87717b874df2df1ae290dc68cfdefa9901aa596c71a05cdd8bfc",
+      "motion_sha256": "d8e3f0df12b4642a7fe2df06386c49d4721652abb23c863403bfabc0a2b33b8b"
+    },
+    {
+      "index": 21,
+      "engine": "campus",
+      "review": {
+        "title": "八号楼",
+        "clip": "21-eight.mp4",
+        "clip_sha256": "4dc92068d4fc8d7ff8a8b0a07799729e33ed1033ee8c187e0cb4c472a1a69fa7",
+        "frames": 78,
+        "first": 2010,
+        "stop": 2088,
+        "plate_frame": 2049,
+        "still": "35b466f2653af042ed749c5250922d889cdbc3f116f43ac7d17df43afc1064ee",
+        "strip": "34e51884330137f3c2b64b77573e6043614da7cc6e811f58ab2dfef849c04d13",
+        "samples": [
+          2010,
+          2025,
+          2041,
+          2056,
+          2072,
+          2087
+        ],
+        "mean_y": {
+          "min": 104.0654,
+          "median": 105.9043,
+          "p95": 106.9422,
+          "max": 107.0091
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0001,
+          "p95": 0.0001,
+          "max": 0.0001
+        },
+        "abs_delta_y": {
+          "min": 1.225,
+          "median": 2.0724,
+          "p95": 2.527,
+          "max": 2.6143
+        },
+        "peak_delta_frame": 2046,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 19359,
+        "light": {
+          "median_p95": 4.5211,
+          "max_p95": 5.4393,
+          "frame": 2035
+        },
+        "speed": {
+          "median_p95": 0.9513,
+          "max_p95": 1.1381,
+          "frame": 2042
+        },
+        "second_difference": {
+          "median_p95": 0.5198,
+          "max_p95": 0.5841,
+          "frame": 2074
+        }
+      },
+      "review_sha256": "07a9ec60862d8ddc9ca4018e80cf85819ab70c2ceb50e5b755d837f104a0d89c",
+      "motion_sha256": "63ef8c7e64097113d8e290445e66252a4f0f38063e636ecdd8ec751bb13240ad"
+    },
+    {
+      "index": 22,
+      "engine": "campus",
+      "review": {
+        "title": "陶园秋树",
+        "clip": "22-tao.mp4",
+        "clip_sha256": "3c8ed5e52a6bd667188bc33b7114f326275d45b100b22542a0d324cceaacc4cb",
+        "frames": 96,
+        "first": 2088,
+        "stop": 2184,
+        "plate_frame": 2136,
+        "still": "12540f1091ffc14bb30fb6a5bb84408d233091eb610c1068a0563f65ee25eb75",
+        "strip": "c6e421aec40ba988dbbb7d0f52e65a35b489f012267890c0934dce9cdefe2fe4",
+        "samples": [
+          2088,
+          2107,
+          2126,
+          2145,
+          2164,
+          2183
+        ],
+        "mean_y": {
+          "min": 78.4672,
+          "median": 81.1095,
+          "p95": 85.3849,
+          "max": 85.6969
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0001,
+          "max": 0.0001
+        },
+        "abs_delta_y": {
+          "min": 2.3,
+          "median": 3.9295,
+          "p95": 4.5483,
+          "max": 4.7522
+        },
+        "peak_delta_frame": 2141,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 23398,
+        "light": {
+          "median_p95": 5.3111,
+          "max_p95": 7.3661,
+          "frame": 2137
+        },
+        "speed": {
+          "median_p95": 2.858,
+          "max_p95": 3.5574,
+          "frame": 2140
+        },
+        "second_difference": {
+          "median_p95": 0.5756,
+          "max_p95": 0.7839,
+          "frame": 2152
+        }
+      },
+      "review_sha256": "ff5c5f3ed385316846e5d00a920a239e933f56d28024eab3800cac46fd9843e7",
+      "motion_sha256": "36e2f2a4d1cdb6b28b83c4b598223e7c6e4e367273eb051130e5179eb6063997"
+    },
+    {
+      "index": 23,
+      "engine": "campus",
+      "review": {
+        "title": "运动场",
+        "clip": "23-stadium.mp4",
+        "clip_sha256": "e13a0369900a088093ab25e4ea5149fc976e7b605e42b7c39fc5633d4134d00a",
+        "frames": 120,
+        "first": 2184,
+        "stop": 2304,
+        "plate_frame": 2244,
+        "still": "784b70f2b72d3d85d1363ef4f1e8481954285e8675d137c68833de8295bf9c5a",
+        "strip": "d67ac5f52550a97aab6c0c91c0874076436036f3eeed730049a7dcf60faea5de",
+        "samples": [
+          2184,
+          2208,
+          2232,
+          2255,
+          2279,
+          2303
+        ],
+        "mean_y": {
+          "min": 130.9834,
+          "median": 133.2169,
+          "p95": 133.8434,
+          "max": 133.8926
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.1265,
+          "median": 3.2699,
+          "p95": 3.5945,
+          "max": 3.749
+        },
+        "peak_delta_frame": 2237,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 28772,
+        "light": {
+          "median_p95": 5.4653,
+          "max_p95": 6.3293,
+          "frame": 2210
+        },
+        "speed": {
+          "median_p95": 1.4909,
+          "max_p95": 1.6593,
+          "frame": 2261
+        },
+        "second_difference": {
+          "median_p95": 0.3861,
+          "max_p95": 0.5236,
+          "frame": 2286
+        }
+      },
+      "review_sha256": "df60067c4c6937ae62d7a8da17fa270d325253b5d03be8562545bea22e97bc0b",
+      "motion_sha256": "0f9ea3b3466edf1393e1d5af690beb4fd6176571e4f950193435d6b73ec9b6a8"
+    },
+    {
+      "index": 24,
+      "engine": "campus",
+      "review": {
+        "title": "圆顶",
+        "clip": "24-observatory.mp4",
+        "clip_sha256": "44f31007c1e52ddb0ebdbde6d4b896f092136b512f504fa1ee6de0293d27af86",
+        "frames": 120,
+        "first": 2304,
+        "stop": 2424,
+        "plate_frame": 2364,
+        "still": "ba4973cfbb39345d49251a0f4f7b6cefc6263df37c80f71c79fa07b386754e23",
+        "strip": "b7a52206d4e2a8895b4ce92816a5aab9c2f534dcca8fd2c5cd7aa93899e971ef",
+        "samples": [
+          2304,
+          2328,
+          2352,
+          2375,
+          2399,
+          2423
+        ],
+        "mean_y": {
+          "min": 92.1153,
+          "median": 93.2514,
+          "p95": 93.5869,
+          "max": 93.8131
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.6419,
+          "median": 4.0227,
+          "p95": 4.6969,
+          "max": 4.9083
+        },
+        "peak_delta_frame": 2370,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 29976,
+        "light": {
+          "median_p95": 5.9367,
+          "max_p95": 7.7396,
+          "frame": 2320
+        },
+        "speed": {
+          "median_p95": 2.4089,
+          "max_p95": 2.6058,
+          "frame": 2352
+        },
+        "second_difference": {
+          "median_p95": 0.4424,
+          "max_p95": 0.5371,
+          "frame": 2406
+        }
+      },
+      "review_sha256": "3305fc74e0c3ebfce0c7efb537ae68723bcfd77bf6b076c50509872f256ceab4",
+      "motion_sha256": "351a0abd5310294ddfcd99592d18e2a9540f65fb703b2ff7373955821c0761dc"
+    },
+    {
+      "index": 25,
+      "engine": "campus",
+      "review": {
+        "title": "天文楼前",
+        "clip": "25-redmaple.mp4",
+        "clip_sha256": "9b92bd5e5b72ed0806020d5f9a04d6f1328e08e997f36033fa2b023b8be749f9",
+        "frames": 90,
+        "first": 2424,
+        "stop": 2514,
+        "plate_frame": 2469,
+        "still": "2e8cf8bea5e183fabf3763f4d47f2e31ca4699eb30d8ec4a8db73e9a657b7648",
+        "strip": "2ff44059712d1e12ac8260a12724ead9d2b29736a901538cd1daa47dd2ee524b",
+        "samples": [
+          2424,
+          2442,
+          2460,
+          2477,
+          2495,
+          2513
+        ],
+        "mean_y": {
+          "min": 93.9837,
+          "median": 98.251,
+          "p95": 101.7618,
+          "max": 102.0132
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0002,
+          "median": 0.0003,
+          "p95": 0.0006,
+          "max": 0.0007
+        },
+        "abs_delta_y": {
+          "min": 1.8715,
+          "median": 3.2922,
+          "p95": 3.9732,
+          "max": 4.1691
+        },
+        "peak_delta_frame": 2488,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22355,
+        "light": {
+          "median_p95": 9.4328,
+          "max_p95": 11.836,
+          "frame": 2483
+        },
+        "speed": {
+          "median_p95": 2.1345,
+          "max_p95": 2.5239,
+          "frame": 2460
+        },
+        "second_difference": {
+          "median_p95": 0.5393,
+          "max_p95": 0.6661,
+          "frame": 2480
+        }
+      },
+      "review_sha256": "5df31ac7f8c35f928b2f9ca48952d35d6ffce526339499bdad9d807a458dd323",
+      "motion_sha256": "a536fb6bee6b617cef67cf0771515f7f81d2195fb35d997adaf0ff8f6d96d51b"
+    },
+    {
+      "index": 26,
+      "engine": "campus",
+      "review": {
+        "title": "篮筐里的阳光",
+        "clip": "26-basket.mp4",
+        "clip_sha256": "357582f7c08b4f17f1c03763b62ce32299e6cee4582154952b77ae4a88dbbb08",
+        "frames": 84,
+        "first": 2514,
+        "stop": 2598,
+        "plate_frame": 2556,
+        "still": "8ae4d1bfafe287e3967ac0cfccce166c970332848483f09741fcb342600d6743",
+        "strip": "438d05ec318fcd455ca2f316bf96e340fc0d783478ac191918df47d71c5b39f3",
+        "samples": [
+          2514,
+          2531,
+          2547,
+          2564,
+          2580,
+          2597
+        ],
+        "mean_y": {
+          "min": 70.6036,
+          "median": 72.0247,
+          "p95": 72.8705,
+          "max": 72.9553
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 3.3903,
+          "median": 8.1729,
+          "p95": 9.8623,
+          "max": 10.0185
+        },
+        "peak_delta_frame": 2557,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 20760,
+        "light": {
+          "median_p95": 5.8637,
+          "max_p95": 7.8962,
+          "frame": 2580
+        },
+        "speed": {
+          "median_p95": 4.1955,
+          "max_p95": 5.2501,
+          "frame": 2552
+        },
+        "second_difference": {
+          "median_p95": 0.3871,
+          "max_p95": 0.5766,
+          "frame": 2539
+        }
+      },
+      "review_sha256": "06f4c36f4d51a63cc27e9fa726eab171f9bfc2d74d8c148de869d1d63d1f9e96",
+      "motion_sha256": "9e3a77083dbcf7bee70e363bd80e56c5a8367c126ff8148f91e15d8e8439c7c9"
+    },
+    {
+      "index": 27,
+      "engine": "campus",
+      "review": {
+        "title": "甲乙楼",
+        "clip": "27-dorm.mp4",
+        "clip_sha256": "6a496069094dea274d5140e424c14fb0a1e694dcb61f80bddb8eb0d144ae1e5d",
+        "frames": 102,
+        "first": 2598,
+        "stop": 2700,
+        "plate_frame": 2649,
+        "still": "283360925d6a075b8dd1076ae4b224082016bbfc981f23f4faf88ad3c392a42f",
+        "strip": "44760604ab17f1adcf0843c3f17de7e48b3a93a5eb107db0ac675856511cf0ae",
+        "samples": [
+          2598,
+          2618,
+          2638,
+          2659,
+          2679,
+          2699
+        ],
+        "mean_y": {
+          "min": 99.9228,
+          "median": 104.3865,
+          "p95": 105.2934,
+          "max": 105.3701
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.9444,
+          "median": 5.2127,
+          "p95": 6.9223,
+          "max": 7.1596
+        },
+        "peak_delta_frame": 2698,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 25179,
+        "light": {
+          "median_p95": 5.8285,
+          "max_p95": 7.0381,
+          "frame": 2670
+        },
+        "speed": {
+          "median_p95": 1.4183,
+          "max_p95": 1.6239,
+          "frame": 2670
+        },
+        "second_difference": {
+          "median_p95": 0.4273,
+          "max_p95": 0.5687,
+          "frame": 2662
+        }
+      },
+      "review_sha256": "b574ee835b58a27e9e2decf0c10db3d5d7bcb61a2d7d2ae66792b6965264971a",
+      "motion_sha256": "e6bfa13c9834d218f9cc99013e4a1f24576c8812b14571174dba0c3138084886"
+    },
+    {
+      "index": 28,
+      "engine": "Cycles CPU",
+      "review": {
+        "title": "旧舍床前",
+        "clip": "28-bottle.mp4",
+        "clip_sha256": "3662ccec8fd1233f8180be740484952a13035e5e7bffc75671c1ae8b7eddbb31",
+        "frames": 90,
+        "first": 2700,
+        "stop": 2790,
+        "plate_frame": 2745,
+        "still": "2ae2a2dcbe966a65e612bec0ad0af2d4166adac1f295178746e7b0cfdbbbbc35",
+        "strip": "46c4a6e0de73fb7e4090b8a243c32932582481156522e7b277889b3640af7596",
+        "samples": [
+          2700,
+          2718,
+          2736,
+          2753,
+          2771,
+          2789
+        ],
+        "mean_y": {
+          "min": 97.7236,
+          "median": 102.2472,
+          "p95": 104.054,
+          "max": 104.2326
+        },
+        "black_fraction": {
+          "min": 0.005,
+          "median": 0.0064,
+          "p95": 0.0071,
+          "max": 0.0072
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0001,
+          "p95": 0.0001,
+          "max": 0.0001
+        },
+        "abs_delta_y": {
+          "min": 2.325,
+          "median": 4.4551,
+          "p95": 4.9713,
+          "max": 5.0349
+        },
+        "peak_delta_frame": 2735,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22007,
+        "light": {
+          "median_p95": 7.7892,
+          "max_p95": 9.5196,
+          "frame": 2734
+        },
+        "speed": {
+          "median_p95": 2.1784,
+          "max_p95": 2.5763,
+          "frame": 2724
+        },
+        "second_difference": {
+          "median_p95": 0.5018,
+          "max_p95": 0.6208,
+          "frame": 2725
+        }
+      },
+      "review_sha256": "c12e0dbb7c4337a36a972b7225bf4258d6ff57f1a1ada572a408068e81dc6067",
+      "motion_sha256": "aab5ad2316d3227e9e02514acf8d290446c7155c369d34203756282893a2b418"
+    },
+    {
+      "index": 29,
+      "engine": "Cycles CPU",
+      "review": {
+        "title": "戊己庚楼",
+        "clip": "29-office.mp4",
+        "clip_sha256": "24ad4ddd3ce2e32dec16742fed3efe51442832c14df5e0e92ae59552e4ce6813",
+        "frames": 78,
+        "first": 2790,
+        "stop": 2868,
+        "plate_frame": 2829,
+        "still": "e0d5ae8d5310054ca470a5ffe55c3c16dabd946e51d8e35fe55ae97cc1f1d409",
+        "strip": "3648f0a30f35673be8b432306872692f17135e27030734c24a0f5f8a0e4d8732",
+        "samples": [
+          2790,
+          2805,
+          2821,
+          2836,
+          2852,
+          2867
+        ],
+        "mean_y": {
+          "min": 155.2434,
+          "median": 160.0694,
+          "p95": 160.9747,
+          "max": 161.0204
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0001,
+          "max": 0.0002
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 3.9466,
+          "median": 6.4724,
+          "p95": 7.1896,
+          "max": 7.2066
+        },
+        "peak_delta_frame": 2831,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 19288,
+        "light": {
+          "median_p95": 8.6862,
+          "max_p95": 10.655,
+          "frame": 2842
+        },
+        "speed": {
+          "median_p95": 3.1949,
+          "max_p95": 3.6254,
+          "frame": 2846
+        },
+        "second_difference": {
+          "median_p95": 0.4944,
+          "max_p95": 0.5775,
+          "frame": 2843
+        }
+      },
+      "review_sha256": "788232856fcee374c11f094abd2667ddd24b926648e8952f617963aac42fda39",
+      "motion_sha256": "5a0858c0dc37393f2b9fc2b17ae04aa0cc3dd68fb20daafa929c98f01a6df635"
+    },
+    {
+      "index": 30,
+      "engine": "campus",
+      "review": {
+        "title": "百年大鼎",
+        "clip": "30-bronze.mp4",
+        "clip_sha256": "c25d11962d89dfb5f39e0a9782049a6ba52eac6e95afa2b11580c10264f16848",
+        "frames": 102,
+        "first": 2868,
+        "stop": 2970,
+        "plate_frame": 2919,
+        "still": "b80ce23d66fc70e838ba269dfa256528bf24b1c8a425b305a1fe875363fadedd",
+        "strip": "9229f70eed88158db17fb6503d46bb97d97dc395116ee8d0bdc763de4dedc621",
+        "samples": [
+          2868,
+          2888,
+          2908,
+          2929,
+          2949,
+          2969
+        ],
+        "mean_y": {
+          "min": 85.1526,
+          "median": 87.8619,
+          "p95": 91.6787,
+          "max": 91.9708
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.2124,
+          "median": 4.8874,
+          "p95": 5.9305,
+          "max": 6.3351
+        },
+        "peak_delta_frame": 2921,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 25031,
+        "light": {
+          "median_p95": 8.1137,
+          "max_p95": 10.4059,
+          "frame": 2962
+        },
+        "speed": {
+          "median_p95": 1.4687,
+          "max_p95": 1.7344,
+          "frame": 2931
+        },
+        "second_difference": {
+          "median_p95": 0.4722,
+          "max_p95": 0.5953,
+          "frame": 2932
+        }
+      },
+      "review_sha256": "7a8ed11c40865ba22cf1b13a37fa11e15588360ec5ec5e8bfffb0c3d68845509",
+      "motion_sha256": "63e672ebfed4516473459f0ea765b0f3d0d2133b2f01c094219fb0bacf973522"
+    },
+    {
+      "index": 31,
+      "engine": "campus",
+      "review": {
+        "title": "郑钢楼",
+        "clip": "31-steps.mp4",
+        "clip_sha256": "5f7fb4a655298721dbd5737a84fdcd6aa8c89d5fce39ba80dfce3ad12f726f01",
+        "frames": 90,
+        "first": 2970,
+        "stop": 3060,
+        "plate_frame": 3015,
+        "still": "c117a92124d5dd11f3b817513279de47487aaed58b0c0c921d1f0dfccf0fd76d",
+        "strip": "ad191d3843ec72e2afb3397f9d1fb467c7c24e246a79cdadb4e51bd42dcc6277",
+        "samples": [
+          2970,
+          2988,
+          3006,
+          3023,
+          3041,
+          3059
+        ],
+        "mean_y": {
+          "min": 96.691,
+          "median": 100.8452,
+          "p95": 102.3628,
+          "max": 102.4026
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0001,
+          "p95": 0.0001,
+          "max": 0.0002
+        },
+        "abs_delta_y": {
+          "min": 2.7782,
+          "median": 5.0832,
+          "p95": 6.1385,
+          "max": 6.3463
+        },
+        "peak_delta_frame": 3027,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22046,
+        "light": {
+          "median_p95": 7.2911,
+          "max_p95": 9.5314,
+          "frame": 3020
+        },
+        "speed": {
+          "median_p95": 1.5013,
+          "max_p95": 2.5389,
+          "frame": 3053
+        },
+        "second_difference": {
+          "median_p95": 0.5382,
+          "max_p95": 0.6696,
+          "frame": 3022
+        }
+      },
+      "review_sha256": "37eac482f796046d82fb7914d444aaac385edb4ff1bc9c4c365a67197a84647f",
+      "motion_sha256": "f1ccc36aa2c74dfea4230523a91a0ade01458fae885bbb57f95e3db2ba7482d3"
+    },
+    {
+      "index": 32,
+      "engine": "campus",
+      "review": {
+        "title": "铃声前",
+        "clip": "32-sunlight.mp4",
+        "clip_sha256": "8b263fddba0fe96382cb39ef0c123aa569832b3716e64782e402af86e4cbb24e",
+        "frames": 84,
+        "first": 3060,
+        "stop": 3144,
+        "plate_frame": 3102,
+        "still": "6ac5ff109e1e955dafb7d89a8196dd43974d3390da68a7ff2349037fe5dc9c89",
+        "strip": "1fb70e1f8a4ae4a9200456dee98c8a76cad54743b35453ce4690e76519e0311f",
+        "samples": [
+          3060,
+          3077,
+          3093,
+          3110,
+          3126,
+          3143
+        ],
+        "mean_y": {
+          "min": 104.0608,
+          "median": 105.108,
+          "p95": 106.3817,
+          "max": 106.4608
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0002,
+          "median": 0.0003,
+          "p95": 0.0004,
+          "max": 0.0004
+        },
+        "abs_delta_y": {
+          "min": 1.1185,
+          "median": 2.0645,
+          "p95": 2.526,
+          "max": 2.6389
+        },
+        "peak_delta_frame": 3085,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 20042,
+        "light": {
+          "median_p95": 3.7541,
+          "max_p95": 4.3047,
+          "frame": 3080
+        },
+        "speed": {
+          "median_p95": 2.4073,
+          "max_p95": 2.9359,
+          "frame": 3082
+        },
+        "second_difference": {
+          "median_p95": 0.7006,
+          "max_p95": 1.1062,
+          "frame": 3081
+        }
+      },
+      "review_sha256": "1e269c98dd3d48f8ea24f7522a2ef92a463f26ff2b42dbc40a03524916141ef9",
+      "motion_sha256": "4efeb38ea7a7ead6f5f3cddb00567d9eb7933d7e1d93d4cc02169d24f554def2"
+    },
+    {
+      "index": 33,
+      "engine": "campus",
+      "review": {
+        "title": "西南楼",
+        "clip": "33-chalk.mp4",
+        "clip_sha256": "9c600922d7315af90615c15c0d134fc41715cc9014dbf607af3c4aa8a748d3fa",
+        "frames": 90,
+        "first": 3144,
+        "stop": 3234,
+        "plate_frame": 3189,
+        "still": "086bbbbabfa88843944bbaad50a0856b13573a5179950c856c2f53399cc9c795",
+        "strip": "cd04b3b25dca40bdc9c79b425c785efa0b5eeb4530eb6ffffc7a2a046f0ec260",
+        "samples": [
+          3144,
+          3162,
+          3180,
+          3197,
+          3215,
+          3233
+        ],
+        "mean_y": {
+          "min": 102.8084,
+          "median": 110.2722,
+          "p95": 113.4841,
+          "max": 114.6305
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0001,
+          "max": 0.0001
+        },
+        "abs_delta_y": {
+          "min": 3.1387,
+          "median": 5.4913,
+          "p95": 6.3321,
+          "max": 6.5841
+        },
+        "peak_delta_frame": 3197,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 21548,
+        "light": {
+          "median_p95": 4.997,
+          "max_p95": 7.5492,
+          "frame": 3159
+        },
+        "speed": {
+          "median_p95": 3.5612,
+          "max_p95": 5.2916,
+          "frame": 3176
+        },
+        "second_difference": {
+          "median_p95": 0.8002,
+          "max_p95": 2.1226,
+          "frame": 3223
+        }
+      },
+      "review_sha256": "299fa9c1a71ee1706501901e18d051b0ef949523f97117e3740c19a586662317",
+      "motion_sha256": "65b5d3bd9dc1a63934111fe02f94a22ce0a0cb11220afc50557b5b78ef82a561"
+    },
+    {
+      "index": 34,
+      "engine": "campus",
+      "review": {
+        "title": "东大楼",
+        "clip": "34-east.mp4",
+        "clip_sha256": "3471d65496357ce2e56aa2c5d012baeafb6ad37ae7b9d84ab9c5877d46cbb6c9",
+        "frames": 102,
+        "first": 3234,
+        "stop": 3336,
+        "plate_frame": 3285,
+        "still": "6d202facb1b37a604151ce81945b4a8608eee946903e1b5d00655931b1d0fd7c",
+        "strip": "377ac2326f9d25bbdb2be3712665b0d82bd481bf885403ee5a5380080357b110",
+        "samples": [
+          3234,
+          3254,
+          3274,
+          3295,
+          3315,
+          3335
+        ],
+        "mean_y": {
+          "min": 120.1921,
+          "median": 122.9114,
+          "p95": 124.9703,
+          "max": 125.2057
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.8221,
+          "median": 3.0588,
+          "p95": 3.4497,
+          "max": 3.5451
+        },
+        "peak_delta_frame": 3284,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 25803,
+        "light": {
+          "median_p95": 5.2502,
+          "max_p95": 6.1754,
+          "frame": 3324
+        },
+        "speed": {
+          "median_p95": 1.2578,
+          "max_p95": 1.4192,
+          "frame": 3272
+        },
+        "second_difference": {
+          "median_p95": 0.1652,
+          "max_p95": 0.3138,
+          "frame": 3334
+        }
+      },
+      "review_sha256": "5af339d16a2ad126883ff6381831e0cc4850ebbd600e37ed2ba6a46d57f79073",
+      "motion_sha256": "ab20346fb5b2bb624be92b82f5e40199080ef01215b506fabbee731aff628083"
+    },
+    {
+      "index": 35,
+      "engine": "campus",
+      "review": {
+        "title": "门额",
+        "clip": "35-inscription.mp4",
+        "clip_sha256": "26f2bdfa4999d6e6c8ebeb5645aedeb912790f4c0dfea0f286c2483c1e03f6e5",
+        "frames": 78,
+        "first": 3336,
+        "stop": 3414,
+        "plate_frame": 3375,
+        "still": "487483a14dd2b4e960078d212ce48072501e74106cf4118b09dc23e67de9abd5",
+        "strip": "0309c14e78377b605dc201b018c78f9aab7af5b1c641e0766fb5ca37bd1912fe",
+        "samples": [
+          3336,
+          3351,
+          3367,
+          3382,
+          3398,
+          3413
+        ],
+        "mean_y": {
+          "min": 87.2443,
+          "median": 90.4218,
+          "p95": 94.5217,
+          "max": 94.6832
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 3.4825,
+          "median": 5.9816,
+          "p95": 6.8709,
+          "max": 6.9827
+        },
+        "peak_delta_frame": 3379,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 19135,
+        "light": {
+          "median_p95": 3.7473,
+          "max_p95": 4.527,
+          "frame": 3350
+        },
+        "speed": {
+          "median_p95": 2.0908,
+          "max_p95": 2.4267,
+          "frame": 3376
+        },
+        "second_difference": {
+          "median_p95": 0.2166,
+          "max_p95": 0.3131,
+          "frame": 3411
+        }
+      },
+      "review_sha256": "a3e37ebde8b6d509536f300502d81ebd3f25b316a9503bb8a78042b7dd94c2d9",
+      "motion_sha256": "693f955e73a41f773da46e6a96bbf1b6649e0ae83ff894b9c954f03d93f57767"
+    },
+    {
+      "index": 36,
+      "engine": "campus",
+      "review": {
+        "title": "阶梯教室",
+        "clip": "36-lecture.mp4",
+        "clip_sha256": "d2a6bcc43b9b00c623c23e9165e3717dacef27869955f29af3d93dfbd7baadd6",
+        "frames": 96,
+        "first": 3414,
+        "stop": 3510,
+        "plate_frame": 3462,
+        "still": "99b24d127a58fa374eaa033e6f7654c18da10d845dcb2d08c2afbb7e41168b68",
+        "strip": "bba6dea16518c6b348c95769404e83b79995b9bf7b2d2705c1bc453c5e00bc43",
+        "samples": [
+          3414,
+          3433,
+          3452,
+          3471,
+          3490,
+          3509
+        ],
+        "mean_y": {
+          "min": 122.2422,
+          "median": 124.4512,
+          "p95": 126.6058,
+          "max": 126.6837
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.9193,
+          "median": 3.1959,
+          "p95": 3.6357,
+          "max": 3.7746
+        },
+        "peak_delta_frame": 3471,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 24225,
+        "light": {
+          "median_p95": 3.9204,
+          "max_p95": 4.5323,
+          "frame": 3416
+        },
+        "speed": {
+          "median_p95": 3.5111,
+          "max_p95": 4.1513,
+          "frame": 3476
+        },
+        "second_difference": {
+          "median_p95": 0.5369,
+          "max_p95": 0.648,
+          "frame": 3465
+        }
+      },
+      "review_sha256": "23d45c5d3f00775260a4cd23826e69a045d3fe307693bdde94f926bb1688bf4b",
+      "motion_sha256": "2f33fcddb3049a953bf5fe9b31cd9dbeb18ae66af36e8dd0c2f4e7bf52d212dc"
+    },
+    {
+      "index": 37,
+      "engine": "campus",
+      "review": {
+        "title": "西大楼",
+        "clip": "37-west.mp4",
+        "clip_sha256": "0196948c71a7da26bd7f4ae1ab43694a07b3fb27bb3fbac2dbce97b33eda37fe",
+        "frames": 102,
+        "first": 3510,
+        "stop": 3612,
+        "plate_frame": 3561,
+        "still": "683dfffe63f44f4b5f19f2056872970efc877c90b1c77353187ac83300af803e",
+        "strip": "17aaeb5701e92f0becb8c55831ebc223c692c6dad1719144f884034681020a12",
+        "samples": [
+          3510,
+          3530,
+          3550,
+          3571,
+          3591,
+          3611
+        ],
+        "mean_y": {
+          "min": 117.5864,
+          "median": 120.5412,
+          "p95": 121.4334,
+          "max": 121.4827
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.0116,
+          "median": 1.5406,
+          "p95": 1.8242,
+          "max": 1.9327
+        },
+        "peak_delta_frame": 3568,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 25321,
+        "light": {
+          "median_p95": 5.1856,
+          "max_p95": 6.6899,
+          "frame": 3553
+        },
+        "speed": {
+          "median_p95": 1.0017,
+          "max_p95": 1.4238,
+          "frame": 3540
+        },
+        "second_difference": {
+          "median_p95": 0.4986,
+          "max_p95": 0.5933,
+          "frame": 3517
+        }
+      },
+      "review_sha256": "93344652a4dfe3c19c73effb78d14f17af6aab4c8c16f95940c390693314f630",
+      "motion_sha256": "450a47392d55858d6538e00374b723050450e11604dbb6ee228f21a0743738c8"
+    },
+    {
+      "index": 38,
+      "engine": "campus",
+      "review": {
+        "title": "回廊",
+        "clip": "38-tiles.mp4",
+        "clip_sha256": "97d3ff75a4619145f13ca5069046abbe47afd308f7e7c3f494da4259e25ba4ae",
+        "frames": 84,
+        "first": 3612,
+        "stop": 3696,
+        "plate_frame": 3654,
+        "still": "ffd67e4e26234dd4799b65ed27475488ec363987b146b5b0c79cf85a7fdb4a83",
+        "strip": "8cde3e351b899313a7a097deb2cd248337abbf645ea31024249a9220b1a2c4d4",
+        "samples": [
+          3612,
+          3629,
+          3645,
+          3662,
+          3678,
+          3695
+        ],
+        "mean_y": {
+          "min": 126.5953,
+          "median": 141.6421,
+          "p95": 153.1888,
+          "max": 153.5742
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.469,
+          "median": 2.9531,
+          "p95": 4.3128,
+          "max": 4.8556
+        },
+        "peak_delta_frame": 3617,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 20164,
+        "light": {
+          "median_p95": 4.1252,
+          "max_p95": 6.4189,
+          "frame": 3671
+        },
+        "speed": {
+          "median_p95": 4.4216,
+          "max_p95": 7.916,
+          "frame": 3615
+        },
+        "second_difference": {
+          "median_p95": 0.6052,
+          "max_p95": 1.0352,
+          "frame": 3618
+        }
+      },
+      "review_sha256": "571efbb74249320a05f77e7fa5d3edf59c6dfeb7c2cfaa7a23e5d4bb35a5c3ee",
+      "motion_sha256": "77dacf35ca519f913ba60dad4d3037926123c8cba0dc911762f5980d6bc6196a"
+    },
+    {
+      "index": 39,
+      "engine": "campus",
+      "review": {
+        "title": "西大楼高厅",
+        "clip": "39-math.mp4",
+        "clip_sha256": "5af669a88f47ad7e143737d8121d677c4b0935791f739d2b616cdd78f2c9bbe5",
+        "frames": 90,
+        "first": 3696,
+        "stop": 3786,
+        "plate_frame": 3741,
+        "still": "8db456a6f2258ae43a5cc124bdbeafdbcba256ebfc4b0f910d1121351a738a50",
+        "strip": "c607edba885240cc41af143545a2e24795b31db338bbe186dd517b6cbf7b093b",
+        "samples": [
+          3696,
+          3714,
+          3732,
+          3749,
+          3767,
+          3785
+        ],
+        "mean_y": {
+          "min": 161.9005,
+          "median": 165.4643,
+          "p95": 168.3395,
+          "max": 168.6631
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0002,
+          "p95": 0.0003,
+          "max": 0.0003
+        },
+        "abs_delta_y": {
+          "min": 3.2364,
+          "median": 5.9825,
+          "p95": 6.98,
+          "max": 7.4297
+        },
+        "peak_delta_frame": 3721,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22507,
+        "light": {
+          "median_p95": 5.75,
+          "max_p95": 6.8492,
+          "frame": 3730
+        },
+        "speed": {
+          "median_p95": 3.3891,
+          "max_p95": 4.032,
+          "frame": 3749
+        },
+        "second_difference": {
+          "median_p95": 0.5424,
+          "max_p95": 0.7217,
+          "frame": 3702
+        }
+      },
+      "review_sha256": "cc3a3122488d9f2af4a1e4da2c5356904de665485e9d3a8d785a223bc7d0853f",
+      "motion_sha256": "3770fddde7152d2b66f6112a13f8365bec092e5e50146c16b06b0e6b34843d11"
+    },
+    {
+      "index": 40,
+      "engine": "campus",
+      "review": {
+        "title": "南京大学革命烈士纪念碑",
+        "clip": "40-memorial.mp4",
+        "clip_sha256": "f23434b67b4ae52635bf2ee21365e00045e4e9f9d152c49801eb84cbde4599f9",
+        "frames": 108,
+        "first": 3786,
+        "stop": 3894,
+        "plate_frame": 3840,
+        "still": "d79ecf37cca07369092de9a280f5ced7a27b2685ce13b18044617e8f9e66b607",
+        "strip": "b68ae8013174dda4602f24dc533e87cf270cfd204c3f326b4f994673846e435f",
+        "samples": [
+          3786,
+          3807,
+          3829,
+          3850,
+          3872,
+          3893
+        ],
+        "mean_y": {
+          "min": 82.7897,
+          "median": 83.5035,
+          "p95": 83.9341,
+          "max": 83.9913
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.3992,
+          "median": 3.8758,
+          "p95": 4.8085,
+          "max": 4.9572
+        },
+        "peak_delta_frame": 3851,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 26795,
+        "light": {
+          "median_p95": 5.7439,
+          "max_p95": 7.1946,
+          "frame": 3839
+        },
+        "speed": {
+          "median_p95": 2.1183,
+          "max_p95": 2.5333,
+          "frame": 3816
+        },
+        "second_difference": {
+          "median_p95": 0.4597,
+          "max_p95": 0.5726,
+          "frame": 3888
+        }
+      },
+      "review_sha256": "dbe1a06401b8d29400a7afee82d8068823661100626dfd69ef07adbfef894069",
+      "motion_sha256": "3cfdb4d6d9dceeb92aeb4afc2963b990bc6400b1996e883efaa57b8084b117b3"
+    },
+    {
+      "index": 41,
+      "engine": "campus",
+      "review": {
+        "title": "拾级",
+        "clip": "41-memory.mp4",
+        "clip_sha256": "972763c388fafa7638ba37b51c9c01bc0ab0e7028b223aebe936f9e0f87abe56",
+        "frames": 90,
+        "first": 3894,
+        "stop": 3984,
+        "plate_frame": 3939,
+        "still": "6dfc65875a10e51110babdba8cf78fbf8a51efc4fdc6ca825c44da55c3cbce69",
+        "strip": "9a46731a1706778e9e977bc9dc9c648312660004fb01c4ab859ff2e0f54486d3",
+        "samples": [
+          3894,
+          3912,
+          3930,
+          3947,
+          3965,
+          3983
+        ],
+        "mean_y": {
+          "min": 101.1705,
+          "median": 106.0368,
+          "p95": 109.2034,
+          "max": 109.2737
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.1346,
+          "median": 4.8772,
+          "p95": 6.1697,
+          "max": 6.2803
+        },
+        "peak_delta_frame": 3937,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22528,
+        "light": {
+          "median_p95": 8.9332,
+          "max_p95": 10.8271,
+          "frame": 3962
+        },
+        "speed": {
+          "median_p95": 0.6658,
+          "max_p95": 0.7784,
+          "frame": 3940
+        },
+        "second_difference": {
+          "median_p95": 0.4987,
+          "max_p95": 0.5829,
+          "frame": 3958
+        }
+      },
+      "review_sha256": "c0d71bcbc116d67a79e60e213ee886d58e7ba90a5f90e12956122999bb916039",
+      "motion_sha256": "1b18aaf3e18b86d249f7db85107b2815fe3af9b8490b5a81d1d11622cde98c76"
+    },
+    {
+      "index": 42,
+      "engine": "campus",
+      "review": {
+        "title": "大礼堂",
+        "clip": "42-hall.mp4",
+        "clip_sha256": "00b6645d081aa8888bc7306e164d9be32f1a2a4f3c2a91667942aee614794245",
+        "frames": 114,
+        "first": 3984,
+        "stop": 4098,
+        "plate_frame": 4041,
+        "still": "aaefcec731d1c2892a1c246f1f3f469b234f981435edabc67e7e8662caa0110e",
+        "strip": "bb360e3653c305c163fae482f48abaa396f358bd2c819aa1a67bc944430f44a5",
+        "samples": [
+          3984,
+          4007,
+          4029,
+          4052,
+          4074,
+          4097
+        ],
+        "mean_y": {
+          "min": 80.5469,
+          "median": 81.1984,
+          "p95": 81.727,
+          "max": 81.8247
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0001,
+          "max": 0.0001
+        },
+        "abs_delta_y": {
+          "min": 1.5668,
+          "median": 3.4236,
+          "p95": 4.2608,
+          "max": 4.4404
+        },
+        "peak_delta_frame": 4056,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 27909,
+        "light": {
+          "median_p95": 7.8731,
+          "max_p95": 10.1606,
+          "frame": 4076
+        },
+        "speed": {
+          "median_p95": 1.6538,
+          "max_p95": 2.0517,
+          "frame": 4050
+        },
+        "second_difference": {
+          "median_p95": 0.5019,
+          "max_p95": 0.6179,
+          "frame": 4041
+        }
+      },
+      "review_sha256": "9aa5e3ca3ee886908d7c6ecd0df954aaab10e1f1b95b8329d42f5a823e90116b",
+      "motion_sha256": "311c06b1f72bd5fbe8de868ad3f086abf4ffb679e9f7dc92c8f261e12708064e"
+    },
+    {
+      "index": 43,
+      "engine": "campus",
+      "review": {
+        "title": "礼堂入口",
+        "clip": "43-foyer.mp4",
+        "clip_sha256": "eac9031152ae6b061511cf339dd4ab8b07550e072b81a36e50f013c5d62e1206",
+        "frames": 90,
+        "first": 4098,
+        "stop": 4188,
+        "plate_frame": 4143,
+        "still": "ae1889fd1ac195b629b87ad3f9bf8adbf60ff1c5f90ca05e4c8e8e096ae6ecb9",
+        "strip": "486e26ba850fdd80efe24980af8e3c1cd9dd828ea4beebbcd088d13dc0637390",
+        "samples": [
+          4098,
+          4116,
+          4134,
+          4151,
+          4169,
+          4187
+        ],
+        "mean_y": {
+          "min": 58.7521,
+          "median": 66.0138,
+          "p95": 70.1215,
+          "max": 70.221
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0002,
+          "p95": 0.0005,
+          "max": 0.0006
+        },
+        "abs_delta_y": {
+          "min": 1.7485,
+          "median": 2.6602,
+          "p95": 2.9107,
+          "max": 3.0088
+        },
+        "peak_delta_frame": 4112,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22113,
+        "light": {
+          "median_p95": 3.3874,
+          "max_p95": 5.2433,
+          "frame": 4102
+        },
+        "speed": {
+          "median_p95": 2.7347,
+          "max_p95": 3.9636,
+          "frame": 4174
+        },
+        "second_difference": {
+          "median_p95": 0.5817,
+          "max_p95": 0.7636,
+          "frame": 4162
+        }
+      },
+      "review_sha256": "4157e9aaf696b368d47897ca92834141cadd6eda278f50584b428b99a197d17f",
+      "motion_sha256": "96d16b8df3d34ff7db6a6695f808666108eec977f0d7e9dcf3da9b8d74096929"
+    },
+    {
+      "index": 44,
+      "engine": "campus",
+      "review": {
+        "title": "池座",
+        "clip": "44-stalls.mp4",
+        "clip_sha256": "153a28ecd6c17b2233b52d528da5f398ec304428055a75331252f682782c488c",
+        "frames": 108,
+        "first": 4188,
+        "stop": 4296,
+        "plate_frame": 4242,
+        "still": "a79d82cd664e2364d11da1c83dd0a1a61d94c087c9b439516cefaab69f2b6969",
+        "strip": "ac5692de623cf714d3976f579b62f7335517f5768f6db78c0f70b33fa48094f3",
+        "samples": [
+          4188,
+          4209,
+          4231,
+          4252,
+          4274,
+          4295
+        ],
+        "mean_y": {
+          "min": 59.0391,
+          "median": 59.5599,
+          "p95": 60.1087,
+          "max": 60.1608
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0001
+        },
+        "abs_delta_y": {
+          "min": 1.5355,
+          "median": 2.4606,
+          "p95": 2.7715,
+          "max": 2.8515
+        },
+        "peak_delta_frame": 4236,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 26873,
+        "light": {
+          "median_p95": 4.3917,
+          "max_p95": 5.6384,
+          "frame": 4231
+        },
+        "speed": {
+          "median_p95": 1.7482,
+          "max_p95": 2.195,
+          "frame": 4229
+        },
+        "second_difference": {
+          "median_p95": 0.4829,
+          "max_p95": 0.599,
+          "frame": 4195
+        }
+      },
+      "review_sha256": "ac27ef813a4d3dd51a84218d4697e6aaec993db9e7a46aa10080f4d76355badd",
+      "motion_sha256": "f91f1c4f2e97fa5a34fc32902d51b2aeedc37b457d926ca9ac2dc6dd71acddbd"
+    },
+    {
+      "index": 45,
+      "engine": "campus",
+      "review": {
+        "title": "台口反打",
+        "clip": "45-lectern.mp4",
+        "clip_sha256": "5b1b220df906e99491c1128100cf31e2e8f6c9acb599851b7f0603f395db330f",
+        "frames": 90,
+        "first": 4296,
+        "stop": 4386,
+        "plate_frame": 4341,
+        "still": "d09cf7eda4f0b55dab8c12d44f93d48c16c06b7f59596ea201a83491da22e305",
+        "strip": "c25f47d8d401b83583b58e2b379154b73e0254b2ab6b2efa1a00525d2497862d",
+        "samples": [
+          4296,
+          4314,
+          4332,
+          4349,
+          4367,
+          4385
+        ],
+        "mean_y": {
+          "min": 66.3507,
+          "median": 67.6571,
+          "p95": 67.9378,
+          "max": 67.9578
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0001,
+          "max": 0.0001
+        },
+        "abs_delta_y": {
+          "min": 1.9188,
+          "median": 3.7381,
+          "p95": 4.456,
+          "max": 4.6357
+        },
+        "peak_delta_frame": 4347,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22028,
+        "light": {
+          "median_p95": 4.9861,
+          "max_p95": 8.9059,
+          "frame": 4297
+        },
+        "speed": {
+          "median_p95": 2.3081,
+          "max_p95": 2.8493,
+          "frame": 4333
+        },
+        "second_difference": {
+          "median_p95": 0.6153,
+          "max_p95": 0.8052,
+          "frame": 4347
+        }
+      },
+      "review_sha256": "077aaa4d232598ac88b4342b360914f8f14faceb29b1c712613c17ae5e1b9349",
+      "motion_sha256": "cdb267c9bc009f522712a12dbae27d769873e808a804a5f2c99bebec98975b3b"
+    },
+    {
+      "index": 46,
+      "engine": "campus",
+      "review": {
+        "title": "楼座",
+        "clip": "46-balcony.mp4",
+        "clip_sha256": "befa13af5ef35dc6d8c65d1a747d7c10a7f2d318e65710a14994012f71fdfee7",
+        "frames": 102,
+        "first": 4386,
+        "stop": 4488,
+        "plate_frame": 4437,
+        "still": "006ac6064571b762a57dcf4a4b357f5665893386bc9958571afb760a4a9efcfb",
+        "strip": "973dc5cf4d07ca1bfb7a02688a11e5f4e9449318c49617de994981d7feb90db2",
+        "samples": [
+          4386,
+          4406,
+          4426,
+          4447,
+          4467,
+          4487
+        ],
+        "mean_y": {
+          "min": 56.4604,
+          "median": 57.3051,
+          "p95": 58.1501,
+          "max": 58.1841
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.6096,
+          "median": 3.1138,
+          "p95": 3.8277,
+          "max": 3.959
+        },
+        "peak_delta_frame": 4446,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 25102,
+        "light": {
+          "median_p95": 3.0103,
+          "max_p95": 3.9407,
+          "frame": 4454
+        },
+        "speed": {
+          "median_p95": 1.7481,
+          "max_p95": 1.952,
+          "frame": 4439
+        },
+        "second_difference": {
+          "median_p95": 0.4689,
+          "max_p95": 0.5916,
+          "frame": 4410
+        }
+      },
+      "review_sha256": "166b4b713e55513f31640bf1c06d829acac2b49a32352d13c699f363d8e0b950",
+      "motion_sha256": "bc884da9bc98103007d428276b2207f098e77c8494de86c0aa762831c6ca30d4"
+    },
+    {
+      "index": 47,
+      "engine": "campus",
+      "review": {
+        "title": "一九一九",
+        "clip": "47-date.mp4",
+        "clip_sha256": "4175c18c545f6496e96f08ef1b1ba38513415b97ee4f417d6538d2978ba6ce0b",
+        "frames": 84,
+        "first": 4488,
+        "stop": 4572,
+        "plate_frame": 4530,
+        "still": "977cf7c73936fb1f9c40cd35b7cfc4f4ec3dc0c6caf8e1ef907d99b8d74e846d",
+        "strip": "67359758bd830123cf269c783f53aad67ae2daea6adbd817733d86068203a23e",
+        "samples": [
+          4488,
+          4505,
+          4521,
+          4538,
+          4554,
+          4571
+        ],
+        "mean_y": {
+          "min": 100.5434,
+          "median": 102.2552,
+          "p95": 103.7704,
+          "max": 103.9555
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 2.3731,
+          "median": 4.0269,
+          "p95": 4.4707,
+          "max": 4.5083
+        },
+        "peak_delta_frame": 4534,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 20824,
+        "light": {
+          "median_p95": 2.8643,
+          "max_p95": 6.1289,
+          "frame": 4495
+        },
+        "speed": {
+          "median_p95": 3.0706,
+          "max_p95": 3.5198,
+          "frame": 4533
+        },
+        "second_difference": {
+          "median_p95": 0.4192,
+          "max_p95": 0.8652,
+          "frame": 4495
+        }
+      },
+      "review_sha256": "2cba672ccee9115761d7805f3c311d1d66112f535cc93da849d84d1929c961e5",
+      "motion_sha256": "16d386a7ec780d976ff5bd9cceec905926ed27eacb99ccd212dffb0a8f7cf59e"
+    },
+    {
+      "index": 48,
+      "engine": "campus",
+      "review": {
+        "title": "从树荫走进北大楼",
+        "clip": "48-threshold.mp4",
+        "clip_sha256": "152bd6173a103d216a467ee2ec551fa4a39de4fd4d6ae32f9746c31c2b0e217a",
+        "frames": 708,
+        "first": 4572,
+        "stop": 5280,
+        "plate_frame": 4926,
+        "still": "83dbde1d43535b044777fb5aabd6d9fbf9e84097a74d6e1c0d780e80a36d4b32",
+        "strip": "12312525b62dba2f5bac2ef750807f67c726e3ad5ae7bacb41766e5512691269",
+        "samples": [
+          4572,
+          4614,
+          4655,
+          4697,
+          4738,
+          4780,
+          4822,
+          4863,
+          4905,
+          4946,
+          4988,
+          5029,
+          5071,
+          5113,
+          5154,
+          5196,
+          5237,
+          5279
+        ],
+        "mean_y": {
+          "min": 59.3564,
+          "median": 87.2739,
+          "p95": 131.6796,
+          "max": 139.5661
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0024,
+          "max": 0.0048
+        },
+        "abs_delta_y": {
+          "min": 2.2971,
+          "median": 8.3575,
+          "p95": 14.4977,
+          "max": 20.1787
+        },
+        "peak_delta_frame": 5076,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 175717,
+        "light": {
+          "median_p95": 6.0113,
+          "max_p95": 10.3637,
+          "frame": 5045
+        },
+        "speed": {
+          "median_p95": 3.6569,
+          "max_p95": 9.8675,
+          "frame": 5180
+        },
+        "second_difference": {
+          "median_p95": 0.4979,
+          "max_p95": 1.1127,
+          "frame": 5067
+        }
+      },
+      "review_sha256": "0a71b6fcf95f9f49ac83b0cbf6004d7f368ae70f0cf970928ebb73a6f1f3a9ec",
+      "motion_sha256": "4eca931c2106d4a5a439b8010cca794cb7ae327e89627620ea174d5ea26f874c"
+    },
+    {
+      "index": 49,
+      "engine": "campus",
+      "review": {
+        "title": "走廊",
+        "clip": "49-corridor.mp4",
+        "clip_sha256": "ea55e91585fb065358d16d3a6b5e1f96311cd82a148458022f5b60b8728869e5",
+        "frames": 90,
+        "first": 5280,
+        "stop": 5370,
+        "plate_frame": 5325,
+        "still": "b037d34db8e8217a3a6f9a5b6569e1eb9895f10e8174bba24bad2e4cbecb7ff6",
+        "strip": "505a411b839def89e926429835104431431365f3ea2415c85766457f84e743d0",
+        "samples": [
+          5280,
+          5298,
+          5316,
+          5333,
+          5351,
+          5369
+        ],
+        "mean_y": {
+          "min": 103.3754,
+          "median": 117.6908,
+          "p95": 147.1649,
+          "max": 147.4181
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0004,
+          "median": 0.0012,
+          "p95": 0.0029,
+          "max": 0.0032
+        },
+        "abs_delta_y": {
+          "min": 2.2106,
+          "median": 3.9581,
+          "p95": 5.7421,
+          "max": 6.268
+        },
+        "peak_delta_frame": 5351,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 22307,
+        "light": {
+          "median_p95": 5.5356,
+          "max_p95": 7.0717,
+          "frame": 5294
+        },
+        "speed": {
+          "median_p95": 3.1894,
+          "max_p95": 4.4635,
+          "frame": 5348
+        },
+        "second_difference": {
+          "median_p95": 0.6067,
+          "max_p95": 0.8193,
+          "frame": 5287
+        }
+      },
+      "review_sha256": "504828d3b8d1a78181c0d056ab0f78c12e728b676346f28a9ace64f04ff1f216",
+      "motion_sha256": "73d635236c0eb6ab6fa360b28ae8c39572fe207eda1bb121e2fe8eca3ed8d25f"
+    },
+    {
+      "index": 50,
+      "engine": "campus",
+      "review": {
+        "title": "灯下",
+        "clip": "50-reading.mp4",
+        "clip_sha256": "92103667951d6bafd4fdcb324ed701eaa5ce32dc375d6e36837315ef8d554a93",
+        "frames": 114,
+        "first": 5370,
+        "stop": 5484,
+        "plate_frame": 5427,
+        "still": "26791aae253569c8e509e4a109e8431c82b7bfb1ac8c4e55580d7ad04beb0fcf",
+        "strip": "f05f49f1b51e5cba1a8b67d43eda4e6f4f1ccd7317d45c9ff3c212cf52bdf4f9",
+        "samples": [
+          5370,
+          5393,
+          5415,
+          5438,
+          5460,
+          5483
+        ],
+        "mean_y": {
+          "min": 72.2441,
+          "median": 81.4434,
+          "p95": 87.8067,
+          "max": 87.9799
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0002,
+          "p95": 0.0005,
+          "max": 0.0006
+        },
+        "abs_delta_y": {
+          "min": 2.5765,
+          "median": 4.4358,
+          "p95": 5.4543,
+          "max": 5.8388
+        },
+        "peak_delta_frame": 5442,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 28503,
+        "light": {
+          "median_p95": 6.2938,
+          "max_p95": 9.5691,
+          "frame": 5374
+        },
+        "speed": {
+          "median_p95": 2.7764,
+          "max_p95": 3.594,
+          "frame": 5427
+        },
+        "second_difference": {
+          "median_p95": 0.5933,
+          "max_p95": 0.9456,
+          "frame": 5386
+        }
+      },
+      "review_sha256": "1105fadff715b392fc909c5860a7db461c1d60a8cf4e04ba9ad79a5826fb9136",
+      "motion_sha256": "f6532ce618ae46085e06f06b94f29b0dd4c781c4cb5b1765b5ddf1f1e0047307"
+    },
+    {
+      "index": 51,
+      "engine": "campus",
+      "review": {
+        "title": "回望门口",
+        "clip": "51-frominside.mp4",
+        "clip_sha256": "3c2373457028464e67097eb15dd0f96fc94f334c865a38cfdf29a6400cea1b8b",
+        "frames": 102,
+        "first": 5484,
+        "stop": 5586,
+        "plate_frame": 5535,
+        "still": "438e535ccb878809acecd4cc43c0f510baab9d3e9248a73caaf887e8076d5351",
+        "strip": "608b0043247680fec1ab85e04b9cbcd56ad461795fced89340a546623bb989be",
+        "samples": [
+          5484,
+          5504,
+          5524,
+          5545,
+          5565,
+          5585
+        ],
+        "mean_y": {
+          "min": 54.7785,
+          "median": 68.5345,
+          "p95": 77.7183,
+          "max": 77.8579
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0001,
+          "median": 0.0002,
+          "p95": 0.0002,
+          "max": 0.0002
+        },
+        "abs_delta_y": {
+          "min": 2.6179,
+          "median": 3.6116,
+          "p95": 3.9295,
+          "max": 4.0241
+        },
+        "peak_delta_frame": 5523,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 25412,
+        "light": {
+          "median_p95": 4.6997,
+          "max_p95": 6.4123,
+          "frame": 5570
+        },
+        "speed": {
+          "median_p95": 3.2863,
+          "max_p95": 4.3437,
+          "frame": 5544
+        },
+        "second_difference": {
+          "median_p95": 0.5324,
+          "max_p95": 0.6955,
+          "frame": 5498
+        }
+      },
+      "review_sha256": "0f776009d21f581427df50e9725bd896666280dfa9e97110871f7362baccf871",
+      "motion_sha256": "c567597b4fe55c7e248f313948b76da953aaf2532a5ebdc965cb022c3231b6cc"
+    },
+    {
+      "index": 52,
+      "engine": "campus",
+      "review": {
+        "title": "日光中的塔楼",
+        "clip": "52-depart.mp4",
+        "clip_sha256": "73b4712cff0d60fa6fd6bf28c6bb5bc4f37c9b1175fa89ec1ea3a62ace19ad07",
+        "frames": 156,
+        "first": 5586,
+        "stop": 5742,
+        "plate_frame": 5664,
+        "still": "931e82679c3db5f1505bbc2947a67835d0ab8aa1d87c6482ee8c18f62476d8fb",
+        "strip": "eed8b2f9624551b5ee579892a370bcf62ab8f58a69efaef1976cd5d1266a61ed",
+        "samples": [
+          5586,
+          5617,
+          5648,
+          5679,
+          5710,
+          5741
+        ],
+        "mean_y": {
+          "min": 126.2334,
+          "median": 133.4057,
+          "p95": 141.3175,
+          "max": 141.478
+        },
+        "black_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "white_fraction": {
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "abs_delta_y": {
+          "min": 1.1133,
+          "median": 4.3331,
+          "p95": 5.7246,
+          "max": 5.9501
+        },
+        "peak_delta_frame": 5660,
+        "attention": []
+      },
+      "motion": {
+        "opencv": "4.14.0",
+        "sparse": [],
+        "repeats": [],
+        "points": 39479,
+        "light": {
+          "median_p95": 5.9738,
+          "max_p95": 8.6749,
+          "frame": 5627
+        },
+        "speed": {
+          "median_p95": 2.112,
+          "max_p95": 3.7549,
+          "frame": 5651
+        },
+        "second_difference": {
+          "median_p95": 0.4353,
+          "max_p95": 0.572,
+          "frame": 5650
+        }
+      },
+      "review_sha256": "c0209f02f63931a61014a18736ce2042804ce0038c316723b1b28187b7f0d57d",
+      "motion_sha256": "c327a7b51909ad901d2ed0739e919c0608adaacc00c83700a13615a43d4ad679"
+    }
+  ]
+}

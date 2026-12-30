@@ -1,5 +1,15 @@
 # 鼓楼 · 校区总装与建筑单体
 
+## 鼓楼校区第六稿 · 梧桐深处
+
+[4 分 04.5 秒全片](../../docs/evidence/campus-06/Gulou.mp4) · [同步机位图](../../docs/evidence/campus-06/Screen.html) · [地点字幕](../../docs/evidence/campus-06/Gulou.zh.srt) · [30 张剧照](../../docs/evidence/campus-06/Gulou-Prints.html) · [五、六稿同机位比较](../../docs/evidence/campus-06/Gulou-06-Compare.html)
+
+从北大楼塔身上的一片爬山虎开始。00:18 落到汉口路，沿梧桐树下的车道进校。01:52 看一间老宿舍和改造后的工位，02:46 进入礼堂，03:10 跟着脚步登上北大楼的两段石阶。影片由三维场景和原创合成声音构成。老宿舍陈设、照明、植被和若干立面有推定，取景年代不同。
+
+下载 Gulou.mp4 和 Screen.html 到同一文件夹，在浏览器打开后者。镜头列表、方向扇形与时间轴联动。第 48 镜可以沿剖面拖动，比较踏步与眼点的高度。仓库提供 1024 × 432 放映拷贝，Cloud 另存 2048 × 864 原片。详见[放映与操作](notes/screen-06.md)、[逐镜复验](notes/dailies-06.md)、[摄影机与光线](notes/camera-06.md)、[测绘与局限](notes/survey-06.md)。
+
+[![第八镜，梧桐树下的中大路。右侧扇形显示镜头方向。](../../docs/evidence/campus-06/player.jpg)](../../docs/evidence/campus-06/Gulou.mp4)
+
 ## 鼓楼校区第五稿 · 梧桐深处
 
 [6 分 11 秒步行漫游](../../docs/evidence/campus-05/Gulou.mp4) · [路线播放器](../../docs/evidence/campus-05/Gulou.html) · [五稿对照](../../docs/evidence/campus-05/compare.html) · [38 页图册](../../docs/evidence/campus-05/Gulou.pdf) · [资料、复建与验收](notes/campus-05.md) · [本机 Cycles 渲染](campus5/STUDIO.md)
