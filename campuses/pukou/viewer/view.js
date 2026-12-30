@@ -357,6 +357,19 @@ function grounds(scene,buffer,offset){
   const t=new Float32Array(buffer,offset+m.inst,6*m.n);
   for(let i=0;i<t.length;i+=6)obstacles.push({id:'tree',x:t[i],y:t[i+1],z:t[i+2],r:.19,t:.19,c:1,s:0,h:3.2});
  }
+ // Index the complete, rotated and padded footprint. Restricting to
+ // the cell of the centre misses long walls when crossing a cell edge.
+ const cells=new Map(),cell=n=>Math.floor(n/12),bin=(i,j)=>i*4096+j;
+ for(const a of obstacles){
+  const dx=(a.r+.21)*Math.abs(a.c)+(a.t+.21)*Math.abs(a.s)+1e-6;
+  const dy=(a.r+.21)*Math.abs(a.s)+(a.t+.21)*Math.abs(a.c)+1e-6;
+  for(let i=cell(a.x-dx);i<=cell(a.x+dx);i++)
+   for(let j=cell(a.y-dy);j<=cell(a.y+dy);j++){
+    const k=bin(i,j);
+    if(!cells.has(k))cells.set(k,[]);
+    cells.get(k).push(a);
+   }
+ }
  const lake=scene.metadata.xinghu;
  const ming=scene.metadata.minghu;
  const grades=ming?new Int16Array(buffer,offset+ming.grade[1],
@@ -415,6 +428,140 @@ function grounds(scene,buffer,offset){
    if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)return c+u*(f-c)+v*(i-c);
   }
  }
+ // Western streets. Use the same cell diagonal on the two relief inserts
+ // as on the main terrain. Only paths, slabs and nosings supersede it.
+ const {hill,orchard,twin,westmarket}=scene.metadata;
+ function fill(x,y,g){
+  if(!g)return 0;
+  const u=(x-g.x)/g.step,v=(y-g.y)/g.step;
+  if(u<0||u>=g.w-1||v<0||v>=g.h-1)return 0;
+  const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=i+j*g.w;
+  return (g.dz[k]*(1-Math.max(a,b))+g.dz[k+1]*Math.max(a-b,0)+
+    g.dz[k+g.w]*Math.max(b-a,0)+g.dz[k+g.w+1]*Math.min(a,b))*.001;
+ }
+ function triangle(x,y,a,b,c){
+  const u=b[0]-a[0],v=b[1]-a[1],p=c[0]-a[0],q=c[1]-a[1],det=u*q-v*p;
+  if(Math.abs(det)<1e-8)return;
+  const s=((x-a[0])*q-(y-a[1])*p)/det,t=(u*(y-a[1])-v*(x-a[0]))/det;
+  if(s>=-1e-6&&t>=-1e-6&&s+t<=1.000001)return a[2]*(1-s-t)+b[2]*s+c[2]*t;
+ }
+ // Precompute sloped deck panels once, including the narrow bends between flights.
+ const panels=[];
+ for(const [rows] of hill?.ridge?.decks||[]){
+  let last;
+  for(const [x,y,z,dx,dy] of rows){
+   const pair=[[x-dx,y-dy,z],[x+dx,y+dy,z]];
+   if(last){
+    const quad=[...last,pair[1],pair[0]],xx=quad.map(p=>p[0]),yy=quad.map(p=>p[1]);
+    panels.push([Math.min(...xx)-1e-5,Math.max(...xx)+1e-5,
+                 Math.min(...yy)-1e-5,Math.max(...yy)+1e-5,quad]);
+   }
+   last=pair;
+  }
+ }
+ // Smooth the camera across a nosing, never through an entire landing.
+ function riser(v,d,n){
+  const before=clamp(Math.floor((v+.079)/d),0,n);
+  return before+(before===n?0:clamp(.5+(v-d*before)/.158,0,1));
+ }
+ function trail(x,y){
+  const north=x>-284;
+  if(north&&(x>=-249||y<=-196||y>=-156))return;
+  if(!north&&(x<=-316||x>=-286||y<=-226||y>=-194))return;
+  for(const [ox,oy,z,angle,rise,depths,w] of north?hill.ridge.steps:hill.steps){
+   const c=Math.cos(angle),s=Math.sin(angle);
+   const t=(x-ox)*s+(y-oy)*c,side=(x-ox)*c-(y-oy)*s;
+   if(Math.abs(side)>w+.006||t<-.085)continue;
+   let h=z,d=0;
+   for(const depth of depths){
+    h+=rise*clamp(.5+(t-d)/.158,0,1);d+=depth;
+   }
+   if(t<=d+.004)return h;
+  }
+  if(north){
+   for(const [l,r,b,t,[a,c,d,e]] of panels){
+    if(x<l||x>r||y<b||y>t)continue;
+    const top=triangle(x,y,a,c,d)??triangle(x,y,a,d,e);
+    if(top!==undefined)return top;
+   }
+   return;
+  }
+  const [ox,oy,theta]=hill.center,c=Math.cos(theta),s=Math.sin(theta);
+  const u=(x-ox)*c+(y-oy)*s,v=(y-oy)*c-(x-ox)*s;
+  if(inside([u,v],hill.rails))return hill.deck;
+  if(Math.hypot(x-hill.landing[0],y-hill.landing[1])<1.241)return hill.steps[2][2];
+  const edge=hill.perimeter;
+  for(let k=0;k<edge.length;k++){
+   const h=triangle(x,y,hill.join,edge[k],edge[(k+1)%edge.length]);
+   if(h!==undefined)return h;
+  }
+  let closest=Infinity,value;
+  for(const [w,line] of hill.walks){
+   for(let k=1;k<line.length;k++){
+    const [a,b,h]=line[k-1],[p,q,g]=line[k],dx=p-a,dy=q-b;
+    const t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1);
+    const d=(x-a-t*dx)**2+(y-b-t*dy)**2;
+    if(d<closest&&d<(w*.5+.04)**2){closest=d;value=h+(g-h)*t;}
+   }
+  }
+  return value;
+ }
+ function market(x,y){
+  const {origin:[ox,oy,z],angle,low,main,inner,pad,deck,turns,east}=twin;
+  const [first,second]=east;
+  if(Math.abs(x-first[0])<first[4]*.5&&twin.shop_y-1.716<y&&y<first[1]+5.928){
+   const dy=first[1]-y;
+   if(dy<-.079)return first[2]+(z-first[2])*clamp(-dy/3.892,0,1);
+   if(y>=second[1]+.079)return first[2]+riser(dy,first[5],first[3])*first[6];
+   if(Math.abs(x-second[0])<second[4]*.5)
+    return second[2]+riser(second[1]-y,second[5],second[3])*second[6];
+  }
+  const c=Math.cos(angle),s=Math.sin(angle),u=(x-ox)*c+(y-oy)*s,v=(y-oy)*c-(x-ox)*s,a=Math.abs(u);
+  const up=(d,f)=>f[2]+riser(d,f[5],f[3])*f[6];
+  const [cx,cy]=twin.corner;
+  if(v>=-.079&&v<=twin.tail+.079&&Math.abs(u-low[0])<=low[4]*.5)return up(v,low);
+  if(v>=twin.tail&&v<main[1]-.079&&inside([u,v],twin.approach))return pad;
+  if(v>=main[1]-.079&&v<twin.high_y+.079&&a<=main[4]*.5)return up(v-main[1],main);
+  if(v>=twin.high_y&&v<inner[1]-.079&&a<=main[4]*.5)return deck;
+  if(a>3.8&&v>=3.6&&v<=twin.foyer){
+   const dist=(v-cy-a+cx)*Math.SQRT1_2,span=(v-cy+a-cx)*Math.SQRT1_2;
+   if(span>=0&&span<twin.width)return up(dist,main);
+  }
+  if(v>=inner[1]-.079&&v<=twin.turn_y+.217&&a<inner[4]*.5)return up(v-inner[1],inner);
+  if(v>=twin.turn_y&&v<=twin.turn_y+twin.return_width&&a<6){
+   return twin.mid+riser(a-twin.turn_x,turns[1],turns[0])*turns[2];
+  }
+  if(v>=twin.foyer+.27&&v<twin.turn_y&&a>3.708&&a<5.2)return twin.upper;
+  if(inside([u,v],twin.approach))return pad;
+ }
+ function western(x,y,h){
+  if(orchard&&x>orchard.portal_x-13.22&&x<orchard.portal_x+2.3){
+   for(const [id,[cy,z]] of Object.entries(orchard.connecting_halls)){
+    const [t,rise,width]=orchard.flights[id],n=orchard.risers;
+    const d=orchard.portal_x+t*n-x;
+    if(d>-.079&&Math.abs(y-cy)<(d>t*(n-1)?orchard.door:width)*.5)
+     return z-rise*(n-riser(d,t,n));
+   }
+  }
+  if(westmarket&&x>-370&&x<-340&&y>-150&&y<-126){
+   const w=westmarket,c=Math.cos(w.angle),s=Math.sin(w.angle);
+   const dx=x-w.x,dy=y-w.y,end=(w.risers-1)*w.step;
+   const u=dx*c+dy*s,v=dy*c-dx*s;
+   if(u>=-.079&&u<=end+.079&&Math.abs(v)<=w.width*.5)
+    return w.ground+w.rise*riser(end-u,w.step,w.risers);
+   if(inside([x,y],w.deck))return w.floor;
+  }
+  if(twin&&x>-329&&x<-280&&y>-161&&y<-117){
+   const top=market(x,y);
+   if(top!==undefined)return top;
+  }
+  if(hill&&x>-331&&x<-241&&y>-250&&y<-151){
+   const top=trail(x,y);
+   if(top!==undefined)return top;
+   return h+Math.max(fill(x,y,hill.ground),fill(x,y,hill.shoulder));
+  }
+  return h;
+ }
  function height(x,y){
   const u=clamp((x-q.x)/q.step,0,q.width-1.001),v=clamp((y-q.y)/q.step,0,q.height-1.001);
   const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*q.width+i;
@@ -442,6 +589,7 @@ function grounds(scene,buffer,offset){
      h=z+(end-z)*smooth(t,l+(n+.5)*d,l+.5*d);
    }
   }
+  if(x< -238&&x>-438&&y>-285&&y<-104)h=western(x,y,h);
   const yard=scene.metadata.atelier;
   if(yard&&yard.salon){
    const [toe,north,step,rise,top]=yard.salon;
@@ -562,7 +710,7 @@ function grounds(scene,buffer,offset){
   if((!onDeck(x,y)&&scene.water.some(ring=>inside([x,y],ring)))||Math.hypot(x+130,y-96)<12)return false;
   if(nearLake(x,y)&&inside([x,y],lake.basin)&&lakeFloor(x,y)===undefined)return false;
   const z=height(x,y)+1.66;
-  for(const a of obstacles){
+  for(const a of cells.get(bin(cell(x),cell(y)))||[]){
    if(z<a.z||z>a.z+a.h+1.44)continue;
    const u=x-a.x,v=y-a.y;
    if(Math.abs(u*a.c+v*a.s)<a.r+.21&&Math.abs(-u*a.s+v*a.c)<a.t+.21)return false;
@@ -834,15 +982,21 @@ async function main(){
  el('zoomIn').onclick=()=>zoom(.75);el('zoomOut').onclick=()=>zoom(1.33);
  el('play').onclick=play;el('mode').onclick=walk;el('reset').onclick=()=>go(home);
  el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
- const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||['star','lion','south2','ballpark','xinghu','minghu'].includes(a.key));
+ const sites=new Set(['star','lion','south2','ballpark','xinghu','minghu','hill','verge','woodway',
+                       'gardenStone','meadow','yuying','kongzi']);
+ const catalogue=Object.values(scene.assets).filter(a=>a.kind==='bld'||sites.has(a.key));
  const evidence={provisional:'位置暂定',historical:'历史地段',estimate:'据图估建'};
- const places={atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtSalon',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
+ const places={westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
+               home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
+               lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',
+               woodway:'HillsideWoodTop',gardenStone:'GardenBronze',meadow:'MeadowAir',kongzi:'OrchardStreetWest',
+               atelier:'Arts',porch:'ArtLane',kiln:'ArtKiln',salon:'ArtSalon',room109:'LectureSeats',hall:'Hall',teaching:'AvenueAir',siyuan:'LibraryEye',star:'Axis',yuhui:'Yuhui',south:'Stone',
                gym:'GymRoad',sportAnnex:'GymSquare',track:'Sport',dining15:'Dining',home15:'Dorm15',home16:'Dorm16',home17:'Dorm17',home18:'Dorm18',
                home19:'Dorm19',home20:'DormEast',home21:'DormBack',home22:'Dorm22',home23:'Dorm',
                home24:'Dorm24',home25:'Dorm25',xiping:'Xiping',services:'XipingUtilities',south2:'SouthTwo',ballpark:'WestField',xinghu:'XinghuAir',minghu:'MinghuAir',music:'Music',century:'Temple'};
  function visit(asset){
   el('directory').close();
-  if(places[asset.key]){go(places[asset.key]);return;}
+  if(places[asset.key]&&scene.cameras[places[asset.key]]){go(places[asset.key]);return;}
   exit();mode='orbit';current='';
   const [x,y]=asset.xy,h=ground.height(x,y);
   const walls=scene.barriers.filter(v=>v[0]===asset.key);

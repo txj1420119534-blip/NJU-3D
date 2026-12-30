@@ -177,18 +177,66 @@ def lakes(page,shot,report):
         raise RuntimeError("Check the Minghu path")
 
 
+def march(page,key,condition):
+    """Walk until the displayed metric readout reaches a point on the route."""
+    page.keyboard.down(key)
+    try:
+        page.wait_for_function("""() => {
+          const text=document.querySelector('#coords').innerText;
+          const [e,n,z]=text.match(/-?[0-9]+[.][0-9]+/g).map(Number);
+          return """+condition+""";
+        }""",timeout=102000)
+    except Exception:
+        print("Last visible coordinates",page.locator("#coords").inner_text(),flush=True)
+        raise
+    finally:
+        page.keyboard.up(key)
+
+
+def garden(page,shot,report):
+    """Use ground mode and real keys to ascend and descend independent of the route player."""
+    def place(label,key):
+        page.keyboard.press("/")
+        page.locator("#query").fill(label)
+        page.locator('#buildings [data-key="'+key+'"]').click()
+        shot(key)
+        page.locator("#mode").click()
+        if page.locator("#mode").get_attribute("aria-pressed")!="true":
+            raise RuntimeError("Walk mode not entered at "+key)
+    place("东门厅","lobby13")
+    march(page,"w","e< -417.09 && z>=2.7")
+    shot("sixIn")
+    march(page,"s","e> -413.76 && z<2.0")
+    shot("sixOut")
+    place("双亭园","twin")
+    march(page,"w","e< -297.54 && z>=8.2")
+    shot("mainUpper")
+    march(page,"w","e< -302.82 && z>=9.4")
+    shot("mainInside")
+    march(page,"s","e> -290.52 && z<6.0")
+    shot("mainStreet")
+    place("林下双段","woodway")
+    march(page,"w","e> -261.5 && z<5.4")
+    shot("belowTrees")
+    march(page,"s","e< -271.63 && z>=9.1")
+    shot("aboveTrees")
+    for name in ("HillsideWest","HillsideSeat","MeadowAir","OrchardEast","TwinOuter"):
+        page.locator("#all").select_option(name)
+        shot(name)
+    page.keyboard.press("/")
+    page.locator("#query").fill("育英路")
+    page.locator('#paths [data-key="TwinLane"]').click()
+    page.wait_for_timeout(1490)
+    page.keyboard.press("Space")
+    shot("shopWalk")
+    if "育英路" not in report["views"]["shopWalk"]["place"]:
+        raise RuntimeError("Route unavailable")
+
+
 def arts(page,shot,report):
     """Both the district and whole-campus bundles must support this walk."""
     def advance(key,condition):
-        page.keyboard.down(key)
-        try:
-            page.wait_for_function("""() => {
-              const text=document.querySelector('#coords').innerText;
-              const [e,n,z]=text.match(/-?[0-9]+[.][0-9]+/g).map(Number);
-              return """+condition+""";
-            }""",timeout=102000)
-        finally:
-            page.keyboard.up(key)
+        march(page,key,condition)
 
     if page.locator("#reset").inner_text()=="东庭":
         shot("eastCourt")
@@ -238,7 +286,7 @@ def arts(page,shot,report):
 
 
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
-         content=True, art=False):
+         content=True, art=False, promenade=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -270,8 +318,8 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art:
-            (arts if art else lakes if ponds else west if western else
+        if district or apartments or western or ponds or art or promenade:
+            (garden if promenade else arts if art else lakes if ponds else west if western else
              courts if apartments else precinct)(page,shot,report)
             browser.close()
             (out / "test.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
@@ -412,6 +460,7 @@ if __name__ == "__main__":
     group.add_argument("--west", action="store_true", help="Gate, Xiping directory and stair walk")
     group.add_argument("--lakes", action="store_true", help="Lake, bank walk and lookout stairs")
     group.add_argument("--arts",action="store_true",help="Art salon, gate, portico and ramp")
+    group.add_argument("--garden",action="store_true",help="Dormitory entrance, Shuangtingyuan and wooded hillside")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file,args.arts)
+         not args.local_file,args.arts,args.garden)

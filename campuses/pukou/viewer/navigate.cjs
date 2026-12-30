@@ -150,6 +150,83 @@ if(scene.metadata.xiping){
   if(base.valid(...eye(u,v)))throw new Error('Missing west obstruction '+[u,v]);
  }
 }
+// Transverse samples are independent of the stored walk centre lines.
+// Use half-tread intervals on the level landings either side of the steps.
+if(scene.metadata.orchard){
+ const a=scene.metadata.orchard;
+ for(const [id,[y,z]] of Object.entries(a.connecting_halls)){
+  const [go,r]=a.flights[id],x=a.portal_x,n=a.risers;
+  for(const lane of [-1.08,-.485,.485,1.08]){
+   const at=(d,h)=>[x+d,y+lane,z+1.66-h*r];
+   const rows=[at((n+.5)*go,n)];
+   for(let k=n-1;k>=0;k--)rows.push(at((k+.5)*go,k));
+   rows.push(at(-.45,0),at(-6.642,0));
+   check('Lobby'+id+'/'+lane,rows);
+  }
+  for(const [u,v] of [[-.07,0],[-4.12,2.19],[-4.12,-2.19],[-9.37,.87]]){
+   if(base.valid(x+u,y+v))throw new Error('Door stop or annex barrier missing at '+[id,u,v]);
+  }
+ }
+}
+if(scene.metadata.hill){
+ const a=scene.metadata.hill;
+ for(const [k,[x,y,z,az,r,ds,w]] of [...a.steps,...a.ridge.steps].entries()){
+  const c=Math.cos(az),s=Math.sin(az);
+  for(const lane of [-.47,0,.47]){
+   const at=(t,h)=>[x+s*t+c*w*lane,y+c*t-s*w*lane,z+h*r+1.66];
+   let d=0;
+   const rows=[at(-.108,0)];
+   for(const [j,depth] of ds.entries()){
+    rows.push(at(d+depth*.5,j+1));d+=depth;
+   }
+   rows.push(at(d+.039,ds.length));
+   check('HillFlight'+k+'/'+lane,rows);
+  }
+ }
+ const [x,y,angle]=a.center,c=Math.cos(angle),s=Math.sin(angle);
+ for(const [u,v] of a.rails){
+  if(base.valid(x+u*c-v*s,y+u*s+v*c))throw new Error('Missing pavilion post '+[u,v]);
+ }
+}
+if(scene.metadata.westmarket){
+ const a=scene.metadata.westmarket,c=Math.cos(a.angle),s=Math.sin(a.angle);
+ for(const v of [-.307,0,.307]){
+  const at=(u,k)=>[a.x+c*u-s*v,a.y+s*u+c*v,a.floor+1.66-a.rise*k];
+  const rows=[at(-.298,0),at(-.091,0)];
+  for(let j=1;j<=a.risers;j++)rows.push(at(a.step*(j-.5),j));
+  check('WestShop/'+v,rows);
+ }
+}
+if(scene.metadata.twin){
+ const a=scene.metadata.twin,[x,y]=a.origin,c=Math.cos(a.angle),s=Math.sin(a.angle);
+ function point(u,v,z){return [x+c*u-s*v,y+s*u+c*v,z+1.66];}
+ function treads(tag,p,at){
+  const [,,z,n,,d,r]=p;
+  const rows=[at(-.098,z)];
+  for(let j=1;j<=n;j++)rows.push(at(d*(j-.5),z+j*r));
+  check(tag,rows);
+ }
+ for(const lane of [-.48,0,.48]){
+  for(const [k,f] of [a.low,a.main,a.inner].entries())
+   treads('TwinFlight'+k+'/'+lane,f,(d,z)=>point(f[0]+lane*f[4]*.5,f[1]+d,z));
+  for(const [k,f] of a.east.entries())
+   treads('ShopFlight'+k+'/'+lane,f,(d,z)=>[f[0]+lane*f[4]*.5,f[1]-d,z+1.66]);
+  for(const sign of [-1,1]){
+   const [n,d,r]=a.turns;
+   treads('TwinCross'+sign+'/'+lane,[0,0,a.mid,n,0,d,r],
+     (u,z)=>point((u+a.turn_x)*sign,a.turn_y+a.return_width*(1+lane)*.5,z));
+   const [u,v]=a.corner,b=a.width*(1+lane)*.5;
+   treads('TwinDiagonal'+sign+'/'+lane,a.main,
+     (d,z)=>point((u+(b-d)*Math.SQRT1_2)*sign,v+(b+d)*Math.SQRT1_2,z));
+  }
+ }
+ for(const side of [-1,1]){
+  for(const [u,v] of [[a.main[4]*.5+.52,a.main[1]+.96],[a.turn_x+.236,a.turn_y+.022]]){
+   const [e,n]=point(u*side,v,0);
+   if(base.valid(e,n))throw new Error('Missing stairbed or corridor barrier '+[side,u,v]);
+  }
+ }
+}
 if(scene.metadata.atelier){
  const a=scene.metadata.atelier;
  const eye=(x,y,z)=>[x,y,a.z+z+1.66];
