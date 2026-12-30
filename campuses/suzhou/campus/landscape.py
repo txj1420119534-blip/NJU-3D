@@ -120,4 +120,6 @@ def build(s,park,plant=True):
     if plant and 'tram' in s.meta:
         from tram_road import verges
         verges(s,t,park)
+    import violet
+    violet.finish(s,t,park,plant)
     return t,net

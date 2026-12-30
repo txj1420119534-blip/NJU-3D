@@ -4,7 +4,7 @@ import json
 import numpy as np
 import shapely as sh
 from scipy.ndimage import map_coordinates
-from geometry import SURVEY,wing,mapxy,ring,rect,ccw,rotate,AXIS
+from geometry import SURVEY,wing,mapxy,ring,rect,ccw,rotate,AXIS,GRID
 import waterside
 
 GRADE=-.109
@@ -254,11 +254,10 @@ class Terrain:
                 s.avoid(p,rect(0,0,67.48,34.6))
         import gardens
         gardens.build(s,park)
-        p=s.site('10_places','violet','紫园',595,597,tags=(56,))
-        p.circlewall('step',0,0,11.,9.,1.49,GRADE-.06,.018,n=34)
-        p.cylinder('moss',0,0,GRADE-.035,.009,6.5,31)
-        for i in range(8):
-            t=i*pi/4
-            park.local(p,'tree',7.64*cos(t),6.44*sin(t),-.063,t,k=.61,conf=6,mode=1)
-        for i in range(3):park.local(p,'bench',-4.+4*i,0,.012,0)
-        s.avoid(p,ring(0,0,11.1,9.7,20))
+        from violet_frame import views
+        views(s)
+        # Keep the original garden in the planting exclusion mask only.
+        x,y=mapxy(595.,597.)
+        reserve=[(x+u,y+v) for u,v in (rotate(a,b,GRID) for a,b in ring(0,0,11.1,9.7,20))]
+        s.exclusion.append(reserve)
+        s.coverage.append(('violet',reserve))

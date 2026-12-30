@@ -21,7 +21,8 @@ NAMES={
     30:'gym',31:'activities',32:'west_sport',33:'east_sport',34:'community',35:'forum',
     37:'canteen_17',38:'canteen_18',39:'canteen_19',41:'retail_water',
     44:'east_gate',45:'southeast_gate',46:'south_gate',47:'west_gate',48:'north_gate',
-    49:'tram_1',50:'tram_2',52:'lakeside',54:'east_garden',55:'west_garden',57:'lookout'}
+    49:'tram_1',50:'tram_2',52:'lakeside',54:'east_garden',55:'west_garden',
+    56:'violet',57:'lookout'}
 OWNERS={'east_forecourt':9,'east_basketball':33,'east_housing_court':23,
         'west_basketball':32,'west_tennis':32,'residence_courts':25,'innovation_cafe':21,
         'yong_post':24,'post_letters':24}
@@ -101,6 +102,12 @@ def bundles(data,streams):
             side='east' if n==54 else 'west'
             anchor=(*xyz(CENTER,*data['meta']['garden_pair'][side]['anchor']),GRID)
         fw=FORWARD.get(n,(0,-1))
+        if n==56 and 'violet' in data['meta']:
+            from geometry import GRID
+            from violet_frame import pos
+            g=data['meta']['violet']
+            anchor=(*pos(g['x'],g['y'],g['level']),GRID)
+            fw=(-1,0)
         label=UNNUMBERED[n] if n in UNNUMBERED else PLACES[n]['name']
         if n==52:label+=' · 双檐水亭与栈桥'
         boxes=[];pieces=[];tris=0;maximum=0;placed=[]

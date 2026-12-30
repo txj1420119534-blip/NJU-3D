@@ -140,6 +140,9 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None):
     if 'tram_roof_50' in keys:
         from tramwalk import cases as tram_cases
         cases.extend(tram_cases(track))
+    if 'violet_hall' in keys:
+        from violetwalk import cases as violet_cases
+        cases.extend(violet_cases(track))
     if 'lab_station' in keys:
         from labwalk import cases as teaching_cases
         cases.extend(teaching_cases(track))

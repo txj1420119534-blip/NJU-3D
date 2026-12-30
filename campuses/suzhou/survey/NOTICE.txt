@@ -21,3 +21,9 @@ No original
 satellite imagery or original campus maps, photos, logos or film frames in
 this distribution. See survey/README.md for the independent observations.
 The model is an approximation, not an official survey or a navigation service.
+
+Independently typeset campus signs use Noto Serif CJK SC Bold under the
+SIL Open Font License 1.1. Only finished text artwork is distributed,
+not a font file, official calligraphy or a university badge.
+https://github.com/notofonts/noto-cjk/tree/main/Serif
+https://openfontlicense.org/open-font-license-official-text/
