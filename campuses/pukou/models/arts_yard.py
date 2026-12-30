@@ -111,7 +111,9 @@ def plant(n):
                   (-234.03,-342.821,.566),(-247.332,-342.928,.644),(-286.86,-335.62,1.11),
                   (-229.751,-374.57,.823),(-224.445,-355.01,.992)]:
         n.use(p,x,y,n.s.z(x,y)-.041,k)
-    for i,(x,y,k) in enumerate([(-291.381,-332.157,1.262),(-299.65,-338.712,1.043),
-                                 (-303.329,-334.95,1.152),(-282.288,-349.91,.923)]):
+    # The back of the classroom remains above the willow line in 2-04_b.
+    # In winter 2-14_l also shows the eaves beyond the white boundary.
+    for i,(x,y,k) in enumerate([(-293.385,-333.769,.736),(-299.65,-338.712,.803),
+                                 (-306.749,-334.95,.919),(-282.288,-349.91,.923)]):
         p=n.asset(n.garden,"willow"+str(i%3),willow)
         n.use(p,x,y,n.s.z(x,y)-.032,k)

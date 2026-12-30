@@ -28,15 +28,34 @@ def spray(p,r,base,az,level,shade,size):
                  add(bend,fold,length*.216)],f"leaf{shade}_{colour}")
 
 
-def canopy(p,r,shade):
+def bole(p,wash,radius):
+    """Continuous buttress flares and a whitewashed shaft."""
+    n=18
+    last=[]
+    for z,swell in ((-.319,1.26),(.018,1.),(.187,.534),(.369,.187),(wash[2],.0)):
+        ring=[]
+        for j in range(n):
+            a=tau*j/n
+            d=radius*(1.+swell*(.273+.563*(.5+.5*sin(5*a+.23))**2))
+            ring.append((wash[0]*z/wash[2]+cos(a)*d,wash[1]*z/wash[2]+sin(a)*d,z))
+        if last:
+            for j in range(n):p.panel((last[j-1],last[j],ring[j],ring[j-1]),"whitewash")
+        last=ring
+
+
+def canopy(p,r,shade,street=False):
     """A split trunk with radial scaffold, staggered clusters and outer sprays."""
     fork=(r.uniform(-.17,.12),r.uniform(-.15,.12),r.uniform(2.31,2.62))
     wash=(fork[0]*.47,fork[1]*.47,1.22)
     centre=(r.uniform(-.16,.25),r.uniform(-.21,.16),5.858)
-    p.tube((0,0,-.34),wash,.224,"whitewash",12,end=.178)
+    if street:
+        wash=(*wash[:2],1.38)
+        centre=(centre[0],centre[1],6.956)
+        bole(p,wash,.168)
+    else:p.tube((0,0,-.34),wash,.224,"whitewash",12,end=.178)
     p.tube(wash,fork,.18,"bark",11,end=.158)
     p.tube(fork,centre,.165,"bark",9,end=.058)
-    for i in range(6):
+    for i in range(0 if street else 6):
         az=i*tau/6
         p.tube((0,0,.37),(.51*cos(az),.51*sin(az),-.033),.098,"whitewash",6,end=.033)
     # Fibonacci directions distributed on a rounded crown. Keep a rough
@@ -45,7 +64,7 @@ def canopy(p,r,shade):
         t=(j+.55)/24
         az=j*2.39996+r.uniform(-.19,.19)
         v=direction(az,2*t-1)
-        end=add(centre,v,r.uniform(2.12,2.46))
+        end=add(centre,v,r.uniform(1.934,2.236) if street else r.uniform(2.12,2.46))
         root=(fork[0],fork[1],fork[2]+t*2.437)
         bend=add(root,direction(az+.29,.5),r.uniform(.94,1.23))
         p.tube(root,bend,.079-t*.027,"bark",7,end=.046)

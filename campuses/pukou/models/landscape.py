@@ -31,7 +31,7 @@ def distant(p,r,shade,tall):
         p.oval(x,y,z,width*1.08,width,1.87 if tall else 1.46,color,6,3,r,.61)
 
 
-def broadleaf(p,r,shade,tall,close):
+def broadleaf(p,r,shade,tall,close,street=False):
     if not close:return distant(p,r,shade,tall)
     # The same tree is seen from the gate, across the lawn, and from
     # immediately underneath. Build a leaning bole and forked scaffold.
@@ -42,14 +42,21 @@ def broadleaf(p,r,shade,tall,close):
     h=r.uniform(2.78,3.9)+(.95 if tall else 0)
     crown=r.uniform(2.35,3.18)*(.63 if tall else 1)
     k=r.uniform(.182,.254)
+    if street:
+        h+=1.049
+        k*=.791
+        crown*=.849
     origin=(0,0,-.34)
     fork=(r.uniform(-.33,.24),r.uniform(-.18,.27),h)
     top=(r.uniform(-.74,.74),r.uniform(-.74,.74),h+(4.4 if tall else 3.5))
     wash=mix(origin,fork,r.uniform(1.37,1.71)/(h+.34))
-    p.tube(origin,wash,k*1.42,'whitewash',10,end=k)
+    if street:
+        from arbor import bole
+        bole(p,wash,k)
+    else:p.tube(origin,wash,k*1.42,'whitewash',10,end=k)
     p.tube(wash,fork,k,'bark',10,end=k*.81)
     p.tube(fork,top,k*.82,'bark',8,end=.037)
-    for j in range(6):
+    for j in range(0 if street else 6):
         a=j*tau/6
         p.tube(mix(origin,wash,.49),(.59*sin(a),.59*cos(a),-.13),.109,'whitewash',5,end=.032)
     # The understorey needs to transmit light between limbs. Narrow inner

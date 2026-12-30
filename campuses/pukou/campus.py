@@ -30,6 +30,7 @@ import four_wings
 import hill
 import hillside
 import century_road
+import kongzi_road
 import lawn
 import garden_stone
 import refectory
@@ -129,6 +130,7 @@ def cameras(c):
     cam("Willow","明湖 · 荷塘",(-86,-376,-3.49),(-123,-331,-1.16),28)
     hillside.cameras(c)
     century_road.cameras(c)
+    kongzi_road.cameras(c)
     garden_stone.cameras(c)
     cam("West","西侧生活区",(-813,-503,153),(-586,-89,7),32)
     cam("Rear","会堂北面与东北门",(42,147,29),(-2,39,5),40)
@@ -202,7 +204,9 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         hillside.build(c,terrain)
         century_road.build(c,terrain)
         garden_stone.build(c,terrain)
-    if layout=="art":
+    if layout in ("orchard","art","blocks","campus"):
+        kongzi_road.build(c,terrain)
+    if layout in ("art","orchard"):
         from artcourt import precinct,plant
         from landscape import Nursery
         from siting import place
@@ -242,7 +246,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout=="orchard":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden"))}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,
-              "atelier":atelier.META if layout in ("art","blocks","campus") else None,
+              "atelier":atelier.META if layout in ("art","orchard","blocks","campus") else None,
               "orchard":orchard.META if layout in ("orchard","blocks","campus") else None,
               "hill":dict(**hill.guide(),ground=terrain.hill_grid,
                           shoulder=terrain.wood_grid) if hasattr(terrain,"hill_grid") else None,

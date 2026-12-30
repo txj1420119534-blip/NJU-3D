@@ -185,6 +185,7 @@ def populate(c,s):
         for j in range(1,round(line.length/29)):
             u=line.interpolate(j*29);v=line.interpolate(j*29-.89)
             if lane["name"]=="金陵大道" and u.y<40: continue
+            if lane["name"]=="孔子路" and -366.24<u.x<-229.:continue
             a=atan2(u.y-v.y,u.x-v.x)+pi*.5*(-1)**j
             r=lane["width"]/2+.79
             spawn(poles[1],u.x+cos(a)*r,u.y+sin(a)*r,a+pi)
@@ -202,7 +203,7 @@ def populate(c,s):
     # generic zebra stripes into the teaching plaza or the Kongzi junction.
     for y in (-391,-166):
         for j in range(-8,9):s.strip(p,(j*1.17,y-1.98),(j*1.17,y+1.98),.57,"paint",.147)
-    for x in (-650,-556,-473,-328,-210,-36,73):
+    for x in (-650,-556,-473,-210,-36,73):
         for i in range(-4,5):s.strip(p,(x-1.48,-323.11+i*.83),(x+1.48,-323.11+i*.83),.37,"paint",.161)
     highway=LineString(next(q["points"] for q in c.lanes if q["name"]=="学府路"))
     for i in range(1,round(highway.length/19.15)):

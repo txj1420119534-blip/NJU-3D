@@ -89,8 +89,11 @@ def wing(c,key,x,y,w,d,z=GRADE,h=7.34,n=2,office=False,salon=False,side=True,
             centre=-241-x
             for u,v in ((-w*.5,centre-2.369),(centre+2.369,w*.5)):
                 p.box((u+v)*.5,0,h*.5,v-u,d,h,"pearl")
-                p.box((u+v)*.5,0,.628,v-u,d+.15,1.268,"shade")
-                p.box((u+v)*.5,0,1.244,v-u,d+.23,.095,"stone")
+                # Wrap the offset plinth and coping around each end.
+                # Avoid a coplanar band on the visible west gable.
+                end=-1 if u<centre else 1
+                p.box((u+v)*.5+end*.0375,0,.628,v-u+.075,d+.15,1.268,"shade")
+                p.box((u+v)*.5+end*.0575,0,1.244,v-u+.115,d+.23,.095,"stone")
                 c.obstacle(key,x+(u+v)*.5,y,v-u,d,z,h)
             p.block(centre-2.369,centre+2.369,-d*.5,d*.5,3.816,h,"pearl")
             p.block(centre-2.369,centre+2.369,-d*.5,d*.5,-.03,.803,"stone")
@@ -305,7 +308,7 @@ def path(c,s,key):
     s.free(-268,-354,137,53)
     # Map tie w593198432 wraps around the western wing. The east through
     # axis uses the five-face adjustment in survey/atelier_fit.py.
-    s.road("艺术楼西庭", [(-325.45,-321.88),(-325.61,-333.78),(-318.03,-341.63),
+    s.road("艺术楼西庭", [(-325.437,-317.996),(-325.61,-333.78),(-318.03,-341.63),
                         (-312.34,-345.86),(-302.45,-350.13),(-298.55,-351.36),
                         (-292.53,-351.41),(-291.01,-348.42),(-285.26,-344.88),
                         (-269.02,-345.31),(-264.86,-351.32),(-262.83,CENTER)],
@@ -406,7 +409,7 @@ def path(c,s,key):
     yard(c,key)
 
 
-def maple(p,r):
+def maple(p,r,depth=4):
     """Slender whitewashed courtyard trees with visible forks and branchlets."""
     low=(.092,-.078,.966)
     fork=(.073,.178,2.237)
@@ -447,7 +450,7 @@ def maple(p,r):
                              (x+dx,y+dy,z-.018),(x+dx*.4-dy*.27,y+dy*.4+dx*.27,z+.038)],shade)
     for i in range(6):
         a=i*2.399
-        limb(fork,a,r.uniform(.068,.106),r.uniform(1.593,2.491),r.uniform(.161,1.04),4)
+        limb(fork,a,r.uniform(.068,.106),r.uniform(1.593,2.491),r.uniform(.161,1.04),depth)
 
 
 def plant(n):

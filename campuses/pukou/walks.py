@@ -27,6 +27,7 @@ import minghu
 import ming_walks
 import atelier
 import orchard
+import kongzi
 import hill
 
 
@@ -170,6 +171,7 @@ WALKS=[
    (-1.146,-.031),(1.457,.073),(4.167,.031),(8.712,.0)]),
  *atelier.WALKS,
  *orchard.WALKS,
+ *kongzi.walks(),
  *hill.walks(),
  ("GymWalk","器材区经绿岛入运动馆 · 馆内推定",1.51,[
    (-381.61,157.44),(-374.21,157.57),(-367.86,157.93),(-364.63,158.84),
@@ -304,7 +306,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if only and only!=key:continue
         if pace is not None:speed=pace
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
-        if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside")):continue
+        if scene["metadata"]["variant"]=="orchard" and not key.startswith(("Orchard","Hillside","Art")):continue
         if key in ("GymWalk","GymWing"):
             control=[vault.place(*point) for point in control]
         if key in ("BookWalk","LibraryClass"):

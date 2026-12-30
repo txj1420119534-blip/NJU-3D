@@ -102,6 +102,8 @@ class Site:
         hillside.grade(self,level)
         orchard.grade(self,level)
         lawn.grade(self,level)
+        import kongzi
+        kongzi.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -321,9 +323,12 @@ class Site:
         if getattr(self.c,"minghu",False):
             import minghu
             east=minghu.CROSS
-        self.road("孔子路",[(-652.93,-318.88),(-493.10,-322.14),(-415.56,-322.02),
-                          (-325.45,-321.88),(-314.30,-321.86),(-276.57,-321.80),
-                          *east],7.66,"service",offset=.086)
+        import kongzi
+        from ribbons import lane
+        for route in (kongzi.WEST,east):
+            self.road("孔子路",route,7.66,"service",record=False,offset=.086)
+        line=LineString([*kongzi.WEST[:-1],*kongzi.axis().coords,*east[1:]])
+        lane(self,"孔子路",line,kongzi.WIDTH)
         self.road("东环路",[(0,-393),(95,-393),(119,-324),(119,-166),(164,-53),(173,23)],5.4,offset=.063)
         self.road("翠坪路",[(-493,-322),(-493,-388),(-350,-389),(-249,-390),(-183,-390),(0,-393)],7.4,offset=.083)
         if not getattr(self.c,"minghu",False):

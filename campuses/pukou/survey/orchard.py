@@ -118,6 +118,13 @@ WALKS=[("OrchardHall","公寓 · 南门厅六级入室",1.07,enter(13)),
 
 
 def gaze(key,x,y,z,u,v,h,s,blend):
+    if key=="OrchardRoad":
+        turn=blend(x,-270.,-284.)*blend(x,-306.,-294.)
+        lawn=blend(x,-304.,-316.)*blend(x,-339.,-327.)
+        return x-6.87+6.25*turn,y-11.37*turn+8.25*lawn,z+1.916*turn+.497*lawn
+    if key=="OrchardStreet":
+        turn=blend(x,-301.,-289.)*blend(x,-264.,-279.)
+        return x+8.74,y+6.31*turn,z+.463*turn
     if key=="OrchardHall":
         level=blend(x,FRONT+1.596,FRONT-.389)
         target=blend(x,FRONT-.164,FRONT-4.33)

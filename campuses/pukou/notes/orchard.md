@@ -150,3 +150,17 @@ read -r w h cy ratio < <(.venv/bin/python -I "$p/film/panorama.py" "$m/scene.pk4
 .venv/bin/python -I "$p/survey/kongzi_fit.py" "$r/kongzi-fit.json"
 .venv/bin/python -I "$p/survey/meadow_fit.py" "$r/meadow-fit.json"
 ```
+
+## 孔子路、弯道和艺术楼后沿
+
+- [中线及纵横坡](../survey/kongzi.py)仅置换宿舍环道至行知路一段。两端过渡到原有路网，明湖以东保留原解。2-14 前后两面可分辨出 2-04_b 和冬景中均有的弯道开口。以草坪南出口、黄线解和弯道坡脚约束南段起伏。合并丁字口轮廓后沿地形三角切开。31 组黄线，北面是开敞草坪的刷白树列。南面可见树丛、独立路灯、水篦、中间小路和后墙。2-14_b 以东墙角为暂定，墙厚、立面石纹、盲侧收口、灯杆尺寸、灌木种类与株距为观感估算。圆形路牌只表达形态，不能用于实际导航。
+- [街道](../models/kongzi_road.py)使用 2-14_b、r、l 与 2-04_b。老机位北侧草坪过陡、白边过宽、南面遮住后排山墙。B 改高程和道路后重看，过大的三棵垂柳仍遮檐。夏季航拍有树，后排山墙仍可见。C 降低树冠，补白色灯杆和绿篱，修平草坪坡脚。发现丁字口重叠树干遮挡标志，办公室西山墙的墙裙和面墙同面闪烁，西庭出口实模走查有 11 个点落入绿篱。D 退让出口、去重、把勒脚绕至山墙、重做白刷根部，标线高从 4.9 降至 3.6 mm。近处三株保留细冠，减少远树叶片和枝段。明暗、季节和叶量仍与冬天街景有别。
+- Cloud `run-P30-street-{a,b,c,d}`，A 机位重名在装配时检出。B、C、D 分别看同站 5 面与 6 个移位透视，D 另看三路 27 帧和 `street-pair.jpg`。分区同时加载艺术楼。D 为 22 组 153 部、1,406,397 源面、3,269,783 展开面，C 展开面为 4,249,947。18 条路线 25,322 个姿态复查。西庭至孔子路 140.54 m，最小侧向净半径 0.399 m，两条孔子路行走 89.16、78.54 m，最小净半径 0.472 和 0.474 m。此时草坪园路尚待重建，西行终点外的街道、远景未完成。
+- [实模断面检查](../survey/kongzi_check.py)沿孔子路 16,583 点，实模眼高 1.5951 m，黄线 4,650 点和白线 1,564 点，艺术楼出口 318 点。共 1,876 个标线面支撑齐全，最大抬高 3.602 mm。路面最大纵坡约 9.3%，不宣称无障碍合规。复验弯道、门楼、五级、三阶、沙龙、廊门和侧坡。D 构建后共 4,732 MiB，盘余 14,223 MiB。整校最终还需复验树木、人物、路面接缝、碰撞和浏览器。下一段为铺地、树篱、花池和广场道路。
+
+```bash
+.venv/bin/python -I "$p/survey/kongzi_check.py" "$m" "$r/kongzi-check.json"
+.venv/bin/python -I "$p/survey/mark_check.py" "$m" "$r/marks.json"
+.venv/bin/python -I "$p/survey/verge_check.py" "$m" "$r/verge-check.json"
+.venv/bin/python -I "$p/survey/atelier_check.py" "$m" "$r/thresholds.json"
+```

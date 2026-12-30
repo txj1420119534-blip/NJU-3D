@@ -5,6 +5,7 @@ import numpy as np
 from shapely.geometry import Polygon,LineString
 from shapely import union_all
 import verge as v
+import kongzi as k
 from ribbons import cover,lane
 
 
@@ -33,18 +34,24 @@ def roads(s):
                      main]).buffer(2.861).buffer(-2.861)
     side=cross.difference(main).difference(path).buffer(-.016).buffer(.019)
     side=side.intersection(west.buffer(6.88)).simplify(.021)
-    s.reserve.extend([main,side,path])
-    cover(s,s.p,main,"asphalt",v.HEIGHT)
+    # One surface at the southern T, no overlapping faces on the junction.
+    trunk=k.axis().buffer(k.WIDTH*.5,cap_style="flat")
+    slab=union_all([main,trunk]).buffer(1.772).buffer(-1.772).simplify(.004)
+    s.reserve.extend([slab,side,path])
+    cover(s,s.p,slab,"asphalt",v.HEIGHT)
     cover(s,s.p,side,"concrete",.083)
     cover(s,s.paths,path,"service",.072)
     # Slim white edge strip, interrupted at the two flush junctions.
     border=a.buffer(3.101,cap_style="flat").difference(
         a.buffer(2.97,cap_style="square"))
     border=border.difference(union_all([side,path,mouth.difference(bend)]).buffer(.194))
+    border=border.difference(trunk.buffer(1.816))
     cover(s,s.grades,border,"edge",v.HEIGHT+.015)
     for i in range(-5,27):
         t=i*v.SPACING
         s.strip(s.grades,v.road(t),v.road(t+v.DASH),.134,"yellow")
+    from kongzi_road import paint
+    paint(s,trunk,main,slab)
 
 # Dressed core, coarse joints and tapering, projecting stone buttresses.
 # Positions use distance along the flowing street, not global X.
@@ -61,7 +68,7 @@ def masonry(p,a,b,low,high,left,right,mat,taper=0.,batter=0.,slope=.264):
     p.add(pts,SHELL,mat)
 
 
-def faced(p,start,end,lower,upper,base,slope,random,shrink=0.,short=False):
+def faced(p,start,end,lower,upper,base,slope,random,shrink=0.,short=False,profile=None):
     """Individual irregular dressed stones with a slight outward crown."""
     from shapely import voronoi_polygons,MultiPoint,box,orient_polygons
     height=(upper-lower)*2.548
@@ -84,6 +91,8 @@ def faced(p,start,end,lower,upper,base,slope,random,shrink=0.,short=False):
         def place(x,h,d):
             f=lower+h/2.548
             s=start+x+shrink*(1-2*x/span)*f
+            if profile is not None:
+                return profile(s,base+slope*f+d,f)
             z=v.level(s)
             amp=(7.311-z if short else v.crest(s)-z)
             return (*v.road(s,base+slope*f+d),z+amp*f)
