@@ -241,6 +241,18 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         if c.north_tile:
             from features import perimeter
             perimeter(c,terrain)
+        c.camera("BankPress","西看台 · 从球场正对主席台",
+                 (-312.454,209.43,.97),(-349.017,209.52,3.384),31.)
+        c.camera("BankSouthWing","西看台 · 从南侧望主席台",
+                 (-341.13,169.72,.97),(-348.112,206.715,3.812),29.)
+        c.camera("BankPressBack","西看台 · 从运动馆回望背墙",
+                 (-372.69,208.542,5.345),(-353.23,209.183,5.253),21.)
+        c.camera("BankPressRoof","西看台 · 折顶与边路",
+                 (-316.24,169.569,38.151),(-349.395,210.31,3.751),26.33)
+        c.camera("BankSouthRow","西看台 · 从直道北看",
+                 (-342.455,131.34,.978),(-351.196,164.913,3.517),33.)
+        c.camera("BankNorthStep","西看台 · 从北端望向直道",
+                 (-342.856,285.05,1.018),(-349.131,265.262,2.654),31.)
         c.camera("BankNorthAxis","北门 · 从金陵大道望兰山路",
                  (-263.87,345.83,4.706),(-211.63,349.12,4.87),32)
         c.camera("BankNorthAir","北门 · 体育场与北侧路网",
