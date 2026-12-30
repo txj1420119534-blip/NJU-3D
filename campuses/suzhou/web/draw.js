@@ -275,7 +275,7 @@ function bindPart(gl,p,raw){
   const figure=/^(person_|sitting_|canteen_17_guest_)\d+$/.test(p.key);
   const detail=p.key.startsWith('shrub_')||p.key==='reed'||p.key==='ridge_grass';
   const prop=p.group.startsWith('07_')&&!tree&&!detail;
-  return {p,vao,vbo,mbo,indexType,transforms,spheres,ids,tree,detail,prop,figure,
+  return {p,vao,vbo,ibo,mbo,indexType,transforms,spheres,ids,tree,detail,prop,figure,
           buf:new Float32Array(transforms.length),vertices:new Float32Array(raw,p.offset,p.n*4)};
 }
 

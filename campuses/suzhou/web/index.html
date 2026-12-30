@@ -26,6 +26,8 @@
         <svg viewBox="0 0 24 24"><path d="M18 10c0 5-6 11-6 11S6 15 6 10a6 6 0 1 1 12 0Z"/><circle cx="12" cy="10" r="2"/></svg>地点</button>
       <button id="chapters" title="摄影分镜" aria-expanded="false">
         <svg viewBox="0 0 24 24"><path d="M3 5h13v14H3zM16 10l5-3v10l-5-3Z"/></svg>路线</button>
+      <button id="inspectAsset" title="分栋与剖切 C" aria-keyshortcuts="C" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>剖切</button>
       <button id="help" aria-label="操作与来源" title="操作与来源" aria-expanded="false">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.9"/></svg></button>
     </nav>
@@ -51,10 +53,14 @@
       <h3>从校图走进校园</h3>
       <p>在“地点”输入校图编号或名称。选“步行起点”可直接到达，选“校图编号”可俯瞰该处。用左上角的按钮或 G 键往返。编号位置与落脚点分开标记，湖泊从岸边或桥上看。</p>
       <h3>旋转与移动</h3>
+      <p>按 C 或点“剖切”单独查看建筑。选平面、横剖或纵剖，拖动滑尺，点“立体剖切”可旋转切开的模型。返回键或 Esc 回到原视角。</p>
+      <p>南雍楼、图书馆和十七食堂的楼层平面上，点青色眼睛可到室内步行点，点紫色双箭头可到梯厅。图标过密时可用左上角的步行点列表。梯厅定位与现场通行条件仍待实测。</p>
       <p>拖动调整视线，滚轮或双指捏合调节远近。鸟瞰时右键拖动平移，双击地面移近。轻点小地图可直接切换区域。</p>
       <p>W A S D 前后左右移动，按住 Shift 加速。飞行时用 E 或 Q 升降。步行采用 1.63 米眼高，根据场景几何试探台阶与通行空间。</p>
       <p>高空与水面无法落脚时会切到南雍楼门前。无法穿越的地点可切换到飞行观察。触屏步行或飞行时，左下角操纵杆控制移动。</p>
       <p>空格播放或暂停，拖动进度查看分镜。Esc 关闭面板或停止播放，H 回到整校视图。</p>
+      <h3>查看分栋与剖面</h3>
+      <p>在“剖切”中选择整组或单栋，切换平面、横剖、纵剖和正背侧立面。拖动平移，滚轮或双指缩放。红线表示模型与当前切面的交线。按 C 或 Esc 返回原位。图中尺寸取自模型，只供空间核对。</p>
       <h3>乘电梯换层</h3>
       <p>按 L 或点按钮呼梯。向前进入，点楼层或按数字键，抵达后倒退出门。0 键到地下一层，B 键到报告厅地下二层。图书馆可到 1 至 8 层，十七食堂二层可过桥。井道、分层与通行方式为模型推定。</p>
       <button id="liftStart" class="choice">南雍楼 · 西廊电梯</button>
@@ -102,6 +108,50 @@
   <div id="toast" role="status" hidden></div>
   <div id="credit">地图数据 © OpenStreetMap contributors · ODbL 1.0</div>
 </main>
+<section id="study" hidden role="dialog" aria-modal="true" aria-label="分栋剖切">
+  <canvas id="measure" aria-hidden="true"></canvas>
+  <div class="studyHead">
+    <div class="panel studyTitle">
+      <button id="exitStudy" title="回到刚才的视点 Esc">
+        <svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>返回</button>
+      <select id="assetSelect" aria-label="分栋资产"></select>
+    </div>
+    <div class="panel studyTabs" aria-label="投影方式">
+      <button data-cut="iso">轴测</button><button data-cut="plan">平面</button>
+      <button data-cut="cross">横剖</button><button data-cut="long">纵剖</button>
+      <button data-cut="face">立面</button>
+    </div>
+    <button class="panel" id="studyWalk" title="前往该编号的整校步行起点">进入校园</button>
+  </div>
+  <div id="studyFrame" tabindex="0" role="group" aria-label="拖动图纸平移，滚轮或双指缩放">
+    <div id="studyPins"></div>
+    <select class="panel" id="studyLand" hidden aria-label="选择这一层步行位置"></select>
+    <button class="panel" id="studyPrism" aria-pressed="false" hidden>立体剖切</button>
+    <output id="studyWarning" aria-live="polite" hidden></output>
+  </div>
+  <div id="studyFoot">
+    <div id="studyInfo">
+      <span id="studyNote"></span>
+      <span id="studyScale"></span>
+    </div>
+    <div class="studyTools">
+      <div id="slicer" class="panel">
+        <div id="studyQuick"></div>
+        <div id="sliceSlider">
+          <label id="sliceLabel" for="cutDepth">剖切位置</label>
+          <input type="range" step=".01" id="cutDepth" aria-label="剖切位置">
+          <output for="cutDepth" id="cutMetres"></output>
+        </div>
+      </div>
+      <div class="panel studyZoom">
+        <button id="studyOut" aria-label="缩小图纸">−</button>
+        <button id="studyFit">全图</button>
+        <button id="studyIn" aria-label="放大图纸">+</button>
+      </div>
+    </div>
+    <small id="studyCredit">模型示意 · 局部米制坐标　/　地图数据 © OpenStreetMap contributors · ODbL 1.0</small>
+  </div>
+</section>
 <script id="data" type="application/json">@@DATA@@</script>
 <script id="buffer" type="application/octet-stream">@@PAYLOAD@@</script>
 <script>

@@ -5,7 +5,7 @@ const modes={orbit:'鸟瞰',walk:'步行',fly:'飞行',tour:'路线'};
 let renderer,surface,frame=1,camera,mode='orbit',yaw=0,pitch=-.53,distance=100,target=null;
 let playing=false,dirty=true,redraw=false,playStarted=0,fromFrame=1,idle=0,hintTimer=0,lastTick=0;
 let active='',tab='poi',lastShot=null,lower=true,stick=[0,0],selected=null,gesture=0,drawMap=true;
-let lifts,liftDisplay='';
+let lifts,liftDisplay='',study,touchMap=false;
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const number=t=>String(t).padStart(2,'0');
 const mapBounds=[-940,630,-820,370];
@@ -36,7 +36,9 @@ function setTitle(title){
   }
   const touch=navigator.maxTouchPoints>0&&['walk','fly'].includes(mode);
   $('stick').hidden=!touch;
-  $('mapBox').hidden=!drawMap||touch;
+  $('mapBox').hidden=touch?!touchMap:!drawMap;
+  $('mapBox').classList.toggle('byStick',touch);
+  $('toggleMap').setAttribute('aria-expanded',String(!$('mapBox').hidden));
 }
 function orient(){
   const a=V.sub(camera.target,camera.eye);
@@ -283,6 +285,11 @@ function liftControls(){
   $('liftFloor').textContent=status;
 }
 function tick(now){
+  if(study?.active){
+    redraw=false;
+    try{study.draw();dirty=false;}catch(e){study.fail(e);}
+    return;
+  }
   const dt=clamp((now-lastTick)*.001,.006,.12);lastTick=now;
   if(playing){
     const targetFrame=fromFrame+(now-playStarted)*meta.fps/1000;
@@ -366,12 +373,17 @@ function panel(k){
 }
 
 function bind(){
+  study=new BuildingStudy();
   $('map').width=570;$('map').height=432;
   $('map').onclick=e=>{
     const b=$('map').getBoundingClientRect(),[x,X,y,Y]=mapBounds;
     jumpAt(x+(X-x)*(e.clientX-b.left)/b.width,Y-(Y-y)*(e.clientY-b.top)/b.height);
   };
-  $('toggleMap').onclick=()=>{drawMap=!drawMap;setTitle($('title').textContent);invalidate(false);};
+  $('toggleMap').onclick=()=>{
+    if($('stick').hidden)drawMap=!drawMap;
+    else touchMap=!touchMap;
+    setTitle($('title').textContent);invalidate(false);
+  };
   $('notice').textContent=meta.notice;
   for(const k of ['places','chapters','help'])$(k).onclick=()=>panel(k);
   $('close').onclick=closePanel;
@@ -427,8 +439,10 @@ function bind(){
   $('shot').textContent='播放校园漫游';$('time').textContent='0:00 / '+fmt(meta.route.length/24);
   window.addEventListener('resize',()=>invalidate(false));
   window.addEventListener('keydown',e=>{
+    if(study.active){study.key(e);return;}
     if(e.code==='Escape'){closePanel();stop();return;}
     if(e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(e.code==='KeyC'&&!e.repeat){study.open();return;}
     if(e.code==='KeyH'){setCamera('All');return;}
     if(e.code==='KeyG'&&!active&&!e.repeat){changeView();return;}
     if(mode==='walk'&&!active&&!e.repeat&&/^(Key[LB]|Digit[0-8]|Numpad[0-8])$/.test(e.code)){

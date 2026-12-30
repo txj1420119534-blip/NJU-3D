@@ -174,6 +174,8 @@ def pack_assets(model,contacts_only=False):
             footprints.append(np.array(area.simplify(2).exterior.coords).round(1).tolist())
     if contacts_only:
         return dict(parts=draws,cameras=data['cameras'],lifts=lifts),payload.getvalue()
+    sys.path.insert(0,str(BASE))
+    from study_data import studies
     marks=[]
     meta=data['meta']
     for key,gate in meta.get('photo_gates',{}).items():
@@ -203,7 +205,7 @@ def pack_assets(model,contacts_only=False):
     route=[[round(x,5) for x in [*r['eye'],*r['target'],r['lens']]] for r in data['route']]
     header=dict(format=1,materials=KINDS,parts=draws,chapters=meta['chapters'],fps=meta['fps'],lifts=lifts,
                 cameras=data['cameras'],reflectors=reflectors,floors=sorted(floors.items(),reverse=True),
-                marks=marks,route=route,summary=data['summary'],
+                marks=marks,route=route,summary=data['summary'],studies=studies(data,read),
                 shafts=meta['courts'],map=dict(buildings=footprints,roads=roads,shores=shores),
                 notice=(SURVEY/'NOTICE.txt').read_text(),model=hashlib.sha256((model/'mesh.bin').read_bytes()).hexdigest())
     size=payload.tell()
@@ -220,7 +222,8 @@ def generate(args):
     blocks={'CSS':(BASE/'style.css').read_text(),'DATA':terse(meta).replace('</','<\\/'),
             'RENDER':(BASE/'reflection.js').read_text()+'\n'+(BASE/'draw.js').read_text(),
             'STEP':'\n'.join((BASE/f).read_text() for f in ('walk.js','lifts.js')),
-            'APP':(BASE/'app.js').read_text(),'PAYLOAD':blob}
+            'APP':'\n'.join((BASE/f).read_text() for f in ('planes.js','study.js','app.js')),
+            'PAYLOAD':blob}
     for k,v in blocks.items():
         tag='@@'+k+'@@'
         assert template.count(tag)==1,k

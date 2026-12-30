@@ -12,7 +12,7 @@ const check=(ok,what)=>{if(!ok)throw new Error(what);};
 
 async function inspect(){
   check(/^(chunks|file|loopback)$/.test(open),'choose file, loopback or chunks');
-  check(/^(basic|desktop|mobile|film|detail|optics|(arrival|lift|library|report|meal17|floor|ridge|westroom|bamboo|stonepool|labs|sport|bay)(-touch)?)$/.test(part),'unknown test');
+  check(/^(basic|desktop|mobile|film|detail|optics|(study|arrival|lift|library|report|meal17|floor|ridge|westroom|bamboo|stonepool|labs|sport|bay)(-touch)?)$/.test(part),'unknown test');
   const sha256=createHash("sha256").update(readFileSync(source)).digest("hex");
   mkdirSync(out);
   const browser=await chromium.launch({
@@ -84,6 +84,8 @@ async function inspect(){
       await page.fill('#search',name);await page.locator('#rows button').first().click();
     }
     if(['basic','mobile','desktop'].includes(part))await sample('start');
+    if(part==='study'||part==='study-touch')
+      await require('./study.test.js')({mobile,page,log,sample,check});
     if(part==='arrival'||part==='arrival-touch'){
       // Run all list actions against the decoded, offline viewer. Only the
       // representative screenshots below force a draw of each scene.
