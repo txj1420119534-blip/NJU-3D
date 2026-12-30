@@ -42,7 +42,9 @@ def local(x,y):
 # used a path now under the taller wing. Keep both existing junctions.
 TERRACE=26.644
 LOW_EAST=26.937
-LOW_Y=-21.737
+# 3-01_b resolves the lawn edge best. The former value -21.737
+# extended the terrace into the grass. See palm_fit.EDGE.
+LOW_Y=-19.691
 LOW_X=X0+9*DX
 RAMP=8.816
 SIDE=20.319
@@ -210,7 +212,7 @@ def height(u,v):
     def steps(x,d,n):
         return sum(clip(.5+(x-i*d)/.138) for i in range(n))
     if WEST_Y<=v<=Y1 and WEST_END<=u<=X0:
-        return BASE+LAST*steps(X0-DX-u,DX,3)
+        return BASE+LAST*steps(X0-DX-u,DX,3)-DZ*steps(min(Y0-v,(u-X0)*DY/DX),DY,1)
     if Y1<v<=FOOT and X0-3*DX<=u<=X0:return BASE
     if not (X0-.032<=u<=TERRACE and LOW_Y<=v<=INNER+.163):return
     if v<Y0+.085 and u>X0:

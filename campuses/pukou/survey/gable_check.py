@@ -134,7 +134,9 @@ def check(model):
         # Restrict to the residential area before building the ray index.
         x,y=field[:,:,:2].transpose(2,0,1)
         field=field[(x.min(1)<-188.)&(x.max(1)>-504.)&(y.min(1)<130.)&(y.max(1)>-142.)]
-        for i in range(1,12):
+        # The upper study contains 7 through 11. Require all eleven
+        # blocks in the gables or complete campus assembly.
+        for i in range(7 if meta["metadata"]["variant"]=="north" else 1,12):
             name=f"home{i:02}"
             core,idx=meshes(parts,src,name)
             panel[name]=lights(core,idx,glass,i)

@@ -200,6 +200,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         else:dormcourt.build(c,terrain)
         lixing_hall.build(c,terrain)
         eighth.build(c,terrain)
+        import palm_walk
+        palm_walk.build(c,terrain)
         if layout=="gables":
             # Keep the actual tree row and bicycle bays across from
             # building 4, even without the full Shuangtingyuan set.
@@ -278,10 +280,10 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if layout=="art":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith("Art")}
     if layout=="gables":
-        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Gable","Lixing","Eighth"))}
+        c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Gable","Lixing","Eighth","Palm"))}
     if layout=="north":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith((
-            "Lixing","Eighth","Gable7","Gable8","Gable9","Gable10","Gable11","GableTen","GableStep","GableBack","GableRoof"))}
+            "Lixing","Eighth","Palm","Gable7","Gable8","Gable9","Gable10","Gable11","GableTen","GableStep","GableBack","GableRoof"))}
     if layout=="orchard":
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Orchard","Dorm15","Temple","Hillside","Garden","Meadow","Twin"))}
     metadata={"gate_era":gate_era,"west_era":west_era,"gym_era":gym_era,"lecture":lecture,"context":getattr(terrain,"context_stats",{}),"siting":counts,

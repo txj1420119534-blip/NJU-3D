@@ -120,7 +120,7 @@ def plinth(i,j=0):
 def depth(i,j):
     # The east ends stand above the lane past Lixing. Continue the
     # foundation down the bank without moving the measured eaves.
-    if 9<=i<=11 and j==1:return 2.394
+    if 9<=i<=11 and j==1:return {9:2.814,10:2.834,11:5.193}[i]
     return 3.834 if i==8 and j<2 else 1.754
 
 

@@ -609,7 +609,7 @@ function grounds(scene,buffer,offset){
   const [bay,pier,width]=lixing.bays;
   if(v<low||v>inner||u<west||u>width)return;
   if(u<=x0&&v<=y1&&v>=westFoot)
-   return base+last*riser(x0-dx-u,dx,3);
+   return base+last*riser(x0-dx-u,dx,3)-dz*riser(Math.min(y0-v,(u-x0)*dy/dx),dy,1);
   const head=foot+8*run,other=toe+8*going;
   if(u<x0-3*dx)return;
   if(v<y0+.079&&u>x0){
@@ -730,7 +730,7 @@ function grounds(scene,buffer,offset){
    const z=hallDeck(x,y);
    if(z!==undefined)return z;
   }
-  if(student&&x< -202&&x> -485&&y> -111&&y<123){
+  if(student&&x< -202&&x> -485&&y> -111&&y<126){
    const z=studentFloor(x,y);
    if(z!==undefined)return z;
   }

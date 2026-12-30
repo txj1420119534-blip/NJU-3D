@@ -1,0 +1,102 @@
+"""Check the carriageway, fill and downslope seams on the saved mesh."""
+import argparse
+from pathlib import Path
+from hashlib import sha256
+import json
+import sys
+
+import numpy as np
+import shapely as sh
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from frame import dump
+from monument_check import profile
+import palm as a
+import lixing as l
+
+
+def inspect(model):
+    scene=model/"scene.json"
+    d=json.loads(scene.read_text())
+    parts={p["name"]:p["key"] for p in d["parts"]}
+    with np.load(model/"meshes.npz",allow_pickle=False) as data:
+        def read(*names):
+            selected=[]
+            for n in names:
+                key=parts[n]
+                tri=data[key+"v"].astype(float)[data[key+"f"]]
+                x,y,_=tri.transpose(2,0,1)
+                use=(x.max(1)>-438.)&(x.min(1)<-372.)&(y.max(1)>-17.)&(y.min(1)<139.)
+                selected.append(tri[use])
+            return np.concatenate(selected)
+        earth=read("land_terrain")
+        ridge=read(a.KEY+"_ridge")
+        cross=read(a.KEY+"_across")
+        curb=read("land_marks")
+        sky=read("land_tracks","land_walkways","lixing_landings","bagua_apron")
+        all_=np.concatenate([sky,ridge,cross])
+    def surface(tri):
+        # Use every upward-facing triangle, including slivers beside
+        # changes of curvature. The vertical retaining faces are ignored.
+        n=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+        t=n[:,2]>1.e-8
+        slope=np.linalg.norm(n[t,:2],axis=1)/n[t,2]
+        peak=float(slope.max())
+        if peak>.158:
+            raise ValueError(("grade",peak,tri[t][slope.argmax()]))
+        xyz=tri[t].reshape(-1,3)
+        dz=xyz[:,2]-profile(earth,xyz[:,:2],False)
+        if not (np.isfinite(dz).all() and dz.min()>.008):
+            raise ValueError(("buried",xyz[dz.argmin()],dz.min()))
+        return dict(triangles=len(slope),grade=peak,above_m=[float(dz.min()),float(dz.max())])
+    result={"ridge":surface(ridge),"across":surface(cross)}
+    tests={}
+    def strip(name,xy,deck,limit):
+        pts=xy.reshape(-1,2)
+        walk=profile(deck,pts,False)
+        grade=profile(earth,pts,False)
+        rise=np.abs(np.diff(walk.reshape(xy.shape[:2]),axis=0))
+        if not np.isfinite(walk).all():
+            raise ValueError(("gap",name,pts[~np.isfinite(walk)][0]))
+        edge=profile(curb,pts,False)
+        if np.any(edge>walk+.012):
+            raise ValueError(("curb",name,pts[(edge-walk).argmax()],(edge-walk).max()))
+        if rise.max()>limit or np.any(walk-grade<-.001):
+            i,j=np.unravel_index(rise.argmax(),rise.shape)
+            raise ValueError(("contact",name,rise.max(),xy[i,j],(walk-grade).min()))
+        tests[name]=dict(samples=len(pts),rise_m=float(rise.max()),above_m=float((walk-grade).min()))
+    lane=next(k for k in d["lanes"] if k["name"]==a.NAME)
+    curve=sh.LineString(lane["points"])
+    # An inside corner is shorter and the outside follows an arc.
+    # Equal intervals on the centreline would jump across each bend
+    # on the offset tracks. Measure arc length on every line instead.
+    lines=[curve.offset_curve(d) if d else curve for d in np.linspace(-1.78,1.78,9)]
+    if not all(k.geom_type=="LineString" and k.is_simple for k in lines):
+        raise ValueError("Disconnected carriageway check")
+    count=int(np.ceil(max(k.length for k in lines)/.067))+1
+    grid=np.stack([sh.get_coordinates(sh.line_interpolate_point(
+            line,np.linspace(.054,line.length-.05,count))) for line in lines],axis=1)
+    if np.max(np.linalg.norm(np.diff(grid,axis=0),axis=-1))>.0671:
+        raise ValueError("Check station interval")
+    strip("trunk",grid,ridge,.018)
+    strip("finished",grid,all_,.024)
+    def slab(u,v):
+        return np.stack(l.world(*np.meshgrid(u,v)),axis=-1)
+    strip("east",slab(np.linspace(l.LOW_EAST-.381,35.49,187),
+                        np.linspace(-19.275,-16.946,45)).transpose(1,0,2),all_,.023)
+    strip("west",slab(np.linspace(l.WEST_END-1.211,l.WEST_END+.763,117),
+                        np.linspace(l.WEST_Y+.209,l.Y1-.389,84)).transpose(1,0,2),all_,.016)
+    strip("south",slab(np.linspace(l.LOW_X+.064,l.LOW_EAST-.062,211),
+                         np.linspace(l.LOW_Y-.48,l.LOW_Y+.391,21)),np.r_[all_,earth],.025)
+    return dict(sha256=sha256(scene.read_bytes()).hexdigest(),surfaces=result,checks=tests,
+                samples=sum(x["samples"] for x in tests.values()))
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("model",type=Path)
+    parser.add_argument("out",type=Path)
+    args=parser.parse_args()
+    report=inspect(args.model)
+    dump(args.out,report)
+    print("Palm lane",report["samples"],report["surfaces"],report["checks"])

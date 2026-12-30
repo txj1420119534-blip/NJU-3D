@@ -47,7 +47,8 @@ function check(key,rows){
  const result={key,samples:n,invalid,max_eye_offset_m:max,max_ground_change_m:step,
    ground_changes_over_90mm:levels,worst:near,first_blocked:first};
  report.samples+=n;report.paths.push(result);
- if(invalid||max>tolerance||step>.215){
+ const westFlight=key==='PalmWay'||key==='LixingWest'||/^Lixing\/(West|East)\//.test(key);
+ if(invalid||max>tolerance||step>(westFlight ? .09 : .215)){
   report.issues.push(key);
   console.error(JSON.stringify(result));
  }

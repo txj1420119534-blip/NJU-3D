@@ -125,6 +125,8 @@ class Site:
             lixing.grade(self)
             import upper
             upper.grade(self)
+            import palm
+            palm.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]
         level(-30,30,-464,90,line,19)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
@@ -404,11 +406,13 @@ class Site:
             west=LineString([west_tie[0],rear[0],rear[1]]).buffer(3.46)
             import upper
             openings=openings.union(Point(*ring[0]).buffer(5.131)).union(upper.intersection())
+            import palm
+            openings=openings.union(palm.openings())
         self.road("宿舍环道",[*ring,(-402,-111),
                          (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
                          (-417.43,-322.04)],7.3,offset=.083,openings=openings)
         self.road("力行馆北",rear,5.042 if west is not None else 6.3,offset=.088,
-                  openings=lixing.junctions() if getattr(self.c,"gables",False) else None)
+                  openings=lixing.junctions().union(palm.openings()) if getattr(self.c,"gables",False) else None)
         self.road("西山路",[(-493,-322),(-490,-198),(-489,-44),(-487,108),(-489,252)],7.2,
                   offset=.098,openings=west)
         self.road("竹山径",[(-641,112),(-564,112),(-555,72),(-537,51),(-544,13),(-534,-12),(-534,-34),(-535,-58),(-494,-71)],2.66,"walk",False)
