@@ -15,9 +15,16 @@ from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from section import court_eye,east_views,gables,lixing,upper,write_cases
 import fieldgarden
+import octagon
+import plaza
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    "octAir":("2-07","d",octagon.AIR,2112,804,731,1072,1144),
+    "octSE":("2-07","r",octagon.AIR,2112,163,1152,1744,960),
+    "room109":("1-11","r",plaza.campus(plaza.AIR),2112,128,1071,1788,1041),
+    "roomSouth":("1-15","r",plaza.campus(plaza.EYE),1280,0,328,1280,720),
+    **{"oct"+k.upper():("1-24",k,octagon.EYE,640,0,0,640,640) for k in "frblud"},
     "yardS":("3-11","l",gables.COURTS,2176,650,1472,1526,704),
     "yardD":("3-11","d",gables.COURTS,2176,0,0,672,2176),
     "yardG":("3","l",gables.GYM,8448,4720,5720,2048,1168),

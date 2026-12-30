@@ -102,7 +102,7 @@ def plaza_views(prefix,camera,faces):
 def east_views(prefix,camera,faces,frame=yu):
     from fields_fit import axes
     e,r,f,u=axes(frame.campus(camera) if frame else camera,False)
-    d={"f":(f,r,u),"r":(r,-f,u),"b":(-f,-r,u),"l":(-r,f,u),"d":(-u,r,f)}
+    d={"f":(f,r,u),"r":(r,-f,u),"b":(-f,-r,u),"l":(-r,f,u),"d":(-u,r,f),"u":(u,r,-f)}
     return [cube_pose(prefix+"_"+name,e,*d[k]) for name,k in faces]
 
 
