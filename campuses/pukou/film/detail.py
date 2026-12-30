@@ -1,0 +1,66 @@
+"""Render fixed sensor windows for checking details against the campus VR.
+
+All coordinates come from the current Pukou survey. No photographs are
+loaded. Raster dimensions are integer pixels of a square 90 degree face.
+"""
+from pathlib import Path
+from hashlib import sha256
+import argparse
+import json
+import sys
+import subprocess
+
+from PIL import Image
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from section import east_views,gables,lixing,upper,write_cases
+
+# Label, station, face, pose, full width, x, y, width, height
+WINDOWS={
+    "ninth":("3-01","l",lixing.EYE,2272,531,763,896,504),
+    "west":("3-05","l",upper.WEST,4224,1184,3204,896,924),
+    "south":("3-13","f",upper.AIR,4352,1360,2730,896,756),
+    "eighth":("3","b",gables.GYM,2112,0,1280,896,504),
+    "eleventh":("3-11","b",gables.COURTS,2176,776,1360,1120,688),
+    "bank":("3-01","r",lixing.EYE,1488,352,424,1136,639),
+    "below":("3","d",gables.GYM,2112,440,1452,1232,660),
+    "row":("3-05","l",upper.WEST,2112,740,1510,896,588),
+}
+
+
+def run(cpu,source,out,keys,samples,threads):
+    out.mkdir(parents=True,exist_ok=False)
+    selected=[]
+    frames=[]
+    for name in keys:
+        tag,letter,cam,side,x,y,w,h=WINDOWS[name]
+        pose,roll=east_views(tag,cam,[letter*2],None)[0]
+        selected.append(((name,*pose[1:]),roll))
+        frames.append(dict(name=name,face=pose[0],side=side,window=[x,y,w,h],
+                           camera=list(cam),roll=roll))
+    rig=out/"rig.pkv"
+    write_cases(source,rig,*zip(*selected),compact=True)
+    for i,frame in enumerate(frames):
+        side=frame["side"]
+        x,y,w,h=frame["window"]
+        args=[cpu,source,w,h,samples,threads,i,i+1,24,"--rig",rig,"--window",side,side,x,y]
+        data=subprocess.run(list(map(str,args)),check=True,stdout=subprocess.PIPE).stdout
+        if len(data)!=w*h*3:raise ValueError("Incorrect frame length")
+        frame["raw_sha256"]=sha256(data).hexdigest()
+        picture=Image.frombytes("RGB",(w,h),data)
+        picture.save(out/(frame["name"]+".jpg"),quality=94,subsampling=0)
+    with (out/"views.json").open("x") as f:
+        json.dump(dict(rig_sha256=sha256(rig.read_bytes()).hexdigest(),samples=samples,
+                       frames=frames),f,indent=1)
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser()
+    ap.add_argument("cpu",type=Path)
+    ap.add_argument("source",type=Path)
+    ap.add_argument("out",type=Path)
+    ap.add_argument("views",nargs="+",choices=WINDOWS)
+    ap.add_argument("--samples",type=int,choices=range(1,5),default=2)
+    ap.add_argument("--threads",type=int,default=2)
+    opt=ap.parse_args()
+    run(opt.cpu,opt.source,opt.out,opt.views,opt.samples,opt.threads)

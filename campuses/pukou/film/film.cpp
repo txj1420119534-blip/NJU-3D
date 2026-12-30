@@ -439,13 +439,19 @@ struct Cylinder {
     // of zero is the original rectilinear lens. The rig supplies fx.
     float cy=.5f,ratio=0.f;
 };
-vector<unsigned char> frame(const Source&scene,size_t i,int width,int height,int spp,float t,Cylinder lens){
+// A crop is an integer window on the original sensor. Its output must
+// trace exactly the rays of the same pixels in a full image.
+struct Window {
+    int width=0,height=0,x=0,y=0;
+};
+vector<unsigned char> frame(const Source&scene,size_t i,int width,int height,int spp,float t,
+                            Cylinder lens,Window sensor){
     const View view=scene.views.at(i);
     V forward=unit(view.target-view.eye);
     V right=unit(cross(forward,up)),vert=unit(cross(right,forward));
     scene.orient(i,right,vert);
-    float footprint=36.f/view.f/width;
-    if(lens.ratio>0.f&&width*footprint>6.284f)
+    float footprint=36.f/view.f/sensor.width;
+    if(lens.ratio>0.f&&sensor.width*footprint>6.284f)
         throw runtime_error("cylindrical field exceeds a full revolution");
     vector<unsigned char> rgb(size_t(width)*height*3);
     const float ux[4]={.31f,.76f,.064f,.59f},uy[4]={.122f,.641f,.786f,.38f};
@@ -455,12 +461,12 @@ vector<unsigned char> frame(const Source&scene,size_t i,int width,int height,int
             V sum{};
             for(int j=0;j<spp;j++){
                 float a=spp==1?.5f:ux[j],b=spp==1?.5f:uy[j];
-                float u=(x+a-.5f*width)*footprint;
+                float u=(x+sensor.x+a-.5f*sensor.width)*footprint;
                 V d;
                 if(lens.ratio>0.f){
-                    float v=(lens.cy*height-y-b)*footprint/lens.ratio;
+                    float v=(lens.cy*sensor.height-(y+sensor.y)-b)*footprint/lens.ratio;
                     d=unit(forward*cosf(u)+right*sinf(u)+vert*v);
-                }else d=unit(forward+right*u+vert*((.5f*height-y-b)*footprint));
+                }else d=unit(forward+right*u+vert*((.5f*sensor.height-(y+sensor.y)-b)*footprint));
                 sum=sum+scene.trace(view.eye,d,footprint,t);
             }
             V color=sum*(1.f/spp);
@@ -581,6 +587,12 @@ int main(int argc,char **argv){
         }
         string rig;
         Cylinder lens;
+        Window sensor;
+        const bool crop=argc>=14&&!strcmp(argv[argc-5],"--window");
+        if(crop){
+            sensor={stoi(argv[argc-4]),stoi(argv[argc-3]),stoi(argv[argc-2]),stoi(argv[argc-1])};
+            argc-=5;
+        }
         if(argc>=12&&!strcmp(argv[argc-3],"--cylinder")){
             lens.cy=stof(argv[argc-2]);
             lens.ratio=stof(argv[argc-1]);
@@ -593,7 +605,7 @@ int main(int argc,char **argv){
             if(rig.empty())throw runtime_error("empty rig name");
             argc-=2;
         }
-        if(argc!=9&&argc!=12)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS [SUN_X SUN_Y SUN_Z] [--rig CAMERAS] [--cylinder CY_OVER_HEIGHT FY_OVER_FX]");
+        if(argc!=9&&argc!=12)throw runtime_error("film SOURCE WIDTH HEIGHT SPP THREADS FIRST LAST FPS [SUN_X SUN_Y SUN_Z] [--rig CAMERAS] [--cylinder CY_OVER_HEIGHT FY_OVER_FX] [--window FULL_WIDTH FULL_HEIGHT LEFT TOP]");
         if(argc==12){
             sun=unit({stof(argv[9]),stof(argv[10]),stof(argv[11])});
             if(!(sun.z>.069f))throw runtime_error("Use a daytime sun above four degrees");
@@ -602,6 +614,10 @@ int main(int argc,char **argv){
         int width=stoi(argv[2]),height=stoi(argv[3]),spp=stoi(argv[4]),threads=stoi(argv[5]);
         int first=stoi(argv[6]),end=stoi(argv[7]);float fps=stof(argv[8]);
         if(width<8||width>8192||height<8||height>4096||spp<1||spp>4||threads<1||threads>32||fps<1)throw runtime_error("range");
+        if(!crop)sensor={width,height,0,0};
+        if(sensor.width<width||sensor.width>32768||sensor.height<height||sensor.height>32768||
+           sensor.x<0||sensor.y<0||sensor.x>sensor.width-width||sensor.y>sensor.height-height)
+            throw runtime_error("window outside sensor");
         omp_set_num_threads(threads);
         Source scene(argv[1],threads);
         if(!rig.empty()){
@@ -611,7 +627,7 @@ int main(int argc,char **argv){
         if(first<0||end>int(scene.views.size())||first>=end)throw runtime_error("frames");
         auto start=chrono::steady_clock::now();
         for(int i=first;i<end;i++){
-            auto img=frame(scene,i,width,height,spp,i/fps,lens);
+            auto img=frame(scene,i,width,height,spp,i/fps,lens,sensor);
             if(fwrite(img.data(),1,img.size(),stdout)!=img.size())throw runtime_error("short output");
             if((i-first)%24==0||i+1==end){
                 double elapsed=chrono::duration<double>(chrono::steady_clock::now()-start).count();
