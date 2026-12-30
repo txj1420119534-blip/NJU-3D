@@ -28,6 +28,7 @@ import orchard
 import century
 import lawn
 import twin
+import laneway
 
 
 def pose(key,camera,back=False,width=640):
@@ -102,6 +103,16 @@ def east_views(prefix,camera,faces,frame=yu):
     return [cube_pose(prefix+"_"+name,e,*d[k]) for name,k in faces]
 
 
+def west_street():
+    rig=east_views("2-10",laneway.JUNCTION,("ll","ff","bb","rr"),None)
+    for key,(x,y,z,*_),aim,lens in (
+            ("2-17_l",dining.campus(dining.HILL),(-353.,-143.,7.53),104.),
+            ("2-08_l",century.COMMERCIAL,(-360.,-140.,7.131),34.765),
+            ("2_f",orchard.GARDEN,(-359.,-130.,6.657),39.539)):
+        rig.append(((key,key,(x,-y,z),aim,lens),0.))
+    return rig
+
+
 def service_yard():
     # Increasing the focal length at each *existing* station brings a
     # small group at the edge of the cube into view. Preserve the eye.
@@ -113,6 +124,7 @@ def service_yard():
 
 
 SECTIONS={
+    "laneway":((1152,1152),west_street()),
     "backcourt":((1216,684),service_yard()),
     "shuang":((1152,1152),east_views("2-02",twin.EYE,("ff","ll","rr","bb","dd"),None)),
     "commercial":((1408,1408),east_views("2-08",century.COMMERCIAL,("dd",),None)+
