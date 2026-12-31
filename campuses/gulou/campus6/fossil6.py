@@ -66,7 +66,7 @@ class Paint(Tree):
         return self.m
 
 
-def stone(name,base,tile=False,lower=False):
+def stone(name,base,tile=False,lower=False,ground=False):
     t=Paint(name,base)
     op,v=t.math,t.vec
     pores=t.field(639.,1.76,.562,'Mineral pores')
@@ -100,7 +100,22 @@ def stone(name,base,tile=False,lower=False):
         col=v('SCALE',col,.779)
         chalk=op('SUBTRACT',chalk,op('MULTIPLY',stain,.35))
     rough=op('ADD',.437 if tile else .56,op('MULTIPLY',grains,.425))
-    medium=t.relief(chalk,.00418,.655,'Granular relief')
+    if ground:
+        # Local relief over the dressed and split stones of the lower
+        # courses. The datum is the North plinth, independent of UVs.
+        z=t.split(t.pos)[2]
+        spot=t.field(57.43,2.81,.673,'Damp boundary',distort=.14)
+        tide=op('ADD',z,op('MULTIPLY',wash,.347))
+        flood=op('SUBTRACT',1.,t.levels(tide,.187,.459))
+        cap=t.levels(op('ADD',w,op('MULTIPLY',spot,.293)),.568,.794)
+        moss=op('MULTIPLY',flood,cap)
+        col=t.mix(col,v('MULTIPLY',col,(.386,.451,.227)),flood,'Capillary darkening')
+        col=t.mix(col,linear('3d4021'),op('MULTIPLY',moss,.671),'Growth in shade')
+        ice=t.field(94.21,1.41,.684,'Chisel chatter',distort=.093)
+        chipped=t.relief(ice,.00738,.725,'Split stone')
+        medium=t.relief(chalk,.00571,.726,'Granular relief',chipped)
+    else:
+        medium=t.relief(chalk,.00418,.655,'Granular relief')
     fine=t.relief(op('SUBTRACT',grains,op('MULTIPLY',black,.393)),.00174,.648,'Coarse pores',medium)
     grit=t.relief(pores,.00029,.472,'Microscopic grains',fine)
     return t.complete(col,rough,grit,coat=.016 if tile else 0.)
