@@ -287,6 +287,27 @@ rolls=("$cut" "$after" "$wet" "$sunset")
 - 输入与输出均为 BT.709 有限范围，合片会重新编码。输出与各卷一样有 `publish/` 下的 10 位及播放版本、中文字幕和校验记录。播放版与 10 位合片的差异见 `metrics.json`。结合 `screen/` 中的实际画面，放大检查车轮、金色笔画和花瓣有没有重影。修改任一输入或制作参数时另选一个新目录。
 - [小样校验](calibrate.py)实际交换两段影片的位置，检查分数秒寻帧、画面的顺序和 Y、Cb、Cr 三平面的漂移。此处裸视频管道两侧都需声明色彩参数。只标记输出时，某些 FFmpeg 版本会对本应保持的码值再次转换。
 
+### 直接重拍 31 镜
+
+更换材质、镜头近景或布光时，可以直接从三维场景重新拍摄《雨过仙林》。这种方式只需四卷的摄影数据，无需先渲染四套 MP4。四卷均须先用同一版漫游的 `prepare` 建好，保留各自的 `edit/cut.json` 和 `edit/cut.xl`。源卷依次为《仙林一日》《下课以后》《太阳雨》《最后一束光》。
+
+下面沿用[材质工作台](../../finishes/README.md#给摄影镜头换材质)的 `movie`、`run` 和同一次构建生成的 `finish.xl`。选择新的空路径。检查机位后再开始长时间渲染。
+
+```bash
+fresh="$run/rainbreak"
+SCOPE_STREET=1 SCOPE_GARDEN=1 SCOPE_BOOKS=1 SCOPE_CRANE=1 SCOPE_CANOPY=1 SCOPE_DEW=1 \
+  bash "$fx/run.sh" prepare "$movie" "$fresh" --feature "$cut" "$after" "$wet" "$sunset"
+
+bash "$fx/run.sh" stills "$movie" "$fresh" --width 1280 --samples 8 --materials "$run/finish.xl"
+bash "$fx/run.sh" render "$movie" "$fresh" --width 1280 --height 536 --chunk 192 \
+  --spp 6 --adaptive --materials "$run/finish.xl"
+bash "$fx/run.sh" publish "$movie" "$fresh"
+```
+
+原摄影机先走完全程再按出点裁切，避免把门厅那一镜的变焦压缩到较短时段。每次切镜都重置时间采样历史。人物、列车和雨滴仍按原场景时钟运动。脚本从漫游重新计算各镜相机，逐帧比对二进制摄影数据与人物变换，再检查合成后的路径。遇到不同版本的漫游或镜头表应重建对应源卷。
+
+`track/cut.json` 保留四卷剪辑表，与 `track/music.flac` 成对使用。`edit/cut.json` 另带漫游与场景的来源摘要。重拍的静帧、动态片段和放映版都用后者。两份表的帧号和镜头顺序相同。用 [compare.py](../../finishes/compare.py) 的 `--screen` 合并 31 组同机位材质对照时，两轮静帧均指向同一份 `edit/`。原来从四套成片合成的流程仍可单独使用。
+
 ### 31 镜同机位对照
 
 为四卷分别拍摄上文的 `control` 和 `stills`，使用相同尺寸和采样数。默认每镜取一帧。若自行指定 `--frames`，每卷要覆盖合片中实际使用的镜头并落在入出点之间。合片使用每段中间时刻最近的一组。四卷中有同名的镜头，脚本还会核对来源卷、剪辑摘要和裁切后的帧号。

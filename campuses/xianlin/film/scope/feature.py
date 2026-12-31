@@ -1,4 +1,4 @@
-"""Assemble 雨过仙林, a 90-second film made from four checked 10-bit editions."""
+"""Assemble 雨过仙林 from four 10-bit editions or re-expose the same 31 shots in 3D."""
 
 import argparse
 import json
@@ -7,11 +7,14 @@ import subprocess as sp
 import sys
 
 import cv2
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import kinetic
 import overture
+import program
+import stills
 from program import digest
 from transfer import inspect, publish
 from fidelity import compare
@@ -108,10 +111,51 @@ def plan(sources):
     )
 
 
-def prepare(dest, sources):
+def camera_negative(tour, sources, sheet, target):
+    """Splice verified cameras and world transforms, not colour-graded footage."""
+    base = read(tour / 'edit/cut.json')
+    source = digest(tour / 'edit/cut.xl')
+    cache = digest(tour / 'scene/cache/stage.json')
+    cast = None
+    poses = {}
+    for roll, kind in zip('ABCD', REELS, strict=True):
+        root = sources[roll] / 'edit'
+        raw = read(root / 'cut.json')
+        # Re-evaluate the full original dolly, even for a short in/out range.
+        # Trimming a shot before computing focus or track changes the lens path.
+        spec = read(HERE / (kind + '.json'))
+        cuts, frames, _ = program.programme(base, spec)
+        if (
+            raw['frames'] != frames
+            or raw['cuts'] != cuts
+            or digest(root / 'cut.json') != sheet['links'][roll]
+        ):
+            raise ValueError('Changed lens path on ' + roll)
+        _, keys, motion, _ = stills.choose(tour, root, list(range(1, 1 + len(frames))), False)
+        if cast is not None and cast != keys:
+            raise ValueError('Different actor order on ' + roll)
+        cast = keys
+        poses[roll] = motion
+
+    blocks = []
+    for shot in sheet['cuts']:
+        first = shot['first'] - 1
+        length = shot['end'] - shot['start'] + 1
+        blocks.append(poses[shot['reel']][first : first + length])
+    target.mkdir()
+    program.reel.write(target / 'cut.xl', sheet['frames'], cast, np.concatenate(blocks))
+    write(target / 'cut.json', dict(sheet, source=source, cache=cache, sensor_mm=36))
+    # Check the spliced file as a fresh camera roll against the original tour,
+    # including shot indices, time, weather flags and each actor's 3x4 matrix.
+    stills.choose(tour, target, list(range(1, 1 + len(sheet['frames']))), False)
+
+
+def prepare(dest, sources, tour=None):
     sheet = plan(sources)
     dest.mkdir(exist_ok=False)
     write(dest / 'cut.json', sheet)
+    if tour is not None:
+        camera_negative(tour, sources, sheet, dest / 'edit')
     overture.record(sheet, dest / 'mix.wav')
     sp.run(
         [sys.executable, '-I', HERE.parent / 'normalize.py', dest / 'mix.wav', dest / 'master.wav'],
@@ -325,9 +369,12 @@ if __name__ == '__main__':
     p.add_argument('mode', choices=('prepare', 'print'))
     for key in ('dest', *REELS):
         p.add_argument(key, type=Path)
+    p.add_argument('--tour', type=Path, help='Also build a 3D camera roll for material and lighting work')
     args = p.parse_args()
+    if args.tour and args.mode != 'prepare':
+        p.error('Use --tour when preparing the feature')
     src = {r: getattr(args, k) for r, k in zip('ABCD', REELS, strict=True)}
     if args.mode == 'prepare':
-        prepare(args.dest, src)
+        prepare(args.dest, src, args.tour)
     else:
         print_film(args.dest, src)

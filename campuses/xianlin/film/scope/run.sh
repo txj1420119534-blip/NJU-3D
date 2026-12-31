@@ -11,6 +11,7 @@ usage(){
     cat <<'HELP'
 Run from the repository root, using a prepared Xianlin film directory.
   bash campuses/xianlin/film/scope/run.sh prepare TOUR NEW [new-sequence.json]
+  bash campuses/xianlin/film/scope/run.sh prepare TOUR NEW --feature SEQUENCE AFTER RAIN SUNSET
   bash campuses/xianlin/film/scope/run.sh stills TOUR CUT [--width 2048 --samples 16 --frames 51 531 871]
   bash campuses/xianlin/film/scope/run.sh control TOUR CUT [same options as stills]
   bash campuses/xianlin/film/scope/run.sh render TOUR CUT [--select 0 1 2]
@@ -59,7 +60,11 @@ if [[ $mode != prepare ]]; then
 fi
 case $mode in
     prepare)
-        (( $# <= 1 )) || exit 2
+        if [[ ${1:-} == --feature ]];then
+            (( $# == 5 )) || { usage >&2;exit 2; }
+        else
+            (( $# <= 1 )) || exit 2
+        fi
         test -x "$original/motion" && test -s "$cache/fill.xl" && test -s "$tour/edit/cut.xl" || {
             echo 'Finish tour.sh prepare first.' >&2
             exit 2
@@ -75,8 +80,16 @@ case $mode in
             fi
             bash "$src/compiler.sh" "$bin"
         fi
-        cp -- "${1:-$here/sequence.json}" "$cut/plan.json"
-        "${py[@]}" "$here/program.py" "$tour/edit" "$cache" "$edit" --plan "$cut/plan.json" --strip 0 0.5 1
+        if [[ ${1:-} == --feature ]];then
+            # Trim after evaluating the full camera paths. Keep the separate
+            # 90-second cues and score as a unit, including the audio receipt.
+            "${py[@]}" "$here/feature.py" prepare "$song" "${@:2}" --tour "$tour"
+            mv -T -- "$song/edit" "$edit"
+            cp -- "$song/cut.json" "$cut/plan.json"
+        else
+            cp -- "${1:-$here/sequence.json}" "$cut/plan.json"
+            "${py[@]}" "$here/program.py" "$tour/edit" "$cache" "$edit" --plan "$cut/plan.json" --strip 0 0.5 1
+        fi
         close_options=()
         case ${SCOPE_STREET:-0} in
             1) close_options+=(--street);;
@@ -111,10 +124,12 @@ case $mode in
         "${py[@]}" "$here/macro.py" "$cache" "$stage" "${close_options[@]}"
         "$bin/sweep" "$stage" "$maps/layers.xl" "$edit/cut.xl" > "$edit/rays.csv"
         "${py[@]}" "$src/check.py" "$edit/cut.json" "$edit/rays.csv" --strict --output "$edit/bounds.json"
-        mkdir "$song"
-        "${py[@]}" "$here/music.py" "$edit/cut.json" "$song/source.wav"
-        "${py[@]}" "$src/normalize.py" "$song/source.wav" "$song/master.wav"
-        ffmpeg -v error -nostdin -n -i "$song/master.wav" -c:a flac -compression_level 8 -threads 1 "$song/music.flac"
+        if [[ ${1:-} != --feature ]];then
+            mkdir "$song"
+            "${py[@]}" "$here/music.py" "$edit/cut.json" "$song/source.wav"
+            "${py[@]}" "$src/normalize.py" "$song/source.wav" "$song/master.wav"
+            ffmpeg -v error -nostdin -n -i "$song/master.wav" -c:a flac -compression_level 8 -threads 1 "$song/music.flac"
+        fi
         stamp > "$cut/inputs.sha256"
         ;;
     stills|control)
