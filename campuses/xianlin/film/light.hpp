@@ -11,6 +11,9 @@ struct Frame {
     u32 flags;
     u32 cut()const{return flags&65535u;}
     bool indoor()const{return flags&65536u;}
+    unsigned skyModel()const{return (flags>>22)&3u;}
+    bool dormant()const{return flags&16777216u;}
+    bool washed()const{return flags&33554432u;}
     bool show()const{return flags&262144u;}
     bool actors()const{return flags&131072u;}
     V direction(float u,float v)const{
@@ -62,8 +65,29 @@ struct Daylight {
         sunset=b;
         ev=std::exp2(frame.ev+.053f*b);
     }
+    // Analytic exterior daylight for comparing finishes in different weather.
+    // The drawn horizon and the light seen in rough reflections use the same
+    // hemispherical distribution. RGB values are appearance estimates.
+    V daylightSky(V d,float blur)const{
+        if(lens.skyModel()==2u){
+            // Standard overcast gradation L(z)/L(0) = (1+2 cos z)/3.
+            const float zenith=1.f+2.f*sat(d.z);
+            return mix(air*zenith,dome,blur);
+        }
+        // Clear-sky relative radiance. Separate a circumsolar lobe and
+        // account for the projected solar disc only once in the sky.
+        const float h=sat(d.z),c=std::clamp(dot(d,sun),-1.f,1.f);
+        const float grad=1.f-std::exp(-.32f/max(.001f,h));
+        const float spectrum=.91f+10.f*std::exp(-3.f*acosf(c))+.45f*c*c;
+        V hue=mix(air,V{.044f,.25f,.836f},1.f-std::exp(-h*8.46f));
+        V background=hue*(grad*spectrum);
+        float ca=1.f-c+.5f*blur*blur;
+        float disk=sat((.000014f-ca)*181000.f);
+        return mix(background,dome,blur)+solar*(disk*38.f+.00117f/(.00032f+ca));
+    }
     V sky(const Stage &s,V d,float blur=0.f)const{
         if(d.z<.001f)return mix(air,V{.089f,.109f,.115f},smooth(-d.z*4.f));
+        if(lens.skyModel())return daylightSky(d,blur);
         V c=s.skies[k].at(d,lens.bearing);
         if(w>.0001f)c=mix(c,s.skies[k+1].at(d,lens.bearing),w);
         c=c*mix(white,V{.242f,.482f,1.f},twilight);

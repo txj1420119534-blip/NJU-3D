@@ -60,7 +60,7 @@ def view(shot, prototype, delta):
         result['lens'] = lerp(shot['lens'], w)
     for k in ('ev', 'day', 'bearing', 'elevation', 'haze'):
         result[k] = lerp(shot[k], w)
-    for k in ('indoor', 'actors', 'fountain', 'damp', 'skylight', 'rain'):
+    for k in ('indoor', 'actors', 'fountain', 'damp', 'skylight', 'rain', 'sky_model', 'dormant', 'washed'):
         if k in shot:
             result[k] = shot[k]
     if shot.get('rain'):

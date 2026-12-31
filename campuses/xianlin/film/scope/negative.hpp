@@ -63,6 +63,8 @@ struct Exposure:Result {
         c=c*mix(white,V{.968f,.976f,1.091f},green);
         float night=sat(f.day-2.f);
         V gain=mix(V{.983f,.963f,.904f},V{.952f,.97f,.975f},night);
+        if(f.skyModel()==2u)gain={.974f,.984f,.994f};
+        if(f.skyModel()==1u)gain={1.023f,.986f,1.018f};
         c=c*mix(white,gain,high);
         c=c*mix(white,V{.855f,.951f,1.004f},shade);
         c=c+V{.008f,.015f,.021f}*shade;

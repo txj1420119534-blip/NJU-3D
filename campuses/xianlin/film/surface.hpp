@@ -14,6 +14,7 @@
 #include "scope/bronze.hpp"
 #include "scope/shore.hpp"
 #include "scope/coatings.hpp"
+#include "scope/rills.hpp"
 
 struct Sample {
     V colour;
@@ -56,6 +57,7 @@ struct Surface {
 struct Transport {
     Stage stage;
     patina::Library scans;
+    patina::Runoff sediment;
     Daylight sun;
     StreetLights lanterns;
     bool photographic=false;
@@ -197,7 +199,10 @@ struct Transport {
                 scope::chase(mat,p,n,width,out);
             if(hit.proto->lacquer)
                 scope::lacquer(mat,p,n,width,out);
+            if(sun.lens.dormant())scope::senescence(hit,mat,anchor,out);
             if(scans.enabled())patina::finish<pigmentOnly>(scans,hit,mat,anchor,n,width,sun.lens.indoor(),out);
+            if(mat.kind==Aggregate&&sun.lens.washed()&&scans.enabled())
+                sediment.weather(anchor,width,out);
         }
         return out;
     }

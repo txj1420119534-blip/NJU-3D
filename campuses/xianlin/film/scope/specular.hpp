@@ -93,6 +93,14 @@ template<class Engine> inline V gilding(const Engine& t,V ambient,V direct,V pig
         V diffuse=ground*(ambient*(.946f*open)+direct*(.48f+.102f*facing));
         V metal=f0*(film*.556f+direct*(.216f*glint/(1.f+.242f*glint)));
         V coat=direct*(.049f*varnish/(1.f+.124f*varnish));
+        if(t.sun.lens.washed()&&t.scans.enabled()){
+            // Light crosses the amber size twice. Preserve a cool glint
+            // from the outer clear layer at grazing angles.
+            float path=.939f+.061f*(1.f-facing);
+            V stain=V{.163f,.162f,.909f}*path;
+            diffuse=diffuse*(white-stain);
+            metal=metal*mix(white,V{.628f,.639f,.109f},.976f*open);
+        }
         return diffuse+metal*open+coat;
     }
     float sheen=t.highlight(n,incident,r);

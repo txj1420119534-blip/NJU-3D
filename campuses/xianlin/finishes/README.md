@@ -93,6 +93,33 @@ g++ -std=c++17 -O2 -Wall -fopenmp -I"$movie/compiler/bin/includes/usr/include" \
 "$run/probe" "$run/finish.xl"
 ```
 
+### 三个日光机位
+
+从校方视频中的建筑控制点估计南门、藜照湖畔、二源广场上空的相机。机位采用[南门配准和湖畔复核](../registration/README.md)的结果。把南门的测量机位与《光落仙林》里移动的电影机位分开保存。比较侧光下的材料时，不用挪动建筑。
+
+按上文先准备好 `movie`、`gold/close.xl`、`finish.xl` 和本版的 `filter/silver`。可以使用无题字工程。复制旧工程时另建输出目录，保留原剪辑的镜头、二进制和照明缓存。
+
+```bash
+.venv/bin/python -I "$fx/program.py" "$movie/edit" "$movie/scene/cache" "$run/daylight" \
+  --plan "$fx/outdoors.json"
+for pass in A B; do
+    settings=()
+    if [[ $pass == B ]]; then settings+=(--materials "$run/finish.xl"); fi
+    .venv/bin/python -I "$fx/stills.py" "$movie" "$run/daylight" "$run/day-$pass" \
+      --engine "$run/filter/silver" --geometry "$gold/close.xl" --framing 16:9 \
+      --width 1280 --samples 12 --frames 2 5 8 "${settings[@]}"
+done
+.venv/bin/python -I "$kit/compare.py" "$run/Daylight.html" \
+  --pair "$run/day-A" "$run/day-B"
+```
+
+[日光机位表](../film/scope/outdoors.json)每个机位占三帧，用正中的一帧取样。按机位表顺序核对南门金漆与凿面、湖畔翼片的反光带、入口明暗转折。采用横向 36 mm 画幅，`--framing 16:9` 保持水平方向和焦距，增加上下可见范围。宽度须为 16 的倍数。此选项仅影响静帧，电影画幅保持原值。
+
+- `sky_model` 可选 `clear` 或 `overcast`。前者按太阳方位计算晴空亮度和太阳附近的散射光，后者采用阴天天顶与地平亮度 3 比 1 的分布。用于外景，`day` 在 0 到 1 之间，太阳高度大于 0 且至多 90 度。阴天可保留湿地面 `damp`。当前雨丝、室内光和黄昏预设仍用原环境。天空和镜面反射读取同一分布，漫反射利用原探针和估算的天光。角度、颜色与能量都是试光值，无法据此反推拍摄日期或实物反射率。
+- `dormant` 模拟冬季草色和部分叶片失绿。相机两版使用相同季相。树形、枝叶数量和花坛布置保留原场景。
+- `washed` 仅在启用材质缓存时处理南门石面与金漆。由[当前网格](../film/scope/rills.hpp)在内存中求每块石的独立刻槽遮罩，沿重力方向展开积垢和矿物痕迹。刻槽、笔画和凿坑的几何保持不变。没有金字时不会生成字形或笔画下方的流痕。随代码提供的单元试样只用一个三角形，检查槽内、槽上、两侧与相邻板无串色。
+- 这些开关由 Scope 的 CPU 摄影程序读取。留空时沿用原布光。Blender 的节点、GLB 的金属粗糙度贴图和既有电影都不会自动改变。影像、书法轮廓与含题字的复核版仅用于内部审片。
+
 ### 焦点处的书脊
 
 [弧面书册](../film/scope/bindery.py)用原来的 UV 指定册号、索书签和烫金位置。金线在靠近封面的折口处停止，织物则继续包裹两侧。摄影程序在渲染时量取实际变换后的板长和弧长，给布面单独计算米制坐标。这样放大到焦点处，不会把折口的一列颜色沿书封拉成长条。扫描布样的编织比书衣粗，当前按外观选用更细的比例采样纹理，斜射过滤用相同的比例。

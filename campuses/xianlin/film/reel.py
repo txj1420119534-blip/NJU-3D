@@ -32,6 +32,26 @@ def axes(view):
     return d,r*cos(angle)-v*sin(angle),v*cos(angle)+r*sin(angle)
 
 
+def weather_flags(frame,day,altitude):
+    """Pack optional Scope studies above the original camera bits 0 to 21."""
+    model=frame.get('sky_model')
+    flags=0
+    if model is not None:
+        if (model not in ('clear','overcast') or frame.get('rain') or frame.get('indoor')
+                or not 0 <= day <= 1 or not 0 < altitude <= radians(90)):
+            raise ValueError('Analytic sky requires exterior daylight and positive solar altitude')
+        flags |= (1 if model=='clear' else 2) << 22
+    for key,bit in (('dormant',24),('washed',25)):
+        active=frame.get(key,False)
+        if not isinstance(active,bool):
+            raise ValueError(f'{key} must be true or false')
+        if active:
+            if frame.get('indoor'):
+                raise ValueError(f'{key} requires an exterior view')
+            flags |= 1 << bit
+    return flags
+
+
 def encode(frame,index):
     d,r,v=axes(frame)
     eye=frame['eye']
@@ -48,6 +68,7 @@ def encode(frame,index):
     flags |= 524288 if frame.get('damp') else 0
     flags |= 1048576 if frame.get('skylight') else 0
     flags |= 2097152 if frame.get('rain') else 0
+    flags |= weather_flags(frame,frame.get('day',sky),el)
     row=[*eye,*d,*r,*v,frame['lens']/36.,x,y,frame.get('ev',ev),frame.get('t',index/24.),
          frame.get('day',sky),az,el,frame.get('haze',1.),frame.get('focus',20.),frame.get('aperture',0.)]
     if not np.isfinite(row).all() or not .0<row[12]<60. or not 0<=row[17]<=3:

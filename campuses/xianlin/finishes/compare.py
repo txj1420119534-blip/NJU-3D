@@ -23,6 +23,8 @@ from program import digest
 # What to inspect at the same point in the two renders. Supplemental
 # studies can use the camera's ordinary caption if they have no entry here.
 GUIDE = {
+    'Library': ('金属翼片', '沿曲面比较反光带的宽度，再看暗面墙体、玻璃和近岸荷叶。'),
+    'Square': ('日光下的墙面', '对照建筑转角、入口台阶和远景反光。远景尺度下，表面颗粒应逐渐融入底色。'),
     'Sign': (
         '湿石与倒影',
         '看题名石两侧的雨痕，再沿金色笔画向下看路面。积水边缘露出的粗糙路面会打断倒影。',

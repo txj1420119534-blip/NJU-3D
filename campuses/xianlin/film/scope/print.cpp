@@ -53,6 +53,8 @@ int main(int argc,char** argv){
         Transport t;
         t.stage.load(argv[1],argv[2]);
         if(finishes)t.scans.load(finishes,t.stage);
+        if(finishes&&std::any_of(r.views.begin()+start,r.views.begin()+end,
+                        [](const Frame& f){return f.washed();}))t.sediment.build(t.stage);
         if(argc==14)t.fountain.load(argv[13]);
         t.cache.prepare(t.stage,argv[4]);
         double begin=omp_get_wtime();

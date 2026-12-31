@@ -2,6 +2,7 @@
 // require the full geometry, a render, or a copy of the original scans.
 #include "../film/light.hpp"
 #include "../film/scope/finishes.hpp"
+#include "../film/scope/rills.hpp"
 #include <cmath>
 
 namespace {
@@ -58,6 +59,48 @@ void books() {
     printf("Bindings: %d intervals. Maximum error %.8g\n",edges,double(largest));
 }
 
+
+// Use an asymmetric, invented channel. No campus or glyph file needed.
+void masonry() {
+    Runoff trial;
+    float x = Runoff::pitch * .5f;
+    V a{x-.25f,.017f,1.2f}, b{x+.073f,.017f,1.2f}, c{x,.017f,1.6f};
+    trial.mark(a,b,c);
+    trial.mark(c,b,a); // opposite winding gives the same silhouette
+    trial.mark(a,b,b); // zero area
+    trial.mark({x,.15f,1.15f},{x+.36f,.15f,1.12f},{x,.15f,1.6f}); // behind the stone
+    if (trial.fields[2].empty()) throw std::runtime_error("Missing drainage field");
+    for(int i : {0,1,3}) if(!trial.fields[i].empty())
+        throw std::runtime_error("Runoff crossed a stone boundary");
+    Runoff::flow(trial.fields[2],2);
+    float lip=trial.sample(2,x,1.17f);
+    if (!(lip>0.f && trial.sample(2,x,.15f)<lip) ||
+        trial.sample(2,x,1.3f)!=0.f || trial.sample(2,x,1.66f)!=0.f ||
+        trial.sample(2,x+.27f,1.07f)!=0.f || trial.sample(1,-x,1.17f)!=0.f)
+        throw std::runtime_error("Check runoff direction, falloff or insert occlusion");
+    printf("Runoff: one tablet, lower lip %.4f, other fields empty.\n",double(lip));
+}
+
+void check_sky_models() {
+    for(unsigned id : {1u,2u}) {
+        Frame f{};
+        f.flags = (id<<22) | (1u<<24) | (1u<<25) | 511u;
+        f.elevation=.53f;
+        if (!f.dormant() || !f.washed() || f.indoor() || f.cut()!=511u || f.skyModel()!=id)
+            throw std::runtime_error("Camera flags overlap");
+        Daylight light;
+        light.set(f);
+        scope::set_light(light);
+        for (V d : {ex,ez,light.sun}) {
+            float l=luminance(light.daylightSky(d,0.f));
+            if (!(l>0 && std::isfinite(l)))throw std::runtime_error("Invalid sky sample");
+        }
+        if (id==2u && abs(luminance(light.daylightSky(ez,0.f)) /
+                         luminance(light.daylightSky(ex,0.f))-3.f)>.0001f)
+            throw std::runtime_error("Overcast zenith to horizon ratio");
+    }
+    printf("Daylight: clear and overcast, finite disc and 3:1 overcast gradient.\n");
+}
 
 void verify(const char *path) {
     Stage scene;
@@ -117,6 +160,8 @@ int main(int argc, char **argv) {
     try {
         if (argc != 2) throw std::runtime_error("Supply one finish.xl");
         books();
+        masonry();
+        check_sky_models();
         verify(argv[1]);
         return 0;
     } catch (const std::exception &e) {

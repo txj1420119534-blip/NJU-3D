@@ -88,6 +88,9 @@ def choose(tour, cut, frames, travel):
                 'mood',
                 'haze',
                 'skylight',
+                'sky_model',
+                'dormant',
+                'washed',
                 'damp',
                 'rain',
                 'aperture',
@@ -150,6 +153,12 @@ def plates(a):
         raise ValueError('Supply the high-resolution stage from macro.py')
     rows, keys, poses, log = choose(root, a.cut, a.frames, travel)
     w, h = a.width, round(a.width * 858 / 2048)
+    if getattr(a, 'framing', 'scope') == '16:9':
+        if w % 16:
+            raise ValueError('Choose a multiple of 16 pixels for 16:9')
+        # Horizontal sensor size stays at 36 mm. Expose more height on
+        # the same camera without stretching the projected geometry.
+        h = w // 16 * 9
     name = 'motion' if travel else 'print'
     binary = a.engine or root / 'compiler/bin' / name
     dest = a.dest
@@ -260,6 +269,7 @@ if __name__ == '__main__':
     parser.add_argument('--materials', type=Path, help='Optional metric surface bank for Scope')
     parser.add_argument('--mode', choices=['travel', 'scope'], default='scope')
     parser.add_argument('--width', type=int, default=1536)
+    parser.add_argument('--framing', choices=['scope', '16:9'], default='scope')
     parser.add_argument('--samples', type=int, default=12)
     parser.add_argument('--threads', type=int, default=4)
     parser.add_argument('--frames', type=int, nargs='+')
