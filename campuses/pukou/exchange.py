@@ -94,7 +94,7 @@ def select_export(objects,path):
     print("Exported",path.name,path.stat().st_size,flush=True)
 
 
-def part_library(root,folder,notice):
+def part_library(root,folder,notice,*,compress=True):
     # Save a proper local scene for isolated editing in Blender. Appending the
     # library collection also works. Restore the campus pivot before moving on.
     previous=root.location.copy()
@@ -107,7 +107,7 @@ def part_library(root,folder,notice):
     root.location=(0,0,0)
     bpy.context.view_layer.update()
     file=folder/(root["asset_id"]+".blend")
-    bpy.data.libraries.write(str(file),{local,notice},fake_user=False,compress=True)
+    bpy.data.libraries.write(str(file),{local,notice},fake_user=False,compress=compress)
     root.location=previous
     local.collection.children.unlink(col)
     bpy.data.scenes.remove(local)
@@ -128,7 +128,7 @@ def readback(file,expected,local=False):
     return result
 
 
-def export(root,out,subset):
+def export(root,out,subset,*,compress=True):
     out.mkdir(parents=True,exist_ok=False)
     (out/"individual").mkdir();(out/"source").mkdir()
     scene=load(root/"scene.json")
@@ -161,7 +161,7 @@ def export(root,out,subset):
             info["collision"].append(dict(center=[gx,gy,h0+height/2],size=[w,d,height],
                                            zRotationRad=angle+radians(ANGLE)))
         if a["kind"] in ("bld","prop") and key!="fences":
-            file=part_library(r,out/"source",notice)
+            file=part_library(r,out/"source",notice,compress=compress)
             info["source"]=str(file.relative_to(out))
             info["sourceSha256"]=fingerprint(file)
         dossier[key]=info
@@ -315,8 +315,12 @@ if __name__=="__main__":
     ap.add_argument("output",nargs="?",type=Path)
     ap.add_argument("--only",nargs="+")
     ap.add_argument("--all",action="store_true",help="Reimport every single GLB and editable source")
+    ap.add_argument("--raw-blend",action="store_true",
+                    help="Leave the editable sources uncompressed for solid archiving")
     a=ap.parse_args()
     if a.mode=="export":
         if a.output is None:ap.error("supply output directory")
-        export(a.root.resolve(),a.output.resolve(),a.only)
-    else:verify(a.root.resolve(),a.all)
+        export(a.root.resolve(),a.output.resolve(),a.only,compress=not a.raw_blend)
+    else:
+        if a.raw_blend:ap.error("--raw-blend applies to export")
+        verify(a.root.resolve(),a.all)

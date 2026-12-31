@@ -515,7 +515,7 @@ def settings(scene,width,samples,threads):
     scene.view_settings.exposure=0.05
 
 
-def assemble(root,output,threads,when=None):
+def assemble(root,output,threads,when=None,*,compress=True):
     desc=load(root/"scene.json")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
@@ -606,7 +606,7 @@ def assemble(root,output,threads,when=None):
                 v.region_3d.view_rotation=Euler((radians(44),0,radians(21))).to_quaternion()
     bpy.context.view_layer.update()
     if output.exists():raise FileExistsError(output)
-    bpy.ops.wm.save_as_mainfile(filepath=str(output.resolve()),compress=True,check_existing=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(output.resolve()),compress=compress,check_existing=True)
     print("Saved",output,len(bpy.data.objects),"objects",flush=True)
 
 
@@ -717,8 +717,11 @@ if __name__=="__main__":
     ap.add_argument("-w","--width",type=int,default=640)
     ap.add_argument("-s","--samples",type=int,default=4)
     ap.add_argument("--threads",type=int,default=2)
+    ap.add_argument("--raw-blend",action="store_true",
+                    help="Save an uncompressed project when preparing a solid archive")
     ap.add_argument("--sun",help="Local China time for daylight YYYY-MM-DDTHH:MM")
     a=ap.parse_args()
-    if a.mode=="build":assemble(a.input,a.output,a.threads,a.sun)
+    if a.raw_blend and a.mode!="build":ap.error("--raw-blend applies to build")
+    if a.mode=="build":assemble(a.input,a.output,a.threads,a.sun,compress=not a.raw_blend)
     elif not a.views:ap.error("specify camera names")
     else:render(a.input,a.output,a.views,a.width,a.samples,a.threads,a.sun)

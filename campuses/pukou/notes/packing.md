@@ -16,3 +16,12 @@ p=campuses/pukou
 .venv/bin/python -I "$p/viewer/palette_check.py" "$model" "$out/Guide.html" "$out/palette.json"
 node "$p/viewer/navigate.cjs" "$out/Guide.html" "$out/nav.json"
 ```
+
+## P45 A · 整校可编辑文件与交换文件的实包测量
+
+12 月 30 日至 31 日 UTC 的试验从 `23f0b3f8ad3b010ccdafc33dcdf9d925b42f127b`（P44 K）导出，早于学府路的改动。复看此前 P44 K 的门区人视、立面、过街朝向和明湖画面，另看本页 P47 的网页配对。P45 A 只查文件和几何回读，没有生成新渲染。默认仍由 Blender 压缩。可在 [studio.py](../studio.py) 的 build 以及 [exchange.py](../exchange.py) 的 export 后加 `--raw-blend`，用于跨文件压缩试验。独立文件的局部原点、原型复用、单位和材质保留原约定。
+
+- 装配分辨率 4 m，用时 92.63 秒。132 组资产、2,766 个部件、10,239,159 个源三角形。整校 Blender 场景 23,682 个物体。导出和回读各 22,521 个网格物体与 492 种材质，源、GLB 和回读均为 49,662,702 个展开三角形。GLB 根坐标误差最大值为 0。各组在整校 GLB 回读后的包围盒最大误差约 0.0614 mm。
+- 新进程 `exchange.py verify "$out" --all` 另测 132 组本地原点 GLB，外加会堂 LOD1。96 份建筑和道具的独立 Blender 文件也逐份打开。分组 GLB、分组 Blender 包围盒误差上界分别约 0.0923、0.0229 mm，异常表为空。地形与植被等在整校 Blender 中可编辑。误差是文件交换误差，不能代替实地测量。
+- 整校 Blender 978,925,557 B，整校 GLB 795,484,448 B，独立 Blender 和 GLB 目录各约 694、801 MB。四类分别用 tar 接 zstd 长窗口模式，得到 223,056,366、288,476,602、119,332,364、288,203,742 B。再按两种格式各自合并，tar 接 xz，LZMA2 单线程、768 MiB 字典、hc4、nice 92。编辑文件共 216,678,884 B，GLB 共 366,615,360 B，合计约 556 MiB。两次 xz 合计约 37 分钟，峰值常驻约 5.2 GiB。只对压缩输出计数，不把这两份试验流列作交付。
+- 本机记录在 `build/pukou/run-P45-size-a`，约 1.2 MiB。导出文件仅在内存盘用于文件测试，B 复用这批临时输入。当前盘余约 2,486 MiB，按仓库余量要求不能直接保留上述两次试验流。未清理旧文件，未在 Unity 或 UE 中测试。下一步验证针对已知几何数据的可逆变换，逐份核对还原哈希。
