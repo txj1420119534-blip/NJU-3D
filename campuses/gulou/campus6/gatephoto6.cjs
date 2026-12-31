@@ -263,11 +263,14 @@ function photography(scenes,station,options={}){
     nearLimit=station.nearLimit||0,raySun=false,grade=false,row0=0,row1=h}=options
   if(scenes.some(s=>s.tr.length!==scenes[0].tr.length))throw Error('Different geometry requires separate passes')
   if(!Number.isInteger(row0)||!Number.isInteger(row1)||row0<0||row1>h||row0>=row1)throw Error('Row range')
-  const L=studio(yaw,pitch,ev),base=scenes[0],rig=camera(station,base.g.m.nodes[0].translation)
+  const L=studio(yaw,pitch,ev),base=scenes[0],central=camera(station,base.g.m.nodes[0].translation)
   const sums=scenes.map(()=>new Float32Array(w*(row1-row0)*3)),counters=new Uint32Array(1+max(...scenes.map(s=>s.bank.mats.length)))
   let light,reflect,frame=null
   const black=[0,0,0]
   for(let a=0;a<samples;a++){
+    const pose=options.motion?.[a]
+    const rig=pose?camera(pose,base.g.m.nodes[0].translation):central
+    const focal=pose?.focus??focus
     const jitter=samplePoint(a,samples)
     let offX=jitter[0],offY=jitter[1],cam=rig
     if(aperture&&samples>1){
@@ -275,8 +278,8 @@ function photography(scenes,station,options={}){
       const phi=(a+1)*2.3999632297,rad=rig.lens*.0005/aperture*Math.sqrt((a+.5)/samples)
       const du=Math.cos(phi)*rad,dv=Math.sin(phi)*rad
       cam={...rig,eye:add(rig.eye,add(scale(rig.right,du),scale(rig.up,dv)))}
-      offX-=du*w*rig.lens/(36*focus)
-      offY+=dv*w*rig.lens/(36*focus)
+      offX-=du*w*rig.lens/(36*focal)
+      offY+=dv*w*rig.lens/(36*focal)
     }
     const g=frame=raster(base.tr,cam,w,h,offX,offY,0,frame)
     let sunVector=L.S
@@ -288,7 +291,7 @@ function photography(scenes,station,options={}){
     if(!a){
       const far=!raySun&&nearLimit?shadowMap(base.tr,cam,g,L,Math.floor(shadows*.5),spread):null
       if(!raySun)light=shadowMap(base.tr,cam,g,L,shadows,spread,nearLimit||Infinity,far)
-      reflect=scenes.map(s=>returnsFor(s,rig,{w,h,f:g.f},L,spacing,reflection))
+      reflect=scenes.map(s=>returnsFor(s,central,{w,h,f:g.f},L,spacing,reflection))
     }
     const visibility=horizons(g,cam,horizon)
     for(let k=row0*w;k<row1*w;k++){

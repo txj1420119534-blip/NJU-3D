@@ -161,16 +161,18 @@ function photograph(models,st,opt={},cache={}){
     cache.key=key
   }
   const {occ,light:L}=cache
-  const rig=view(st,w,h),S=L.S,focus=st.focus||Math.sqrt(dot(sub(st.at,st.eye),sub(st.at,st.eye)))
+  const primary=view(st,w,h),S=L.S
   const beam=st.gel?L.sun.map((v,i)=>v*st.gel[i]):L.sun
   const sums=models.map(()=>new Float32Array(w*h*3)),hits=[0,0,0]
-  const basis=project(parts,rig)
+  const basis=opt.motion?null:project(parts,primary)
   const mat=new Float64Array(8),skyTint=[.278,.341,.455],ambient=[.286,.246,.193]
   let pool
   for(let s=0;s<samples;s++){
     const j=samples===4?[.375,.125,.875,.375,.125,.625,.625,.875]:
       samples===8?[9,5,7,11,13,9,5,3,3,13,1,7,11,15,15,1].map(n=>n/16):[.5,.5]
     if(j.length!==2*samples)throw Error('Choose 1, 4 or 8 samples')
+    const pose=opt.motion?.[s]||st,rig=pose===st?primary:view(pose,w,h)
+    const focus=pose.focus||Math.sqrt(dot(sub(pose.at,pose.eye),sub(pose.at,pose.eye)))
     let ox=j[2*s],oy=j[2*s+1],eye=rig.eye,verts=basis
     if(aperture&&samples!==1){
       const phi=2.399963*(s+1),r=st.lens*.0005/aperture*Math.sqrt((s+.5)/samples)
@@ -179,7 +181,7 @@ function photograph(models,st,opt={},cache={}){
       ox-=du*rig.f/focus;oy+=dv*rig.f/focus
       verts=project(parts,{...rig,eye})
     }
-    pool=pass(verts,w,h,ox,oy,false,pool)
+    pool=pass(verts||project(parts,rig),w,h,ox,oy,false,pool)
     for(let k=0;k<w*h;k++){
       const code=pool.ix[k],g=code&1
       if(code<0){
