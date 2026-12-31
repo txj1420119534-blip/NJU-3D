@@ -157,6 +157,8 @@ def place(c,s):
     # Preserve the seeded nursery and good locations. Correct only inferred
     # dressing, never move a surveyed building, plinth, road or water body.
     limits=Limits(c.lanes,c.barriers)
+    import hillwood
+    grove=hillwood.old_stock() if hillwood.KEY in c.groups else None
     # Resetting distance along a lane can shift a light post into the
     # rotated volleyball pitches. Derive reservations from the ground
     # meshes, including any future changes to the outer run-off area.
@@ -190,7 +192,8 @@ def place(c,s):
         hillside=bays.KEY in c.groups and group in {"grove","garden","copse","bamboo"}
         screen=frontscreen.KEY in c.groups and group in {"grove","copse","garden"}
         def replanted(x,y):
-            return ((limits.bath and bath.within(x,y)) or
+            return ((grove and group in ("grove","copse","bamboo","garden","lighting") and grove(x,y)) or
+                    (limits.bath and bath.within(x,y)) or
                     (limits.seven and seven_rise.within(x,y)) or
                     (limits.yun and (yun_trees.within(x,y) or end_path.within(x,y))) or
                     (limits.clinic and -650.31<x<-566.422 and 57.96<y<114.317) or

@@ -121,7 +121,8 @@ def distant_plant(key,v,f,m,palette):
     names=[row["name"] for row in palette]
     leaf=np.asarray([row["style"]=="leaf" for row in palette])[m]
     p=Part("plant",key+"_far",0)
-    if key in {"yunShore_spire","yunShore_sparse","yunShore_bare","yunShore_winter"}:
+    if key in {"woodGrove_spire","woodGrove_sparse","woodGrove_winter","woodGrove_lean",
+               "yunShore_spire","yunShore_sparse","yunShore_bare","yunShore_winter"}:
         open_branches(p,key,v.astype(float),f,m,names,leaf)
         return p,84
     if key in {"yunShore_ash","yunShore_green","yunShore_gold","yunShore_dark",
@@ -142,7 +143,7 @@ def distant_plant(key,v,f,m,palette):
     colors,counts=np.unique(m[leaf],return_counts=True)
     order=[names[k] for k in colors[counts.argsort()[::-1]]]
     base=float(v[:,2].min())
-    bamboo=key.startswith("bamboo_clump")
+    bamboo=key.startswith("bamboo_clump") or key in {"woodGrove_brake","woodGrove_jade","woodGrove_straw"}
     if bamboo:
         for x,y in ((.22,.13),(-.16,.33),(.03,-.42)):
             p.frustum(x,y,base,.055,.031,(low[2]+.56*size[2])-base,"culm",4)

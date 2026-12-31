@@ -250,6 +250,8 @@ class Site:
         color[outside]=(MAT["turf0"]+fields)[outside]
         if getattr(self.c,"stadium",False):
             color[(tx>=-792.)&(tx<-617.)&(ty>71.)&(ty<334.)]=MAT["turf1"]
+            # The west hillside and the open sight line across Xishan.
+            color[(tx>=-642.)&(tx<-404.)&(ty>58.)&(ty<252.)]=MAT["turf1"]
             color[(tx>=-434.)&(tx<-162.)&(ty>127.)&(ty<462.)]=MAT["turf1"]
             # The same continuous field reaches down to the dormitory 8
             # fence and the turn onto the south side of Siyuan.

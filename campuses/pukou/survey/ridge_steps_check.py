@@ -43,6 +43,19 @@ def edges(row,w):
     return np.array([x,y])+np.asarray(w)[:,None]*[-sin(a),cos(a)]
 
 
+def chamfer(tri):
+    # The narrow bevel at each nosing can escape even a 5 cm stride test.
+    # Check both top-facing triangles along every individual tread.
+    n=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+    nz=n[:,2]/np.linalg.norm(n,axis=1)
+    heights=tri[:,:,2]
+    bevel=(np.abs(np.ptp(heights,axis=1)-.012)<1.e-5)
+    slopes=nz[bevel]
+    if len(slopes)!=2*len(r.flight()) or np.min(slopes)<.72:
+        raise ValueError(("Steep nosing",len(slopes),np.min(slopes,initial=1.)))
+    return dict(faces=len(slopes),min_normal_z=round(float(min(slopes)),6))
+
+
 def steps(t,g,guide):
     flight=r.flight()
     tops=np.concatenate([t[k] for k in ("risers","flags","nosing","grooves")])
@@ -117,6 +130,25 @@ def slopes(name,line,g,p,offsets,guide):
     return out
 
 
+def shoulders(t,p,g):
+    """Every boundary of the added soil must end within the hill or paving."""
+    v,ids=np.unique(t["verge"].reshape(-1,3),axis=0,return_inverse=True)
+    ends=ids.reshape(-1,3)[:,[0,1,1,2,2,0]].reshape(-1,2)
+    segments,n=np.unique(np.sort(ends,axis=1),axis=0,return_counts=True)
+    if np.any(n>2):raise ValueError("Overlapping verge edges")
+    edges=v[segments[n==1]]
+    if not len(edges):raise ValueError("Missing verge")
+    xyz=np.concatenate([np.linspace(a,b,int(np.ceil(np.linalg.norm(a-b)/.04))+1)
+                        for a,b in edges])
+    q=np.concatenate([p,t["landing"],t["risers"],t["flags"],t["nosing"]])
+    a=profile(g,xyz[:,:2],False)
+    b=profile(q,xyz[:,:2],False)
+    d=np.maximum(a,b)-xyz[:,2]
+    if not np.all(np.isfinite(a)) or min(d)<-.001:
+        raise ValueError(("Exposed verge",np.sum(d<-.001),min(d),xyz[np.argmin(d)]))
+    return dict(edges=len(edges),probes=len(d),min_cover_m=round(float(min(d)),6))
+
+
 def seam(t,p,g,guide):
     # Compare opposite sides of each flush join. Exclude the vertical
     # face of the lowest riser when checking the toe landing.
@@ -151,6 +183,8 @@ def test(root):
     guide=np.asarray(scene["metadata"]["wood_steps"]).reshape(-1,3,3)
     out=dict(source_sha256=sha256(b).hexdigest(),closed=closed)
     out["stairs"]=steps(t,ground,guide)
+    out["chamfer"]=chamfer(t["nosing"])
+    out["verge"]=shoulders(t,p,ground)
     out["joints"]=seam(t,p,ground,guide)
     out["entry"]=road("join",yun_lane.join(),6.1,ground,p)
     for name,row,w in (("west",[*r.TRAIL,r.start()],.647),

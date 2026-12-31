@@ -324,6 +324,12 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         populate(c,terrain)
         fallen(c,terrain)
         paving(c,terrain)
+    if c.stadium:
+        import woodland
+        woodland.build(c,terrain)
+        import ridge_steps,wood_floor
+        wood_floor.build(c,terrain,ridge_steps.KEY)
+    if layout=="campus":
         from siting import place
         counts=place(c,terrain)
         print("Siting",counts,flush=True)

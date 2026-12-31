@@ -157,3 +157,10 @@ def gaze(key,x,y,z,u,v,h,blend):
     near=blend(x,-535.,-523.)*blend(x,-481.,-492.)
     drop=.36 if key==KEYS[0] else .67
     return u,v,z-.11+(h-z-.23)*.72-near*drop
+
+
+def old_axis():
+    """Sampling only. Preserve the nursery RNG outside the corrected strip."""
+    import yun_lane
+    import banks
+    return [*yun_lane.join().coords,(-619.,121.),(-497.,130.522),banks.LINE[0]]

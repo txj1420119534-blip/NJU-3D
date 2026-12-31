@@ -121,12 +121,15 @@ def flight(c,k):
 
         # Small joint reveals above a buried stone plinth. A single
         # closed plinth per riser, independent of the visible flat slabs.
-        body.prism(rim(.009,depth,w-.013),z-1.16,z-.047,"socle")
+        # Lap the next lower block under its predecessor's 9 mm setback.
+        # Keep the heel clear of the preceding exposed vertical face.
+        body.prism(rim(.009,depth+(.014 if i else 0.),w-.013),z-1.16,z-.047,"socle")
         caps.prism(rim(.027,depth,w-.002),z-.049,z-.009,"smoke")
         caps.prism(rim(.129,depth if i==0 else depth-.009),z-.009,z,rng.choice(
             ("light_walk","light_walk","stone","sandbed","plaza")))
-        # The horizontal edge has an actual 12 mm chamfer.
-        profile=[(.0,-.055),(.0,-.012),(.012,0.),(.124,0.),(.124,-.055)]
+        # A 12 mm vertical bevel carried over 18 mm in plan. Allow
+        # for the shorter run on the inside of each bend.
+        profile=[(.0,-.055),(.0,-.012),(.018,0.),(.124,0.),(.124,-.055)]
         pts=[(*xy(t,d),z+h) for d in (-w,w) for t,h in profile]
         joins=[(k,k+5,(k+1)%5+5,(k+1)%5) for k in range(5)]
         lip.add(pts,[(0,1,2,3,4),(9,8,7,6,5),*joins],rng.choice(
@@ -136,6 +139,33 @@ def flight(c,k):
         a=b
 
 
+def throat(s,sign):
+    """Bring the upper soil from below grade to the first step.
+
+    The cross-section follows the same variable width and heading
+    as the walkway. Keep the inner 23 mm under the vertical skirt.
+    """
+    axis=r.TRAIL+[r.start()]
+    for i in range(-6,-1):
+        x,y=axis[i]
+        x0,y0=axis[i-1]
+        x1,y1=axis[i+1]
+        a=atan2(y1-y0,x1-x0)
+        row=x,y,r.TOP,a
+        f=max(0.,min(1.,(-522.-x)/10.))
+        width=.5*(r.WIDTH+(r.PATH-r.WIDTH)*f)
+        w=width+(.804 if i< -3 else .859)
+        ring=[]
+        for j,d in enumerate((width-.023,width+.215,w-.42,w)):
+            u,v=shift(row,sign*d)
+            ground=s.z(u,v)
+            h=(r.TOP-.089,r.TOP-.128,ground+.023,ground-.103)[j]
+            if i==-6:h=ground-.084
+            if i==-5 and j<2:h=min(h,ground+.049)
+            ring.append((u,v,h))
+        yield ring
+
+
 def shoulders(c,k,s):
     """Backfill each cheek and let the feathered far edge enter the soil."""
     p=c.part(k,"verge")
@@ -143,7 +173,16 @@ def shoulders(c,k,s):
     last=len(rows)
     rng=Random(5702)
     for sign in (-1,1):
+        def extend(last,span):
+            if last:
+                for j,mat in enumerate(("dirt","terrain5","terrain3")):
+                    poly=[last[j],span[j],span[j+1],last[j+1]]
+                    p.panel(poly if sign==1 else poly[::-1],mat)
+            return span
+
         previous=None
+        for cross in throat(s,sign):
+            previous=extend(previous,cross)
         for n,q in enumerate([(*r.start(),r.TOP,rows[0][3]),*rows]):
             x,y,z,angle=q
             t=r.WIDTH*.5
@@ -156,11 +195,14 @@ def shoulders(c,k,s):
             span=[(*shift(q,sign*(t-.023)),high),
                   (*shift(q,sign*(t+.215)),high+rng.uniform(-.058,.042)),
                   tie(w-.42,.024),tie(w,-.082)]
-            if previous:
-                for j,mat in enumerate(("dirt","terrain5","terrain3")):
-                    poly=[previous[j],span[j],span[j+1],previous[j+1]]
-                    p.panel(poly if sign==1 else poly[::-1],mat)
-            previous=span
+            previous=extend(previous,span)
+        # The lower lip turns under the widening fan. Bury this last
+        # transverse edge too, even in the 8 m preview terrain.
+        span=[]
+        for a,b,h in previous:
+            u,v=a+.502*cos(angle),b+.502*sin(angle)
+            span.append((u,v,s.z(u,v)-.119))
+        extend(previous,span)
 
 
 def lantern(c,k,s):
@@ -193,7 +235,9 @@ def cameras(c):
     view("High","坡顶望东",(-517.927,123.834,11.597),(-503.721,131.432,6.383),21.)
     view("Side","踏面与坡脚",(-508.138,136.41,11.135),(-504.272,130.541,7.221),26.)
     view("Back","林下望球场",(-490.238,131.476,6.427),(-467.557,131.281,4.471),24.)
-    view("Bend","入林",(-534.413,127.331,11.168),(-515.721,124.583,9.152),21.)
+    view("Bend","入林",(-536.89,123.361,11.92),(-515.721,122.583,9.152),21.)
+    view("Crown","林间灯",(-530.511,121.228,11.981),(-521.583,122.754,11.609),23.5)
+    view("Shade","竹影",(-552.475,134.391,10.955),(-568.738,130.327,9.32),21.)
 
 
 def guide(s,first,second,key):
@@ -221,6 +265,7 @@ def guide(s,first,second,key):
 def build(s,entry,avenue):
     c=s.c
     key=c.group(r.KEY,"竹山北径 · 弧形石阶","road","VR 3-11 left",(-506.87,129.48))
+    idx=len(s.reserve)
     before=len(s.p.faces),len(s.paths.faces)
     fork(s,entry,avenue)
     turnout(s,key)
@@ -229,3 +274,6 @@ def build(s,entry,avenue):
     lantern(c,key,s)
     cameras(c)
     c.wood_steps=guide(s,*before,key)
+    # Reserve the original corridor only for the legacy nursery. Siting
+    # and paths still use the new lane outlines and the hillside survey.
+    s.reserve[idx:]=[sh.LineString(r.old_axis()).buffer(4.2)]

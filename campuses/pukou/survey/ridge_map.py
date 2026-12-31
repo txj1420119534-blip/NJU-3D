@@ -44,7 +44,7 @@ def convert(points):
 
 def check():
     start=list(yun_lane.join().coords)
-    old=sh.LineString([*start,(-619.,121.),(-497.,130.522),banks.LINE[0]])
+    old=sh.LineString(r.old_axis())
     new=sh.LineString([*start,*r.TRAIL[1:],r.start(),*[p[:2] for p in r.flight()],banks.LINE[0]])
     def residuals(d):
         return dict(rms_m=round(float(np.mean(d*d)**.5),4),max_m=round(float(max(d)),4))

@@ -666,6 +666,67 @@ def yun(page,shot,report):
     if report["errors"]:raise RuntimeError(report["errors"])
 
 
+def wood(page,shot,report):
+    """Use the public right drag, in 2 cm increments, along the actual curve.
+
+    Start at the street. Stop on every stone, then reach the lamp and
+    back down the same steps. Read the visible rounded E/N/Z indicator.
+    """
+    import math
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"survey"))
+    import ridge_steps as r
+    b=math.radians(1.35)
+    page.locator("#all").select_option("WoodLow")
+    page.locator("#mode").click()
+    shot("base")
+    origin=(-489.551,131.387)
+    angle=math.atan2(-503.821-origin[0],131.41-origin[1])
+    vx,vy=math.sin(angle),math.cos(angle)
+    forward,right=0,0
+    pos=[(*origin,6.322)]
+    corners=[r.start(),*[q[:2] for q in r.flight()]]
+    for i in range(len(corners)-1,0,-1):
+        x,y=corners[i]
+        a,c=corners[i-1]
+        pos.append(((x+a)/2.,(y+c)/2.,r.flight()[i-1][2]+1.66))
+    pos.append((-524.173,120.139,r.TOP+1.66))
+    rows=[]
+    for i in [*range(1,len(pos)),*range(len(pos)-2,-1,-1)]:
+        x,y,z=pos[i]
+        f=round(50.*((x-origin[0])*vx+(y-origin[1])*vy))
+        s=round(50.*((x-origin[0])*vy-(y-origin[1])*vx))
+        page.mouse.move(495,227)
+        page.mouse.down(button="right")
+        page.mouse.move(495+right-s,227+f-forward)
+        page.mouse.up(button="right")
+        forward,right=f,s
+        target=format(z,".1f")
+        page.wait_for_function("() => document.querySelector('#coords').innerText.includes('Z "+
+                               target+" m')",timeout=32000)
+        data=page.locator("#coords").inner_text().split()
+        e,n,h=[float(data[k]) for k in (1,3,5)]
+        dx=e*math.cos(b)+n*math.sin(b)-x
+        dy=n*math.cos(b)-e*math.sin(b)-y
+        rows.append([i,e,n,h,round(math.hypot(dx,dy),4)])
+        if rows[-1][-1]>.093 or abs(z-h)>.051:raise RuntimeError(("wood",rows[-1],pos[i]))
+        if i in (4,16,30,len(pos)-1) and len(rows)<len(pos):shot(f"up{i:02}")
+        if i in (9,0) and len(rows)>=len(pos):shot(f"down{i:02}")
+    report["stair"]=rows
+    page.locator("#all").select_option("WoodCrown")
+    page.locator("#mode").click()
+    shot("lamp")
+    page.keyboard.down("c")
+    try:
+        east=f"(e*{math.cos(b)}+n*{math.sin(b)})"
+        march(page,"w",east+">-529.47")
+    finally:
+        page.keyboard.up("c")
+    shot("lampWalk")
+    if abs(float(report["views"]["lampWalk"]["coords"].split()[5])-12.)>.11:
+        raise RuntimeError("Loss of ground near lamp")
+
+
 def mirrors(page,shot,report):
     """Check two water levels after orbiting, relighting and jumping away."""
     canvas=page.locator("#campus")
@@ -759,7 +820,7 @@ def approach(page,shot,report):
 
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
          content=True, art=False, promenade=False, north=False, elevations=False, refectory=False,
-         training=False,gate=False,stand=False,street=False,yun_lake=False,reflection=False):
+         training=False,gate=False,stand=False,street=False,yun_lake=False,reflection=False,hill=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -786,14 +847,19 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
         def shot(name):
             page.wait_for_timeout(420)
             page.wait_for_selector('#campus[data-pending="0"]')
-            if street or yun_lake or reflection:page.screenshot(path=str(out / (name+".jpg")),type="jpeg",quality=91)
+            if street or yun_lake or reflection or hill:page.screenshot(path=str(out / (name+".jpg")),type="jpeg",quality=91)
             else:page.screenshot(path=str(out / (name + ".png")))
             current = dict(place=page.locator("#place").inner_text(), coords=page.locator("#coords").inner_text())
+            if hill:
+                panel=page.locator("#campus")
+                current["faces"]=int(panel.get_attribute("data-drawn-faces"))
+                current["draws"]=int(panel.get_attribute("data-drawn-draws"))
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand or street or yun_lake or reflection:
-            if reflection:mirrors(page,shot,report)
+        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand or street or yun_lake or reflection or hill:
+            if hill:wood(page,shot,report)
+            elif reflection:mirrors(page,shot,report)
             elif yun_lake:yun(page,shot,report)
             elif street:approach(page,shot,report)
             elif elevations:sheets(page,shot,report,target)
@@ -953,6 +1019,7 @@ if __name__ == "__main__":
     group.add_argument("--training",action="store_true",help="Free walking under exercise equipment and on the west courts")
     group.add_argument("--yun",action="store_true",help="Yun Lake, open and closed entrances")
     group.add_argument("--water",action="store_true",help="Reflection, camera rotation and sun angles at Yun and Ming Lakes")
+    group.add_argument("--wood",action="store_true",help="Bamboo Hill stair flight and lamp")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training,args.north_gate,args.stand,args.street,args.yun,args.water)
+         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training,args.north_gate,args.stand,args.street,args.yun,args.water,args.wood)

@@ -244,7 +244,7 @@ class Nursery:
         for k,x,y,w,d,z,h,a in c.barriers:
             if k in ("south","star","clinic","clinicGreen","bath","bathRow","bathShade",
                      "sevenRise","sevenTrees","diningOld","yunAvenue",
-                     "yunPoles","yunSaloon"):continue
+                     "yunPoles","yunSaloon","woodSteps"):continue
             s.free(x,y,w,d,a,margin=2.95)
         self.exclusion=STRtree(s.reserve)
         self.site=s.boundary.buffer(-1.6)
@@ -367,6 +367,9 @@ class Nursery:
         r=self.r
         import bath
         for lane in bath.seeds(self.c.lanes):
+            if lane["name"]=="西环道" and hasattr(self.c,"wood_steps"):
+                import ridge_steps
+                lane=dict(lane,points=ridge_steps.old_axis())
             line=LineString(lane["points"])
             if lane["width"]<4 or lane["name"] in ("中央大道","会堂前横道","明湖小径","中央大道侧道"):continue
             for side in (-1,1):
