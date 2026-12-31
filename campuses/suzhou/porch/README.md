@@ -128,3 +128,34 @@ done
 ```
 
 三幅对照图板分别为 [入口](../evidence/skyline.jpg)、[历史视线](../evidence/sky-gates.jpg)和[两岸](../evidence/sky-houses.jpg)。旧机位的墙面在两次试渲中没有显著变化，属于预期遮挡。报告另含原像素变化数及阈值 16 的变化数。
+
+## 分栋照明与近景
+
+[室内光的六组实渲、读数和限制](../notes/reading-lights.md)。接上节的 `ns`、`nq`、`z`、`p` 和 `ray`。命令在仓库根目录运行。两次灯光实验分别写入空目录。Blender 的 Python 环境用 4.5.16 LTS。仅导出 GLB 和使用射线渲染器时可用常规 Python 环境。灯光表和分栋相机经当前进程临时载入，既有 SJ01 不会变动。
+
+```bash
+b=.venv-bpy/bin/python
+a="$nq/stage1"
+c="$nq/lighting-before1"
+mkdir "$a" "$c"
+"$p" -I "$z/porch/test_fixtures.py"
+"$p" -I "$z/porch/fixtures.py" "$ns" "$a/lamps.json"
+"$p" -I "$z/porch/fixturecheck.py" "$ns" "$nq/lampcheck.json"
+"$b" -I "$z/porch/light_control.py" "$ns" "$c/blend"
+"$b" -I "$z/porch/exchange8.py" "$ns" read-blend "$c/blendtest" --source "$c/blend" --keys tianshu wenzheng
+"$b" -I "$z/porch/exchange8.py" "$ns" parts "$a/blend" --keys tianshu wenzheng
+"$b" -I "$z/porch/exchange8.py" "$ns" read-blend "$a/blendtest2" --source "$a/blend" --keys tianshu wenzheng
+"$b" -I "$z/porch/read_lamps.py" "$ns" "$a/blend" "$a/blend-lights2.json" --keys tianshu wenzheng
+"$p" -I "$z/porch/exchange8.py" "$ns" glb "$a/parts.zip" --keys tianshu wenzheng
+"$b" -I "$z/porch/exchange8.py" "$ns" read-glb "$a/relit2" --source "$a/parts.zip" --keys tianshu wenzheng --relight
+"$b" -I "$z/porch/read_lamps.py" "$ns" "$a/relit2" "$a/relit2-lights.json" --keys tianshu wenzheng
+
+for dir in "$c" "$a"; do
+  "$b" -I "$z/campus/render.py" "$dir/blend/suzhou_bld_wenzheng_01.blend" "$dir/office" Detail_WenzhengHall Detail_PorchOffice -w 704 --height 396 -s 6 -j 1
+  "$b" -I "$z/campus/render.py" "$dir/blend/suzhou_bld_tianshu_01.blend" "$dir/reading" Detail_TianshuRead Detail_TianshuHall Detail_GardenBridge Detail_TianshuStair -w 704 --height 396 -s 6 -j 1
+done
+"$p" -I "$z/porch/lightsheet.py" "$ns" "$c" "$a" "$nq/lampsheet1"
+"$p" -I "$z/porch/views8.py" repeat "$ray" "$ns" "$nq/repeats.json" -j 1
+```
+
+`lightsheet.py` 检查两个版本的 Blender 回读记录、机位、光源数量、回装偏差、渲染设置与图像，再输出 `proof.json` 和 `reading-lights.jpg`。每次独立构建会记录本次文件摘要。由 Blender 保存的项目不要求逐字节重复。未加 `--relight` 的 GLB 回读用于检查实际交换文件，加上此选项才按源码在 Blender 中重建灯和相机。

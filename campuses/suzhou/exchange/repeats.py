@@ -27,17 +27,19 @@ def separate(data,asset):
     return dict(data,parts=parts),dict(asset,pieces=entries)
 
 
-def compare(tool,data,read,jobs):
+def compare(tool,data,read,jobs,*,additional=None):
     library=bundles(data,read)
     table={p['key']:p for p in data['parts']}
     report={}
-    for key in ('east_gate','ren','yong','canteen_17'):
+    extra=additional or {}
+    for key in ('east_gate','ren','yong','canteen_17',*extra):
         a=library[key]
         counts=Counter(p['key'] for p in a['pieces'])
         arrays={k:n for k,n in counts.items() if n>=2 and n*table[k]['faces']>=2048}
         if not arrays:raise ValueError(('no repeated geometry',key))
         cams=['Asset_View','Asset_Front','Asset_Left']
         if key=='east_gate':cams+=['Detail_GateF42','Detail_GateEye']
+        cams.extend(extra.get(key,()))
         plain,one=separate(data,a)
         A=render(tool,data,read,a,480,4,jobs,cams)
         B=render(tool,plain,read,one,480,4,jobs,cams)

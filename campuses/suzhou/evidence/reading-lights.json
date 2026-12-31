@@ -1,0 +1,134 @@
+{
+ "mesh": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+ "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+ "schedule": "c5a9168bb249798b2ea0a8c7672f737428a63dc628bd07dc03d4f6baae2026e1",
+ "assemblies": {
+  "tianshu": {
+   "name": "suzhou_bld_tianshu_01",
+   "instances": 1140,
+   "triangles": 1758544,
+   "old": 30,
+   "new": 86,
+   "cameras": 10
+  },
+  "wenzheng": {
+   "name": "suzhou_bld_wenzheng_01",
+   "instances": 15,
+   "triangles": 278052,
+   "old": 20,
+   "new": 33,
+   "cameras": 6
+  }
+ },
+ "direct": {
+  "report": "5ff85dd3f799176426717860a2b87d54ef6d76059dda24241b662f60ca04b892",
+  "fixtures": 119,
+  "corners": 416,
+  "cameras": 16,
+  "error_m": 7.266359795780407e-06,
+  "mount_m": 6.209862116559074e-06,
+  "camera_m": 5.865351023345763e-06
+ },
+ "relit": {
+  "report": "3506fcce99db4954efaa81f326b10052e9584278c73f5b26b76e13aa3c0db5f7",
+  "fixtures": 119,
+  "corners": 416,
+  "cameras": 16,
+  "error_m": 7.266359795780407e-06,
+  "mount_m": 6.209862116559074e-06,
+  "camera_m": 5.865351023345763e-06
+ },
+ "views": {
+  "TianshuRead": {
+   "before": {
+    "sha256": "52b083517fcf40a5d188535c3e232d7f339c5291fe17bb5b713eaa7b88718689",
+    "rgb": 169.31887889309763,
+    "white": 0,
+    "black": 158
+   },
+   "after": {
+    "sha256": "1d257378996ab795ef70e672bd241b72901e4e7dd1003c2bf10a2eab62ae8fb2",
+    "rgb": 135.38645570286195,
+    "white": 4,
+    "black": 281
+   },
+   "changed": 271866
+  },
+  "GardenBridge": {
+   "before": {
+    "sha256": "574c1339fdb37c363eaa58b379434b9257cf0d0b452c4500a40cb08fe3315c4d",
+    "rgb": 106.58486737641567,
+    "white": 0,
+    "black": 1862
+   },
+   "after": {
+    "sha256": "36a4cc28cf036476cde1a49c4a144f03fdd29bf088c1574d4761d5a34da023b3",
+    "rgb": 104.31316120485154,
+    "white": 0,
+    "black": 96
+   },
+   "changed": 227084
+  },
+  "TianshuHall": {
+   "before": {
+    "sha256": "3df0f740c1f1bd2b28c3be22269754615810bc461c8764f6bdaa095edd86c456",
+    "rgb": 152.05822787534436,
+    "white": 4,
+    "black": 24
+   },
+   "after": {
+    "sha256": "f76c950d738000963e43e8622ae9ec770d82b2b5139df693d626344c26774ace",
+    "rgb": 131.7427123986073,
+    "white": 0,
+    "black": 782
+   },
+   "changed": 260487
+  },
+  "TianshuStair": {
+   "before": {
+    "sha256": "bbcad57c5089811f8a3682ef2022b1ef1e4a92aa187726e7b8e7a5dfb9ca7686",
+    "rgb": 128.83082960284665,
+    "white": 0,
+    "black": 11
+   },
+   "after": {
+    "sha256": "48d7dc2bdfe2569d19327eb9ce4c992f4b95c58a386fffce69cacec9e401e5a9",
+    "rgb": 115.23489631160086,
+    "white": 0,
+    "black": 32
+   },
+   "changed": 240981
+  },
+  "WenzhengHall": {
+   "before": {
+    "sha256": "c736d6472b04c71fbd6f37752c5b1199a4b86bad8c7cda4be097a4da373bb7f9",
+    "rgb": 180.13896302035508,
+    "white": 0,
+    "black": 0
+   },
+   "after": {
+    "sha256": "1fb66abc7cd60cb22833d0568a42a74fb821b1d611b1b3928260e5e28a420372",
+    "rgb": 151.1069190962657,
+    "white": 0,
+    "black": 0
+   },
+   "changed": 263481
+  },
+  "PorchOffice": {
+   "before": {
+    "sha256": "890f8786b9c32727ac86e84e3b1dd7e4db5876f2c21499adc6ff3e807d49f188",
+    "rgb": 159.2083309419957,
+    "white": 0,
+    "black": 60
+   },
+   "after": {
+    "sha256": "7da3354d61e11e946dc68c707685258fb5ffd71e5973323516d12f2da7d1e3dd",
+    "rgb": 146.73088364707684,
+    "white": 0,
+    "black": 45
+   },
+   "changed": 241079
+  }
+ },
+ "board": "28cb4d5eca027d7c21e8abbc8ce54d5465e7b1d82bd2918fa7c851048ae27c9b"
+}
