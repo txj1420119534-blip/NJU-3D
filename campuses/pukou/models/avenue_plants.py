@@ -12,17 +12,71 @@ import dining as g
 import residence as r
 
 
-def bole(p,rng,height,radius):
+def bole(p,rng,height,radius,washed=True):
+    """Flared trunk with a continuous, tapered ring at the root collar."""
     u,v=rng.uniform(-.25,.25),rng.uniform(-.19,.22)
-    b=(u,v,height)
-    a=(u*.52,v*.52,1.29)
-    p.tube((0.,0.,-.17),a,radius,"whitewash",9,end=.81*radius)
-    p.tube(a,b,.836*radius,"bark",9,end=.481*radius)
-    for j in range(7):
-        t=tau*(j+rng.random()*.68)/7
-        p.tube((.59*cos(t),.59*sin(t),-.061),(.046*cos(t),.046*sin(t),.477),
-               .036,"whitewash",5,end=radius*.567)
-    return b
+    wash=.98+.277*sin(12*u+6*v)
+    n=14
+    vertices=[]
+    for z,r,flare in ((-.19,1.35,.544),(.01,1.18,.467),(.186,1.062,.288),
+                      (.423,1.,.091),(wash,.899,.036),(height,.682,.019)):
+        for j in range(n):
+            a=tau*j/n
+            d=radius*(r+flare*(.52+.41*sin(5*a+3*u)+.066*cos(2*a))+.027*sin(a*3))
+            t=z/height
+            vertices.append((u*t+.047*sin(pi*t)+d*cos(a),v*t+d*sin(a),z))
+    # A single indexed boundary. The paint stops at the fourth ring.
+    fs=[]
+    for k in range(5*n):
+        j=k+1 if (k+1)%n else k+1-n
+        fs.append((k,j,j+n,k+n))
+    fs.extend((tuple(reversed(range(n))),tuple(range(5*n,6*n))))
+    first=len(p.faces)
+    p.add(vertices,fs,"trunk_ash" if not washed else "trunk_chalk")
+    from materials import MAT
+    start=first+(8*n if washed else 4*n)
+    p.materials[start:first+10*n]=[MAT["trunk_brown" if washed else "trunk_grey"]]*(first+10*n-start)
+    return u,v,height
+
+
+def roadside(p,seed):
+    """Spreading forks above the Hall 15 notice board and the road edge."""
+    rng=Random(4821+seed)
+    palette=(2,0,2)[seed]
+    trunk=bole(p,rng,2.031+.287*seed,.185+.018*seed,seed==1)
+    rng2=Random(2230+seed)
+    # More than one upright leader, with irregular, higher medial limbs.
+    for i in range(7):
+        theta=i*2.399+seed*.46
+        width=1.074+.47*sin(theta)
+        radius=.096+.039*(i%2)
+        fork=add(trunk,(width*cos(theta),width*sin(theta),2.563+.352*cos(theta)))
+        elbow=add(trunk,(width*.48*cos(theta+.351),width*.48*sin(theta+.351),1.033))
+        p.tube(trunk,elbow,radius,"trunk_grey",8,end=radius*.83)
+        p.tube(elbow,fork,.874*radius,"trunk_grey",7,end=.069)
+        for j in range(4):
+            # Climb towards the centre. Keep the low outer branches
+            # clear of the top rail of the four-metre case.
+            t=j/3
+            az=theta+(-1 if (i+j)%2 else 1)*(.87-.552*t)
+            reach=2.254-.255*t-1.619*t**3
+            mid=add(fork,(cos(az+.241)*reach*.577,sin(az+.241)*reach*.577,.286+1.731*t))
+            core=add(fork,(cos(az)*reach,sin(az)*reach,.97+4.492*t+.351*cos(i+j)))
+            p.tube(fork,mid,.056,"trunk_brown",7,end=.034)
+            p.tube(mid,core,.036,"trunk_brown",6,end=.015)
+            low=0 if j<2 else 1
+            p.oval(*core,1.191,1.085,1.168,f"leaf{palette}_{low}",8,5,rng,.667)
+            for k in range(7):
+                angle=az+k*2.399
+                twig=add(core,direction(angle,(k-3)*.292),rng.uniform(.813,1.181))
+                p.tube(core,twig,.018,"trunk_brown",5,end=.008)
+                light=max(0,min(3,int(j*.723+rng.random()*1.252+.154*k-.421)))
+                p.oval(*twig,.591,.604,.628,f"leaf{palette}_{light}",7,4,rng,.773)
+                for h in range(6):
+                    spin=h*2.4+angle
+                    tip=add(twig,direction(spin,(h-2.5)*.324),rng.uniform(.435,.599))
+                    spray(p,rng2,tip,spin,light,palette,.272)
+                    spray(p,rng2,tip,spin+1.73,light,palette,.229)
 
 
 def broadleaf(p,seed,palette):
@@ -123,10 +177,13 @@ def belt(c,kit,site=None):
                 scale=.925 if v<141. else .944 if v<150. else .952
             species="fir" if mode else "canopy"
             k=(2*j+int(abs(v)))%(2 if mode else 4)
-            item=species+str(k)
+            raised=not mode and -49.<u<-39. and -13.<v<50.
+            if raised:k=j%3
+            item=species+("_raised" if raised else "")+str(k)
             part=c.part(key,item)
             if not part.vertices:
-                if mode:cedar(part,k)
+                if raised:roadside(part,k)
+                elif mode:cedar(part,k)
                 else:broadleaf(part,k,(0,2,0,2)[k])
             c.instance(part,*g.world(u,v,z),rng.uniform(0.,tau),scale)
             c.obstacle(key,*g.world(u,v),.53*scale,.53*scale,g.Z+z-.084,2.66*scale)
@@ -176,3 +233,6 @@ def belt(c,kit,site=None):
             if y>164.:break
             for x in (-139.71,65.39):
                 tree(x,y,-.08,k,False,rng.uniform(.893,1.05))
+        # Append after all the existing courts to preserve their seeds.
+        from dining_garden import crossing
+        crossing(c,kit,tree)

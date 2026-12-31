@@ -133,7 +133,7 @@ precision highp float;
 layout(location=0) in uvec4 point;
 layout(location=1) in vec4 shift;
 layout(location=2) in vec2 yaw;
-uniform vec3 origin,span;
+uniform vec3 origin,span,anchor;
 uniform mat4 clip;
 out highp vec3 P;
 flat out uint id;
@@ -141,7 +141,10 @@ void main(){
  vec3 q=(origin+vec3(point.xyz)*(1./65535.)*span)*shift.w;
  P=vec3(q.x*yaw.x-q.y*yaw.y,q.x*yaw.y+q.y*yaw.x,q.z)+shift.xyz;
  id=point.w;
- gl_Position=clip*vec4(P,1.);
+ // Millimetre offsets can be lost when z and w independently cancel
+ // a large campus translation. Subtract the eye before projection.
+ // Keep world P for lighting, shadows, and reflection lookup.
+ gl_Position=clip*vec4(P-anchor,1.);
 }`;
 const fragment=`#version 300 es
 precision highp float;
@@ -212,7 +215,7 @@ void main(){
   col=mix(col,sky,k);
   col+=.204*pow(max(0.,dot(refl,sun)),34.)*sunlit;
  }
- if(style==9)col=vec3(1.,.926,.786);
+ if(style==9)col=mat.g<128u?vec3(mat.rgb)/255.:vec3(1.,.926,.786);
  if((style==14||style==15)&&abs(N.z)<.56){
   vec2 course=style==15?vec2(.215,.066):vec2(.063,.133);
   vec2 tc=vec2(dot(P.xy,normalize(vec2(N.y,-N.x))),P.z)/course;
@@ -293,7 +296,7 @@ function renderer(canvas,scene,buffer,offset){
   }
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   const q={program:p};
-  for(const name of ['origin','span','clip','eye','sun','palette','light','shadowMap','mirror','mirrorMap'])
+  for(const name of ['origin','span','clip','anchor','eye','sun','palette','light','shadowMap','mirror','mirrorMap'])
    q[name]=gl.getUniformLocation(p,name);
   return q;
  };
@@ -500,6 +503,7 @@ function renderer(canvas,scene,buffer,offset){
    gl.bindFramebuffer(gl.FRAMEBUFFER,mirrorFB);
    gl.viewport(0,0,size,size);gl.clearColor(0.,0.,0.,0.);
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.uniform3f(lit.anchor,0,0,0);
    gl.uniform3fv(lit.eye,reflectedEye);gl.uniformMatrix4fv(lit.clip,false,m);
    batch(lit,reflectedEye,false,transit,{...camera,eye:reflectedEye,direction},true);
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
@@ -558,7 +562,8 @@ function renderer(canvas,scene,buffer,offset){
   }
   gl.useProgram(lit.program);
   gl.uniform3fv(lit.eye,camera.eye);
-  gl.uniformMatrix4fv(lit.clip,false,clip);
+  gl.uniform3fv(lit.anchor,camera.eye);
+  gl.uniformMatrix4fv(lit.clip,false,product(proj,view([0,0,0],camera.direction)));
   batch(lit,camera.eye,false,transit,camera);
   canvas.dataset.elevation=scene.sheet||'';
   pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();

@@ -133,6 +133,9 @@ class Limits:
                 return "south2"
         if self.residence and -773.<x<-540. and -318.<y<62.:
             u,v=dining.local(x,y)
+            if (-53.-pad<u<-38.9 and -54.<v<49.8 or
+                -23.<u<-9.2 and (-58.82<v<-28.82 or 22.71<v<42.59)):
+                return "jinling_crossing"
             if (-136.-pad<u<64.+pad and 48.-pad<v<168.+pad or
                 -52.-pad<u<62.+pad and -165.-pad<v<-51.+pad or
                 -47.-pad<u<-21.+pad and -161.-pad<v<174.+pad):

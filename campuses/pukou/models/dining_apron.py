@@ -109,18 +109,24 @@ def manholes(q):
 
 
 def light(p):
-    p.cyl(0.,0.,-.058,.191,.46,"iron",12)
-    p.frustum(0.,0.,.402,.109,.055,6.84,"brushed",12)
+    from jinling_green import STEM,HEAD,ARM
+    p.cyl(0.,0.,-.07,.193,.183,"concrete",14)
+    p.cyl(0.,0.,.113,.149,.038,"chrome_edge",14)
+    p.frustum(0.,0.,.15,.091,.069,.625,"blue",14)
+    p.frustum(0.,0.,.775,.07,.046,STEM-.713,"brushed",12)
+    for k in range(6):
+        ang=k*pi/3.
+        p.cyl(.115*cos(ang),.115*sin(ang),.148,.015,.032,"brushed",6)
     for j in (-1,1):
-        last=(0.,0.,6.242)
+        last=(0.,0.,STEM)
         for k in range(1,9):
             a=k*pi/16
-            b=(0.,j*1.34*(1.-cos(a)),6.242+1.126*sin(a))
-            p.tube(last,b,.047,"metal",8)
+            b=(j*ARM*.855*(1.-cos(a)),0.,STEM+(HEAD-STEM)*sin(a))
+            p.tube(last,b,.034,"metal",8)
             last=b
-        p.box(0.,j*1.53,7.413,.243,.65,.162,"metal")
-        p.box(0.,j*1.53,7.324,.205,.596,.022,"chalk")
-    p.cyl(0.,0.,.388,.126,.71,"blue",10)
+        p.box(j*ARM,0.,HEAD,.475,.223,.104,"metal")
+        p.box(j*ARM,0.,HEAD-.061,.413,.176,.022,"chalk")
+        p.box(j*ARM,0.,HEAD+.057,.344,.208,.014,"dove")
 
 
 def basin(p):
@@ -219,9 +225,11 @@ def apron(c,walls):
         for k in range(-8,9):
             y=k*3.921+.817
             q.box((PEDESTRIAN+TOE)/2,y,-.004,TOE-PEDESTRIAN-.037,.022,.014,"weatherbar")
-        for x,y in ((-27.95,17.854),(-28.017,-22.247)):
+        from jinling_green import LAMPS,HEAD as LIGHT_HEAD
+        for u,v in LAMPS:
+            x,y=u-s.DX,v-s.DY
             walls.repeat(p,"fork_lamp",(x,y,0.,0.),light)
-            barrier(c,x-.174,x+.174,y-.174,y+.174,-.023,7.46)
+            barrier(c,x-.174,x+.174,y-.174,y+.174,-.023,LIGHT_HEAD+.065)
         # 2-06_d. Thin transverse stripes across the avenue extend from
         # the western parking strip to the edge of the smoother apron.
         for k in range(3):

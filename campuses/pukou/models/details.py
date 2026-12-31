@@ -9,6 +9,36 @@ from shapely.geometry import Polygon
 from shapely import make_valid
 
 
+def separate_counters(poly):
+    """Avoid extruding a point contact into a shared vertical edge.
+
+    OpenCV can return a perfectly valid polygon with a hole touching its
+    shell or a preceding hole. Shift just that vertex a fraction of one
+    source pixel along the bisector into the hole. Preserve the footprint
+    of the outer stroke, the vertex count and all separate counters.
+    """
+    if not poly.interiors:return poly
+    seen=set(poly.exterior.coords)
+    holes=[]
+    touched=False
+    for ring in poly.interiors:
+        pts=list(ring.coords)[:-1]
+        for i,p in enumerate(pts):
+            if p not in seen:continue
+            d=np.array([pts[i-1],pts[(i+1)%len(pts)]])-p
+            offset=(d/np.linalg.norm(d,axis=1)[:,None]).sum(axis=0)
+            step=.65/(156.*np.linalg.norm(offset))
+            pts[i]=tuple(p+step*offset)
+            touched=True
+        holes.append(pts)
+        seen.update(pts)
+    if not touched:return poly
+    q=Polygon(poly.exterior,holes)
+    if not q.is_valid or q.area<=poly.area:
+        raise ValueError("Check the point contact in this glyph")
+    return q
+
+
 @lru_cache(maxsize=128)
 def glyph(char,serif):
     fontfile="NotoSerifCJK-Bold.ttc" if serif else "NotoSansCJK-Bold.ttc"
@@ -26,7 +56,8 @@ def glyph(char,serif):
         holes=[outline(cc) for j,cc in enumerate(contours) if info[0][j][3]==i and len(outline(cc))>=3]
         g=Polygon(outer,holes)
         if not g.is_valid:g=make_valid(g)
-        shapes.extend(s for s in getattr(g,"geoms",[g]) if s.geom_type=="Polygon" and s.area>.0004)
+        shapes.extend(separate_counters(s) for s in getattr(g,"geoms",[g])
+                      if s.geom_type=="Polygon" and s.area>.0004)
     return shapes
 
 

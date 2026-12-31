@@ -189,7 +189,7 @@ def style(label):
     if label=="curtain":return "curtain"
     if label=="clerestory":return "window"
     if label in {"brushed","mirror","chrome_edge","sign_gold","bright_gold"}:return "alloy"
-    if label=="tube_light":return "beam"
+    if label in ("tube_light","led_red"):return "beam"
     if label in {"court_floor","court_boards","court_wood","red_lacquer","lacquer_shadow"}:return "wood"
     if label in {"shell","cap_warm","cap_cold","roof_rust","bleached","roof_dark","wheat"}:
         return "wall"
@@ -295,6 +295,9 @@ COLORS.update(coach_green="81c578",coach_ribbon="66ad6d",coach_ivory="d0cbb9",
               coach_stop="b92d23",coach_light="eedfc1")
 
 COLORS.update(yun_pool="2f5047")
+COLORS.update(led_red="ff2c21",display_umber="493735",display_lip="755d4e",
+              notice_yellow="ecc562",notice_blue="375079",notice_jade="297261",
+              notice_light="b4d2dc",notice_white="f1e7ca")
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

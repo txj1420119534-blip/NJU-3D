@@ -554,7 +554,8 @@ struct Source {
                 }
             }
         }
-        if(m==BEAM)color={1,.956f,.861f};
+        // Preserve the warm tubes, but keep saturated sign lights red.
+        if(m==BEAM)color=mat.albedo.y<.5f?mat.albedo:V{1,.956f,.861f};
         if(m==CURTAIN&&passes<2){
             V through=trace(p+d*.008f,d,footprint,t,passes+1);
             V reflection=reflect(px,d-n*(2*dot(d,n)));

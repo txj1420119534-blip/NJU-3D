@@ -86,7 +86,9 @@ def rows(centres):
     # P27 removed station 10 to leave the Xiping entrance clear.
     for j in (0,1,2,4,5,6,7,8,9,11,12,13):
         take(r.VERGE_W-3.321+.563*np.cos(j),-158.02+j*7.915,.001)
-    if np.any(occupied!=1) or len(xy)!=84:raise ValueError("Unmatched avenue roots")
+    from jinling_green import ROW
+    for u,v,_,_ in ROW:take(u,v,.001)
+    if np.any(occupied!=1) or len(xy)!=84+len(ROW):raise ValueError("Unmatched avenue roots")
     # No root in the full throat. Test the returning walking path as
     # well, since it cuts diagonally across the eastern part of the gap.
     import shapely as sh
@@ -191,7 +193,7 @@ def check(model):
                     if (stats["washers"],stats["desks"])!=(8,10):raise ValueError("Amenities")
         for p in scene["parts"]:
             k=p["key"]
-            if p["name"] in ("land_terrain","jinling_walk_verges"):
+            if p["name"] in ("land_terrain","jinling_walk_verges","jinling_beds"):
                 v=frame(source[k+"v"])[source[k+"f"]]
                 lo,hi=v.min(1),v.max(1)
                 ground.append(v[(lo[:,0]<71)&(hi[:,0]>-149)&(lo[:,1]<181)&(hi[:,1]>-180)])
