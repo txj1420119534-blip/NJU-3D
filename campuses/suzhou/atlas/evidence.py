@@ -100,6 +100,8 @@ def survey(r,site,args):
 def exchange(r,site,args):
     root=r.root
     group=read(root/'blend/catalog.json')['bundles']
+    entrance=bool(site['meta'].get('porch',{}).get('garden',{}).get('connection'))
+    compressed=getattr(args,'compressed',False)
     r.full=False
     verify_exports(root,r,group,site)
     table={}
@@ -111,6 +113,9 @@ def exchange(r,site,args):
         with zipfile.ZipFile(bundle) as pack:
             require(pack.testzip() is None,bundle)
             require(len(pack.namelist())==len(set(pack.namelist())),bundle)
+            if folder=='glb':
+                require(all(hashlib.sha256(pack.read(key)).hexdigest()==digest(root/folder/key)
+                            for key in ('catalog.json','manifest.json','NOTICE.txt')),bundle)
             for suffix in ('','_site'):
                 obs=r.read(folder+suffix+'/checks')
                 entries=obs['items']
@@ -118,15 +123,27 @@ def exchange(r,site,args):
                     key=entry['filename']
                     p=root/folder/key
                     with pack.open(key) as stream:sha=hashlib.file_digest(stream,'sha256').hexdigest()
-                    require(digest(p)==sha==entry['sha256'],key)
+                    length=pack.getinfo(key).file_size
+                    require(sha==entry['sha256'],key)
+                    if p.exists() or folder!='glb' or not compressed:
+                        require(digest(p)==sha and p.stat().st_size==length,key)
+                    if entrance and not suffix:
+                        pose=entry['placed']
+                        require(pose['instances']==entry['instances'] and
+                                0<=pose['max_error_bound_m']<.001,('placement',key))
                     if key in table:raise ValueError(key)
-                    table[key]=dict(bytes=p.stat().st_size,sha256=sha,meshes=entry['meshes'],
+                    table[key]=dict(bytes=length,sha256=sha,meshes=entry['meshes'],
                                     instances=entry['instances'],triangles=entry['triangles'],
                                     bound_m=entry['max_world_error_bound'],packed=entry['packed_images'])
+                    if entrance and not suffix:table[key]['placed']=pose
                 sections['campus' if suffix else 'individual']=dict(count=len(entries),
                       max_bound_mm=1000*max(a['max_world_error_bound'] for a in entries),
                       peak_mib=obs['peak_mib'],blender=obs['blender'])
-        packs[folder]=dict(package=file(bundle),main=file(main),readback=sections)
+        direct=main.is_file()
+        require(direct or (folder=='glb' and compressed),main)
+        record=(file(main) if direct else dict(file=main.name,bytes=table[main.name]['bytes'],
+                sha256=table[main.name]['sha256'],member_of=bundle.name))
+        packs[folder]=dict(package=file(bundle),main=record,readback=sections)
     for name,a in table.items():
         if not name.endswith('.glb'):continue
         b=table[name[:-4]+'.blend']
@@ -136,13 +153,25 @@ def exchange(r,site,args):
         v=r.read(key+'/summary')
         khronos[v['mode']]={k:v[k] for k in ('validator','errors','warnings','infos','hints','truncated')}
     repeats=r.read('repeats')
-    require(len(repeats)==4,'repeat sample')
+    expected={'east_gate','ren','yong','canteen_17'}
+    if entrance:expected.update(['tianshu','wenzheng'])
+    require(set(repeats)==expected and all(t['counts'] and len(t['views'])>=3 and
+            t['triangles']==group[k]['triangles'] and
+            all(0<=v['mean_rgb']<=.8 and 0<=v['rmse_rgb']<=3.5 for v in t['views'].values())
+            for k,t in repeats.items()),'repeat sample')
+    supplemental={}
+    if 'horizon' in site['meta']:
+        from receipts import texture_maps,lighting
+        modes=['individual','campus']
+        supplemental['uv']={k:texture_maps(r,table,k) for k in modes}
+        supplemental['lamps']={k:lighting(r,table,group,k) for k in modes}
     return dict(assets=len(group),alternates=sum('alternate_of' in v for v in group.values()),
                 files=table,editions=packs,khronos=khronos,repeat_test=repeats,
+                **supplemental,
                 engines_tested=['Blender 4.5.16 LTS','Khronos glTF Validator 2.0.0-dev.3.10'])
 
 
-def walking_ui(report,model):
+def walking_ui(report,model,entrance=False):
     """Keep real input, controller replay and simulated layouts distinct."""
     part=report['part']
     kind=part.removesuffix('-touch')
@@ -171,8 +200,11 @@ def walking_ui(report,model):
     if part in ('indoor','indoor-touch'):
         info=report['sections']
         floors=info['floors']
-        require(info['rides']==34 and len(floors)==19 and all(p[3]>0 for p in floors) and
-                len({(p[0],p[2]) for p in floors})==19,part)
+        needed={'library':8,'nanyong':9,'canteen_17':2}
+        if entrance:needed.update(tianshu=3,wenzheng=2)
+        require(info['rides']==34 and info.get('rooms',0)==(7 if entrance else 0)
+                and len(floors)==sum(needed.values()) and all(p[3]>0 for p in floors) and
+                all(len({p[2] for p in floors if p[0]==k})==v for k,v in needed.items()),part)
         j=report['indoor']
         pause,end,manual=j['cabin'],j['arrived'],j['manual']
         require(j['begin']['stepFree'] and pause['passenger'] and pause['job']=='上行' and
@@ -182,6 +214,38 @@ def walking_ui(report,model):
                 not manual['active'] and not manual['stepFree'] and manual['key']=='courts' and
                 not any(x['gl'] for x in j.values()),part)
         return dict(sections=info,indoor=j)
+    if part in ('entrance','entrance-touch'):
+        plans=report['plans']
+        points=report['points']
+        itinerary=report['entry']
+        require(entrance and [r['k'] for r in plans]==
+                ['bridge','highhall','canopy','upper','spiral','folds','return'] and
+                [r['order'] for r in plans]==[[2],[3],[1],[2],[1,2,1],[1,2,3,2,1],[1,2,1]]
+                and all(r['stairs']==(len(r['order'])>1) and
+                        len(r['order'])==len(r['parts']) and
+                        all(t[2]>0 and t[3]>0 for t in r['parts']) for r in plans),part)
+        require(len(points)==10 and len({(r['building'],r['name']) for r in points})==10 and
+                len({tuple(r['xyz']) for r in points})==10 and
+                all(abs(r['xyz'][2]+1.63-r['eye'][2])<.065 and r['floor'] for r in points),part)
+        first,free,mid,end=(itinerary[k] for k in ('start','received','middle','stop'))
+        key='folds' if part.endswith('-touch') else 'return'
+        require(first['key']=='bridge' and first['active'] and first['free'] and
+                free['key']=='upper' and not free['active'] and free['free'] and
+                mid['active'] and mid['inside'] and not mid['running'] and 0<mid['step']<end['step']
+                and mid['key']==end['key']==key and mid['rate']==end['rate']==8 and
+                not mid['free'] and not end['free'] and end['done'] and not end['active'] and
+                abs(end['metres']-end['walk'])<.001 and
+                not any(t.get('error') or t['job'] or t['gl'] or t['rides'] for t in itinerary.values()),part)
+        return dict(plans=plans,points=points,entry=itinerary)
+    if part=='study' and entrance:
+        points=report['stations']
+        expected=dict(library=20,nanyong=33,canteen_17=5,tianshu=7,wenzheng=3)
+        require(len(points)==68 and len({(p['key'],p['name'])for p in points})==68 and
+                all(sum(p['key']==key for p in points)==n for key,n in expected.items()) and
+                all(len(p['walk'])==len(p['dx'])==2 and all(p['walk']) and
+                    all(-.22<=v<=.18 for v in p['dx']) for p in points)
+                and len(report['review'])==76 and sum(p['instances'] for p in report['review'])==16530,part)
+        return dict(stations=points)
     return {}
 
 
@@ -281,6 +345,8 @@ def stopping(r,site,model,bundle,args):
     pixels=0
     checked=[]
     required={'ReportStation/open','ReportStation/car','MealCab/car','WaterShift','LinkA19'}
+    if site['meta'].get('porch',{}).get('garden',{}).get('connection'):
+        required.update(('GardenBridge','TianshuHall','WenzhengHall','PorchF818','TianshuStair'))
     for folder in args.masks:
         data=r.read(folder+'/result')
         require(data['html']==bundle and data['model']==model and data['software'] and data['ok']
@@ -306,19 +372,72 @@ def stopping(r,site,model,bundle,args):
                 recall=recalls(r,model,bundle,args.recall))
 
 
+def additions(r,site,html,bundle,model,args,suite):
+    """Re-read the uncomposited WebGL comparisons and the walk arrivals."""
+    sys.path.append(str(HERE.parent/'web'))
+    import ambientcheck
+    import landingproof
+    qa=r.root/'qa'
+    lights=ambientcheck.audit(html,qa/args.browser)
+    require(lights==r.read(args.lightcheck),'different framebuffer audit')
+    for k,a in lights['ambient'].items():
+        require(a['sha256']==r.known[args.browser+'/'+k+'/proof'],k)
+    require(lights['paving']['sha256']==r.known[args.browser+'/paving-touch/proof'],'paving')
+    visits=r.read(args.menucheck+'/report')
+    require(visits['model']==model and visits['scene']==digest(r.root/'site/campus.json')
+            and visits['html']==bundle,'walk model')
+    for k,v in visits['inputs'].items():
+        require(digest(qa/args.menucheck/k)==v,k)
+    audit=[]
+    for k in landingproof.SUITES:
+        require(visits['reports'][k]==r.known[args.menus+'/'+k+'/proof'],k)
+        log=ambientcheck.result(qa/args.menus/k,bundle)
+        audit.append(landingproof.audit(site,log))
+    require(audit[0]==audit[1] and audit[0][0]==visits['stations'] and
+            visits['visits']==272 and visits['selections']==20 and visits['tries']==2176,
+            'missing DOM selections')
+    stations,rays=audit[0]
+    require(visits['travel']==landingproof.replay(r.root/'site',qa/args.menus/'landings',
+                                                 qa/args.contacts),'different contact replay')
+    require(visits['casts']==len(rays)*62 and
+            landingproof.check_rays(stations,rays,qa/args.menucheck/'surfaces.csv')==
+            visits['floor_probes'],'full scene floor probes')
+    selected={(p['asset'],p['id'],p['free']):p for p in stations}
+    require(len(selected)==136,'duplicate stops')
+    labels=[]
+    for v in suite['study']['stations']:
+        name=v['name']
+        # The early DOM inspector used the lift fallback on one named corridor.
+        # Resolve only this exact record and check its support in both profiles.
+        if v['key']=='wenzheng' and name=='undefined/undefined':
+            name='二层长廊西端'
+            labels.append(dict(from_record=v['name'],title=name))
+        for i,free in enumerate((False,True)):
+            p=selected.pop((v['key'],name,free))
+            require(p['seat']==v['walk'][i] and abs(p['adjust']-v['dx'][i])<.00001,name)
+    require(not selected,'unmatched pins')
+    summary={k:v for k,v in visits.items() if k not in ('stations','inputs')}
+    return dict(lighting=lights,menus=summary,corrected_labels=labels)
+
+
 def browser(r,site,args):
     from PIL import Image
     html=args.html or r.root/'Suzhou.html'
     bundle=digest(html)
     model=digest(r.root/'site/mesh.bin')
+    entrance=bool(site['meta'].get('porch',{}).get('garden',{}).get('connection'))
     suite={}
     tests=['desktop','mobile','detail','optics','film']
     for v in ('arrival','floor','lift','library','report','meal17','ridge','westroom',
               'bamboo','stonepool','labs','sport','bay','study','links','guide','indoor'):
         tests.extend([v,v+'-touch'])
+    if entrance:
+        tests.extend(['entrance','entrance-touch','ambient','ambient-touch','paving-touch',
+                      'landings','landings-touch'])
     retries={}
     for key in dict.fromkeys(tests+args.add):
         folder=args.links if key in ('links','links-touch','film') else args.browser
+        if key in ('landings','landings-touch'):folder=args.menus
         report=r.read(folder+'/'+key+'/proof')
         for candidate in args.retry:
             if report.get('ok'):break
@@ -337,7 +456,9 @@ def browser(r,site,args):
         if key.startswith('links'):
             counts=report['parsed']
             require(counts['asset']==380 and counts['map']==counts['walk']==counts['shot']==59 and
-                    counts['view']==len(site['cameras']) and counts['frame']==len(site['route']),key)
+                    counts['view']==len(site['cameras']) and counts['frame']==len(site['route'])
+                    and counts['invalid']==16 and
+                    sum(counts.get(k,0) for k in ('primary','host','nearby'))==59,key)
         captures={}
         for row in report['screens']:
             p=r.root/'qa'/folder/key/(row['name']+'.png')
@@ -347,9 +468,12 @@ def browser(r,site,args):
                 im.verify()
             captures[row['name']]=digest(p)
         suite[key]=dict(browser=report['browser'],mode=report['open'],
-                        screens=list(captures),images=captures,**walking_ui(report,model))
+                        screens=list(captures),images=captures,**walking_ui(report,model,entrance))
         if key.startswith('links'):suite[key]['parsed']=counts
     require(suite['indoor']['sections']==suite['indoor-touch']['sections'],'different floor plans')
+    if entrance:
+        require(all(suite['entrance'][k]==suite['entrance-touch'][k] for k in ('plans','points')),
+                'different entrance stops')
     sizes=r.read(args.links+'/sizing/screens')
     require(len(sizes)==38 and len({(s['width'],s['height']) for s in sizes})==19 and
             all(not s['problems'] and s['width']==s['viewport'][0] for s in sizes),'layout')
@@ -357,34 +481,37 @@ def browser(r,site,args):
                 interrupted=retries,retry_directories=args.retry,
                 transfer=handover(r,model,bundle,args.transfer),
                 motion=stopping(r,site,model,bundle,args),
+                **(additions(r,site,html,bundle,model,args,suite) if entrance else {}),
                 captures=sum(len(q['screens']) for q in suite.values()))
 
 
 def film(r,site,args):
+    from sight import verify
     src=r.root/'film'/args.cut/'Suzhou.mp4'
     check=read(src.with_name('verified.json'))
     shots=read(src.with_name('shots.json'))
     report=r.read('decoded/decoded')
-    probe=r.read('probe/summary')
+    sight=verify(r,site,shots)
+    require(sight['covered']==sight['frames']==6330,'unexamined cameras')
     require(check['sha256']==digest(src) and report['assembled'] and
             report['total']==len(site['route'])==int(check['nb_frames'])==6330,'final decode')
     stream=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_chapters',
                 '-show_streams','-of','json',src],text=True))
     video=[a for a in stream['streams'] if a['codec_type']=='video']
     require(len(video)==1 and video[0]['codec_name']=='h264' and video[0]['r_frame_rate']=='24/1','codec')
-    require(len(shots)==len(report['shots'])==len(probe)==len(stream['chapters'])==59,'chapters')
+    require(len(shots)==len(report['shots'])==sight['chapters']==len(stream['chapters'])==59,'chapters')
     table=[]
-    for p,shot,view,scan,meta in zip(site['meta']['chapters'],shots,report['shots'],probe,
+    for p,shot,view,meta in zip(site['meta']['chapters'],shots,report['shots'],
                                      stream['chapters'],strict=True):
-        require(p['key']==shot['key']==view['shot']==scan['key'] and
+        require(p['key']==shot['key']==view['shot'] and
                 view['first']==p['first'] and view['last']==p['last'],p)
         require(abs(float(meta['start_time'])*24-p['first']+1)<.03 and
                 abs(float(meta['end_time'])*24-p['last'])<.03 and meta['tags']['title']==p['title'],p)
-        require(digest(r.root/'film'/shot['file'])==shot['sha256'],p)
         table.append(dict(key=p['key'],frames=view['frames'],first=p['first'],last=p['last'],
                           title=p['title'],repeated=view['exact_repeats'],inspect=view['flagged'],
                           pair=view['inspect_pair'],delta_max=view['delta_max']))
-    return dict(movie=check,chapters=table,flagged=[c['key'] for c in table if c['inspect']])
+    return dict(movie=check,chapters=table,camera_survey=sight,
+                flagged=[c['key'] for c in table if c['inspect']])
 
 
 if __name__=='__main__':
@@ -394,8 +521,14 @@ if __name__=='__main__':
     ap.add_argument('root',type=Path)
     ap.add_argument('--out',type=Path)
     ap.add_argument('--html',type=Path)
+    ap.add_argument('--compressed',action='store_true',
+                    help='Check GLBs from the ZIP without requiring 77 extracted copies')
     ap.add_argument('--links',default='routes')
     ap.add_argument('--browser',default='browser')
+    ap.add_argument('--lightcheck',default='ambient')
+    ap.add_argument('--menus',default='menus')
+    ap.add_argument('--menucheck',default='menucheck')
+    ap.add_argument('--contacts',default='links/contacts.bin')
     ap.add_argument('--retry',action='append',default=[],
                     help='Directory with complete repeats of interrupted interactions, in order')
     ap.add_argument('--transfer',default='transfer')
