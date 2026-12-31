@@ -1,0 +1,1625 @@
+{
+  "mesh": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+  "code": "48e48fe6ef459992fcc610ca694bf93bc70d4a6351dfe6c0f5c21a7116b4adf6",
+  "tool": "c11d03737790ff2cec47cc52f212f89335145cb0fd34f5dee625ee1d52061bd4",
+  "source": [
+    "45dd43ab5edc639ea94a8a779a35a3fe75c55586b782a78576d2f411af5687a9",
+    "e2ad0a9b94128d277dbcca36ed4b5f7082e730bbb392929e7e9e73ca82ec303c"
+  ],
+  "width_m": 88.0,
+  "grid_rad": -0.023708119977460973,
+  "surveys": {
+    "17": {
+      "label": "东 A",
+      "outer": 6,
+      "occluders": {
+        "research_3": 22
+      },
+      "arrival": {
+        "key": "At17",
+        "title": "东南连桥",
+        "level": 4.937,
+        "base": "library_bridges"
+      },
+      "first": 28,
+      "rear": [
+        3
+      ],
+      "xz": [
+        [
+          65.3474,
+          26.564
+        ],
+        [
+          64.1369,
+          18.85
+        ],
+        [
+          64.1369,
+          10.42
+        ],
+        [
+          64.1369,
+          2.61
+        ],
+        [
+          75.4141,
+          26.564
+        ],
+        [
+          74.5026,
+          18.85
+        ],
+        [
+          74.5026,
+          10.42
+        ],
+        [
+          74.5026,
+          2.61
+        ],
+        [
+          85.4808,
+          26.564
+        ],
+        [
+          84.8683,
+          18.85
+        ],
+        [
+          84.8683,
+          10.42
+        ],
+        [
+          84.8683,
+          2.61
+        ],
+        [
+          95.5475,
+          26.564
+        ],
+        [
+          95.234,
+          18.85
+        ],
+        [
+          95.234,
+          10.42
+        ],
+        [
+          95.234,
+          2.61
+        ],
+        [
+          105.6142,
+          26.564
+        ],
+        [
+          105.5997,
+          18.85
+        ],
+        [
+          105.5997,
+          10.42
+        ],
+        [
+          105.5997,
+          2.61
+        ],
+        [
+          115.6809,
+          26.564
+        ],
+        [
+          115.9654,
+          18.85
+        ],
+        [
+          115.9654,
+          10.42
+        ],
+        [
+          115.9654,
+          2.61
+        ],
+        [
+          125.7476,
+          26.564
+        ],
+        [
+          126.3311,
+          18.85
+        ],
+        [
+          126.3311,
+          10.42
+        ],
+        [
+          126.3311,
+          2.61
+        ]
+      ],
+      "hits": [
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 5876,
+          "material": "alabaster",
+          "depth_m": 8.627
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 4616,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 2262,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 362,
+          "material": "clear",
+          "depth_m": 29.14849
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 5876,
+          "material": "alabaster",
+          "depth_m": 8.627
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 4616,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 2262,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 116,
+          "material": "clear",
+          "depth_m": 6.87349
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 5876,
+          "material": "alabaster",
+          "depth_m": 8.627
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 4616,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 2262,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 116,
+          "material": "clear",
+          "depth_m": 6.87349
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 5876,
+          "material": "alabaster",
+          "depth_m": 8.627
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 4616,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 2262,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 116,
+          "material": "clear",
+          "depth_m": 6.87349
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 5876,
+          "material": "alabaster",
+          "depth_m": 8.627
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 4616,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 2262,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 116,
+          "material": "clear",
+          "depth_m": 6.87349
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 5876,
+          "material": "alabaster",
+          "depth_m": 8.627
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 4616,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 2262,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 116,
+          "material": "clear",
+          "depth_m": 6.87349
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 5876,
+          "material": "alabaster",
+          "depth_m": 8.627
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 4616,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 2262,
+          "material": "dovebrick",
+          "depth_m": 6.70099
+        },
+        {
+          "key": "public_17",
+          "placement": 0,
+          "face": 116,
+          "material": "clear",
+          "depth_m": 6.87349
+        }
+      ],
+      "local_eye": [
+        95.23400000000001,
+        -42.4,
+        14.5
+      ],
+      "sign": 1,
+      "screen": [
+        60.314,
+        70.467,
+        -33.773,
+        18.813,
+        27.254,
+        4.696
+      ],
+      "cameras": [
+        {
+          "eye": [
+            -491.88734286827366,
+            -595.8088823567938,
+            31.5
+          ],
+          "target": [
+            -461.3669181549041,
+            -527.4555275104365,
+            31.5
+          ],
+          "label": "公共科研平台东A · 外侧",
+          "lens": 27.904764587227643,
+          "offset": [
+            0.04115066882873632,
+            -0.25888327452700266
+          ]
+        },
+        {
+          "eye": [
+            -462.1078303848978,
+            -545.4765278591254,
+            14.5
+          ],
+          "target": [
+            -461.680330053782,
+            -527.448095711074,
+            14.5
+          ],
+          "label": "公共科研平台东A · 南面",
+          "lens": 50.0,
+          "ortho": 88.0
+        },
+        {
+          "label": "17 公共科研平台东A · 东南连桥",
+          "eye": [
+            -512.5519816138155,
+            -525.1429896821608,
+            6.567
+          ],
+          "target": [
+            -498.9043308237021,
+            -525.8257113759081,
+            6.649
+          ],
+          "lens": 19.229,
+          "ortho": 0
+        }
+      ],
+      "images": {
+        "Outer17.jpg": "bb0e73bf90da2883b95702f4d1256e11483c51848f31b752529bbf7a7d647db7",
+        "Lane17.jpg": "e1b702c33fe70fcc3e917e06fae541df3d0a7d8aa24df6ab8087ed6d5f0afd95",
+        "At17.jpg": "b9f9ba9640efe90155706ace59739c7dfa42f9a034bee886587fe67f5c323b27"
+      }
+    },
+    "18": {
+      "label": "东 B",
+      "outer": 27,
+      "occluders": {
+        "public_18": 1
+      },
+      "arrival": {
+        "key": "At18",
+        "title": "东侧连廊",
+        "level": 4.937,
+        "base": "platform_link_17"
+      },
+      "first": 28,
+      "rear": [
+        3
+      ],
+      "xz": [
+        [
+          66.4079,
+          27.764
+        ],
+        [
+          65.1974,
+          18.85
+        ],
+        [
+          65.1974,
+          10.42
+        ],
+        [
+          65.1974,
+          2.61
+        ],
+        [
+          76.1938,
+          27.764
+        ],
+        [
+          75.2823,
+          18.85
+        ],
+        [
+          75.2823,
+          10.42
+        ],
+        [
+          75.2823,
+          2.61
+        ],
+        [
+          85.9796,
+          27.764
+        ],
+        [
+          85.3671,
+          18.85
+        ],
+        [
+          85.3671,
+          10.42
+        ],
+        [
+          85.3671,
+          2.61
+        ],
+        [
+          95.7655,
+          27.764
+        ],
+        [
+          95.452,
+          18.85
+        ],
+        [
+          95.452,
+          10.42
+        ],
+        [
+          95.452,
+          2.61
+        ],
+        [
+          105.5514,
+          27.764
+        ],
+        [
+          105.5369,
+          18.85
+        ],
+        [
+          105.5369,
+          10.42
+        ],
+        [
+          105.5369,
+          2.61
+        ],
+        [
+          115.3372,
+          27.764
+        ],
+        [
+          115.6217,
+          18.85
+        ],
+        [
+          115.6217,
+          10.42
+        ],
+        [
+          115.6217,
+          2.61
+        ],
+        [
+          125.1231,
+          27.764
+        ],
+        [
+          125.7066,
+          18.85
+        ],
+        [
+          125.7066,
+          10.42
+        ],
+        [
+          125.7066,
+          2.61
+        ]
+      ],
+      "hits": [
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 6184,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 5092,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 2594,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 40,
+          "material": "clear",
+          "depth_m": 31.23851
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 6184,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 5092,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 2594,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 388,
+          "material": "anodized",
+          "depth_m": 5.18475
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 6184,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 5092,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 2594,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 364,
+          "material": "clear",
+          "depth_m": 5.22751
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 6184,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 5092,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 2594,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 364,
+          "material": "clear",
+          "depth_m": 5.22751
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 6184,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 5092,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 2594,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 364,
+          "material": "clear",
+          "depth_m": 5.22751
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 6184,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 5092,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 2594,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 364,
+          "material": "clear",
+          "depth_m": 5.22751
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 6184,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 5092,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 2594,
+          "material": "dovebrick",
+          "depth_m": 5.05501
+        },
+        {
+          "key": "public_18",
+          "placement": 0,
+          "face": 364,
+          "material": "clear",
+          "depth_m": 5.22751
+        }
+      ],
+      "local_eye": [
+        95.45200000000001,
+        34.475,
+        14.5
+      ],
+      "sign": -1,
+      "screen": [
+        61.515,
+        68.501,
+        4.945,
+        22.549,
+        28.454,
+        5.086
+      ],
+      "cameras": [
+        {
+          "eye": [
+            -486.67296887773296,
+            -419.108196591571,
+            31.5
+          ],
+          "target": [
+            -460.186851798016,
+            -486.886101049204,
+            31.5
+          ],
+          "label": "公共科研平台东B · 外侧",
+          "lens": 25.383081367894828,
+          "offset": [
+            -0.03163167541184516,
+            -0.24728144616086686
+          ]
+        },
+        {
+          "eye": [
+            -460.06750065618155,
+            -468.6282994891875,
+            14.5
+          ],
+          "target": [
+            -460.5002636968938,
+            -486.87866924984144,
+            14.5
+          ],
+          "label": "公共科研平台东B · 北面",
+          "lens": 50.0,
+          "ortho": 88.0
+        },
+        {
+          "label": "18 公共科研平台东B · 东侧连廊",
+          "eye": [
+            -490.6735879566582,
+            -508.42793933875896,
+            6.567
+          ],
+          "target": [
+            -490.46104086547876,
+            -499.46445900274944,
+            6.147
+          ],
+          "lens": 19.93,
+          "ortho": 0
+        }
+      ],
+      "images": {
+        "Outer18.jpg": "41e694ac9f1792afe0177677fc5622a6616b1b6a253c951cb646b142a7bc531d",
+        "Lane18.jpg": "4c6725012b8e3f7f128358e872bb267f921e7eede6f6f6e2b9a75754eb86c192",
+        "At18.jpg": "6fd9eb8f9a5a065d849c33a72f2d4051fb80869950b49a148c69680341ac669c"
+      }
+    },
+    "19": {
+      "label": "西 A",
+      "outer": 5,
+      "occluders": {
+        "research_4_b": 23
+      },
+      "arrival": {
+        "key": "At19",
+        "title": "西南桥上",
+        "level": 9.791,
+        "base": "library_bridges"
+      },
+      "first": 28,
+      "rear": [],
+      "xz": [
+        [
+          -62.839,
+          26.499
+        ],
+        [
+          -61.6285,
+          18.85
+        ],
+        [
+          -61.6285,
+          10.42
+        ],
+        [
+          -61.6285,
+          2.61
+        ],
+        [
+          -69.973,
+          26.499
+        ],
+        [
+          -69.0615,
+          18.85
+        ],
+        [
+          -69.0615,
+          10.42
+        ],
+        [
+          -69.0615,
+          2.61
+        ],
+        [
+          -77.107,
+          26.499
+        ],
+        [
+          -76.4945,
+          18.85
+        ],
+        [
+          -76.4945,
+          10.42
+        ],
+        [
+          -76.4945,
+          2.61
+        ],
+        [
+          -84.241,
+          26.499
+        ],
+        [
+          -83.9275,
+          18.85
+        ],
+        [
+          -83.9275,
+          10.42
+        ],
+        [
+          -83.9275,
+          2.61
+        ],
+        [
+          -91.375,
+          26.499
+        ],
+        [
+          -91.3605,
+          18.85
+        ],
+        [
+          -91.3605,
+          10.42
+        ],
+        [
+          -91.3605,
+          2.61
+        ],
+        [
+          -98.509,
+          26.499
+        ],
+        [
+          -98.7935,
+          18.85
+        ],
+        [
+          -98.7935,
+          10.42
+        ],
+        [
+          -98.7935,
+          2.61
+        ],
+        [
+          -105.643,
+          26.499
+        ],
+        [
+          -106.2265,
+          18.85
+        ],
+        [
+          -106.2265,
+          10.42
+        ],
+        [
+          -106.2265,
+          2.61
+        ]
+      ],
+      "hits": [
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 5186,
+          "material": "alabaster",
+          "depth_m": 9.335
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 4450,
+          "material": "pearl",
+          "depth_m": 7.37
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 2060,
+          "material": "dovebrick",
+          "depth_m": 7.40899
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 40,
+          "material": "clear",
+          "depth_m": 7.58149
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 5186,
+          "material": "alabaster",
+          "depth_m": 9.335
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 4450,
+          "material": "pearl",
+          "depth_m": 7.37
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 2060,
+          "material": "dovebrick",
+          "depth_m": 7.40899
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 118,
+          "material": "clear",
+          "depth_m": 7.58149
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 5186,
+          "material": "alabaster",
+          "depth_m": 9.335
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 4450,
+          "material": "pearl",
+          "depth_m": 7.37
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 2060,
+          "material": "dovebrick",
+          "depth_m": 7.40899
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 118,
+          "material": "clear",
+          "depth_m": 7.58149
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 5186,
+          "material": "alabaster",
+          "depth_m": 9.335
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 4450,
+          "material": "pearl",
+          "depth_m": 7.37
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 2060,
+          "material": "dovebrick",
+          "depth_m": 7.40899
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 118,
+          "material": "clear",
+          "depth_m": 7.58149
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 5186,
+          "material": "alabaster",
+          "depth_m": 9.335
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 4450,
+          "material": "pearl",
+          "depth_m": 7.37
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 2060,
+          "material": "dovebrick",
+          "depth_m": 7.40899
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 118,
+          "material": "clear",
+          "depth_m": 7.58149
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 5186,
+          "material": "alabaster",
+          "depth_m": 9.335
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 4450,
+          "material": "pearl",
+          "depth_m": 7.37
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 2060,
+          "material": "dovebrick",
+          "depth_m": 7.40899
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 118,
+          "material": "clear",
+          "depth_m": 7.58149
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 5186,
+          "material": "alabaster",
+          "depth_m": 9.335
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 4450,
+          "material": "pearl",
+          "depth_m": 7.37
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 2060,
+          "material": "dovebrick",
+          "depth_m": 7.40899
+        },
+        {
+          "key": "public_19",
+          "placement": 0,
+          "face": 118,
+          "material": "clear",
+          "depth_m": 7.58149
+        }
+      ],
+      "local_eye": [
+        -83.92750000000001,
+        -44.9,
+        14.5
+      ],
+      "sign": 1,
+      "screen": [
+        -59.272,
+        -49.938,
+        -35.565,
+        19.051,
+        27.189,
+        4.671
+      ],
+      "cameras": [
+        {
+          "eye": [
+            -617.5587202496304,
+            -585.2220942220897,
+            31.5
+          ],
+          "target": [
+            -641.144553184372,
+            -524.8660093194516,
+            31.5
+          ],
+          "label": "公共科研平台西A · 外侧",
+          "lens": 24.545889955188763,
+          "offset": [
+            -0.00497945127038303,
+            -0.2603183059606438
+          ]
+        },
+        {
+          "eye": [
+            -641.2782463951518,
+            -543.7286408597587,
+            14.5
+          ],
+          "target": [
+            -640.8311412854941,
+            -524.8734411188141,
+            14.5
+          ],
+          "label": "公共科研平台西A · 南面",
+          "lens": 50.0,
+          "ortho": 88.0
+        },
+        {
+          "label": "19 公共科研平台西A · 西南桥上",
+          "eye": [
+            -602.473852069315,
+            -522.4685593158191,
+            11.421
+          ],
+          "target": [
+            -610.8760401121654,
+            -523.4736603518259,
+            12.284
+          ],
+          "lens": 24.178,
+          "ortho": 0
+        }
+      ],
+      "images": {
+        "Outer19.jpg": "fbdef31230d775058b2a674d94fd0b66e6a766e527a55d065cfbd9ee4041bca4",
+        "Lane19.jpg": "98006a9fe5ff0e186932a2142c097ed7dba8500998c936e720cc0caa68056492",
+        "At19.jpg": "87c0286bf52064f138fed83220fe306233c10642a55a3e979a8732c558c1654f"
+      }
+    },
+    "20": {
+      "label": "西 B",
+      "outer": 26,
+      "occluders": {
+        "leaf_2_l1": 1,
+        "public_20": 1
+      },
+      "arrival": {
+        "key": "At20",
+        "title": "西北走廊",
+        "level": 9.791,
+        "base": "public_20"
+      },
+      "first": 28,
+      "rear": [
+        3
+      ],
+      "xz": [
+        [
+          -65.2008,
+          28.181
+        ],
+        [
+          -63.9903,
+          18.85
+        ],
+        [
+          -63.9903,
+          10.42
+        ],
+        [
+          -63.9903,
+          2.61
+        ],
+        [
+          -72.0584,
+          28.181
+        ],
+        [
+          -71.1469,
+          18.85
+        ],
+        [
+          -71.1469,
+          10.42
+        ],
+        [
+          -71.1469,
+          2.61
+        ],
+        [
+          -78.9159,
+          28.181
+        ],
+        [
+          -78.3034,
+          18.85
+        ],
+        [
+          -78.3034,
+          10.42
+        ],
+        [
+          -78.3034,
+          2.61
+        ],
+        [
+          -85.7735,
+          28.181
+        ],
+        [
+          -85.46,
+          18.85
+        ],
+        [
+          -85.46,
+          10.42
+        ],
+        [
+          -85.46,
+          2.61
+        ],
+        [
+          -92.6311,
+          28.181
+        ],
+        [
+          -92.6166,
+          18.85
+        ],
+        [
+          -92.6166,
+          10.42
+        ],
+        [
+          -92.6166,
+          2.61
+        ],
+        [
+          -99.4886,
+          28.181
+        ],
+        [
+          -99.7731,
+          18.85
+        ],
+        [
+          -99.7731,
+          10.42
+        ],
+        [
+          -99.7731,
+          2.61
+        ],
+        [
+          -106.3462,
+          28.181
+        ],
+        [
+          -106.9297,
+          18.85
+        ],
+        [
+          -106.9297,
+          10.42
+        ],
+        [
+          -106.9297,
+          2.61
+        ]
+      ],
+      "hits": [
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 5530,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 3458,
+          "material": "alabaster",
+          "depth_m": 4.99001
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 2364,
+          "material": "dovebrick",
+          "depth_m": 5.055
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 38,
+          "material": "clear",
+          "depth_m": 31.83551
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 5530,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 3458,
+          "material": "alabaster",
+          "depth_m": 4.99001
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 2364,
+          "material": "dovebrick",
+          "depth_m": 5.055
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 308,
+          "material": "clear",
+          "depth_m": 5.22751
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 5530,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 3458,
+          "material": "alabaster",
+          "depth_m": 4.99001
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 2364,
+          "material": "dovebrick",
+          "depth_m": 5.055
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 308,
+          "material": "clear",
+          "depth_m": 5.22751
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 5530,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 3458,
+          "material": "alabaster",
+          "depth_m": 4.99001
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 2364,
+          "material": "dovebrick",
+          "depth_m": 5.055
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 308,
+          "material": "clear",
+          "depth_m": 5.22751
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 5530,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 3458,
+          "material": "alabaster",
+          "depth_m": 4.99001
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 2364,
+          "material": "dovebrick",
+          "depth_m": 5.055
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 308,
+          "material": "clear",
+          "depth_m": 5.22751
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 5530,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 3458,
+          "material": "alabaster",
+          "depth_m": 4.99001
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 2364,
+          "material": "dovebrick",
+          "depth_m": 5.055
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 308,
+          "material": "clear",
+          "depth_m": 5.22751
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 5530,
+          "material": "alabaster",
+          "depth_m": 6.98101
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 3458,
+          "material": "alabaster",
+          "depth_m": 4.99001
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 2364,
+          "material": "dovebrick",
+          "depth_m": 5.055
+        },
+        {
+          "key": "public_20",
+          "placement": 0,
+          "face": 308,
+          "material": "clear",
+          "depth_m": 5.22751
+        }
+      ],
+      "local_eye": [
+        -85.46000000000001,
+        57.033,
+        14.5
+      ],
+      "sign": -1,
+      "screen": [
+        -61.772,
+        -48.003,
+        26.906,
+        23.146,
+        28.871,
+        5.025
+      ],
+      "cameras": [
+        {
+          "eye": [
+            -614.7270432354946,
+            -401.15899546574565,
+            31.5
+          ],
+          "target": [
+            -641.1471534646167,
+            -460.329311296245,
+            31.5
+          ],
+          "label": "公共科研平台西B · 外侧",
+          "lens": 22.946111086783574,
+          "offset": [
+            -0.007339934488186931,
+            -0.24477451270749478
+          ]
+        },
+        {
+          "eye": [
+            -640.3939023141503,
+            -441.787957220711,
+            14.5
+          ],
+          "target": [
+            -640.8337415657389,
+            -460.3367430956076,
+            14.5
+          ],
+          "label": "公共科研平台西B · 北面",
+          "lens": 50.0,
+          "ortho": 88.0
+        },
+        {
+          "label": "20 公共科研平台西B · 西北走廊",
+          "eye": [
+            -620.6726740263448,
+            -463.48356366119253,
+            11.421
+          ],
+          "target": [
+            -621.0004080811692,
+            -477.30467850006517,
+            10.911000000000001
+          ],
+          "lens": 23.96,
+          "ortho": 0
+        }
+      ],
+      "images": {
+        "Outer20.jpg": "f0ff74218df4eb11e3b59dc41fbbead5804a89c9b425d153cb778f3671794dcb",
+        "Lane20.jpg": "61ede4f4f10a2afa3fb45077f3ceb7eb99aa2500bb333a0881823a856096d962",
+        "At20.jpg": "cce119a9f9125658ba20ef4595069923ac4e9965b30645f748629ff1f744ae7c"
+      }
+    }
+  },
+  "pages": [
+    {
+      "file": "Fronts.jpg",
+      "sha256": "75c899118149b226f50fbb672d738f74218113489f4fe035d35276070092dcec",
+      "bytes": 613928,
+      "size": [
+        2272,
+        1572
+      ]
+    },
+    {
+      "file": "Ways.jpg",
+      "sha256": "2d9aa082e90110a91969575a1b1cab12ceadde8986967714e95cbfc41184db5b",
+      "bytes": 545105,
+      "size": [
+        2272,
+        1572
+      ]
+    }
+  ]
+}
