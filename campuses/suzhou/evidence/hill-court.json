@@ -1,0 +1,97 @@
+{
+  "mesh": [
+    "fe9234236786d7d6ab0bd9b622ce148f177d966463e851af56f310ef558c0d8e",
+    "22f74a31eb15f7b95a89ea8d570621d662a59d93b5b0c010e916aa71246e7e9f"
+  ],
+  "spp": 4,
+  "light": [
+    0.32,
+    1.62,
+    1.18
+  ],
+  "picture": {
+    "file": "hill-court.jpg",
+    "sha256": "cf8062ca244dec8df93863f498bfc5aa865e9ffb6757c38a9a44d9537ea1a0f3",
+    "bytes": 990935,
+    "size": [
+      1436,
+      2728
+    ]
+  },
+  "compare": {
+    "exterior": {
+      "before": {
+        "report": "8b0b1c86de19b8cbf391dbacb0997e8d1ffe675515e53cf68e3833e9ef295fdc",
+        "camera": "780a44c308e46b3008f3a434e42d5db3178f990c00b660d27f09967b0126a220",
+        "shots": {
+          "SlitA20": "be79d63b3d21e9ea80f316a92ba3aaf11272a47c7b9a13848578fa971f21c370"
+        },
+        "layout": "fc46ad96e6f24f44cb663a1b8d2f2f828cccc1eb6465c1271f8c1c35c70ac05d",
+        "renderer": "880a3439522326eec2e7ca31fba0d2258b33c654fda164ecfdb5ae81a78f1e68"
+      },
+      "after": {
+        "report": "c88d87ec76f11369cb55bfebffb6c29076ea9476c878a4618bf0e03fe21952dc",
+        "camera": "780a44c308e46b3008f3a434e42d5db3178f990c00b660d27f09967b0126a220",
+        "shots": {
+          "SlitA20": "c1886587bc5b863285c43ae1f53804cf3b6bc3ab5e8b46930bfb125d8062a4b5"
+        },
+        "layout": "9c0765e6330081093d42d56d07ab8838d4b0c1e2f60c5ff88b1884a1dc6044e5",
+        "renderer": "880a3439522326eec2e7ca31fba0d2258b33c654fda164ecfdb5ae81a78f1e68"
+      },
+      "changed_gt12": {
+        "SlitA20": 256009
+      }
+    },
+    "court": {
+      "before": {
+        "report": "4a4b8a726559996b32dbb46d924bcd6f70034eee93a36df68cb7ef90167cd2a4",
+        "camera": "b8db51293cdef18c7b30ef33be44a50e4802040c36aef3840d08f3d656226c72",
+        "shots": {
+          "WestPane": "1cb4d1fe782bd2dbb29e74a2c9fdb3e2c5186f85221712663645a5d2a51396b6",
+          "WestNook": "eea3d338eb0f320eee3919b3e95c3d6b5f64ea69eb49ba0cb5d07326f249cd8d",
+          "WestCross": "8f30c9ea2f671814b8df7347b829c09438beac7abfd9e99b9aa736a1d98fb6fa",
+          "WestDown": "f487388826bef9988f94f9f85fa25fcd84293494cdff725a96e19a0fda7b0c61",
+          "WestLobby": "8958eca622719d8b583bf113c8925b3fc45d91c429649750538447ada850786d",
+          "WestDesk": "22e884d636dd39347e6a744ffa23fe458d5e0c7f352f2dff0269632f4d099a68",
+          "WestRing": "50c302cfbeb2c90d9c5310e9dbb14556868a56b5db81d929fa1726270d5037f3",
+          "WestPass": "bb259c8f21c0c860f836b4bbd93021eb7658e898dc230ffa9861d1e24b583aaa",
+          "WestEdge": "c00215f6d1d3c9e15e5060edad37c4e6ed4ad5c038afa2b32701d655cb6dc56d",
+          "WestTurn": "b67c6072f62959252810b9cd82da3f0c743e691440d1fea3e2ed98b8ed005e12"
+        },
+        "layout": "fc46ad96e6f24f44cb663a1b8d2f2f828cccc1eb6465c1271f8c1c35c70ac05d",
+        "renderer": "880a3439522326eec2e7ca31fba0d2258b33c654fda164ecfdb5ae81a78f1e68"
+      },
+      "after": {
+        "report": "40d6ab5aa4ea47a66e39d5a39fb0f7d154a2e5aa9f57d690f3e75b5a72aad427",
+        "camera": "b8db51293cdef18c7b30ef33be44a50e4802040c36aef3840d08f3d656226c72",
+        "shots": {
+          "WestPane": "fa462b5c690dfa26f8ff4cc0d9d828a68f8ed33da393c55d6b29eb7d6316bcb9",
+          "WestNook": "e425b5dd7bd0b14f4fdee7627f0bdddd71d7e401af19ed35538136c8a76666a1",
+          "WestCross": "975a8dcce29a201f3074afeaa68fc048bb3638bb190484ef80035356d4dd05df",
+          "WestDown": "a179c67b33b096299a45c75d9eb5656c8b9efba7061d9918f01add48b212aba3",
+          "WestLobby": "e2135fa3d1d06e03f4715e38862f08ab3255a6c812d0251fafdaf5e79bca2cdb",
+          "WestDesk": "08e97474b282079a2a4191c82cd9ba3a1e861db0dfeee9d4a72e4b0e8e66d1c8",
+          "WestRing": "87353744635d515ff2d382ea48222e479fcbdb1e2f161fbf7a424eae7620d951",
+          "WestPass": "b7db1fed90424bee633c6726d76a7d6369d48274dc0de3a9051fad3168f06ac3",
+          "WestEdge": "1a0032bc3ef07ad776c28f78292d94402c1a3ffa09a09a9a4c877b6e5f2b292f",
+          "WestTurn": "d86f45323f24164f01ce076196d00b9b098037e19fefc39e41244f452e35b4da"
+        },
+        "layout": "9c0765e6330081093d42d56d07ab8838d4b0c1e2f60c5ff88b1884a1dc6044e5",
+        "renderer": "880a3439522326eec2e7ca31fba0d2258b33c654fda164ecfdb5ae81a78f1e68"
+      },
+      "changed_gt12": {
+        "WestPane": 118101,
+        "WestNook": 133489,
+        "WestCross": 272355,
+        "WestDown": 321211,
+        "WestLobby": 258502,
+        "WestDesk": 194411,
+        "WestRing": 124280,
+        "WestPass": 71442,
+        "WestEdge": 116177,
+        "WestTurn": 83738
+      }
+    }
+  },
+  "script": "1780c12f0b1c0a9a838be3e1cec8cdf15f408c93c04eb4d5ab56a7379111f0f4"
+}
