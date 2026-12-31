@@ -1,0 +1,649 @@
+{
+  "title": "North portal / matched material study",
+  "runtime": "CPU JavaScript",
+  "geometrySource": "derived from existing Gulou source parameters",
+  "scope": "Partial entrance and hall only. No new site measurements.",
+  "glb": {
+    "bytes": 35336768,
+    "checks": {
+      "checkedBytes": 11796480,
+      "maxAttributeDrift": 0.0000019073486328125,
+      "meshes": 13,
+      "materials": 24,
+      "images": 24
+    },
+    "geometry": {
+      "low": [
+        -17,
+        -0.12800000607967377,
+        -13.640000343322754
+      ],
+      "high": [
+        17,
+        7.46999979019165,
+        7
+      ],
+      "vertices": 356260,
+      "triangles": 171672,
+      "minArea": 8.659342811991093e-7,
+      "normError": 9.8024987238432e-8,
+      "minDot": 0.2829775717608407,
+      "groups": {
+        "Bond": {
+          "bed": 72,
+          "brick": 41912,
+          "sill": 88,
+          "stone": 792
+        },
+        "Frieze": {
+          "sill": 2992,
+          "stone": 44,
+          "base": 44
+        },
+        "Portico": {
+          "stone": 2440,
+          "sill": 3080,
+          "base": 640
+        },
+        "Threshold": {
+          "base": 184,
+          "step": 10296,
+          "stone": 4008,
+          "sill": 2080,
+          "bed": 12
+        },
+        "Transom": {
+          "wood": 7052,
+          "oak": 1328,
+          "rose": 176,
+          "gilt": 576,
+          "glass": 56,
+          "panel": 264
+        },
+        "Wing": {
+          "bed": 3504,
+          "brick": 4392,
+          "ink": 96,
+          "glass": 16,
+          "wood": 1056,
+          "sill": 376,
+          "stone": 192,
+          "base": 24,
+          "step": 12
+        },
+        "Door_E": {
+          "glass": 2,
+          "rose": 1428,
+          "oak": 264,
+          "bronze": 264,
+          "brass": 584,
+          "panel": 88
+        },
+        "Door_W": {
+          "glass": 2,
+          "rose": 1428,
+          "oak": 264,
+          "bronze": 264,
+          "brass": 584,
+          "panel": 88
+        },
+        "Paving": {
+          "stone": 44,
+          "bed": 12,
+          "bronze": 96,
+          "ivory": 3456,
+          "cream": 1356,
+          "jade": 2352,
+          "rose": 816
+        },
+        "Lobby": {
+          "lime": 576,
+          "oak": 24,
+          "jade": 200,
+          "rose": 1424,
+          "ink": 200,
+          "stone": 200,
+          "gilt": 96,
+          "teal": 96,
+          "opal": 48,
+          "wood": 288,
+          "step": 480,
+          "panel": 24
+        },
+        "Coffers": {
+          "wood": 1636,
+          "teal": 192,
+          "gilt": 5000,
+          "ink": 36,
+          "opal": 12,
+          "rose": 24
+        },
+        "Ivy_W": {
+          "stem": 9144,
+          "russet": 1240,
+          "ivy": 11460
+        },
+        "Ivy_E": {
+          "stem": 10536,
+          "ivy": 19400,
+          "russet": 8140
+        }
+      }
+    },
+    "sha256": "699999862fb1445f69e2fcdb23528f1622130b35456e063eec7200e771d1b499"
+  },
+  "test": {
+    "seat": "Plumb",
+    "opt": {
+      "width": 184,
+      "height": 102,
+      "samples": 2,
+      "pair": true,
+      "aoRays": 1
+    },
+    "counts": {
+      "ivy": 4284,
+      "stem": 278,
+      "brick": 5133,
+      "sill": 5190,
+      "bed": 436,
+      "russet": 783,
+      "stone": 9825,
+      "lime": 579,
+      "wood": 2245,
+      "glass": 2233,
+      "oak": 160,
+      "rose": 516,
+      "base": 569,
+      "ink": 160,
+      "gilt": 44,
+      "teal": 30,
+      "bronze": 88,
+      "opal": 187,
+      "brass": 10,
+      "panel": 260,
+      "step": 4203,
+      "cream": 124,
+      "ivory": 175,
+      "jade": 24
+    },
+    "control": "b09ebcf5a0190649f644bb4f69d16e9e2c7439ed307f06cd2973cf42d223882c",
+    "latest": "9c3af39687cc98441b1cee8a1f86f4917c53603675b8717f90f554d9ed1d0578"
+  },
+  "cameras": {
+    "Porch": {
+      "id": "Porch",
+      "eye": [
+        -0.618,
+        1.734,
+        7.594
+      ],
+      "at": [
+        0,
+        1.734,
+        0
+      ],
+      "shiftY": 0.074,
+      "lens": 28,
+      "yaw": -39,
+      "pitch": 27,
+      "ev": 0.084,
+      "vignette": 0.178
+    },
+    "Leaves": {
+      "id": "Leaves",
+      "eye": [
+        2.132,
+        1.79,
+        2.941
+      ],
+      "at": [
+        3.254,
+        1.914,
+        0.138
+      ],
+      "lens": 51,
+      "yaw": 48,
+      "pitch": 22,
+      "ev": 0.035
+    },
+    "Transom": {
+      "id": "Transom",
+      "eye": [
+        -0.151,
+        2.24,
+        2.319
+      ],
+      "at": [
+        -1.757,
+        2.73,
+        -0.124
+      ],
+      "lens": 42,
+      "yaw": 42,
+      "pitch": 29,
+      "ev": 0.05
+    },
+    "Latch": {
+      "id": "Latch",
+      "eye": [
+        -0.269,
+        2.217,
+        -0.118
+      ],
+      "at": [
+        -0.83,
+        2.136,
+        -1.092
+      ],
+      "lens": 70,
+      "yaw": 21,
+      "pitch": 15,
+      "ev": 0.124
+    },
+    "Glass": {
+      "id": "Glass",
+      "eye": [
+        1.53,
+        2.09,
+        2.023
+      ],
+      "at": [
+        1.9,
+        2.65,
+        -0.14
+      ],
+      "lens": 46,
+      "yaw": 48,
+      "pitch": 31,
+      "ev": 0.055
+    },
+    "Ivy": {
+      "id": "Ivy",
+      "eye": [
+        2.577,
+        1.823,
+        2.039
+      ],
+      "at": [
+        3.378,
+        1.797,
+        0.243
+      ],
+      "lens": 45,
+      "yaw": -52,
+      "pitch": 19,
+      "sun": [
+        5.04,
+        3.92,
+        2.744
+      ],
+      "ev": 0.034,
+      "fill": 0.8,
+      "focus": 1.797
+    },
+    "Plumb": {
+      "id": "Plumb",
+      "eye": [
+        0,
+        1.71,
+        7.391
+      ],
+      "at": [
+        0,
+        1.71,
+        0
+      ],
+      "shiftY": 0.081,
+      "lens": 26.6,
+      "yaw": 42,
+      "pitch": 18,
+      "ev": -0.175,
+      "sun": [
+        5.61,
+        4.126,
+        2.817
+      ],
+      "fill": 0.815,
+      "room": 1.46,
+      "source": 0.0021
+    },
+    "Stroll": {
+      "id": "Stroll",
+      "eye": [
+        -3.52,
+        1.822,
+        6.701
+      ],
+      "at": [
+        -0.412,
+        2.247,
+        0
+      ],
+      "lens": 28.5,
+      "yaw": -55,
+      "pitch": 25,
+      "ev": 0.159,
+      "fill": 0.798,
+      "room": 1.63,
+      "source": 0.0021
+    },
+    "Wick": {
+      "id": "Wick",
+      "eye": [
+        -0.143,
+        2.29,
+        0.377
+      ],
+      "at": [
+        -0.779,
+        2.185,
+        -1.112
+      ],
+      "lens": 75,
+      "yaw": 54,
+      "pitch": 18,
+      "ev": 0.31,
+      "room": 1.19,
+      "fill": 1.16,
+      "source": 0.001
+    },
+    "Axial": {
+      "id": "Axial",
+      "eye": [
+        0,
+        1.766,
+        11.27
+      ],
+      "at": [
+        0,
+        1.766,
+        0
+      ],
+      "shiftY": 0.052,
+      "lens": 36.6,
+      "yaw": 47,
+      "pitch": 22,
+      "ev": -0.1,
+      "sun": [
+        5.61,
+        4.126,
+        2.817
+      ],
+      "fill": 0.815,
+      "room": 1.6,
+      "source": 0.0021,
+      "focus": 11.07,
+      "vignette": 0.247
+    },
+    "Autumn": {
+      "id": "Autumn",
+      "eye": [
+        -0.242,
+        1.741,
+        9.855
+      ],
+      "at": [
+        0,
+        1.741,
+        0.061
+      ],
+      "shiftY": 0.063,
+      "lens": 31.67,
+      "yaw": -49,
+      "pitch": 23,
+      "ev": -0.127,
+      "sun": [
+        5.61,
+        4.126,
+        2.817
+      ],
+      "fill": 0.815,
+      "room": 1.66,
+      "source": 0.0021,
+      "focus": 9.25,
+      "vignette": 0.194
+    },
+    "Side": {
+      "id": "Side",
+      "eye": [
+        3.162,
+        1.736,
+        8.394
+      ],
+      "at": [
+        0.612,
+        1.736,
+        0
+      ],
+      "lens": 29.6,
+      "yaw": 36,
+      "pitch": 22,
+      "ev": 0.018,
+      "fill": 0.798,
+      "room": 1.37,
+      "source": 0.0021,
+      "shiftY": 0.08,
+      "focus": 8.62,
+      "vignette": 0.162
+    }
+  },
+  "materials": {
+    "name": "Fanlight-Materials.jpg",
+    "options": {
+      "width": 576,
+      "height": 296,
+      "samples": 3,
+      "pair": true,
+      "aoRays": 1
+    },
+    "hits": {
+      "Plumb": {
+        "stem": 3687,
+        "ivy": 58755,
+        "russet": 11227,
+        "brick": 68580,
+        "sill": 65053,
+        "bed": 6236,
+        "stone": 135168,
+        "lime": 8358,
+        "wood": 32850,
+        "oak": 2882,
+        "glass": 33551,
+        "rose": 7455,
+        "base": 9713,
+        "ink": 2314,
+        "gilt": 807,
+        "teal": 290,
+        "bronze": 915,
+        "panel": 4262,
+        "opal": 2756,
+        "brass": 131,
+        "step": 51488,
+        "cream": 1935,
+        "ivory": 2465,
+        "jade": 610
+      },
+      "Ivy": {
+        "stone": 19415,
+        "rose": 8553,
+        "bed": 30158,
+        "brick": 318729,
+        "sill": 9345,
+        "ivy": 62993,
+        "stem": 7219,
+        "russet": 55011,
+        "base": 65
+      },
+      "Transom": {
+        "brick": 30656,
+        "ivy": 8091,
+        "stem": 397,
+        "bed": 1775,
+        "stone": 158079,
+        "sill": 56055,
+        "base": 15860,
+        "glass": 82032,
+        "wood": 79411,
+        "panel": 2933,
+        "oak": 18424,
+        "rose": 52409,
+        "teal": 937,
+        "gilt": 921,
+        "bronze": 2348,
+        "ink": 481,
+        "lime": 672,
+        "brass": 7
+      },
+      "Wick": {
+        "glass": 62227,
+        "rose": 221652,
+        "lime": 99705,
+        "ink": 33505,
+        "wood": 500,
+        "opal": 61,
+        "teal": 1265,
+        "step": 10217,
+        "bronze": 26007,
+        "brass": 14980,
+        "gilt": 470,
+        "cream": 8708,
+        "stone": 2684,
+        "jade": 7245,
+        "ivory": 17441,
+        "oak": 4821
+      }
+    },
+    "scene": {
+      "low": [
+        -17,
+        -0.12800000607967377,
+        -13.640000343322754
+      ],
+      "high": [
+        17,
+        7.46999979019165,
+        7
+      ],
+      "vertices": 356260,
+      "triangles": 171672,
+      "minArea": 8.659342811991093e-7,
+      "normError": 9.8024987238432e-8,
+      "minDot": 0.2829775717608407,
+      "groups": {
+        "Bond": {
+          "bed": 72,
+          "brick": 41912,
+          "sill": 88,
+          "stone": 792
+        },
+        "Frieze": {
+          "sill": 2992,
+          "stone": 44,
+          "base": 44
+        },
+        "Portico": {
+          "stone": 2440,
+          "sill": 3080,
+          "base": 640
+        },
+        "Threshold": {
+          "base": 184,
+          "step": 10296,
+          "stone": 4008,
+          "sill": 2080,
+          "bed": 12
+        },
+        "Transom": {
+          "wood": 7052,
+          "oak": 1328,
+          "rose": 176,
+          "gilt": 576,
+          "glass": 56,
+          "panel": 264
+        },
+        "Wing": {
+          "bed": 3504,
+          "brick": 4392,
+          "ink": 96,
+          "glass": 16,
+          "wood": 1056,
+          "sill": 376,
+          "stone": 192,
+          "base": 24,
+          "step": 12
+        },
+        "Door_E": {
+          "glass": 2,
+          "rose": 1428,
+          "oak": 264,
+          "bronze": 264,
+          "brass": 584,
+          "panel": 88
+        },
+        "Door_W": {
+          "glass": 2,
+          "rose": 1428,
+          "oak": 264,
+          "bronze": 264,
+          "brass": 584,
+          "panel": 88
+        },
+        "Paving": {
+          "stone": 44,
+          "bed": 12,
+          "bronze": 96,
+          "ivory": 3456,
+          "cream": 1356,
+          "jade": 2352,
+          "rose": 816
+        },
+        "Lobby": {
+          "lime": 576,
+          "oak": 24,
+          "jade": 200,
+          "rose": 1424,
+          "ink": 200,
+          "stone": 200,
+          "gilt": 96,
+          "teal": 96,
+          "opal": 48,
+          "wood": 288,
+          "step": 480,
+          "panel": 24
+        },
+        "Coffers": {
+          "wood": 1636,
+          "teal": 192,
+          "gilt": 5000,
+          "ink": 36,
+          "opal": 12,
+          "rose": 24
+        },
+        "Ivy_W": {
+          "stem": 9144,
+          "russet": 1240,
+          "ivy": 11460
+        },
+        "Ivy_E": {
+          "stem": 10536,
+          "ivy": 19400,
+          "russet": 8140
+        }
+      }
+    },
+    "grove": {
+      "triangles": 38100,
+      "nodes": 17929
+    },
+    "bytes": 654426,
+    "sha256": "747e34a435cce0f965bc946c9b36124e863bccf3002956317e6cca4f49398a7b"
+  },
+  "fromExchange": {
+    "w": 502,
+    "h": 282,
+    "quality": 96,
+    "bytes": 88970,
+    "sha256": "3f873772e40fbc3bb8777479a4d8e49fb3967dfaf58b65b95821d036c2a2f1dd"
+  }
+}
