@@ -1,0 +1,91 @@
+"""Yun Lake residences 26–29, local metric estimates, not an as-built survey.
+
+The origin of each roof is at its east end. Local x increases eastward
+(the building occupies negative x), y northward, z vertically. This is
+the pre-rotation avenue frame used by adjacent buildings and ground.
+"""
+from math import cos,sin,radians
+
+NUMBERS=(26,27,28,29)
+GRID=(-659.748024,155.996013,-.223733,50.305685,58.372183,38.57455,.093358,
+      24.905316,5.747503,3.437779)
+DELTA=(-3.13239,.401722,2.837409,7.471931,-6.562727)
+DORMERS=(8.151026,15.43896,-.086984)
+ROTATIONS=(
+    (-.031691,-.024293,.074339),
+    (-.045332,.009364,.000438),
+    (.057261,.057117,-.020729),
+    (.09088,-.199923,.269731),
+    (.159591,-1.200513,.031495),
+    (.250238,-.715762,.010062))
+X,Y,ANGLE,LENGTH,PITCH,SPACING,SHIFT,RIDGE,SOUTH,DROP=GRID
+AZ=radians(ANGLE)
+EAVE=RIDGE-DROP
+FIRST,PERIOD,RECESS=DORMERS
+
+# name, orientation, full cube edge, crop upper-left, scale. Retain the
+# measured pixel frames. The final render crops round to the nearest pixel.
+VIEWS=(
+    ("3-05","left",8448,5153,5023,1.1,892,651),
+    ("3-13","front",8704,0,4783,.72,1894,598),
+    ("2-17","right",8704,6285,5439,.56,2419,1327),
+    ("2-20","front",8704,5120,4476,.83,1536,602),
+    ("2-06","front",8448,2651,4352,.55,2351,797),
+    ("3-04","front",8448,3556,3851,.9,1472,398),
+    ("3-11","left",8704,4233,4372,.77,1532,370))
+NAMES=("yunGables","yunSoutheast","yunHill","yunWinter","yunFarthest","yunAttic","yunEast")
+
+
+def place(q,number,t=0.,v=0.):
+    x,y,az,l,pitch,span,stagger=q[:7]
+    a=radians(az)
+    u=t-(number%2)*pitch+(number>=28)*stagger
+    n=v+span*(number>=28)
+    return x+cos(a)*u-sin(a)*n,y+sin(a)*u+cos(a)*n
+
+
+def world(number,x=0.,y=0.):
+    return place(GRID,number,x,y)
+
+
+def window(number,index):
+    """Piers of the three paired dormers, from east to west."""
+    if number%2==0:return -FIRST-index*PERIOD
+    return -LENGTH+FIRST+(2-index)*PERIOD
+
+
+def stations():
+    import clinic,dining,residence
+    c=list(clinic.sensor_cameras())
+    return (c[0],c[3],c[4],dining.campus(residence.WINTER),
+            dining.campus(dining.AIR),dining.campus(residence.DRONE),c[1])
+
+
+def corrected(i,pose):
+    x,s,z,*a=pose
+    if i==6:return pose
+    u,v=DELTA[:2] if i<3 else DELTA[2:4]
+    if i==5:v+=DELTA[4]
+    return x+u,s-v,z,*(k+r for k,r in zip(a,ROTATIONS[i]))
+
+
+def windows():
+    result={}
+    for i,(name,view,pose) in enumerate(zip(NAMES,VIEWS,stations())):
+        reference,face,width,x,y,scale,w,h=view
+        # Round both endpoints. At the edge of 2-17, separately rounding
+        # origin and width would extend the last column outside the cube.
+        edge,left,top,r,b=(round(value*scale) for value in (width,x,y,x+w,y+h))
+        dims=edge,left,top,r-left,b-top
+        if not (0<=left<r<=edge and 0<=top<b<=edge):raise ValueError((name,dims))
+        result[name]=(reference,face[0],corrected(i,pose),*dims)
+    # Additional fixed views of the 3D model, no matching photograph.
+    for name,x,y,z,heading,elevation in (
+        ("yunLake",-712.8,79.8,7.1,.0,4.86),
+        ("yunCourt",-646.8,175.37,4.515,-91.8,11.3),
+        ("yunLane",-714.34,180.36,4.633,179.84,10.287),
+        ("yunRear",-715.81,267.94,26.85,177.41,-10.87),
+        ("yunRoad",-645.6,139.52,4.332,-49.3,15.3),
+        ("yunAir",-680.18,124.14,137.65,-38.38,-63.41)):
+        result[name]=("model","f",(x,-y,z,heading,elevation,0.),896,0,196,896,504)
+    return result
