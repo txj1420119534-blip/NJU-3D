@@ -1,0 +1,142 @@
+{
+  "source": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "trial": "bb3c56a7401ee4b59f7953d2f0bea7cea168c7dd8cd5a6837407cfeb8b1c3941",
+  "renderer": {
+    "before": "ba72b41440b0156537dc77c39339a33afdc063070dcbc3ca0fa4c0bd205ae06e",
+    "after": "048d7a12d024fdf57846b190904ee21d7277a7e32728085f64a2ac8c631a1019",
+    "renderer": "c2b6d0a8bfef23ff0f51a320f133f0de0616d3fa4b7a0e503344eeb125cde4ca",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "flags": [
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-O3",
+      "-fno-math-errno",
+      "-march=native",
+      "-fopenmp"
+    ],
+    "script": "58d847d4d7be0c2836ced0ccf2d1fda9230a57579332edc9b3ba30e403223534"
+  },
+  "cameras": "b6541c21b7cce0763b640bdae732593db497b21eb49c5066fa679a03caebfd96",
+  "record": "8a62246f9ccde426addf5b7a834ef8cca2d668942b100971058d2557e6ce817f",
+  "steps": {
+    "twin991": {
+      "base": "822fb07c408ef3b33dbd57f300e558b6bd2bf62bc161193e519c9d5267a26363",
+      "band": "e7b569bb778ce237315f173aa9bcc678f419d7dd107258d53aecf5b6848d9976",
+      "over_12": 283834,
+      "over_48": 162424,
+      "mean": 40.44824131944444,
+      "eye_m": [
+        26.289025751433655,
+        -14.07298930016933,
+        15.42000015788313
+      ]
+    },
+    "twin1925": {
+      "base": "fc194e1c216d88787a3be07539b7607037adc3f2ff98206451ae2fa3c3078da1",
+      "band": "b1cf70dd8123f8767086e92d51eba7cf7ce34aba890bade7b7efff04571be57b",
+      "over_12": 251098,
+      "over_48": 125691,
+      "mean": 33.58196006944444,
+      "eye_m": [
+        89.36699931487638,
+        -113.61614121056866,
+        15.42000015788313
+      ]
+    },
+    "twin763": {
+      "base": "89c43ebaee31beeee7390fcbd1bbc30d7a97ae30ad31bc485da47bb6e6cbc61a",
+      "band": "3a05605ecfa519fb6da059b18fcc03ae1acbe990e5f92ce43a92d668ee64c1ca",
+      "over_12": 16695,
+      "over_48": 9412,
+      "mean": 2.8505052083333333,
+      "eye_m": [
+        21.556730608989575,
+        -34.80508370487627,
+        15.439000211558984
+      ]
+    },
+    "twin1483": {
+      "base": "741cc0fda715a6eb53a8c4686bbe2a71b81c16a370111f57cf08f8d6372bce5a",
+      "band": "eca66141c55c28c698cddca771c5185054c6db2738f3a79d8f70661ac999aff1",
+      "over_12": 7789,
+      "over_48": 4018,
+      "mean": 1.2507934027777778,
+      "eye_m": [
+        57.47456203929623,
+        -63.26455252747863,
+        15.42000015788313
+      ]
+    },
+    "twin2345": {
+      "base": "d9289c441bfb1956663575e1104c412781e936a3a89a06ea7137bcf7c81abb0d",
+      "band": "4708c10ea6aacf35a82f3c7e81a2e89947370b0b379c55c1880f3da90ef21a9e",
+      "over_12": 8440,
+      "over_48": 6661,
+      "mean": 1.9636666666666667,
+      "eye_m": [
+        59.10495757170294,
+        -95.25238514966009,
+        15.439000211558984
+      ]
+    },
+    "topwalk441": {
+      "base": "8827c1293645a557bf01c6b1bf344fb198cb2bc25c35cb75dd5c0e35a81ad330",
+      "band": "4f4cc9ec869c03ff5e1059dee56752d59a4435230c4914e220cc1a2f33e121a8",
+      "over_12": 277114,
+      "over_48": 172255,
+      "mean": 40.96069965277778,
+      "eye_m": [
+        26.014036685738247,
+        -14.052129230770621,
+        19.68999972267215
+      ]
+    },
+    "topwalk1374": {
+      "base": "17d3a6cd8458669e5a4d08b56419d16548141b9abdd9dfe6c984945c29c10a18",
+      "band": "dbf5da35df514dc7f783ffb5b4a62ddcf9c452f2c6d11297f8e4a987502ac925",
+      "over_12": 275947,
+      "over_48": 139937,
+      "mean": 37.627623263888886,
+      "eye_m": [
+        89.19540916743617,
+        -113.72272836411656,
+        19.68999972267215
+      ]
+    },
+    "topwalk976": {
+      "base": "5c19f1d9254d1f9e7ace9c98d5ef1fe5ea268e13c8b178b7e936797cdf4ec758",
+      "band": "f3dc18f41aac4235d89353f7ff0b16f3a95271e5906b5c3505c06f1703cf93f9",
+      "over_12": 9021,
+      "over_48": 3726,
+      "mean": 1.2914965277777777,
+      "eye_m": [
+        60.54683602048185,
+        -68.34313777335606,
+        19.68999972267215
+      ]
+    },
+    "topwalk2669": {
+      "base": "a2922604d7b4d08ff074d6619a904f1793095de3e56adf9ff15f0429f9a3e600",
+      "band": "721718e2a82e3e5782b4b80409d4acceaab1b21b066cfac6809920523507545b",
+      "over_12": 11554,
+      "over_48": 204,
+      "mean": 1.0415364583333333,
+      "eye_m": [
+        75.05488981288548,
+        -109.3718562222902,
+        7.065000020040135
+      ]
+    }
+  },
+  "plate": {
+    "file": "South-Gallery.jpg",
+    "sha256": "cf7c197a97b5799752876c3de4d6c0cb27bd9776161a7d5967bd27fe88dd986a",
+    "bytes": 446404,
+    "size": [
+      1216,
+      1974
+    ]
+  },
+  "script": "dfd7199d2cae46e82a707748027f47c22472d7cb5089e1c12eda021621897b4a"
+}
