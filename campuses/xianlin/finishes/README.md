@@ -94,6 +94,35 @@ g++ -std=c++17 -O2 -Wall -fopenmp -I"$movie/compiler/bin/includes/usr/include" \
 "$run/probe" "$run/finish.xl"
 ```
 
+## 把表面装入 Blender 剪辑
+
+按[本机出图](../film/scope/README.md#本机出图)准备保留相对链接的原始工程 `dest` 和[五镜剪辑](../film/scope/README.md#光落仙林)的 `Glint.blend`。下列步骤需要原工程中的 `libraries.json`、`Xianlin.blend`、`Libraries/` 和 `Glint.blend`，以及上文生成的独立样板库。
+
+```bash
+assembly="$run/Studio-Cut"
+.venv-bpy/bin/python -I "$kit/atelier.py" -- link "$dest" \
+  "$run/Studio/Surfaces.blend" "$assembly" --expected "$gold/edit/cut.json"
+.venv-bpy/bin/python -I "$kit/atelier.py" -- check "$assembly/Glint.blend"
+.venv-bpy/bin/python -I "$kit/atelier.py" -- check "$assembly/Glint.blend" \
+  --frames 30 90 150 210 336 --output "$run/Cycles" \
+  --width 896 --samples 12 --threads 4
+```
+
+1. `link` 在新目录内逐个复制并修改依赖，保留原件。在每个材料原有的输入和 Principled BSDF 之间插入节点组。只处理明确分类且只有一个主着色器的材料。运动中的湖面和叶片保留原有动态输入。原有 UV、形态键、时间线、相机和嵌入配乐会在保存前和重新打开后复查。
+2. 一起移动整个目录。打开新 `Glint.blend` 查看剪辑和五个场景。进入 `Libraries` 中的单体库或总装调整基色。要在多栋建筑同步调整细部，打开工作副本的 `Surfaces.blend`，在同名材质组中编辑。保持贴图打包。请保留 `NOTICE.txt`、`Finishes.txt` 与校验记录。
+3. `check` 用于复核未编辑的交付版。先不传帧号检查依赖、材质、相机、声音和原始几何，再按需渲染。帧号从 1 开始。可选 `--exr`、`--sequence` 或受支持的 `--device`。建议另复制一个目录供精修，手工改过的文件不再匹配交付时的哈希。
+
+### 缩放复验
+
+一个建筑开间可能被不同尺度的物体复用。对这些网格，工作副本保留局部 UV，每个面多记两条投影轴，节点组 `XL · Instance metres` 用当前实例的变换算出 U、V 的长度。没有这两条轴的常规网格直接读取米制 UV。请在修改结构后重新检查轴向和单位。面投影的接缝、剪切变换和新的变形体仍需人工检查。
+
+可单独复验这个问题，不需要校园数据。取 65 cm 的试样，在 X 方向拉长至 5.171 倍。用同一个灯架依次拍摄未修正的实例、修正后的实例和直接按尺寸生成的参考墙。脚本在画面内部比较 RGB 平均绝对误差，保留三张 PNG 和 `Gauge.json`。请指定最初的样板库，避免对已经带有校正的材质重复处理。
+
+```bash
+.venv-bpy/bin/python -I "$kit/gauge.py" -- "$run/Studio/Surfaces.blend" \
+  "$run/Wall" --threads 2
+```
+
 ## 来源
 
 [Poly Haven](https://polyhaven.com/license) 的参考材质采用 CC0 1.0。清单逐项列出作者、原始链接、物理范围、通道、校验值和均值。色彩按 sRGB 解码，其余图为数据。参考扫描来自不同地点，不能据此认定现场使用了某一牌号的石材、金属或皮革。公开演示保留[底图与高程署名](../survey/NOTICE.txt)，原始贴图、外部照片、题字输入和含受限内容的工作副本留在本地。
