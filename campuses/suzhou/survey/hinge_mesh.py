@@ -87,10 +87,19 @@ def inspect(data,get):
     recess=np.flatnonzero(m==names.index('eave_recess'))
     standing=np.flatnonzero(m==names.index('eave_upper'))
     grid=meta['lozenge']
+    depth=64 if 'relief' in meta else 32
+    # The updated seam phase crosses two additional bay boundaries.
+    widths=[len(row['columns'])-1 for row in meta['strips']['strips']]
+    count=130 if depth==64 else 128
+    require(len(widths)==18 and sum(widths)==count and min(widths)>0,'strip widths')
+    labels=rows[rows[:,2]==0]
     require(np.array_equal(main,rows[rows[:,2]==0,0]) and
             np.array_equal(recess,rows[rows[:,2]==1,0]) and
             np.array_equal(standing,np.array(grid['panels'])[:,0]) and
-            len(recess)==48 and len(main)==4096,'panel labels')
+            meta['strips']['depth']==depth and len(recess)==48 and
+            len(main)==count*depth and np.array_equal(labels[:,3],np.tile(np.arange(depth),count))
+            and np.array_equal(labels[:,1],np.repeat(np.arange(18),np.array(widths)*depth)),
+            'panel labels')
     a,b,c=v[tri(f[main])].astype(float).transpose(1,0,2)
     n=np.cross(b-a,c-a)
     n/=np.linalg.norm(n,axis=1)[:,None]
