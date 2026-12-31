@@ -478,6 +478,7 @@ def elevation(grid,key,x,y):
 
 
 LONG_TURNS={
+    "XipingFence":1.117,"XipingLane":.797,
     "LectureLoop":1.131,"GableLane":.885,"MeadowWalk":.947,"MeadowStone":.918,
     "MeadowEast":.836,"ClinicGarden":.882,"HallLoading":.644,"GymWalk":.353,
     "SevenPorch":.737,"EighthUp":.525,"TwinLanding":.657,

@@ -95,8 +95,10 @@ def rows(centres):
     from west_routes import WALKS
     roots=sh.MultiPoint(xy)
     mouth=sh.box(-51.,-86.4,r.VERGE_W,-77.62)
-    gap=roots.distance(sh.LineString(WALKS[0][3][23:29]))
-    if gap<4.5 or roots.distance(mouth)<.33:raise ValueError("Obstructed western access")
+    path=next(points for key,_,_,points in WALKS if key=="WestGateWalk")
+    gap=roots.distance(sh.LineString(path[23:29]))
+    if not np.isfinite(gap) or gap<4.5 or roots.distance(mouth)<.33:
+        raise ValueError("Obstructed western access")
     return round(float(gap),4)
 
 

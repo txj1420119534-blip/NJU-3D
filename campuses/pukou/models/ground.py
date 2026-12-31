@@ -579,8 +579,13 @@ class Site:
             gate=Point(*west_tie[-1]).buffer(5.131) if west is not None else None
             self.road("西环道",trace,6.1,offset=.067,openings=gate)
         # The utility lane ends at the pump and the flat-roof building.
-        self.road("西平北支",[dining.world(-105.14,-34.32),dining.world(jl.WEST+.05,-34.32)],3.6,
-                  "walk",False,offset=.084)
+        import service_green as lawn
+        self.road("西平北支",[dining.world(lawn.TURN+4.66,lawn.LANE),dining.world(jl.WEST+.05,lawn.LANE)],
+                  3.6,"walk",False,offset=.084)
+        # Only the initial distribution of background trees still uses
+        # this legacy reservation. Their positions are filtered further.
+        self.reserve[-1]=LineString([dining.world(-105.14,-34.32),
+                                     dining.world(jl.WEST+.05,-34.32)]).buffer(1.8+1.15)
         self.road("西平入口",[dining.world(-57.1,-81.98),dining.world(jl.WEST+.05,-81.98)],3.823,
                   "concrete",False,offset=.086)
         for y in ((-101.2,) if branch else (-101.2,24.11,66.3)):

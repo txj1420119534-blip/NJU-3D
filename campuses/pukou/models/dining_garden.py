@@ -151,7 +151,8 @@ def beds(c,kit,tree):
                            clipped_shrub,0.,0.,0.,.71,.894,673+n%3,(1,0,1)[n%3],detail=0)
         for j,(x,y,conifer,size) in enumerate(g.ROW):
             z=.05 if x<g.WEST else .109
-            tree(x,y,z,j,conifer,size)
+            tree(x,y,z,j,conifer,size,g.LIMB_LIFT if j in g.HIGH_BRANCHES else 0.,
+                 upright=j in g.UPRIGHT)
             q.cyl(x,y,z-.024,.637+.057*sin(1.31*j),.031,"soil" if j%3 else "peat",14)
 
 

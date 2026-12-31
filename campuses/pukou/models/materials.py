@@ -135,6 +135,9 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 
 
 def style(label):
+    if label=="lawn_path":return "paver"
+    if label in {"lawn_aluminium","lawn_slat","lawn_strip"}:return "alloy"
+    if label.startswith("lawn_"):return "wall"
     if label in {"lake_green","yun_pool"}:return "water"
     if label in ("coach_pane","coach_wind"):return "window"
     if label.startswith("coach_"):return "alloy"
@@ -298,6 +301,13 @@ COLORS.update(yun_pool="2f5047")
 COLORS.update(led_red="ff2c21",display_umber="493735",display_lip="755d4e",
               notice_yellow="ecc562",notice_blue="375079",notice_jade="297261",
               notice_light="b4d2dc",notice_white="f1e7ca")
+
+COLORS.update(lawn_skirting="d1999a",lawn_plaster="dfded6",lawn_flat="535051",
+              lawn_lip="777371",lawn_tan="ae8671",lawn_sand="c4b29b",
+              lawn_gate="2e424a",lawn_tile="bf5b51",lawn_lap="a14c46",
+              lawn_high="c26759",lawn_sky="93acc3",lawn_slat="a1b3ca",
+              lawn_strip="8094af",lawn_canvas="427d83",lawn_path="bb906d",
+              lawn_aluminium="a7aba7",lawn_coping="bfad98")
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

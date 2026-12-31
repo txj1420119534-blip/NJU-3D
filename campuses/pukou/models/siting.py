@@ -16,6 +16,7 @@ import siyuan
 import plaza
 import yu
 import dining
+import service_green
 import bath
 import seven_rise
 import yun_trees
@@ -196,6 +197,7 @@ def place(c,s):
         screen=frontscreen.KEY in c.groups and group in {"grove","copse","garden"}
         def replanted(x,y):
             return ((grove and group in ("grove","copse","bamboo","garden","lighting") and grove(x,y)) or
+                    (limits.xiping and service_green.replace(x,y)) or
                     (limits.bath and bath.within(x,y)) or
                     (limits.seven and seven_rise.within(x,y)) or
                     (limits.yun and (yun_trees.within(x,y) or end_path.within(x,y))) or

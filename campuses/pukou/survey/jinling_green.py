@@ -6,6 +6,7 @@ The ground is not surveyed. Tree spacing behind the nearest row is inferred.
 """
 from math import pi
 import dining as d
+import service_green as lawn
 from east_grid import WEST,EAST
 
 BOARDS=(
@@ -19,15 +20,20 @@ STEM,HEAD,ARM=4.8681,5.389471,.956577
 # x0, x1, y0, y1, corner radius, direction in from the mouth
 ISLANDS=((-22.431,-14.729,22.861,42.541,2.18,1),
          (-22.419,-14.675,-47.201,-28.872,2.02,-1))
-SOD=((-48.52,WEST,-53.737,-36.209),(-48.52,WEST,-32.478,-19.104),
+SOD=((-48.52,WEST,-53.737,lawn.SOUTH_LIMIT),(-47.455,WEST,lawn.NORTH_LIMIT,-19.104),
      (-48.52,WEST,-12.693,6.317),(-48.52,WEST,8.386,49.781),
      (EAST,-7.276,49.299,51.722),(EAST,-9.309,-58.801,-52.44))
+# Model clearance allowance on the conifers by the utility lane, in
+# unscaled prototype metres. Not a claim about pruning on the site.
+HIGH_BRANCHES=(2,5,10)
+LIMB_LIFT=2.16
+UPRIGHT=(3,4)
 # Root centre, conifer (1) or broadleaf (0), per-instance scale.
 ROW=(
     (-44.088,-50.43,0,.89),(-41.54,-44.538,0,.854),(-46.52,-41.63,1,.816),
-    (-42.464,-38.895,0,.924),(-43.825,-30.482,0,.866),(-46.672,-26.878,1,.73),
-    (-42.618,-24.726,0,.923),(-43.551,-20.544,0,.858),
-    (-46.522,-11.809,0,.979),(-41.984,-10.294,0,.946),
+    (-46.719,-33.782,0,.924),(-46.268,-30.526,0,.866),(-46.672,-26.878,1,.73),
+    (-45.399,-24.726,0,.923),(-43.551,-20.544,0,.858),
+    (-45.711,-12.032,0,.979),(-42.841,-10.773,0,.946),
     (-46.717,-7.52,1,.88),(-44.364,-3.512,0,1.069),
     (-45.393,3.031,0,1.109),(-41.391,4.55,0,.881),
     (-44.419,10.672,1,.964),(-42.015,14.114,0,.906),(-46.827,17.328,1,.934),

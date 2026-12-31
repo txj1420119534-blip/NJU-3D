@@ -26,6 +26,7 @@ import dining as d
 import jinling_lane as j
 import east_grid as g
 import avenue_register as a
+import service_green as lawn
 
 
 def subset(src,scene):
@@ -122,7 +123,7 @@ def joins(deck,ground):
         yy,xx=np.meshgrid(y+np.sort(row),j.AXIS+np.linspace(-w,w,117))
         hits=np.stack(d.world(xx,yy),axis=2)
         table[key]=probe(deck,ground,key,hits,.004)
-    for k,(y,left,half) in enumerate([(-34.32,-56.,1.74),(-81.98,-55.,1.8),
+    for k,(y,left,half) in enumerate([(lawn.LANE,lawn.TURN+4.66,1.74),(-81.98,-55.,1.8),
                                        (-67.701,-55.,.912)]):
         u,v=np.meshgrid(np.linspace(left,j.WEST+.23,351),np.linspace(y-half,y+half,15))
         table["west"+str(k)]=probe(deck,ground,k,np.stack(d.world(u,v),axis=2))

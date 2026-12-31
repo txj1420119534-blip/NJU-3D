@@ -79,28 +79,31 @@ def roadside(p,seed):
                     spray(p,rng2,tip,spin+1.73,light,palette,.229)
 
 
-def broadleaf(p,seed,palette):
+def broadleaf(p,seed,palette,upright=False):
     rng=Random(197+seed)
-    base=bole(p,rng,2.63,.269)
+    # Narrow crowns in the strip behind the white post. Keep real branch
+    # lengths, crown depth and root width separate from trunk height.
+    spread=.545 if upright else 1.
+    base=bole(p,rng,3.03 if upright else 2.63,.201 if upright else .269)
     centre=add(base,(.048,-.067,3.961))
     for j in range(19):
         a=j*2.399963+rng.uniform(-.31,.31)
         t=(j+.5)/19
-        rayon=sqrt(1.-(t*1.94-1.)**2)*2.77
-        b=(rayon*cos(a),rayon*sin(a),3.6+t*6.46)
-        u=add(base,direction(a-.287,.82),1.118+1.64*t)
+        rayon=sqrt(1.-(t*1.94-1.)**2)*2.77*spread
+        b=(rayon*cos(a),rayon*sin(a),(4.14 if upright else 3.6)+t*6.46)
+        u=add(base,direction(a-.287,1.171 if upright else .82),1.118+1.64*t)
         p.tube(base,u,.121-.041*t,"bark",7,end=.062)
         p.tube(u,b,.069,"bark",5,end=.021)
         low=min(int(t*2.95),2)
         core=add(centre,tuple((v-w)*.76 for v,w in zip(b,centre)))
-        p.oval(*core,1.78,1.761,1.722,f"leaf{palette}_{low}",8,5,rng,.758)
+        p.oval(*core,1.78*spread,1.761*spread,1.722,f"leaf{palette}_{low}",8,5,rng,.758)
         for k in range(6):
             az=k*2.4+a
             v=direction(az,2.*(k+.71)/6.41-1.)
-            twig=add(b,v,rng.uniform(.68,1.103))
+            twig=add(b,v,rng.uniform(.68,1.103)*spread)
             m=max(0,min(3,int((twig[2]-3.)*.458+rng.uniform(-.351,.781))))
             p.tube(b,twig,.027,"bark",4,end=.009)
-            width=rng.uniform(.629,.86)
+            width=rng.uniform(.629,.86)*(.748 if upright else 1.)
             p.oval(*twig,width,width*.883,width*1.021,f"leaf{palette}_{m}",6,4,rng,.84)
             for l in range(3):
                 theta=az+l*2.206
@@ -142,14 +145,17 @@ def frond(p,x,y,z,az,reach,dip,rng,level):
             spine.append(mid)
 
 
-def cedar(p,seed):
+def cedar(p,seed,lift=0.):
     rng=Random(3119+seed)
     root=bole(p,rng,2.85,.237)
     apex=(root[0]+.31,root[1]-.147,13.896)
     p.tube(root,apex,.139,"bark",8,end=.012)
     for j in range(12):
         t=(j+.217)/12
-        x,y,z=add(root,tuple((u-v)*t for u,v in zip(apex,root)))
+        # Retain both the bole and the leader. The lower branch whorls
+        # on the footpath trees start farther up the same stem.
+        axis=t+lift*(1.-t)/(apex[2]-root[2])
+        x,y,z=add(root,tuple((u-v)*axis for u,v in zip(apex,root)))
         reach=3.968*(1-t)**.783
         m=0 if j<3 else 1 if j<7 else 2
         p.oval(x,y,z-.14,reach*.655,reach*.639,.858,"leaf2_"+str(m),9,4,rng,.791)
@@ -168,7 +174,7 @@ def belt(c,kit,site=None):
     key=kit.key
     rng=Random(31004)
     with place(c,key,"walk_verges",0.,0.) as p,place(c,key,"edging",0.,0.,detail=1) as q:
-        def tree(u,v,z,j,mode,scale):
+        def tree(u,v,z,j,mode,scale,lift=0.,upright=False):
             if site is not None and z<0.:z=float(site.z(*g.world(u,v)))-g.Z
             # From the 3-04 station directly south of house 25 we see
             # the tiles and two complete window bands behind tower 24.
@@ -179,12 +185,13 @@ def belt(c,kit,site=None):
             k=(2*j+int(abs(v)))%(2 if mode else 4)
             raised=not mode and -49.<u<-39. and -13.<v<50.
             if raised:k=j%3
-            item=species+("_raised" if raised else "")+str(k)
+            shape="_raised" if raised else "_high" if lift else "_narrow" if upright else ""
+            item=species+shape+str(k)
             part=c.part(key,item)
             if not part.vertices:
                 if raised:roadside(part,k)
-                elif mode:cedar(part,k)
-                else:broadleaf(part,k,(0,2,0,2)[k])
+                elif mode:cedar(part,k,lift)
+                else:broadleaf(part,k,(0,2,0,2)[k],upright)
             c.instance(part,*g.world(u,v,z),rng.uniform(0.,tau),scale)
             c.obstacle(key,*g.world(u,v),.53*scale,.53*scale,g.Z+z-.084,2.66*scale)
         for i in range(6):

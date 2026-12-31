@@ -302,64 +302,9 @@ def yard(c):
 
 
 def utilities(c,s):
-    key=c.group("services","西平北侧 · 变电所与泵房",ref="2024 campus map · VR 2-06_l, 2-17_r",
-                xy=g.world(-89.,-14.8),confidence="provisional")
-    kit=SchoolWalls(c,key)
-    u,v,w,d,h=x.UTILITY
-    a,b=w/2,d/2
-    with place(c,key,"flat_plant",u,v) as p:
-        # Only the external form of the two small buildings is observed.
-        p.box(0.,0.,.346,w,d,1.338,"rose_band")
-        p.box(0.,0.,(h+.637)/2,w-.039,d-.051,h-1.34,"white_tile")
-        p.box(0.,0.,h-.377,w-.044,d-.048,.071,"bitumen")
-        for j in (-1,1):
-            p.box(0.,j*(b-.088),h-.173,w,.176,.349,"slate")
-            p.box(j*(a-.095),0.,h-.175,.19,d,.35,"slate")
-            p.box(j*(a-.095),0.,h+.005,.203,d+.023,.017,"metal")
-            p.box(0.,j*(b-.088),h+.004,w,.204,.021,"metal")
-        for i in range(7):
-            dx=(i-3)*2.54
-            with p.at(dx,-b,0.):
-                if i in (2,5):
-                    with p.at(0.,-.163):door(p,0.,.09,1.664,2.787,"gunmetal")
-                    p.box(0.,-.37,.022,1.814,.789,.273,"stair")
-                else:
-                    p.box(0.,-.01,2.093,1.231,.178,1.527,"ink")
-                    for l in range(11):p.box(0.,-.112,1.414+l*.137,1.197,.057,.057,"rail")
-            kit.ac(p,dx,b+.103,.368,pi)
-            p.box(dx,b+.04,2.437,1.422,.142,1.579,"pane0")
-            for i0 in (-1,0,1):p.box(dx+i0*.68,b+.116,2.437,.051,.073,1.603,"pearl")
-    barrier(c,key,u,v,w,d,-.329,h+.33)
-    u,v,w,d,t,e=x.PUMP
-    with place(c,key,"pump",u,v) as p:
-        a,b=w/2,d/2
-        p.box(0.,0.,(e-.31)*.5,w-.52,d-.529,e+.09,"sand")
-        p.box(0.,0.,.324,w-.449,d-.471,.795,"stone")
-        gable(p,a,b,e,t)
-        for j in (-1,1):
-            l,r=sorted((0.,b*j))
-            def z(y):return t-abs(y)/b*(t-e)
-            slope(p,-a,a,l,r,z(l),z(r),.19,"tile")
-            for k in range(-36,37):
-                p.tube((k*.254,0.,t+.011),(k*.254,j*b,e+.011),.059,"gable_red" if k%4 else "roof_rust",5)
-        p.box(0.,0.,t+.035,w+.169,.246,.146,"tile")
-        for l in (-1,1):
-            with p.at(0.,l*(b-.219),0.,pi if l>0 else 0.):
-                with p.at(0.,-.13):door(p,0.,.046,2.002,2.4)
-                for i in (-3,-2,-1,1,2,3):
-                    p.box(i*2.614,-.017,1.912,1.442,.065,1.51,"bay_glass")
-                    for k in (-1,0,1):p.box(i*2.614+.691*k,-.06,1.912,.048,.07,1.563,"pale")
-    barrier(c,key,u,v,w-.468,d-.471,-.25,t+.25)
-    with place(c,key,"aprons",0.,0.) as p:
-        p.block(-113.22,-93.191,-20.454,-8.892,-.273,.03,"walk")
-        p.block(-85.32,-63.858,-20.509,-8.47,-.282,.026,"walk")
-        p.block(-105.156,-101.561,-34.217,-20.128,-.241,.018,"walk")
-        p.block(-76.514,-72.842,-34.12,-20.32,-.214,.022,"walk")
-        p.block(-105.143,jinling_lane.WEST+.049,-36.194,-32.492,-.26,.01,"walk")
-    for j in range(8):
-        u,v=-121.643+8.66*j,-26.535+.749*cos(j)
-        if min(abs(u+103),abs(u+74))>3.5:
-            plant(c,key,u,v,float(s.z(*g.world(u,v)))-g.Z,"fir",j,.331+.149*sin(j))
+    from west_lawn import build
+    build(c,s)
+
 
 def build(c,s):
     c.group(KEY,"西平教学区 · 终身教育学院培训基地",
@@ -400,7 +345,16 @@ def cameras(c):
     view("XipingStair","东排北端 · 室外梯推定",(-59.086,-65.041,1.683),(-60.331,-73.87,1.538),24)
     view("XipingLanding","东排北端 · 梯顶回望",(-60.254,-75.828,x.HIGH+1.66),(-60.241,-69.821,.551),19)
     view("XipingAir","西平与泵房 · 东南鸟瞰",(-33.877,-163.062,54.04),(-92.517,-80.023,1.312),34)
-    view("XipingUtilities","西平北草地 · 后勤设施",(-89.627,-38.118,1.68),(-92.625,-15.051,2.417),19)
+    view("XipingUtilities","西平北草地 · 平顶楼与红瓦楼",(-76.723,-39.017,1.67),(-74.613,-15.142,2.391),18)
+    view("XipingLawn","西平北草地 · 南侧鸟瞰",(-74.617,-55.241,38.514),(-74.232,-11.663,2.41),22)
+    view("XipingAwn","西平北侧 · 红瓦与蓝灰挑棚",(-60.121,-38.626,1.67),(-60.316,-17.63,2.189),28)
+    view("XipingDoor","西平北侧 · 林间侧门推定",(-42.066,-14.621,1.684),(-50.776,-12.223,1.956),22.5)
+    view("XipingRail","西平北侧 · 沿围栏向南",(-48.134,-21.107,1.72),(-48.297,-38.882,1.471),20)
+    view("XipingShelter","西平北支路 · 白棚下的车",(-48.03,-37.985,1.705),(-52.279,-42.152,1.245),28)
+    view("XipingBranch","西平北支路 · 向西",(-41.448,-39.069,1.701),(-72.501,-38.91,1.99),23)
+    view("XipingFlat","西平北侧 · 平顶楼南墙",(-88.512,-31.414,1.655),(-88.18,-17.921,2.527),21)
+    view("XipingReturns","西平北侧 · 背面推定",(-75.612,12.937,14.545),(-75.802,-13.515,1.7),18.06)
+    view("XipingSide","西平北侧 · 灰顶侧后",(-78.458,1.79,4.881),(-87.751,-12.158,2.619),23)
     target=(-92.724,-82.113,4.79)
     for name,side,u,v,w in (("Ortho","东",62,0,85.2),("BackOrtho","西",-62,0,85.2),
                             ("NorthOrtho","北",0,66,78.),("SouthOrtho","南",0,-66,78.)):

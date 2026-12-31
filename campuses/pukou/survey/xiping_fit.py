@@ -126,7 +126,8 @@ def estimate(verbose=False):
             held=solve(model,seed,[item for item in obs if item!=frame])
             holdout[frame[0]]=score(errors(held,model,[frame])[frame[0]])
         v=solve(model,seed,obs)
-        np.testing.assert_allclose(v,getattr(xiping,key.upper()),atol=.0001)
+        previous=xiping.UTILITY_P27 if key=="utility" else getattr(xiping,key.upper())
+        np.testing.assert_allclose(v,previous,atol=.0001)
         data=errors(v,model,obs)
         report[key]=dict(parameters=np.round(v,6).tolist(),holdout=holdout,views={k:score(t) for k,t in data.items()})
         if verbose:
