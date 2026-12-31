@@ -1,0 +1,299 @@
+{
+  "revision": "aadd11e6d2c8ae2bab7c42a82d8f3437ed032b8a",
+  "page": "Hankou-Lab.html",
+  "bytes": 3812607,
+  "sha256": "ba6fe843c66726f4c9363cd5f31f0d31cc64bda7f52d0e40ef51f2c12aec4d03",
+  "scope": "JS engine. Local worker run in a message harness. Desktop and mobile UI event simulation. No OS file writes, browser, DCC or game-engine import in this test.",
+  "exports": [
+    {
+      "file": "Gulou-Hankou-Source.glb",
+      "bytes": 4243040,
+      "sha256": "9fbbc5c02bc1b5ebb803a9a04a63adc4eaea5fde3f6fe42a44b55c2f7a78d79e",
+      "photo": {
+        "asset": "Gulou-Hankou-Source.glb",
+        "sha256": "9fbbc5c02bc1b5ebb803a9a04a63adc4eaea5fde3f6fe42a44b55c2f7a78d79e",
+        "station": {
+          "id": "Hankou-Aurum",
+          "eye": [
+            -3.81,
+            6.48,
+            4.33
+          ],
+          "target": [
+            -0.787961296149724,
+            6.589042633644082,
+            1.5613556067131142
+          ],
+          "lens": 52,
+          "focus": 4.1
+        },
+        "opt": {
+          "width": 512,
+          "height": 216,
+          "yaw": 56.5,
+          "pitch": 5.2,
+          "ev": -1.6,
+          "samples": 1,
+          "raySun": true,
+          "grade": true,
+          "reflection": 12,
+          "spacing": 24,
+          "horizon": 3,
+          "radius": 0.21,
+          "spread": 0.0051,
+          "aperture": 4.5
+        },
+        "hits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          11,
+          95045,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          14540,
+          776,
+          164,
+          0,
+          56
+        ],
+        "quality": 95
+      }
+    },
+    {
+      "file": "Gulou-Hankou-Enamel.glb",
+      "bytes": 42095884,
+      "sha256": "a6ce177244254d70a6ed101245a15efbd757362f620ee2477e65a5a32342416b",
+      "photo": {
+        "asset": "Gulou-Hankou-Enamel.glb",
+        "sha256": "a6ce177244254d70a6ed101245a15efbd757362f620ee2477e65a5a32342416b",
+        "station": {
+          "id": "Glaze",
+          "eye": [
+            5.998941200906375,
+            3.5,
+            1.5591206429049762
+          ],
+          "target": [
+            5.368902401825088,
+            3.732439039269965,
+            1.0250914258433395
+          ],
+          "lens": 67,
+          "focus": 0.858
+        },
+        "opt": {
+          "width": 512,
+          "height": 288,
+          "yaw": -37,
+          "pitch": 26,
+          "ev": -0.64,
+          "samples": 1,
+          "raySun": true,
+          "grade": true,
+          "reflection": 12,
+          "spacing": 24,
+          "horizon": 3,
+          "radius": 0.13,
+          "spread": 0.0051,
+          "aperture": 11
+        },
+        "hits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          341,
+          58449,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          85593,
+          0,
+          3073,
+          0,
+          0,
+          0
+        ],
+        "quality": 95
+      }
+    },
+    {
+      "file": "Gulou-Hankou-Mineral.glb",
+      "bytes": 56311068,
+      "sha256": "3146d41b583bed5ba2401e80f0b98aa3949560f0fa11b399e3c85e9d05af8a0b",
+      "photo": {
+        "asset": "Gulou-Hankou-Mineral.glb",
+        "sha256": "3146d41b583bed5ba2401e80f0b98aa3949560f0fa11b399e3c85e9d05af8a0b",
+        "station": {
+          "id": "Hankou-Aurum",
+          "eye": [
+            -3.6609587491667064,
+            6.48,
+            4.484366954451247
+          ],
+          "target": [
+            -0.787961296149724,
+            6.589042633644082,
+            1.5613556067131142
+          ],
+          "lens": 52,
+          "focus": 4.1
+        },
+        "opt": {
+          "width": 512,
+          "height": 216,
+          "yaw": 40,
+          "pitch": 12,
+          "ev": -1.38,
+          "samples": 1,
+          "raySun": true,
+          "grade": true,
+          "reflection": 12,
+          "spacing": 24,
+          "horizon": 3,
+          "radius": 0.21,
+          "spread": 0.0051,
+          "aperture": 4.5
+        },
+        "hits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          94516,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          14951,
+          787,
+          167,
+          0,
+          0,
+          0,
+          171
+        ],
+        "quality": 95
+      }
+    },
+    {
+      "file": "Gulou-Hankou-Roadside.glb",
+      "bytes": 61648776,
+      "sha256": "e4162ac671a49a17b576d48851a22b5eeed2ba656838d121168a5dbeab69dd0d",
+      "photo": {
+        "asset": "Gulou-Hankou-Roadside.glb",
+        "sha256": "e4162ac671a49a17b576d48851a22b5eeed2ba656838d121168a5dbeab69dd0d",
+        "station": {
+          "id": "Axle",
+          "eye": [
+            -2.3456907505630085,
+            0.245,
+            -0.4732343414269702
+          ],
+          "target": [
+            -3.2260447542365154,
+            0.15667590818409,
+            -1.3391556328968828
+          ],
+          "lens": 79.95,
+          "focus": 1.238
+        },
+        "opt": {
+          "width": 512,
+          "height": 288,
+          "yaw": 63,
+          "pitch": 15,
+          "ev": -0.28,
+          "samples": 1,
+          "raySun": true,
+          "grade": true,
+          "reflection": 12,
+          "spacing": 24,
+          "horizon": 3,
+          "radius": 0.13,
+          "spread": 0.0051,
+          "aperture": 11
+        },
+        "hits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          132,
+          0,
+          98253,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          22404,
+          0,
+          0,
+          0,
+          0,
+          0,
+          874,
+          25793,
+          0,
+          0
+        ],
+        "quality": 95
+      }
+    },
+    {
+      "file": "Gulou-Hankou-PBR.zip",
+      "bytes": 109111788,
+      "sha256": "bec42ba35740bfafc16e5433797799e015ea9d1d09461f3646ec30477b699301"
+    }
+  ],
+  "tests": {
+    "split": true,
+    "nextPrevious": true,
+    "downloadSelection": true,
+    "pose": true,
+    "cancel": true,
+    "cardCount": 10,
+    "plateCount": 20
+  }
+}

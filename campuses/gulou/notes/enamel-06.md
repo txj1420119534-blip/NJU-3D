@@ -1,5 +1,7 @@
 # 汉口路校门 · 斜光下的金属、红漆与抹灰
 
+[后续近景版与离线试拍](roadside-06.md)可取回原始版、两版上色和另外修订近景零件的版本。
+
 [四组同位对照](../../../docs/evidence/campus-06/Enamel.jpg)　[三组材料复核](../../../docs/evidence/campus-06/Mineral.jpg)　[全校材质审片](materials-review-06.md)　[原校门工程](plaster-06.md)
 
 ![从上到下看字面的反光、金色笔画、红漆和地面漆线。左为原校门交换件，右为 Enamel。](../../../docs/evidence/campus-06/Enamel.jpg)
