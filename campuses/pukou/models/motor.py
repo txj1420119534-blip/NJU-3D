@@ -26,7 +26,7 @@ def wheel(p):
     p.tube((.132,0,R),(.136,0,R),.034,"silver",12)
 
 
-def body(p,paint):
+def body(p,paint,*,tall=False):
     def loft(cuts,outline,face):
         last=None
         for spec in cuts:
@@ -66,6 +66,12 @@ def body(p,paint):
     cuts=[(-1.847,.755,.964),(-1.726,.766,1.092),(-1.179,.697,1.403),
           (-.873,.692,1.469),(-.388,.699,1.507),(.239,.69,1.49),(.423,.706,1.423),
           (.896,.759,1.182),(1.209,.788,.985)]
+    if tall:
+        # Square tail and long roof of the utility vehicle. Keep the
+        # same independent wheel placement as the standard car.
+        cuts=[(-2.137,.792,.954),(-2.111,.777,1.322),(-2.021,.747,1.792),
+              (-1.837,.752,1.845),(-.661,.749,1.856),(.146,.739,1.856),
+              (.664,.736,1.796),(1.117,.789,1.446),(1.536,.803,.965)]
     def glass(y,w,z):
         return [(.832,.888),(.817,.946),(w,z-.058),(w-.071,z-.02),(0.,z),
                 (.071-w,z-.02),(-w,z-.058),(-.817,.946),(-.832,.888)]
@@ -80,6 +86,10 @@ def body(p,paint):
         def at(x,y,z):return (side*x,y,z)
         for (y,w,h),(b,d,k) in zip(cuts,cuts[1:]):
             p.tube(at(w,y,h-.046),at(d,b,k-.046),.027,paint,8)
+        if tall:
+            p.tube(at(.668,-1.929,1.817),at(.642,.582,1.838),.036,"chrome",8)
+            p.box(.68*side,-2.108,1.194,.104,.063,.452,"red")
+            p.box(.833*side,-.95,1.04,.027,1.731,.046,"ink")
         for y in (-1.547,-.865,-.231,.934):
             w,h=(float(np.interp(y,*np.array(cuts).T[[0,i]])) for i in (1,2))
             p.tube(at(.817,y,.942),at(w,y,h-.036),.036 if y==-.231 else .019,"ink",7)
@@ -112,7 +122,7 @@ def standing(p,paint):
             with p.at(side*TRACK,y,0.,0 if side>0 else pi):wheel(p)
 
 
-def on_slope(c,key,s,poses,offset):
+def on_slope(c,key,s,poses,offset,*,tall=()):
     """Fit each rigid body to a plane through the four ground readings.
 
     Use separate wheel heights. The slight remaining departure from the
@@ -137,9 +147,9 @@ def on_slope(c,key,s,poses,offset):
         right/=np.linalg.norm(right)
         forward=np.cross(n,right)
         p=c.part(key,"vehicle_"+str(i))
-        body(p,colour)
+        body(p,colour,tall=i in tall)
         # Keep the local axle centre at the centre of the wheel wells.
         points=(np.array(p.vertices)-[0,0,R])@np.stack([right,forward,n])+[0,0,R]
         p.vertices=list(map(tuple,points))
         c.instance(p,x,y,float(z.mean()),a)
-        c.obstacle(key,x,y,1.971,4.624,float(z.min())-.047,1.711,a)
+        c.obstacle(key,x,y,1.971,4.624,float(z.min())-.047,1.974 if i in tall else 1.711,a)

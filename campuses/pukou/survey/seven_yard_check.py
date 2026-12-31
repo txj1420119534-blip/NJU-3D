@@ -73,7 +73,7 @@ def paths(mesh,scene):
                           peak_change_m=round(float(delta.max()),6),
                           range_m=np.round([z.min(),z.max()],6).tolist()))
     views={}
-    for tag in ("WestGate","Low","Supply","Behind","Corner","Notch","NOut","NNotch","WestRise","NGrass"):
+    for tag in ("WestGate","Low","Supply","Behind","Corner","Notch","NOut","NNotch","WestRise","NGrass","Canvas","Van"):
         x,n,z=scene["cameras"]["D7"+tag]["eye"]
         q=profile(floor,np.array([[x,n]]),False)[0]
         if not np.isfinite(q) or abs(q+1.66-z)>.027:

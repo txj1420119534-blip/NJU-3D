@@ -81,7 +81,7 @@ if(scene.metadata.seven){
  // from this room, even with another floor at exactly the same plan location.
  for(const key of ["Glazing","Entry","Displays","Foot","Turn","Shade","Atrium","Window",
                    "Tables","Aisle","Lightwell","Ring","Queue","WestGate","Low","Supply","Behind",
-                   "Corner","Notch","NOut","NNotch","WestRise","NGrass"]){
+                   "Corner","Notch","NOut","NNotch","WestRise","NGrass","Canvas","Van"]){
   const view=scene.cameras["D7"+key];
   if(view)check("D7/spawn/"+key,[view.eye],view.eye[2]-1.66);
  }
