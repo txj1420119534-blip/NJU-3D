@@ -33,3 +33,5 @@ bash tools/storage.sh --list
 ```
 
 [生成器](../survey/garden_site.py)按模型原序写出。试装的 `mesh.bin` 为 3,038,384 字节，只含四件局部网格和八张带放置的植物原型。完整展开用 `"$p" -I "$u/garden_site.py" expand "${files[@]}" --folder "$q/terrace-full"`。展开 198,929,736 字节，1,133 个网格、48,704 次放置、9,103,874 个唯一三角面，SHA-256 为 `63bbc9697e642997facb2a5c3aafcf1b0622a6dbeb428a649ff5b91890a8f996`。
+
+后续整校合并、排字与窗面复拍见[连桥下的视线](stand-09.md)。
