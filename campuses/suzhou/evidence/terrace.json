@@ -1,0 +1,233 @@
+{
+  "base": "bb3c56a7401ee4b59f7953d2f0bea7cea168c7dd8cd5a6837407cfeb8b1c3941",
+  "revision": {
+    "mesh": "63bbc9697e642997facb2a5c3aafcf1b0622a6dbeb428a649ff5b91890a8f996",
+    "bytes": 198929736,
+    "summary": {
+      "parts": 1133,
+      "instances": 48704,
+      "polygons": 56801942,
+      "unique_triangles": 9103874,
+      "triangles": 103308475
+    },
+    "workset": "a0c6dc55800d7206eb7d9bf5205c081f6f25329b1d4c4a8ff1abb57d466be8fa"
+  },
+  "panels": {
+    "F7200": {
+      "before": "a89390cb8b56dd095b7f342c7022f4af48f84b5ca818bab0ee9c515ec5d03106",
+      "after": "29e3457782a517fdb9d96a0612216194462f353ac5b0029c01ea81365060ca97",
+      "changed_gt12": 158905
+    },
+    "Over": {
+      "before": "b62f49ea585151e89d9c943d42f63fb437345dfaed34144a1bea63c7eed3da66",
+      "after": "f494d7de93d51fd19ca8c5de315af8408007b867f7df897b4f809739bb3003ba",
+      "changed_gt12": 39384
+    },
+    "Eye": {
+      "before": "6697217a68e7d70c64248e35e36dfa8734739bec9b4060d478750ac922c6f66f",
+      "after": "05b5b505033105ac2eab568f26c5a84854bfbe608cbc5d4498b51e85249ba814",
+      "changed_gt12": 29283
+    },
+    "F7100": {
+      "before": "7308e3ec906f882310e99d2c98fb74a84fd5473cfc62cda3f6496ef2f568e6c2",
+      "after": "93c755658454aa1fcd5f9b64fbf1024f2c2771863ef3c7d4532f32bd2aca0ce7",
+      "changed_gt12": 99094
+    },
+    "F7000": {
+      "before": "6edc661b366b403f5ffd9aa8915f5f8a4cfe03f87fa83502b99963b3fa4a7463",
+      "after": "8fc33a34a61fffc692771bfb1931dc2291dfab7a4dc814578ee1da3473acc060",
+      "changed_gt12": 41333
+    },
+    "F6900": {
+      "before": "f6920f2c79114a9d51c269dd51d7ef6c7d5146d5732002b1297c15c5350e224c",
+      "after": "c819fc85e3d6bea8f15c57ede21fdf6ac718af5e961efc0a3335ee7f1aa6be19",
+      "changed_gt12": 21249
+    }
+  },
+  "cameras": {
+    "F7200": {
+      "eye": [
+        80.01943766749706,
+        -128.35656094992896,
+        3.6764262
+      ],
+      "target": [
+        67.46316987808862,
+        -112.78928311465333,
+        8.35530312060752
+      ],
+      "lens": 11.69848587375,
+      "roll": 0.03491226783193108
+    },
+    "Over": {
+      "eye": [
+        87.54949252902745,
+        -140.0704478393275,
+        5.17
+      ],
+      "target": [
+        76.81898121347251,
+        -123.19276651437214,
+        0.918868766599557
+      ],
+      "lens": 14.5125,
+      "roll": 0.0
+    },
+    "Eye": {
+      "eye": [
+        87.3121649492903,
+        -140.0295135029324,
+        1.63
+      ],
+      "target": [
+        76.69974261528243,
+        -123.07733098254135,
+        3.7320847053135293
+      ],
+      "lens": 15.6,
+      "roll": 0.0
+    },
+    "F7100": {
+      "eye": [
+        82.38178377444297,
+        -131.92922636522763,
+        3.3904634
+      ],
+      "target": [
+        69.76811779878307,
+        -116.40841998622533,
+        8.210580681575916
+      ],
+      "lens": 11.6458293,
+      "roll": 0.03746814369651485
+    },
+    "F7000": {
+      "eye": [
+        84.44872313183744,
+        -134.95713334409544,
+        2.7571641
+      ],
+      "target": [
+        72.17784648466967,
+        -119.16392004502322,
+        7.705446932509727
+      ],
+      "lens": 11.54207397375,
+      "roll": 0.023621921396338983
+    },
+    "F6900": {
+      "eye": [
+        86.63346772839496,
+        -138.55556179138665,
+        2.1247565
+      ],
+      "target": [
+        74.88995955450947,
+        -122.36636737752268,
+        6.981177047119632
+      ],
+      "lens": 11.42554656375,
+      "roll": 0.008872295731379827
+    }
+  },
+  "settings": [
+    0.32,
+    1.62,
+    1.18
+  ],
+  "renderer": {
+    "before": "ba72b41440b0156537dc77c39339a33afdc063070dcbc3ca0fa4c0bd205ae06e",
+    "after": "048d7a12d024fdf57846b190904ee21d7277a7e32728085f64a2ac8c631a1019",
+    "renderer": "c2b6d0a8bfef23ff0f51a320f133f0de0616d3fa4b7a0e503344eeb125cde4ca",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "flags": [
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-O3",
+      "-fno-math-errno",
+      "-march=native",
+      "-fopenmp"
+    ],
+    "script": "58d847d4d7be0c2836ced0ccf2d1fda9230a57579332edc9b3ba30e403223534"
+  },
+  "earlier": "4a9ba0e02a6f8832becd57d75bb814656dab231cc530df595aae3936a2ca1335",
+  "later": "51576258f2b2b3e8ec8cf2ebde3696f7a781a6de92b0549fe1b687fb245f43df",
+  "probe": "ca15a620273ca8f7ade47e09f4f1e5c627c37908b2dd67f0c364f30afcc29db6",
+  "script": "e3aa9990b8a98af92d0ef64bf26dd0966888d97dea83b72f3e3f0f41f464e98e",
+  "rays": {
+    "normal": 310,
+    "range_m": 0.096,
+    "summary": {
+      "early": {
+        "centres": 46,
+        "visible": 44,
+        "rms_px": [
+          12.252815178389293,
+          4.386274751291829
+        ],
+        "peak_px": [
+          59.11097543062749,
+          11.966000172877557
+        ]
+      },
+      "fit": {
+        "centres": 80,
+        "visible": 74,
+        "rms_px": [
+          1.5711112332161838,
+          1.4685054500247237
+        ],
+        "peak_px": [
+          7.626761328114526,
+          10.550210141165167
+        ]
+      },
+      "held": {
+        "centres": 47,
+        "visible": 46,
+        "rms_px": [
+          1.2209612088297175,
+          0.8734661235355877
+        ],
+        "peak_px": [
+          3.322970176567594,
+          3.2782561362371325
+        ]
+      },
+      "lower": {
+        "centres": 17,
+        "visible": 11,
+        "rms_px": [
+          1.3423675047413686,
+          0.9714454091141581
+        ],
+        "peak_px": [
+          2.6196011244292094,
+          1.798126456527143
+        ]
+      }
+    },
+    "foreground": {
+      "stand_beds": 1,
+      "stand_letters": 9,
+      "ridge_stand": 5
+    },
+    "searched": 156884,
+    "code": {
+      "garden_proof.py": "a513b2bc022379a370e8104f106ad0555e82daeb9c1e03aceb8c758d7645e9b6",
+      "finite.py": "53b063c7da9b499ebf2941e5161adf16d7a3fc1589e4ad7b55301df6707818a9",
+      "tread_survey.py": "19d96cfe07c453cefd31b9ef1d5f3255f42bb57bd87b1db0a6a983843989d8fc",
+      "stair_measure.py": "ff25deb72a0162975cca44d109d4566bfe62b5b7f6e98344ec52bbe5e1a333e1"
+    }
+  },
+  "sample_plate": {
+    "file": "Terrace.jpg",
+    "sha256": "e2cf6387727e45ef8f90523a60bce4ebb2e4263d28da8fd1453a96bc1875edc6",
+    "bytes": 556082,
+    "size": [
+      1376,
+      1470
+    ]
+  }
+}
