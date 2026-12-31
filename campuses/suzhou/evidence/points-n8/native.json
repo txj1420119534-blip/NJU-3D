@@ -1,0 +1,691 @@
+{
+ "project": "7305a8e3f45d495c6ffc9050f98a3aab5fee8fe430fe61e59858c20abf489472",
+ "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+ "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+ "survey": "778a9fbaa55f2ec775fd6ff0cb3be3d0eb666c79eb4eb9d4c8a3f2527d1f8c21",
+ "index": "5eeacc4cd68f5f3b40699875e44801db2016d3f1105a3042752f527b5a5d9ed4",
+ "native": "01767342add59a9a93f96df2d3d0371e8502acf7bd532933adebfcfcc9ebfdb5",
+ "calibration": {
+  "stats": {
+   "observations": 498,
+   "fit": 309,
+   "blocked": 116,
+   "visible": 382,
+   "held_out": 175,
+   "visible_held_out": 137,
+   "groups": 19,
+   "reread": 14,
+   "gates": 16
+  },
+  "by_study": {
+   "LinkA19/linkfit": {
+    "fit": {
+     "count": 6,
+     "blocked": 4,
+     "rms_px": 0.679,
+     "visible_rms_px": 0.607,
+     "max_px": 1.374
+    },
+    "other": {
+     "count": 10,
+     "blocked": 3,
+     "rms_px": 3.167,
+     "visible_rms_px": 0.77,
+     "max_px": 6.573
+    }
+   },
+   "LinkG08/linkfit": {
+    "fit": {
+     "count": 12,
+     "blocked": 7,
+     "rms_px": 5.132,
+     "visible_rms_px": 3.829,
+     "max_px": 9.704
+    },
+    "other": {
+     "count": 15,
+     "blocked": 1,
+     "rms_px": 3.4,
+     "visible_rms_px": 2.328,
+     "max_px": 9.874
+    }
+   },
+   "RoadA12/roadfit": {
+    "fit": {
+     "count": 10,
+     "blocked": 1,
+     "rms_px": 2.566,
+     "visible_rms_px": 2.655,
+     "max_px": 6.306
+    },
+    "other": {
+     "count": 3,
+     "blocked": 2,
+     "rms_px": 8.735,
+     "visible_rms_px": 8.379,
+     "max_px": 10.82
+    }
+   },
+   "RoadA12/poolfit": {
+    "fit": {
+     "count": 1,
+     "blocked": 0,
+     "rms_px": 6.306,
+     "visible_rms_px": 6.306,
+     "max_px": 6.306
+    },
+    "other": {
+     "count": 4,
+     "blocked": 2,
+     "rms_px": 5.917,
+     "visible_rms_px": 3.909,
+     "max_px": 10.3
+    }
+   },
+   "GroveA16/bamboofit": {
+    "fit": {
+     "count": 15,
+     "blocked": 0,
+     "rms_px": 1.55,
+     "visible_rms_px": 1.55,
+     "max_px": 5.471
+    },
+    "other": {
+     "count": 7,
+     "blocked": 2,
+     "rms_px": 1.486,
+     "visible_rms_px": 1.678,
+     "max_px": 2.687
+    }
+   },
+   "PoolA16/poolfit": {
+    "fit": {
+     "count": 9,
+     "blocked": 2,
+     "rms_px": 2.334,
+     "visible_rms_px": 2.471,
+     "max_px": 4.98
+    },
+    "other": {
+     "count": 3,
+     "blocked": 2,
+     "rms_px": 10.203,
+     "visible_rms_px": 17.432,
+     "max_px": 17.432
+    }
+   },
+   "FieldA13/screenfit": {
+    "fit": {
+     "count": 4,
+     "blocked": 1,
+     "rms_px": 8.718,
+     "visible_rms_px": 8.267,
+     "max_px": 9.949
+    },
+    "other": {
+     "count": 1,
+     "blocked": 1,
+     "rms_px": 6.372,
+     "visible_rms_px": null,
+     "max_px": 6.372
+    }
+   },
+   "FieldA13/canopyfit": {
+    "fit": {
+     "count": 19,
+     "blocked": 10,
+     "rms_px": 2.992,
+     "visible_rms_px": 2.138,
+     "max_px": 9.378
+    },
+    "other": {
+     "count": 12,
+     "blocked": 4,
+     "rms_px": 6.622,
+     "visible_rms_px": 6.14,
+     "max_px": 14.674
+    }
+   },
+   "FieldV127/screenfit": {
+    "fit": {
+     "count": 3,
+     "blocked": 1,
+     "rms_px": 6.225,
+     "visible_rms_px": 7.336,
+     "max_px": 9.665
+    },
+    "other": {
+     "count": 2,
+     "blocked": 1,
+     "rms_px": 18.73,
+     "visible_rms_px": 23.338,
+     "max_px": 23.338
+    }
+   },
+   "FieldV127/canopyfit": {
+    "fit": {
+     "count": 14,
+     "blocked": 8,
+     "rms_px": 7.435,
+     "visible_rms_px": 6.341,
+     "max_px": 18.281
+    },
+    "other": {
+     "count": 10,
+     "blocked": 7,
+     "rms_px": 9.117,
+     "visible_rms_px": 12.437,
+     "max_px": 20.726
+    }
+   },
+   "CourtA14/riverfit": {
+    "fit": {
+     "count": 30,
+     "blocked": 6,
+     "rms_px": 2.442,
+     "visible_rms_px": 2.158,
+     "max_px": 6.368
+    },
+    "other": {
+     "count": 17,
+     "blocked": 0,
+     "rms_px": 1.222,
+     "visible_rms_px": 1.222,
+     "max_px": 1.877
+    }
+   },
+   "CourtG15/riverfit": {
+    "fit": {
+     "count": 32,
+     "blocked": 6,
+     "rms_px": 1.887,
+     "visible_rms_px": 1.832,
+     "max_px": 4.788
+    },
+    "other": {
+     "count": 21,
+     "blocked": 0,
+     "rms_px": 1.366,
+     "visible_rms_px": 1.366,
+     "max_px": 2.198
+    }
+   },
+   "CourtG08/riverfit": {
+    "fit": {
+     "count": 30,
+     "blocked": 1,
+     "rms_px": 2.608,
+     "visible_rms_px": 2.487,
+     "max_px": 5.095
+    },
+    "other": {
+     "count": 21,
+     "blocked": 0,
+     "rms_px": 2.511,
+     "visible_rms_px": 2.511,
+     "max_px": 3.686
+    }
+   },
+   "Approach78/porch": {
+    "fit": {
+     "count": 44,
+     "blocked": 10,
+     "rms_px": 5.45777,
+     "visible_rms_px": 5.37385
+    },
+    "other": {
+     "count": 0,
+     "blocked": 0,
+     "rms_px": null,
+     "visible_rms_px": null
+    }
+   },
+   "Passage786/porch": {
+    "fit": {
+     "count": 21,
+     "blocked": 5,
+     "rms_px": 2.12795,
+     "visible_rms_px": 2.27107
+    },
+    "other": {
+     "count": 45,
+     "blocked": 13,
+     "rms_px": 7.46835,
+     "visible_rms_px": 8.05864
+    }
+   },
+   "Approach792/porch": {
+    "fit": {
+     "count": 32,
+     "blocked": 13,
+     "rms_px": 4.33225,
+     "visible_rms_px": 5.00293
+    },
+    "other": {
+     "count": 0,
+     "blocked": 0,
+     "rms_px": null,
+     "visible_rms_px": null
+    }
+   },
+   "PorchF818/porch": {
+    "fit": {
+     "count": 15,
+     "blocked": 0,
+     "rms_px": 2.24764,
+     "visible_rms_px": 2.24764
+    },
+    "other": {
+     "count": 4,
+     "blocked": 0,
+     "rms_px": 7.33312,
+     "visible_rms_px": 7.33312
+    }
+   },
+   "HallA17/porch": {
+    "fit": {
+     "count": 12,
+     "blocked": 3,
+     "rms_px": 6.14428,
+     "visible_rms_px": 6.98536
+    },
+    "other": {
+     "count": 0,
+     "blocked": 0,
+     "rms_px": null,
+     "visible_rms_px": null
+    },
+    "comparisons": {
+     "pier_inner0": [
+      {
+       "label": "柱头前角",
+       "vertex": 10848,
+       "world_m": [
+        -82.63218710000989,
+        31.75898613692077,
+        4.373499870300293
+       ],
+       "px": [
+        259.80588,
+        370.41972
+       ],
+       "error_px": 13.20079,
+       "sight": {
+        "distance_m": 23.794,
+        "foreground_m": 0.0,
+        "part": "gate_garden",
+        "blocked": false
+       }
+      },
+      {
+       "label": "柱头后角",
+       "vertex": 10849,
+       "world_m": [
+        -81.50240882649099,
+        32.46077379946086,
+        4.373499870300293
+       ],
+       "px": [
+        277.5084,
+        374.04571
+       ],
+       "error_px": 6.05751,
+       "sight": {
+        "distance_m": 24.887,
+        "foreground_m": 0.014,
+        "part": "gate_garden",
+        "blocked": false
+       }
+      }
+     ],
+     "pier_inner1": [
+      {
+       "label": "柱头前角",
+       "vertex": 10531,
+       "world_m": [
+        -68.30149350004432,
+        8.688608673890585,
+        4.373499870300293
+       ],
+       "px": [
+        810.04309,
+        370.41972
+       ],
+       "error_px": 15.04894,
+       "sight": {
+        "distance_m": 23.794,
+        "foreground_m": 0.0,
+        "part": "gate_garden",
+        "blocked": false
+       }
+      },
+      {
+       "label": "柱头后角",
+       "vertex": 10530,
+       "world_m": [
+        -67.17171522652542,
+        9.390396336430673,
+        4.373499870300293
+       ],
+       "px": [
+        792.34057,
+        374.04571
+       ],
+       "error_px": 4.84152,
+       "sight": {
+        "distance_m": 24.887,
+        "foreground_m": 0.014,
+        "part": "gate_garden",
+        "blocked": false
+       }
+      }
+     ]
+    }
+   },
+   "PondG14/porch": {
+    "fit": {
+     "count": 14,
+     "blocked": 0,
+     "rms_px": 2.81028,
+     "visible_rms_px": 2.81028
+    },
+    "other": {
+     "count": 0,
+     "blocked": 0,
+     "rms_px": null,
+     "visible_rms_px": null
+    },
+    "role": "reread",
+    "comparisons": {
+     "centre_beam0": [
+      {
+       "label": "内退檐口下沿",
+       "vertex": 3289,
+       "world_m": [
+        -42.41326651652735,
+        26.05225537474849,
+        9.586978912353516
+       ],
+       "px": [
+        452.01736,
+        261.0507
+       ],
+       "error_px": 4.15249,
+       "sight": {
+        "distance_m": 51.241,
+        "foreground_m": 0.0,
+        "part": "east_arcade",
+        "blocked": false
+       }
+      }
+     ],
+     "centre_beam1": [
+      {
+       "label": "内退檐口下沿",
+       "vertex": 3290,
+       "world_m": [
+        -55.4570038608705,
+        47.05081639787597,
+        9.586978912353516
+       ],
+       "px": [
+        713.35272,
+        261.0507
+       ],
+       "error_px": 5.74419,
+       "sight": {
+        "distance_m": 51.178,
+        "foreground_m": 0.0,
+        "part": "east_arcade",
+        "blocked": false
+       }
+      }
+     ]
+    }
+   }
+  },
+  "published_visible_over_12_px": {
+   "PoolA16/poolfit/corner_flashing": 17.432,
+   "FieldV127/screenfit/lower": 23.338,
+   "FieldV127/canopyfit/coping21": 12.622,
+   "FieldV127/canopyfit/cheek24": 20.726,
+   "Approach78/porch/sC6": 14.79057,
+   "Approach78/porch/water0": 12.20513,
+   "Approach78/porch/water2": 12.90728,
+   "Passage786/porch/fold0.cap": 18.53816,
+   "Passage786/porch/fold0.sill": 12.35688,
+   "Passage786/porch/fold1.cap": 15.04118,
+   "Passage786/porch/fold1.sill": 12.05603,
+   "HallA17/porch/pier_inner1": 12.92974
+  },
+  "screen_profiles": {
+   "A13": {
+    "rows": [
+     {
+      "y": 424.0,
+      "marked": 98.2,
+      "u": 107.188,
+      "dx_px": 8.988,
+      "sight": {
+       "distance_m": 95.031,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 437.0,
+      "marked": 98.4,
+      "u": 107.188,
+      "dx_px": 8.788,
+      "sight": {
+       "distance_m": 94.672,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 459.0,
+      "marked": 98.3,
+      "u": 107.189,
+      "dx_px": 8.889,
+      "sight": {
+       "distance_m": 94.17,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 473.0,
+      "marked": 98.5,
+      "u": 107.189,
+      "dx_px": 8.689,
+      "sight": {
+       "distance_m": 93.92,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     }
+    ],
+    "visible": 4,
+    "horizontal_rms_px": 8.839
+   },
+   "V127": {
+    "rows": [
+     {
+      "y": 480.76,
+      "marked": 316.97,
+      "u": 306.802,
+      "dx_px": -10.168,
+      "sight": {
+       "distance_m": 144.979,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 505.28,
+      "marked": 317.19,
+      "u": 305.285,
+      "dx_px": -11.908,
+      "sight": {
+       "distance_m": 144.636,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 517.91,
+      "marked": 317.42,
+      "u": 304.503,
+      "dx_px": -12.913,
+      "sight": {
+       "distance_m": 144.478,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 550.61,
+      "marked": 317.56,
+      "u": 302.48,
+      "dx_px": -15.084,
+      "sight": {
+       "distance_m": 144.13,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     }
+    ],
+    "visible": 4,
+    "horizontal_rms_px": 12.644
+   }
+  },
+  "reused_by_slopefit": {
+   "V127": [
+    "upper",
+    "lower"
+   ]
+  },
+  "same_rounded_points_px": {
+   "FieldV127": {
+    "upper": {
+     "dx_px": -12.54080935675023,
+     "dy_px": 0.18797051414424004,
+     "distance_px": 12.54221799509727
+    },
+    "lower": {
+     "dx_px": -16.87768677504829,
+     "dy_px": -16.13194675205591,
+     "distance_px": 23.347291425084133
+    }
+   },
+   "LaneV127": {
+    "upper": {
+     "dx_px": -12.638174572326704,
+     "dy_px": -0.6747499502348546,
+     "distance_px": 12.656174146081714
+    },
+    "lower": {
+     "dx_px": -16.910075813675178,
+     "dy_px": -16.98144261314792,
+     "distance_px": 23.964975636288017
+    }
+   }
+  }
+ },
+ "blender": {
+  "audit": {
+   "cameras": 75,
+   "meshes": 494,
+   "instances": 841,
+   "samples": 7685,
+   "secondary": 3710,
+   "diagonals": 1,
+   "native_over_limit": 1,
+   "screen_px": {
+    "worst": "LibraryRead",
+    "value": 0.050498646470050396
+   },
+   "surface_m": {
+    "worst": "SouthAir",
+    "value": 0.0007890026226043678
+   },
+   "compressed_m": {
+    "worst": "FieldWestPhoto",
+    "value": 0.005325243298129825
+   },
+   "near_m": {
+    "worst": "FieldWestPhoto",
+    "value": 0.004538370711217986
+   },
+   "diagonal_m": {
+    "worst": "GroveA16",
+    "value": 0.012770483256137881
+   },
+   "native_m": {
+    "worst": "GroveA16",
+    "value": 0.012771475006094877
+   },
+   "native_quantised_m": {
+    "worst": "GroveA16",
+    "value": 0.012757625771375198
+   },
+   "diagnostics": {
+    "bvh_over_limit": 77,
+    "bvh_m": 0.07348638201807846,
+    "worst": {
+     "camera": "RidgeAbove",
+     "mesh": "suzhou_bld_ridge_high_01_lod0",
+     "position": [
+      62.93115,
+      -79.081818,
+      17.723486
+     ],
+     "face": 1481,
+     "refined_m": 7.489952913100263e-06,
+     "limit_m": 0.003401263816493766
+    },
+    "native_over_limit": [
+     {
+      "camera": "GroveA16",
+      "mesh": "suzhou_bld_bamboo_leaves_01_lod1",
+      "position": [
+       -0.880153,
+       -78.136921,
+       0.48903
+      ],
+      "face": 45099,
+      "quantised_face": 45099,
+      "saved_ac_m": 1.8352383007053172e-06,
+      "saved_bd_m": 0.012771475006094877,
+      "displacement_m": 0.012770483256137881,
+      "limit_m": 0.003029122724242708,
+      "quantised_ac_m": 2.0431144189826655e-05,
+      "quantised_bd_m": 0.012757625771375198,
+      "quantised_limit_m": 0.0033540870513922238
+     }
+    ]
+   }
+  },
+  "errors": {
+   "before_save_m": 8.631674575031098e-05,
+   "readback_m": 8.631674575031098e-05,
+   "edited_in_memory_m": 8.631674575031098e-05
+  },
+  "input_sha256": [
+   "c1d13055a18f1e01ddf28844f7b98804efa4dcc7156a5cf518d6d27e783aed06",
+   "da6df1bedf0a1f6adc40f119f4921e8652375830f84a6cd85c0df01269415895",
+   "e304fe18c22cb0b89968b84ace736a31cc28112292888a9bfcd4b3cc91fa78c7",
+   "0fc3fe429141cd36863a4e70d8d452481ca8e0687f304139bc720f2543e22dce"
+  ],
+  "saved": "e26816421a69bca05a13d3282f2d00727373c1cb3fa9123326f012abd5650010"
+ }
+}

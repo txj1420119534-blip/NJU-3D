@@ -1,0 +1,44 @@
+{
+  "schema": "SZ01-surface-points/1",
+  "camera": "RidgeAbove",
+  "mesh_sha256": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "scene_sha256": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+  "lookup_sha256": "64938b61f2c97ee5a6c46407c8831a0fed56e0fe638ccb3bfe64bb50137bbe34",
+  "size": [
+    1344,
+    756
+  ],
+  "through": true,
+  "quantisation": {
+    "method": "SZ01-depth/2",
+    "points_m": [
+      0.0023455191780782296
+    ]
+  },
+  "reference": "模型米制坐标 X 东、Y 北、Z 上。首个像素中心为 (0,0)，向右和向下递增。估算模型，保留数值供复算，非实测精度。",
+  "points": [
+    {
+      "mark": "A",
+      "pixel": [
+        737,
+        257
+      ],
+      "key": "ridge_high",
+      "label": "南雍楼 | 东侧四五层通长廊与折面玻璃端墙",
+      "source_index": 0,
+      "asset_id": "suzhou_bld_ridge_high_01",
+      "placement": 12275,
+      "assets": [
+        "nanyong"
+      ],
+      "xyz_m": [
+        60.838178273003514,
+        -61.79130282629846,
+        13.79003090337996
+      ],
+      "forward_m": 97.87628477743058,
+      "pixel_m": 0.08584434182696338,
+      "layered": true
+    }
+  ]
+}

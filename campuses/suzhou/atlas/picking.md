@@ -168,3 +168,34 @@ node "$a/refine.test.js" "$nq/small-depth"
 ### 与步行模块一起装配
 
 入口行程使用 `guide/refine.py` 的净距筛查函数。第一次把全部双层取点表装入图册时，同名取点脚本先被 Python 找到，入口检查导入失败。取点脚本现名 `atlas/refine_picks.py`，内容 SHA-256 仍为 `4e78b2bbdf89bbbe29da85b190615e42d486f34a15a629b4d9ca65b1e9da5759`。重新装配前后分别核对 75 个视图和编码器的对应关系。[导入检查](import_test.py)在两个独立进程中交换导入顺序，均须从正确的文件取得净距检查及取点编码。再次复跑上述合成样本，两端的交点数和拒绝数相同。
+
+## N8 浏览器取点与整校重开
+
+2026-12-31 UTC。在[图册校样](revisit.md#19-组实渲与浏览器校样)中，分别使用桌面和窄屏触控仿真。两者均为本机 Chromium 156，只读回环地址。共 44 张截图，检查鸟瞰两点、透明层后的交点、照片参照和局部放大。完整数值见[网页结果](../evidence/points-n8/result.json)和 [Blender 4.5.16 LTS 回读](../evidence/points-n8/native.json)。
+
+|检查|数据范围|结果及限制|
+|---|---|---|
+|浏览器交点表|75 台相机、61,773,907 个有效首层像素、7,013,353 个可区分的第二层像素|逐像素计数。7,685 个见证点中含 3,710 个第二层测试，压缩舍入最大位移 5.326 mm 以内。|
+|原模型与成像|494 件原型、841 次放置，取点重投影与整校 498 项摄影观测重投影|相机回读差分别小于 0.051 px、0.056 px。后者检查 Blender 能否复算原投影。实景偏差另见[入口校准](entrance.md)。|
+|模型表面|未量化射线到原网格按 A–C 拆分的面|最大 0.790 mm 以内。仅用本机 BVH 最近点会有 77 个超限，最坏 73.49 mm。复核用双精度逐面投影。|
+|拆面例外|GroveA16 的竹叶第 45099 面|Blender 按 B–D 对角线拆分时约 12.77 mm，超过该点 3.03 mm 限值。原 A–C 分面误差约 0.002 mm。保留例外与原件，迁移到其他引擎前应再验三角剖分。|
+|六个界面选点|两条 AB 线和两处穿过玻璃的交点|存储前、重新打开、对宿主作内存变换后的标记误差均小于 0.087 mm。|
+
+实际指针采样时，[桌面](../evidence/points-n8/points.json)和[触屏](../evidence/points-n8/points-touch.json)都点中了图书馆 (418,447)。南雍楼分别落在 (779,281) 和 (780,281)，AB 空间距离分别为 699.507 m、701.828 m，相差 2.321 m。窄屏上一个显示像素会覆盖多个原图像素。相机前方局部像素尺度约 1.76 m，斜面还会产生深度差。深度编码的毫米级误差没有包含这个因素。复测时请核对机位、层和原图像素。使用预选建筑按钮时两端可精确复用设定像素。
+
+固定交互样本供复验。网页文件和第二版交点表都要使用相同 N8 数据。回验 446 秒，本机 4 核、16 GiB，多项渲染并行。此轮给临时副本添加测线，保留输入 JSON、核验结果和整校原件。校样时可用空间约 2.6 GiB。没有测量实体校区的两点距离，未运行游戏引擎。
+
+```bash
+# n 为 N8，q 为其 qa，a 为 campuses/suzhou/atlas
+q=$n/qa
+points=campuses/suzhou/evidence/points-n8
+# 新的界面记录也可用以下命令生成，另选空目录。
+CHROME=/usr/bin/chromium node "$a/measure.test.js" "$n/book7" "$q/measure1"
+"$b" -I "$a/relocate.py" "$n/blend/Suzhou.blend" "$q/precise" \
+    "$points"/{points,points-touch,layer,layer-touch}.json \
+    --calibration "$q/calibration.json" --audit --save "$q/Marked.blend" \
+    --report "$q/relocation.json"
+"$p" -I "$a/observations.py" "$n" "$q/observations1.json" --picks "$q/precise"
+```
+
+标记记录携带网格、场景和交点表的散列。在另一台机器复建导致任一指纹变化时，应从对应的本机构建版重新取点并替换上面的 `points` 目录。不要手改指纹。

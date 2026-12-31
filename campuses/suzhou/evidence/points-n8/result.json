@@ -1,0 +1,655 @@
+{
+ "mode": "loopback",
+ "errors": [],
+ "missing": [],
+ "outside": [],
+ "views": {
+  "All": {
+   "covered": 1016064,
+   "secondary": 3980,
+   "count": 106,
+   "worst_m": 0.00008297844521706477,
+   "owners": 53
+  },
+  "RidgeAbove": {
+   "covered": 1016064,
+   "secondary": 244689,
+   "count": 106,
+   "worst_m": 0.0034960269739980187,
+   "owners": 8
+  },
+  "MealSky": {
+   "covered": 1016064,
+   "secondary": 28195,
+   "count": 106,
+   "worst_m": 0.001329773506529305,
+   "owners": 5
+  },
+  "SouthAir": {
+   "covered": 1016001,
+   "secondary": 16416,
+   "count": 106,
+   "worst_m": 0.0007625678347570027,
+   "owners": 40
+  },
+  "RenRoadUAV": {
+   "covered": 1016064,
+   "secondary": 31548,
+   "count": 106,
+   "worst_m": 0.0019770970068299287,
+   "owners": 6
+  },
+  "PuAir": {
+   "covered": 1016064,
+   "secondary": 19799,
+   "count": 106,
+   "worst_m": 0.0007566544454002016,
+   "owners": 3
+  },
+  "Brook": {
+   "covered": 921600,
+   "secondary": 151075,
+   "count": 106,
+   "worst_m": 0.002134607877111455,
+   "owners": 1
+  },
+  "BambooShade": {
+   "covered": 921600,
+   "secondary": 244013,
+   "count": 106,
+   "worst_m": 0.00232823479788533,
+   "owners": 1
+  },
+  "WestThree": {
+   "covered": 921600,
+   "secondary": 273743,
+   "count": 106,
+   "worst_m": 0.002564977135488161,
+   "owners": 1
+  },
+  "Light": {
+   "covered": 921600,
+   "secondary": 144799,
+   "count": 106,
+   "worst_m": 0.0038226388949304307,
+   "owners": 3
+  },
+  "CourtEast": {
+   "covered": 921600,
+   "secondary": 54007,
+   "count": 106,
+   "worst_m": 0.002611218040035624,
+   "owners": 1
+  },
+  "EastMiddle": {
+   "covered": 858208,
+   "secondary": 210617,
+   "count": 106,
+   "worst_m": 0.0029334616998664023,
+   "owners": 1
+  },
+  "CourtSouth": {
+   "covered": 921586,
+   "secondary": 28813,
+   "count": 106,
+   "worst_m": 0.002075919634862623,
+   "owners": 1
+  },
+  "SouthRise": {
+   "covered": 850614,
+   "secondary": 149347,
+   "count": 106,
+   "worst_m": 0.002294768137342767,
+   "owners": 1
+  },
+  "LinkTop": {
+   "covered": 921600,
+   "secondary": 149235,
+   "count": 106,
+   "worst_m": 0.0014246581129987181,
+   "owners": 2
+  },
+  "LinkPorch": {
+   "covered": 910132,
+   "secondary": 209210,
+   "count": 106,
+   "worst_m": 0.0017200905416960611,
+   "owners": 1
+  },
+  "MoonAxis": {
+   "covered": 921600,
+   "secondary": 150593,
+   "count": 106,
+   "worst_m": 0.001973528322774466,
+   "owners": 1
+  },
+  "ArcSeats": {
+   "covered": 921600,
+   "secondary": 68074,
+   "count": 106,
+   "worst_m": 0.0008494422345874722,
+   "owners": 1
+  },
+  "ParkCourt": {
+   "covered": 921600,
+   "secondary": 137566,
+   "count": 106,
+   "worst_m": 0.0014420850977351813,
+   "owners": 1
+  },
+  "ReportRear": {
+   "covered": 921600,
+   "secondary": 1578,
+   "count": 106,
+   "worst_m": 0.0007919853845351613,
+   "owners": 1
+  },
+  "LabBoard": {
+   "covered": 921600,
+   "secondary": 178309,
+   "count": 106,
+   "worst_m": 0.0018535317898785396,
+   "owners": 1
+  },
+  "LinkA19": {
+   "covered": 574282,
+   "secondary": 163644,
+   "count": 106,
+   "worst_m": 0.0019085484954645974,
+   "owners": 1
+  },
+  "LinkG08": {
+   "covered": 398600,
+   "secondary": 34085,
+   "count": 106,
+   "worst_m": 0.004354360974445705,
+   "owners": 8
+  },
+  "RoadA12": {
+   "covered": 463497,
+   "secondary": 63043,
+   "count": 106,
+   "worst_m": 0.003810909118594811,
+   "owners": 5
+  },
+  "FieldA13": {
+   "covered": 301105,
+   "secondary": 25143,
+   "count": 106,
+   "worst_m": 0.004190600328843544,
+   "owners": 2
+  },
+  "FieldV127": {
+   "covered": 1338074,
+   "secondary": 117722,
+   "count": 106,
+   "worst_m": 0.003938972301812128,
+   "owners": 2
+  },
+  "CourtA14": {
+   "covered": 527357,
+   "secondary": 48418,
+   "count": 106,
+   "worst_m": 0.0028729855080793943,
+   "owners": 4
+  },
+  "CourtG08": {
+   "covered": 400077,
+   "secondary": 33442,
+   "count": 106,
+   "worst_m": 0.003973438364873191,
+   "owners": 8
+  },
+  "CourtG15": {
+   "covered": 447371,
+   "secondary": 43076,
+   "count": 106,
+   "worst_m": 0.0030809959697825325,
+   "owners": 4
+  },
+  "PoolA16": {
+   "covered": 243452,
+   "secondary": 34361,
+   "count": 106,
+   "worst_m": 0.0036431907874064423,
+   "owners": 1
+  },
+  "GroveA16": {
+   "covered": 292200,
+   "secondary": 94675,
+   "count": 106,
+   "worst_m": 0.001536617978136357,
+   "owners": 1
+  },
+  "At44": {
+   "covered": 630334,
+   "secondary": 34358,
+   "count": 106,
+   "worst_m": 0.004019832689240504,
+   "owners": 5
+  },
+  "WestShift": {
+   "covered": 809258,
+   "secondary": 107020,
+   "count": 106,
+   "worst_m": 0.0030538445344748012,
+   "owners": 4
+  },
+  "ForumPhoto": {
+   "covered": 583109,
+   "secondary": 14802,
+   "count": 106,
+   "worst_m": 0.0031768744201653657,
+   "owners": 4
+  },
+  "RenPhoto": {
+   "covered": 661682,
+   "secondary": 10655,
+   "count": 106,
+   "worst_m": 0.004104915639328077,
+   "owners": 4
+  },
+  "At37": {
+   "covered": 921600,
+   "secondary": 350742,
+   "count": 106,
+   "worst_m": 0.0018860942278613436,
+   "owners": 2
+  },
+  "RenRoadBridge": {
+   "covered": 915189,
+   "secondary": 136121,
+   "count": 106,
+   "worst_m": 0.00276310470882271,
+   "owners": 3
+  },
+  "TechCross": {
+   "covered": 901827,
+   "secondary": 446,
+   "count": 106,
+   "worst_m": 0.0018121578872177765,
+   "owners": 2
+  },
+  "At47": {
+   "covered": 650354,
+   "secondary": 3770,
+   "count": 106,
+   "worst_m": 0.004684466052818357,
+   "owners": 11
+  },
+  "LibraryPass": {
+   "covered": 458441,
+   "secondary": 47743,
+   "count": 106,
+   "worst_m": 0.0044981746379301555,
+   "owners": 7
+  },
+  "LibraryRead": {
+   "covered": 921600,
+   "secondary": 106915,
+   "count": 106,
+   "worst_m": 0.0044117434224496994,
+   "owners": 1
+  },
+  "TeachingBridge": {
+   "covered": 921600,
+   "secondary": 227792,
+   "count": 106,
+   "worst_m": 0.0014241698433744418,
+   "owners": 3
+  },
+  "OfficeAir": {
+   "covered": 921600,
+   "secondary": 4952,
+   "count": 106,
+   "worst_m": 0.004076290834715681,
+   "owners": 12
+  },
+  "ArchSpan": {
+   "covered": 620504,
+   "secondary": 18995,
+   "count": 106,
+   "worst_m": 0.002459950767155658,
+   "owners": 5
+  },
+  "QuadFront": {
+   "covered": 727358,
+   "secondary": 17093,
+   "count": 106,
+   "worst_m": 0.001452834671256707,
+   "owners": 1
+  },
+  "ConfLobby": {
+   "covered": 921600,
+   "secondary": 101608,
+   "count": 106,
+   "worst_m": 0.002336074725374701,
+   "owners": 2
+  },
+  "At26": {
+   "covered": 795160,
+   "secondary": 0,
+   "count": 53,
+   "worst_m": 0.002798612728574439,
+   "owners": 2
+  },
+  "At36": {
+   "covered": 921600,
+   "secondary": 65683,
+   "count": 106,
+   "worst_m": 0.004222396301683331,
+   "owners": 1
+  },
+  "At31": {
+   "covered": 751094,
+   "secondary": 144703,
+   "count": 106,
+   "worst_m": 0.0019658743986933603,
+   "owners": 6
+  },
+  "At30": {
+   "covered": 921600,
+   "secondary": 88406,
+   "count": 106,
+   "worst_m": 0.0010579707502806894,
+   "owners": 1
+  },
+  "FieldWestPhoto": {
+   "covered": 443455,
+   "secondary": 14720,
+   "count": 106,
+   "worst_m": 0.005325243298129826,
+   "owners": 5
+  },
+  "At29": {
+   "covered": 921600,
+   "secondary": 197377,
+   "count": 106,
+   "worst_m": 0.003039605923370402,
+   "owners": 2
+  },
+  "HillPath": {
+   "covered": 836902,
+   "secondary": 11468,
+   "count": 106,
+   "worst_m": 0.0009793817711268961,
+   "owners": 5
+  },
+  "ArchTop": {
+   "covered": 685120,
+   "secondary": 0,
+   "count": 53,
+   "worst_m": 0.0025910887770865493,
+   "owners": 3
+  },
+  "At53": {
+   "covered": 792378,
+   "secondary": 0,
+   "count": 53,
+   "worst_m": 0.0029630996282568557,
+   "owners": 0
+  },
+  "KReveal": {
+   "covered": 788037,
+   "secondary": 1028,
+   "count": 106,
+   "worst_m": 0.0038349539523894233,
+   "owners": 4
+  },
+  "Approach78": {
+   "covered": 1431075,
+   "secondary": 70635,
+   "count": 106,
+   "worst_m": 0.004573393951661591,
+   "owners": 10
+  },
+  "Passage786": {
+   "covered": 704453,
+   "secondary": 63954,
+   "count": 106,
+   "worst_m": 0.0036960577682978073,
+   "owners": 7
+  },
+  "Approach792": {
+   "covered": 1589842,
+   "secondary": 183361,
+   "count": 106,
+   "worst_m": 0.004315549935127355,
+   "owners": 6
+  },
+  "PorchF818": {
+   "covered": 1034387,
+   "secondary": 56860,
+   "count": 106,
+   "worst_m": 0.0017513713417793952,
+   "owners": 4
+  },
+  "HallA17": {
+   "covered": 529967,
+   "secondary": 62079,
+   "count": 106,
+   "worst_m": 0.0024761974997273375,
+   "owners": 3
+  },
+  "PondG14": {
+   "covered": 577244,
+   "secondary": 36863,
+   "count": 106,
+   "worst_m": 0.004853004033309936,
+   "owners": 4
+  },
+  "GardenHole": {
+   "covered": 813706,
+   "secondary": 11745,
+   "count": 106,
+   "worst_m": 0.0009632329626130052,
+   "owners": 3
+  },
+  "TianshuPass": {
+   "covered": 921600,
+   "secondary": 32088,
+   "count": 106,
+   "worst_m": 0.002254137266851391,
+   "owners": 1
+  },
+  "TianshuRead": {
+   "covered": 921600,
+   "secondary": 290612,
+   "count": 106,
+   "worst_m": 0.002001192411107161,
+   "owners": 1
+  },
+  "GardenDoor": {
+   "covered": 921600,
+   "secondary": 369393,
+   "count": 106,
+   "worst_m": 0.002329928088705303,
+   "owners": 1
+  },
+  "GardenBridge": {
+   "covered": 921600,
+   "secondary": 294615,
+   "count": 106,
+   "worst_m": 0.001188030346970341,
+   "owners": 1
+  },
+  "TianshuStair": {
+   "covered": 921600,
+   "secondary": 129917,
+   "count": 106,
+   "worst_m": 0.0019326692210859106,
+   "owners": 1
+  },
+  "TianshuHall": {
+   "covered": 921600,
+   "secondary": 6296,
+   "count": 106,
+   "worst_m": 0.0035217524565874497,
+   "owners": 1
+  },
+  "PorchDoor": {
+   "covered": 859832,
+   "secondary": 138652,
+   "count": 106,
+   "worst_m": 0.001478228991801676,
+   "owners": 3
+  },
+  "Wenzheng": {
+   "covered": 844925,
+   "secondary": 213277,
+   "count": 106,
+   "worst_m": 0.0015146175674548563,
+   "owners": 3
+  },
+  "PorchReturn": {
+   "covered": 910598,
+   "secondary": 140595,
+   "count": 106,
+   "worst_m": 0.0010239315668137238,
+   "owners": 3
+  },
+  "WenzhengHall": {
+   "covered": 921600,
+   "secondary": 0,
+   "count": 53,
+   "worst_m": 0.0004985609948406289,
+   "owners": 1
+  },
+  "PorchOffice": {
+   "covered": 921600,
+   "secondary": 0,
+   "count": 53,
+   "worst_m": 0.00014960542264359216,
+   "owners": 1
+  },
+  "PorchAbove": {
+   "covered": 921600,
+   "secondary": 52799,
+   "count": 106,
+   "worst_m": 0.0035467075653710313,
+   "owners": 4
+  }
+ },
+ "samples": 7685,
+ "sha256": "4fe51ebd65ed4f4e5723a4e76efd7302eb369bf734c130b5b71bf62228c9954e",
+ "browser": "156.0.8078.79",
+ "distance": "700 m",
+ "anchor": {
+  "schema": "SZ01-surface-points/1",
+  "camera": "All",
+  "mesh_sha256": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "scene_sha256": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+  "lookup_sha256": "039d413618dabf29c1302b7bcfbce5f835f9f5facb65aa1f4a6dcd4bef89efa2",
+  "size": [
+   1344,
+   756
+  ],
+  "through": false,
+  "quantisation": {
+   "method": "SZ01-depth/2",
+   "points_m": [
+    0.000042577372712625854,
+    0.000051521968633796704
+   ],
+   "distance_m": 0.00009409934134642256
+  },
+  "reference": "模型米制坐标 X 东、Y 北、Z 上。首个像素中心为 (0,0)，向右和向下递增。估算模型，保留数值供复算，非实测精度。",
+  "points": [
+   {
+    "mark": "A",
+    "pixel": [
+     418,
+     447
+    ],
+    "key": "library_roof",
+    "label": "图书馆 | 内院檐沟、折脊和顶层退台",
+    "source_index": 0,
+    "asset_id": "suzhou_bld_library_roof_01",
+    "placement": 26911,
+    "assets": [
+     "library"
+    ],
+    "xyz_m": [
+     -548.4815809024428,
+     -524.0265858487977,
+     43.486822743050084
+    ],
+    "forward_m": 1413.7329973179915,
+    "pixel_m": 1.4236033136257964,
+    "layered": false
+   },
+   {
+    "mark": "B",
+    "pixel": [
+     779,
+     281
+    ],
+    "key": "nanyong_windows",
+    "label": "南雍楼 | 青砖立面与灰红窗",
+    "source_index": 0,
+    "asset_id": "suzhou_bld_nanyong_windows_01",
+    "placement": 11632,
+    "assets": [
+     "nanyong"
+    ],
+    "xyz_m": [
+     10.847969596949014,
+     -104.43969036488693,
+     23.307926827336814
+    ],
+    "forward_m": 1751.2094312247496,
+    "pixel_m": 1.7634359202719678,
+    "layered": false
+   }
+  ],
+  "delta": {
+   "xyz_m": [
+    559.3295504993919,
+    419.5868954839108,
+    -20.17889591571327
+   ],
+   "distance_m": 699.5068954371037,
+   "horizontal_m": 699.2157813748757
+  }
+ },
+ "transmit": {
+  "p": [
+   736,
+   258
+  ],
+  "glass": "13357",
+  "wall": "12275"
+ },
+ "surveys": [
+  {
+   "cameras": 16,
+   "groups": 19,
+   "cases": 76,
+   "empty": 9,
+   "marks": 498,
+   "held": 175,
+   "clearHeld": 137,
+   "touch": false
+  },
+  {
+   "cameras": 16,
+   "groups": 19,
+   "cases": 76,
+   "empty": 9,
+   "marks": 498,
+   "held": 175,
+   "clearHeld": 137,
+   "touch": true
+  }
+ ],
+ "distance-touch": "702 m",
+ "transmit-touch": {
+  "p": [
+   736,
+   258
+  ],
+  "glass": "13357",
+  "wall": "12275"
+ },
+ "ok": true
+}

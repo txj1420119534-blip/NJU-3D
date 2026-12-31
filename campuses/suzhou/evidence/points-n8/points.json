@@ -1,0 +1,78 @@
+{
+  "schema": "SZ01-surface-points/1",
+  "camera": "All",
+  "mesh_sha256": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "scene_sha256": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+  "lookup_sha256": "039d413618dabf29c1302b7bcfbce5f835f9f5facb65aa1f4a6dcd4bef89efa2",
+  "size": [
+    1344,
+    756
+  ],
+  "through": false,
+  "quantisation": {
+    "method": "SZ01-depth/2",
+    "points_m": [
+      0.000042577372712625854,
+      0.000051521968633796704
+    ],
+    "distance_m": 0.00009409934134642256
+  },
+  "reference": "模型米制坐标 X 东、Y 北、Z 上。首个像素中心为 (0,0)，向右和向下递增。估算模型，保留数值供复算，非实测精度。",
+  "points": [
+    {
+      "mark": "A",
+      "pixel": [
+        418,
+        447
+      ],
+      "key": "library_roof",
+      "label": "图书馆 | 内院檐沟、折脊和顶层退台",
+      "source_index": 0,
+      "asset_id": "suzhou_bld_library_roof_01",
+      "placement": 26911,
+      "assets": [
+        "library"
+      ],
+      "xyz_m": [
+        -548.4815809024428,
+        -524.0265858487977,
+        43.486822743050084
+      ],
+      "forward_m": 1413.7329973179915,
+      "pixel_m": 1.4236033136257964,
+      "layered": false
+    },
+    {
+      "mark": "B",
+      "pixel": [
+        779,
+        281
+      ],
+      "key": "nanyong_windows",
+      "label": "南雍楼 | 青砖立面与灰红窗",
+      "source_index": 0,
+      "asset_id": "suzhou_bld_nanyong_windows_01",
+      "placement": 11632,
+      "assets": [
+        "nanyong"
+      ],
+      "xyz_m": [
+        10.847969596949014,
+        -104.43969036488693,
+        23.307926827336814
+      ],
+      "forward_m": 1751.2094312247496,
+      "pixel_m": 1.7634359202719678,
+      "layered": false
+    }
+  ],
+  "delta": {
+    "xyz_m": [
+      559.3295504993919,
+      419.5868954839108,
+      -20.17889591571327
+    ],
+    "distance_m": 699.5068954371037,
+    "horizontal_m": 699.2157813748757
+  }
+}
