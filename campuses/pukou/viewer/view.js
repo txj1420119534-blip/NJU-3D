@@ -9,8 +9,13 @@ function product(a,b){
  for(let j=0;j<4;j++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)c[i+4*j]+=a[i+4*k]*b[k+4*j];
  return c;
 }
+function across(f){
+ // Keep projected east as the horizontal axis when looking nearly
+ // straight down. Even then the reconstructed rays need an orthogonal frame.
+ return Math.abs(f[2])>.99999?unit(sub([1,0,0],scale(f,f[0]))):unit(cross(f,[0,0,1]));
+}
 function view(eye,direction){
- const f=unit(direction),r=Math.abs(f[2])>.99999?[1,0,0]:unit(cross(f,[0,0,1])),u=cross(r,f);
+ const f=unit(direction),r=across(f),u=cross(r,f);
  return [r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,eye),-dot(u,eye),dot(f,eye),1];
 }
 function projection(aspect,f,near,far,span=0){
@@ -150,8 +155,15 @@ const fragment=`#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2DShadow;
+#ifdef SOFT_COVERAGE
+uniform highp sampler2D surface;
+uniform highp vec3 forward,across,above;
+uniform highp vec4 sensor;
+uniform highp float clipOffset;
+#else
 in highp vec3 P;
 flat in uint id;
+#endif
 out vec4 outColor;
 uniform vec3 eye,sun;
 uniform highp usampler2D palette;
@@ -162,7 +174,21 @@ uniform highp vec4 rooms[21];
 uniform highp vec4 mirror; // elevation, strength, inverse viewport
 float random2(vec2 q){return fract(52.982*fract(dot(q,vec2(.06711056,.00583715))));}
 void main(){
+#ifdef SOFT_COVERAGE
+ vec4 record=texelFetch(surface,ivec2(gl_FragCoord.xy),0);
+ float inv=record.z;
+ if(inv<=0.)discard;
+ vec2 uv=(gl_FragCoord.xy-.5*vec2(textureSize(surface,0)))*sensor.xy;
+ vec3 ray=forward+uv.x*across+uv.y*above;
+ vec3 P=eye+ray/inv;
+ uint id=uint(record.w+.5);
+ vec3 N=normalize(across*record.x+above*record.y+forward*(inv-dot(record.xy,uv)));
+ // Restore the same window depth for the transparent pass.
+ if(sensor.z>0.)gl_FragDepth=sensor.w*(1.-sensor.z*inv);
+ else gl_FragDepth=(ray.z+clipOffset*inv)/sensor.w;
+#else
  vec3 N=normalize(cross(dFdx(P),dFdy(P)));
+#endif
  vec3 V=eye-P;float dist=length(V);V=normalize(V);
  if(dot(N,V)<0.)N=-N;
  int stride=textureSize(palette,0).x;
@@ -284,6 +310,37 @@ function sheetPadding(canvas,scene,aspect){
  return k;
 }
 
+// Planes match the pixel-space projection, including the vertical
+// fallback in view(). Coordinates passed to outside() are eye relative.
+// Inflate the box by 24 mm for float32 attributes and arithmetic.
+function sight(camera,ratio,reflected){
+ const f=unit(camera.direction);
+ const s=across(f),v=cross(s,f);
+ const a=18/lensFor(camera,ratio),b=a/ratio;
+ const near=reflected?0:.094+Math.max(0,camera.eye[2]-57)*.31;
+ const planes=[f.concat(-near)];
+ for(const d of [-1,1]){
+  planes.push(plus(scale(f,a),scale(s,d)).concat(0));
+  planes.push(plus(scale(f,b),scale(v,d)).concat(0));
+ }
+ if(!reflected)planes.push(scale(f,-1).concat(11700));
+ let test=null;
+ function outside(x,y,z,u,v,w,cs=1,sn=0){
+  for(let j=0;j<planes.length;j++){
+   const p=planes[j],h=p[0],k=p[1],l=p[2];
+   if(h*x+k*y+l*z+p[3]+.024+Math.abs(h*cs+k*sn)*u+Math.abs(k*cs-h*sn)*v+Math.abs(l)*w<0)return true;
+  }
+  return !!test&&test(x,y,z,u,v,w,cs,sn);
+ }
+ return {outside,f,s,v,a,b,near,setTest:q=>test=q};
+}
+
+function viewRange(m,transit){
+ return Math.min(m.views===3?(transit?34:184):Infinity,
+   m.group==='room109'&&m.name!=='room109_lining'?31:Infinity,
+   m.name==='hall_interior'||m.name==='hall_finish'?52:Infinity);
+}
+
 function renderer(canvas,scene,buffer,offset){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
  if(!gl)throw Error('需要支持 WebGL 2 的浏览器和显卡');
@@ -316,7 +373,11 @@ function renderer(canvas,scene,buffer,offset){
   gl.vertexAttribPointer(1,4,gl.FLOAT,false,24,0);gl.vertexAttribDivisor(1,1);gl.enableVertexAttribArray(1);
   gl.vertexAttribPointer(2,2,gl.FLOAT,false,24,16);gl.vertexAttribDivisor(2,1);gl.enableVertexAttribArray(2);
   const center=plus(m.origin,scale(m.span,.5));
-  items.push({...m,vao,inst,original,center,radius:Math.hypot(...m.span)*.51,tmp:new Float32Array(original.length)});
+  const copies=m.plant||m.n>1||original[0]!==0||original[1]!==0||original[2]!==0||
+               original[3]!==1||original[4]!==1||original[5]!==0;
+  const chunks=spans(m,buffer,offset,original);
+  items.push({...m,vao,inst,original,center,chunks,copies,
+    radius:Math.hypot(...m.span)*.51,tmp:new Float32Array(original.length)});
  }
  gl.bindVertexArray(null);
  scene.daytime=1;
@@ -338,47 +399,107 @@ function renderer(canvas,scene,buffer,offset){
  gl.uniform1i(lit.shadowMap,0);
  gl.uniform1i(lit.mirrorMap,2);
  gl.enable(gl.DEPTH_TEST);
+ const rasterizer=coverage(buffer,offset);
+ let surfaceProgram=null;
+ const mirrorUniform=new Float32Array(4);
+ let sunPosition=null,sunClip=null;
+ function saveCoverage(g,camera,reflected){
+  if(!surfaceProgram){
+   const src=fragment.replace('#version 300 es','#version 300 es\n#define SOFT_COVERAGE');
+   const q=program(skymesh,src);
+   for(const key of ['forward','across','above','sensor','surface','clipOffset'])
+    q[key]=gl.getUniformLocation(q.program,key);
+   q.texture=gl.createTexture();
+   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,q.texture);
+   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],
+       [gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+   gl.useProgram(q.program);
+   gl.uniform1i(q.shadowMap,0);gl.uniform1i(q.palette,1);gl.uniform1i(q.mirrorMap,2);gl.uniform1i(q.surface,3);
+   gl.uniform4fv(gl.getUniformLocation(q.program,'rooms[0]'),new Float32Array(scene.rooms.flat()));
+   surfaceProgram=q;
+  }
+  const q=surfaceProgram;
+  gl.bindVertexArray(null);
+  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,q.texture);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,g.w,g.h,0,gl.RGBA,gl.FLOAT,g.data);
+  gl.useProgram(q.program);gl.uniform3fv(q.eye,g.eye);
+  gl.uniform3fv(q.sun,sunPosition);gl.uniformMatrix4fv(q.light,false,sunClip);
+  gl.uniform3fv(q.forward,g.f);gl.uniform3fv(q.across,g.right);gl.uniform3fv(q.above,g.up);
+  const plane=camera.plane;
+  gl.uniform4f(q.sensor,1/g.sx,1/g.sy,reflected?-1:g.near,reflected?plane[1]:11700/(11700-g.near));
+  gl.uniform1f(q.clipOffset,reflected?g.eye[2]-plane[0]:0);
+  gl.uniform4fv(q.mirror,mirrorUniform);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.useProgram(lit.program);
+  canvas.dataset[reflected?'reflectedWrites':'screenWrites']=String(g.covered);
+ }
  const layers={};
  for(const [key,ids] of Object.entries(scene.elevations)){
   if(!ids.length||!scene.cameras[key].ortho)throw Error('缺少立面数据 '+key);
   layers[key]=new Set(ids.map(i=>items[i]));
  }
- function batch(p,eye,shadow,transit,camera=null,reflected=false){
+ function batch(p,eye,shadow,transit,camera=null,reflected=false,prepare=null){
   const probe=canvas.dataset.probe;
   let drawn=0,draws=0,selected=0;
-  const forward=camera?.direction;
-  const side=forward&&Math.abs(forward[2])<.999?unit(cross(forward,[0,0,1])):[1,0,0];
-  const vertical=forward?cross(side,forward):[0,0,1];
   const ratio=canvas.width/canvas.height;
-  const a=camera?18/lensFor(camera,ratio):1;
-  const b=a/ratio;
+  const cone=camera&&!camera.span&&!shadow?sight(camera,ratio,reflected):null;
+  let covering=software&&!!cone;
+  if(covering)rasterizer.start(cone,camera,reflected?size:Math.round(canvas.width*grid),reflected?size:Math.round(canvas.height*grid));
+  function finishCoverage(){
+   if(!covering)return;
+   covering=false;cone.setTest(null);
+   const g=rasterizer.result();
+   if(prepare)prepare(g);
+   saveCoverage(g,camera,reflected);
+  }
   const scaleByLens=camera&&!camera.span?Math.max(.7,lensFor(camera,ratio)/25):1;
   const cut=(reflected?58:software?127:285)*(transit ? .45 : 1)*scaleByLens;
   const wideCut=(reflected?156:software?291:690)*(transit ? .43 : 1)*scaleByLens;
-  function visible(x,y,z,r){
-   if(!camera||camera.span||shadow)return true;
-   const depth=x*forward[0]+y*forward[1]+z*forward[2];
+  // Detail selection is shared by a collection of copies. Keep its
+  // generous distance sphere independent of actual draw rejection. A
+  // partly hidden nearby tree must not coarsen a visible one behind it.
+  function choosesDetail(x,y,z,r){
+   if(!cone)return true;
+   const depth=x*cone.f[0]+y*cone.f[1]+z*cone.f[2];
    if(depth+1.2*r<0)return false;
-   const dx=Math.abs(x*side[0]+y*side[1]+z*side[2]);
-   const dy=Math.abs(x*vertical[0]+y*vertical[1]+z*vertical[2]);
-   return dx<=a*depth+r*(1.12+a)&&dy<=b*depth+r*(1.12+b);
+   const u=Math.abs(x*cone.s[0]+y*cone.s[1]+z*cone.s[2]);
+   const v=Math.abs(x*cone.v[0]+y*cone.v[1]+z*cone.v[2]);
+   return u<=cone.a*depth+r*(1.12+cone.a)&&v<=cone.b*depth+r*(1.12+cone.b);
   }
   function draw(m,count,reduced=false,wide=false){
    const indices=wide?m.nwide:reduced?m.nlo:m.ni;
    if(!indices)return;
-   gl.bindVertexArray(m.vao);
-   gl.uniform3fv(p.origin,m.origin);gl.uniform3fv(p.span,m.span);
+   if(!covering){
+    gl.bindVertexArray(m.vao);
+    gl.uniform3fv(p.origin,m.origin);gl.uniform3fv(p.span,m.span);
+   }
    if(m.glazing){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
    const start=wide?m.ni+(m.nlo||0):reduced?m.ni:0;
-   gl.drawElementsInstanced(gl.TRIANGLES,indices,m.word===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,start*m.word,count);
-   drawn+=indices*count/3;draws++;
-   if(probe&&m.name.startsWith(probe))selected+=count;
+   const previous=draws;
+   const ranges=cone&&m.chunks?.[start],format=m.word===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT;
+   function emit(i,n){
+    if(covering)rasterizer.submit(m,i,n,count);
+    else gl.drawElementsInstanced(gl.TRIANGLES,n,format,i*m.word,count);
+    drawn+=n*count/3;draws++;
+   }
+   if(ranges){
+    let first=-1,last=0;
+    for(const q of ranges){
+     if(cone.outside(q.x-eye[0],q.y-eye[1],q.z-eye[2],q.a,q.b,q.c))continue;
+     if(first>=0&&q.start-last<=3*192){last=q.end;continue;}
+     if(first>=0)emit(first,last-first);
+     first=q.start;last=q.end;
+    }
+    if(first>=0)emit(first,last-first);
+   }else emit(start,indices);
+   if(probe&&draws!==previous&&m.name.startsWith(probe))selected+=count;
    if(m.glazing){gl.depthMask(true);gl.disable(gl.BLEND);}
   }
   // Sort only transparent batches, never the opaque campus.
   const sheets=items.filter(m=>m.glazing).sort((a,b)=>
     Math.hypot(...sub(b.center,eye))-Math.hypot(...sub(a.center,eye)));
   for(const m of items.filter(m=>!m.glazing).concat(shadow?[]:sheets)){
+   if(m.glazing&&covering)finishCoverage();
    if(scene.sheet){
     if(!layers[scene.sheet].has(m))continue;
     // Restore the full instance buffer even if a street view culled
@@ -395,14 +516,13 @@ function renderer(canvas,scene,buffer,offset){
    let count=m.n;
    const d=sub(m.center,eye);
    const near=Math.hypot(...d)-m.radius;
+   const u=m.span[0]*.5,v=m.span[1]*.5,w=m.span[2]*.5;
    // The shared source mesh is near local (0,0). Its scene copies
    // can be hundreds of metres away. Cull those inside the loop.
-   const copies=m.plant||m.n>1||m.original[0]!==0||m.original[1]!==0||m.original[2]!==0;
-   const range=Math.min(m.views===3?(transit?34:184):Infinity,
-     m.group==='room109'&&m.name!=='room109_lining'?31:Infinity,
-     m.name==='hall_interior'||m.name==='hall_finish'?52:Infinity);
+   const copies=m.copies;
+   const range=viewRange(m,transit);
    if(reflected&&(m.name.endsWith('_water')||m.group==='city'||m.group==='copse'))continue;
-   if(!copies&&((reflected&&near>322)||!visible(...d,m.radius)||near>range))continue;
+   if(!copies&&((reflected&&near>322)||(cone&&cone.outside(d[0],d[1],d[2],u,v,w))||near>range))continue;
    if(m.group==='city'){
     if(shadow&&near>900)continue;
     if(software&&!m.name.startsWith('city_hills')&&near>(eye[2]>95?2560:1350))continue;
@@ -425,31 +545,32 @@ function renderer(canvas,scene,buffer,offset){
     let a=m.original,placed=0;
     for(let i=0;i<a.length;i+=6){
      const x=a[i]-eye[0],y=a[i+1]-eye[1],z=a[i+2]-eye[2],dist=x*x+y*y+z*z;
-     const radius=Math.max(3,(m.radius+Math.hypot(...m.center))*a[i+3]);
-     if(reflected&&dist>(322+radius)**2)continue;
-     if(!visible(x,y,z,radius))continue;
-     if(range!==Infinity){
-      const size=a[i+3],cs=a[i+4],sn=a[i+5];
-      const [u,v,h]=m.center;
-      const dx=x+size*(cs*u-sn*v),dy=y+size*(sn*u+cs*v),dz=z+size*h;
-      if(dx*dx+dy*dy+dz*dz>(range+m.radius*size)**2)continue;
-     }
+     const size=a[i+3],cs=a[i+4],sn=a[i+5];
+     const dx=x+size*(cs*m.center[0]-sn*m.center[1]),dy=y+size*(sn*m.center[0]+cs*m.center[1]),dz=z+size*m.center[2];
+     const hidden=cone&&cone.outside(dx,dy,dz,u*size,v*size,w*size,cs,sn);
+     if(hidden&&!((reduced&&dist<cut*cut)||(wide&&dist<wideCut*wideCut)))continue;
+     if(reflected&&dist>(322+Math.max(3,(m.radius+Math.hypot(...m.center))*size))**2)continue;
+     if(range!==Infinity&&dx*dx+dy*dy+dz*dz>(range+m.radius*size)**2)continue;
      if(!shadow&&eye[2]<60&&dist>(transit?390000:720000))continue;
      if(m.group==='grove'||m.plant){
       const r=transit?(eye[2]>30?0:reflected?14:28):(m.plant||82)*(reflected?.446:1);
       if(shadow&&!m.far)continue;
       if(!shadow&&(m.far?dist<r*r:dist>=r*r))continue;
      }else if(m.views===2&&dist>(transit?12100:84100))continue;
+     if(hidden&&!choosesDetail(x,y,z,Math.max(3,(m.radius+Math.hypot(...m.center))*size)))continue;
      const measure=camera?.span?camera.span**2:dist;
      if(!shadow&&measure<cut*cut)reduced=false;
      if(!shadow&&measure<wideCut*wideCut)wide=false;
+     if(hidden)continue;
      m.tmp.set(a.subarray(i,i+6),placed*6);placed++;
     }
     if(!placed)continue;
-    gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.tmp,0,placed*6);count=placed;
+    if(!covering||m.glazing){gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.tmp,0,placed*6);}
+    count=placed;
    }
    draw(m,count,reduced,wide);
   }
+  finishCoverage();
   const kind=shadow?'shadow':reflected?'reflected':'drawn';
   canvas.dataset[kind+'Faces']=String(drawn);
   canvas.dataset[kind+'Draws']=String(draws);
@@ -494,16 +615,26 @@ function renderer(canvas,scene,buffer,offset){
  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,mirrorTexture,0);
  const available=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);
- function reflect(camera,clip,w,h,transit){
+ // Test water against opaque depth, not against the screen footprint
+ // alone. Glass is drawn afterwards and can still reveal a reflection.
+ const waterStyles=scene.materials.map(mat=>mat[3]===6);
+ function seesWater(g){
+  const d=g.data;
+  for(let i=2,n=4*g.w*g.h;i<n;i+=4)if(d[i]&&waterStyles[d[i+1]])return true;
+  return false;
+ }
+ function reflect(camera,clip,w,h,transit,surface){
   gl.useProgram(lit.program);
-  gl.uniform4f(lit.mirror,0,0,0,0);
+  mirrorUniform.fill(0);gl.uniform4fv(lit.mirror,mirrorUniform);
   canvas.dataset.reflectedFaces='0';canvas.dataset.reflectedDraws='0';
   canvas.dataset.reflectedPool='';
+  canvas.dataset.screenWrites=canvas.dataset.reflectedWrites='0';
   if(!available||scene.sheet||camera.span)return;
   const eye=camera.eye;
   for(const pond of pools){
    const weight=mirrorWeight(pond,eye,clip);
    if(!weight)continue;
+   if(surface&&!seesWater(surface))return;
    const level=pond.origin[2]+pond.span[2];
    const m=reflectedClip(clip,level,camera.direction,18*h/(lensFor(camera,w/h)*w));
    const reflectedEye=[eye[0],eye[1],2*level-eye[2]];
@@ -514,10 +645,11 @@ function renderer(canvas,scene,buffer,offset){
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.uniform3f(lit.anchor,0,0,0);
    gl.uniform3fv(lit.eye,reflectedEye);gl.uniformMatrix4fv(lit.clip,false,m);
-   batch(lit,reflectedEye,false,transit,{...camera,eye:reflectedEye,direction},true);
+   const plane=[level+.008,2*Math.max(.063,-camera.direction[2]+18*h/(lensFor(camera,w/h)*w)*Math.hypot(...camera.direction.slice(0,2)))/1.993];
+   batch(lit,reflectedEye,false,transit,{...camera,eye:reflectedEye,direction,plane},true);
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-   gl.bindTexture(gl.TEXTURE_2D,mirrorTexture);
-   gl.uniform4f(lit.mirror,level,weight,1/w,1/h);
+   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,mirrorTexture);
+   mirrorUniform.set([level,weight,1/w,1/h]);gl.uniform4fv(lit.mirror,mirrorUniform);
    canvas.dataset.reflectedPool=pond.group;
    break;
   }
@@ -536,7 +668,7 @@ function renderer(canvas,scene,buffer,offset){
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.36,2);batch(sh,[-55,-101,0],true,false);gl.disable(gl.POLYGON_OFFSET_FILL);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.useProgram(lit.program);gl.uniformMatrix4fv(lit.light,false,light);
- gl.uniform3fv(lit.sun,sun);
+ gl.uniform3fv(lit.sun,sun);sunPosition=sun;sunClip=light;
  shadowState=scene.outside;dayState=scene.daytime;stageState=scene.works;maskState=scene.sheet;
  }
  // Never queue an unbounded stream of frames on an overloaded GPU. Keep
@@ -551,6 +683,46 @@ function renderer(canvas,scene,buffer,offset){
   }
   return true;
  }
+ // Resolve the opaque and transparent passes together. The sample grid
+ // uses 2x per axis at rest and 1.5x in transit. The screen size is unchanged.
+ let sampleTarget=null,grid=1;
+ function beginGrid(w,h){
+  if(!sampleTarget){
+   const q=program(skymesh,`#version 300 es
+precision highp float;
+uniform sampler2D colorGrid;
+in vec2 uv;
+out vec4 outColor;
+void main(){outColor=texture(colorGrid,uv);}`);
+   gl.useProgram(q.program);
+   gl.uniform1i(gl.getUniformLocation(q.program,"colorGrid"),3);
+   q.buffer=gl.createFramebuffer();q.depth=gl.createRenderbuffer();q.tex=gl.createTexture();
+   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,q.tex);
+   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],
+      [gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+   sampleTarget=q;
+  }
+  const q=sampleTarget;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,q.buffer);
+  if(q.w===w&&q.h===h)return;
+  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,q.tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,q.tex,0);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,q.depth);
+  gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,q.depth);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("无法创建采样缓冲");
+  q.w=w;q.h=h;
+ }
+ function resolveGrid(w,h){
+  const q=sampleTarget;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.viewport(0,0,w,h);
+  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,q.tex);
+  gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(q.program);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+ }
  function paint(camera,transit){
   if(!complete())return false;
   if(scene.outside!==shadowState||scene.daytime!==dayState||scene.works!==stageState||scene.sheet!==maskState)bake();
@@ -562,18 +734,26 @@ function renderer(canvas,scene,buffer,offset){
   camera.padding=padding;
   const proj=projection(w/h,lensFor(camera,w/h),near,far,camera.span*padding);
   const clip=product(proj,view(camera.eye,camera.direction));
-  reflect(camera,clip,w,h,transit);
-  gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
-  if(scene.sheet){
-   gl.clearColor(.751,.809,.817,1.);gl.clear(gl.COLOR_BUFFER_BIT);
-  }else{
-   gl.disable(gl.DEPTH_TEST);gl.useProgram(sky.program);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+  grid=software&&!scene.sheet&&!camera.span?(transit?1.5:2):1;
+  canvas.dataset.sampleScale=String(grid);
+  const width=Math.round(grid*w),height=Math.round(grid*h);
+  function prepare(surface){
+   reflect(camera,clip,width,height,transit,surface);
+   if(grid>1)beginGrid(width,height);
+   gl.viewport(0,0,width,height);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
+   if(scene.sheet){
+    gl.clearColor(.751,.809,.817,1.);gl.clear(gl.COLOR_BUFFER_BIT);
+   }else{
+    gl.disable(gl.DEPTH_TEST);gl.useProgram(sky.program);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+   }
+   gl.useProgram(lit.program);
+   gl.uniform3fv(lit.eye,camera.eye);
+   gl.uniform3fv(lit.anchor,camera.eye);
+   gl.uniformMatrix4fv(lit.clip,false,product(proj,view([0,0,0],camera.direction)));
   }
-  gl.useProgram(lit.program);
-  gl.uniform3fv(lit.eye,camera.eye);
-  gl.uniform3fv(lit.anchor,camera.eye);
-  gl.uniformMatrix4fv(lit.clip,false,product(proj,view([0,0,0],camera.direction)));
-  batch(lit,camera.eye,false,transit,camera);
+  if(grid===1)prepare(null);
+  batch(lit,camera.eye,false,transit,camera,false,grid>1?prepare:null);
+  if(grid>1)resolveGrid(w,h);
   canvas.dataset.elevation=scene.sheet||'';
   pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
   return true;
@@ -2072,5 +2252,5 @@ async function main(){
  go(home);loop(performance.now());el('loading').hidden=true;
 }
 if(typeof document==='undefined'&&typeof module!=='undefined')
- module.exports={grounds,unpackMesh,reflectedClip,mirrorWeight,waterCoverage,view,projection,product,walkEntry,settleEye};
+ module.exports={grounds,unpackMesh,reflectedClip,mirrorWeight,waterCoverage,view,projection,product,walkEntry,settleEye,sight,lensFor};
 else main().catch(e=>{console.error(e);el('loading').querySelector('strong').textContent='场景加载失败';el('loading').querySelector('em').textContent=e.message;});

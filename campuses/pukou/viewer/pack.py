@@ -205,7 +205,8 @@ def main():
     a=ap.parse_args()
     payload=web_scene(a.root,a.shots,a.walks,plain=a.plain)
     template=(HERE/"view.html").read_text()
-    out=template.replace("__STYLE__",(HERE/"viewer.css").read_text()).replace("__JS__",(HERE/"view.js").read_text())
+    out=template.replace("__STYLE__",(HERE/"viewer.css").read_text())
+    out=out.replace("__COVERAGE__",(HERE/"coverage.js").read_text()).replace("__JS__",(HERE/"view.js").read_text())
     with a.out.open("x",encoding="utf-8") as f:f.write(out.replace("__DATA__",payload))
     print(a.out,a.out.stat().st_size,"bytes")
 

@@ -10,8 +10,10 @@ const {grounds,unpackMesh,walkEntry,settleEye}=require('./view.js');
 const [file,out]=process.argv.slice(2);
 if(!file||!out)throw new Error("node navigate.cjs Guide.html report.json");
 const html=fs.readFileSync(file,'utf8');
-const source=fs.readFileSync(path.join(__dirname,'view.js'),'utf8');
-if(!html.includes('<script>'+source+'</script>'))throw new Error("Repack after editing the viewer");
+for(const script of ['coverage.js','view.js']){
+ const source=fs.readFileSync(path.join(__dirname,script),'utf8');
+ if(!html.includes('<script>'+source+'</script>'))throw new Error("Repack after editing "+script);
+}
 const start='<script id="data" type="application/octet-stream">';
 const k=html.indexOf(start)+start.length;
 const metadata=Buffer.from(html.slice(k,html.indexOf('</script>',k)),'base64');
