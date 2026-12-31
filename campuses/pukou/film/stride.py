@@ -47,8 +47,9 @@ def compact(values):
     return np.asarray(values).round(5).tolist()
 
 
-def measure(engine,model,route,output,*,inline=False):
-    names=[m["name"] for m in json.loads((model/"scene.json").read_text())["materials"]]
+def measure(engine,model,route,output,*,inline=False,assess_plinth=False):
+    scene=json.loads((model/"scene.json").read_text())
+    names=[m["name"] for m in scene["materials"]]
     def material(i):
         return names[int(i)] if i>=0 else None
     source=model/"scene.pk4"
@@ -74,6 +75,7 @@ def measure(engine,model,route,output,*,inline=False):
         raise ValueError("non-finite profile")
     summary=[]
     failed=[]
+    ledges={}
     for key,pts,frames,start in meta:
         subset=raw[start:start+len(pts)]
         feet=subset[:,[1,4,7]]
@@ -125,16 +127,30 @@ def measure(engine,model,route,output,*,inline=False):
               "max_abs_support_m","max_rise_m","min_body_radius_m","min_headroom_m")), len(issues))
         if issues:
             failed.append(key)
+        if assess_plinth and key=="StarWalk":
+            import ledge
+            # Preserve every ordinary issue above. A plinth inspection
+            # can only account for two specified raised stone courses.
+            aim=np.asarray([row[3] for row in rig[start:start+len(pts)]])
+            surface=np.array([[material(v) for v in row] for row in mats])
+            if key in ledges:raise ValueError("Duplicate plinth traverse")
+            ledges[key]=ledge.inspect(scene["metadata"]["star"],pts,aim,frames,
+                                      floor,surface,LIMITS["max_rise_m"])
+            print("Plinth inspection only, outside ordinary walking limits:",key)
         summary.append(report)
     result=dict(source_sha256=sha256(source.read_bytes()).hexdigest(),
                 route_sha256=sha256(route.read_bytes()).hexdigest(),limits=LIMITS,
                 offsets_m=[-.19,0,.19],height_m=1.66,interval_m=STEP,body_centerline_m=[.5,1.7],
                 body_vertical_step_m=.12,body_query_limit_m=.70,eye_up_limit_m=4,
                 samples=len(raw),review=failed,shots=summary)
+    pending=[row["key"] for row in summary
+             if any(q["reason"]!="rise" or row["key"] not in ledges for q in row["issues"])]
+    if assess_plinth:
+        result.update(plinth=ledges,unclassified=pending)
     with output.open("x") as f:
         json.dump(result,f,indent=2,ensure_ascii=False)
-    if failed:
-        raise SystemExit("Review foot and body geometry for "+", ".join(failed))
+    if pending:
+        raise SystemExit("Review foot and body geometry for "+", ".join(pending))
 
 
 if __name__=="__main__":
@@ -142,5 +158,7 @@ if __name__=="__main__":
     for field in ("engine","model","route","output"):
         ap.add_argument(field,type=Path)
     ap.add_argument("--inline",action="store_true",help="Copy mesh for a pre-P39 renderer")
+    ap.add_argument("--assess-plinth",action="store_true",
+                    help="Separately verify two high stone ledges, retaining ordinary alerts")
     opt=ap.parse_args()
-    measure(opt.engine,opt.model,opt.route,opt.output,inline=opt.inline)
+    measure(opt.engine,opt.model,opt.route,opt.output,inline=opt.inline,assess_plinth=opt.assess_plinth)

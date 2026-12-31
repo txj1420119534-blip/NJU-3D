@@ -9,23 +9,40 @@ from random import Random
 from aster import X,Y,Z,TIP,COLLAR,RINGS
 from details import sign
 from forms import Part
+from materials import MAT
 
 
-def drum(p,radius,z,h):
-    """One low riser with a turned chamfer and horizontal tread."""
-    n=144
-    profile=((radius-.009,z-.002),(radius,z+.017),(radius,h-.008),
-             (radius-.014,h))
-    ring=[(cos(tau*j/n),sin(tau*j/n)) for j in range(n)]
-    v=[(u*r,v*r,t) for r,t in profile for u,v in ring]
+def drum(p,radius,z,h,inner,count,salt):
+    """Closed stone course with a narrow arris and a warmer slab surface.
+
+    Generate the tread directly on the solid. Two coplanar material
+    bands meet on shared vertices, with no floating paving overlay.
+    """
+    n=192
+    edge=.161 if salt==0 else .047
+    profile=((radius-.009,z-.002),(radius,z+.017),(radius,h-.007),
+             (radius-.014,h),(radius-edge,h),(inner,h))
+    rings=[(cos(tau*j/n),sin(tau*j/n)) for j in range(n)]
+    v=[(u*r,v*r,t) for r,t in profile for u,v in rings]
     faces=[tuple(reversed(range(n)))]
-    for j in range(3):
+    # Face order is also used for the small block-to-block tonal change.
+    colors=[]
+    for row in range(len(profile)-1):
         for i in range(n):
-            a=j*n
+            a=row*n
             b=(i+1)%n
             faces.append((a+i,a+b,a+b+n,a+i+n))
-    faces.append(tuple(range(3*n,4*n)))
-    p.add(v,faces,"alabaster")
+            course=i*count//n
+            if row==0:mat="star_seat"
+            elif row==1:mat=("star_rim","star_rim","star_lip")[(course+salt)%3]
+            elif row in (2,3):mat="star_lip"
+            else:mat="star_tile"+str((7*course+salt+course//5)%4)
+            colors.extend([MAT[mat]]*2)
+    faces.append(tuple(range(5*n,6*n)))
+    first=len(p.materials)
+    p.add(v,faces,"star_tile0")
+    start=first+n-2
+    p.materials[start:start+len(colors)]=colors
 
 
 def base(c,key):
@@ -34,12 +51,12 @@ def base(c,key):
     last=-.123
     with p.at(X,Y,Z),detail.at(X,Y,Z):
         for j,(r,h) in enumerate(RINGS):
-            drum(p,r,last,h)
-            inner=RINGS[j+1][0] if j<len(RINGS)-1 else .89
-            count=round(r*4.86)
+            inner=RINGS[j+1][0] if j<len(RINGS)-1 else .653
+            count=(48,32,24,16)[j]
+            drum(p,r,last,h,inner-.029,count,j)
             for i in range(count):
-                with detail.at(yaw=tau*(i+(j%2)*.5)/count):
-                    detail.top((r+inner-.012)*.5,0,h+.0018,r-inner-.016,.0067,"dryjoint")
+                with detail.at(yaw=tau*i/count):
+                    detail.top((r+inner-.012)*.5,0,h+.0018,r-inner-.021,.0051,"dryjoint")
                     detail.tube((r+.001,0,last+.014),(r+.001,0,h-.009),.0037,"dryjoint",4)
             last=h
 
@@ -68,7 +85,7 @@ def spindle(c,key):
     p=c.part(key,"axis")
     detail=c.part(key,"relief",1)
     with p.at(X,Y,Z),detail.at(X,Y,Z):
-        ashlar(p,.793,1.063,1.384,"alabaster")
+        ashlar(p,RINGS[-1][1],1.063,1.384,"alabaster")
         ashlar(p,1.063,2.09,1.299,"marble_warm")
         for i in range(4):
             z=2.09+i*.75
@@ -114,10 +131,11 @@ def arc(c,key):
     # The arches have a broad radial face with a much narrower reveal.
     # The side-profile course edges rise from the plinth then shoulder
     # into the keystone below the stack. Both edges are continuous.
+    foot=RINGS[1][1]-.001
     def outer(a):
-        return 5.991*cos(a),.215+6.351*sin(a)
+        return 5.991*cos(a),foot+(6.566-foot)*sin(a)
     def inner(a):
-        return 3.837*cos(a),.215+5.684*sin(a)
+        return 3.837*cos(a),foot+(5.899-foot)*sin(a)
     def half(z):
         return .414+.087*z/6.3
     edge=acos(1.985/5.991)

@@ -1706,12 +1706,12 @@ function grounds(scene,buffer,offset){
    if(top!==undefined)return top;
   }
   if(scene.metadata.star){
-   const [u,v,z,rings]=scene.metadata.star,r=Math.hypot(x-u,y-v);
-   if(r<rings[0][0]+.10){
+   const [u,v,z,rings,half=.058]=scene.metadata.star,r=Math.hypot(x-u,y-v);
+   if(r<rings[0][0]+Math.max(.10,half)){
     h=z;
     let last=0;
     for(const [radius,level] of rings){
-     h+=(level-last)*smooth(r,radius+.058,radius-.058);
+     h+=(level-last)*smooth(r,radius+half,radius-half);
      last=level;
     }
    }

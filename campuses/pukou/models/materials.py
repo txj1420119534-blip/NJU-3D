@@ -135,6 +135,7 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 
 
 def style(label):
+    if label.startswith("star_"):return "wall"
     if label in ("hall_frame","hall_lead","hall_bronze"):return "alloy"
     if label.startswith("hall_"):return "concrete"
     if label in ("load_sash","load_rose"):return "alloy"
@@ -359,5 +360,7 @@ COLORS.update(hall_frame="87898b",hall_lead="605b59",hall_bronze="4f4948",
               hall_snow="babbb7",hall_lime="b6b9b7",hall_shadow="625e5a",
               hall_roll0="a89f92",hall_roll1="a59c92",hall_roll2="a89e94",
               hall_roll3="a09a92",hall_roll4="a6a099")
+COLORS.update(star_seat="afa69d",star_rim="d6cfc5",star_lip="e6dfd1",star_tile0="c9bfb4",
+              star_tile1="ccc2b7",star_tile2="c7bdb2",star_tile3="cbbeb1")
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

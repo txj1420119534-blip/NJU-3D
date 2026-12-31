@@ -23,14 +23,9 @@ def direct(path):
     def weight(start,end):
         x=np.clip((s-start)/(end-start),0,1)
         return x*x*(3-2*x)
-    if shot["key"]=="StarWalk":
-        # See the courses and the underside of the first rib on the ascent.
-        pitch+=np.radians(26.4)*weight(11.35,18.2)*weight(24.3,18.4)
-        pitch-=np.radians(4.7)*weight(24.4,27.2)*weight(32.8,28.3)
-        yaw-=np.radians(22.)*weight(12.1,17.3)*weight(21.1,17.8)
-        yaw+=np.radians(46.)*weight(29.72,36.08)
-        frame[:,6]=20.05
-    elif shot["key"]=="AvenueWalk":
+    # The monument approach, glance down and return through the
+    # southern gap are shared with the interactive viewer.
+    if shot["key"]=="AvenueWalk":
         yaw+=np.radians(33.)*weight(13,0)
         # The path is nearly straight, but looking straight ahead misses
         # the whole lake and crops the five bays of the platform. Look

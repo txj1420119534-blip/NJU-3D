@@ -3,8 +3,10 @@
 The combined estimate depends on the assumed width of the hall. Z is
 particularly sensitive to tilt. No survey-grade absolute height is known.
 """
+from meridian import DRUMS as RINGS,EYE_HALF
+
 X,Y,Z=2.50,-73.90,-3.54
-RADIUS=7.54
+RADIUS=RINGS[0][0]
 TIP=15.19
 COLLAR=7.53
 MAST=(-34.1,106.5,48.2)
@@ -18,20 +20,14 @@ def measures():
     return (X,-Y,Z,RADIUS,TIP,COLLAR,*MAST)
 
 
-# radius and level of successively higher walking surfaces. The broad
-# landings break down into narrow steps so they can be climbed at eye level.
-RINGS=((RADIUS,.064),(6.107,.216),(3.854,.366),(3.691,.501),
-       (2.342,.651),(2.221,.795))
-
-
 def ground(x,y):
     from math import hypot
     r=hypot(x-X,y-Y)
-    if r>RADIUS+.1:
+    if r>RADIUS+EYE_HALF:
         return None
     h=0.
     prev=0.
     for radius,z in RINGS:
-        h+=(z-prev)*min(1.,max(0.,(radius+.058-r)/.116))
+        h+=(z-prev)*min(1.,max(0.,(radius+EYE_HALF-r)/(2.*EYE_HALF)))
         prev=z
     return Z+h

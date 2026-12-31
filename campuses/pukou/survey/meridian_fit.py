@@ -139,7 +139,6 @@ HIGH_READ=np.array([[87,1042,302,NA],[174,951,253,273],
                     [NA,NA,192,211],[407,711,145,165]])
 OLD=((7.54,.064),(6.107,.216),(3.854,.366),(3.691,.501),
      (2.342,.651),(2.221,.795))
-PROPOSED=((7.54,.053),(6.077,.367),(3.811,.681),(2.356,.995))
 
 
 def elevations(t):
@@ -203,7 +202,7 @@ def report():
     return dict(paving=data,front_vertical=vertical(VANTAGE,"f"),
                 rear_local_pose=rear,back_p19=back_check(VANTAGE),back_paving=back_check(rear),
                 aerial_tips=other_stations(),risers=fit_drums(),
-                P19=check_drums(OLD),P72=check_drums(PROPOSED))
+                P19=check_drums(OLD),P72=check_drums(a.RINGS))
 
 
 if __name__=="__main__":

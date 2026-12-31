@@ -12,6 +12,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from route import terrain_height, threshold, audit
 from service import landing
 import aster
+import meridian
 import vault
 import fields
 import exercise
@@ -326,7 +327,7 @@ WALKS=[
  ("HallLoading","会堂北侧登阶 · 推定",1.218,[
    (37.83,93.601),(32.14,93.41),(29.83,93.112),(27.642,92.244),
    (27.03,90.883),(27.01,88.337),(27.01,85.751),(27.01,84.014)]),
- ("StarWalk","南京大学星 · 登阶绕行四拱",1.04,star_path()),
+ ("StarWalk","南京大学星 · 高台跨越与拱下环绕（模型检查）",1.04,star_path()),
  ("YuPortal","玉辉楼 · 穿过两道廊桥至南院东端",1.344,[
    (87.42,-.35),(91.05,.003),(96.754,.55),(104.3,.767),(111.629,.819),(117.07,.881),
    (125.428,.882),(130.197,.878),(135.09,.86),(138.14,.873),(142.57,.859),
@@ -735,11 +736,9 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 h+=.23*blend(y,-60,-53)*blend(y,5,-1)
                 h+=.24*blend(y,19,23)
             if key=="StarWalk":
-                approach=blend(s[j],0,16.31)
                 circle=blend(s[j],13.0,19.)
                 u=aster.X+(u-aster.X)*circle
                 v=aster.Y+(v-aster.Y)*circle
-                h=aster.Z+6.87-3.65*approach-.83*circle
             if key=="StageWalk":
                 h+=.12*blend(y,45,52)-.764*blend(y,56,58)
                 # On the turn keep looking across the seating rather
@@ -992,6 +991,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             yaw=gaussian_filter1d(yaw,(1.025 if wide else .72)*fps,mode="nearest")
             motion[:,3:5]=motion[:,:2]+distance[:,None]*np.c_[np.sin(yaw),np.cos(yaw)]
         settle(motion,key,fps)
+        if key=="StarWalk":meridian.look(motion,s)
         records[first:]=np.round(motion,5).tolist()
     return dict(fps=fps,frames=records,shots=cuts)
 

@@ -1,5 +1,40 @@
 """Common camera windows for star and avenue comparisons."""
 
+# Radius and height above adjacent pavers for a low lip and three
+# uninterrupted stone courses. The risers exceed ordinary stair height.
+DRUMS=((7.54,.053),(6.077,.367),(3.811,.681),(2.356,.995))
+
+
+# Half-travel over which eye motion follows a high stone ledge. The
+# rendered risers themselves remain vertical and fully measurable.
+EYE_HALF=.257
+
+
+def look(path,s):
+    """Keep the metal crown in view, glance down, then look under the arch.
+
+    Distances are path metres from the first hedge. The round trip around
+    the pillar keeps the same yaw in the viewer and the continuous film.
+    """
+    import numpy as np
+    def blend(a,b):
+        x=np.clip((s-a)/(b-a),0.,1.)
+        return x*x*(3.-2.*x)
+    eye=path[:,:3]
+    a,b,_=(path[:,3:6]-eye).T
+    yaw=np.arctan2(a,b)
+    pitch=(13.24+1.66*blend(1.1,7.19)-15.9*blend(8.89,12.38)
+           +22.3*blend(12.38,18.12)-15.26*blend(18.923,23.325)
+           -4.4*blend(25.1,27.88)*blend(32.2,29.31))
+    # End facing down the avenue between the southern ribs, after
+    # the left-hand side of the pillar can no longer block the view.
+    turn=blend(29.91,35.924)
+    back=np.arctan2(2.16-eye[:,0],-97.631-eye[:,1])
+    yaw+=turn*np.arctan2(np.sin(back-yaw),np.cos(back-yaw))
+    pitch-=9.57*turn
+    path[:,3:6]=eye+5.3*np.c_[np.sin(yaw),np.cos(yaw),np.tan(np.radians(pitch))]
+    path[:,6]=15.816+3.529*blend(14.4,19.7)
+
 
 def windows():
     """Production views plus deliberately separate local rear diagnostic."""

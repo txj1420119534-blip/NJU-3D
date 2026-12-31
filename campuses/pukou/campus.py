@@ -12,7 +12,7 @@ from forecourt import FLIGHTS
 from service import EXITS
 import crown
 import northeast
-from aster import X as SX,Y as SY,Z as SZ,TIP,COLLAR,RINGS,LAWN,DRONE
+from aster import X as SX,Y as SY,Z as SZ,TIP,COLLAR,RINGS,LAWN,DRONE,EYE_HALF
 import vault
 import fields
 import exercise
@@ -439,7 +439,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "north_opening":c.groups.get("northGate",{}).get("xy"),
               "outline":list(terrain.boundary.exterior.coords),
               "banks":exercise.guide(terrain) if exercise.KEY in c.groups else None,
-              "star":(SX,SY,SZ,RINGS) if not partial else None,
+              "star":(SX,SY,SZ,RINGS,EYE_HALF) if not partial else None,
               "hall_walk":crown.metadata() if not partial else None,
               "hall_grove":northeast.metadata() if c.northeast else None,
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if not partial else [],
