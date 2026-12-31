@@ -1,0 +1,822 @@
+{
+  "script": "5c898f012533f17b484251771877aff92cd3b359f69fa5162ae4ed026f4538b4",
+  "sun": [
+    0.32,
+    1.62,
+    1.18
+  ],
+  "pairs": [
+    {
+      "output": {
+        "file": "hill-opening.jpg",
+        "sha256": "a323f2425f00d2b9b7470a6c7f7ee3dd0239fb0b340dd64ace5e6eec2c3e5360",
+        "bytes": 657528,
+        "size": [
+          1360,
+          1699
+        ]
+      },
+      "inputs": [
+        {
+          "index": "dde1d05490897c40e1d9784144a3a2d85a586345c08258af0e882d7a8e6b7f47",
+          "engine": "6966433433a8081d02dd685fcdfb71a148c0a155c5cdcc71935c73ccb3cb987c",
+          "mesh": "8b80e83c239bb096b379f6dd8072dc55553aaa34517de438fc84fda1eca74db7",
+          "scene": "46405fa93646d3cca40b06a0f3976f57cbbf8cdc2c402a51f2724d1b9b1bf31a"
+        },
+        {
+          "index": "ce01d23916a6510154b2f6f011645353c4913defcb9bd158ffcaf12d28a718b8",
+          "engine": "6966433433a8081d02dd685fcdfb71a148c0a155c5cdcc71935c73ccb3cb987c",
+          "mesh": "8ab4328624cd1f1958218bd480b5dfd469e8ba5d8383f56ae102029a621a7c0b",
+          "scene": "d75b27c63ba8891a74abaf5604c4e34e6022fbd76ffd0ad9026372fb3f79b607"
+        }
+      ],
+      "spp": 9,
+      "measured": {
+        "Lawn22": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "50c99c0a3cdf817caef3dcbe2d09838cb4efe898a149828ab09f31d0f8ea94bf",
+            "711e029a6ac1716b69dd2d85adb4879fd7dff3a8dfb6b08fcd7d3880d91b9b12"
+          ]
+        },
+        "Lawn10": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "8986ff28a7545f857ec8005ba7d04ec8a3fc12535378e1247ce2bc0f57ef182d",
+            "64745aa5ae8773479d634ee6e738fd9fa374931e733ee6d7e6528e885840de7e"
+          ]
+        },
+        "Lawn29": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "10700d6ca5bea1a5a15a0bdb874467557807aace948dc8acdecdc0111ef19451",
+            "5d63623e9901b50da1ab97d24d8634b62258d82eee902d72073067d67cd7d79f"
+          ]
+        },
+        "Lawn35": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "564159e81ba50b2c0056ff09fec68e7a63a219a93e643cb16485f0e070137abe",
+            "359e84a32b0f909ab195b1dff4d7fd9fa0a37b5cf89fba221dc92e75ba364618"
+          ],
+          "delta_gt12": 202766
+        },
+        "Lawn52": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "e0ea80e2d06cbbb876bbb97663dbbda10091ba359464b39707baed8edcd8bc68",
+            "621f227a3191517da35ae10ec700529aa01fd0ab23516eccc49744786c027ee9"
+          ]
+        },
+        "Lawn74": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "e2a2b2b9ab624ac7663af392dafd24ab03cf83b8e689d23cd77ffa7dd5973171",
+            "3bdc85a2bc68f5500f33f31b5b78eb6e3bd382edbdee892938849d23db8fd72e"
+          ]
+        },
+        "Lawn16": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "5896157700290412cf0c30c12da9114ecb396816ddea2b4e6602c12268f696cc",
+            "70fd97049ca90b8c6dc5364df1106558018f689ab310900aee02c0c34bea952d"
+          ]
+        },
+        "Lawn25": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "6d5b083b5f9a1a9754c62755667c793f562861504e68363252452fc620b5960d",
+            "6c4e3f931f823db6c239adb304ff2e8161090ffd30c68928fd16db79b55ccb2f"
+          ],
+          "delta_gt12": 133210
+        },
+        "Lawn00": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "3f84f77cce662a61337cc886fa53bc3cc140518b01464af0f59f8b88aedbfefc",
+            "55ab4f5b8270900d28210e414d57719b6df7a385df8fad6bf21bc3f63f37f684"
+          ]
+        },
+        "LinkDrop": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "f92d68b03a7c629d91fab4af77c3e8d971c4aa72d7e05ea797343b278500d50b",
+            "3fd1d0c2183348cb82f235ba7c73da7d8b25f4d4af1b7d43d5b3ea6c5370175b"
+          ]
+        },
+        "LinkBack": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "ff07d92228277e7661d2b42de141b8762982ebad2e295d3a33bd2d34622c8469",
+            "6ff69c573e8081288e26dce7e5a1166d7fc77f59b0923add2f0f0f15c9949b64"
+          ]
+        },
+        "LinkGarden": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "e682b82ce5f12ca649f149ecaa99aec8d4bba871e2f05c6c0597ce68807f3cfa",
+            "e5ae8ef26bededb4c9eca34c7d6708e728e2c5a2f3cbfd72e0a249260cfcc851"
+          ],
+          "delta_gt12": 149295
+        },
+        "ShaftWest": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "144593714d4c4c581e3667fc7dbfb712b951e1f568feb2b0c3ccd97e69c64637",
+            "5e31cd5892ec673ed7edff2bfb6af43534086329cdb003a9fd8e7849ef383a05"
+          ]
+        },
+        "ShaftEast": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "9e9a2afa9ed09ffa3a423779681ff87c067ef244a98cdc05d010b63fd0b4f23e",
+            "f296f123a8d6e4f14687ff053c86837d0f8e8af62f2398ca4074c9800c935df8"
+          ],
+          "delta_gt12": 28249
+        },
+        "ShaftHall": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "2dddbcd9e3e322bc50dc887ab82959c3a272dfa96c235212169122e3deea5583",
+            "dec95ba2e202e4ea5c5fd265f4353626b277c6564338e06dae0074c30a2e4681"
+          ]
+        }
+      },
+      "shown": [
+        "LinkGarden",
+        "Lawn25",
+        "Lawn35",
+        "ShaftEast"
+      ]
+    },
+    {
+      "output": {
+        "file": "hill-soffit.jpg",
+        "sha256": "2bda84ee28bb5d44ec16b3cf27cdad6e1ddcd991146f3fc162aef8b5932782e5",
+        "bytes": 741608,
+        "size": [
+          1360,
+          1699
+        ]
+      },
+      "inputs": [
+        {
+          "index": "c85c6ad5d521aa8891a4e97b8e9356e6328eef914da23d089cb3eca2eb275b9e",
+          "engine": "6966433433a8081d02dd685fcdfb71a148c0a155c5cdcc71935c73ccb3cb987c",
+          "mesh": "8ab4328624cd1f1958218bd480b5dfd469e8ba5d8383f56ae102029a621a7c0b",
+          "scene": "d75b27c63ba8891a74abaf5604c4e34e6022fbd76ffd0ad9026372fb3f79b607"
+        },
+        {
+          "index": "04826dd13d42c2e711097b67c8902866687e8325592a9f9a8974c4ba2e73f918",
+          "engine": "6966433433a8081d02dd685fcdfb71a148c0a155c5cdcc71935c73ccb3cb987c",
+          "mesh": "2b4b729d00b45f798bcd769842b45ffbb59ce97daea9591595669b12b25a20d4",
+          "scene": "18a201a99314bcd56f439045ff31bcb4644734bbaa9dfa3ac2119ad72b2077a7"
+        }
+      ],
+      "spp": 4,
+      "measured": {
+        "WestRailing": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "9faa2de840ab945ac5c0751f13894e5801f100b4b47adf5de8bd215613a39c0d",
+            "b93f193fb68bd22e71afcd065fe8bfbb1ccc183ac7e2b4b045876fd9634aa7a5"
+          ]
+        },
+        "EastRailing": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "5a249cbe794725a15534d057db6ce30724c213b897766954866d1ca86032cab4",
+            "2bfece2619d50bb1944b66220bbc3b9f14a0417d079aa9c2473eef08721c0fd7"
+          ]
+        },
+        "WestTop": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "31413f0ca0d73fc94263c1acf1af922abdaf3c67e090bf9368dd8921462bfa86",
+            "ea03a05f3a2497aea31e290d7567cedc91374fc187371ec65208348b5b4be121"
+          ],
+          "delta_gt12": 44862
+        },
+        "EastTop": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "11552693912a1daefcdc27f6633dfd78c1648df59243d3b5a13c3fda1ae4dabd",
+            "6fc23bde0cd882da247131d391a33fd368881357f18fa59e54865303635b0cdc"
+          ]
+        },
+        "BothLights": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "3c88abf112262a86b4b3554c3455091b70131125ad856a2219b4a0bbf6eb2aea",
+            "dbddd3840ff51a4f201e7e301a12d4f7a136b3f8f758269c333ba991fdc3bc94"
+          ]
+        },
+        "WestSky": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "bc0db8aae02ce764952a5561aaeebba28c6e4d481a6505aa0a2bb5f6e8bb7457",
+            "7d820571ce6e9dbf1cedada95c6c3c72190d2db4cdbe700d19e7e5f39299a6b6"
+          ],
+          "delta_gt12": 276564
+        },
+        "EastSky": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "50107ddfaa7908ab36e43536f65513dc97511671ab82f7d25b08c74b2b7a8fdb",
+            "d775ab4fa14f7436440d01fc1c61f42074a799ad6c1c8ac05c62d0d953d4ce00"
+          ],
+          "delta_gt12": 251953
+        },
+        "WindowFold": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "e46e470ca1d38c12ab3749ff90a562f149ec751aa027d39634f26d2134e25a7c",
+            "e44bccb34abcc604e00d684d08e80b3e105a042770f465155b74b91b756e2bd1"
+          ]
+        },
+        "Channel": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "1d824140f5850996f128bdd68759a36b6e55a6ee7f2f41cf0e69c623f60d6457",
+            "81156ab87f6649cb06a461fceb62eef9fbafd61cb5296c35aedbe02c4c5645cc"
+          ]
+        },
+        "ArcCanopy": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "7278015943088cce50231fd9094f0dbe74630e4751ff2181ba1bac9838afe383",
+            "f8b06b8e00e0309dc107eb89c481d576b4143d81011804bc2950293103523121"
+          ],
+          "delta_gt12": 167136
+        },
+        "ArcGlass": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "eec7e2e91e273d5d08c987152f6a5086fd82157cdeda3fd0c0e54701fd4d1dbf",
+            "d1b1c3ef8774f59c0f8e0165f324d873fcf025fab9b1e65c92309da011c606da"
+          ]
+        },
+        "ArcEntry": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "f98e195603b76da4a20860d32f1dd9048ecbd608d533204b8adbf62bc7c67b7c",
+            "7491e1ec71a1443a38b6ab6be5aa555384ad5f70e3f9eca531e7fe76077bb2d7"
+          ]
+        },
+        "LinkGable": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "4dc82df41b2bdd27a11bf246f730674efcf09da24f68582ac824d31fad3dd721",
+            "a88007de98e11285fb537d8c8c30ebcc086ccb7d4a6d71f700bf6f6d30a53d97"
+          ]
+        },
+        "ArcShift": {
+          "camera": "7868e7bc48a6565eec848cb0b4281d9ee714de65e4fecf4d383f2aec52b0863d",
+          "size": [
+            1080,
+            783
+          ],
+          "images": [
+            "5b74a0cec5fd7fc8ec38ef635efd0d29e14931857f552a7aa6fdfd560994ff73",
+            "5f43c31164145c8b41d0e13b666415f1090af124431bf3b80af4762e8b4a2404"
+          ]
+        },
+        "LinkShift": {
+          "camera": "bb383f8632ceb8acd8074332b843af95fc61a489fe49d2484e3f6de5a3e5c035",
+          "size": [
+            1014,
+            796
+          ],
+          "images": [
+            "f1f12cdded941854e8eaf31dadbccd801e5f1e0f235d10ad9dcad3a6b08db470",
+            "5fe40179be15858168f68749971c7c9b277c5a848391993e44d17972f2cc260d"
+          ]
+        }
+      },
+      "shown": [
+        "WestSky",
+        "EastSky",
+        "WestTop",
+        "ArcCanopy"
+      ]
+    },
+    {
+      "output": {
+        "file": "hill-channel.jpg",
+        "sha256": "3c1bb995829b010aa3bec1ed13443a1468bd5a8329c1683a41d0515988333e07",
+        "bytes": 781803,
+        "size": [
+          1360,
+          1945
+        ]
+      },
+      "inputs": [
+        {
+          "index": "04826dd13d42c2e711097b67c8902866687e8325592a9f9a8974c4ba2e73f918",
+          "engine": "6966433433a8081d02dd685fcdfb71a148c0a155c5cdcc71935c73ccb3cb987c",
+          "mesh": "2b4b729d00b45f798bcd769842b45ffbb59ce97daea9591595669b12b25a20d4",
+          "scene": "18a201a99314bcd56f439045ff31bcb4644734bbaa9dfa3ac2119ad72b2077a7"
+        },
+        {
+          "index": "454bca51c2f651476aa44da3ea2f9ad6d0ec4a039efa79cbb0360ad4d56793a6",
+          "engine": "e2afbb37eaa093224dc634b6fcb3b4a0c157fc4100f50b46e0f01e39891cf29a",
+          "mesh": "46ea44a22063cda0658cdcca98dc7b9e944003905fc384bd9cb0a4721aa327eb",
+          "scene": "36d3c4d4bd481dff509fb6aeec59383f0164e3dce3e77eb624fc5e107610a8d9"
+        }
+      ],
+      "spp": 4,
+      "measured": {
+        "WestRailing": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "b93f193fb68bd22e71afcd065fe8bfbb1ccc183ac7e2b4b045876fd9634aa7a5",
+            "451f03fcb956db441cd09f720277daea2b769901ebaf5fbe197e0c6f0af70fb8"
+          ]
+        },
+        "EastRailing": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "2bfece2619d50bb1944b66220bbc3b9f14a0417d079aa9c2473eef08721c0fd7",
+            "72d07da0cd9accf706cd2713a38847b750255ac6aa891846e7cf871ceec58252"
+          ]
+        },
+        "WestTop": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "ea03a05f3a2497aea31e290d7567cedc91374fc187371ec65208348b5b4be121",
+            "83a61229654a95aaace7e9193529bb25e6f1e2a5f9f108d274b3e22a6bd024b1"
+          ]
+        },
+        "EastTop": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "6fc23bde0cd882da247131d391a33fd368881357f18fa59e54865303635b0cdc",
+            "2c0775ccc31a569fc5290d811c14717f7dd87d2935f2fb866583a6f87607891a"
+          ]
+        },
+        "BothLights": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "dbddd3840ff51a4f201e7e301a12d4f7a136b3f8f758269c333ba991fdc3bc94",
+            "c52785d115ba17ad36c821331429b24df1a0704703dc9f15c1d639ac80dbb311"
+          ]
+        },
+        "WestSky": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "7d820571ce6e9dbf1cedada95c6c3c72190d2db4cdbe700d19e7e5f39299a6b6",
+            "b49b237efa602658fcc2f528726b35eaf8b2464e393e137ca16ac923b0344736"
+          ]
+        },
+        "EastSky": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "d775ab4fa14f7436440d01fc1c61f42074a799ad6c1c8ac05c62d0d953d4ce00",
+            "7a65be3d8f1ba99aaff8cee29415942494ac3835c31898ae0f8b9f537a2ec6ab"
+          ]
+        },
+        "WindowFold": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "e44bccb34abcc604e00d684d08e80b3e105a042770f465155b74b91b756e2bd1",
+            "bcb61dcbf89e344c19fee13f41a4cbe792d732d87cca45e7869ab389b96b0714"
+          ]
+        },
+        "Channel": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "81156ab87f6649cb06a461fceb62eef9fbafd61cb5296c35aedbe02c4c5645cc",
+            "20dc19c76d4aa03b8ea1c4ad41f90cdcf8af3795f0981ce9ea59f84d6e972488"
+          ],
+          "delta_gt12": 206335
+        },
+        "ArcCanopy": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "f8b06b8e00e0309dc107eb89c481d576b4143d81011804bc2950293103523121",
+            "dace3a5c0f32c7cbe6f7ae2ab50c85a3a742a3c62f586b3a55459cfea595d378"
+          ],
+          "delta_gt12": 63591
+        },
+        "ArcGlass": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "d1b1c3ef8774f59c0f8e0165f324d873fcf025fab9b1e65c92309da011c606da",
+            "78af99de4364a33e2bc9a144a05313dd85a9341b9debeab2d6fb2a853d45a4dd"
+          ]
+        },
+        "ArcEntry": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "7491e1ec71a1443a38b6ab6be5aa555384ad5f70e3f9eca531e7fe76077bb2d7",
+            "91b38bc7f505f8ff9e1b62761ed976984fdbaae95c8471a3c7f1c4f3d9ca0a5e"
+          ]
+        },
+        "LinkGable": {
+          "camera": "c9da8192ca5c970abce8e7d0ca9d9d46093301d9667597cda927125eec105974",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "a88007de98e11285fb537d8c8c30ebcc086ccb7d4a6d71f700bf6f6d30a53d97",
+            "62ffadd7d05bfb303133bf51f3aa1ad24ee9bb73dd2d23f73d76cf11c2e72f1e"
+          ]
+        },
+        "ArcShift": {
+          "camera": "7868e7bc48a6565eec848cb0b4281d9ee714de65e4fecf4d383f2aec52b0863d",
+          "size": [
+            1080,
+            783
+          ],
+          "images": [
+            "5f43c31164145c8b41d0e13b666415f1090af124431bf3b80af4762e8b4a2404",
+            "22e81d2a3def899c72e60990ef3d78094390be2b760ba950d1d94d2692907a38"
+          ],
+          "delta_gt12": 99150
+        },
+        "LinkShift": {
+          "camera": "bb383f8632ceb8acd8074332b843af95fc61a489fe49d2484e3f6de5a3e5c035",
+          "size": [
+            1014,
+            796
+          ],
+          "images": [
+            "5fe40179be15858168f68749971c7c9b277c5a848391993e44d17972f2cc260d",
+            "275956b11d245b5ff3f0741debce4a15a1204a881bdfb3dfc6256f342d7ab540"
+          ],
+          "delta_gt12": 121142
+        }
+      },
+      "shown": [
+        "Channel",
+        "ArcCanopy",
+        "LinkShift",
+        "ArcShift"
+      ]
+    },
+    {
+      "output": {
+        "file": "hill-boughs.jpg",
+        "sha256": "2293b391a77414b4b64166543c063b9e3cd2dfe09e9c3e2807ccd5a6b14628db",
+        "bytes": 684481,
+        "size": [
+          1360,
+          1699
+        ]
+      },
+      "inputs": [
+        {
+          "index": "cc4a54a202a23eabca9e6121541aed99753b9ce55c1c6529e5bbb298fb49467b",
+          "engine": "e2afbb37eaa093224dc634b6fcb3b4a0c157fc4100f50b46e0f01e39891cf29a",
+          "mesh": "46ea44a22063cda0658cdcca98dc7b9e944003905fc384bd9cb0a4721aa327eb",
+          "scene": "36d3c4d4bd481dff509fb6aeec59383f0164e3dce3e77eb624fc5e107610a8d9"
+        },
+        {
+          "index": "7f29bcdf55569b6aaf49552c77b0c1878f354415ccc6fa6530a38c133d3e87cf",
+          "engine": "e2afbb37eaa093224dc634b6fcb3b4a0c157fc4100f50b46e0f01e39891cf29a",
+          "mesh": "4b86591261be8af5151694f52e893661781b01e2cc67c27e3ecff895f9d3bb16",
+          "scene": "3449e21bd0e119fb008d05481e43d694e53815415edbcef4cb36f539fb605792"
+        }
+      ],
+      "spp": 4,
+      "measured": {
+        "Lawn22": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "55fb1529aeff383434fc2bfb0604d268845cc995b0cee9d33b28cfdf3a4c97e1",
+            "01020694b8e45fc3fe48f4854fb4719a10f9e5235b6e263df809331863f7435d"
+          ],
+          "delta_gt12": 97136
+        },
+        "Lawn10": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "ad7b8c4159d9e16ff68a5674cfc5b36903d4df0607a39e5a5c3ed0650472b55a",
+            "ef51552cc918a86462d40956673910755a057649998c3cd5ebbe523b6e4ac961"
+          ]
+        },
+        "Lawn29": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "6ee409f1aed30154ae499dfff2305725aacc1180a371703d5686ef3bbfaad90f",
+            "955c8b61b7d6839a97eda1600abafd0b4a0a93fac5a7a31509973e56b07a001f"
+          ]
+        },
+        "Lawn35": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "3a7b8afb2d5eebcb46ccdbe7161c132441cf9f86d696cc6e81218ddaca328a14",
+            "813d49d0921c572f5cf5f8db13431841b20070fa021271f8f930d00949be2fea"
+          ],
+          "delta_gt12": 109089
+        },
+        "Lawn52": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "fb7accb4448b1b4550e4422611bb088fbfa31df541b0fbc9e99b12e006dcd068",
+            "801cbb4189cc122a81723884c78ffead98190ec593990eb78a2c1f961fbd4475"
+          ],
+          "delta_gt12": 152737
+        },
+        "Lawn74": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "b0a132eaa8a355d133c30639dd6b0ec7d62eb86f8cb624234e56292b23822c42",
+            "5d71e1c15aba869bef142a142c8894be9bb6503abe8ed53e1f33c85f1f6ef14e"
+          ],
+          "delta_gt12": 244644
+        },
+        "Lawn16": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "ef4ef951f82589a31df3de457c0a96e982c07ca5840e5ceea9478b5a0483d5e6",
+            "8f4f4f6df4833cbc7a38f975a428080d174195384a84f1e943de83bf849ed00d"
+          ]
+        },
+        "Lawn25": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "a193f4a6f6e44ab73eccb673f9cf889677aed20cd8faa5c04a480b9a4ec32675",
+            "fdf8305fe456ad97650bf066caa7f4de45e60c949fd2affbc554005dc605da33"
+          ]
+        },
+        "Lawn00": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "0265d386b0db1f52644ef436eb014d9a5d23681ca85dab9bfab61a373567e818",
+            "1334e8dbadb3c1e2cc89fb18ae8fce6b55f80b4bd95579fed1672244fe021e1a"
+          ]
+        },
+        "LinkDrop": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "e2d2906d4446cb82fcb16fff6448617dec1ec1839716d824532e10749666bc1b",
+            "8f187c6a4a80c088c6523f2d6f9c7e9a85c7199be8e5abe94447a203760443e8"
+          ]
+        },
+        "LinkBack": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "431a4e3da12053a5c3e61dde6076a5fec9e3597f5e83dc417c621458001f3c87",
+            "5d734a634cab4b2aac26a51c629810a0a77f5efc36d3a307c9369f49a705482a"
+          ]
+        },
+        "LinkGarden": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "6b5089255ba09a425d4fc6a30be7a5bfe2d2669bbfe3b906c817bf810bce2994",
+            "2a9be6d09ac0b8fbff4fe6e7db31891498d09ae0e5c0310607e132cb1df551c9"
+          ]
+        },
+        "ShaftWest": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "a61a9a23bd5fbfaa9fcdc39784f7b372294f0248fd269e9a5de495f27507ed12",
+            "8cf5c6a68729680717be623fce914115299f4d8af1f34102bc40dbfcfe9fa93e"
+          ]
+        },
+        "ShaftEast": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "56bfc436d9d6dbdfb5ab79af0ee01e4057d383fb4f097e984dd6fbd22a29b756",
+            "56bfc436d9d6dbdfb5ab79af0ee01e4057d383fb4f097e984dd6fbd22a29b756"
+          ]
+        },
+        "ShaftHall": {
+          "camera": "990d54b778bdb47af3fca68fffc58249e219fcbba21d4b8f7486daca4ccd1b41",
+          "size": [
+            960,
+            540
+          ],
+          "images": [
+            "ec325e75dbcaa025f0f04aea917525847e5f94725cf48c2fa0aabfa972977152",
+            "3ce1337e58d16d3b500bc46d7ee48b25029f2c8147a8b7f87da92e1fdf0fac77"
+          ]
+        }
+      },
+      "shown": [
+        "Lawn22",
+        "Lawn35",
+        "Lawn52",
+        "Lawn74"
+      ]
+    }
+  ]
+}
