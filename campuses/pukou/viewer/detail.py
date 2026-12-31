@@ -38,12 +38,64 @@ def pads(p,v,f,m,names):
             p.add(ring.tolist(),[(0,1,2,3,4,5)],names[i])
 
 
+def open_branches(p,key,v,f,m,names,leaf):
+    """Retain gaps between the leaders in the late-autumn shoreline.
+
+    Pick an actual outer twig in each height and angle bin. A convex
+    hull over the last leaves makes even a nearly bare crown opaque.
+    """
+    spire=key.endswith(("_spire","_sparse"))
+    high=float(v[:,2].max())
+    base=float(v[:,2].min())
+    radius=.239 if spire else (.103 if key.endswith("_winter") else .19)
+    p.frustum(0,0,base,radius*1.16,radius,1.1-base,"whitewash",6)
+    p.frustum(0,0,1.1,radius,.034,high*.939-1.1,"trunk_grey",6)
+    p.tube((0.,0.,high*.91),v[v[:,2].argmax()],.036,"trunk_brown",4,end=.009)
+    sectors=5 if spire else 7
+    tiers=9 if spire else 5
+    z0=5.18 if spire else high*.327
+    a=(np.arctan2(v[:,1],v[:,0])+np.pi)*sectors/(2.*np.pi)
+    j=np.minimum(tiers-1,np.floor((v[:,2]-z0)*tiers/(high-z0)))
+    phase=j*2.412
+    section=np.floor((a+phase)%sectors)+sectors*j
+    reach=np.linalg.norm(v[:,:2],axis=1)
+    for k in range(sectors*tiers):
+        ids=np.flatnonzero((section==k)&(reach>.429))
+        if not len(ids):continue
+        tip=v[ids[reach[ids].argmax()]]
+        h=max(3.873 if spire else high*.216,tip[2]-(2.834 if spire else 1.842))
+        if tip[2]<=h+.14:continue
+        p.tube((0.,0.,h),tip,.051 if spire else .067,"trunk_ash",3,end=.017)
+        if not spire:continue
+        twig=v[ids[v[ids,2].argmax()]]
+        p.tube(((tip[0]*.59),(tip[1]*.59),h*.41+tip[2]*.59),twig,
+               .024,"trunk_brown",3,end=.014)
+    # Keep the small leaf patches, including their own local tints,
+    # separate from the open boughs. Distant specks need few facets.
+    faces=f[leaf]
+    if not len(faces):return
+    colors=m[leaf]
+    bins=section[faces[:,0]]
+    for k in np.unique(bins):
+        sel=np.flatnonzero(bins==k)
+        idx=sel[reach[faces[sel,0]].argmax()]
+        tip=v[faces[idx]].mean(axis=0)
+        p.oval(*tip,.276,.253,.293,names[colors[idx]],4,2)
+
+
 def distant_plant(key,v,f,m,palette):
+    if key=="yunPlot_sprout":
+        sub=Part("plant",key+"_far",0)
+        sub.oval(0.,0.,.103,.171,.165,.143,"leaf4_2",4,2)
+        return sub,41
     if len(f)<160:return
     names=[row["name"] for row in palette]
     leaf=np.asarray([row["style"]=="leaf" for row in palette])[m]
-    if leaf.sum()<.2*len(m):return
     p=Part("plant",key+"_far",0)
+    if key in {"yunShore_spire","yunShore_sparse","yunShore_bare","yunShore_winter"}:
+        open_branches(p,key,v.astype(float),f,m,names,leaf)
+        return p,84
+    if leaf.sum()<.2*len(m):return
     if "_lotus_" in key or "_lilypads_" in key:
         pads(p,v,f,m,names)
         if p.faces:return p,42

@@ -113,9 +113,14 @@ def edge(scene,parts):
 def check(root):
     b=(root/"scene.json").read_bytes()
     scene=json.loads(b)
+    lake=next(p for p in scene["parts"] if p["name"]=="yunLake_water")
+    with np.load(root/"meshes.npz",allow_pickle=False) as src:
+        ids=np.unique(src[lake["key"]+"m"])
+    assignments=[(scene["materials"][i]["name"],scene["materials"][i]["style"]) for i in ids]
+    if assignments!=[("yun_pool","water")]:raise ValueError(("Lake material",assignments))
     parts=load(root,scene)
     return dict(source_sha256=sha256(b).hexdigest(),pond=pond(parts,scene["metadata"]),
-                closed_edge=edge(scene,parts))
+                pool=assignments,closed_edge=edge(scene,parts))
 
 
 if __name__=="__main__":

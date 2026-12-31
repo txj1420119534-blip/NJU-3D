@@ -5,6 +5,7 @@ The origin of each roof is at its east end. Local x increases eastward
 the pre-rotation avenue frame used by adjacent buildings and ground.
 """
 from math import cos,sin,radians
+import yun_wood
 
 NUMBERS=(26,27,28,29)
 GRID=(-659.748024,155.996013,-.223733,50.305685,58.372183,38.57455,.093358,
@@ -38,6 +39,8 @@ NAMES=("yunGables","yunSoutheast","yunHill","yunWinter","yunFarthest","yunAttic"
 # Additional crops with the same orientations. Store index, raw origin,
 # width, height and scale in this order.
 OUTER={
+    yun_wood.NAME:yun_wood.CROP,
+    "yunShoal":(2,6579,5935,1611,914,.8),
     "yunWest":(2,4980,5535,2318,1045,.59),
     "yunMirror":(0,4290,4920,1211,697,.90),
     "yunWinterField":(2,6324,5235,2380,678,.65),

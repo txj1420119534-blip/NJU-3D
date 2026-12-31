@@ -135,6 +135,7 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 
 
 def style(label):
+    if label in {"lake_green","yun_pool"}:return "water"
     if label in ("coach_pane","coach_wind"):return "window"
     if label.startswith("coach_"):return "alloy"
     if label in {"yun_sash","yun_louvre","yun_silver","yun_rail"}:return "alloy"
@@ -175,7 +176,6 @@ def style(label):
     if label=="dorm_sign":return "alloy"
     if label in ("awning_wine","awning_lip"):return "ceramic"
     if label.startswith("lotus_"):return "leaf"
-    if label=="lake_green":return "water"
     if label in {"pebble_path","deck_brick","deck_tile"}:return "paver"
     if label=="lake_rail":return "alloy"
     if label in ("rose_band","claret_band","ivory_tile","facade_grey","pale_band"):return "ceramic"
@@ -293,6 +293,8 @@ COLORS.update(coach_green="81c578",coach_ribbon="66ad6d",coach_ivory="d0cbb9",
               coach_crown="bddab2",coach_post="353739",coach_pane="374b4d",
               coach_wind="465554",coach_step="62635e",coach_gold="c3a045",
               coach_stop="b92d23",coach_light="eedfc1")
+
+COLORS.update(yun_pool="2f5047")
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

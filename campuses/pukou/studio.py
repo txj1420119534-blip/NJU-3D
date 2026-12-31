@@ -74,6 +74,11 @@ def material(m):
         shader.inputs["Metallic"].default_value=.24
         shader.inputs["Coat Weight"].default_value=.69
         shader.inputs["IOR"].default_value=1.33
+        if m["name"]=="yun_pool":
+            shader.inputs["Metallic"].default_value=0.
+            shader.inputs["Coat Weight"].default_value=0.
+            shader.inputs["Specular IOR Level"].default_value=.5
+            shader.inputs["Roughness"].default_value=.133
     elif style=="leaf":
         shader.inputs["Specular IOR Level"].default_value=.18
     elif style=="beam":

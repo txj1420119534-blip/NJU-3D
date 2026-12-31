@@ -526,17 +526,28 @@ struct Source {
             }
         }
         if(m==WATER||m==GLASS||m==WINDOW||m==ALLOY){
+            // The sheltered pool in the north-west residence district.
+            // Keep local ripples and the grazing reflection without a
+            // constant mirror under the hill camera. PKE2 uses sRGB.
+            bool yun=m==WATER&&p.x< -675.f&&p.y>76.f&&p.y<149.f;
             if(m==WATER){
                 float time=.44f*t;
                 float wave=.41f*(noise(p.x*.83f+time,p.y*1.49f)-.5f)+.12f*sinf(3.14f*p.x+.32f*p.y+time);
-                n=unit(n+V{.19f*wave,.098f*wave,0});
+                if(yun){
+                    float shortWave=noise(2.37f*p.x-time,3.18f*p.y+.47f*time)-.5f;
+                    n=unit(n+V{.067f*wave+.026f*shortWave,.043f*wave-.017f*shortWave,0});
+                    color=color*(.902f+.137f*noise(.213f*p.x,.169f*p.y)+.09f*shortWave);
+                }else n=unit(n+V{.19f*wave,.098f*wave,0});
             }
             V bounced=d-n*(2*dot(d,n));
             float weight=m==WATER?.625f:m==GLASS?.369f:m==WINDOW?.238f:.16f;
             if(pix<.42f||m==WATER){
                 float b=clip(1.f+dot(d,n));
                 V refl=reflect(px,bounced);
-                color=mix(color,refl,clip(weight+.24f*b*b));
+                // Schlick curve for water (IOR 1.33), limited for the
+                // finite width of the ripples and the display transfer.
+                float k=yun?.021f+.827f*b*b*b*b*b:clip(weight+.24f*b*b);
+                color=mix(color,refl,k);
             }
             if(lit)color=color+V{1.f,.93f,.86f}*(.3f*powf(clip(dot(sun,bounced)),72.f));
         }

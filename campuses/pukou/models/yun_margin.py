@@ -60,7 +60,7 @@ def pond(c,s):
                 "w89782243 · 2-17 R · 3-05 L · Sentinel-2 2024–26",
                 lake.centroid.coords[0],"estimate")
     p=c.part(key,"water")
-    p.prism(lake,z-.317,z,"lake_green")
+    p.prism(lake,z-.317,z,"yun_pool")
     m=c.part(key,"bank")
     q=c.part(key,"coping",1)
     ring=np.array(lake.exterior.coords)[:-1]

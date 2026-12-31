@@ -9,6 +9,7 @@ import shapely as sh
 
 import dining
 import yun_lane as a
+import yun_wood
 
 TRUNKS=[(15,565),(129,527),(245,467),(284,453),(355,422),(393,409),
         (424,396),(488,394),(529,390),(574,378),(621,371),(672,364),
@@ -60,5 +61,6 @@ def posts():
 
 def within(x,y):
     """Suppress generic objects on the replanted bend."""
-    return (-665.73<x<-648. and 55.1<y<118. or
+    return (yun_wood.within(x,y) or
+            -665.73<x<-648. and 55.1<y<118. or
             -665.73<x<-628.5 and 114.<y<170.)

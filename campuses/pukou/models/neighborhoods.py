@@ -20,6 +20,10 @@ def dorms(c,s):
     yun_huts.build(c,s)
     import yun_green
     yun_green.build(c,s)
+    import yun_woodland
+    yun_woodland.build(c,s)
+    import yun_patch
+    yun_patch.shore(c,s)
 
 
 def food(c,s):

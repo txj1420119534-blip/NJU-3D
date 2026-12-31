@@ -131,7 +131,10 @@ void main(){
  if(style==4||style==5||style==6||style==3||style==13){
   vec3 refl=reflect(-V,N);
   vec3 sky=mix(vec3(.258,.434,.476),vec3(.78,.879,.922),clamp(refl.z*.62+.47,0.,1.));
-  col=mix(col,sky,(style==6?.42:style==4?.251:style==5?.173:.13)+.166*pow(1.-abs(dot(V,N)),4.));
+  float edge=clamp(1.-abs(dot(V,N)),0.,1.);
+  float k=(style==6?.42:style==4?.251:style==5?.173:.13)+.166*pow(edge,4.);
+  if(style==6&&P.x< -675.&&P.y>76.&&P.y<149.)k=.021+.827*pow(edge,5.);
+  col=mix(col,sky,k);
   col+=.204*pow(max(0.,dot(refl,sun)),34.)*sunlit;
  }
  if(style==9)col=vec3(1.,.926,.786);
