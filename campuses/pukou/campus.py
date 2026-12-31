@@ -12,6 +12,7 @@ from forecourt import FLIGHTS
 from service import EXITS
 import crown
 import northeast
+import star_lane
 from aster import X as SX,Y as SY,Z as SZ,TIP,COLLAR,RINGS,LAWN,DRONE,EYE_HALF
 import vault
 import fields
@@ -351,6 +352,11 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         woodland.build(c,terrain)
         import ridge_steps,wood_floor
         wood_floor.build(c,terrain,ridge_steps.KEY)
+    if c.northeast:
+        import star_verge
+        star_lane.finish(c)
+        star_verge.posts(c,terrain)
+        star_verge.cars(c,terrain)
     if layout=="campus":
         from siting import place
         northeast.finalise(c,terrain)

@@ -256,8 +256,9 @@ def terrace(c,key):
         joints.top(-16.96+i*.657,upper_end*.5,.003,.012,-upper_end,"weatherbar")
     for i in range(1,6):
         joints.top(7.1,upper_end*i/6,.002,48.25,.011,"weatherbar")
-    # The longitudinal grey band under the camera is east of the door axis.
-    paving(joints,-17.45,24.55,-32.57,LOWER[2],APRON+.012,70,27,{34},218)
+    # Longitudinal grey strip at x=3.429. The front and side faces in
+    # 1-18 give different module lengths, see notes/meridian.md.
+    paving(joints,-17.235,24.749,-32.57,LOWER[2],APRON+.012,64,36,{31},218)
     for s in (-1,1):
         x=-.17+s*12.648
         f.block(x-1.903,x+1.903,UPPER[2]-.037,upper_end,GROUND-.16,.032,"stone")

@@ -185,7 +185,9 @@ def forecourt(c,key):
             p.top(x,y,Z+.002,.629,.621,rng.choice(("stair","plaza2","pitch")))
     for side in (-1,1):
         p.box(X+side*5.19,-89.28,Z+.016,.172,12.014,.118,"stone")
-        p.box(X+side*9.731,-74.64,Z+.006,.133,17.43,.109,"stone")
+        # The outer edging joins the brick path and parking strip.
+        # A high continuous kerb across both junctions blocks the walk.
+        p.box(X+side*9.731,-74.64,Z-.0505,.133,17.43,.109,"stone")
 
 
 def star(c):

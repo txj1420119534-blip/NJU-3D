@@ -13,6 +13,7 @@ from route import terrain_height, threshold, audit
 from service import landing
 import aster
 import meridian
+import star_lane
 import vault
 import fields
 import exercise
@@ -115,10 +116,8 @@ WALKS=[
    (-4.04,-411.2),(-2.21,-402.2),(-1.94,-393),(-1.86,-373),
    (-1.46,-338),(-1.12,-299),(-1.49,-256),(-1.27,-213),(-.63,-197),
    (1.54,-184),(6.01,-172.21),(9.69,-163.16),(10.33,-154.32),
-   (11.46,-149),(13.28,-140),(13.09,-125),(12.18,-96),(11.70,-84),
-   (11.62,-78),(11.56,-73.4),(11.54,-70.11),(11.59,-66.4),
-   (11.65,-62),(11.79,-57.5),(12.08,-47.5),(12.04,-38.38),
-   (9.98,-34.15),(8.1,-31.41),(4.11,-28.1),(1.95,-25.13),
+   (11.46,-149),(13.28,-140),(13.09,-125),*star_lane.SWEEP,
+   (8.1,-31.41),(4.11,-28.1),(1.95,-25.13),
    (.45,-20.4),(.21,-11.07),(.2,-1.77),
    (-.31,6.32),(-1.86,10.6),(-2.29,14.31),(-2.15,16.85),
    (-.38,19.19),(2.37,19.68),(5.57,19.88),(7.29,21.16),(7.5,23.45),
@@ -328,6 +327,7 @@ WALKS=[
    (37.83,93.601),(32.14,93.41),(29.83,93.112),(27.642,92.244),
    (27.03,90.883),(27.01,88.337),(27.01,85.751),(27.01,84.014)]),
  ("StarWalk","南京大学星 · 高台跨越与拱下环绕（模型检查）",1.04,star_path()),
+ ("StarReturn","会堂横道 · 从西侧绕过南京大学星返回花带",1.382,star_lane.RETURN),
  ("YuPortal","玉辉楼 · 穿过两道廊桥至南院东端",1.344,[
    (87.42,-.35),(91.05,.003),(96.754,.55),(104.3,.767),(111.629,.819),(117.07,.881),
    (125.428,.882),(130.197,.878),(135.09,.86),(138.14,.873),(142.57,.859),
@@ -441,10 +441,13 @@ def elevation(grid,key,x,y):
     if key in crown_walk.KEYS or key=="HallLoading":
         z=landing(x,y)
         return base+.03 if z is None else z
+    if key=="StarReturn":
+        return star_lane.level(x,y,base-.073,northeast.ASPHALT,True)
     if key=="AvenueWalk":
         if -17.1<=y<0:return threshold(y)
         if y>=0:return -.12*float(np.clip((y-22.88)/1.57,0,18))
-        if -148<y< -38:return base+.01
+        if y>star_lane.CROSS[3]:return threshold(y)+.012*ramp(y,-17.1,-19.)
+        if y> -148:return star_lane.level(x,y,base-.073,northeast.ASPHALT,False)
     if key=="StageWalk":
         return -.12*float(np.clip((y-22.88)/1.57,0,18))+1.22*ramp(y,57.19,59.59)
     if key=="LectureLoop":
@@ -726,13 +729,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 v+=1.577*glance
                 h+=.347*glance
             if key=="AvenueWalk":
-                # Follow the narrow paved eastern edge rather than traversing
-                # the central lawn. Glance toward the sculpture as we pass.
-                turn=blend(y,-139,-95)*blend(y,-65,-74)*.95
-                u+=turn*(aster.X-u)
-                v+=turn*(max(y+1.8,min(aster.Y,y+26.))-v)
-                h+=turn*(.88+blend(y,-91,-83)*1.27)
-                h+=.33*blend(y,-131,-122)*blend(y,-82,-91)
+                # The diagonal and the turn across the forecourt share
+                # the same head motion as the western return below.
                 h+=.23*blend(y,-60,-53)*blend(y,5,-1)
                 h+=.24*blend(y,19,23)
             if key=="StarWalk":
@@ -992,6 +990,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             motion[:,3:5]=motion[:,:2]+distance[:,None]*np.c_[np.sin(yaw),np.cos(yaw)]
         settle(motion,key,fps)
         if key=="StarWalk":meridian.look(motion,s)
+        if key in ("AvenueWalk","StarReturn"):star_lane.look(motion,s,fps,key=="StarReturn")
         records[first:]=np.round(motion,5).tolist()
     return dict(fps=fps,frames=records,shots=cuts)
 

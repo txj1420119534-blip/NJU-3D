@@ -9,6 +9,7 @@ from frame import HERE,load
 from axis import GATE,STAR,LOW,PARK,ENTRY,axis_level
 from aster import X as CENTRE
 import northeast
+import star_lane
 
 # Limit on-road gradients at each plate. Model z, not absolute elevation.
 PADS=[
@@ -205,6 +206,7 @@ class Site:
             vine_walk.grade(self,level)
         if getattr(c,"northeast",False):
             northeast.grade(self)
+            star_lane.grade(self)
         self.root=c.group("land","地形、湖岸与道路","terrain","GLO-30 · OSM · 2024 map",
                           (-300,-50),"graded")
         self.p=c.part(self.root,"tracks")
@@ -347,6 +349,9 @@ class Site:
         p.add(v,f,mat)
 
     def road(self,name,coords,width=7,mat="service",curb=True,record=True,offset=.061,openings=None):
+        if getattr(self.c,"northeast",False) and name in star_lane.PROFILES:
+            star_lane.seed(self,name,coords,width)
+            return
         if getattr(self.c,"northeast",False) and name in northeast.LEGACY:
             # The lane soles and margins are triangulated in hall_grove.
             # Only the sampler needs the previous plant exclusion strip.
@@ -358,6 +363,11 @@ class Site:
         if record:
             self.c.lanes.append({"name":name,"width":width,"points":flush(coords)})
             self.routes.append(route)
+        if getattr(self.c,"northeast",False) and name==star_lane.LINK:
+            # The western approach ends in a shared brick crossing.
+            # Leave the old reservation in place until planting ends.
+            self.routes[-1]=LineString(star_lane.SPUR)
+            coords=star_lane.SPUR
         if getattr(self.c,"minghu",False) and name=="孔子路" and coords[0][0]<-618.:
             # The street climbs over the Xing Lake bank. Cut at every
             # terrain edge to avoid a diagonal across the steep verge.
@@ -446,9 +456,13 @@ class Site:
                   (16.97,-96),(16.13,-84),(16.04,-62),(16.7,-38)],6.72,"concrete",offset=.072)
         for side,line in ((1,east),(-1,west)):
             self.road("花带东步道" if side>0 else "花带西步道",line,1.86,"walk",False,offset=.083)
+            if getattr(self.c,"northeast",False):continue
             for (x,y),(u,v) in zip(line,line[1:]):
                 self.strip(self.grades,(x-.884*side,y),(u-.884*side,v),.127,"stone",.106,1.27)
                 self.strip(self.grades,(x+.83*side,y),(u+.83*side,v),.112,"slate",.102,1.27)
+        if getattr(self.c,"northeast",False):
+            import star_verge
+            star_verge.pavement(self)
         # Parked bays are temporary. Only the white edge and dividers are
         # modelled. The markings are projected onto the actual draped road.
         self.strip(self.grades,(-7.842,-139.67),(-8.48,-125.36),.095,"paint")

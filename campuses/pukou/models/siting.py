@@ -27,6 +27,7 @@ import yun_trees
 import end_path
 import wood_pole
 import northeast
+import star_lane
 
 STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
 TESTED = STREET | {"cars", "walkers"}
@@ -206,8 +207,10 @@ def place(c,s):
         hillside=bays.KEY in c.groups and group in {"grove","garden","copse","bamboo"}
         screen=frontscreen.KEY in c.groups and group in {"grove","copse","garden"}
         shoulder=northeast.KEY in c.groups and group in STREET
+        island=star_lane.KEY in c.groups
         def replanted(x,y):
-            return ((shoulder and northeast.renew(x,y)) or
+            return ((island and star_lane.replace(group,x,y)) or
+                    (shoulder and northeast.renew(x,y)) or
                     (grove and group in ("grove","copse","bamboo","garden","lighting") and grove(x,y)) or
                     (limits.xiping and service_green.replace(x,y)) or
                     (limits.residence and rear_lane.replaces(x,y)) or

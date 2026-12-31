@@ -38,20 +38,11 @@ def direct(path):
         pitch+=np.radians(5.2)*weight(17,31)*weight(62,49)
         pitch-=np.radians(7.95)*pool
         pitch+=np.radians(3.45)*weight(131,151)*weight(236,215)
-        pitch+=np.radians(5.1)*weight(324,347)*weight(391,376)+np.radians(5.2)*lab
-        pitch+=np.radians(6.1)*weight(392,416)*weight(434,417)
-        # Keep the top of the star in frame while passing close to the
-        # eastern edge. The hall is offset from the path to the doors.
-        x,y,z=eye.T
-        from walks import aster
-        focus=weight(342,364)*weight(390,371)
-        hall=weight(388,410)*weight(441,427)
-        for influence,cx,cy,cz in [(focus,aster.X,aster.Y,3.03),(hall,9.64,0.,5.84)]:
-            dy=np.maximum(.63,cy-y)
-            angle=np.arctan2(cx-x,dy)
-            yaw+=influence*np.arctan2(np.sin(angle-yaw),np.cos(angle-yaw))
-            pitch+=influence*(np.arctan2(cz-z,np.hypot(cx-x,dy))-pitch)
-        frame[:,6]=20.26-5.69*focus-2.91*hall-2.16*lab
+        pitch+=np.radians(5.2)*lab
+        # Take both monument and hall framing from the sampled walk.
+        # Blend the wider film lens back in only after the front steps.
+        focus=weight(307,321)*weight(478,467)
+        frame[:,6]=(1.-focus)*(20.26-2.16*lab)+focus*frame[:,6]
         # Smooth the changes of direction at the two doors. The position
         # samples stay byte-for-byte identical, including the stair profile.
         n=max(2,round(.97*path["fps"]))
@@ -64,7 +55,8 @@ def direct(path):
     if shot["key"]=="AvenueWalk":
         labels=[(0,"南一门 · 学府路"),(56,"中央大道 · 明湖"),(129,"教学楼 · 大平台"),
             (188,"玉辉楼 · 实验楼"),(239,"中央大道北段"),(312,"南京大学星 · 3901"),
-            (392,"科学会堂 · 周亦卿楼"),(445,"前厅 · 室内推定"),(473,"观众席 · 室内推定")]
+            (389,"东坡 · 草坪与横道"),(416,"科学会堂 · 周亦卿楼"),
+            (470,"前厅 · 室内推定"),(498,"观众席 · 室内推定")]
         bounds=[int(np.searchsorted(s,d)) for d,_ in labels]+[len(s)]
         path["captions"]=[dict(first=i,count=j-i,title=label) for (_,label),i,j in zip(labels,bounds,bounds[1:])]
     return path

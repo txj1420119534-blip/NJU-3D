@@ -9,7 +9,6 @@ from scipy.ndimage import gaussian_filter1d
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from route import audit
-import aster
 
 
 def normalize(q):
@@ -22,13 +21,16 @@ def author(walking,fps=24):
     original=np.asarray(walking["frames"][i:i+source["count"]])
     eye=original[:,:3]
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(eye[:,:2],axis=0),axis=1))]
+    if s[-1]<=511. or np.max(eye[:,0])<32.:
+        raise ValueError("Rebuild the P73 avenue walk or re-key this speed plan")
     # Walking is preserved in the guide. This film compresses straight runs.
     # Speeds are horizontal camera speed in m/s along the same arc.
     plan=np.array([(0,1.43),(7,2.36),(19,3.92),(37,4.74),(65,7.83),(95,9.9),
                    (132,10.92),(151,8.23),(175,7.5),(202,8.21),(260,11.67),
                    (296,9.88),(332,7.27),(358,4.33),(368,2.63),(378,2.19),
-                   (394,5.19),(417,4.57),(429,2.13),(443,1.95),(453,1.79),
-                   (463,1.39),(478,1.37),(486,1.93),(s[-1],1.041)])
+                   (392,3.97),(401,4.8),(410,2.32),(417,3.17),(425,4.38),
+                   (442,4.57),(454,2.13),(468,1.95),(478,1.79),
+                   (488,1.39),(503,1.37),(511,1.93),(s[-1],1.041)])
     velocity=PchipInterpolator(*plan.T)(s)
     time=np.r_[0,np.cumsum(2*np.diff(s)/(velocity[:-1]+velocity[1:]))]
     count=int(round(time[-1]*fps))+1
@@ -42,23 +44,16 @@ def author(walking,fps=24):
     # the pond, teaching platform and experiment building from the same path.
     yaw+=PchipInterpolator(*np.array([(0,35),(4,29),(9,15),(17,0),(58,0),
             (74,-19),(91,-22),(117,-2),(134,1),(161,-35),(178,-14),
-            (201,33),(215,29),(244,0),(320,0),(349,0),(363,0),(371,-3),
-            (378,-3),(388,0),(402,0),(s[-1],0)]).T)(s)
+            (201,33),(215,29),(244,0),(s[-1],0)]).T)(s)
     pitch+=PchipInterpolator(*np.array([(0,1.3),(19,.3),(35,5),(51,1.8),(117,1.5),
-            (160,4.5),(191,4),(209,5.1),(238,.3),(321,.3),(346,1),(363,3),
-            (375,2.6),(388,2.3),(399,4.1),(416,6),(430,.31),(445,-2.26),(453,1.02),
-            (465,.57),(480,0),(s[-1],2.7)]).T)(s)
-    # Preserve the face of the star as a deliberate focal point rather
-    # than leading the view into the adjoining lawn after the turn.
+            (160,4.5),(191,4),(209,5.1),(238,.3),(307,0.),(454,0.),
+            (470,-2.26),(478,1.02),(490,.57),(505,0),(s[-1],2.7)]).T)(s)
+    # Use the same star and forecourt framing as the natural-speed walk.
     def window(a,b,t):
         u=np.clip((t-a)/(b-a),0.,1.)
         return u*u*(3-2*u)
-    x,y=eye[:,:2].T
-    blend=window(-132,-99,y)*window(aster.Y+19,aster.Y+3,y)
-    aim=np.degrees(np.arctan2(aster.X-x,np.maximum(1.,aster.Y-y)))
-    yaw=(1-blend)*yaw+blend*aim
-    pitch=(1-blend)*pitch+blend*np.degrees(np.arctan2(
-        aster.Z+5.84-eye[:,2],np.hypot(x-aster.X,aster.Y-y)))
+    blend=window(307.,321.,u)*window(478.,467.,u)
+    lens=20.26+blend*(PchipInterpolator(s,original[:,6])(u)-20.26)
     def smooth(degrees):
         return np.radians(gaussian_filter1d(CubicSpline(s,degrees)(u),.43*fps,mode="nearest"))
     a,b=smooth(yaw),smooth(pitch)
@@ -66,10 +61,10 @@ def author(walking,fps=24):
     aim=place+head*12.
     speed=np.linalg.norm(np.diff(place,axis=0),axis=1)*fps
     turn=np.degrees(np.arccos(np.clip((head[1:]*head[:-1]).sum(axis=1),-1,1)))*fps
-    frames=np.c_[place,aim,np.full(count,20.26)].round(6).tolist()
+    frames=np.c_[place,aim,lens].round(6).tolist()
     labels=[(0,"学府路 · 南一门"),(53,"中央大道与明湖"),(128,"教学楼大平台与玉辉楼群"),
-            (248,"中央大道 · 北段"),(319,"南京大学星 · 3901"),(390,"科学会堂与广场"),
-            (440,"入口与前厅 · 室内推定"),(473,"科学会堂观众席 · 室内推定")]
+            (248,"中央大道 · 北段"),(319,"南京大学星 · 3901"),(389,"东侧路口"),
+            (416,"科学会堂与广场"),(465,"入口与前厅 · 室内推定"),(498,"科学会堂观众席 · 室内推定")]
     breaks=[int(np.searchsorted(u,station)) for station,_ in labels]+[count]
     captions=[dict(title=title,first=breaks[i],count=breaks[i+1]-breaks[i]) for i,(_,title) in enumerate(labels)]
     meta=dict(source="AvenueWalk",plan_m=round(s[-1],3),max_speed_mps=round(speed.max(),3),

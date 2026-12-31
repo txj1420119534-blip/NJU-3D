@@ -36,7 +36,7 @@ def unit(x):
     return x/np.linalg.norm(x,axis=1)[:,None]
 
 
-def distances(rows,points,s):
+def clearance(rows,points):
     eye=rows[:,:3]
     forward=unit(rows[:,3:6]-eye)
     right=unit(np.cross(forward,[0.,0.,1.]))
@@ -51,13 +51,17 @@ def distances(rows,points,s):
         x=np.abs((p@right[i])/d)
         y=np.abs((p@top[i])/d)
         margin.append(.5-rows[i,6]/36.*max(x.max(),y.max()*16./9.))
-    edge=np.asarray(margin)
+    return np.asarray(margin)
+
+
+def distances(rows,points,s):
+    edge=clearance(rows,points)
     def first(threshold):
         bad=np.flatnonzero(edge<threshold)
         if not len(bad):return None
         k=bad[0]
         return dict(frame=int(k),metres=round(float(s[k]),4))
-    return dict(vertices=len(points),initial_margin=round(margin[0],5),
+    return dict(vertices=len(points),initial_margin=round(float(edge[0]),5),
                 below_four_percent=first(.04),first_cut=first(0.))
 
 
