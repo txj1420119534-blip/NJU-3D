@@ -1,0 +1,261 @@
+{
+ "source": "fe06c48d9f6ac421d53754a4db03005b61523440780ccd936789435c163f3af1",
+ "project": "8df8c898ad488022528fd9b4aa2fd6a7267dcbab2c6718349559f3cc6cb16c02",
+ "model": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+ "scene": "2f40a9fe866da3baced332353870b8e82b4be4502dd668d297802b8205892c5f",
+ "patch": "cf87d66ac2b05c47df3f8a863d88c0f7d3c8f4202ee67afbb5a974f31552a8cc",
+ "blender": "4.5.16 LTS",
+ "reopened": 304,
+ "version": "SZ01-air/1",
+ "complete": true,
+ "patch_file": "caps3.json",
+ "checks": "9666fddf041113cdada1c1665068d669e2da426ed88c26de6da13f1ef4a2b3b8",
+ "old_run": "456c8787d7291ae60c531444a8d070c9a63b0cd5bcab2f6c1c49dc3d3a3b44ae",
+ "new_run": "2893f30cf4318f48f911c5e46b7478c78e265b8d6db349a83db0c32b6fa1f17d",
+ "images": {
+  "PuAir": {
+   "before": "3a558656143c7f58ce97a2bb823fd29ffd27ac3e507a24172f24af781b12e77d",
+   "after": "068df912a496d71457e9fcc42c95a5499a6dba4793e211de755d3be4e98d5886",
+   "metrics": {
+    "old": {
+     "under_3": 6462,
+     "under_5": 6603,
+     "largest_under_5": 4037,
+     "under_51": 64890
+    },
+    "new": {
+     "under_3": 58,
+     "under_5": 108,
+     "largest_under_5": 46,
+     "under_51": 57714
+    },
+    "recovered": 6405,
+    "introduced": 0,
+    "mean_abs_rgb": 1.5737732648849487
+   },
+   "windows": [
+    {
+     "box": [
+      1014,
+      413,
+      1278,
+      557
+     ],
+     "title": "朴园东侧铺地",
+     "old": {
+      "under_3": 4014,
+      "under_5": 4037,
+      "largest_under_5": 4037,
+      "under_51": 4243
+     },
+     "new": {
+      "under_3": 0,
+      "under_5": 0,
+      "largest_under_5": 0,
+      "under_51": 53
+     },
+     "recovered": 4014,
+     "introduced": 0,
+     "mean_abs_rgb": 24.438508987426758
+    },
+    {
+     "box": [
+      682,
+      3,
+      946,
+      147
+     ],
+     "title": "朴园外侧路口",
+     "old": {
+      "under_3": 1456,
+      "under_5": 1472,
+      "largest_under_5": 1471,
+      "under_51": 1625
+     },
+     "new": {
+      "under_3": 0,
+      "under_5": 0,
+      "largest_under_5": 0,
+      "under_51": 0
+     },
+     "recovered": 1456,
+     "introduced": 0,
+     "mean_abs_rgb": 10.004138946533203
+    },
+    {
+     "box": [
+      361,
+      607,
+      625,
+      751
+     ],
+     "title": "朴园门厅与女儿墙",
+     "old": {
+      "under_3": 904,
+      "under_5": 943,
+      "largest_under_5": 678,
+      "under_51": 2044
+     },
+     "new": {
+      "under_3": 0,
+      "under_5": 0,
+      "largest_under_5": 0,
+      "under_51": 863
+     },
+     "recovered": 904,
+     "introduced": 0,
+     "mean_abs_rgb": 5.500175476074219
+    }
+   ],
+   "board": "e6d8ae3a5a95a03b9d7e6fb06c4cf93f8c0837eb7a7291fd3b403a120cc566bf",
+   "original": {
+    "view": "PuAir",
+    "seconds": 1139.25,
+    "width": 1344,
+    "height": 756,
+    "samples": 10,
+    "solar": null,
+    "solar_diameter": null,
+    "exposure": 0.07500000298023224,
+    "denoise": true,
+    "peak_mib": 6830.078125,
+    "bytes": 1629437
+   },
+   "capture": {
+    "view": "PuAir",
+    "seconds": 586.03,
+    "width": 1344,
+    "height": 756,
+    "samples": 10,
+    "solar": null,
+    "solar_diameter": null,
+    "exposure": 0.07500000298023224,
+    "denoise": true,
+    "peak_mib": 6746.4375,
+    "bytes": 1622075
+   }
+  },
+  "SouthAir": {
+   "before": "f3b5795a4036ae13dc382c65cb5b7a1b91cda69466193c1556e6967e2940f0bd",
+   "after": "58a77c7da007a561b3fc4a50375bba1ff5ff779af4841150e550923e611adaa0",
+   "metrics": {
+    "old": {
+     "under_3": 163,
+     "under_5": 192,
+     "largest_under_5": 67,
+     "under_51": 19035
+    },
+    "new": {
+     "under_3": 8,
+     "under_5": 18,
+     "largest_under_5": 16,
+     "under_51": 17884
+    },
+    "recovered": 157,
+    "introduced": 0,
+    "mean_abs_rgb": 0.5186323523521423
+   },
+   "windows": [
+    {
+     "box": [
+      757,
+      532,
+      889,
+      604
+     ],
+     "title": "17 号平台入口",
+     "old": {
+      "under_3": 65,
+      "under_5": 68,
+      "largest_under_5": 67,
+      "under_51": 137
+     },
+     "new": {
+      "under_3": 0,
+      "under_5": 1,
+      "largest_under_5": 1,
+      "under_51": 54
+     },
+     "recovered": 65,
+     "introduced": 0,
+     "mean_abs_rgb": 1.4093714952468872
+    },
+    {
+     "box": [
+      434,
+      532,
+      566,
+      604
+     ],
+     "title": "19 号平台入口",
+     "old": {
+      "under_3": 49,
+      "under_5": 50,
+      "largest_under_5": 50,
+      "under_51": 75
+     },
+     "new": {
+      "under_3": 0,
+      "under_5": 0,
+      "largest_under_5": 0,
+      "under_51": 11
+     },
+     "recovered": 49,
+     "introduced": 0,
+     "mean_abs_rgb": 1.4534932374954224
+    },
+    {
+     "box": [
+      1080,
+      14,
+      1344,
+      158
+     ],
+     "title": "远处农田交界",
+     "old": {
+      "under_3": 0,
+      "under_5": 1,
+      "largest_under_5": 1,
+      "under_51": 879
+     },
+     "new": {
+      "under_3": 0,
+      "under_5": 0,
+      "largest_under_5": 0,
+      "under_51": 114
+     },
+     "recovered": 0,
+     "introduced": 0,
+     "mean_abs_rgb": 7.332877159118652
+    }
+   ],
+   "board": "1ca89e26dd78f35aca699f0f337891c13482be754c351c6723f1707617498e7d",
+   "original": {
+    "view": "SouthAir",
+    "seconds": 953.231,
+    "width": 1344,
+    "height": 756,
+    "samples": 10,
+    "solar": null,
+    "solar_diameter": null,
+    "exposure": 0.07500000298023224,
+    "denoise": true,
+    "peak_mib": 6808.3515625,
+    "bytes": 1759802
+   },
+   "capture": {
+    "view": "SouthAir",
+    "seconds": 507.034,
+    "width": 1344,
+    "height": 756,
+    "samples": 10,
+    "solar": null,
+    "solar_diameter": null,
+    "exposure": 0.07500000298023224,
+    "denoise": true,
+    "peak_mib": 7018.6015625,
+    "bytes": 1758032
+   }
+  }
+ }
+}

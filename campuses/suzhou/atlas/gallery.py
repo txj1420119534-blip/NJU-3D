@@ -178,7 +178,7 @@ def render(root,bpy,group,jobs):
         series(root,which,source)
 
 
-def series(root,which,source,subset=None):
+def series(root,which,source,subset=None,study=None,receipt=None):
     batch=SETS[which]
     folder=root/'cycles'/which
     rows=[json.loads(s) for s in (folder/'renders.jsonl').read_text().splitlines()]
@@ -188,9 +188,20 @@ def series(root,which,source,subset=None):
     require([s['view'] for s in rows]==[f[0] for f in fields],('incomplete',which))
     frames=[]
     for row,(name,title,note) in zip(rows,fields,strict=True):
+        where=folder
+        provenance={}
+        if receipt and name in receipt['images']:
+            correction=receipt['images'][name]
+            require(row==correction['original'],'original capture changed')
+            row=correction['capture']
+            where=study/which
+            require(row['view']==name and digest(where/(name+'.png'))==correction['after'],
+                    'incorrect comparison')
+            provenance.update(source_study=receipt['project'],original_png=correction['before'])
+            note+=' 同高重叠面已在渲染副本裁切。量距对应原整校。'
         require((row['width'],row['height'],row['samples'])==
                 (batch.width,batch.height,batch.samples) and row['denoise'] and row['seconds']>0,name)
-        photo=folder/(name+'.png')
+        photo=where/(name+'.png')
         require(photo.stat().st_size==row['bytes'] and row['bytes']>10000,name)
         lighting=batch.light
         if lighting.startswith('summer_'):
@@ -209,7 +220,7 @@ def series(root,which,source,subset=None):
         frames.append(dict(camera=name,category=batch.subject,title=title,note=note,
                            capture=row,lighting=lighting,batch=which,png_sha256=digest(photo),
                            luminance=round(light.mean[0],2),stddev=round(light.stddev[0],2),
-                           pose=view))
+                           pose=view,**provenance))
     return frames
 
 
@@ -221,16 +232,23 @@ def save(image,file,quality):
     return digest(file)
 
 
-def assemble(root,out,subset=None):
+def assemble(root,out,subset=None,study=None):
     data,record=verify_source(root)
+    receipt=None
+    if study:
+        from trimcheck import checked
+        receipt=checked(root,study)
+        record.update(study=dict(project=receipt['project'],capture=digest(study/'capture.json'),
+                        source=receipt['source'],patch=receipt['patch']))
     frames=[f for group,batch in SETS.items() if not subset or set(batch.names())&set(subset)
-            for f in series(root,group,data,subset)]
+            for f in series(root,group,data,subset,study,receipt)]
     require(len(frames)==len(subset) if subset else len(frames)>=20,'incomplete selection')
     out.mkdir()
     (out/'thumb').mkdir()
     for f in frames:
         name=f['camera']
-        photo=root/'cycles'/f['batch']/(name+'.png')
+        where=study if 'source_study' in f else root/'cycles'
+        photo=where/f['batch']/(name+'.png')
         require(digest(photo)==f['png_sha256'] and not photo.is_symlink(),photo)
         with Image.open(photo) as png:im=png.convert('RGB')
         dst=name+'.jpg'
@@ -252,13 +270,15 @@ if __name__=='__main__':
     a.add_argument('--bpy',type=Path,default=Path('.venv-bpy/bin/python'))
     a.add_argument('--jobs',type=int,default=2,choices=range(1,5))
     a.add_argument('--subset',nargs='+',help='Layout checks only. A subset will not pass release.')
+    a.add_argument('--study',type=Path,help='Use approved same-camera renders from a Cycles copy.')
     action=a.add_mutually_exclusive_group(required=True)
     action.add_argument('--render',nargs='+',choices=SETS)
     action.add_argument('--assemble',type=Path)
     action.add_argument('--check',nargs='*',choices=SETS)
     args=a.parse_args()
+    if args.study and not args.assemble:a.error('--study requires --assemble')
     if args.render:render(args.root,args.bpy,args.render,args.jobs)
-    elif args.assemble:assemble(args.root,args.assemble,args.subset)
+    elif args.assemble:assemble(args.root,args.assemble,args.subset,args.study)
     else:
         source,record=verify_source(args.root)
         print(record)
