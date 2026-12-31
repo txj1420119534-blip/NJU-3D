@@ -11,7 +11,11 @@ def dorms(c,s):
     houses(c,s)
     import four_wings
     four_wings.build(c,s)
-    s.road("公寓西口",[(-772,145),(-771,184),(-647,184)],4.7,"service")
+    import yun_drive
+    yun_drive.paving(s)
+    yun_drive.cameras(c,s)
+    import yun_shuttle
+    yun_shuttle.build(c,s)
 
 
 def food(c,s):

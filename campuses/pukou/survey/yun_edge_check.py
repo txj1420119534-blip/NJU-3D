@@ -15,7 +15,7 @@ import yun_edge as e
 import lanshan
 
 
-def load(root,scene):
+def load(root,scene,east=-557.):
     parts={}
     with np.load(root/"meshes.npz",allow_pickle=False) as src:
         for m in scene["parts"]:
@@ -25,7 +25,7 @@ def load(root,scene):
             if m["instances"]:raise ValueError(name)
             t=src[k+"v"].astype(float)[src[k+"f"]]
             mask=np.all(t[:,:,:2].max(axis=1)>(-815.,-92.),axis=1)
-            mask&=np.all(t[:,:,:2].min(axis=1)<(-557.,354.),axis=1)
+            mask&=np.all(t[:,:,:2].min(axis=1)<(east,354.),axis=1)
             parts[name]=t[mask]
     return parts
 

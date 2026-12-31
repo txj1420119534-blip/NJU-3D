@@ -74,3 +74,16 @@ A 用上述数值脚本核对校图、全景与 104 像元、25 期的配对波�
 ```
 
 F 在旧边界整校 4 m 版以同一 `film/detail.py` 三样本逐张看过 yunWest、yunMirror、yunWinterField、yunField、yunNorth、yunHut、yunWalk、yunCorner、yunPorch、yunLift、yunEntry。旧路压岸，白墙、附房及苗圃缺失，院口被树干挡住。H 用新边界局部复看 yunWest、yunField、yunWalk、yunCorner、yunLift、yunMirror 和 YunWater、YunEdge、YunOver，发现按格中心着色会让褐色湖床漏到岸上。I 对水底材质区再内缩半个网格对角线，重看后三张，岸边三角色块消失。J 看过 yunMirror、yunWalk、yunWest。Cloud 的 `build/pukou/run-P53-{before-edge-f,margin-g,shore-h,stones-i,lake-preview-j}` 共约 1.85 MiB，余约 2,303 MiB。H–J 未装入林带、院路和其他建筑。全量沙盘回归、游戏引擎和新边界整校重渲尚未做。下一步接续院路、停车与附房。
+
+## P53 K–P · 金陵大道弯道、院路与停车
+
+- [弯道读点](../survey/yun_lane_fit.py)沿用 A 的固定相机。2-17 取西路缘 6 点、假设标高 2.857 m，至原折线左偏 5.5 m 的 RMS 为 4.71 m，至 OSM 道路 89782168 左偏线为 2.55 m，至[新弯道](../survey/yun_lane.py)左偏线为 0.89 m。3-04 另取 4 点，假设 2.79 m，RMS 1.45 m，最大 2.85 m。两面都用于看图修形。路宽、路面高差、停车边线均为估值，不能作独立测量精度。OSM 数据署名和许可同整校 NOTICE。
+- 2-17 绿色和浅色客车下沿到道路中心线约 4.44 至 7.52 m。保留 11 m 贯通路幅，两车处向东南展宽约 2.8 m，设独立 `yunShuttle`。车形、车头朝向、颜色仅示意，牌照留空，无班次或当前泊车含义。3-05 院内轿车图上端点按路面标高 2.862 m 落位。两排车影夹着较窄的中间通道。M 将院路中线向南移 0.556 m，五点距新线约 1.59 至 2.10 m，取消宽路外白线停车带，改成局部略加宽的混凝土板。26 至 29 幢的入户方向按校图和两排之间的院路推测。北侧苗圃几段及西环道上山段仍待核。
+- N 的 8 m 预览在西环道入口测出局部纵坡 12.68%。向东的斜坡三角面连到了道路右侧。O 加宽这一段整坡范围，支路从大道边开始，10 mm 铺装厚差在路口以东渐变。O / P 分别在 8 / 4 m 网格重测，入口 36.16 m 的最大纵坡 2.62% / 2.72%，最大横坡 3.56% / 2.85%。[网格回读](../survey/yun_lane_check.py)每档在 11 段铺装、约 876.92 m 上沿 5 条测线取 24,580 点，含约 0.18 m 间隔内跨板接缝的高差。未发现露土。两车车身平面凸包到铺装边最小 0.64 m，每胎核对胎底中心及两端到路面的高度，8 胎最大差 1.54 / 0.91 mm。这些数值检测数模接地，不能推论实际道路的坡度、法规符合性或可达性。
+
+```bash
+.venv/bin/python -I "$p/survey/yun_lane_fit.py" "$out/lane-fit.json"
+.venv/bin/python -I "$p/survey/yun_lane_check.py" "$model" "$out/lanes.json"
+```
+
+K 已看 yunWalk、yunHut、yunPorch、yunLift、yunEntry、yunCourt、yunLane 和 JinBend、JinWalk、JinCourt、JinShed、JinNursery、JinRise。L / M 连续看过 yunBlue、yunJunction、yunParking、yunShuttle 和 JinBend、JinWalk、YunBus、YunPickUp、YunReturn。P 重看 yunJunction、yunParking、yunPorch、yunShuttle、JinBend、JinCourt、YunPickUp、YunReturn。院路和两车可见，路面接续，缺院口小房、棚、树荫和入口的细部。Cloud 局部测试 `build/pukou/run-P53-{curvature-k,pauses-l,tarmac-m,lanegrid-n,grade-o,join-p}` 共 2.25 MiB，余约 2,301 MiB。P 为 388,734 源三角，求值 630,722 三角。院路裸场 793 步试线无障碍冲突。未验整校、引擎和现地通行。

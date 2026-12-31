@@ -135,6 +135,8 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 
 
 def style(label):
+    if label in ("coach_pane","coach_wind"):return "window"
+    if label.startswith("coach_"):return "alloy"
     if label in {"yun_sash","yun_louvre","yun_silver","yun_rail"}:return "alloy"
     if label in {"yun_deep","yun_green","yun_blue","yun_cloud","yun_frost",
                  "yun_blind","yun_attic","yun_small","yun_glass"}:return "window"
@@ -286,6 +288,11 @@ COLORS.update(yun_pale="e8e0d2",yun_roof="b93d38",yun_rib="993635",
               yun_cloud="879f99",yun_blind="a9b4a5",yun_frost="bac8bb",
               yun_detail="8c6953",yun_soffit="e2cfb5",yun_concrete="ac9f94",
               yun_silver="c5c3b9",yun_step="bfb09d",yun_glass="7b8881")
+
+COLORS.update(coach_green="81c578",coach_ribbon="66ad6d",coach_ivory="d0cbb9",
+              coach_crown="bddab2",coach_post="353739",coach_pane="374b4d",
+              coach_wind="465554",coach_step="62635e",coach_gold="c3a045",
+              coach_stop="b92d23",coach_light="eedfc1")
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]
