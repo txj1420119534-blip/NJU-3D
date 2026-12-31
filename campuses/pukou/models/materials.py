@@ -137,6 +137,10 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 def style(label):
     # These slabs carry their own draped joints. Use the granular
     # base without a second, world-aligned grid of artificial cuts.
+    if label in {"quad_dark","quad_mullion","quad_hinge","quad_tin","quad_copper"}:return "alloy"
+    if label.startswith("quad_pane"):return "window"
+    if label.startswith("quad_floor"):return "concrete"
+    if label.startswith("quad_"):return "wall"
     if label.startswith("verge_"):return "asphalt"
     if label.startswith("star_"):return "wall"
     if label in ("hall_frame","hall_lead","hall_bronze"):return "alloy"
@@ -371,5 +375,15 @@ COLORS.update(verge_brick0="968c80",verge_brick1="9d9385",verge_brick2="9a8f81",
               verge_brick3="a39785",verge_brick4="8c8377",verge_band="bcb9ac")
 for j,swatch in enumerate(("382e2c","4b3530","603f35","76473d","985047")):
     COLORS[f"leafplum_{j}"]=swatch
+COLORS.update(quad_ash="bbbbbc",quad_grout="959596",quad_dark="494c50",
+              quad_mullion="575e64",quad_hinge="646b71",quad_tin="a9adb0",
+              quad_copper="995034",quad_glass="536871",quad_blind="8f9ea2",
+              quad_inner="343e42",quad_back="272e35",quad_pane0="4e626a",
+              quad_pane1="627680",quad_pane2="526676",quad_pane3="6b797a",
+              quad_pane4="3f505d",quad_pane5="769297",quad_pane6="8babad",
+              quad_floor0="a99d8d",quad_floor1="b3a698",quad_floor2="a89d8d",
+              quad_trim="c4c7c5",quad_dry="8c8075",quad_stain="827770")
+for j,swatch in enumerate(("bebfbf","c1c1bf","babab9","bcbdbd","b9bcbe","c0c0c1")):
+    COLORS[f"quad_face{j}"]=swatch
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]
