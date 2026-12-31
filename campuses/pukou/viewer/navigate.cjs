@@ -58,14 +58,32 @@ function check(key,rows,previous){
  }
 }
 for(const {key,first,count} of scene.walking.shots){
- // The descending tour starts upstairs. Keep the floor a person
+ // These tours start upstairs. Keep the floor a person
  // actually starts on, as when resuming manual walking with G.
  check(key,scene.walking.frames.slice(first,first+count),
-       key==="SevenFanDown"?scene.walking.frames[first][2]-1.66:undefined);
+       (key==="SevenFanDown"||key==="SevenLanterns")?scene.walking.frames[first][2]-1.66:undefined);
 }
 if(scene.metadata.seven){
  const {frame:[x,y,c,s],arc:[cx,cy,inner,outer],levels:[foot,step,upper],flight}=scene.metadata.seven;
  function pt(u,v,z){return [x-c*u-s*v,y-s*u+c*v,z+1.66];}
+ // Follow both itineraries across the joins without resetting the floor.
+ const route=Object.fromEntries(scene.walking.shots.map(({key,first,count})=>
+   [key,scene.walking.frames.slice(first,first+count)]));
+ for(const [name,...parts] of [
+    ["D7/lunch","SevenDining","SevenMeals","SevenExit"],
+    ["D7/skylights","SevenFan","SevenLanterns","SevenFanDown"]]){
+  if(!parts.every(key=>route[key]))continue;
+  const rows=parts.flatMap(key=>route[key]);
+  check(name,rows);
+  check(name+"/reverse",[...rows].reverse());
+ }
+ // Bookmarks at pedestrian height should allow the visitor to start walking
+ // from this room, even with another floor at exactly the same plan location.
+ for(const key of ["Glazing","Entry","Displays","Foot","Turn","Shade","Atrium","Window",
+                   "Tables","Aisle","Lightwell","Ring","Queue"]){
+  const view=scene.cameras["D7"+key];
+  if(view)check("D7/spawn/"+key,[view.eye],view.eye[2]-1.66);
+ }
  for(const radius of [inner+.596,(inner+outer)/2,outer-.596]){
   const where=(t,h)=>{
    const a=t*Math.PI/180;

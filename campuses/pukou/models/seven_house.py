@@ -3,6 +3,7 @@ import seven as b
 import seven_west as w
 import seven_roof
 import seven_lobby
+import seven_room
 import seven_outside
 import seven_shell as shell
 from seven_shell import KEY
@@ -22,6 +23,12 @@ def viewpoints(c):
     add("Shade","雨篷下",34.693,7.236,w.LEVEL+1.66,29.251,9.896,9.628,21.)
     add("Roof","采光顶",33.89,26.181,26.42,16.031,42.284,13.732,33.)
     add("Atrium","天窗下 · 室内推定",18.67,32.416,w.LEVEL+1.66,18.012,43.972,12.013,17.)
+    add("Window","一楼取餐 · 推定",10.637,36.681,b.STEP+1.66,17.438,41.215,b.STEP+1.685,21.)
+    add("Tables","一楼回望 · 推定",17.36,20.029,b.STEP+1.66,12.924,6.118,5.256,23.)
+    add("Aisle","一楼过道 · 推定",10.432,25.266,b.STEP+1.66,15.252,17.884,4.652,22.)
+    add("Lightwell","二层采光井 · 推定",10.468,42.572,w.LEVEL+1.66,18.191,44.942,10.393,17.)
+    add("Ring","二楼座席 · 推定",26.653,17.426,w.LEVEL+1.66,32.81,22.161,9.253,21.)
+    add("Queue","二楼档口 · 推定",18.537,41.635,w.LEVEL+1.66,18.519,54.693,10.113,19.)
     add("Rear","后勤侧 · 推定",24.472,87.45,11.04,21.692,53.628,9.421,24.)
     add("Market","西侧售卖窗",28.215,-8.113,4.698,23.276,1.534,5.808,26.)
     add("Canopy","梯外全景",50.31,-11.195,5.289,29.335,5.778,8.606,28.)
@@ -44,6 +51,7 @@ def build(c,s):
     seven_roof.build(c)
     seven_outside.build(c)
     seven_lobby.build(c)
+    seven_room.build(c)
     c.glazing(KEY)
     viewpoints(c)
     import seven_walk

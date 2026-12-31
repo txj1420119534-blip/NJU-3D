@@ -192,6 +192,49 @@ def lobby(mesh):
     return dict(gaps_m=clear,frame_error_px=err.round(4).tolist())
 
 
+def interiors(root,scene,mesh):
+    """Check serialized instances too. Unit origins are not contact points."""
+    import shapely as sh
+    result={}
+    with np.load(root/"meshes.npz",allow_pickle=False) as src:
+        for tag,floor,ceiling in (("lower","ground_floor","first_floor"),
+                                  ("upper","first_floor","terrace")):
+            seats=[]
+            legs=[]
+            bulbs=[]
+            hatches=0
+            for p in scene["parts"]:
+                if p["group"]!=KEY or not p["instances"]:continue
+                k=p["name"].removeprefix(KEY+"_"+tag+"_")
+                if k.endswith("glazing") or not k.startswith(("table","lights","hatch")):continue
+                v=src[p["key"]+"v"].astype(float)
+                for x,y,z,t,s in p["instances"]:
+                    c,r=s*np.cos(t),s*np.sin(t)
+                    pts=v@np.array([[c,r,0.],[-r,c,0.],[0.,0.,s]])+[x,y,z]
+                    if k.startswith("table"):
+                        feet=pts[abs(pts[:,2]-pts[:,2].min())<.00001]
+                        legs.extend(feet)
+                        seats.append(sh.convex_hull(sh.multipoints(pts[:,:2])))
+                    elif k.startswith("hatch"):
+                        hatches+=1
+                    else:
+                        bulbs.extend(pts[abs(pts[:,2]-pts[:,2].max())<.00001])
+            def contact(a,part,above):
+                q=np.unique(np.array(a),axis=0)
+                dz=q[:,2]-profile(mesh[part],q[:,:2],above)
+                if not np.isfinite(dz).all() or max(abs(dz))>.00009:
+                    raise ValueError(("Furniture support",part,dz.min(),dz.max()))
+                return dict(corners=len(q),max_mm=round(float(max(abs(dz))*1000.),6))
+            pairs=sh.STRtree(seats).query_nearest(seats,exclusive=True,return_distance=True)
+            gap=pairs[1].min()
+            # Also catch exact duplicates which 'exclusive' disregards.
+            ab=sh.STRtree(seats).query(seats,predicate="intersects")
+            if len(ab[0])!=len(seats) or gap<.495:raise ValueError(("Seat overlap",tag,gap))
+            result[tag]=dict(tables=len(seats),hatches=hatches,min_separation_m=round(float(gap),4),
+                             feet=contact(legs,floor,False),lights=contact(bulbs,ceiling,True))
+    return result
+
+
 def main(root):
     source=root/"scene.json"
     scene=json.loads(source.read_bytes())
@@ -201,7 +244,8 @@ def main(root):
         digest.update(k.encode())
         digest.update(v.astype("<f4").tobytes())
     return dict(scene_sha256=sha256(source.read_bytes()).hexdigest(),
-                triangles_sha256=digest.hexdigest(),control=measure(mesh),roof=roof(mesh),fan=fan(mesh),lobby=lobby(mesh))
+                triangles_sha256=digest.hexdigest(),control=measure(mesh),roof=roof(mesh),fan=fan(mesh),lobby=lobby(mesh),
+                interiors=interiors(root,scene,mesh))
 
 
 if __name__=="__main__":
