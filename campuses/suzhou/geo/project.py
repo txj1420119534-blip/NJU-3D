@@ -30,6 +30,7 @@ from qgis.core import (Qgis,QgsApplication,QgsCoordinateReferenceSystem,QgsProje
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from export import read,write,sha,require
+import cutcheck
 
 NAMES={
     'map_marks':'01　校图编号',
@@ -82,7 +83,7 @@ def label(layer,key,name,ink):
     font=QFont('Noto Sans CJK SC')
     font.setBold(True)
     txt.setFont(font)
-    txt.setSize(10.2 if key=='map_marks' else 9.8)
+    txt.setSize({'map_marks':10.2,'sections':13.2}.get(key,9.8))
     buf=QgsTextBufferSettings()
     buf.setEnabled(True)
     buf.setSize(.69)
@@ -203,9 +204,9 @@ def coords(feature):
     return np.frombuffer(raw,dtype='<f8',offset=9 if line else 5).reshape(n,3)
 
 
-def compare(layers,summary,home):
-    files={'samples':home/'qa/guide/verify.txt','graph':home/'qa/guide/pathways.json',
-           'scene':home/'site/campus.json','guide':home/'qa/final-guide.json'}
+def compare(layers,summary,home,route_dir=None,cuts=None):
+    files=dict(cutcheck.routes(home,route_dir),scene=home/'site/campus.json')
+    if cuts is not None:files['index']=cuts/'index.json'
     for k,file in files.items():require(sha(file)==summary['sources'][k],('source changed',k))
     scene=read(files['scene'])
     origin=np.array([scene['frame']['E0'],scene['frame']['N0'],0.])
@@ -219,7 +220,7 @@ def compare(layers,summary,home):
         require(np.all(sample[:,:2]==[a,b]),('wrong segment',a,b))
         edges[a,b]=np.vstack((stops[str(a)],sample[:,3:]))
         i+=n
-    require(len(samples)==i==425798,'incomplete walk')
+    require(len(samples)==i==cutcheck.EDITION[summary['version']]['steps'],'incomplete walk')
     poses={j:row['eye'] for j,row in enumerate(scene['route'],1)}
     stats={}
     for key,ref in [('walk_segments',edges),('walk_starts',dict(stops)),('film_frames',poses)]:
@@ -237,6 +238,11 @@ def compare(layers,summary,home):
             peak=max(peak,float(np.linalg.norm(actual-expected,axis=1).max()))
         require(not ref and peak<1e-8,(key,peak))
         stats[key]=dict(vertices=count,max_m=peak)
+    if cuts is not None:
+        def features(key):
+            for feature in layers[key].getFeatures():
+                yield feature.attributeMap(),bytes(feature.geometry().asWkb())
+        stats.update(cutcheck.compare(read(files['index']),summary['version'],features,origin))
     return stats
 
 
@@ -262,7 +268,23 @@ def render(project,layers,extent,size,keys,path):
     return dict(sha256=sha(path),size=size,labels={k:counts.get(layers[k].id(),0) for k in keys})
 
 
-def main(data,temp,home):
+def section_frame(layer,ratio,margin=14.):
+    """Fit the selected lines, leaving space beyond all printed endpoints."""
+    r=layer.extent()
+    require(r.isFinite() and not r.isEmpty(),'no visible section lines')
+    w=max(r.width()+2*margin,(r.height()+2*margin)*ratio)
+    h=w/ratio
+    x,y=r.center().x(),r.center().y()
+    view=QgsRectangle(x-w/2,y-h/2,x+w/2,y+h/2)
+    for feat in layer.getFeatures():
+        vertices=coords(feat)
+        gap=min(vertices[:,0].min()-view.xMinimum(),view.xMaximum()-vertices[:,0].max(),
+                vertices[:,1].min()-view.yMinimum(),view.yMaximum()-vertices[:,1].max())
+        require(gap>=margin-1e-6,('cut endpoint outside viewport',feat['code'],gap))
+    return view
+
+
+def main(data,temp,home,route_dir=None,cuts=None):
     data=data.resolve()
     temp=temp.resolve()
     temp.mkdir(parents=True)
@@ -277,6 +299,8 @@ def main(data,temp,home):
     app.initQgis()
     QgsSettings().setValue('qgis/walForSqlite3',False)
     summary=read(data/'layers.json')
+    entrance=summary['version']=='SZ01-geo/2'
+    require(not entrance or cuts is not None,'provide --cuts for the entrance edition')
     before={k:sha(data/k) for k in FILES}
     require(before['Suzhou.tif']==summary['raster']['sha256'] and
             before['Suzhou.gpkg']==summary['package'],'wrong source')
@@ -298,15 +322,30 @@ def main(data,temp,home):
     selected=[k for k in NAMES if project.layerTreeRoot().findLayer(layers[k]).isVisible()]
     require(selected==DEFAULT,('unexpected visibility',selected))
     print('read',len(inventory),'layers plus raster',flush=True)
-    samples=compare(layers,summary,home)
+    samples=compare(layers,summary,home,route_dir,cuts)
     print('verified',samples,flush=True)
     mainmap=render(project,layers,QgsRectangle(native),(2112,1584),selected,temp/'Campus.png')
     e,n=summary['offset']
-    detail=render(project,layers,QgsRectangle(e-94,n-181,e+158,n+20),
+    extra={}
+    sections=layers['sections']
+    if entrance:
+        require(sections.setSubsetString("asset='nanyong'") and sections.featureCount()==12,
+                'central ridge sections')
+    central=section_frame(sections,1576/1280) if entrance else QgsRectangle(e-94,n-181,e+158,n+20)
+    detail=render(project,layers,central,
         (1576,1280),['courts','lift_stops','sections','ortho'],temp/'Nanyong.png')
     print('main',mainmap,'detail',detail,flush=True)
     require(mainmap['labels']['map_marks']==59 and detail['labels']['courts']==7 and
             detail['labels']['lift_stops']==5,'missing or duplicated labels')
+    if entrance:
+        require(sections.setSubsetString("asset IN ('tianshu','wenzheng')") and
+                sections.featureCount()==8,'entrance sections')
+        require(detail['labels']['sections']==12,'ridge label coverage')
+        extra['entrance']=render(project,layers,section_frame(sections,1392/1628),
+            (1392,1628),['sections','ortho'],temp/'Entrance.png')
+        print('entrance',extra['entrance'],flush=True)
+        require(extra['entrance']['labels']['sections']==8,'label coverage')
+        require(sections.setSubsetString('') and sections.featureCount()==24,'restore sections')
     layers.clear()
     project.clear()
     del project
@@ -315,7 +354,7 @@ def main(data,temp,home):
     require(sha(project_file)==sha(path) and sha(draft/SUPPORT)==sha(moved/SUPPORT),'project changed')
     write(temp/'project.json',dict(version=Qgis.QGIS_VERSION,source=before,
           sha256=sha(project_file),attachment=sha(moved/SUPPORT),relocated=True,
-          layers=inventory,comparisons=samples,main=mainmap,detail=detail))
+          layers=inventory,comparisons=samples,main=mainmap,detail=detail,**extra))
 
 
 if __name__=='__main__':
@@ -323,5 +362,7 @@ if __name__=='__main__':
     parser.add_argument('data',type=Path)
     parser.add_argument('temp',type=Path)
     parser.add_argument('home',type=Path)
+    parser.add_argument('--route-dir',type=Path)
+    parser.add_argument('--cuts',type=Path)
     args=parser.parse_args()
-    main(args.data,args.temp,args.home)
+    main(**vars(args))

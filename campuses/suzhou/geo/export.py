@@ -19,6 +19,8 @@ from osgeo import ogr,osr,gdal
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'sections'))
 from schedule import building,to_world
+sys.path.append(str(HERE))
+from cutcheck import EDITION,routes
 
 gdal.UseExceptions()
 ogr.UseExceptions()
@@ -278,13 +280,15 @@ def film(layer,site):
     require(counter==6330,'film frames')
 
 
-def export(home,cuts,target):
+def export(home,cuts,target,route_dir=None):
     sources={'index':cuts/'index.json','scene':home/'site/campus.json',
              'mesh':home/'site/mesh.bin','positions':home/'starts/positions.csv',
-             'guide':home/'qa/final-guide.json','graph':home/'qa/guide/pathways.json',
-             'samples':home/'qa/guide/verify.txt','survey':home/'qa/calibration.json'}
+             **routes(home,route_dir),'survey':home/'qa/calibration.json'}
     signatures={k:sha(p) for k,p in sources.items()}
     site,book,graph,guide,study=[read(sources[key]) for key in ('scene','index','graph','guide','survey')]
+    version='SZ01-geo/2' if 'town' in site['meta'].get('horizon',{}) else 'SZ01-geo/1'
+    require(book['version']==EDITION[version]['drawing'] and
+            guide['clearance']['steps']==EDITION[version]['steps'],'wrong geometry edition')
     require(all(item['scene']==signatures['scene'] for item in (book,graph,guide,study)) and
             book['mesh']==study['model']==graph['model']==guide['model']==signatures['mesh'] and
             guide['graph']==signatures['graph'] and guide['samples']==signatures['samples'],
@@ -322,7 +326,7 @@ def export(home,cuts,target):
         require(conn.execute('pragma integrity_check').fetchone()==('ok',) and
                 not conn.execute('pragma foreign_key_check').fetchall(),'GeoPackage integrity')
     conn.close()
-    summary=dict(version='SZ01-geo/1',scene=signatures['scene'],model=signatures['mesh'],
+    summary=dict(version=version,scene=signatures['scene'],model=signatures['mesh'],
         gdal=gdal.VersionInfo('RELEASE_NAME'),sources=signatures,offset=offset,
         crs=32651,relative_z=True,validation=checks,shifted=shifts,walk=walk,
         layers=info,package=sha(path))
@@ -335,4 +339,5 @@ def export(home,cuts,target):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('home','cuts','target'):parser.add_argument(name,type=Path)
+    parser.add_argument('--route-dir',type=Path)
     export(**vars(parser.parse_args()))
