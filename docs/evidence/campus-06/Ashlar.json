@@ -1,0 +1,40 @@
+{
+  "source": "34605a11da1347cca30c153c3befef332c951a56988418b13c4c932c5abdea5b",
+  "sha256": "097f8d3a4e0b61409e5857b7cb6b94ac98eef74250c724e00812c9f9d6d93a13",
+  "bytes": 51868884,
+  "faces": 609452,
+  "vertices": 315304,
+  "maxTangentError": 7.985012473454844e-8,
+  "minAreaTexels": 2.6198229203000665,
+  "atlasFaces": [
+    2644,
+    2060,
+    2060,
+    584,
+    584
+  ],
+  "panels": [
+    "Back",
+    "Top",
+    "Bottom",
+    "Left",
+    "Right"
+  ],
+  "before": [
+    [
+      768,
+      228
+    ],
+    null
+  ],
+  "after": [
+    [
+      2304,
+      684
+    ],
+    [
+      1792,
+      944
+    ]
+  ]
+}
