@@ -101,3 +101,19 @@ K 已看 yunWalk、yunHut、yunPorch、yunLift、yunEntry、yunCourt、yunLane �
 
 - 沿用 K 的命令复核。T 的 8 m、U 的 4 m 网格，在三处基底按下表面轮廓裁切地形，最小埋深分别 0.400、0.399 m。蓝棚柱脚和落水管共 11 点均与铺地交接。棚下 3 线共 534 个点，最小净高 2.37 m，棚距低处山墙突出构件至少约 0.23 m。11 辆院内小车 44 个轮心正下方接地，车体凸包含后视镜，最小对向空隙约 2.73 m，首尾间至少 1.52 m，到最近四条入户步道中线至少 3.47 m。无实际道路规范或当前停车状况含义。
 - Q 看过 yunHut、yunParking、yunBlue、yunWalk、yunField、yunPorch 及 JinCourt、JinShed、YunOffice、YunRows、YunCover、YunShade、YunTin、YunRoofline。肩高视点看出蓝棚斜撑未接横梁。S 按坡向改连接点，增自行车与架，看前三张和 JinCourt、YunRows、YunCover、YunShade、YunBike、YunTin。U 复核支承、梁和踏脚后再看 yunHut、yunField、yunPorch、JinShed、YunOffice、YunShade、YunBike、YunTin。云端局部实验 `build/pukou/run-P53-{low-q,racks-s,pads-t,gap-u}` 合计约 1.91 MiB，余约 2,299 MiB。U 为 14 组、448,894 源三角、741,430 求值三角。尚缺公寓入口过渡、成排树冠、整校和引擎复验。
+
+## P53 V–Z4 · 四个门槛与两向步行
+
+- [台阶段面和十条试线](../survey/yun_steps.py)使用既有门洞轴、室内楼面 Z 3.095 m。门前铺装 2.871 m，采用两级 112 mm 踏步、411 mm 进深、约 1.65 m 上平台，均为建模假设。[四栋门外](../models/yun_foyer.py)增加可改编号、扶手、门扇、入口灯和雨棚。为测试内外过渡，26 幢内开门后仅构造共用前厅示意，设座椅、告示底板和封闭后门。没有房间信息。其余三幢止于门外。门窗样式、编号位置、北立面、开闭状态和通行均未获现地证实。
+- 十条 Jinling 路线接入整校，[网页](../viewer/view.js)和[步行相机](../walks.py)共用入口局部坐标、两级标高和铺装多边形。Z2 预览自大厅走向 28 幢、院路去 27 幢、西端到 29 幢时都以一整屏门扇结束。Z3 将终点视线平滑转向侧院，26 幢停驻处移到门内约 1.81 m，前后两段共用落脚点。三处止步点保留。目视 Z3 有栏杆作近景，能看到另一排楼及前场。十段累计约 747.19 m，8 fps 试线共 4,709 帧，分段转速峰值约 25.15°/s。十段分镜可独立播放，非全长无剪辑实拍。
+- [网格回读](../survey/yun_steps_check.py)在四处入口各查五线，共 8,155 个点，3,588 点位于顶盖下。26 幢最小净高 2.412 m，另外三处检查到门外，最小 2.472 m。踏面与解析式最大差 3 mm，含防滑条和地坪缝。沿十条相机轨迹及左右各 227 mm 共查 44,367 点，实体地面仅在预定台阶处出现大于 92 mm 落差。8 m 的 Z3 和 4 m 的 Z4 均通过。两次均按每帧 33 × 19 个方向检查视锥和相邻相机连线。没有穿网，最近采样约 0.732 m。两档 [离线导航](../viewer/navigate.cjs) 各 49 项、33,379 个位置，含门槛双向三线、接续、回程与定位检查。另抽 12 个应不可达的点，均被拦截。
+- Y、Z4 以 Chromium 156.0.8078.79 离线载入局部网页，按真实键位走进 26 幢、倒退、从室内向外再走一次、在 28 幢关闭的门外止步。两轮均看过 start、stair、top、interior、returned、lookout、left、closed 八张截图。Z4 另断言界面读数依次为 4.5、4.6、4.8、4.8、4.5、4.8、4.5、4.8 m，未报脚本错误。Y 的收边比台阶前伸约 16.5 mm，Z 起改为从台阶边向里包边。V 看 JinDoor26 至 29、JinStep、JinFoyer、JinSeat、JinWindow。Z2 同机位回看 JinStep、JinDoor26、JinSeat。另看 Z2、Z3 两轮各十段首尾共 40 幅轨迹实渲。仍缺湖岸植被、整校背景，尚未在现场和商业游戏引擎实测。
+- Cloud 局部测试 `build/pukou/run-P53-{porch-v,doors-w,next-x,bridge-y,threshold-z,transit-z2,arrive-z3,keyboard-z4}` 共约 2.59 MiB，余约 2,296 MiB。Z4 约 455,474 源三角、748,010 求值三角。下一步核对白刷树干、苗圃林带和水边绿化。整校回归时需要复测与通用行人、车辆和树木的冲突。
+
+在新输出目录复验，`Guide.html` 需用同版 viewer 打包。行走文件为 `walks.py` 产生的 `$model/walks.json`。`smoke.py` 使用已具备 Playwright 的 Python 和本机 Chromium。
+
+```bash
+node "$p/viewer/navigate.cjs" "$out/Guide.html" "$out/nav.json"
+.venv/bin/python -I "$p/survey/yun_steps_check.py" "$model" "$out/steps.json" --nav "$out/nav.json"
+python -I "$p/viewer/smoke.py" "$out/Guide.html" "$out/yun-browser" --yun
+```

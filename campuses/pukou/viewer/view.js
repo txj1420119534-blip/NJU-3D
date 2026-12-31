@@ -767,6 +767,19 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)/(q.scale||100)+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const yun=scene.metadata.yun;
+  if(yun&&x< -548&&x> -794&&y>105&&y<319){
+   const {step:[half,toe,head,foot,rise,top],open:[home,reach,back]}=yun;
+   for(const [n,ox,oy,c,d] of yun.frame){
+    const across=Math.abs((x-ox)*d-(y-oy)*c),along=(x-ox)*c+(y-oy)*d;
+    if(across<=half&&along>=toe&&along<0)return along<head?foot+rise:top;
+    if(n===home&&across<=reach+.1&&along>=0&&along<=back)return top;
+   }
+   for(const [dz,[l,b,r,t],rings] of yun.paving){
+    if(x>=l&&y>=b&&x<=r&&y<=t&&inside([x,y],rings[0])
+       &&!rings.some((q,i)=>i&&inside([x,y],q)))return h-.073+dz;
+   }
+  }
   // Former seventh canteen. Follow the polar flight before considering
   // either floor plate. At a landing the incoming level disambiguates
   // the lower passage and the upper balcony directly over it.

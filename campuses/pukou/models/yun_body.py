@@ -9,6 +9,8 @@ from math import pi
 from masonry import SchoolWalls
 import yun as u
 import yun_roof
+import yun_steps
+import yun_foyer
 
 FLOOR=u.FINISH
 DZ=u.HEIGHT
@@ -253,15 +255,14 @@ def front_entry(p,num):
         p.block(-4.035,4.035,.01,.315,2.557,DZ,LIGHT)
         for k in (-1.,1.):
             p.box(k*3.878,.174,1.277,.321,.361,2.554,RENDER)
-            p.box(k*2.446,.189,1.261,2.429,.121,2.522,"yun_blue")
+            p.box(k*2.446,.189,1.261,2.429,.121,2.522,
+                  "curtain" if num==yun_steps.OPEN else "yun_blue")
             for x in (1.256,2.167,2.947,3.659):
                 p.box(k*x,.071,1.29,.071,.248,2.58,"yun_sash")
             p.box(k*2.442,.089,.89,2.388,.124,.057,"yun_sash")
             p.box(k*2.442,.137,.237,2.447,.232,.474,"yun_pale")
             p.box(k*1.181,.107,1.286,.155,.274,2.571,"yun_rail")
         p.block(-1.146,1.146,.107,.312,2.412,2.563,"yun_sash")
-        p.block(-1.108,1.108,.147,.226,.0,2.416,"yun_glass")
-        p.box(0.,.077,1.215,.116,.103,2.43,"yun_sash")
         p.box(0.,.092,2.711,4.482,2.187,.203,TRIM)
 
 
@@ -282,7 +283,9 @@ def build(c,s,numbers=u.NUMBERS):
             gable(p,q,kit,True)
             front_entry(p,num)
         yun_roof.roof(c,kit,key,num)
-        c.obstacle(key,*mid,u.LENGTH-.217,u.SOUTH+u.BACK-.174,BASE,u.RIDGE-BASE,u.AZ)
+        if num!=yun_steps.OPEN:
+            c.obstacle(key,*mid,u.LENGTH-.217,u.SOUTH+u.BACK-.174,BASE,u.RIDGE-BASE,u.AZ)
+        yun_foyer.porch(c,key,num)
         if s:s.free(*mid,u.LENGTH+1.918,u.SOUTH+u.BACK+2.372,u.AZ)
     if 26 in numbers:
         for name,title,a,b,lens in (

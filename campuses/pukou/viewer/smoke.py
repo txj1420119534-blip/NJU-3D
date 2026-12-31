@@ -584,6 +584,52 @@ def arts(page,shot,report):
         raise RuntimeError("Missing west return route")
 
 
+def yun(page,shot,report):
+    """Drive the live WebGL controls across a threshold in both directions."""
+    import math
+    b=math.radians(1.35)
+    north=f"(n*{math.cos(b)}-e*{math.sin(b)})"
+    page.locator("#all").select_option("JinDoor26")
+    page.locator("#mode").click()
+    shot("start")
+    # Keep C down so that a single software-rendered frame cannot
+    # skip the intermediate tread. z in the visible readout is the eye.
+    page.keyboard.down("c")
+    try:
+        march(page,"w","z>=4.6 && "+north+"<163.46")
+        shot("stair")
+        march(page,"w","z>=4.7 && "+north+"<162.58")
+        shot("top")
+    finally:
+        page.keyboard.up("c")
+    march(page,"w","z>=4.7 && "+north+"<160.15")
+    shot("interior")
+    march(page,"s","z<4.6 && "+north+">164.35")
+    shot("returned")
+    page.locator("#all").select_option("JinSeat")
+    page.locator("#mode").click()
+    shot("lookout")
+    march(page,"w","z<4.6 && "+north+">164.32")
+    shot("left")
+    page.locator("#all").select_option("JinDoor28")
+    page.locator("#mode").click()
+    march(page,"w",north+">188.21 && z>4.71")
+    page.keyboard.down("w")
+    try:
+        page.wait_for_timeout(1410)
+    finally:
+        page.keyboard.up("w")
+    shot("closed")
+    fields=report["views"]["closed"]["coords"].split()
+    y=float(fields[3])*math.cos(b)-float(fields[1])*math.sin(b)
+    if not 188.12<y<189.17:raise RuntimeError(("Closed entrance",y))
+    for label,z in (("start",4.5),("stair",4.6),("top",4.8),("interior",4.8),
+                    ("returned",4.5),("lookout",4.8),("left",4.5),("closed",4.8)):
+        observed=float(report["views"][label]["coords"].split()[5])
+        if observed!=z:raise RuntimeError(("Threshold",label,z,observed))
+    if report["errors"]:raise RuntimeError(report["errors"])
+
+
 def approach(page,shot,report):
     """Exercise an actual crossing with keyboard input and take over both routes."""
     def place(key):
@@ -646,7 +692,7 @@ def approach(page,shot,report):
 
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
          content=True, art=False, promenade=False, north=False, elevations=False, refectory=False,
-         training=False,gate=False,stand=False,street=False):
+         training=False,gate=False,stand=False,street=False,yun_lake=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -673,14 +719,15 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
         def shot(name):
             page.wait_for_timeout(420)
             page.wait_for_selector('#campus[data-pending="0"]')
-            if street:page.screenshot(path=str(out / (name+".jpg")),type="jpeg",quality=91)
+            if street or yun_lake:page.screenshot(path=str(out / (name+".jpg")),type="jpeg",quality=91)
             else:page.screenshot(path=str(out / (name + ".png")))
             current = dict(place=page.locator("#place").inner_text(), coords=page.locator("#coords").inner_text())
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand or street:
-            if street:approach(page,shot,report)
+        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand or street or yun_lake:
+            if yun_lake:yun(page,shot,report)
+            elif street:approach(page,shot,report)
             elif elevations:sheets(page,shot,report,target)
             elif refectory:upper(page,shot,report)
             elif training:exercises(page,shot,report)
@@ -836,6 +883,7 @@ if __name__ == "__main__":
     group.add_argument("--north-gate",action="store_true",help="Find and pass through the gate on Lanshan Road")
     group.add_argument("--street",action="store_true",help="South gate crossings and far pavement")
     group.add_argument("--training",action="store_true",help="Free walking under exercise equipment and on the west courts")
+    group.add_argument("--yun",action="store_true",help="Yun Lake, open and closed entrances")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training,args.north_gate,args.stand,args.street)
+         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training,args.north_gate,args.stand,args.street,args.yun)

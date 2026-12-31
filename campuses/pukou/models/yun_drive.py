@@ -111,10 +111,13 @@ def footways():
 
 
 def paving(s):
+    import yun_steps
     shape,rows=pads()
     for name,r,w in rows:lane(s,name,r,w)
     approach=footways()
-    top=shape.difference(middle())
+    avenue_surface=middle()
+    s.c.yun=yun_steps.guide(avenue_surface,shape,approach)
+    top=shape.difference(avenue_surface)
     walk=approach.difference(shape)
     lip=shape.difference(shape.buffer(-.173)).difference(
         sh.union_all([approach.buffer(.267),middle().buffer(.17),*[

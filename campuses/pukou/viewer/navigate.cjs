@@ -63,6 +63,53 @@ for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count),
        (key==="SevenFanDown"||key==="SevenLanterns")?scene.walking.frames[first][2]-1.66:undefined);
 }
+if(scene.metadata.yun){
+ const {step:[half,toe,head,foot,rise,top],open:[home]}=scene.metadata.yun;
+ const tests=report.yun={portals:[],closed:[]};
+ for(const [n,x,y,c,d] of scene.metadata.yun.frame){
+  const point=(a,b,h)=>[x+d*a+c*b,y-c*a+d*b,h+1.66];
+  const stop=n===home?2.968:-.638;
+  for(const lateral of [-.608,0,.608]){
+   const path=[];
+   let error=0;
+   for(let i=0;i<=129;i++){
+    const b=-3.275+(stop+3.275)*i/129;
+    const z=b<toe?foot:b<head?foot+rise:top;
+    const sample=point(lateral,b,z);
+    path.push(sample);
+    error=Math.max(error,Math.abs(base.height(sample[0],sample[1])-z));
+   }
+   const name='Yun/door/'+n+'/'+lateral;
+   if(error>.006)throw new Error('Incorrect doorstep height '+name+' '+error);
+   check(name+'/in',path);
+   check(name+'/out',[...path].reverse());
+   tests.portals.push({n,lateral,samples:path.length,max: error});
+  }
+  for(const [u,v] of [[0,n===home?4.19:.41],[half-.119,-1.316],[2.386,.124]]){
+   const [px,py]=point(u,v,top);
+   if(base.valid(px,py))throw new Error('Missing lobby barrier '+n+' '+u);
+   tests.closed.push([n,u,v]);
+  }
+ }
+ const route=Object.fromEntries(scene.walking.shots.map(({key,first,count})=>
+   [key,scene.walking.frames.slice(first,first+count)]));
+ for(const steps of [['JinlingOffice','JinlingFoyer','JinlingExit'],['JinlingTrees','JinlingField']]){
+  if(!steps.every(k=>route[k]))continue;
+  for(let i=1;i<steps.length;i++){
+   const [x,y,z]=route[steps[i-1]].at(-1);
+   const [u,v,h]=route[steps[i]][0];
+   if(Math.hypot(x-u,y-v,z-h)>.013)throw new Error('Yun tour seam '+steps[i]);
+  }
+  const all=steps.flatMap(k=>route[k]);
+  check('Yun/link/'+steps[0],all);
+  check('Yun/return/'+steps[0],[...all].reverse());
+ }
+ for(const name of ['JinDoor26','JinDoor27','JinDoor28','JinDoor29','JinStep',
+                    'JinFoyer','JinSeat','JinWindow','YunShade','YunBike','JinCourt']){
+  const pose=scene.cameras[name];
+  if(pose)check('Yun/place/'+name,[pose.eye]);
+ }
+}
 if(scene.metadata.seven){
  const {frame:[x,y,c,s],arc:[cx,cy,inner,outer],levels:[foot,step,upper],flight}=scene.metadata.seven;
  function pt(u,v,z){return [x-c*u-s*v,y-s*u+c*v,z+1.66];}
