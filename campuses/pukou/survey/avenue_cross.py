@@ -27,4 +27,13 @@ def windows():
         "AisleRim":("1-15","b",c,1280,0,256,1280,768),
         "AisleLetter":("1-15","r",c,1280,0,256,1280,768),
         "AisleMain":("1-15","f",c,1280,0,256,1280,768),
+        # Diagnostic views of the model, independent of the cube photos.
+        "AisleLow":("model","f",p.campus((-1.3,69.9,p.GROUND+1.66,0.,7.,0.)),
+                    1280,0,280,1280,720),
+        "AisleCut":("model","f",p.campus((-24.,62.1,p.GROUND+7.43,44.,-21.,0.)),
+                    1280,0,280,1280,720),
+        "AisleLip":("model","f",p.campus((15.45,63.17,p.GROUND+4.758,-36.,-16.,0.)),
+                    1280,0,280,1280,720),
+        "AisleTurn":("model","f",p.campus((-12.3,47.75,p.MID+1.66,145.,-14.,0.)),
+                     1280,0,280,1280,720),
     }

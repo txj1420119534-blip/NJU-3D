@@ -375,6 +375,17 @@ class Site:
         if record:
             self.c.lanes.append({"name":name,"width":width,"points":flush(coords)})
             self.routes.append(route)
+        if (getattr(self.c,"northeast",False) and name=="南段步道"
+                and coords[0][0]<0.):
+            # 1-14 left. At the west corner the short path finishes on
+            # Kongzi Road. Beyond it the plaza bed reaches the car bays.
+            # Keep only the nursery reservation to avoid resampling the
+            # rest of the campus when changing this junction.
+            import minghu
+            x=coords[0][0]
+            end=LineString(minghu.CROSS).intersection(LineString([(x,-363.),(x,-308.)]))
+            coords=(coords[0],(x,end.y))
+            self.c.lanes[-1]["points"]=flush(coords)
         if getattr(self.c,"northeast",False) and name==star_lane.LINK:
             # The western approach ends in a shared brick crossing.
             # Leave the old reservation in place until planting ends.
@@ -527,7 +538,7 @@ class Site:
         self.road("东北通道",[(-161,-44),(-136,-41.4),(-107,-36),(-35,-36),(16,-36)],6.5,"concrete",offset=.086)
         # w89782185. A straight approximation cut through the substation.
         east=((-183.49,-322.52),(-4.03,-326.53),(114,-325))
-        if getattr(self.c,"minghu",False):
+        if getattr(self.c,"minghu",False) or getattr(self.c,"northeast",False):
             import minghu
             east=minghu.CROSS
         import kongzi

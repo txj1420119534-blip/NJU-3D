@@ -74,6 +74,15 @@ LOWER=TOE-B
 BAND=-12.32
 SOUTH_TOE=BAND-1.68
 PLANT=(-36.706,-22.615)
+# 1 left and 1-11 down. The lowest flight runs farther south than
+# the pair above it. The flagstone apron steps back around a grass bank.
+SOUTH_FLIGHT=-9.797
+ELBOW=-10.106
+NOTCH=-15.151
+NOTCH_E=-49.466
+FLAG_E=-51.817
+HATCH_END=-72.724
+RETURN=-29.15
 
 
 class Flight(NamedTuple):
@@ -107,7 +116,7 @@ class Flight(NamedTuple):
         return (*uv,self.axis,a,b,self.z1,self.z2)
 
 
-BOTTOM=Flight("road",1,-6.35,EDGE,LOWER,EAST,9,GROUND,MID)
+BOTTOM=Flight("road",1,SOUTH_FLIGHT,EDGE,LOWER,EAST,9,GROUND,MID)
 MIDDLE=Flight("grid",1,SOUTH_TOE,EDGE,CENTRE,UPPER,6,MID,0.)
 MAIN=Flight("entrance",1,-HALF,HALF,TOE,TOE+14*GO,15,0.,DECK)
 SIDEWAY=Flight("block_a",0,DOCK-3.41,DOCK+3.41,SIDE,SIDE+14*.307,15,0.,GROUND)
@@ -168,9 +177,11 @@ def bank(u,e):
 def patches():
     def flat(u,t,v,w,z):return (u,t,v,w,1,v,w,z,z)
     # Outer lower promenade wraps around the south edge of the upper one.
-    out=[flat(-6.35,EDGE,LOWER-26.,LOWER,GROUND),
-         flat(-29.15,EDGE,EAST,UPPER,MID),
-         flat(-29.15,BAND,UPPER,TOE,MID),
+    out=[flat(SOUTH_FLIGHT,EDGE,HATCH_END,LOWER,GROUND),
+         flat(ELBOW,EDGE,EAST,UPPER,MID),
+         flat(NOTCH,ELBOW,NOTCH_E,UPPER,MID),
+         flat(RETURN,NOTCH,FLAG_E,UPPER,MID),
+         flat(RETURN,BAND,UPPER,TOE,MID),
          flat(BAND,EDGE,UPPER,TOE,0.),
          flat(-HALF,HALF,TOE,0.,DECK),
          flat(-INSIDE,INSIDE,0.,LIP+.051,DECK),

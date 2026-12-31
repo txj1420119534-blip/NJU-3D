@@ -245,7 +245,7 @@ def east(c,walls):
     with local(c,"east_lane") as p,local(c,"hedges",1) as f:
         # Separation from the earlier yellow cross and the doorway stairs.
         p.block(11.322,SIDEWAY.hi,-PATH_EDGE,-EAVE,GROUND-.288,GROUND+.041,"turf0")
-        p.block(7.078,11.323,-62.179,-EAVE,GROUND-.281,GROUND+.073,"turf0")
+        # The full southern edge of this bed belongs to step_garden.
         for e in (65.75,69.58):
             for j in range(6):
                 x=12.921+j*.754

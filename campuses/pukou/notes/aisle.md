@@ -37,3 +37,18 @@ flock "$lock" "$py" -I "$p/film/detail.py" "$cpu" "$model/scene.pk4" "$run/aisle
   AisleFromRoad AisleToYu AisleNorth AisleSouth AisleWest AisleTree AisleNadir \
   AisleEast AislePool AisleFlags AisleReturn AisleHigh AisleRim AisleLetter AisleMain --samples 3 --threads 4 --strata
 ```
+
+## C · 修回九级台阶的南端和两侧坡脚
+
+在[教学楼下广场](../models/foresteps.py)把底段净宽从 13.425 增至 16.872 米，花盆和低石栏跟随两端。黄网格随九级起步偏向南侧，短线及接缝在独立部件内。[两片半坡](../models/step_garden.py)各有自己的断面。南边铺砖向里折两次，边上做石条、五株矮球和一块锈色盖板。北边以一级平台、两个梯段和上部平台断开，再向 A 区便道放坡。护边随坡度转折。最外一排沿路绿篱、三株垂叶小树和四株矮球落在地形网格上。树形、颜色、盖板厚度和材质是暂定的。1-14 左面里西侧便道止于孔子路附近。原便道和教学区阻挡框相交 3.47 平方米，预览与整校使用两套道路，接点曾偏 6.60 米。统一使用 [明湖以东路段的曲线](../survey/minghu.py)，保留原播种时的避让带。
+
+2026-12-31 UTC。4 米中轴 D 查看 FromRoad、Flags、Rim、West 和新加的 Low、Cut、Lip、Turn 四个模型机位，发现盖板沉入坡内，草带后端高出约 0.45 米。E 在原相机复看 FromRoad、West、Flags、Cut、Lip 和 Turn，看到石栏转向低处、小树脚下接坡及露出地面的盖板。均用四线程三采样，E 为 34 组、906 部件、3,648,349 源面、19,677,401 展开三角面，含单页、相机和影片网格约 165 MiB。中轴省略西侧生活区和远处楼群，不据此判断背景。
+
+- [逐级检查](../survey/plaza_check.py)覆盖 15 跑 97 级，共 11,834 点。底段 1,098 点，每级 0.140607 米，最大标高差 1 毫米。另核对 89 个绿化定位点。
+- [坡地检查](../survey/step_bank_check.py)对教学区小样和中轴 E 各复测。西便道接到孔子路，两中心线端点到线相距 0.027 毫米，无教学区阻挡框相交。地形上铺 163 毫米草土，440 点和 80 个种植原点符合模型约束。盖板上表面 171 点高出草坡 68 到 244 毫米，北侧 202 点低于台阶斜线 48 至 99 毫米。
+- 首次验铺地的最大高差 1.288 米来自 “I ♥ NJU” 的字顶。现分开核对 5,080 点下承砖和立牌、绿篱以外 4,886 点的最上表面，误差均小于 0.3 毫米，另验字顶及 0.66 米篱顶。精度只描述模型内部。中轴 46 条导览 29,467 帧，镜段未穿面。154 条路径 145,553 个地面位置无异常，脚下检查仍有雕塑高台两处已知高差。未测 Unity、UE。下一步核对错开起点的车位和绿篱附近的行人、灯杆、路沿。
+
+```sh
+"$py" -I "$p/survey/plaza_check.py" "$model" "$run/steps.json"
+"$py" -I "$p/survey/step_bank_check.py" "$model" "$run/bank.json"
+```

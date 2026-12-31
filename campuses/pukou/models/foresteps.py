@@ -134,7 +134,7 @@ def urn(f,x,y,z):
         f.oval(x+.216*cos(a),y+.216*sin(a),z+.692,.064,.04,.041,"oxblood",6,3)
 
 
-def frontage(c):
+def frontage(c,site):
     tiers(c)
     first=TOE+14*s.GO
     lo=GROUND-.333
@@ -144,16 +144,17 @@ def frontage(c):
             if lines:inlay(f,a,b,u,v,h)
         fill(BAND,EDGE,UPPER,TOE,0.,"plaza")
         # Lateral runs from the lower flags leave two seats in between.
-        fill(-29.15,SOUTH_TOE,EAST,TOE,MID,"plaza")
-        fill(SOUTH_TOE,EDGE,EAST,CENTRE,MID,"plaza")
+        fill(s.RETURN,s.NOTCH,s.FLAG_E,TOE,MID,"plaza")
+        fill(s.NOTCH,SOUTH_TOE,s.NOTCH_E,TOE,MID,"plaza")
+        fill(SOUTH_TOE,s.ELBOW,s.NOTCH_E,CENTRE,MID,"plaza")
+        fill(s.ELBOW,EDGE,EAST,CENTRE,MID,"plaza")
         fill(SOUTH_TOE,BAND,PLANT[0],PLANT[1],0.,"turf2",False)
         fill(EDGE,SIDE,DOCK-3.41,DOCK+3.41,0.,"plaza",False)
         fill(-HALF,HALF,first+s.GO,.0,DECK,"light_walk",False)
         fill(-30.3,-HALF,TOE,0.,MID,"concrete",False)
         fill(HALF,s.SIDEWAY.hi,TOE,0.,GROUND,"concrete",False)
         with p.at(0.,0.,0.,-pi/2):
-            slope(p,.01,-EAST,-34.1,-30.29,lo,lo,GROUND+.02,MID-.01,"turf1")
-        slope(p,-30.28,-6.35,LOWER-.3,EAST,lo,lo,GROUND+.011,MID,"turf2")
+            slope(p,.01,-s.NOTCH_E,-34.1,-30.29,lo,lo,GROUND+.02,MID-.01,"turf1")
         # Repaired areas of the tiled landing vary slightly in tone.
         for i in range(38):
             u=-HALF+(i+.5)*2*HALF/38
@@ -168,7 +169,7 @@ def frontage(c):
                 for i in range(4):
                     f.top((i-1)*.38,i*.77-.87,.0003,.362,.741,"cap_warm")
         # Shared lower grade to the avenue and the A-block service lane.
-        fill(-6.35,EDGE,LOWER-21.68,LOWER,GROUND,"concrete",False)
+        fill(s.SOUTH_FLIGHT,EDGE,s.HATCH_END,LOWER,GROUND,"concrete",False)
         with p.at(0.,0.,0.,-pi/2):
             slope(p,0.,s.EAVE,s.SIDEWAY.hi,s.NORTH_WALL,lo,lo,GROUND,s.LANE,"concrete")
         # Walkable surface at the approach to the recessed doors.
@@ -177,17 +178,11 @@ def frontage(c):
              s.DOOR.left,s.DOOR.right,s.A_SILL,"stone",False)
         fill(s.FOYER.hi,s.FOYER.hi+.372,
              s.DOOR.left,s.DOOR.right,s.LANE,"stone",False)
-        for u in (-6.14,EDGE-.126):
-            f.top(u,LOWER-8.57,GROUND+.004,.095,16.53,"yellow")
-        # The hatched bay belongs outside the stepped approach, west of
-        # Central Avenue. Its placement is visible on the vertical 1_d.
-        for u in (LOWER-1.16,LOWER-13.92):
-            f.top(.46,u,GROUND+.007,13.21,.093,"yellow")
-        for sign0 in (-1,1):
-            f.box(.46,LOWER-7.54,GROUND+.004,.097,18.12,.011,"yellow",sign0*.794)
+        import step_garden
+        step_garden.box_junction(f)
         for x,y,z in ((-6.69,TOE-.597,0.),(6.43,TOE-.583,0.),
-                      (-5.976,EAST+.85,MID),(6.6,EAST+.918,MID),
-                      (-5.94,LOWER-.53,GROUND),(6.62,LOWER-.48,GROUND)):
+                      (-9.133,EAST+.972,MID),(6.55,EAST+.982,MID),
+                      (-8.958,LOWER-.565,GROUND),(6.568,LOWER-.552,GROUND)):
             urn(f,x,y,z)
             obstacle(c,x,y,.775,.777,z,.75)
         # Side parapets of the primary flight, including the flat return.
@@ -197,24 +192,15 @@ def frontage(c):
             kerb(p,c,x0,x1,first,.19,DECK,DECK,h=.764)
         for y1,y2 in [(UPPER,DOCK-3.41),(DOCK+3.41,TOE)]:
             kerb(p,c,EDGE,EDGE+.299,y1,y2,0.,0.,h=.303)
-        for x in (-6.64,EDGE):
+        for x in (s.SOUTH_FLIGHT-.284,EDGE):
             kerb(p,c,x,x+.284,LOWER,EAST,GROUND,MID,h=.048)
         kerb(p,c,EDGE,EDGE+.305,EAST,CENTRE,MID,MID,h=.257)
         kerb(p,c,EDGE,EDGE+.295,CENTRE,UPPER,MID,0.,h=.232)
-        # Down the northern bank to A. Keep the gap along the whole flight.
-        for a,b in ((LOWER,DOCK-3.41),(DOCK+3.41,TOE)):
-            with p.at(0.,0.,0.,-pi/2):
-                slope(p,-b,-a,EDGE+.261,s.SIDEWAY.hi,lo,lo,-.041,GROUND+.062,"turf2")
-            for x in (a,b):
-                with p.at(0.,0.,0.,-pi/2):
-                    slope(p,-x-.09,-x+.09,EDGE+.279,s.SIDEWAY.hi,
-                          lo,lo,.115,GROUND+.164,"stone")
-                obstacle(c,(EDGE+s.SIDEWAY.hi)*.5,x,s.SIDEWAY.hi-EDGE,.18,GROUND,2.33)
         # Short planted strips framing the A wing opening.
         for a,b in ((LOWER,DOCK-2.74),(DOCK+2.74,TOE)):
             p.box(s.NORTH_WALL-1.,(a+b)/2,s.LANE+.185,1.39,b-a,.715,"hedge2")
             boxwall(c,s.NORTH_WALL-1.696,s.NORTH_WALL-.303,a,b,GROUND,s.LANE+.552)
-        for a,b in ((EAST,TOE),):
+        for a,b in ((s.NOTCH_E,TOE),):
             p.block(-30.31,-29.15,a,b,lo,MID+.27,"hedge")
             boxwall(c,-30.31,-29.15,a,b,lo,MID+.27)
         for i in range(4):
@@ -231,38 +217,8 @@ def frontage(c):
             clipped_shrub(f,x,y,MID if x< -15 else -.036,r,h,k)
             obstacle(c,x,y,1.63*r,1.61*r,MID,h+.418)
         flag_walk(c,p,f)
-        lower_garden(c,p,f)
+        step_garden.gardens(c,site)
 
-
-def lower_garden(c,p,f):
-    """Planters at the two edges of the forecourt against Central Avenue."""
-    from arbor import topiary
-    # Keep the west parking edge clear of the nine rising treads.
-    y=LOWER-5.632
-    p.block(-30.29,-6.512,y,LOWER,GROUND-.343,GROUND+.126,"turf0")
-    p.block(-30.3,-6.512,y-.221,y,GROUND-.113,GROUND+.169,"stone")
-    for side in (-1,1):
-        for k in range(8):
-            x=side*(7.932+(k%3)*.612)
-            v=LOWER-1.726-k*2.01
-            if side<0 and k<3:continue
-            z=GROUND+.097
-            with f.at(x,v,z,1.614*k):
-                f.oval(0.,0.,.63,1.244,1.149,.851,"leaf0_2",9,5,random.Random(2936+k),.167)
-            obstacle(c,x,v,1.926,1.841,GROUND,1.445)
-        a,b=sorted((side*7.133,side*11.322))
-        p.block(a,b,LOWER-17.666,y-.22,GROUND-.287,GROUND+.102,"turf2")
-        p.box(side*7.312,LOWER-11.724,GROUND+.42,.442,11.401,.81,"hedge")
-    for i,x in enumerate((-8.794,-13.186,-17.557,-21.798,-26.172)):
-        with f.at(x,y+1.315,GROUND+.149,i*.722):
-            topiary(f,random.Random(2335+i),i%3)
-        obstacle(c,x,y+1.315,2.147,2.11,GROUND,1.686)
-    # This access berm is steep. The main nine steps, not the soil banks,
-    # are included in the walk profiles.
-    for x in (-30.26,-6.644):
-        kerb(p,c,x-.117,x+.117,y,LOWER,GROUND+.025,GROUND+.035,h=.083)
-    p.box(-22.11,EAST-.631,MID-.168,.623,1.32,.168,"weatherbar")
-    f.box(-22.11,EAST-.631,MID-.076,.519,1.205,.042,"socle")
 
 def flag_walk(c,p,f):
     # Offset from the axis toward the small hedge garden, visible from 1-11_d.
@@ -296,14 +252,15 @@ def flag_walk(c,p,f):
                           v-r*(.37 if i%2 else 1.)*sin(alpha+i*pi/5),off) for i in range(10)]
                 f.add([pos(u,v,off),*star],[(0,j+1,(j+1)%10+1) for j in range(10)],"bright_gold")
     boxwall(c,x-1.91,x+1.91,y-1.9,y+1.9,MID,MID+1.95)
-    p.block(-28.88,-23.62,EAST+.38,TOE+.335,GROUND-.31,MID+.106,"turf2")
+    fe=-43.771
+    p.block(-28.88,-23.62,fe,TOE+.335,GROUND-.31,MID+.106,"turf2")
     for a in (-23.61,-28.864):
-        p.box(a,(EAST+TOE)/2,MID+.302,.438,TOE-EAST,.716,"hedge")
-        obstacle(c,a,(EAST+TOE)/2,.438,TOE-EAST,MID,.77)
-    for j in range(13):
-        b=EAST+2.11+3.166*j
+        p.box(a,(fe+TOE)/2,MID+.302,.438,TOE-fe,.716,"hedge")
+        obstacle(c,a,(fe+TOE)/2,.438,TOE-fe,MID,.77)
+    for j in range(10):
+        b=fe+1.652+3.166*j
         clipped_shrub(f,-25.48,b,MID+.057,.999+.088*(j%3),1.31,j+340,j%2)
-    boxwall(c,-29.15,-23.51,EAST,TOE,GROUND,MID+1.35)
+    boxwall(c,-29.15,-23.51,fe,TOE,GROUND,MID+1.35)
     # The white display and red heart are simple replaceable shapes.
     with p.at(-23.073,-47.78,MID,pi/2):
         p.box(0.,0.,.063,5.92,.563,.126,"white")

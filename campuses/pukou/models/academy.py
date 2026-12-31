@@ -647,7 +647,7 @@ def teaching(c,site):
                 ref="校方 VR 1-15 / 1-11 / 1 / 1-02 / 1-10，校图，w89782170",
                 xy=s.world(0.,0.),confidence="measured images / estimated wings")
     walls=SchoolWalls(c,key)
-    frontage(c)
+    frontage(c,site)
     passage(c,walls)
     wings(c,walls)
     yard(c,walls)
