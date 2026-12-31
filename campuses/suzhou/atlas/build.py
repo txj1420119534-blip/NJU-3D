@@ -105,7 +105,8 @@ def short_cut(root,files,data,count):
 def feature(root,files,data,args):
     source=read(root/'film/source.json')
     require(source['mesh']==data['model'] and source['scene']==data['scene'] and
-            [source[k] for k in ('width','height','fps','samples','frames')]==[1920,1080,24,9,6330],
+            [source[k] for k in ('width','height','fps','samples','frames')]==
+            [1920,1080,24,4 if data['north'] else 9,6330],
             'movie source')
     if files.preview:
         short_cut(root,files,data,args.sample)
@@ -224,18 +225,35 @@ def measurements(root,folder,files,data,gallery,site):
     if files.full:files.add(HERE/'relocate.py','Blender/relocate.py')
 
 
-def proof(root,files,data):
-    q=root/'qa'
-    evidence=read(q/'mobility.json')
+def mobility(q,files,north):
+    folder=q/'access1' if north else q
+    if files.preview and not (folder/'mobility.json').is_file():
+        return '校样。独立往返和障碍测试未汇编。'
+    evidence=read(folder/'mobility.json')
+    if north:
+        sys.path.append(str(BASE/'web'))
+        from walkreport import summarize
+        require(summarize(folder)==evidence and
+                all(digest(folder/(a+'.json'))==digest(q/(b+'.json')) for a,b in
+                    [('walk-full','walk'),('film-walk','reverse'),('figures','people2')]),
+                'north mobility sources')
     for name,sha in evidence['reports'].items():
-        files.add(q/(name+'.json'),'proof/'+name+'.json',sha)
-    for name in ['mobility','bearing','site','residences','seats/distances']:
+        files.add(folder/(name+'.json'),'proof/'+name+'.json',sha)
+    for name in ['mobility','seats/distances']:
+        files.add(folder/(name+'.json'),'proof/'+name+'.json')
+    for name in (['bearing','site','toe1'] if north else ['bearing','site','residences']):
         files.add(q/(name+'.json'),'proof/'+name+'.json')
-    data['proof']=('无台阶、步行与障碍测试共 '+format(evidence['walk']['cases'],',')+
+    return ('无台阶、步行与障碍测试共 '+format(evidence['walk']['cases'],',')+
                    ' 项，其中 '+format(evidence['walk']['complete'],',')+' 项抵达终点，'+
                    str(evidence['walk']['stopped'])+' 项在障碍处停下。另测四条乘梯往返路线，'
-                   '并以两档速度复核八条跨层行程。'
+                   '并以两档速度复核八条乘梯行程。'+
+                   ('天枢楼、文正楼另测四条同层与三条楼梯行程。' if north else '')+
                    '模型未在 Unity 或 Unreal Engine 实机验证。')
+
+
+def proof(root,files,data):
+    q=root/'qa'
+    data['proof']=mobility(q,files,data['north'])
     if not files.preview:
         for name in ['survey','browser','exchange','film']:
             src=q/('final-'+name+'.json')
@@ -245,7 +263,8 @@ def proof(root,files,data):
             if name=='browser':
                 require(report['transfer']['cases']==24 and report['layout_cases']==38 and
                         len(report['tests'])>=39,'incomplete browser coverage')
-                files.add(q/'transfer.json','proof/transfer.json',report['inputs']['transfer'])
+                key='v3-transfer' if data['north'] else 'transfer'
+                files.add(q/(key+'.json'),'proof/transfer.json',report['inputs'][key])
             if name=='film':
                 require(report['movie']['sha256']==files.items['Suzhou.mp4']['sha256'],
                         'different film')
@@ -324,6 +343,7 @@ def stage(args):
            ('proof/final-survey.json','模型与控制量复核'),('proof/final-browser.json','桌面与触屏仿真'),
            ('proof/final-guide.json','两区逐段与完整行程'),
            ('proof/final-indoor.json','跨层行程与净距'),('proof/final-figures.json','人物与步行距离'),
+           ('proof/entrance.json','天枢楼和文正楼七条行程'),
            ('proof/final-film.json','影片逐章复验')]
     data['files']=[files.link(k,title,True) for k,title in links if k in files.items]
     files.write('index.html',page(data))
@@ -332,7 +352,11 @@ def stage(args):
                   chapters=data['chapters'],frame=data['frame'],counts=site['summary'],
                   marks=len(data['places']),assets=len(data['assets']),pictures=len(data['pictures']))
     files.write('edition.json',json.dumps(versions,ensure_ascii=False,indent=1)+'\n')
-    files.write('README.txt',(HERE/'readme.txt').read_text().replace('@@REVISION@@',link))
+    extra=('天枢楼、文正楼另有四条同层路线、三条楼梯路线。\n'
+           '楼梯行程可拖动全程标高图换层。金点标示切换底图处。\n'
+           '分段处可回看同一落点，树池、折窗、家具位置含推断。\n') if data['north'] else ''
+    files.write('README.txt',(HERE/'readme.txt').read_text().replace('@@REVISION@@',link)
+                .replace('@@ENTRANCE@@',extra))
     files.finish()
 
 

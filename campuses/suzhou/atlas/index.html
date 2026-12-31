@@ -109,6 +109,17 @@
         <div class="levelCaption"><span id="stageTitle"></span><span id="partDistance"></span></div>
         <input id="legPosition" aria-label="查看本段的步行位置" type="range" min="0" max="1000" value="0" step="0.1">
         <div class="levelCaption fine"><span id="stageHint">拖动查看位置</span><output id="levelOutput" for="legPosition"></output></div>
+        <div id="stairProfile" hidden>
+          <div class="levelCaption"><b>全程标高</b><output id="stairReadout" for="stairPosition"></output></div>
+          <div class="stairGraph">
+            <div id="stairScale"></div>
+            <div id="stairChart">
+              <canvas id="stairPlot" aria-hidden="true"></canvas>
+              <input id="stairPosition" type="range" min="0" max="10000" step="1" value="0" aria-label="沿全程标高图切换楼层和步行位置">
+            </div>
+          </div>
+          <div class="levelCaption fine"><span>拖动标高图可切换楼层</span><span id="stairLength"></span></div>
+        </div>
         <div id="courtNav" hidden>
           <div id="courtStops" class="modebar" aria-label="按行走顺序查看七院"></div>
           <div class="courtText"><p id="courtAbout"></p><a id="courtLink" class="textlink">在沙盘看此院 ↗</a></div>
@@ -120,11 +131,11 @@
           <a id="walkInside" class="primary">从起点跟随 ↗</a>
           <a id="cutInside" class="outline">分层剖切 ↗</a>
         </div>
-        <div class="stageHeader"><h3>乘梯与平层步行</h3>
+        <div class="stageHeader"><h3 id="stageHeading">乘梯与平层步行</h3>
           <div class="stepper"><button id="stageBack" aria-label="上一段">←</button><button id="stageForward" aria-label="下一段">→</button></div>
         </div>
         <div id="stages" class="choices" aria-label="逐段查看"></div>
-        <p class="fine" id="sectionNote">金色为乘梯位置。底图取各层基准上方 1.21 米的模型截线，浅色为近层铺面投影。坡道按就近层显示。距离为平面距离，标高相对于南雍楼北门。仅供模型漫游。</p>
+        <p class="fine" id="sectionNote"><span id="stageLegend">金色为乘梯位置。</span>底图取各层基准上方 1.21 米的模型截线，浅色为近层铺面投影。坡道按就近层显示。距离为平面距离，标高相对于南雍楼北门。仅供模型漫游。</p>
       </div>
     </div>
   </section>
@@ -182,7 +193,7 @@
         <p>选编号看步行起点。小圆点是校图标点，箭头是人眼站位和朝向。为避开相邻标注，部分编号用引线连回原点。图册里按左右方向键换地点，滚轮或双指可缩放地图。</p>
         <p>展开总图下的“两点步行”，可选择两处编号，查看线路、经停处和地面相对标高。进入沙盘后按“出发”。步行中按空格暂停，随时可以接手。14 号的带路起点取中庭北侧铺装，与原草坪机位相距约 9 米。</p>
         <p>进入沙盘后用 WASD 和鼠标行走，按 G 切换校图与站位，C 查看分栋，Esc 退出剖切。触屏用左下方摇杆和单指转向。剖切窗口的轴向以该资产为准。</p>
-        <p>在“跨层”查看南雍楼、图书馆、十七食堂的八条乘梯行程。选一段或拖动滑杆可查楼层与高度。点七院的编号或院名可定位观景点。进入沙盘后从行程起点出发，沿途会自动候梯、乘梯和出梯。</p>
+        <p>在“跨层”查看南雍楼、图书馆、十七食堂的八条乘梯行程。<span id="moreJourneys"></span>选一段或拖动滑杆可查楼层与高度。点七院的编号或院名可定位观景点。沙盘会从行程起点出发，遇到电梯会自动候梯、乘梯和出梯。</p>
         <h3>空间基准与年代</h3>
         <p id="basis"></p>
         <p>按 2026 年底可得资料复原。九个独立路网点的校图定位均方根误差为 18.83 米。图纸比例尺、施工后的照片、校图点位和临时推断适用的精度各不相同。门窗、机电、室内隔断、种植及街具均有估算。步行与无台阶测试只在模型里进行。</p>

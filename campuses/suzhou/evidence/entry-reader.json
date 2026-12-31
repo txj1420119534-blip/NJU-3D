@@ -1,0 +1,1714 @@
+{
+  "errors": [],
+  "outside": [],
+  "missing": [],
+  "screens": [
+    {
+      "key": "start",
+      "hash": "#map/01",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "way",
+      "hash": "#map/08/04",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "mountain",
+      "hash": "#map/58/57",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "courts",
+      "hash": "#inside/courts/1",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "report",
+      "hash": "#inside/spine/11",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "reading",
+      "hash": "#inside/reading/8",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "folds",
+      "hash": "#inside/folds/3",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "upstairs",
+      "hash": "#inside/folds/1",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "return",
+      "hash": "#inside/return/2",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "sheet",
+      "hash": "#assets/nanyong/1",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "gallery",
+      "hash": "#views/01",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "film",
+      "hash": "#route/01",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "notes",
+      "hash": "#read",
+      "size": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "key": "start-touch",
+      "hash": "#map/01",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "way-touch",
+      "hash": "#map/08/04",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "mountain-touch",
+      "hash": "#map/58/57",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "courts-touch",
+      "hash": "#inside/courts/1",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "report-touch",
+      "hash": "#inside/spine/11",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "reading-touch",
+      "hash": "#inside/reading/8",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "folds-touch",
+      "hash": "#inside/folds/3",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "upstairs-touch",
+      "hash": "#inside/folds/1",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "return-touch",
+      "hash": "#inside/return/2",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "sheet-touch",
+      "hash": "#assets/nanyong/1",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "gallery-touch",
+      "hash": "#views/01",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "film-touch",
+      "hash": "#route/01",
+      "size": [
+        390,
+        390
+      ]
+    },
+    {
+      "key": "notes-touch",
+      "hash": "#read",
+      "size": [
+        390,
+        390
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "width": 320,
+      "height": 568,
+      "id": "map",
+      "w": 320,
+      "cut": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "id": "inside",
+      "w": 320,
+      "cut": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "id": "views",
+      "w": 320,
+      "cut": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "id": "assets",
+      "w": 320,
+      "cut": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "id": "route",
+      "w": 320,
+      "cut": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "id": "read",
+      "w": 320,
+      "cut": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "id": "map",
+      "w": 568,
+      "cut": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "id": "inside",
+      "w": 568,
+      "cut": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "id": "views",
+      "w": 568,
+      "cut": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "id": "assets",
+      "w": 568,
+      "cut": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "id": "route",
+      "w": 568,
+      "cut": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "id": "read",
+      "w": 568,
+      "cut": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "map",
+      "w": 390,
+      "cut": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "inside",
+      "w": 390,
+      "cut": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "views",
+      "w": 390,
+      "cut": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "assets",
+      "w": 390,
+      "cut": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "route",
+      "w": 390,
+      "cut": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": "read",
+      "w": 390,
+      "cut": []
+    },
+    {
+      "width": 650,
+      "height": 902,
+      "id": "map",
+      "w": 650,
+      "cut": []
+    },
+    {
+      "width": 650,
+      "height": 902,
+      "id": "inside",
+      "w": 650,
+      "cut": []
+    },
+    {
+      "width": 650,
+      "height": 902,
+      "id": "views",
+      "w": 650,
+      "cut": []
+    },
+    {
+      "width": 650,
+      "height": 902,
+      "id": "assets",
+      "w": 650,
+      "cut": []
+    },
+    {
+      "width": 650,
+      "height": 902,
+      "id": "route",
+      "w": 650,
+      "cut": []
+    },
+    {
+      "width": 650,
+      "height": 902,
+      "id": "read",
+      "w": 650,
+      "cut": []
+    },
+    {
+      "width": 651,
+      "height": 923,
+      "id": "map",
+      "w": 651,
+      "cut": []
+    },
+    {
+      "width": 651,
+      "height": 923,
+      "id": "inside",
+      "w": 651,
+      "cut": []
+    },
+    {
+      "width": 651,
+      "height": 923,
+      "id": "views",
+      "w": 651,
+      "cut": []
+    },
+    {
+      "width": 651,
+      "height": 923,
+      "id": "assets",
+      "w": 651,
+      "cut": []
+    },
+    {
+      "width": 651,
+      "height": 923,
+      "id": "route",
+      "w": 651,
+      "cut": []
+    },
+    {
+      "width": 651,
+      "height": 923,
+      "id": "read",
+      "w": 651,
+      "cut": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "id": "map",
+      "w": 768,
+      "cut": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "id": "inside",
+      "w": 768,
+      "cut": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "id": "views",
+      "w": 768,
+      "cut": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "id": "assets",
+      "w": 768,
+      "cut": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "id": "route",
+      "w": 768,
+      "cut": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "id": "read",
+      "w": 768,
+      "cut": []
+    },
+    {
+      "width": 980,
+      "height": 700,
+      "id": "map",
+      "w": 980,
+      "cut": []
+    },
+    {
+      "width": 980,
+      "height": 700,
+      "id": "inside",
+      "w": 980,
+      "cut": []
+    },
+    {
+      "width": 980,
+      "height": 700,
+      "id": "views",
+      "w": 980,
+      "cut": []
+    },
+    {
+      "width": 980,
+      "height": 700,
+      "id": "assets",
+      "w": 980,
+      "cut": []
+    },
+    {
+      "width": 980,
+      "height": 700,
+      "id": "route",
+      "w": 980,
+      "cut": []
+    },
+    {
+      "width": 980,
+      "height": 700,
+      "id": "read",
+      "w": 980,
+      "cut": []
+    },
+    {
+      "width": 981,
+      "height": 690,
+      "id": "map",
+      "w": 981,
+      "cut": []
+    },
+    {
+      "width": 981,
+      "height": 690,
+      "id": "inside",
+      "w": 981,
+      "cut": []
+    },
+    {
+      "width": 981,
+      "height": 690,
+      "id": "views",
+      "w": 981,
+      "cut": []
+    },
+    {
+      "width": 981,
+      "height": 690,
+      "id": "assets",
+      "w": 981,
+      "cut": []
+    },
+    {
+      "width": 981,
+      "height": 690,
+      "id": "route",
+      "w": 981,
+      "cut": []
+    },
+    {
+      "width": 981,
+      "height": 690,
+      "id": "read",
+      "w": 981,
+      "cut": []
+    },
+    {
+      "width": 1199,
+      "height": 790,
+      "id": "map",
+      "w": 1199,
+      "cut": []
+    },
+    {
+      "width": 1199,
+      "height": 790,
+      "id": "inside",
+      "w": 1199,
+      "cut": []
+    },
+    {
+      "width": 1199,
+      "height": 790,
+      "id": "views",
+      "w": 1199,
+      "cut": []
+    },
+    {
+      "width": 1199,
+      "height": 790,
+      "id": "assets",
+      "w": 1199,
+      "cut": []
+    },
+    {
+      "width": 1199,
+      "height": 790,
+      "id": "route",
+      "w": 1199,
+      "cut": []
+    },
+    {
+      "width": 1199,
+      "height": 790,
+      "id": "read",
+      "w": 1199,
+      "cut": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "id": "map",
+      "w": 1280,
+      "cut": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "id": "inside",
+      "w": 1280,
+      "cut": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "id": "views",
+      "w": 1280,
+      "cut": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "id": "assets",
+      "w": 1280,
+      "cut": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "id": "route",
+      "w": 1280,
+      "cut": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "id": "read",
+      "w": 1280,
+      "cut": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "id": "map",
+      "w": 1440,
+      "cut": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "id": "inside",
+      "w": 1440,
+      "cut": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "id": "views",
+      "w": 1440,
+      "cut": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "id": "assets",
+      "w": 1440,
+      "cut": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "id": "route",
+      "w": 1440,
+      "cut": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "id": "read",
+      "w": 1440,
+      "cut": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "id": "map",
+      "w": 1920,
+      "cut": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "id": "inside",
+      "w": 1920,
+      "cut": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "id": "views",
+      "w": 1920,
+      "cut": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "id": "assets",
+      "w": 1920,
+      "cut": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "id": "route",
+      "w": 1920,
+      "cut": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "id": "read",
+      "w": 1920,
+      "cut": []
+    }
+  ],
+  "mode": "preview",
+  "sha256": "189c21ef6c8c2f1dcb46a0261930f1e66c01a87cef6c721ba1f7187950d5d640",
+  "browser": "156.0.8078.79",
+  "profile": {
+    "text": "497.5 m　标高 -0.07 m",
+    "distance": "水平里程 926 m　·　2 段",
+    "line": 59,
+    "height": 59
+  },
+  "courts": [
+    [
+      "西北院",
+      69.53036,
+      "Brook"
+    ],
+    [
+      "西中院",
+      167.20936,
+      "BambooShade"
+    ],
+    [
+      "西南院",
+      264.93582,
+      "WestThree"
+    ],
+    [
+      "中央光廊",
+      409.69611,
+      "Light"
+    ],
+    [
+      "东北院",
+      446.79611,
+      "CourtEast"
+    ],
+    [
+      "东中院",
+      610.60722,
+      "EastMiddle"
+    ],
+    [
+      "东南院",
+      711.28763,
+      "CourtSouth"
+    ]
+  ],
+  "legs": [
+    [
+      "lift",
+      "1F"
+    ],
+    [
+      "lift",
+      "4F"
+    ],
+    [
+      "courts",
+      "1F"
+    ],
+    [
+      "courts",
+      "2F"
+    ],
+    [
+      "hall",
+      "1F"
+    ],
+    [
+      "hall",
+      "B1"
+    ],
+    [
+      "hall",
+      "B2"
+    ],
+    [
+      "hall",
+      "1F"
+    ],
+    [
+      "garage",
+      "1F"
+    ],
+    [
+      "garage",
+      "下沉"
+    ],
+    [
+      "spine",
+      "1F"
+    ],
+    [
+      "spine",
+      "4F"
+    ],
+    [
+      "spine",
+      "5F"
+    ],
+    [
+      "spine",
+      "4F"
+    ],
+    [
+      "spine",
+      "5F"
+    ],
+    [
+      "spine",
+      "4F"
+    ],
+    [
+      "spine",
+      "3F"
+    ],
+    [
+      "spine",
+      "1F"
+    ],
+    [
+      "spine",
+      "下沉"
+    ],
+    [
+      "spine",
+      "1F"
+    ],
+    [
+      "spine",
+      "B1"
+    ],
+    [
+      "spine",
+      "B2"
+    ],
+    [
+      "spine",
+      "1F"
+    ],
+    [
+      "spine",
+      "2F"
+    ],
+    [
+      "reading",
+      "1F"
+    ],
+    [
+      "reading",
+      "2F"
+    ],
+    [
+      "reading",
+      "3F"
+    ],
+    [
+      "reading",
+      "4F"
+    ],
+    [
+      "reading",
+      "5F"
+    ],
+    [
+      "reading",
+      "6F"
+    ],
+    [
+      "reading",
+      "7F"
+    ],
+    [
+      "reading",
+      "8F"
+    ],
+    [
+      "platforms",
+      "1F"
+    ],
+    [
+      "platforms",
+      "2F"
+    ],
+    [
+      "platforms",
+      "3F"
+    ],
+    [
+      "platforms",
+      "4F"
+    ],
+    [
+      "platforms",
+      "5F"
+    ],
+    [
+      "platforms",
+      "6F"
+    ],
+    [
+      "platforms",
+      "7F"
+    ],
+    [
+      "platforms",
+      "8F"
+    ],
+    [
+      "canteen",
+      "1F"
+    ],
+    [
+      "canteen",
+      "2F"
+    ],
+    [
+      "bridge",
+      "2F"
+    ],
+    [
+      "highhall",
+      "3F"
+    ],
+    [
+      "canopy",
+      "1F"
+    ],
+    [
+      "upper",
+      "2F"
+    ],
+    [
+      "spiral",
+      "1F"
+    ],
+    [
+      "spiral",
+      "2F"
+    ],
+    [
+      "spiral",
+      "1F"
+    ],
+    [
+      "folds",
+      "1F"
+    ],
+    [
+      "folds",
+      "2F"
+    ],
+    [
+      "folds",
+      "3F"
+    ],
+    [
+      "folds",
+      "2F"
+    ],
+    [
+      "folds",
+      "1F"
+    ],
+    [
+      "return",
+      "1F"
+    ],
+    [
+      "return",
+      "2F"
+    ],
+    [
+      "return",
+      "1F"
+    ]
+  ],
+  "profileChecks": {
+    "spiral": 101,
+    "folds": 101,
+    "return": 101
+  },
+  "levels": [
+    [
+      "bridge",
+      1,
+      0,
+      5.21000011,
+      "2F"
+    ],
+    [
+      "bridge",
+      1,
+      1000,
+      5.21000011,
+      "2F"
+    ],
+    [
+      "highhall",
+      1,
+      0,
+      10.8900005,
+      "3F"
+    ],
+    [
+      "highhall",
+      1,
+      1000,
+      10.8900005,
+      "3F"
+    ],
+    [
+      "canopy",
+      1,
+      0,
+      -0.043,
+      "1F"
+    ],
+    [
+      "canopy",
+      1,
+      1000,
+      0.018,
+      "1F"
+    ],
+    [
+      "upper",
+      1,
+      0,
+      4.61999995,
+      "2F"
+    ],
+    [
+      "upper",
+      1,
+      1000,
+      4.61999995,
+      "2F"
+    ],
+    [
+      "spiral",
+      1,
+      0,
+      0.018,
+      "1F"
+    ],
+    [
+      "spiral",
+      1,
+      1000,
+      2.62050012,
+      "1F"
+    ],
+    [
+      "spiral",
+      2,
+      0,
+      2.62050012,
+      "2F"
+    ],
+    [
+      "spiral",
+      2,
+      1000,
+      2.45865635,
+      "2F"
+    ],
+    [
+      "spiral",
+      3,
+      0,
+      2.45865635,
+      "1F"
+    ],
+    [
+      "spiral",
+      3,
+      1000,
+      0.018,
+      "1F"
+    ],
+    [
+      "folds",
+      1,
+      0,
+      0.018,
+      "1F"
+    ],
+    [
+      "folds",
+      1,
+      1000,
+      2.62050012,
+      "1F"
+    ],
+    [
+      "folds",
+      2,
+      0,
+      2.62050012,
+      "2F"
+    ],
+    [
+      "folds",
+      2,
+      1000,
+      8.05000031,
+      "2F"
+    ],
+    [
+      "folds",
+      3,
+      0,
+      8.05000031,
+      "3F"
+    ],
+    [
+      "folds",
+      3,
+      1000,
+      7.88294136,
+      "3F"
+    ],
+    [
+      "folds",
+      4,
+      0,
+      7.88294136,
+      "2F"
+    ],
+    [
+      "folds",
+      4,
+      1000,
+      2.45865635,
+      "2F"
+    ],
+    [
+      "folds",
+      5,
+      0,
+      2.45865635,
+      "1F"
+    ],
+    [
+      "folds",
+      5,
+      1000,
+      0.018,
+      "1F"
+    ],
+    [
+      "return",
+      1,
+      0,
+      0.038,
+      "1F"
+    ],
+    [
+      "return",
+      1,
+      1000,
+      2.33299998,
+      "1F"
+    ],
+    [
+      "return",
+      2,
+      0,
+      2.33299998,
+      "2F"
+    ],
+    [
+      "return",
+      2,
+      1000,
+      2.16535714,
+      "2F"
+    ],
+    [
+      "return",
+      3,
+      0,
+      2.16535714,
+      "1F"
+    ],
+    [
+      "return",
+      3,
+      1000,
+      0.038,
+      "1F"
+    ]
+  ],
+  "ranges": 18,
+  "movie": {
+    "frame": 128,
+    "time": 5.3214,
+    "duration": 9.25,
+    "warning": false,
+    "chapters": 2,
+    "sought": 2
+  },
+  "profile-touch": {
+    "text": "497.5 m　标高 -0.07 m",
+    "distance": "水平里程 926 m　·　2 段",
+    "line": 59,
+    "height": 59
+  },
+  "courts-touch": [
+    [
+      "西北院",
+      69.53036,
+      "Brook"
+    ],
+    [
+      "西中院",
+      167.20936,
+      "BambooShade"
+    ],
+    [
+      "西南院",
+      264.93582,
+      "WestThree"
+    ],
+    [
+      "中央光廊",
+      409.69611,
+      "Light"
+    ],
+    [
+      "东北院",
+      446.79611,
+      "CourtEast"
+    ],
+    [
+      "东中院",
+      610.60722,
+      "EastMiddle"
+    ],
+    [
+      "东南院",
+      711.28763,
+      "CourtSouth"
+    ]
+  ],
+  "legs-touch": [
+    [
+      "lift",
+      "1F"
+    ],
+    [
+      "lift",
+      "4F"
+    ],
+    [
+      "courts",
+      "1F"
+    ],
+    [
+      "courts",
+      "2F"
+    ],
+    [
+      "hall",
+      "1F"
+    ],
+    [
+      "hall",
+      "B1"
+    ],
+    [
+      "hall",
+      "B2"
+    ],
+    [
+      "hall",
+      "1F"
+    ],
+    [
+      "garage",
+      "1F"
+    ],
+    [
+      "garage",
+      "下沉"
+    ],
+    [
+      "spine",
+      "1F"
+    ],
+    [
+      "spine",
+      "4F"
+    ],
+    [
+      "spine",
+      "5F"
+    ],
+    [
+      "spine",
+      "4F"
+    ],
+    [
+      "spine",
+      "5F"
+    ],
+    [
+      "spine",
+      "4F"
+    ],
+    [
+      "spine",
+      "3F"
+    ],
+    [
+      "spine",
+      "1F"
+    ],
+    [
+      "spine",
+      "下沉"
+    ],
+    [
+      "spine",
+      "1F"
+    ],
+    [
+      "spine",
+      "B1"
+    ],
+    [
+      "spine",
+      "B2"
+    ],
+    [
+      "spine",
+      "1F"
+    ],
+    [
+      "spine",
+      "2F"
+    ],
+    [
+      "reading",
+      "1F"
+    ],
+    [
+      "reading",
+      "2F"
+    ],
+    [
+      "reading",
+      "3F"
+    ],
+    [
+      "reading",
+      "4F"
+    ],
+    [
+      "reading",
+      "5F"
+    ],
+    [
+      "reading",
+      "6F"
+    ],
+    [
+      "reading",
+      "7F"
+    ],
+    [
+      "reading",
+      "8F"
+    ],
+    [
+      "platforms",
+      "1F"
+    ],
+    [
+      "platforms",
+      "2F"
+    ],
+    [
+      "platforms",
+      "3F"
+    ],
+    [
+      "platforms",
+      "4F"
+    ],
+    [
+      "platforms",
+      "5F"
+    ],
+    [
+      "platforms",
+      "6F"
+    ],
+    [
+      "platforms",
+      "7F"
+    ],
+    [
+      "platforms",
+      "8F"
+    ],
+    [
+      "canteen",
+      "1F"
+    ],
+    [
+      "canteen",
+      "2F"
+    ],
+    [
+      "bridge",
+      "2F"
+    ],
+    [
+      "highhall",
+      "3F"
+    ],
+    [
+      "canopy",
+      "1F"
+    ],
+    [
+      "upper",
+      "2F"
+    ],
+    [
+      "spiral",
+      "1F"
+    ],
+    [
+      "spiral",
+      "2F"
+    ],
+    [
+      "spiral",
+      "1F"
+    ],
+    [
+      "folds",
+      "1F"
+    ],
+    [
+      "folds",
+      "2F"
+    ],
+    [
+      "folds",
+      "3F"
+    ],
+    [
+      "folds",
+      "2F"
+    ],
+    [
+      "folds",
+      "1F"
+    ],
+    [
+      "return",
+      "1F"
+    ],
+    [
+      "return",
+      "2F"
+    ],
+    [
+      "return",
+      "1F"
+    ]
+  ],
+  "profileChecks-touch": {
+    "spiral": 101,
+    "folds": 101,
+    "return": 101
+  },
+  "levels-touch": [
+    [
+      "bridge",
+      1,
+      0,
+      5.21000011,
+      "2F"
+    ],
+    [
+      "bridge",
+      1,
+      1000,
+      5.21000011,
+      "2F"
+    ],
+    [
+      "highhall",
+      1,
+      0,
+      10.8900005,
+      "3F"
+    ],
+    [
+      "highhall",
+      1,
+      1000,
+      10.8900005,
+      "3F"
+    ],
+    [
+      "canopy",
+      1,
+      0,
+      -0.043,
+      "1F"
+    ],
+    [
+      "canopy",
+      1,
+      1000,
+      0.018,
+      "1F"
+    ],
+    [
+      "upper",
+      1,
+      0,
+      4.61999995,
+      "2F"
+    ],
+    [
+      "upper",
+      1,
+      1000,
+      4.61999995,
+      "2F"
+    ],
+    [
+      "spiral",
+      1,
+      0,
+      0.018,
+      "1F"
+    ],
+    [
+      "spiral",
+      1,
+      1000,
+      2.62050012,
+      "1F"
+    ],
+    [
+      "spiral",
+      2,
+      0,
+      2.62050012,
+      "2F"
+    ],
+    [
+      "spiral",
+      2,
+      1000,
+      2.45865635,
+      "2F"
+    ],
+    [
+      "spiral",
+      3,
+      0,
+      2.45865635,
+      "1F"
+    ],
+    [
+      "spiral",
+      3,
+      1000,
+      0.018,
+      "1F"
+    ],
+    [
+      "folds",
+      1,
+      0,
+      0.018,
+      "1F"
+    ],
+    [
+      "folds",
+      1,
+      1000,
+      2.62050012,
+      "1F"
+    ],
+    [
+      "folds",
+      2,
+      0,
+      2.62050012,
+      "2F"
+    ],
+    [
+      "folds",
+      2,
+      1000,
+      8.05000031,
+      "2F"
+    ],
+    [
+      "folds",
+      3,
+      0,
+      8.05000031,
+      "3F"
+    ],
+    [
+      "folds",
+      3,
+      1000,
+      7.88294136,
+      "3F"
+    ],
+    [
+      "folds",
+      4,
+      0,
+      7.88294136,
+      "2F"
+    ],
+    [
+      "folds",
+      4,
+      1000,
+      2.45865635,
+      "2F"
+    ],
+    [
+      "folds",
+      5,
+      0,
+      2.45865635,
+      "1F"
+    ],
+    [
+      "folds",
+      5,
+      1000,
+      0.018,
+      "1F"
+    ],
+    [
+      "return",
+      1,
+      0,
+      0.038,
+      "1F"
+    ],
+    [
+      "return",
+      1,
+      1000,
+      2.33299998,
+      "1F"
+    ],
+    [
+      "return",
+      2,
+      0,
+      2.33299998,
+      "2F"
+    ],
+    [
+      "return",
+      2,
+      1000,
+      2.16535714,
+      "2F"
+    ],
+    [
+      "return",
+      3,
+      0,
+      2.16535714,
+      "1F"
+    ],
+    [
+      "return",
+      3,
+      1000,
+      0.038,
+      "1F"
+    ]
+  ],
+  "ok": true
+}

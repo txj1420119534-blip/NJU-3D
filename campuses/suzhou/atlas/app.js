@@ -88,6 +88,7 @@ let angleIndex=0,chapterIndex=0;
 const walks=D.guide?new CampusPaths(D.guide):null;
 const inside=D.indoor?new FloorReader(D,()=>remember()):null;
 $('insideTab').hidden=!inside;
+if(D.north)$('moreJourneys').textContent='天枢楼和文正楼另有四条同层路线和三条楼梯路线。';
 const openInside=()=>sectionTo('inside');
 const measure=new SurfaceDialog(D,key=>{
   const i=assets.findIndex(a=>a.key===key);

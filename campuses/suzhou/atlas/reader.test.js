@@ -155,10 +155,12 @@ async function inspect(browser,base,viewport,touch){
     await page.locator('#find').fill('01');
     await page.locator('#find').press('Enter');
     assert.equal(hash(page.url()),'#map/01');
-    await click('#arrivalZoom');
-    await click('#actual');
-    await screen('zoom');
-    await click('#dismiss');
+    if(!preview||D.places[0].photo){
+      await click('#arrivalZoom');
+      await click('#actual');
+      await screen('zoom');
+      await click('#dismiss');
+    }else assert(await page.locator('#arrivalZoom').isDisabled());
     await page.locator('#find').fill('59');
     await page.locator('#find').press('Enter');
     assert.match(await page.locator('#related').textContent(),/邻近.*知园/);
@@ -243,8 +245,84 @@ async function inspect(browser,base,viewport,touch){
         }
         return badges;
       });
-      assert.equal(counts.length,42);
+      assert.equal(counts.length,D.north?57:42);
       log['legs'+suffix]=counts;
+      if(D.north){
+        const plans=[];
+        for(const tour of D.indoor.slice(8)){
+          const labels=tour.levels.map(f=>f+'F');
+          assert.deepEqual(counts.filter(c=>c[0]===tour.key).map(c=>c[1]),labels);
+          await page.selectOption('#itineraryChoice',tour.key);
+          assert.equal(await page.locator('#stairProfile').isVisible(),tour.stairs);
+          assert.equal(await page.locator('#cutInside').getAttribute('href'),
+                       'Suzhou.html#asset/'+tour.building+'/plan');
+          assert.match(await page.locator('#levelKicker').innerText(),
+                       tour.stairs?/楼梯行程.*楼梯换层/:/无台阶行程.*同层步行/);
+          const trace=D.paths[tour.key].trace,stages=D.paths[tour.key].sections;
+          for(const [i,{first,last}] of stages.entries()){
+            await click('#stages button:nth-child('+(i+1)+')');
+            const expected='#inside/'+tour.key+'/'+(i+1);
+            assert.equal(hash(page.url()),expected);
+            if(i===2&&tour.key==='folds'){
+              await page.reload({waitUntil:'load'});
+              assert.equal(hash(page.url()),expected);
+              assert.equal(await page.locator('#levelPlan').getAttribute('data-slice'),labels[i]);
+              assert.equal(await page.locator('#stages [aria-current=step] span').innerText(),'03');
+            }
+            for(const [step,j] of [[0,first],[1000,last]]){
+              await page.locator('#legPosition').fill(String(step));
+              const out=await page.locator('#levelOutput').textContent();
+              const z=trace[j][3];
+              assert(out.endsWith('标高 '+z.toFixed(2)+' m'),[expected,out,z].join(' '));
+              assert.equal(await page.locator('#levelPlan').getAttribute('data-slice'),labels[i]);
+              plans.push([tour.key,i+1,step,z,labels[i]]);
+            }
+            if((tour.key==='folds'&&i===2)||(tour.key==='return'&&i===1)){
+              await page.locator('#legPosition').fill('493');
+              await screen(tour.key);
+              await click('#levelPlus');await click('#levelReset');
+            }
+          }
+          if(tour.stairs){
+            const moving=await page.evaluate(()=>{
+              const get=id=>document.getElementById(id);
+              const ui=get('stairPosition'),now=get('stageTitle');
+              const track=[];
+              for(let i=0;i<=100;i++){
+                ui.value=i*100;
+                ui.dispatchEvent(new Event('input'));
+                track.push([location.hash,get('levelPlan').dataset.slice,now.textContent,
+                            +ui.value,ui.getAttribute('aria-valuetext')]);
+              }
+              return track;
+            });
+            const series=[...new Set(moving.map(p=>p[0]))];
+            assert.deepEqual(series,stages.map((_,i)=>'#inside/'+tour.key+'/'+(i+1)));
+            assert(moving.every(([key,floor,action,value,label],i)=>
+              labels[series.indexOf(key)]===floor&&Math.abs(value-100*i)<=1&&
+              label.includes('标高')&&label.endsWith(action.slice(-2))));
+            assert.deepEqual([...new Set(moving.map(p=>p[2].slice(-2)))].sort(),
+                             ['上楼','平层','下楼'].sort());
+            const range=page.locator('#stairPosition');
+            await range.press('Home');
+            assert.equal(hash(page.url()),series[0]);
+            const area=await range.boundingBox();
+            const pos={x:area.width/2,y:area.height/2};
+            if(touch)await range.tap({position:pos});
+            else await range.click({position:pos});
+            assert.equal(hash(page.url()),series[(series.length-1)/2]);
+            assert.match(await page.locator('#stageTitle').innerText(),/平层/);
+            if(tour.key==='folds'){
+              const start=moving.findIndex(p=>p[2].endsWith('上楼'));
+              await range.fill(String(100*(start+1)));
+              await screen('upstairs');
+            }
+            (log['profileChecks'+suffix]??={})[tour.key]=moving.length;
+          }
+        }
+        assert.equal(plans.length,30);
+        log['levels'+suffix]=plans;
+      }
       await go('map');
     }
     await click('#related');
@@ -259,6 +337,19 @@ async function inspect(browser,base,viewport,touch){
     assert.equal(await page.locator('#cuts a').nth(3).getAttribute('href'),'Suzhou.html#asset/pu_jia/cross');
     await click('#assetNote button:has-text("朴园")');
     assert.equal(hash(page.url()),'#assets/pu/1');
+    if(D.north){
+      for(const [key,trip] of [['wenzheng','return'],['tianshu','folds']]){
+        await page.locator('#findAsset').fill(key);
+        await page.locator('#findAsset').press('Enter');
+        assert.equal(hash(page.url()),'#assets/'+key+'/1');
+        await click('#assetInside');
+        assert.equal(hash(page.url()),'#inside/'+trip+'/1');
+        await go('assets');
+      }
+      await page.locator('#findAsset').fill('pu');
+      await page.locator('#findAsset').press('Enter');
+      assert.equal(hash(page.url()),'#assets/pu/1');
+    }
     if(!preview){
       await click('#assetTabs button:has-text("逐面")');
       await click('#angles button:has-text("背面")');

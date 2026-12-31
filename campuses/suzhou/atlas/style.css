@@ -70,6 +70,7 @@ h3{font-weight:600;font-size:17px;letter-spacing:.04em}
 dt{color:var(--muted);font-size:12px}dd{font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}
 .textlink{color:var(--red);font-weight:600;text-decoration:none;text-align:left;font-size:14px}
 .textlink:hover{text-decoration:underline;text-underline-offset:.25em}
+#assetInside,#startInside{margin-right:18px}
 .choices,#results{scrollbar-color:#c1cbc3 transparent;scrollbar-width:thin;overscroll-behavior:contain}
 .choices{overflow:auto;min-height:0}
 .choice{width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:13px;padding:13px 11px;text-align:left;line-height:1.45;border-bottom:1px solid #20342d18}
@@ -245,6 +246,16 @@ dialog::backdrop{background:#0a1714c4}
 .levelCaption{font-size:15px;margin-top:11px}.levelCaption.fine{font-size:14px;margin-top:1px}
 #partDistance,#levelOutput{font-variant-numeric:tabular-nums;white-space:nowrap}
 #legPosition{display:block;width:100%;accent-color:var(--red);padding:0;height:31px;margin:4px 0 0;cursor:ew-resize}
+#stairProfile{border-top:1px solid var(--rule);margin-top:13px;font-variant-numeric:tabular-nums}
+#stairReadout{font-size:14px}
+.stairGraph{display:grid;grid-template-columns:32px minmax(0,1fr);margin:8px 0 5px;gap:3px}
+#stairScale{position:relative;font:12px var(--mono);color:var(--muted)}
+#stairScale span{position:absolute;transform:translateY(-50%)}
+#stairChart{position:relative;height:96px}
+#stairChart:focus-within{outline:2px solid #be7524;outline-offset:2px}
+#stairPlot,#stairPosition{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0}
+#stairPosition{cursor:ew-resize;opacity:0}
+@media(max-width:650px){#stairChart{height:82px}#stairReadout{font-size:12px}}
 .stageHeader{margin:23px 0 9px;border-top:1px solid var(--rule);padding-top:15px}
 .transfers .actions{flex-wrap:wrap;margin-top:14px}
 #stages{max-height:clamp(175px,36dvh,394px);position:relative;overflow-y:auto;scroll-padding-block:6px}

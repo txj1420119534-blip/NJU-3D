@@ -78,22 +78,25 @@ def courts(web,tour):
     return sorted(stations,key=lambda k:k['at'])
 
 
-def indoor_info(root,web,source,files):
+def indoor_info(root,web,source,files,north=False):
     """Demand proof from the same collision stream as the released walks."""
-    qa=root/'qa'
+    qa=root/('qa/inside1' if north else 'qa')
     doc=read(qa/'final-indoor.json')
     tours=web['indoor']
     plans=web['cutmap']
     require(doc['model']==web['model'] and doc['scene']==source,'indoor model')
-    require(doc['itineraries']==encoded_hash(tours),'different indoor route')
+    require(doc['itineraries']==encoded_hash(tours[:8]),'different indoor route')
+    levels=dict(nanyong=9,library=8,canteen_17=2)
+    if north:levels.update(tianshu=3,wenzheng=2)
     require(plans['cm'] and plans['cut']==1.21 and
             {k:len(v) for k,v in plans['buildings'].items()}==
-            dict(nanyong=9,library=8,canteen_17=2),'floor inventory')
-    require(len(doc['paths'])==len(tours)==8 and len(doc['results'])==16,'indoor coverage')
+            levels,'floor inventory')
+    require(len(doc['paths'])==8 and len(tours)==(15 if north else 8) and
+            len({t['key'] for t in tours})==len(tours) and len(doc['results'])==16,'indoor coverage')
     for rate in (1,8):
         runs=[r for r in doc['results'] if r['rate']==rate]
         require(sum(t['rides'] for t in runs)==34,rate)
-        for t,r in zip(tours,runs,strict=True):
+        for t,r in zip(tours[:8],runs,strict=True):
             p=doc['paths'][t['key']]
             require(t['key']==r['name'] and len(t['events'])==len(p['stops'])==r['rides'] and
                     abs(t['metres']-r['walk'])<.01 and r['drift']<.004 and
@@ -103,9 +106,14 @@ def indoor_info(root,web,source,files):
             all(stats[k]['side_min_m']>=.385 for k in ('ground','passenger','call')) and
             stats['figures']['nearest'][0]['m']>=.385,'indoor clearance')
     people=read(qa/'final-figures.json')
-    require(people['model']==web['model'] and people['graph']==digest(BASE/'guide/pathways.json') and
-            people['segments']==425798 and people['nearest'][0]['m']>=.18,'street figures')
-    if not files.preview:
+    graph=root/'qa/links/direct1/pathways.json' if north else BASE/'guide/pathways.json'
+    require(people['model']==web['model'] and people['graph']==digest(graph) and
+            people['segments']==(426180 if north else 425798) and
+            people['nearest'][0]['m']>=.18,'street figures')
+    if north:
+        from entry_trace import entrance
+        doc['paths'].update(entrance(root,web,source,files))
+    elif not files.preview:
         require(read(BASE/'evidence/indoor.json')['proof']==digest(qa/'final-indoor.json') and
                 digest(BASE/'evidence/street-figures.json')==digest(qa/'final-figures.json'),
                 'proof and publication differ')
@@ -126,7 +134,8 @@ def site_info(root,html):
     data=json.loads(header.split(b'<script id="data" type="application/json">',1)[1]
                     .split(b'</script>',1)[0])
     require(data['model']==digest(root/'site'/'mesh.bin'),'walk and campus meshes differ')
-    require(len(campus['cameras'])==len(data['cameras'])==1406 and
+    north='horizon' in campus['meta']
+    require(len(campus['cameras'])==len(data['cameras'])==(1436 if north else 1406) and
             data['cameras'].keys()==campus['cameras'].keys(),'camera catalogue')
     require(len(data['route'])==len(campus['route'])==6330 and data['fps']==24,'frame count')
     chapters=campus['meta']['chapters']
@@ -248,8 +257,22 @@ def asset_info(root,site,web,scene_hash,files):
         require(sum(len(p['views']) for p in plates.values())==459,'elevation count')
         detail_doc=read(root/'details/index.json')
         pairs=detail_doc['items']
-        require(len(pairs)==13 and detail_doc['total_pairs']==41 and
-                detail_doc['source']==scene_hash and pairs.keys()<=catalog.keys(),'detail views')
+        north='horizon' in site['meta']
+        required={k for k,a in catalog.items() if a.get('details')}
+        require(len(pairs)==(15 if north else 13) and detail_doc['total_pairs']==
+                sum(len(r['cameras']) for r in pairs.values())==(57 if north else 41) and
+                (detail_doc['width'],detail_doc['height'],detail_doc['spp'])==(1280,720,9) and
+                detail_doc['source']==scene_hash and pairs.keys()==required,'detail views')
+        for key,row in pairs.items():
+            spec=catalog[key]
+            require(row['anchor']==spec['anchor'] and
+                    row['cameras'].keys()==spec['details'].keys(),key)
+            for name,view in row['cameras'].items():
+                cam=spec['details'][name]
+                require(view['camera']==cam and view['frustum_vertices']>=25 and
+                        0<=view['max_px']<=1.e-5 and 0<=view['max_placement32_px']<=.25 and
+                        view['local']==key+'/'+name+'.jpg' and
+                        view['campus']=='campus/'+cam['source_camera']+'.jpg',(key,name))
     result=[]
     for key,a in catalog.items():
         w=study[key]
@@ -297,21 +320,23 @@ def asset_images(root,key,a,plate,pairs,files):
 
 def index_data(root,html,files):
     site,web,source=site_info(root,html)
+    north='horizon' in site['meta']
     places,plan=get_plan(root,site,web,source,files)
     assets=asset_info(root,site,web,source,files)
     require({p['study'] for p in places}<={a['key'] for a in assets},'broken location target')
     frame={k:site['frame'][k] for k in ('epsg','E0','N0')}
     result=dict(places=places,plan=plan,assets=assets,summary=site['summary'],profile=PROFILE,
                 chapters=site['meta']['chapters'],frame=frame,model=web['model'],scene=source,
-                full=files.full,preview=files.preview)
+                full=files.full,preview=files.preview,north=north)
     if 'guide' in web:
         require(web['guide']['model']==web['model'] and web['guide']['scene']==source,'wrong walks')
         result['guide']=web['guide']
-        qa=root/'qa/final-guide.json'
+        qa=root/('qa/links/direct1/final-guide.json' if north else 'qa/final-guide.json')
+        graph=qa.parent/'pathways.json' if north else BASE/'guide/pathways.json'
+        require(read(graph)==web['guide'],'guide release')
         if not files.preview or qa.is_file():
             proof=read(qa)
-            graph=BASE/'guide/pathways.json'
-            require(read(graph)==web['guide'] and proof['graph']==digest(graph),'walk evidence')
+            require(proof['graph']==digest(graph),'walk evidence')
             require(proof['routes']==3422 and proof['model']==web['model'] and
                     all(r['ok'] for r in proof['results']) and
                     len(proof['profiles'])==len(web['guide']['edges'])*2,'walk coverage')
@@ -321,7 +346,7 @@ def index_data(root,html,files):
     elif not files.preview:
         raise ValueError('No ground routes in final HTML')
     if 'indoor' in web:
-        result.update(indoor_info(root,web,source,files))
+        result.update(indoor_info(root,web,source,files,north))
     elif not files.preview:
         raise ValueError('No indoor routes in final HTML')
     return result,site

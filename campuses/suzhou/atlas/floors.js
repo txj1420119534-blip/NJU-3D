@@ -33,36 +33,70 @@ class FloorReader{
     $('stageBack').onclick=()=>this.shift(-1);
     $('stageForward').onclick=()=>this.shift(1);
     $('legPosition').oninput=()=>this.draw();
+    $('stairPosition').oninput=()=>this.follow(+$('stairPosition').value/10000);
+    this.reflow=new ResizeObserver(()=>{
+      if(this.item.stairs&&this.legs&&$('stairChart').clientWidth)this.draw();
+    });
+    this.reflow.observe($('stairChart'));
     $('levelPlus').onclick=()=>this.magnify(1.75);
     $('levelMinus').onclick=()=>this.magnify(1/1.75);
     $('levelReset').onclick=()=>{this.zoom=1;this.draw();};
     this.canvas.addEventListener('click',e=>this.locate(e));
   }
   get item(){return this.items[this.index];}
+  get levels(){return this.paths[this.item.key].sections;}
   get address(){return 'inside/'+this.item.key+'/'+(this.stage+1);}
   choose(key,n=1){
     const index=this.items.findIndex(t=>t.key===key);
     if(index<0)return false;
     this.index=index;
-    this.stage=Number.isInteger(n)&&n>=1&&n<=this.item.events.length+1?n-1:0;
+    const count=this.levels?.length??(this.item.events.length+1);
+    this.stage=Number.isInteger(n)&&n>=1&&n<=count?n-1:0;
     return true;
   }
   link(button,key,enter){
-    const match={nanyong:'courts',library:'reading',canteen_17:'canteen'}[key];
-    button.hidden=!match;
-    if(!match)return;
+    const match={nanyong:'courts',library:'reading',canteen_17:'canteen',
+      tianshu:'folds',wenzheng:'return'}[key];
+    button.hidden=!this.items.some(t=>t.key===match);
+    if(button.hidden)return;
     button.textContent='查看跨层行程 →';
     button.onclick=()=>{this.choose(match);enter();};
   }
   show(){
     const $=this.$,t=this.item;
     $('itineraryChoice').value=t.key;
-    $('levelKicker').textContent='无台阶行程　/　'+Math.round(t.metres).toLocaleString('zh-CN')+' 米　·　乘梯 '+t.events.length+' 次';
+    const climbing=!!t.stairs;
+    const mode=climbing?'楼梯行程':'无台阶行程';
+    const tail=climbing?'楼梯换层 '+(this.levels.length-1)+' 次':
+               this.levels?'同层步行':'乘梯 '+t.events.length+' 次';
+    $('levelKicker').textContent=mode+'　/　'+Math.round(t.metres).toLocaleString('zh-CN')+' 米　·　'+tail;
+    $('stageHeading').textContent=climbing?'楼梯与平层步行':this.levels?'同层步行':'乘梯与平层步行';
+    $('stageLegend').textContent=climbing?'金色为楼梯切换底图处。上下楼按就近层分段。':
+                                 this.levels?'':'金色为乘梯位置。';
+    $('stairProfile').hidden=!climbing;
+    if(climbing){
+      const slices=this.sections.doc.buildings[t.building];
+      this.flights=slices.filter(s=>this.levels.some(l=>l.label===s.label));
+      const z0=this.flights[0].z,z1=this.flights.at(-1).z;
+      this.rise=z=>.87-.74*(z-z0)/(z1-z0);
+      $('stairScale').replaceChildren();
+      for(const floor of this.flights){
+        const name=document.createElement('span');
+        name.style.top=100*this.rise(floor.z)+'%';
+        name.textContent=floor.label;
+        $('stairScale').append(name);
+      }
+      $('stairLength').textContent='全程 '+t.metres.toFixed(1)+' m';
+    }
     $('levelHeading').textContent=t.title;
     $('indoorDescription').textContent=t.description;
     $('walkInside').href='Suzhou.html#indoor/'+t.key;
     $('cutInside').href='Suzhou.html#asset/'+this.sections.key(t)+'/plan';
-    this.legs=IndoorSections.legs(t);
+    // Keep every tested foot position on a winding stair. Adjacent
+    // segments share the first point on the new floor's side of mid-rise.
+    const track=this.paths[t.key].trace;
+    this.legs=this.levels?this.levels.map(({first,last})=>
+      track.slice(first,last+1).map(p=>p.slice(1,3))):IndoorSections.legs(t);
     const list=$('stages');
     list.replaceChildren();
     this.buttons=this.legs.map((line,i)=>{
@@ -72,8 +106,10 @@ class FloorReader{
       n.textContent=String(i+1).padStart(2,'0');
       const name=document.createElement('strong');
       const incoming=t.events[i-1];
-      const label=this.sections.nearest(t,incoming?incoming.z:t.start).label;
-      name.textContent=incoming?incoming.label+'  →  '+label:'从 '+label+' 出发';
+      const label=this.levels?.[i].label??this.sections.nearest(t,incoming?incoming.z:t.start).label;
+      const direction=i&&climbing?(t.levels[i]>t.levels[i-1]?'上行至 ':'下行至 '):'';
+      name.textContent=incoming?incoming.label+'  →  '+label:
+                       direction?direction+label:'从 '+label+' 出发';
       const dist=document.createElement('small');
       const [a,v]=this.span(i);
       dist.textContent=(v-a).toFixed(1)+' m';
@@ -86,6 +122,10 @@ class FloorReader{
   }
   span(i){
     const t=this.item;
+    if(this.levels){
+      const {first,last}=this.levels[i],track=this.paths[t.key].trace;
+      return [track[first][0],track[last][0]];
+    }
     return [i===0?0:t.events[i-1].at,i<t.events.length?t.events[i].at:t.metres];
   }
   shift(n){
@@ -106,7 +146,8 @@ class FloorReader{
     const [start,end]=this.span(index);
     if(Math.abs(this.at.at(-1)-(end-start))>.001)throw Error('室内分段与实测不符');
     const next=t.events[index];
-    $('stageTitle').textContent='第 '+(index+1)+' 段　'+(next?'走向'+next.label+'电梯':'走到终点');
+    const action=next?'走向'+next.label+'电梯':'走到终点';
+    $('stageTitle').textContent='第 '+(index+1)+' 段　'+action;
     $('partDistance').textContent=(end-start).toFixed(1)+' m';
     $('legPosition').value=0;
     $('courtNav').hidden=t.key!=='courts'||index!==0;
@@ -119,6 +160,60 @@ class FloorReader{
     if(d.bottom>v.bottom||d.top<v.top)list.scrollTop+=d.top-v.top-8;
     this.draw();
   }
+  follow(fraction){
+    const track=this.paths[this.item.key].trace;
+    const at=track.at(-1)[0]*fraction;
+    const leg=this.levels.findLastIndex(s=>track[s.first][0]<=at);
+    if(leg!==this.stage){
+      this.setStage(leg);
+      this.change();
+    }
+    const [a,b]=this.span(leg);
+    this.$('legPosition').value=1000*(at-a)/(b-a);
+    this.draw();
+  }
+  profile(distance,z){
+    const $=this.$,t=this.item,path=this.paths[t.key].trace;
+    const total=path.at(-1)[0],fraction=distance/total;
+    const [a,b]=this.span(this.stage);
+    const delta=this.height(Math.min(b,distance+.37))-this.height(Math.max(a,distance-.37));
+    const motion=delta>.07?'上楼':delta<-.07?'下楼':'平层';
+    $('stageTitle').textContent='第 '+(this.stage+1)+' 段　'+motion;
+    const next=t.levels[this.stage+1];
+    $('stairReadout').textContent=distance.toFixed(1)+' m　·　'+(next?'下一层面 '+next+'F':'末段');
+    $('stairPosition').value=10000*fraction;
+    $('stairPosition').setAttribute('aria-valuetext',distance.toFixed(1)+' 米，标高 '+
+                                   z.toFixed(2)+' 米，'+motion);
+    const graph=$('stairPlot'),ctx=graph.getContext('2d');
+    const width=graph.clientWidth,height=graph.clientHeight;
+    if(!width||!height)return;
+    const ratio=Math.min(3,window.devicePixelRatio||1);
+    graph.width=Math.round(width*ratio);graph.height=Math.round(height*ratio);
+    ctx.scale(ratio,ratio);
+    const u=s=>8+(width-16)*s/total,v=z=>height*this.rise(z);
+    ctx.fillStyle='#f1e7e5';
+    ctx.fillRect(u(a),0,u(b)-u(a),height);
+    for(const floor of this.flights){
+      ctx.fillStyle='#c2cecb';
+      ctx.fillRect(0,v(floor.z),width,1);
+    }
+    ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.strokeStyle='#0b6c60';
+    ctx.beginPath();
+    for(const p of path)ctx.lineTo(u(p[0]),v(p[3]));
+    ctx.stroke();
+    ctx.strokeStyle='#87324c';
+    ctx.save();ctx.beginPath();ctx.rect(0,0,u(distance),height);ctx.clip();
+    ctx.beginPath();
+    for(const p of path)ctx.lineTo(u(p[0]),v(p[3]));
+    ctx.stroke();ctx.restore();
+    const dot=(s,h,r,ink)=>{
+      ctx.beginPath();ctx.arc(u(s),v(h),r,0,2*Math.PI);
+      ctx.fillStyle=ink;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+    };
+    for(const {first} of this.levels.slice(1))dot(path[first][0],path[first][3],4,'#b17828');
+    ctx.fillStyle='#87324c';ctx.fillRect(u(distance)-.6,0,1.2,height);
+    dot(distance,z,6,'#821839');
+  }
   point(s){
     const line=this.legs[this.stage];
     const i=Math.max(1,this.at.findIndex(q=>q>=s-.000001));
@@ -129,10 +224,15 @@ class FloorReader{
     const t=this.item;
     const m=this.paths[t.key];
     const [a,b]=this.span(this.stage);
+    if(this.levels){
+      const {first,last}=this.levels[this.stage];
+      if(distance<=a)return m.trace[first][3];
+      if(distance>=b)return m.trace[last][3];
+    }
     // A ride has zero plan length. Resolve the height on the requested
     // side of the lift without interpolating from one floor to another.
-    if(distance-a<.0005)return this.stage?m.stops[this.stage-1].end:m.trace[0][3];
-    if(b-distance<.0005)return this.stage<m.stops.length?m.stops[this.stage].start:m.trace.at(-1)[3];
+    if(!this.levels&&distance-a<.0005)return this.stage?m.stops[this.stage-1].end:m.trace[0][3];
+    if(!this.levels&&b-distance<.0005)return this.stage<m.stops.length?m.stops[this.stage].start:m.trace.at(-1)[3];
     const later=m.trace.findIndex(p=>p[0]>=distance);
     const l=m.trace[later-1],r=m.trace[later];
     if(!l||!r)return m.trace.at(-1)[3];
@@ -178,8 +278,11 @@ class FloorReader{
     const W=this.canvas.width,H=this.canvas.height;
     const s=+$('legPosition').value*.001*this.at.at(-1);
     const [x,y]=this.point(s);
-    const z=this.height(s+this.span(this.stage)[0]);
-    const layer=this.sections.nearest(t,z);
+    const distance=s+this.span(this.stage)[0];
+    const z=this.height(distance);
+    if(t.stairs)this.profile(distance,z);
+    const layer=this.levels?this.sections.doc.buildings[t.building]
+      .find(q=>q.label===this.levels[this.stage].label):this.sections.nearest(t,z);
     this.canvas.dataset.slice=layer.label;
     $('floorBadge').textContent=layer.label+' · 层面 '+layer.z.toFixed(2)+' m';
     $('levelOutput').textContent='本段 '+s.toFixed(1)+' m　·　标高 '+z.toFixed(2)+' m';
@@ -214,7 +317,7 @@ class FloorReader{
       c.fillStyle=color;c.fill();c.strokeStyle='white';c.lineWidth=4;c.stroke();
     };
     dot(line[0],this.stage?'#b17828':'#204f47',15);
-    dot(line.at(-1),this.stage<t.events.length?'#b17828':'#7e253d',15);
+    dot(line.at(-1),this.stage<this.legs.length-1?'#b17828':'#7e253d',15);
     this.markers=null;
     if(!$('courtNav').hidden){
       let index=0;
