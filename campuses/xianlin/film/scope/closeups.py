@@ -126,14 +126,20 @@ def garden(root):
     return {hall: room, nets: plants(nets)}
 
 
-def prepare(root):
-    result = {'Shelves': library(root), 'Song': practicals.override(root, garden(root))}
+def sets(pines):
+    return GROUP if pines else {'Shelves': GROUP['Shelves']}
+
+
+def prepare(root, *, pines=True):
+    result = {'Shelves': library(root)}
+    if pines:
+        result['Song'] = practicals.override(root, garden(root))
     for key, group in result.items():
         group.name = GROUP[key]
     return result
 
 
-def verify(root, garden):
+def verify(root, garden, *, pines=True):
     """Check the local lights, linkage, palette and layout of each replacement."""
     link = mount(root)
     rowset = bpy.data.collections[GROUP['Shelves']]
@@ -167,6 +173,34 @@ def verify(root, garden):
         or texture.colorspace_settings.name != 'Non-Color'
     ):
         raise ValueError('Missing tooling or shared shelf geometry')
+    if pines:
+        verify_grove(root)
+    plants = set()
+    for cloud in garden.objects:
+        group = cloud.modifiers['Point instances'].node_group
+        (node,) = [n for n in group.nodes if n.type == 'OBJECT_INFO']
+        plant = node.inputs['Object'].default_value
+        plants.add(plant.data)
+    drops = 0
+    for m in plants:
+        indices = read(m.polygons, 'material_index', 1, 'i')
+        count = int((indices == len(m.materials) - 1).sum())
+        if not count or count != m.get('xl_water_faces') or m.materials[-1].name != 'XL · Dew 1.333':
+            raise ValueError('Missing refractive surface on ' + m.name)
+        drops += count
+    if len(plants) != 4:
+        raise ValueError('Need all four flower prototypes')
+    return dict(
+        practicals=lamps,
+        shelves=len(targets),
+        volumes=total,
+        nets=len(cases),
+        dew_faces=drops,
+        pines=2 if pines else 0,
+    )
+
+
+def verify_grove(root):
     grove = bpy.data.collections[GROUP['Song']]
     hall, trees = [root.all_objects[name] for name in (topiary.HALL, topiary.PLANTS)]
     replacements = dict(practicals.changes(root, grove, [hall, trees]))
@@ -185,21 +219,3 @@ def verify(root, garden):
         or len(mesh.polygons) - len(trees.data.polygons) != 250560
     ):
         raise ValueError('Incomplete pine set')
-    plants = set()
-    for cloud in garden.objects:
-        group = cloud.modifiers['Point instances'].node_group
-        (node,) = [n for n in group.nodes if n.type == 'OBJECT_INFO']
-        plant = node.inputs['Object'].default_value
-        plants.add(plant.data)
-    drops = 0
-    for m in plants:
-        indices = read(m.polygons, 'material_index', 1, 'i')
-        count = int((indices == len(m.materials) - 1).sum())
-        if not count or count != m.get('xl_water_faces') or m.materials[-1].name != 'XL · Dew 1.333':
-            raise ValueError('Missing refractive surface on ' + m.name)
-        drops += count
-    if len(plants) != 4:
-        raise ValueError('Need all four flower prototypes')
-    return dict(
-        practicals=lamps, shelves=len(targets), volumes=total, nets=len(cases), dew_faces=drops, pines=2
-    )

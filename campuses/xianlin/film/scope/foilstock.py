@@ -22,19 +22,29 @@ def tooling():
         x = np.clip(x, 0, 1)
         return x * x * (3 - 2 * x)
 
-    margin = 1 - smooth((middle - 0.352) * 12.38)
-    border = abs(v - 0.098)
-    band = 1 - smooth((border - 0.027) * 250)
-    frame = 1 - smooth((abs(border - 0.041) - 0.002) * 480)
-    diamond = abs((u * 3) % 1 - 0.5) + border * 13
-    band *= 0.54 + 0.46 * smooth((abs(diamond - 0.346) - 0.102) * 9.48)
-    height = abs(v - 0.839)
-    radius = abs(((v - 0.839) * 15 + 0.5) % 1 - 0.5)
-    stamp = 1 - smooth((radius + middle * 2.47 - 0.297) * 6.8)
-    line = 1 - smooth((abs(middle - 0.217) - 0.024) * 26)
-    die = (1 - smooth((height - 0.084) * 101)) * np.maximum(stamp, line * 0.63)
-    gold = margin * np.maximum(0.77 * frame, band) + die
-    card = slip * margin * (1 - smooth((abs(v - 0.211) - 0.024) * 161))
+    # The camera focuses on the cloth. Use the same layout as linen.hpp,
+    # with subpixel filtering supplied by Cycles for the packed texture.
+    def rule(distance, width, blur=0.00098):
+        return 1 - smooth((np.abs(distance) - width + blur) / (2 * blur))
+
+    margin = 1 - smooth((middle - 0.366) * 10.4)
+    border = abs(v - 0.087)
+    band = rule(border, 0.027)
+    frame = rule(border - 0.043, 0.0027)
+    diamond = abs((u * 3 + 0.02) % 1 - 0.5) + border * 13
+    band *= 0.572 + 0.428 * smooth((abs(diamond - 0.353) - 0.091) * 8.7)
+    strip = rule(v - 0.763, 0.157)
+    running = rule(middle - 0.216, 0.0138, 0.0039) * strip
+    cap = rule(v - 0.937, 0.0028) * rule(middle, 0.268, 0.0039)
+    pitch = abs(((v - 0.763) * 15 + 0.5) % 1 - 0.5)
+    mark = rule(middle * 2.73 + pitch - 0.296, 0.055, 0.026)
+    rosette = rule(middle, 0.088, 0.0039) * rule(pitch, 0.073, 0.015)
+    die = np.maximum(strip * np.maximum(0.672 * mark, 0.808 * rosette), np.maximum(running, 0.763 * cap))
+    slim = rule(v - 0.304, 0.033) * rule(middle - 0.099, 0.026, 0.0039)
+    trace = rule(abs(v - 0.304) - 0.032, 0.0021) * rule(middle, 0.135, 0.0039)
+    impression = np.maximum(0.71 * die, 0.51 * np.maximum(slim, trace))
+    gold = margin * np.maximum(0.79 * frame, band) + 0.718 * impression
+    card = slip * rule(middle, 0.389, 0.0039) * rule(v - 0.207, 0.026)
     fold = smooth((0.065 - abs(middle - 0.342)) * 15.26) ** 2
     collar = smooth((0.021 - abs(v - 0.182)) * 46) ** 2
     rib = smooth((0.019 - abs(v - 0.85)) * 52) ** 2
@@ -74,7 +84,7 @@ def material(image):
     row = put('ObjectInfo', -1228, -218)
     bleach = put('MixRGB', -885, 68)
     bleach.blend_type = 'MULTIPLY'
-    bleach.inputs[2].default_value = (0.504, 0.207, 0.895, 1)
+    bleach.inputs[2].default_value = (0.695, 0.392, 0.878, 1)
     wire(row.outputs['Random'], bleach.inputs[0])
     wire(dye.outputs[0], bleach.inputs[1])
     scale = put('VectorMath', -1204, -468)
@@ -94,8 +104,8 @@ def material(image):
         node.inputs[2].default_value = (*colour, 1.0)
         return node.outputs[0]
 
-    gold = mix(bleach.outputs[0], foil, (0.869, 0.486, 0.113), -615, 311)
-    card = mix(gold, slip, (0.887, 0.744, 0.507), -390, 310)
+    gold = mix(bleach.outputs[0], foil, (0.812, 0.513, 0.233), -615, 311)
+    card = mix(gold, slip, (0.823, 0.762, 0.677), -390, 310)
     rough = put('Math', -406, -2)
     rough.operation = 'MULTIPLY_ADD'
     rough.inputs[1].default_value = -0.289
@@ -149,7 +159,7 @@ def row(index, original, stock):
     me.normals_split_custom_set_from_vertices((norms / 32766).tolist())
     rng = np.random.default_rng(781 + index)
     ink = np.array(
-        [(0.61, 0.171, 0.089), (0.497, 0.113, 0.091), (0.048, 0.152, 0.122), (0.054, 0.113, 0.137)]
+        [(0.709, 0.248, 0.248), (0.548, 0.145, 0.214), (0.116, 0.238, 0.242), (0.079, 0.171, 0.193)]
     )[index]
     dyes = ink * rng.uniform(0.76, 1.15, (len(v) // 84, 1))
     rgba = np.ones((len(f), 3, 4), 'f')

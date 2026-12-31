@@ -340,6 +340,25 @@ rolls=("$cut" "$after" "$wet" "$sunset")
 
 `--closeups` 用于全长的 [sequence.json](sequence.json)，包含 `--macro`。只有带 Magic 镜头的剪辑才能用 `--canopy`。两项都不会改动链接库。Cycles 自行计算阴影、反射、间接光、散焦和风动。EXR 是合成节点输出的场景线性半精度图，已包含各镜曝光和光晕。预览使用 AgX 和 Medium High Contrast，注意避免重复套用显示变换。
 
+### 让雨丝、书脊和铜鹤进入 Blender 时间线
+
+在[光落仙林](#光落仙林)或[雨过仙林](#雨过仙林)完成准备步骤后，按需建立对应的剪辑。两版的音乐、切点和下雨时刻不同。各自的剪辑表和无损音轨要成对使用。用新的文件名保存，每份剪辑都保留七个相对链接。
+
+```bash
+.venv-bpy/bin/python -I "$fx/plates.py" -- "$dest" "$gold/edit/cut.json" \
+    --glint --music "$gold/track/music.flac" --name Glint.blend
+.venv-bpy/bin/python -I "$fx/proof.py" -- "$dest" --name Glint.blend \
+    --expected "$gold/edit/cut.json" --report "$work/reopened-glint.json"
+.venv-bpy/bin/python -I "$fx/plates.py" -- "$dest" "$feature/cut.json" \
+    --rainbreak --music "$feature/music.flac" --name Rainbreak.blend
+.venv-bpy/bin/python -I "$fx/proof.py" -- "$dest" --name Rainbreak.blend \
+    --expected "$feature/cut.json" --report "$work/reopened-rainbreak.json"
+```
+
+- 用 `--glint` 建立五镜，书库保留装帧底色与烫金遮罩，南门铺地增加积水，东亭屋脊使用近景铜鹤。第 30、90、150、210、336 帧分别看五组表面。
+- 用 `--rainbreak` 建立 31 镜，包含香雪海园漆木和松针。五个雨景各有独立的[雨丝几何和运动曲线](drizzle.py)，可按对应场景调整。水面和地面用局部副本，保留原来的凹凸、路面纹理和干燥版本。雨丝按快门长度近似，在 Cycles 中没有逐滴计算建筑和树冠遮挡。长时间段的水圈是着色器动画。
+- 回读时除了相机和声音，还核对雨丝三轴轨迹、湿膜的材质分配、铜鹤和荷花原型。先用 `--output` 和 `--frames` 检查静帧。要另测剪辑时间线，在不同目录加 `--sequence`。
+
 ## 光线与材质
 
 [print.cpp](print.cpp) 使用 Blender 导出的实际场景及 Embree 光线追踪。每帧重算像素。180° 快门在单镜头内围绕中心时刻插值相机，运动物体和风使用快门中点。薄透镜采样产生焦外光斑，深度与亮度方差控制重建滤波，切镜时清空历史。体积光使用相机空间的 32 层单次散射近似。近景增加一次间接光采样，远景继续使用原漫游的漫反射缓存。阳光可穿过多层门廊玻璃。

@@ -249,7 +249,12 @@ def relight(scene, group, rows, times, name):
     )
 
 
-def create(doc, journey, common, actors, gardens, local_sets):
+def create(doc, journey, common, actors, gardens, local_sets, weather=False):
+    close_flowers = {'Canal'}
+    if weather:
+        import drizzle
+
+        close_flowers |= drizzle.LEAVES
     edit = bpy.context.scene
     edit.name = TITLE
     settings(edit, *doc['aspect'])
@@ -295,13 +300,15 @@ def create(doc, journey, common, actors, gardens, local_sets):
         else:
             scene.collection.children.link(local_sets.get(cut['name'], common))
         if gardens:
-            scene.collection.children.link(gardens[int(cut['name'] == 'Canal')])
+            scene.collection.children.link(gardens[int(cut['name'] in close_flowers)])
         if True in mask:
             scene.collection.children.link(actors)
         group = bpy.data.collections.new(label + ' · Negative')
         scene.collection.children.link(group)
         camera(scene, group, rows, times, label)
         relight(scene, group, rows, times, label)
+        if weather and cut['name'] in drizzle.SHOTS:
+            drizzle.shower(cut['name'], rows, group)
         part = editor.strips.new_scene(label, scene, 1, a)
         part.use_float = True
         if part.frame_final_start != a or part.frame_final_end != b + 1:
@@ -314,10 +321,10 @@ def create(doc, journey, common, actors, gardens, local_sets):
     return edit
 
 
-def soundtrack(edit, path):
+def soundtrack(edit, path, title):
     if path.suffix.lower() != '.flac' or not path.is_file():
         raise ValueError('Provide the lossless 48 kHz stereo mix')
-    strip = edit.sequence_editor.strips.new_sound('仙林一日 · Score', str(path.resolve()), 2, 1)
+    strip = edit.sequence_editor.strips.new_sound(title + ' · Score', str(path.resolve()), 2, 1)
     audio = strip.sound
     audio.pack()
     audio.filepath = '//Score.flac'
@@ -331,14 +338,24 @@ def soundtrack(edit, path):
     edit.use_audio = True
 
 
-def build(folder, reel, dest, music, close, inserts=False, canopy=False):
+def build(folder, reel, dest, music, close, inserts=False, canopy=False, weather=None):
     if not bpy.app.background or bpy.app.version[:2] != (4, 5):
         raise ValueError('Run in a fresh Blender 4.5 LTS background process')
     if dest.exists() or dest.parent != folder or dest.suffix != '.blend':
         raise ValueError('Pick a new .blend name beside Xianlin.blend')
+    glint = weather == 'glint'
     doc = local.read(reel)
     if doc.get('format') != 'RGB48LE' or doc.get('aspect') != [2048, 858] or doc['fps'] != 24:
         raise ValueError('Expected Scope cut.json at 24 fps')
+    if weather:
+        import drizzle
+        import finial
+
+        drizzle.require(doc, glint=glint)
+        if music is None:
+            raise ValueError('Include the matching audio track')
+        inserts = canopy = True
+    title = doc.get('series', '仙林一日')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     lib, journey, context, crowd, gardens = import_set(
         folder, folder / 'Xianlin.blend', close or inserts, inserts
@@ -348,9 +365,9 @@ def build(folder, reel, dest, music, close, inserts=False, canopy=False):
         import closeups
 
         names = {c['name'] for c in doc['cuts']}
-        if not {'Canal', *closeups.GROUP} <= names:
+        if not {'Canal', *closeups.sets(not glint)} <= names:
             raise ValueError('Use --closeups with the full Scope sequence')
-        local_sets = closeups.prepare(context)
+        local_sets = closeups.prepare(context, pines=not glint)
     if canopy:
         import lakeside
 
@@ -358,38 +375,57 @@ def build(folder, reel, dest, music, close, inserts=False, canopy=False):
             raise ValueError('Use --canopy with a Magic shot')
         context.use_fake_user = True
         local_sets['Magic'] = lakeside.prepare(context)
-    edit = create(doc, journey, context, crowd, gardens, local_sets)
+    if weather:
+        rain = drizzle.prepare(context)
+        local_sets.update(drizzle.assign(local_sets.get('Song'), rain, finial.prepare(context)))
+    edit = create(doc, journey, context, crowd, gardens, local_sets, weather)
+    if weather:
+        edit['xl_' + weather] = True
+        print(
+            'Shower', drizzle.verify(context, rain), finial.verify(context, local_sets['Crane']), flush=True
+        )
     if canopy:
         edit['xl_camphor'] = lakeside.GROUP
         print('Lakeside', lakeside.verify(context, local_sets['Magic']), flush=True)
     if inserts:
         edit['xl_closeups'] = True
-        print('Studio nets', closeups.verify(context, gardens[1]), flush=True)
+        print('Studio nets', closeups.verify(context, gardens[1], pines=not glint), flush=True)
     if gardens:
         edit['xl_garden_arrays'] = len(gardens[0].objects)
         edit['xl_lotus_instances'] = sum(len(o.data.vertices) for o in gardens[0].objects)
     edit['xl_actors'] = len(crowd.objects)
     edit['xl_sets'] = len(context.all_objects)
     if music is not None:
-        soundtrack(edit, music)
+        soundtrack(edit, music, title)
     script = bpy.data.texts.new('Scope.json')
     script.write(reel.read_text(encoding='utf-8'))
     script.use_fake_user = True
-    guide = bpy.data.texts.new('仙林一日 · 使用说明')
+    guide = bpy.data.texts.new(title + ' · 使用说明')
     guide.write(
-        '仙林一日  /  XIANLIN  2.39∶1\n\n'
+        f'{title}  /  XIANLIN  2.39∶1\n\n'
         '在 NJU · Xianlin / Scope 可查看剪辑和时间标记。打开各编号场景可编辑镜头、光源和合成。\n'
         '单镜头帧号沿用 Journey 时间轴，以保持人物、列车及喷泉同步。整片从第 1 帧开始，每秒 24 帧。\n'
         '请保持本文件、Xianlin.blend 和 Libraries 文件夹同级。工作副本请另存到同一目录。\n'
         '此工程用 Cycles 重新计算画面。短片的自定义光线追踪、荷花细分和调色在 film/scope 下复现。\n'
     )
     if inserts:
+        if not glint:
+            guide.write('近摄版 / 在 Song 中可编辑松针和漆面。\n')
         guide.write(
-            '近摄版 / 08 Shelves 书脊、10 Song 松针和漆面、11 Canal 荷花和水珠只用于各自的镜头。\n'
+            '近摄版 / 在 Shelves、Canal 中可编辑书脊、荷花和水珠。\n'
             '在材质编辑器中可编辑 XL · Silk and foil、XL · Dew 1.333。水珠使用透明阴影近似。\n'
         )
     if canopy:
         guide.write('近摄版 / Magic 的临湖香樟可在 XL · South bank 中单独修改。\n')
+    if weather:
+        if glint:
+            guide.write('《光落仙林》 / 01 Sign 的雨丝、03 Crane 的铜鹤可独立编辑。\n')
+        else:
+            guide.write('《雨过仙林》 / 15 Crane 的铜鹤、19 至 23 镜的雨丝均可独立编辑。\n')
+        guide.write(
+            '湖面与铺地用 XL · Sun shower 集合。保留镜头原时刻以保持雨丝轨迹和涟漪的运动。\n'
+            '涟漪为材质动画，未计算树荫和屋顶对雨滴的遮挡，和影片渲染器的效果不同。\n'
+        )
     guide.use_fake_user = True
     edit['xl_master_sha256'] = local.digest(folder / 'Xianlin.blend')
     edit['xl_cut_sha256'] = local.digest(reel)
@@ -421,6 +457,21 @@ if __name__ == '__main__':
         action='store_true',
         help='Local Cycles bindings, pines, lacquer and dew. Includes --macro.',
     )
+    weather = p.add_mutually_exclusive_group()
+    weather.add_argument(
+        '--rainbreak',
+        action='store_const',
+        dest='weather',
+        const='rainbreak',
+        help='31 shots with five rain scenes',
+    )
+    weather.add_argument(
+        '--glint',
+        action='store_const',
+        dest='weather',
+        const='glint',
+        help='Five shots with rain at the south gate',
+    )
     raw = sys.argv
     args = p.parse_args(raw[raw.index('--') + 1 :] if '--' in raw else raw[1:])
     folder = args.portable.resolve(strict=True)
@@ -432,4 +483,5 @@ if __name__ == '__main__':
         args.macro,
         args.closeups,
         args.canopy,
+        args.weather,
     )

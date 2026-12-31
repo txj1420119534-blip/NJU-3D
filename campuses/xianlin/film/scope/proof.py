@@ -201,15 +201,17 @@ def verify(edit, doc):
                 raise ValueError('Incomplete macro flower')
     details = {}
     inserts = None
+    glint = bool(edit.get('xl_glint'))
     if edit.get('xl_closeups'):
         if not plants:
             raise ValueError('The close-up package requires the lotus set')
         import closeups
 
-        if not {'Canal', *closeups.GROUP} <= {c['name'] for c in cuts}:
+        groups = closeups.sets(not glint)
+        if not {'Canal', *groups} <= {c['name'] for c in cuts}:
             raise ValueError('Missing an insert shot')
-        inserts = {k: bpy.data.collections[v] for k, v in closeups.GROUP.items()}
-        details = closeups.verify(root, garden)
+        inserts = {k: bpy.data.collections[v] for k, v in groups.items()}
+        details = closeups.verify(root, garden, pines=not glint)
     if 'xl_camphor' in edit:
         import lakeside
 
@@ -218,6 +220,22 @@ def verify(edit, doc):
         inserts = inserts or {}
         inserts['Magic'] = bpy.data.collections[lakeside.GROUP]
         details['canopy'] = lakeside.verify(root, inserts['Magic'])
+    close_flowers = {'Canal'}
+    weather = glint or bool(edit.get('xl_rainbreak'))
+    if weather:
+        import drizzle
+        import finial
+
+        drizzle.require(doc, glint=glint)
+        if not (score and edit.get('xl_closeups') and 'xl_camphor' in edit):
+            raise ValueError('Feature is missing sound, foliage or close-ups')
+        wet = bpy.data.collections[drizzle.NAME]
+        crest = bpy.data.collections[finial.NAME]
+        inserts.update(drizzle.assign(inserts.get('Song'), wet, crest))
+        details['crane'] = finial.verify(root, crest)
+        details['wet_slots'] = drizzle.verify(root, wet)
+        details['rain'] = {}
+        close_flowers |= drizzle.LEAVES
     markers = sorted((m.frame, m.name) for m in edit.timeline_markers)
     errors = {}
     poses = {}
@@ -242,7 +260,7 @@ def verify(edit, doc):
             raise ValueError('Cut alignment mismatch at ' + name)
         if plants:
             active = (garden.name in scene.collection.children, clouds.name in scene.collection.children)
-            if active != (c['name'] == 'Canal', c['name'] != 'Canal'):
+            if active != (c['name'] in close_flowers, c['name'] not in close_flowers):
                 raise ValueError('Check close-range selection')
         rows = doc['frames'][a - 1 : b]
         with_cast = bool(cast and cast.name in scene.collection.children)
@@ -253,7 +271,7 @@ def verify(edit, doc):
             if rows[0].get('skylight'):
                 chosen = daylight
         if inserts:
-            choices.extend(inserts.values())
+            choices.extend(set(inserts.values()))
             chosen = inserts.get(c['name'], chosen)
         if [group for group in choices if group.name in scene.collection.children] != [chosen]:
             raise ValueError('Expected a single set and practical lighting setup in ' + name)
@@ -262,6 +280,15 @@ def verify(edit, doc):
             for j, r in enumerate(rows)
         ):
             raise ValueError('Cast or edit index mismatch at ' + name)
+        if weather:
+            drops = [o for o in scene.objects if 'xl_rain' in o]
+            key = c['name']
+            if key in drizzle.SHOTS:
+                if len(drops) != 1 or drops[0]['xl_rain'] != key:
+                    raise ValueError('Rain shot mismatch')
+                details['rain'][key] = drizzle.inspect(drops, rows)
+            elif drops:
+                raise ValueError('Unexpected rain in ' + name)
         for key, v in check_tracks(scene, rows).items():
             errors[key] = max(errors.get(key, 0.0), v)
         for j, r in enumerate(rows):
