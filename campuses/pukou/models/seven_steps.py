@@ -20,7 +20,7 @@ def court(c,s):
                 (-12.875,14.567),(-12.491,19.1),(-12.259,21.891)]
     edge=[b.world(*q) for q in local_edge]
     outline=[*edge,point(-1.683,-HALF),point(.002,-HALF),point(.002,HALF),
-             point(-3.763,HALF),b.world(-6.95,31.),b.world(3.56,23.5),
+             point(-3.763,HALF),b.world(-6.95,31.),b.world(1.436,30.501),b.world(3.56,23.5),
              b.world(9.,8.34),b.world(31.711,3.28),b.world(44.17,9.51),
              b.world(49.765,8.02),b.world(49.765,-18.66)]
     shape=Polygon(outline)

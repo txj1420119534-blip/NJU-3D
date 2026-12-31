@@ -174,9 +174,82 @@ def caution(c):
         c.obstacle(KEY,*b.world(u,v),.299,.316,STEP,.491,b.YAW+yaw)
 
 
+def trough(c):
+    """2-18. A three-part turquoise hood over a pair of wash troughs."""
+    from math import cos,sin
+    from seven_shell import D,obstacle,LIMIT
+    from random import Random
+    base=b.FOOT
+    lo,hi=1.909,7.618
+    y=D-.726
+    with room(c,"washbasins",("wash_taps",1),"porch_planter") as (p,f,bed):
+        # Continuous toe slab accommodates a slight fall in the court.
+        p.block(lo-.164,hi+.021,y-.17,D,base-.124,base+.032,"seven_reveal")
+        for i in (0,1):
+            a,d=lo+.493+2.403*i,lo+.493+2.403*(i+1)
+            p.block(a,d,y,y+.524,base+.465,base+.495,"brushed")
+            p.block(a,d,y,y+.044,base+.487,base+.743,"chrome_edge")
+            p.block(a,d,y+.469,y+.529,base+.482,base+.817,"metal")
+            f.box((a+d)*.5,y+.036,base+.735,d-a+.011,.062,.026,"chrome")
+            for x in (a+.014,d-.014):
+                p.box(x,y+.247,base+.587,.028,.435,.25,"metal")
+                for k in (y+.047,y+.461):
+                    p.box(x,k,base+.258,.031,.034,.456,"brushed")
+                f.box(x,y+.246,base+.137,.031,.431,.032,"silver")
+            f.box((a+d)*.5,y+.045,base+.125,d-a,.033,.034,"chrome")
+            f.tube((a+.018,y+.387,base+.192),(d-.018,y+.387,base+.192),.029,"rail",9)
+            f.tube((d-.22,y+.387,base+.035),(d-.22,y+.387,base+.491),.038,"ivory",9)
+            for j in range(5):
+                x=a+(.5+j)*(d-a)/5
+                f.tube((x,y+.483,base+.802),(x,y+.25,base+.891),.019,"chrome",8)
+                f.cyl(x,y+.247,base+.821,.026,.081,"metal",8)
+                f.cyl(x,y+.432,base+.841,.023,.086,"rail",8)
+                f.box(x,y+.432,base+.943,.095,.031,.036,"chrome",.62)
+        # Blue sign. The three marks and table are too small to transcribe.
+        p.box(4.67,D-.036,4.484,.63,.062,.469,"sky_glass")
+        p.box(4.67,D-.039,4.821,.441,.067,.212,"guide_blue")
+        for k in range(3):
+            f.box(4.524+k*.146,D-.077,4.818,.063,.014,.089,"chalk")
+        for k in range(7):
+            f.box(4.413+k*.085,D-.071,4.499,.008,.012,.365,"seven_glass")
+        def bend(x,t):
+            return (x,D-.115-1.755*sin(t),5.831-1.13*(1.-cos(t)))
+        for j in range(4):
+            x=lo+(hi-lo)*j/3
+            xs=x+(hi-lo)/3
+            # Folded translucent sheet approximated in the exchange mesh
+            # by coloured strips, with real curved seams on the four ribs.
+            for n in range(11):
+                a,d=n*.094,(n+1)*.094
+                p.tube(bend(x,a),bend(x,d),.027,"brushed",7)
+                if j==3:continue
+                p.panel([bend(x,a),bend(x,d),bend(xs,d),bend(xs,a)],
+                        "canopy_fold" if n==10 else "canopy_cyan")
+                f.tube(bend(x,d),bend(xs,d),.012,"canopy_fold",5)
+            p.box(x,D-.043,5.708,.061,.207,.362,"brushed")
+            p.tube((x,D-.119,5.587),bend(x,.772),.022,"chrome",6)
+        p.tube(bend(lo,1.034),bend(hi,1.034),.03,"metal",7)
+        # A folded bracket reaches past the curve of the wall at the east end.
+        p.tube((hi,D-.118,5.799),(hi,D+.286,5.799),.029,"metal",7)
+        obstacle(c,-hi-.024,-lo+.164,y-.17,D,base,1.043)
+        # Planter terminates the return of the three entrance treads.
+        a,d=LIMIT+.024,D-.303
+        bed.block(.028,1.141,a,d,base-.193,base+.436,"aggregate")
+        bed.block(.016,1.152,a-.007,d+.008,base+.429,base+.48,"ash2")
+        bed.block(.113,1.066,a+.07,d-.071,base+.479,base+.502,"soil")
+        rng=Random(51813)
+        for i in range(16):
+            v=a+.231+(d-a-.462)*i/15.
+            for k in range(2):
+                bed.oval(.367+.468*k,v,base+.841,.312,.354,rng.uniform(.391,.457),
+                         rng.choice(("hedge","pine","hedge2")),7,4,rng,.153)
+        obstacle(c,-1.141,-.028,a,d,base,1.357)
+
+
 def build(c):
     fascia(c)
     thresholds(c)
     rack(c)
     cabinets(c)
     caution(c)
+    trough(c)

@@ -235,6 +235,73 @@ def interiors(root,scene,mesh):
     return result
 
 
+def controls(key,q,tri):
+    import seven_back_fit as fit
+    raw=tri.reshape(-1,3)
+    target=b.transform(b.MODEL,fit.points(key,q))
+    gap,idx=cKDTree(raw).query(target)
+    if gap.max()>.00006:raise ValueError(("Roof corner drift",key,gap.max()))
+    xyz=raw[idx]
+    xy=b.uv(*xyz[:,:2].T)
+    local=np.column_stack((*xy,xyz[:,2]))
+    out=dict(fit=fit.stats(key,local),max_gap_mm=round(float(gap.max()*1000.),5))
+    if key in fit.REVIEW:out["review"]=fit.stats(key,local,fit.REVIEW)
+    return out
+
+
+def plant(root,scene,mesh):
+    """Verify actual seat vertices and the overhang against roof and coping."""
+    import seven_back as r
+    result={}
+    seats=[]
+    for key,q in r.BOXES.items():
+        result[key]=controls(key,q,mesh["box_"+key])
+        seats.append(mesh["battens_"+key])
+    seats.extend([mesh["thermal"],mesh["blue_shed_rails"]])
+    points=np.unique(np.vstack(seats).reshape(-1,3),axis=0)
+    low=points[abs(points[:,2]-12.692)<.002]
+    if len(low)!=88:raise ValueError(("Roof support count",len(low)))
+    def contact(name,pts,surface,embed=.0):
+        dz=pts[:,2]-profile(mesh[surface],pts[:,:2],False)
+        if not np.isfinite(dz).all() or max(abs(dz+embed))>.0001:
+            raise ValueError(("Roof support",name,pts[np.argmax(abs(dz))],dz.min(),dz.max()))
+        return dict(n=len(pts),embed_mm=round(embed*1000.,3),
+                    max_error_mm=round(float(max(abs(dz+embed))*1000.),6))
+    result["supports"]=contact("supports",low,"terrace")
+    with np.load(root/"meshes.npz",allow_pickle=False) as src:
+        for name,count in (("stack",31),("rim_units",4)):
+            obj=next(p for p in scene["parts"] if p["name"]==KEY+"_"+name)
+            if len(obj["instances"])!=count:raise ValueError(("Equipment count",name))
+            proto=src[obj["key"]+"v"].astype(float)
+            low=proto[abs(proto[:,2]-proto[:,2].min())<.00001]
+            seats=[]
+            for x,y,z,t,s in obj["instances"]:
+                cs,sn=np.cos(t)*s,np.sin(t)*s
+                # Flashing and both feet are wide. Test at the centres
+                # of the contact strips shared with the coping.
+                if name=="stack":
+                    test=[[.0,.0,low[:,2].min()]]
+                else:
+                    test=[[low[low[:,0]*side>0,0].mean(),-.113,low[:,2].min()] for side in (-1,1)]
+                seats.extend(np.asarray(test)@[[cs,sn,0.],[-sn,cs,0.],[0.,0.,s]]+[x,y,z])
+            result[name]=contact(name,np.asarray(seats),"terrace" if name=="stack" else "edge",
+                                 .013 if name=="stack" else 0.)
+            result[name]["instances"]=count
+    # The eastern stack cluster and both ribs along the projecting box
+    # are separate parts in the saved model. Check the box underside.
+    u,v,x,y,z=r.BOXES["lean"]
+    a=np.linspace(.049,x-.049,17)
+    t,d=np.meshgrid(a,[y-.217,y-.304,y-.361])
+    cs,sn=np.cos(r.SKEW),np.sin(r.SKEW)
+    xy=np.stack(b.world(u+cs*t-sn*d,v+sn*t+cs*d),axis=-1).reshape(-1,2)
+    top=profile(mesh["rear_edge"],xy,False)
+    bottom=profile(mesh["box_lean"],xy,True)
+    if not np.isfinite(top+bottom).all() or min(bottom-top)<.022:
+        raise ValueError(("Hood/coping clash",min(bottom-top)))
+    result["overhang"]=dict(n=len(xy),min_gap_m=round(float(min(bottom-top)),6))
+    return result
+
+
 def main(root):
     source=root/"scene.json"
     scene=json.loads(source.read_bytes())
@@ -245,7 +312,7 @@ def main(root):
         digest.update(v.astype("<f4").tobytes())
     return dict(scene_sha256=sha256(source.read_bytes()).hexdigest(),
                 triangles_sha256=digest.hexdigest(),control=measure(mesh),roof=roof(mesh),fan=fan(mesh),lobby=lobby(mesh),
-                interiors=interiors(root,scene,mesh))
+                interiors=interiors(root,scene,mesh),plant=plant(root,scene,mesh))
 
 
 if __name__=="__main__":

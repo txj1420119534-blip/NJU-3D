@@ -3,6 +3,7 @@ import seven as b
 import seven_west as w
 import seven_roof
 import seven_lobby
+import seven_plant
 import seven_room
 import seven_outside
 import seven_shell as shell
@@ -15,6 +16,9 @@ def viewpoints(c):
     add("Porch","柱廊与阶脚",11.889,-16.943,4.754,12.497,2.482,6.296,22.)
     add("Face","南面人视",6.955,-23.375,4.637,15.338,2.88,7.144,25.)
     add("East","东翼回望",-13.072,22.793,4.759,1.84,10.419,7.312,23.)
+    add("EastFront","东侧柱廊",-10.133,22.214,4.761,1.313,11.717,7.086,19.)
+    add("Basin","雨篷和洗手池",-2.517,21.315,4.756,-4.159,28.11,4.32,22.)
+    add("Drive","东坡望圆头",-10.34,16.785,4.773,-3.731,28.164,6.296,23.)
     add("Glazing","取餐门前",11.376,.383,5.324,10.218,6.456,5.448,19.)
     add("Entry","就餐入口",8.226,3.455,5.324,10.242,6.622,5.668,20.)
     add("Displays","东面展板",1.461,4.922,5.324,5.46,9.637,4.735,21.)
@@ -49,6 +53,7 @@ def build(c,s):
     shell.storefront(c)
     shell.turning(c)
     seven_roof.build(c)
+    seven_plant.build(c)
     seven_outside.build(c)
     seven_lobby.build(c)
     seven_room.build(c)
