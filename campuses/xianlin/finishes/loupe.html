@@ -1,0 +1,121 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>仙林 · 弧面试样</title>
+<style>
+:root{color-scheme:dark;--chalk:#faf3e4;--dim:#c0bbae;--metal:#e0ba85;--rule:#484542}
+*{box-sizing:border-box}
+body{margin:0;background:#151515;color:var(--chalk);font:15px/1.6 'PingFang SC','Microsoft Yahei',sans-serif}
+main{width:min(94%,1480px);margin:auto;padding-bottom:36px}
+h1,h2,h3,h4,p{margin:0;font-weight:400}
+header,section,.switch,.pair,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+small,.num,kbd{font:13px/1.55 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+small{color:var(--metal)}
+header{border-bottom:1px solid var(--rule);padding:32px 0 20px}
+h1{font:500 clamp(23px,2.6vw,35px)/1.2 'Songti SC','Noto Serif CJK SC',serif;letter-spacing:.12em;margin-top:6px}
+section{margin:30px auto 18px;align-items:baseline}
+h2{font-size:clamp(26px,2vw,34px);letter-spacing:.07em}
+#hint{color:var(--dim)}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:none;appearance:none;line-height:1.3}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.switch{gap:8px}
+.switch button{font-size:24px;width:43px;height:43px;border:1px solid var(--rule);border-radius:50%;padding-bottom:5px}
+#range{margin-right:10px;white-space:nowrap}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+figure{margin:0;min-width:0}
+figcaption{margin-top:10px;color:var(--dim);font-size:14px}
+.pair{gap:4px;flex-wrap:wrap}
+h4{font-size:17px;color:var(--chalk)}
+.pair span{white-space:nowrap}
+.photo{padding:0;margin:0;width:100%;display:block;cursor:zoom-in;overflow:hidden;border-radius:2px}
+img{display:block;width:100%;aspect-ratio:430/302;object-fit:cover}
+#cards[data-loupe="yes"] figure img{transform:scale(2.3);transform-origin:var(--spot,75% 52%)}
+#cards[data-loupe="yes"] .photo{cursor:zoom-out}
+.bar{margin:32px 0 17px;border-top:1px solid var(--rule);padding-top:16px}
+nav{display:grid;grid-template-columns:repeat(11,1fr);gap:13px 8px}
+nav button{padding:5px;border:1px solid transparent;font-size:14px;color:var(--dim);min-width:0}
+nav button span{display:block;margin:7px 0 1px}
+button:hover,nav button[aria-pressed=true]{color:var(--chalk);border-color:var(--metal)}
+nav button[aria-pressed=true]{background:#272420}
+footer{margin-top:25px;padding:17px 0;border-block:1px solid var(--rule);color:var(--dim);font-size:13px}
+footer p{max-width:74ch}
+#help{color:var(--dim)}
+@media(max-width:960px){nav{grid-template-columns:repeat(6,1fr)}
+#cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.pair{align-items:flex-start;flex-direction:column}}
+@media(max-width:700px){
+main{width:92%} header{padding:22px 0 14px}#stamp{display:none}.switch{gap:7px}.switch button{width:35px;height:35px}
+#range{margin-right:2px}section,footer{flex-direction:column;gap:5px}section{margin:18px auto 13px}
+#cards{grid-template-columns:1fr;gap:16px}.pair{flex-direction:row;align-items:baseline}
+figcaption{margin-top:6px;font-size:13px}h4{font-size:15px}nav{grid-template-columns:repeat(4,1fr);gap:10px 3px}
+nav button{padding:3px;font-size:13px}#help{font-size:12px}.bar{margin-top:20px}
+}
+</style>
+<main>
+<header><div><small id=stamp>NJU-3D　 /　 XIANLIN　 +　 CYCLES</small><h1>弧面试样</h1></div>
+<div class=switch><span class=num id=range></span><button id=left aria-label=上一件>‹</button><button id=right aria-label=下一件>›</button></div></header>
+<section><h2 id=name aria-live=polite></h2><p id=hint></p></section>
+<div id=cards></div>
+<section class=bar><h3>样板目录</h3><p id=help>点图同步放大　·　方向键切换材质</p></section>
+<nav id=shelf aria-label=选择试样></nav>
+<footer><p>同一相机、灯光与显示变换。正面和圆角分别统计 16 位渲染的 RGB 平均绝对误差，折算到 0–255。数值仅衡量传输后的外观变化。图中为 8 位无损预览。</p>
+<p>南京大学仙林校区建模研究<br>Poly Haven · CC0 1.0　/　Blender 4.5 LTS</p></footer></main>
+<script>
+const {origin:src,tiers}=/*INPUT*/;
+const $=id=>document.getElementById(id),grid=$('cards');
+let selected=0;
+const seq=[null,...tiers];
+const index=k=>String(k).padStart(2,'0');
+seq.forEach((r,k)=>{
+ const figure=document.createElement('figure');
+ figure.innerHTML='<button class="photo" aria-label="同步放大" aria-pressed="false"><img></button><figcaption><div class="pair"><h4></h4><span></span></div></figcaption>';
+ const title=r?'GLB · '+r.size+' px':'Blender 原材质';
+ figure.querySelector('h4').textContent=title;
+ const btn=figure.querySelector('button');
+ btn.onclick=e=>{
+  const rect=btn.getBoundingClientRect();
+  const x=e.detail?(e.clientX-rect.left)/rect.width:.77;
+  const y=e.detail?(e.clientY-rect.top)/rect.height:.45;
+  grid.style.setProperty('--spot',(100*x)+'% '+(100*y)+'%');
+  magnify(grid.dataset.loupe!=='yes');
+ };
+ figure.onpointermove=e=>{
+  if(grid.dataset.loupe!=='yes'||e.pointerType!=='mouse')return;
+  const b=btn.getBoundingClientRect();
+  if(e.clientY>b.bottom)return;
+  grid.style.setProperty('--spot',100*(e.clientX-b.left)/b.width+'% '+100*(e.clientY-b.top)/b.height+'%');
+ };
+ grid.appendChild(figure);
+});
+function magnify(on){
+ grid.dataset.loupe=on?'yes':'no';
+ grid.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'恢复原图':'同步放大')});
+}
+const list=src.map((m,i)=>{
+ const b=document.createElement('button');
+ b.innerHTML='<img alt=""><span></span>';
+ b.firstChild.src=m.image;b.lastChild.textContent=m.title;
+ b.onclick=()=>{show(i);if(innerWidth<701)scrollTo(0,0)};
+ $('shelf').appendChild(b);return b;
+});
+function show(k){
+ selected=(k+src.length)%src.length;
+ const m=src[selected];
+ $('name').textContent=m.title;
+ $('hint').textContent='观察'+m.caption;
+ $('range').textContent=index(selected+1)+' / '+src.length;
+ list.forEach((b,i)=>b.setAttribute('aria-pressed',i===selected));
+ seq.forEach((tier,i)=>{
+  const panel=grid.children[i],p=tier?tier.samples[selected]:m;
+  const im=panel.querySelector('img');
+  im.src=p.image;im.alt=m.title+' · '+panel.querySelector('h4').textContent;
+  panel.querySelector('span').textContent=i?'正面 '+p.front.toFixed(2)+'　圆角 '+p.edge.toFixed(2):'纹理周期 '+m.period.map(s=>Number(s.toFixed(3))).join(' × ')+' m';
+ });
+}
+$('left').onclick=()=>show(selected-1);$('right').onclick=()=>show(selected+1);
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='ArrowLeft')show(selected-1);if(e.key==='ArrowRight')show(selected+1);if(e.key==='Escape')magnify(false);
+});
+show(0);
+</script></html>

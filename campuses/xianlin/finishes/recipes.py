@@ -59,6 +59,34 @@ FINISHES = (
 KINDS = 'Matte Leaf Glaze Sheet Pond Gold Bark Masonry Timber Paver Brick Skyline Emitter Alloy Curtain Polished Aggregate Meadow Cloth'.split()
 
 
+# Twelve samples on the first board and ten on the second.
+# The keys are also the CC0 finish groups in the editable scene.
+CHIPS = {
+    'Wood': ('胡桃木', '5e3725', 0),
+    'Lacquer': ('朱漆', '792b26', 0.08),
+    'Bronze': ('铸铜', 'bc8546', 0.89),
+    'Louvres': ('遮阳翼片', '9aa3a8', 0.82),
+    'Gate': ('校门石墙', '777d84', 0),
+    'Brickwork': ('砖墙', '905344', 0),
+    'Lime': ('灰泥', 'd8cdb4', 0),
+    'Terrazzo': ('磨石', '4d575a', 0.08),
+    'Covers': ('书衣', '963449', 0),
+    'Fabric': ('粗亚麻', '466266', 0),
+    'Hide': ('皮面', '763f21', 0),
+    'Gold': ('贴金', 'ffd25d', 0.96),
+    'Brushed': ('拉丝金属', 'adb7bd', 0.74),
+    'Ground': ('石铺地', '868484', 0),
+    'Stone': ('细面石', '8b8174', 0),
+    'Plinth': ('石基', '737179', 0),
+    'Terracotta': ('陶板', '994e3a', 0),
+    'Tablet': ('校名石面', '636570', 0),
+    'Bitumen': ('柏油', '343436', 0),
+    'Paper': ('纸', 'decea7', 0),
+    'Linoleum': ('弹性地材', '847256', 0.02),
+    'Facade': ('饰面板', '787c82', 0.03),
+}
+
+
 def identity(name):
     label = re.sub(r'\.\d{3}$', '', name.lower())
     for prefix in ('xl_mat_hero_', 'xl_mat_northcourt_', 'xianlin_mat_duxia_', 'xl_mat_', 'xl_arc_'):

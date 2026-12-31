@@ -45,6 +45,19 @@ maps=build/xianlin/scans
 
 GLB 的基础层是 metallic-roughness。清漆、绒光和各向异性另用 glTF 扩展描述。支持程度、着色模型和高光强度取决于导入器。重新挂样时只平移导入的几何，使用相同相机与灯具。对照两套 PNG，尤其要检查窄高光和重复边界。通过此测试只说明样板可在 Blender 和 glTF 之间交换。它没有给校园自动展开光照 UV、制作 LOD 或验证 Unity 与 UE5。
 
+两种分辨率用同一组灯具回读后，可在浏览器逐件比较。这里假定第一套烘焙与回读已经完成。仅检查一套时省去第二个 `--pair` 即可。
+
+```bash
+.venv-bpy/bin/python -I "$kit/catalogue.py" -- "$run/Studio/Surfaces.blend" \
+  "$run/Small" --size 256 --threads 4
+.venv-bpy/bin/python -I "$kit/rehang.py" -- "$run/Small" "$run/Second" \
+  --width 1280 --samples 8 --threads 4
+.venv/bin/python -I "$kit/loupe.py" "$run/Studio" "$run/CompareGLB.html" \
+  --pair "$run/Portable" "$run/Reopened" --pair "$run/Small" "$run/Second"
+```
+
+用原 PNG，保留 Cycles 元数据。脚本核对样板库、GLB 与传输单之间的 SHA-256，检查画幅和采样数，按正面和转角分别输出 RGB 误差与亮度结构相似性。网页内嵌经核对的 8 位无损预览。请把各次传输与对应的回读目录成对传入，单靠像素无法验证渲染时使用的灯光、材质或色彩管理。
+
 ## 给摄影镜头换材质
 
 使用[仙林摄影流程](../film/scope/README.md#从工程开始)里的漫游工程 `movie`，配合上文的 `kit`、`maps` 和 `run`。下面先建一个[《光落仙林》](../film/scope/README.md#光落仙林)的新剪辑。如果已完成同样的 prepare，直接从材质缓存开始。
