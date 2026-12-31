@@ -1,0 +1,122 @@
+{
+ "edition": {
+  "version": "SZ01-level-viewer/1",
+  "base": "3bdfd2a66022d062cce48d189f83b5b7a55c78a5c1f36bf09ea72a08360470df",
+  "viewer": "3b80b1a22f210f70f41498c34b2e9b6345b9ab9b69ad64da487a3dfa87c461c0",
+  "bytes": 131088102,
+  "proof": "5c62657c2e2d078970c8d84a2ad55f0efbabb0a1c3539e28911c1a018dfcfb47",
+  "script": "7fefcf7b152c268058a4efa417d24d767799960f59731c9c77053b538502f3ef",
+  "bearing": "446204cfc96687d5ed8058189112e10fa0f3faa18f4307088498c75d5b6b9ca9",
+  "data": "0278a99eb5fa954bd396b2452c3073f48243b1ab229e3f9d1671d880282b6815",
+  "stations": [
+   3,
+   4,
+   5,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   46,
+   47,
+   48,
+   49,
+   50,
+   52,
+   54,
+   55,
+   56
+  ],
+  "links": 43,
+  "pairs": 360,
+  "example": [
+   54,
+   35
+  ]
+ },
+ "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+ "proof": "5c62657c2e2d078970c8d84a2ad55f0efbabb0a1c3539e28911c1a018dfcfb47",
+ "control": "beefcdf4eac914eca29aff6880bf07a95796d66094d62852b00b40485f3256ba",
+ "scan": "58e2c8bff6e31c1447903c7c5a77871faecccf01b9127e7fed3dab349e044cdf",
+ "test": "db72cde7c38a69a2c280cef02cdf1bf1ccbd17e9347b417c425fe74ccb46f104",
+ "negative": 37,
+ "strides": 1413888,
+ "metres": 146659.0573751238,
+ "refused": 3121,
+ "extra": 9,
+ "minimum": 0.3882119457396928,
+ "devices": {
+  "desktop": {
+   "browser": "156.0.8078.79",
+   "proof": "086dbe54d0e6637f69945b83d52f4821bac471ea63c46f98b6a51279d0becea6",
+   "shots": {
+    "linked": "0473bc220f7b6ba19ed30c683e26b385197dda6d783c36738280728854b11702",
+    "paused": "6198c93b93fac854ef59350cf6dc5203bc449c556ae1d84e3bc7926ab5de52fc",
+    "unsupported": "eea72a45c18b4232a26a69cc84454c64d7651d871dc534a2ac981af3417832dd",
+    "preview": "7794d2c8604f4310a0671776e8a19d214f1c255a5b18a3753ef651c6e8e34818",
+    "turn": "d37153b59a60cf3b2cd52112989c81616c92ba8eee27e32c40254f20076ee2e5"
+   },
+   "title": "无台阶 · 54 东园 → 35 国际学术交流中心",
+   "paused_m": 2.552754337028033,
+   "eye": [
+    -75.76447857124475,
+    96.23371773562377,
+    6.24999995123414
+   ],
+   "yaw": 68.37972672477001,
+   "software": true,
+   "step": 275
+  },
+  "touch": {
+   "browser": "156.0.8078.79",
+   "proof": "868f42bba2ee0bb496c751a0dc3fce2d6030f02e8ce9881f0d3f8b8b8f8b6d16",
+   "shots": {
+    "linked": "705459aa0b3d5a68b38db16ff928211f7a87c6907c5d89ed6cb9dea7957faadd",
+    "paused": "2202242c3d8f4acd0f7929421fff8d349ff1d46f8bf0e968dc39a494b57e3c4d",
+    "unsupported": "6a8a16e4f72fc3d8e4ca6150540af76474b663ef7bc1e4be343bda715da65f92",
+    "preview": "bd1cde3ae112620bead866a89f7c2827817b7b376593afd2a9a26929bde42a93",
+    "turn": "f98dd2ba9550f8995a4e0d378ec23af614f9877dcff9dad9ff0c07fa648b69b8"
+   },
+   "title": "无台阶 · 54 东园 → 35 国际学术交流中心",
+   "paused_m": 7.791711183410108,
+   "eye": [
+    -75.76447857124475,
+    96.23371773562377,
+    6.24999995123414
+   ],
+   "yaw": 68.37972672477001,
+   "software": true,
+   "step": 275
+  }
+ }
+}
