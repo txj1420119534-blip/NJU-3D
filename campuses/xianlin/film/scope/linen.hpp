@@ -68,46 +68,76 @@ template<class Surface> inline void binding(const Ray& h,const Material& m,V n,f
     float fine=1.f-smooth(pixel*371.f);
     // Variations along the row are much smaller than those between sets.
     // Preserve the blue-green and two red dye families in the source film.
-    V base=m.albedo.x>.174f?
-        mix(V{.366f,.047f,.096f},V{.61f,.171f,.097f},age):
-        mix(V{.033f,.069f,.071f},V{.052f,.144f,.118f},age);
-    base*=.823f+.206f*lot+.272f*bleach;
-    V faded=mix(base,V{.727f,.489f,.303f},.049f*wear+.033f*side);
+    const bool red=m.albedo.x>.174f;
+    // Use a common dye lot for each wooden bay and adjust it by volume.
+    const float dusk=smooth(age);
+    V base=red?mix(V{.527f,.095f,.202f},V{.709f,.248f,.248f},dusk):
+               mix(V{.079f,.155f,.18f},V{.111f,.248f,.251f},dusk);
+    base*=.754f+.217f*lot+.327f*bleach;
+    const float ix=rand01(caseId+545u);
+    const float selvedge=smooth((middle-.27f)*3.74f);
+    const float top=smooth((v-.723f)*3.61f);
+    const float ridge=abs(v-.598f);
+    float scuff=noise(5.27f*u+ix,39.83f*v+lot);
+    float fade=.013f+.095f*wear*wear+.084f*selvedge+.069f*top*scuff;
+    V faded=mix(base,V{.692f,.498f,.404f},fade);
     float fold=sq(smooth((.065f-abs(middle-.342f))*15.26f));
     float collar=sq(smooth((.021f-abs(v-.182f))*46.f));
     float rib=sq(smooth((.019f-abs(v-.85f))*52.f));
-    float warp=noise(47.f*u,313.71f*v)-.5f;
-    float cotton=noise(4.89f*u+wear*16.7f,12.7f*v+bleach)-.5f;
+    float warp=noise(51.5f*u+bleach,343.71f*v+ix)-.5f;
+    float cotton=noise(5.79f*u+wear*16.7f,14.7f*v+bleach)-.5f;
     float grain=warp*fine;
-    V cloth=faded*(.965f+.257f*grain+.18f*cotton-.219f*fold-.151f*collar-.073f*rib);
+    // Saturation drops along the ridges where the surface is worn.
+    V cloth=faded*(.977f+.315f*grain+.208f*cotton-.228f*fold-.131f*collar-.059f*rib);
+    float scar=smooth((.18f-ridge)*5.6f)*sq(.75f*scuff+.19f*grain);
+    cloth=mix(cloth,V{.626f,.567f,.529f},.076f*scar*side);
     // Double rules and a repeated diamond recessed in the lower band.
-    // Linear distances are filtered at the estimated camera footprint.
-    float edge=max(.0023f,min(.031f,3.1f*pixel));
-    float margin=1.f-smooth((middle-.352f)*12.38f);
-    float border=abs(v-.098f);
-    float band=1.f-smooth((border-.029f+edge)/(2.f*edge));
-    float frame=1.f-smooth((abs(border-.041f)-.0031f+edge)/(2.f*edge));
-    float diamond=abs(fract(u*3.f)-.5f)+border*13.f;
-    float shape=smooth((abs(diamond-.346f)-.102f)*9.48f);
-    float stripe=band*(.519f+.481f*mix(.623f,shape,fine));
-    float grainy=sat(.896f+.66f*grain+.44f*cotton);
-    float foil=margin*max(.77f*frame,stripe);
-    // A small foil fillet and three lozenges at the head of each spine.
-    float height=abs(v-.839f);
-    float radius=abs(fract((v-.839f)*15.f+.5f)-.5f);
-    float stamp=1.f-smooth((radius+middle*2.47f-.297f)*6.8f);
-    float stampFrame=1.f-smooth((abs(middle-.217f)-.024f)*26.f);
-    float medallion=(1.f-smooth((height-.084f)*101.f))*max(stamp,.63f*stampFrame);
-    foil=sat((foil+medallion)*grainy)*front*close;
-    V gold=mix(V{.538f,.261f,.073f},V{.89f,.587f,.262f},.271f+.559f*bleach);
+    // Ray footprints soften subpixel tooling on both axes of the spine.
+    const float edge=max(.00177f,min(.029f,2.84f*pixel));
+    const float blur=min(.165f,edge*10.2f);
+    auto rule=[](float dist,float wid,float scale){
+        return 1.f-smooth((abs(dist)-wid+scale)/(2.f*scale));
+    };
+    float margin=1.f-smooth((middle-.366f)*10.4f);
+    float drift=(ix-.5f)*.009f+(u-.5f)*.0013f*(2.f*bleach-1.f);
+    float border=abs(v-.087f-drift);
+    float band=rule(border,.027f,edge);
+    float frame=rule(border-.043f,.0027f,edge);
+    float diamond=abs(fract(3.f*u+.02f)-.5f)+border*13.f;
+    float shape=smooth((abs(diamond-.353f)-.091f)*8.7f);
+    float stripe=band*(.572f+.428f*mix(.623f,shape,fine));
+    float grainy=sat(.879f+.69f*grain+.47f*cotton+.163f*(scuff-.53f));
+    float foil=margin*max(.79f*frame,stripe);
+    // Delicate, vertical tooling above the band. No assumed shelf titles.
+    // Repeat fine lozenge outlines around a central rib and tiny florets.
+    float offset=v-drift;
+    float strip=rule(offset-.763f,.157f,edge);
+    float running=rule(middle-.216f,.0138f,blur)*strip;
+    float ribEdge=rule(offset-.937f,.0028f,edge)*rule(middle,.268f,blur);
+    float pitch=(offset-.763f)*15.f;
+    float line=abs(fract(pitch+.5f)-.5f);
+    float mark=rule(middle*2.73f+line-.296f,.055f,edge*36.f);
+    float rosette=rule(middle,.088f,blur)*rule(line,.073f,edge*16.f);
+    float die=max(strip*max(.672f*mark,.808f*rosette),max(running,.763f*ribEdge));
+    float slim=rule(offset-.304f,.033f,edge)*rule(middle-.099f,.026f,blur);
+    float trace=rule(abs(offset-.304f)-.032f,.0021f,edge)*rule(middle,.135f,blur);
+    float tooling=max(.71f*die,max(slim,trace)*.51f);
+    float impression=tooling*(red?.76f:.91f)*(.57f+.39f*bleach);
+    foil=sat((foil+impression)*grainy)*front*close;
+    V gold=mix(V{.528f,.277f,.092f},V{.915f,.706f,.348f},.24f+.61f*bleach);
     cloth=mix(cloth,gold,foil);
     if(uv.v>1.5f){
-        float card=margin*(1.f-smooth((abs(v-.211f)-.024f)*161.f));
-        cloth=mix(cloth,V{.839f,.73f,.518f}*(.936f+.158f*grain),card);
+        float lift=(ix-.5f)*.018f+(u-.5f)*.029f*(wear-.5f);
+        float margin=rule(middle,.389f,blur);
+        float label=v-.207f-lift;
+        float card=margin*rule(label,.026f,edge);
+        float ink=rule(label-.006f,.0024f,edge)*rule(middle,.298f,blur)*fine;
+        float fleck=1.f-.117f*ink-.064f*wear+.172f*grain;
+        cloth=mix(cloth,V{.823f,.762f,.677f}*fleck,card);
     }
     s.albedo=cloth;
     V across=unit(h.ref->basis.normal({0,1,0}));
-    V tip=n+across*(.094f*grain+.123f*fold*(u<.5f?-1.f:1.f));
+    V tip=n+across*(.111f*grain+(.123f*fold+.071f*tooling)*(u<.5f?-1.f:1.f));
     tip.z+=.181f*collar*(v>.182f?-1.f:1.f)+.17f*rib*(v>.85f?1.f:-1.f);
     s.normal=unit(mix(n,tip,close*front));
     s.rough=mix(.511f+.127f*wear,.27f+.071f*bleach,foil);

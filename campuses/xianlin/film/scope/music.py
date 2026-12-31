@@ -204,6 +204,89 @@ def environment(rng, mix, cuts, fps):
                 )
 
 
+def glint(doc, mix, solo):
+    """Four short movements on gold, then a slow answer across the lake."""
+    from overture import flute
+    from shower import patter, porcelain
+
+    sections = [('Sign', 60), ('Shelves', 60), ('Crane', 60), ('Canal', 60), ('Magic', 192)]
+    if [(s['name'], s['end'] - s['start'] + 1) for s in doc['cuts']] != sections:
+        raise ValueError('Use glint.json for this cue')
+    if solo != 'keys':
+        rng = np.random.default_rng(4067)
+        environment(rng, mix, doc['cuts'], 24)
+        # Leave a breath of quiet at the lens pull to the flower.
+        t = seconds(len(mix) / HZ)
+        mix *= (0.59 - 0.19 * np.exp(-(((t - 8.43) / 1.06) ** 2)))[:, None]
+        if doc['frames'][0].get('rain'):
+            wet = np.zeros((round(3.1 * HZ), 2), dtype='f')
+            patter(rng, wet, {**doc, 'cuts': doc['cuts'][:1]})
+            mix[: len(wet)] += wet * env(seconds(3.1), 0.02, 0.66)[:, None] * 0.56
+    if solo == 'air':
+        return
+
+    rng = np.random.default_rng(95128)
+    notes = np.zeros_like(mix)
+    # Each 2.5 second shot gets three pulses. Hold the last cadence over the zoom.
+    for i, (low, middle, high) in enumerate(
+        ((38, 57, 64), (35, 54, 62), (31, 59, 66), (33, 52, 59), (38, 54, 64), (31, 59, 66), (38, 57, 62))
+    ):
+        t = i * 2.5 + 0.18
+        lift = (0.69, 0.57, 0.77, 0.70, 1.0, 0.76, 0.52)[i]
+        panmix(notes, t, felt(rng, low, 0.050 * lift), -0.17)
+        panmix(notes, t + 0.12, felt(rng, middle, 0.031 * lift), 0.21)
+        for k, note in enumerate([low + 12, middle, high]):
+            if i == 1 and k == 0:
+                continue
+            panmix(
+                notes,
+                t - 0.89 + 0.26 * k,
+                bow(rng, note, 3.02),
+                (-0.46, 0.39, 0.11)[k],
+                (0.021, 0.016, 0.011)[k] * lift,
+            )
+
+    # Harmonics on the title stones and lacquered spines. The fifth
+    # returns on the crane, now with a brighter attack and longer ring.
+    for at, note, level, pan in (
+        (0.54, 69, 0.028, -0.29),
+        (1.26, 74, 0.029, 0.18),
+        (1.84, 76, 0.012, 0.37),
+        (2.73, 71, 0.026, -0.21),
+        (3.54, 66, 0.021, 0.24),
+        (4.4, 62, 0.016, -0.12),
+        (5.16, 71, 0.021, -0.32),
+        (5.99, 74, 0.021, 0.18),
+        (7.64, 69, 0.022, -0.28),
+        (8.51, 64, 0.019, 0.31),
+        (11.0, 69, 0.025, -0.11),
+        (13.56, 66, 0.023, 0.25),
+        (15.12, 62, 0.027, -0.05),
+    ):
+        attack = porcelain(rng, note) if 5 < at < 9 else pin(rng, note)
+        panmix(notes, at, attack, pan, level)
+    for at, note, length, level in (
+        (5.54, 62, 1.58, 0.0067),
+        (7.1, 64, 1.55, 0.0063),
+        (9.92, 66, 2.05, 0.0092),
+        (12.01, 69, 1.61, 0.0081),
+        (13.67, 71, 0.97, 0.0077),
+        (14.78, 62, 1.96, 0.0064),
+    ):
+        panmix(notes, at, flute(rng, note, length), 0.14, level)
+    # A quiet upper answer, delayed just past the bright strike.
+    for t, note, level in (
+        (1.34, 66, 0.0088),
+        (3.93, 59, 0.012),
+        (6.31, 59, 0.013),
+        (10.31, 74, 0.014),
+        (13.56, 71, 0.012),
+    ):
+        panmix(notes, t, felt(rng, note, level), -0.28)
+    space(rng, notes)
+    mix += notes
+
+
 def render(doc, path, solo):
     if path.exists():
         raise FileExistsError(path)
@@ -211,7 +294,10 @@ def render(doc, path, solo):
     if rate != 24 or doc['cuts'][-1]['end'] != len(doc['frames']):
         raise ValueError('Expected a 24 fps Scope montage')
     mix = np.zeros((len(doc['frames']) * (HZ // rate), 2), dtype='f')
-    if all(frame.get('rain') for frame in doc['frames']):
+    if doc.get('series') == '光落仙林':
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        glint(doc, mix, solo)
+    elif all(frame.get('rain') for frame in doc['frames']):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import shower
 

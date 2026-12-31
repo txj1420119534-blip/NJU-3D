@@ -130,13 +130,15 @@ def ranges(cuts, chunk, overlap):
                        render_from=max(first, start-overlap))
 
 
-def extra_samples(jobs, manifest, options, rate, base):
-    """Increase spatial sampling for the finest patterns, at clip boundaries.
+def extra_samples(jobs, manifest, options, rate, base, overrides=()):
+    """Set spatial sampling for the finest patterns at clip boundaries.
 
     A duration covers complete chunks starting before that offset. Keeping it
     in the job plan guarantees that a changed selection cannot reuse footage.
     """
     by_name = {c['name']: c for c in manifest['cuts']}
+    if options and base*2 > 256:
+        raise ValueError('Doubling would exceed 256 samples')
     for item in options:
         name, sep, seconds = item.partition('=')
         if name not in by_name:
@@ -149,6 +151,18 @@ def extra_samples(jobs, manifest, options, rate, base):
         for job in jobs:
             if start <= job['start'] < end:
                 job['spp'] = base*2
+    for item in overrides:
+        name, _, count = item.partition('=')
+        if name not in by_name or not count.isdecimal() or not 1 <= int(count) <= 256:
+            raise ValueError('Expected an existing shot and 1–256 samples: '+item)
+        if sum(c['name'] == name for c in manifest['cuts']) != 1:
+            raise ValueError('Ambiguous shot name '+name)
+        cut = by_name[name]
+        for job in jobs:
+            if cut['start']-1 <= job['start'] < cut['end']:
+                if 'spp' in job:
+                    raise ValueError('Conflicting sample counts for '+name)
+                job['spp'] = int(count)
 
 
 def main():
@@ -167,6 +181,8 @@ def main():
     p.add_argument('--temporal', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--double', nargs='+', default=[], metavar='SHOT[=SECONDS]',
                    help='Use twice the samples on selected shots or on their first chunks')
+    p.add_argument('--shot-spp', nargs='+', default=[], metavar='SHOT=COUNT',
+                   help='Choose 1–256 samples on all chunks of a shot. First frames keep the renderer minimum.')
     p.add_argument('--select', type=int, nargs='+', help='Only render these zero-based job indices')
     a = p.parse_args()
     if a.chunk<=0 or a.spp<=0 or a.width%2 or a.height%2 or min(a.threads,a.width,a.height)<=0 or a.overlap<0:
@@ -182,7 +198,7 @@ def main():
                 min(a.width, a.height) < 64 or a.spp > 256):
             p.error('Keep the Scope cadence and nearest even height. Check size and sample count.')
     jobs = list(ranges(manifest['cuts'],a.chunk,a.overlap if a.temporal else 0))
-    extra_samples(jobs, manifest, a.double, a.fps, a.spp)
+    extra_samples(jobs, manifest, a.double, a.fps, a.spp, a.shot_spp)
     total = jobs[-1]['stop']
     if not a.work.exists():
         a.work.mkdir(parents=True)
