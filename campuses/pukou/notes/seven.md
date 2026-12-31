@@ -227,3 +227,11 @@ I 的通用铺装材质又划出了斜缝，J 修订配色和噪声，修正括�
 
 - I 看过门、弯道、条石、栏杆、贴墙视角。J2 看过 sevenDoor、GateStep、Passage、Pavement，D7BackDoor、BackSide、BackAir、NEnd、Bend、Pavers、Doorstep、Rail、NJoin、TPlane 和两条线各五帧。K 再看两张俯图、门、侧后、高处、弯道、条石、贴墙及两线各三帧。
 - K 四米地形分区 11 组 284 件、719,225 源三角面、展开 4,616,941 面。实体 20 线 25,054 处，网页 103 项 60,644 处无报告项。SevenBend 实体最大单步采样跃差 7.1 mm。I–K 目录共约 2.8 MiB，文件系统余约 2,317 MiB。尚未重测整校、引擎或交换。下一步随整校复查校区西北侧和宿舍环道。
+
+## P52 L · 整校与分件复查
+
+2026-12-31 UTC，从 `d350c03` 的浦口源码运行，4 m 网格。Cloud 目录 `build/pukou/run-P52-west-l`。整校 145 组、3,129 件，源面 10,958,805，展开 56,384,084 面，装配约 97 秒。整校例检未报错误，重跑宿舍、路缘、院落、浴室、七食堂各区数值测试。9 线实体 13,850 处无复核项。临时单文件网页 58,864,524 B，导航 728 项、448,226 处无报告项。未在这一版重复浏览器截图。
+
+- 逐张查看 sevenRoof 至 sevenFaceR、sevenStacks 至 sevenAllotment、sevenFence 至 sevenPassage 共 32 个照片窗口。看过 D7BackDoor、BackSide、BackAir、NEnd、Glazing、Roof、Queue、Bend、Pavers、Rail、NJoin、TPlane，浴室往返、扇阶、前廊、取餐、北巷、西侧、东侧弯道与贴墙路线各三帧。树冠遮住的部分靠高位补看。Blender 4.5.16 的 Cycles 另看 646 × 363、五采样的 BackDoor、BackAir、Bend、Pavers。门槛和檐口可见，门扇开度为推定。相机和行走路线均来自实际整校网格。
+- 从整校 Blender 文件（25,850 对象）选择 `diningOld diningNorth sevenCourt sevenRise` 导出。该次 `Pukou.glb` 仅含选中四组。合包和拆分四组逐件回读。合包导出前、GLB 与 Blender 新场景回读均 3,005,725 面、186 个材质，组边界最大差约 0.0306 mm。四个分件 GLB 和四个分件 Blender 源件分别核对，最大差 0.0236、0.0153 mm。另用 glbcheck 验五个 GLB。保留 `verification.json` 和 `axes.json`。未用 Unity 或 UE，也未验证其它引擎的材质表现。
+- 在内存盘构建、交换和预演压缩，保留摘要、图和日志约 7.5 MiB。余 2,309 MiB。模型交付取后续全量包。下一步补云湖北岸公寓和院落，复核对湖岸、金陵大道及北侧路径的影响。
