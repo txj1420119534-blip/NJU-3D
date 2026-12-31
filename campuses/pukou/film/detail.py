@@ -19,6 +19,7 @@ import octagon
 import lion_site
 import gate_house
 import clinic
+import bath
 import twin
 import lecture_site as hall
 import plaza
@@ -27,6 +28,7 @@ import plaza
 WINDOWS={
     **gate_house.windows(),
     **clinic.windows(),
+    **bath.windows(),
     # Photo 198-2, front face of a fitted pinhole. Half the source size.
     "teachingEast":("198-2","f",plaza.campus((93.672364,123.831117,19.030741,-24.168032,
                         -5.003301,-1.56245)),1792,377,525,1038,742),

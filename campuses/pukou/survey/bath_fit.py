@@ -1,0 +1,147 @@
+"""Estimate the service lane at VR 3-09 using the dormitory-group datum.
+
+Only hand readings from the public campus tour. All street views use
+the same station. Small aerial angle corrections stay within this
+patch. Check the holdouts and the fixed-camera residuals before reusing.
+"""
+from pathlib import Path
+import sys
+import argparse
+import numpy as np
+from scipy.optimize import least_squares
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import upper
+import gables
+from frame import dump
+from platform_fit import camera_matrix,project,basis
+import palm
+import lixing
+
+
+# Side, crop origin in unscaled image, and scale. Observation coordinates
+# refer to the scaled crops. VR cube directions are those of fields_fit.
+CROPS=((upper.AIR,"floor",8704,1536,4096,.52),
+       (gables.BAMBOO,"back",8704,5632,7680,.72),
+       (gables.WINTER,"left",8704,3072,5632,.61),
+       (gables.LANE,"left",8448,6656,5632,.71),
+       (None,"front",2560,1024,0,.63),
+       (None,"back",5120,1024,1536,.62))
+
+# Four common corners of the roof equipment, outside face of parapet,
+# colour break at the base of its tiled coping and the entrances below.
+DATA=(
+ dict(anw=(538,176),sw=(399,1153),w1=(623,349),w2=(428,1031),e2=(899,1167),
+      tnw=(687,640),tne=(851,682),tse=(818,808),tsw=(651,768)),
+ dict(nw=(247,169),sw=(720,615),anw=(163,307),w1=(305,218),
+      tnw=(470,248),tse=(607,268),tsw=(539,302)),
+ dict(sw=(599,488),w2=(662,494),
+      tnw=(897,535),tne=(874,579),tse=(795,572),tsw=(822,525)),
+ dict(e2=(308,194),tnw=(622,81),tne=(695,125),tse=(571,122),tsw=(503,77),
+      bsw=(536,452),bnw=(753,474),bse=(538,389),bne=(751,408),
+      s0=(534,554),centre0=(636,460),centre1=(652,462)),
+ dict(bsw=(371,722),bnw=(445,695),bse=(370,648),bne=(444,590),
+      centre1=(408,712),s0=(374,846),s1=(446,850)))
+HELD=(dict(nw=(664,243)),dict(w2=(625,553),tne=(537,225)),dict(e2=(572,624)),
+      dict(s1=(752,570)),dict(centre0=(398,715)))
+# x,y in internal axes. Azimuth and rotations in degrees.
+SEED=np.array([-408.7,-396.5,-70.1,-94.5,16.85,3.1,
+               -404.54,-400.27,-79.39,-82.78,18.50,
+               -85.42,-79.86,9.11,10.93,6.04,
+               -413.9,11.74,-391.3,65.3,7.06,179.,0.,0.])
+SIGMA=np.array([.98,.98,.85,.85,.9,.35,.8,.8,.8,.8,.8,
+                .7,.7,.56,.57,.48,.9,.85,1.81,3.5,.65,3.,2.,1.2])
+N=len(SEED)
+
+
+def points(q):
+    w,e,n,s,h,j,u,v,x,y,z,a,b,lo,top,floor=q[:16]
+    return dict(anw=(q[16],n,q[17]),nw=(w,n,h),sw=(w,s,h),se=(e,s,h),ne=(e,n,h),
+                w1=(w,n-j,h),w2=(w,s+j,h),e2=(e,s+j,h),e1=(e,n-j,h),
+                tnw=(u,x,z),tne=(v,x,z),tse=(v,y,z),tsw=(u,y,z),
+                bsw=(e+.138,a,lo),bnw=(e+.138,b,lo),
+                bse=(e+.138,a,top),bne=(e+.138,b,top),
+                centre0=(e,(a+b)/2.-.208,lo),centre1=(e,(a+b)/2.+.208,lo),
+                s0=(e,a,floor),s1=(e,b,floor))
+
+
+def rig(q,j):
+    cam,direction,length,left,up,s=CROPS[j]
+    if cam is None:
+        cam=q[18:N]
+    elif len(q)>N:
+        shift=q[N+3*j:N+3*j+3]
+        cam=(*cam[:3],*(np.asarray(cam[3:])+shift))
+    l=length*.5
+    return cam,direction,((l-left)*s,(l-up)*s,l*s)
+
+
+def delta(q,data=DATA):
+    xyz=points(q)
+    for j,readings in enumerate(data):
+        m=camera_matrix(*rig(q,j))
+        a=project(m,[xyz[k] for k in readings])
+        yield a-np.asarray(list(readings.values()))
+
+
+def on_roof(q):
+    # Up face side 2560 at (1536,1024), scale .55.
+    return top(q,points(q)["ne"])-(242,553)
+
+
+def top(q,pt):
+    e,r,f,u=basis(q[18:N])
+    # Camera looking up. screen top points towards the opposite (north) face.
+    d=np.array(pt)-e
+    return np.array([-140.8,140.8])+704.*np.stack([d@r,d@f],-1)/(d@u)[...,None]
+
+
+def north(q):
+    r=camera_matrix(*rig(q,5))
+    p=project(r,np.array(palm.PALMS)[:3,:3])-[(833,729),(718,733),(613,728)]
+    s=project(r,[lixing.world(lixing.CENTRE,0.,z) for z in (lixing.DOOR,lixing.SIGN)])-[(735,635),(735,527)]
+    return np.vstack((p,s))
+
+
+def loss(q):
+    err=np.concatenate(list(delta(q)))
+    return np.r_[err.ravel()/4.,north(q).ravel()/6.,on_roof(q)/8.,
+                 (q[20]-q[15]+.714-1.589)/.14,(q[:N]-SEED)/SIGMA,q[N:]/.13]
+
+
+def solve():
+    fixed=least_squares(loss,SEED,loss="soft_l1")
+    live=least_squares(loss,np.r_[fixed.x,np.zeros(12)],loss="soft_l1")
+    if not fixed.success or not live.success:raise ValueError("Bath fit failed")
+    return fixed.x,live.x
+
+
+def stats(q):
+    fit=np.vstack([*delta(q),north(q),on_roof(q)])
+    held=np.vstack(list(delta(q,HELD)))
+
+    def metrics(d):
+        return dict(count=len(d),rms_px=round(float(np.mean(d**2)**.5),4),
+                    max_px=round(float(np.linalg.norm(d,axis=1).max()),4))
+
+    return dict(parameters=np.round(q,8).tolist(),fitted=metrics(fit),held=metrics(held),
+                held_gaps=np.linalg.norm(held,axis=1).round(3).tolist(),
+                upper_corner=on_roof(q).round(3).tolist(),palms_hall=north(q).round(3).tolist())
+
+
+def report():
+    import bath
+    fixed,local=solve()
+    if np.max(np.abs(fixed-bath.dimensions()))>.0001:
+        raise ValueError("Review station or dimensions")
+    return dict(selected="fixed",fixed=stats(fixed),experimental=stats(local))
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser()
+    ap.add_argument("out",type=Path,nargs="?")
+    args=ap.parse_args()
+    result=report()
+    if args.out:dump(args.out,result)
+    for k in ("fixed","experimental"):
+        print(k,result[k]["fitted"],result[k]["held"],result[k]["held_gaps"])
