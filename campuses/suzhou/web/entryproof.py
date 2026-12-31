@@ -43,6 +43,14 @@ def tracks(model,folder):
              not route['events'] and not test['carriers'],(k,rate))
         need(len(pts)==size and np.all(pts[:,0]==ident) and
              np.array_equal(pts[:,2],np.arange(size)),(k,'order'))
+        # The callback occurs just before FloorJourney advances to its
+        # next leg. Verify each leg index and the terminal XY it denotes.
+        legs=pts[1:,1]
+        ends=np.flatnonzero(np.r_[np.diff(legs)!=0,True])
+        targets=np.asarray(route['route'][1:])
+        need(np.array_equal(legs[ends],np.arange(len(targets))) and
+             np.linalg.norm(pts[ends+1,3:5]-targets,axis=1).max()<=.002,
+             (k,'wrong leg or missed waypoint'))
         delta=np.diff(pts[:,3:],axis=0)
         step=np.linalg.norm(delta[:,:2],axis=1)
         peak=float(max(abs(delta[:,2])))
@@ -81,6 +89,17 @@ def stations(parts):
     return np.vstack(groups)
 
 
+def compare_hits(raw,tab,parts):
+    # Original columns are (itinerary, leg, stride). Dense columns
+    # are (itinerary, stride or -1, dense index). Compare both to the
+    # source pose trace before comparing all coordinates and ray results.
+    common=tab[tab[:,1]>0]
+    ids=np.vstack([p[1:,:3] for p in parts])
+    need(raw.shape==common.shape and np.array_equal(raw[:,:3],ids)
+         and np.array_equal(raw[:,[0,2]],common[:,[0,1]])
+         and np.array_equal(raw[:,3:],common[:,3:]),'original stride ray mismatch')
+
+
 def run(model,folder,step):
     d,items,parts=tracks(model,folder)
     path=stations(parts)
@@ -95,10 +114,7 @@ def run(model,folder,step):
          and np.array_equal(path[:,:3],tab[:,:3])
          and np.max(abs(path[:,3:]-tab[:,3:6]))<.0001,'bad read-back')
     raw=load_hits(folder/'verify.csv')
-    common=tab[tab[:,1]>0]
-    need(raw.shape==common.shape and np.all(raw[:,1]==0)
-         and np.array_equal(raw[:,[0,2]],common[:,[0,1]])
-         and np.array_equal(raw[:,3:],common[:,3:]),'original stride ray mismatch')
+    compare_hits(raw,tab,parts)
     heads=path[:,2]==0
     people=swept(model,path[:,3:6],heads)
     need(min((q['m'] for q in people['nearest']),default=1.)>=.385,'near a figure')
