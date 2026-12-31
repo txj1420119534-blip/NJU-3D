@@ -147,8 +147,10 @@ def source(root,renderer,scene):
     return corrected[FIRST-1:LAST],result
 
 
-def compress(renderer,site,out,record,threads):
+def compress(renderer,site,out,record,threads,first=FIRST,last=LAST):
     """Trace each pose and feed uncompressed RGB24 directly to the video encoder."""
+    require(FIRST<=first<=last<=LAST,'landing range')
+    count=last-first+1
     width,height=SIZE
     path=out/'Suzhou-Landing.mp4'
     video=['ffmpeg','-nostdin','-loglevel','error','-n','-f','rawvideo','-pix_fmt','rgb24',
@@ -164,7 +166,7 @@ def compress(renderer,site,out,record,threads):
         with subprocess.Popen(video,stdin=subprocess.PIPE) as encoder:
             with subprocess.Popen(ray,stdout=subprocess.PIPE,stderr=log) as proc:
                 try:
-                    for i in range(FIRST,LAST+1):
+                    for i in range(first,last+1):
                         raw=proc.stdout.read(3*width*height)
                         require(len(raw)==3*width*height,('truncated image',i))
                         encoder.stdin.write(raw)
@@ -179,8 +181,8 @@ def compress(renderer,site,out,record,threads):
                     if proc.poll() is None:proc.kill()
             encoder.stdin.close()
             require(encoder.wait()==0,'encoder')
-    require(len(set(checks))==N,'identical images')
-    return checks,verify(path,N,width,height)
+    require(len(set(checks))==count,'identical images')
+    return checks,verify(path,count,width,height)
 
 
 def decode(out,record):
@@ -223,7 +225,7 @@ def decode(out,record):
                 max_pair=[FIRST+peak,FIRST+peak+1],repeated=diffs.count(0.))
 
 
-def run(root,renderer,out,threads):
+def survey(root,renderer,out):
     site=root/'site'
     scene=read(site/'campus.json')
     cams,record=source(root,renderer,scene)
@@ -238,6 +240,12 @@ def run(root,renderer,out,threads):
     record['inputs']={k:digest(out/k) for k in ['layout.txt','probe.csv','camera.txt','cameras.json']}
     jsonfile(out/'path.json',record)
     print('survey',record['limits'],flush=True)
+    return record
+
+
+def run(root,renderer,out,threads):
+    site=root/'site'
+    record=survey(root,renderer,out)
     checksum,info=compress(renderer,site,out,record,threads)
     require(record['scene']==digest(site/'campus.json') and record['model']==digest(site/'mesh.bin')
             and record['renderer']==digest(renderer),'modified during take')
@@ -248,7 +256,7 @@ def run(root,renderer,out,threads):
     print('reopened',result,flush=True)
 
 
-def audit(root,renderer,out):
+def check_survey(root,renderer,out):
     from tempfile import TemporaryDirectory
     site=root/'site'
     scene=read(site/'campus.json')
@@ -261,9 +269,14 @@ def audit(root,renderer,out):
         require(digest(layout)==digest(out/'layout.txt'),'different scene layout')
     record['limits']=check_depth(out/'probe.csv')
     record['inputs']={k:digest(out/k) for k in ['layout.txt','probe.csv','camera.txt','cameras.json']}
+    require(record==read(out/'path.json'),'different source')
+    return cams,record
+
+
+def audit(root,renderer,out):
+    cams,record=check_survey(root,renderer,out)
     summary=read(out/'verified.json')
-    require(record==read(out/'path.json')=={k:v for k,v in summary.items() if k not in ('rgb24','movie')},
-            'different source')
+    require(record=={k:v for k,v in summary.items() if k not in ('rgb24','movie')},'different source')
     return decode(out,summary)
 
 
