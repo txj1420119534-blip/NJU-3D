@@ -53,8 +53,8 @@ def spline(coords,ds=.691):
     return LineString(seg(t)).simplify(.008)
 
 
-@lru_cache(maxsize=1)
-def axis():
+@lru_cache(maxsize=2)
+def axis(legacy=False):
     from shapely.ops import substring
     # Keep the previously checked centennial bend downstream of -17 m.
     base=spline(AHEAD+CENTRE,.325)
@@ -64,7 +64,29 @@ def axis():
             (-400.,-113.),(-391.109,-130.32),(-385.872,-138.21),
             (-379.582,-145.74),(-376.006,-150.431),(-367.865,-160.809),
             (-360.95,-167.041),tail.coords[0]],.325)
-    return LineString([*incoming.coords,*list(tail.coords)[1:]])
+    full=LineString([*incoming.coords,*list(tail.coords)[1:]])
+    if legacy:return full
+    # Between the end of the tree belt and the Yuying junction the
+    # notice case on 2-10_b locates the north-east curb. Match the
+    # existing downstream road exactly at the beginning of the turn.
+    begin=full.project(Point(-430.98,-88.018))
+    end=full.project(Point(-391.109,-130.32))
+    start=substring(full,0.,begin)
+    rest=substring(full,end,full.length)
+    edit=spline([start.coords[-1],(-423.317,-94.147),(-414.276,-103.255),
+                 (-403.521,-114.738),(-401.041,-117.179),(-394.836,-123.285),
+                 (-392.998,-126.049),rest.coords[0]],.284)
+    # Keep the junction station even if the simplifier drops it on
+    # the nearly straight run. Snap the path, never the ground survey.
+    pts=list(edit.coords)
+    close=Point(-403.521,-114.738)
+    i=min(range(len(pts)),key=lambda i:close.distance(Point(pts[i])))
+    if close.distance(Point(pts[i]))<.041:
+        pts[i]=tuple(close.coords[0])
+    else:
+        j=edit.project(close)
+        pts.insert(next(i for i,q in enumerate(pts) if edit.project(Point(q))>j),tuple(close.coords[0]))
+    return LineString([*start.coords,*pts[1:-1],*rest.coords])
 
 
 @lru_cache(maxsize=1)

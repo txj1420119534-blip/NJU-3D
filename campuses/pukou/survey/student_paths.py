@@ -74,10 +74,20 @@ PATHS={
         (-255.806,-76.892,1.911),(-256.953,-72.33,1.88),EAST])
 }
 
-@lru_cache(maxsize=1)
-def network():
-    return {k:spline([p[:2] for p in controls],.5)
-            for k,(_,_,_,controls) in PATHS.items()}
+@lru_cache(maxsize=2)
+def network(extended=False):
+    from shapely.ops import substring
+    roads={k:spline([p[:2] for p in controls],.5)
+           for k,(_,_,_,controls) in PATHS.items()}
+    if not extended:
+        # The 3-09 fence closes both walks on the dormitory side of
+        # the retaining bank. Keep the curve beyond the ends only for
+        # grade interpolation and deterministic planting seeds.
+        for name,pt in (("n4",(-383.718,-97.061)),("w5",(-383.774,-69.118))):
+            line=roads[name]
+            t=line.project(sh.Point(*pt))
+            roads[name]=substring(line,t,line.length) if name=="n4" else substring(line,0.,t)
+    return roads
 
 
 def edge(name,side):
@@ -94,11 +104,11 @@ def edge(name,side):
     return sh.LineString(pts+normals*(side*.5*widths[:,None])).simplify(.006)
 
 
-@lru_cache(maxsize=1)
-def patches():
+@lru_cache(maxsize=2)
+def patches(extended=False):
     """Return a single junction mesh with disjoint top surfaces."""
     shapes={}
-    for k,line in network().items():
+    for k,line in network(extended).items():
         w,mat,_,_=PATHS[k]
         shape=line.buffer(w*.5,cap_style="round" if k=="e2" else "flat")
         if k=="n6":shape=sh.Polygon([*edge(k,1).coords,*edge(k,-1).coords[::-1]])
@@ -149,7 +159,7 @@ def grade(s):
                       +np.array([[0.,0.],[1.,0.],[1.,1.],[0.,1.]])*s.step)
     strength=np.zeros((ny-1,nx-1))
     gradients=np.zeros((2,ny-1,nx-1))
-    for name,line in network().items():
+    for name,line in network(extended=True).items():
         width,_,_,ref=PATHS[name]
         if name=="n6":width=6.14
         c=np.asarray(ref)

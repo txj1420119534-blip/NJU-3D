@@ -239,7 +239,7 @@ class Nursery:
             for q in ((-598,93,42,14),(-611,75,14,23),(-597,65,38,11)):
                 s.free(*q,margin=2.95)
         for k,x,y,w,d,z,h,a in c.barriers:
-            if k in ("south","star","clinic","clinicGreen"):continue
+            if k in ("south","star","clinic","clinicGreen","bath","bathRow","bathShade"):continue
             s.free(x,y,w,d,a,margin=2.95)
         self.exclusion=STRtree(s.reserve)
         self.site=s.boundary.buffer(-1.6)
@@ -360,7 +360,8 @@ class Nursery:
         # Along roads the centre line is buffered once; if a tree would block an
         # entrance the rejected location is left clear rather than moved indoors.
         r=self.r
-        for lane in self.c.lanes:
+        import bath
+        for lane in bath.seeds(self.c.lanes):
             line=LineString(lane["points"])
             if lane["width"]<4 or lane["name"] in ("中央大道","会堂前横道","明湖小径","中央大道侧道"):continue
             for side in (-1,1):

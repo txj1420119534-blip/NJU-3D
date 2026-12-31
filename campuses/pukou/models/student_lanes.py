@@ -16,15 +16,17 @@ def build(c,s):
     import student_entries
     key=c.group(a.KEY,"一至七舍 · 林间支路与思源西弯道","terrain",
                 "VR 3-12_d · 2024 guide",(-309.,-45.))
+    sample=a.network(extended=True)
     for k,route in a.network().items():
         w,_,name,_=a.PATHS[k]
         lane(s,name,route,w)
+        if k in ("n4","w5"):s.reserve[-1]=sample[k].buffer(w*.5+1.15)
     all_,layers=a.patches()
     # Keep the first surveyed bend and the head of the bicycle bay.
     prior=green.widening()
     for label,top in layers.items():
         cover(s,c.part(key,label),top.difference(prior),label,a.LEVEL)
-    s.reserve.append(all_.buffer(.758))
+    s.reserve.append(a.patches(extended=True)[0].buffer(.758))
     exits=[sh.Point(a.network()[k].coords[i]).buffer(w) for k,i,w in
            (("siyuan",-1,5.),("siyuan",0,5.),("e2",0,3.42),("n4",0,4.193),
             ("w5",-1,4.195),("n6",0,4.212))]

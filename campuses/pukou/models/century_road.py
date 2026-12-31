@@ -31,6 +31,7 @@ def roads(s):
     west=LineString(v.OLD_ROAD)
     east=v.spline(v.HILL)
     lane(s,"百年亭西弯道",a,6.11)
+    s.reserve[-1]=v.axis(legacy=True).buffer(6.11*.5+1.15)
     lane(s,"十五食堂前",west,6.067)
     lane(s,"百年亭北径",east,3.124)
     bend=a.buffer(3.069,cap_style="flat")
@@ -76,6 +77,10 @@ def roads(s):
     border=border.difference(union_all([side,path,mouth.difference(bend)]).buffer(.194))
     border=border.difference(trunk.buffer(1.816))
     border=border.difference(market.buffer(2.12))
+    if getattr(s.c,"gables",False):
+        from bath import TRACE,TAIL,WIDTH
+        border=border.difference(LineString(TRACE).buffer(WIDTH*.5+.31))
+        border=border.difference(LineString(TAIL).buffer(3.733))
     shoulder=market.difference(market.buffer(-.129)).difference(widening.buffer(1.418))
     shoulder=shoulder.difference(main.buffer(1.934)).difference(ridge.apron())
     shoulder=shoulder.difference(box(-358.41,-149.,-276.51,-124.5))
@@ -392,5 +397,7 @@ def plants(c,s,key):
         ([v.road(t,3.97) for t in (67.131,71.7,79.4,88.6,101.6,109.82)],1.476,1.113,False),
         ([v.road(t,5.141) for t in (49.544,53.8,58.8,62.4,65.47)],.358,.751,True)]:
         hedge(c,s,key,coords,h,w,g,edge)
-    s.reserve.append(v.axis().buffer(6.947))
+    # Soil first sampled with the P30 centre line. Updated geometry
+    # and clearances are applied separately by siting.place.
+    s.reserve.append(v.axis(legacy=True).buffer(6.947))
     return trees

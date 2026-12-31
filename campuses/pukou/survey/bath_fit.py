@@ -17,6 +17,7 @@ from frame import dump
 from platform_fit import camera_matrix,project,basis
 import palm
 import lixing
+import laneway
 
 
 # Side, crop origin in unscaled image, and scale. Observation coordinates
@@ -129,12 +130,52 @@ def stats(q):
                 upper_corner=on_roof(q).round(3).tolist(),palms_hall=north(q).round(3).tolist())
 
 
+# 2-10 rear face. Side 5120, crop origin (2048,1536), scale .42.
+# Post stations in three columns. Base, lower display rail, upper
+# display rail and the top case. Their apparent centre shifts by depth.
+PIX=np.array([[(413.,523.),(539.,557.),(783.,625.)],[(412.,475.),(536.,492.),(780.,529.)],[(408.,351.),(535.,336.),(780.,307.)],[(405.,289.),(527.,249.),(777.,172.)]])
+LOOK=camera_matrix(laneway.JUNCTION,"back",(215.04,430.08,1075.2))
+
+
+def board_points(q):
+ ax,ay,bx,by,z,s,u,v,w=q
+ return np.stack([np.linspace((ax,ay,z+k),(bx,by,z+k+s),3) for k in (0.,u,v,w)])
+
+
+def board_loss(p):
+    return np.r_[(project(LOOK,board_points(p))-PIX).ravel()/4.7,
+                 (p[4]-6.76)/.144,(p[4]+p[5]-6.92)/.093,p[5]/.12,
+                 (p[6]-.773)/.134,(p[8]-3.72)/.424,
+                 (np.linalg.norm(p[:2]-p[2:4])-8.65)/.611]
+
+
+def notice():
+    import bath
+    import verge
+    from shapely import Point,LineString
+    a=np.array([-399.,-111.,-392.13,-119.8,6.60,.29,.74,2.51,3.42])
+    fit=least_squares(board_loss,a)
+    if not fit.success or np.max(abs(fit.x-bath.BOARD))>2.e-5:
+        raise ValueError("Review the junction fit")
+    xyz=board_points(fit.x)
+    d=project(LOOK,xyz)-PIX
+    def gaps(line):
+        return [round(float(Point(u,v).distance(line)),4) for u,v,w in xyz[0]]
+    line=verge.axis()
+    join=Point(*bath.TRACE[-1]).distance(line)
+    if join>.0002 or min(gaps(line))<3.45:raise ValueError("Disconnected corner")
+    return dict(count=12,rms_px=round(float(np.mean(d**2)**.5),4),
+                max_px=round(float(np.linalg.norm(d,axis=-1).max()),4),
+                board=np.round(fit.x,7).tolist(),old_m=gaps(verge.axis(legacy=True)),
+                new_m=gaps(line),lane_m=gaps(LineString(bath.TRACE)),crossing_m=join)
+
+
 def report():
     import bath
     fixed,local=solve()
     if np.max(np.abs(fixed-bath.dimensions()))>.0001:
         raise ValueError("Review station or dimensions")
-    return dict(selected="fixed",fixed=stats(fixed),experimental=stats(local))
+    return dict(selected="fixed",fixed=stats(fixed),experimental=stats(local),junction=notice())
 
 
 if __name__=="__main__":
@@ -143,5 +184,6 @@ if __name__=="__main__":
     args=ap.parse_args()
     result=report()
     if args.out:dump(args.out,result)
+    print(result["junction"])
     for k in ("fixed","experimental"):
         print(k,result[k]["fitted"],result[k]["held"],result[k]["held_gaps"])

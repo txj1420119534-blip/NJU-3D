@@ -139,6 +139,8 @@ class Site:
             terraces.valley(self)
             import banks
             banks.grade(self)
+            import bath
+            bath.grade(self)
             if getattr(c,"stadium",False):
                 import poly_site
                 poly_site.grade(self)
@@ -299,7 +301,7 @@ class Site:
             self.c.lanes.append({"name":name,"width":width,"points":flush(coords)})
             self.routes.append(route)
         if getattr(self.c,"gables",False) and name in {
-                "宿舍环道","力行馆北","西山路","西环道","器材区南步道","运动馆西侧",
+                "宿舍环道","宿舍环道南段","力行馆北","西山路","西环道","器材区南步道","运动馆西侧",
                 "器材区东步道","器材区北步道","器材区西步道","器材区横道","器材区东北口","运动馆南通道",
                 "运动馆绿岛西侧","体育场内环","体育场南门","运动馆东入口","馆后横道"}:
             # Clip to each DEM triangle, including on the inside of
@@ -312,11 +314,15 @@ class Site:
             if name=="体育场内环":
                 from fieldwalk import end
                 return end(self,p,top,openings)
-            cover(self,p,top,mat,offset)
+            adjust=None
+            if name=="宿舍环道南段":
+                from bath import feather
+                adjust=feather
+            cover(self,p,top,mat,offset,adjust=adjust)
             if curb:
                 rim=top.difference(route.buffer(width*.5-.24))
                 if openings is not None:rim=rim.difference(openings)
-                cover(self,self.grades,rim,"edge",offset+.029)
+                cover(self,self.grades,rim,"edge",offset+.029,adjust=adjust)
             return
         for a,b in zip(coords,coords[1:]):
             u=b[0]-a[0];v=b[1]-a[1];n=hypot(u,v)
@@ -475,9 +481,11 @@ class Site:
         if getattr(self.c,"stadium",False):
             import eight_lane
             openings=openings.union(eight_lane.outline().buffer(.069))
-        self.road("宿舍环道",[*ring,(-402,-111),
-                         (-414,-138),(-417.52,-195),(-417.68,-237),(-417.71,-294),
-                         (-417.43,-322.04)],7.3,offset=.083,openings=openings)
+        import bath
+        if getattr(self.c,"gables",False):
+            bath.divide(self,ring,openings)
+        else:
+            self.road("宿舍环道",bath.old_ring(ring),7.3,offset=.083,openings=openings)
         end=LineString([(-493,-322),(-490,-198),(-489,-44),(-487,108),(-489,252)])
         links=lixing.junctions().union(palm.openings()) if getattr(self.c,"gables",False) else None
         if getattr(self.c,"stadium",False):
