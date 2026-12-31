@@ -1,0 +1,217 @@
+{
+  "native": {
+    "built_by": "stair_native.py",
+    "script": "b066f111a4ba9b25324c3e637d7ce1b0dcfce2ad8897e73b251a2cb681e3bafc",
+    "files": {
+      "mesh.bin": "67a54a84b2033fec12a4426dff52b6f946dbe28545d1b75af01a22d177cf88be",
+      "campus.json": "c647590ab6dd30bd17f2264e2c95ebfb09149cb66d3b937d0d467b001b120bd4"
+    }
+  },
+  "fold": {
+    "built_by": "crown_site.py",
+    "script": "9e66cec2acc637a3e11cbbb74f4801ea537408ca4c418e963e8e6cb517e50047",
+    "files": {
+      "mesh.bin": "0505161289b3f551fd8529cda003c67193460d9023ada265c42fc462d90cbe7e",
+      "campus.json": "87226dec323d84572293a01044fab746993707765ce2e7a7bf54c30b93393ee3",
+      "assembly.json": "4faac38803d8da576907a9dd17733b1de008e6a3f5d0a64af1130a62ce3ef7f8"
+    },
+    "solid": "f32b5463f93383b8216d815a15c7aaa5a2a2bc9c644c16b6896f8ed4996a1959",
+    "report": "76374f433c13061fd1ab8cf8e519e8eb57d2740ccff3f2c2fc8e38fbb68241f0"
+  },
+  "day": {
+    "built_by": "band_site.py",
+    "script": "02f1fa1da4ce088dba74d027b7288da9bfed58fc3f3a23f81cf8f65d3ed085e2",
+    "files": {
+      "mesh.bin": "c91787a2cbd517763dd3b02239b8c0fd43a0af62562203a4650640075fa3421c",
+      "campus.json": "772773660dd5079cf99e4c3a3a8495eac7dc088081679dd310d3e8e54f936ad1",
+      "assembly.json": "6b6d9b92de70e35cbfc9794583db40a00efb1da8da991421d23dde94f6a0d26c"
+    }
+  },
+  "terrace": {
+    "built_by": "garden_site.py",
+    "script": "16e88782691657be1bb59989f62936d81d75481ebb77bb432aec374451772c11",
+    "files": {
+      "mesh.bin": "e85aa881de1081662516cc9c5584855ac3ffd2fe98f09a4aecbea93347912f02",
+      "campus.json": "a0c6dc55800d7206eb7d9bf5205c081f6f25329b1d4c4a8ff1abb57d466be8fa",
+      "assembly.json": "b8ff6a71d72a5b55aea0c724188908c576246f250d7a8617fa262c6db4863ebc"
+    }
+  },
+  "leaf": {
+    "built_by": "leaf_site.py",
+    "script": "394c2552fff4e0da0eb1c5247e5d5dec252d938f2e5bc3bf14a36894bd8fb472",
+    "files": {
+      "mesh.bin": "3901ebca1087082464395206a8559ecbafaee4a5df0420c57426af29ee5a8ee5",
+      "campus.json": "e7a7fa130e284cc37b6368964b1e4108f75358f15955b273581a66dbb6007bda"
+    }
+  },
+  "crest": {
+    "built_by": "crest_site.py",
+    "script": "ce93eb9f83bfb5a63ec144dba713bc9ffa6374d79131dcd7c527fd4eebf3fa17",
+    "files": {
+      "mesh.bin": "3c9df1c583d74959b1b4d2bce089ec2dd3cca257f4afe71ef61814db1a14badd",
+      "campus.json": "2c9e6822d65f548f85989154fd18e099a01e62526bdb8f03397c52b80f4a904e",
+      "assembly.json": "f56ed323f58abd574a004b193b4b81ae676697e78f15e05709d56928f7f44f33",
+      "views.json": "23e481a2a0b0cecba8a5e241a9d4460103f7cd7236f29abea7d3f46194cda91c"
+    }
+  },
+  "hill": {
+    "built_by": "hill_site.py",
+    "script": "b8be766b3371f1647a2a98a187a4c8a6c028e0f68f64c4228deaeec369f00328",
+    "files": {
+      "mesh.bin": "dd0592e0dd0a228a301e23e857c677ce2fb4609b1a41ffb43b6b9c69ddce444f",
+      "campus.json": "68a44b9d53deeaca4eefc29a525a398ef14d325d37d94adefbdd9f8db193d7b9",
+      "assembly.json": "4ae7d5a3451f1f5668eff96244813d00ca826c8996030cf174ad07ae9851a55b",
+      "tests.json": "0fcca92926d0ae095bca3e344b36a97fcd080ec3e2dfa1ba78c05ba7e2088719"
+    }
+  },
+  "eave": {
+    "built_by": "eave_site.py",
+    "script": "e1b3f65af41d2bf0e9ff9bb88093bfa68b095900c5cb1a4e6210fae0ddd8c07e",
+    "files": {
+      "mesh.bin": "f8bbdab2c4be1f4e153cfd2404f0166f76482b7f8d15bca4eadf39f3c8e65280",
+      "campus.json": "cf0e4a9f56d789398fecea0d99e0d4b1634297853c7860f832e79f0044610a29",
+      "assembly.json": "6d8a70741da6dbab4d52588c3c180338d8b7f79136cade2dddd3a9745e8354b7",
+      "tests.json": "c13f48bd428e1e37e95b5525a4f5f1ec9f7e0b14ffe6024195868a51c87e5c14"
+    }
+  },
+  "silver": {
+    "built_by": "silver_site.py",
+    "script": "2ee7e162dab24cea8e870b9a32b7b6e4abf9bb464fa8b1bacf5237f7c673ee23",
+    "files": {
+      "mesh.bin": "4946b05c515b3889f14df982cc225f165d9cfa967036d4ef33c07bf6c49fadf7",
+      "campus.json": "8ca7012ed4f4499632904adba228bda8d6ba707b0f948e62458a38f565f607d9",
+      "assembly.json": "52fdcdfd248b567f4032f8b77d8ba60376349817a6edb89486a82b2cf3bf2d78",
+      "tests.json": "5924f328b82cdce71338eb84e36594d3508876d131539d974a956e738268235e"
+    }
+  },
+  "grove": {
+    "built_by": "pool_tree.py",
+    "script": "30c9330f6f7bf0790155546d9ea961a7a1945bdab019b6adbb7a9e43fd020e1d",
+    "files": {
+      "mesh.bin": "f5d185dd8b82389b03693b7bab7c4dd6e253f789fa7126ac43374ad9aa12dadb",
+      "campus.json": "06a20a41f7af42d9c617fd56eb1c0d8c3d97140c3d1f061f8a3f294bb4f97906",
+      "assembly.json": "2b2b47754fd57ce0c1eae2843853492797f4c32781e2dcd7cefb2f9a9d14b4e4",
+      "tests.json": "20861b251972e86f11274607de33c693b2782fdb84fcef2c301a9512f817db98"
+    }
+  },
+  "branch": {
+    "built_by": "pool_site.py",
+    "script": "355b3043b0a4c258a9b24621bb4dd559f07cb12c7256ef5bf3d7f574402e0b1c",
+    "files": {
+      "mesh.bin": "03306ecacab43818b143a3cfcd04aeb72bd3db60dbcf7049ce7b5121e730ffea",
+      "campus.json": "ca4f6ee46d82007711980591d279746c6e93ae5743dd66123d5ae089a1e05124",
+      "assembly.json": "8130841b9c99423a8829ec8d6683e71ab5f5a99bfa747d20f1043d2bb73772bf",
+      "tests.json": "47be400d5db3f85e7d734d0f4fa393c274d4084b17ab5f69f4a92d9211b80464"
+    }
+  },
+  "slot": {
+    "built_by": "slot_site.py",
+    "script": "ec81f4ff736a7d7571f619faf232d307fc46fc09f4d4723514d1af442c7dfe23",
+    "files": {
+      "mesh.bin": "17da74c2491285f40208b45f0e9b0f32da121a9716be57c2e3d74cd8d1876e51",
+      "campus.json": "12bdaeaf8d0ced3544c917454edecac02205ccb9ab6cadaf631dc0f3f447400e",
+      "assembly.json": "e2b6d4ab10d113b7b5e1bb9b80ae1e1bd7514d06d2fe971a6fc415e4d62654d7",
+      "tests.json": "493870234ed98a2f826adde1eb48765681fcbd7097bac1ad9faffe8df7a65acd"
+    }
+  },
+  "court": {
+    "built_by": "court_stage.py",
+    "script": "d6eec1e51bdf4e34a75e164e82a7aab4f36ec29f32844caea049e8f7a6fdaba5",
+    "files": {
+      "mesh.bin": "7d7dcf1a60f5fd9748ba9ce7735d5e45884cdce142dcd17070733f98b54553e2",
+      "campus.json": "f87dffd8afe80039fb664b73701ad482fd21d15e04d51d487b38c87dc2b35c13",
+      "assembly.json": "805b097ca0ac3237ba7de03cf92c0ed84956e1aff739b5b3ef32d3bf6f2be232",
+      "tests.json": "cc6e6894b842dda5673f1613141678f19fb5686b70ce942b033fa7f250349660"
+    }
+  },
+  "reveal": {
+    "built_by": "court_refit.py",
+    "script": "22b4e10370f84bbc96f451d263afea8c9c4091468c973aedee23abefd16e7857",
+    "files": {
+      "mesh.bin": "f7fe0090a9d049735ab770173ad10cacf713f1df61d88f294a467f38b2784e3b",
+      "campus.json": "fb9725cf301502595a8b850d90e08eb037dd31e03b0e67d3811e9174437f80ba",
+      "assembly.json": "71340a516f98665a356a1e0cca545177a97a5650751f3086e94a102d18a08faf",
+      "tests.json": "f1d81bc731a495fb52b834908ee39d7d3b9b893a683974250d48dd1e35122411"
+    }
+  },
+  "heads": {
+    "built_by": "court_heads.py",
+    "script": "df7adaaa15e788f0f7e138298d2152ce26adee58057dc81143734346d7ae6e6e",
+    "files": {
+      "mesh.bin": "de4e566549423b0ca6696339322d4bfe8cc7fddb1f7df60fae5fa617bda1c2a1",
+      "campus.json": "c3a912bead7a9c9c8252a96cf337c0be94503f0bddcec7ec93206444f58afcf6",
+      "assembly.json": "bb5899bc344ff619e1a33e8f053d35bcc43dc84f9572112ef7f4f680c0300b76",
+      "tests.json": "6c99ecd383db23cc1ba3148b8acf724cb00ad5397cccc5bfcd110a5d2b02fb03"
+    }
+  },
+  "bend": {
+    "built_by": "bend_stage.py",
+    "script": "4e850f7e32f7877462243082892bd4ba621cc50bb9846479e8282415e07f223c",
+    "files": {
+      "mesh.bin": "366ed54cb2911864df0e67fd3d0a5ce2988dce301dd38fea6ed45fabcf8456b8",
+      "campus.json": "235c4c2f139ba79a498222ab7ebe86806a1fc30dc764d98d8467bda8c331a901",
+      "assembly.json": "b7dcc2eda745c1beaa5dc441f4ca89e410e32fb9fd7a7d000410c8cde848e2e2",
+      "tests.json": "f54369c785c6ea058f7e6cebb3d0f46ab2dd6e38adcdece9287eb0f6f25a9b95"
+    }
+  },
+  "orchard": {
+    "built_by": "orchard_stage.py",
+    "script": "c0a598845cfeed372d59fa62ffa1ab91eaaad826992bcdd1b3f05f7eee8ed850",
+    "files": {
+      "mesh.bin": "341248e2dd1bc5f15499bb96c84328a6eb8ab80f5a49448c6a2cd8802d691b30",
+      "campus.json": "f77c49161a4a74095467f2b3a01d3fcb27926991ec20c3e51658ddec33a57d4c",
+      "assembly.json": "f03c5d1f735a3d890529f9d9a9e81d7f48780a7b63485783ccaa59fe40c37614",
+      "tests.json": "5247e65e0c8a6c727a455827b3a2fd1291c11f8382da6d4c5a6e37e44b681e57"
+    }
+  },
+  "basin": {
+    "built_by": "basin_stage.py",
+    "script": "41e2a9002ef49658335942c0a959cb890a960ad87587c14b326be281f6906df7",
+    "files": {
+      "mesh.bin": "7b0c72160bd44699a0102b635360178e808fa225b5fe69ec1139610b766146c2",
+      "campus.json": "30e0d5d5168639262791e4004f019dcfdc026ab6825460a582f8ffbe81875c1c",
+      "assembly.json": "87a7a3bf589665a814560410164d0cbd57ce418744bb6574706565f414eedc03",
+      "tests.json": "9bcd92f9cd32271f71dac2075952e392d21c762500706d996c889c344de0a500"
+    }
+  },
+  "prism": {
+    "built_by": "prism_stage.py",
+    "script": "790b712c36ac498b1a92f58d3bbe19fbf867e4cc514f7f077c062b62211179b0",
+    "files": {
+      "mesh.bin": "7960313faa41c23f8eabc852a187891984c3223f15e18ac4ac2e4828ec937d0d",
+      "campus.json": "69ed7790d831b594e1f860444be38df48a131317e7a187bbd2e591189e0f1083",
+      "assembly.json": "a303702fcd73b0b1571d2b00cc24f890be3f83dfc2c58a59ccf4299d9c6cc76d",
+      "tests.json": "157906276e388baebd6587e8a446e27dc3ca7815410d5f942cb9bb0dda354ec5"
+    }
+  },
+  "hinge": {
+    "built_by": "hinge_stage.py",
+    "script": "c9b0634cf3f096f1da86ad5ec6a824045e11cfc0ad2e67812c44418b8eaef509",
+    "files": {
+      "mesh.bin": "fe071fe861c867e285f52685e200a5d7440711421a564d46d782ff7f84858d6d",
+      "campus.json": "f12cd51590cd8b952e3c5a2fdb78fa253ad44410658aa0bca473efe9bb22d68f",
+      "assembly.json": "ebd509279dffabd7be84d0ff5f2d3250f74bf6f046638fe6b4c67c65721001b3",
+      "tests.json": "67659bc8b5bc8aaf5392a44ff1c100831cb1322a14a300cfb4c7807e8f6b90a5"
+    }
+  },
+  "loggia": {
+    "built_by": "loggia_stage.py",
+    "script": "900441f233881f382df0192412cab28cfb1c571d16d1794a1ce51ff0b6c163f9",
+    "files": {
+      "mesh.bin": "dece321fc7e29df7bcf83f68193805b94e755874850b02201051a37cb8ffd1af",
+      "campus.json": "8094e3c4d8b5626493c0fbddbd3b1526af5a1b57f3340db8591d490147d40d33",
+      "assembly.json": "2edff040d7fe5921229c6d5bd4d9f504fc720c61ed74a4096b3fe6f25305eefb",
+      "tests.json": "0e27f6ef58788e33e8187fde53fb56c6a4f971fd0a66c438cb60990e575c07bb"
+    }
+  },
+  "yong": {
+    "built_by": "yong_stage.py",
+    "script": "547e661444a62c2a300e041ec47c38f9c908e7249600864583224da5b3486052",
+    "files": {
+      "mesh.bin": "eeac2b54bbeab2e1a2d0131c63ef5ebb85a82e5d43afd821f67f1907b396589c",
+      "campus.json": "4a21c2d2f707cb98639eb34a52f03b91aa849fbb330c10421db09f3a03b721ee",
+      "assembly.json": "b4286ae684f7e0cba25f3e85e80891d547c09de98128f760798d419473656812",
+      "tests.json": "50a5f625f08ae1a949a01a862ae45d90265e8ae75f1465f1ca13d8436d4b61b3"
+    }
+  }
+}
