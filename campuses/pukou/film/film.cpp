@@ -887,8 +887,9 @@ int main(int argc,char **argv){
             if(!cin.eof()||!cout)throw runtime_error("invalid lighting sample");
             return 0;
         }
-        if(argc==3&&!strcmp(argv[1],"--depth")){
+        if((argc==3||(argc==5&&!strcmp(argv[3],"--rig")))&&!strcmp(argv[1],"--depth")){
             Source source(argv[2],1);
+            if(argc==5)source.poses(argv[4]);
             Closest{source}.scan();
             return 0;
         }

@@ -126,8 +126,8 @@ P08a 从 42 个机位里选出全部 40 个透视站点做快速全校复看。�
 
 ```bash
 .venv/bin/python -I "$p/walks.py" "$run/model" "$run/walks.json"
-.venv/bin/python -I "$p/film/export.py" "$run/model" "$run/walks.json" "$run/walks.pk4"
-.venv/bin/python -I "$p/film/scan.py" "$run/cpu/pukou-film" "$run/walks.pk4" "$run/walks.json" "$run/walks-check.json"
+# P72C 起，复用上面导出的同版本影片几何和新编译的程序
+.venv/bin/python -I "$p/film/scan.py" "$run/cpu/pukou-film" "$run/scene.pk4" "$run/walks.json" "$run/walks-check.json" --compact
 .venv/bin/python -I "$p/viewer/pack.py" "$run/model" "$run/shots.json" "$run/Walk.html" --walks "$run/walks.json"
 ```
 
