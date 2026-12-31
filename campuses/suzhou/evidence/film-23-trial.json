@@ -1,0 +1,40 @@
+{
+  "scene": "2f40a9fe866da3baced332353870b8e82b4be4502dd668d297802b8205892c5f",
+  "mesh": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+  "chapter": "23_summer",
+  "attempts": [
+    "23_summer_01",
+    "23_summer_02"
+  ],
+  "frames": 48,
+  "segments": [
+    {
+      "first": 2557,
+      "last": 2580,
+      "video": "e729283205bf40cbefa9cf7b7665ed544f6c93bf93eda32ded15612f81e39e65",
+      "run": "9d4c8f5758937fab069991e7a60afc36b5b0d6eb8a31777d69acca9d77037d87",
+      "first_jpg": "955c94bc3544d99330be0c0d56694bab18363ca8d5c500bf1f5f73a76426b503",
+      "last_jpg": "eb15eff96b8b99ff362de239ddeb669021ee0692f38ab13f54bc1108df2f219a"
+    },
+    {
+      "first": 2581,
+      "last": 2604,
+      "video": "dce0c489fb74e2ee3d34ba3d1e0b14edd47d99cd4f360112b19169bba5afdf52",
+      "run": "5634ef6ce0b73441260f9d48f2a2b740273e6b792acd1da3eb1a8b060c6e08b0",
+      "first_jpg": "3cd1f6b59644d4b9c6d27c16eadb54b60929c4d2e4958171c802b011b080fca5",
+      "last_jpg": "a9637960183f82c17438645af56293ade599c2e8a1a0ea116af7364ab3de2b3a"
+    }
+  ],
+  "stream": {
+    "sha256": "933f9dd6ed47ae86ad2f7eee6cbf0aa3bb4f5ed876117a50114fb233cb32ff96",
+    "bytes": 4856104,
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "24/1",
+    "duration": "2.000000",
+    "nb_frames": "48"
+  },
+  "decoded_sha256": "211f771ae111a07d417ca24f2567ca552b3f3b73a795f5515a2a04879a470cf7",
+  "rejected": 31
+}

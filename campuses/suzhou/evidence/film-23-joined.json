@@ -1,0 +1,130 @@
+{
+  "base": "6d7dd290553a7df6d4b89e6c5ce59559344997d1b13ba7ad6125ed6a66209d57",
+  "source": "1a9a8e824e191506169b03d7b1de7341f243e8092237eef81e7a01843a50d56a",
+  "division": 24,
+  "chapter": 23,
+  "name": "summer",
+  "first": 2557,
+  "last": 2676,
+  "directory": "23_summer_01",
+  "files": [
+    {
+      "file": "parts/23_summer/02557_02580_01/shot.mp4",
+      "first": 2557,
+      "last": 2580,
+      "sha256": "e729283205bf40cbefa9cf7b7665ed544f6c93bf93eda32ded15612f81e39e65",
+      "bytes": 2308987,
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "24/1",
+      "duration": "1.000000",
+      "nb_frames": "24",
+      "records": {
+        "layout.txt": "4b4bd8e58cc7cddd21cd2610f7739cb47bed340fbc1dec61f254d7f3e0ddddab",
+        "camera.txt": "03933b0ee4da17c608fe8765c41b80e448b42a4d32f685929b8dbd692121e1a3",
+        "run.json": "9d4c8f5758937fab069991e7a60afc36b5b0d6eb8a31777d69acca9d77037d87",
+        "verified.json": "d6af2203344e6a5d88e3defd06765bd9801aa814d59130c47a457c6448fda0d8",
+        "2557.jpg": "955c94bc3544d99330be0c0d56694bab18363ca8d5c500bf1f5f73a76426b503",
+        "2580.jpg": "eb15eff96b8b99ff362de239ddeb669021ee0692f38ab13f54bc1108df2f219a"
+      }
+    },
+    {
+      "file": "parts/23_summer/02581_02604_01/shot.mp4",
+      "first": 2581,
+      "last": 2604,
+      "sha256": "dce0c489fb74e2ee3d34ba3d1e0b14edd47d99cd4f360112b19169bba5afdf52",
+      "bytes": 2547904,
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "24/1",
+      "duration": "1.000000",
+      "nb_frames": "24",
+      "records": {
+        "layout.txt": "4b4bd8e58cc7cddd21cd2610f7739cb47bed340fbc1dec61f254d7f3e0ddddab",
+        "camera.txt": "aeae3c990982aa05632d915d0549c28f563f3bdb56ee638a376342fae20c6d62",
+        "run.json": "5634ef6ce0b73441260f9d48f2a2b740273e6b792acd1da3eb1a8b060c6e08b0",
+        "verified.json": "7468d1f466ad20dbf1b2c15e8d4da1c29a8bcaaaea7af6f7e613ff2d995f85c0",
+        "2581.jpg": "3cd1f6b59644d4b9c6d27c16eadb54b60929c4d2e4958171c802b011b080fca5",
+        "2604.jpg": "a9637960183f82c17438645af56293ade599c2e8a1a0ea116af7364ab3de2b3a"
+      }
+    },
+    {
+      "file": "parts/23_summer/02605_02628_01/shot.mp4",
+      "first": 2605,
+      "last": 2628,
+      "sha256": "b94c9d08ac986c5e0b039dd9afd20bfc3a2f43d612990a3fe7b76bf60b23c0e0",
+      "bytes": 2526175,
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "24/1",
+      "duration": "1.000000",
+      "nb_frames": "24",
+      "records": {
+        "layout.txt": "4b4bd8e58cc7cddd21cd2610f7739cb47bed340fbc1dec61f254d7f3e0ddddab",
+        "camera.txt": "bb48361dad451d5d0019b1018276c88d64450d849b34ad540a8aa157a2cd2289",
+        "run.json": "b85a458c4fcecc961609455649b7e2f67ecae20d99944d780805b800fb34161c",
+        "verified.json": "9a4b6c7b76306679869ed5421467ab5cc154c48d0fecc237e6a73497135d6039",
+        "2605.jpg": "69368374c3786321981b31e2cefdba11cae884b90a6cb54903c856876ebafca6",
+        "2628.jpg": "cac81e2d609daca279e2b2a6b8cdbacb2b622cc386ed6d303d31183b53b0c488"
+      }
+    },
+    {
+      "file": "parts/23_summer/02629_02652_01/shot.mp4",
+      "first": 2629,
+      "last": 2652,
+      "sha256": "cc0f18176b55a253a565fd3e60c83d926a359a30f5868237ba9bddc8bf210fca",
+      "bytes": 2416134,
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "24/1",
+      "duration": "1.000000",
+      "nb_frames": "24",
+      "records": {
+        "layout.txt": "4b4bd8e58cc7cddd21cd2610f7739cb47bed340fbc1dec61f254d7f3e0ddddab",
+        "camera.txt": "ff03522c352ba0260b362476f2e53dbfef7275ad72fb74276fe6a08cdcf4588f",
+        "run.json": "b750a43ac6986abf63a4dfb8c1838dcd86acde1dbc547a110d7e677075bc04d7",
+        "verified.json": "98d1754a5980bfe39acf17558de9bf3bb953650b4cfaf6076623bbb2fd8e5ee9",
+        "2629.jpg": "cf7d5c2befeb578ea10b74571f97031bb063eb7544a37b8c44019120c79d4b38",
+        "2652.jpg": "6a3038564c92023ba861f3e354e3141ce52f0d0d116143da30dbd4d5bc83442f"
+      }
+    },
+    {
+      "file": "parts/23_summer/02653_02676_01/shot.mp4",
+      "first": 2653,
+      "last": 2676,
+      "sha256": "9e42cdb4c822830a76adb8157c6b57e0f7ec13712f968837b0634b61e62a121d",
+      "bytes": 2293358,
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "24/1",
+      "duration": "1.000000",
+      "nb_frames": "24",
+      "records": {
+        "layout.txt": "4b4bd8e58cc7cddd21cd2610f7739cb47bed340fbc1dec61f254d7f3e0ddddab",
+        "camera.txt": "189c046aefb0efd9bf488dc3a59246fbba95e23ad6df2f3ec11f7f8df1965607",
+        "run.json": "3c436f7fcd61092eb7a250ab8881f9bdafcee5ca70c39f49ecbb7c4b54d14cce",
+        "verified.json": "9bc75c0e7c526809c21b5ea1cbf82607d213370b843ec9266ffca6a07671628b",
+        "2653.jpg": "d57e7dd1910a57f46dacbcf53d2e3671fe70e8d0bd63388200e7613f8d2e7789",
+        "2676.jpg": "2ab1a7b208b36b2a1b56ecfb7cf846d40e594856db0a319aecef44fe4d6b356a"
+      }
+    }
+  ],
+  "video": {
+    "sha256": "45d689037996b7057ed64eb8837e5e5ea870bc80a6cbe6e171ce6a5516583ebc",
+    "bytes": 12089358,
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "24/1",
+    "duration": "5.000000",
+    "nb_frames": "120"
+  },
+  "ranges": "d5f05251007a5c5fec3438bb3aa98ade10dff264d1b14e32f3952ada23166c30",
+  "listing": "24baa4500f0e18b8415b3e22a71ddb20f79c610389837a281a5216986fe00062",
+  "decoded_sha256": "b732eace57e106b95e1d932b24eb519433dc4051afbb05d31e363b3923f4adfb"
+}

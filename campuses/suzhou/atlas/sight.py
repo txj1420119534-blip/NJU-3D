@@ -118,11 +118,18 @@ def verify(r,scene,shots):
         meta=read(d/'verified.json')
         require(all(shot[k]==v for k,v in meta.items()) and meta['sha256']==digest(d/file.name)
                 and meta['bytes']==(d/file.name).stat().st_size,key)
-        run=read(d/'run.json')
         first,last=ch['first'],ch['last']
+        if (d/'blocks.json').is_file():
+            # A verified continuation retains its own source and individual
+            # camera files. Re-decode both sides of each local edit.
+            from blocks import check_take
+            result['sources'][key]=check_take(r.root,idx+1,ch,layout,cameras,d)
+            recorded+=last-first+1
+            continue
+        run=read(d/'run.json')
         require(len(run['frames'])==int(meta['nb_frames'])==last-first+1 and
                 run['frames']==list(map(str,range(first,last+1))) and
-                run['source_sha256']==src['scene'] and
+                run['source_sha256']==src['scene'] and run['threads']==src['threads'] and
                 [run[k] for k in ['width','height','spp','crf','motion','stills','sun','ambient','exposure']]==
                 [1920,1080,src['samples'],src['crf'],True,'jpg',1.,1.,1.] and
                 (d/'camera.txt').read_text()==''.join(cameras[first-1:last]) and

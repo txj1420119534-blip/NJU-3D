@@ -1,0 +1,33 @@
+{
+  "assembled": false,
+  "total": 120,
+  "shots": [
+    {
+      "file": "shot.mp4",
+      "shot": "summer",
+      "first": 2557,
+      "last": 2676,
+      "frames": 120,
+      "sample_frames": [
+        2557,
+        2587,
+        2616,
+        2646,
+        2676
+      ],
+      "luma_range": [
+        81.30816309027777,
+        86.2954050173611
+      ],
+      "min_contrast": 29.83092887216872,
+      "exact_repeats": 0,
+      "delta_mean": 6.177942964665031,
+      "delta_max": 7.145295850694444,
+      "inspect_pair": [
+        2603,
+        2604
+      ],
+      "flagged": false
+    }
+  ]
+}
