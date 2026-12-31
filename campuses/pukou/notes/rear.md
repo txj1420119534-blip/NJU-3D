@@ -65,3 +65,13 @@ T 网页 65,069,656 字节，SHA-256 `c9de5562055e5f3cfc1eb2df450417a90b1875ac88
 - 在仓库根目录依 [README](../README.md) 设置 `p`、新的 `run` 和整校模型目录。用 `.venv/bin/python -I "$p/survey/rear_fit.py"` 重算参数和撤站检验。按 `campus.py --layout campus --step 4` 生成后执行 `.venv/bin/python -I "$p/survey/rear_check.py" "$run/model" "$run/rear.json"`。
 - 透视机位有 `Rear16Door` 至 `Rear21Door`、`Rear19Well`、`RearNorth`、`RearRim` 和 `RearAir` 等。正投影名如 `Rear21EOrtho`。按 [rear.py](../survey/rear.py) 的 11 个窗口用 `film/detail.py` 复看。打包网页后，可在安装了 Chromium、Playwright 的环境运行 `python -I "$p/viewer/rear_test.py" "$run/Guide.html" "$run/rear-browser"`，仅限自己生成的可信页面。
 - Q 和 Y 两张图 SHA-256 分别为 `7d57973961f657dc5ca8f0da5905f2ac1384d035a66c84b4c78bc6ad5590512d`、`03f20768377e9a8eb7f3514a1b1f84a51c11a0716b786f1ea98dd137d91fe231`。Cloud 的 `build/pukou/run-P64-*` 至此约 7.7 MiB，含日志和缩图，盘余约 2,160 MiB。整校网格、临时分栋工程、全幅图及页面使用内存临时盘，未外部归档。下一步先修实例显示，再按对校后的机位重建竹山小径和台阶。
+
+## P64 后续检查｜沙盘中消失的椅背、窗扇和外机
+
+[![同一模型前后的四组网页实走画面](../evidence/P64-copies.jpg)](../evidence/P64-copies.jpg)
+
+原先整校网页按原型网格的包围球判断细节距离，省略了相距原型坐标几百米的近处实体。独立立面会强制调入整栋，单测立面发现不了。现按每个实例的缩放、旋转、平移换算球心和半径，再按距离取舍。保留远景简模、软件阴影简化和运动时的细节限制。可在画布上设定 `data-probe` 名前缀，`data-drawn-probe` 统计普通视图提交给 WebGL 的匹配数量，包括可能被遮挡的实例。
+
+- A、B 用同一份 L，页面只更换 [view.js](../viewer/view.js)。在相同 Chromium 和 960 × 540 下看了 A 九张、B 十张。19 幢外机在下沉口、东南角、独立南面分别提交 27、119、180 个。完整立面前后都是 218,672 面。校医院门口提交 132 个窗扇组件。109 候选讲堂的两个方向各恢复了 285 把椅子，全视图多绘 61,596、61,588 面，座椅本身合计 61,560 面。18 幢转角和 21 幢北角的外机分别提交 79、174 件，力行馆草地原有树丛仍在。九组同机位显示坐标不变，两次都无控制台和页面错误。室内布置和设备数量为重建假设。
+- [按键脚本](../viewer/rear_test.py) 改为走到坐标后继续按住前进键，至少再渲五次且持续 1.1 s。B 从 N −109.5 走到 N −109.0 m，视高仍为 4.7 m。入口比初始机位向前约 0.738 m。挡板比入口向外 57.5 mm，再预留 0.21 m 身体半径，理论可走约 0.471 m。网页单次检查步长最多 0.17 m，显示值取到 0.1 m。新版 [copies_test.py](../viewer/copies_test.py) 传入页面和新目录可重跑。早期网页缺少实例统计，可用 `--legacy` 另存对照。
+- C 更换 T 网页的同一段脚本，保持场景包原样。在 [navigate.cjs](../viewer/navigate.cjs) 增加沿入口三条剖线每厘米一次的碰撞复测。三线均距入口 27 cm 可走、26 cm 被挡。873 条路径、529,738 个位置复查 0 项异常。重查材质、网格和立面通过。该版网页 65,070,070 字节，SHA-256 `8761956063962db83746e49d6f27c442f7dabff18fa771ac42f94073e2be558a`。实走和图示使用 B，未在 C 重跑全部键盘测试。大页面只在 Cloud 临时盘，图示 SHA-256 `8ac9675b3a8d05bd4bbe108c4f9d985ffe9281533510bdd16e999d15175cd940`。

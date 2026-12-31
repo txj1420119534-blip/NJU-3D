@@ -344,7 +344,8 @@ function renderer(canvas,scene,buffer,offset){
   layers[key]=new Set(ids.map(i=>items[i]));
  }
  function batch(p,eye,shadow,transit,camera=null,reflected=false){
-  let drawn=0,draws=0;
+  const probe=canvas.dataset.probe;
+  let drawn=0,draws=0,selected=0;
   const forward=camera?.direction;
   const side=forward&&Math.abs(forward[2])<.999?unit(cross(forward,[0,0,1])):[1,0,0];
   const vertical=forward?cross(side,forward):[0,0,1];
@@ -371,6 +372,7 @@ function renderer(canvas,scene,buffer,offset){
    const start=wide?m.ni+(m.nlo||0):reduced?m.ni:0;
    gl.drawElementsInstanced(gl.TRIANGLES,indices,m.word===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,start*m.word,count);
    drawn+=indices*count/3;draws++;
+   if(probe&&m.name.startsWith(probe))selected+=count;
    if(m.glazing){gl.depthMask(true);gl.disable(gl.BLEND);}
   }
   // Sort only transparent batches, never the opaque campus.
@@ -393,9 +395,14 @@ function renderer(canvas,scene,buffer,offset){
    let count=m.n;
    const d=sub(m.center,eye);
    const near=Math.hypot(...d)-m.radius;
+   // The shared source mesh is near local (0,0). Its scene copies
+   // can be hundreds of metres away. Cull those inside the loop.
+   const copies=m.plant||m.n>1||m.original[0]!==0||m.original[1]!==0||m.original[2]!==0;
+   const range=Math.min(m.views===3?(transit?34:184):Infinity,
+     m.group==='room109'&&m.name!=='room109_lining'?31:Infinity,
+     m.name==='hall_interior'||m.name==='hall_finish'?52:Infinity);
    if(reflected&&(m.name.endsWith('_water')||m.group==='city'||m.group==='copse'))continue;
-   if(reflected&&m.n===1&&m.original[0]===0&&m.original[1]===0&&near>322)continue;
-   if(m.n===1&&m.original[0]===0&&m.original[1]===0&&!visible(...d,m.radius))continue;
+   if(!copies&&((reflected&&near>322)||!visible(...d,m.radius)||near>range))continue;
    if(m.group==='city'){
     if(shadow&&near>900)continue;
     if(software&&!m.name.startsWith('city_hills')&&near>(eye[2]>95?2560:1350))continue;
@@ -404,20 +411,15 @@ function renderer(canvas,scene,buffer,offset){
     if(software&&m.name.startsWith('city_roadside')&&near>(eye[2]>95?945:435))continue;
     if(software&&transit&&!m.name.startsWith('city_hills')&&near>670)continue;
    }
-   if(m.views===3&&near>(transit?34:184))continue;
    if(transit&&m.views===1&&eye[2]>30)continue;
-
-   if(transit&&m.n===1&&near>142&&m.views===3)continue;
    if(transit&&m.name.startsWith('land_marks_')&&near>80)continue;
    if(m.name.startsWith('land_')&&near>(transit?490:1120)&&eye[2]<55)continue;
-   if(m.group==='room109'&&m.name!=='room109_lining'&&near>31)continue;
-   if(m.group==='hall'&&(m.name==='hall_interior'||m.name==='hall_finish')&&near>52)continue;
    if(m.group==='city'&&m.name.startsWith('city_hills')&&shadow)continue;
    // Vertical viewing distance is immaterial in an orthographic view.
    const extent=camera?.span||near;
    let reduced=m.nlo!==undefined&&(shadow||extent>cut);
    let wide=m.nwide!==undefined&&((shadow&&software)||(!shadow&&extent>wideCut));
-   if(m.plant||m.n>1||m.original[0]!==0||m.original[1]!==0){
+   if(copies){
     reduced=m.nlo!==undefined;
     wide=m.nwide!==undefined&&(!shadow||software);
     let a=m.original,placed=0;
@@ -426,6 +428,12 @@ function renderer(canvas,scene,buffer,offset){
      const radius=Math.max(3,(m.radius+Math.hypot(...m.center))*a[i+3]);
      if(reflected&&dist>(322+radius)**2)continue;
      if(!visible(x,y,z,radius))continue;
+     if(range!==Infinity){
+      const size=a[i+3],cs=a[i+4],sn=a[i+5];
+      const [u,v,h]=m.center;
+      const dx=x+size*(cs*u-sn*v),dy=y+size*(sn*u+cs*v),dz=z+size*h;
+      if(dx*dx+dy*dy+dz*dz>(range+m.radius*size)**2)continue;
+     }
      if(!shadow&&eye[2]<60&&dist>(transit?390000:720000))continue;
      if(m.group==='grove'||m.plant){
       const r=transit?(eye[2]>30?0:reflected?14:28):(m.plant||82)*(reflected?.446:1);
@@ -445,6 +453,7 @@ function renderer(canvas,scene,buffer,offset){
   const kind=shadow?'shadow':reflected?'reflected':'drawn';
   canvas.dataset[kind+'Faces']=String(drawn);
   canvas.dataset[kind+'Draws']=String(draws);
+  if(probe)canvas.dataset[kind+'Probe']=String(selected);
   gl.bindVertexArray(null);
  }
  const debug=gl.getExtension('WEBGL_debug_renderer_info');

@@ -8,6 +8,37 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import smoke
 
 
+def inlet(page,shot,report,label):
+    """Walk up to the barrier. A fixed timer alone can stop short on software GL."""
+    def eye():
+        words=page.locator("#coords").inner_text().split()
+        return tuple(float(words[i]) for i in (1,3,5))
+    a,b,k=eye()
+    page.locator("#mode").click()
+    smoke.march(page,"w",f"n>{b+.198:.4f}")
+    page.keyboard.down("w")
+    try:
+        # Require both a minimum forward impulse and several actual updates.
+        page.evaluate("""() => new Promise(done => {
+          const start=performance.now();
+          let updates=0;
+          function check(t){
+            if(++updates<5||t-start<1100)requestAnimationFrame(check);
+            else done();
+          }
+          requestAnimationFrame(check);
+        })""")
+    finally:
+        page.keyboard.up("w")
+    shot(label)
+    x,y,h=eye()
+    # Recess starts .738 m north of the view. Collision padding brings
+    # the first blocked location to .471 m. One step is <=.17 m and the
+    # two on-screen readings together can be off by .1 m.
+    if not (abs(x-a)<.23 and .194<y-b<.581 and abs(h-k)<.141):
+        raise ValueError(("Recess entry",a,b,k,x,y,h))
+
+
 def stairs(page,shot,report):
     def eye(key):
         tokens=report["views"][key]["coords"].split()
@@ -36,15 +67,7 @@ def stairs(page,shot,report):
         if not (abs(h-org[2])<.145 and abs(x-org[0])<1.97 and abs(y-org[1])<.41):
             raise ValueError(("Road",i,org,x,y,h))
     go("Rear19Well")
-    page.locator("#mode").click()
-    page.keyboard.down("w")
-    page.wait_for_timeout(3140)
-    page.keyboard.up("w")
-    shot("Recess")
-    x,y,h=eye("Recess")
-    a,b,k=eye("Rear19Well")
-    if not (abs(x-a)<.38 and -.07<y-b<.419 and abs(h-k)<.143):
-        raise ValueError(("Recess entry",a,b,k,x,y,h))
+    inlet(page,shot,report,"Recess")
     for key in ("Rear18Turn","RearRim","RearBend","RearNorth","RearAir","RearClinic"):
         go(key)
     for i in range(16,22):

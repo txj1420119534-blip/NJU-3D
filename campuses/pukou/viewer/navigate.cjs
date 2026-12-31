@@ -98,7 +98,22 @@ if(scene.metadata.rear_lane){
   if(base.valid(...pt))throw new Error('Open basement stair');
   stops.push(pt);
  }
- report.rear_lane={flights:rows.length,blocked:stops.length};
+ // The time taken for a key hold depends on frame rate. Also check
+ // the actual free/blocked boundary at 1 cm intervals on the approach.
+ const limits=[];
+ for(const fraction of [.24,.5,.76]){
+  let first;
+  for(let cm=82;cm>=-16;cm--){
+   const point=xy(west+fraction*w,b-cm/100);
+   if(!base.valid(...point)){
+    if(first===undefined)first=cm;
+   }else if(first!==undefined)throw new Error('Break in recess barrier');
+  }
+  // Plan overhang .0575 m plus .21 m body clearance.
+  if(first!==26)throw new Error('Recess barrier starts at '+first+' cm');
+  limits.push(first);
+ }
+ report.rear_lane={flights:rows.length,blocked:stops.length,recess_stop_cm:limits};
 }
 if(scene.metadata.wood_steps){
  const {points}=scene.lanes.find(lane=>lane.name==='竹山东阶');
