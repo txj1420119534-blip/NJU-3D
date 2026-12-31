@@ -767,6 +767,17 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)*.01+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const clinic=scene.metadata.clinic;
+  if(clinic&&x<-600&&y>70&&y<114){
+   const {paving:[left,end,road,apron,lo,hi],step:[toe,run,risers,sill,stoop,front,lip],
+          slope:[west,east,start,tail],hall:[entry,core],north:[low,corner,high],link:[a,b,top]}=clinic;
+   if(y>=front&&y<=lip&&x>=toe&&x<=core)
+    return apron+(sill-apron)*Math.min(risers,1+Math.floor((x-toe)/run))/risers;
+   if(x>=west&&x<=east&&y>=start&&y<=tail)return sill+(apron-sill)*(y-start)/(tail-start);
+   if(x>=a&&x<=b&&y>=hi&&y<=top)return apron+(road-.01-apron)*(y-hi)/(top-hi);
+   if(x>=left&&x<=(y<front?high:y<corner?entry:low)&&y>=lo&&y<=hi)
+    return road+(apron-road)*smooth(x,left,end);
+  }
   const street=scene.metadata.crosswalk;
   if(street&&Math.abs(x)<50&&y>=street.walk[0]&&y<=street.apron[3]){
    const {walk,apron,south,paving}=street;
@@ -1404,7 +1415,7 @@ async function main(){
  const places={substation:'PalmStation',lixing:'LixingPorch',bagua:'EighthFront',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
                lion:'StoneFront',lionVerge:'StoneRise',lionGarden:'StoneCorner',noticeGallery:'NoticeRow',noticeGarden:'NoticeLane',
                bendScreen:'BendFace',bendGrove:'BendEast',bendParking:'BendHigh',
-               scholar:'ScholarYard',porterEast:'SouthLedge',porterWest:'SouthPorch',
+               clinic:'ClinicEntry',scholar:'ScholarYard',porterEast:'SouthLedge',porterWest:'SouthPorch',
                northCourt:'PolyApproach',northWorks:'PolyYard',
                home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',

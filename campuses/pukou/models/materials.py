@@ -131,9 +131,11 @@ COLORS.update(canopy_cyan="438f9f",canopy_weathered="6998a2",canopy_rib="9fbac0"
 
 COLORS.update(trunk_ash="8c856a",trunk_chalk="a49b7f",trunk_grey="776e5c",
               trunk_olive="746e4f",trunk_brown="63523f",trunk_lime="d4d4c0")
+COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f51")
 
 
 def style(label):
+    if label.startswith("clinic_"):return "wall"
     if label.startswith("scholar_"):
         return "alloy" if label in ("scholar_cast","scholar_rim","scholar_oxide") else "wall"
     if label in ("terrazzo","gallery_stone"):return "wall"

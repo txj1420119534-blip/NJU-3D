@@ -60,6 +60,22 @@ function check(key,rows,previous){
 for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count));
 }
+if(scene.metadata.clinic){
+ const {step:[toe,run,n,sill,stoop],paving:[,,,apron],slope:[left,right,top,end],
+        hall:[entry,,door,gap]}=scene.metadata.clinic;
+ for(const offset of [-.4,0,.4]){
+  const y=door+gap*offset;
+  const x=(left+right)/2+offset*.53;
+  const z=(i)=>1.66+apron+(sill-apron)*i/n;
+  const stair=[[toe-.5,y,z(0)],...Array.from({length:n},(_,i)=>[toe+run*(i+.5),y,z(i+1)]),
+               [stoop+.62,y,z(n)],[entry+.7,y,z(n)]];
+  const ramp=[[x,end+.42,z(0)],[x,end,z(0)],[x,top,z(n)]];
+  for(const [tag,trace] of [["Steps",stair],["Ramp",ramp]]){
+   check('Clinic/'+tag+'/up/'+offset,trace);
+   check('Clinic/'+tag+'/down/'+offset,[...trace].reverse());
+  }
+ }
+}
 if(scene.metadata.crosswalk){
  const {north,south,crossings,walk,apron}=scene.metadata.crosswalk;
  const baseZ=apron[4]-.084;

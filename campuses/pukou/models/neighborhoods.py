@@ -69,15 +69,8 @@ def food(c,s):
 
 
 def clinic(c,s):
-    key=c.group("clinic","南京大学医院 · 浦口分院",ref="w89782144",xy=(-598,82))
-    wing(c,key,-598,93,2.8,42,14,3,"office",mat="pale",h=3.7)
-    wing(c,key,-611,75,2.8,14,23,3,"office",mat="pale",h=3.7)
-    wing(c,key,-597,65,2.8,38,11,2,"office",mat="pale",h=3.7)
-    p=c.part(key,"entry")
-    p.box(-621,85,6.5,6,9.5,.41,"wall")
-    p.box(-619,84.7,12.35,.26,3.84,.91,"red")
-    p.box(-619,84.7,12.35,.24,.91,3.84,"red")
-    s.hard(-632,87,23,32)
+    import clinic_yard
+    clinic_yard.build(c,s)
     from west_court import build as xiping
     from south_two import build as secondary_gate
     xiping(c,s)

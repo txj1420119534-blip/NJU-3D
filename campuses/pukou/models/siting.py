@@ -34,6 +34,7 @@ class Limits:
         self.yuhui=any(b[0]=="yuhui" for b in barriers)
         self.dining=any(b[0]=="dining15" for b in barriers)
         self.xiping=any(b[0]=="xiping" for b in barriers)
+        self.clinic=any(b[0]=="clinic" for b in barriers)
         self.xinghu=any(b[0]=="xinghu" for b in barriers)
         self.palms=any(b[0]=="palmcourt" for b in barriers)
         self.minghu=any(b[0]=="minghu" for b in barriers)
@@ -47,6 +48,8 @@ class Limits:
         if group not in TESTED or "lotus" in name:
             return None
         x,y,z,a,scale=instance
+        if self.clinic and (-650.31<x<-566.422 and 57.96<y<114.317):
+            return "clinic"
         if self.minghu and -173.<x<-17.65 and -384.75<y<-320.:
             return "minghu"
         if self.palms and (-429.<x<-373. and -4.74<y<48.85 and x+.992*y>-404.95
@@ -168,7 +171,8 @@ def place(c,s):
         hillside=bays.KEY in c.groups and group in {"grove","garden","copse","bamboo"}
         screen=frontscreen.KEY in c.groups and group in {"grove","copse","garden"}
         def replanted(x,y):
-            return ((screen and frontscreen.replace(x,y)) or
+            return ((limits.clinic and -650.31<x<-566.422 and 57.96<y<114.317) or
+                    (screen and frontscreen.replace(x,y)) or
                     (hillside and eight_lane.planted(x,y)) or
                     (measured and court_planting.replace(x,y)) or (fixed and courtshade.replace(x,y)) or
                     (paths and fieldgarden.replace(x,y)) or (avenue and lanshan_row.replace(x,y)))

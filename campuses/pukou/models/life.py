@@ -198,9 +198,9 @@ def populate(c,s):
         s.strip(p,(a.x,a.y),(b.x,b.y),.147,"paint",.17)
     for i in range(-19,25):
         y=17.31*i
-        # 2-03_l/r and 3-04_b show the concrete central joint without
+        # 2-03_l/r, 3-04_b and 3-08_r show the concrete central joint without
         # yellow dashes in the residential section.
-        if y>93 or -320.<y<72.:continue
+        if -320.<y:continue
         s.strip(p,(-653.3,y),(-653.3,y+6.91),.112,"yellow",.177)
     p=c.part(street,"stand")
     with p.at(-24,-100,s.z(-24,-100)+.086,-pi/2):

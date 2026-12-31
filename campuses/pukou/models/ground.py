@@ -56,6 +56,9 @@ PADS=[
     # Jinling Avenue and the forecourts. The six entrance slopes are
     # modelled slabs and start at the two measured drain lines.
     (-754,-550,-111,58,2.6,9.),
+    # 3-08. The camera faces east across an unbroken paved apron.
+    # Carry the plateau to the north side of the two clinic wings.
+    (-667,-560,55,113,2.6,8.),
     (-672,-555,-315,-101,2.6,6.),
     # Xiping, drying ground and the lower gate apron. Relative levels only.
     (-756,-662,-276,-137,2.60,9.),
@@ -507,6 +510,9 @@ class Site:
         if branch:
             from poly_yard import openings
             entries=openings()
+        import clinic
+        cut=clinic.curb_opening()
+        entries=cut if entries is None else entries.union(cut)
         self.road("金陵大道",[north,(-655,94),(-654,141),(-618,224),(-550,259),*tail],
                   11,offset=.077,openings=entries)
         if branch:
