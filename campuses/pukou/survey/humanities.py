@@ -85,3 +85,52 @@ def longitudinal():
 def transverse():
     a=[SPAN*.5+(j-2.5)*PITCH for j in range(6)]
     return [a[0]-END,*a,a[-1]+END]
+
+# Only inferred public circulation is modelled behind the doors.
+# Values below locate the walkable clearances, not live access rules.
+ENTRY_DEPTH=4.661
+ENTRY_X=DOOR_X-WIDE*.5
+ENTRY_R=DOOR_X+WIDE*.5
+SOUTH_OPEN=3.346
+EAST_OPEN=2.616
+SOUTH_PORTAL=DOOR_X-SOUTH_OPEN/2
+EAST_GATE=LENGTH-.442
+STEP_D=.381
+STEP_H=.145
+NOSING=.019
+FIRST=-DEEP-3*STEP_D
+EAST_FIRST=LENGTH+PROJECT+1.062
+RAMP_Y=-6.177
+RAMP_START=ENTRY_R-1.274
+RAMP_LENGTH=6.176
+RAMP_TOE=RAMP_START+RAMP_LENGTH
+RAMP_WIDTH=1.974
+EAST_END=EAST_FIRST-3*STEP_D
+WALL=.31
+CORRIDOR=4.756
+SOUTH_LEFT,SOUTH_RIGHT=DOOR_X-CORRIDOR/2,DOOR_X+CORRIDOR/2
+EAST_LEFT,EAST_RIGHT=DOOR_Y-CORRIDOR/2,DOOR_Y+CORRIDOR/2
+
+
+def within(x,y):
+    return -131.71<x<-17.213 and -136.28<y<-51.8
+
+
+def at(u,v):
+    return world(u,v)[:2]
+
+
+# Local road centres except the end ties which are in avenue metres.
+LANE=-14.037
+SIDE=-12.387
+FRONT=4.86
+ACCESS=6.774
+WEST_LINE=((-127.98,-158.481),(-127.316,-147.928),(-126.91,-143.317),
+           (-125.54,-139.881),(-122.702,-135.148),(-120.988,-131.432),
+           at(SIDE,-18.),at(SIDE,LANE),at(SIDE,-6.),at(-12.238,24.847),
+           at(-12.172,43.951),at(-12.026,49.082),(-120.648,-55.328))
+TOP_LINE=((-154.116,-52.874),(-137.44,-54.406),WEST_LINE[-1],(-82.164,-55.881),
+          (-36.768,-55.614),(-23.721,-55.623),(-15.183,-55.764))
+SOUTH_LINE=(at(SIDE,LANE),at(4.,LANE),at(83.,LANE),at(94.2,LANE))
+EAST_LINE=((-25.98,-162.873),(-25.761,-135.085),at(82.287,LANE))
+MAIN_GATE=(at(EAST_FIRST,DOOR_Y),at(95.,DOOR_Y))

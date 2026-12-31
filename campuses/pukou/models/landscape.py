@@ -241,8 +241,12 @@ class Nursery:
         if "diningOld" in c.groups:
             s.free(-448,-124,39,24,margin=2.95)
             s.free(-444,-151,34,35,margin=2.95)
+        if "humanities" in c.groups:
+            for q in ((-110,-91,16.8,37.2),(-39.5,-91,16.8,37.2),(-75,-75,53.1,10.45),
+                      (-75,-109,53.1,10.5),(-75,-116,16,5.65)):
+                s.free(*q,margin=2.95)
         for k,x,y,w,d,z,h,a in c.barriers:
-            if k in ("south","star","clinic","clinicGreen","bath","bathRow","bathShade",
+            if k in ("humanities","south","star","clinic","clinicGreen","bath","bathRow","bathShade",
                      "sevenRise","sevenTrees","diningOld","yunAvenue",
                      "yunPoles","yunSaloon","woodSteps","hallGrove"):continue
             s.free(x,y,w,d,a,margin=2.95)

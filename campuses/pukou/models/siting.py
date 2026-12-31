@@ -28,6 +28,7 @@ import end_path
 import wood_pole
 import northeast
 import star_lane
+import humanities
 
 STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
 TESTED = STREET | {"cars", "walkers"}
@@ -50,6 +51,7 @@ class Limits:
         self.clinic=any(b[0]=="clinic" for b in barriers)
         self.yun=any(b[0]=="yunAvenue" for b in barriers)
         self.mast=any(b[0]==wood_pole.KEY for b in barriers)
+        self.quad=any(b[0]==humanities.KEY for b in barriers)
         self.bath=any(b[0] in (bath.KEY,bath.GARDEN) for b in barriers)
         self.seven=any(b[0]==seven_rise.STEP_GROUP for b in barriers)
         self.xinghu=any(b[0]=="xinghu" for b in barriers)
@@ -65,6 +67,8 @@ class Limits:
         if group not in TESTED or "lotus" in name:
             return None
         x,y,z,a,scale=instance
+        if self.quad and humanities.within(x,y):
+            return humanities.KEY
         if self.mast and wood_pole.within(x,y):
             return wood_pole.KEY
         if self.gallery and vine_walk.renew(x,y):return vine_walk.KEY
@@ -210,6 +214,7 @@ def place(c,s):
         island=star_lane.KEY in c.groups
         def replanted(x,y):
             return ((island and star_lane.replace(group,x,y)) or
+                    (limits.quad and humanities.within(x,y)) or
                     (shoulder and northeast.renew(x,y)) or
                     (grove and group in ("grove","copse","bamboo","garden","lighting") and grove(x,y)) or
                     (limits.xiping and service_green.replace(x,y)) or

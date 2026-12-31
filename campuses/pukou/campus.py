@@ -355,6 +355,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if c.northeast:
         import star_verge
         star_lane.finish(c)
+        import quad_site
+        quad_site.finish(c)
         star_verge.posts(c,terrain)
         star_verge.cars(c,terrain)
         import star_green

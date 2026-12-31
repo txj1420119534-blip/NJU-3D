@@ -78,9 +78,77 @@ def ring(model,scene):
         clear_area_m2=round(float(core.area),3),prototypes=sum(k.startswith("office") for k in panels))
 
 
+def gate_support(model,scene):
+    """Probe three 1.08 m strips without using the camera height function.
+
+    Vertical intersections on the delivered static geometry. The overhead
+    and the two finishes are selected relative to a point at waist height.
+    Only the entrances are tested, not hidden or unmodelled rooms.
+    """
+    import shapely as sh
+    faces=[]
+    with np.load(model/"meshes.npz",allow_pickle=False) as data:
+        for part in scene["parts"]:
+            if part["group"] not in {h.KEY,"land"} or part["instances"]:continue
+            k=part["key"]
+            x,y,z=data[k+"v"].astype(float).T
+            t=np.column_stack((*h.inverse(x,y),z))[data[k+"f"]]
+            a=t.min(axis=1)
+            b=t.max(axis=1)
+            keep=(a[:,2]<2.)&(b[:,2]>h.BASE)&(b[:,0]>37.)&(a[:,0]<86.)&(b[:,1]>-12.)&(a[:,1]<33.)
+            if keep.any():faces.append(t[keep])
+    triangles=np.concatenate(faces)
+    o,u,v=triangles.swapaxes(0,1)
+    norms=np.cross(u-o,v-o)
+    ids=np.abs(norms[:,2])>1.e-9
+    o=o[ids]
+    normals=norms[ids]
+    index=sh.STRtree(sh.polygons(triangles[ids,:,:2]))
+
+    def trace(x,y,z):
+        pts=np.column_stack((x,y))
+        i,j=index.query(sh.points(pts),predicate="intersects")
+        height=o[j,2]-np.sum(normals[j,:2]*(pts[i]-o[j,:2]),axis=1)/normals[j,2]
+        floor=np.full(len(x),-np.inf)
+        soffit=np.full(len(x),np.inf)
+        low=height<z[i]+1.
+        np.maximum.at(floor,i[low],height[low])
+        np.minimum.at(soffit,i[~low],height[~low])
+        miss=np.abs(floor-z)
+        peak=np.argmax(miss)
+        clear=soffit-floor
+        if miss[peak]>.029 or clear.min()<2.18:
+            raise ValueError(("Door",pts[peak],floor[peak],z[peak],pts[clear.argmin()],clear.min()))
+        checked=clear[np.isfinite(clear)]
+        return dict(n=len(pts),max_floor_error_m=round(float(miss[peak]),5),
+                    overhead_m=round(float(checked.min()),5) if len(checked) else None)
+
+    report={}
+    for tag,end in (("south",h.DOOR_Y-h.FIRST),("east",h.EAST_FIRST-h.DOOR_X)):
+        t=np.arange(-1.681,end,.023)
+        # Measure from the projecting lip, 19 mm before the riser face.
+        # Avoid the exact tie of a tread and the one above it.
+        t=t[np.min(abs(t[:,None]+h.NOSING-np.arange(3)*h.STEP_D),axis=1)>.0001]
+        w,along=np.meshgrid(np.linspace(-.54,.54,7),t)
+        across=w.ravel()
+        s=along.ravel()
+        floor=h.YARD+h.STEP_H*np.clip(1+np.floor((s+h.NOSING)/h.STEP_D),0,3)
+        if tag=="south":
+            report[tag]=trace(h.DOOR_X+across,h.FIRST+s,floor)
+        else:
+            report[tag]=trace(h.EAST_FIRST-s,h.DOOR_Y+across,floor)
+    w,u=np.meshgrid(np.linspace(-.54,.54,7),np.arange(h.DOOR_X,h.RAMP_TOE+1.32,.021))
+    x=u.ravel()
+    z=h.YARD+(h.SILL-h.YARD)*np.clip((h.RAMP_TOE-x)/h.RAMP_LENGTH,0,1)
+    report["ramp"]=trace(x,h.RAMP_Y+w.ravel(),z)
+    return report
+
+
 def check(model):
     scene=json.loads((model/"scene.json").read_text())
-    return dict(ring=ring(model,scene))
+    report=dict(ring=ring(model,scene))
+    if "land" in scene["assets"]:report["entries"]=gate_support(model,scene)
+    return report
 
 
 if __name__=="__main__":

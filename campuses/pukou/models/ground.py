@@ -207,6 +207,10 @@ class Site:
         if getattr(c,"northeast",False):
             northeast.grade(self)
             star_lane.grade(self)
+            import humanities
+            # Keep the two entrances level. No change on the axis beyond
+            # x=-16. The last two grid intervals blend into the lawn.
+            level(-112.,-24.,-128.,-64.,humanities.GROUND,8.)
         self.root=c.group("land","地形、湖岸与道路","terrain","GLO-30 · OSM · 2024 map",
                           (-300,-50),"graded")
         self.p=c.part(self.root,"tracks")
@@ -349,6 +353,14 @@ class Site:
         p.add(v,f,mat)
 
     def road(self,name,coords,width=7,mat="service",curb=True,record=True,offset=.061,openings=None):
+        if getattr(self.c,"northeast",False) and name.startswith("文科"):
+            # Only the nursery sees these older lanes. Replace them after
+            # the illustrative road and street tree sampling has finished.
+            old=LineString(coords)
+            self.reserve.append(old.buffer(width*.5+1.15))
+            self.c.lanes.append(dict(name=name,width=width,points=coords))
+            self.routes.append(old)
+            return
         if getattr(self.c,"northeast",False) and name in star_lane.PROFILES:
             star_lane.seed(self,name,coords,width)
             return
@@ -505,7 +517,11 @@ class Site:
         self.road("会堂前横道",[(-15.4,-35.52),(14,-35.52),(38,-35.52),(57,7),(60,85)],6.8,"walk",offset=.093)
         self.road("文科东侧",[(-26,-155),(-26,-53)],4.5,"walk",offset=.096)
         self.road("文科西侧",[(-128,-158),(-128,-62),(-155,-62)],6,"service",offset=.067)
-        self.hard(-73,-124,65,12,"plaza",.1)
+        if getattr(self.c,"northeast",False):
+            self.free(-73,-124,65,12)
+            import quad_site
+            quad_site.paving(self)
+        else:self.hard(-73,-124,65,12,"plaza",.1)
         import west_road
         west_road.streets(self)
         self.road("东北通道",[(-161,-44),(-136,-41.4),(-107,-36),(-35,-36),(16,-36)],6.5,"concrete",offset=.086)
