@@ -1,0 +1,102 @@
+{
+  "file": "Gulou-1919-S.html",
+  "bytes": 2316933,
+  "sha256": "7bed107b57b5265f664cc51778b9f75b94ab349613e4342dfd0f2dbe13ad1bf6",
+  "source": {
+    "blend": "1dd0d486e059eb36be04b7eac72b48fda7f8a1d72a7b9f8824baf59dbc148084",
+    "grid": [
+      1031,
+      293
+    ],
+    "origin_um": -1985,
+    "scale_m": [
+      1.206,
+      0.358
+    ],
+    "rear_y_m": 0.159,
+    "diagonals": 300480,
+    "normal_map": "OpenGL +Y",
+    "texture": [
+      768,
+      228
+    ],
+    "samples": 4,
+    "version": "4.5.16 LTS",
+    "local_to_campus": [
+      [
+        0.9874303936958313,
+        -0.1580544263124466,
+        0.0,
+        -30.335969924926758
+      ],
+      [
+        0.1580544263124466,
+        0.9874303936958313,
+        0.0,
+        -14.696462631225586
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.8090000152587891
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "relief_range_m": [
+      -0.0019854181446135044,
+      0.04851217940449715
+    ],
+    "sha256": "74c069cb0d78b784e4e2d79427fd538d0a3835ae27167f11c37866ebeb650606",
+    "bytes": 3672021,
+    "original_texture": [
+      1536,
+      456
+    ],
+    "reference": "https://dawww.nju.edu.cn/info/1201/10711.htm",
+    "engraved_max_mm": 17.74007225036621
+  },
+  "triangles": 609452,
+  "front": 601520,
+  "delta_bytes": 500492,
+  "study": false,
+  "plate": {
+    "size": [
+      1200,
+      800
+    ],
+    "from_sha256": "d85dd5b6b3fbceaed82e3ad525210e6967bd935dbce1f5da16b6dac6187a0257",
+    "sha256": "cb0c69c9bfc4dfe37f18211ef2f198cbf93ebf3a7c883f4e1a68ebe10b65b561",
+    "samples": 28,
+    "source_width": 3072
+  },
+  "channels": {
+    "albedo": {
+      "bytes": 251378,
+      "sha256": "f832a2f729067c12a0d9a6742e154cda4d2529b0f04c7782016b8ac0263419cb"
+    },
+    "orm": {
+      "bytes": 259484,
+      "sha256": "55f4c73ba85b23a5304eb1ae42c4fe62d3db7a24f3859b8ec1daa2e387629baa"
+    },
+    "normals": {
+      "bytes": 347026,
+      "sha256": "b449d124dea111ea5c22584d6e58f8bc1b623abe700d2653e989f857c916cf43"
+    }
+  },
+  "occlusion": [
+    94,
+    255
+  ],
+  "glb": {
+    "sha256": "34605a11da1347cca30c153c3befef332c951a56988418b13c4c932c5abdea5b",
+    "bytes": 22991964,
+    "vertices": 315304,
+    "triangles": 609452
+  }
+}

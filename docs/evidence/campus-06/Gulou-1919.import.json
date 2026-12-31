@@ -1,0 +1,22 @@
+{
+  "vertices": 315304,
+  "sites": 304728,
+  "triangles": 609452,
+  "front_triangles": 601520,
+  "orientation": "outward",
+  "volume_m3": 0.06529757627935838,
+  "coordinate_errors_m": [
+    6.108283996386632e-07,
+    2.8312206268310547e-06,
+    3.495812416071109e-07
+  ],
+  "uv_error": 4.409110709868713e-08,
+  "sha256": "74b343ef7baa3a61b092e4badd06946d9b437a1efead87d276857de1bae74af6",
+  "blend": "1dd0d486e059eb36be04b7eac72b48fda7f8a1d72a7b9f8824baf59dbc148084",
+  "maps": [
+    "albedo",
+    "normals",
+    "orm"
+  ],
+  "version": "4.5.16 LTS"
+}
