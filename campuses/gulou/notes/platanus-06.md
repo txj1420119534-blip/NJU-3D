@@ -1,6 +1,6 @@
 # 白线之上 · 鼓楼法桐材料与近景
 
-[局部近摄](../../../docs/evidence/campus-06/Platanus-Lime.jpg)　[整圈贴图同机位](../../../docs/evidence/campus-06/Platanus-Bole.jpg)　[四个角度的对照](../../../docs/evidence/campus-06/Platanus-Grove.jpg)
+[离线旋转和导出](../../../docs/evidence/campus-06/Platanus.html)　[局部近摄](../../../docs/evidence/campus-06/Platanus-Lime.jpg)　[整圈贴图同机位](../../../docs/evidence/campus-06/Platanus-Bole.jpg)　[四个角度的对照](../../../docs/evidence/campus-06/Platanus-Grove.jpg)
 
 ## 这次改了什么
 
@@ -50,3 +50,13 @@ node campuses/gulou/campus6/planeport6.cjs build/gulou/plane-test 512 both 3
 | Platanus-Lime.jpg | 767266 | `d614276a076badd028d21e0918c3c7abe92e7bf5cd132582f9c4be9fc9f300b7` |
 
 高度图最大回读误差 0.000092 毫米，仅反映量化误差。GLB 与两个 ZIP 为内存构建和回读，不随 Git 存储。完整机位、采样、摘要见 [验收记录](../../../docs/evidence/campus-06/Platanus.json)。Cloud 电脑离线时未运行 `planeapply6.py`、Cycles、UE5、Unity 或仓库命令行检查。尚需验证透明薄片、风动、斑片与上枝衔接，以及整校远景的采样与显存开销。
+
+## 离线材质册
+
+保存 `docs/evidence/campus-06/Platanus.html` 后用桌面浏览器打开。无需联网或安装插件。切换「精度对照」可以拖动分界线，切换「换材对照」可选角度。「转动树干」需要 WebGL 2，预览使用 1024 × 1536 贴图，未绘制枝叶投影。导出功能独立于 WebGL。点击所需资产，等待本机完成生成和回读，再点保存。
+
+~~~bash
+node campuses/gulou/campus6/planebook6.cjs build/gulou/plane-book
+~~~
+
+用同一套构建代码制作了 2299356 字节的离线文件。对内嵌 Worker 实际运行过预览、GLB 与主材质包的小尺寸路径。另实算了全分辨率补片，其输出摘要与命令行共用代码生成的 ZIP 一致。桌面与窄屏拖拽、角度切换、材质层、导出和没有 WebGL 时的回退均为接口模拟。未在真实浏览器编译着色器或检查显示硬件兼容性。

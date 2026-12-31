@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>白线之上 · 鼓楼路树材质册</title>
+<style>
+:root{--paper:#f3f2e9;--ink:#1e2c23;--sage:#59694a;--pale:#d7d8ca;--rule:#b8c0ae;--orange:#bb532e;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select,a{color:inherit;font:inherit}a{text-underline-offset:3px}
+button,select{min-height:42px;background:none;border:none;padding:0 14px;border-radius:2px;cursor:pointer}
+button:hover,select:hover,a:hover{background:#e3e6d7}button:disabled{cursor:wait;opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid #b35b27;outline-offset:4px}
+button[aria-pressed=true],button.fill,.save{background:var(--ink);color:var(--paper)}
+button.fill:hover,.save:hover{background:var(--sage);color:white}
+[hidden]{display:none!important}
+.wrap{max-width:1536px;padding:0 clamp(18px,5vw,92px);margin:auto}
+.top,.row,nav,.modes,.section{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top,.row{justify-content:space-between}
+.top{padding:17px 0;border-bottom:1px solid var(--rule);font-size:13px;letter-spacing:.09em}
+.top svg{width:22px;height:27px;margin-right:10px;vertical-align:middle}
+code,.eyebrow,.tip b,.num{font:12px/1.4 var(--mono);letter-spacing:.06em}
+.eyebrow{color:var(--sage)}.tip b{color:#fff8dc;font-size:11px}
+h1,h2{font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif;margin:0;font-weight:600;line-height:1.2}
+h1{font-size:clamp(38px,5vw,74px);letter-spacing:.04em}h2{font-size:clamp(24px,2.1vw,32px)}
+.intro{padding:clamp(20px,3.1vw,47px) 0 22px;align-items:flex-end}
+.intro p{color:#506052;margin:12px 0 0}
+.stage{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#384438,#151f1c);aspect-ratio:16/9;max-height:min(77vh,980px);width:100%}
+.stage[data-mode=pair]{aspect-ratio:2/1;max-height:none}.stage[data-mode=zoom]{aspect-ratio:16/9;max-height:none}
+.stage img,.stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+#orbit{touch-action:none;cursor:grab}#orbit:active{cursor:grabbing}
+#after{clip-path:inset(0 0 0 var(--split,50%))}
+#line{position:absolute;inset:0 auto 0 var(--split,50%);pointer-events:none;border-left:1px solid white;box-shadow:0 0 2px #0006}
+#line span{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:100%;width:39px;line-height:39px;background:var(--paper);text-align:center;font-size:17px;box-shadow:0 2px 8px #0002;letter-spacing:2px}
+#slider{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:ew-resize;touch-action:pan-y}
+.stage:focus-within #line span{outline:3px solid var(--orange)}
+.tip{pointer-events:none;position:absolute;color:white;bottom:16px;left:18px;background:#101a13a6;font-size:13px;padding:6px 11px;border-radius:1px}
+.tip.right{left:auto;right:18px}
+#hud{border-bottom:1px solid var(--rule);padding:12px 0;min-height:60px;gap:12px}
+#hud p{margin:0;color:#425144;font-size:14px}
+#hud label{display:inline-flex;gap:8px;align-items:center}input[type=range]{accent-color:var(--sage);cursor:pointer}
+.chips{display:flex;gap:3px;align-items:center;flex-wrap:wrap}.chips button,#hud select{font-size:14px;min-height:38px}
+.panel{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(24px,6vw,96px);padding:35px 0}
+.panel .eyebrow{margin-bottom:9px}.panel p{max-width:42em;color:#455045}
+.files{display:grid;grid-template-columns:1fr;gap:1px}
+.choice{position:relative;display:flex;align-items:center;gap:16px;text-align:left;padding:14px 10px 14px 6px;border-bottom:1px solid var(--pale)}
+.choice .num{color:var(--sage);min-width:3em}.choice strong{font-size:16px;font-weight:600}
+.choice small{display:block;color:#5c685b;font-size:13px}
+.choice svg{margin-left:auto;width:22px;height:22px}
+.save{display:inline-block;padding:9px 18px;text-decoration:none}
+.loadarea{margin-top:10px}.loadarea span{font-size:13px;color:var(--sage)}progress{height:5px;width:100%;accent-color:var(--sage)}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--sage);padding:20px 0;border-top:1px solid var(--rule);font-size:13px}
+@media(max-width:740px){
+  .panel{grid-template-columns:1fr;padding:24px 0;gap:8px}.intro{align-items:flex-start;flex-direction:column;gap:16px}
+  .top .num{font-size:10px}.top{font-size:12px}.intro p{font-size:14px}.modes{gap:3px}
+  .modes button,.chips button,#hud select{padding:0 9px;font-size:13px}
+  .stage{aspect-ratio:1.2;max-height:none}.tip{bottom:8px;left:8px;font-size:11px;padding:3px 7px}.tip.right{right:8px}
+  #hud p{font-size:13px}.stage[data-mode=orbit]{aspect-ratio:4/5}
+  .choice .num{font-size:11px;min-width:2.3em}.choice{gap:9px}.choice small{font-size:12px}
+}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><svg viewBox="0 0 28 34" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M1 11l8 3L7 5l5 4L15 1l3 9 5-3-3 9 7-2-5 8 2 3-9-2-2 10m0-10-9 1 3-5-6-8zm12 12 2-13m-1 10 7-5m-7 6-7-6"/></svg>南京大学　鼓楼</div><div class="num">G06　/　PLATANUS</div></header>
+<section class="row intro"><div><h1>白线之上</h1><p>沿着法桐的刷白线，看石灰怎样留在旧树皮的裂隙里。</p></div>
+<nav class="modes" aria-label="观看方式">
+<button data-mode="photo" aria-pressed="true">近摄</button><button data-mode="zoom">精度对照</button>
+<button data-mode="pair">换材对照</button><button data-mode="orbit">转动树干</button></nav></section>
+<div class="stage" id="stage" data-mode="photo">
+<img id="hero" alt="梧桐剥皮和刷白过渡处的近景渲染">
+<canvas id="before" hidden></canvas><canvas id="after" hidden></canvas>
+<canvas id="orbit" tabindex="0" aria-label="拖动旋转，使用左右键转向，上下键调整高度" hidden></canvas>
+<div id="line" hidden><span>‹ ›</span></div>
+<input type="range" id="slider" value="50" aria-label="调整左右分界" min="0" max="100" hidden>
+<div class="tip" id="left"><b>65 MM</b>　/　刷白上缘</div><div class="tip right" id="right" hidden></div>
+</div>
+<div id="hud" class="row">
+<p id="caption">细看涂白边缘、剥落的薄片和枝叶投下的阴影。</p>
+<a id="still" href="#" download="Platanus-Lime.jpg">保存原图 ↓</a>
+<div class="chips" id="angles" hidden><button data-seat="0">刷白</button><button data-seat="1">剥落</button><button data-seat="2">周向接缝</button><button data-seat="3">树脚</button></div>
+<div class="chips" id="actions" hidden>
+<select id="layer" aria-label="显示材质层"><option>完整材质</option><option>基础配色</option><option>底色</option><option>法线</option><option>粗糙度</option></select>
+<label>太阳<input id="sun" min="-120" max="120" value="38" type="range"></label>
+<label>高度<input id="height" min="44" max="305" value="122" type="range"></label>
+<label>取景<input id="lens" min="0" max="100" value="53" type="range"></label>
+<button id="reset">复位</button>
+</div></div>
+<section class="panel"><div><div class="eyebrow">MATERIAL STUDY　/　06</div><h2>从路边到树皮</h2>
+<p>这段树干取自鼓楼路树模型的第一处分叉以下。保留原来的九圈控制点，在表面分别生成树皮、旧痕和刷白。颜色、裂口与厚度来自程序推定，不能当作树木测量数据。</p>
+<p>近摄使用局部高密度贴图。三维浏览使用整圈贴图。换材对照的左侧只复原了旧配色与斑片，没有原 Blender 的噪声和凸起。</p></div>
+<div><div class="eyebrow">OFFLINE　/　资产导出</div>
+<div class="files" id="files"></div>
+<div class="loadarea" aria-live="polite"><button id="cancel" hidden>取消构建</button><progress id="bar" max="100" value="0" hidden></progress><span id="notice">在本机生成，建议使用桌面浏览器。首次构建需要一些时间。</span> <a class="save" id="save" hidden>保存</a></div></div></section>
+<footer><span>南京大学四校区三维重建 · 鼓楼第六稿</span><span>局部米制　/　种子 0　/　程序材质</span></footer>
+<script type="application/json" id="plates">/*DATA*/</script>
+<script type="text/plain" id="worker">/*WORK*/</script>
+<script>
+function attach(obj){
+ const c=el('orbit'),g=c.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true})
+ if(!g)throw Error('需要 WebGL 2 才能旋转树干，其余模式和导出可独立使用')
+ const program=g.createProgram()
+ function shader(type,src){
+   const s=g.createShader(type)
+   g.shaderSource(s,src);g.compileShader(s)
+   if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s))
+   g.attachShader(program,s);g.deleteShader(s)
+ }
+ shader(g.VERTEX_SHADER,`#version 300 es
+ precision highp float;
+ layout(location=0) in vec3 p;
+ layout(location=1) in vec3 n;
+ layout(location=2) in vec4 t;
+ layout(location=3) in vec2 uv;
+ uniform vec3 eye;
+ uniform vec3 dir;
+ uniform vec2 zoom;
+ out vec3 P;out vec3 N;out vec4 T;out vec2 st;
+ void main(){
+   vec3 d=p-eye;
+   vec2 xy=vec2(dot(d,vec3(dir.z,0.,-dir.x)),d.y);
+   float w=-dot(d,dir);
+   gl_Position=vec4(xy*zoom,w*1.008032-.080321,w);
+   N=n;P=p;T=t;st=uv;
+ }`)
+ shader(g.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec3 P;in vec3 N;in vec4 T;in vec2 st;
+ uniform sampler2D colorMap;
+ uniform sampler2D mixMap;
+ uniform sampler2D bumpMap;
+ uniform vec3 eye;
+ uniform vec3 sun;
+ uniform int channel;
+ out vec4 result;
+ vec3 encode(vec3 v){
+   vec3 q=max(v,vec3(0.));
+   return mix(q*12.92,1.055*pow(q,vec3(1./2.4))-.055,step(.0031308,q));
+ }
+ void main(){
+   vec3 albedo=texture(colorMap,st).rgb;
+   vec3 mixv=texture(mixMap,st).rgb;
+   vec3 b=texture(bumpMap,st).rgb;
+   if(channel==2){result=vec4(encode(albedo),1.);return;}
+   if(channel==3){result=vec4(b,1.);return;}
+   if(channel==4){result=vec4(vec3(mixv.g),1.);return;}
+   vec3 v=normalize(eye-P),h=normalize(sun+v);
+   vec3 n=normalize(N),x=normalize(T.xyz-n*dot(T.xyz,n)),y=cross(n,x)*T.w;
+   n=normalize(mat3(x,y,n)*(b*2.-1.));
+   float nl=clamp(dot(n,sun),0.,1.),nv=max(.015,dot(n,v)),nh=max(0.,dot(n,h));
+   float r=max(.12,mixv.g),r4=r*r*r*r,d=nh*nh*(r4-1.)+1.;
+   float D=r4/(3.14159*d*d),q=(r+1.)*(r+1.)*.125;
+   float F=.041+.959*pow(clamp(1.-dot(v,h),0.,1.),5.);
+   float spec=F*D/(4.*(nv*(1.-q)+q)*(nl*(1.-q)+q));
+   vec3 fill=mix(vec3(.246,.236,.192),vec3(.236,.316,.459),clamp(.53+.47*n.y,0.,1.));
+   vec3 direct=(albedo*(1.-F)+3.14159*spec)*nl*vec3(1.57,1.23,.892);
+   vec3 a=direct+fill*(.95*albedo*mixv.r+(.041+.22*pow(clamp(1.-nv,0.,1.),5.))*(.88-.37*r));
+   vec3 outv=a*(1.1*a+.118)/(a*(1.08*a+.774)+.141);
+   result=vec4(encode(min(outv,vec3(.989))+.004),1.);
+ }`)
+ g.linkProgram(program)
+ if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
+ g.useProgram(program)
+ const vao=g.createVertexArray();g.bindVertexArray(vao)
+ const loc=k=>g.getUniformLocation(program,k)
+ function buffer(k,v){
+   const b=g.createBuffer();g.bindBuffer(k,b);g.bufferData(k,v,g.STATIC_DRAW)
+ }
+ const {part,maps}=obj
+ ;['p','n','t','uv'].forEach((k,j)=>{
+   buffer(g.ARRAY_BUFFER,part[k])
+   g.enableVertexAttribArray(j)
+   g.vertexAttribPointer(j,[3,3,4,2][j],g.FLOAT,false,0,0)
+ })
+ buffer(g.ELEMENT_ARRAY_BUFFER,part.i)
+ const ext=g.getExtension('EXT_texture_filter_anisotropic')
+ g.pixelStorei(g.UNPACK_ALIGNMENT,1)
+ const tex=g.TEXTURE_2D
+ const sets=maps.map(q=>['a','o','n'].map((k,j)=>{
+   const t=g.createTexture()
+   g.bindTexture(tex,t)
+   g.texParameteri(tex,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
+   g.texParameteri(tex,g.TEXTURE_MAG_FILTER,g.LINEAR)
+   g.texParameteri(tex,g.TEXTURE_WRAP_S,g.REPEAT)
+   g.texParameteri(tex,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)
+   if(ext)g.texParameterf(tex,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,g.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+   g.texImage2D(tex,0,j===0?g.SRGB8:g.RGB8,q.w,q.h,0,g.RGB,g.UNSIGNED_BYTE,q[k])
+   g.generateMipmap(tex)
+   return t
+ }))
+ const P=['dir','eye','zoom','sun','channel'].map(loc)
+ ;['colorMap','mixMap','bumpMap'].forEach((k,j)=>g.uniform1i(loc(k),j))
+ g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.clearColor(0,0,0,0)
+ const rails=[]
+ for(let j=0;j<part.rows;j++){
+   let x=0,y=0,z=0
+   for(let i=0;i<part.nx-1;i++){
+     const k=(j*part.nx+i)*3;x+=part.p[k];y+=part.p[k+1];z+=part.p[k+2]
+   }
+   rails.push([x,y,z].map(v=>v/(part.nx-1)))
+ }
+ function display(){
+   if(c.hidden||!c.clientWidth)return
+   const scale=Math.min(2,devicePixelRatio||1,2048/c.clientWidth)
+   c.width=Math.round(c.clientWidth*scale);c.height=Math.round(c.clientHeight*scale)
+   g.viewport(0,0,c.width,c.height);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+   const h=+el('height').value*.01,a=el('layer').selectedIndex
+   const j=Math.max(1,rails.findIndex(r=>r[1]>=h)),q=rails[j-1],r=rails[j]
+   const f=(h-q[1])/(r[1]-q[1]),dx=Math.sin(angle),dz=Math.cos(angle)
+   const d=1.24,light=angle+Number(el('sun').value)*Math.PI/180
+   const lens=(.84+Number(el('lens').value)*.025)*Math.max(1,c.width/c.height)
+   g.uniform3f(P[0],dx,0,dz)
+   g.uniform3f(P[1],q[0]+f*(r[0]-q[0])+dx*d,h,q[2]+f*(r[2]-q[2])+dz*d)
+   g.uniform2f(P[2],lens*c.height/c.width,lens)
+   g.uniform3f(P[3],Math.sin(light)*.9063078,.4226183,Math.cos(light)*.9063078)
+   g.uniform1i(P[4],a)
+   sets[a===1?0:1].forEach((t,j)=>{
+     g.activeTexture(g.TEXTURE0+j);g.bindTexture(tex,t)
+   })
+   g.drawElements(g.TRIANGLES,part.i.length,g.UNSIGNED_INT,0)
+   if(g.getError()!==g.NO_ERROR)throw Error('WebGL 绘制未成功')
+   el('left').textContent=h.toFixed(2)+' m　/　'+((Math.round(angle*180/Math.PI)%360+360)%360)+'°'
+ }
+ return display
+}
+const el=k=>document.getElementById(k),items=s=>Array.from(document.querySelectorAll(s))
+const data=JSON.parse(el('plates').textContent)
+const images=data.map(s=>{const i=new Image();i.src='data:image/jpeg;base64,'+s;return i})
+const ready=Promise.all(images.map(i=>i.decode()))
+let angle=0,panel='photo',seat=0,draw=null,busy=false,url='',drag=null
+const modes=['photo','zoom','pair','orbit']
+const files=[
+ ['model','GLB','主干模型','2048 × 3072　·　47,124 三角面　·　58 MB','Platanus.glb'],
+ ['kit','ZIP','整圈材质','六张贴图与原型控制点　·　113 MB','Platanus.zip'],
+ ['lime','ZIP','近摄补片','三张局部贴图与 UV 变换　·　37 MB','Platanus-Lime.zip']
+]
+function heads(s){el('notice').textContent=s}
+function setSplit(value){
+ el('slider').value=value
+ el('stage').style.setProperty('--split',value+'%')
+}
+async function seats(n){
+ seat=n
+ for(const b of items('[data-seat]'))b.setAttribute('aria-pressed',String(+b.dataset.seat===seat))
+ await ready
+ const pair=panel==='pair'
+ if(!pair&&panel!=='zoom')return
+ const w=pair?704:1728,h=pair?352:972
+ ;['before','after'].forEach((name,j)=>{
+   const c=el(name)
+   c.width=w;c.height=h
+   const x=c.getContext('2d')
+   if(pair)x.drawImage(images[1],3+(w+3)*j,3+(h+3)*seat,w,h,0,0,w,h)
+   else x.drawImage(images[j?0:2],0,0)
+ })
+}
+function display(mode){
+ if(!modes.includes(mode))throw Error('未知模式')
+ panel=mode
+ for(const b of items('button[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===panel))
+ const pair=mode==='pair',slider=pair||mode==='zoom',orbit=mode==='orbit'
+ el('stage').dataset.mode=mode
+ for(const name of ['line','slider','before','after','right'])el(name).hidden=!slider
+ el('hero').hidden=slider||orbit
+ el('orbit').hidden=el('actions').hidden=!orbit
+ el('angles').hidden=!pair
+ el('still').hidden=mode!=='photo'
+ el('left').textContent=pair?'原配色':slider?'整圈贴图':orbit?'三维预览':'65 MM　/　刷白上缘'
+ el('right').textContent=pair?'新材质':'局部近摄'
+ el('caption').textContent=[
+  '细看涂白边缘、剥落的薄片和枝叶投下的阴影。',
+  '拖动分界线，比较整圈贴图与重新采样的局部贴图。对焦与光圈也做了微调。',
+  '拖动分界线比较同一处的两种材质。左侧为旧配色近似。',
+  '拖动旋转与升降。三维预览使用 1024 × 1536 贴图，省去了枝叶投影。'
+ ][modes.indexOf(mode)]
+ if(slider){setSplit(50);seats(seat).catch(fail)}
+ if(orbit&&draw)draw()
+}
+function fail(err){
+ const msg=String(err.message||err).slice(0,160)
+ heads('操作未完成。'+msg)
+ if(panel==='orbit')display('photo')
+ el('caption').textContent='操作未完成。'+msg
+}
+function run(kind){
+ if(busy)return
+ if(kind==='orbit'&&draw){display(kind);return}
+ busy=true
+ const bar=el('bar'),orbit=kind==='orbit',row=files.find(q=>q[0]===kind)
+ const lock=[...items('[data-file]'),...items('button[data-mode="orbit"]')]
+ lock.forEach(b=>b.disabled=true)
+ const label=orbit?'准备三维预览':('生成'+row[2])
+ bar.value=0;bar.hidden=false;heads(label+'…')
+ el('cancel').hidden=false
+ if(!orbit)el('save').hidden=true
+ if(orbit)el('caption').textContent=label+'…'
+ let job,src
+ function finish(){
+   if(job)job.terminate()
+   if(src)URL.revokeObjectURL(src)
+   bar.hidden=true;busy=false;el('cancel').hidden=true;lock.forEach(b=>b.disabled=false)
+ }
+ el('cancel').onclick=()=>{
+   if(!busy)return
+   finish()
+   heads('已取消。可重新选择文件。')
+   if(orbit)display(panel)
+ }
+ try{
+   src=URL.createObjectURL(new Blob([el('worker').textContent],{type:'text/javascript'}))
+   job=new Worker(src)
+   job.onmessage=e=>{
+     const r=e.data
+     if(r.percent!==undefined){
+       bar.value=r.percent;heads(label+'　'+r.percent+'%')
+       if(orbit)el('caption').textContent=label+'　'+r.percent+'%'
+       return
+     }
+     finish()
+     try{
+       if(!r.ok||r.kind!==kind)throw Error(r.error||'任务未完成')
+       if(orbit){
+         draw=attach(r);display('orbit');heads('三维预览已就绪。')
+       }else{
+         if(!r.bytes||r.bytes.length<20000000)throw Error('文件校验失败')
+         const a=el('save')
+         if(url)URL.revokeObjectURL(url)
+         url=URL.createObjectURL(new Blob([r.bytes],{type:kind==='model'?'model/gltf-binary':'application/zip'}))
+         a.href=url;a.download=row[4];a.textContent='保存 '+row[4]+' ↓';a.hidden=false
+         heads('已完成文件检查。')
+       }
+     }catch(e){fail(e)}
+   }
+   job.onerror=()=>{finish();fail(Error('此浏览器不支持离线构建。可用项目内的 planeport6.cjs 生成文件。'))}
+   job.postMessage({kind,width:orbit?1024:2048})
+ }catch(e){finish();fail(e)}
+}
+function repaint(){
+ if(draw&&panel==='orbit'){
+   try{draw()}catch(e){fail(e)}
+ }
+}
+function bind(){
+ const canvas=el('orbit')
+ el('hero').src=images[0].src
+ el('still').href=images[0].src
+ for(const b of items('button[data-mode]'))b.onclick=()=>{
+   const k=b.dataset.mode
+   if(k==='orbit')run('orbit')
+   else display(k)
+ }
+ for(const b of items('[data-seat]'))b.onclick=()=>seats(+b.dataset.seat).catch(fail)
+ for(const [key,type,label,desc] of files){
+   const b=document.createElement('button')
+   b.dataset.file=key;b.className='choice'
+   b.innerHTML='<span class="num">'+type+'</span><span><strong>'+label+'</strong><small>'+desc+'</small></span>'+
+     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>'
+   b.onclick=()=>run(key);el('files').appendChild(b)
+ }
+ el('slider').oninput=e=>setSplit(+e.target.value)
+ for(const k of ['sun','height','lens','layer'])el(k).oninput=repaint
+ el('reset').onclick=()=>{
+   angle=0;el('height').value=122;el('sun').value=38;el('lens').value=53
+   el('layer').selectedIndex=0;repaint()
+ }
+ const up=value=>el('height').value=Math.min(305,Math.max(44,Math.round(value)))
+ canvas.onpointerdown=e=>{
+   if(!e.isPrimary)return
+   canvas.setPointerCapture(e.pointerId)
+   drag={x:e.clientX,y:e.clientY,t:angle,h:+el('height').value}
+ }
+ canvas.onpointermove=e=>{
+   if(!drag||!e.isPrimary)return
+   angle=drag.t-(e.clientX-drag.x)*4/canvas.clientWidth
+   up(drag.h+(e.clientY-drag.y)*78/canvas.clientHeight)
+   repaint()
+ }
+ canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>{drag=null}
+ canvas.onkeydown=e=>{
+   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home'].includes(e.key))return
+   if(e.key==='Home')el('reset').click()
+   if(e.key==='ArrowUp'||e.key==='ArrowDown')up(+el('height').value+(e.key==='ArrowUp'?5:-5))
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight')angle+=e.key==='ArrowLeft'?-.12:.12
+   e.preventDefault();repaint()
+ }
+ canvas.addEventListener('webglcontextlost',e=>{
+   e.preventDefault();draw=null;fail(Error('三维上下文已释放，重新打开文件即可恢复。'))
+ })
+ window.addEventListener('resize',repaint)
+ window.addEventListener('pagehide',e=>{if(!e.persisted&&url)URL.revokeObjectURL(url)})
+ display('photo')
+ ready.then(()=>{if(images[1].naturalWidth!==1417||images[1].naturalHeight!==1423)throw Error('对照图尺寸不符')}).catch(fail)
+}
+bind()
+</script>
+</main></body>
+</html>
