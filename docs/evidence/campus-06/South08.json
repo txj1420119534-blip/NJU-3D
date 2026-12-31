@@ -1,0 +1,301 @@
+{
+  "file": "South08.html",
+  "sha256": "24c20b6c3540d1c6815f701463813ceed201e5ba746da136a46bb0b8178bae2b",
+  "bytes": 711168,
+  "stock": {
+    "series": "portico",
+    "extension": "webp",
+    "samples": 8,
+    "edition": "704 × 297 · WebP 浏览版",
+    "credits": [
+      {
+        "zh": "旧砖",
+        "authors": [
+          "Amal Kumar"
+        ],
+        "source": "https://polyhaven.com/a/brick_wall_08"
+      },
+      {
+        "zh": "沥青",
+        "authors": [
+          "Charlotte Baglioni"
+        ],
+        "source": "https://polyhaven.com/a/asphalt_07"
+      },
+      {
+        "zh": "悬铃木树皮",
+        "authors": [
+          "Dimitrios Savva"
+        ],
+        "source": "https://polyhaven.com/a/bark_platanus"
+      },
+      {
+        "zh": "细纹木",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "source": "https://polyhaven.com/a/fine_grained_wood"
+      },
+      {
+        "zh": "混凝土",
+        "authors": [
+          "Dario Barresi",
+          "Michael Jenkins"
+        ],
+        "source": "https://polyhaven.com/a/granular_concrete"
+      },
+      {
+        "zh": "灰色抹灰",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "source": "https://polyhaven.com/a/grey_plaster"
+      }
+    ]
+  },
+  "width": 704,
+  "original_width": 768,
+  "rig": "d1ec56b073fa9c4f2354f35dcacfe55b32a09b2149db6918642d2cdce0501569",
+  "plates": [
+    {
+      "key": "threshold",
+      "title": "南门石柱",
+      "frame": 4,
+      "fstop": 2.7119998931884766,
+      "focus_m": 6.817530632019043,
+      "lens": 20.115222930908203,
+      "day": {
+        "width": 704,
+        "height": 297,
+        "sha256": "83b13b47ab0e68cf47cb9cc1ad1af8269fb97605fb71fde51594ebfa70faff95",
+        "bytes": 50218,
+        "original": "6b9f35ac18081209ffe095b9f9764ecb510103d7d7a5c7aa1fa619e62fb534a0"
+      },
+      "night": {
+        "width": 704,
+        "height": 297,
+        "sha256": "4a75503447fac492b517c7f540ad387a600e93b8e9feeeb5702ad392ebaae2b0",
+        "bytes": 49214,
+        "original": "aea8a6d0ffc7e45d6d0fd5c28cf7426d25e11621dea9d54cc8e5c40a30807350"
+      },
+      "mean_absolute_rgb": 6.323861078960905,
+      "changed_fraction": 0.9698832947530864,
+      "clipped_pixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "latch",
+      "title": "铜把手和木格",
+      "frame": 8,
+      "fstop": 3.049999952316284,
+      "focus_m": 1.456095576286316,
+      "lens": 56.0,
+      "day": {
+        "width": 704,
+        "height": 297,
+        "sha256": "53dacb19a678a71b932d5acabd0119c7908b42c240edf59bc0eb75a1357bc204",
+        "bytes": 17404,
+        "original": "1099a4fc9eb5218260bb09da72c10511bc55767d3a70e86b53be9da1e3d85c4a"
+      },
+      "night": {
+        "width": 704,
+        "height": 297,
+        "sha256": "debb7b985c3bc2dd175d5ef4b2122876b64e4790afb4277ef04819ca37a2c703",
+        "bytes": 17754,
+        "original": "4d2b9b7573004f7b534099275a4ff59610e3d0f862860ecacf82930ce9ee9409"
+      },
+      "mean_absolute_rgb": 9.070208011831276,
+      "changed_fraction": 0.9790862911522634,
+      "clipped_pixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "motto",
+      "title": "飲水思源",
+      "frame": 7,
+      "fstop": 3.799999952316284,
+      "focus_m": 3.844386100769043,
+      "lens": 52.0,
+      "day": {
+        "width": 704,
+        "height": 297,
+        "sha256": "1d72ee802caaff9ec6374e51efcef44e995367303fe61b6e7961f8b83c313561",
+        "bytes": 18648,
+        "original": "1959a4972f510ad7d5c99d87a1d958a90cf2455b714230689f5f98ed33bf4c02"
+      },
+      "night": {
+        "width": 704,
+        "height": 297,
+        "sha256": "189ba7ccd03fdb5d98815e4a1fb786ff9532a760e5b4a05e60dfcbe1b3b451ef",
+        "bytes": 18402,
+        "original": "ec042b64008599a423431367db6e85fb2384ee1382a5aa8b1596a39b0396c8b8"
+      },
+      "mean_absolute_rgb": 4.880149391289438,
+      "changed_fraction": 0.9630754886831275,
+      "clipped_pixels": [
+        45,
+        40
+      ]
+    },
+    {
+      "key": "sprig",
+      "title": "墙角的爬山虎",
+      "frame": 1,
+      "fstop": 2.680000066757202,
+      "focus_m": 3.164501905441284,
+      "lens": 63.0,
+      "day": {
+        "width": 704,
+        "height": 297,
+        "sha256": "cef8c6d965185428edd82f79d1c463e46f6f63de1dbee2adf4b08035ac5b2ac6",
+        "bytes": 37914,
+        "original": "bf1f008100a0093a9ccf79eb6d313a6882b5e961ded1ddcc215b540c435b8919"
+      },
+      "night": {
+        "width": 704,
+        "height": 297,
+        "sha256": "7ba7a0ba478a1284532d9e4f2c4396ce1f6f58b8bd5e17390307526f36690c4e",
+        "bytes": 40076,
+        "original": "a7edd85859ec7618134a51699d8db9f68edd18211f0452210df11c6f12b08911"
+      },
+      "mean_absolute_rgb": 5.403869545181756,
+      "changed_fraction": 0.96948141718107,
+      "clipped_pixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "date",
+      "title": "奠基石上的年份",
+      "frame": 3,
+      "fstop": 3.4200000762939453,
+      "focus_m": 1.8369438648223877,
+      "lens": 38.779998779296875,
+      "day": {
+        "width": 704,
+        "height": 297,
+        "sha256": "eea45faf9a8d3cf008d8cb31f1f4d46f1ce899aa01066c7ff859659416547b44",
+        "bytes": 32474,
+        "original": "1f0d96cdfac3e414edcdb3c64be492e1acfe2bb71bac2f4470552f8e985bb9a3"
+      },
+      "night": {
+        "width": 704,
+        "height": 297,
+        "sha256": "1fe5fcd79199dd01840ca11a9cd47a0b3930c683ec11011d82976eb310a8e6a7",
+        "bytes": 31498,
+        "original": "181383dd29839b9ed6f00c3661e0523649a1f086e35eb30076a15c1c34c4eebf"
+      },
+      "mean_absolute_rgb": 5.217417106052812,
+      "changed_fraction": 0.8487694508744856,
+      "clipped_pixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "star",
+      "title": "屋脊的红星",
+      "frame": 2,
+      "fstop": 1.7000000476837158,
+      "focus_m": 14.712627410888672,
+      "lens": 35.720001220703125,
+      "day": {
+        "width": 704,
+        "height": 297,
+        "sha256": "b7bb1c57b55820c61d46f1475309f0923e860f44802f15df74ba80558cab7169",
+        "bytes": 22086,
+        "original": "813579ad2843b31d853e5b8243b7fae06f6871d83a5001eb084e6e45a0f455c2"
+      },
+      "night": {
+        "width": 704,
+        "height": 297,
+        "sha256": "39d523635d739963acfb464f9003466743f2f5e27e1a646acf78e5fbb4f956d4",
+        "bytes": 20558,
+        "original": "72207967462d5ab412f9f5a1faf46c4c226440077f65e6bc931b501a5cece76e"
+      },
+      "mean_absolute_rgb": 3.9144804526748973,
+      "changed_fraction": 0.38815345293209874,
+      "clipped_pixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "corridor",
+      "title": "北大楼走廊",
+      "frame": 5,
+      "fstop": 2.5,
+      "focus_m": 8.898669242858887,
+      "lens": 23.76300048828125,
+      "day": {
+        "width": 704,
+        "height": 297,
+        "sha256": "c852ff217cd40f6a8720e00f537d0aa7838572524abdd3649b7a31e5ad524481",
+        "bytes": 26800,
+        "original": "904188fa005b68355a45b821575118778957b03785ed4b668b27dfcda7580a7e"
+      },
+      "night": {
+        "width": 704,
+        "height": 297,
+        "sha256": "6f3397daeb40db7bfce3e422d12f6021cd73315b94f9540247e12fa1eec336b7",
+        "bytes": 24612,
+        "original": "37720ce8d948f05cb272e049c46835686e1ba16060ff42c75f3d1d46d9623dfc"
+      },
+      "mean_absolute_rgb": 8.381649734224967,
+      "changed_fraction": 0.9873046875,
+      "clipped_pixels": [
+        3,
+        2
+      ]
+    },
+    {
+      "key": "reading",
+      "title": "北大楼阅览室",
+      "frame": 6,
+      "fstop": 2.049999952316284,
+      "focus_m": 3.180032253265381,
+      "lens": 22.420000076293945,
+      "day": {
+        "width": 704,
+        "height": 297,
+        "sha256": "cdc324bb5fefb77c9aed4e4a69ce36a6fd567a8ce17a9c3c267ebe04f7016432",
+        "bytes": 34186,
+        "original": "da171b7e8bb8ae5cadb6007dd69bac8d6b0d669fb609ff8193af0a79961d6756"
+      },
+      "night": {
+        "width": 704,
+        "height": 297,
+        "sha256": "ee60a152302506c7164437f19898314c23111702c0c6529d3f5685932bdc5680",
+        "bytes": 31484,
+        "original": "9a9f92dcbe3c7c0cde2979959f26aafff647610cecee331e3ff11c705b525503"
+      },
+      "mean_absolute_rgb": 10.594303251457475,
+      "changed_fraction": 0.9874975887345679,
+      "clipped_pixels": [
+        3,
+        9
+      ]
+    }
+  ],
+  "controls": [
+    [
+      768,
+      8,
+      "a70fcf52ee59426f2b4a6f1078b4102e815a36d47a7efb1755fb0caf190658c5"
+    ]
+  ],
+  "finishes": [
+    [
+      768,
+      8,
+      "5d8fd63cdb03c6bcdb711d11ed154bbfc7853cf678ed8775a463fd9002a89e35"
+    ]
+  ],
+  "source_record": "c883f13ba27486a8e17e64cda2ea09c3bccb011c276b12f9a9608cf7f81f8125",
+  "geometry": "1dd8c45605d4657cc91340f6e28751d66a1a34154c3c08005353f44c7fdb9066"
+}

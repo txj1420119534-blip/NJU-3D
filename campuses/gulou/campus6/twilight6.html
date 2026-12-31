@@ -335,7 +335,11 @@ function magnify(next,x=.5,y=.5){
 function detail(){
   const p=all[active];
   [cx,cy]=p.focus;
-  z=clamp(p.w/(fw*(window.devicePixelRatio||1)),2,6);
+  // A small offline proof may not fill a wide display even at 2x.
+  // Keep the native-size buttons literal. Centre the chosen detail
+  // with room to pan on either side.
+  const minimum=stock?Math.min(6,Math.max(2,1.46*field.clientWidth/fw)):2;
+  z=clamp(p.w/(fw*(window.devicePixelRatio||1)),minimum,6);
   draw();reveal();
 }
 function choose(i,update=true){

@@ -80,3 +80,11 @@ node "$s/twilightcheck6.cjs" "$R/South.html" "$R/browser"
 首遍浏览页为 Gulou-PorchProve.html，2,475,142 字节，内置刷层调整前 8 对 Cycles JPEG 原图，768 × 324。Chromium 桌面、手机、窄屏和横屏分别检查切换、拖动、缩放和全屏。桌面全部 16 个下载的字节数和 SHA-256 与原始文件一致。本页仅在 Cloud。Gulou-South 和 Gulou-South-Finish 都是可选的近景工程，未覆盖校园库或以往影片。
 
 底图来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 使用。材质样本来自 [Poly Haven](https://polyhaven.com/license)，按 CC0 授权，详见[清单](../campus6/patina6.json)。
+
+## 八组修订对照
+
+[下载离线浏览页](../../../docs/evidence/campus-06/South08.html) · [成像清单](../../../docs/evidence/campus-06/South08.json)
+
+把 HTML 保存到本地，用浏览器单独打开即可。左侧初版，右侧含刷层和金漆修订。按 3 看题字，按 6 看星饰，按 8 看阅览室。D 或 N 单看片，S 回到对照。1:1 和 2× 按 CSS 像素计，点“看细部”会给较小的图预留平移范围。
+
+本版用前述 768 × 324、每像素 8 次采样的两组 Cycles 成像。用 `porchbook6.py` 绑定时加 `--width 704`，嵌入 704 × 297 WebP，页长 711,168 字节，SHA-256 为 `24c20b6c3540d1c6815f701463813ceed201e5ba746da136a46bb0b8178bae2b`。重新执行浏览器验收，四种视口通过，桌面保存 16 个 WebP 并逐项核对摘要。小图适合观察大面积变化，精查金属边缘请重开 Blender 工程渲染原尺寸。
