@@ -162,18 +162,32 @@ def pictures(root,files,data,site,args):
     gallery=args.stills or root/'gallery'
     if not files.preview or (gallery/'index.json').is_file():
         doc=read(gallery/'index.json')
+        from gallery import SETS
+        engine='Cycles CPU'
+        catalogue=SETS
+        if data['north']:
+            from daylight import ENGINE,groups,batches
+            batches(site)
+            engine,catalogue=ENGINE,groups()
+            require(doc['renderer']==read(root/'film/source.json')['renderer'] and
+                    doc['render_source']==digest(BASE/'film/preview.cpp') and
+                    doc['frame_source']==digest(BASE/'film/frame.py'),'film and stills differ')
+        data['renderer']=engine
         require(doc['scene']==data['scene'] and doc['model']==data['model'] and
-                doc['engine']=='Cycles CPU','gallery')
+                doc['engine']==engine,'gallery')
         if not files.preview:
-            from gallery import SETS
             require(not doc['preview'] and [im['camera'] for im in doc['items']]==
-                    [k for batch in SETS.values() for k in batch.names()],'missing view')
+                    [k for batch in catalogue.values() for k in batch.names()],'missing view')
         for image in doc['items']:
             require(image['pose']==site['cameras'][image['camera']],'wrong camera')
             src=files.add(gallery/relpath(image['file']),'views/'+image['file'],image['sha256'])
             small=files.add(gallery/relpath(image['thumb']),'views/'+image['thumb'],image['thumb_sha256'])
             entry(src,image['title'],image['category'],image['note'],image.get('camera'),small)
         files.add(gallery/'index.json','proof/gallery.json')
+        if data['north'] and (not files.preview or
+                              ((root/'revisit/index.json').is_file() and not doc['preview'])):
+            from pairing import attach
+            attach(root/'revisit',gallery,doc,out,files)
         measurements(root,args.picks or root/'qa/picking',files,data,doc,site)
     entry(data['plan']['src'],'两区与庄里山','整校正射',
           '上方为格网北。每像素对应地面 0.5 m。放大查看道路、两区和山体间的关系。')
@@ -228,7 +242,8 @@ def measurements(root,folder,files,data,gallery,site):
     if files.preview and not survey.exists():return
     marks=read(survey)
     require(all(marks[k]==source[k] for k in ('project','model','scene')),'survey and renders disagree')
-    require(len(marks['cameras'])==10 and marks['stats']['observations']==311,'photo gates')
+    require((len(marks['cameras']),marks['stats']['observations'])==
+            ((16,498) if data['north'] else (10,311)),'photo gates')
     data['calibration']={k:r for k,r in marks['cameras'].items() if k in info}
     if not files.preview:
         from observations import observations
@@ -331,7 +346,7 @@ def page(data):
                                 '</script>' for k,v in planes.items()),
            'APP':'\n'.join(p.read_text() for p in (BASE/'web/path.js',BASE/'web/floorplan.js',
                                                      HERE/'floors.js',HERE/'calibration.js',
-                                                     HERE/'measure.js',HERE/'app.js'))}
+                                                     HERE/'measure.js',HERE/'compare.js',HERE/'app.js'))}
     for key,value in slots.items():
         placeholder='@@'+key+'@@'
         require(html.count(placeholder)==1,key)
@@ -380,8 +395,12 @@ def stage(args):
     extra=('天枢楼、文正楼另有四条同层路线、三条楼梯路线。\n'
            '楼梯行程可拖动全程标高图换层。金点标示切换底图处。\n'
            '分段处可回看同一落点，树池、折窗、家具位置含推断。\n') if data['north'] else ''
+    renderer='日光图' if data['north'] else 'Cycles 图'
+    if any(p.get('earlier') for p in data['pictures']):
+        extra+=('“实渲”里点“东门对照”。左边是旧版，右边是现版。拖动白线，或选择“各半”。\n'
+                '切到“原大”后可平移画面。点“查看现版”返回该幅日光图，再选“识别与量距”。\n')
     files.write('README.txt',(HERE/'readme.txt').read_text().replace('@@REVISION@@',link)
-                .replace('@@ENTRANCE@@',extra))
+                .replace('@@ENTRANCE@@',extra).replace('@@STILLS@@',renderer))
     files.finish()
 
 

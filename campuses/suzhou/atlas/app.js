@@ -96,6 +96,7 @@ const measure=new SurfaceDialog(D,key=>{
   $('findAsset').value='';assetIndex=i;angleIndex=0;
   listAssets();sectionTo('assets');
 });
+const compare=new PairViewer(pictures,i=>goPicture(i));
 let goalIndex=43,outing=null;
 function address(){
   if(section==='map')return 'map/'+places[placeIndex].id+
@@ -116,6 +117,7 @@ function remember(push=false){
 function sectionTo(id,push=true){
   const changed=section!==id;
   if(measure.box.open)measure.close();
+  if(compare.box.open)compare.box.close();
   if(changed&&section==='route')$('movie').pause();
   if(changed)closeFind();
   for(const button of tabs){
@@ -629,24 +631,28 @@ const pictureButtons=pictures.map((p,i)=>{
   const b=action($('pictures'),null,()=>goPicture(i),'choice');
   set(make(b,'img'),{alt:'',loading:'lazy',decoding:'async','src':p.thumb||p.src});
   const text=make(b,'span');
-  make(text,'small',p.category);
+  make(text,'small',p.category+(p.earlier?' · 对照':''));
   text.append(document.createTextNode(p.title));
   return b;
 });
 function showPicture(i){
   const p=pictures[i];
   pictureIndex=i;
-  $('pictureCategory').textContent=num(i+1)+' / '+pictures.length+'　·　'+p.category;
+  $('pictureCategory').textContent=num(i+1)+' / '+pictures.length+'　·　'+p.category+
+    (p.camera&&D.renderer?'　·　'+D.renderer:'');
   $('pictureTitle').textContent=p.title;
   $('pictureNote').textContent=p.note;
   $('viewCamera').hidden=!p.camera;
   $('measurePicture').hidden=!D.measures?.[p.camera];
+  $('comparePicture').hidden=!compare.rows.length;
+  $('comparePicture').textContent=p.earlier?'同机位对照':'东门对照';
   $('measurePicture').textContent=D.calibration?.[p.camera]?'量距与校准':'识别与量距';
   set($('viewCamera'),{href:p.camera?scene('view/'+p.camera):null});
   showPhoto('pictureZoom','picture',p.src,p.title);
   choices($('pictures'),pictureButtons[i]);
 }
 $('measurePicture').onclick=()=>measure.open(pictures[pictureIndex],$('picture'));
+$('comparePicture').onclick=()=>compare.open(pictureIndex);
 function goPicture(i){
   showPicture(i);remember();updateZoom();
 }
@@ -783,7 +789,7 @@ function advance(by){
 $('last').onclick=()=>advance(-1);
 $('following').onclick=()=>advance(1);
 document.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||measure.box.open)return;
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||measure.box.open||compare.box.open)return;
   if(e.key==='Escape'&&!box.open){closeFind();return;}
   if(e.target.matches('input,select,video')||section==='read')return;
   if(['ArrowLeft','ArrowRight'].includes(e.key)){

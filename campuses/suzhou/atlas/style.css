@@ -395,3 +395,63 @@ dialog::backdrop{background:#0a1714c4}
  #gateReadout{padding:7px 10px}
  #gateReadout h3{margin:4px 0}
 }
+
+/* Re-shoots at identical gates. The clipped side and the divider share one
+   percentage in image coordinates, including after scrolling at 1:1. */
+#comparePicture{border-color:#b8c7bf;padding:7px 12px;font-size:15px;min-width:max-content}
+.views>.line .stepper{flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+#compare[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(148px,1fr) auto;padding:18px}
+#compare .stepper{flex-shrink:0}
+#pairMeta{margin:0;letter-spacing:.04em}
+#pairName{font-size:clamp(20px,2vw,31px);letter-spacing:.015em}
+#pairStage{display:flex;position:relative;min-height:0;min-width:0;background:#e4e8e3;overflow:hidden;overscroll-behavior:contain}
+#pairLoading{margin:auto;color:var(--muted);padding:12px}
+#pairFrame{flex:none;margin:auto;position:relative;touch-action:none;user-select:none;cursor:ew-resize;overflow:hidden}
+#pairFrame img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pairOld{clip-path:inset(0 calc(100% - var(--prior)) 0 0)}
+#pairDivider{position:absolute;top:0;height:100%;left:var(--prior);transform:translateX(-50%);width:40px;cursor:ew-resize;touch-action:none}
+#pairDivider:before{content:"";position:absolute;inset:0 19px;background:white;box-shadow:0 1px 5px #19221d99}
+#pairDivider:after{content:"‹  ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--paper);
+  white-space:pre;line-height:34px;font:700 21px/34px var(--serif);color:var(--red);width:34px;text-align:center;height:34px;
+  border-radius:50%;box-shadow:0 2px 8px #0d241760}
+#pairStage.native{overflow:auto}
+#pairStage.native #pairFrame{touch-action:auto;cursor:auto}
+.pairTools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.pairRatio{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(32px,1fr) auto auto;gap:8px;align-items:center}
+.pairRatio button{color:var(--ink);font-size:14px;padding:7px 12px;min-height:39px;border-color:var(--rule)}
+.pairRatio button[aria-pressed="true"],.pairRatio button:hover{background:var(--wash);color:var(--red);border-color:var(--red)}
+#pairPercent{width:100%;height:36px;min-width:0;margin:0;cursor:ew-resize;accent-color:var(--red)}
+#pairNote{font-size:15px;max-width:74em;line-height:1.6;text-wrap:pretty}
+#pairOpen{font-size:14px}
+@media(max-width:800px){
+ .views>.line{flex-wrap:wrap}
+ .views>.line .stepper{max-width:100%}
+ #comparePicture{min-height:36px;padding:6px 9px;font-size:13px}
+ #compare[open]{padding:10px;gap:8px}
+ #compare .line{flex-wrap:wrap;gap:8px}
+ #compare .stepper{gap:6px}
+ #compare .stepper button,.pairRatio button,#pairOpen{font-size:13px;min-height:38px;padding:6px 10px}
+ #pairNote{font-size:14px}
+ .pairTools{gap:8px}
+ .pairRatio{gap:5px}
+}
+@media(max-width:550px) and (orientation:portrait){
+ #compare[open]{height:max-content;max-height:96dvh;align-content:center;
+  grid-template-rows:max-content max(140px,min(53vw,38dvh)) max-content}
+ #compare[open]:has(#pairStage.native){grid-template-rows:max-content clamp(150px,calc(94dvh - 294px),108vw) max-content}
+ #compare .line>div:first-child,#compare .stepper{width:100%}
+ #pairExit{margin-left:auto}
+ .pairTools{grid-template-columns:minmax(0,1fr)}
+ #pairOpen{justify-self:end}
+ #pairNote{line-height:1.5}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #compare[open]{padding:6px 9px;gap:4px;max-height:98dvh;height:98dvh;grid-template-rows:auto minmax(100px,1fr) auto}
+ #compare .line{gap:8px;flex-wrap:nowrap}
+ #compare .stepper button,.pairRatio button,#pairOpen{min-height:31px;font-size:12px;padding:4px 9px}
+ #pairName{font-size:16px}
+ #pairMeta{font-size:11px}
+ #pairPercent{height:30px}
+ .pairTools{gap:4px 10px}
+ #pairNote{font-size:12px;line-height:1.35}
+}

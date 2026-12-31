@@ -141,7 +141,7 @@
   </section>
   <section id="views" class="views" aria-label="沿途实渲" hidden>
     <div class="line"><div><p id="pictureCategory" class="kicker"></p><h2 id="pictureTitle"></h2></div>
-      <div class="stepper"><button id="measurePicture" hidden>识别与量距</button><button id="prevPicture" aria-label="上一幅">←</button><button id="nextPicture" aria-label="下一幅">→</button></div></div>
+      <div class="stepper"><button id="comparePicture" aria-haspopup="dialog" hidden>东门对照</button><button id="measurePicture" hidden>识别与量距</button><button id="prevPicture" aria-label="上一幅">←</button><button id="nextPicture" aria-label="下一幅">→</button></div></div>
     <div class="viewBody">
       <button id="pictureZoom" class="photo"><img id="picture" alt=""><span class="loupe" aria-hidden="true">⤢</span></button>
       <div id="pictures" class="choices" aria-label="实渲索引"></div>
@@ -214,6 +214,36 @@
   </section>
 </main>
 <footer><span>模型实渲　·　总图与平面图按格网北向上</span><span>© OpenStreetMap contributors　/　ODbL 1.0</span><a href="NOTICE.txt">来源与许可</a></footer>
+<dialog id="compare" aria-labelledby="pairName" aria-describedby="pairNote">
+  <div class="line">
+    <div><p class="kicker" id="pairMeta"></p><h2 id="pairName"></h2></div>
+    <div class="stepper">
+      <button id="pairBack" aria-label="上一组对照">←</button>
+      <button id="pairNext" aria-label="下一组对照">→</button>
+      <button id="pairSize" aria-pressed="false">原大</button>
+      <button id="pairExit" autofocus>关闭</button>
+    </div>
+  </div>
+  <div id="pairStage">
+    <p id="pairLoading" role="status">读取两版实渲…</p>
+    <div id="pairFrame" hidden>
+      <img id="pairNew" alt="" draggable="false">
+      <img id="pairOld" alt="" draggable="false">
+      <span id="pairDivider" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="pairTools">
+    <div class="pairRatio">
+      <button id="pairBefore" aria-label="只看旧版">旧版</button>
+      <input type="range" min="0" max="100" step="1" value="50" id="pairPercent"
+             aria-label="画面左侧的旧版占比" aria-controls="pairFrame">
+      <button id="pairAfter" aria-label="只看现版">现版</button>
+      <button id="pairHalf">各半</button>
+    </div>
+    <p id="pairNote" aria-live="polite"></p>
+    <button class="primary" id="pairOpen">查看现版</button>
+  </div>
+</dialog>
 <dialog id="probe" aria-labelledby="probeName">
   <div class="line">
     <b id="probeName">模型取点</b>
