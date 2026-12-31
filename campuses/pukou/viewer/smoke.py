@@ -821,7 +821,7 @@ def approach(page,shot,report):
 
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
          content=True, art=False, promenade=False, north=False, elevations=False, refectory=False,
-         training=False,gate=False,stand=False,street=False,yun_lake=False,reflection=False,hill=False):
+         training=False,gate=False,stand=False,street=False,yun_lake=False,reflection=False,hill=False,extra=None):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -858,8 +858,9 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand or street or yun_lake or reflection or hill:
-            if hill:wood(page,shot,report)
+        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand or street or yun_lake or reflection or hill or extra:
+            if extra:extra(page,shot,report)
+            elif hill:wood(page,shot,report)
             elif reflection:mirrors(page,shot,report)
             elif yun_lake:yun(page,shot,report)
             elif street:approach(page,shot,report)

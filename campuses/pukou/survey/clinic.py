@@ -102,9 +102,11 @@ def cameras(c):
         ("Lane","竹山径支路",(-570.534,59.336,4.35),(-572.214,86.851,5.747),24.),
         ("Sky","南翼屋架",(-554.73,49.531,39.75),(-598.372,85.022,7.074),28.)):
         c.camera("Clinic"+key,"校医院 · "+name,eye,aim,lens)
+    # Include the lower three-step entrance in both long elevations.
+    mid=-600.186
     for side,name,x,y,scale in (("W","西立面",-704.,86.,53.),("E","东侧院落",-487.,86.,53.),
-                                ("N","北侧",-598.,187.,58.),("S","南侧",-598.,-26.,58.)):
-        c.camera("Clinic"+side+"Ortho","校医院 · "+name+"正投影",(x,y,11.147),(-598.,86.,11.147),
+                                ("N","北侧",mid,187.,61.84),("S","南侧",mid,-26.,61.84)):
+        c.camera("Clinic"+side+"Ortho","校医院 · "+name+"正投影",(x,y,11.147),(mid,86.,11.147),
                  ortho=scale)
 
 

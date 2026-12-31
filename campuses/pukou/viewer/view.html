@@ -32,6 +32,9 @@
    <circle cx="10.4" cy="10.4" r="6.6"/><path d="M15 15L21 21"/>
   </svg>导览</button>
  <div id="spots"></div>
+ <button type="button" id="moreSpots" aria-controls="spots" aria-label="下一组地点" hidden>
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 4l6 6-6 6"/></svg>
+ </button>
  <label class="selector" title="选择机位"><select id="all" aria-label="所有机位"><option value="" disabled selected>更多视角</option></select></label>
 </nav>
 <div id="credits">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · Copernicus GLO-30 · <button id="about">资料与操作</button></div>
@@ -62,7 +65,7 @@
  <p>本场景根据校方 2024 年平面图、公开全景、地理数据及 2026 年改造报道估建。109 报告厅的近年布置来自 2025 年活动照片，同厅待核。科学会堂内装、植被、街具与校外背景含推定，非工程测量与实时导航。步行只做主要楼体、入口和湖面的简化碰撞。</p>
  <p>选「大平台」，再点「查看施工阶段」可对照 2026 年 10 月 30 日现场的防护网示意。切换视角或步行时隐藏该图层。施工范围、完工时间和实际可通行性待核。</p>
  <p>通过导览菜单切换三个本地时刻的日照。照明采用 2026 年 9 月 24 日的近似太阳方向，天气和阴影均为模拟。以科学会堂门槛为零点，显示 UTM 50N 格网的局部东、北偏移与相对高程。真北相对格网北向西转约 0.91°。</p>
- <p>选择建筑立面可单独查看模型，隐藏地形后会露出基础。拖动平移，滚轮缩放。点「显示周围」复原同一视角下的校园。</p>
+ <p>选择建筑立面可单独查看模型，隐藏地形后会露出基础。上下左右拖动平移，滚轮或双指缩放。点「显示周围」复原同一视角下的校园。</p>
  <pre id="attribution"></pre>
 </dialog>
 <script id="data" type="application/octet-stream">__DATA__</script>

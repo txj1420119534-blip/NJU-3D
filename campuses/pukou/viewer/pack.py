@@ -17,6 +17,7 @@ from materials import MAT
 from sun import direction
 from elevation_layers import layers
 from room_light import areas
+from sheet_bounds import extents
 import mesh_bytes
 
 STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete","curtain","ceramic","courses"]
@@ -175,6 +176,7 @@ def web_scene(root,shots,walks,*,plain=False):
               elevations=layers(scene,meshes),rooms=areas(scene),
               metadata=scene["metadata"],boundary=boundary,water=water,
               track=json.loads(shots.read_text()),triangles=scene["evaluated_triangles"])
+    data["sheets"]=extents(data,body)
     if walks is None:
         sys.path.insert(0,str(HERE.parent))
         from walks import compose,audit

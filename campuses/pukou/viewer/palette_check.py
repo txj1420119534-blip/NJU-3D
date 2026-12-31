@@ -18,6 +18,7 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pack import STYLES
 from room_light import areas
+from sheet_bounds import extents
 from mesh_bytes import restore
 from elevation_layers import FACADES,shown
 
@@ -49,6 +50,15 @@ def check(model,file):
     views=guide["elevations"]
     expect={key for key,rule in FACADES.items() if key in src["cameras"] and rule[0] in src["assets"]}
     if set(views)!=expect:raise ValueError("Unmatched elevation list")
+    sheets=extents(guide,buf)
+    if set(sheets)!=set(guide["sheets"]):raise ValueError("Missing sheet limits")
+    min_border=1.
+    for key,limits in sheets.items():
+        np.testing.assert_allclose(guide["sheets"][key],limits,rtol=0.,atol=.00001)
+        a,b,c,d=limits
+        border=.5-max(a,b,c*16/9,d*16/9)/guide["cameras"][key]["ortho"]
+        if not np.isfinite(limits).all() or border<.012:raise ValueError("Check orthographic border "+key)
+        min_border=min(min_border,border)
     for key,ids in views.items():
         layer=FACADES[key]
         native={p["name"]:p["faces"]*max(1,len(p["instances"])) for p in src["parts"]
@@ -130,6 +140,7 @@ def check(model,file):
     if set(meshes)!=far:raise ValueError("Unexpected auxiliary layer")
     if checked+sum(map(len,meshes.values()))!=hist.sum():raise ValueError("Face count mismatch")
     return dict(html_sha256=sha,rooms=sum(q[2]<q[3] for q in rooms),walking_grid=walking_grid,palette=len(palette),batches=len(guide["mesh"]),elevations=len(views),
+                minimum_border_16x9=min_border if sheets else None,
                 total_faces=int(hist.sum()),source_compared=checked,auxiliary_trees=len(far),
                 lod_batches=subsets,lod_faces=reduced,placed_proxies=plants,
                 indices_over_255=wide,face_counts={q["name"]:int(hist[i]) for i,q in enumerate(src["materials"])})

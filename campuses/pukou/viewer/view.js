@@ -259,6 +259,28 @@ function lensFor(camera,ratio){
  if(camera.eye[2]>240)return camera.lens*.84;
  return camera.lens*(1+.46*(1-ratio));
 }
+// The printed width, camera target and zoom remain properties of the model.
+// Fit its measured extremities around the actual buttons at the current size.
+function sheetPadding(canvas,scene,aspect){
+ const id=scene.elevation;
+ if(!id)return 1;
+ const [left,right,base,roof]=scene.sheets[id],span=scene.cameras[id].ortho;
+ const w=canvas.clientWidth,h=canvas.clientHeight,gap=9;
+ const top=Math.max(document.querySelector('header').getBoundingClientRect().bottom,
+                    el('destination').getBoundingClientRect().bottom);
+ const bottom=document.querySelector('nav').getBoundingClientRect().top;
+ const actions=el('actions').getBoundingClientRect();
+ const mx=w/span,my=aspect*h/span;
+ const room=n=>Math.max(.105*h,n-gap);
+ // A tall screen can show small towers at a naturally larger scale.
+ const halfWidth=aspect<.96?.432*w:.5*w-gap;
+ let k=Math.max(aspect<.96?.47:1.025,Math.max(left,right)*mx/Math.max(1,halfWidth),
+                base*my/room(bottom-.5*h),roof*my/room(.5*h-top));
+ if(.5*h+base*my/k>actions.top-gap)
+  k=Math.max(k,right*mx/Math.max(1,actions.left-.5*w-gap));
+ return k;
+}
+
 function renderer(canvas,scene,buffer,offset){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
  if(!gl)throw Error('需要支持 WebGL 2 的浏览器和显卡');
@@ -523,7 +545,8 @@ function renderer(canvas,scene,buffer,offset){
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   const far=11700,near=.094+Math.max(0,camera.eye[2]-57)*.31;
-  const padding=scene.elevation?Math.max(1.1,w/h*(canvas.clientHeight<480?.99:.748)):1;
+  const padding=sheetPadding(canvas,scene,w/h);
+  camera.padding=padding;
   const proj=projection(w/h,lensFor(camera,w/h),near,far,camera.span*padding);
   const clip=product(proj,view(camera.eye,camera.direction));
   reflect(camera,clip,w,h,transit);
@@ -1397,6 +1420,56 @@ function grounds(scene,buffer,offset){
  return {height,valid};
 }
 
+// Fit an integral number of shortcuts. Each remains a normal button
+// accessible by swiping, tabbing or turning a page. No cloned controls.
+function shortcutBar(spots){
+ const more=el('moreSpots'),buttons=Array.from(spots.children);
+ let stride=0,visible=buttons.length;
+ function indicator(){
+  const last=spots.scrollLeft+spots.clientWidth>=spots.scrollWidth-1;
+  const text=last?'回到首组地点':'下一组地点';
+  more.title=text;more.setAttribute('aria-label',text);
+  more.classList.toggle('last',last);
+ }
+ function show(b){
+  if(!b||!stride)return;
+  const i=buttons.indexOf(b),first=Math.round(spots.scrollLeft/stride);
+  if(i<first||i>=first+visible)spots.scrollLeft=Math.floor(i/visible)*visible*stride;
+  indicator();
+ }
+ function fit(){
+  const first=stride?Math.round(spots.scrollLeft/stride):0;
+  delete spots.dataset.paged;
+  more.hidden=true;stride=0;
+  if(spots.scrollWidth<=spots.clientWidth)return;
+  more.hidden=false;
+  const gap=parseFloat(getComputedStyle(spots).columnGap)||0;
+  const total=spots.getBoundingClientRect().width+gap;
+  const minimum=Math.max(...buttons.map(b=>{
+   const css=getComputedStyle(b);
+   return b.getBoundingClientRect().width-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)+10;
+  }));
+  visible=Math.max(1,Math.floor(total/(minimum+gap)));
+  stride=total/visible;
+  spots.style.setProperty('--slot',(stride-gap)+'px');
+  spots.dataset.paged=String(visible);
+  spots.scrollLeft=first*stride;
+  show(spots.querySelector('.selected'));
+  indicator();
+ }
+ more.onclick=()=>{
+  if(spots.scrollLeft+spots.clientWidth>=spots.scrollWidth-1)spots.scrollLeft=0;
+  else spots.scrollLeft=(Math.round(spots.scrollLeft/stride)+visible)*stride;
+  indicator();
+ };
+ spots.addEventListener('scroll',indicator,{passive:true});
+ spots.addEventListener('focusin',event=>show(event.target));
+ window.addEventListener('resize',fit);
+ document.fonts?.ready.then(fit);
+ fit();
+ return show;
+}
+
 function mapLayer(scene){
  const canvas=el('plan'),base=document.createElement('canvas');
  base.width=canvas.width;base.height=canvas.height;
@@ -1500,6 +1573,7 @@ async function main(){
   const b=document.createElement('button');
   b.dataset.id=key;b.textContent=name;b.addEventListener('click',()=>go(key));spots.appendChild(b);
  }
+ const revealSpot=shortcutBar(spots);
  for(const [key,value] of Object.entries(scene.cameras)){
   const q=document.createElement('option');q.value=key;q.textContent=value.title;el('all').append(q);
  }
@@ -1532,6 +1606,7 @@ async function main(){
   el('play').setAttribute('aria-pressed',String(playing));
   el('play').textContent=playing?'Ⅱ 暂停':paused?'▶ 继续':'▶ 漫游';
   for(const b of spots.children)b.classList.toggle('selected',!playing&&b.dataset.id===current);
+  revealSpot(spots.querySelector('.selected'));
  }
  function dirtyNow(moving=false){
   dirty=true;
@@ -1607,7 +1682,7 @@ async function main(){
  function zoom(factor){
   exit();
   if(mode==='walk')move((1-factor)*3,0);
-  else if(body.span)body.span=clamp(body.span*factor,12,2200);
+  else if(body.span)body.span=clamp(body.span*factor,1.5,2200);
   else{
    look.r=clamp(look.r*factor,1.3,1960);direction();
    if(body.eye[2]<ground.height(body.eye[0],body.eye[1])+.5){look.pitch=Math.min(look.pitch,-.07);direction();}
@@ -1660,6 +1735,7 @@ async function main(){
  const keyMap={arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'};
  window.addEventListener('keydown',e=>{
   if(el('help').open||el('directory').open||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;
+  if(e.key===' '&&e.target.tagName==='BUTTON')return;
   if(e.key==='/'){e.preventDefault();if(!e.repeat)el('guide').click();return;}
   const s=e.key.toLowerCase(),key=keyMap[s]||s;
   if(key===' '){e.preventDefault();if(!e.repeat)play();return;}
@@ -1685,8 +1761,16 @@ async function main(){
    const other=[...pointers].find(([i])=>i!==e.pointerId)[1];
    const prev=Math.hypot(old[0]-other[0],old[1]-other[1]);
    const next=Math.hypot(e.clientX-other[0],e.clientY-other[1]);zoom(clamp(prev/Math.max(next,1),.72,1.3));
-  }else if(old[2]===2||e.shiftKey||body.span){
-   const factor=mode==='walk'?.02:(body.span||look.r)/canvas.clientWidth;
+  }else if(body.span){
+   // Each elevation looks horizontally at the facade. In this mode pan
+   // in the image plane, including the zoom and the reserved margins.
+   const right=unit(cross(body.direction,[0,0,1])),up=cross(right,body.direction);
+   const span=body.span*(body.padding||1);
+   const sx=span/canvas.clientWidth,sy=span*canvas.height/(canvas.width*canvas.clientHeight);
+   look.target=plus(look.target,plus(scale(right,-dx*sx),scale(up,dy*sy)));
+   direction();dirtyNow(true);
+  }else if(old[2]===2||e.shiftKey){
+   const factor=mode==='walk'?.02:look.r/canvas.clientWidth;
    move(dy*factor,-dx*factor);
   }else{
    look.yaw-=dx*.0052;
