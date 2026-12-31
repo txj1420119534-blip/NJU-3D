@@ -75,10 +75,30 @@ def write(path,pieces,cameras):
 def run(engine,tmp):
     batch,views=fixture()
     flat=[(world(v,p),f,m,[IDENTITY]) for v,f,m,instances in batch for p in instances]
+    rig=tmp/"rig.pkv"
+    # Reverse the whole set of poses to check that the external rig is
+    # actually used. Add a far shot beyond --depth's 2 km centre test.
+    far=[0.,-2700.,2700.,0.,-8.,0.,32.]
+    rig.write_bytes(struct.pack("<4sII",b"PKV1",len(views)+1,0)+
+                    np.array(views[::-1]+[far],dtype="<f4").tobytes())
     def inspect(name,pieces):
         path=tmp/(name+".pk4")
         write(path,pieces,views)
         probe=subprocess.check_output([engine,"--profile",path],text=True)
+        scan=np.loadtxt(StringIO(subprocess.check_output([engine,"--depth",path],text=True)))
+        grid=subprocess.check_output([engine,"--framing",path,"--rig",rig])
+        data=np.frombuffer(grid,"<f4").reshape(len(views)+1,628,2)
+        if not np.isfinite(data).all():raise ValueError("Invalid sensor measurements")
+        mid=1+33*9+16
+        if data[-1,mid,1]!=0 or abs(data[-1,mid,0]-np.linalg.norm(np.subtract(far[:3],far[3:6])))>.005:
+            raise ValueError("Distant shot or material")
+        stations=data[-2::-1]
+        np.testing.assert_allclose(stations[:,0],scan[:,1:3],rtol=6.e-6,atol=1.e-5)
+        np.testing.assert_allclose(np.minimum(stations[:,mid,0],2000.),scan[:,3],rtol=6.e-6)
+        np.testing.assert_allclose((stations[:,1:,0]<.8).mean(axis=1),scan[:,4],atol=1.e-6)
+        # At scale .714 the fixed eye height clears the cover. At
+        # larger scales the camera sees the west face of the upright.
+        np.testing.assert_array_equal(stations[:48,mid,1],[-1]*16+[1]*32)
         rgb=subprocess.check_output([engine,path,"312","180","3","2","48","54","24","--strata"])
         return np.loadtxt(StringIO(probe))[:48],np.frombuffer(rgb,np.uint8).reshape(6,180,312,3)
     a,x=inspect("native",batch)
@@ -103,6 +123,7 @@ def run(engine,tmp):
         if test.returncode!=1 or "invalid instance" not in test.stderr:raise ValueError(name)
         failures.append(name)
     return dict(engine_sha256=sha256(engine.read_bytes()).hexdigest(),probes=len(a),max_error=float(err),
+                perspective_rays_per_scene=627*(len(views)+1),far_distance_m=float(np.linalg.norm(np.subtract(far[:3],far[3:6]))),
                 frames=len(x),mean_rgb_error=float(delta.mean()),max_rgb_error=float(delta.max()),
                 over_six=float(np.mean(delta>6)),rejected=failures)
 

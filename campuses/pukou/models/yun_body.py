@@ -287,10 +287,18 @@ def build(c,s,numbers=u.NUMBERS):
             c.obstacle(key,*mid,u.LENGTH-.217,u.SOUTH+u.BACK-.174,BASE,u.RIDGE-BASE,u.AZ)
         yun_foyer.porch(c,key,num)
         if s:s.free(*mid,u.LENGTH+1.918,u.SOUTH+u.BACK+2.372,u.AZ)
+        # Compare the two pairs at the same scale, from the same side.
+        # The slope of the ground is deliberately absent in this layer.
+        for side,label,dx,dy,width in (
+                ("S","南",0.,-83.,57.),("N","北",0.,83.,57.),
+                ("E","东",83.,0.,48.),("W","西",-83.,0.,48.)):
+            xy=u.world(num,-u.LENGTH/2+dx,dy-.07)
+            c.camera(f"Yun{num}{side}Ortho",f"{num} 幢 · {label}立面",
+                     (*xy,13.482),(*mid,13.482),ortho=width)
     if 26 in numbers:
         for name,title,a,b,lens in (
-            ("YunFront","南立面",(-25.,-81.,13.75),(-25.,.0,13.75),40),
-            ("YunWell","东山墙梯间",(8.13,-3.9,5.47),(-.42,.0,8.31),20),
+            ("YunFront","南立面",(-25.,-57.684,26.47),(-25.,.0,13.75),29.37),
+            ("YunWell","东山墙梯间",(6.715,-.314,5.12),(-.42,.0,8.31),17.33),
             ("YunAttics","老虎窗与檐沟",(-12.76,-16.,23.95),(-19.17,-4.5,22.31),30),
             ("YunWindow","南窗与机位",(-25.42,-10.62,4.5),(-20.13,-5.22,6.39),23),
             ("YunCaps","背面退台",(-39.52,17.11,32.18),(-20.51,3.76,20.76),29),

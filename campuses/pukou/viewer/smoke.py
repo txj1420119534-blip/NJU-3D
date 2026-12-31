@@ -234,6 +234,7 @@ def sheets(page,shot,report,target):
                    "LibrarySideOrtho","TeachingOrtho","GymOrtho","XipingOrtho","SouthTwoOrtho",
                    "Dorm25Ortho","HillsideWestOrtho","OrchardSouthOrtho","ArtMoonOrtho",
                    "DiningOrtho","Gable8Main","Gable10Main","Gable11Return",
+                   "Yun26SOrtho","Yun26EOrtho","Yun27NOrtho","Yun28WOrtho","Yun29SOrtho",
                    "LixingSouth","LixingNorth","LixingLeft","LixingRight",
                    "PolyFront","PolyBack","PolySide","PolyLeft","PolyStoreFront","PolyStoreBack",
                    "EighthEastOrtho","EighthNorthOrtho","EighthSouthOrtho","EighthWestOrtho"):

@@ -738,6 +738,34 @@ struct Closest {
         rtcIntersect1(scene.scene,&q);
         return q.hit.geomID==RTC_INVALID_GEOMETRY_ID?maxDepth:q.ray.tfar;
     }
+    // Fixed perspective stations are independent stills. Send their
+    // first-hit distances and material IDs to framing.py. Keep near
+    // objects in the corners separate from an obscured main subject.
+    void framing(){
+        constexpr int width=33,height=19;
+        for(size_t i=0;i<scene.views.size();i++){
+            const View c=scene.views[i];
+            V dir=unit(c.target-c.eye),side=unit(cross(dir,up)),vertical=unit(cross(side,dir));
+            scene.orient(i,side,vertical);
+            array<float,2*(1+height*width)> out{};
+            out[0]=lookup(c.eye);
+            out[1]=float(material);
+            for(int j=0;j<height;j++)for(int k=0;k<width;k++){
+                const V aim=unit(dir+side*((k/(width-1.f)-.5f)*36.f/c.f)+
+                                 vertical*((.5f-j/(height-1.f))*20.25f/c.f));
+                RTCRayHit hit{};
+                hit.ray=Source::ray(c.eye,aim,11700.f);
+                hit.ray.tnear=.00001f;
+                hit.hit.geomID=RTC_INVALID_GEOMETRY_ID;
+                rtcIntersect1(scene.scene,&hit);
+                int at=2*(1+j*width+k);
+                out[at]=hit.ray.tfar;
+                out[at+1]=hit.hit.geomID==RTC_INVALID_GEOMETRY_ID?-1.f:float(scene.material(hit.hit));
+            }
+            cout.write(reinterpret_cast<const char*>(out.data()),sizeof(float)*out.size());
+        }
+        if(!cout)throw runtime_error("cannot write sensor measurements");
+    }
     void scan(){
         constexpr int width=33,height=19;
         for(size_t i=0;i<scene.views.size();i++){
@@ -795,6 +823,12 @@ int main(int argc,char **argv){
             Source source(argv[2],2);
             if(argc==5)source.poses(argv[4]);
             Closest{source}.profile();
+            return 0;
+        }
+        if(argc==5&&!strcmp(argv[1],"--framing")&&!strcmp(argv[3],"--rig")){
+            Source source(argv[2],2);
+            source.poses(argv[4]);
+            Closest{source}.framing();
             return 0;
         }
         if(argc==3&&!strcmp(argv[1],"--depth")){

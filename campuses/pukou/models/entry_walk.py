@@ -188,7 +188,7 @@ def build(c,s):
         for j,k,mid in e.ports(i):step(c,i,j,k,mid,data)
     guards(c,data)
     for name,i,j,k,ds,dv,h,aim,lens in (
-            ("GableDoors",6,1,0,-.753,17.665,1.55,2.63,20.),
+            ("GableDoors",6,1,0,-.074,16.355,.761,1.914,18.),
             ("GableCill",1,1,1,-.816,13.92,1.161,.371,17.),
             ("GableDrain",4,1,0,.897,13.916,1.349,.016,21.),
             ("GablePorch",2,1,0,.154,10.225,1.486,1.257,18.),
