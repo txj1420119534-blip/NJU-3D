@@ -37,6 +37,7 @@ import glade
 import vine_walk
 import refectory_east
 import crown
+import northeast
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
@@ -49,6 +50,7 @@ WINDOWS={
     **vine_walk.service_windows(),
     **refectory_east.windows(),
     **crown.windows(),
+    **northeast.windows(),
     **gate_house.windows(),
     **clinic.windows(),
     **bath.windows(),

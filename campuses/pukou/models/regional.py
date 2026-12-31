@@ -57,6 +57,12 @@ def map_layers(c,s):
             # Campus footpaths and streets are authored in ground.py.
             if way in s.vec and kind and name not in RIM|{"学府路"} and g.distance(edge)<8:continue
             geom=g.intersection(EXTENT).difference(edge)
+            if way==884840076 and getattr(c,"northeast",False):
+                # The old campus polygon crossed the near carriageway and
+                # clipped out 31 m of asphalt. The visible wall now has
+                # a setback from the lane. Keep the source shape intact.
+                from northeast import infill
+                infill(s,g,edge,LOCAL.get(name,WIDTH[kind]),way)
             if name=="学府路":geom=geom.difference(FOREGROUND.buffer(-.74))
             if "waterway" in tags:geom=geom.difference(ACCESS)
             for line in parts(geom):
@@ -132,7 +138,14 @@ def build(c,s,group,block):
     paint_lots(c,s,hills,lots)
     field=Field(s,hills,EXTENT)
     for key,mat,offset in [("channels","water",.051),("tracks","shade",.091),("streets","asphalt",.116)]:
-        n=field.mark(c.part(group,key),groups[key],mat,offset)
+        patches=groups[key]
+        if key=="streets" and hasattr(s,"lanshan_join"):
+            import east_road
+            pair=east_road.profile()
+            s.lanshan_median=pair[-1]
+            patches=patches+[s.lanshan_join[1],s.lanshan_median]
+            east_road.lanes(c,s,group,pair)
+        n=field.mark(c.part(group,key),patches,mat,offset)
         stats[key+"_faces"]=n
         print(key,n,flush=True)
     urban(c,s,group,field,groups,outlines,lots,avenues,stats,block)
@@ -327,6 +340,12 @@ def tree_line(c,s,group,field,omit,avenues,lots,stats):
         if not EXTENT.contains(a) or len(reserved.query(a,predicate="dwithin",distance=1.32)):return
         z=field.at(x,y)
         col=r.choice(("ridge","leaf0_2","woodland","leaf2_1","leaf0_1"))
+        if hasattr(s,"lanshan_median") and s.lanshan_median.contains(a):
+            # Reject the one old sapling in the centre of the carriageway
+            # while preserving every subsequent procedural placement.
+            for _ in range(10):r.random()
+            stats["median_trees_skipped"]+=1
+            return
         # Three clipped crown rings, separate trunk, no alpha or billboards.
         g.frustum(x,y,z-.48,.27*scale,.14*scale,4.03*scale,"bark",4)
         g.oval(x,y,z+5.76*scale,3.24*scale,2.97*scale,3.69*scale,col,5,3,r,.16)

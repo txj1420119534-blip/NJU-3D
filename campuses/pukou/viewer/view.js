@@ -1226,8 +1226,24 @@ function grounds(scene,buffer,offset){
      h=z+(end-z)*smooth(t,l+(n+.5)*d,l+.5*d);
    }
   }
+  let groveFloor=-Infinity;
+  const rise=scene.metadata.hall_grove;
+  if(rise&&x>=-128&&x<=134&&y>=-39&&y<=124){
+   const onStrip=(path,width)=>{
+    if(!path)return false;
+    for(let i=1;i<path.length;i++){
+     const [a,b]=path[i-1],[u,v]=path[i],dx=u-a,dy=v-b;
+     const t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1);
+     if((x-a-dx*t)**2+(y-b-dy*t)**2<=width*width*.25)return true;
+    }
+    return false;
+   };
+   if(onStrip(rise.branch,rise.outer))groveFloor=terrain+rise.surface;
+   if(onStrip(rise.rear,rise.width)||onStrip(rise.north,rise.northWidth)
+       ||(rise.apron&&inside([x,y],rise.apron)))groveFloor=terrain+rise.cross;
+  }
   const hall=scene.metadata.hall_walk;
-  if(hall&&x>-33&&x<49&&y>=-12.57&&y<93){
+  if(hall&&x>-40&&x<56&&y>=-12.57&&y<93){
    const {front,cross,back,span,gallery,sides,steps,inner,outer,stairs,bank,turf}=hall;
    if(x>=-17.28&&x<=31.57&&y>=front&&y<.01)return 0;
    if(x>=14.457&&x<=31.57&&y>=-12.566&&y<front)return 0;
@@ -1235,7 +1251,7 @@ function grounds(scene,buffer,offset){
    const [width,run,n,level,...doors]=stairs;
    for(const [d,wall,axis,track] of sides){
     const v=d*(x-wall);
-    if(v>=15)continue;
+    if(v>=22)continue;
     if(y>=cross&&y<=back&&v>=-Math.abs(wall-axis)-span/2&&v<=gallery)return 0;
     if(y>=front&&y<0&&v>=(d>0?-1.86:-.05)&&v<=gallery)return 0;
     if(v>=0&&v<=gallery&&y>=0&&y<cross)
@@ -1247,7 +1263,9 @@ function grounds(scene,buffer,offset){
      const [a,b,z]=track[k-1],[u,t,w]=track[k];
      if(y<b||y>t)continue;
      const f=(y-b)/(t-b),centre=a+(u-a)*f,grade=z+(w-z)*f,half=(outer-inner)*.5;
-     if(Math.abs(v-centre)<=half)return grade;
+     // The north strip overlaps the old side walk by 18 mm in height.
+     // Sample the upper face in either direction at the entrance.
+     if(Math.abs(v-centre)<=half)return Math.max(grade,groveFloor);
      if(y>=track[5][1]&&y<=track[8][1]){
       if(v<centre-half)return turf+(grade-turf)*smooth(v,0,gallery);
       if(v<=centre+half+bank)return grade+(turf-grade)*smooth(v,centre+half,centre+half+bank);
@@ -1255,6 +1273,7 @@ function grounds(scene,buffer,offset){
     }
    }
   }
+  if(Number.isFinite(groveFloor))return groveFloor;
   if(x< -238&&x>-438&&y>-285&&y<-104)h=western(x,y,h,previous);
   if(eighth&&x> -459&&x< -408&&y> -33&&y< -13)h=refectory(x,y,h,previous);
   if(lixing&&x> -430&&x< -391&&y>46&&y<73){

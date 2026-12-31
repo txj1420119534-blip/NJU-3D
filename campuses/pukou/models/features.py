@@ -1,8 +1,7 @@
 """Campus landscape structures, small landmarks, and removable city backdrop."""
-from math import pi,tau,sin,cos,atan2,hypot
+from math import pi,tau,sin,cos,hypot
 from random import Random
-from shapely.geometry import Point,LineString
-from details import sign,stairs,handrail,glass_wall
+from details import sign
 from blocks import wing
 
 
@@ -86,51 +85,17 @@ def pavilion(c,s,x,y,title,key,shade,roof):
 
 def perimeter(c,s):
     key=c.group("fences","校界、步道与次入口","prop","OSM w89782182 · 2024 guide · VR 2-16",(-300,-35))
-    p=c.part(key,"entries");d=c.part(key,"wall",1)
+    d=c.part(key,"wall",1)
     import lanshan
     import north_entrance
     import yun_edge
     import yun_margin
     north_entrance.wall(c,s)
     yun_margin.perimeter(c,s)
-    doors=[(55,87,pi,12)]
-    for x,y,a,w in doors:
-        z=s.z(x,y)
-        with p.at(x,y,z,a):
-            for side in (-1,1):
-                p.box(side*w*.43,0,1.96,1.16,1.28,5.16,"stone")
-                for dx,radius,depth,height in ((w*.43,1.17,1.29,5.2),(w*.43-1.68,2.11,.14,1.64)):
-                    u,v,_=p.pos(side*dx,0)
-                    c.obstacle(key,u,v,radius,depth,z-.14,height+.14,a)
-                p.box(side*w*.43,0,4.56,1.73,1.89,.3,"cool")
-                p.box(side*w*.43,0,4.94,1.87,1.94,.42,"pale")
-                for j in range(8):
-                    p.box(side*(w*.43-1-j*.23),0,.86,.073,.14,1.53,"rail")
-                for h in (.21,1.36):p.box(side*(w*.43-1.68),0,h,2.11,.14,.11,"rail")
-            u,v,_=p.pos(w*.43+4,.52)
-            ground=s.z(u,v)
-            c.obstacle(key,u,v,5.23,4.39,ground-.42,3.82,a)
-            with p.at(w*.43+4,.52,ground-z):
-                corners=[s.z(*p.pos(dx,dy)[:2]) for dx in (-2.6,2.6) for dy in (-2.16,2.16)]
-                p.block(-2.6,2.6,-2.16,2.16,min(corners)-ground-.47,3.0,"wall")
-                glass_wall(p,0,-2.21,.92,5.05,1.86,1,5,"reflect")
-                # Return lights and a closed staff door on the campus side.
-                p.box(1.58,2.177,1.166,1.036,.069,2.35,"iron")
-                p.box(1.58,2.226,1.174,.942,.045,2.24,"metal")
-                p.box(1.58,2.263,1.671,.827,.036,.99,"pane2")
-                p.box(1.217,2.296,1.02,.033,.071,.229,"chrome")
-                with p.at(-.61,2.19,0,pi):
-                    glass_wall(p,0,-.02,.931,2.91,1.39,1,3,"reflect")
-                    p.box(0,-.076,2.404,3.186,.262,.088,"metal")
-                for side in (-1,1):
-                    with p.at(2.622*side,0,0,side*pi/2):
-                        glass_wall(p,0,0,.921,3.34,1.515,1,3,"reflect")
-                        p.box(0,-.056,.91,3.572,.207,.092,"stone")
-                p.box(0,-.10,3.07,6.2,5.49,.39,"tile")
-                p.box(0,-.10,3.32,6.38,5.55,.12,"sand")
-        s.free(x,y,w+16,18,a)
+    import northeast
+    northeast.old_reservations(s)
     for a,b in zip(s.boundary.exterior.coords,list(s.boundary.exterior.coords)[1:]):
-        if yun_edge.replaced(a,b):continue
+        if yun_edge.replaced(a,b) or northeast.segment(a,b):continue
         if lanshan.north_segment(a,b):continue
         length=hypot(b[0]-a[0],b[1]-a[1]);n=max(1,round(length/4.84))
         def at(i):
@@ -139,7 +104,6 @@ def perimeter(c,s):
         for j in range(n):
             x,y,z=at(j);u,v,t=at(j+1)
             if y<-421 and (abs(x)<35 or abs(x+653)<23):continue
-            if any(hypot(x-X,y-Y)<W*.78 for X,Y,A,W in doors):continue
             d.box(x,y,z+.79,.39,.39,1.93,"stone")
             d.box(x,y,z+1.78,.48,.48,.15,"pale")
             h=min(z,t)
@@ -155,33 +119,6 @@ def context(c,s):
     from regional import build
     key=c.group("city","校外背景 · 可隐藏","context","OSM roads, parcels & outlines · inferred infill",(-310,0),"context")
     build(c,s,key,block)
-    p=c.part(key,"antenna")
-    # The mast is a distant skyline control, not a surveyed site asset.
-    from aster import MAST
-    x,y,top=MAST
-    z=s.z(x,y)
-    s.free(x,y,3.78,3.78)
-    p.box(x,y,z-.037,3.41,3.41,.548,"granite")
-    feet=[]
-    for i in range(22):
-        t=i/21
-        r=1.43-.94*t
-        ring=[(x+cos(tau*j/3)*r,y+sin(tau*j/3)*r,z+.21+t*(top-z-5.37)) for j in range(3)]
-        for j,point in enumerate(ring):
-            p.tube(point,ring[j-1],.047,"rail",5)
-            if i:
-                p.tube(point,feet[j],.11-.042*t,"iron",6)
-                p.tube(point,feet[j-1],.046,"rail",5)
-                p.tube(feet[j],ring[j-1],.041,"slate",5)
-        feet=ring
-        if i in (15,18,20):
-            p.cyl(x,y,ring[0][2],1.35,.114,"slate",12)
-            for j in range(3):
-                with p.at(x,y,ring[0][2],tau*(j/3+i*.091)):
-                    p.box(1.33,0,.937,.27,.43,1.684,"cool")
-                    p.tube((.26,0,.89),(1.18,0,.89),.081,"rail",5)
-    p.cyl(x,y,top-6.5,.091,6.5,"iron",8)
-    c.obstacle(key,x,y,3.46,3.46,z,top-z)
 
 
 def block(c,p,x,y,z,w,d,n,rng):
@@ -234,6 +171,5 @@ def gardens(c,s):
     perimeter(c,s)
     context(c,s)
     s.road("共青亭山路",[(-90,21),(-84,41),(-75,45)],2.27,"walk",False)
-    # Bend around the estimated mast base, retaining the same gate endpoints.
-    s.road("东北门",[(-125,53),(-109,70),(-104,121),(-41,113),(-27,110.6),(43,94),(52,92.4),
-                  (55,90.8),(55,85),(56,79)],3.32,"walk",False)
+    import northeast
+    northeast.seed(s,"东北门")

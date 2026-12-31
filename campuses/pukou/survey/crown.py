@@ -65,7 +65,9 @@ SIDE_RUN=.329
 LOWER=-.824
 INNER=GALLERY+NARROW*SIDE_RUN
 OUTER=INNER+3.304
-BANK=3.042
+# The verge extends to both sides of the outer row of utility covers.
+# At the double door, drop 1.85 m over the lawn, not the width of a path.
+BANK=10.77
 TURF=-2.702
 MIDDLE=(INNER+OUTER)/2
 FRONT=-3.99
@@ -81,7 +83,8 @@ EXITS=tuple((0,1,x,LAND,SPAN,BACK-LAND,FIRST_EXIT,EXIT_RUN,EXIT_LEVEL,0.) for _,
 
 
 def track(side):
-    end=5.021 if side>0 else 9.97
+    # The foot of the west mast is visible between the two bends.
+    end=5.021 if side>0 else 6.71
     return ((9.96,-8.344,BASE),(9.96,-6.712,BASE),(9.39,-2.737,BASE),
             (7.171,2.784,BASE),(MIDDLE,6.32,BASE),(MIDDLE,23.761,BASE),
             (MIDDLE,53.821,LOWER),(MIDDLE,77.652,LOWER),
@@ -105,13 +108,13 @@ def terrace(x,y):
     if 14.457<=x<=31.57 and -12.566<=y<FRONT:return 0.
     for side,wall,exit_x in BAYS:
         v=(x-wall)*side
-        if v>=15.:continue
+        if v>=22.:continue
         if CROSS<=y<=BACK and -abs(wall-exit_x)-SPAN/2<=v<=GALLERY:return 0.
         if FRONT<=y<0 and (-1.86 if side==1 else -.05)<=v<=GALLERY:return 0.
         if 0.<=v<=GALLERY and 0.<=y<CROSS:return up(y)
         if GALLERY<v<=INNER+SIDE_RUN/2 and any(abs(y-t)<WIDTH/2 for t in DOORS):
             return LOWER+(-LOWER)*min(1.,max(0.,(INNER+.5*SIDE_RUN-v)/(NARROW*SIDE_RUN)))
-        if v>=0 and v<15.:
+        if v>=0:
             q=at(side,y)
             if not q:continue
             t,z=q

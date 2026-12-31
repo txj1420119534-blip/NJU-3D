@@ -34,7 +34,8 @@ FACADES={
     "StarOrtho":("star",("apron",)),
     "StarFrontOrtho":("star",("apron",)),
     "StarBackOrtho":("star",("apron",)),
-    "HallOrtho":("hall",()),
+    **{k:("hall",("east_banks","west_banks"))
+       for k in ("HallOrtho","HallEastOrtho","HallWestOrtho","HallBackOrtho")},
     **{"Poly"+k:("northCourt",()) for k in ("Front","Back","Side","Left")},
     **{"PolyStore"+k:("northWorks",()) for k in ("Front","Back")},
     **{k:("yuhui",("apron","grooves","planting","yard_accents","yu_willow","yu_elm",
@@ -42,7 +43,6 @@ FACADES={
        for k in ("YuhuiOrtho","YuhuiBackOrtho","YuhuiNorthOrtho","YuhuiSouthOrtho")},
     **{k:("siyuan",("parking","paving","court"))
        for k in ("LibraryOrtho","LibraryBackOrtho","LibrarySideOrtho","LibraryEastOrtho")},
-    "HallEastOrtho":("hall",()),"HallWestOrtho":("hall",()),"HallBackOrtho":("hall",()),
     **{"Octagon"+k+"Ortho":("octagon",()) for k in ("North","South","East","West")},
     **{k:("teaching",("tiers","inlay","nosing","flights","lawn","courtyard_detail",
                     "grade","east_lane","hedges","lane_*","inner_hedge*","pedal_cycle*","west_*"))

@@ -26,6 +26,7 @@ import seven_rise
 import yun_trees
 import end_path
 import wood_pole
+import northeast
 
 STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
 TESTED = STREET | {"cars", "walkers"}
@@ -204,8 +205,10 @@ def place(c,s):
         paths=fieldgarden.KEY in c.groups and marked
         hillside=bays.KEY in c.groups and group in {"grove","garden","copse","bamboo"}
         screen=frontscreen.KEY in c.groups and group in {"grove","copse","garden"}
+        shoulder=northeast.KEY in c.groups and group in STREET
         def replanted(x,y):
-            return ((grove and group in ("grove","copse","bamboo","garden","lighting") and grove(x,y)) or
+            return ((shoulder and northeast.renew(x,y)) or
+                    (grove and group in ("grove","copse","bamboo","garden","lighting") and grove(x,y)) or
                     (limits.xiping and service_green.replace(x,y)) or
                     (limits.residence and rear_lane.replaces(x,y)) or
                     (limits.residence and (trail.clear(x,y) or glade.renew(x,y))) or

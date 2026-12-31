@@ -11,6 +11,7 @@ from frame import ANGLE,ORIGIN,shapes
 from forecourt import FLIGHTS
 from service import EXITS
 import crown
+import northeast
 from aster import X as SX,Y as SY,Z as SZ,TIP,COLLAR,RINGS,LAWN,DRONE
 import vault
 import fields
@@ -100,7 +101,8 @@ def cameras(c):
     cam("HallNorth","会堂北侧 · 后场推定",(-12.3,96.5,-.9),(0,84,2.7),18)
     cam("HallNorthStep","会堂北侧 · 登阶推定",(24.354,95.31,-.93),(26.694,83.215,2.57),21)
     cam("HallCorner","东北门与会堂步道 · 推定",(35.6,74.52,9.53),(45.818,87.65,-1.322),24)
-    cam("HallCornerEye","会堂东北角 · 步道",(43.34,76.5,LOW+1.783),(41.185,88,-.679),21)
+    cam("HallCornerEye","会堂东北角 · 草坡北望",(43.34,76.5,
+        crown.terrace(43.34,76.5)+1.66),(41.185,88,-.679),21)
     cam("HallEastOrtho","会堂东立面 · 高窗与玻璃廊",(78,30.59,8.45),(0,30.59,8.45),ortho=135.)
     cam("HallBackOrtho","会堂北立面 · 局部推定",(8.1,132,8.45),(8.1,41,8.45),ortho=85.)
     cam("PlazaReturn","台阶下回望星雕塑",(3.17,-28.62,LOW+1.81),(.13,-70,1.53),27)
@@ -204,6 +206,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     c.minghu=layout in ("blocks","campus")
     c.ming_season=ming_season
     c.garden_era=garden_era
+    c.northeast=not partial
     terrain=Site(c,vec,step=step)
     terrain.mesh()
     terrain.paths_main()
@@ -247,6 +250,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         lotus_garden.cameras(c)
     if not partial:
         for build in (hall,star,gate):build(c)
+        import hall_grove
+        hall_grove.build(c,terrain)
         import gate_square
         gate_square.footprint(c)
         gate_square.trees(c)
@@ -348,11 +353,16 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         wood_floor.build(c,terrain,ridge_steps.KEY)
     if layout=="campus":
         from siting import place
+        northeast.finalise(c,terrain)
         counts=place(c,terrain)
+        hall_grove.wood(c,terrain)
         print("Siting",counts,flush=True)
+    elif c.northeast:
+        northeast.finalise(c,terrain)
     from markings import project
     painted=project(terrain)
     cameras(c)
+    if c.northeast:northeast.cameras(c,terrain)
     import fieldhouse
     fieldhouse.cameras(c)
     label="109 候选" if lecture=="review" else "109 旧景"
@@ -431,6 +441,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "banks":exercise.guide(terrain) if exercise.KEY in c.groups else None,
               "star":(SX,SY,SZ,RINGS) if not partial else None,
               "hall_walk":crown.metadata() if not partial else None,
+              "hall_grove":northeast.metadata() if c.northeast else None,
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if not partial else [],
               "crs":"EPSG:32650","origin":ORIGIN,"angle":ANGLE,
               "ground":"Science hall threshold = 0 m","variant":layout,

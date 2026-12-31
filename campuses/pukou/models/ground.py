@@ -8,6 +8,7 @@ from shapely.ops import unary_union
 from frame import HERE,load
 from axis import GATE,STAR,LOW,PARK,ENTRY,axis_level
 from aster import X as CENTRE
+import northeast
 
 # Limit on-road gradients at each plate. Model z, not absolute elevation.
 PADS=[
@@ -35,7 +36,8 @@ PADS=[
     (-257,-173,-16,22,-2.91,6),(-375,-230,79,314,-.82,16),
     (-293,-186,68,105,-.82,12),(-490,-426,134,266,1.26,12),
     (-752,-670,-409,-340,1.91,12),(-711,-638,-309,65,2.6,13),
-    # Northeast booth and road. Blend away from the plinth of the hall.
+    # Initial rise at the northeast road. The surveyed stretch is
+    # re-graded after the neighbouring terraces.
     (45,62,79,96,-2.587,17),
     # Forecourt, low west wing and outdoor training square. The higher
     # basketball terrace ends at the fence instead of inside the building.
@@ -201,6 +203,8 @@ class Site:
             trail.grade(self)
             import vine_walk
             vine_walk.grade(self,level)
+        if getattr(c,"northeast",False):
+            northeast.grade(self)
         self.root=c.group("land","地形、湖岸与道路","terrain","GLO-30 · OSM · 2024 map",
                           (-300,-50),"graded")
         self.p=c.part(self.root,"tracks")
@@ -343,6 +347,11 @@ class Site:
         p.add(v,f,mat)
 
     def road(self,name,coords,width=7,mat="service",curb=True,record=True,offset=.061,openings=None):
+        if getattr(self.c,"northeast",False) and name in northeast.LEGACY:
+            # The lane soles and margins are triangulated in hall_grove.
+            # Only the sampler needs the previous plant exclusion strip.
+            northeast.seed(self,name)
+            return
         p=self.p if width>3.8 else self.paths
         route=LineString(coords)
         self.reserve.append(route.buffer(width/2+1.15))

@@ -48,6 +48,31 @@ def between(direction,first,fps):
                 minHorizontalRange_m=float(np.sqrt(min(span))))
 
 
+def reversals(eye,first,fps):
+    """Find abrupt reversals in plan even when the gaze is well eased.
+
+    Compare adjacent chords at a frame, half a second and a second. A
+    deliberate return in a small room is a review item, not a collision.
+    """
+    result=[]
+    for k in sorted({1,round(.5*fps),fps}):
+        if k<1 or 2*k>=len(eye):continue
+        d=eye[k:,:2]-eye[:-k,:2]
+        dist=np.linalg.norm(d,axis=1)
+        product=dist[:-k]*dist[k:]
+        dot=np.einsum("ij,ij->i",d[:-k],d[k:])
+        ids=np.nonzero((product>1.e-6)&(dot<np.cos(np.deg2rad(126.))*product))[0]
+        if not len(ids):continue
+        for series in np.split(ids,np.nonzero(np.diff(ids)>2*k)[0]+1):
+            cosines=dot[series]/product[series]
+            j=np.argmin(cosines)
+            frame=int(series[j]+k)
+            result.append(dict(frame=first+frame,interval_frames=int(k),
+                               degrees=round(float(np.degrees(np.arccos(np.clip(cosines[j],-1.,1.)))),3),
+                               xy_m=eye[frame,:2].round(3).tolist()))
+    return result
+
+
 def measure(document):
     fps=int(document["fps"])
     frames=np.asarray(document["frames"],dtype=np.float64)
@@ -72,6 +97,7 @@ def measure(document):
                            distance3d_m=float(np.sum(speed)/fps),
                            planLength_m=float(np.sum(np.linalg.norm(velocity[:,:2],axis=1))/fps),
                            speed_mps=distribution(speed,first),rotation_dps=distribution(rate,first),
+                           reversals=reversals(eye,first,fps),
                            interpolated=between(direction,first,fps),
                            elevationSpeed_mps=distribution(abs(velocity[:,2]),first)))
         cursor+=n
@@ -95,6 +121,7 @@ def main():
               "peak °/s",round(r["rotation_dps"]["peak"],3),
               "frame",r["rotation_dps"]["fromFrame"],
               "between °/s",round(r["interpolated"]["peak_dps"],3))
+        if r["reversals"]:print("Review heading",r["key"],r["reversals"])
 
 
 if __name__=="__main__":

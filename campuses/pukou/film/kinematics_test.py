@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from kinematics import between,measure
+from kinematics import between,measure,reversals
 
 
 class Intervals(unittest.TestCase):
@@ -31,6 +31,22 @@ class Intervals(unittest.TestCase):
             exact=result["peak_dps"]
             self.assertLessEqual(p,exact+1.e-8)
             self.assertGreater(p,exact*.995)
+
+    def test_backtrack(self):
+        # A steadily facing camera can still move backwards. Keep the
+        # frame offset of a shot that begins partway through the file.
+        x=np.arange(21,dtype=float)
+        eye=np.zeros((len(x),3))
+        eye[:,0]=10-np.abs(10-x)
+        eye[:,2]=1.66+.04*x
+        marks=reversals(eye,512,8)
+        self.assertEqual([r["interval_frames"] for r in marks],[1,4,8])
+        self.assertEqual(marks[0],dict(frame=522,interval_frames=1,
+                                       degrees=180.,xy_m=[10.,0.]))
+        # A right angle, a short pause and a vertical rise are allowed.
+        eye[:,0]=np.minimum(x,7.)
+        eye[:,1]=np.maximum(x-12.,0.)
+        self.assertFalse(reversals(eye,512,8))
 
     def test_cut(self):
         def path(f):

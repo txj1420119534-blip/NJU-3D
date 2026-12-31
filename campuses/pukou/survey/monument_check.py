@@ -79,7 +79,8 @@ def check(model):
         if not np.all(np.isfinite(z)) or not np.all(np.isfinite(sectors)) or sectors.min()<2.16:
             raise ValueError(f"Missing arch or insufficient headroom at {r}")
         circles.append(dict(radius_m=r,min_by_quadrant_m=sectors.round(5).tolist()))
-    near=min(LineString(lane["points"]).distance(Point(*MAST[:2]))-lane["width"]/2
+    pole=(scene["metadata"].get("hall_grove") or {}).get("pole",MAST)
+    near=min(LineString(lane["points"]).distance(Point(*pole[:2]))-lane["width"]/2
              for lane in scene["lanes"])
     if near<2.5:raise ValueError("Mast too close to traffic")
     return dict(source_sha256=sha256((model/"meshes.npz").read_bytes()).hexdigest(),

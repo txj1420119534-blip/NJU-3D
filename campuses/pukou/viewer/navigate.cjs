@@ -751,6 +751,41 @@ if(scene.metadata.hall_walk){
  }
  probe('Gallery/Terrace',[[-18.,-2.23,1.66],[.2,-1.77,1.66],[34.892,-2.26,1.66]]);
 }
+if(scene.metadata.hall_grove){
+ const {gate:[x,y,width],pole:[u,v],wall}=scene.metadata.hall_grove;
+ const strip=report.hall_grove={wall:0,gate:0,foot:0,reverse:0};
+ for(let j=1;j<wall.length;j++){
+  const [x0,y0]=wall[j-1],[x1,y1]=wall[j];
+  const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/.115);
+  for(let i=0;i<=n;i++){
+   const a=x0+(x1-x0)*i/n,b=y0+(y1-y0)*i/n;
+   if(base.valid(a,b))throw new Error("Gap in northeast wall at "+[a,b]);
+   strip.wall++;
+  }
+ }
+ if(base.valid(u,v))throw new Error("Walk through the mast");
+ const [l,r]=wall.slice(2,4);
+ const angle=Math.atan2(r[1]-l[1],r[0]-l[0]);
+ const c=Math.cos(angle),s=Math.sin(angle);
+ // From the apron, back over the seam with the lower side walk.
+ for(let t=1.;t<5.2;t+=.037){
+  const a=x+s*t,b=y-c*t;
+  if(!base.valid(a,b)||Math.abs(base.height(a,b)+2.69-scene.metadata.hall_grove.cross)>.008)
+   throw new Error("Wrong surface returning from gate "+[a,b,base.height(a,b)]);
+  strip.reverse++;
+ }
+ for(let t=-.5*width;t<=.5*width;t+=.048){
+  if(base.valid(x+c*t,y+s*t))throw new Error("Walk through the gate");
+  strip.gate++;
+  if(Math.abs(t)<1.36){
+   const a=x+c*t+.84*s,b=y+s*t-.84*c;
+   if(!base.valid(a,b))throw new Error("Blocked gate apron");
+   if(scene.metadata.hall_grove.apron&&Math.abs(base.height(a,b)+2.69-scene.metadata.hall_grove.cross)>.008)
+    throw new Error("Lost footing at gate "+[a,b]);
+   strip.foot++;
+  }
+ }
+}
 if(scene.metadata.lixing){
  const d=scene.metadata.lixing;
  const [ox,oy,angle]=d.origin,c=Math.cos(angle),s=Math.sin(angle);

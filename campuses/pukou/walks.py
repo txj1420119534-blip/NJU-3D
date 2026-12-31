@@ -29,6 +29,7 @@ import trail
 import vine_walk
 import meal_walk
 import crown_walk
+import northeast
 import lake_routes
 import xinghu
 import minghu
@@ -321,6 +322,7 @@ WALKS=[
    (-382.24,214.28),(-380.76,214.06),(-377.09,214.1),(-372.58,214.07),
    (-369.27,214.19)]),
  *crown_walk.WALKS,
+ *northeast.WALKS,
  ("HallLoading","会堂北侧登阶 · 推定",1.218,[
    (37.83,93.601),(32.14,93.41),(29.83,93.112),(27.642,92.244),
    (27.03,90.883),(27.01,88.337),(27.01,85.751),(27.01,84.014)]),
@@ -430,6 +432,11 @@ def elevation(grid,key,x,y):
     if key=="StarWalk":
         top=aster.ground(x,y)
         return base+.011 if top is None else top
+    if key in northeast.KEYS:
+        if key=="RiseReturn":
+            z=landing(x,y)
+            if z is not None:return z
+        return base-.073+(northeast.ASPHALT if key=="RiseLane" else northeast.TRACK)
     if key in crown_walk.KEYS or key=="HallLoading":
         z=landing(x,y)
         return base+.03 if z is None else z
@@ -488,6 +495,7 @@ def elevation(grid,key,x,y):
 LONG_TURNS={
     **{k:.88 for k in meal_walk.KEYS},
     **{k:1.036 for k in crown_walk.KEYS},
+    **{k:1.455 for k in northeast.KEYS},
     # Ease the turn back towards the crossing after looking into the well.
     "SupplyCurve":1.72,
     "TrailCircuit":.836,
@@ -527,6 +535,7 @@ def settle(motion,key,fps):
 
 
 def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
+    if scene["metadata"].get("hall_grove"):northeast.sequence()
     grid=terrain(root,scene)
     records=[];cuts=[]
     for key,title,speed,control in WALKS:
@@ -537,6 +546,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if key in vine_walk.KEYS and not scene["metadata"].get("vine_walk"):continue
         if key in meal_walk.KEYS and not scene["metadata"].get("supply"):continue
         if (key in crown_walk.KEYS or key=="HallLoading") and not scene["metadata"].get("hall_walk"):continue
+        if key in northeast.KEYS and not scene["metadata"].get("hall_grove"):continue
         if key in trail.KEYS and grid["hill_paths"] is None:continue
         if key in clinic.KEYS and not scene["metadata"].get("clinic"):continue
         if key in bath.KEYS and not grid["bath"]:continue
@@ -552,7 +562,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         # The axis build includes the contours across campus but only these
         # buildings and furnished routes. Do not offer stairs on bare terrain.
         if scene["metadata"]["variant"]=="axis" and not key.startswith((
-                "Avenue","Gate","Star","Hall","Stage","Court","Lecture","Octagon",
+                "Avenue","Gate","Star","Hall","Stage","Court","Lecture","Octagon","Rise",
                 "Yu","Book","Library","Stone")):continue
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
         if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing","Eighth","Palm","Ridge")):continue
@@ -828,6 +838,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 h+=.297
             if key in crown_walk.KEYS:
                 u,v,h=crown_walk.view(key,(x,y,z),(u,v),h,blend)
+            if key in northeast.KEYS:
+                u,v,h=northeast.view(key,(x,y,z),(u,v),h,blend)
             if key.startswith("Residence"):
                 # Keep the stairs in view. Look through the open door
                 # before easing into the turn to a representative room.
@@ -962,7 +974,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in ("GymWalk","GymWing"):
                 x,y=pos[j]
                 u,v=vault.place(u,v)
-            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS,*ridge_steps.KEYS,*rear_lane.KEYS,*trail.KEYS,*vine_walk.KEYS,*meal_walk.KEYS,*crown_walk.KEYS) else 22.
+            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS,*ridge_steps.KEYS,*rear_lane.KEYS,*trail.KEYS,*vine_walk.KEYS,*meal_walk.KEYS,*crown_walk.KEYS,*northeast.KEYS) else 22.
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,lens)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.
