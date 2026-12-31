@@ -1,0 +1,180 @@
+{
+ "parent": {
+  "catalogue": "327a8002143cd47c70f4a66de25c934b6928cdeb89b02bd777fc16ef5f966f14",
+  "mesh": "2b3f1579e05109baf59a5cdd9c7f9e109478fc253fdf69dc50de16dd54e95089"
+ },
+ "mesh": "ce94f88fd93f65215799168f880e1b31e7e05d80fa003d1d5929a3ae77cb9d77",
+ "catalogue": "7a177f9508251ada67dd6906d08b852ad6722986659f7f7e7ac9797f7588ec1c",
+ "previous": {
+  "parts": 1129,
+  "polygons": 44256837,
+  "instances": 48700,
+  "unique_triangles": 8915707,
+  "triangles": 82934956
+ },
+ "summary": {
+  "parts": 1129,
+  "polygons": 56691389,
+  "instances": 48700,
+  "unique_triangles": 8966339,
+  "triangles": 103176404
+ },
+ "road": {
+  "old": {
+   "n": 602,
+   "max_m": 7.327239,
+   "rms_m": 4.871182,
+   "outside": 374,
+   "worst_y_m": 80.75
+  },
+  "old_map": {
+   "n": 602,
+   "max_m": 7.365211,
+   "rms_m": 4.87291,
+   "outside": 375,
+   "worst_y_m": 80.5
+  },
+  "altered": {
+   "n": 602,
+   "max_m": 0.053135,
+   "rms_m": 0.014914,
+   "outside": 0,
+   "worst_y_m": 70.0
+  },
+  "map": {
+   "n": 602,
+   "max_m": 0.077003,
+   "rms_m": 0.026369,
+   "outside": 0,
+   "worst_y_m": 38.0
+  }
+ },
+ "trees": 5393,
+ "rows": [
+  {
+   "key": "leaf_grove_0",
+   "instances": 648,
+   "old": 130,
+   "new": 6058,
+   "top_delta_m": -0.0135
+  },
+  {
+   "key": "leaf_grove_4",
+   "instances": 653,
+   "old": 130,
+   "new": 6058,
+   "top_delta_m": -0.0131
+  },
+  {
+   "key": "leaf_grove_1",
+   "instances": 575,
+   "old": 130,
+   "new": 6058,
+   "top_delta_m": -0.0131
+  },
+  {
+   "key": "leaf_grove_7",
+   "instances": 64,
+   "old": 130,
+   "new": 6058,
+   "top_delta_m": -0.0136
+  },
+  {
+   "key": "leaf_grove_3",
+   "instances": 270,
+   "old": 130,
+   "new": 6058,
+   "top_delta_m": -0.0139
+  },
+  {
+   "key": "leaf_grove_5",
+   "instances": 77,
+   "old": 130,
+   "new": 6058,
+   "top_delta_m": -0.0129
+  },
+  {
+   "key": "leaf_distant_1",
+   "instances": 901,
+   "old": 90,
+   "new": 2242,
+   "top_delta_m": -0.0131
+  },
+  {
+   "key": "leaf_distant_0",
+   "instances": 446,
+   "old": 90,
+   "new": 2242,
+   "top_delta_m": -0.0135
+  },
+  {
+   "key": "leaf_distant_4",
+   "instances": 456,
+   "old": 90,
+   "new": 2242,
+   "top_delta_m": -0.0131
+  },
+  {
+   "key": "leaf_context_1",
+   "instances": 328,
+   "old": 90,
+   "new": 2242,
+   "top_delta_m": -0.0131
+  },
+  {
+   "key": "leaf_context_0",
+   "instances": 348,
+   "old": 90,
+   "new": 2242,
+   "top_delta_m": -0.0135
+  },
+  {
+   "key": "leaf_context_3",
+   "instances": 299,
+   "old": 90,
+   "new": 2242,
+   "top_delta_m": -0.0139
+  },
+  {
+   "key": "leaf_context_4",
+   "instances": 328,
+   "old": 90,
+   "new": 2242,
+   "top_delta_m": -0.0131
+  }
+ ],
+ "pairs": {
+  "camera": "a21dca27043b0ba7d35f5cc8665e2a1d815493e50fd32ee85419bd053e9ecc90",
+  "run": {
+   "frames": [
+    "GardenWay",
+    "At58",
+    "EastAir"
+   ],
+   "width": 744,
+   "height": 418,
+   "spp": 5,
+   "exposure": 1.0,
+   "sun": 1.0,
+   "ambient": 1.0,
+   "motion": false
+  },
+  "rgb": [
+   {
+    "GardenWay": "e2ce5a2daba59ea23b3febbd815706024aa424b0166a779347d559fa82e37558",
+    "At58": "0a7e80ffdcb03be8d92494bee65c4436b78c6a20787cb50ce4d98e01ac0b69d3",
+    "EastAir": "62ff914dd4c157b7158a373ff39441cfffa5f93afeb6dbf06491080bbf9e810d"
+   },
+   {
+    "GardenWay": "907a4882075b9099a19ba510613c6eed9967ea38c617e7e38e2b1787d8f570f0",
+    "At58": "536c6ccbcdb60430e4ac275beb6979e9618217c5887cf919e72348f97b4f2f1d",
+    "EastAir": "8fa9d926e18dd2301b93e057ac2288340ab2ae092bedf02f917af555ac5ab005"
+   }
+  ],
+  "catalogue": [
+   "327a8002143cd47c70f4a66de25c934b6928cdeb89b02bd777fc16ef5f966f14",
+   "7a177f9508251ada67dd6906d08b852ad6722986659f7f7e7ac9797f7588ec1c"
+  ]
+ },
+ "image": "c25fbfbec4f69ad40f002a8d1ed1970be0caa44714c46be93938fcf968303e92"
+}
