@@ -30,14 +30,18 @@ function figure(test){
   const centre=Math.max(...ground.map(size));
   const edge=Math.max(...checks.flatMap(t=>t.slice(1).map(size)));
   const base=z+(seat ? .68 : .26)*scale,top=z+(seat ? 1.39 : 1.63)*scale;
-  const walls=new Set();
+  const walls=new Set(),behind=[];
   surface.refresh(x,y,z);
   for(const t of surface.walls.at(x,y)){
     if(t.maxZ<base||t.minZ>top)continue;
-    if(bodyHit(t.T,x,y,base,top,.138*scale))walls.add(t.key);
+    if(bodyHit(t.T,x,y,base,top,.138*scale)){
+      const gap=clearBehind(test,t.T);
+      if(gap===null)walls.add(t.key);
+      else behind.push({key:t.key,gap,T:t.T});
+    }
   }
   const tree=surface.trunks.some(([u,v,r])=>Math.hypot(x-u,y-v)<r+.015);
   const ok=centre<.012&&edge<.025&&Math.abs(contact)<.017&&!tree&&!walls.size;
-  return {key,index,ground,nominal,centre,edge,contact,walls:[...walls],tree,ok};
+  return {key,index,ground,nominal,centre,edge,contact,walls:[...walls],behind,tree,ok};
 }
 process.stdout.write(JSON.stringify(tests.map(figure)));
