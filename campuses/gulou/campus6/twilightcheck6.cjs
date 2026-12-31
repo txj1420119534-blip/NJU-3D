@@ -6,7 +6,7 @@ const {createHash}=require('node:crypto')
 const {chromium}=require('playwright')
 const [src,out]=process.argv.slice(2)
 const record=JSON.parse(fs.readFileSync(src.replace(/\.html$/,'.json'),'utf8'))
-const material=record.stock, count=material?14:7, last=count-1
+const material=record.stock, porch=material?.series==='portico', count=material?(porch?8:14):7, last=count-1
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 const local=process.argv.includes('--from-file')
 const url=local?require('node:url').pathToFileURL(src).href:'https://gulou.invalid/Light.html'
@@ -100,7 +100,7 @@ async function run(browser,tag,width,height){
   if(material){
     assert.equal(await loc('#sun').textContent(),'原版')
     assert.equal(await loc('#wet').textContent(),'新版')
-    assert.equal(await loc('h1').textContent(),'砖石与叶脉')
+    assert.equal(await loc('h1').textContent(),porch?'北大楼南檐':'砖石与叶脉')
     assert.equal(await loc('#edition').textContent(),material.edition)
   }
   await click('summary')

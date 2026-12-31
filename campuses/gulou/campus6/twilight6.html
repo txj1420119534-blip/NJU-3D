@@ -136,6 +136,15 @@ body.full{overflow:hidden}
 .proof #rail button[aria-current=true] .name{color:#ffda93}
 .proof #optics,.proof #serial{font-variant-numeric:tabular-nums}
 .proof #field:fullscreen,.proof #field.immersive{height:100dvh}
+.portico{--bg:#181714;--fg:#fff1d4;--line:#514b41;--amber:#ffd096}
+@media(min-width:1101px){
+ .portico #rail{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .portico #field{height:clamp(250px,min(41.6vw,100svh - 293px),1060px)}
+ .portico #rail .name{gap:6px;padding:19px 8px 6px}
+}
+@media(min-width:811px) and (max-width:1100px){
+ .portico #rail{grid-template-columns:repeat(4,1fr)}
+}
 @media(max-width:1200px){.proof #hint{display:none}}
 @media(max-width:810px){
  .proof #field{height:clamp(178px,min(57svh,60vw),465px)}
@@ -218,11 +227,13 @@ const points=new Map();
 const stock=portfolio.stock, labels=stock?['原版','新版']:['日景','暮色'];
 if(stock){
   document.body.classList.add('proof');
-  document.querySelector('h1').textContent='砖石与叶脉';
-  document.querySelector('.label').textContent='06 / MATERIAL STUDIES';
+  const porch=stock.series==='portico';
+  if(porch)document.body.classList.add('portico');
+  document.querySelector('h1').textContent=porch?'北大楼南檐':'砖石与叶脉';
+  document.querySelector('.label').textContent=porch?'06 / NORTH PORTICO':'06 / MATERIAL STUDIES';
   field.setAttribute('aria-label','鼓楼校区材质试片');
   grip.setAttribute('aria-label','原版所占宽度');
-  $('rail').setAttribute('aria-label','十四组同机位试片');
+  $('rail').setAttribute('aria-label',porch?'八组同机位试片':'十四组同机位试片');
   $('cycle').title='切换材质版本';
   $('failure').textContent='无法读取试片，请在浏览器中打开完整文件。';
   for(const k of ['pixel','twice'])$(k).hidden=false;
@@ -231,7 +242,7 @@ if(stock){
     document.querySelector('[data-mode='+k+']').textContent=labels[i];
     $(k[0]+'File').textContent='存'+labels[i];
   }
-  document.querySelector('footer span').textContent='同机位、同照明 · 每像素 '+stock.samples+' 次采样 · 仅更换表面着色与接触阴影';
+  document.querySelector('footer span').textContent='同机位、同照明 · 每像素 '+stock.samples+' 次采样 · '+(porch?'Cycles 实渲 · AgX':'仅更换表面着色与接触阴影');
   const details=document.querySelector('details');
   details.replaceChildren();
   function line(kind,text){
@@ -240,9 +251,12 @@ if(stock){
   }
   line('summary','看图方法、测试范围和材质来源');
   line('p','拖动分界线。放大后，拖动画面平移，拖动竖线继续对照。双击、双指或滚轮可缩放。「看细部」转到建议观察点。1:1 和 2× 分别将一个图像像素显示为一个或两个 CSS 像素。');
-  line('p','左右键换景，1–9 直达前九张。竖线获得焦点时，左右键微调，按住 Shift 可加大步幅。D 看原版，N 看新版，S 恢复对照，F 切换全屏，0 回到全幅。');
-  line('p','从长片摄影机轨道取十四个镜头的中间帧，用同一份场景分别实渲。未取用成片截帧。室内陈设和表面材料含推定。外景采集的通用纹理仅作参照，叶脉为程序绘制。这里没有现场材质实测。');
-  line('p',stock.extension==='jpg'?'保存得到原始 2048 × 864 JPEG 试片。':'本页是缩小的浏览版，保存得到本页分辨率的 WebP。');
+  line('p','左右键换景，'+(porch?'1–8 直达。':'1–9 直达前九张。')+'竖线获得焦点时，左右键微调，按住 Shift 可加大步幅。D 看原版，N 看新版，S 恢复对照，F 切换全屏，0 回到全幅。');
+  if(porch){
+    line('p','两边均保留北大楼模型和南草坪七棵树，使用同一组补光、螺钉、景深和降噪设置。原版沿用第六稿初版表面，新版从材质工程重开渲染。F 编号对应南檐工程的帧号。');
+    line('p','玻璃反射、铜把手的磨损、室内陈设和植被颜色为推定。表面样本来自通用材质库，叶脉为程序绘制。背景仅有天空，未载入周边建筑。');
+  }else line('p','从长片摄影机轨道取十四个镜头的中间帧，用同一份场景分别实渲。未取用成片截帧。室内陈设和表面材料含推定。外景采集的通用纹理仅作参照，叶脉为程序绘制。这里没有现场材质实测。');
+  line('p',stock.extension==='jpg'?'保存得到原始 '+portfolio.width+' × '+(portfolio.width*27/64)+' JPEG 试片。':'本页是缩小的浏览版，保存得到本页分辨率的 WebP。');
   line('p','图像已内置。下列链接仅在点击时联网。');
   function link(row,label,url){
     const a=document.createElement('a');a.textContent=label;a.href=url;
@@ -332,7 +346,7 @@ function choose(i,update=true){
   $('title').textContent=p.title;$('caption').textContent=p.note;
   $('subject').textContent=serial(active+1)+' · '+p.short;
   $('serial').textContent=serial(active+1)+' / '+serial(all.length);
-  document.title=p.title+' · '+(stock?'砖石与叶脉':'暮色到北园');
+  document.title=p.title+' · '+(stock?(stock.series==='portico'?'北大楼南檐':'砖石与叶脉'):'暮色到北园');
   for(const [name,label] of [['day',labels[0]],['night',labels[1]]]){
     const pic=$(name);
     pic.alt=p.title+' · '+label;pic.src=p[name];
