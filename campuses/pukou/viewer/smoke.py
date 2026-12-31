@@ -666,6 +666,37 @@ def yun(page,shot,report):
     if report["errors"]:raise RuntimeError(report["errors"])
 
 
+def mirrors(page,shot,report):
+    """Check two water levels after orbiting, relighting and jumping away."""
+    canvas=page.locator("#campus")
+    def take(key,expected,*,switch=True):
+        if switch:page.locator("#all").select_option(key)
+        shot(key)
+        surface=canvas.get_attribute("data-reflected-pool")
+        count=int(canvas.get_attribute("data-reflected-faces"))
+        draws=int(canvas.get_attribute("data-reflected-draws"))
+        if surface!=expected or bool(count)!=bool(expected) or bool(draws)!=bool(expected):
+            raise RuntimeError(("Mirror",key,expected,surface,count,draws))
+        report["views"][key].update(pool=surface,reflected=count,draws=draws)
+    for group,coast,across,high in (("yunLake","YunReed","YunWater","YunOver"),
+                                    ("minghu","MinghuSoffit","MinghuWeir","MinghuAir")):
+        if not page.locator(f'#all option[value="{coast}"]').count():continue
+        take(coast,group)
+        page.mouse.move(458,218)
+        page.mouse.down()
+        page.mouse.move(483,217,steps=4)
+        page.mouse.up()
+        take(coast+"Turn",group,switch=False)
+        if report["views"][coast+"Turn"]["coords"]==report["views"][coast]["coords"]:
+            raise RuntimeError(("No orbit motion",coast))
+        page.locator("#guide").click()
+        page.locator("#daylight").select_option("2" if group=="yunLake" else "0")
+        page.keyboard.press("Escape")
+        take(across,group)
+        take(high,"")
+    if not report["views"]:raise RuntimeError("No lake cameras in guide")
+
+
 def approach(page,shot,report):
     """Exercise an actual crossing with keyboard input and take over both routes."""
     def place(key):
@@ -728,7 +759,7 @@ def approach(page,shot,report):
 
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
          content=True, art=False, promenade=False, north=False, elevations=False, refectory=False,
-         training=False,gate=False,stand=False,street=False,yun_lake=False):
+         training=False,gate=False,stand=False,street=False,yun_lake=False,reflection=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -755,14 +786,15 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
         def shot(name):
             page.wait_for_timeout(420)
             page.wait_for_selector('#campus[data-pending="0"]')
-            if street or yun_lake:page.screenshot(path=str(out / (name+".jpg")),type="jpeg",quality=91)
+            if street or yun_lake or reflection:page.screenshot(path=str(out / (name+".jpg")),type="jpeg",quality=91)
             else:page.screenshot(path=str(out / (name + ".png")))
             current = dict(place=page.locator("#place").inner_text(), coords=page.locator("#coords").inner_text())
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand or street or yun_lake:
-            if yun_lake:yun(page,shot,report)
+        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand or street or yun_lake or reflection:
+            if reflection:mirrors(page,shot,report)
+            elif yun_lake:yun(page,shot,report)
             elif street:approach(page,shot,report)
             elif elevations:sheets(page,shot,report,target)
             elif refectory:upper(page,shot,report)
@@ -920,6 +952,7 @@ if __name__ == "__main__":
     group.add_argument("--street",action="store_true",help="South gate crossings and far pavement")
     group.add_argument("--training",action="store_true",help="Free walking under exercise equipment and on the west courts")
     group.add_argument("--yun",action="store_true",help="Yun Lake, open and closed entrances")
+    group.add_argument("--water",action="store_true",help="Reflection, camera rotation and sun angles at Yun and Ming Lakes")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training,args.north_gate,args.stand,args.street,args.yun)
+         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training,args.north_gate,args.stand,args.street,args.yun,args.water)

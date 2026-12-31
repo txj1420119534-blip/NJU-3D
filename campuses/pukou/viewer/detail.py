@@ -83,6 +83,35 @@ def open_branches(p,key,v,f,m,names,leaf):
         p.oval(*tip,.276,.253,.293,names[colors[idx]],4,2)
 
 
+def branches(p,v,f,m,names,leaf):
+    """One envelope per primary limb on the nine-branched street trees."""
+    ids=np.flatnonzero(leaf)
+    if len(ids)%9:raise ValueError(("Changed limb topology",p.name))
+    parts=ids.reshape(9,-1)
+    points=v[np.unique(f[ids])]
+    low=points[:,2].min()
+    high=points[:,2].max()
+    base=v[:,2].min()
+    neck=max(1.46,low-.17)
+    r=float(min(.218,.026*np.ptp(points[:,:2],axis=0).max()))
+    p.frustum(0.,0.,base,r*1.2,r,1.09-base,"whitewash",6)
+    p.frustum(0.,0.,1.09,r,.036,neck+.611*(high-neck)-1.09,"bark",6)
+    for i,limb in enumerate(parts):
+        tuft=v[np.unique(f[limb])].astype(float)
+        centre=tuft.mean(axis=0)
+        start=min(centre[2]-.38,neck+.49*(high-neck)*i/8)
+        p.tube((0.,0.,start),centre,.088,"trunk_grey",4,end=.036)
+        # Inset the envelope to avoid filling all the edge gaps.
+        # Each extremity keeps the local shade of its original spray.
+        crown(p,centre+.787*(tuft-centre),names[m[limb[0]]])
+        tips=v[f[limb]].mean(axis=1)
+        reach=tips-centre
+        for axis in ((centre[0],centre[1],.27),(.0,.0,1.),(-centre[1],centre[0],-.21)):
+            j=(reach@axis).argmax()
+            spot=centre+.793*reach[j]
+            p.oval(*spot,.587,.518,.54,names[m[limb[j]]],5,2)
+
+
 def distant_plant(key,v,f,m,palette):
     if key=="yunPlot_sprout":
         sub=Part("plant",key+"_far",0)
@@ -95,6 +124,10 @@ def distant_plant(key,v,f,m,palette):
     if key in {"yunShore_spire","yunShore_sparse","yunShore_bare","yunShore_winter"}:
         open_branches(p,key,v.astype(float),f,m,names,leaf)
         return p,84
+    if key in {"yunShore_ash","yunShore_green","yunShore_gold","yunShore_dark",
+               "yunAvenue_wash_0","yunAvenue_wash_1"}:
+        branches(p,v,f,m,names,leaf)
+        return p,87
     if leaf.sum()<.2*len(m):return
     if "_lotus_" in key or "_lilypads_" in key:
         pads(p,v,f,m,names)

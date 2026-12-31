@@ -18,6 +18,64 @@ function projection(aspect,f,near,far,span=0){
  const k=f/18;
  return [k,0,0,0,0,k*aspect,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
 }
+// Use the actual top of a horizontal water prism. Project a reflected
+// world, preserving x, y and w on that plane. Move the near clipping
+// plane just above it, so the underside of the ground cannot fill the
+// mirror. The far corners bound the largest dz per unit view depth.
+function reflectedClip(clip,level,forward,verticalHalfTan){
+ const m=product(clip,[1,0,0,0,0,1,0,0,0,0,-1,0,0,0,2*level,1]);
+ const dz=-forward[2]+verticalHalfTan*Math.hypot(forward[0],forward[1]);
+ const k=1.993/Math.max(.063,dz);
+ for(let j=0;j<16;j+=4)m[j+2]=-m[j+3];
+ m[10]+=k;m[14]-=k*(level+.008);
+ return m;
+}
+// Clip the actual shoreline in homogeneous coordinates before dividing
+// by depth. The camera may look across the water from inside its bounds.
+function waterCoverage(rings,z,clip){
+ let area=0;
+ for(const ring of rings){
+  let poly=ring.map(([x,y])=>[0,1,2,3].map(i=>x*clip[i]+y*clip[i+4]+z*clip[i+8]+clip[i+12]));
+  for(const j of [2,0,1])for(const sign of [1,-1]){
+   if(!poly.length)break;
+   const out=[];
+   let prev=poly[poly.length-1],u=prev[3]+sign*prev[j];
+   for(const pt of poly){
+    const v=pt[3]+sign*pt[j];
+    if((v<0)!==(u<0)){
+     const t=u/(u-v);
+     out.push(prev.map((x,i)=>x+t*(pt[i]-x)));
+    }
+    if(v>=0)out.push(pt);
+    prev=pt;u=v;
+   }
+   poly=out;
+  }
+  if(poly.length<3)continue;
+  let a=poly[poly.length-1],sum=0;
+  for(const b of poly){
+   sum+=(a[0]*b[1]-a[1]*b[0])/(a[3]*b[3]);
+   a=b;
+  }
+  area+=Math.abs(sum)/8;
+ }
+ return clamp(area,0,1);
+}
+function mirrorWeight(water,eye,clip){
+ const [x,y,z]=water.origin,[w,d,h]=water.span,level=z+h;
+ const above=eye[2]-level;
+ if(above<=.04||above>52)return 0;
+ const dist=Math.hypot(clamp(eye[0],x,x+w)-eye[0],clamp(eye[1],y,y+d)-eye[1]);
+ if(dist>=109)return 0;
+ // Reject invisible planes before queuing any additional geometry.
+ for(const j of [0,1,2])for(const side of [-1,1]){
+  const a=i=>clip[i+3]+side*clip[i+j];
+  if(a(0)*(x+(a(0)>0?w:0))+a(4)*(y+(a(4)>0?d:0))+a(8)*level+a(12)<0)return 0;
+ }
+ const fraction=waterCoverage(water.rings,level,clip);
+ return clamp((109-dist)/34,0,1)*clamp((52-above)/25,0,1)*clamp((above-.04)/.19,0,1)
+        *clamp((fraction-.0017)/.017,0,1);
+}
 function inside(pt,ring){
  let hit=false,x=pt[0],y=pt[1];
  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
@@ -96,6 +154,8 @@ uniform vec3 eye,sun;
 uniform highp usampler2D palette;
 uniform mat4 light;
 uniform sampler2DShadow shadowMap;
+uniform highp sampler2D mirrorMap;
+uniform highp vec4 mirror; // elevation, strength, inverse viewport
 float random2(vec2 q){return fract(52.982*fract(dot(q,vec2(.06711056,.00583715))));}
 void main(){
  vec3 N=normalize(cross(dFdx(P),dFdy(P)));
@@ -134,6 +194,16 @@ void main(){
   float edge=clamp(1.-abs(dot(V,N)),0.,1.);
   float k=(style==6?.42:style==4?.251:style==5?.173:.13)+.166*pow(edge,4.);
   if(style==6&&P.x< -675.&&P.y>76.&&P.y<149.)k=.021+.827*pow(edge,5.);
+  if(style==6&&mirror.y>0.&&abs(P.z-mirror.x)<.002&&N.z>.96){
+   vec2 uv=gl_FragCoord.xy*mirror.zw;
+   float ripple=sin(P.y*6.24+P.x*.72)+.51*sin(P.x*4.03-P.y*2.3);
+   float ripple2=sin(P.y*15.2-P.x*2.31)+.48*cos(P.x*11.21+P.y*7.6);
+   vec2 shift=vec2(.00163*ripple2,.0049*ripple+.0031*ripple2);
+   vec4 sampleColor=textureLod(mirrorMap,uv+shift,0.);
+   float amount=mirror.y*sampleColor.a;
+   sky=mix(sky,sampleColor.rgb,amount);
+   col*=1.+.029*ripple2*amount;
+  }
   col=mix(col,sky,k);
   col+=.204*pow(max(0.,dot(refl,sun)),34.)*sunlit;
  }
@@ -196,7 +266,8 @@ function renderer(canvas,scene,buffer,offset){
   }
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   const q={program:p};
-  for(const name of ['origin','span','clip','eye','sun','palette','light','shadowMap'])q[name]=gl.getUniformLocation(p,name);
+  for(const name of ['origin','span','clip','eye','sun','palette','light','shadowMap','mirror','mirrorMap'])
+   q[name]=gl.getUniformLocation(p,name);
   return q;
  };
  const lit=program(vertex,fragment),sky=program(skymesh,skyfrag),sh=program(vertex,'#version 300 es\nprecision highp float;void main(){}');
@@ -234,13 +305,14 @@ function renderer(canvas,scene,buffer,offset){
  gl.uniform1i(lit.palette,1);
  gl.activeTexture(gl.TEXTURE0);
  gl.uniform1i(lit.shadowMap,0);
+ gl.uniform1i(lit.mirrorMap,2);
  gl.enable(gl.DEPTH_TEST);
  const layers={};
  for(const [key,ids] of Object.entries(scene.elevations)){
   if(!ids.length||!scene.cameras[key].ortho)throw Error('缺少立面数据 '+key);
   layers[key]=new Set(ids.map(i=>items[i]));
  }
- function batch(p,eye,shadow,transit,camera=null){
+ function batch(p,eye,shadow,transit,camera=null,reflected=false){
   let drawn=0,draws=0;
   const forward=camera?.direction;
   const side=forward&&Math.abs(forward[2])<.999?unit(cross(forward,[0,0,1])):[1,0,0];
@@ -249,8 +321,8 @@ function renderer(canvas,scene,buffer,offset){
   const a=camera?18/lensFor(camera,ratio):1;
   const b=a/ratio;
   const scaleByLens=camera&&!camera.span?Math.max(.7,lensFor(camera,ratio)/25):1;
-  const cut=(software?127:285)*(transit ? .45 : 1)*scaleByLens;
-  const wideCut=(software?291:690)*(transit ? .43 : 1)*scaleByLens;
+  const cut=(reflected?58:software?127:285)*(transit ? .45 : 1)*scaleByLens;
+  const wideCut=(reflected?156:software?291:690)*(transit ? .43 : 1)*scaleByLens;
   function visible(x,y,z,r){
    if(!camera||camera.span||shadow)return true;
    const depth=x*forward[0]+y*forward[1]+z*forward[2];
@@ -290,6 +362,8 @@ function renderer(canvas,scene,buffer,offset){
    let count=m.n;
    const d=sub(m.center,eye);
    const near=Math.hypot(...d)-m.radius;
+   if(reflected&&(m.name.endsWith('_water')||m.group==='city'||m.group==='copse'))continue;
+   if(reflected&&m.n===1&&m.original[0]===0&&m.original[1]===0&&near>322)continue;
    if(m.n===1&&m.original[0]===0&&m.original[1]===0&&!visible(...d,m.radius))continue;
    if(m.group==='city'){
     if(shadow&&near>900)continue;
@@ -319,10 +393,11 @@ function renderer(canvas,scene,buffer,offset){
     for(let i=0;i<a.length;i+=6){
      const x=a[i]-eye[0],y=a[i+1]-eye[1],z=a[i+2]-eye[2],dist=x*x+y*y+z*z;
      const radius=Math.max(3,(m.radius+Math.hypot(...m.center))*a[i+3]);
+     if(reflected&&dist>(322+radius)**2)continue;
      if(!visible(x,y,z,radius))continue;
      if(!shadow&&eye[2]<60&&dist>(transit?390000:720000))continue;
      if(m.group==='grove'||m.plant){
-      const r=transit?(eye[2]>30?0:28):(m.plant||82);
+      const r=transit?(eye[2]>30?0:reflected?14:28):(m.plant||82)*(reflected?.446:1);
       if(shadow&&!m.far)continue;
       if(!shadow&&(m.far?dist<r*r:dist>=r*r))continue;
      }else if(m.views===2&&dist>(transit?12100:84100))continue;
@@ -336,8 +411,9 @@ function renderer(canvas,scene,buffer,offset){
    }
    draw(m,count,reduced,wide);
   }
-  canvas.dataset[shadow?'shadowFaces':'drawnFaces']=String(drawn);
-  canvas.dataset[shadow?'shadowDraws':'drawnDraws']=String(draws);
+  const kind=shadow?'shadow':reflected?'reflected':'drawn';
+  canvas.dataset[kind+'Faces']=String(drawn);
+  canvas.dataset[kind+'Draws']=String(draws);
   gl.bindVertexArray(null);
  }
  const debug=gl.getExtension('WEBGL_debug_renderer_info');
@@ -352,6 +428,59 @@ function renderer(canvas,scene,buffer,offset){
  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
  gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('WebGL 阴影缓冲不可用');
+ // Fixed small buffer, reused when looking at either Yun or Ming Lake.
+ // A separate texture keeps the attached colour out of the active samplers.
+ const pools=items.filter(m=>['yunLake_water','minghu_water'].includes(m.name));
+ for(const pool of pools){
+  const [x,y]=pool.origin,[w,d]=pool.span;
+  pool.rings=scene.water.filter(r=>r.length&&r.every(([u,v])=>
+    u>=x-.05&&v>=y-.05&&u<=x+w+.05&&v<=y+d+.05));
+ }
+ const size=software?416:832;
+ function texture(width){
+  const t=gl.createTexture();
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,width,width);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],
+      [gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  return t;
+ }
+ const mirrorTexture=texture(size),blank=texture(1);
+ const mirrorFB=gl.createFramebuffer(),mirrorDepth=gl.createRenderbuffer();
+ gl.bindFramebuffer(gl.FRAMEBUFFER,mirrorFB);
+ gl.bindRenderbuffer(gl.RENDERBUFFER,mirrorDepth);
+ gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,size,size);
+ gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,mirrorDepth);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,mirrorTexture,0);
+ const available=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+ function reflect(camera,clip,w,h,transit){
+  gl.useProgram(lit.program);
+  gl.uniform4f(lit.mirror,0,0,0,0);
+  canvas.dataset.reflectedFaces='0';canvas.dataset.reflectedDraws='0';
+  canvas.dataset.reflectedPool='';
+  if(!available||scene.sheet||camera.span)return;
+  const eye=camera.eye;
+  for(const pond of pools){
+   const weight=mirrorWeight(pond,eye,clip);
+   if(!weight)continue;
+   const level=pond.origin[2]+pond.span[2];
+   const m=reflectedClip(clip,level,camera.direction,18*h/(lensFor(camera,w/h)*w));
+   const reflectedEye=[eye[0],eye[1],2*level-eye[2]];
+   const direction=[camera.direction[0],camera.direction[1],-camera.direction[2]];
+   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,blank);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,mirrorFB);
+   gl.viewport(0,0,size,size);gl.clearColor(0.,0.,0.,0.);
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.uniform3fv(lit.eye,reflectedEye);gl.uniformMatrix4fv(lit.clip,false,m);
+   batch(lit,reflectedEye,false,transit,{...camera,eye:reflectedEye,direction},true);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+   gl.bindTexture(gl.TEXTURE_2D,mirrorTexture);
+   gl.uniform4f(lit.mirror,level,weight,1/w,1/h);
+   canvas.dataset.reflectedPool=pond.group;
+   break;
+  }
+ }
  scene.outside=true;
  let shadowState=null,dayState=null,stageState=null,maskState=null;
  function bake(){
@@ -387,6 +516,11 @@ function renderer(canvas,scene,buffer,offset){
   const ratio=Math.min(devicePixelRatio,1.6,(software?(transit?440:800):(transit?790:1600))/Math.max(canvas.clientWidth,canvas.clientHeight));
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  const far=11700,near=.094+Math.max(0,camera.eye[2]-57)*.31;
+  const padding=scene.elevation?Math.max(1.1,w/h*(canvas.clientHeight<480?.99:.748)):1;
+  const proj=projection(w/h,lensFor(camera,w/h),near,far,camera.span*padding);
+  const clip=product(proj,view(camera.eye,camera.direction));
+  reflect(camera,clip,w,h,transit);
   gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
   if(scene.sheet){
    gl.clearColor(.751,.809,.817,1.);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -394,11 +528,8 @@ function renderer(canvas,scene,buffer,offset){
    gl.disable(gl.DEPTH_TEST);gl.useProgram(sky.program);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
   }
   gl.useProgram(lit.program);
-  const far=11700,near=.094+Math.max(0,camera.eye[2]-57)*.31;
-  const padding=scene.elevation?Math.max(1.1,w/h*(canvas.clientHeight<480?.99:.748)):1;
-  const proj=projection(w/h,lensFor(camera,w/h),near,far,camera.span*padding);
   gl.uniform3fv(lit.eye,camera.eye);
-  gl.uniformMatrix4fv(lit.clip,false,product(proj,view(camera.eye,camera.direction)));
+  gl.uniformMatrix4fv(lit.clip,false,clip);
   batch(lit,camera.eye,false,transit,camera);
   canvas.dataset.elevation=scene.sheet||'';
   pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
@@ -1643,5 +1774,6 @@ async function main(){
  }
  go(home);loop(performance.now());el('loading').hidden=true;
 }
-if(typeof document==='undefined'&&typeof module!=='undefined')module.exports={grounds,unpackMesh};
+if(typeof document==='undefined'&&typeof module!=='undefined')
+ module.exports={grounds,unpackMesh,reflectedClip,mirrorWeight,waterCoverage,view,projection,product};
 else main().catch(e=>{console.error(e);el('loading').querySelector('strong').textContent='场景加载失败';el('loading').querySelector('em').textContent=e.message;});

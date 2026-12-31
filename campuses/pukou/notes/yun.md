@@ -149,3 +149,19 @@ P54 G–Q 与 25 幢两条横路合装，发现横路中有一棵补植树。现
 P54 Z 与 P55 B 分别用 8 m、4 m 地形在 Chromium 156 离线观察 EndRim、YunTwigs、YunWater、YunCanopy、YunOver、YunSoil、YunReed、Bank54Air、Bank54North。后两处为局部试机，北向回看随当地地形升降。Z 鸟瞰的残叶凸包像整排色块，畦面的小苗被按模板原点裁掉。[B 的远景](../viewer/detail.py)按高度和方位取原树梢，主枝、残叶分开，幼苗独立分级。复看已能透过细枝看到水面，苗行可见。此时浏览器仅反射近似天色。
 
 P55 A、B 分别按 8 m、4 m 复跑 12 段步行共 6,425 个姿态，视锥和相邻位置都未检出穿网。每档导航 105 项、53,926 个位置，无报错。B 局部 31 组、676 个部件，1,466,698 源三角、6,415,319 求值三角。Cloud `build/pukou/run-P54-*` 末尾 R–Z 及 `run-P55-{canopy-a,boughs-b}` 共约 9.42 MiB，盘余约 2,276 MiB。未核现场尺寸、整校遮挡或游戏引擎。下一步检查网页低角度楼影与北侧苗圃。
+
+## P55 C–I · 沙盘两湖倒影
+
+[网页对照](../evidence/P55-water.jpg)上两行是前述 P54 Z 和 P55 B。相机保持不变，地形由 8 m 细化至 4 m。末行由 B 到 I 固定 4 m 和日照，岸树与公寓开始随观看位置映入水中。
+
+- [WebGL 绘制](../viewer/view.js)读取云湖和明湖各自水体顶面，在水面反射观察点。将近裁剪面移到水上 8 mm，水下地形随之裁掉。镜像与主画面共用本次太阳位置、阴影、立面和实例朝向，水面片元加两组位置相关的波纹。只对投影占画面 0.17% 以上的近处水面启用，距离和高度衰减。屏幕占比由水岸多边形估算，未扣建筑或荷叶遮挡，隔楼朝水也可能增加绘制。最远的校外环境、城市场景和星湖低水湖床不作镜像，正交立面关闭。镜像纹理软件端 416 × 416，硬件路径 832 × 832，缓冲不可用时保留天色近似。相同距离下远端树和小构件可能比主画面更简略。
+- [投影检查](../viewer/water_check.cjs)在 Z 1.12 与 −6.12 m 两个水平面上检查横、方、竖屏和三个焦距。360 组相机、21,600 个空间点，屏幕归一化最大偏差 0.00000187 以内。检查 4,320 条反射线的前后遮挡深度和 144 组可见性或投影面积断言。实际速度仍取决于浏览器和设备。
+- 4 m 局部场景用 Chromium 156 软件绘制。C、E 逐张看过 YunWater、YunReed、EndRim、Bank54North、Bank54Lake、YunOver、YunTwigs、YunCanopy。D、F 看过 MinghuSoffit、MinghuWeir、MinghuStems、MinghuClovers、MinghuWest、MinghuTeaching、MinghuAir、MinghuGate。E 另查 EndAlong、JinDoor26。E、F 的镜像按水岸覆盖率和独立距离分级，八处合计提交的反射三角面由 5,723,136 降至 2,918,359、由 5,601,718 降至 3,191,234。D 临时试装带入了未装配的 16 幢等元数据，导航拒收。F、H 仅登记本区已装入的模型，7 项导航共 6,758 个位置。云湖 E、I 为 105 项共 53,926 个位置。整校仍逐项校验宿舍。
+- E 对岸黄叶树仍像一整块。G 在九主枝远景试装中暴露半径标量类型不符，I 显式转换后打包成功。I 的 YunReed、YunWater 各提交 485,938、318,485 个反射三角面，和八处 E 合计分开报告。
+
+```bash
+node "$p/viewer/water_check.cjs"
+python -I "$p/viewer/smoke.py" "$guide" "$out/water" --water
+```
+
+H 和 I 在两个局部沙盘运行新增的 `--water`。目视 YunReed、YunReedTurn、YunWater、YunOver、MinghuSoffit、MinghuSoffitTurn、MinghuWeir、MinghuAir。拖动后眼位变化，两处水中仍各自映出窗列、桩脚。分别切换至下午、早晨后跳到另一侧，最后升高，两处鸟瞰反射绘制均为零，未见浏览器脚本错误。Cloud `build/pukou/run-P55-*` C–I 共约 3.02 MiB，盘余约 2,272 MiB。未验证独立显卡、手机、整校连续播放及 Unity 或 UE。下一步核对苗圃疏密、院内路边与远景。
