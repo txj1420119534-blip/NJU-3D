@@ -117,3 +117,15 @@ node "$p/viewer/navigate.cjs" "$out/Guide.html" "$out/nav.json"
 .venv/bin/python -I "$p/survey/yun_steps_check.py" "$model" "$out/steps.json" --nav "$out/nav.json"
 python -I "$p/viewer/smoke.py" "$out/Guide.html" "$out/yun-browser" --yun
 ```
+
+## P54 A–B · 医院弯道的树列与弯臂灯
+
+- [树位](../survey/yun_trees.py)取 2-17 白刷段下缘 16 点，按 2.78 m 等高面投影，4 点落入假定路幅。保留沿线站距，按树根让开铺装调整横距，平移量 RMS 0.71 m，最大 1.28 m。标高增加 0.5 m 时读点平移 RMS 1.23 m。3-04 另见的 5 个树干至模型最近树位 RMS 1.79 m，未做逐株配对。7 株在树影缺口补间。冠幅、枝高、树种、刷白范围及具体颜色均为估计。
+- [模型](../models/yun_green.py)将一棵挡客车的旧示意树移到东侧小树丛，南侧调开一株树冠。以 3-04 灯杆底、起弯处、灯头为参考，底面按 2.72 m 估，A 灯头向路中多伸 14.25 px，B 将水平投影从 1.124 改为 0.618 m，水平差约 0.18 px、竖向差约 0.77 px。灯高约 5.6 m，后五盏重复布置，缺少实测。蓝车尾估点偏差约 (3.37, −5.65) px，停车时态只对应该全景。
+- B 在 4 m 导出网格测 23 株树基和 6 个灯座，至铺装最小净距分别为 0.437 和 0.168 m。蓝车轮胎各取中心和两端，最大差 0.049 mm，车身含后视镜的平面凸包到路边最近 0.294 m。树列、灯具及附近医院阔叶树对车身和自行车蓝棚检查，凸包外加 76 mm，取相交三角面最低顶点。两辆客车无投影重合，蓝车和蓝棚分别至少留出 2.75 和 1.80 m。局部重跑 10 段镜头、4,709 帧，沙盘检查 49 项共 33,379 个位置，未报冲突。仅核模型间距。
+- A、B 逐张看过 yunShuttle、yunJunction、yunHut、yunBlue 和 JinRow、JinCoach、JinLamp、JinBend、JinWalk、YunBus、YunPickUp、YunReturn。B 南望北能看清绿车背窗与灯头，树列以西、院路和环道外尚空。局部 528,219 源三角，1,313,357 求值三角。Cloud `build/pukou/run-P54-{row-a,post-b}` 共 1.77 MiB，盘余约 2,294 MiB。实景树位、引擎和本次整校遮挡待核。下一步补水边与院后林地。
+
+```bash
+.venv/bin/python -I "$p/survey/yun_tree_fit.py" "$out/tree-fit.json"
+.venv/bin/python -I "$p/survey/yun_tree_check.py" "$model" "$out/trees.json"
+```

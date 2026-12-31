@@ -18,6 +18,7 @@ import yu
 import dining
 import bath
 import seven_rise
+import yun_trees
 
 STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
 TESTED = STREET | {"cars", "walkers"}
@@ -37,6 +38,7 @@ class Limits:
         self.dining=any(b[0]=="dining15" for b in barriers)
         self.xiping=any(b[0]=="xiping" for b in barriers)
         self.clinic=any(b[0]=="clinic" for b in barriers)
+        self.yun=any(b[0]=="yunAvenue" for b in barriers)
         self.bath=any(b[0] in (bath.KEY,bath.GARDEN) for b in barriers)
         self.seven=any(b[0]==seven_rise.STEP_GROUP for b in barriers)
         self.xinghu=any(b[0]=="xinghu" for b in barriers)
@@ -54,6 +56,8 @@ class Limits:
         x,y,z,a,scale=instance
         if self.clinic and (-650.31<x<-566.422 and 57.96<y<114.317):
             return "clinic"
+        if self.yun and yun_trees.within(x,y):
+            return "yunAvenue"
         if self.seven and seven_rise.within(x,y):
             return seven_rise.STEP_GROUP
         if self.bath and bath.within(x,y):
@@ -181,6 +185,7 @@ def place(c,s):
         def replanted(x,y):
             return ((limits.bath and bath.within(x,y)) or
                     (limits.seven and seven_rise.within(x,y)) or
+                    (limits.yun and yun_trees.within(x,y)) or
                     (limits.clinic and -650.31<x<-566.422 and 57.96<y<114.317) or
                     (screen and frontscreen.replace(x,y)) or
                     (hillside and eight_lane.planted(x,y)) or

@@ -65,12 +65,18 @@ def planting(c,s):
     t=c.part(key,"shade")
     broadleaf(t,Random(38147),0,False,True,True)
     r=Random(38143)
-    for j in range(5):
-        put(t,-645.07+4.46*j,115.755,r.uniform(.696,.851),r.uniform(0,6))
+    # White trunk and dark island to the right of the coach in 2-17.
+    # Leave the lamp and the coach visible from the south as in 3-04.
+    for x,y in ((-639.925,119.687),(-640.61,115.755),(-636.15,115.755),
+                (-631.69,115.755),(-627.23,115.755)):
+        put(t,x,y,r.uniform(.696,.851),r.uniform(0,6))
+        c.obstacle(key,x,y,.339,.339,s.z(x,y)-.18,3.86)
     for j in range(7):
         put(t,-621.048+6.51*j,61.485,r.uniform(.984,1.316),r.uniform(0,6))
     for y in (57.11,64.511,70.722):
-        put(t,-646.377,y,r.uniform(.819,1.081),r.uniform(0,6))
+        x=-644.38 if y>69. else -646.377
+        put(t,x,y,r.uniform(.819,1.081),r.uniform(0,6))
+        c.obstacle(key,x,y,.367,.367,s.z(x,y)-.18,4.21)
     shrub=c.part(key,"low")
     hedge(shrub,Random(38149),"hedge")
     for j in range(19):

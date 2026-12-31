@@ -18,6 +18,8 @@ def dorms(c,s):
     yun_shuttle.build(c,s)
     import yun_huts
     yun_huts.build(c,s)
+    import yun_green
+    yun_green.build(c,s)
 
 
 def food(c,s):
