@@ -404,14 +404,16 @@ class Site:
             # rest of the campus when changing this junction.
             import minghu
             x=coords[0][0]
+            width=2.284
             if x<0.:
-                x=-16.966
+                x=-18.075
                 end=LineString(minghu.CROSS).intersection(LineString([(x,-363.),(x,-308.)]))
                 coords=((x,-382.67),(x,-322.63),(x,end.y))
             else:
-                coords=((17.142,-382.67),(17.142,-335.1),(16.672,-333.81),
-                        (15.722,-332.81),(13.062,-332.214))
+                coords=((18.5,-382.67),(18.5,-335.1),(18.05,-334.02),
+                        (17.,-333.143),(15.23,-332.581),(13.062,-332.214))
             self.c.lanes[-1]["points"]=flush(coords)
+            self.c.lanes[-1]["width"]=width
         if getattr(self.c,"northeast",False) and name==star_lane.LINK:
             # The western approach ends in a shared brick crossing.
             # Leave the old reservation in place until planting ends.

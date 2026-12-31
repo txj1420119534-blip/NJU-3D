@@ -103,3 +103,19 @@ flock "$lock" "$py" -I "$p/film/detail.py" "$cpu" "$model/scene.pk4" "$run/lawn"
 ```sh
 flock "$lock" "$py" -I "$p/survey/avenue_bays_check.py" "$model" "$run/bays.json"
 ```
+
+## G · 灯头、坡边矮杆和两侧停车
+
+[同机位看两根杆](../evidence/P76-posts.jpg)。上排在教学楼下看蓝头路灯，下排靠近玉辉楼护栏看弯臂杆。上图右侧可见另一根同形灯。红白布面仅表示 1-14 时的临时悬挂物，文字、日期和不同季节的摆设没有复原。矮杆末端的用途不明。[设施定位](../survey/avenue_posts.py)、[三维组件](../models/avenue_fixtures.py)及[土层](../models/avenue_garden.py)可独立修改。
+
+- [两站反算](../survey/post_observe.py)使用校方 1-04 b 和 1 l。同名点为两根立杆汇合处、蓝壳前端。最小二乘回投每幅图的径向均方根分别为 5.97、9.45 原像素。按教学楼前绿地高程，灯头估高约 7.24 米。几何最高点比第二个读点高 64 毫米。另九处依据同路段外形和间距推排，远端树冠遮蔽较多。双桶、灯杆数量和点位不能用于工程放样。
+- 1-04 f 和 1 d 按同一坡面反算弯臂杆与双桶，两站结果分别相距 0.166 和 0.397 米。矮杆臂高约 4 米，侧伸约 1.79 米。七处栏杆柱脚之间总高差约 68 毫米。弯臂杆初次落在比坡面更低的地形上，底座下沿悬空约 62 毫米。改为贴坡种植带。西侧树冠原先覆盖整个灯头，向绿地内退并重新定高后，灯头和两株树的俯视凸包最近相距 0.619 米。
+- 1 d 可见两侧起头车位的红、深色车，1 f 可见西侧纵向浅色车。采用三辆无品牌示意车。第一版深色车身超出车格，浅色车后视镜越界。按 0.962、0.939、0.917 缩放通用车壳、轴距和轮胎，并按地面重新求倾角。含后视镜的完整车体俯视凸包到名义车格边缘的最短距离分别为 113、113、86 毫米。只表达比例关系，现场停车状态未知。
+- [回读校核](../survey/avenue_posts_check.py)在 ZC 检查 11 个杆脚、4 组双桶、12 个轮胎，原点或轮底到支撑面最大差小于 0.001 毫米。检验七处护栏高度最大差 0.005 毫米。这些为程序精度。两条南段步道移至种植带外并暂按 2.284 米宽，靠孔子路一侧留开口。仅对本节设施量取，步道中心线最近净距约 0.96 米。
+- 2026-12-31 UTC，4 米中轴，四线程三采样。Z 目视 ToYu、FromRoad、North、South、四个 T、Nadir、Tree、East、SouthRow、Parallel、Pool、Lip，另看下述六个近景。ZA 复看 ToYu、TF、East、Nadir、Lip、TR。ZB 复看 Nadir、South、ToYu、Parallel、SouthRow、FromRoad 和六个近景。ZC 复看 Stem、Rail、Blue、Island、EastPath、WestPath 六个近景及 ToYu、FromRoad、Nadir、Lip、West、TL、TF、North、South、Tree。中轴场景 38 组、945 部件、4,361,443 源面、24,028,581 展开面，影视网格约 115 MiB。整校植被和网页实走留到补树后检查。未测 Unity、UE。
+
+```sh
+"$py" -I "$p/survey/post_observe.py" "$run/two-views.json"
+flock "$lock" "$py" -I "$p/survey/avenue_posts_check.py" "$model" "$run/posts.json"
+flock "$lock" "$py" -I "$p/survey/atrium_garden_check.py" "$model" "$run/grove.json"
+```

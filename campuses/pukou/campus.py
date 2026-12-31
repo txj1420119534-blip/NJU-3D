@@ -370,6 +370,10 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         park_turn.build(c,terrain)
         import south_grass
         south_grass.build(c,terrain)
+        import avenue_garden
+        avenue_garden.substrate(c,terrain)
+        import avenue_fixtures
+        avenue_fixtures.build(c,terrain)
     if layout=="campus":
         from siting import place
         northeast.finalise(c,terrain)

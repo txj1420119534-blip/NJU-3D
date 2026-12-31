@@ -122,22 +122,25 @@ def standing(p,paint):
             with p.at(side*TRACK,y,0.,0 if side>0 else pi):wheel(p)
 
 
-def on_slope(c,key,s,poses,offset,*,tall=()):
+def on_slope(c,key,s,poses,offset,*,tall=(),sizes=None):
     """Fit each rigid body to a plane through the four ground readings.
 
     Use separate wheel heights. The slight remaining departure from the
     fitted plane is taken up by the suspension. No remote height queries.
     """
+    if sizes is not None and (len(sizes)!=len(poses) or min(sizes)<=0.):
+        raise ValueError("One positive scale required per car")
     tyre=c.part(key,"tyre")
     wheel(tyre)
     for i,(x,y,a,colour) in enumerate(poses):
+        scale=1. if sizes is None else sizes[i]
         place=[]
-        for u in (-TRACK,TRACK):
-            for v in (-AXLE,AXLE):
+        for u in (-TRACK*scale,TRACK*scale):
+            for v in (-AXLE*scale,AXLE*scale):
                 xx=x+u*cos(a)-v*sin(a)
                 yy=y+v*cos(a)+u*sin(a)
                 h=s.z(xx,yy)+offset
-                c.instance(tyre,xx,yy,h,a+(pi if u<0 else 0.))
+                c.instance(tyre,xx,yy,h,a+(pi if u<0 else 0.),scale)
                 place.append((u,v,h))
         u,v,z=np.array(place).T
         dx,dy=(t@z/(t@t) for t in [u,v])
@@ -151,5 +154,7 @@ def on_slope(c,key,s,poses,offset,*,tall=()):
         # Keep the local axle centre at the centre of the wheel wells.
         points=(np.array(p.vertices)-[0,0,R])@np.stack([right,forward,n])+[0,0,R]
         p.vertices=list(map(tuple,points))
-        c.instance(p,x,y,float(z.mean()),a)
-        c.obstacle(key,x,y,1.971,4.624,float(z.min())-.047,1.974 if i in tall else 1.711,a)
+        c.instance(p,x,y,float(z.mean()),a,scale)
+        width,depth=(1.971,4.624) if sizes is None else (2.244,4.641)
+        c.obstacle(key,x,y,width*scale,depth*scale,float(z.min())-.047,
+                   (1.974 if i in tall else 1.711)*scale,a)

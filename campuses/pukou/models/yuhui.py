@@ -825,23 +825,11 @@ def grounds(c,walls):
         for x,y in ((108.71,EDGE-3.276),(129.361,EDGE-9.87),(111.293,ABOVE+5.237)):
             walls.repeat(p,"yu_elm",(x,y,plane,x),canopy,Random(20774),0)
             wall(c,x-.256,x+.254,y-.26,y+.252,plane-.223,plane+4.573)
-        for j in (*range(8),*range(16,24)):
+        # The first eight bushes and the former fixture line coincided
+        # with the southwest shelf. Keep the later random sequence.
+        for j in range(8):rng.random()
+        for j in range(16,24):
             bush(98.86+j*1.345,EDGE-1.676,plane,7 if j%4 else 3)
-        # Short rail, paired refuse containers and the bent arm of the
-        # approach light occupy the gap in the hedge at the path edge.
-        with f.at(115.031,EDGE-.262,plane):
-            for i in range(7):
-                f.box((i-3)*1.261,0.,.487,.042,.052,1.114,"rail")
-            for j in range(55):
-                f.cyl((j-27)*.137,0.,.144,.014,.621,"chrome",6)
-            for z in (.132,.771,.985):f.box(0.,0.,z,7.603,.056,.037,"metal")
-            for k in (-.207,.207):
-                f.box(-4.746+k,0.,.347,.388,.518,.694,"clad")
-                f.box(-4.746+k,.261,.567,.331,.042,.184,"dark")
-                f.box(-4.746+k,.258,.307,.201,.034,.18,"teal" if k>0 else "blue")
-                f.box(-4.746+k,0.,.731,.408,.531,.117,"slate")
-        wall(c,111.187,118.902,EDGE-.324,EDGE-.204,plane-.134,plane+1.045)
-        wall(c,109.812,110.772,EDGE-.532,EDGE+.034,plane-.024,plane+.819)
         for j,(x,y) in enumerate(yu_drive.SHADE):
             scale=(.727,.792,.829,.754,.711,.815,.764,.795)[j]
             tree=c.part(KEY,"parkGrove"+str(j%2),1)
@@ -857,14 +845,6 @@ def grounds(c,walls):
             wall(c,x-.252,x+.253,y-.241,y+.251,plane-.126,4.548)
         for j in range(3):
             bush(111.771+j*3.912,ABOVE+6.571,plane,7+j%2)
-        with f.at(109.83,EDGE-.743,plane):
-            f.cyl(0.,0.,-.083,.089,4.377,"metal",10)
-            f.tube((0.,0.,4.212),(-2.018,0.,4.296),.061,"metal",8)
-            f.tube((0.,0.,3.687),(-1.396,0.,4.269),.028,"metal",7)
-            f.cyl(-1.926,0.,3.954,.063,.342,"metal",8)
-            f.oval(-1.926,0.,3.844,.132,.115,.146,"paper",8,5)
-            f.frustum(-1.926,0.,3.868,.165,.046,.142,"metal",10)
-        wall(c,109.716,109.921,EDGE-.854,EDGE-.627,plane-.1,plane+4.322)
         for j in range(7):
             x=139.172+j*.628
             y=EDGE+1.048

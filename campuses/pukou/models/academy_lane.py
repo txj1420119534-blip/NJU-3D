@@ -261,8 +261,11 @@ def east(c,walls):
             p.oval(u,-e,z+.286,.249,.249,.242,"granite",16,8)
             obstacle(c,u,-e,.499,.499,z,.617)
         edging(c,p,f,[(11.971,57.801),(11.971,69.262),(11.746,70.319),(11.314,71.006)],518)
-        for j,(u,e,k,t) in enumerate([(10.571,67.28,1,.741),(9.156,70.614,0,.822)]):
-            trees.plant(u,e,k,t,j*2.719)
+        # 1-04 b shows the blue lamp against foliage. The old crown
+        # covered the lens and both uprights. Set the nearer tree back
+        # into the bed and leave the slim lower trunk visible behind it.
+        for j,(u,e,k,t) in enumerate([(9.414,65.018,1,.561),(10.323,68.694,0,.749)]):
+            trees.plant(u,e,k,t,j*2.719,GROUND+.0634)
         # First garden. Set the circular returns inside the avenue's
         # existing edge and out of the south and north doorway aprons.
         lawn1=sh.box(18.727,58.331,33.224,70.991).buffer(-2.506).buffer(2.506,quad_segs=5)

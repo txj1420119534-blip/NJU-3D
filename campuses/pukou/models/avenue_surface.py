@@ -39,8 +39,10 @@ def lips():
                    (101.743,-11.475),(103.061,-10.821),(104.736,-10.392),
                    (107.14,-10.364),(yu.WEST,-10.261),(yu.WEST,yu.EDGE),
                    (yu.ROAD_END,yu.EDGE)])
+    # The planted return narrows next to the two palms in 1-04 f.
     hi=sh.Polygon([(yu.ROAD_END,yu.INNER),(yu.WEST,yu.INNER),
-                   (yu.WEST,b.NORTH_LIP),(101.934,b.NORTH_LIP),
+                   (112.219,11.451),(109.831,13.419),(106.113,15.278),
+                   (101.934,b.NORTH_LIP),
                    (101.091,16.737),(b.ISLAND_EDGE,17.52),(b.ISLAND_EDGE,yu.BOTTOM),
                    (yu.ROAD_END,yu.BOTTOM)])
     return (lo,hi)
