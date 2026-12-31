@@ -1,0 +1,374 @@
+{
+  "base": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+  "study": "e56049632a48d6107d7d37a21ef0c87f268767a44415d0b98af1462bcc71e289",
+  "program": "fab3d0f2e23f184e8bf49209130f454466556d257119e7002ff327847fe3a2e6",
+  "project": {
+    "project": "d87b267c9e438591425022de3f125f6f634ba1ff30758d851fe87bc3fe33eb2e",
+    "bytes": 16202611,
+    "counts": {
+      "cameras": 11,
+      "materials": 75,
+      "meshes": 59,
+      "scenes": 4,
+      "placements": 187
+    },
+    "totals": {
+      "polygons": 355457,
+      "loops": 1315721,
+      "triangles": 604807
+    },
+    "scenes": {
+      "01 · F 研究版": {
+        "size": [
+          960,
+          540
+        ],
+        "static": {
+          "count": 10,
+          "off_axis": 1,
+          "ortho": 0,
+          "rolled": 8,
+          "max_eye_m": 6.745570453924103e-06,
+          "max_basis_component": 2.1505770192442597e-07,
+          "max_lens_mm_or_scale_m": 4.5437499984757324e-07,
+          "max_shift": 2.115650765688315e-09
+        },
+        "parts": 181,
+        "track": {
+          "frames": 73,
+          "channels": 8,
+          "rolled": 73,
+          "max_eye_m": 7.976054395668479e-06,
+          "max_basis_component": 4.111044527577157e-07,
+          "max_lens_mm_or_scale_m": 4.6551114607495947e-07,
+          "max_shift": 0.0
+        }
+      },
+      "02 · F 原版": {
+        "size": [
+          960,
+          540
+        ],
+        "static": {
+          "count": 10,
+          "off_axis": 1,
+          "ortho": 0,
+          "rolled": 8,
+          "max_eye_m": 6.745570453924103e-06,
+          "max_basis_component": 2.1505770192442597e-07,
+          "max_lens_mm_or_scale_m": 4.5437499984757324e-07,
+          "max_shift": 2.115650765688315e-09
+        },
+        "parts": 180,
+        "track": {
+          "frames": 73,
+          "channels": 8,
+          "rolled": 73,
+          "max_eye_m": 7.976054395668479e-06,
+          "max_basis_component": 4.111044527577157e-07,
+          "max_lens_mm_or_scale_m": 4.6551114607495947e-07,
+          "max_shift": 0.0
+        }
+      },
+      "03 · A15 研究版": {
+        "size": [
+          1080,
+          769
+        ],
+        "static": {
+          "count": 10,
+          "off_axis": 1,
+          "ortho": 0,
+          "rolled": 8,
+          "max_eye_m": 6.745570453924103e-06,
+          "max_basis_component": 2.1505770192442597e-07,
+          "max_lens_mm_or_scale_m": 4.5437499984757324e-07,
+          "max_shift": 2.115650765688315e-09
+        },
+        "parts": 181
+      },
+      "04 · A15 原版": {
+        "size": [
+          1080,
+          769
+        ],
+        "static": {
+          "count": 10,
+          "off_axis": 1,
+          "ortho": 0,
+          "rolled": 8,
+          "max_eye_m": 6.745570453924103e-06,
+          "max_basis_component": 2.1505770192442597e-07,
+          "max_lens_mm_or_scale_m": 4.5437499984757324e-07,
+          "max_shift": 2.115650765688315e-09
+        },
+        "parts": 180
+      }
+    }
+  },
+  "check": {
+    "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+    "mesh": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+    "tests": 18,
+    "circuits": {
+      "south_trim": 18,
+      "ridge_links": 728,
+      "ridge_pair": 1020,
+      "field_light": 900
+    },
+    "upper": {
+      "boxes": 691,
+      "vertices": 8248,
+      "quads": 6866,
+      "sha256": "596914418ceee432db653803fdcaa9669eb55231d5ac23b823f75af0dc30098a"
+    },
+    "trim": {
+      "boxes": 755,
+      "vertices": 9000,
+      "quads": 7490,
+      "sha256": "cffbdff6c230ccd60ab0354f4b8e2b0b039793746959dc7c7d280561c4861457"
+    },
+    "near_triangles": {
+      "ridge_high": 194,
+      "ridge_veil": 48,
+      "ridge_stand": 212
+    },
+    "inflated_pairs": {
+      "0.0": 0,
+      "0.001": 0,
+      "0.003": 0,
+      "0.005": 4,
+      "0.01": 7,
+      "0.02": 195,
+      "0.05": 542
+    },
+    "first_witness": {
+      "0.05": {
+        "face": [
+          "ridge_high",
+          0,
+          2,
+          2
+        ],
+        "solid": 682
+      },
+      "0.02": {
+        "face": [
+          "ridge_high",
+          0,
+          30,
+          1
+        ],
+        "solid": 753
+      },
+      "0.01": {
+        "face": [
+          "ridge_high",
+          0,
+          1476,
+          1
+        ],
+        "solid": 684
+      },
+      "0.005": {
+        "face": [
+          "ridge_high",
+          0,
+          1476,
+          1
+        ],
+        "solid": 684
+      }
+    },
+    "code": {
+      "cheek.py": "25554f6a0848c57aeed39628d472439636ba70933ecff6a441805f75c9144b0b",
+      "cheek_check.py": "78ca095228933087d3025d6211d08f27f855c826fe7fff2f96a9c94a1538fc90"
+    }
+  },
+  "study_report": "21a8c66e2b9da88e501ee6aab56f0d5beb6677c0fa4adfd08ad0c9fd0fdd4a9c",
+  "inputs": {
+    "oblique": {
+      "paired": "f3b9638c7e257e102c9ac7c06583788adea0af06df50300ebf0b664c43bc9b1e",
+      "all": 1,
+      "selected": [
+        "Angle15"
+      ],
+      "size": [
+        1080,
+        769
+      ],
+      "light": [
+        0.32,
+        1.62,
+        1.18
+      ],
+      "spp": 9
+    },
+    "flight": {
+      "paired": "91f745cb1b92eae5ac7e18b79b2cf29aeac22967aa1c77f85f46fe0f1af37fab",
+      "all": 9,
+      "selected": [
+        "F6900",
+        "F7100",
+        "F7200",
+        "Eye"
+      ],
+      "size": [
+        960,
+        540
+      ],
+      "light": [
+        0.32,
+        1.62,
+        1.18
+      ],
+      "spp": 9
+    }
+  },
+  "views": [
+    {
+      "camera": "Angle15",
+      "gate": {
+        "eye": [
+          82.91200060301361,
+          -139.17715695082677,
+          1.430253177
+        ],
+        "target": [
+          84.62653566173947,
+          -119.25078323325334,
+          1.4301388289615276
+        ],
+        "lens": 16.0887066526,
+        "roll": -0.000519499,
+        "offset": [
+          -0.02711359713611111,
+          0.26779711458055555
+        ]
+      },
+      "changed_12": [
+        50396,
+        42523
+      ],
+      "source": [
+        "64449e6d38d3b147ef478351f04188f622ffb8586c1b2b8619f3b272cd16f134",
+        "7da5765a9aa4d147b6c945d77ec278c9122d4491791ebd53d3ecef0fc5c93d92",
+        "4a854765465a5dce33a86ebab64416173e6ed6aa23b6df0843c95411e093e53d"
+      ]
+    },
+    {
+      "camera": "F6900",
+      "gate": {
+        "eye": [
+          86.63346772839496,
+          -138.55556179138665,
+          2.1247565
+        ],
+        "target": [
+          74.88995955450947,
+          -122.36636737752268,
+          6.981177047119632
+        ],
+        "lens": 11.42554656375,
+        "roll": 0.008872295731379827
+      },
+      "changed_12": [
+        24323,
+        18506
+      ],
+      "source": [
+        "8f7593ab6b16e60ba76cf06c84ea5504dfc8983b82077062e3e5415499e121e2",
+        "4614cc19671d03ae45d757de7a8c2602736859cf5b7e9928136f123286c8f04d",
+        "ba5c8eb9b403e4625f9c81bd82afc7f2d348a80107b1d68bd00d104c0177a5b8"
+      ]
+    },
+    {
+      "camera": "F7100",
+      "gate": {
+        "eye": [
+          82.38178377444297,
+          -131.92922636522763,
+          3.3904634
+        ],
+        "target": [
+          69.76811779878307,
+          -116.40841998622533,
+          8.210580681575916
+        ],
+        "lens": 11.6458293,
+        "roll": 0.03746814369651485
+      },
+      "changed_12": [
+        28757,
+        37487
+      ],
+      "source": [
+        "2eb8ba2931ef920b95bcf346c2f5b30f938ac3b8cc8d477ac7ba183f9cc7938b",
+        "220e4de6adedb5f2aca45cbb146079362bb7d92298edc3de1c41ddc225bf5a9d",
+        "c3c8907156d7a8a1bca523453d1cf5b494d29b062780ba51af1708b69e4e6fca"
+      ]
+    },
+    {
+      "camera": "F7200",
+      "gate": {
+        "eye": [
+          80.01943766749706,
+          -128.35656094992896,
+          3.6764262
+        ],
+        "target": [
+          67.46316987808862,
+          -112.78928311465333,
+          8.35530312060752
+        ],
+        "lens": 11.69848587375,
+        "roll": 0.03491226783193108
+      },
+      "changed_12": [
+        50700,
+        24585
+      ],
+      "source": [
+        "13f5f57eb961c40cdc6dcd885dfa1cc0ec1870fb6bf0dee41b6719f6eddd660a",
+        "f90b0d937c6b4c08b6e1f2c0bca02fa0b6b36bb26e5af0e31cf53de7bbc45447",
+        "370a020a27bad65a53b1c1cbf29c43cc752bdc26b810df8b44b30b649f32ff39"
+      ]
+    },
+    {
+      "camera": "Eye",
+      "gate": {
+        "eye": [
+          87.3121649492903,
+          -140.0295135029324,
+          1.63
+        ],
+        "target": [
+          76.69974261528243,
+          -123.07733098254135,
+          3.7320847053135293
+        ],
+        "lens": 15.6,
+        "roll": 0.0
+      },
+      "changed_12": [
+        23206,
+        17559
+      ],
+      "source": [
+        "9b30644f84f9337c690a4bd86d6c88d89d03b79355f29a43d45b3c895dcae561",
+        "115a72deb42671ecbf87de4f758f55fb53218338d2bf86476dd4750244656518",
+        "ecaf133397efc5e2c78f9aa3e40f5049deff41a878bc0383c917c95581807541"
+      ]
+    }
+  ],
+  "comparison": {
+    "file": "South-Field.jpg",
+    "sha256": "76e2794ed8f9a04fc5493252aeb04850570e00b0a0591e68f8b7f0bedc8fbc94",
+    "bytes": 986407,
+    "size": [
+      2200,
+      1956
+    ]
+  }
+}
