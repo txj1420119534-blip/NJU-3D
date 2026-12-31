@@ -279,7 +279,8 @@ function renderer(canvas,scene,buffer,offset){
     draw(m,m.n);continue;
    }
    if(m.group==='works'&&!scene.works)continue;
-   if(!scene.outside&&((m.group==='city'&&!m.name.startsWith('city_hills'))||m.group==='copse'))continue;
+   if(!scene.outside&&((m.group==='city'&&!m.name.startsWith('city_hills'))||
+                       m.group==='copse'||m.group==='southScreen'))continue;
    if(software&&shadow&&(m.views===3||['city','copse','walkers','bikes','lighting','land'].includes(m.group)))continue;
    if(software&&m.views===3&&(shadow||eye[2]>52))continue;
    if(software&&transit&&m.views===2&&eye[2]>26)continue;

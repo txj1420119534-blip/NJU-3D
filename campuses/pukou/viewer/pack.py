@@ -107,6 +107,9 @@ def web_scene(root,shots,walks,*,plain=False):
                 if group=="copse":continue
                 detail=1
             elif group in ("garden","bamboo","walkers","bikes","lighting"): detail=2
+            # The gate aerial is above the software detail cut. Keep the
+            # crosswalks with their asphalt even at wider viewing angles.
+            elif key=="land_marks":detail=0
             elif part["detail"] and group not in ("hall","south","yuhui","teaching","octagon","star","siyuan","gym","sportAnnex","dining15","noticeGallery","lion"):
                 detail=3
             # Keep the planted silhouettes. Leaf-tip ribbons are the highest geometric

@@ -584,9 +584,69 @@ def arts(page,shot,report):
         raise RuntimeError("Missing west return route")
 
 
+def approach(page,shot,report):
+    """Exercise an actual crossing with keyboard input and take over both routes."""
+    def place(key):
+        page.locator("#all").select_option(key)
+        shot(key)
+    def projection(label):
+        import math
+        coords=report["views"][label]["coords"].split()
+        e,n=map(float,(coords[1],coords[3]))
+        a=math.radians(1.35)
+        return e*math.cos(a)+n*math.sin(a),n*math.cos(a)-e*math.sin(a)
+    place("RoadJunction")
+    place("RoadW")
+    page.locator("#guide").click()
+    page.locator("#outside").uncheck()
+    page.keyboard.press("Escape")
+    shot("withoutStreet")
+    page.locator("#guide").click()
+    page.locator("#outside").check()
+    page.keyboard.press("Escape")
+    page.locator("#mode").click()
+    shot("westStart")
+    x,y=projection("westStart")
+    if abs(x+42.77)>.13 or abs(y+436.163)>.13:
+        raise RuntimeError("Street view teleported at walk start")
+    page.keyboard.down("Shift")
+    page.keyboard.down("w")
+    try:
+        # Coordinates are shown in rotated grid metres. The far stop at
+        # about local -468.2 m reads below northing -468.8 m in the west.
+        page.wait_for_function(r"""() => {
+          const fields=document.getElementById('coords').textContent.trim().split(/\s+/);
+          return Number(fields[3]) < -468.8;
+        }""",timeout=68000)
+    finally:
+        page.keyboard.up("w")
+        page.keyboard.up("Shift")
+    shot("westStop")
+    a,b=projection("westStop")
+    if abs(a-x)>.2 or not -468.45<b<-467.51:
+        raise RuntimeError(("Pavement edge",a,b))
+    place("RoadE")
+    place("RoadOpposite")
+    for side,word in (("West","西廊"),("East","东廊")):
+        page.locator("#guide").click()
+        page.locator("#query").fill("学府路南侧")
+        page.locator(f'#paths [data-key="Gate{side}Cross"]').click()
+        page.wait_for_timeout(1640)
+        page.keyboard.press("Space")
+        shot(side+"Pause")
+        page.keyboard.press("g")
+        shot(side+"Takeover")
+        if word not in report["views"][side+"Pause"]["place"]:
+            raise RuntimeError("Wrong crossing")
+        u,v=projection(side+"Pause")
+        a,b=projection(side+"Takeover")
+        if abs(a-u)>.31 or abs(b-v)>.31 or not -468.<v<-464.4:
+            raise RuntimeError(("Changed position at handoff",side,u,v,a,b))
+
+
 def test(target, out, chromium, district=False, apartments=False, western=False, ponds=False,
          content=True, art=False, promenade=False, north=False, elevations=False, refectory=False,
-         training=False,gate=False,stand=False):
+         training=False,gate=False,stand=False,street=False):
     out.mkdir(parents=True, exist_ok=False)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, headless=True, args=[
@@ -613,13 +673,15 @@ def test(target, out, chromium, district=False, apartments=False, western=False,
         def shot(name):
             page.wait_for_timeout(420)
             page.wait_for_selector('#campus[data-pending="0"]')
-            page.screenshot(path=str(out / (name + ".png")))
+            if street:page.screenshot(path=str(out / (name+".jpg")),type="jpeg",quality=91)
+            else:page.screenshot(path=str(out / (name + ".png")))
             current = dict(place=page.locator("#place").inner_text(), coords=page.locator("#coords").inner_text())
             report["views"][name] = current
             print(name, current, flush=True)
 
-        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand:
-            if elevations:sheets(page,shot,report,target)
+        if district or apartments or western or ponds or art or promenade or north or elevations or refectory or training or gate or stand or street:
+            if street:approach(page,shot,report)
+            elif elevations:sheets(page,shot,report,target)
             elif refectory:upper(page,shot,report)
             elif training:exercises(page,shot,report)
             elif gate:north_gate(page,shot,report)
@@ -772,7 +834,8 @@ if __name__ == "__main__":
     group.add_argument("--elevations",action="store_true",help="Inspect isolation and restore context")
     group.add_argument("--stand",action="store_true",help="West stand, press room and stairs")
     group.add_argument("--north-gate",action="store_true",help="Find and pass through the gate on Lanshan Road")
+    group.add_argument("--street",action="store_true",help="South gate crossings and far pavement")
     group.add_argument("--training",action="store_true",help="Free walking under exercise equipment and on the west courts")
     args = parser.parse_args()
     test(args.file, args.out, args.chromium, args.precinct, args.courts, args.west, args.lakes,
-         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training,args.north_gate,args.stand)
+         not args.local_file,args.arts,args.garden,args.north,args.elevations,args.eighth,args.training,args.north_gate,args.stand,args.street)
