@@ -20,6 +20,7 @@ import bath
 import seven_rise
 import yun_trees
 import end_path
+import wood_pole
 
 STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
 TESTED = STREET | {"cars", "walkers"}
@@ -40,6 +41,7 @@ class Limits:
         self.xiping=any(b[0]=="xiping" for b in barriers)
         self.clinic=any(b[0]=="clinic" for b in barriers)
         self.yun=any(b[0]=="yunAvenue" for b in barriers)
+        self.mast=any(b[0]==wood_pole.KEY for b in barriers)
         self.bath=any(b[0] in (bath.KEY,bath.GARDEN) for b in barriers)
         self.seven=any(b[0]==seven_rise.STEP_GROUP for b in barriers)
         self.xinghu=any(b[0]=="xinghu" for b in barriers)
@@ -55,6 +57,8 @@ class Limits:
         if group not in TESTED or "lotus" in name:
             return None
         x,y,z,a,scale=instance
+        if self.mast and wood_pole.within(x,y):
+            return wood_pole.KEY
         if self.clinic and (-650.31<x<-566.422 and 57.96<y<114.317):
             return "clinic"
         if self.yun and end_path.within(x,y):

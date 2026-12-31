@@ -155,6 +155,8 @@ class Site:
                 net_site.grade(self)
                 import sentry_site
                 sentry_site.grade(self)
+                import wood_pole
+                wood_pole.grade(self)
                 import eight_lane
                 eight_lane.grade(self)
         line=np.array([axis_level(y0) for y0 in self.Y])[:,None]

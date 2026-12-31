@@ -24,6 +24,7 @@ import seven
 import seven_rise
 import yun
 import end_house
+import wood_pole
 import twin
 import lecture_site as hall
 import plaza
@@ -37,6 +38,7 @@ WINDOWS={
     **seven_rise.windows(),
     **yun.windows(),
     **end_house.windows(),
+    **wood_pole.windows(),
     # Photo 198-2, front face of a fitted pinhole. Half the source size.
     "teachingEast":("198-2","f",plaza.campus((93.672364,123.831117,19.030741,-24.168032,
                         -5.003301,-1.56245)),1792,377,525,1038,742),

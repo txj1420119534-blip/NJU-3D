@@ -7,6 +7,7 @@ import numpy as np
 import shapely as sh
 
 import sentry_site as q
+import wood_pole
 from arbor import topiary
 from court_tree import small
 from landscape import broadleaf
@@ -84,17 +85,35 @@ def garden(c):
         c.obstacle(KEY,x,y,.374,.374,z-.15,2.411*size,q.YAW)
 
 
+def winter(c):
+    """A break in the evergreen edge in the close-up from 3-11."""
+    from ball_grove import bare
+    stems=[]
+    for i,(width,height) in enumerate(((.406,1.011),(.658,.862))):
+        p=c.part(KEY,"groveWinter"+str(i))
+        bare(p,56131+i,False)
+        p.vertices[:]=[(x*width+.043*max(0.,z),y*width,z*height) for x,y,z in p.vertices]
+        shade={MAT["whitewash"]:MAT["trunk_ash"],MAT["trunk_lime"]:MAT["bark"],
+               MAT["trunk_chalk"]:MAT["trunk_brown"]}
+        p.materials[:]=[shade.get(m,m) for m in p.materials]
+        stems.append(p)
+    return stems
+
+
 def wood(c,s):
     # Dark edge behind the annex in S and G. No inventory between trees.
     kit=[]
     for i,shade in enumerate((2,0,4)):
         p=c.part(KEY,"grove"+str(i))
         broadleaf(p,Random(37183+i),shade,True,True)
-        p.vertices[:]=[(x*1.411,y*1.303,z) for x,y,z in p.vertices]
+        # Extend just the buried end rings of the trunk and spreading
+        # roots. A horizontal foot can be exposed on the steeper bank.
+        p.vertices[:]=[(x*1.411,y*1.303,z if z>0. else z-.821) for x,y,z in p.vertices]
         tint={MAT[f"leaf{shade}_{j}"]:MAT[f"leaf2_{max(0,j-1)}"] for j in range(5)}
         p.materials[:]=[tint.get(m,m) if j%17<13 else m for j,m in enumerate(p.materials)]
         p.materials[:]=[MAT["trunk_brown"] if m==MAT["whitewash"] else m for m in p.materials]
         kit.append(p)
+    winter_kit=winter(c)
     r=Random(37157)
     for u,v,n,dx,dy in [(-36.126,-12.378,11,.0,4.862),
                         (-42.342,-14.531,11,.0,5.396),
@@ -106,7 +125,12 @@ def wood(c,s):
             x,y=q.world(u+j*dx+r.uniform(-1.,1.),v+j*dy+r.uniform(-1.,1.))
             z=s.z(x,y)
             size=r.uniform(.763,1.184)
-            c.instance(r.choice(kit),x,y,z,r.uniform(-pi,pi),size)
+            tree,t=r.choice(kit),r.uniform(-pi,pi)
+            if -520.<x<-510. and 153.<y<166.:
+                inner=(x-wood_pole.X)**2+(y-wood_pole.Y)**2<4.**2
+                tree=winter_kit[0 if inner else 1]
+                if inner:t=pi*.5 if y>wood_pole.Y else -pi*.5
+            c.instance(tree,x,y,z,t,size)
             c.obstacle(KEY,x,y,.44*size,.44*size,z-.314,3.617*size)
             s.free(x,y,1.262,1.262)
     # Understory closes some of the gaps behind the carport. Break
