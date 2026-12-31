@@ -54,7 +54,11 @@ inline V silk(V p,V n,V d,Material m,float dx,float dy,bool plant){
     return (m.color*k+gray6(tint*(plant?.049f:.091f)))*V{1.f,.569f,.267f}*q;
 }
 #endif
-inline V direct(V p,V n,V d,float t,Material m,float dx,float dy){
+inline V direct(V p,V n,V d,float t,Material m,float dx,float dy
+#ifdef NJU_PATINA6
+                ,const Patina6::Response& finish
+#endif
+                ){
     if(sunPower<=0.f||t>=520.f)return {};
     V ray=unit(point+(rake*dx+vertical*dy)*.0071f);
     float f=dot(ray,n);
@@ -73,6 +77,12 @@ inline V direct(V p,V n,V d,float t,Material m,float dx,float dy){
     // Diffuse cloud shadow north of the lawn keeps direct light off
     // the western face of the modern high-rise beyond the courtyard.
     haze*=1.f-.799f*fade((p.y-23.f)*.027f);
+#endif
+#ifdef NJU_PATINA6
+    if(finish.strength>0){
+        if(finish.organic)a+=finish.trans*sq(sat(dot(d,ray)))*.4f;
+        return fill+(m.color*color*a+finish.spec(n,d,ray,color,1.f))*(sunPower*haze);
+    }
 #endif
     return fill+(m.color*a+gray6(.12f*glint))*color*(sunPower*haze);
 }

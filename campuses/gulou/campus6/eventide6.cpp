@@ -325,6 +325,10 @@ inline Pixel photograph(V origin,V dir,float dx,float dy,float roughX,float roug
 #ifdef NJU_DUSK_LAWN
     Summer6::dye(m,p,t,n);
 #endif
+#ifdef NJU_PATINA6
+    V dryPlane=n;
+    auto brdf=Patina6::patina(q,m,n,p,dir,t);
+#endif
     V c=luminous(q,p,n,dir,t,type,m);
     if(type!=1&&type!=4){
         float graze=1.f+dot(n,dir);
@@ -336,7 +340,11 @@ inline Pixel photograph(V origin,V dir,float dx,float dy,float roughX,float roug
         }else{
             V ground=diffuse(m,p,n,dir,t)+flash(p,n,dir,t,m,dx,dy);
 #ifdef NJU_NORTHLIGHT
+#ifdef NJU_PATINA6
+            ground=ground+Change6::direct(p,n,dir,t,m,dx,dy,brdf);
+#else
             ground=ground+Change6::direct(p,n,dir,t,m,dx,dy);
+#endif
 #endif
             float wet=0.f;
             bool matWet=m.mode==4||m.mode==11||m.mode==13||m.mode==21||m.mode==23;
@@ -355,6 +363,11 @@ inline Pixel photograph(V origin,V dir,float dx,float dy,float roughX,float roug
                 float ax=noise(21.1f*p.x+2.67f*p.y,12.55f*p.y)-.5f,ay=noise(11.3f*p.x,19.4f*p.y)-.5f;
                 V warped=unit(n+V{(ax*.47f+roughX)*grit,(ay*.47f+roughY)*grit,0.f}
                                 +rings(p,seconds,t)*wet);
+#ifdef NJU_PATINA6
+                // A continuous water film levels the smallest relief.
+                warped=unit(warped+(dryPlane-n)*sat(wet*1.67f));
+                wet*=1-.18f*brdf.rough*(1-puddle);
+#endif
                 float f=.039f+.778f*powf(sat(graze),3.37f);
                 float alpha=wet*f;
 #ifdef NJU_WET_SILVER

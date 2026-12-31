@@ -13,6 +13,9 @@
 #include "packet6.hpp"
 #include "projection6.hpp"
 #include "rider6.hpp"
+#if defined(NJU_LANE6) && defined(NJU_PATINA6)
+#include "tailoring6.hpp"
+#endif
 #include "granite6.hpp"
 #ifdef NJU_ARTS6
 #include "artsglass6.hpp"
@@ -172,6 +175,9 @@ inline V coat6(Material m,V p,V n,float t,V d,float lit){
     return c;
 }
 
+#ifdef NJU_PATINA6
+#include "dayfinish6.hpp"
+#endif
 struct Frame6{
     const Gate6& camera;
     Lens lens;
@@ -224,12 +230,24 @@ struct Frame6{
             // The geometric normal above still governs occlusion.
             n=rider.portrait(a,n,d,m);
 #endif
+#if defined(NJU_LANE6) && defined(NJU_PATINA6)
+            Tailoring fabric(rider,a,m,t);
+            auto printSurface=[&](float visibility){
+                return fabric.exposed(n,d,m,coat6(m,p,n,t,d,visibility),visibility,lens);
+            };
+            V colour=printSurface(lit);
+#else
             V colour=coat6(m,p,n,t,d,lit);
+#endif
 #ifdef NJU_LANE6
             if(motion){
                 motion->component=1+rider.file.bone[rider.file.index[a.primID].a];
                 motion->visibility=lit;
+#ifdef NJU_PATINA6
+                motion->key=printSurface(1)-printSurface(0);
+#else
                 motion->key=coat6(m,p,n,t,d,1)-coat6(m,p,n,t,d,0);
+#endif
             }
             colour=rider.bounce(a,lens,n,d,start,m,colour,camera.cut);
 #endif
@@ -269,7 +287,20 @@ struct Frame6{
             if(rider.layer&&lit>0.f&&rider.blocks(start,ray))lit=0.f;
         }
         Finish6::shade(q,m,n,p,d,t);
+#ifdef NJU_PATINA6
+        V geometric=n;
+        auto brdf=Patina6::patina(q,m,n,p,d,t);
+        V c=finishDay(q,m,brdf,p,n,geometric,t,d,lit);
+#ifdef NJU_CONTACT6
+        float contact=shortReach(q,p,d,ax,ay,t,m.mode);
+        if(contact>0){
+            float skyShare=1.f-.78f*lit*sat(dot(n,sun));
+            c=c*(1.f-(brdf.organic?.236f:.435f)*skyShare*contact);
+        }
+#endif
+#else
         V c=coat6(m,p,n,t,d,lit);
+#endif
 #ifdef NJU_ARTS6
         c=Arts6::print(m,p,n,d,c,t);
 #endif

@@ -146,6 +146,9 @@ inline Hit capture(const Weather& e,V o,V d,V wi,float hemiR,float hemiA){
     auto m=mat(q);V n=geom;
     Finish6::shade(q,m,n,p,d,t);
     dye(m,p,t,n);
+#ifdef NJU_PATINA6
+    auto brdf=Patina6::patina(q,m,n,p,d,t);
+#endif
     int k=m.mode;
     bool organic=leaves(m);
     float edge=sat(1.f+dot(n,d));
@@ -175,6 +178,9 @@ inline Hit capture(const Weather& e,V o,V d,V wi,float hemiR,float hemiA){
               V{1,.924f,.816f}*(.26f*powf(hot,54.f)*direct);
     }else if(k==35)shine=e.sunTint*(direct*.094f*powf(hot,17.f));
     else if(k>=41&&k<=44)shine=Dress6::glancing(k,e.sunTint,e.skyTint,direct,nu,hot,edge);
+#ifdef NJU_PATINA6
+    shine=shine*.422f+brdf.spec(n,d,wi,e.sunTint,direct);
+#endif
     if(e.varnish){
         if(k==26){
             // A faded red base under the clear coat. Keep the roof and the

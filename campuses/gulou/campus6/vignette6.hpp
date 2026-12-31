@@ -1,6 +1,9 @@
 // Angle-weighted normals and packed leaf UV coordinates at triangle hits.
 // The only shared raster is the procedural vein field from the North BLEND.
 #pragma once
+#ifdef NJU_PATINA6
+namespace Patina6 {inline void prepare();}
+#endif
 namespace Finish6{
 struct Axis{int16_t x,y,z;};
 struct Coord{int16_t u,v;};
@@ -44,6 +47,9 @@ void read(const char* path){
     }
     if(f.peek()!=EOF)throw std::runtime_error("Trailing data");
     fprintf(stderr,"Vertex detail read from %s\n",path);
+#ifdef NJU_PATINA6
+    Patina6::prepare();
+#endif
 }
 inline float leaf(float u,float v){
     u=sat(u)*254.999f;v=sat(v)*254.999f;
@@ -67,6 +73,7 @@ inline void shade(const RTCRayHit& q,Material& m,V& n,V p,V d,float t){
     float k=s.kind==5?fade((dot(u,n)-.845f)*12.f):fade((dot(u,n)-.414f)*3.4f);
     V dir=unit(mix(n,u,blend*k));
     if(dot(dir,d)<-.001f)n=dir;
+#ifndef NJU_PATINA6
     if(s.kind>2||m.mode!=1)return;
     // Palmate veins on UVs pinned to the original folded fan. Taper to the
     // mean colour below the effective pixel footprint to inhibit flicker.
@@ -86,5 +93,11 @@ inline void shade(const RTCRayHit& q,Material& m,V& n,V p,V d,float t){
     V bump=V{du,du*.165f,-dv}*(.427f*k1);
     n=unit(n+bump);
     if(dot(n,d)>0)n=n*(-1);
+#else
+    (void)p;
+#endif
 }
 }
+#ifdef NJU_PATINA6
+#include "patina6.hpp"
+#endif
