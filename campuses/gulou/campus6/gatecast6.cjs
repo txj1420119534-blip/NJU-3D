@@ -36,11 +36,13 @@ function gateMesh(g) {
       for(let k=0;k<ids.length;k+=3){
         const a=va[base+ids[k]],b=va[base+ids[k+1]],c=va[base+ids[k+2]]
         const e=sub(b.p,a.p),f=sub(c.p,a.p),N=unit(cross(e,f)),centre=scale(add(add(a.p,b.p),c.p),1/3)
-        tr.push({a,b,c,e,f,N,centre,id:prim.material})
+        const curved=!!a.n&&(dot(a.n,b.n)<.9999999||dot(a.n,c.n)<.9999999)
+        const sign=curved&&a.u&&dot(cross(a.n,a.u),a.b)<0?-1:1
+        tr.push({a,b,c,e,f,N,centre,id:prim.material,curved,sign})
       }
     }
   }
-  if(tr.length!==44200)throw Error('gate triangles')
+  if(tr.length!==(m.asset.extras.roadside?.triangles||44200))throw Error('gate triangles')
   return tr
 }
 function makeBvh(tr) {

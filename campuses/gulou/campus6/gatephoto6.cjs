@@ -1,16 +1,17 @@
 // Visibility for the reference photographs. Primary rays are binned into
-// camera pixels with perspective-correct barycentrics. Shadow rays use a
-// directional depth map. Glassy returns still query the complete BVH.
+// camera pixels with perspective-correct barycentrics. Direct illumination uses
+// either directional depth maps or ray tests against the complete scene. Glassy returns still query the complete BVH.
 'use strict'
 const {sub,add,scale,dot,unit,cross}=require('./gatecast6.cjs')
 const {camera,studio,environment,display,shade,shoot}=require('./gateshade6.cjs')
 const {rgb8}=require('./gatebytes6.cjs')
 const min=Math.min,max=Math.max,clamp=(x,a,b)=>min(b,max(x,a))
 const vtx=(v,w,h,q)=>[w*.5+q*v[0]/v[2],h*.5-q*v[1]/v[2],1/v[2],v[3],v[4]]
-function raster(tr,cam,w,h,offX=.5,offY=.5,ortho=0) {
-  const depth=new Float64Array(w*h);depth.fill(Infinity)
-  const id=new Int32Array(w*h);id.fill(-1)
-  const u=ortho?null:new Float32Array(w*h),v=ortho?null:new Float32Array(w*h)
+function raster(tr,cam,w,h,offX=.5,offY=.5,ortho=0,reuse=null) {
+  if(reuse&&(w!==reuse.w||h!==reuse.h||ortho))throw Error('Depth buffer mismatch')
+  const depth=reuse?.depth||new Float64Array(w*h);depth.fill(Infinity)
+  const id=reuse?.id||new Int32Array(w*h);id.fill(-1)
+  const u=ortho?null:reuse?.u||new Float32Array(w*h),v=ortho?null:reuse?.v||new Float32Array(w*h)
   const {eye,right,up,fwd}=cam,f=ortho||w*cam.lens/36
   const near=.0015
   function project(p,u,v) {
@@ -176,7 +177,7 @@ function returnsFor(scene,cam,g,L,step,rays) {
     return result
   }
   return function(t,s,p,d,x,y) {
-    if(!rays || (s.metal<.14 && !s.mat.coat && s.rough>.38))return null
+    if(!rays || t.curved || (s.metal<.14 && !s.mat.coat && s.rough>.38))return null
     const N=s.Ng
     if(Math.abs(dot(N,d))<.05)return null
     const z=dot(N,p),tag=t.id+':'+Math.round(z*5000)+':'+N.map(v=>Math.round(v*1000)).join(',')
@@ -238,14 +239,33 @@ function samplePoint(i,n) {
   while(q){v+=f*(q&1);q>>=1;f*=.5}
   return [(i+.5)/n,(v+.5/n)%1]
 }
+// A softer print shoulder avoids flattening the engraved strokes.
+function printRGB(values,spp) {
+  const out=new Uint8Array(values.length),scale=.625/spp
+  for(let k=0;k<values.length;k+=3){
+    const a=max(0,values[k]*scale),b=max(0,values[k+1]*scale),c=max(0,values[k+2]*scale)
+    const l=.2126*a+.7152*b+.0722*c
+    const fade=.22*l*l/(l*l+6)
+    for(let j=0;j<3;j++){
+      let x=(j===0?a:j===1?b:c)*(1-fade)+l*fade
+      let v=x*(x*1.16+.13)/(x*(x*1.12+.78)+.117)
+      v=v>.74? .74+.248*(1-Math.exp(-(v-.74)/.248)):v
+      v=.0045+v*.99
+      out[k+j]=rgb8(255*(v<.0031308?12.92*v:1.055*v**(1/2.4)-.055))
+    }
+  }
+  return out
+}
 function photography(scenes,station,options={}){
   const {width:w=480,height:h=270,samples=1,yaw=station.yaw??34,
     pitch=station.pitch??23,ev=station.ev??-.52,shadows=1536,spread=.008,
     horizon=4,radius=.15,reflection=24,spacing=20,aperture=0,focus=station.focus||1,
-    nearLimit=station.nearLimit||0}=options
+    nearLimit=station.nearLimit||0,raySun=false,grade=false,row0=0,row1=h}=options
+  if(scenes.some(s=>s.tr.length!==scenes[0].tr.length))throw Error('Different geometry requires separate passes')
+  if(!Number.isInteger(row0)||!Number.isInteger(row1)||row0<0||row1>h||row0>=row1)throw Error('Row range')
   const L=studio(yaw,pitch,ev),base=scenes[0],rig=camera(station,base.g.m.nodes[0].translation)
-  const sums=scenes.map(()=>new Float32Array(w*h*3)),counters=new Uint32Array(1+max(...scenes.map(s=>s.bank.mats.length)))
-  let light,reflect
+  const sums=scenes.map(()=>new Float32Array(w*(row1-row0)*3)),counters=new Uint32Array(1+max(...scenes.map(s=>s.bank.mats.length)))
+  let light,reflect,frame=null
   const black=[0,0,0]
   for(let a=0;a<samples;a++){
     const jitter=samplePoint(a,samples)
@@ -258,14 +278,20 @@ function photography(scenes,station,options={}){
       offX-=du*w*rig.lens/(36*focus)
       offY+=dv*w*rig.lens/(36*focus)
     }
-    const g=raster(base.tr,cam,w,h,offX,offY)
+    const g=frame=raster(base.tr,cam,w,h,offX,offY,0,frame)
+    let sunVector=L.S
+    if(raySun&&samples>1){
+      const x=unit(cross(L.S,[0,1,0])),y=cross(x,L.S),theta=(a+1)*3.88322208
+      const spreadAt=spread*Math.sqrt((a+.5)/samples)
+      sunVector=unit(add(L.S,add(scale(x,Math.cos(theta)*spreadAt),scale(y,Math.sin(theta)*spreadAt))))
+    }
     if(!a){
-      const far=nearLimit?shadowMap(base.tr,cam,g,L,Math.floor(shadows*.5),spread):null
-      light=shadowMap(base.tr,cam,g,L,shadows,spread,nearLimit||Infinity,far)
-      reflect=scenes.map(s=>returnsFor(s,rig,g,L,spacing,reflection))
+      const far=!raySun&&nearLimit?shadowMap(base.tr,cam,g,L,Math.floor(shadows*.5),spread):null
+      if(!raySun)light=shadowMap(base.tr,cam,g,L,shadows,spread,nearLimit||Infinity,far)
+      reflect=scenes.map(s=>returnsFor(s,rig,{w,h,f:g.f},L,spacing,reflection))
     }
     const visibility=horizons(g,cam,horizon)
-    for(let k=0;k<w*h;k++){
+    for(let k=row0*w;k<row1*w;k++){
       const id=g.id[k],y=(k/w)|0,x=k-y*w
       const dir=add(cam.fwd,add(scale(cam.right,(x+offX-w/2)/g.f),scale(cam.up,(h/2-y-offY)/g.f)))
       const inv=1/Math.sqrt(dot(dir,dir)),D=scale(dir,inv)
@@ -273,7 +299,7 @@ function photography(scenes,station,options={}){
         counters[counters.length-1]++
         for(let c=0;c<3;c++){
           const sky=environment(D,.14,L,c)*L.intensity
-          for(let j=0;j<scenes.length;j++)sums[j][k*3+c]+=sky
+          for(let j=0;j<scenes.length;j++)sums[j][(k-row0*w)*3+c]+=sky
         }
         continue
       }
@@ -282,14 +308,18 @@ function photography(scenes,station,options={}){
       let occlusion,sun
       for(let j=0;j<scenes.length;j++){
         const scene=scenes[j],tri=scene.tr[id],s=scene.bank.surface(tri,g.u[k],g.v[k],D,z/(inv*g.f))
-        if(!j){occlusion=visibility(k,s.Ng,radius);sun=light.direct(p,s.Ng,id,z)}
+        if(!j){
+          const normal=t.curved?(dot(t.N,D)>0?scale(t.N,-1):t.N):s.Ng
+          occlusion=visibility(k,s.Ng,radius)
+          sun=raySun?(dot(normal,sunVector)>0&&shoot(base.cast,add(p,scale(normal,.000022)),sunVector)<0?1:0):light.direct(p,normal,id,z)
+        }
         const ret=reflect[j](tri,s,p,D,x+jitter[0],y+jitter[1])
         const col=shade(s,D,L,sun,occlusion,ret,black)
         const target=sums[j]
-        for(let c=0;c<3;c++)target[k*3+c]+=col[c]
+        for(let c=0;c<3;c++)target[(k-row0*w)*3+c]+=col[c]
       }
     }
   }
-  return {pixels:sums.map(data=>Uint8Array.from(data,x=>display(x/samples))),samples,hits:[...counters]}
+  return {pixels:sums.map(data=>grade?printRGB(data,samples):Uint8Array.from(data,x=>display(x/samples))),samples,hits:[...counters]}
 }
 module.exports={raster,worldAt,shadowMap,photography}

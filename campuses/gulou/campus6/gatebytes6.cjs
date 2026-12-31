@@ -40,16 +40,16 @@ function deflateStore(bytes) {
   out.set(u32be(b * 65536 + a), j)
   return out
 }
-function png(w, h, bytes) {
-  if (!w || !h || bytes.length !== 3*w*h) throw Error('RGB length')
+function png(w, h, bytes, channels=3) {
+  if (!w || !h || ![3,4].includes(channels) || bytes.length !== channels*w*h) throw Error('PNG length')
   const chunk = (tag, data) => {
     const b = concat([utf(tag), data])
     return concat([u32be(data.length), b, u32be(crc32(b))])
   }
-  const s = w*3, raw = new Uint8Array((s+1)*h)
+  const s = w*channels, raw = new Uint8Array((s+1)*h)
   for (let i = 0; i < h; i++) raw.set(bytes.subarray(s*i,s*(i+1)), (s+1)*i+1)
   return concat([new Uint8Array([137,80,78,71,13,10,26,10]),
-    chunk('IHDR',concat([u32be(w),u32be(h),new Uint8Array([8,2,0,0,0])])),
+    chunk('IHDR',concat([u32be(w),u32be(h),new Uint8Array([8,channels===4?6:2,0,0,0])])),
     chunk('IDAT',deflateStore(raw)), chunk('IEND',new Uint8Array(0))])
 }
 function readGate(glb) {

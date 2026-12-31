@@ -86,7 +86,17 @@ function materialBank(g,existing) {
   const buffer=new Float64Array(9)
   function surface(tr,u,v,D,pixel){
     const a=tr.a,b=tr.b,c=tr.c,w=1-u-v,mat=mats[tr.id]
-    let N=a.n||tr.N,rx=N[0],ry=N[1],rz=N[2]
+    let N=a.n||tr.N,T=a.u,B=a.b
+    if(tr.curved){
+      const blend=(a,b,c)=>[w*a[0]+u*b[0]+v*c[0],w*a[1]+u*b[1]+v*c[1],w*a[2]+u*b[2]+v*c[2]]
+      N=unit(blend(a.n,b.n,c.n))
+      if(T){
+        const i=blend(a.u,b.u,c.u)
+        T=unit(sub(i,scale(N,dot(i,N))))
+        B=scale(cross(N,T),tr.sign)
+      }
+    }
+    let rx=N[0],ry=N[1],rz=N[2]
     const side=dot(N,D)>0?-1:1
     const color=[mat.base[0],mat.base[1],mat.base[2]]
     let rough=mat.r,metal=mat.m,ao=1
@@ -100,10 +110,10 @@ function materialBank(g,existing) {
       rough*=buffer[7]/255;metal*=buffer[8]/255
       ao=mix(1,buffer[6]/255,mat.strength)
       const x=(buffer[3]/127.5-1)*mat.normal,y=(buffer[4]/127.5-1)*mat.normal,z=buffer[5]/127.5-1
-      rx=rx*z+a.u[0]*x+a.b[0]*y;ry=ry*z+a.u[1]*x+a.b[1]*y;rz=rz*z+a.u[2]*x+a.b[2]*y
+      rx=rx*z+T[0]*x+B[0]*y;ry=ry*z+T[1]*x+B[1]*y;rz=rz*z+T[2]*x+B[2]*y
     }
     const k=side/sqrt(rx*rx+ry*ry+rz*rz)
-    return {N:[rx*k,ry*k,rz*k],Ng:scale(N,side),T:a.u,B:a.b,rough,metal,ao,
+    return {N:[rx*k,ry*k,rz*k],Ng:scale(N,side),T,B,rough,metal,ao,
       color,mat}
   }
   return {images,mats,surface,names:m.images.map(q=>q.name)}
@@ -209,6 +219,7 @@ function trace(scene,O,D,pixel,h,L,options={}) {
 function setup(bytes,previous=null) {
   const g=readGate(bytes)
   const tr=gateMesh(g),bvh=previous||makeBvh(tr)
+  if(previous&&tr.length!==previous.tr.length)throw Error('Separate camera passes required for differing geometry')
   return {g,tr,cast:bvh.cast,bank:materialBank(g,previous?.bank)}
 }
 function render(scene,station,options={}){
@@ -228,4 +239,4 @@ function render(scene,station,options={}){
   }
   return pixels
 }
-module.exports={camera,studio,environment,display,shade,shoot,setup,trace,render}
+module.exports={readStoredPNG,camera,studio,environment,display,shade,shoot,setup,trace,render}
