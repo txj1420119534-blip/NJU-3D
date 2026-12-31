@@ -154,6 +154,44 @@ def fan(mesh):
                 min_headroom_m=round(float(clear.min()),6))
 
 
+def lobby(mesh):
+    # Compare the actual convex footprints cut out by a low horizontal
+    # band with the glazing, rather than the nominal collision boxes.
+    import shapely as sh
+    import seven_west_fit as sw
+    def union(keys,z):
+        tris=np.vstack([mesh[k] for k in keys])
+        pts=tris[tris[:,:,2].max(axis=1)<z,:,:2]
+        polys=sh.polygons(pts)
+        return sh.union_all(polys[sh.area(polys)>1.e-9])
+    fixed=union(("portico",),b.STEP+.117)
+    screen=union(("front_frames",),b.STEP+.364)
+    cabinets=union(("lobby_plant","lobby_grilles"),b.STEP+1.38)
+    posters=union(("displays",),b.STEP+1.08)
+    def gap(a,d):
+        if a.is_empty or d.is_empty:raise ValueError("Missing item in lobby")
+        return round(float(a.distance(d)),5)
+    clear=dict(plant_to_column=gap(cabinets,fixed),plant_to_glass=gap(cabinets,screen),
+               stands_to_plant=gap(posters,cabinets),stands_to_column=gap(posters,fixed),
+               stands_to_glass=gap(posters,screen))
+    if min(clear.values())<.034:raise ValueError(("Frontage clash",clear))
+    vertices=np.unique(mesh["frames"].reshape(-1,3),axis=0)
+    uv=np.array([b.uv(*v[:2]) for v in vertices])
+    south=vertices[uv[:,1]<-.14]
+    u=np.array([b.uv(*v[:2])[0] for v in south])
+    west=south[u>5.]
+    east=south[(u>1.)&(u<2.)]
+    if not len(west) or not len(east):raise ValueError("Missing entrance frames")
+    def corner(pts,sign):
+        idx=np.argmax(np.array([b.uv(*v[:2])[0]+sign*v[2] for v in pts]))
+        return pts[idx]
+    last=west[np.argmin([b.uv(*v[:2])[0]+v[2] for v in west])]
+    xy=project(sw.CAM[11],[corner(west,1.),last,corner(east,-1.)])
+    err=np.linalg.norm(xy-[[377,61],[1035,200],[1540,62]],axis=1)
+    if err.max()>7.:raise ValueError(("Billboard projection",xy,err))
+    return dict(gaps_m=clear,frame_error_px=err.round(4).tolist())
+
+
 def main(root):
     source=root/"scene.json"
     scene=json.loads(source.read_bytes())
@@ -163,7 +201,7 @@ def main(root):
         digest.update(k.encode())
         digest.update(v.astype("<f4").tobytes())
     return dict(scene_sha256=sha256(source.read_bytes()).hexdigest(),
-                triangles_sha256=digest.hexdigest(),control=measure(mesh),roof=roof(mesh),fan=fan(mesh))
+                triangles_sha256=digest.hexdigest(),control=measure(mesh),roof=roof(mesh),fan=fan(mesh),lobby=lobby(mesh))
 
 
 if __name__=="__main__":
