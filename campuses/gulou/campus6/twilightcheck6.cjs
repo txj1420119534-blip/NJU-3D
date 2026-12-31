@@ -6,7 +6,8 @@ const {createHash}=require('node:crypto')
 const {chromium}=require('playwright')
 const [src,out]=process.argv.slice(2)
 const record=JSON.parse(fs.readFileSync(src.replace(/\.html$/,'.json'),'utf8'))
-const material=record.stock, porch=material?.series==='portico', count=material?(porch?8:14):7, last=count-1
+const material=record.stock, porch=material?.series==='portico', crown=material?.series==='crown'
+const count=material?(crown?5:porch?8:14):7, last=count-1
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 const local=process.argv.includes('--from-file')
 const url=local?require('node:url').pathToFileURL(src).href:'https://gulou.invalid/Light.html'
@@ -100,7 +101,7 @@ async function run(browser,tag,width,height){
   if(material){
     assert.equal(await loc('#sun').textContent(),'原版')
     assert.equal(await loc('#wet').textContent(),'新版')
-    assert.equal(await loc('h1').textContent(),porch?'北大楼南檐':'砖石与叶脉')
+    assert.equal(await loc('h1').textContent(),crown?'北大楼塔顶':porch?'北大楼南檐':'砖石与叶脉')
     assert.equal(await loc('#edition').textContent(),material.edition)
   }
   await click('summary')
@@ -163,9 +164,18 @@ async function run(browser,tag,width,height){
   assert(detail.y>=-1&&detail.y+detail.height<=height+1)
   await shot('close')
   if(!isMobile){
-    await drag(.24,.63,.33,.56)
+    // A chosen detail can be exactly on the left or right limit.
+    // Move first into available space, then exercise the return trip.
+    const sign=detail.x-a.x>a.x+a.width-detail.x-detail.width?1:-1
+    const distance=.09*detail.width
+    assert(distance>20)
+    await drag(.24,.63,.24+sign*.09,.56)
     const b=await box('#night')
-    assert(b.x>a.x+20)
+    assert(Math.abs((b.x-a.x)*sign-distance)<2)
+    await ready(last)
+    await drag(.24+sign*.09,.56,.24,.63)
+    const restored=await box('#night')
+    assert(Math.abs(restored.x-a.x)<2)
     await ready(last)
     await key('0')
   }else await click('#reset')

@@ -1,0 +1,326 @@
+{
+  "file": "Kiln.html",
+  "sha256": "3cbab2501cd65d65dfe811ddd07051f91e6b208be7b54f38e6ee1f6a1fedd3f1",
+  "bytes": 429700,
+  "stock": {
+    "series": "crown",
+    "extension": "webp",
+    "samples": 10,
+    "edition": "768 × 324 · WebP 浏览版",
+    "credits": [
+      {
+        "zh": "旧砖",
+        "authors": [
+          "Amal Kumar"
+        ],
+        "source": "https://polyhaven.com/a/brick_wall_08"
+      },
+      {
+        "zh": "沥青",
+        "authors": [
+          "Charlotte Baglioni"
+        ],
+        "source": "https://polyhaven.com/a/asphalt_07"
+      },
+      {
+        "zh": "悬铃木树皮",
+        "authors": [
+          "Dimitrios Savva"
+        ],
+        "source": "https://polyhaven.com/a/bark_platanus"
+      },
+      {
+        "zh": "细纹木",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "source": "https://polyhaven.com/a/fine_grained_wood"
+      },
+      {
+        "zh": "混凝土",
+        "authors": [
+          "Dario Barresi",
+          "Michael Jenkins"
+        ],
+        "source": "https://polyhaven.com/a/granular_concrete"
+      },
+      {
+        "zh": "灰色抹灰",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "source": "https://polyhaven.com/a/grey_plaster"
+      }
+    ]
+  },
+  "width": 768,
+  "original_width": 896,
+  "rig": "7aed7b23099a57741360de96dcb00614985df2d0b69a2f41c9c6680193491178",
+  "plates": [
+    {
+      "key": "gable",
+      "title": "彩屏与十字脊",
+      "frame": 13,
+      "fstop": 7.1,
+      "focus_m": 26.022714614868164,
+      "lens": 49.0,
+      "day": {
+        "width": 768,
+        "height": 324,
+        "sha256": "68a7426d99824e3ae5fa708f50f2ffdbd3d7e6d3e99b26cb353f4d07f6e43a89",
+        "bytes": 26402,
+        "original": "815fff7f8f31ac882bf3dcae8290aab54c8c8a98c275e3ae74ddd18560138f8e"
+      },
+      "night": {
+        "width": 768,
+        "height": 324,
+        "sha256": "0a1fd49c69cdd0b28a8272de67db56be974da204bc742c7918fd86789412dafe",
+        "bytes": 26216,
+        "original": "441acb83da51d9441a6d1aa5a27329ea442a2b8d369371bd1d36c9090de6a01e"
+      },
+      "mean_absolute_rgb": 6.166993417737466,
+      "changed_fraction": 0.43166572184429325,
+      "clipped_pixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "fold",
+      "title": "红星的漆面",
+      "frame": 14,
+      "fstop": 7.1,
+      "focus_m": 3.299830198287964,
+      "lens": 77.0,
+      "day": {
+        "width": 768,
+        "height": 324,
+        "sha256": "bf01bd3d02405c868a47391d3059849f9ead1439b572c4e26cf80e22d09e6f16",
+        "bytes": 27600,
+        "original": "99ca74707c54f0ac62be60dc6fa40088f3995c0ca43b3bb912493090e5f31ec0"
+      },
+      "night": {
+        "width": 768,
+        "height": 324,
+        "sha256": "18ca02c0b45bc6deed6dd649085352ba91d3d939148b92ce36798a338fe68a83",
+        "bytes": 20250,
+        "original": "eb18def79660e0ae0c19c5ecb263c619edd5eab073ec030181ffbae5bb0e7cdb"
+      },
+      "mean_absolute_rgb": 7.219501921138826,
+      "changed_fraction": 0.9874781509826153,
+      "clipped_pixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "cap",
+      "title": "盘龙与金格栅",
+      "frame": 15,
+      "fstop": 8.5,
+      "focus_m": 2.5210812091827393,
+      "lens": 73.0,
+      "day": {
+        "width": 768,
+        "height": 324,
+        "sha256": "30f923095bdcaa3a239f4e96668955288613c406a23fc5c724f281413a31c7b9",
+        "bytes": 32736,
+        "original": "70a2d3237ed8e55bd74bacf8bd8a48f04220cf252842e4ad40479d7fca0bb132"
+      },
+      "night": {
+        "width": 768,
+        "height": 324,
+        "sha256": "88d5dd1f74846a96bbd0b0b98936eb102be2c6d4b2e924fed1c4580ad1ee24d0",
+        "bytes": 29842,
+        "original": "1cb47370f2033a4a061ae974775874c75b6a1098c8c5fd2a0a2cf7889e8f3a52"
+      },
+      "mean_absolute_rgb": 18.542609520660115,
+      "changed_fraction": 0.995562287414966,
+      "clipped_pixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "courses",
+      "title": "筒瓦与沟瓦",
+      "frame": 16,
+      "fstop": 7.1,
+      "focus_m": 4.0941057205200195,
+      "lens": 62.0,
+      "day": {
+        "width": 768,
+        "height": 324,
+        "sha256": "0a6b9dc785bec2bc29dcecdfb8e9ffaf17c2e66ac6f06d788c91ce11cc7d021d",
+        "bytes": 30642,
+        "original": "3689bf45dd0211cba843eaa4a90c8e40f4ea60fcf223fd91573c5edfae09ab03"
+      },
+      "night": {
+        "width": 768,
+        "height": 324,
+        "sha256": "537b3004668fa9e650bcea6ab32250d8e5f6e7f6491b4058deb489f5cf59fe9c",
+        "bytes": 30592,
+        "original": "3bc0a2377b71186fe2831ef2a1cb8988e0a06096af266857c2b1c079977a532c"
+      },
+      "mean_absolute_rgb": 20.793275817271354,
+      "changed_fraction": 0.9724672855253212,
+      "clipped_pixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "spirelet",
+      "title": "卷尾与镂空",
+      "frame": 17,
+      "fstop": 9.5,
+      "focus_m": 5.498290061950684,
+      "lens": 60.0,
+      "day": {
+        "width": 768,
+        "height": 324,
+        "sha256": "bf8f072821bf5c2988ca613fa7800c1ad52f5319f94b3201b144aa7349092222",
+        "bytes": 30282,
+        "original": "e3350c79a2a3853dc3c3ed7a746310684066ad900202f195ad5637c5ad7dbf7e"
+      },
+      "night": {
+        "width": 768,
+        "height": 324,
+        "sha256": "25a633386c70802644f1dc8d32666a369d9b2d6cd1588eb6d7f9363ea57f3468",
+        "bytes": 26472,
+        "original": "2e64d89e3a9e9c458fde5b21f8421b59569cbee0a156c2b04be53e698509cccb"
+      },
+      "mean_absolute_rgb": 17.072068294910558,
+      "changed_fraction": 0.9486429988662132,
+      "clipped_pixels": [
+        0,
+        0
+      ]
+    }
+  ],
+  "controls": [
+    [
+      896,
+      10,
+      "4779ccc6e62e6acf7a562d0af9b65ac80b92c903a22f281507b79dd0dcf8e1ca"
+    ]
+  ],
+  "finishes": [
+    [
+      896,
+      10,
+      "94824c5c50a2bce598e81444e26ad207ba862dd93bbfc44469e94a30e8109d60"
+    ]
+  ],
+  "source_record": "c883f13ba27486a8e17e64cda2ea09c3bccb011c276b12f9a9608cf7f81f8125",
+  "geometry": {
+    "meshes": {
+      "Roof | Screen supports": "ba5dc8dd6f77b55a8529fa8387eff497b9e6c016c04cf3db24982991e9c79471",
+      "gulou_bld_north_high_06": "989c305550dbd9b0e448b5ec63848e575576ca25d393dcd4e479bd3daf63a00e",
+      "gulou_bld_north_01_towerroof_s_ivory": "041c4f28909880f84e5f34011369bb92d77f20df06e9f1e85d18fd501a96d4e1",
+      "gulou_bld_north_01_towerroof_e_ivory": "07a2eae297a60aba8b2f35a2b9e58ae048ce3419a1164b5b5c495c9539db4059",
+      "gulou_bld_north_01_towerroof_n_ivory": "de71360e4c3078fc916cd14baaf42b1346693b72c60c2aa7bec159075ee07bed",
+      "gulou_bld_north_01_towerroof_w_ivory": "b4a1c0a5b50586f3daadc1b1181b5310c53ff7b5fd663cce3bf498c8b76559a4",
+      "gulou_bld_north_01_towerroof_s_slate": "11ae38fa413684ec498ca4e62577c16903216e04c077dd1a990feca7e4e55d38",
+      "gulou_bld_north_01_towerroof_s_ridge": "8aa87ddd4ea2687cda0bd3aa29767e661cf8b2b9c11a33985fa11c8283d83314",
+      "gulou_bld_north_01_towerroof_s_brass": "8cbe8c61d37bd6c53b4f8e743154ffd7bb5db6c52b062b3be573d701978d057b",
+      "gulou_bld_north_01_towerroof_s_red": "eb6ce507cae485b07ed00d7f600742f4cd9e0c3d97163b8d9693f83d7d4e08fa",
+      "gulou_bld_north_01_towerroof_e_slate": "77e7fdcb029fad9abe190acf3726396082a1b4ba9b51cda203f1b4b09666ce91",
+      "gulou_bld_north_01_towerroof_e_ridge": "7970c525c9aec75654baf11254d6b98c159504c53635a2156a90be020c3805dd",
+      "gulou_bld_north_01_towerroof_e_brass": "8f9ee96844b0a5150fecc4d458bcc3bceb88d25e0b3b2a1212baf04e811317c8",
+      "gulou_bld_north_01_towerroof_n_slate": "228ce95cd8e563c0fd39e97f93ee89f0169950413e96d26c6cd1237da52706c3",
+      "gulou_bld_north_01_towerroof_n_ridge": "62cdf9fd0547f1af888a6200b807360bc340a0187feab776fe9fbb97e166bcea",
+      "gulou_bld_north_01_towerroof_n_brass": "5e42d7878823fdf7505ea44cebdec29e2ff7fa5bb758878e1df77076a8bc38c1",
+      "gulou_bld_north_01_towerroof_w_slate": "c8d6245e0410a16346187e4dc6a97a7885da5896b8637feaa4bd1ea8eb031c1c",
+      "gulou_bld_north_01_towerroof_w_ridge": "c09b4354fe18dcced4d4ea4ed616e4cceac96c74a997057c508ed37137008257",
+      "gulou_bld_north_01_towerroof_w_brass": "fcb2a247d21bc2c95c9bd38f148e87deee4d94c85876fd06d33bdbc8fbe53def",
+      "gulou_bld_north_01_towerroof_s_tile": "deb1f2510af0adb3f4562bd5f1d56b739c23b976545ba6906a694463f1cc1383",
+      "gulou_bld_north_01_towerroof_s_wood": "2a359fb4ee503a1f8a27bd6fc8b54ee8779beac01ffb52a2a383edcd74323fca",
+      "gulou_bld_north_01_towerroof_e_tile": "c8be5aa868b3d563983b4c1cbd3b76867b217acfa045ad1607384f64dc81e27c",
+      "gulou_bld_north_01_towerroof_e_wood": "674d79c94691bc43ea895d7ec4fd479f9d6d1b5d0c92d6680a4f57c729603a2f",
+      "gulou_bld_north_01_towerroof_n_tile": "b8516d3b6146587345d022b1facb35c0d5e94b5805e576c17aac3d8eaa0e37a3",
+      "gulou_bld_north_01_towerroof_n_wood": "2bdbfcb06c25a0487dfc24abff4cc6bf9da81c07b19cee1bacb19e29b8e1b452",
+      "gulou_bld_north_01_towerroof_w_tile": "832aa3d92b6b75633ccba614588705d5abecab2d770cb7a25fa8a2fef83b5de6",
+      "gulou_bld_north_01_towerroof_w_wood": "b03c414109d066d4b5f376c22cf1d21c2ad9b67ac6dafce8ec191be127b1d98e"
+    },
+    "lights": {
+      "VI | 门铜反光板": {
+        "matrix": [
+          [
+            -0.41013121604919434,
+            0.2106352001428604,
+            -0.8873698115348816,
+            0.4690000116825104
+          ],
+          [
+            -0.9120265245437622,
+            -0.0947209969162941,
+            0.3990432918071747,
+            -9.378999710083008
+          ],
+          [
+            1.2905159607612404e-08,
+            0.9729649424552917,
+            0.2309529334306717,
+            2.6480000019073486
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "energy": 13.199999809265137,
+        "color": [
+          1.0,
+          0.9210000038146973,
+          0.7870000004768372
+        ]
+      },
+      "VI | Late sun": {
+        "matrix": [
+          [
+            0.6691305637359619,
+            0.43680956959724426,
+            -0.6012168526649475,
+            -17.435287475585938
+          ],
+          [
+            -0.7431448698043823,
+            0.39330512285232544,
+            -0.5413379669189453,
+            -15.698802947998047
+          ],
+          [
+            6.827969656342248e-08,
+            0.80901700258255,
+            0.5877853035926819,
+            17.045772552490234
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "energy": 3.9000000953674316,
+        "color": [
+          1.0,
+          0.8180000185966492,
+          0.6039999723434448
+        ]
+      }
+    },
+    "courses": {
+      "pan": 1372,
+      "gable": 448,
+      "roll": 1372
+    },
+    "angle": 2.25,
+    "shift": 194,
+    "north": "3a2c06624b3d26da0f337cf50706d46cc16c5e8e10d23faa9210a76609e5247a",
+    "roof": "4619347b09613557139930944b66dbff2505ba8efe081e2c818b5d3c22f12e80"
+  }
+}

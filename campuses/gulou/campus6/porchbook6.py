@@ -66,6 +66,14 @@ def assemble(args):
         raise ValueError('Not a portico scene')
     old,controls=collect(args.original,data,False)
     new,finishes=collect(args.treated,data,True)
+    publish(args,data['views'],CAPTIONS,old,new,controls,finishes,
+            data['recipe']['model']['inventory'],'portico','北大楼南檐')
+
+
+def publish(args,views,captions,old,new,controls,finishes,inventory,series,title):
+    out=args.file
+    record=out.with_suffix('.json')
+    if out.suffix!='.html' or out.exists() or record.exists():raise FileExistsError(out)
     tests={(w,n) for w,n,_ in controls+finishes}
     if len(tests)!=1:raise ValueError('Mixed resolutions or sample counts')
     (source,samples),=tests
@@ -74,11 +82,11 @@ def assemble(args):
     h=width*27//64
     native=width==source
     album=[];items=[]
-    for key,(short,title,note,x,y) in CAPTIONS.items():
-        frame=list(data['views']).index(key)+1
-        v=data['views'][key]
-        item=dict(short=short,title=title,note=note,key=key,frame=frame,focus=[x,y],focal=v['lens'],w=width,h=h)
-        stats=dict(key=key,title=title,frame=frame,fstop=v['fstop'],focus_m=v['focus'],lens=v['lens'])
+    for key,(short,caption,note,x,y) in captions.items():
+        v=views[key]
+        frame=v.get('frame',list(views).index(key)+1)
+        item=dict(short=short,title=caption,note=note,key=key,frame=frame,focus=[x,y],focal=v['lens'],w=width,h=h)
+        stats=dict(key=key,title=caption,frame=frame,fstop=v.get('fstop'),focus_m=v['focus'],lens=v['lens'])
         rgb=[]
         for name,(p,d) in [('day',old[key]),('night',new[key])]:
             with Image.open(p) as im:
@@ -99,7 +107,7 @@ def assemble(args):
     sources=HERE/'patina6.json'
     assets=json.loads(sources.read_bytes())
     if set(assets)!=set(SCANS):raise ValueError('Missing credit')
-    stock=dict(series='portico',extension='jpg' if native else 'webp',samples=samples,
+    stock=dict(series=series,extension='jpg' if native else 'webp',samples=samples,
                edition=f'{width} × {h} · '+('JPEG 原幅' if native else 'WebP 浏览版'),
                credits=[dict(zh=zh,authors=assets[k]['authors'],source=assets[k]['source'])
                         for k,zh in SCANS.items()])
@@ -107,11 +115,11 @@ def assemble(args):
                     separators=(',',':'),allow_nan=False).replace('</','<\\/')
     html=(HERE/'twilight6.html').read_text()
     if html.count('/*PAIRS*/')!=1:raise ValueError('Template')
-    html=html.replace('<title>暮色到北园','<title>北大楼南檐').replace('01 / 07','01 / 08')
+    html=html.replace('<title>暮色到北园','<title>'+title).replace('01 / 07','01 / %02d'%len(items))
     with out.open('x',encoding='utf8') as f:f.write(html.replace('/*PAIRS*/',spec))
     log=dict(file=out.name,sha256=sha(out),bytes=out.stat().st_size,stock=stock,width=width,
              original_width=source,rig=sha(args.rig),plates=items,controls=controls,finishes=finishes,
-             source_record=sha(sources),geometry=data['recipe']['model']['inventory'])
+             source_record=sha(sources),geometry=inventory)
     with record.open('x',encoding='utf8') as f:json.dump(log,f,ensure_ascii=False,allow_nan=False,indent=2)
     print(out.name,log['bytes'],log['sha256'],flush=True)
 
