@@ -1,5 +1,9 @@
 # 鼓楼第六稿 · 在近景里看材质
 
+[校名宽幅原图](../../../docs/evidence/campus-06/Hankou-Aurum.jpg)　[石刻树影原图](../../../docs/evidence/campus-06/Grain-Wide.jpg)
+
+[北大楼奠基石的六面材质](ashlar-06.md)　四组相同机位的近摄，可以旋转观察新旧表面、换光和导出两份交换模型。
+
 [汉口路校门新试片与模型](roadside-06.md)　十组材质与几何对照，可在本地重新调光、试拍、生成四版 GLB 与引擎贴图包。
 
 ![北大楼西南角。左侧原来的墙脚，右侧补做石缝、吸水痕和草丛。](../../../docs/evidence/campus-06/After-Stone.jpg)

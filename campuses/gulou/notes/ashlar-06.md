@@ -4,6 +4,19 @@
 
 ![低角度阳光下的题年。画面来自重开的 Grain 交换件。](../../../docs/evidence/campus-06/Grain-Wide.jpg)
 
+## 离线看图和导出
+
+[下载「石上有年」](https://github.com/txj1420119534-blip/NJU-3D/raw/de6fe7a80d4e49325948a773304ecc0e427ca8e0/docs/evidence/campus-06/Grain.html)　[导出与页面检查记录](../../../docs/evidence/campus-06/Grain-book.json)
+
+将 HTML 文件保存到本地，在桌面浏览器中打开。若看到代码，选 **Download raw file**。页面约 3.2 MB，内置原始 S 版的模型数据和四组对照。
+
+1. 选「题年」「收笔」「转角」或「侧背」。拖动中间的分界线，观察明暗和凿纹。
+2. 选「三维观察」或「准备 GLB」。等两份模型在本机生成，并逐一检查。构建期间可继续看图。使用内存有限的设备时，可以只看对照。
+3. 在「三维观察」中选「侧背」和「背光」。切换上方原版与新版，视角和光源会保留。也可查看底色、法线或粗糙度。若设备的贴图上限为 2,048 像素，观察窗会缩小贴图，导出文件保留完整分辨率。
+4. 选择右上角的版本再点「导出」。新版保存为 `Gulou-1919-Grain.glb`。它与原版共用位置，避免重叠加载。老藤实渲来自早期的独立近景场景。
+
+验证时执行了页面内嵌的模型生成与检查代码。新版与单独生成的 GLB 逐字节一致。桌面、手机和缺少 WebGL 的三种界面流程经过事件模拟，检查了切换、观察、纹理绑定请求和文件名。没有在实际浏览器和 GPU 上验证下载与着色器显示。
+
 ## 先看字面，再转到侧边
 
 ![从上到下为题年、第二个 9 的末笔、右侧转角和背面。左为 S 版，右为 Grain。同一行只改变材质和新增的侧背纹理坐标。](../../../docs/evidence/campus-06/Grain.jpg)
@@ -41,6 +54,7 @@
 ~~~bash
 mkdir -p build/gulou
 s=campuses/gulou/campus6
+node "$s/grainbook6.cjs" build/gulou/grain-book
 node "$s/ashlar6.cjs" build/gulou/ashlar
 node "$s/ashlar6.cjs" build/gulou/grain grain
 node "$s/ashlarprint6.cjs" build/gulou/grain-pairs
