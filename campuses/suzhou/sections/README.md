@@ -78,3 +78,41 @@ python3 -I "$Z/dxf.py" "$Q/cuts" "$Q/cad"
 - [写入及回读](dxf.py)用 ezdxf 1.4.5 检查每条实体、单位、顺序和扩展数据，要求文档审计零错误零修复。[独立读取](gdal_read.py)另用 GDAL 3.10.3 的 DXF 驱动，按原始平剖面参数重新计算 XYZ，逐条检查图层和两端点。GDAL 这一步未读扩展数据。两套检查均用全量文件，`--only` 与 `--sample` 只用于开发。
 - 三栋版共 38 份 DXF，183,263,521 字节，408 个非空图层（各文件分别计数）。两种坐标各有 358,540 条线段。ezdxf 读回最大坐标差 0 m，GDAL 对照 717,080 条 LINE 的最大端点差 1.61 × 10⁻¹³ m。它们只反映数据交换的数值误差。没有用 AutoCAD 客户端验收。
 - 改变 F1 前后有 36 份 DXF 的 SHA-256 完全一致。改变的是 `uv/F1.dxf` 和 `xyz/canteen_17.dxf`。修订后的截线索引 SHA-256 为 `8f64b8e1b75166d25c90f8871f6473a373ae405a7ae264014955619352f04c8d`，CAD 审计表为 `a316ffcb11dd7a12270fc65e1354bf7d71441cf3207f2f65bfb04237eb18c6ed`。
+
+## 44 页 A3 图册和 CAD 包
+
+先读[随包说明](readme.txt)。[排版器](plates.py)仅从同一版截线、实渲和模型索引取数，浮点坐标转换到纸面毫米。索引指向建筑的切面分布图，切线端部的圆点可以跳到剖面。图上的数字、比例尺和箭头为矢量文字或图元，首层七院和各层电梯标记用于定位。仅画切到的构件，因此剖面内的空白不表示后方没有建筑。各标高是模型的相对值。
+
+本次用原有 Python 3、Pillow、NumPy、ezdxf、ReportLab、PyMuPDF、fontTools、Noto Sans CJK SC 2.004 和 Poppler。Noto 使用集合中的简体中文面。按需以 `NJU_NOTO` 指定含 `NotoSansCJK-Regular.ttc` 和 `NotoSansCJK-Bold.ttc` 的目录。保留 CFF 字形号，嵌入使用字形的子集，查验简体中文可复制和检索。构建自有文件，不把设计院或校方图像写入包内。
+
+下例的 `R` 指[增订版整校 N8](../notes/horizon.md)，需先生成上文的截线与 CAD，另有整校影片输入记录 `film/source.json`、正射 `ortho/Both.jpg` 和同目录的相机及实渲记录。按实际输出设置 `cut`、`cad`、`ogr`。在仓库根执行，每个构建步骤都使用新目录。若已有同批补图，可直接复验，保留旧图。
+
+```bash
+bash tools/storage.sh --list
+p=.venv/bin/python
+z=campuses/suzhou
+Z="$z/sections"
+cut="$R/qa/cuts"
+cad="$R/qa/cad"
+ogr="$R/qa/gdal.json"
+paper="$R/sections/output/pdf"
+check="$R/qa/tmp/pdfs/print"
+"$p" -I "$z/film/frame.py" "$ray" "$R/site" "$R/sections/images" \
+    RidgeAbove SouthAir MealSky Passage786 Wenzheng TianshuRead GardenHole \
+    GardenBridge GardenDoor TianshuHall TianshuStair WenzhengHall PorchDoor \
+    PorchOffice WenzhengNorth -w 1536 --height 864 -s 12 -j 1
+"$p" -I "$z/porch/back_views.py" "$R" "$R/sections/back" --shoot "$ray" -j 1
+python3 -I "$Z/plates.py" "$R" "$cut" "$paper"
+pdfinfo "$paper/Suzhou-Sections.pdf"
+pdffonts "$paper/Suzhou-Sections.pdf"
+python3 -I "$Z/printcheck.py" "$paper" "$check" --dpi 94
+"$p" -I "$Z/release.py" "$R" "$cut" "$cad" "$ogr" "$paper" "$check/check.json" --inspect
+# 目视逐页核对后，去掉 --inspect，写入 Suzhou-Sections.zip 并逐项回读。
+"$p" -I "$Z/release.py" "$R" "$cut" "$cad" "$ogr" "$paper" "$check/check.json"
+bash tools/storage.sh --list
+```
+
+- [文正楼北侧](../notes/camera-supplement.md)首轮图中被元和楼遮住部分二层窗带。W02 采用独立补拍机位 WenzhengGap，原图和两组机位都保留来源记录。K4 的斜视为构图缩图。摄影读点按 1300 × 731 原读数窗口计算，不在纸面测像素。
+- 本轮标记 `SZ01-A3/2`。44 页 420 × 297 mm，333 条内部链接、10 条外部链接。图册内从总目录出发可达全部 44 页。逐页用 Poppler 26.05.0 与 MuPDF 1.26.6 按 94 dpi 绘制，检查文本提取、非空链接、同页热区重叠和打印尺寸。深色像素在另一幅左右上下 2 px 内无相邻墨迹的最大比率 0.214%，在 W02。该值反映栅格化差异。
+- 12 月 31 日 UTC 实看 8 张逐页校样，并放大复核封面、索引、G1–G4、H1–H4、W02 和来源页。另测原编 `SZ01-A3/1` 共 33 页，没有混入本次压缩包。未做纸质打样、现场测绘或商业 CAD 软件验收。
+- 增订本 53 个 DXF 共 212,660,718 字节。两种坐标合计 830,116 条线，分别核验 415,058 条。GDAL 3.10.3 回读最大坐标差小于 1.61 × 10⁻¹³ m，仅代表数据交换。图册与 DXF 尺度来自模型。楼间、楼内的通行和楼面位置请在[整校](../web/README.md)里核对。
