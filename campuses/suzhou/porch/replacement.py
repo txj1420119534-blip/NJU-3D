@@ -41,19 +41,29 @@ def keep_boxes(part,streams,select):
     part.mat.frombytes(m.reshape(-1,6)[ids].astype('H').tobytes())
 
 
-def reflecting_pool(p,read,water):
+def reflecting_pool(p,read,water,shape=None):
     # Keep the entrance paving, path from the central arch and tree trenches.
     # Retain their support heights. The green surface meets the water coping.
     def select(centres,mat):
         if len(centres)!=159 or mat[32]!=COLOR['pond'] or mat[1]!=COLOR['lawn']:
             raise ValueError('recheck reflecting pool')
         return np.arange(159) < 31
+    if shape:
+        # The lawn is bounded by the tree rows. Leave the tree wells in
+        # their original positions. Trim the central step at the new edge.
+        v,f,m,trs=read
+        boxes=v.copy().reshape(-1,8,3)
+        boxes[1,:,0]=np.where(boxes[1,:,0]<0,shape.turf,14.13)
+        boxes[1,:,1]=np.where(boxes[1,:,1]<57,57-shape.half,57+shape.half)
+        boxes[2,:,0]=np.minimum(boxes[2,:,0],shape.turf)
+        read=(boxes.reshape(-1,3),f,m,trs)
     keep_boxes(p,read,select)
     w,e=water[10:12]
     y,Y=57-WATER_HALF,57+WATER_HALF
-    p.slab('lawn',14.13,24.16,w-.14,89.84,-.061,.006)
-    for lo,hi in ((24.16,y-.232),(Y+.232,89.84)):
-        p.slab('lawn',w-.14,lo,e+.145,hi,-.061,.006)
+    start,stop=(57-shape.half,57+shape.half) if shape else (24.16,89.84)
+    p.slab('lawn',14.13,start,w-.14,stop,-.061,.006)
+    for lo,hi in ((start,y-.232),(Y+.232,stop)):
+        p.slab('lawn',w-.14,lo,27.537 if shape else e+.145,hi,-.061,.006)
     p.slab('slate',w-.14,y-.135,e+.145,Y+.135,-.13,.055)
     p.slab('pond',w,y,e,Y,.058,.108)
     for a,b in [(w-.14,w),(e,e+.145)]:
@@ -168,7 +178,7 @@ def blades(p,col,dims):
                 p.box('iron',x,a,high-.007,w-.03,depth-.03,.014)
 
 
-def arcade(p,streams,col,dims):
+def arcade(p,streams,col,dims,shape=None):
     # south wing, covered passage, west wing, hedge beds and the return all
     # keep their interfaces. Drop only the conjectural transverse roofs and
     # their piers to the east, and rebuild the tall east-facing canopy.
@@ -188,6 +198,10 @@ def arcade(p,streams,col,dims):
     v,f,m,t=streams
     boxes=v.copy().reshape(-1,8,3)
     m=m.copy()
+    if shape:
+        if not np.isclose(boxes[374,:,0].max(),-8.71) or m[374*6]!=COLOR['step']:
+            raise ValueError('recheck central porch threshold')
+        boxes[374,:,0]=np.minimum(boxes[374,:,0],shape.turf)
     # Match the first two groups of blades to the continuous low ceiling.
     # Keep the ribs and lights tucked against it. Retain the red side walls
     # behind the blades, ending them before the first stone foot.

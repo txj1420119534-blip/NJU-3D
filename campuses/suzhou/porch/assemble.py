@@ -19,6 +19,8 @@ from replacement import KEYS, LEVELS, JOINT, arcade, reflecting_pool, letters, w
 from brick import KEYS as TILES, skins
 import blades
 import beds
+import bundle
+import screen
 
 NEW=TILES+beds.KEYS
 
@@ -35,30 +37,35 @@ def index(src):
     return out
 
 
-def make(src,read,target):
+def make(src,read,target,outer):
     old=index(src)
     scene=Scene(src['seed'])
     col,water=fit_colonnade(),fit_water()
     parts=[]
-    for key in KEYS:
+    revised=KEYS+screen.KEYS if outer else KEYS
+    for key in revised:
         desc=old[key]
         label=desc['label']
         if key=='wenzheng_bays':
             label='文正楼 | 两层通窗、侧墙及遮阳'
         parts.append(scene.east(key,label,tags=desc['tags'],level=desc['lod']))
     dims=blades.cameras(scene,col)
-    arcade(parts[0],read(old[KEYS[0]]),col,dims)
-    reflecting_pool(parts[1],read(old[KEYS[1]]),water)
+    shape=bundle.install(scene,col,water) if outer else None
+    arcade(parts[0],read(old[KEYS[0]]),col,dims,shape)
+    reflecting_pool(parts[1],read(old[KEYS[1]]),water,shape)
     letters(parts[2],read(old[KEYS[2]]),water)
     wenzheng(*parts[3:6],col)
     recess(parts[6],read(old[KEYS[6]]))
+    if outer:
+        screen.rebuild(parts[6],parts[7:],read(old['tianshu_read']),shape)
     cameras(scene,col,water)
     scene.meta['porch']=dict(levels_m=LEVELS,piers_y_m=station(col).tolist(),
         clear_m=col[9],trim_m=col[10],
         pool=[water[10],57.-WATER_HALF,water[11],57.+WATER_HALF],
-        revised=list(KEYS),brick=skins(scene,col,JOINT,dims),measure='estimated',
+        revised=list(revised),brick=skins(scene,col,JOINT,dims),measure='estimated',
         blade_m=dims.tolist(),beds=beds.place(scene,dims),
         hedge_rows=list(beds.PREVIOUS))
+    if outer:scene.meta['porch']['screen_m']=shape.summary()
     scene.save(target)
     return read_model(target)
 
@@ -83,10 +90,11 @@ def select(p):
                          'link_east_court','link_east_loop','link_east_inner'})
 
 
-def splice(src,a,insert,b,out,local,swap,source_hash):
+def splice(src,a,insert,b,out,local,swap,source_hash,outer):
     updated=index(insert)
+    revised=KEYS+screen.KEYS if outer else KEYS
     if (insert['frame']!=src['frame'] or insert['materials']!=src['materials']
-        or updated.keys()!=set(KEYS+NEW) or set(src['cameras']) & set(insert['cameras'])
+        or updated.keys()!=set(revised+NEW) or set(src['cameras']) & set(insert['cameras'])
         or set(NEW).intersection(index(src))):
         raise ValueError('incompatible site')
     out.mkdir(exist_ok=False)
@@ -99,6 +107,10 @@ def splice(src,a,insert,b,out,local,swap,source_hash):
     if swap:
         meta['porch']=insert['meta']['porch']
         meta['forecourt']=src['meta']['forecourt']|dict(pool=meta['porch']['pool'])
+        if outer:
+            front=meta['porch']['screen_m']
+            meta['forecourt'].update(east_pleat=front['east'],west_pleat=front['west'],
+                pitch=front['pitch'],sill=front['sill'],roof=front['crest']+.072)
     counts=Counter()
     rows=data['parts']=[]
     preserved=sha256()
@@ -107,7 +119,9 @@ def splice(src,a,insert,b,out,local,swap,source_hash):
     additions={}
     with (out/'mesh.bin').open('xb') as f:
         for old in src['parts']+([updated[k] for k in NEW] if swap else []):
-            if local and not select(old):
+            extension=outer and old['key'] in {'court_shell','court_dress','court_corner',
+                                                'court_west','court_headers'}
+            if local and not select(old) and not extension:
                 continue
             key=old['key']
             if key in NEW:
@@ -139,7 +153,7 @@ def splice(src,a,insert,b,out,local,swap,source_hash):
             rows.append(p)
             counts.update(parts=1,polygons=p['faces']*n,instances=n,
                           unique_triangles=p['triangles'],triangles=p['triangles']*n)
-    if swap and (changed.keys()!=set(KEYS) or additions.keys()!=set(NEW)):
+    if swap and (changed.keys()!=set(revised) or additions.keys()!=set(NEW)):
         raise ValueError(changed.keys())
     if not local:
         if plants.keys()!=set(beds.PREVIOUS):
@@ -170,16 +184,16 @@ def splice(src,a,insert,b,out,local,swap,source_hash):
     print(out,dict(counts),info['preserved'],info['mesh'],flush=True)
 
 
-def run(site,out,local=False):
+def run(site,out,local=False,outer=False):
     src,a=read_model(site)
     if src['format']!=1 or 'porch' in src['meta'] or 'workset' in src['meta']:
         raise ValueError('requires an original full site')
     base={name:digest(site/name) for name in ('campus.json','mesh.bin')}
     out.mkdir(parents=True,exist_ok=False)
-    insert,b=make(src,a,out/'inserts')
+    insert,b=make(src,a,out/'inserts',outer)
     if local:
-        splice(src,a,insert,b,out/'before',True,False,base)
-    splice(src,a,insert,b,out/'site',local,True,base)
+        splice(src,a,insert,b,out/'before',True,False,base,outer)
+    splice(src,a,insert,b,out/'site',local,True,base,outer)
 
 
 if __name__=='__main__':
@@ -187,5 +201,6 @@ if __name__=='__main__':
     p.add_argument('input',type=Path)
     p.add_argument('out',type=Path)
     p.add_argument('--local',action='store_true')
+    p.add_argument('--screen',action='store_true',help='Include folded hall and lawn revisions.')
     args=p.parse_args()
-    run(args.input,args.out,args.local)
+    run(args.input,args.out,args.local,args.screen)

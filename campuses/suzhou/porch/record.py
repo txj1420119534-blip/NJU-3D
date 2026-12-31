@@ -15,7 +15,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def gallery(baseline,trial):
+def gallery(baseline,trial,batches=(('b0','f0'),('b1','f1'))):
     before=baseline/'before'
     after=trial/'site'
     if digest(before/'mesh.bin')!=digest(trial/'before'/'mesh.bin'):
@@ -23,14 +23,19 @@ def gallery(baseline,trial):
     meta=[read(p/'campus.json') for p in (before,after)]
     photos={}
     record={}
-    for k in (0,1):
-        dirs=[before/f'b{k}',after/f'f{k}']
+    for old,new in batches:
+        dirs=[before/old,after/new]
         cam=[digest(p/'camera.txt') for p in dirs]
         runs=[read(p/'run.json') for p in dirs]
+        for folder,run in zip((before,after),runs,strict=True):
+            if digest(folder/'campus.json')!=run['source_sha256']:
+                raise ValueError('different render catalogue')
         if cam[0]!=cam[1] or any(runs[0][key]!=runs[1][key] for key in (
                 'frames','width','height','spp','motion','sun','ambient','exposure')):
             raise ValueError('not comparable')
         for name in runs[0]['frames']:
+            if name in photos:
+                raise ValueError('duplicate '+name)
             if meta[0]['cameras'][name]!=meta[1]['cameras'][name]:
                 raise ValueError('camera changed')
             pics=[]
