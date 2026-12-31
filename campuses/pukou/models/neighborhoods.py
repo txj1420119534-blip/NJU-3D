@@ -68,7 +68,9 @@ def food(c,s):
     for j in range(15):p.wall(-462+2.57*j,-169.41,10.9,2.17,3.38,"pane3")
     for j in range(7):p.box(-462+6*j,-168.74,5.49,.41,.43,4.75,"wall")
     c.obstacle(key,-444,-151,34,35,3.13,11.24)
-    s.hard(-445,-178,41,13)
+    s.free(-445,-178,41,13)
+    import seven_steps
+    seven_steps.build(c,s)
 
 
 def clinic(c,s):

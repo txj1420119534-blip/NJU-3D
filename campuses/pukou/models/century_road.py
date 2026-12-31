@@ -78,9 +78,10 @@ def roads(s):
     border=border.difference(trunk.buffer(1.816))
     border=border.difference(market.buffer(2.12))
     if getattr(s.c,"gables",False):
-        from bath import TRACE,TAIL,WIDTH
+        from bath import TRACE,WIDTH
+        import seven_rise
         border=border.difference(LineString(TRACE).buffer(WIDTH*.5+.31))
-        border=border.difference(LineString(TAIL).buffer(3.733))
+        border=border.difference(seven_rise.lip())
     shoulder=market.difference(market.buffer(-.129)).difference(widening.buffer(1.418))
     shoulder=shoulder.difference(main.buffer(1.934)).difference(ridge.apron())
     shoulder=shoulder.difference(box(-358.41,-149.,-276.51,-124.5))

@@ -60,6 +60,15 @@ function check(key,rows,previous){
 for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count));
 }
+if(scene.metadata.seven_rise){
+ const {frame:[x,y,c,s],flight,origin,link:[pad],upper}=scene.metadata.seven_rise;
+ for(const offset of [-1.24,-.62,0,.62,1.24]){
+  const node=(a,z)=>[x+c*a-s*offset,y+s*a+c*offset,z+1.66];
+  const rows=[node(-.62,origin),...flight.map(([,t,z])=>node(t+.173,z)),node(pad-.07,upper)];
+  check('SevenRise/out/'+offset,rows);
+  check('SevenRise/back/'+offset,[...rows].reverse());
+ }
+}
 if(scene.metadata.bath){
  const {stairs}=scene.metadata.bath;
  for(const [key,flight] of Object.entries(stairs)){

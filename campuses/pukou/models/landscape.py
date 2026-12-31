@@ -238,8 +238,12 @@ class Nursery:
             s.free(-632,87,23,32)
             for q in ((-598,93,42,14),(-611,75,14,23),(-597,65,38,11)):
                 s.free(*q,margin=2.95)
+        if "diningOld" in c.groups:
+            s.free(-448,-124,39,24,margin=2.95)
+            s.free(-444,-151,34,35,margin=2.95)
         for k,x,y,w,d,z,h,a in c.barriers:
-            if k in ("south","star","clinic","clinicGreen","bath","bathRow","bathShade"):continue
+            if k in ("south","star","clinic","clinicGreen","bath","bathRow","bathShade",
+                     "sevenRise","sevenTrees","diningOld"):continue
             s.free(x,y,w,d,a,margin=2.95)
         self.exclusion=STRtree(s.reserve)
         self.site=s.boundary.buffer(-1.6)

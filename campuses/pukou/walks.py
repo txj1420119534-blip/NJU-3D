@@ -44,6 +44,7 @@ import kongzi
 import gate_house
 import clinic
 import bath
+import seven_rise
 import crosswalk
 import meadow
 import hill
@@ -111,6 +112,7 @@ WALKS=[
  *gate_house.walks(),
  *clinic.walks(),
  *bath.walks(),
+ *seven_rise.walks(),
  *crosswalk.walks(),
  ("StageWalk","科学会堂登台与回望 · 推定",1.106,[
    (7.5,42.31),(7.5,45.73),(7.5,50.32),(7.5,54.73),
@@ -357,6 +359,7 @@ def elevation(grid,key,x,y):
     if key in gate_house.KEYS:return gate_house.level(x,y,base)
     if key in clinic.KEYS:return clinic.level(x,y,base)
     if key in bath.KEYS:return bath.level(grid["bath"],x,y,base)
+    if key in seven_rise.RISE_KEYS:return seven_rise.height(x,y,base-.073)
     if key in crosswalk.KEYS:return crosswalk.level(x,y,base)
     if key=="StonePosters":return gallery_site.level(x,y,base,grid["notice"])
     if key=="TwinLanding":return bend_site.level(x,y,base)
@@ -453,6 +456,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if only and only!=key:continue
         if key in clinic.KEYS and not scene["metadata"].get("clinic"):continue
         if key in bath.KEYS and not grid["bath"]:continue
+        if key in seven_rise.RISE_KEYS and not scene["metadata"].get("seven_rise"):continue
         if key in crosswalk.KEYS and not scene["metadata"].get("crosswalk"):continue
         if key=="OctagonAscent" and not scene["metadata"].get("octagon"):continue
         if key=="LectureLoop" and (not scene["metadata"].get("auditorium109") or
@@ -593,6 +597,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in crosswalk.KEYS:u,v,h=crosswalk.gaze(x,y,z,u,v,h,blend)
             if key in clinic.KEYS:u,v,h=clinic.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in bath.KEYS:u,v,h=bath.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key in seven_rise.RISE_KEYS:u,v,h=seven_rise.gaze(key,x,y,z,u,v,h,blend)
             if key in gate_house.KEYS[:2]:
                 lead=1.831
                 ahead=min(n-1,j+round(fps*lead))
@@ -836,7 +841,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in ("GymWalk","GymWing"):
                 x,y=pos[j]
                 u,v=vault.place(u,v)
-            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS) else 22.
+            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS) else 22.
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,lens)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.

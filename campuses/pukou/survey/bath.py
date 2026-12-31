@@ -58,7 +58,8 @@ TRACE=((-390.97,-22.165),(-391.09,-38.49),(-391.127,-48.197),
        (-391.783,-102.917),(-391.944,-105.564),(-392.531,-107.287),
        (-393.872,-108.289),(-396.533,-109.117),(-398.707,-110.029),
        (-401.138,-112.315),(-403.521,-114.738))
-TAIL=(TRACE[-1],(-414.,-138.),(-417.52,-195.),(-417.68,-237.),
+from seven_rise import TAIL
+OLD_TAIL=(TRACE[-1],(-414.,-138.),(-417.52,-195.),(-417.68,-237.),
       (-417.71,-294.),(-417.43,-322.04))
 
 
@@ -136,7 +137,7 @@ def within(x,y):
 
 
 def old_ring(ring):
-    return [*ring,(-402.,-111.),*TAIL[1:]]
+    return [*ring,(-402.,-111.),*OLD_TAIL[1:]]
 
 
 def seeds(lanes):
@@ -156,19 +157,19 @@ def seeds(lanes):
 
 
 def feather(xy,z):
-    # Ease the 11 mm road level difference over the southern approach.
-    # Keep the topmost 3 mm for the continuous asphalt, avoiding z-fighting.
+    # The lower arm now ends below the eastern stair. Raise its join
+    # at the cross street by four millimetres to separate flush slabs.
     import numpy as np
-    return z+.008*np.clip((xy[:,1]+132.)/9.,0.,1.)
+    return z+.004*np.clip((9.-np.abs(xy[:,1]+195.35))/4.,0.,1.)
 
 
 def divide(s,ring,openings):
     """Keep the north ring and take the service passage to the eastern side."""
-    from shapely import LineString,Point
+    from shapely import LineString,box
     from ribbons import cover
     n=len(s.reserve)
     s.road("宿舍环道",ring,7.3,offset=.083,openings=openings)
-    s.road(SOUTH,TAIL,7.3,offset=.083,openings=Point(*TAIL[0]).buffer(6.))
+    s.road(SOUTH,TAIL,7.3,offset=.083,openings=box(-435.,-200.,-407.,-122.))
     line=LineString(TRACE)
     s.c.lanes.append(dict(name=LANE,width=WIDTH,points=list(TRACE)))
     s.routes.append(line)
@@ -253,7 +254,7 @@ def walks():
     import verge
     from shapely import Point
     p=verge.axis()
-    station=p.project(Point(*TAIL[0]))
+    station=p.project(Point(*TRACE[-1]))
     start=[p.interpolate(station+t).coords[0] for t in (24.,21.,18.,14.,10.,7.,4.14,2.034)]
     nose=[(-402.42,-114.708),(-402.307,-113.586)]
     outside=[(-391.141,-64.424),(-391.227,-69.597),(-391.491,-75.54),

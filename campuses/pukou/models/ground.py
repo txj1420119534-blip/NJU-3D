@@ -141,6 +141,8 @@ class Site:
             banks.grade(self)
             import bath
             bath.grade(self)
+            import seven_rise
+            seven_rise.grade(self)
             if getattr(c,"stadium",False):
                 import poly_site
                 poly_site.grade(self)

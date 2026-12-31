@@ -27,7 +27,7 @@ def faces(root,data):
             if obj["instances"]:raise ValueError(("Expected direct coordinates",name))
             lo=tri[:,:,:2].min(axis=1)
             hi=tri[:,:,:2].max(axis=1)
-            out[name]=tri[np.all(lo<(-380.,-14.),axis=1)&np.all(hi>(-510.,-173.),axis=1)]
+            out[name]=tri[np.all(lo<(-380.,-14.),axis=1)&np.all(hi>(-510.,-208.),axis=1)]
     return out
 
 

@@ -767,6 +767,24 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)*.01+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const climb=scene.metadata.seven_rise;
+  if(climb&&x> -427&&x< -383&&y> -177&&y< -130){
+   const {frame:[x0,y0,c,s],flight,upper,width,link:[pad,seam,end],origin,apron}=climb;
+   const t=c*(x-x0)+s*(y-y0),r=c*(y-y0)-s*(x-x0);
+   if(t>=0&&t<=end&&Math.abs(r)<width/2+.04){
+    if(t>=pad)return upper+smooth(t,pad,seam)*(h+.016-upper);
+    let z=origin;
+    for(const [,a,b] of flight){
+     if(a>t+.000001)break;
+     z=b;
+    }
+    return z;
+   }
+   const [lo,hi,west,east]=climb.traverse;
+   const run=r>0 ? east : west;
+   if(t>=lo&&t<=hi&&Math.abs(r)<run)return upper+smooth(Math.abs(r),width/2,run)*(h+.021-upper);
+   if(t<0&&Math.abs(r)<width/2+.04)return h+apron-.073;
+  }
   const bath=scene.metadata.bath;
   if(bath&&x> -405&&x< -388&&y> -116&&y< -22){
    const {court:[east,south,north,pass,top],stairs,traces,width,road}=bath;
