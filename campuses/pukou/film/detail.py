@@ -25,6 +25,7 @@ import seven_rise
 import yun
 import end_house
 import wood_pole
+import hillwood
 import twin
 import lecture_site as hall
 import plaza
@@ -39,6 +40,12 @@ WINDOWS={
     **yun.windows(),
     **end_house.windows(),
     **wood_pole.windows(),
+    **hillwood.windows(),
+    # 3-11 left. Average stair width on the source is below 150 px.
+    "woodFlight":("3-11","l",gables.COURTS,5309,395,3458,907,1188),
+    "woodLanding":("3-11","l",gables.COURTS,5658,0,4817,1242,804),
+    "woodLamp":("3-11","l",gables.COURTS,6441,1189,3854,932,821),
+    "woodJoin":("3-11","l",gables.COURTS,3830,0,2491,1117,1090),
     # Photo 198-2, front face of a fitted pinhole. Half the source size.
     "teachingEast":("198-2","f",plaza.campus((93.672364,123.831117,19.030741,-24.168032,
                         -5.003301,-1.56245)),1792,377,525,1038,742),
