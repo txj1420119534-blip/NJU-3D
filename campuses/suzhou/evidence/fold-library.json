@@ -1,0 +1,55 @@
+{
+  "filename": "Suzhou-Fold.blend",
+  "instances": 48704,
+  "meshes": 1133,
+  "materials": 273,
+  "detail_cameras": null,
+  "placed": null,
+  "interior_lights": 852,
+  "framing": {
+    "count": 1436,
+    "off_axis": 152,
+    "ortho": 39,
+    "rolled": 100,
+    "max_eye_m": 5.478647488957174e-05,
+    "max_basis_component": 6.283800504242043e-07,
+    "max_lens_mm_or_scale_m": 2.9510280000977218e-05,
+    "max_shift": 1.1013685874416979e-07
+  },
+  "motion": {
+    "frames": 6330,
+    "chapters": 59,
+    "cuts": 56,
+    "channels": 8,
+    "errors": {
+      "translation_m": 8.228712693242363e-05,
+      "focal_mm": 1.869177154389945e-06,
+      "forward": 6.237226300997989e-07,
+      "right": 8.778753413096752e-07
+    }
+  },
+  "triangles": 103306211,
+  "packed_images": 0,
+  "missing": [],
+  "translation_error": 0.0,
+  "max_world_error_bound": 1.699839489161268e-05,
+  "worst_instance": "suzhou_road_link_south_main_01",
+  "local_slots": {
+    "south_trim": "suzhou_bld_south_trim_01",
+    "ridge_links": "suzhou_bld_ridge_links_01",
+    "ridge_pair": "suzhou_bld_ridge_pair_01",
+    "stand_tiles": "suzhou_bld_stand_tiles_01",
+    "field_light": "suzhou_bld_field_light_01",
+    "stand_letters": "suzhou_bld_stand_letters_01",
+    "south_cheek": "suzhou_bld_south_cheek_01",
+    "ridge_high": "suzhou_bld_ridge_high_01"
+  },
+  "component_summary": "45fd4a2d7cca8982d515112f523008355a8c0640dd94b2defc4df80baca0edc6",
+  "project": "d34e30aed10107c62265c1b7847625e3ae06a422edd105f0358d3f7f7e53f11e",
+  "master": "7305a8e3f45d495c6ffc9050f98a3aab5fee8fe430fe61e59858c20abf489472",
+  "trial": "bb3c56a7401ee4b59f7953d2f0bea7cea168c7dd8cd5a6837407cfeb8b1c3941",
+  "library": "//Suzhou.blend",
+  "scene": "Suzhou · 折檐与宽梯",
+  "script": "336fb77c43c6c3cccb7ba0c61cff0ab3c2cdefbecfe256e1bd1f9fa248bafb61",
+  "bytes": 2337536
+}
