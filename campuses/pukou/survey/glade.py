@@ -9,6 +9,7 @@ import numpy as np
 
 import dining as d
 import trail
+import bamboo_edge
 
 WOOD="hillBamboo"
 YARD="hillGarden"
@@ -23,6 +24,7 @@ LAMPS=[
     ("lane",67.937,-73.312,3.793),("lane",67.152,-50.051,4.061),
     ("lane",68.307,32.08,3.724),("lane",69.164,52.031,4.214),
     ("lane",69.981,88.19,4.142),("lane",70.184,125.82,4.118),
+    ("lane",69.32,159.757,4.256),
     ("post",67.287,-54.382,4.474),("post",68.542,43.192,4.213),
     ("post",70.631,167.211,4.964)]
 COATS=[(68.138,-61.067),(68.348,-59.972),(67.838,-61.963)]
@@ -56,6 +58,9 @@ for i,(x,y,h) in enumerate([
         (78.783,-67.661,3.135),(80.221,-67.571,2.743),
         (81.963,-66.692,2.991),(72.276,36.375,5.01),(71.46,37.721,3.357)]):
     TREES.append(("young" if y<0. else "scrub",x,y,h,2.397*i))
+TREES.extend(bamboo_edge.TRUNKS)
+
+
 def paving():
     """Margins of the masonry, retaining the changing width at the mouth."""
     import shapely as sh
@@ -81,6 +86,7 @@ def fixtures():
     for x,y in COATS:yield "bins",x,y,.413
     for x,y,_ in MARKS:yield "stake",x,y,.102
     for x,y in BOARDS:yield "marker",x,y,.417
+    for x,y,_,_ in bamboo_edge.RED:yield "wrap",x,y,.316
     yield "mirror",*MIRROR[:2],.236
     for k,x,y,h,angle in TREES:
         yield k,x,y,.235 if k in ("spire","winter","scrub") else .177
@@ -130,6 +136,7 @@ def renew(x,y):
     if not -588.<x<-493. or not -268.32<y<64.88:return False
     u,v=d.local(x,y)
     if 44.1<u<83. and 170.93<v<207.38:return True
+    if 69.45<u<85. and -108.655<v<156.822:return True
     if not 66.<u<119.3:return False
     return (-79.956<v<-47.09 or
             u<110.85 and 30.08<v<70.91 or
@@ -234,6 +241,7 @@ def stands():
     def visible(k,x,y,h,a,radius):
         if k in ("fern","frost") and 75.44<x<80.4 and -61.7<y<-58.4:return False
         return all(line.distance(sh.Point(x,y))>.922 for line in corridors)
+    result=bamboo_edge.limits(result,roots,reserve)
     return [item for item in result if visible(*item)]
 
 

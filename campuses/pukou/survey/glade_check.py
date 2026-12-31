@@ -18,6 +18,35 @@ from monument_check import profile
 from trail_check import span
 
 
+def corner(vertices,faces,nodes,xy):
+    """The new soil colours must change neither grade nor connectivity."""
+    u,v=xy.T
+    use=(u>50.)&(u<90.)&(v>132.)&(v<188.)
+    f=faces[use[faces].any(1)]
+    edges=np.unique(np.sort(np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),axis=1),
+                    axis=0,return_counts=True)
+    i,j=xy[edges[0]].mean(1).T
+    local=(i>56.)&(i<82.5)&(j>140.)&(j<181.)
+    if not np.all(edges[1][local]==2):raise ValueError("Open or duplicated nursery edge")
+    grid=vertices[:nodes]
+    nx=len(np.unique(grid[:,0]))
+    ramp=grid[:,2].reshape(-1,nx)
+    step=grid[1,0]-grid[0,0]
+    # New nodes inside the local refinement, plus triangle interiors,
+    # sampled on the diagonal of the original regular DEM where needed.
+    ix=np.flatnonzero((u>57.)&(u<81.)&(v>142.)&(v<178.5)&(np.arange(len(u))>=nodes))
+    if len(ix)<250:raise ValueError("Missing soil refinement")
+    t=vertices[f].mean(1)
+    points=np.vstack([vertices[ix],t[np.isin(f,ix).any(1)]])
+    x,y=((points[:,:2]-grid[0,:2])/step).T
+    a,b=x.astype(int),y.astype(int)
+    x,y=x-a,y-b
+    expected=(ramp[b,a]*(1.-np.maximum(x,y))+ramp[b,a+1]*np.maximum(0.,x-y)+
+              ramp[b+1,a]*np.maximum(0.,y-x)+ramp[b+1,a+1]*np.minimum(x,y))
+    dz=span(points[:,2]-expected,"soil grade",-.0001,.0001)
+    return dict(extra_nodes=len(ix),interior_edges=int(local.sum()),samples=len(points),offset_m=dz)
+
+
 def check(model):
     source=model/"scene.json"
     scene=json.loads(source.read_text())
@@ -38,6 +67,8 @@ def check(model):
             f=v[k+"f"]
             if site:
                 points=frame(vertices)
+                if name=="land_terrain":
+                    soil=corner(vertices,f,scene["metadata"]["terrain_nodes"],points[:,:2])
                 u,w=points[:,:2].T
                 use=(u>23.)&(u<145.)&(w>-153.)&(w<242.)
                 ground.append(points[f[use[f].any(axis=1)]])
@@ -88,7 +119,7 @@ def check(model):
     if cells[g.YARD]+cells[g.WOOD]!=len(positions):raise ValueError("Missing barriers")
     return dict(scene=sha256(source.read_bytes()).hexdigest(),roots=len(actual),
                 root_error_m=xyz,max_pose_error_m_rad=maximum.tolist(),
-                parts=shapes,counts=Counter(row[0] for row in actual),
+                corner=soil,parts=shapes,counts=Counter(row[0] for row in actual),
                 clearance_to_paving_m=access,centre_to_paving_m=spans,
                 unique=counts,evaluated=mats,barriers=cells)
 

@@ -230,7 +230,8 @@ def scrub(p,r):
 def botanical(c,key,kind):
     p=c.part(key,kind)
     seed=66121+("jade","old","ash","cold","deep","screen","fern","frost",
-                "gold","hedge","young","plum","lean","winter","spire","scrub").index(kind)
+                "gold","hedge","young","plum","lean","winter","spire","scrub",
+                "sunlit","inclined","upright").index(kind)
     r=Random(seed)
     if kind in ("jade","old","ash","cold","gold","hedge"):
         tuft(p,r,kind)
@@ -240,6 +241,15 @@ def botanical(c,key,kind):
             a=np.array(p.vertices)
             a[:,:2]*=1.228/np.hypot(*a[:,:2].T).max()
             p.vertices[:]=list(map(tuple,a))
+    elif kind in ("sunlit","inclined"):
+        # At the road edge the culms reach out, toward the light,
+        # strongest at the southern end. Preserve their rooted feet.
+        tuft(p,r,"jade" if kind=="sunlit" else "ash")
+        lean=.347 if kind=="sunlit" else .284
+        p.vertices[:]=[(x+lean*max(0.,z)*(1.-.019*z),y,z) for x,y,z in p.vertices]
+    elif kind=="upright":
+        middle(p,r,False)
+        p.vertices[:]=[(.479*x,.479*y,z) for x,y,z in p.vertices]
     elif kind in ("deep","screen"):
         middle(p,r,kind=="screen")
     elif kind in ("fern","frost"):
@@ -261,7 +271,7 @@ def botanical(c,key,kind):
             k=1.361 if kind=="lean" else 1.521
             p.vertices[:]=[(x*k+(.118 if kind=="lean" else 0.)*z,
                             y*k,z) for x,y,z in p.vertices]
-    if kind in ("screen","deep","fern","frost","young","winter","lean","spire","plum"):
+    if kind in ("screen","deep","upright","fern","frost","young","winter","lean","spire","plum"):
         p.vertices[:]=[(x,y,z-.457 if z<-.2 else z) for x,y,z in p.vertices]
     return p,max(float(z) for x,y,z in p.vertices)
 

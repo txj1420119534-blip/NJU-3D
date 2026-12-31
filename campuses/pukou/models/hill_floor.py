@@ -9,6 +9,61 @@ import glade as g
 from materials import MAT
 
 
+def verge(bed,faces,u,v,hue):
+    """Refine only the colour transition near the north hairpin.
+
+    Keep every original terrain node in place and in order. Bisect a
+    long edge on both its triangles, sharing the same new midpoint. All
+    children remain in their parent planes, including at the DEM seams.
+    """
+    midpoints={}
+    select=(u>54.)&(u<85.)&(v>136.)&(v<186.)
+    indices=np.flatnonzero(select[faces].any(1))
+    coords={int(i):(u[i],v[i]) for i in np.unique(faces[indices])}
+    def divide(a,b,c):
+        choices=[]
+        for i,j,k in ((a,b,c),(b,c,a),(c,a,b)):
+            x,y=coords[i]
+            f,g=coords[j]
+            m,n=.5*(x+f),.5*(y+g)
+            if not (58.2<m<80. and 143.<n<176.51):continue
+            if (x-f)**2+(y-g)**2<.418:continue
+            choices.append(((x-f)**2+(y-g)**2,i,j,k,m,n))
+        if choices:
+            _,i,j,k,m,n=max(choices)
+            edge=min(i,j),max(i,j)
+            if edge not in midpoints:
+                midpoints[edge]=len(bed.vertices)
+                bed.vertices.append(tuple(.5*(r+s) for r,s in zip(bed.vertices[i],bed.vertices[j])))
+                coords[midpoints[edge]]=m,n
+            h=midpoints[edge]
+            yield from divide(i,h,k)
+            yield from divide(h,j,k)
+            return
+        yield a,b,c
+    # Bisect the longest eligible edge first. Splitting successive
+    # adjacent sides without this rule can produce sliver triangles.
+    layers=[]
+    for idx in indices:
+        tri=tuple(map(int,faces[idx]))
+        pieces=list(divide(*tri))
+        if len(pieces)==1:continue
+        bed.faces[idx]=pieces[0]
+        layers.append((idx,pieces[0]))
+        for piece in pieces[1:]:
+            layers.append((len(bed.faces),piece))
+            bed.faces.append(piece)
+            bed.materials.append(int(hue[idx]))
+    if not layers:return
+    ids=np.array([row[0] for row in layers])
+    x,y=np.mean([[coords[k] for k in f] for i,f in layers],axis=1).T
+    fluct=.438*np.sin(2.12*x+.933*y)+.358*np.cos(.735*x-2.433*y)+.21*np.sin(3.*x+3.1*y)
+    grade=np.minimum.reduce([x-58.88,78.4-x,y-146.55,174.2-y])
+    mask=grade+fluct>0.
+    for k,t in zip(ids[mask],fluct[mask]):
+        bed.materials[k]=MAT["hill_mulch"+str(0 if t<-.699 else 2 if t>.742 else 1)]
+
+
 def tone(c,s):
     # Soil and the continuous campus terrain meet on both edges. Use
     # related hues on either side of this seam, especially on the foot
@@ -41,6 +96,7 @@ def tone(c,s):
     bend=(i>69.)&(i<111.6)&(j>32.)&(j<61.)
     hue[ix[south|bend]]=MAT["hill_moss1"]
     bed.materials[:]=hue.tolist()
+    verge(bed,F,u,v,hue)
 
 
 def spread(c,s):
@@ -60,6 +116,10 @@ def spread(c,s):
         keep=(patches+r.random(count)>.646)&(np.abs(offset)>1.)
         grass=(r.random(count)<(.051 if k=="North" else .289))
         pieces.append(np.stack([u,v,a,grass],axis=1)[keep])
+    # Scattered dry leaves below the whitewashed trunks at house 21.
+    count=2543
+    pieces.append(np.stack([r.uniform(60.625,74.8,count),r.uniform(148.,165.17,count),
+                            r.uniform(0.,tau,count),r.random(count)<.032],axis=1))
     items=np.vstack(pieces)
     u,v,a,grass=items.T
     reserve=g.paving().buffer(.04)

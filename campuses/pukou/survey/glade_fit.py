@@ -167,4 +167,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("model",type=Path)
     opt=parser.parse_args()
-    print(json.dumps(dict(bases=inspect(opt.model),sign=lettering()),indent=2))
+    from bamboo_edge import BORDERS
+    deck=read(opt.model)
+    edges={a+"_"+b:compare(deck,a,b,q) for (a,b),q in BORDERS.items()}
+    print(json.dumps(dict(bases=inspect(opt.model),sign=lettering(),edges=edges),indent=2))

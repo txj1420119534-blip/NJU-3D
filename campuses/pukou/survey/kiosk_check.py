@@ -89,9 +89,19 @@ def check(model):
         # Only the indexed trunk up to its crown is closed. Branches
         # are separate solids and leaf sprays include open surfaces.
         k=part["key"]
-        stem=src[k+"v"][:84].astype(float)
-        faces=src[k+"f"][:164]
-        if faces.max()!=83:raise ValueError("Check trunk profile")
+        if part["name"].startswith("jinling_canopy_winter"):
+            # court_tree.stem emits 23 rings of 19 points as separate
+            # bark panels with duplicated but coincident edges. Weld
+            # exact positions only, leaving gaps detectable by solid().
+            faces=src[k+"f"][:870]
+            stem,back=np.unique(src[k+"v"][faces.ravel()].astype(float),
+                                axis=0,return_inverse=True)
+            faces=back.reshape(-1,3)
+            if len(stem)!=437 or len(faces)!=870:raise ValueError("Winter stem")
+        else:
+            stem=src[k+"v"][:84].astype(float)
+            faces=src[k+"f"][:164]
+            if faces.max()!=83:raise ValueError("Check trunk profile")
         trunks.append(solid(part["name"],stem,faces)["signed_volume_m3"])
     if len(trunks)<9:raise ValueError("Check tree library")
     report["trunk_volumes_m3"]=trunks

@@ -268,10 +268,12 @@ def build(c,s):
     q=Part(key,"helper",0)
     covered(q)
     p=c.part(key,"spare_wrap")
-    with put("spare_wrap",58.429,-60.372,.348,.373,.751,.08):
-        p.vertices[:]=[p.pos(.68*x,.68*y,.68*z) for x,y,z in q.vertices]
-        p.faces[:]=q.faces
-        p.materials[:]=q.materials
+    for x,y,scale,a in [(58.429,-60.372,.68,.08)]+g.bamboo_edge.RED:
+        with put("spare_wrap",x,y,.348,.373,.751,a):
+            base=len(p.vertices)
+            p.vertices.extend(p.pos(scale*u,scale*v,scale*w) for u,v,w in q.vertices)
+            p.faces.extend((ia+base,ib+base,ic+base) for ia,ib,ic in q.faces)
+            p.materials.extend(q.materials)
     p=c.part(key,"hatch",1)
     with p.at(d.X,d.Y,d.Z,d.ANGLE):
         hatch(p,s)

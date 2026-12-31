@@ -174,7 +174,7 @@ def belt(c,kit,site=None):
     key=kit.key
     rng=Random(31004)
     with place(c,key,"walk_verges",0.,0.) as p,place(c,key,"edging",0.,0.,detail=1) as q:
-        def tree(u,v,z,j,mode,scale,lift=0.,upright=False):
+        def tree(u,v,z,j,mode,scale,lift=0.,upright=False,winter=False):
             if site is not None and z<0.:z=float(site.z(*g.world(u,v)))-g.Z
             # From the 3-04 station directly south of house 25 we see
             # the tiles and two complete window bands behind tower 24.
@@ -185,12 +185,16 @@ def belt(c,kit,site=None):
             k=(2*j+int(abs(v)))%(2 if mode else 4)
             raised=not mode and -49.<u<-39. and -13.<v<50.
             if raised:k=j%3
-            shape="_raised" if raised else "_high" if lift else "_narrow" if upright else ""
+            shape="_winter" if winter else "_raised" if raised else "_high" if lift else "_narrow" if upright else ""
             item=species+shape+str(k)
             part=c.part(key,item)
             if not part.vertices:
                 if raised:roadside(part,k)
                 elif mode:cedar(part,k,lift)
+                elif winter:
+                    # Seven positions between houses 19 and 21, bare in 2-12 and 3-10.
+                    from ball_grove import bare
+                    bare(part,661655+k,False)
                 else:broadleaf(part,k,(0,2,0,2)[k],upright)
             c.instance(part,*g.world(u,v,z),rng.uniform(0.,tau),scale)
             c.obstacle(key,*g.world(u,v),.53*scale,.53*scale,g.Z+z-.084,2.66*scale)
@@ -241,7 +245,7 @@ def belt(c,kit,site=None):
             import rear_lane
             tree(-139.71,y,-.08,k,False,rng.uniform(.893,1.05))
             u,v=rear_lane.TREES[k]
-            tree(u,v,-.08,k,False,rng.uniform(.893,1.05),upright=True)
+            tree(u,v,-.08,k,False,rng.uniform(.893,1.05),winter=True)
         # Append after all the existing courts to preserve their seeds.
         from dining_garden import crossing
         crossing(c,kit,tree)
