@@ -48,26 +48,8 @@ def food(c,s):
     import bath_lane,bath_body
     bath_lane.build(c,s)
     bath_body.build(c,s)
-    # The previous dining hall has an approximate footprint. No current tenant inferred.
-    key=c.group("diningOld","原七食堂地段 · 生活服务",ref="w89782127 · VR 2-18 · 2024 guide",xy=(-446,-139),confidence="historical")
-    wing(c,key,-448,-124,4.28,39,24,2,"office",h=4.6,mat="sand")
-    p=c.part(key,"drum")
-    p.cyl(-444,-151,3.13,17.85,10.59,"wall",36)
-    p.cyl(-444,-151,13.68,18.5,.72,"stone",36)
-    p.cyl(-444,-151,14.4,17.98,.12,"slate",36)
-    for j in range(-13,14):
-        a=j*tau/36
-        with p.at(-444+17.88*sin(a),-151-17.88*cos(a),4.14,a):
-            p.wall(0,-.02,2.18,2.58,2.73,"pane2")
-            p.wall(0,-.02,6.83,2.58,2.33,"pane3")
-            p.box(1.53,-.08,4.69,.26,.27,9.16,"cool")
-    for a in (-1,1):
-        p.box(-444+a*13.05,-165,8.86,.5,3.69,9.17,"stone")
-    p.box(-444,-166.81,10.79,39,5.1,6.31,"wall")
-    p.box(-444,-166.85,13.83,39.2,5.34,.32,"terra")
-    for j in range(15):p.wall(-462+2.57*j,-169.41,10.9,2.17,3.38,"pane3")
-    for j in range(7):p.box(-462+6*j,-168.74,5.49,.41,.43,4.75,"wall")
-    c.obstacle(key,-444,-151,34,35,3.13,11.24)
+    import seven_house
+    seven_house.build(c,s)
     s.free(-445,-178,41,13)
     import seven_steps
     seven_steps.build(c,s)

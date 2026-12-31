@@ -80,3 +80,32 @@ done
 ```
 
 [东坡前后对照](../evidence/P50-ridge.jpg)。第一行 B 和 O 均为整校。第二行 K 仅搭了路面和东坡，O 在同一诊断窗口可见两端路径导向、侧面的回填、卵石和下方建筑。O 尚保留旧圆筒楼，朝下看时会遮住建筑背后的树，下一步按 A–B 的控制重建原七食堂。O 目录约 2 MiB，全盘余约 2,354 MiB。没有新增现场测量、Blender 交换或游戏引擎验收。
+
+## P–W · 两层楼、天窗与西侧外梯
+
+### 西侧测读
+
+P 在既有底图上复核 2-18 左、正，2-04 正和 2-17 下，回看 2 与 2-08。同一点的多幅缩窗仅用于检验相对位置。新读的像素见 [seven_west_fit.py](../survey/seven_west_fit.py)。四窗各有 14、2、6、6 个读点，单坐标 RMS 依次 9.95、4.13、12.27、8.45 px。另 5 个复核点最大二维距离 32.65 px。15 根玻璃竖梃的投影拟合 RMS 3.59 px，圆弧半径约 19.15 m。两端按等距延伸，局部水平偏差可达 50 px。西端采用折回收口。2-10 等既有机位及整片山坡未随此调整。
+
+两跑内外半径约 17.77 / 21.25 m。中转平台 Z 5.72 m，二层 7.70 m。遮挡段按每跑 12 级推定，级高约 171 / 165 mm。入口玻璃、台阶、雨篷内侧和楼板按 [seven_west.py](../survey/seven_west.py) 和 [seven_walk.py](../survey/seven_walk.py) 的角度衔接。沿街能看到红色店招、挑檐、外机和透明小窗。「小吃窗口」是概括用途的自制标记，不认定店名和现行经营。门扇开启和后勤区布置待查。
+
+### 回看与修正
+
+以下为原生三维低采样实渲，Q–S、U、V 为局部装配。各轮在 `build/pukou/run-P50-*-<轮次小写>/` 留下日志。
+
+- Q 按窗列重建两层轮廓、挑空的柱廊、退后的弧形入口、台阶、两端转角、红边弧墙及开洞屋顶。看过 sevenSouth、Gate、Flight、East、Roof、Over、Rear、Centre 和 D7Glazing、Porch、Roof、Atrium、Rear、Air。屋面机房长短轴取值错位，大块方盒遮过天窗，西侧外挑件反向。
+- R 纠正尺寸的对应、翻回托架，调天窗透光。[对照上图](../evidence/P50-turn.jpg)同机位看 sevenRoof，另看 sevenEast、Rear、Centre、Flight 和 D7Atrium、Roof、Air。新增 [seven_check.py](../survey/seven_check.py) 从回读顶点校核柱脚和檐口。故意单独平移机房或弧墙短柱的两种临时错误均能被检出。R 机房仍待细分。
+- S 加入扇形两跑、深红砖、金属扶手、两片青色雨篷及外梯下的独立窗口。看过 sevenSouth、Flight、Gate、Distant、Roof 和 D7Glazing、Foot、Turn、Shade、Market、Canopy、Air。售卖窗三角撑悬出约 27 cm，红色板边穿进梯帮。T 换了落点和折面方向，收短店招、加下托。[对照下图](../evidence/P50-turn.jpg)为 R / V。
+- T 动线首次测试 5 条中 3 条异常，天窗下半径越界切回一楼，柱廊斜穿 c1。改为保持当前楼层，横穿位置移约 1.46 m。U 五条主线通过。额外沿半径 18.364、19.510、20.656 m 分别双向走，内侧首阶旁的玻璃收口墙两向各挡 6 点。V 将首跨角度折回，内端退出踏面，原容差不变。U 与 V 复看 D7Foot、Market 等近景和 30 帧行进图，U 看 sevenGate、Flight，V 加看 Centre。V 局部 21 条路径、11,515 个位置均通过。室内白地、远侧车场尚空。
+### 整校 W
+
+`build/pukou/run-P50-house-w/` 用 4 m 地形，143 组、3,001 件、源三角形 10,773,897、实例化后 53,567,136。装配 95 秒，场景临时写入内存盘。检查脚本除 O 的项目外，增加如下两项。后续装修会改变遮挡，应再复测。
+
+```bash
+.venv/bin/python -I "$p/survey/seven_west_fit.py" "$r/west.json"
+.venv/bin/python -I "$p/survey/seven_check.py" "$model" "$r/house.json"
+```
+
+- 53 处控制包含柱底均值，最大偏差 0.01522 mm。回读投影 78 点 RMS 2.236 px，另 15 点 RMS 5.542 px。15 个天窗共 60 条采光线穿到二层，13 根短柱共 52 个底角埋入屋面至少 72 mm。前一轮的问题涉及机房次序，故顶层控制覆盖机房、采光顶、围合弧墙和两个出屋面竖井。
+- 扇梯验算内净采样宽 2.85 m，共 12,975 点。踏步 48 个端角最大偏差 0.01569 mm，面层附加厚度最大 3.101 mm。此为构件定位误差。上方构件筛选仅算整片高于 6.642 m 的三角面，另用 stride 近身检查扶手、挑檐、门框等。SevenFan、SevenFanDown、SevenDining、SevenExit、SevenPorch、SevenDown 六条共 7,506 个位置，最小侧距 0.35051 m，门下实测模型净高最小 2.1218 m，弧梯线 2.28477 m。网页包 57,611,480 B，Node 运行网页导航 671 条测试路径、409,197 点无告警。此轮未重开浏览器、Blender 或引擎。
+- W 看过 sevenSouth、Flight、Gate、Roof、Over、Centre、East、Rear 与 D7Porch、Glazing、Canopy、Roof、Rear、Air，逐条看上述六线各三帧。东坡栏杆后能见到转角和出挑的二层，西侧外梯接通校道前坪与上层入口，后勤墙外草地仍缺卸货面。P–W 目录共 5.6 MiB，全盘余约 2,347 MiB。下一步复查门头、门帘、前场小件、室内推定和后勤接地。

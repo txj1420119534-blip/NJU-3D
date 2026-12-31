@@ -1,0 +1,46 @@
+"""Former seventh refectory. Keep the original group ID for old bookmarks."""
+import seven as b
+import seven_west as w
+import seven_roof
+import seven_outside
+import seven_shell as shell
+from seven_shell import KEY
+
+
+def viewpoints(c):
+    def add(k,label,u,v,z,tx,ty,t,lens=28.,ortho=None):
+        c.camera("D7"+k,"原七食堂 · "+label,(*b.world(u,v),z),(*b.world(tx,ty),t),lens,ortho)
+    add("Porch","柱廊与阶脚",11.889,-16.943,4.754,12.497,2.482,6.296,22.)
+    add("Face","南面人视",6.955,-23.375,4.637,15.338,2.88,7.144,25.)
+    add("East","东翼回望",-13.072,22.793,4.759,1.84,10.419,7.312,23.)
+    add("Glazing","取餐门前",11.376,.383,5.324,10.218,6.456,5.448,19.)
+    add("Foot","西梯下口",16.903,1.117,5.326,24.13,2.736,6.278,21.)
+    add("Turn","弧梯平台",24.088,2.349,w.MID+1.66,30.813,5.286,8.654,19.)
+    add("Shade","雨篷下",34.693,7.236,w.LEVEL+1.66,29.251,9.896,9.628,21.)
+    add("Roof","采光顶",33.89,26.181,26.42,16.031,42.284,13.732,33.)
+    add("Atrium","天窗下 · 室内推定",18.67,32.416,w.LEVEL+1.66,18.012,43.972,12.013,17.)
+    add("Rear","后勤侧 · 推定",24.472,87.45,11.04,21.692,53.628,9.421,24.)
+    add("Market","西侧售卖窗",28.215,-8.113,4.698,23.276,1.534,5.808,26.)
+    add("Canopy","梯外全景",50.31,-11.195,5.289,29.335,5.778,8.606,28.)
+    add("Air","西南俯看",67.,-33.063,43.27,19.525,28.788,7.191,35.)
+    add("SouthOrtho","南立面",16.1,-25.926,12.414,16.1,1.,12.414,ortho=58.563)
+    add("EastOrtho","东立面",-19.748,34.955,12.414,3.,34.955,12.414,ortho=80.267)
+    add("RearOrtho","北立面推定",16.1,85.,12.414,16.1,59.,12.414,ortho=58.563)
+    add("WestOrtho","西立面",58.3,34.955,12.414,35.641,34.955,12.414,ortho=80.267)
+
+
+def build(c,s):
+    c.group(KEY,"学生食堂（原七食）","bld","VR 2-18 / 2-17 / 2-08 / 3-12 / 3-13 / 2-04 / 2 · w89782127",
+            b.world(18.435,32.177),"historical elevations, estimated interior")
+    shell.base(c)
+    shell.porch(c)
+    shell.straight(c)
+    shell.back(c)
+    shell.storefront(c)
+    shell.turning(c)
+    seven_roof.build(c)
+    seven_outside.build(c)
+    c.glazing(KEY)
+    viewpoints(c)
+    import seven_walk
+    c.seven=seven_walk.metadata(shell.LOWER,shell.UPPER,shell.LIMIT,shell.REAR)

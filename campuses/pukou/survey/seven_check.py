@@ -1,0 +1,176 @@
+"""Check the serialized canteen in the building and camera frames.
+
+Do not reuse the wall generator for measurements. In particular an
+exchanged pair of extents on the roof must fail the vertex checks.
+"""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+import numpy as np
+from scipy.spatial import cKDTree
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from frame import dump
+from monument_check import profile
+from platform_fit import camera_matrix,project
+import seven as b
+import seven_west as w
+import seven_fit as f
+import seven_join as j
+
+KEY="diningOld"
+
+
+def read(root,scene):
+    data={}
+    names={k:m["name"] for k,m in enumerate(scene["materials"])}
+    with np.load(root/"meshes.npz",allow_pickle=False) as src:
+        for p in scene["parts"]:
+            if p["group"]!=KEY:continue
+            name=p["name"].removeprefix(KEY+"_")
+            k=p["key"]
+            tri=src[k+"v"].astype(float)[src[k+"f"]]
+            cross=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+            n=np.linalg.norm(cross,axis=1)
+            if n.min()<1.e-9:raise ValueError(("Zero area",name,n.min()))
+            if name.endswith("_glazing"):
+                glass={names[t] for t in np.unique(src[k+"m"])}
+                if glass!={"curtain"}:raise ValueError(("Glazing",name,glass))
+            if not p["instances"]:
+                data[name]=tri
+    return data
+
+
+def measure(mesh):
+    control=b.points(b.MODEL)
+    low=mesh["portico"].reshape(-1,3)
+    feet=np.unique(low[abs(low[:,2]-b.STEP)<1.e-4],axis=0)
+    centers={}
+    for k,v in control.items():
+        if len(k)!=2 or k[0] not in "cf":continue
+        corners=feet[np.linalg.norm(feet-v,axis=1)<.364]
+        if len(corners)!=4:raise ValueError(("Support corners",k,len(corners)))
+        centres=corners.mean(axis=0)
+        centers[k]=centres
+    points=np.vstack([q.reshape(-1,3) for q in mesh.values()])
+    tree=cKDTree(points)
+    gap,idx=tree.query(list(control.values()))
+    found=dict(zip(control,points[idx]))
+    found.update(centers)
+    missing={k:float(np.linalg.norm(v-found[k])) for k,v in control.items()}
+    biggest=max(missing.values())
+    if biggest>.00008:raise ValueError(("Corners",{k:v for k,v in missing.items() if v>.00008}))
+    def residual(data):
+        parts=[]
+        poses=b.air()
+        for i,row in enumerate(data):
+            if not row:continue
+            cam,face,d=f.rig(b.MODEL,i)
+            if i<6:cam=poses[(0,1,2,2,3,3)[i]]
+            xy=project(camera_matrix(cam,face,d),[found[k] for k in row])
+            parts.append(xy-list(row.values()))
+        diff=np.vstack(parts)
+        return dict(count=len(diff),rms_px=round(float(np.mean(diff*diff)**.5),5),
+                    max_px=round(float(np.linalg.norm(diff,axis=1).max()),4))
+    return dict(controls=len(control),max_gap_mm=round(biggest*1000.,5),
+                fit=residual(f.DATA),held=residual(f.HELD),
+                outside_rms_px=j.rms(j.outside(found)),corrected_rms_px=j.rms(j.outside(found,b.ANCHORS[5:11])))
+
+
+def roof(mesh):
+    lanterns=np.vstack([v for k,v in mesh.items() if k.startswith("lanterns_")])
+    if len(lanterns)!=60:raise ValueError(("Lantern faces",len(lanterns)))
+    u,v,dx,dy,peak,base=b.GLASS
+    points=[b.world(u+dx*i+a,v+dy*j+d) for i in range(3) for j in range(5)
+            for a,d in ((-.772,.143),(.513,-.231),(.087,.417),(.122,-.865))]
+    xy=np.asarray(points)
+    glass=profile(lanterns,xy,False)
+    if not np.all(np.isfinite(glass)) or glass.min()<base:raise ValueError("Incomplete glazing")
+    others=np.vstack([v for k,v in mesh.items() if not k.startswith("lanterns_")])
+    top=profile(others,xy,False)
+    if top.max()>10.:raise ValueError(("Obstructed skylight",xy[np.argmax(top)],max(top)))
+    posts=np.unique(mesh["open_posts"].reshape(-1,3),axis=0)
+    posts=posts[posts[:,2]<12.818]
+    deck=profile(mesh["terrace"],posts[:,:2],False)
+    if len(posts)<40 or not np.isfinite(deck).all() or np.max(posts[:,2]-deck)>0.:
+        raise ValueError(("Open crown support",len(posts),posts[~np.isfinite(deck)]))
+    return dict(skylights=15,light_samples=len(xy),min_glass_m=round(float(glass.min()),5),
+                max_solid_below_m=round(float(top.max()),5),post_contacts=len(posts),
+                min_embedment_m=round(float(np.min(deck-posts[:,2])),6))
+
+
+def polar(a,r):
+    alpha=np.radians(np.asarray(a))
+    x=w.X+np.sin(alpha)*r
+    y=w.Y-np.cos(alpha)*r
+    return np.stack(b.world(x,y),axis=-1)
+
+
+def fan(mesh):
+    # Ignore the facade and ceiling only for measuring the heights of
+    # the structural treads. Check soffits, beams and upper window returns separately.
+    steps=mesh["fan_stairs"]
+    floor=np.vstack([mesh[k] for k in ("fan_stairs","terracotta","grout","fan_floor")])
+    radii=np.linspace(w.IN+.317,w.OUT-.317,25)
+    raw=[]
+    expected=[]
+    nosings=[]
+    rise=[]
+    last=b.STEP
+    for i,a,z in w.TRACE:
+        end=w.END if i==len(w.TRACE)-1 else w.TRACE[i+1][1]
+        span=np.r_[a+.061,a+.116,np.linspace(a+.146,end-.073,max(8,round((end-a)*10.)))]
+        t,r=np.meshgrid(span,radii,indexing="ij")
+        xy=polar(t,r).reshape(-1,2)
+        raw.append(xy)
+        expected.extend([z]*len(xy))
+        nosings.extend([(*polar(a,rad),z) for rad in (w.IN,w.OUT)])
+        rise.append(z-last)
+        last=z
+    points=np.vstack(raw)
+    targets=np.asarray(expected)
+    tree=cKDTree(steps.reshape(-1,3))
+    gaps,_=tree.query(nosings)
+    if gaps.max()>.0001:raise ValueError(("Missing west step edges",gaps.max()))
+    panels=profile(steps,points,False)
+    dz=profile(floor,points,False)-panels
+    if not np.isfinite(panels).all() or np.max(abs(panels-targets))>.00009:
+        raise ValueError(("Broken flight",np.max(abs(panels-targets))))
+    if dz.min()<-.0001 or dz.max()>.0033:raise ValueError(("Uneven surfacing",dz.min(),dz.max()))
+    # At the top turn two canopies are overhead. The west corner of the
+    # portico projects over the first flight, while the landing has no roof.
+    hood=np.vstack([q for k,q in mesh.items() if k not in ("fan_stairs","grout","terracotta",
+                    "fan_floor","sweep","terrace_tile","round_rail","serving_hatch","hatch_trim")])
+    clear=profile(hood[hood[:,:,2].min(axis=1)>6.642],points,True)-panels-dz
+    if clear.min()<1.98:
+        k=clear.argmin()
+        raise ValueError(("West stair soffit",k,points[k],clear[k]))
+    return dict(risers=len(rise),corners=len(gaps),samples=len(points),
+                rise_m=np.round([min(rise),max(rise)],6).tolist(),
+                span_m=round(float(radii[-1]-radii[0]),4),max_error_mm=round(float(1000*gaps.max()),6),
+                surface_offset_mm=round(float(1000*dz.max()),6),
+                min_headroom_m=round(float(clear.min()),6))
+
+
+def main(root):
+    source=root/"scene.json"
+    scene=json.loads(source.read_bytes())
+    mesh=read(root,scene)
+    digest=sha256()
+    for k,v in sorted(mesh.items()):
+        digest.update(k.encode())
+        digest.update(v.astype("<f4").tobytes())
+    return dict(scene_sha256=sha256(source.read_bytes()).hexdigest(),
+                triangles_sha256=digest.hexdigest(),control=measure(mesh),roof=roof(mesh),fan=fan(mesh))
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser()
+    ap.add_argument("root",type=Path)
+    ap.add_argument("out",type=Path)
+    args=ap.parse_args()
+    report=main(args.root)
+    dump(args.out,report)
+    print(report)

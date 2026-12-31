@@ -135,6 +135,10 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 
 
 def style(label):
+    if label in {"seven_tint","seven_fold","seven_frame"}:return "alloy"
+    if label in {"seven_glass","seven_daylight"}:return "window"
+    if label.startswith("seven_step") or label in {"seven_stair","seven_floor"}:return "paver"
+    if label.startswith("seven_"):return "wall"
     if label.startswith("clinic_"):return "wall"
     if label.startswith("scholar_"):
         return "alloy" if label in ("scholar_cast","scholar_rim","scholar_oxide") else "wall"
@@ -250,6 +254,14 @@ COLORS.update(bath_render="e3dbca",ridge_glaze="713d3b",charcoal_felt="4f5051",
               bath_shade="bec4ba",bath_card="9bc5d9",barber="9985fc",barber_dark="534584",bath_runoff="cfc5b3",
               under_eave="b7b3a8",wet_bay="9e998c",bath_fence="448f8c",
               worn_cream="d9cfbc")
+
+COLORS.update(seven_face="e5dbbd",seven_return="d8caa6",seven_band="bf674b",
+              seven_ledge="a65442",seven_soffit="eee7d6",seven_floor="cabda6",
+              seven_stair="cdc7b9",seven_roof="928b7c",seven_reveal="c3b59b",
+              seven_frame="cec7ae",seven_glass="859594",seven_daylight="b1c4b5",
+              seven_tint="2793aa",seven_fold="3ba6ba",seven_menu="ad334a",
+              seven_step1="bd8069",seven_step2="c58a75",seven_step3="bf826b",
+              seven_seat="9b6a42",seven_vinyl="977c67",seven_edge="947b66")
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

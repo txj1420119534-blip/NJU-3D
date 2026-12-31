@@ -58,7 +58,24 @@ function check(key,rows,previous){
  }
 }
 for(const {key,first,count} of scene.walking.shots){
- check(key,scene.walking.frames.slice(first,first+count));
+ // The descending tour starts upstairs. Keep the floor a person
+ // actually starts on, as when resuming manual walking with G.
+ check(key,scene.walking.frames.slice(first,first+count),
+       key==="SevenFanDown"?scene.walking.frames[first][2]-1.66:undefined);
+}
+if(scene.metadata.seven){
+ const {frame:[x,y,c,s],arc:[cx,cy,inner,outer],levels:[foot,step,upper],flight}=scene.metadata.seven;
+ function pt(u,v,z){return [x-c*u-s*v,y-s*u+c*v,z+1.66];}
+ for(const radius of [inner+.596,(inner+outer)/2,outer-.596]){
+  const where=(t,h)=>{
+   const a=t*Math.PI/180;
+   return pt(cx+radius*Math.sin(a),cy-radius*Math.cos(a),h);
+  };
+  const climb=[where(flight[0][1]-.721,step),...flight.map(([,t,h])=>where(t+.412,h)),
+    where(flight[flight.length-1][1]+2.77,upper)];
+  check('D7/fanUp/'+radius.toFixed(2),climb);
+  check('D7/fanDown/'+radius.toFixed(2),[...climb].reverse(),upper);
+ }
 }
 if(scene.metadata.seven_rise){
  const {frame:[x,y,c,s],flight,origin,link:[pad],upper}=scene.metadata.seven_rise;

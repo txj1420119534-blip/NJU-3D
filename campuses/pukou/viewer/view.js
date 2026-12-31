@@ -767,6 +767,35 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)*.01+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  // Former seventh canteen. Follow the polar flight before considering
+  // either floor plate. At a landing the incoming level disambiguates
+  // the lower passage and the upper balcony directly over it.
+  const seven=scene.metadata.seven;
+  if(seven&&x> -481&&x< -411&&y> -195&&y< -102){
+   const {frame:[ox,oy,co,si],plates:[ground,deck],corner:[lip,toe,rise,go,width,end],
+    arc:[cx,cy,inner,outer,wall,lo,turn,hi],levels:[foot,step,upper,rear],flight}=seven;
+   const u=-(x-ox)*co-(y-oy)*si,v=-(x-ox)*si+(y-oy)*co;
+   const angle=Math.atan2(u-cx,cy-v)*180/Math.PI,r=Math.hypot(u-cx,cy-v);
+   const high=previous>upper-.39;
+   if(angle>=lo-1e-6&&angle<=hi&&r>=inner&&r<=outer){
+    let z=step;
+    for(const [,a,b] of flight){
+     if(angle<a-1e-6)break;
+     z=b;
+    }
+    if(angle<turn||high)return z;
+   }
+   if(high){
+    if(angle>=turn&&angle<=hi&&r<=inner&&r>wall-.154)return upper;
+    if(inside([u,v],deck))return upper;
+   }
+   const t=Math.min(u,v);
+   if(t<lip&&t>=toe&&u<=width&&v<=end){
+    return foot+rise*(1+Math.min(2,Math.floor((t-toe)/go)));
+   }
+   if(inside([u,v],ground))return v>45.015?rear:step;
+   if(u>=-12.2&&u<=49.5&&v<21.)return h+.019;
+  }
   const climb=scene.metadata.seven_rise;
   if(climb&&x> -427&&x< -383&&y> -177&&y< -130){
    const {frame:[x0,y0,c,s],flight,upper,width,link:[pad,seam,end],origin,apron}=climb;
