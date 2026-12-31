@@ -25,7 +25,9 @@ CROPS={
     34:(B,"floor",8704,3176,6907,1.11),
     35:(AIR,"left",8704,2048,7952,.78),
     36:(B,"floor",8704,2560,4180,.44),
-    37:(AIR,"left",8704,2,5722,.45)}
+    37:(AIR,"left",8704,2,5722,.45),
+    38:(B,"floor",8704,3612,7693,1.11),
+    39:(AIR,"left",8704,3780,7544,1.36)}
 
 # Changes in weather and the poses of vehicles matter. Only the
 # corners of objects that appear to be in the same position are used.
@@ -64,10 +66,40 @@ RAYS={
     "north_bay":(32,2,7.79,[(145,189),(350,254),(600,319),(629,211),(393,155)])}
 
 
-def main():
+# Enlarged 2-17 / 3-13 for the parapet corner and the circular
+# opening behind it. Use a common wall height and a perpendicular end.
+FINE=[{38:(83,502),39:(119,717)},
+      {38:(335,506),39:(504,405)},f.LEDGE[2]]
+VENT={38:(350,465),39:(466,389)}
+
+
+def cameras():
     cams=dict(f.CAM)
     cams.update({i:camera_matrix(p,face,((n*.5-x)*s,(n*.5-y)*s,n*.5*s))
                  for i,(p,face,n,x,y,s) in CROPS.items()})
+    return cams
+
+
+def corner_errors(points):
+    """Express all large crops in the same display scale as 24 and 29."""
+    cams=cameras()
+    factor={38:.54/1.11,39:.70/1.36}
+    return np.array([factor.get(i,1.)*(f.project(cams[i],[p])[0]-px)
+                     for p,obs in zip(points,FINE) for i,px in obs.items()])
+
+
+def low():
+    def points(q):
+        x,d,u,y,z=q
+        return np.array([[*r.xy(*p),z] for p in ((x,d),(u,y),(r.L,y))])
+    result=least_squares(lambda q:corner_errors(points(q)).ravel(),[11.,16.73,16.92,19.6,12.69])
+    if not result.success:raise ValueError(result.message)
+    return dict(params=result.x.round(7).tolist(),rms_px=round(float(np.mean(result.fun**2)**.5),5),
+                errors=corner_errors(points(result.x)).round(4).tolist())
+
+
+def main():
+    cams=cameras()
     def shoot(i,points):
         return f.project(cams[i],b.transform(b.MODEL,points))
     def match(i,j,a,d):
@@ -92,6 +124,7 @@ def main():
     for n,(_,px) in enumerate(MATCHES["paving"][2][4:6]):
         alternate.append(match(30,31,MATCHES["paving"][2][n+2][0],px))
     return dict(crossing_uv_z_rms=stations,one_pitch=alternate,
+                low=low(),opening=match(38,39,VENT[38],VENT[39]),
                 terrace_xyz_or_plan_uvz={k:ray(*args) for k,args in RAYS.items()})
 
 

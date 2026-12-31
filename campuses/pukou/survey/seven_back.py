@@ -36,3 +36,20 @@ def uv(x,y):
 
 def xy(x,y):
     return b.world(*uv(x,y))
+
+
+# The east return is a higher storey of the kitchen yard. Its support
+# slab is at the upper yard level. The plan below is not a survey.
+FLOOR=7.916
+LOFT=11.669
+ROOF=16.438
+LOW_ROOF=12.021
+RIM=12.6869681
+LOW=((11.1422369,D),(11.1422369,16.735016),(16.8206495,19.6503646),
+     (L,19.6503646),(L,D))
+WELL=(17.4557,18.9639,12.1979)
+TANK=(26.346,18.136)
+
+
+def local(u,v):
+    return C*(u-U)+S*(v-V),-S*(u-U)+C*(v-V)

@@ -5,6 +5,7 @@ import seven_roof
 import seven_lobby
 import seven_plant
 import seven_room
+import seven_return
 import seven_outside
 import seven_shell as shell
 from seven_shell import KEY
@@ -58,6 +59,7 @@ def build(c,s):
     seven_lobby.build(c)
     seven_room.build(c)
     c.glazing(KEY)
+    seven_return.build(c)
     viewpoints(c)
     import seven_walk
     c.seven=seven_walk.metadata(shell.LOWER,shell.UPPER,shell.LIMIT,shell.REAR)

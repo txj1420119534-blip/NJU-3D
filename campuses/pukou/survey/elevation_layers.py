@@ -10,6 +10,7 @@ TWIN_SITE=("clipped_*","narrow_*","slender*","well_shrubs","tyre","corrugated",
            "car_port","cycle_port","drainage","service_paving",
            "vehicle_*","delivery_cycle*","delivery_pot*")
 FACADES={
+    **{"D7N"+k+"Ortho":("diningNorth",()) for k in ("Front","Back","East","West")},
     **{"D7"+k+"Ortho":("diningOld",()) for k in ("South","Rear","East","West")},
     **{"Bath"+k+"Ortho":("bath",()) for k in ("South","North","East","West")},
     **{"Clinic"+side+"Ortho":("clinic",("apron","paving_seams")) for side in "WENS"},

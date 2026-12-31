@@ -23,13 +23,13 @@ import seven_join as j
 KEY="diningOld"
 
 
-def read(root,scene):
+def read(root,scene,key=KEY):
     data={}
     names={k:m["name"] for k,m in enumerate(scene["materials"])}
     with np.load(root/"meshes.npz",allow_pickle=False) as src:
         for p in scene["parts"]:
-            if p["group"]!=KEY:continue
-            name=p["name"].removeprefix(KEY+"_")
+            if p["group"]!=key:continue
+            name=p["name"].removeprefix(key+"_")
             k=p["key"]
             tri=src[k+"v"].astype(float)[src[k+"f"]]
             cross=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
@@ -302,6 +302,53 @@ def plant(root,scene,mesh):
     return result
 
 
+def north_return(root,scene):
+    """Compare the two roof boundaries, solar supports and planted patches."""
+    import seven_back as r
+    import seven_yard_fit as study
+    mesh=read(root,scene,"diningNorth")
+    high=controls("north",r.NORTH,mesh["roof_rim"])
+    points=np.array([[*r.xy(*p),r.RIM] for p in r.LOW[1:4]])
+    raw=mesh["porch"].reshape(-1,3)
+    gaps,idx=cKDTree(raw).query(points)
+    d=study.corner_errors(raw[idx])
+    rms=float(np.mean(d**2)**.5)
+    if max(gaps)>.00006 or rms>3.23:raise ValueError(("Low parapet",max(gaps),rms))
+    low=dict(n=len(d),max_gap_mm=round(float(max(gaps))*1000.,5),rms_px=round(rms,5),
+             max_px=round(float(np.linalg.norm(d,axis=1).max()),5))
+    # At the centre of the low concrete ring the inner disc is just
+    # above its face. Recover its centre from actual cylindrical rings.
+    x,y,z=r.WELL
+    xy=r.xy(x,y)
+    top=profile(mesh["vents"],np.asarray([xy]),False)
+    radii=np.linalg.norm(raw[:,:2]-xy,axis=1)
+    edge=np.unique(raw[(abs(radii-.478)<.0001)&(abs(raw[:,2]-z-.006)<.0001)],axis=0)
+    if len(edge)!=19 or abs(top[0]-z-.017)>.0001:raise ValueError("Lost circular rim")
+    point=edge.mean(axis=0)
+    point[2]-=.006
+    cams=study.cameras()
+    dz=np.array([project(cams[k],[point])[0]-px for k,px in study.VENT.items()])
+    if np.linalg.norm(dz,axis=1).max()>1.:raise ValueError("Opening projection")
+    def feet(name,part):
+        vertices=np.unique(mesh[name].reshape(-1,3),axis=0)
+        q=vertices[vertices[:,2]<vertices[:,2].min()+.00001]
+        delta=q[:,2]-profile(mesh[part],q[:,:2],False)
+        if not np.isfinite(delta).all() or max(abs(delta))>.0001:
+            raise ValueError(("Annex support",name,delta.min(),delta.max()))
+        return len(q)
+    collector=feet("thermal","slabs")
+    pots=feet("pots","low_deck")
+    shrubs=np.vstack([p["instances"] for p in scene["parts"]
+                      if p["name"].startswith("diningNorth_rosette")])
+    bed=profile(np.vstack([mesh["soil"],mesh["pots"]]),shrubs[:,:2],False)
+    delta=bed-shrubs[:,2]
+    if not np.isfinite(delta).all() or delta.min()<-.00001 or delta.max()>.0041:
+        raise ValueError(("Unsupported planting",delta.min(),delta.max()))
+    return dict(roof=high,parapet=low,opening_rms_px=round(float(np.mean(dz**2)**.5),6),
+                collector_feet=collector,pot_contacts=pots,plants=len(shrubs),
+                root_depth_m=np.round([min(delta),max(delta)],6).tolist())
+
+
 def main(root):
     source=root/"scene.json"
     scene=json.loads(source.read_bytes())
@@ -312,7 +359,8 @@ def main(root):
         digest.update(v.astype("<f4").tobytes())
     return dict(scene_sha256=sha256(source.read_bytes()).hexdigest(),
                 triangles_sha256=digest.hexdigest(),control=measure(mesh),roof=roof(mesh),fan=fan(mesh),lobby=lobby(mesh),
-                interiors=interiors(root,scene,mesh),plant=plant(root,scene,mesh))
+                interiors=interiors(root,scene,mesh),plant=plant(root,scene,mesh),
+                north=north_return(root,scene))
 
 
 if __name__=="__main__":
