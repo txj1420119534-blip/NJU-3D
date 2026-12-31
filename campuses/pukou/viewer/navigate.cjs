@@ -63,6 +63,32 @@ for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count),
        (key==="SevenFanDown"||key==="SevenLanterns")?scene.walking.frames[first][2]-1.66:undefined);
 }
+if(scene.metadata.end_path){
+ const {origin:[x,y,c,d],flight:[half,toe,go,count,foot,rise,stop]}=scene.metadata.end_path;
+ const tests=report.end_path={flight:[],closed:[]};
+ const point=(u,t,z)=>[x+d*u+c*t,y-c*u+d*t,z+1.66];
+ for(const u of [-.747,0,.747]){
+  const path=[];
+  let error=0;
+  for(let j=0;j<=186;j++){
+   const t=toe-.64+(stop-toe+.64)*j/186;
+   const z=foot+rise*Math.max(0,Math.min(count,1+Math.floor((t-toe)/go)));
+   const pos=point(u,t,z);
+   path.push(pos);
+   error=Math.max(error,Math.abs(base.height(...pos)-z));
+  }
+  const name='Jinling25/door/'+u;
+  if(error>.006)throw new Error('Incorrect doorstep height '+name+' '+error);
+  check(name+'/in',path);
+  check(name+'/out',[...path].reverse());
+  tests.flight.push({u,samples:path.length,max:error});
+ }
+ for(const [u,t] of [[0,-.188],[half-.114,-1.692],[-half+.114,toe+.359]]){
+  const [px,py]=point(u,t,foot);
+  if(base.valid(px,py))throw new Error('Missing west barrier '+u);
+  tests.closed.push([u,t]);
+ }
+}
 if(scene.metadata.yun){
  const {step:[half,toe,head,foot,rise,top],open:[home]}=scene.metadata.yun;
  const tests=report.yun={portals:[],closed:[]};

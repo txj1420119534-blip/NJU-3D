@@ -129,3 +129,5 @@ python -I "$p/viewer/smoke.py" "$out/Guide.html" "$out/yun-browser" --yun
 .venv/bin/python -I "$p/survey/yun_tree_fit.py" "$out/tree-fit.json"
 .venv/bin/python -I "$p/survey/yun_tree_check.py" "$model" "$out/trees.json"
 ```
+
+P54 G–Q 与 25 幢两条横路合装，发现横路中有一棵补植树。现为 16 个读点和 6 棵补植树，弯臂灯仍为 6 盏。[路口修正、步行与键盘复验](residences.md#p54-gq--25-幢西端和两条横路)。

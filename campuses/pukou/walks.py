@@ -48,6 +48,7 @@ import seven_rise
 import seven_walk
 import seven_yard
 import seven_east
+import end_path
 import yun_steps
 import crosswalk
 import meadow
@@ -120,6 +121,7 @@ WALKS=[
  *seven_walk.walks(),
  *seven_yard.walks(),
  *seven_east.walks(),
+ *end_path.walks(),
  *yun_steps.walks(),
  *crosswalk.walks(),
  ("StageWalk","科学会堂登台与回望 · 推定",1.106,[
@@ -356,6 +358,7 @@ def terrain(root,scene):
         return dict(x=float(x),y=float(y),step=float(step),z=v[:,2].reshape((-1,len(np.unique(v[:,0])))),
                     student=scene["metadata"].get("student_walk"),
                     bath=scene["metadata"].get("bath"),
+                    end_path=end_path.prepare(scene["metadata"].get("end_path")),
                     yun=yun_steps.prepare(scene["metadata"].get("yun")),
                     terrace=seven_east.prepare((scene["metadata"].get("seven") or {}).get("terrace")),
                     notice=scene["metadata"].get("notice_gallery"),
@@ -366,6 +369,7 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key in end_path.KEYS:return end_path.level(grid["end_path"],x,y,base-.073)
     if key in yun_steps.KEYS:return yun_steps.level(grid["yun"],x,y,base-.073)
     if key in gate_house.KEYS:return gate_house.level(x,y,base)
     if key in clinic.KEYS:return clinic.level(x,y,base)
@@ -468,6 +472,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
     records=[];cuts=[]
     for key,title,speed,control in WALKS:
         if only and only!=key:continue
+        if key in end_path.KEYS and grid["end_path"] is None:continue
         if key in yun_steps.KEYS and grid["yun"] is None:continue
         if key in clinic.KEYS and not scene["metadata"].get("clinic"):continue
         if key in bath.KEYS and not grid["bath"]:continue
@@ -532,7 +537,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             s=np.where(time<duration/2,d,length[-1]-d)
         if key in ("CourtNorth","YuPortal","YuLab","ResidenceGarden",
                    "ResidenceWest","ResidenceCross","ResidenceStudy","BathThreshold","BathSalon",
-                   "JinlingExit","JinlingWest","JinlingPorch"):
+                   "JinlingExit","JinlingWest","JinlingPorch","Jinling25Way"):
             # Slow the final four metres as we step onto the landing.
             # Retiming the same arc preserves both feet on the last step.
             t=np.arange(len(s))/fps+.25*np.maximum(0.,s-length[-1]+4.13)**2
@@ -616,6 +621,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in crosswalk.KEYS:u,v,h=crosswalk.gaze(x,y,z,u,v,h,blend)
             if key in clinic.KEYS:u,v,h=clinic.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in bath.KEYS:u,v,h=bath.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key in end_path.KEYS:u,v,h=end_path.gaze(key,x,y,z,u,v,h,blend)
             if key in yun_steps.KEYS:u,v,h=yun_steps.gaze(key,x,y,z,u,v,h,blend)
             if key in seven_east.ROUTE:u,v,h=seven_east.gaze(key,x,y,z,u,v,h,blend)
             if key in seven_yard.ROUTE:u,v,h=seven_yard.gaze(key,x,y,z,u,v,h,blend)
@@ -864,7 +870,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in ("GymWalk","GymWing"):
                 x,y=pos[j]
                 u,v=vault.place(u,v)
-            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS) else 22.
+            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS) else 22.
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,lens)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.

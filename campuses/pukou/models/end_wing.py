@@ -187,11 +187,12 @@ def sides(p,kit):
                     panel(p,.0,1.532,.813,1.733,"pane1","dove")
                     p.box(.0,-.041,2.046,.765,.056,.051,"chrome")
                     p.box(.0,-.073,.643,.926,.19,.069,"cool_tile")
-                with p.at(t*BIAS,.649,z):
-                    panel(p,.0,1.536,1.282,1.802,"pane2","yun_louvre")
-                    p.box(.0,-.042,1.529,.064,.064,1.823,"gunmetal")
-                    p.box(.0,-.049,1.882,1.29,.094,.057,"yun_sash")
-                    p.box(.0,-.052,.631,1.47,.226,.083,"yun_edge")
+                if j or t==1:
+                    with p.at(t*BIAS,.649,z):
+                        panel(p,.0,1.536,1.282,1.802,"pane2","yun_louvre")
+                        p.box(.0,-.042,1.529,.064,.064,1.823,"gunmetal")
+                        p.box(.0,-.049,1.882,1.29,.094,.057,"yun_sash")
+                        p.box(.0,-.052,.631,1.47,.226,.083,"yun_edge")
                 for x,w in ((.5*(-W/2+lo),W/2+lo-.14),(.5*(hi+W/2),W/2-hi-.14)):
                     p.box(t*x,-.011,z+PITCH-.124,w,.053,.092,"cool_tile")
 
@@ -244,5 +245,7 @@ def endhouse(c,key,site=None):
         sides(q,kit)
     with part(c,key,"roof_25") as p,part(c,key,"battens_25",1) as q:
         roofs(p,q)
+    from end_lane import stoop
+    stoop(c,key)
     c.obstacle(key,*g.world(X,MID),L+1.4,W+.57,g.Z-.29,TOP+.511,g.ANGLE)
     if site:site.free(*g.world(X,MID),L+3,W+3,g.ANGLE)

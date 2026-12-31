@@ -767,6 +767,17 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)/(q.scale||100)+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const end=scene.metadata.end_path;
+  if(end&&x> -759&&x< -647&&y>12&&y<105){
+   const {origin:[ox,oy,c,d],flight:[half,toe,go,count,foot,rise],surface,paving}=end;
+   const across=Math.abs((x-ox)*d-(y-oy)*c),along=(x-ox)*c+(y-oy)*d;
+   if(across<=half&&along>=toe&&along<=0)
+    return foot+Math.min(count,1+Math.floor((along-toe)/go))*rise;
+   for(const [[l,b,r,t],rings] of surface){
+    if(x>=l&&y>=b&&x<=r&&y<=t&&inside([x,y],rings[0])
+       &&!rings.some((q,i)=>i&&inside([x,y],q)))return h-.073+paving;
+   }
+  }
   const yun=scene.metadata.yun;
   if(yun&&x< -548&&x> -794&&y>105&&y<319){
    const {step:[half,toe,head,foot,rise,top],open:[home,reach,back]}=yun;
@@ -1468,7 +1479,10 @@ async function main(){
  let inputTime=performance.now();
  function advance(now){
   if(now<=inputTime)return;
-  const dt=Math.min(2,(now-inputTime)*.001);inputTime=now;
+  // A delayed frame on a software GPU used to consume two seconds
+  // of walking at once. In slow mode each update now takes at most
+  // 17.6 cm, shorter than a single tread on the Yun Lake approaches.
+  const dt=Math.min(mode==='walk'?.396:2,(now-inputTime)*.001);inputTime=now;
   if(!keys.size||playing)return;
   const speed=(keys.has('c')?.192:keys.has('shift')?2.4:1)*dt*(mode==='walk'?2.31:Math.max(6,look.r*.38));
   const f=Number(keys.has('w'))-Number(keys.has('s')),r=Number(keys.has('d'))-Number(keys.has('a'));

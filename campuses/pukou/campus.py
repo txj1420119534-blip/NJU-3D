@@ -385,6 +385,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "seven":getattr(c,"seven",None),
               "yun_water":getattr(terrain,"yun_water",None),
               "yun":getattr(c,"yun",None),
+              "end_path":getattr(c,"end_path",None),
               "crosswalk":getattr(c,"crosswalk",None),
               "yu":yu.META if not partial else None,
               "dining":dining.META if layout in ("campus","blocks") else None,

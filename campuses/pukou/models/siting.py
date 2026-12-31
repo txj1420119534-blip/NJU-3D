@@ -19,6 +19,7 @@ import dining
 import bath
 import seven_rise
 import yun_trees
+import end_path
 
 STREET = {"grove", "copse", "bamboo", "garden", "lighting", "bikes"}
 TESTED = STREET | {"cars", "walkers"}
@@ -56,6 +57,8 @@ class Limits:
         x,y,z,a,scale=instance
         if self.clinic and (-650.31<x<-566.422 and 57.96<y<114.317):
             return "clinic"
+        if self.yun and end_path.within(x,y):
+            return "home25"
         if self.yun and yun_trees.within(x,y):
             return "yunAvenue"
         if self.seven and seven_rise.within(x,y):
@@ -185,7 +188,7 @@ def place(c,s):
         def replanted(x,y):
             return ((limits.bath and bath.within(x,y)) or
                     (limits.seven and seven_rise.within(x,y)) or
-                    (limits.yun and yun_trees.within(x,y)) or
+                    (limits.yun and (yun_trees.within(x,y) or end_path.within(x,y))) or
                     (limits.clinic and -650.31<x<-566.422 and 57.96<y<114.317) or
                     (screen and frontscreen.replace(x,y)) or
                     (hillside and eight_lane.planted(x,y)) or

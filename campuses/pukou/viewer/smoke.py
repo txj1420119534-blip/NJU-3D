@@ -627,6 +627,42 @@ def yun(page,shot,report):
                     ("returned",4.5),("lookout",4.8),("left",4.5),("closed",4.8)):
         observed=float(report["views"][label]["coords"].split()[5])
         if observed!=z:raise RuntimeError(("Threshold",label,z,observed))
+    # In the assembled scene also climb the six real treads at the west
+    # end of 25. Only the dedicated Yun Lake test scene omits this wing.
+    if page.locator('#all option[value="EndWest"]').count():
+        east=f"(e*{math.cos(b)}+n*{math.sin(b)})"
+        page.locator("#all").select_option("EndWest")
+        page.locator("#mode").click()
+        # A held key in software WebGL can advance by a different
+        # distance on every frame. The public + button advances by .75 m.
+        # Use that to enter the flight and roll one tread per wheel input.
+        step=page.locator("#zoomIn")
+        for _ in range(7):step.click()
+        shot("westFoot")
+        for _ in range(2):step.click()
+        page.mouse.move(517,302)
+        labels=("westFirst","westSecond","westThird","westFourth","westFifth","westTop")
+        for i,(label,z) in enumerate(zip(labels,(4.5,4.7,4.8,5.,5.2,5.3))):
+            if i:page.mouse.wheel(0,math.log1p(-.337/3.)/.00123)
+            page.wait_for_function("() => document.querySelector('#coords').innerText.includes('Z "+
+                                   format(z,".1f")+" m')",timeout=20000)
+            shot(label)
+        march(page,"w",east+">-747.87")
+        page.keyboard.down("w")
+        try:
+            page.wait_for_timeout(1450)
+        finally:
+            page.keyboard.up("w")
+        shot("westDoor")
+        fields=report["views"]["westDoor"]["coords"].split()
+        x=float(fields[1])*math.cos(b)+float(fields[3])*math.sin(b)
+        if not -747.9<x<-747.382:raise RuntimeError(("West door",x))
+        march(page,"s",east+"<-750.86")
+        shot("westReturn")
+        for label,z in (("westFoot",4.3),("westThird",4.8),("westTop",5.3),
+                        ("westDoor",5.3),("westReturn",4.3)):
+            observed=float(report["views"][label]["coords"].split()[5])
+            if observed!=z:raise RuntimeError(("West flight",label,z,observed))
     if report["errors"]:raise RuntimeError(report["errors"])
 
 

@@ -565,7 +565,8 @@ class Site:
         if branch:
             import north_entrance
             import yun_drive,yun_lane
-            yun_drive.avenue(self,north,tail,entries)
+            import end_path
+            yun_drive.avenue(self,north,tail,entries.union(end_path.gate()))
             north_entrance.avenue(self)
             trace=[*yun_lane.join().coords,*west_tie]
             gate=Point(*west_tie[-1]).buffer(5.131).union(yun_drive.middle().buffer(.11))
@@ -580,7 +581,7 @@ class Site:
                   "walk",False,offset=.084)
         self.road("西平入口",[dining.world(-57.1,-81.98),dining.world(-44.1,-81.98)],3.823,
                   "concrete",False,offset=.086)
-        for y in (-101.2,24.11,66.3):
+        for y in ((-101.2,) if branch else (-101.2,24.11,66.3)):
             self.road("学生公寓通道",[(-752,y),(-651,y)],3.8,"walk",False,offset=.074)
         for y in (-100.5,24.49,52.):
             self.road("学生公寓东侧",[(-651,y),(-551,y)],3.8,"walk",False,offset=.074)
@@ -592,7 +593,12 @@ class Site:
             a,b=(-751.,-755.) if side==1 else (-550.,-556.)
             self.road("学生公寓后门",[(a,dining.world(0.,y)[1]),dining.world(b-dining.X,y)],
                       2.46,"walk",False,offset=.074)
-        self.road("学生公寓西路",[(-751,-117),(-751,64)],4.22,offset=.084)
+        if branch:
+            import end_lane
+            end_lane.road(self)
+            end_lane.cameras(self.c)
+        else:
+            self.road("学生公寓西路",[(-751,-117),(-751,64)],4.22,offset=.084)
         self.road("学生公寓东路",[(-550,-314),(-550,64)],4.4,offset=.083)
         self.road("场外小径",[dining.world(-154.1,-175.6),dining.world(-133.1,-176.8),
                   dining.world(-106.219,-178.736),dining.world(-78.23,-180.839),dining.world(-44.1,-180.54)],

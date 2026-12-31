@@ -26,7 +26,7 @@ def houses(c,site):
         if i in (16,17,19,22):src+=" · entrance transferred"
         if i==25:
             x,y,w,d,*_=end_house.ROOF
-            src+=" · 3-05 / 3-11 · south roof and paired window grid"
+            src+=" · 3-05 / 3-11 · south roof and paired window grid · west door assumed"
             centre=g.world(x-.5*w,y+d*.5)
         else:
             x,y,h,t,cap,w,d=r.wing(i)
@@ -46,10 +46,13 @@ def houses(c,site):
 
 
 def drain(p):
-    p.box(0.,0.,.001,.591,1.09,.032,"seam")
-    p.box(0.,0.,.016,.498,1.001,.009,"shadowline")
-    for x in (-.219,0.,.219):p.box(x,0.,.019,.04,.99,.012,"rail")
-    for j in range(-6,7):p.box(0.,j*.074,.022,.471,.029,.012,"rail")
+    # Keep the whole frame inside the pavement. Its support extends below
+    # the adjacent soil, but even the projecting bars are within 5 mm of
+    # the road datum at the crossing in front of house 25.
+    p.box(0.,0.,-.072,.591,1.09,.145,"seam")
+    p.box(0.,0.,.001,.498,1.001,.0016,"shadowline")
+    for x in (-.219,0.,.219):p.box(x,0.,.002,.04,.99,.003,"rail")
+    for j in range(-6,7):p.box(0.,j*.074,.0025,.471,.029,.003,"rail")
 
 
 def street(c,site):
@@ -72,7 +75,7 @@ def street(c,site):
                 y=128.529+j*21.49
                 if not SOUTH<y<NORTH or abs(y)<36:continue
                 for k in (-1,1):
-                    kit.repeat(p,"road_drain",(x+sign*.086,y+k*.567,.001,0.),drain,detail=0)
+                    kit.repeat(p,"road_drain",(x+sign*.317,y+k*.567,.001,0.),drain,detail=0)
             # Parking bays stop at access lanes. Opposing pairs leave
             # the two rectangular mouths clear in 3-04_d.
             for a,b in [(-156.8,-138.04),(-119.63,-94.83),(-77.44,-53.72),
@@ -178,10 +181,10 @@ def cameras(c):
         ("DormSouthOrtho","公寓 23 幢 · 南面",(pos[0],-12.,pos[2]),78.71)):
         c.camera(key,title,g.world(*eye),g.world(*pos),ortho=w)
     a,b,w,d,*_=end_house.ROOF
-    a-=w*.5
+    a-=w*.5+1.461
     b+=d*.5
     centre=g.world(a,b,11.719)
-    for name,title,dx,dy,width in (("","南",0.,-82.,73.83),("N","北",0.,82.,73.83),
+    for name,title,dx,dy,width in (("","南",0.,-82.,77.16),("N","北",0.,82.,77.16),
                                    ("W","西",-62.,0.,48.84),("E","东",62.,0.,48.84)):
         c.camera("Dorm25"+name+"Ortho","公寓 25 幢 · "+title+"面",
                  g.world(a+dx,b+dy,11.719),centre,ortho=width)

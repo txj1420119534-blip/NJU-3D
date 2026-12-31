@@ -52,7 +52,12 @@ def exercise(src,scene,land,lanes):
             trees.append(t)
     for k,t in meshes(src,scene,"clinicGreen"):
         if k=="shade" and t[:,:,1].max()>68.:trees.append(t)
-    if len(roots)!=29:raise ValueError(("Missing planted row",len(roots)))
+    if (sum(q[0]=="yunPoles" for q in roots)!=6 or
+            sum(q[0]=="yunAvenue" for q in roots)!=22):
+        raise ValueError(("Missing planted row",len(roots)))
+    for key,_,_,x,y in roots:
+        if key=="yunAvenue" and sh.box(-665.,63.5,-659.,69.1).covers(sh.Point(x,y)):
+            raise ValueError("Blocked path north of house 25")
     # One common convex hull per parked body, including projecting mirrors.
     targets=[]
     for key in ("yunShuttle","yunSaloon","yunBlue"):

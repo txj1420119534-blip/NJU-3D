@@ -103,3 +103,20 @@ python "$p/viewer/smoke.py" "$r/Guide.html" "$r/ui" --courts
 .venv/bin/python -I "$p/survey/end_house_check.py" "$model" "$out/house25-side.json"
 .venv/bin/python -I "$p/survey/residence_check.py" "$model" "$out/residences.json"
 ```
+
+## P54 G–Q · 25 幢西端和两条横路
+
+![相同机位对照，左侧为 G，右侧为 I](../evidence/P54-west-link.jpg)
+
+- 校图西端突出符号、楼间支路和 2-17 的位置关系支持在该端留出到达空间。西墙下半部被树和 24 幢挡住，尚无清晰的门、阶或圆塔近照。[位置与标高](../survey/end_path.py)单独存放。把凹槽下层一扇窗改成两扇闭门，使用可替换的六级直阶、双侧扶手和支撑挑棚。踏步宽 2.77 m、进深 0.337 m，路面到平台暂取 0.986 m，一级约 0.164 m。入口、门前构造和通行止点均为建模假设，不证明实际出入口或开放状态。
+- G 贴地直段和北侧横路间约 0.40 m 没有铺装。以 X = −751 m、Y 从 62 到 66.3 m 每 1 cm 一点，431 个位置中原有 40 处断开。H [圆弯和搭接](../models/end_lane.py)补齐。首版[树列](yun.md)测试没带北侧横路，一棵推算补植树挡住出口。保留 16 个参考干位和另外 6 株补植树。M、N 把 16 至 29 幢、路面、停车区与树列一并测试，根部至铺装最近约 0.44 m。K 的南横路横断面检查失败，原有雨水箅最高处突出路面 29 mm，局部坡度 19.06%。L 收入框体、埋深并降低上缘至 5 mm。南横路五条平行线 2,670 处，最大纵坡约 5.61%。西转北另 4,135 处，4 m 地形最大纵坡 3.92%。坡度是建模离散面检查值，未用于认定无障碍达标。
+- [网格复核](../survey/end_path_check.py)五线共 1,875 点，含各级边缘前后 1 mm。870 点在雨棚下，净高最小约 2.46 m，踏面含防滑条偏差不超过 1.5 mm。Jinling25Way 和 Jinling25Exit 两段共 287.60 m，8 fps 合计 1,716 帧。沿中线和左右各 239 mm 共查 20,178 点，三线各上、下六级。M 的 8 m、N 的 4 m 地形均重跑 12 段试线、6,425 个镜头位置和 [105 项沙盘测试](../viewer/navigate.cjs)，各 53,926 个位置，未报缺面、碰撞或射线穿透。门和两侧扶手另做三点阻挡测试。
+- 目视 G、H、I 的 EndOld、EndEye、EndCorner、EndTie、EndLow，G、H 的 EndTop，H、I 的 EndAlong。J 在 Blender 4.5.16 LTS 逐幅看 852 × 479 六样本的四面无遮挡正交图和 EndWest，雨棚与凸窗有间距，侧向构图覆盖踏步，四边最小留白约 4.88%。L 看 EndLow、EndGrate 和 EndStop。M 看 EndWest、EndSlip、EndRim、EndAlong、JinRow、EndGrate、EndStop，转角能见整排楼，岸线两侧仍缺高树。
+- N 的 Chromium 行走测试未通过。软件 WebGL 在两帧间容许累计 2 秒的步速，预期阶前的截图已走到第五级。看过这次错位的 5 张西侧截图。O 把自由步行的单次计时上限改为 0.396 秒，C 慢行每次最多约 176 mm。用网页加号到达首级，滚轮逐级上行，按 W 对着闭门继续走，再按 S 原路退出。界面显示的相机标高从 4.3 m 依次经 4.5、4.7、4.8、5.0、5.2 至 5.3 m，闭门未通过，退回到 4.3 m。O 看过 25 幢 9 张及 26、28 幢 8 张截图，未报网页脚本错误。
+- P 试线最后向玻璃急转。Q 按门面局部坐标控制回头时间，门外视线连续转向南侧支路。两轮各看了 20 张抽帧，Jinling25Way 峰值转速从每秒 48.73 度降至 32.74 度。Q 两段 1,716 帧复测无穿模，出口方向最近约 0.85 m。未测现场开门状态、整校植被遮挡、Unity 和 UE。下一步补云湖及西侧林带。
+- G 至 Q 的 Cloud 局部记录在 `build/pukou/run-P54-{end-road-g,bend-h,stoop-i,step-j,bank-k,flush-l,wide-m,turn-n,tread-o,detail-p,pan-q}`，约 4.33 MiB，盘余约 2,284 MiB。N 的局部模型有 29 组、1,370,150 个源三角、5,113,732 个求值三角。交付时用含 `walks.json` 的整校、同版网页和导航记录复跑。
+
+```bash
+.venv/bin/python -I "$p/survey/end_path_check.py" "$model" "$out/end.json" --nav "$out/nav.json"
+python -I "$p/viewer/smoke.py" "$out/Guide.html" "$out/yun-browser" --yun
+```

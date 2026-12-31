@@ -72,6 +72,10 @@ def roadside(c,s):
         trees.append(p)
     r=Random(54108)
     for j,spec in enumerate(b.VALUES+b.INTERPOLATED):
+        # Preserve the remaining scales and random rotations when the
+        # infill at the northern path to house 25 is omitted.
+        if j==len(b.VALUES):r.random()
+        if j>=len(b.VALUES):j+=1
         x,y,k=b.pose(*spec)
         rooted(c,s,key,trees[(j+j//3)%2],x,y,k,r.random()*tau,.249)
     c.camera("JinRow","金陵大道 · 树下北向",(-658.371,106.144,4.341),
