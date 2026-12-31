@@ -112,6 +112,18 @@ assembly="$run/Studio-Cut"
 2. 一起移动整个目录。打开新 `Glint.blend` 查看剪辑和五个场景。进入 `Libraries` 中的单体库或总装调整基色。要在多栋建筑同步调整细部，打开工作副本的 `Surfaces.blend`，在同名材质组中编辑。保持贴图打包。请保留 `NOTICE.txt`、`Finishes.txt` 与校验记录。
 3. `check` 用于复核未编辑的交付版。先不传帧号检查依赖、材质、相机、声音和原始几何，再按需渲染。帧号从 1 开始。可选 `--exr`、`--sequence` 或受支持的 `--device`。建议另复制一个目录供精修，手工改过的文件不再匹配交付时的哈希。
 
+### 同一份工程的第二条剪辑
+
+先按[本机出图](../film/scope/README.md#本机出图)生成原始 `Rainbreak.blend` 和四卷剪辑清单 `feature/cut.json`。如果已经装配上面的五镜工程，可以给同一份材质工作副本增加 31 镜的《雨过仙林》。
+
+```bash
+.venv-bpy/bin/python -I "$kit/atelier.py" -- add "$dest" \
+  "$assembly/Glint.blend" --name Rainbreak.blend --expected "$feature/cut.json"
+.venv-bpy/bin/python -I "$kit/atelier.py" -- check "$assembly/Rainbreak.blend"
+```
+
+`add` 要求新剪辑与五镜版都引用同一份未经修改的原始总装。先复核原交付版、外部依赖、剪辑和摄影机，再在工作副本内新增 `Rainbreak.blend`、`Rainbreak.json`。原有文件名已占用或两版依赖不一致时会退出。两条剪辑共用库，调整公用节点前复制一整套。把修改记录保存在复制的版本中。
+
 ### 缩放复验
 
 一个建筑开间可能被不同尺度的物体复用。对这些网格，工作副本保留局部 UV，每个面多记两条投影轴，节点组 `XL · Instance metres` 用当前实例的变换算出 U、V 的长度。没有这两条轴的常规网格直接读取米制 UV。请在修改结构后重新检查轴向和单位。面投影的接缝、剪切变换和新的变形体仍需人工检查。

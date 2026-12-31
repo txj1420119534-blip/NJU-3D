@@ -377,55 +377,119 @@ def publish_linked(a):
     entries = {common.name: stamp(common)}
     results = {}
     files = ['Libraries/' + name for name in local.read(folder / 'libraries.json')['links']]
-    for key in files + ['Xianlin.blend', a.name]:
+    for key in files + ['Xianlin.blend']:
         dest = out / key
         open_copy(folder / key, dest.parent)
         info = results[key] = apply_local(common)
         print(key, info, flush=True)
-        if key == a.name:
-            edit = bpy.context.scene
-            check_edit(edit, doc)
-            if assembly(edit) != before:
-                raise ValueError('A linked scene, original UV or shape has changed')
-            roles = Counter(m['xl_finish'] for m in bpy.data.materials if 'xl_finish' in m)
-            uvs = [m.uv_layers[metric.METRES] for m in bpy.data.meshes if metric.METRES in m.uv_layers]
-            uv = dict(
-                meshes=len(uvs),
-                corners=sum(len(m.data) for m in uvs),
-                shared_scale=sum(x['shared_scale'] for x in results.values()),
-                shared_users=sum(x['shared_users'] for x in results.values()),
-            )
-            item = dict(
-                source=local.digest(src),
-                cut=cut,
-                score=edit.get('xl_sound_sha256'),
-                manifest=local.digest(HERE / 'swatches.json'),
-                geometry=before,
-                roles=roles,
-                uv=uv,
-                libraries=entries,
-                notices=notices,
-                original_master=edit['xl_master_sha256'],
-                studio=local.digest(palette),
-                files=results,
-                packed=packed,
-            )
-            edit['xl_master_sha256'] = entries['Xianlin.blend']['sha256']
-            bpy.data.texts.new(EDITION).write(json.dumps(item, ensure_ascii=False, indent=2))
-            bpy.data.texts.new('Surface edition · 先读我.txt').write(
-                '仙林  /  电影材质工作副本\n\n'
-                '本剪辑、Xianlin.blend、Surfaces.blend 与 Libraries 目录应一起移动。\n'
-                '打开编号场景查看各镜头。请在建筑源库中修改基色和构件。\n'
-                'Surfaces.blend 中的同名节点组控制共用表面。修改前请另存整套副本。\n'
-                'Variation 调整色差，Relief 调整法线强度。XL · Metres 使用米制贴图坐标。\n'
-                'Surface edition.json 记录制作时的来源、文件校验值和所用表面。\n'
-            )
         save = bpy.ops.wm.save_as_mainfile(filepath=str(dest), relative_remap=False, compress=True)
         if save != {'FINISHED'}:
             raise RuntimeError('Could not publish ' + key)
-        if key != a.name:
-            entries[key] = stamp(dest)
-    path = out / a.name
+        entries[key] = stamp(dest)
+    publish_cut(src, out, before, doc, results, entries, notices, local.digest(palette), packed)
+
+
+def add_edit(a):
+    """Add a separate cut beside a verified edition without rebuilding its libraries."""
+    folder = a.package.resolve(strict=True)
+    donor = a.edition.resolve(strict=True)
+    out = donor.parent
+    src = folder / a.name
+    dest = out / a.name
+    if (
+        src.parent != folder
+        or src.suffix != '.blend'
+        or src.name in ('Xianlin.blend', 'Surfaces.blend')
+        or out.is_relative_to(folder)
+        or donor.suffix != '.blend'
+        or a.edition.is_symlink()
+    ):
+        raise ValueError('Choose a new cut in a separate material package')
+    for target in (dest, dest.with_suffix('.json')):
+        if target.exists() or target.is_symlink():
+            raise FileExistsError(target)
+    edition, _, _ = validate(donor)
+    if edition != local.read(donor.with_suffix('.json')) or edition['manifest'] != local.digest(
+        HERE / 'swatches.json'
+    ):
+        raise ValueError('Use the checked edition with the original texture manifest')
+    edit, doc = proof.inspect(folder, src)
+    if edit['xl_master_sha256'] != edition['original_master']:
+        raise ValueError('Both cuts must use the same unmodified campus')
+    if a.expected and local.digest(a.expected) != edit['xl_cut_sha256']:
+        raise ValueError('Unexpected edit')
+    proof.verify(edit, doc)
+    before = assembly(edit)
+    items = {k: v for k, v in edition['files'].items() if k in edition['libraries']}
+    if set(items) != set(edition['libraries']) - {'Surfaces.blend'}:
+        raise ValueError('Incomplete list of source libraries')
+    publish_cut(
+        src,
+        out,
+        before,
+        doc,
+        items,
+        edition['libraries'],
+        edition['notices'],
+        edition['studio'],
+        edition['packed'],
+    )
+
+
+def publish_cut(src, out, before, doc, results, entries, notices, studio_hash, packed):
+    path = out / src.name
+    open_copy(src, out)
+    doc_hash = bpy.context.scene['xl_cut_sha256']
+    if json.loads(bpy.data.texts['Scope.json'].as_string()) != doc:
+        raise ValueError('Source edit changed before linking')
+    info = results[src.name] = apply_local(out / 'Surfaces.blend')
+    print(src.name, info, flush=True)
+    edit = bpy.context.scene
+    check_edit(edit, doc)
+    if assembly(edit) != before:
+        raise ValueError('A linked scene, original UV or shape has changed')
+    roles = Counter(m['xl_finish'] for m in bpy.data.materials if 'xl_finish' in m)
+    uvs = [m.uv_layers[metric.METRES] for m in bpy.data.meshes if metric.METRES in m.uv_layers]
+    uv = dict(
+        meshes=len(uvs),
+        corners=sum(len(m.data) for m in uvs),
+        shared_scale=sum(x['shared_scale'] for x in results.values()),
+        shared_users=sum(x['shared_users'] for x in results.values()),
+    )
+    item = dict(
+        source=local.digest(src),
+        cut=doc_hash,
+        score=edit.get('xl_sound_sha256'),
+        manifest=local.digest(HERE / 'swatches.json'),
+        geometry=before,
+        roles=roles,
+        uv=uv,
+        libraries=entries,
+        notices=notices,
+        original_master=edit['xl_master_sha256'],
+        studio=studio_hash,
+        files=results,
+        packed=packed,
+    )
+    edit['xl_master_sha256'] = entries['Xianlin.blend']['sha256']
+    bpy.data.texts.new(EDITION).write(json.dumps(item, ensure_ascii=False, indent=2))
+    bpy.data.texts.new('Surface edition · 先读我.txt').write(
+        '仙林  /  电影材质工作副本\n\n'
+        '本剪辑、Xianlin.blend、Surfaces.blend 与 Libraries 目录应一起移动。\n'
+        '打开编号场景查看各镜头。请在建筑源库中修改基色和构件。\n'
+        'Surfaces.blend 中的同名节点组控制共用表面。修改前请另存整套副本。\n'
+        'Variation 调整色差，Relief 调整法线强度。XL · Metres 使用米制贴图坐标。\n'
+        'Surface edition.json 记录制作时的来源、文件校验值和所用表面。\n'
+    )
+    # Stage on the same volume. The relative paths have already been resolved
+    # in the target directory. Publication must fail if another cut won a race.
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        work = Path(tmp) / src.name
+        if bpy.ops.wm.save_as_mainfile(filepath=str(work), relative_remap=False, compress=True) != {
+            'FINISHED'
+        }:
+            raise RuntimeError('Could not publish ' + src.name)
+        path.hardlink_to(work)
     report, _, _ = validate(path)
     local.write(path.with_suffix('.json'), report)
 
@@ -476,6 +540,11 @@ def main():
     linked.add_argument('out', type=Path, help='A new package directory')
     linked.add_argument('--name', default='Glint.blend')
     linked.add_argument('--expected', type=Path)
+    more = sub.add_parser('add', help='Add one new cut alongside a verified material edit')
+    more.add_argument('package', type=Path, help='The unmodified, linked production package')
+    more.add_argument('edition', type=Path, help='Verified material .blend inside the destination')
+    more.add_argument('--name', required=True, help='Name of another linked .blend cut in the source')
+    more.add_argument('--expected', type=Path)
     render = sub.add_parser('check')
     render.add_argument('path', type=Path)
     render.add_argument('--frames', nargs='+', type=int)
@@ -490,6 +559,8 @@ def main():
     a = parser.parse_args(sys.argv[sys.argv.index('--') + 1 :])
     if a.task == 'link':
         publish_linked(a)
+    elif a.task == 'add':
+        add_edit(a)
     else:
         photograph(a)
 
