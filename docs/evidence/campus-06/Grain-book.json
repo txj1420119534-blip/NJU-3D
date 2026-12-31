@@ -1,0 +1,79 @@
+{
+  "document": {
+    "bytes": 3171628,
+    "sha256": "0a14010a42a409844f37b914b5cdefb33dc54b2cce03540b033fcee8661bc284"
+  },
+  "export": {
+    "messages": [
+      4,
+      21,
+      59,
+      70,
+      100
+    ],
+    "bytes": 70303712,
+    "original": 22991964,
+    "hash": "0a8d9ddcae90c06285e4da33b0825c845542eba915d6901fa077f30bd1410c7b",
+    "views": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    ],
+    "transferBuffers": 11
+  },
+  "simulatedUI": [
+    {
+      "mobile": false,
+      "graphics": true,
+      "files": [
+        "Gulou-1919-S.glb",
+        "Gulou-1919-Grain.glb"
+      ],
+      "draws": 10,
+      "items": 70,
+      "textureSize": [
+        2656,
+        1408
+      ],
+      "warnings": []
+    },
+    {
+      "mobile": true,
+      "graphics": true,
+      "files": [
+        "Gulou-1919-S.glb",
+        "Gulou-1919-Grain.glb"
+      ],
+      "draws": 10,
+      "items": 70,
+      "textureSize": [
+        1328,
+        704
+      ],
+      "warnings": []
+    },
+    {
+      "mobile": true,
+      "graphics": false,
+      "files": [
+        "Gulou-1919-S.glb",
+        "Gulou-1919-Grain.glb"
+      ],
+      "draws": 10,
+      "items": 0,
+      "warnings": []
+    }
+  ],
+  "limits": "Embedded worker executed in an isolated JavaScript runtime. DOM, WebGL API, events and saved file names were simulated. No browser or graphics driver test."
+}
