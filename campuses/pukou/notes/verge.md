@@ -99,3 +99,22 @@ flock "$lock" "$py" -I "$p/survey/northeast_check.py" "$model" "$run/northeast.j
 flock "$lock" "$py" -I "$p/survey/monument_check.py" "$model" "$run/monument.json"
 node "$p/viewer/navigate.cjs" "$run/Guide.html" "$run/nav.json"
 ```
+
+
+## D · 带树整校回归
+
+[五对相同机位](../evidence/P73-verge.jpg)和[双向行走选帧](../evidence/P73-crossing.jpg)均为实例化场景实渲。前者从上至下是 `VergeWide`、`VergeLawn`、`VergeHill`、`VergeCars`、`VergeBack`。后者的两段互相衔接于横道，主路线从这里继续到科学会堂观众席。图上的帧号取自每条步行自己的 8 fps 序列，与剪辑版帧号不同。西侧窗列所在的文科综合楼在此仍是 早期概模。
+
+- 2026-12-31 UTC。X 版整校两名示意人物接近 `StarReturn`，平面记录最小距离 0.337、0.514 米。按网格查身体中线到最近表面仅 0.03888 米，脚底最大偏差 0.22073 米，出现 5 个报警段。沙盘打包器也拒绝了这条路线。把这两人一起移到北侧，平移量为 1.255 米，停车带旁的单人向西让开 1.183 米。按侧道、横道、草地和广场各自的高度调整前六组人物的鞋底，保留其他组的随机序列。
+- Z 版用 4 米地形重建。174 组、3,796 件、13,543,726 个源三角形、83,943,963 个展开三角形。4 线程，生成约 119 秒，影片几何约 346 MiB。步行 233 段、114,151 个眼位，逐帧 33 × 19 条深度射线，另查脚底与身体 411,910 个位置。回程最小身体净距 0.47321 米，最大脚底偏差和相邻高差均 0.023 米。原门限 0.25 米、0.205 米、0.215 米未改。全量仍单列 [StarWalk 的两道高台](meridian.md)，不算普通通路。68.5 秒总览另查 1,644 帧相机冲突。
+- X、Z 各看 18 张定点实渲，包括 `VergeBay` 替换 `VergeCedar` 后的 16 个路口窗口和 `StarLocal`、`StarPavers`。另看去程 22 张和回程 14 张。雕塑尖顶在四段观察区均未被截断。去程 8 fps 的 948 条数字探线中有 222 条从里程 361.19 至 374.00 米间先碰到侧面或拱肋，24 fps 的两种速度也出现同类遮挡。反向从背面看，车辆会遮住一部分圆台。这里没有删车或要求从背后看到正面数字。两段铺装分别检查 18,925 和 17,385 点，相邻高差都在 25 毫米内。
+- 离线沙盘 75,557,914 字节。重读 5,113 批几何、7 个室内区和 115,881 个格点。导航脚本连同独立探线一共 1,030 段、637,365 个位置，未报越界。大道主线和西侧回程相对预设眼高最大偏差约 84.64 和 13.23 毫米。另用 Chromium 156 离线软件绘制 `Star`、`StarPhoto`、`HallPhoto` 移动及静止六张，以及上述两路线各六张。回程两段 440 × 248 移动中位耗时约 331 和 398 毫秒，向会堂两段约 458 和 262 毫秒。回程第 386 帧转向花坛时尖顶已在画外。测试环境同时在跑导航检查，这些计时不能预报独显、手机表现。未测 Unity 或 UE。下一步复查雕塑西侧文科综合楼和入口。
+
+```sh
+flock "$lock" "$py" -I "$p/film/stride.py" "$cpu" "$model" "$run/walks.json" "$run/stride.json" --assess-plinth
+flock "$lock" "$py" -I "$p/film/scan.py" "$cpu" "$scene" "$run/walks.json" "$run/depth.json" --compact
+# 用含 Playwright 和 Chromium 的 Python 做离线渲染测试
+python -I "$p/viewer/visibility_test.py" "$run/Guide.html" "$run/lawn" Star StarPhoto HallPhoto \
+  --walks StarReturn/186/51/4 --walks StarReturn/31/16/3 \
+  --walks AvenueWalk/1590/14/4 --walks AvenueWalk/1841/26/4
+```

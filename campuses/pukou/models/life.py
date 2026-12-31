@@ -270,7 +270,7 @@ def populate(c,s):
                    rng.uniform(.074,.285)*(-1)**j,j%3==1)
         figures.append(p)
     for ix,(x,y,a,n) in enumerate([
-        (-3.1,-35,.21,2),(13.8,-61,.12,1),(-12.2,-74,.27,1),(15.03,-109,pi,2),
+        (-3.1,-33.745,.21,2),(13.8,-61,.12,1),(-13.383,-74,.27,1),(15.03,-109,pi,2),
         (-14.8,-135,.39,1),(10.32,-24.5,1.37,2),(-11.41,-316,.05,2),(-12,-280,.31,2),
         (-49.6,-309,1.5,2),(-35,-310,-1.51,2),(10.1,-274,1.74,2),(18,-272,.73,1),
         (32,-273,.16,2),(-130,-318,-.17,1),(-113,-318,-1.38,2),(-177,-17,.54,2),
@@ -281,7 +281,17 @@ def populate(c,s):
         (-299,-195,.47,2),(-522,-29,pi,2),(-365,-280,.41,2),(-59,13,2.12,1)]):
         for j in range(n):
             u=x+.842*j*cos(a);v=y+.842*j*sin(a)-.35*j
-            spawn(rng.choice(figures),u,v,a+rng.uniform(-.16,.19),rng.uniform(.925,1.061))
+            p,turn,size=rng.choice(figures),a+rng.uniform(-.16,.19),rng.uniform(.925,1.061)
+            z=None
+            if ix<=5:
+                # Keep the first pair on the north side of the crossing,
+                # leaving the return track open. Shoe soles are 23 mm
+                # above local zero. Retain the random stream elsewhere.
+                from forecourt import APRON
+                from star_lane import EAST_Z,WEST_Z,BRICK
+                levels=(BRICK,0.,WEST_Z,EAST_Z,WEST_Z)
+                z=(s.z(u,v)+levels[ix] if ix<5 else APRON+.012)-.023*size
+            spawn(p,u,v,turn,size,z)
     from forecourt import LANDING
     for x,y,a,z in [(6.98,-10.42,.72,LANDING+.006),(-7.4,-9.77,pi,LANDING+.006),(2.77,-3.31,.62,.01),
                     (-5.41,5.04,pi,.013),(6.24,8.15,.32,.016),(5.55,9.31,2.67,.013),
