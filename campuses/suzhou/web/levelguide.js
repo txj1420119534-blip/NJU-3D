@@ -8,6 +8,9 @@ class LevelGuide extends WalkingGuide {
     this.checked=new Map(verified.rows.map(row=>[100*row.a+row.b,row]));
     this.unique=Array.from(new Set(verified.rows.map(v=>v.a))).sort((a,b)=>a-b);
     this.levelRun=false;
+    globalThis.addEventListener?.('resize',()=>{
+      if(this.levelRun)this.routeTitle();
+    });
     this.baseNote=$('routeNote').textContent;
     const kinds=$('walkKind');
     kinds.add(new Option('无台阶 · 室外编号之间','level'),0);
@@ -175,13 +178,25 @@ class LevelGuide extends WalkingGuide {
     camera={eye,target:plan.line[1].slice(),lens:20.8};
     mode='walk';selected=null;
     $('player').hidden=true;$('guidePlayer').hidden=false;
-    setTitle('无台阶 · '+number(a)+' '+this.marks.get(a).name+' → '+number(b)+' '+this.destination.name);
+    setTitle('无台阶');
+    this.routeTitle();
     this.controls();this.look(0,true);
     canvas.focus({preventScroll:true});
     if(!start)toast('按“出发”开始无台阶行程');
   }
+  routeTitle(){
+    // Selectors in the drawer may already be previewing a different route.
+    const ids=this.plan.ids,a=ids[0],b=ids[ids.length-1],tag=$('title');
+    const names=number(a)+' '+this.marks.get(a).name+' → '+number(b)+' '+this.marks.get(b).name;
+    tag.title=tag.textContent='无台阶 · '+names;
+    if(tag.scrollWidth>tag.clientWidth){
+      tag.textContent='无台阶 '+number(a)+'→'+number(b);
+      if(tag.scrollWidth>tag.clientWidth)tag.textContent=number(a)+'→'+number(b);
+    }
+  }
   release(title){
     if(this.levelRun){
+      $('title').title='';
       surface.stepFree=this.savedGrade;
       surface.cache=null;
       $('stepFree').setAttribute('aria-pressed',String(surface.stepFree));

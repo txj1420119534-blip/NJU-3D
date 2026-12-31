@@ -1,0 +1,168 @@
+{
+ "edition": {
+  "version": "SZ01-level-viewer/1",
+  "base": "3bdfd2a66022d062cce48d189f83b5b7a55c78a5c1f36bf09ea72a08360470df",
+  "viewer": "fffcce9a5f5a8c63382b5871f8d80ab07b7d9101945aa1c499381b8bfb5bc9ae",
+  "bytes": 131088680,
+  "proof": "5c62657c2e2d078970c8d84a2ad55f0efbabb0a1c3539e28911c1a018dfcfb47",
+  "script": "704e53d3126a0991ac59c143193df11d7ab3bead55b9c5d56025fadfa0d00f04",
+  "bearing": "446204cfc96687d5ed8058189112e10fa0f3faa18f4307088498c75d5b6b9ca9",
+  "data": "8d4a971c6991626cbe9ea3786efa78893e75494974a857719728016c8f8b3415",
+  "stations": [
+   3,
+   4,
+   5,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   46,
+   47,
+   48,
+   49,
+   50,
+   52,
+   54,
+   55,
+   56
+  ],
+  "links": 43,
+  "pairs": 360,
+  "example": [
+   54,
+   35
+  ]
+ },
+ "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+ "proof": "5c62657c2e2d078970c8d84a2ad55f0efbabb0a1c3539e28911c1a018dfcfb47",
+ "control": "beefcdf4eac914eca29aff6880bf07a95796d66094d62852b00b40485f3256ba",
+ "scan": "58e2c8bff6e31c1447903c7c5a77871faecccf01b9127e7fed3dab349e044cdf",
+ "test": "3bb2410a2fd71035bdbf9761d552e18f2f400dcf8f35095c4519fb025b36943f",
+ "negative": 37,
+ "strides": 1413888,
+ "metres": 146659.0573751238,
+ "refused": 3121,
+ "extra": 9,
+ "minimum": 0.3882119457396928,
+ "devices": {
+  "desktop": {
+   "browser": "156.0.8078.79",
+   "proof": "ce9ee953f913c29e092e1e2e9cf392149a85d1f12698f39c7041181091ef02df",
+   "shots": {
+    "linked": "0473bc220f7b6ba19ed30c683e26b385197dda6d783c36738280728854b11702",
+    "paused": "6198c93b93fac854ef59350cf6dc5203bc449c556ae1d84e3bc7926ab5de52fc",
+    "unsupported": "eea72a45c18b4232a26a69cc84454c64d7651d871dc534a2ac981af3417832dd",
+    "preview": "7794d2c8604f4310a0671776e8a19d214f1c255a5b18a3753ef651c6e8e34818",
+    "turn": "d37153b59a60cf3b2cd52112989c81616c92ba8eee27e32c40254f20076ee2e5"
+   },
+   "title": "无台阶 · 54 东园 → 35 国际学术交流中心",
+   "paused_m": 2.552754337028033,
+   "eye": [
+    -75.76447857124475,
+    96.23371773562377,
+    6.24999995123414
+   ],
+   "yaw": 68.37972672477001,
+   "software": true,
+   "step": 275,
+   "widths": [
+    {
+     "width": 148,
+     "caption": "54→35",
+     "over": 0
+    },
+    {
+     "width": 189,
+     "caption": "无台阶 54→35",
+     "over": 0
+    },
+    {
+     "width": 215,
+     "caption": "无台阶 54→35",
+     "over": 0
+    },
+    {
+     "width": 404,
+     "caption": "无台阶 · 54 东园 → 35 国际学术交流中心",
+     "over": 0
+    }
+   ],
+   "detail": "无台阶 · 54 东园 → 35 国际学术交流中心"
+  },
+  "touch": {
+   "browser": "156.0.8078.79",
+   "proof": "03cd5e6bca1a1691da854f35c97fa3f97cafcd32c4cf94ae05e3ffb32c9a14a5",
+   "shots": {
+    "linked": "421ccfa848df40f0d055b7c0fe88a00ed8d55ff2c8c699773ac189834149d9c9",
+    "paused": "eff83b2c170366e0f7d341e789c3263d56620427b7fe1ccfeb4301aaf8c15866",
+    "unsupported": "6a8a16e4f72fc3d8e4ca6150540af76474b663ef7bc1e4be343bda715da65f92",
+    "preview": "bd1cde3ae112620bead866a89f7c2827817b7b376593afd2a9a26929bde42a93",
+    "turn": "27fe7454eefa756d0b4a41656c7c883ee68b1f1c06d48629307bb25808effbb3"
+   },
+   "title": "无台阶 54→35",
+   "paused_m": 7.791711183410108,
+   "eye": [
+    -75.76447857124475,
+    96.23371773562377,
+    6.24999995123414
+   ],
+   "yaw": 68.37972672477001,
+   "software": true,
+   "step": 275,
+   "widths": [
+    {
+     "width": 148,
+     "caption": "54→35",
+     "over": 0
+    },
+    {
+     "width": 189,
+     "caption": "无台阶 54→35",
+     "over": 0
+    },
+    {
+     "width": 215,
+     "caption": "无台阶 54→35",
+     "over": 0
+    },
+    {
+     "width": 404,
+     "caption": "无台阶 54→35",
+     "over": 0
+    }
+   ],
+   "detail": "无台阶 · 54 东园 → 35 国际学术交流中心"
+  }
+ }
+}

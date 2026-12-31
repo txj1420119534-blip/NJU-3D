@@ -8,6 +8,22 @@ sys.path.insert(0,str(HERE))
 from level import WEB,require,write,digest,load
 
 
+def titles(a):
+    full='无台阶 · 54 东园 → 35 国际学术交流中心'
+    sizes=a['widths']
+    require([row['width'] for row in sizes]==[148,189,215,404] and
+            all(row['over']==0 and row['caption'] in (full,'无台阶 54→35','54→35')
+                for row in sizes),'route widths')
+    expected=full if a['device']=='desktop' else '无台阶 54→35'
+    for key,s in a['shots'].items():
+        if key in ('linked','paused'):
+            require(s['title']==expected and s['detail']==full and s['over']==0,'name hidden')
+        else:
+            require(not s['detail'],'stale title')
+    require(not a['handed']['detail'],'manual mode tooltip')
+    return dict(widths=sizes,detail=full)
+
+
 def readback(app,proof,controls,gaze,test,screens,out):
     v=load(app/'level.json')
     d=load(proof/'verified.json')['matrix']
@@ -46,7 +62,7 @@ def readback(app,proof,controls,gaze,test,screens,out):
         report['devices'][platform]=dict(browser=a['browser'],proof=digest(base/'proof.json'),
             shots={key:s['sha256'] for key,s in shots.items()},title=shots['linked']['title'],
             paused_m=shots['paused']['travelled'],eye=turn['eye'],yaw=turn['yaw'],
-            software=turn['software'],step=turn['step'])
+            software=turn['software'],step=turn['step'],**titles(a))
     for field in ('eye','yaw','step'):
         require(report['devices']['desktop'][field]==report['devices']['touch'][field],'turn')
     write(out,report)

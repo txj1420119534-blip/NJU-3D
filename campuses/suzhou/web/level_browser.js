@@ -67,7 +67,8 @@ async function verify(){
       free:surface.stepFree,pressed:$('stepFree').getAttribute('aria-pressed'),
       key:guide.trip?.spec?.key,ids:guide.plan?.ids,step:guide.trip?.count,
       travelled:guide.trip?.travelled,rate:guide.multiple,error:guide.trip?.error,
-      normal:!$('player').hidden,title:$('title').textContent,mode,
+      normal:!$('player').hidden,title:$('title').textContent,detail:$('title').title,mode,
+      over:$('title').scrollWidth-$('title').clientWidth,
       eye:camera.eye,yaw:Math.atan2(Math.sin(yaw),Math.cos(yaw))*180/Math.PI,
       lens:camera.lens,gl:renderer.gl.getError(),triangles:renderer.last,software:renderer.soft
     }));
@@ -90,6 +91,8 @@ async function verify(){
       return state();
     };
     const a=await capture('linked');
+    assert(a.detail==='无台阶 · 54 东园 → 35 国际学术交流中心'&&a.over<=0);
+    assert.equal(a.title,touch?'无台阶 54→35':a.detail);
     assert(a.hash===link&&a.active&&!a.running&&a.level&&a.free&&!a.inside&&a.mode==='walk'&&
       !a.travelled&&a.ids[0]===54&&a.ids.at(-1)===35&&a.pressed==='true');
     record.table=await page.evaluate(()=>{
@@ -108,12 +111,31 @@ async function verify(){
     assert.equal(record.table.tested,proof.count);
     assert.equal(record.table.blocked,proof.refused);
     assert.deepEqual(record.table.stations,manifest.stations);
+    record.widths=await page.evaluate(()=>{
+      const el=$('current'),title=$('title'),old=el.style.maxWidth,rows=[];
+      try{
+        for(const width of [148,189,215,404]){
+          el.style.maxWidth=width+'px';
+          guide.routeTitle();
+          rows.push({width,caption:title.textContent,over:title.scrollWidth-title.clientWidth});
+        }
+      }finally{
+        el.style.maxWidth=old;
+        dispatchEvent(new Event('resize'));
+      }
+      return rows;
+    });
+    for(const row of record.widths){
+      assert(row.over<=0&&row.caption.includes('54')&&row.caption.includes('35'));
+    }
+    assert.equal((await state()).title,a.title);
     assert(!record.table.stations.includes(1));
     for(let i=0;i<3;i++)await hit('#pace');
     await hit('#walkPlay');
     await page.waitForFunction(()=>guide.trip.travelled>=2);
     if(touch)await hit('#walkPlay');else await page.keyboard.press('Space');
     const p=await capture('paused');
+    assert(p.title===a.title&&p.detail===a.detail&&p.over<=0);
     assert(!p.running&&p.level&&p.free&&p.active&&p.rate===8&&p.travelled>=2);
     assert.equal((await state()).travelled,p.travelled);
     if(touch)await hit('#walkEnd');
@@ -123,6 +145,7 @@ async function verify(){
       await page.keyboard.up('w');
     }
     const handed=await state();
+    assert(!handed.detail);
     assert(!handed.active&&!handed.level&&!handed.free&&handed.normal&&handed.pressed==='false');
     record.handed=handed;
     await follow('#walk/01');
@@ -161,6 +184,7 @@ async function verify(){
     await hit('#help');await hit('#stepFree');await hit('#close');
     assert((await state()).free);
     const returned=await follow('#level/35/54');
+    assert(returned.title.includes('35')&&returned.title.includes('54')&&returned.over<=0);
     assert(returned.active&&returned.level&&returned.free&&returned.saved);
     await hit('#walkEnd');
     assert((await state()).free);
