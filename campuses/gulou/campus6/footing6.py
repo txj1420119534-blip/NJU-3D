@@ -190,7 +190,11 @@ def plates(sc,o,record):
         dailies.section(copy)
     if o.before:
         for key in [wall.FACING,grass.BANK]:
-            for ob in joint.one(sc.collection.children,key).all_objects:ob.hide_render=True
+            # Hide the two whole, local sets. Changing individual flags
+            # invalidates Blender's live all_objects iterator mid-loop.
+            layer=joint.one(sc.collection.children,key)
+            layer.hide_render=True
+        bpy.context.view_layer.update()
     refs=record['inspection']['cameras']
     photos={}
     for key in o.names:
