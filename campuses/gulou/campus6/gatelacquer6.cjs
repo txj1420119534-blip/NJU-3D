@@ -195,4 +195,4 @@ function retouch(source,n=1024,onTile=null) {
   if(letters!==12)throw Error('letter set')
   return out.pack()
 }
-module.exports={recipes,makeTile,retouch}
+module.exports={recipes,makeTile,retouch,field,rand,roadSample}

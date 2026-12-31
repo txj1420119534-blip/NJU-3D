@@ -1,0 +1,397 @@
+{
+  "source": "9fbbc5c02bc1b5ebb803a9a04a63adc4eaea5fde3f6fe42a44b55c2f7a78d79e",
+  "bytes": 56311068,
+  "sha256": "3146d41b583bed5ba2401e80f0b98aa3949560f0fa11b399e3c85e9d05af8a0b",
+  "vertices": 79660,
+  "triangles": 44200,
+  "treatment": 9584,
+  "units": "glTF Y up, -Z north, metres. Original site placement. No collision or lightmap UV.",
+  "faces": [
+    268,
+    36,
+    1320,
+    1380,
+    44,
+    360,
+    48,
+    504,
+    48,
+    500,
+    780,
+    24,
+    24,
+    72,
+    8640,
+    3840,
+    7680,
+    1536,
+    84,
+    5008,
+    1972,
+    4500,
+    2220,
+    1728,
+    864,
+    720
+  ],
+  "materials": [
+    {
+      "index": 0,
+      "name": "gulou_mat_0081_06",
+      "kind": "aggregate",
+      "tileMetres": 2.4
+    },
+    {
+      "index": 1,
+      "name": "gulou_mat_0084_06",
+      "kind": "aggregate",
+      "tileMetres": 1.776
+    },
+    {
+      "index": 2,
+      "name": "gulou_mat_0085_06",
+      "kind": "aggregate",
+      "tileMetres": 1.776
+    },
+    {
+      "index": 3,
+      "name": "gulou_mat_0090_06",
+      "kind": "aggregate",
+      "tileMetres": 2.4
+    },
+    {
+      "index": 4,
+      "name": "gulou_mat_0091_06",
+      "kind": "polish",
+      "tileMetres": 0.39
+    },
+    {
+      "index": 5,
+      "name": "gulou_mat_0093_06",
+      "kind": "powder",
+      "tileMetres": 0.73
+    },
+    {
+      "index": 6,
+      "name": "gulou_mat_0932_06",
+      "kind": "aggregate",
+      "tileMetres": 2.4
+    },
+    {
+      "index": 7,
+      "name": "gulou_mat_0933_06",
+      "kind": "mineral",
+      "tileMetres": 1
+    },
+    {
+      "index": 8,
+      "name": "gulou_mat_0934_06",
+      "kind": "aggregate",
+      "tileMetres": 1.776
+    },
+    {
+      "index": 9,
+      "name": "gulou_mat_0935_06",
+      "kind": "polish",
+      "tileMetres": 0.73
+    },
+    {
+      "index": 10,
+      "name": "gulou_mat_0936_06",
+      "kind": "polish",
+      "tileMetres": 0.73
+    },
+    {
+      "index": 11,
+      "name": "gulou_mat_0937_06",
+      "kind": "polish",
+      "tileMetres": 0.73
+    },
+    {
+      "index": 12,
+      "name": "gulou_mat_0938_06"
+    },
+    {
+      "index": 13,
+      "name": "gulou_mat_0939_06",
+      "kind": "stripe",
+      "tileMetres": 2.5
+    },
+    {
+      "index": 14,
+      "name": "gulou_mat_0940_06"
+    },
+    {
+      "index": 15,
+      "name": "gulou_mat_0941_06"
+    },
+    {
+      "index": 16,
+      "name": "gulou_mat_0942_06"
+    },
+    {
+      "index": 17,
+      "name": "gulou_mat_0943_06",
+      "kind": "tarmac",
+      "tileMetres": 2.5
+    },
+    {
+      "index": 18,
+      "name": "gulou_mat_1106_06",
+      "kind": "stripe",
+      "tileMetres": 2.5
+    },
+    {
+      "index": 19,
+      "name": "gulou_mat_0930_06",
+      "kind": "lacquer",
+      "tileMetres": 0.26
+    },
+    {
+      "index": 20,
+      "name": "gulou_mat_0931_06",
+      "kind": "gilt",
+      "tileMetres": 0.26
+    },
+    {
+      "index": 21,
+      "name": "gulou_mat_0953_06",
+      "kind": "polish",
+      "tileMetres": 0.39
+    },
+    {
+      "index": 22,
+      "name": "gulou_mat_0954_06"
+    },
+    {
+      "index": 23,
+      "name": "gulou_mat_0955_06",
+      "kind": "polish",
+      "tileMetres": 0.73
+    },
+    {
+      "index": 24,
+      "name": "gulou_mat_hankou_rubber_06",
+      "kind": "rubber",
+      "tileMetres": 0.365
+    },
+    {
+      "index": 25,
+      "name": "gulou_mat_hankou_sleeve_06",
+      "kind": "sleeve",
+      "tileMetres": 0.15625
+    }
+  ],
+  "textures": [
+    {
+      "name": "G06_aggregate_Albedo",
+      "mime": "image/jpeg",
+      "size": 512,
+      "bytes": 65220,
+      "sha256": "2b5c1dfc7f043b1657b832ed3e65017c0388d15291dfd657cfaf41639ab9120b"
+    },
+    {
+      "name": "G06_aggregate_Normal",
+      "mime": "image/jpeg",
+      "size": 512,
+      "bytes": 41625,
+      "sha256": "58abdaf7781a4edc40aca425c97a60d4f51068f1da4ae92de55cc803d35620eb"
+    },
+    {
+      "name": "G06_aggregate_ORM",
+      "mime": "image/jpeg",
+      "size": 512,
+      "bytes": 80366,
+      "sha256": "a4b611cce46a274b4add03da0a652d5e49241d36e2ef72c9d678c5f7c790a56f"
+    },
+    {
+      "name": "G06_mineral_Albedo",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "1738f1c39de3696b43bd4a6ea6bcbab017b661cdc07ecd6aab8f083536ebb931"
+    },
+    {
+      "name": "G06_mineral_Normal",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "bf83b5342b74f173d9f7bf5a4d3712622b5032405d6e71e91c13821e8038c5e7"
+    },
+    {
+      "name": "G06_mineral_ORM",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "1786fd237512b7eb57dd70a2d7f813f458914feffa48e53ddd8745b8794870e7"
+    },
+    {
+      "name": "G06_tarmac_Albedo",
+      "mime": "image/jpeg",
+      "size": 512,
+      "bytes": 82545,
+      "sha256": "0d2e57c4a940194a8e12d208c92c8302e1a51a712dadb6b01535dcb35cefc503"
+    },
+    {
+      "name": "G06_tarmac_Normal",
+      "mime": "image/jpeg",
+      "size": 512,
+      "bytes": 55333,
+      "sha256": "6d62420ffba4b6dabcf6a1c09a89557193248275fe8e9c58624ad0e93be7e2d3"
+    },
+    {
+      "name": "G06_tarmac_ORM",
+      "mime": "image/jpeg",
+      "size": 512,
+      "bytes": 38265,
+      "sha256": "d749407bbb1ad95ca120f8993eaf60413f8d3532286241b7c8b2971af5768384"
+    },
+    {
+      "name": "G06_polish_Albedo",
+      "mime": "image/jpeg",
+      "size": 512,
+      "bytes": 40713,
+      "sha256": "1baad0890b03650ebac7fac5e2630c0f8b8d8643da9aba3fddbe20a74db06df4"
+    },
+    {
+      "name": "G06_polish_Normal",
+      "mime": "image/jpeg",
+      "size": 512,
+      "bytes": 3992,
+      "sha256": "e705bdfff89eeeff767bb7e58ff35ce7da7a03cbddfbbf8779d338a986f3cbcf"
+    },
+    {
+      "name": "G06_polish_ORM",
+      "mime": "image/jpeg",
+      "size": 512,
+      "bytes": 43350,
+      "sha256": "cdd2f465e1f68b2cabddea348ff86ded74d12dbcf591b46bd8fa55ddf6db71c3"
+    },
+    {
+      "name": "G06_gilt_Albedo",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "1435fa6ad07f6a4145563ee8af4841d9f654e59835f92ee239e1caee45827386"
+    },
+    {
+      "name": "G06_gilt_Normal",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "1f0c2a9ff30ee287c01d3a7e684a4471640905fc01f13d6266534f6d0812b464"
+    },
+    {
+      "name": "G06_gilt_ORM",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "20bb0af7336589018fe062ec7ab08bade1dd6ddd1e94929ba4292c47cdb1ec06"
+    },
+    {
+      "name": "G06_lacquer_Albedo",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "74ba4cf8678f922f482e5f40c22574494c76cd2bfe61270bbeb593d98941239b"
+    },
+    {
+      "name": "G06_lacquer_Normal",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "879418badf6952bfa6d0762e92233fc56b80ee1f4822c4b2f2130c8c5339f7c5"
+    },
+    {
+      "name": "G06_lacquer_ORM",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "682a596d7589eec5f0944adbe3dedd2050684812207b7dde8b6b45c8e4aed63f"
+    },
+    {
+      "name": "G06_powder_Albedo",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "e5fdbff8a843cdb336ff188aef49c07f6f4507ac7762289d2e2aa363199d35f0"
+    },
+    {
+      "name": "G06_powder_Normal",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "41c42815f4d3886d22209e7051c8d031f9c65594f10ebcd18b263c84f3a0ace6"
+    },
+    {
+      "name": "G06_powder_ORM",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "3edcdfe87f6748fbe4cb6212b36bdc65895faa147e0818e43b0bdce497f0bddd"
+    },
+    {
+      "name": "G06_stripe_Albedo",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "52c161ed688d8fb1f695bd4b9127bb0b061ed88cfd0344446add506f2ef55d40"
+    },
+    {
+      "name": "G06_stripe_Normal",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "2f4a7a795b67366534a75816826f4d4d58fdd4a009254502e6a0d7e32ed406e7"
+    },
+    {
+      "name": "G06_stripe_ORM",
+      "mime": "image/png",
+      "size": 1024,
+      "bytes": 3147060,
+      "sha256": "b80c5a24183cb706b8ecccfa34158161605c2d170c1247964cbd283fd0c04cbc"
+    },
+    {
+      "name": "G06_rubber_Albedo",
+      "mime": "image/png",
+      "size": 512,
+      "bytes": 787072,
+      "sha256": "4a67fb3eb07353f4f490aeb374d9b0a572882137e6ebbe7a57d1c1eb1d3839f3"
+    },
+    {
+      "name": "G06_rubber_Normal",
+      "mime": "image/png",
+      "size": 512,
+      "bytes": 787072,
+      "sha256": "cccacf0e0fe4552d690f01080e3dd11a6f1b3f20f9ede5df186644f0b582ff0f"
+    },
+    {
+      "name": "G06_rubber_ORM",
+      "mime": "image/png",
+      "size": 512,
+      "bytes": 787072,
+      "sha256": "8828794e0e9059f32a4a987fc50ad302383cf68c662a0172c151a71d9b43f79a"
+    },
+    {
+      "name": "G06_sleeve_Albedo",
+      "mime": "image/png",
+      "size": 512,
+      "bytes": 787072,
+      "sha256": "7a817affc33732fcab625c6ee71c5d303ae1f5c2f8d36a6fce87e4f7d07b8833"
+    },
+    {
+      "name": "G06_sleeve_Normal",
+      "mime": "image/png",
+      "size": 512,
+      "bytes": 787072,
+      "sha256": "7d4d76455abee2bfb5028d5004afd074f310f0b2a929e0413ea07f8cf7a12782"
+    },
+    {
+      "name": "G06_sleeve_ORM",
+      "mime": "image/png",
+      "size": 512,
+      "bytes": 787072,
+      "sha256": "ffc0c2c80f5be477a88241c1a4560d06ba2f1578069969637193e64714afab5d"
+    }
+  ]
+}

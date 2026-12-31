@@ -64,7 +64,7 @@ function sample(mips,s,t,level,result,offset) {
   if(k>1e-5)bilerp(mips[j+1],s,t,result,offset,k)
 }
 function materialBank(g,existing) {
-  const m=g.m,images=m.images.map((im,i)=>existing&&i<12?existing.images[i]:null)
+  const m=g.m,images=m.images.map((im,i)=>existing&&i<12&&im.name===existing.names[i]?existing.images[i]:null)
   const resolve=i=>{
     const id=m.textures[i].source,b=m.images[id]
     if(!images[id]){
@@ -106,7 +106,7 @@ function materialBank(g,existing) {
     return {N:[rx*k,ry*k,rz*k],Ng:scale(N,side),T:a.u,B:a.b,rough,metal,ao,
       color,mat}
   }
-  return {images,mats,surface}
+  return {images,mats,surface,names:m.images.map(q=>q.name)}
 }
 function camera(station,root) {
   const {lens,matrix:M}=station

@@ -182,7 +182,7 @@ function returnsFor(scene,cam,g,L,step,rays) {
     const z=dot(N,p),tag=t.id+':'+Math.round(z*5000)+':'+N.map(v=>Math.round(v*1000)).join(',')
     const i=Math.floor(x/step),j=Math.floor(y/step)
     // Use the area mean for lobe visibility and the local roughness for GGX. 
-    const estimate=t.id===20? .315:t.id===19? .395:.48
+    const estimate=t.id===20? .315:t.id===19? .395:t.id===25? .392:.48
     const rr=clamp(s.mat.maps?(s.mat.r===1?estimate:s.mat.r*.78):s.rough,.18,.7)
     const a=node(t,s,N,z,tag,i,j,rr),b=node(t,s,N,z,tag,i+1,j,rr)
     const c=node(t,s,N,z,tag,i,j+1,rr),e=node(t,s,N,z,tag,i+1,j+1,rr)
@@ -244,7 +244,7 @@ function photography(scenes,station,options={}){
     horizon=4,radius=.15,reflection=24,spacing=20,aperture=0,focus=station.focus||1,
     nearLimit=station.nearLimit||0}=options
   const L=studio(yaw,pitch,ev),base=scenes[0],rig=camera(station,base.g.m.nodes[0].translation)
-  const sums=scenes.map(()=>new Float32Array(w*h*3)),counters=new Uint32Array(25)
+  const sums=scenes.map(()=>new Float32Array(w*h*3)),counters=new Uint32Array(1+max(...scenes.map(s=>s.bank.mats.length)))
   let light,reflect
   const black=[0,0,0]
   for(let a=0;a<samples;a++){
@@ -270,7 +270,7 @@ function photography(scenes,station,options={}){
       const dir=add(cam.fwd,add(scale(cam.right,(x+offX-w/2)/g.f),scale(cam.up,(h/2-y-offY)/g.f)))
       const inv=1/Math.sqrt(dot(dir,dir)),D=scale(dir,inv)
       if(id<0){
-        counters[24]++
+        counters[counters.length-1]++
         for(let c=0;c<3;c++){
           const sky=environment(D,.14,L,c)*L.intensity
           for(let j=0;j<scenes.length;j++)sums[j][k*3+c]+=sky
@@ -278,7 +278,7 @@ function photography(scenes,station,options={}){
         continue
       }
       const t=base.tr[id],z=g.depth[k],p=add(cam.eye,scale(dir,z))
-      counters[t.id]++
+      counters[scenes[scenes.length-1].tr[id].id]++
       let occlusion,sun
       for(let j=0;j<scenes.length;j++){
         const scene=scenes[j],tri=scene.tr[id],s=scene.bank.surface(tri,g.u[k],g.v[k],D,z/(inv*g.f))
