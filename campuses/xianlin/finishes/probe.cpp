@@ -3,6 +3,7 @@
 #include "../film/light.hpp"
 #include "../film/scope/finishes.hpp"
 #include "../film/scope/rills.hpp"
+#include "../film/scope/sensor.hpp"
 #include <cmath>
 
 namespace {
@@ -102,6 +103,51 @@ void check_sky_models() {
     printf("Daylight: clear and overcast, finite disc and 3:1 overcast gradient.\n");
 }
 
+// A sinusoidal target below and above Nyquist. The green plane is flat.
+// Verify edge normalisation and reconstruction under varying sample counts.
+void sensor_response() {
+    constexpr int w=288, h=17;
+    constexpr double low=.125, high=.75;
+    constexpr double turn=6.283185307179586;
+    vector<V> reference(w*h);
+    for(int jobs : {1,4}){
+        scope::Sensor sensor;
+        sensor.clear(w,h);
+        for(int offset=0;offset<3;++offset){
+            #pragma omp parallel for schedule(dynamic,2) num_threads(jobs)
+            for(int y=offset;y<h;y+=3)for(int x=0;x<w;++x){
+                scope::Sensor::Pixel cell{};
+                int count=(y&1)?128:64;
+                for(int i=0;i<count;++i){
+                    float dx=(i+.5f)/count-.5f;
+                    V signal={float(1+cos(turn*low*(x+dx))),.7f,float(1+cos(turn*high*(x+dx)))};
+                    cell.expose(signal,dx,0.f);
+                }
+                sensor.develop(x,y,cell,V{},white,1.f,count);
+            }
+        }
+        double red=0.,blue=0.;
+        for(int y=0;y<h;++y)for(int x=0;x<w;++x){
+            auto v=sensor.film[y*w+x].resolve();
+            auto& stored=reference[y*w+x];
+            if (jobs==1) stored=v;
+            if (abs(v.y-.7f)>.00001f || memcmp(&stored,&v,sizeof(V)))
+                throw std::runtime_error("Sensor shifted gain or changed with thread count");
+            if(x>=16 && x<w-16){
+                red+=2.*(v.x-1.f)*cos(turn*low*x)/(h*(w-32));
+                blue+=2.*(v.z-1.f)*cos(turn*high*x)/(h*(w-32));
+            }
+        }
+        auto response=[](double frequency) {
+            double x=.5*turn*frequency;
+            return std::pow(sin(x)/x,3);
+        };
+        if (abs(red-response(low))>.0006 || abs(blue-response(high))>.0006)
+            throw std::runtime_error("Unexpected quadratic sensor response");
+        printf("Sensor: %d threads, low %.6f, high %.6f\n",jobs,red,blue);
+    }
+}
+
 void verify(const char *path) {
     Stage scene;
     Reader stream(path, "XLfin003");
@@ -162,6 +208,7 @@ int main(int argc, char **argv) {
         books();
         masonry();
         check_sky_models();
+        sensor_response();
         verify(argv[1]);
         return 0;
     } catch (const std::exception &e) {

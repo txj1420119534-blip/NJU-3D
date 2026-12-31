@@ -146,6 +146,9 @@ def plates(a):
     travel = a.mode == 'travel'
     if getattr(a, 'materials', None) and travel:
         raise ValueError('Metric finishes require the Scope renderer')
+    optical = getattr(a, 'optical', False)
+    if optical and travel:
+        raise ValueError('Optical reconstruction requires the Scope renderer')
     if a.linear and travel:
         raise ValueError('The travel renderer cannot expose a linear negative')
     geom = cache / 'stage.xl' if travel else a.geometry
@@ -202,6 +205,9 @@ def plates(a):
     if getattr(a, 'materials', None):
         evidence['materials'] = digest(a.materials)
         cmd[1:1] = ['--materials', a.materials]
+    if optical:
+        cmd.insert(1, '--optical')
+        evidence['optical'] = True
     depth = 8 if travel else 16
     form = 'rgb24' if travel else 'rgb48le'
     image = 'rgb24' if travel else 'rgb48be'
@@ -269,6 +275,7 @@ if __name__ == '__main__':
     parser.add_argument('--materials', type=Path, help='Optional metric surface bank for Scope')
     parser.add_argument('--mode', choices=['travel', 'scope'], default='scope')
     parser.add_argument('--width', type=int, default=1536)
+    parser.add_argument('--optical', action='store_true', help='Use quadratic reconstruction before grading')
     parser.add_argument('--framing', choices=['scope', '16:9'], default='scope')
     parser.add_argument('--samples', type=int, default=12)
     parser.add_argument('--threads', type=int, default=4)

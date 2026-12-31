@@ -110,6 +110,8 @@ def match(before, after, *, historical=False):
         )
     if digest(before / 'single.xl') != digest(after / 'single.xl'):
         raise ValueError('Camera, weather, actor transforms or source timing changed')
+    if a.get('optical', False) != b.get('optical', False):
+        raise ValueError('Both passes must use the same sensor filter')
     if a.get('materials') or not b.get('materials'):
         raise ValueError('Supply the control first and the surface pass second')
     for old, new in zip(a['frames'], b['frames'], strict=True):
@@ -125,6 +127,7 @@ def match(before, after, *, historical=False):
             note=note,
             size=b['size'],
             samples=b['samples'],
+            optical=b.get('optical', False),
             frame=new['frame'],
             shot=name,
             stage=b['stage'],
@@ -236,6 +239,7 @@ def check_roll(cut, rush, release, items):
     print('Verified the movie, both releases and', len(sources), 'segments')
     return web, dict(
         title=sheet.get('series', '仙林'),
+        optical=plan['params'].get('optical', False),
         bytes=receipts['web']['bytes'],
         size=[receipts['web'][k] for k in ('width', 'height')],
         file=receipts['web']['sha256'],

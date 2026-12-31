@@ -80,6 +80,8 @@ def encode(a, job, folder):
         render[1:1] = ['--materials', str(a.materials)]
     if getattr(a, 'adaptive', False):
         render.insert(1, '--adaptive')
+    if getattr(a, 'optical', False):
+        render.insert(1, '--optical')
     if a.plume:
         render.append(str(a.plume))
     # Convert full-range AgX display RGB to limited-range BT.709 once.
@@ -183,6 +185,8 @@ def main():
         p.add_argument('--'+name, type=int, default=default)
     p.add_argument('--deep',action='store_true',default=argparse.SUPPRESS,
                    help='Receive RGB48LE from the scope renderer and encode a 10-bit H.264 master')
+    p.add_argument('--optical', action='store_true', default=argparse.SUPPRESS,
+                   help='Reconstruct linear Scope samples with a quadratic sensor kernel')
     p.add_argument('--adaptive', action='store_true', default=argparse.SUPPRESS,
                    help='Budget Scope rays from the previous frame, resetting at cuts')
     p.add_argument('--temporal', action=argparse.BooleanOptionalAction, default=True)
@@ -199,6 +203,8 @@ def main():
         p.error('The scope manifest requires --deep and the matching 16-bit renderer')
     if getattr(a, 'adaptive', False) and not (getattr(a, 'deep', False) and a.temporal):
         p.error('Adaptive exposure requires temporal Scope rendering')
+    if getattr(a, 'optical', False) and not getattr(a, 'deep', False):
+        p.error('Optical reconstruction requires the Scope renderer')
     if a.materials and not getattr(a, 'deep', False):
         p.error('Metric finishes require the Scope renderer')
     if getattr(a, 'deep', False):

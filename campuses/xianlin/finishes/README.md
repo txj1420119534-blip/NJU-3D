@@ -106,7 +106,7 @@ for pass in A B; do
     settings=()
     if [[ $pass == B ]]; then settings+=(--materials "$run/finish.xl"); fi
     .venv/bin/python -I "$fx/stills.py" "$movie" "$run/daylight" "$run/day-$pass" \
-      --engine "$run/filter/silver" --geometry "$gold/close.xl" --framing 16:9 \
+      --engine "$run/filter/silver" --geometry "$gold/close.xl" --optical --framing 16:9 \
       --width 1280 --samples 12 --frames 2 5 8 "${settings[@]}"
 done
 .venv/bin/python -I "$kit/compare.py" "$run/Daylight.html" \
@@ -114,6 +114,8 @@ done
 ```
 
 [日光机位表](../film/scope/outdoors.json)每个机位占三帧，用正中的一帧取样。按机位表顺序核对南门金漆与凿面、湖畔翼片的反光带、入口明暗转折。采用横向 36 mm 画幅，`--framing 16:9` 保持水平方向和焦距，增加上下可见范围。宽度须为 16 的倍数。此选项仅影响静帧，电影画幅保持原值。
+
+上例两次均开启 [光学低通](../film/scope/README.md#密集的窗格与翼片)，以免杜厦弧形立面远端的翼片产生大片假纹。像素下的细节会变柔，可用高分辨率近景确认瓦口、凿坑、铜羽和书脊压线。需要单测滤镜时用同一种材质分别拍摄两次。材质对照程序会拒绝只对一边开启滤镜的结果。
 
 - `sky_model` 可选 `clear` 或 `overcast`。前者按太阳方位计算晴空亮度和太阳附近的散射光，后者采用阴天天顶与地平亮度 3 比 1 的分布。用于外景，`day` 在 0 到 1 之间，太阳高度大于 0 且至多 90 度。阴天可保留湿地面 `damp`。当前雨丝、室内光和黄昏预设仍用原环境。天空和镜面反射读取同一分布，漫反射利用原探针和估算的天光。角度、颜色与能量都是试光值，无法据此反推拍摄日期或实物反射率。
 - `dormant` 模拟冬季草色和部分叶片失绿。相机两版使用相同季相。树形、枝叶数量和花坛布置保留原场景。

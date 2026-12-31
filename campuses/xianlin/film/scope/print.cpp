@@ -25,6 +25,8 @@ static void patches(){
 int main(int argc,char** argv){
     try{
         if(argc==2&&std::string(argv[1])=="--chart"){patches();return 0;}
+        bool optical=argc>1&&std::string(argv[1])=="--optical";
+        if(optical){++argv;--argc;}
         bool adaptive=argc>1&&std::string(argv[1])=="--adaptive";
         if(adaptive){++argv;--argc;}
         const char* finishes=nullptr;
@@ -33,7 +35,7 @@ int main(int argc,char** argv){
         }
         bool linear=argc>1&&std::string(argv[1])=="--linear";
         if(linear){++argv;--argc;}
-        if(argc!=13&&argc!=14)throw std::runtime_error("Arguments: [--adaptive] [--materials BANK] [--linear] STAGE MAPS LOOK GI REEL W H BEGIN END STRIDE SPP TEMPORAL [PLUME]");
+        if(argc!=13&&argc!=14)throw std::runtime_error("Arguments: [--optical] [--adaptive] [--materials BANK] [--linear] STAGE MAPS LOOK GI REEL W H BEGIN END STRIDE SPP TEMPORAL [PLUME]");
         Reel r;r.load(argv[5]);
         int w=std::stoi(argv[6]),h=std::stoi(argv[7]);
         int start=std::stoi(argv[8]),end=std::stoi(argv[9]),stride=std::stoi(argv[10]),spp=std::stoi(argv[11]);
@@ -45,6 +47,7 @@ int main(int argc,char** argv){
         if(adaptive&&!temporal)
             throw std::runtime_error("Adaptive exposure requires temporal rendering");
         image.adaptive=adaptive;
+        image.optical=optical;
         image.init(argv[3],w,h);
         if(linear){
             if(temporal)throw std::runtime_error("Use --linear for stills without display-space history");

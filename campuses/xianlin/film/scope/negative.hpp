@@ -4,6 +4,7 @@
 #include "../resolve.hpp"
 #include "air.hpp"
 #include "iris.hpp"
+#include "sensor.hpp"
 #ifdef XL_STILL_OIDN
 #include "silver.hpp"
 #endif
@@ -12,6 +13,8 @@ namespace scope {
 struct Exposure:Result {
     Air air;
     Iris iris;
+    Sensor sensor;
+    bool optical=false;
     vector<uint16_t> deep;
     bool adaptive=false;
     vector<float> dispersion;
@@ -86,56 +89,73 @@ struct Exposure:Result {
         t.stage.breeze(f.time);
         air.trace(t,w,h);
         if(adaptive)allocate(spp,blend);
-        #pragma omp parallel for schedule(dynamic,2)
-        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
-            int i=y*w+x;
-            V total{},norm{};
-            float z=infinity,reactive=0.f,radius=infinity,second=0.f;
-            float u=(x+.5f-w*.5f)*pixel,v=(h*.5f-y-.5f)*pixel;
-            u32 base=hash(u32(i)*7307u+u32(index)*952793u);
-            float rx=rand01(base),ry=rand01(base+53),rot=rand01(base+3217);
-            // Spatial strata slide independently per pixel. A fixed diagonal
-            // grid would alias the thin vertical fins of Du Xia Library.
-            const int count=adaptive?budget[i]:spp;
-            for(int pass=0;pass<count;pass++){
-                u32 seed=hash(base+u32(pass)*84061u);
-                float a=fract(rx+(pass+.5f)/count)-.5f;
-                float b=fract(ry+radical(pass+1,2))-.5f;
-                float s=u+a*pixel,q=v+b*pixel;
-                V d=f.direction(s,q),eye=f.eye;
-                // A 180-degree shutter centred on this frame. Never interpolate
-                // across cuts. Actors and wind use the shutter midpoint.
-                float dt=.5f*((pass+rand01(seed+898u))/count-.5f);
-                const Frame& side=dt<0?previous:next;
-                eye=mix(eye,side.eye,abs(dt));
-                d=unit(mix(d,side.direction(s,q),abs(dt)));
-                if(f.aperture>0.f){
-                    float radius=f.aperture*sqrtf(fract(radical(pass+1,3)+rand01(base+163u)));
-                    float angle=tau*rot+2.39996323f*pass;
-                    V offset=(f.right*cosf(angle)+f.up*sinf(angle))*radius;
-                    d=unit(d*(f.focus/dot(d,f.front))-offset);eye+=offset;
+        if(optical)sensor.clear(w,h);
+        // A row contributes only to itself and its two neighbours. Each
+        // sweep writes disjoint rows. Barriers keep addition order fixed.
+        const int stride=optical?3:1;
+        for(int phase=0;phase<stride;++phase){
+            #pragma omp parallel for schedule(dynamic,2)
+            for(int y=phase;y<h;y+=stride)for(int x=0;x<w;x++){
+                int i=y*w+x;
+                V total{},norm{};
+                Sensor::Pixel cell{};
+                float z=infinity,reactive=0.f,radius=infinity,second=0.f;
+                float u=(x+.5f-w*.5f)*pixel,v=(h*.5f-y-.5f)*pixel;
+                u32 base=hash(u32(i)*7307u+u32(index)*952793u);
+                float rx=rand01(base),ry=rand01(base+53),rot=rand01(base+3217);
+                // Spatial strata slide independently per pixel. A fixed diagonal
+                // grid would alias the thin vertical fins of Du Xia Library.
+                const int count=adaptive?budget[i]:spp;
+                for(int pass=0;pass<count;pass++){
+                    u32 seed=hash(base+u32(pass)*84061u);
+                    float a=fract(rx+(pass+.5f)/count)-.5f;
+                    float b=fract(ry+radical(pass+1,2))-.5f;
+                    float s=u+a*pixel,q=v+b*pixel;
+                    V d=f.direction(s,q),eye=f.eye;
+                    // A 180-degree shutter centred on this frame. Never interpolate
+                    // across cuts. Actors and wind use the shutter midpoint.
+                    float dt=.5f*((pass+rand01(seed+898u))/count-.5f);
+                    const Frame& side=dt<0?previous:next;
+                    eye=mix(eye,side.eye,abs(dt));
+                    d=unit(mix(d,side.direction(s,q),abs(dt)));
+                    if(f.aperture>0.f){
+                        float radius=f.aperture*sqrtf(fract(radical(pass+1,3)+rand01(base+163u)));
+                        float angle=tau*rot+2.39996323f*pass;
+                        V offset=(f.right*cosf(angle)+f.up*sinf(angle))*radius;
+                        d=unit(d*(f.focus/dot(d,f.front))-offset);eye+=offset;
+                    }
+                    Sample hit=t.primary(eye,d,seed);
+                    radius=min(radius,Iris::circle(f,w,hit.depth*dot(d,f.front)));
+                    if(hit.depth<z)norm=hit.normal;
+                    z=min(z,hit.depth);
+                    reactive=max(reactive,hit.reactive);
+                    V signal=clamp(hit.colour,0.f,24.f);
+                    if(optical)cell.expose(signal,a,-b); // image rows go down
+                    total+=signal;
+                    second+=sq(luminance(signal));
                 }
-                Sample hit=t.primary(eye,d,seed);
-                radius=min(radius,Iris::circle(f,w,hit.depth*dot(d,f.front)));
-                if(hit.depth<z)norm=hit.normal;
-                z=min(z,hit.depth);
-                reactive=max(reactive,hit.reactive);
-                V signal=clamp(hit.colour,0.f,24.f);
-                total+=signal;
-                second+=sq(luminance(signal));
+                V central=f.direction(u,v);
+                float falloff=1.f/(1.f+.614f*(sq(u)+sq(v)));
+                iris.radius[i]=radius;
+                float avg=luminance(total)/count;
+                // A noisy estimate of relative standard error, with a soft black
+                // floor. The error controls how much the reconstruction filter
+                // may interpolate across the original sample.
+                float variance=max(0.f,second/count-avg*avg);
+                iris.error[i]=sqrtf(variance/max(1,count-1))/(avg+.021f);
+                if(adaptive)dispersion[i]=iris.error[i]*sqrtf(float(count));
+                V c{};
+                if(optical){
+                    V black=air.light(V{},t.sun,x,y,central,z);
+                    V span=air.light(white,t.sun,x,y,central,z)-black;
+                    sensor.develop(x,y,cell,black,span,t.sun.ev*falloff,count);
+                }else c=air.light(total/float(count),t.sun,x,y,central,z)*(t.sun.ev*falloff);
+                raw[i]={c,z,reactive,norm};
             }
-            V central=f.direction(u,v);
-            V c=air.light(total/float(count),t.sun,x,y,central,z);
-            float falloff=1.f/(1.f+.614f*(sq(u)+sq(v)));
-            iris.radius[i]=radius;
-            float avg=luminance(total)/count;
-            // A noisy estimate of relative standard error, with a soft black
-            // floor. The error controls how much the reconstruction filter
-            // may interpolate across the original sample.
-            float variance=max(0.f,second/count-avg*avg);
-            iris.error[i]=sqrtf(variance/max(1,count-1))/(avg+.021f);
-            if(adaptive)dispersion[i]=iris.error[i]*sqrtf(float(count));
-            raw[i]={c*(t.sun.ev*falloff),z,reactive,norm};
+        }
+        if(optical){
+            #pragma omp parallel for schedule(static)
+            for(int i=0;i<w*h;++i)raw[i].colour=sensor.film[i].resolve();
         }
 #ifdef XL_STILL_OIDN
         if(temporal)throw std::runtime_error("Use the print engine for motion work");
