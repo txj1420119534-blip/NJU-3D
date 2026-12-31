@@ -80,3 +80,43 @@ GLB 的根是米制 Y 向上，北为 −Z。第 0 帧开始，末端在 10 秒�
 前序提交 `a7ab2b5`。本次只核验了独立机位。带夏季校园的组合场景需另行检查。变焦动画的影视交接格式、Unity 与 UE 的实际播放表现有别，尚未进入引擎实测。
 
 [USD 动画摄影机](../../../docs/evidence/campus-06/Gulou-North-Camera.usda) · [GLB 摄影机](../../../docs/evidence/campus-06/Gulou-North-Camera.glb) · [完整镜头与灯位表](../../../docs/evidence/campus-06/Gulou-North-Camera.json) · [回读结果](../../../docs/evidence/campus-06/Gulou-North-Camera.audit.json) · [格式检查](../../../docs/evidence/campus-06/Gulou-North-Camera.validator.json)
+
+## 连续曝光和声画版本
+
+[北园初灯 · 1024 × 768 · 10 秒](../../../docs/evidence/campus-06/North.mp4)　[解码与传输检查](../../../docs/evidence/campus-06/North.json)
+
+这条镜头在[新材质](patina-06.md)启用前开拍。它保留了当时的材质，用来判断真实三维摄影机运动和灯光节奏。低机位看得见地面的一小段倒影。第 103 帧的重音落在庭灯亮起时。收尾能看见红星下方亮起的窗，估计的现代楼仍有较大的画面占比。左侧近树的阴影较深。不能用这段夜景来验收新版砖面、檐木或叶脉。
+
+按上方命令的变量继续。用 G 版相机，原片 1920 × 1440，每个像素 9 次采样。渲染过程约 842 分钟，与另一条 4K 片共用 CPU。三维相机在每一个画面独立求值。摄影日志重新生成的相机表、USD 和 GLB 与用小样记录生成的三份文件逐字节相同。
+
+~~~bash
+"$py" -I "$s/northlight6.py" roll "${flight[@]}" "$out/long" --width 1920 --passes 9
+"$py" -I "$s/sundown6.py" "$out/track" "$out/long" "$score" "$out/Gulou-North.mp4" --threads 2
+"$py" -I "$s/sundown6.py" "$out/track" "$out/long" "$score" "$out/North.mp4" \
+  --threads 2 --width 1024 --crf 19 --master "$out/Gulou-North.mp4"
+~~~
+
+| 版本 | 字节 | 平均 SSIM | 最低帧与 SSIM | SHA-256 |
+| --- | ---: | ---: | --- | --- |
+| Gulou-North.mp4 | 21,492,712 | 0.993206 | 47 · 0.988668 | `4a4ffa65d5a1c983c502b6a07e6276394274ff24462559383841d9bfbd968e5e` |
+| North.mp4 | 3,439,798 | 0.987852 | 47 · 0.980878 | `ea2f4af10cee6efbd378e78c57d4ab2bbfb00917556f5e315a199c6aea3f4d35` |
+
+两次在同一份 4∶4∶4 摄影文件上独立印片。均核过 240 张图的时间和时长、480,000 个音频采样周期、AAC 包散列和响度，测得 −18.5 LUFS、−5.4 dBTP。以各自尺寸、含署名的未压缩画面为准核对。原始相机片在 238 组三连帧内跟踪了 59,972 个点，没有重复帧或稀疏组。实际查看分镜接触表，包括 47 帧、庭灯点亮和高楼退出的过程，并听过完整声音。Git 只存 1024 版及检查记录，1920 版和摄影文件在本轮 Cloud 临时存储。
+
+### 带夏季校园和原创声轨的三维工程
+
+将 Gulou-06-Blender.zip 解压到空目录，保留其中的 campus.blend 和另外十个库。把 Gulou-North.blend 放在同一个目录后打开。无需手动定位声音或额外下载图像。夏季造景已放入这个工程，八位固定姿态的人物都隐藏。另存为新文件即可独立修改焦距、太阳和灯的开灯时刻。
+
+若从拍摄记录重建，另从 Gulou-Weather.zip 取得同版 Gulou-Summer.blend，`D` 为解压后含 11 个库和夏季工程的目录。独立进程依次写入、回读、再次回读，分别与相机表及首次检查记录核对。首次带校园测试发现校验函数的参数数量不匹配，按库检查原有接口修正。独立机位不依赖该接口。
+
+~~~bash
+for step in --defer --certify --reopen
+do
+    "$bp" -I "$s/northdesk6.py" "$key.json" "$score" "$D/Gulou-North.blend" \
+        --summer "$D/Gulou-Summer.blend" "$step"
+done
+~~~
+
+[整校工程回读记录](../../../docs/evidence/campus-06/Gulou-North.desk.json)包含每个库的文件长度、嵌入音源和相机表的 SHA-256。两次重开均检查了全部 240 帧的相机通道、732 盏灯的 175,680 组值、四个时间标记对应的世界矩阵和红星位置。位移分量误差小于 0.004 mm，RGB 最大分量差 0.0000021。写入进程峰值常驻约 3,190 MiB，Blender 写完退出时提示尚有 0.008698 MB 的内存块未释放，回读进程均成功退出。未对这份 Blender 组合文件逐帧重渲。声画版本仍以独立摄影程序的曝光为准。
+
+Gulou-North.blend 共 59,775,917 字节，SHA-256 为 `fc30083886ab505f5d186e8ac10c5190f5902a3f4969e2f96d099fc83577ccf7`。与原尺寸影片一样，该工程仅在本机临时共享内存中，Git 仅存源码、检查记录与小片。前序提交 `c511f50`。

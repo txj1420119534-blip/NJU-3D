@@ -153,7 +153,7 @@ def author(o,d):
         if o.summer.parent!=o.out.parent or sha(o.summer)!=SUMMER:raise ValueError('Use the distributed summer scene')
         bpy.ops.wm.open_mainfile(filepath=str(o.summer),load_ui=False,use_scripts=False)
         sc=bpy.context.scene
-        check_libraries(sc,o.out.parent)
+        check_libraries(o.out.parent)
         if sc['summer_source']!=d['source']['layer'] or sc['campus_geometry']!=d['source']['scene']:
             raise ValueError('Changing set')
         people=[a for a in sc.objects if a.type=='MESH' and a.data.name.startswith('summer_walk_')]
@@ -229,7 +229,7 @@ def check(o,d):
     sc=bpy.context.scene
     campus=bool(o.summer)
     if campus:
-        libs=check_libraries(sc,o.out.parent)
+        libs=check_libraries(o.out.parent)
         if sum(x.type=='MESH' and x.data.name.startswith('summer_walk_') and
             x.hide_render and x.hide_viewport for x in sc.objects)!=8:raise ValueError('Walkers')
     else:
@@ -289,16 +289,23 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for k in ['cue','score','out']:p.add_argument(k,type=Path)
     p.add_argument('--summer',type=Path)
-    p.add_argument('--reopen',action='store_true')
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument('--reopen',action='store_true')
+    mode.add_argument('--defer',action='store_true',help='Write and exit before reopening')
+    mode.add_argument('--certify',action='store_true',help='Check a deferred write in a fresh process')
     o=p.parse_args()
     for k in ['cue','score','out','summer']:
         if getattr(o,k):setattr(o,k,getattr(o,k).resolve())
     if o.out.suffix!='.blend':p.error('New .blend output required')
     d=read_cue(o.cue,o.score)
     label=o.out.with_suffix('.desk.json')
-    if not o.reopen:
+    if not o.reopen and not o.certify:
         if o.out.exists() or label.exists():raise FileExistsError(o.out)
         author(o,d)
+        if o.defer:
+            print('Written, pending --certify',o.out.name,sha(o.out))
+            sys.exit(0)
+    if o.certify and label.exists():raise FileExistsError(label)
     audit=check(o,d)
     if not o.reopen:
         with label.open('x') as file:json.dump(audit,file,allow_nan=False,indent=2)
