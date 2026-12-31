@@ -55,6 +55,7 @@ struct Index {
     }
 };
 
+#ifndef SUZHOU_INDEX_ONLY
 // Return the forward component of depth. No far plane is substituted for
 // sky, cloud, indeterminate reflections or a ray missing all geometry.
 struct Sample {uint32_t first;float z;uint32_t through;float back;};
@@ -103,3 +104,4 @@ int main(int argc,char **argv){
     rtcReleaseScene(world);rtcReleaseDevice(device);
     return count&&std::cin.eof()?0:2;
 }
+#endif
