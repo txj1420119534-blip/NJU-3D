@@ -60,3 +60,5 @@ cmp "$m/pathways.json" "$q/resolved/pathways.json"
 ```
 
 `ray` 指整校同版渲染器。首选反例省略 `--choices`，在新目录按相同流程生成 `verify` 的三个文件，再用 `walking_scan.py` 的 `interim` 模式检查。实际改线只改变走位，比较画面采用两边实走到达的眼位，匹配朝向和焦距。
+
+接续[低枝的两组同机位对照和西区柱间改线](portico.md)，包括受影响的 24 条完整行程和复建命令。
