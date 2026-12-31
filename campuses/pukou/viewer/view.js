@@ -1153,7 +1153,7 @@ function grounds(scene,buffer,offset){
     if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp((u-a)/(d-a),0,1);
    }
   }
-  if(scene.metadata.dining&&x>-655&&x<-560&&y>-184&&y<-112){
+  if(scene.metadata.dining&&x>-655&&x<-556&&y>-188&&y<-112){
    const [tx,ty,tz,az,patches]=scene.metadata.dining;
    const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
    for(const [l,r,b,t,a,d,h0,h1] of patches){

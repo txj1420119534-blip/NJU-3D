@@ -553,7 +553,12 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             control=[plaza.world(*point) for point in control]
         if key.startswith("Yu"):
             control=[yu.world(*point) for point in control]
-        if key.startswith(("Dining","Residence","West","Xiping","Xinghu")):
+        if key.startswith("Dining"):
+            # The room keeps its local controls. Stretch the walk only
+            # over the plain part of the apron back to the fixed street.
+            control=[dining.meal_world(x-dining.DX*max(0.,min(1.,(-x-20.)/12.)),y)
+                     for x,y in control]
+        if key.startswith(("Residence","West","Xiping","Xinghu")):
             control=[dining.world(*point) for point in control]
         control=np.asarray(control)
         knots=np.r_[0,np.linalg.norm(np.diff(control,axis=0),axis=1).cumsum()]
@@ -840,7 +845,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                         if t:u,v=dining.world(a+3.74*sign*cos(1.585*t),b+3.74*sign*sin(1.585*t))
                         h+=t*(z-.167-h)
             if key.startswith("Dining"):
-                a,b=dining.local(x,y)
+                a,b=dining.meal_local(x,y)
                 if key=="DiningWalk":
                     h+=2.64*blend(a,-7.,-23.)
                     h-=.517*blend(a,15.,20.)
@@ -848,7 +853,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                     u+=2.365*blend(b,-16.,-8.)*blend(b,15.,7.)
                     h-=.55*blend(b,18.,14.)
                     t=blend(s[j],length[-1]-7.337,length[-1])
-                    wx,wy=dining.world(12.27,22.27)
+                    wx,wy=dining.meal_world(12.27,22.27)
                     u+=t*(wx-u)
                     v+=t*(wy-v)
                     h+=.285*t
@@ -856,12 +861,12 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                     # Look past the last row toward the serving area.
                     t=blend(s[j],length[-1]-9.827,length[-1])
                     yaw=.513*sin(b*.314)*(1.-t)-t*1.88
-                    u,v=dining.world(a-4.117*sin(yaw),b-4.117*cos(yaw))
+                    u,v=dining.meal_world(a-4.117*sin(yaw),b-4.117*cos(yaw))
                     h-=.681-.524*t
                 elif key=="DiningReturn":
                     # Follow the glazing until the corner column clears.
                     wait=blend(b,.37,3.34)*blend(b,6.81,4.361)
-                    tx,ty=dining.world(a+.48,b+3.761)
+                    tx,ty=dining.meal_world(a+.48,b+3.761)
                     u+=wait*(tx-u)
                     v+=wait*(ty-v)
                     h-=.375*blend(a,-1.,-4.)*blend(a,-19.,-11.)

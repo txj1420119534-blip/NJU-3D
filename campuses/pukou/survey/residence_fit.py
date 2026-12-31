@@ -375,13 +375,13 @@ def solve():
     grid={}
     for i in range(16,25):
         line=[*row(v,i),tangent(v,i,d.AIR)[2],v[23 if i>=22 else 15],v[16]]
-        np.testing.assert_allclose(line,c.wing(i),atol=.0001)
+        np.testing.assert_allclose(line,c.survey_wing(i),atol=.0001)
         grid[i]=np.round(line,6).tolist()
     np.testing.assert_allclose(np.r_[v[20],v[22],u[6:]],
         [c.TIP,c.RADIUS,*c.W,*c.E,c.CANOPY,c.POSTS,c.GLASS,c.SPREAD,c.WIDE,
          c.HEAD,c.GO,c.RISE_W,c.RISE_E,c.CAP_W,c.CAP_E,c.LIP,c.DOOR,c.ARC,c.GRADE_W,c.GRADE_E],
         atol=.0001)
-    portals={i:c.portal(i) for i in c.PAIRS}
+    portals={i:c.survey_portal(i) for i in c.PAIRS}
     return dict(bundle=bundle,independent=check,endhouse=roof,
         wing_columns=["front_x","north","eave","sign","crown","length","depth"],
         wings=grid,door_columns=["centre_x","north","outward","count","rise","grade","height"],

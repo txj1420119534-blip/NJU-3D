@@ -82,31 +82,31 @@ def marker(i,tag):
                 "BN":(d.BACK_X,d.BACK_Y,d.BACK_Z),"BS":(d.BACK_X,-d.BACK_Y,d.BACK_Z),
                 "LNE":(d.SIDE_END,d.SIDE_Y,d.SIDE_Z),"LSE":(d.SIDE_END,-d.SIDE_Y,d.SIDE_Z),
                 "LNW":(d.SIDE_X,d.SIDE_Y,d.SIDE_Z)}[tag]
-    x,y,h,sign,crown,length,w=r.wing(i)
+    x,y,h,sign,crown,length,w=r.survey_wing(i)
     if len(tag)==1:
         offset={18:-.563,19:.56}.get(i,0.)
         return x+length+3.04,y+offset+(6.55 if tag=="N" else -6.55),h+2.47
     return x+length*(tag[1]=="E"),y+w*(.5 if tag[0]=="N" else -.5),h
 
 
-def matrices():
+def matrices(views=VIEWS):
     out={}
     cams=yun.stations()
-    for key,(i,face,x,y,w,h,s) in VIEWS.items():
+    for key,(i,face,x,y,w,h,s) in views.items():
         z=.5*yun.VIEWS[i][2]
         out[key]=camera_matrix(cams[i],face,((z-x)*s,(z-y)*s,z*s))
     return out
 
 
-def windows(scale=.6):
+def windows(scale=.6,views=VIEWS,prefix="east"):
     """Repeatable crop and camera for a rendering in the common frame."""
     out={}
     cams=yun.stations()
-    for key,(i,face,x,y,w,h,s) in VIEWS.items():
+    for key,(i,face,x,y,w,h,s) in views.items():
         ref,_,n,*_=yun.VIEWS[i]
         edge,x0,y0,x1,y1=(round(q*s*scale) for q in (n,x,y,x+w,y+h))
         if not 0<=x0<x1<=edge or not 0<=y0<y1<=edge:raise ValueError(key)
-        out["east"+key.capitalize()]=(ref,"d" if face=="floor" else face[0],cams[i],edge,
+        out[prefix+key.capitalize()]=(ref,"d" if face=="floor" else face[0],cams[i],edge,
                                      x0,y0,x1-x0,y1-y0)
     return out
 
@@ -171,6 +171,8 @@ def solve():
     trial=Transfer()
     original=np.zeros(2)
     q=trial.fit(6)
+    from east_grid import FIT
+    np.testing.assert_allclose(q,FIT,atol=1.e-6)
     result=dict(parameters=q.round(8).tolist(),unmoved=trial.stats(original,matched=True),
                 translation=trial.stats(trial.fit(2)),aligned=trial.stats(q),
                 matched=trial.stats(q,matched=True),validation={})

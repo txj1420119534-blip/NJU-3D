@@ -435,5 +435,6 @@ def wing(c,key,i,site=None):
     c.obstacle(key,*g.world(x-s*r.TIP*.5,y),r.TIP+.087,2*r.RADIUS+.16,
                g.Z-.26,crown+.42,g.ANGLE)
     if site:
+        x,y,_,s,_,length,depth=r.survey_wing(i)
         site.free(*g.world(x+s*(length-r.TIP)/2,y),length+r.TIP+1.9,depth+2.6,g.ANGLE)
     return kit

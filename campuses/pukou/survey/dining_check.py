@@ -21,6 +21,10 @@ def frame(v):
     return (v.astype(float)-[s.X,s.Y,s.Z])@np.array([[s.C,-s.S,0.],[s.S,s.C,0.],[0.,0.,1.]])
 
 
+def meal_frame(v):
+    return frame(v)-[s.DX,s.DY,0.]
+
+
 def grid(x,y):
     return np.stack(np.meshgrid(x,y),axis=-1).reshape(-1,2)
 
@@ -49,10 +53,11 @@ def check(model):
     with np.load(model/"meshes.npz",allow_pickle=False) as data:
         for part in scene["parts"]:
             k=part["key"]
-            if part["name"] in ("land_tracks","land_walkways","land_terrain"):
-                t=frame(data[k+"v"])[data[k+"f"]]
+            # P26 added a full-width Jinling deck above the generic lane.
+            if part["name"] in ("land_tracks","land_walkways","land_terrain","jinling_avenue"):
+                t=meal_frame(data[k+"v"])[data[k+"f"]]
                 lo,hi=t.min(1),t.max(1)
-                road.append(t[(lo[:,0]<-28)&(hi[:,0]>-37)&(lo[:,1]<32)&(hi[:,1]>-32)])
+                road.append(t[(lo[:,0]<-28-s.DX)&(hi[:,0]>-37-s.DX)&(lo[:,1]<32)&(hi[:,1]>-32)])
             if part["group"]!="dining15":continue
             label=part["name"].removeprefix("dining15_")
             f,v=data[k+"f"],data[k+"v"]
@@ -62,11 +67,11 @@ def check(model):
                 for x,y,z,a,b in part["instances"]:
                     sin,cos=np.sin(a)*b,np.cos(a)*b
                     m=np.array([[cos,sin,0.],[-sin,cos,0.],[0.,0.,b]])
-                    t=frame(v@m+[x,y,z])[f]
+                    t=meal_frame(v@m+[x,y,z])[f]
                     loose.append(t)
                     if label.startswith("table"):tables.append(t)
                 continue
-            v=frame(v)
+            v=meal_frame(v)
             parts[label]=v[f]
             mats[label]=data[k+"m"]
             if label in ("stone_steps","porch","forecourt","delivery"):report[label]=solid(label,v,f)
@@ -91,6 +96,10 @@ def check(model):
     splay=grid(np.linspace(s.PEDESTRIAN-.53,s.PEDESTRIAN+.53,42),np.linspace(-26.18,26.18,163))
     h=sample(np.concatenate([*road,parts["forecourt"]]),splay,0.,"Jinling Avenue",.053)
     report["junction"]=dict(samples=len(h),low_m=round(float(h.min()),5),high_m=round(float(h.max()),5))
+    if "jinling" in scene["assets"]:
+        seam=grid([s.PEDESTRIAN-.009,s.PEDESTRIAN+.009],np.linspace(-35.609,35.26,823))
+        sample(np.concatenate([*road,parts["forecourt"]]),seam,0.,"Jinling deck seam",.001)
+        report["seam_samples"]=len(seam)
     service=parts["delivery"]
     service=service[service[:,:,2].max(1)<s.TOP+.01]
     for j in range(10):

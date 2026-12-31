@@ -8,6 +8,7 @@ to the less visible courts. Caller supplies the common dining transform.
 
 from math import atan2,hypot,radians
 import dining
+import east_grid
 
 DRONE=(-40.255079,-128.866318,13.25516,-7.60404,-.088723,-.316498)
 GRADE=(-36.218711,-128.479416,1.346781,-124.30771,.738579,.842703)
@@ -36,11 +37,15 @@ CAP_W,CAP_E,LIP=4.205806,4.196346,1.129754
 DOOR,ARC,GRADE_W,GRADE_E=.930036,34.288654,.583214,.512616
 
 
-def wing(i):
+def survey_wing(i):
     return *ROWS[i],WEST if i>=22 else LENGTH,DEPTH
 
 
-def portal(i):
+def wing(i):
+    return east_grid.wing(survey_wing,i)
+
+
+def survey_portal(i):
     """Centre x,y, street direction, riser count, rise, foot z and roof
     height above the landing. Index by the southern of the two wings."""
     if i not in PAIRS:raise ValueError(i)
@@ -49,6 +54,13 @@ def portal(i):
         y=E[1]+.5*(ROWS[i][1]+ROWS[i+1][1]-ROWS[20][1]-ROWS[21][1])
         return x,y,-1,6,RISE_E,GRADE_E,CAP_E
     return W[0],W[1]+ROWS[i][1]-ROWS[23][1],1,9,RISE_W,GRADE_W,CAP_W
+
+
+def portal(i):
+    x,y,*tail=survey_portal(i)
+    x+=wing(i)[0]-ROWS[i][0]
+    y+=.5*sum(wing(j)[1]-ROWS[j][1] for j in (i,i+1))
+    return x,y,*tail
 
 # Distinct two-part dormitory beyond the last western court. The red gable
 # is taller on the glazed side, with a lowered ridge over the north rooms.
@@ -76,8 +88,24 @@ def centre(i,u,v,h=None):
     return (a,b) if h is None else (a,b,h)
 
 
-def layout(i):
-    x,y,s,n,rise,level,cap=portal(i)
+def verge_plot(index,side):
+    """Terminate the avenue lawns before the actual sloping slabs."""
+    i=(16 if side>0 else 19)+index
+    lo=portal(i-1)[1]+HALF+.16 if i-1 in PAIRS else wing(i)[1]-9.79
+    hi=portal(i)[1]-HALF-.16 if i in PAIRS else wing(i)[1]+9.79
+    return max(lo,-162.32),hi
+
+
+def verge_depth(index,side):
+    """Provide a gap between the kerb and the curved stair tower."""
+    i=(16 if side>0 else 19)+index
+    front=wing(i)[0]-side*TIP
+    edge=VERGE_E if side>0 else VERGE_W
+    return min(15.513,(front-edge)*side-1.042)
+
+
+def layout(i,placement=portal):
+    x,y,s,n,rise,level,cap=placement(i)
     edge=(VERGE_W-x if s>0 else x-VERGE_E)
     toe=HEAD+(n-1)*GO
     return [i,x,y,s,n,rise,level,edge,toe,level+n*rise]

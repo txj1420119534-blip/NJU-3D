@@ -12,13 +12,13 @@ Q=pi*.5
 @contextmanager
 def part(c,label,level=0):
     p=c.part(KEY,label,level)
-    with p.at(s.X,s.Y,s.Z,s.ANGLE):
+    with p.at(*s.meal_world(0.,0.,0.),s.ANGLE):
         yield p
 
 
 def barrier(c,l,r,a,b,z,h):
     if l>=r or a>=b or z>=h:raise ValueError((l,r,a,b,z,h))
-    c.obstacle(KEY,*s.world(.5*(l+r),.5*(a+b)),r-l,b-a,s.Z+z,h-z,s.ANGLE)
+    c.obstacle(KEY,*s.meal_world(.5*(l+r),.5*(a+b)),r-l,b-a,s.Z+z,h-z,s.ANGLE)
 
 
 def wedge(p,x0,x1,y0,y1,b0,b1,t0,t1,colour):
@@ -213,7 +213,7 @@ def apron(c,walls):
             p.block(.04,s.DEPTH+2.31,a,b,-.251,0.,"light_walk")
         p.block(s.DEPTH,58.79,-HALF,HALF,-.313,0.,"concrete")
         manholes(q)
-        for k in range(1,6):
+        for k in range(1,7):
             x=TOE-.47-k*3.865
             q.box(x,0.,-.003,.019,70.482,.011,"weatherbar")
         for k in range(-8,9):
@@ -225,7 +225,7 @@ def apron(c,walls):
         # Thin transverse stripes and two pairs of bollards beyond the
         # forecourt. Keep the stripe paint above the draped street surface.
         for k in range(3):
-            q.box(-35.133,9.695+.551*k,.002,10.503,.221,.009,"paint")
+            q.box(-35.133-s.DX,9.695+.551*k,.002,10.503,.221,.009,"paint")
         for i in (-1,1):
             for j in range(4):
                 x,y=TOE-1.967-j*.952,30.641*i

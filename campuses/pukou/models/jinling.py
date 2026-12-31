@@ -61,19 +61,20 @@ def street(c,site):
     with place(c,KEY,"avenue",0.,0.) as p,place(c,KEY,"inlets",0.,0.,detail=1) as q:
         # The centre concrete ramp meets the western edge of the dining
         # forecourt and its own flush drain covers. Avoid duplicate top faces.
-        for a,b,x in ((SOUTH,-35.648,e),(-35.648,35.302,g.PEDESTRIAN),(35.302,NORTH,e)):
+        low,high=-35.648+g.DY,35.302+g.DY
+        for a,b,x in ((SOUTH,low,e),(low,high,g.STREET_JOIN),(high,NORTH,e)):
             p.block(w,x,a,b,-.219,0.,"concrete")
         for x in (-41.721,-40.221,-36.147,-32.811,-30.133):
             q.box(x,.5*(NORTH+SOUTH),.001,.026,NORTH-SOUTH,.006,"seam")
         for j in range(-26,28):
             y=j*6.487+.69
             if not SOUTH<y<NORTH:continue
-            right=g.PEDESTRIAN if abs(y)<35.79 else e
+            right=g.STREET_JOIN if low<y<high else e
             q.box(.5*(w+right),y,.001,right-w,.024,.006,"weatherbar")
         for sign,x in ((1,w),(-1,e)):
             for j in range(-14,3):
                 y=128.529+j*21.49
-                if not SOUTH<y<NORTH or abs(y)<36:continue
+                if not SOUTH<y<NORTH or low-.87<y<high+.87:continue
                 for k in (-1,1):
                     kit.repeat(p,"road_drain",(x+sign*.317,y+k*.567,.001,0.),drain,detail=0)
             # Parking bays stop at access lanes. Opposing pairs leave
@@ -84,6 +85,12 @@ def street(c,site):
                 dx=2.445 if sign==1 else 1.899
                 if a>93. and b<121.:b=117.77 if sign==1 else 120.61
                 if a>135.:a=136.92 if sign==1 else 135.57
+                # Keep bays opposite lawns on each side independently.
+                # Sign in this loop points into the avenue.
+                j=3 if a<90. else 4 if a<135. else 5
+                if a<0.:j=0 if a<-130. else 1 if a<-90. else 2
+                lo,hi=r.verge_plot(j,-sign)
+                a,b=max(a,lo+.16),min(b,hi-.16)
                 px=x+sign*dx
                 q.box(px,(a+b)*.5,.004,.116,b-a+.051,.009,"paint")
                 for j in range(2):
@@ -134,7 +141,10 @@ def backyards(c,site):
             for t in (-1,1):
                 c.obstacle(KEY, *g.world(back,y+t*6.795),.119,10.926,g.Z-.113,2.311,g.ANGLE)
             p.box(back-s*1.531,y,-.075,2.971,24.723,.109,"concrete")
-            if site:site.free(*g.world((a+b)*.5,y),b-a,24.491,g.ANGLE)
+            if site:
+                ax,ay,*_=r.survey_portal(i)
+                u,v=sorted((back,ax-s*8.12))
+                site.free(*g.world((u+v)*.5,ay),v-u,24.491,g.ANGLE)
 
 
 def cameras(c):

@@ -542,8 +542,8 @@ class Site:
                   openings=links)
         self.road("西山路",list(end.coords),7.2,
                   offset=.098,openings=west)
-        self.road("竹山径",[(-641,112),(-564,112),(-555,72),(-537,51),(-544,13),(-534,-12),(-534,-34),(-535,-58),(-494,-71)],2.66,"walk",False)
-        self.road("竹山径",[(-564,-5),(-540,-62),(-530,-161),(-521,-216),(-524,-311)],2.56,"walk",False)
+        import bamboo_lane
+        bamboo_lane.uphill(self)
         import century_road
         century_road.roads(self)
         from great_lawn import paving
@@ -591,7 +591,7 @@ class Site:
         # an annex. Reach the gates via the two outside service roads.
         import residence
         for i in residence.PAIRS:
-            x,y,side,*_=residence.portal(i)
+            x,y,side,*_=residence.survey_portal(i)
             a,b=(-751.,-755.) if side==1 else (-550.,-556.)
             self.road("学生公寓后门",[(a,dining.world(0.,y)[1]),dining.world(b-dining.X,y)],
                       2.46,"walk",False,offset=.074)

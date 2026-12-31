@@ -113,8 +113,6 @@ def belt(c,kit,site=None):
     The parapet at each change of grade meets the side of the approach."""
     key=kit.key
     rng=Random(31004)
-    plots=[(-159.697,-139.72),(-117.88,-96.976),(-75.104,-53.616),
-           (53.385,73.617),(95.716,117.196),(139.313,158.815)]
     with place(c,key,"walk_verges",0.,0.) as p,place(c,key,"edging",0.,0.,detail=1) as q:
         def tree(u,v,z,j,mode,scale):
             if site is not None and z<0.:z=float(site.z(*g.world(u,v)))-g.Z
@@ -132,11 +130,13 @@ def belt(c,kit,site=None):
                 else:broadleaf(part,k,(0,2,0,2)[k])
             c.instance(part,*g.world(u,v,z),rng.uniform(0.,tau),scale)
             c.obstacle(key,*g.world(u,v),.53*scale,.53*scale,g.Z+z-.084,2.66*scale)
-        for i,(a,b) in enumerate(plots):
+        for i in range(6):
             for side in (-1,1):
                 if side<0 and i<3:continue
+                a,b=r.verge_plot(i,side)
                 x=r.VERGE_E if side>0 else r.VERGE_W
-                u,v=sorted((x,x+side*15.513))
+                span=r.verge_depth(i,side)
+                u,v=sorted((x,x+side*span))
                 z=.106
                 p.block(u,v,a,b,-.146,z,("turf2","turf1","turf0")[i%3])
                 for y in (a,b):
@@ -151,8 +151,9 @@ def belt(c,kit,site=None):
                          rng.uniform(.91,1.177))
                     for l in range(2):
                         m=y-.699+1.63*l
-                        q.cyl(x+side*12.97,m,.079,.071,.438,"bark",7)
-                        q.oval(x+side*12.97,m,.793,1.092,.994,.739,"leaf2_1",9,4,rng,.32)
+                        at=x+side*min(span-1.282,12.97)
+                        q.cyl(at,m,.079,.071,.438,"bark",7)
+                        q.oval(at,m,.793,1.092,.994,.739,"leaf2_1",9,4,rng,.32)
         for i in (20,23):
             _,x,y,s,n,rise,level,edge,toe,top=r.layout(i)
             for side in (-1,1):

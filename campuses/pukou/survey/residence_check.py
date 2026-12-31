@@ -69,10 +69,14 @@ def rows(centres):
         if np.count_nonzero(match)!=1:raise ValueError(("Tree station",x,y,xy[match]))
         occupied[match]+=1
     # Nine lawn panels, two strips and three transverse pairs per panel.
-    for j,(a,b) in enumerate(((-159.697,-139.72),(-117.88,-96.976),(-75.104,-53.616),
-                                (53.385,73.617),(95.716,117.196),(139.313,158.815))):
+    for j in range(6):
         for sign,q in ((1,r.VERGE_E),(-1,r.VERGE_W)):
             if sign<0 and j<3:continue
+            a,b=r.verge_plot(j,sign)
+            for i in ((16,17,19,20) if sign>0 else (22,23)):
+                y=r.portal(i)[1]
+                if a<y+r.HALF+.12 and b>y-r.HALF-.12:
+                    raise ValueError(("Verge over entry slope",j,i))
             for y in np.linspace(a+(b-a)/6,b-(b-a)/6,3):
                 for d in (3.15,9.25):take(q+sign*d,y,.89)
     for i in (20,23):

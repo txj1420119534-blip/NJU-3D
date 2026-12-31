@@ -405,7 +405,7 @@ def lights(scene):
             area.energy=151. if i==4 else 205.
             area.color=(1.,.887,.716) if i==4 else (.976,.992,1.)
             obj=bpy.data.objects.new(f"pukou_dining_light_{i:02}_{j:02}",area)
-            a,b,k=dining.world(x,y,dining.TOP+3.248)
+            a,b,k=dining.meal_world(x,y,dining.TOP+3.248)
             obj.location=(*grid(a,b),k)
             obj.rotation_euler.z=radians(ANGLE)+dining.ANGLE
             scene.collection.objects.link(obj)

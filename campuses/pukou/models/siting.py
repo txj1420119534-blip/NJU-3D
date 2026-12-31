@@ -118,9 +118,9 @@ class Limits:
             u,v=yu.local(x,y)
             if 92.-pad<u<196.+pad and -31.-pad<v<98.+pad:
                 return "yuhui_courts"
-        if self.dining and -658.<x<-555. and -188.<y<-109.:
-            u,v=dining.local(x,y)
-            if -29.924-pad<u<56.+pad and -35.7-pad<v<35.51+pad:
+        if self.dining and -662.<x<-548. and -192.<y<-109.:
+            u,v=dining.meal_local(x,y)
+            if dining.PEDESTRIAN-.204-pad<u<58.79+pad and -35.7-pad<v<35.51+pad:
                 return "dining15"
         if self.xinghu and -642.<x<-495. and -425.<y<-320.:
             u,v=dining.local(x,y)
@@ -131,10 +131,10 @@ class Limits:
                 return "xiping"
             if -56.-pad<u<-18.+pad and -296.<v<-161.:
                 return "south2"
-        if self.residence and -773.<x<-546. and -314.<y<62.:
+        if self.residence and -773.<x<-540. and -318.<y<62.:
             u,v=dining.local(x,y)
-            if (-136.-pad<u<63.+pad and 48.-pad<v<168.+pad or
-                -52.-pad<u<62.+pad and -161.-pad<v<-51.+pad or
+            if (-136.-pad<u<64.+pad and 48.-pad<v<168.+pad or
+                -52.-pad<u<62.+pad and -165.-pad<v<-51.+pad or
                 -47.-pad<u<-26.+pad and -161.-pad<v<168.+pad):
                 return "jinling"
         if group in STREET:

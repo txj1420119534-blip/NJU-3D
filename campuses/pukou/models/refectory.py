@@ -108,7 +108,7 @@ def loading(c):
 def refectory(c,site):
     from dining_room import public_room
     c.group(KEY,"第十五食堂 · 学生餐厅",ref="w89782173 · VR 2-03 / 2-06 / 2-17 · 2026-08 / 09",
-            xy=s.world(.5*DEPTH,0.),confidence="multi-view estimate, interior inferred")
+            xy=s.meal_world(.5*DEPTH,0.),confidence="multi-view estimate, interior inferred")
     walls=SchoolWalls(c,KEY)
     envelope(c,walls)
     entrance(c)
@@ -138,12 +138,12 @@ def cameras(c):
         ("DinnerCounter","学生餐厅 · 取餐窗推定",(20.57,-5.65,TOP+1.66),(22.825,.574,TOP+1.476),18.6),
         ("DinnerHall","学生餐厅 · 售餐区回望",(20.916,1.588,TOP+1.662),(6.241,.52,TOP+1.349),18.74),
         ("DinnerShop","学生餐厅 · 超市位置推定",(10.1,16.916,TOP+1.661),(12.75,23.21,TOP+1.348),18.9)):
-        c.camera(key,title,s.world(*eye),s.world(*target),lens)
+        c.camera(key,title,s.meal_world(*eye),s.meal_world(*target),lens)
     # Include the projecting southern service stair as well as the masts.
-    mid=s.world(22.34,-1.391,12.576)
+    mid=s.meal_world(22.34,-1.391,12.576)
     for key,title,x,y,w in (
         ("DiningOrtho","西立面",-115.,-1.391,74.31),
         ("DiningRearOrtho","东立面推定",119.,-1.391,74.31),
         ("DiningNorthOrtho","北立面推定",22.34,132.,71.14),
         ("DiningSouthOrtho","南立面推定",22.34,-132.,71.14)):
-        c.camera(key,"第十五食堂 · "+title,s.world(x,y,12.576),mid,ortho=w)
+        c.camera(key,"第十五食堂 · "+title,s.meal_world(x,y,12.576),mid,ortho=w)

@@ -32,7 +32,7 @@ class Rotunda:
         _,self.x,self.y,self.s,self.n,self.rise,self.grade,self.edge,self.toe,self.top=r.layout(i)
         self.turn=0. if self.s>0 else pi
         self.roof=self.top+r.portal(i)[-1]
-        self.width=(r.ROWS[i+1][1]-r.ROWS[i][1]-r.DEPTH)*.5
+        self.width=(r.wing(i+1)[1]-r.wing(i)[1]-r.DEPTH)*.5
         self.low=self.roof-r.LIP
 
     def part(self,title,n=0):
@@ -432,8 +432,11 @@ def lobby(c,key,i,kit,site=None):
     annex(a)
     c.glazing(key)
     if site:
-        x,y=r.centre(i,(a.edge+r.BACK)/2,0.)
-        site.free(*g.world(x,y),a.edge-r.BACK+.719,2*a.width+.21,g.ANGLE)
+        # The generic tree sampler uses the original seed masks. Actual
+        # doors and stairs are protected by their new placement in siting.
+        _,x,y,s,_,_,_,edge,*_=r.layout(i,r.survey_portal)
+        width=r.ROWS[i+1][1]-r.ROWS[i][1]-r.DEPTH
+        site.free(*g.world(x+s*(edge+r.BACK)*.5,y),edge-r.BACK+.719,width+.21,g.ANGLE)
 
 
 def annex(a):

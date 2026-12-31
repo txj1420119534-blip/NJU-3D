@@ -403,9 +403,9 @@ class Nursery:
             if not self.permitted(x,y,1.4):continue
             self.shrub(x,y,r.uniform(.52,1.27))
         # Retain a foreground trail opening between bamboo clusters.
-        for lane in self.c.lanes:
-            if lane["name"]!="竹山径":continue
-            line=LineString(lane["points"])
+        import bamboo_lane
+        for row in (bamboo_lane.RIDGE,bamboo_lane.SEED):
+            line=LineString(row)
             for j in range(1,round(line.length/4)):
                 a=line.interpolate(j*4);b=line.interpolate(j*4-.58)
                 if a.y<-81 or a.y>63:continue
