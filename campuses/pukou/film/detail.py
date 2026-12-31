@@ -29,9 +29,11 @@ import hillwood
 import twin
 import lecture_site as hall
 import plaza
+import avenue_register
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    **avenue_register.windows(),
     **gate_house.windows(),
     **clinic.windows(),
     **bath.windows(),

@@ -7,6 +7,7 @@ from math import cos,sin,pi,hypot,atan2
 from random import Random
 
 import dining as g
+import jinling_lane
 import xiping as x
 from residence_wings import place
 from masonry import SchoolWalls
@@ -281,12 +282,12 @@ def yard(c):
             p.box(cx,v,.033,2.741,.031,.009,"weatherbar")
         for u in (-100.646,-85.127):
             p.box(u,cy,.037,.024,2.79,.008,"weatherbar")
-        p.block(-57.08,-44.1,cy-1.994,cy+1.994,-.26,.028,"concrete")
+        p.block(-57.08,jinling_lane.WEST+.05,cy-1.994,cy+1.994,-.26,.028,"concrete")
         p.block(-61.887,-58.341,-79.867,-40.154,-.23,.026,"walk")
         p.block(-61.643,-59.198,-102.491,-84.532,-.257,.018,"walk")
         p.block(-127.46,-123.796,-69.496,-57.289,-.266,.023,"light_walk")
         p.block(-50.919,-48.69,-132.84,-36.45,-.296,.019,"walk")
-        p.block(-61.25,-50.58,-68.824,-66.592,-.285,.031,"walk")
+        p.block(-61.25,jinling_lane.WEST+.05,-68.824,-66.592,-.285,.031,"walk")
     with place(c,KEY,"garden",0.,0.,detail=1) as p:
         for j,(u,v) in enumerate([(-87.,-89.94),(-101.302,-68.535),(-87.061,-66.441),(-84.239,-98.44)]):
             for i in range(19):
@@ -354,7 +355,7 @@ def utilities(c,s):
         p.block(-85.32,-63.858,-20.509,-8.47,-.282,.026,"walk")
         p.block(-105.156,-101.561,-34.217,-20.128,-.241,.018,"walk")
         p.block(-76.514,-72.842,-34.12,-20.32,-.214,.022,"walk")
-        p.block(-105.143,-43.976,-36.194,-32.492,-.26,.01,"walk")
+        p.block(-105.143,jinling_lane.WEST+.049,-36.194,-32.492,-.26,.01,"walk")
     for j in range(8):
         u,v=-121.643+8.66*j,-26.535+.749*cos(j)
         if min(abs(u+103),abs(u+74))>3.5:

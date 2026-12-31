@@ -6,21 +6,32 @@ import end_path as a
 from ribbons import lane,cover
 
 
-def transition(s):
+def transition(s,legacy=False):
     # Splay the corners at the change from the broad parking court to
     # the narrower northern section. Keep the plate over the road datum.
-    p0=a.side().coords[0]
-    p1=a.side().interpolate(11.86)
+    route=a.side(legacy)
+    if not legacy:
+        # Use the actual curved edge of the first 12 m. An approximate
+        # chord can expose ground between this splay and the buffered road.
+        tip=route.interpolate(11.86)
+        x,y=d.local(tip.x,tip.y)
+        funnel=sh.Polygon([d.world(u,v) for u,v in
+            [(a.jl.WEST,173.5),(a.jl.EAST,173.5),(x+5.41,y),(x-5.41,y)]])
+        patch=funnel.difference(route.buffer(5.5,cap_style="flat"))
+        cover(s,s.p,patch,"concrete",.089)
+        return patch
+    p0=route.coords[0]
+    p1=route.interpolate(11.86)
     dx,dy=p1.x-p0[0],p1.y-p0[1]
     size=(dx*dx+dy*dy)**.5
     wedges=[]
-    for x,sign in ((-44.15,-1),(-28.18,1)):
+    left,right=-44.15,-28.18
+    for x,sign in ((left,-1),(right,1)):
         u=dy/size*5.5*sign
         v=-dx/size*5.5*sign
         wedges.append(sh.Polygon([d.world(x,173.5),(p1.x+u,p1.y+v),
                                   (p0[0]+u,p0[1]+v)]))
     patch=sh.union_all(wedges)
-    cover(s,s.p,patch,"concrete",.089)
     return patch
 
 
@@ -30,7 +41,7 @@ def road(s):
     lane(s,"云湖南岸",sh.LineString(a.WEST),a.BAND)
     slip=transition(s)
     top=a.footprint().difference(slip)
-    s.reserve.append(top.buffer(.62))
+    s.reserve.append(a.footprint(True).difference(transition(s,True)).buffer(.62))
     cover(s,s.p,top,"service",a.PAVING)
     strip=sh.LineString(a.WEST).buffer(a.BAND*.5,cap_style="flat")
     lip=strip.difference(strip.buffer(-.173)).intersection(

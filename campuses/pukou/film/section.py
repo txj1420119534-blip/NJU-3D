@@ -20,6 +20,7 @@ import siyuan
 import plaza
 import yu
 import dining
+import east_grid
 import residence
 import xiping
 import minghu
@@ -202,11 +203,11 @@ SECTIONS={
     "westyard":((1200,1200),east_views("2-06",dining.AIR,("bb","ll"),dining)+
                            east_views("2-17",dining.HILL,("ff","rr"),dining)),
     "westroad":((1024,1024),east_views("2-03",dining.EYE,("rr","bb"),dining)),
-    "terraces":((1056,1056),east_views("3-04",residence.DRONE,("ll","rr","dd","ff","bb"),dining)),
-    "rounddoors":((1280,1280),east_views("3-02",residence.GRADE,("ff","bb","ll","rr"),dining)),
+    "terraces":((1056,1056),east_views("3-04",east_grid.LIFTED,("ll","rr","dd","ff","bb"),dining)),
+    "rounddoors":((1280,1280),east_views("3-02",east_grid.LOW,("ff","bb","ll","rr"),dining)),
     "avenuewest":((1088,1088),east_views("2-20",residence.WINTER,("ff","dd"),dining)),
-    "dining":((1408,1408),east_views("2-03",dining.EYE,("ff","ll","rr","bb"),dining)),
-    "jinling":((1056,1056),east_views("2-06",dining.AIR,("rr","dd","ff","bb","ll"),dining)),
+    "dining":((1408,1408),east_views("2-03",dining.meal_camera(dining.EYE),("ff","ll","rr","bb"),None)),
+    "jinling":((1056,1056),east_views("2-06",dining.meal_camera(dining.AIR),("rr","dd","ff","bb","ll"),None)),
     "bamboo":((1088,1088),east_views("2-17",dining.HILL,("dd","bb","ff"),dining)),
     "yuhui":((1312,1312),east_views("1-04",yu.ROAD,("fb","bf","lr","rl"))),
     "atrium":((1056,1056),east_views("1-06",yu.SKY,("dd","ff","bb","ll","rr"))),

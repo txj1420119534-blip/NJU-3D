@@ -94,6 +94,16 @@ def lower_bank(s):
     # The line through the east plaza ends at Cuiping Road.
     ramp_edge=np.maximum(np.abs(v+211.)-5.802,np.abs(u-112.571)-4.821)
     s.zz[region]=np.minimum(zz,zz+(d.Z+EAST-.135-zz)*ramp((4.1-ramp_edge)/3.586))
+    # Preserve the highest bound on the bed even on a coarse grid.
+    import jinling_lane
+    jinling_lane.embankment(s)
+    # The diagonal grid triangles shared with the roadbed also support
+    # the start of the descending footpath. Limit their high vertices
+    # on the lake side, under the pavement and both narrow verges.
+    zz=s.zz[region]
+    mask=ramp((7.38-np.abs(v-center))/3.16)*ramp((u+28.9)/4.55)
+    mask*=ramp((-7.53-u)/4.2)
+    s.zz[region]+=np.minimum(.0,d.Z+h-.126-zz)*mask
     recess(s)
     s.reserve.append(Polygon(x.META["basin"]).buffer(5.3))
 
@@ -273,7 +283,7 @@ def landing(c):
 
 def approaches(c,s):
     a,b,_,w,_=x.TRACK
-    at=np.linspace(a,b,84)
+    at=np.sort(np.r_[np.linspace(a,b,84),*x.META["slope"]])
     mid,z=x.footpath(at)
     outline=[*zip(at,mid-w),*zip(at[::-1],(mid+w)[::-1])]
     with place(c,KEY,"entry",0.,0.) as p:
@@ -281,7 +291,7 @@ def approaches(c,s):
         for j in range(1,len(p.vertices),2):
             xo,yo,_=p.vertices[j]
             u,v=d.local(xo,yo)
-            p.vertices[j]=(xo,yo,d.Z+float(x.footpath(u)[1])+.006)
+            p.vertices[j]=(xo,yo,d.Z+float(x.crown(u,v))+.006)
         # A shallow transition to the eastern sidewalk, fitted to the
         # road edge instead of extending the level stone platform.
         start=len(p.vertices)
@@ -301,8 +311,8 @@ def approaches(c,s):
             for j in range(start+1,len(p.vertices),2):
                 xo,yo,_=p.vertices[j]
                 u,v=d.local(xo,yo)
-                central,h=x.footpath(u)
-                level=d.Z+h-.027 if abs(central-v)<w+.016 else s.z(xo,yo)+.012
+                central,_=x.footpath(u)
+                level=d.Z+x.crown(u,v)-.027 if abs(central-v)<w+.016 else s.z(xo,yo)+.012
                 p.vertices[j]=(xo,yo,level)
     c.lanes.append(dict(name="星湖北岸小径",width=2*w,
                         points=[d.world(u,v) for u,v in zip(at,mid)]))
@@ -428,8 +438,10 @@ def landscaping(c,s):
     # Retain a break opposite the steps. Avoid a regular ring of willows.
     rng=Random(72902)
     tree=[]
-    for u,v in ((-11.3,-184.619),(-5.,-185.21),(1.6,-184.03),(9.046,-184.969),
-                (16.,-184.773),(21.5,-183.75),(27.12,-185.158),(31.42,-184.253),
+    # Set the second, fourth and fifth trees back from the footpath.
+    # The coarse 8 m grid drops away sharply beside the paved verge.
+    for u,v in ((-11.3,-184.619),(-5.,-182.912),(1.6,-184.03),(9.046,-184.13),
+                (16.,-183.911),(21.5,-183.75),(27.12,-185.158),(31.42,-184.253),
                 (51.76,-184.967),(58.013,-182.254),(62.082,-181.17),(69.6,-181.819),
                 (77.664,-182.03),(84.569,-182.765),(90.207,-183.),(95.78,-185.581),
                 (100.24,-189.411),(104.867,-190.319),(110.54,-190.163),

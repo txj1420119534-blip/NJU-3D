@@ -57,7 +57,8 @@ def check(model):
             if part["name"] in ("land_tracks","land_walkways","land_terrain","jinling_avenue"):
                 t=meal_frame(data[k+"v"])[data[k+"f"]]
                 lo,hi=t.min(1),t.max(1)
-                road.append(t[(lo[:,0]<-28-s.DX)&(hi[:,0]>-37-s.DX)&(lo[:,1]<32)&(hi[:,1]>-32)])
+                road.append(t[(lo[:,0]<s.PEDESTRIAN+.72)&(hi[:,0]>s.PEDESTRIAN-8.)&
+                              (lo[:,1]<36)&(hi[:,1]>-36)])
             if part["group"]!="dining15":continue
             label=part["name"].removeprefix("dining15_")
             f,v=data[k+"f"],data[k+"v"]

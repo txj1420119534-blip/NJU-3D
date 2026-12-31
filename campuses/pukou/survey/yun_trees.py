@@ -36,7 +36,8 @@ CAR=(10.175,-4.104)
 
 
 def west():
-    return sh.LineString([dining.world(-36.165,173.5),(-655.,94.),*a.JINLING])
+    import jinling_lane
+    return sh.LineString([*jinling_lane.rise(),*a.JINLING])
 
 
 def pose(d,w,scale):

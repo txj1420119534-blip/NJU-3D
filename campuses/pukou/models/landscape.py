@@ -365,8 +365,8 @@ class Nursery:
         # Along roads the centre line is buffered once; if a tree would block an
         # entrance the rejected location is left clear rather than moved indoors.
         r=self.r
-        import bath
-        for lane in bath.seeds(self.c.lanes):
+        import bath,jinling_lane
+        for lane in bath.seeds(jinling_lane.seeds(self.c.lanes)):
             if lane["name"]=="西环道" and hasattr(self.c,"wood_steps"):
                 import ridge_steps
                 lane=dict(lane,points=ridge_steps.old_axis())

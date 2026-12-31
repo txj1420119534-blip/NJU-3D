@@ -7,6 +7,7 @@ not the centre of the cadastral footprint.
 from math import pi,sin,cos,radians
 import dining as g
 import residence as r
+import east_grid as agrid
 from residence_wings import wing,place
 from end_wing import endhouse
 import end_house
@@ -38,7 +39,7 @@ def houses(c,site):
             kit=wing(c,key,i,site)
             if i in r.PAIRS:lobby(c,key,i,kit,site)
     c.group(KEY,"金陵大道 · 公寓前场与庭院","prop","VR 3-04_d, 3-02, 2-06, 2-20",
-            g.world(-36.15,6.2),"estimate")
+            g.world(agrid.AXIS,6.2),"estimate")
     street(c,site)
     backyards(c,site)
     from avenue_plants import belt
@@ -46,68 +47,84 @@ def houses(c,site):
 
 
 def drain(p):
-    # Keep the whole frame inside the pavement. Its support extends below
-    # the adjacent soil, but even the projecting bars are within 5 mm of
-    # the road datum at the crossing in front of house 25.
-    p.box(0.,0.,-.072,.591,1.09,.145,"seam")
-    p.box(0.,0.,.001,.498,1.001,.0016,"shadowline")
-    for x in (-.219,0.,.219):p.box(x,0.,.002,.04,.99,.003,"rail")
-    for j in range(-6,7):p.box(0.,j*.074,.0025,.471,.029,.003,"rail")
+    # 3-04_d, two small covers per gully, each with a central bar.
+    # The supports extend below the paving but the bars stay flush.
+    p.box(0.,0.,-.047,.456,.644,.092,"seam")
+    p.box(0.,0.,.0005,.398,.578,.002,"shadowline")
+    for x in (-.195,0.,.195):p.box(x,0.,.002,.024,.591,.003,"rail")
+    for i in range(-3,4):p.box(0.,i*.093,.0025,.392,.028,.003,"rail")
+
+
+def bays(q,x,sign,a,b,depth):
+    px=x+sign*depth
+    q.box(px,(a+b)*.5,.006,.116,b-a+.051,.007,"paint")
+    for j,y in enumerate((a,b)):
+        q.box(x+sign*depth*.5,y,.006,depth+.062,.108,.008,"paint")
+        q.box(px-sign*1.064,y+(1 if not j else -1)*.481,.008,.062,.817,.01,"paint")
+    yy=a+1.05 if sign==1 else b-.97
+    with q.at(x+sign*depth*.54,yy,.011,0. if sign==1 else pi):
+        q.box(0.,0.,0.,.069,.574,.008,"paint")
+        q.panel([(-.177,-.114,.006),(.0,-.492,.006),(.177,-.114,.006)],"paint")
+    n=max(1,round((b-a)/5.85))
+    for j in range(1,n):
+        q.box(px-sign*.522,a+(b-a)*j/n,.006,.986,.083,.009,"paint")
+
+
+def speed_table(p):
+    # Seen on the 2-06 floor face just north of the dining entrance.
+    # Rounded 39 mm profile, alternating rubber pads. Height illustrative.
+    from dining_apron import slope
+    count=24
+    x0=-36.279
+    span=11.724/count
+    for j in range(count):
+        u=x0+j*span
+        shade="yellow" if j%2 else "rubber"
+        for k in range(4):
+            y=26.962+k*.102
+            low,high=[.008+.031*sin(t*pi*.25) for t in (k,k+1)]
+            slope(p,u+.003,u+span-.003,y,y+.102,-.024,-.024,low,high,shade)
+        for i in (-1,1):p.cyl(u+span*.5+i*.124,27.166,.037,.024,.004,"brushed",6)
 
 
 def street(c,site):
     w,e=r.VERGE_W,r.VERGE_E
     kit=SchoolWalls(c,KEY)
     with place(c,KEY,"avenue",0.,0.) as p,place(c,KEY,"inlets",0.,0.,detail=1) as q:
-        # The centre concrete ramp meets the western edge of the dining
-        # forecourt and its own flush drain covers. Avoid duplicate top faces.
         low,high=-35.648+g.DY,35.302+g.DY
         for a,b,x in ((SOUTH,low,e),(low,high,g.STREET_JOIN),(high,NORTH,e)):
             p.block(w,x,a,b,-.219,0.,"concrete")
-        for x in (-41.721,-40.221,-36.147,-32.811,-30.133):
+        for j in range(1,4):
+            x=w+j*(e-w)*.25
             q.box(x,.5*(NORTH+SOUTH),.001,.026,NORTH-SOUTH,.006,"seam")
-        for j in range(-26,28):
-            y=j*6.487+.69
+        for j in range(-46,7):
+            y=137.168+j*6.454
             if not SOUTH<y<NORTH:continue
             right=g.STREET_JOIN if low<y<high else e
             q.box(.5*(w+right),y,.001,right-w,.024,.006,"weatherbar")
         for sign,x in ((1,w),(-1,e)):
+            pair=agrid.GRATES[:2] if sign==1 else agrid.GRATES[2:]
             for j in range(-14,3):
-                y=128.529+j*21.49
-                if not SOUTH<y<NORTH or low-.87<y<high+.87:continue
-                for k in (-1,1):
-                    kit.repeat(p,"road_drain",(x+sign*.317,y+k*.567,.001,0.),drain,detail=0)
-            # Parking bays stop at access lanes. Opposing pairs leave
-            # the two rectangular mouths clear in 3-04_d.
-            for a,b in [(-156.8,-138.04),(-119.63,-94.83),(-77.44,-53.72),
-                        (52.731,76.51),(93.638,120.283),(136.743,157.98)]:
-                if sign==1 and a<0.:continue
-                dx=2.445 if sign==1 else 1.899
-                if a>93. and b<121.:b=117.77 if sign==1 else 120.61
-                if a>135.:a=136.92 if sign==1 else 135.57
-                # Keep bays opposite lawns on each side independently.
-                # Sign in this loop points into the avenue.
-                j=3 if a<90. else 4 if a<135. else 5
-                if a<0.:j=0 if a<-130. else 1 if a<-90. else 2
-                lo,hi=r.verge_plot(j,-sign)
-                a,b=max(a,lo+.16),min(b,hi-.16)
-                px=x+sign*dx
-                q.box(px,(a+b)*.5,.004,.116,b-a+.051,.009,"paint")
-                for j in range(2):
-                    y=a if not j else b
-                    q.box(x+sign*dx*.5,y,.004,dx+.062,.108,.008,"paint")
-                    q.box(px-sign*1.064,y+(1 if not j else -1)*.481,.005,.062,.817,.01,"paint")
-                yy=a+1.05 if sign==1 else b-.97
-                # Small white parking direction arrows.
-                with q.at(x+sign*dx*.54,yy,.011,0. if sign==1 else pi):
-                    q.box(0.,0.,0.,.057,.63,.008,"paint")
-                    q.panel([(-.138,-.201,.006),(.0,-.492,.006),(.138,-.201,.006)],"paint")
-                n=max(1,round((b-a)/5.85))
-                for j in range(1,n):
-                    q.box(x+sign*1.99,a+(b-a)*j/n,.004,.974,.047,.01,"paint")
-        # Short transverse markings at the northern branch.
+                for u,v in pair:
+                    y=v+j*21.49
+                    if not SOUTH+.41<y<NORTH-.41 or low-.87<y<high+.87:continue
+                    kit.repeat(p,"road_drain",(u,y,.001,0.),drain,detail=0)
+            for index in range(6):
+                if sign==1 and index<3:continue
+                # On the northern crossing the four ends in 3-04_d
+                # are visible. The concrete ramps continue past them.
+                lo,hi=r.verge_plot(index,-sign)
+                a,b=lo+.16,hi-.16
+                if index==4:b=117.937 if sign==1 else 120.849
+                if index==5:a=137.379 if sign==1 else 135.848
+                bays(q,x,sign,a,b,2.748 if sign==1 else 2.545)
+        for t in (2.004,-27.017):
+            kit.repeat(p,"road_drain",(g.STREET_JOIN-.278,t,.001,0.),drain,detail=0)
+        for y0,y1 in ((-50.66,-20.26),(-11.221,5.644),(9.448,26.16),(28.418,45.571)):
+            bays(q,w,1,y0,y1,2.959)
+        speed_table(q)
         for j in range(3):
-            q.box(-36.141,163.041+j*.52,.004,10.113,.198,.012,"paint")
+            q.box(agrid.AXIS,163.041+j*.52,.004,10.113,.198,.012,"paint")
     if site:site.free(*g.world(-36.15,5.5),16.103,336.074,g.ANGLE)
 
 

@@ -56,10 +56,19 @@ def survey_portal(i):
     return W[0],W[1]+ROWS[i][1]-ROWS[23][1],1,9,RISE_W,GRADE_W,CAP_W
 
 
-def portal(i):
+def house_portal(i):
     x,y,*tail=survey_portal(i)
     x+=wing(i)[0]-ROWS[i][0]
     y+=.5*sum(wing(j)[1]-ROWS[j][1] for j in (i,i+1))
+    return x,y,*tail
+
+
+def portal(i):
+    x,y,*tail=house_portal(i)
+    if i in (20,23):
+        s=1 if i==20 else -1
+        x+=s*east_grid.PAIR[0]
+        y+=s*east_grid.PAIR[1]
     return x,y,*tail
 
 # Distinct two-part dormitory beyond the last western court. The red gable
@@ -72,7 +81,7 @@ END25=(-61.197665,187.209426,65.150708,17.561497,20.820393,
 # viewer's right when looking into the doors. Tie the ramp to the outside
 # drainage channel, not to the inner edge of a parking line.
 THETA=radians(ARC)
-VERGE_W,VERGE_E=-44.15,-28.18
+VERGE_W,VERGE_E=east_grid.WEST,east_grid.EAST
 BACK=-7.35
 APRON=10.893
 HALF=10.875
@@ -106,13 +115,15 @@ def verge_depth(index,side):
 
 def layout(i,placement=portal):
     x,y,s,n,rise,level,cap=placement(i)
-    edge=(VERGE_W-x if s>0 else x-VERGE_E)
+    w,e=(-44.15,-28.18) if placement is survey_portal else (VERGE_W,VERGE_E)
+    edge=(w-x if s>0 else x-e)
     toe=HEAD+(n-1)*GO
     return [i,x,y,s,n,rise,level,edge,toe,level+n*rise]
 
 
+ENTRIES=[layout(i) for i in PAIRS]
 META=[dining.X,dining.Y,dining.Z,dining.ANGLE,HEAD,GO,THETA,BACK,APRON,HALF,
-      SIDE,GARDEN,SPLAY,[layout(i) for i in PAIRS]]
+      SIDE,GARDEN,SPLAY,ENTRIES,[VERGE_W,VERGE_E]]
 
 
 def walk(u,v,entry):
@@ -130,7 +141,7 @@ def walk(u,v,entry):
 
 def height(x,y):
     u,v=dining.local(x,y)
-    for row in META[-1]:
+    for row in ENTRIES:
         z=walk(u,v,row)
         if z is not None:return z+dining.Z
     if VERGE_W<=u<=VERGE_E and -162.5<=v<=173.5:return dining.Z

@@ -185,6 +185,9 @@ class Site:
         if getattr(c,"xinghu",False):
             from lake_edges import lower_bank
             lower_bank(self)
+        else:
+            import jinling_lane
+            jinling_lane.embankment(self)
         from lotus_garden import drain,support
         if getattr(c,"minghu",False):
             drain(self)
@@ -549,11 +552,8 @@ class Site:
         from great_lawn import paving
         paving(self)
         import dining
-        south=dining.world(-36.165,-162.5)
-        north=dining.world(-36.165,173.5)
-        self.road("金陵大道",[dining.world(-36.165,-301.),dining.world(-36.165,-235.912),south],
-                  15.61,"concrete",False,offset=.066)
-        self.road("金陵大道",[south,north],11.4,"concrete",False,offset=.059)
+        import jinling_lane as jl
+        jl.south(self)
         import lanshan
         branch=getattr(self.c,"stadium",False)
         tail=[lanshan.TURN] if branch else [lanshan.TURN,(-288,344)]
@@ -568,20 +568,20 @@ class Site:
             import north_entrance
             import yun_drive,yun_lane
             import end_path
-            yun_drive.avenue(self,north,tail,entries.union(end_path.gate()))
+            yun_drive.avenue(self,tail,entries.union(end_path.gate()))
             north_entrance.avenue(self)
             from wood_steps import build as stone_trail
             stone_trail(self,yun_lane.join(),yun_drive.middle())
         else:
-            self.road("金陵大道",[north,(-655,94),(-654,141),(-618,224),(-550,259),*tail],
-                      11,offset=.077,openings=entries)
+            jl.north(self,[(-654,141),(-618,224),(-550,259),*tail],entries,
+                     11.,.077,continue_to_gate=True)
             trace=[(-653.566,142),(-619,121),*west_tie]
             gate=Point(*west_tie[-1]).buffer(5.131) if west is not None else None
             self.road("西环道",trace,6.1,offset=.067,openings=gate)
         # The utility lane ends at the pump and the flat-roof building.
-        self.road("西平北支",[dining.world(-105.14,-34.32),dining.world(-44.1,-34.32)],3.6,
+        self.road("西平北支",[dining.world(-105.14,-34.32),dining.world(jl.WEST+.05,-34.32)],3.6,
                   "walk",False,offset=.084)
-        self.road("西平入口",[dining.world(-57.1,-81.98),dining.world(-44.1,-81.98)],3.823,
+        self.road("西平入口",[dining.world(-57.1,-81.98),dining.world(jl.WEST+.05,-81.98)],3.823,
                   "concrete",False,offset=.086)
         for y in ((-101.2,) if branch else (-101.2,24.11,66.3)):
             self.road("学生公寓通道",[(-752,y),(-651,y)],3.8,"walk",False,offset=.074)
@@ -603,7 +603,7 @@ class Site:
             self.road("学生公寓西路",[(-751,-117),(-751,64)],4.22,offset=.084)
         self.road("学生公寓东路",[(-550,-314),(-550,64)],4.4,offset=.083)
         self.road("场外小径",[dining.world(-154.1,-175.6),dining.world(-133.1,-176.8),
-                  dining.world(-106.219,-178.736),dining.world(-78.23,-180.839),dining.world(-44.1,-180.54)],
+                  dining.world(-106.219,-178.736),dining.world(-78.23,-180.839),dining.world(-43.8+jl.shift(-180.54),-180.54)],
                   2.377,"walk",False,offset=.076)
         if not branch:
             self.road("北场网球场",[(-448,293.83),(-451.72,302.18),(-464.04,336.75),(-474.21,365.1)],4.4,offset=.079)

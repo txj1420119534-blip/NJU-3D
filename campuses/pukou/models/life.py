@@ -158,8 +158,8 @@ def populate(c,s):
             spawn(poles[1],side*12.86,-381+j*14.96,0 if side<0 else pi)
         for j in range(4):spawn(poles[0],-357.94 if side>0 else -388.97,165+j*10,pi if side>0 else 0)
         for j in range(15):spawn(poles[1],-653+side*6.6,-356+j*28.2,0 if side<0 else pi)
-    import bath
-    for lane in bath.seeds(c.lanes):
+    import bath,jinling_lane
+    for lane in bath.seeds(jinling_lane.seeds(c.lanes)):
         if lane["name"] not in ("孔子路","育英路","行知路","西山路","金陵大道","东环路","翠坪路","学府路","宿舍环道"):continue
         line=LineString(lane["points"])
         for j in range(1,round(line.length/29)):

@@ -573,6 +573,14 @@ if(scene.metadata.student_walk){
 if(scene.metadata.residence){
  const [tx,ty,tz,az,head,go,theta,back,apron,half,,,splay,entries]=scene.metadata.residence;
  const c=Math.cos(az),s=Math.sin(az);
+ if(scene.metadata.residence[14]){
+  const [west,east]=scene.metadata.residence[14];
+  for(const y of [-134,0,128]){
+   const cross=[west+.36,east-.36].map(x=>[tx+c*x-s*y,ty+s*x+c*y,tz+1.66]);
+   check('Jinling/Cross/'+y,cross);
+   check('Jinling/Back/'+y,[...cross].reverse());
+  }
+ }
  for(const [id,cx,cy,sign,n,rise,grade,edge,toe,top] of entries){
   function eye(a,b,z){
    const x=cx+sign*a,y=cy+sign*b;

@@ -129,13 +129,13 @@ class Limits:
             u,v=dining.local(x,y)
             if -139.-pad<u<-44. and -259.-pad<v<-7.:
                 return "xiping"
-            if -56.-pad<u<-18.+pad and -296.<v<-161.:
+            if -56.-pad<u<-16.+pad and -296.<v<-161.:
                 return "south2"
         if self.residence and -773.<x<-540. and -318.<y<62.:
             u,v=dining.local(x,y)
             if (-136.-pad<u<64.+pad and 48.-pad<v<168.+pad or
                 -52.-pad<u<62.+pad and -165.-pad<v<-51.+pad or
-                -47.-pad<u<-26.+pad and -161.-pad<v<168.+pad):
+                -47.-pad<u<-21.+pad and -161.-pad<v<174.+pad):
                 return "jinling"
         if group in STREET:
             hits=self.traffic.query(center,predicate="dwithin",distance=pad)

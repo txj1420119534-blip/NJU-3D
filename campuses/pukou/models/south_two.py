@@ -6,6 +6,7 @@ on the referenced panorama. Fences and fittings describe that view only.
 from contextlib import contextmanager
 from math import sin,cos,pi,ceil,hypot,atan2
 import dining as g
+import jinling_lane
 import xiping as x
 from residence_wings import place
 from masonry import SchoolWalls
@@ -304,7 +305,7 @@ def avenue(c,s):
         for i in range(12):
             v=-238.845+i*6.42
             if -187.<v<-165.:continue
-            u=-36.055+11.8*side+.422*sin(i)
+            u=-36.055+jinling_lane.shift(v)+11.8*side+.422*sin(i)
             if v<-231.74 and side<0:continue
             plant(c,KEY,u,v,s.z(*g.world(u,v))-g.Z,"shade",i,.922+.164*cos(i))
     for i,(u,v) in enumerate(((-59.56,-248.303),(-54.557,-238.113),(-56.987,-264.716),
@@ -331,6 +332,8 @@ def cameras(c):
     view("SouthTwo","南二门 · 门外金陵大道", (u,-south,h),
          (u+34*sin(theta),-south+34*cos(theta),h+.486),32)
     view("SouthTwoClose","南二门 · 校门与自行车棚",(-39.817,-276.53,.144),(-36.942,-255.,.714),21)
+    view("SouthTwoEdge","南二门 · 星湖一侧检查路基",(-21.65,-244.6,.471),(-32.26,-236.,-1.37),25)
+    view("SouthTwoLane","南二门 · 车道向北",(-36.31,-242.83,.096),(-25.,-222.81,-.457),25)
     view("SouthTwoBack","南二门 · 校内回望",(-40.822,-241.964,.156),(-36.02,-258.92,.183),20)
     view("SouthTwoBikes","南二门 · 车棚",(-27.481,-270.831,.153),(-22.994,-261.461,.082),19)
     view("SouthTwoSide","南二门 · 步行侧道",(-46.256,-270.967,.146),(-45.475,-249.637,.477),25)

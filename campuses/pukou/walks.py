@@ -77,7 +77,8 @@ def common(side):
 
 
 def street():
-    return [(-36.116+.384*sin(k*.72),-152.784+k*11.68) for k in range(28)]
+    from east_grid import AXIS
+    return [(AXIS+.384*sin(k*.72),-152.784+k*11.68) for k in range(28)]
 
 
 def lap():
@@ -554,10 +555,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if key.startswith("Yu"):
             control=[yu.world(*point) for point in control]
         if key.startswith("Dining"):
-            # The room keeps its local controls. Stretch the walk only
-            # over the plain part of the apron back to the fixed street.
-            control=[dining.meal_world(x-dining.DX*max(0.,min(1.,(-x-20.)/12.)),y)
-                     for x,y in control]
+            control=[dining.meal_world(*point) for point in control]
         if key.startswith(("Residence","West","Xiping","Xinghu")):
             control=[dining.world(*point) for point in control]
         control=np.asarray(control)

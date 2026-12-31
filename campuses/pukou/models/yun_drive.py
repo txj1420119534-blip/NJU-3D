@@ -48,12 +48,10 @@ def seams(s,route,lane_area):
     cover(s,s.grades,white,"paint",a.OFFSET+.0053,skirt=False)
 
 
-def avenue(s,north,tail,entries):
-    knots=[north,(-655.,94.),*a.JINLING,*tail]
-    lane(s,"金陵大道",sh.LineString(knots),a.WIDTH)
-    # Reuse both existing strips up to the start of the bend.
-    for r in (knots[:3],[a.JINLING[-1],*tail]):
-        s.road("金陵大道",r,a.WIDTH,record=False,offset=a.OFFSET,openings=entries)
+def avenue(s,tail,entries):
+    import jinling_lane
+    jinling_lane.north(s,[*a.JINLING,*tail],entries,a.WIDTH,a.OFFSET)
+    s.road("金陵大道",[a.JINLING[-1],*tail],a.WIDTH,record=False,offset=a.OFFSET,openings=entries)
     route=sh.LineString(a.JINLING)
     top=middle()
     # Trim only the sides, leaving the two tangential ties open.

@@ -87,6 +87,8 @@ META=dict(frame=[d.X,d.Y,d.Z,d.ANGLE],ring=RING,disk=DISK,curve=CURVE,
 POLY=Polygon(BASIN)
 TRACK=(-28.541,35.121,-183.212,1.084,-.282)
 META["track"]=TRACK
+META["slope"]=(-23.41,5.77)
+META["crossfall"]=(.025,3.169)
 
 
 def footpath(u):
@@ -94,8 +96,16 @@ def footpath(u):
     a,b,y,w,z=TRACK
     t=np.clip((u+20.671)/10.742,0.,1.)
     v=y-4.51*t*t*(3.-2.*t)
-    level=z+(HIGH-z)*np.clip((u+26.117)/31.887,0.,1.)
+    start,stop=META["slope"]
+    level=z+(HIGH-z)*np.clip((u-start)/(stop-start),0.,1.)
     return v,level
+
+
+def crown(u,v):
+    """Follow the Jinling grade across the entrance, fade into the curve."""
+    mid,z=footpath(u)
+    slope,run=META["crossfall"]
+    return z+slope*(v-mid)*np.clip(1.-(u-META["slope"][0])/run,0.,1.)
 
 
 def steps(u,v):
@@ -111,8 +121,8 @@ FLOORS=[(Polygon(q),h) for q,h in PLATES]
 def height(x,y):
     u,v=d.local(x,y)
     if TRACK[0]<=u<=TRACK[1]:
-        path,z=footpath(u)
-        if abs(v-path)<TRACK[3]:return z+d.Z
+        path,_=footpath(u)
+        if abs(v-path)<TRACK[3]:return crown(u,v)+d.Z
     z=steps(u,v)
     if z is not None:return z+d.Z
     pt=Point(u,v)

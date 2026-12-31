@@ -170,7 +170,7 @@ def belt(c,kit,site=None):
         for j in range(14):
             y=-158.02+j*7.915
             if y>-53. or -139.<y<-133. or -86.4<y<-77.62:continue
-            tree(-47.471+.563*cos(j),y,-.073,j,False,.926+.109*sin(j))
+            tree(r.VERGE_W-3.321+.563*cos(j),y,-.073,j,False,.926+.109*sin(j))
         for k in range(8):
             y=48.611+18.93*k
             if y>164.:break

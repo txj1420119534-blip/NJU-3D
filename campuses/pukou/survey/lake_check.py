@@ -101,7 +101,7 @@ def check(path):
     u=np.linspace(x.TRACK[0]+.065,x.TRACK[1]-.08,911)
     mid,zz=x.footpath(u)
     p=np.vstack([np.c_[u,mid+s] for s in (-.661,0.,.661)])
-    expected=np.tile(zz+.006,3)
+    expected=x.crown(*p.T)+.006
     top=sample(t["entry"],p,expected,"approach",.021)
     report["path"]=exposed(t,p,top)
     report["path"]["max_height_error_m"]=round(float(abs(top-expected).max()),5)

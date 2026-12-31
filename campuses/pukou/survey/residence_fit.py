@@ -220,7 +220,7 @@ def circle(m,x,y,h,r,side,u):
     return project(m,np.stack((ax,ay,np.broadcast_to(h,ax.shape)),axis=-1))[...,1]
 
 
-def arcs(v,dims):
+def arcs(v,dims,grid=True):
     drone=v[:6]
     eye=dims[:6]
     (xw,yw,xe,ye,roof,r,glass,small,wide,top,go,rw,re,hw,he,lip,gate,arc,zw,ze)=dims[6:]
@@ -287,8 +287,9 @@ def arcs(v,dims):
         pt("drain."+side,camera_matrix(eye,side,(640.,640.,640.)),a,centres,6.8)
     add("risers",[rw-.157,re-.157,go-.349],[.011,.011,.024])
     add("column.plot",[small-18.,wide-54.,gate-1.,arc-31.],[1.3,2.7,.12,3.7])
-    add("grid.x",[xw-v[10]-1.3,xe-v[8]+1.3],1.6)
-    add("grid.y",[yw-v[11]-1.5*v[14],ye-v[9]-1.5*v[13]],1.21)
+    if grid:
+        add("grid.x",[xw-v[10]-1.3,xe-v[8]+1.3],1.6)
+        add("grid.y",[yw-v[11]-1.5*v[14],ye-v[9]-1.5*v[13]],1.21)
     return out
 
 # Independent winter check from 2-20. Solve this camera only, then

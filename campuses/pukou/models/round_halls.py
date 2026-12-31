@@ -32,7 +32,12 @@ class Rotunda:
         _,self.x,self.y,self.s,self.n,self.rise,self.grade,self.edge,self.toe,self.top=r.layout(i)
         self.turn=0. if self.s>0 else pi
         self.roof=self.top+r.portal(i)[-1]
-        self.width=(r.wing(i+1)[1]-r.wing(i)[1]-r.DEPTH)*.5
+        # Distances to opposite window walls, measured from the door axis.
+        # Facing portals share sightlines, so the returns need not be equal.
+        self.ends={side:abs(self.y-r.wing(i+(side==self.s))[1])-.5*r.DEPTH
+                   for side in (-1,1)}
+        self.width=.5*(self.ends[1]+self.ends[-1])
+        self.middle=.5*(self.ends[1]-self.ends[-1])
         self.low=self.roof-r.LIP
 
     def part(self,title,n=0):
@@ -92,7 +97,7 @@ class Rotunda:
                           0.,0.,0.,.405,.49 if self.s>0 else .353,67+mode,0)
             # Low white walls under the return glazing.
             for sign in (-1,1):
-                a,b=sorted((sign*(r.GARDEN-.03),sign*self.width))
+                a,b=sorted((sign*(r.GARDEN-.03),sign*self.ends[sign]))
                 p.block(-.48,.061,a,b,self.grade-.169,z,"white_tile")
 
     def forecourt(self):
@@ -212,11 +217,10 @@ class Rotunda:
         top,z=self.low,self.top
         outer=hypot(r.DOOR,r.GLASS)
         split=atan2(r.DOOR,r.GLASS)
-        width=self.width+.503
         with self.part("door_glass") as p,self.part("lobby") as q:
-            q.block(r.BACK,.009,-width,width,-.219,z,"granite")
+            q.block(r.BACK,.009,-self.ends[-1]-.503,self.ends[1]+.503,-.219,z,"granite")
             for u in [r.BACK+j*.91 for j in range(1,9)]:
-                q.box(u,0.,z,.014,width*2,.006,"seam")
+                q.box(u,self.middle,z,.014,2.*self.width+1.006,.006,"seam")
             for j in range(-13,14):
                 q.box(.5*r.BACK,.87*j,z,-r.BACK,.014,.006,"seam")
             # Curved portico. The two extra piers at the straight-wall
@@ -233,6 +237,7 @@ class Rotunda:
                 points=[(outer*cos(t1+j*(t2-t1)/5),outer*sin(t1+j*(t2-t1)/5)) for j in range(6)]
                 for a,b in zip(points,points[1:]):self.glazing(p,a,b,z,top)
             for side in (-1,1):
+                width=self.ends[side]+.503
                 a,b=sorted((side*outer,side*width))
                 y=side*(outer+3.917)
                 q.cyl(.094,y,z-.031,.229,top-z+.047,"pearl",16)
@@ -257,16 +262,17 @@ class Rotunda:
     def cover(self):
         roof,ceiling=self.roof,self.low
         b=r.BACK-.371
-        w=self.width+.509
+        lo,hi=-self.ends[-1]-.509,self.ends[1]+.509
         with self.part("entrance_slab") as p,self.part("edge_fascia",1) as q:
-            p.block(b,.0,-w,w,ceiling,roof-.229,"white_tile")
-            p.block(b+.074,-.025,-w+.136,w-.136,roof-.26,roof-.173,"concrete")
+            p.block(b,.0,lo,hi,ceiling,roof-.229,"white_tile")
+            p.block(b+.074,-.025,lo+.136,hi-.136,roof-.26,roof-.173,"concrete")
             sector(p,Q,r.CANOPY-.169,ceiling,roof-.236,"white_tile")
             sector(p,Q,r.CANOPY-.109,roof-.242,roof-.172,"concrete")
             arc(p,-Q,Q,r.CANOPY-.233,r.CANOPY-.043,roof-.248,roof-.048,"white_tile",66)
             arc(p,-Q,Q,r.CANOPY-.279,r.CANOPY,roof-.056,roof,"weatherbar",66)
             arc(p,-Q,Q,r.CANOPY-.279,r.CANOPY-.007,roof-.425,roof-.323,"stone",66)
             for y in (-1,1):
+                w=self.ends[y]+.509
                 a,c=sorted((y*(r.CANOPY-.128),y*w))
                 p.block(-.127,.086,a,c,roof-.46,roof-.055,"white_tile")
                 p.box(-.027,.5*(a+c),roof-.059,.319,c-a,.122,"weatherbar")
@@ -274,10 +280,10 @@ class Rotunda:
                 p.box(b/2,y*(w-.061),roof-.118,-b,.168,.26,"stone")
                 for j in range(3):
                     q.cyl(b+.701,2.17*y+j*2.833*y,roof-.182,.061,.328,"clad",8)
-            p.box(b+.058,0.,roof-.131,.169,w*2.,.274,"stone")
+            p.box(b+.058,self.middle,roof-.131,.169,hi-lo,.274,"stone")
             for j in range(1,10):
                 x=b+j*(-b/10)
-                q.box(x,0.,roof-.165,.029,w*2-.167,.014,"seam")
+                q.box(x,self.middle,roof-.165,.029,hi-lo-.167,.014,"seam")
             q.box(-.036,0.,roof-.208,.087,2*(r.CANOPY-.072),.09,"concrete")
             q.cyl(r.CANOPY-.112,0.,ceiling+.198,.089,.149,"metal",12)
             q.box(r.CANOPY-.132,0.,ceiling+.21,.141,.218,.108,"tube_light")
@@ -362,7 +368,7 @@ class Rotunda:
         for side in (-1,1):
             for j in range(2):
                 x=-5.875+4.164*j
-                v=side*(self.width+.285)
+                v=side*(self.ends[side]+.285)
                 with p.at(x,v,z,0 if side==1 else pi):
                     p.box(0.,-.055,1.138,1.77,.177,2.299,"mahogany")
                     p.box(0.,-.141,1.131,1.621,.074,2.212,"wood")

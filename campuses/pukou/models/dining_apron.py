@@ -203,7 +203,7 @@ def washing(c,walls):
 def apron(c,walls):
     from life import bicycle
     with part(c,"forecourt") as p,part(c,"drains",1) as q:
-        # Main slab overlaps the avenue at the low western kerb. The
+        # Main slab joins the avenue at the low western kerb. The
         # three flights and two side aisles remain distinct surfaces.
         p.block(PEDESTRIAN,TOE,-35.648,35.302,-.204,0.,"concrete")
         for sign in (-1,1):
@@ -213,7 +213,7 @@ def apron(c,walls):
             p.block(.04,s.DEPTH+2.31,a,b,-.251,0.,"light_walk")
         p.block(s.DEPTH,58.79,-HALF,HALF,-.313,0.,"concrete")
         manholes(q)
-        for k in range(1,7):
+        for k in range(1,6):
             x=TOE-.47-k*3.865
             q.box(x,0.,-.003,.019,70.482,.011,"weatherbar")
         for k in range(-8,9):
@@ -222,10 +222,10 @@ def apron(c,walls):
         for x,y in ((-27.95,17.854),(-28.017,-22.247)):
             walls.repeat(p,"fork_lamp",(x,y,0.,0.),light)
             barrier(c,x-.174,x+.174,y-.174,y+.174,-.023,7.46)
-        # Thin transverse stripes and two pairs of bollards beyond the
-        # forecourt. Keep the stripe paint above the draped street surface.
+        # 2-06_d. Thin transverse stripes across the avenue extend from
+        # the western parking strip to the edge of the smoother apron.
         for k in range(3):
-            q.box(-35.133-s.DX,9.695+.551*k,.002,10.503,.221,.009,"paint")
+            q.box(PEDESTRIAN-7.426,9.539+.775*k,.007,14.722,.236,.009,"paint")
         for i in (-1,1):
             for j in range(4):
                 x,y=TOE-1.967-j*.952,30.641*i

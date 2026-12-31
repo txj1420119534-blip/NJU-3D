@@ -85,15 +85,15 @@ def rows(centres):
         for x in (-139.71,65.39):take(x,y,.001)
     # P27 removed station 10 to leave the Xiping entrance clear.
     for j in (0,1,2,4,5,6,7,8,9,11,12,13):
-        take(-47.471+.563*np.cos(j),-158.02+j*7.915,.001)
+        take(r.VERGE_W-3.321+.563*np.cos(j),-158.02+j*7.915,.001)
     if np.any(occupied!=1) or len(xy)!=84:raise ValueError("Unmatched avenue roots")
     # No root in the full throat. Test the returning walking path as
     # well, since it cuts diagonally across the eastern part of the gap.
     import shapely as sh
     from west_routes import WALKS
     roots=sh.MultiPoint(xy)
-    mouth=sh.box(-51.,-86.4,-44.15,-77.62)
-    gap=roots.distance(sh.LineString(WALKS[0][3][23:28]))
+    mouth=sh.box(-51.,-86.4,r.VERGE_W,-77.62)
+    gap=roots.distance(sh.LineString(WALKS[0][3][23:29]))
     if gap<4.5 or roots.distance(mouth)<.33:raise ValueError("Obstructed western access")
     return round(float(gap),4)
 

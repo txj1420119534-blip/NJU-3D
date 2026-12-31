@@ -597,7 +597,10 @@ function grounds(scene,buffer,offset){
   const [start,end,path,width,level]=lake.track;
   if(u>=start&&u<=end){
    const g=clamp((u+20.671)/10.742,0,1),center=path-4.51*g*g*(3-2*g);
-   if(Math.abs(v-center)<width)return oz+level+(z+3*r-level)*clamp((u+26.117)/31.887,0,1);
+   const [left,right]=lake.slope||[-26.117,5.77];
+   const [slope,run]=lake.crossfall||[0,1];
+   if(Math.abs(v-center)<width)return oz+level+(z+3*r-level)*clamp((u-left)/(right-left),0,1)+
+      slope*(v-center)*clamp(1-(u-left)/run,0,1);
   }
   if(u>=a&&u<=b&&v<=back){
    const g=(u-a)/(b-a),w=v-((1-g)*lake.toe[0][1]+g*lake.toe[1][1]-.923*g*(1-g));
@@ -1168,7 +1171,8 @@ function grounds(scene,buffer,offset){
   if(scene.metadata.residence&&x>-760&&x<-546&&y>-316&&y<61){
    const [tx,ty,tz,az,head,go,theta,back,apron,half,,,splay,entries]=scene.metadata.residence;
    const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
-   if(u>=-44.15&&u<=-28.18&&v>=-162.5&&v<=173.5)h=tz;
+   const [west,east]=scene.metadata.residence[14]||[-44.15,-28.18];
+   if(u>=west&&u<=east&&v>=-162.5&&v<=173.5)h=tz;
    for(const [,cx,cy,sign,n,rise,grade,edge,,top] of entries){
     const a=sign*(u-cx),b=Math.abs(v-cy);
     if(b>half||a<back||a>edge)continue;

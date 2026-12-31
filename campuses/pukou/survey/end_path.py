@@ -6,6 +6,7 @@ road is stored in the main avenue frame to match its existing end ties.
 from math import floor
 
 import dining as d
+import jinling_lane as jl
 import end_house as e
 
 # The old western service lane turns just short of the line under the trees.
@@ -58,9 +59,9 @@ def gate():
                          sh.box(-664.1,22.,-647.36,37.7)])
 
 
-def side():
+def side(legacy=False):
     import shapely as sh
-    return sh.LineString([d.world(-36.165,173.5),(-655.,94.)])
+    return sh.LineString([jl.OLD_N,jl.NORTH_GRIP] if legacy else jl.rise())
 
 
 def ground():
@@ -72,12 +73,13 @@ def ground():
     ]).buffer(.923,quad_segs=6).buffer(-.923,quad_segs=6)
 
 
-def footprint():
+def footprint(legacy=False):
     import shapely as sh
     # Do not duplicate the flat top of Jinling Avenue at its north tie.
-    east=side().buffer(5.5,cap_style="flat")
+    east=side(legacy).buffer(5.5,cap_style="flat")
+    a,b=(-44.15,-28.18) if legacy else (jl.WEST,jl.EAST)
     apron=sh.Polygon([d.world(x,y) for x,y in
-           ((-44.15,162.),(-28.18,162.),(-28.18,173.5),(-44.15,173.5))])
+           ((a,162.),(b,162.),(b,173.5),(a,173.5))])
     return ground().difference(sh.union_all([east,apron]))
 
 
@@ -124,7 +126,7 @@ def level(layers,x,y,ground):
     for offset,(l,b,r,t),poly in layers:
         if l<=x<=r and b<=y<=t and sh.contains_xy(poly,x,y):return ground+offset
     u,v=d.local(x,y)
-    if -44.15<=u<=-28.18 and v<=173.5:return d.Z
+    if jl.WEST<=u<=jl.EAST and v<=173.5:return d.Z
     return ground+.073
 
 
