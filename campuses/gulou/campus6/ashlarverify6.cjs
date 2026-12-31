@@ -3,7 +3,7 @@
 'use strict'
 const {unutf}=require('./gatebytes6.cjs')
 const {pixels,anchor}=require('./ashlarread6.cjs')
-const {rects}=require('./ashlarcoat6.cjs')
+const {rects,atlas,fineRects,fineAtlas}=require('./ashlarcoat6.cjs')
 const close=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i])
 function unpack(file){
   const d=new DataView(file.buffer,file.byteOffset,file.length)
@@ -34,11 +34,18 @@ function unpack(file){
   const revised=!!m.asset.extras?.control
   if(revised&&m.asset.extras.control!==anchor)throw Error('Anchor')
   if(parts.length!==2||m.images.length!==(revised?6:3))throw Error('Inventory')
+  const detail=m.asset.extras?.edition==='Grain'
+  if(revised){
+    const {front,sides,planes,padding}=m.asset.extras
+    const res=front[0]/768
+    if(![1,2,3,4].includes(res)||front[1]!==228*res||padding!==8||
+       !close(sides,detail?fineAtlas:atlas)||
+       JSON.stringify(planes)!==JSON.stringify(detail?fineRects:rects))throw Error('Incorrect stone layout')
+  }
   const images=m.images.map((im,i)=>{
     const x=view(im.bufferView)
     if(im.mimeType!=='image/png')throw Error('Missing PNG')
     const dims=revised?(i<3?m.asset.extras.front:m.asset.extras.sides):[768,228]
-    if(![768,1536,2304,3072,1792].includes(dims[0])||dims[1]>1024)throw Error('Texture size')
     return pixels(x,...dims)
   })
   const coat=m.materials.map((r,j)=>{
@@ -56,12 +63,13 @@ function unpack(file){
     if(pick(r.occlusionTexture,1)!==o)throw Error('AO')
     return {w:a.w,h:a.h,a:a.data,o:o.data,n:n.data}
   })
-  return {parts,coat,m,revised}
+  return {parts,coat,m,revised,detail}
 }
 function audit(a,b){
   if(a.revised||!b.revised||JSON.stringify(a.m.nodes)!==JSON.stringify(b.m.nodes)||
      JSON.stringify(a.m.scenes)!==JSON.stringify(b.m.scenes))throw Error('Placement')
   let faces=0,vertices=0,error=0,minArea=Infinity
+  const planes=b.detail?fineRects:rects
   const groups=[0,0,0,0,0]
   for(let q=0;q<2;q++){
     const v=b.parts[q],p=a.parts[q]
@@ -79,9 +87,9 @@ function audit(a,b){
       const x=uv[j*2]*w,y=uv[j*2+1]*h
       if(t[l+3]!==1||!(x>=0&&x<=w&&y>=0&&y<=h))throw Error('UV range')
       if(q===1){
-        const face=rects.findIndex(r=>r.N.every((d,i)=>d===n[k+i])&&r.T.every((d,i)=>d===t[l+i]))
+        const face=planes.findIndex(r=>r.N.every((d,i)=>d===n[k+i])&&r.T.every((d,i)=>d===t[l+i]))
         if(face<0)throw Error('Orientation')
-        const [a,b,c,d]=rects[face].rect
+        const [a,b,c,d]=planes[face].rect
         if(x<a-.001||x>a+c+.001||y<b-.001||y>b+d+.001)throw Error('Atlas bounds')
         plane[j]=face
       }
