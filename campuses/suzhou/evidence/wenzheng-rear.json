@@ -1,0 +1,267 @@
+{
+ "source": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+ "mesh": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+ "renderer": "c11d03737790ff2cec47cc52f212f89335145cb0fd34f5dee625ee1d52061bd4",
+ "original": {
+  "index": "f3e39384a94b5d08ced483a636a8c816707cdfe092dcbb7af0050b3b129959be",
+  "summary": {
+   "poses": 57,
+   "in_frame": 11779121,
+   "px": 5.167551500243953e-11,
+   "px_32": 0.022088017955999125
+  },
+  "assets": {
+   "east_gate": {
+    "poses": 3,
+    "in_frame": 234637,
+    "px": 3.743859047021794e-12,
+    "px_32": 0.0002627289065186978,
+    "sheet": "4453a0fbff860b84c345cb9fb2d1404d9a20e5c5fa70339f6538a13fed1d0996"
+   },
+   "southeast_gate": {
+    "poses": 3,
+    "in_frame": 4943,
+    "px": 1.0781666577242763e-11,
+    "px_32": 8.090490413401796e-05,
+    "sheet": "a3f98b5045468ba6df5c427d5a55041639e776752d304be7ba5374bbc9167d3f"
+   },
+   "south_gate": {
+    "poses": 3,
+    "in_frame": 5251,
+    "px": 1.7338152747537238e-11,
+    "px_32": 1.7338152747537238e-11,
+    "sheet": "120b0cf166fb4e0df2b7c674ec491e6475aa8d8ecc4b31b6d17cb7964eb30f75"
+   },
+   "west_gate": {
+    "poses": 3,
+    "in_frame": 19019,
+    "px": 6.759125307360974e-12,
+    "px_32": 1.5252425511078349e-05,
+    "sheet": "582638c7d6dc2bf40484ed6887ea28df35daca08f325f3e6aca038f819934b44"
+   },
+   "north_gate": {
+    "poses": 3,
+    "in_frame": 6878,
+    "px": 5.167551500243953e-11,
+    "px_32": 0.022088017955999125,
+    "sheet": "6ade208c4e69619cdac6aa47c9bd7e66e7a7c30543b8e75675528dec37de874c"
+   },
+   "tram_1": {
+    "poses": 3,
+    "in_frame": 28528,
+    "px": 1.7149941038511253e-11,
+    "px_32": 1.7149941038511253e-11,
+    "sheet": "aca891ae7bc9e695af0148feae6bd06beb950170ae351bce78cefbf35296c4b3"
+   },
+   "tram_2": {
+    "poses": 3,
+    "in_frame": 25142,
+    "px": 3.842847400787252e-12,
+    "px_32": 3.842847400787252e-12,
+    "sheet": "08ab20f746cbc2210e13d78212b0f8c23aaa2757159514793fad4c501cf2a658"
+   },
+   "scholars": {
+    "poses": 3,
+    "in_frame": 792445,
+    "px": 1.30243181213598e-11,
+    "px_32": 0.004696693032636312,
+    "sheet": "da63fef572a4d06f87294c6063669a8bd66c3a57f045d0d685d92084804b2070"
+   },
+   "lakeside": {
+    "poses": 3,
+    "in_frame": 96068,
+    "px": 2.5568483211361082e-11,
+    "px_32": 0.00041381471055324654,
+    "sheet": "a97c9c7efa2ab8198722647e99aa376fb5283f44d54400fb2ee3b8f22f427c84"
+   },
+   "east_garden": {
+    "poses": 4,
+    "in_frame": 191304,
+    "px": 3.444776843054044e-11,
+    "px_32": 0.0025636338830762593,
+    "sheet": "3df6b968fdb0b67179b06d65a9b08563a7fa907ca16065f002f1745203007868"
+   },
+   "west_garden": {
+    "poses": 4,
+    "in_frame": 87225,
+    "px": 4.3251279705979784e-11,
+    "px_32": 0.0012598943213692918,
+    "sheet": "5cac4b62e3cdb0696ca48ba60ef5b1c83d03969673cb8c2c0a0e10c4c7fc47e8"
+   },
+   "violet": {
+    "poses": 3,
+    "in_frame": 258740,
+    "px": 6.2564084767814214e-12,
+    "px_32": 0.00015212834290855552,
+    "sheet": "f4a1d8ee4ba5651451ebe46ee43e9a5711254ac1e0e9dbe09af80ba552e2904e"
+   },
+   "lookout": {
+    "poses": 3,
+    "in_frame": 88725,
+    "px": 1.4524473784541177e-11,
+    "px_32": 2.8975343102659137e-05,
+    "sheet": "35332e783530b7bcddc6259c90275d3f123c6dbe0c45e8452225a4dc3ab6e18b"
+   },
+   "tianshu": {
+    "poses": 10,
+    "in_frame": 9310507,
+    "px": 5.03633974252277e-12,
+    "px_32": 0.0003357015011497849,
+    "sheet": "62bcdffe9ff53aa05998b0b37421f02c8103a3df13bf508e01a95e5db39cbbc2"
+   },
+   "wenzheng": {
+    "poses": 6,
+    "in_frame": 629709,
+    "px": 7.746219458208697e-12,
+    "px_32": 0.0002213910393881858,
+    "sheet": "e7e6bd7ddb586978ce52bea046e26011f09d6fbf26688e884d4f0b4cc144b9e2"
+   }
+  }
+ },
+ "anchor": [
+  -62.99803948191614,
+  106.89015987304414,
+  0.0,
+  0.5558425256092824
+ ],
+ "catalog": "3c2c3443c9c90ddec939f6bf8434a0b455e79ca824f983b371a0fb1c045cc98e",
+ "readings": {
+  "WenzhengNorth": {
+   "front": 38.607,
+   "front_min": 6.08397,
+   "near": 5.58924,
+   "down": 4.9297,
+   "up": 20000.0,
+   "closest_material": 77.0,
+   "leaves": 0.0,
+   "focus_leaves": 0.0
+  },
+  "WenzhengCorner": {
+   "front": 0.536839,
+   "front_min": 0.259913,
+   "near": 0.28043,
+   "down": 5.739,
+   "up": 0.341632,
+   "closest_material": 80.0,
+   "leaves": 0.632099,
+   "focus_leaves": 0.333333
+  },
+  "WenzhengGap": {
+   "front": 21.1182,
+   "front_min": 9.86354,
+   "near": 5.84994,
+   "down": 5.789,
+   "up": 20000.0,
+   "closest_material": 69.0,
+   "leaves": 0.0,
+   "focus_leaves": 0.0
+  },
+  "WenzhengRear": {
+   "front": 16.2844,
+   "front_min": 8.38077,
+   "near": 2.2605,
+   "down": 6.439,
+   "up": 20000.0,
+   "closest_material": 78.0,
+   "leaves": 0.0,
+   "focus_leaves": 0.0
+  },
+  "PorchAbove": {
+   "front": 94.623,
+   "front_min": 45.0425,
+   "near": 41.305,
+   "down": 40.9577,
+   "up": 20000.0,
+   "closest_material": 25.0,
+   "leaves": 0.0,
+   "focus_leaves": 0.0
+  },
+  "PorchReturn": {
+   "front": 12.4859,
+   "front_min": 3.18919,
+   "near": 1.66939,
+   "down": 1.652,
+   "up": 7.90248,
+   "closest_material": 25.0,
+   "leaves": 0.0,
+   "focus_leaves": 0.0
+  }
+ },
+ "images": {
+  "Detail_WenzhengGap": "d3f262ff65a79b41eb214760f25013def68afdb61ade5d99fc1e31ca6695625a",
+  "Detail_WenzhengRear": "2412fe52dd55cf5503ebf5afccc724d84bd3af37fa72890d86336b1997757845"
+ },
+ "projection": {
+  "Detail_WenzhengGap": {
+   "frustum_vertices": 127693,
+   "max_px": 1.6299949474720367e-12,
+   "max_placement32_px": 2.941774353144448e-05
+  },
+  "Detail_WenzhengRear": {
+   "frustum_vertices": 128533,
+   "max_px": 2.2483373146964054e-12,
+   "max_placement32_px": 6.07148266323981e-05
+  }
+ },
+ "cameras": {
+  "Detail_WenzhengGap": {
+   "label": "文正楼 · 从元和楼东侧看两层窗带",
+   "eye": [
+    18.642499999999995,
+    23.35999999999999,
+    5.68
+   ],
+   "target": [
+    -1.6474999999999898,
+    7.369999999999976,
+    6.82
+   ],
+   "lens": 19.25,
+   "ortho": 0,
+   "source_camera": "WenzhengGap"
+  },
+  "Detail_WenzhengRear": {
+   "label": "文正楼 · 错开树冠看北翼",
+   "eye": [
+    29.732499999999987,
+    17.959999999999965,
+    6.33
+   ],
+   "target": [
+    0.43249999999999944,
+    2.360000000000012,
+    5.85
+   ],
+   "lens": 24.2,
+   "ortho": 0,
+   "source_camera": "WenzhengRear"
+  }
+ },
+ "summary": {
+  "poses": 2,
+  "in_frame": 256226,
+  "px": 2.2483373146964054e-12,
+  "px_32": 6.07148266323981e-05
+ },
+ "pages": [
+  {
+   "file": "WenzhengGap.jpg",
+   "sha256": "f91ad0ec57c9865d5f3773efc973242b1fd5c375e66dda82b9504d4c62a2eab2",
+   "bytes": 408270,
+   "size": [
+    2176,
+    1616
+   ]
+  },
+  {
+   "file": "WenzhengRear.jpg",
+   "sha256": "1392004af1999e4a42f9d51a023c2a239b2734c5ddc300c5850d0dabc7f3089a",
+   "bytes": 491875,
+   "size": [
+    2176,
+    1616
+   ]
+  }
+ ],
+ "script": "faa99edf97b908238fcd44eb86a67da0b14346521d708cac5d5a8b40f9d4682b"
+}
