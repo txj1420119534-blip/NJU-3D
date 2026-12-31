@@ -283,3 +283,30 @@ done
 ```
 
 上述反例测试只修改内存中的单个数字，检查被替换的原始编号、步序、位置、材质及间距均无法通过。初调版与含东南山脊的整校版 `21abbf0f33be` 的完整记录均通过，各自拒绝全部 23 个反例。后者使用本次新编解的碰撞流及独立重投的 74,744 个加密点。两次 `verify.csv` 的 SHA-256 均以 `0572d480` 开头，加密结果均以 `030c317b` 开头。此修正只涉及检查器，无需重打包网页。复看了连桥、上楼暂停、禁止楼梯三组触屏截图。本机 4 核，在并行渲染时两次复读分别约 4 和 6 秒，原始日志、截图与结果留在 Cloud。下一步核对乘梯与全图回放，仍未在实地、Unity 或 UE 测试。
+
+## N8 整校浏览器验收
+
+2026-12-31 UTC，`view3/Suzhou.html`，131,030,233 字节，SHA-256 `3bdfd2a66022d062cce48d189f83b5b7a55c78a5c1f36bf09ea72a08360470df`。对应整校网格 `21abbf0f33be`、场景 `b9fd9f7a58e9`。[复测摘要](../evidence/screening-n8.json)的 `viewer` 段与[图册校样](../atlas/revisit.md#19-组实渲与浏览器校样)分别列出原始报告散列。独立的坡道路线补充版和室内镜头转向试验另计。
+
+在同一 HTML 上积累的复测可以复用。35 份已有记录按散列联入新目录，包括宽度测试。另测湖湾、连通、带路、室内与门厅五组桌面和触屏仿真。加上两套菜单操作，合计 46 组、317 张截图，已逐组看过。另有布局检查 38 项。以下均为 Linux Chromium 156 / SwiftShader 只读回环地址结果，触屏用浏览器仿真。未测真机、Unity、UE 或实体无障碍条件。
+
+|项目|检查结果|
+|---|---|
+|入口与楼梯|桌面走完文正楼两端楼梯 771 步，102.284 m。触屏走完天枢楼折窗与回旋梯 1,498 步，188.430 m。每侧 9 张截图含连桥、禁用楼梯、上下楼、楼层切片及恢复行走。|
+|楼层菜单|272 次访问、2,176 次候选检查。回核 88,412 条射线。最大起点微调 0.1131 m。文正楼一个旧日志标签的处理见[来源复核](../notes/edition-audit.md#浏览器中的三个来源)。|
+|图册移交|24 项，最大复位差低于 0.001 mm。|
+|手动呼梯|8 个井道、5 组时序，182 组检查，910 次搭乘，最大位置误差约 0.0016 mm。|
+|运动画面|40 对可见性对照，共 11,859,820 个像素，改变 0 个。桌面和触屏各另核对 36 个呼梯时刻。此项只检查裁剪和显示一致性。|
+
+本机 4 核、16 GiB，分批运行。记录、截图和 HTML 在 Cloud，逐文件核对原始 56 份输入。对同一 SHA 完成其余场景、运动、菜单、阴影与铺装复核后，补测五组入口相关场景和汇总的调用如下。将目标设为新的空目录，已有同名记录时不要覆盖。
+
+```bash
+export CHROME=/usr/bin/chromium SUZHOU_IO_FACTOR=4
+for part in bay bay-touch links links-touch guide guide-touch indoor indoor-touch entrance entrance-touch
+do
+    node "$z/web/headless.js" "$n/view3/Suzhou.html" "$n/qa/liveui3/$part" "$part" loopback
+done
+"$p" -I "$z/atlas/evidence.py" browser "$n" --html "$n/view3/Suzhou.html" \
+    --links liveui3 --browser liveui3 --transfer v3-transfer --live v3-live \
+    --draws v3-drawlist --menus menus1 --menucheck menucheck1
+```

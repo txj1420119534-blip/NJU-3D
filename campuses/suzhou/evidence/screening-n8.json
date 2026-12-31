@@ -1,0 +1,412 @@
+{
+ "viewer": {
+  "report": "cfee32b0465973fe601221fc3185e6d16de4f343532ef205a8f467b39a38c9ff",
+  "browser": "156.0.8078.79",
+  "sha256": "3bdfd2a66022d062cce48d189f83b5b7a55c78a5c1f36bf09ea72a08360470df",
+  "bytes": 131030233,
+  "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+  "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "inputs": 56,
+  "screens": {
+   "desktop": 5,
+   "mobile": 6,
+   "detail": 5,
+   "optics": 6,
+   "film": 4,
+   "arrival": 5,
+   "arrival-touch": 5,
+   "floor": 4,
+   "floor-touch": 4,
+   "lift": 5,
+   "lift-touch": 5,
+   "library": 5,
+   "library-touch": 5,
+   "report": 9,
+   "report-touch": 9,
+   "meal17": 8,
+   "meal17-touch": 8,
+   "ridge": 7,
+   "ridge-touch": 7,
+   "westroom": 6,
+   "westroom-touch": 6,
+   "bamboo": 5,
+   "bamboo-touch": 5,
+   "stonepool": 4,
+   "stonepool-touch": 4,
+   "labs": 6,
+   "labs-touch": 6,
+   "sport": 10,
+   "sport-touch": 9,
+   "bay": 6,
+   "bay-touch": 6,
+   "study": 26,
+   "study-touch": 27,
+   "links": 5,
+   "links-touch": 5,
+   "guide": 5,
+   "guide-touch": 5,
+   "indoor": 6,
+   "indoor-touch": 6,
+   "entrance": 9,
+   "entrance-touch": 9,
+   "ambient": 3,
+   "ambient-touch": 3,
+   "paving-touch": 3,
+   "landings": 10,
+   "landings-touch": 10
+  },
+  "captures": 317,
+  "layout": 38,
+  "entry": {
+   "entrance": {
+    "step": 771,
+    "walk": 102.28371182541966,
+    "key": "return",
+    "title": "文正楼 · 两端楼梯",
+    "done": true
+   },
+   "entrance-touch": {
+    "step": 1498,
+    "walk": 188.42967705402177,
+    "key": "folds",
+    "title": "天枢楼 · 折窗与回旋梯",
+    "done": true
+   }
+  },
+  "transfer": {
+   "cases": 24,
+   "max_error_m": 4.762051801776579e-07
+  },
+  "labels": [
+   {
+    "from_record": "undefined/undefined",
+    "title": "二层长廊西端"
+   }
+  ],
+  "motion": {
+   "manual": {
+    "checks": 182,
+    "calls": 910,
+    "rides": 910,
+    "ticks": 222512,
+    "peak_error_m": 1.5306977019236001e-06,
+    "peak_step_ms": 540,
+    "shafts": 8,
+    "profiles": 5,
+    "boarding": 12
+   },
+   "webgl": {
+    "pairs": 40,
+    "pixels": 11859820,
+    "changed": 0
+   },
+   "recall": {
+    "desktop": {
+     "browser": "156.0.8078.79",
+     "calls": 4,
+     "moments": 36,
+     "retained": 9,
+     "pixels": 1691676,
+     "changed": 0
+    },
+    "touch": {
+     "browser": "156.0.8078.79",
+     "calls": 4,
+     "moments": 36,
+     "retained": 6,
+     "pixels": 616716,
+     "changed": 0
+    }
+   }
+  },
+  "menus": {
+   "visits": 272,
+   "selections": 20,
+   "tries": 2176,
+   "casts": 88412,
+   "max_adjust_m": 0.11308968375432293
+  }
+ },
+ "studio": {
+  "index": "2d7115f3a0fd675f226f98cefed6b19d3a48bef0816a5a9a89f4f05b2ba5fc7e",
+  "width": 1280,
+  "samples": 9,
+  "boards": 76,
+  "views": 459
+ },
+ "daylight": {
+  "day": "d66319dacbc49211eb32075553ffa7594df91f28997828cb54014b15773f1a9b",
+  "day_count": 75,
+  "index": "0e671424caa2822c121b9da814f6adf0302e86ad95aa9f6dc007ff17e8cf53d2",
+  "previous": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+  "threshold": 16,
+  "pairs": {
+   "Approach78": {
+    "size": [
+     1920,
+     1080
+    ],
+    "spp": 25,
+    "near": 0,
+    "changed": 403298,
+    "mean": 10.16471
+   },
+   "Approach792": {
+    "size": [
+     1920,
+     1080
+    ],
+    "spp": 25,
+    "near": 0,
+    "changed": 750957,
+    "mean": 17.38209
+   },
+   "Passage786": {
+    "size": [
+     1300,
+     731
+    ],
+    "spp": 25,
+    "near": 0,
+    "changed": 285740,
+    "mean": 14.89387
+   },
+   "PorchF818": {
+    "size": [
+     1440,
+     810
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 669097,
+    "mean": 27.92072
+   },
+   "HallA17": {
+    "size": [
+     1080,
+     598
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 327943,
+    "mean": 28.43597
+   },
+   "PondG14": {
+    "size": [
+     1160,
+     652
+    ],
+    "spp": 16,
+    "near": 47560,
+    "changed": 256092,
+    "mean": 17.90552
+   },
+   "GardenHole": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 741093,
+    "mean": 39.84453
+   },
+   "TianshuPass": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 496253,
+    "mean": 24.38859
+   },
+   "TianshuRead": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 240671,
+    "mean": 10.39204
+   },
+   "GardenDoor": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 712545,
+    "mean": 39.85508
+   },
+   "GardenBridge": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 575780,
+    "changed": 854200,
+    "mean": 54.374
+   },
+   "TianshuStair": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 150047,
+    "mean": 7.31077
+   },
+   "TianshuHall": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 548605,
+    "mean": 29.38788
+   },
+   "PorchDoor": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 346043,
+    "mean": 20.19279
+   },
+   "Wenzheng": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 666609,
+    "mean": 40.94973
+   },
+   "PorchReturn": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 700376,
+    "mean": 40.47845
+   },
+   "WenzhengHall": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 8919,
+    "mean": 1.14921
+   },
+   "PorchOffice": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 125827,
+    "mean": 7.67926
+   },
+   "PorchAbove": {
+    "size": [
+     1280,
+     720
+    ],
+    "spp": 16,
+    "near": 0,
+    "changed": 374539,
+    "mean": 18.30853
+   }
+  }
+ },
+ "atlas": {
+  "sha256": "4fe51ebd65ed4f4e5723a4e76efd7302eb369bf734c130b5b71bf62228c9954e",
+  "mode": "preview",
+  "chapter_count": 2,
+  "reader": "48afc29c9636ac5743b2732df4ae93ad6b37f5caf4ad35fe119cfc233f1da15c",
+  "compare": "d582b126ec7459a9c33839915a443d132fdde7ee7262785935207d0083d37843",
+  "screens": 30,
+  "layout": 72,
+  "profile": {
+   "spiral": 101,
+   "folds": 101,
+   "return": 101
+  },
+  "comparison": [
+   {
+    "touch": false,
+    "visits": 22,
+    "pairs": 19,
+    "drag": 18,
+    "dimensions": [
+     [
+      768,
+      768
+     ],
+     [
+      1024,
+      650
+     ],
+     [
+      1366,
+      820
+     ]
+    ],
+    "pixels": {
+     "left": 65285,
+     "right": 32914,
+     "wrong": 0,
+     "compared": 546069
+    }
+   },
+   {
+    "touch": true,
+    "visits": 22,
+    "pairs": 19,
+    "drag": 18,
+    "dimensions": [
+     [
+      320,
+      568
+     ],
+     [
+      375,
+      667
+     ],
+     [
+      740,
+      360
+     ],
+     [
+      844,
+      390
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "pixels": {
+     "left": 5950,
+     "right": 3520,
+     "wrong": 0,
+     "compared": 55468
+    }
+   }
+  ]
+ }
+}
