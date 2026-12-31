@@ -81,7 +81,8 @@ class Site:
         self.c=c;self.vec=vec;self.boundary=vec[89782182][1]
         if getattr(c,"stadium",False):
             from lanshan import perimeter
-            self.boundary=perimeter(self.boundary)
+            import yun_edge
+            self.boundary=yun_edge.perimeter(perimeter(self.boundary))
         self.water=[];self.lakes={};self.reserve=[];self.routes=[];self.zones=[]
         self.markings=[]
         self.grid=load(HERE/"elevation.json")
@@ -165,9 +166,15 @@ class Site:
         import xuefu
         xuefu.grade(self,ramp)
         # Lake shoreline overrides. Water is horizontal. Banks drop below the shoreline.
-        for i,z in [(1525414332,-1.96),(89782241,-6.12),(593198433,-6.12),(89782243,1.12)]:
+        import yun_edge
+        for i,z in [(1525414332,-1.96),(89782241,-6.12),(593198433,-6.12),(89782243,yun_edge.WATER)]:
             g=vec[i][1].intersection(self.boundary.buffer(-1.3)).buffer(0)
+            if i==89782243 and getattr(c,"stadium",False):
+                g=yun_edge.bank()
             self.basin(g,z,"w"+str(i))
+        if getattr(c,"stadium",False):
+            self.yun_water=yun_edge.guide(self.lakes[yun_edge.LAKE])
+            yun_edge.grade(self,ramp)
         self.basin(Point(-130,96).buffer(12).simplify(.35),-2.18,"stage")
         if getattr(c,"xinghu",False):
             from lake_edges import lower_bank
@@ -190,6 +197,10 @@ class Site:
         d=distance(xy,g.boundary)*np.where(inside,-1.,1.)
         # A sloping bank and a lower lake bed meet at the input outline.
         target=z+.19*np.clip(d,-5,5)
+        if key=="w89782243" and getattr(self.c,"stadium",False):
+            # Straight 4 / 8 m DEM diagonals otherwise cut the inner
+            # corners of the rounded shore above the water plane.
+            target-=(.147 if self.step==4 else .382)*np.clip((10.-d)/6.,0.,1.)
         self.zz[use]+=(target-self.zz[use])*ramp(1-np.maximum(0,d-5)/15)
         self.water.append(g)
         self.lakes[key]=(g,z)
@@ -232,11 +243,16 @@ class Site:
         fields=np.clip(np.rint(1.63+.91*np.sin(tx*.024-ty*.046)+.47*np.sin(tx*.061+ty*.038)),0,4).astype(int)
         color[outside]=(MAT["turf0"]+fields)[outside]
         if getattr(self.c,"stadium",False):
+            color[(tx>=-792.)&(tx<-617.)&(ty>71.)&(ty<334.)]=MAT["turf1"]
             color[(tx>=-434.)&(tx<-162.)&(ty>127.)&(ty<462.)]=MAT["turf1"]
             # The same continuous field reaches down to the dormitory 8
             # fence and the turn onto the south side of Siyuan.
             color[(tx>=-434.)&(tx<-283.)&(ty>41.)&(ty<=127.)]=MAT["turf1"]
         for g in self.water:
+            if hasattr(self,"yun_water") and g is self.lakes["w89782243"][0]:
+                # A cell with its centre underwater may extend well
+                # past the narrow rim at a corner of the lake.
+                g=g.buffer(-self.step*.709)
             color[contains_xy(g,tx,ty)]=MAT["peat"]
         t.vertices=p
         for j in range(len(self.Y)-1):
@@ -252,6 +268,10 @@ class Site:
     def pools(self):
         p=self.c.part(self.root,"water")
         for k,(g,z) in self.lakes.items():
+            if k=="w89782243" and hasattr(self,"yun_water"):
+                import yun_margin
+                yun_margin.pond(self.c,self)
+                continue
             if k=="w1525414332" and getattr(self.c,"xinghu",False):continue
             if k in ("w89782241","w593198433") and getattr(self.c,"minghu",False):continue
             for a in getattr(g,"geoms",[g]):
@@ -541,7 +561,7 @@ class Site:
         if branch:
             import north_entrance
             north_entrance.avenue(self)
-        self.road("西环道",[(-780,143),(-665,143),(-654,142),(-619,121),*west_tie],6.1,
+        self.road("西环道",[(-653.566,142),(-619,121),*west_tie],6.1,
                   offset=.067,openings=Point(*west_tie[-1]).buffer(5.131) if west is not None else None)
         # The utility lane ends at the pump and the flat-roof building.
         self.road("西平北支",[dining.world(-105.14,-34.32),dining.world(-44.1,-34.32)],3.6,

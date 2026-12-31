@@ -89,7 +89,10 @@ def perimeter(c,s):
     p=c.part(key,"entries");d=c.part(key,"wall",1)
     import lanshan
     import north_entrance
+    import yun_edge
+    import yun_margin
     north_entrance.wall(c,s)
+    yun_margin.perimeter(c,s)
     doors=[(55,87,pi,12)]
     for x,y,a,w in doors:
         z=s.z(x,y)
@@ -127,6 +130,7 @@ def perimeter(c,s):
                 p.box(0,-.10,3.32,6.38,5.55,.12,"sand")
         s.free(x,y,w+16,18,a)
     for a,b in zip(s.boundary.exterior.coords,list(s.boundary.exterior.coords)[1:]):
+        if yun_edge.replaced(a,b):continue
         if lanshan.north_segment(a,b):continue
         length=hypot(b[0]-a[0],b[1]-a[1]);n=max(1,round(length/4.84))
         def at(i):

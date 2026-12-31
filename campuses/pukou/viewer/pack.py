@@ -153,8 +153,11 @@ def web_scene(root,shots,walks,*,plain=False):
     vec=shapes()
     water=[[[round(x,2),round(y,2)] for x,y in vec[idx][1].exterior.coords]
            for idx in (1525414332,89782241,593198433,89782243)
-           if (idx!=1525414332 or not scene["metadata"].get("xinghu")) and
+           if (idx!=89782243 or not scene["metadata"].get("yun_water")) and
+              (idx!=1525414332 or not scene["metadata"].get("xinghu")) and
               (idx not in (89782241,593198433) or not scene["metadata"].get("minghu"))]
+    lake=scene["metadata"].pop("yun_water",None)
+    if lake:water.append(lake["water"])
     if scene["metadata"].get("minghu"):
         # Preserve the grading under the small paths independently of the
         # coarser DEM. The actual support at the deck and kerb is analytic.

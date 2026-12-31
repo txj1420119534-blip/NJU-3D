@@ -35,6 +35,17 @@ VIEWS=(
     ("3-11","left",8704,4233,4372,.77,1532,370))
 NAMES=("yunGables","yunSoutheast","yunHill","yunWinter","yunFarthest","yunAttic","yunEast")
 
+# Additional crops with the same orientations. Store index, raw origin,
+# width, height and scale in this order.
+OUTER={
+    "yunWest":(2,4980,5535,2318,1045,.59),
+    "yunMirror":(0,4290,4920,1211,697,.90),
+    "yunWinterField":(2,6324,5235,2380,678,.65),
+    "yunField":(0,5233,5078,3048,671,.56),
+    "yunNorth":(1,52,4499,2917,913,.5),
+    "yunHut":(2,7605,6031,1080,706,1.),
+}
+
 
 def place(q,number,t=0.,v=0.):
     x,y,az,l,pitch,span,stagger=q[:7]
@@ -71,6 +82,12 @@ def corrected(i,pose):
 
 def windows():
     result={}
+    station=stations()
+    for name,(i,x,y,w,h,s) in OUTER.items():
+        ref,face,side,*_=VIEWS[i]
+        a,b,c,d,e=(round(s*k) for k in (side,x,y,x+w,y+h))
+        if not (0<=b<d<=a and 0<=c<e<=a):raise ValueError((name,d,e))
+        result[name]=(ref,face[0],corrected(i,station[i]),a,b,c,d-b,e-c)
     for i,(name,view,pose) in enumerate(zip(NAMES,VIEWS,stations())):
         reference,face,width,x,y,scale,w,h=view
         # Round both endpoints. At the edge of 2-17, separately rounding
@@ -86,6 +103,11 @@ def windows():
         ("yunLane",-714.34,180.36,4.633,179.84,10.287),
         ("yunRear",-715.81,267.94,26.85,177.41,-10.87),
         ("yunRoad",-645.6,139.52,4.332,-49.3,15.3),
+        ("yunWalk",-708.41,145.68,4.387,-100.36,4.85),
+        ("yunCorner",-784.51,212.26,5.213,58.4,2.1),
+        ("yunPorch",-663.58,172.67,4.516,21.79,4.07),
+        ("yunLift",-596.55,346.74,198.07,-139.47,-51.2),
+        ("yunEntry",-695.27,175.42,4.516,137.51,5.41),
         ("yunAir",-680.18,124.14,137.65,-38.38,-63.41)):
         result[name]=("model","f",(x,-y,z,heading,elevation,0.),896,0,196,896,504)
     return result
