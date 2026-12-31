@@ -50,9 +50,21 @@ class SurfaceImage{
     const depth=frame.base_m*Math.exp((code-1)*frame.step);
     const [p,start,right,down]=frame.basis;
     const xyz=p.map((v,i)=>v+depth*(start[i]+right[i]*x+down[i]*y));
-    return {x,y,placement,xyz,depth,scale:this.pixel*depth,...this.owner(placement),
+    // The original log-depth is within half a code step of the rounded
+    // depth. Use the larger side of the interval along the full oblique ray.
+    const quant=Math.hypot(...xyz.map((c,i)=>c-p[i]))*Math.expm1(frame.step*.5+1e-12);
+    return {x,y,placement,xyz,depth,quant,scale:this.pixel*depth,...this.owner(placement),
             layered:layers[0][q]!==layers[2][q]||layers[1][q]!==layers[3][q]};
   }
+}
+
+function quantBound(a,b){
+  return a.x===b.x&&a.y===b.y?0:a.quant+b.quant;
+}
+function upperLabel(m){
+  // Always round a displayed upper bound outward.
+  if(!m)return '0 mm';
+  return m<.1?(Math.ceil(m*100000)/100)+' mm':(Math.ceil(m*1000)/1000)+' m';
 }
 
 class SurfaceDialog{
@@ -102,6 +114,7 @@ class SurfaceDialog{
     $('probeClear').disabled=true;
     $('probeGlass').checked=false;$('probeInk').checked=true;
     $('probeSpan').hidden=true;
+    $('probeLimit').hidden=true;
     $('probeFile').hidden=true;
     $('probeNames').hidden=true;
     $('pickPoints').replaceChildren();
@@ -265,12 +278,14 @@ class SurfaceDialog{
     if(chosen.some(p=>!p))$('probeNotice').textContent='跳过透明层后有点位落在天空。可恢复首个表面。';
     $('probeClear').disabled=!chosen.length;
     $('probeSpan').hidden=!(a&&b);
+    $('probeLimit').hidden=!(a&&b);
     if(a&&b){
       const diff=b.xyz.map((v,i)=>v-a.xyz[i]);
       const digits=this.decimals(Math.max(a.scale,b.scale));
       $('probePlan').textContent=Math.hypot(diff[0],diff[1]).toFixed(digits)+' m';
       $('probeTotal').textContent=Math.hypot(...diff).toFixed(digits)+' m';
       $('probeDelta').textContent=(diff[2]>0?'+':'')+diff[2].toFixed(digits)+' m';
+      $('probeLimit').textContent='仅深度压缩引起的距离变化 ≤ '+upperLabel(quantBound(a,b));
     }
     const target=$('pickPoints');
     target.replaceChildren();
@@ -290,6 +305,7 @@ class SurfaceDialog{
       schema:'SZ01-surface-points/1',camera:this.keyName,
       mesh_sha256:this.data.model,scene_sha256:this.data.scene,lookup_sha256:r.sha256,
       size:[r.width,r.height],through:alt,
+      quantisation:{method:'SZ01-log-depth/1',points_m:chosen.map(p=>p.quant)},
       reference:'模型米制坐标 X 东、Y 北、Z 上。首个像素中心为 (0,0)，向右和向下递增。估算模型，保留数值供复算，非实测精度。',
       points:chosen.map((p,i)=>({
         mark:i?'B':'A',pixel:[p.x,p.y],key:p.row.key,label:p.row.label,source_index:p.index,
@@ -301,6 +317,7 @@ class SurfaceDialog{
     if(chosen.length===2){
       const [a,b]=chosen,d=b.xyz.map((v,i)=>v-a.xyz[i]);
       doc.delta={xyz_m:d,distance_m:Math.hypot(...d),horizontal_m:Math.hypot(d[0],d[1])};
+      doc.quantisation.distance_m=quantBound(a,b);
     }
     link.download='Suzhou-'+this.keyName+'-'+chosen.map(p=>p.x+'x'+p.y).join('-')+'.json';
     link.href='data:application/json;charset=utf-8,'+
@@ -322,6 +339,7 @@ class SurfaceDialog{
     const mm=p.scale<.1;
     item('small','像素对应约 '+(mm?1000*p.scale:p.scale).toFixed(mm?1:2)+
          (mm?' mm':' m')+(p.layered?' · 经过透明层':''));
+    item('small','深度压缩位移 ≤ '+upperLabel(p.quant));
     item('small','原图像素 ('+p.x+', '+p.y+')');
     item('code',p.row.asset_id+'　'+(p.index+1)+' / '+p.row.count);
     for(const key of p.owners){
@@ -404,4 +422,8 @@ class SurfaceDialog{
       g.lineWidth=2;g.strokeStyle='#233837';g.stroke();
     }
   }
+}
+
+if(typeof module!=='undefined'&&module.exports){
+  module.exports={SurfaceImage,quantBound,upperLabel};
 }

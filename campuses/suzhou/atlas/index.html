@@ -240,6 +240,7 @@
         <div><dt>水平</dt><dd id="probePlan"></dd></div>
         <div><dt>高差</dt><dd id="probeDelta"></dd></div>
       </dl>
+      <small id="probeLimit" hidden></small>
       <a id="probeFile" class="textlink" download hidden>保存模型取点记录 ↓</a>
       <div id="pickPoints"></div>
       <div id="probeNames" hidden>
@@ -247,6 +248,7 @@
         <div id="probeTargets"></div>
       </div>
       <p class="meterHint">点图取 A、B 两点，再点重测。拖动平移，滚轮或双指缩放。A 为红色，B 为绿色。</p>
+      <p class="meterHint">压缩位移只计深度存储的舍入。它不含选点、遮挡和建模误差，不能表示实景精度。</p>
       <p class="meterHint">坐标单位为米，X 东、Y 北、Z 上。取原图像素中心射线遇到的首个表面。跳过玻璃、镀膜与网屏可量取背后的表面。反射像和天空不可量取。远景薄层可能重合，边缘也可能点中前景。估算模型仅供比较。</p>
       </div>
       <div id="surveySide" hidden>

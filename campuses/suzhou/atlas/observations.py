@@ -18,8 +18,14 @@ from calibration import project, verify_summary
 
 def check_photos(index, survey, native, site, source):
     cameras, views = survey['cameras'], native['calibration']['cameras']
+    north = 'horizon' in site['meta']
     require(cameras.keys() == views.keys() and native['calibration']['count'] ==
-            survey['stats']['observations'] == 311, 'native observations')
+            survey['stats']['observations'] == (498 if north else 311), 'native observations')
+    if north:
+        require(survey['sources']['porch']==digest(source.parents[2]/'survey.json'),
+                'wrong entrance survey')
+        require(survey['stats']['reread']==14 and cameras['PondG14']['studies'][0]['role']=='reread',
+                'G14 association')
     require(native['calibration']['maximum_px'] ==
             max(v['reprojection_px'] for v in views.values()) < .15, 'camera alignment')
     results = {}
@@ -33,9 +39,24 @@ def check_photos(index, survey, native, site, source):
             for k, used in [('fit', True), ('other', False)]:
                 verify_summary([p for p in rows if p['fit'] == used], g[k])
             results[key] = {k:g[k] for k in ['fit','other']}
+            if g.get('role')=='reread':results[key]['role']='reread'
+            if g['id']=='porch':
+                extras={}
+                for p in rows:
+                    if not p.get('alternatives'):continue
+                    alternatives=p['alternatives']
+                    for a in alternatives:
+                        xy=project(site['cameras'][name],c['width'],c['height'])(a['world_m'])
+                        require(math.dist(xy,a['px'])<.00001 and
+                                abs(math.dist(p['mark'],a['px'])-a['error_px'])<.00001,
+                                ('alternative changed',key,p['feature']))
+                    extras[p['feature']]=alternatives
+                require(sum(map(len,extras.values()))==views[name].get('comparisons',0)==
+                        {'PondG14':2,'HallA17':4}.get(name,0),key)
+                if extras:results[key]['comparisons']=extras
         require(count == views[name]['marks'] and
                 all(c[k] == index['frames'][name][k] for k in ['width', 'height']), name)
-    require(len(results) == survey['stats']['groups'] == 13, 'number of studies')
+    require(len(results) == survey['stats']['groups'] == (19 if north else 13), 'number of studies')
     model = read(source)
     require(digest(source) == survey['sources']['screenfit'], 'wrong facade profiles')
     group = next(s for s in cameras['FieldV127']['studies'] if s['id'] == 'screenfit')
@@ -53,7 +74,7 @@ def check_photos(index, survey, native, site, source):
             if name == 'FieldV127':
                 require(abs(math.hypot(*delta)-p['error_px']) < .1, 'rounding')
     risks = {}
-    for name in ['FieldV127','PoolA16','FieldA13']:
+    for name in cameras if north else ['FieldV127','PoolA16','FieldA13']:
         for s in cameras[name]['studies']:
             for p in s['rows']:
                 if not p['sight']['blocked'] and p['error_px'] > 12:
@@ -63,10 +84,18 @@ def check_photos(index, survey, native, site, source):
                 same_rounded_points_px=cases)
 
 
-def check_native(index, report):
+def check_native(index, report, north=False):
     audit = report['audit']
     frames = audit['frames']
-    require(index['frames'].keys() == frames.keys() and len(frames) == audit['cameras'] == 56,
+    from gallery import SETS
+    if north:
+        from daylight import groups
+        catalogue=groups()
+    else:
+        catalogue=SETS
+    names={k for group in catalogue.values() for k in group.names()}
+    require(index['frames'].keys() == frames.keys() == names and
+            len(frames) == audit['cameras'] == (75 if north else 56),
             'incomplete native audit')
     for key, f in frames.items():
         require(f['count'] == index['frames'][key]['matches'] >= 50, key)
@@ -110,7 +139,7 @@ def observations(root, folder):
     require(all(survey[k] == doc[k] == v for k,v in identity.items()), 'source mix')
     return dict(**identity, survey=digest(photos), index=digest(lookup), native=digest(native),
                 calibration=check_photos(index, survey, doc, site, q/'gates/screenfit/report.json'),
-                blender=check_native(index, doc))
+                blender=check_native(index, doc, 'horizon' in site['meta']))
 
 
 if __name__ == '__main__':

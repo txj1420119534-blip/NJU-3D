@@ -329,6 +329,7 @@ dialog::backdrop{background:#0a1714c4}
 .probeStats dt{font-size:13px;color:var(--muted)}
 .probeStats dd{font:600 16px/1.35 var(--mono);white-space:nowrap}
 #probeTotal{font-size:22px}
+#probeLimit{display:block;font-family:inherit;font-size:13px;line-height:1.5;margin:5px 0}
 #pickPoints>div{margin:11px 0 17px;padding-left:11px;border-left:3px solid var(--red)}
 #pickPoints>div+div{border-color:#026554}
 #pickPoints strong{font-size:15px;line-height:1.4;display:block}

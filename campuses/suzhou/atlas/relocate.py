@@ -295,6 +295,18 @@ def check_doc(doc, index, folder, table, graph):
               and abs(math.hypot(*v[:2]) - delta['horizontal_m']) < 1.e-7, 'pair distance')
     else:
         check('delta' not in doc, 'unexpected pair')
+    if 'quantisation' in doc:
+        q=doc['quantisation']
+        limits=[math.dist(p['original_m'],meta['basis'][0])*math.expm1(.5*meta['step']+1e-12)
+                for p in values]
+        check(q['method']=='SZ01-log-depth/1' and len(q['points_m'])==len(limits) and
+              all(math.isfinite(a) and abs(a-b)<1.e-9 for a,b in zip(q['points_m'],limits)),
+              'depth interval')
+        if len(limits)==2:
+            total=0. if values[0]['pixel']==values[1]['pixel'] else sum(limits)
+            check(abs(q['distance_m']-total)<1.e-9,'distance interval')
+        else:
+            check('distance_m' not in q,'unexpected pair interval')
     return dict(camera=camera, through=doc['through'], points=values)
 
 
@@ -384,7 +396,7 @@ def audit(index, folder, graph, table):
 
 
 def camera_checks(index, path, graph):
-    """Also check the ten off-axis gates used in the survey UI.
+    """Also check every off-axis gate used in the survey UI.
 
     Geometry reports use continuous coordinates from the top-left corner.
     The atlas uses integer pixel centres. Account for the half pixel once.
@@ -398,15 +410,22 @@ def camera_checks(index, path, graph):
         proj = project(name, info, graph)
         rows = [p for g in view['studies'] for p in g['rows']]
         residuals = []
-        for row in rows:
+        alternatives = [a for p in rows for a in p.get('alternatives', [])]
+        for row in rows + alternatives:
             pixel = [v + .5 for v in proj(row['world_m'])]
             residuals.append(math.dist(pixel, row['px']))
         peak = max(residuals)
         check(peak < .15, ('Blender pose disagrees with survey', name, peak))
         cameras[name] = dict(marks=len(rows), reprojection_px=peak)
+        if alternatives:
+            cameras[name]['comparisons'] = len(alternatives)
     count = sum(r['marks'] for r in cameras.values())
-    check(count == data['stats']['observations'] == 311 and len(cameras) == 10,
+    extended = 'PondG14' in index['frames']
+    check(count == data['stats']['observations'] == (498 if extended else 311)
+          and len(cameras) == (16 if extended else 10),
           'survey gate coverage')
+    check(sum(c.get('comparisons',0) for c in cameras.values())==(6 if extended else 0),
+          'alternative corners')
     return dict(source=digest(path), count=count, cameras=cameras,
                 maximum_px=max(c['reprojection_px'] for c in cameras.values()))
 

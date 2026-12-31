@@ -1,4 +1,4 @@
-"""Derive a compact placement and depth map for the real Cycles camera gate.
+"""Derive a compact placement and depth map for a released camera gate.
 
 The lookup is geometric. A transparent sheet can appear ahead of what was
 photographed through it. The second mask can ignore clear, coated and screen
@@ -227,7 +227,12 @@ def project(root,tool,out,only,threads):
     site,get=read_model(root/'site')
     assets=read(root/'blend/catalog.json')['bundles']
     rows=registry(site,assets)
-    choice={k:(b.width,b.height) for b in SETS.values() for k in b.names()
+    catalogue=SETS
+    if 'horizon' in data['meta']:
+        from daylight import groups,batches
+        batches(data)
+        catalogue=groups()
+    choice={k:(b.width,b.height) for b in catalogue.values() for k in b.names()
             if not only or k in only}
     require(choice and (not only or len(only)==len(choice)),only)
     out.mkdir()

@@ -32,6 +32,9 @@ async function decode(page){
           throw Error('incorrect part at '+name+' '+r.x+','+r.y);
         const error=Math.hypot(...p.xyz.map((v,i)=>v-r.position[i]));
         if(error>p.scale*.27+.00001)throw Error('position shifted '+name+' '+error);
+        // Witness positions are printed to 1 µm per axis.
+        if(!Number.isFinite(p.quant)||error>p.quant+1e-6)
+          throw Error('log-depth envelope '+name+' '+error+' '+p.quant);
         worst=Math.max(worst,error);
       }
       for(const t of view.frame.visible){
@@ -84,6 +87,7 @@ async function test(browser,touch,viewport,url){
     assert(library.x<nanyong.x&&library.radius>=10&&nanyong.radius>=10);
     for(const p of [library,nanyong])await tap(p.x,p.y,air);
     assert(await page.isVisible('#probeSpan'));
+    assert(await page.isVisible('#probeLimit'));
     assert.equal(await page.locator('#pickPoints>div').count(),2);
     const text=await page.locator('#pickPoints').innerText();
     assert(text.includes('南雍楼')&&text.includes('图书馆'),text);
@@ -98,6 +102,10 @@ async function test(browser,touch,viewport,url){
     const exportFile=join(out,'points'+suffix+'.json');
     await saved.saveAs(exportFile);
     const doc=JSON.parse(readFileSync(exportFile,'utf8'));
+    assert.equal(doc.quantisation.method,'SZ01-log-depth/1');
+    assert.equal(doc.quantisation.points_m.length,2);
+    assert(doc.quantisation.points_m.every(v=>v>0&&v<1));
+    assert.equal(doc.quantisation.distance_m,doc.quantisation.points_m.reduce((a,b)=>a+b,0));
     assert.equal(doc.mesh_sha256,data.model);
     assert.equal(doc.scene_sha256,data.scene);
     assert.equal(doc.lookup_sha256,air.sha256);

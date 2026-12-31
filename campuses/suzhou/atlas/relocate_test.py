@@ -123,6 +123,18 @@ def synthetic(root):
     bpy.ops.wm.open_mainfile(filepath=str(project.resolve()),load_ui=False,use_scripts=False)
     table=objects(index)
     graph=bpy.context.evaluated_depsgraph_get()
+    doc=load(sample)
+    bounds=[math.dist(row['xyz_m'],meta['basis'][0])*math.expm1(meta['step']*.5+1.e-12)
+            for row in doc['points']]
+    correct=dict(method='SZ01-log-depth/1',points_m=bounds,distance_m=sum(bounds))
+    doc['quantisation']=correct
+    check_doc(doc,index,folder,table,graph)
+    for k,value in [('method','other'),('points_m',[]),('points_m',[0.,0.]),
+                    ('points_m',[math.nan,bounds[1]]),('distance_m',0.)]:
+        doc['quantisation']={**correct,k:value}
+        try:check_doc(doc,index,folder,table,graph)
+        except ValueError:print('rejected quantisation',k)
+        else:raise ValueError('accepted quantisation '+k)
     for k,value in [('pixel',[14,19]),('asset_id','bad'),('placement',2),('xyz_m',[0,0,0]),
                     ('source_index',1),('forward_m',1.)]:
         doc=load(sample)
