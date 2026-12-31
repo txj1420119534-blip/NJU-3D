@@ -37,20 +37,48 @@ async function validate(){
       worst_depth_rounding_m:frame.quantisation_m,triangle_gap_m:frame.surface_gap_m};
     for(let i=0;i<id.length;i++){
       if(id[i])stats.covered++;
-      if(id[i]!==after[i]||z[i]!==back[i])stats.secondary++;
+      if(view.different(i))stats.secondary++;
     }
     assert.equal(stats.pixels,frame.width*frame.height);
     assert.equal(stats.covered,frame.covered);
     assert.equal(stats.secondary,frame.secondary);
     assert(stats.raw_secondary>=stats.secondary);
+    const fine=frame.precision;
+    if(fine){
+      // Re-encode the integer and binary32 arrays after both XOR reversals.
+      const hash=createHash('sha256');
+      assert.equal(require('node:os').endianness(),'LE');
+      for(const m of [...view.layers,...view.residual])hash.update(m);
+      const buf=Buffer.alloc(12);
+      stats.restored=0;
+      stats.exact_pairs=view.exact.size;
+      stats.finer_hits=fine.front+fine.back;
+      for(const [i,[a,b]] of view.exact){
+        buf.writeUInt32LE(i);buf.writeFloatLE(a,4);buf.writeFloatLE(b,8);
+        hash.update(buf);
+        const x=i%view.w,y=Math.floor(i/view.w);
+        const p=view.sample(x,y),r=view.sample(x,y,true);
+        assert(p&&r&&p.layered&&r.layered&&p.depth!==r.depth&&p.quant===0&&r.quant===0);
+        assert.equal(p.depth,a);assert.equal(r.depth,b);
+        assert(distance(p.xyz,r.xyz)>0);
+        if(p.placement===r.placement&&z[i]===back[i])stats.restored++;
+      }
+      assert.equal(stats.restored,fine.restored);
+      assert.equal(stats.exact_pairs,fine.exact);
+      assert.equal(hash.digest('hex'),fine.decoded_sha256);
+      assert.equal(stats.secondary,stats.raw_secondary);
+      assert(stats.worst_depth_rounding_m<=.005);
+    }
     let other=[null,null];
     for(const record of JSON.parse(points)){
       const {x,y,position,pass_id,placement}=record;
       const p=view.sample(x,y,!!pass_id);
       assert(p&&p.placement===placement&&p.index===record.source_index&&p.row.key===record.key);
       const error=distance(position,p.xyz);
-      const expected=distance(p.xyz,frame.basis[0])*
-                     (Math.exp(frame.step/2+1e-12)-1);
+      const q=x+view.w*y,code=(pass_id?back:z)[q];
+      const factor=fine&&code>=fine.first_code?254:1;
+      const expected=view.exact.has(q)?0:distance(p.xyz,frame.basis[0])*
+                     (Math.exp(frame.step/2/factor+1e-12)-1);
       assert(Math.abs(p.quant-expected)<1e-9);
       assert(error<=p.quant+report.witness_rounding_m,
              key+' '+[x,y]+' '+error+' > '+p.quant);
@@ -73,7 +101,8 @@ async function validate(){
     }
     assert.equal(stats.matches,frame.matches);
     for(const [name,v] of Object.entries(stats)){
-      if(['pixels','bytes','covered','raw_secondary','secondary','matches','pairs'].includes(name))
+      if(['pixels','bytes','covered','raw_secondary','secondary','matches','pairs',
+          'finer_hits','exact_pairs','restored'].includes(name))
         add(totals,name,v);
       else peak(totals,name,v);
     }

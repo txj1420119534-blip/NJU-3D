@@ -1,0 +1,43 @@
+{
+  "index": "5eeacc4cd68f5f3b40699875e44801db2016d3f1105a3042752f527b5a5d9ed4",
+  "reader": "ac228b510b187dd11bade1f88714a67b5ede40376248864da61730e818e17c6d",
+  "stats": {
+    "through": 3710,
+    "points": 7685,
+    "views": 75,
+    "exact_pairs": 4863,
+    "restored": 3088
+  },
+  "maximum": {
+    "base_bound_m": 0.4531964432068704,
+    "base_displacement_m": 0.4291464416923003,
+    "refined_bound_m": 0.00669000454222565,
+    "refined_displacement_m": 0.005325243298129825
+  },
+  "where": {
+    "base_bound_m": [
+      "HillPath",
+      913,
+      95,
+      1
+    ],
+    "base_displacement_m": [
+      "CourtG08",
+      855,
+      356,
+      0
+    ],
+    "refined_bound_m": [
+      "CourtG15",
+      1240,
+      416,
+      1
+    ],
+    "refined_displacement_m": [
+      "FieldWestPhoto",
+      1255,
+      482,
+      1
+    ]
+  }
+}

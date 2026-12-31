@@ -24,7 +24,7 @@ async function decode(page){
       const [id,z,after,back]=view.layers;
       for(let n=0;n<id.length;n++){
         if(id[n])covered++;
-        if(id[n]!==after[n]||z[n]!==back[n])secondary++;
+        if(view.different(n))secondary++;
       }
       for(const r of points){
         const p=view.sample(r.x,r.y,!!r.pass_id);
@@ -102,9 +102,9 @@ async function test(browser,touch,viewport,url){
     const exportFile=join(out,'points'+suffix+'.json');
     await saved.saveAs(exportFile);
     const doc=JSON.parse(readFileSync(exportFile,'utf8'));
-    assert.equal(doc.quantisation.method,'SZ01-log-depth/1');
+    assert.equal(doc.quantisation.method,air.precision?.codec||'SZ01-log-depth/1');
     assert.equal(doc.quantisation.points_m.length,2);
-    assert(doc.quantisation.points_m.every(v=>v>0&&v<1));
+    assert(doc.quantisation.points_m.every(v=>v>=0&&v<1));
     assert.equal(doc.quantisation.distance_m,doc.quantisation.points_m.reduce((a,b)=>a+b,0));
     assert.equal(doc.mesh_sha256,data.model);
     assert.equal(doc.scene_sha256,data.scene);

@@ -146,8 +146,9 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('root', type=Path)
     p.add_argument('output', type=Path)
+    p.add_argument('--picks', type=Path)
     args = p.parse_args()
-    result = observations(args.root, args.root/'qa/picking')
+    result = observations(args.root, args.picks or args.root/'qa/picking')
     with args.output.open('x', encoding='utf-8') as dest:
         json.dump(result, dest, indent=1, ensure_ascii=False, allow_nan=False)
         dest.write('\n')

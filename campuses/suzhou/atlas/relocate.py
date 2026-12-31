@@ -15,6 +15,7 @@ import math
 import mmap
 from pathlib import Path
 import re
+import struct
 import sys
 import time
 import zlib
@@ -67,11 +68,29 @@ def decode(folder, name, meta):
     w, h = meta['width'], meta['height']
     check(1 <= w <= 4096 and 1 <= h <= 4096, 'depth dimensions')
     n = w * h
+    more = meta.get('precision')
+    total = 8 * n
+    if 'precision' in meta:
+        check(isinstance(more, dict) and more['codec']=='SZ01-depth/2' and
+              more['divisions']==254 and more['forward_bound_m']==.005 and
+              type(more['exact']) is int and 0 <= more['exact'] <= n and
+              type(more['first_code']) is int and 1 <= more['first_code'] <= 65536 and
+              meta['secondary']==meta['raw_secondary'], 'precision metadata')
+        total = 10 * n + more['exact'] * 12
     decoder = zlib.decompressobj()
-    packed = decoder.decompress(raw, 8 * n + 1)
-    check(len(packed) == 8 * n and decoder.eof and not decoder.unused_data, 'depth stream')
+    packed = decoder.decompress(raw, total + 1)
+    check(len(packed) == total and decoder.eof and not decoder.unused_data, 'depth stream')
+    exact = {}
+    if more:
+        previous = -1
+        for q,a,b in struct.iter_unpack('<Iff', memoryview(packed)[10*n:]):
+            check(previous < q < n and meta['base_m'] <= a <= meta['far_m'] and
+                  meta['base_m'] <= b <= meta['far_m'] and a != b and
+                  packed[8*n+q]==packed[9*n+q]==0, 'thin layer record')
+            exact[q] = (a,b)
+            previous = q
 
-    def recover(pixel, through):
+    def recover(pixel, through, with_bound=False):
         x, y = pixel
         check(type(x) is type(y) is int and 0 <= x < w and 0 <= y < h and
               type(through) is bool, 'invalid pixel selection')
@@ -83,12 +102,27 @@ def decode(folder, name, meta):
             channels.append(val if j < 2 else val ^ channels[j - 2])
         layer = 2 * int(through)
         placement, code = channels[layer:layer + 2]
-        different = channels[:2] != channels[2:]
+        q = y * w + x
+        different = channels[:2] != channels[2:] or q in exact
         check(placement > 0 and code > 0, 'sky/void cannot be selected')
-        d = meta['base_m'] * math.exp((code - 1) * meta['step'])
+        if q in exact:
+            check(min(channels) > 0 and abs(channels[1]-channels[3]) <= 1,
+                  'thin layer code')
+            d, interval = exact[q][int(through)], 0.
+        else:
+            delta, divisions = 0, 1
+            if more:
+                if code >= more['first_code']:divisions = more['divisions']
+                byte = packed[8*n+q] ^ (packed[9*n+q] if through else 0)
+                delta = byte if byte < 128 else byte - 256
+                check(delta != -128 and (not delta or divisions > 1), 'depth residual')
+            d = meta['base_m'] * math.exp((code - 1 + delta/divisions) * meta['step'])
+            interval = math.expm1(.5*meta['step']/divisions + 1.e-12)
+            if more:check(d * interval <= .005, 'forward depth interval')
         eye, start, right, down = meta['basis']
         point = [eye[i] + d * (start[i] + x * right[i] + y * down[i]) for i in range(3)]
-        return placement, point, d, different
+        out = placement, point, d, different
+        return out + (math.dist(point,eye)*interval,) if with_bound else out
     return recover
 
 
@@ -259,6 +293,7 @@ def check_doc(doc, index, folder, table, graph):
     px = project(camera, meta, graph)
     rows = {p['key']: p for p in index['parts']}
     values = []
+    limits = []
     check(len(doc['points']) in (1, 2), 'expected A or A/B')
     for i, p in enumerate(doc['points']):
         identity = p['key'], p['source_index']
@@ -266,7 +301,8 @@ def check_doc(doc, index, folder, table, graph):
         target = table[identity]
         row = rows[p['key']]
         matches = next((owners for end, owners in row['owners'] if identity[1] < end), [])
-        num, xyz, depth, layered = recover(p['pixel'], doc['through'])
+        num, xyz, depth, layered, bound = recover(p['pixel'], doc['through'], True)
+        limits.append(bound)
         scale = math.hypot(*meta['basis'][2]) * depth
         check(p['placement'] == num == row['first'] + identity[1] and
               p['asset_id'] == target['asset_id'] and p['label'] == row['label']
@@ -277,7 +313,7 @@ def check_doc(doc, index, folder, table, graph):
         check(residual < .35, ('reprojection', camera, residual))
         # A logarithmic code stores forward depth, not Euclidean ray length.
         ray = math.dist(xyz, meta['basis'][0])
-        limit = ray * math.expm1(.501 * meta['step']) + .003 + ray * .000005
+        limit = bound + .003 + ray * .000005
         surfaces = Surface(target, graph, ordered=True)
         ac, face, err, nearest, gap, delta = surfaces.pair(target.matrix_world, xyz, limit)
         values.append(dict(target=target.name, mark=p['mark'], pixel=p['pixel'], placement=num,
@@ -297,9 +333,8 @@ def check_doc(doc, index, folder, table, graph):
         check('delta' not in doc, 'unexpected pair')
     if 'quantisation' in doc:
         q=doc['quantisation']
-        limits=[math.dist(p['original_m'],meta['basis'][0])*math.expm1(.5*meta['step']+1e-12)
-                for p in values]
-        check(q['method']=='SZ01-log-depth/1' and len(q['points_m'])==len(limits) and
+        method=meta.get('precision',{}).get('codec','SZ01-log-depth/1')
+        check(q['method']==method and len(q['points_m'])==len(limits) and
               all(math.isfinite(a) and abs(a-b)<1.e-9 for a,b in zip(q['points_m'],limits)),
               'depth interval')
         if len(limits)==2:
@@ -328,11 +363,10 @@ def audit(index, folder, graph, table):
         for p in source:
             token = p['key'], p['source_index']
             pixel = p['x'], p['y']
-            placement, xyz, depth, _ = recover(pixel, bool(p['pass_id']))
+            placement, xyz, depth, _, quant = recover(pixel, bool(p['pass_id']), True)
             check(placement == p['placement'] == rows[token[0]]['first'] + token[1], token)
             gap = math.dist(p['position'], xyz)
-            ray = math.dist(xyz, meta['basis'][0])
-            bound = ray * math.expm1(meta['step'] * .501) + .000002
+            bound = quant + .000002
             check(gap <= bound, ('quantisation error', name, token, gap))
             pixels = max(math.dist(f, pixel) for f in [proj(p['position']), proj(xyz)])
             values['screen_px'] = max(values['screen_px'], pixels)

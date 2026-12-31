@@ -188,7 +188,9 @@ def pictures(root,files,data,site,args):
                               ((root/'revisit/index.json').is_file() and not doc['preview'])):
             from pairing import attach
             attach(root/'revisit',gallery,doc,out,files)
-        measurements(root,args.picks or root/'qa/picking',files,data,doc,site)
+        precise=root/'qa/precise'
+        default=precise if data['north'] and (precise/'index.json').is_file() else root/'qa/picking'
+        measurements(root,args.picks or default,files,data,doc,site)
     entry(data['plan']['src'],'两区与庄里山','整校正射',
           '上方为格网北。每像素对应地面 0.5 m。放大查看道路、两区和山体间的关系。')
     for key,title,note in [

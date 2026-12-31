@@ -15,7 +15,13 @@ class SurfaceImage{
     const buffer=await new Response(new Blob([bytes]).stream()
       .pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
     const n=this.w*this.h,w=this.w;
-    if(buffer.byteLength!==8*n)throw Error('深度表长度异常');
+    const more=this.frame.precision;
+    if(more!==undefined&&(!more||more.codec!=='SZ01-depth/2'||more.divisions!==254||
+        !Number.isInteger(more.exact)||more.exact<0||more.exact>n||
+        !Number.isInteger(more.first_code)||more.first_code<1||more.first_code>65536||
+        more.forward_bound_m!==.005||this.frame.secondary!==this.frame.raw_secondary))
+      throw Error('无效的深度精度参数');
+    if(buffer.byteLength!==(more?10*n+12*more.exact:8*n))throw Error('深度表长度异常');
     const raw=new Uint8Array(buffer);
     const maps=Array.from({length:4},()=>new Uint16Array(n));
     for(let k=0;k<4;k++){
@@ -28,8 +34,41 @@ class SurfaceImage{
         }
       }
     }
+    const exact=new Map();
+    if(more){
+      const [id,z,after,back]=maps,front=new Int8Array(buffer,8*n,n),rear=new Int8Array(buffer,9*n,n);
+      const triples=new DataView(buffer,10*n);
+      let previous=-1,restored=0;
+      for(let j=0;j<more.exact;j++){
+        const t=12*j,q=triples.getUint32(t,true);
+        const a=triples.getFloat32(t+4,true),b=triples.getFloat32(t+8,true);
+        if(q<=previous||q>=n||!id[q]||!after[q]||!z[q]||!back[q]||
+           Math.abs(z[q]-back[q])>1||front[q]||rear[q]||
+           !(a>=this.frame.base_m&&a<=this.frame.far_m&&b>=this.frame.base_m&&
+             b<=this.frame.far_m&&a!==b))throw Error('异常的薄层交点');
+        if(id[q]===after[q]&&z[q]===back[q])restored++;
+        exact.set(q,[a,b]);
+        previous=q;
+      }
+      let nf=0,nb=0;
+      for(let i=0;i<n;i++){
+        rear[i]^=front[i];
+        const f=z[i]>=more.first_code,b=back[i]>=more.first_code;
+        if(front[i]===-128||rear[i]===-128||(!f&&front[i])||(!b&&rear[i]))
+          throw Error('深度余数越界');
+        if((f||b)&&!exact.has(i)){nf+=+f;nb+=+b;}
+      }
+      if(nf!==more.front||nb!==more.back||restored!==more.restored)
+        throw Error('深度表与校验记录不一致');
+      this.residual=[front,rear];
+    }
+    this.exact=exact;
     this.layers=maps;
     return this;
+  }
+  different(q){
+    const a=this.layers;
+    return a[0][q]!==a[2][q]||a[1][q]!==a[3][q]||this.exact.has(q);
   }
   owner(placement){
     let a=0,b=this.rows.length;
@@ -47,14 +86,17 @@ class SurfaceImage{
     if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=w||y<0||y>=h)return null;
     const q=x+y*w,m=glass?2:0,placement=layers[m][q],code=layers[m+1][q];
     if(!placement||!code)return null;
-    const depth=frame.base_m*Math.exp((code-1)*frame.step);
+    const pair=this.exact.get(q),more=frame.precision,face=glass?1:0;
+    const divisions=more&&code>=more.first_code?more.divisions:1;
+    const delta=more?this.residual[face][q]/divisions:0;
+    const depth=pair?pair[face]:frame.base_m*Math.exp((code-1+delta)*frame.step);
     const [p,start,right,down]=frame.basis;
     const xyz=p.map((v,i)=>v+depth*(start[i]+right[i]*x+down[i]*y));
     // The original log-depth is within half a code step of the rounded
     // depth. Use the larger side of the interval along the full oblique ray.
-    const quant=Math.hypot(...xyz.map((c,i)=>c-p[i]))*Math.expm1(frame.step*.5+1e-12);
+    const quant=pair?0:Math.hypot(...xyz.map((c,i)=>c-p[i]))*Math.expm1(frame.step*.5/divisions+1e-12);
     return {x,y,placement,xyz,depth,quant,scale:this.pixel*depth,...this.owner(placement),
-            layered:layers[0][q]!==layers[2][q]||layers[1][q]!==layers[3][q]};
+            layered:this.different(q)};
   }
 }
 
@@ -305,7 +347,7 @@ class SurfaceDialog{
       schema:'SZ01-surface-points/1',camera:this.keyName,
       mesh_sha256:this.data.model,scene_sha256:this.data.scene,lookup_sha256:r.sha256,
       size:[r.width,r.height],through:alt,
-      quantisation:{method:'SZ01-log-depth/1',points_m:chosen.map(p=>p.quant)},
+      quantisation:{method:r.precision?.codec||'SZ01-log-depth/1',points_m:chosen.map(p=>p.quant)},
       reference:'模型米制坐标 X 东、Y 北、Z 上。首个像素中心为 (0,0)，向右和向下递增。估算模型，保留数值供复算，非实测精度。',
       points:chosen.map((p,i)=>({
         mark:i?'B':'A',pixel:[p.x,p.y],key:p.row.key,label:p.row.label,source_index:p.index,
