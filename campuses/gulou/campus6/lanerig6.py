@@ -133,17 +133,13 @@ def make(o,q,rows,gust,ride):
     print('Saved',path,path.stat().st_size)
 
 
-def check(o,q,rows,gust,ride):
-    path=o.output
-    bpy.ops.wm.open_mainfile(filepath=str(path),load_ui=False,use_scripts=False)
-    sc=bpy.context.scene
+def motion_check(sc,o,q,rows,gust,ride):
     if (sc.get('source_offset')!=FIRST or sc.get('source_j')!=q['source'] or
         (sc.render.resolution_x,sc.render.resolution_y)!=(WIDTH,HEIGHT) or
         not sc.render.use_motion_blur or abs(sc.render.motion_blur_shutter-136/360)>1e-6):
         raise ValueError('Wrong edition or shutter')
     r=inspect(sc,q,rows,o.autumn,FIRST)
     rider=studio6.inspect(sc,ride)
-    library=check_libraries(path.parent)
     delta={}
     for name in ('Key','Return'):
         ob=sc.objects['Cyclist '+name]
@@ -155,10 +151,18 @@ def check(o,q,rows,gust,ride):
                 float(abs(values(ob.data,'energy',0,f)-power).max()))
         if err>.00006:raise ValueError(name)
         delta[name]=err
-    r.update(sha256=sha(path),rider=rider,emitters=delta,libraries=library,size=path.stat().st_size,
+    r.update(rider=rider,emitters=delta,
              timeline=q['hash'],clock_start=FIRST,resolution=[WIDTH,HEIGHT],shutter=136)
+    return r
+
+
+def check(o,q,rows,gust,ride):
+    path=o.output
+    bpy.ops.wm.open_mainfile(filepath=str(path),load_ui=False,use_scripts=False)
+    r=motion_check(bpy.context.scene,o,q,rows,gust,ride)
+    r.update(sha256=sha(path),libraries=check_libraries(path.parent),size=path.stat().st_size)
     with path.with_suffix('.audit.json').open('x') as f:json.dump(r,f,indent=2,allow_nan=False)
-    print('Verified',r['sha256'],r['camera_max_error'],delta,rider['keys'])
+    print('Verified',r['sha256'],r['camera_max_error'],r['emitters'],r['rider']['keys'])
 
 
 if __name__=='__main__':

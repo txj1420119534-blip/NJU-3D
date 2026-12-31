@@ -67,3 +67,18 @@ done
 | Gulou-Atelier.blend | 10,783,630 | `1c7f1b4fa2521f2827483b58c035694c3da8493b774d8d6d1534306928ca1cf7` |
 
 基础包和独立材质库在本轮 Cloud 工作盘。三个新工程仅在 Cloud 的共享内存卷，交付目录以链接引用。Git 只收复建程序、核验记录和轻量证据。尚未将整校的 14 个观察点在 Cycles 逐一全尺寸定稿，也没有在 Unity 或 UE5 实测。后续应按同一视点复核门窗的玻璃、刻字表面、背光叶缘和高光遮挡。
+
+## 骑行版
+
+[骑行总装复核](../../../docs/evidence/campus-06/Gulou-Linen.linen.json)对应 `Gulou-Linen.blend`，21,794,645 字节，SHA-256 为 `07f475e9517252d5518d43995ba2bdf4db4d2b065f4433a6cac0d2e61793afef`。它在本轮 Cloud 的共享内存卷。解开 Gulou-06-Blender.zip，保留其中的库结构，把 Gulou-Linen.blend 和 Gulou-Finishes.blend 放在 campus.blend 同目录。打开第 85 帧查看随车近景，第 415 帧查看落叶。时间轴为 1–576 帧，24 fps，运动模糊快门 136°。不需另装材质插件，也不需要先打开静态工程。
+
+从 Arrival 接入静态版同一批材质，排除摄影机、单独计算轨迹的飞叶、随车反光灯和骑手四个集合。复核标线、灯光、手柄与车轴、叶片位置、七次切换以及 12 份相对链接。两个新的 Blender 4.5.16 进程回读，得到相同记录。逐字段与上一次未修改材质的骑行报告比较，运动数据完整一致。相机轨迹最大回读位置差 0.01532 mm，骑行者 121 个部件合计 40,051 组变换，21 片飞叶合计 5,209 组变换。检查过程常驻内存峰值 2,903 MiB。未用 Blender 重算 576 帧成片。影片与可编辑工程的材质查找、阴影和显色流程分别见[片场](patina-06.md)及[车道](lane-06.md)。
+
+从头重建需完成上面的静态版和 Arrival。cut、autumn、person 分别为[车道](bearing-06.md)的相机目录、风场目录及骑手二进制文件。三个步骤要在同一个输出目录逐一执行。
+
+~~~bash
+for step in make check reopen
+do
+  "$bp" -I "$s/linen6.py" "$step" "$cut" "$autumn" "$person" "$parts" "$D/Gulou-Linen.blend"
+done
+~~~
