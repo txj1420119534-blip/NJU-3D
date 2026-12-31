@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from cuts import triangles,slice_triangles,on_edge
-from schedule import to_local,to_world,project,unproject,aligned,building
+from schedule import EDITIONS,planes,schedule,valid,to_local,to_world,project,unproject,aligned,building
 
 
 class TestStation(unittest.TestCase):
@@ -55,6 +55,31 @@ class TestStation(unittest.TestCase):
         self.assertGreater(xyz[1,0],xyz[0,0])
         self.assertLess(xyz[1,1],xyz[0,1])
         self.assertLess(np.max(abs(project(aligned(xyz,spec),'x')-uv)),1.e-12)
+
+    def test_editions(self):
+        for n,(version,keys) in zip((35,48),EDITIONS.items(),strict=True):
+            rows=[dict(code=c,asset=k,axis=a) for c,k,a in schedule(version)]
+            j=dict(unit='m',assets=dict.fromkeys(keys),version=version,slices=rows)
+            self.assertTrue(valid(j))
+            self.assertEqual(n,len(rows))
+            self.assertFalse(valid(dict(j,unit='mm')))
+            self.assertFalse(valid(dict(j,slices=rows[1:])))
+            self.assertFalse(valid(dict(j,slices=rows[:-1]+[rows[0]])))
+            self.assertFalse(valid(dict(j,slices=[dict(rows[0],axis='x')]+rows[1:])))
+            self.assertFalse(valid(dict(j,slices=rows[:-1]+[dict(rows[-1],asset='nanyong')])))
+            self.assertFalse(valid(dict(j,version='SZ01-cuts/0')))
+
+    def test_entrance(self):
+        meta=dict(lifts=[],porch=dict(levels_m=[.038,4.62,9.425],
+                 garden=dict(connection=dict(level_m=5.21))))
+        for key,levels in [('tianshu',[.031,5.21,10.89]),('wenzheng',[.038,4.62])]:
+            rows=list(planes(key,meta))
+            self.assertEqual([r['base'] for r in rows if r['axis']=='z'],levels)
+            self.assertEqual(len(rows)-len(levels),4)
+            self.assertEqual([r['axis'] for r in rows[-4:]],['x','x','y','y'])
+            for r in rows:
+                uv=np.array([[7.,3.2],[-28.,6.7]])
+                np.testing.assert_allclose(project(building(uv,r),r['axis']),uv)
 
 
 if __name__=='__main__':unittest.main()

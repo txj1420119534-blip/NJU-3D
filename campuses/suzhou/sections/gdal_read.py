@@ -15,6 +15,7 @@ from osgeo import ogr,gdal
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from cuts import check,put,sha
+from schedule import valid
 
 
 def expected(source,book,spec,metric):
@@ -41,6 +42,7 @@ def inspect(source,cad,sample=False):
     gdal.UseExceptions()
     audit=json.loads((cad/'audit.json').read_text())
     book=json.loads((source/'index.json').read_text())
+    check(valid(book),'cut schedule')
     check(audit['source_index']==sha(source/'index.json') and sample==audit['sample'],'audit mismatch')
     found={}
     lines=0
@@ -79,7 +81,8 @@ def inspect(source,cad,sample=False):
         print(name,counts.total(),'error m',error,flush=True)
         d=None
     if not sample:
-        check(len(found)==38 and per=={s['code']:2 for s in book['slices']},'incomplete schedule')
+        check(len(found)==len(book['slices'])+len(book['assets']) and
+              per=={s['code']:2 for s in book['slices']},'incomplete schedule')
     return dict(version='SZ01-ogr/1',gdal=gdal.VersionInfo('RELEASE_NAME'),audit=sha(cad/'audit.json'),
                 sample=sample,files=found,total=lines,max_error_m=max(r['error_m'] for r in found.values()))
 

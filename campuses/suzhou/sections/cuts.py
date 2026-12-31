@@ -14,7 +14,7 @@ import numpy as np
 
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE),str(HERE.parent/'campus')]
-from schedule import BUILDINGS,DIRECTIONS,planes,to_local,to_world,project,aligned,building
+from schedule import EDITIONS,DIRECTIONS,planes,to_local,to_world,project,aligned,building,valid
 
 
 def sha(p):
@@ -102,7 +102,7 @@ def layers(key,materials):
     return result
 
 
-def cut(src,assets,out):
+def cut(src,assets,out,entrance=False):
     from geometry import read_model
     data,get=read_model(src)
     catalog=json.loads(assets.read_text(encoding='utf8'))['bundles']
@@ -110,10 +110,11 @@ def cut(src,assets,out):
     materials=data['materials']
     out.mkdir(parents=True)
     fields=('key','label','asset_id','lod','instances','faces')
-    book=dict(version='SZ01-cuts/1',mesh=sha(src/'mesh.bin'),scene=sha(src/'campus.json'),
+    version='SZ01-cuts/2' if entrance else 'SZ01-cuts/1'
+    book=dict(version=version,mesh=sha(src/'mesh.bin'),scene=sha(src/'campus.json'),
               catalog=sha(assets),unit='m',assets={},slices=[],materials=materials,
               parts={})
-    for key in BUILDINGS:
+    for key in EDITIONS[version]:
         asset=catalog[key]
         anchor=asset['anchor']
         panel={k:asset[k] for k in ('id','anchor','bounds_m','title','map_id','triangles')}
@@ -186,7 +187,15 @@ def cut(src,assets,out):
                 'E2':('lift_library_shaft','library_levels'),
                 'F1':('canteen_17_deck','canteen_17_north','canteen_17_south',
                       'canteen_17_north_roof','canteen_17_south_roof','canteen_17_bridge_roof'),
-                'F2':('lift_seventeen_shaft','canteen_17_steps')
+                'F2':('lift_seventeen_shaft','canteen_17_steps'),
+                'G1':('tianshu_return','tianshu'),
+                'G2':('gate_garden','tianshu'),
+                'G3':('gate_garden','east_forecourt','tianshu'),
+                'G4':('tianshu_return','tianshu'),
+                'H1':('wenzheng_study','wenzheng'),
+                'H2':('wenzheng_study','wenzheng'),
+                'H3':('wenzheng_study','wenzheng'),
+                'H4':('wenzheng_study','wenzheng'),
             }
             origins={book['parts'][j]['key'] for j in np.unique(ref[:,0])}
             missing=set(required.get(name,()))-origins
@@ -198,7 +207,7 @@ def cut(src,assets,out):
                         bounds=[uv.min(axis=(0,1)).tolist(),uv.max(axis=(0,1)).tolist()])
             print(name,len(uv),round(length.sum(),2),'m',flush=True)
             book['slices'].append(spec)
-    check(len(book['slices'])==len({e['code'] for e in book['slices']})==35,'cut count')
+    check(valid(book),'cut schedule')
     put(out/'index.json',book)
 
 
@@ -207,5 +216,6 @@ if __name__=='__main__':
     arg.add_argument('site',type=Path)
     arg.add_argument('catalog',type=Path)
     arg.add_argument('out',type=Path)
+    arg.add_argument('--entrance',action='store_true',help='Include Tianshu and Wenzheng')
     args=arg.parse_args()
-    cut(args.site,args.catalog,args.out)
+    cut(args.site,args.catalog,args.out,args.entrance)

@@ -7,8 +7,11 @@ from math import atan,sin,cos
 import numpy as np
 
 BUILDINGS=('nanyong','library','canteen_17')
+ENTRANCE=('tianshu','wenzheng')
+EDITIONS={'SZ01-cuts/1':BUILDINGS,'SZ01-cuts/2':BUILDINGS+ENTRANCE}
 HEIGHT=1.21
-HORIZONTAL=('N','L','C')
+HORIZONTAL=('N','L','C','T','W')
+LEVELS=(9,8,2,3,2)
 # For a longitudinal section, positive u is towards building south.
 # For a transverse section, positive u is towards building east.
 VERTICAL={
@@ -33,6 +36,18 @@ VERTICAL={
     'canteen_17':[
         ('F1','x',5.86,'沿河两厅','斜切北厅和南厅，观察首层通道上方的共用二层平台。'),
         ('F2','y',45.839,'北厅电梯','从西向东过电梯、餐厅和室外楼梯。'),
+    ],
+    'tianshu':[
+        ('G1','x',-10.713,'双梯与高厅','沿两部回旋梯的东段纵切，三层高厅跨过中央门洞。'),
+        ('G2','x',-27.417,'西侧连桥','从北阅览室经二层连桥至南阅览室。首层通往西侧树池。'),
+        ('G3','y',.116,'东西通廊','沿西庭、门洞和东侧水池横切。入口上方有连桥和高厅。'),
+        ('G4','y',-29.563,'南端回旋梯','同时切过梯段两侧。弧形部分绕至剖面以南，可对照平面。'),
+    ],
+    'wenzheng':[
+        ('H1','x',-16.4655,'西梯上段','由北侧休息平台上行至二层内廊，南侧为面向广场的柱廊。'),
+        ('H2','x',12.4485,'东梯下段','从首层内廊向北至半层平台。与 H1 比较两个楼梯间。'),
+        ('H3','y',-2.547,'东西内廊','沿内廊横切，核对两端入口和楼层的连续性。'),
+        ('H4','y',3.241,'两部折返梯','从西向东横穿两对平行梯段。核对上下行梯段在同一位置的高差。'),
     ]
 }
 
@@ -40,14 +55,38 @@ VERTICAL={
 DIRECTIONS={'x':(0,-2,3),'y':(1,1,3),'z':(2,1,2)}
 
 
+def schedule(version):
+    """List the expected sheet codes, hosts and axes independently of a cut."""
+    rows=[]
+    for i,key in enumerate(EDITIONS[version]):
+        rows.extend((HORIZONTAL[i]+f'{j+1:02}',key,'z') for j in range(LEVELS[i]))
+        rows.extend((code,key,axis) for code,axis,*_ in VERTICAL[key])
+    return rows
+
+
+def valid(book):
+    version=book.get('version')
+    if version not in EDITIONS or book.get('unit')!='m':return False
+    if set(book.get('assets',{}))!=set(EDITIONS[version]):return False
+    rows=[(s.get('code'),s.get('asset'),s.get('axis')) for s in book.get('slices',[])]
+    return rows==schedule(version) and len(set(r[0] for r in rows))==len(rows)
+
+
 def planes(key,meta):
     lifts={s['key']:s for s in meta['lifts']}
-    index=BUILDINGS.index(key)
+    index=(BUILDINGS+ENTRANCE).index(key)
     if key=='nanyong':
         b2,b1,_=lifts['report']['levels']
         basement=[('B2',b2,'报告厅前区'),('G',meta['garage']['level'],'车库'),
                   ('W',lifts['well']['levels'][0],'下沉庭院'),('B1',b1,'报告厅后区')]
         floors=meta['nanyong_floor_m'][:-1]
+    elif key in ENTRANCE:
+        basement=[]
+        porch=meta['porch']
+        # Keep the levels used by web/entry_walk.py, including the outdoor
+        # bridge. Neither building has a measured set of finished floor levels.
+        floors=((.031,porch['garden']['connection']['level_m'],10.89) if key=='tianshu'
+                else porch['levels_m'][:-1])
     else:
         basement=[]
         floors=lifts['library' if key=='library' else 'seventeen']['levels']

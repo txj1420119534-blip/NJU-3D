@@ -15,7 +15,7 @@ import ezdxf
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from cuts import check,sha,put,layers
-from schedule import BUILDINGS,building,to_world
+from schedule import EDITIONS,building,to_world,valid
 
 APP='NJU_SZ01'
 # Conventional ACI colours and printed lineweights (hundredths of a mm).
@@ -25,9 +25,7 @@ PENS={'solid':(7,18),'detail':(8,9),'plants':(94,13),'glass':(151,13),'lift':(34
 
 def load(path):
     book=json.loads((path/'index.json').read_text(encoding='utf8'))
-    specs=book['slices']
-    check(book['version']=='SZ01-cuts/1' and book['unit']=='m','cut version')
-    check(len({s['code'] for s in specs})==len(specs)==35,'cut codes')
+    check(valid(book),'cut schedule')
     return book
 
 
@@ -141,7 +139,7 @@ def export(src,out,only=None):
                 drawings=[],sample=bool(only))
     by_code={s['code']:s for s in book['slices']}
     for world in (False,True):
-        names=BUILDINGS if world else list(by_code)
+        names=EDITIONS[book['version']] if world else list(by_code)
         for name in names:
             if only and name not in only:continue
             target=location(out,name,world)
