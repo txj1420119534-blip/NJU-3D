@@ -112,3 +112,39 @@ bpy.context.view_layer.update()
 [回读程序](verify.py)拒绝已移动或已有父对象的根。每栋都将原点状态和回装状态分开核对，即使原 GLB 不带相机。前者的 `max_world_error_bound` 是在当前文件坐标系内的误差上界，后者的 `placed.max_error_bound_m` 相对于整校实例直接计算。在内存中移动根节点、更新场景，逐个读取实际子节点的世界矩阵。用平移误差、线性变换差的谱范数乘以网格半径、局部顶点偏差乘以尺度求和。两次上限均为 0.001 m，结束还原原矩阵，不覆盖源件。本地历史参考件未定址，跳过回装。
 
 用 `.venv-bpy/bin/python -I campuses/suzhou/exchange/test_placement.py` 重跑 XYZ、四元数、轴角共十五组旋转、回装与还原测试，每次另试重复回装，预期拒绝。两组试装的文件往返误差不代表现场测绘精度。[天枢楼与文正楼的新版资产](../porch/README.md)另有灯具实体和局部镜头核查。
+
+## 从 ZIP 复验全部 GLB
+
+下面用[增订本](../porch/README.md#分栋照明与近景)的 `ns`、`n8`、`nq`、`p` 和 `b`。在仓库根目录运行，输出文件及各子目录应当尚未存在。先查看可用空间。重建整校、Blender 回读和 Khronos 整校校验应分别执行，避免多套总装常驻内存。
+
+```bash
+x="$z/exchange"
+e="$z/porch/exchange8.py"
+pack="$n8/Suzhou-GLB.zip"
+"$p" -I "$e" "$ns" glb "$pack"
+"$p" -I "$x/unpack.py" "$pack" "$n8/glb" --metadata-only
+"$b" -I "$e" "$ns" read-glb "$nq/glb" --source "$pack"
+"$b" -I "$e" "$ns" read-glb "$nq/glb_site" --source "$pack" --keys campus
+```
+
+`--metadata-only` 逐个解压到内存流，核对大小、CRC 和清单内每个 GLB 的 SHA-256，只把清单、目录和署名写回磁盘。取出可直接导入的 GLB 时，请省去此参数并传入新的目标文件夹。仅需整校时也可从 ZIP 单独提取 `Suzhou.glb`，同时保留署名。两个回读命令分别覆盖组织在同一包内的 76 个分栋和整校。GLB 根节点携带锚点，导入后按[四元数回装](#旋转模式与整栋回装校核)一节还原位置。
+
+Khronos 工具使用独立环境内的 `gltf-validator@2.0.0-dev.3.10`。将 `NODE_PATH` 指到含该包的 node_modules，另需命令行 `unzip`。输入既可为原 ZIP，也可为完整解压目录。校验器一次只处理一个 GLB。模型和纹理不上传。
+
+```bash
+node "$x/khronos.js" "$pack" "$nq/khronos" individual
+node --max-old-space-size=8192 "$x/khronos.js" "$pack" "$nq/khronos_site" campus
+"$p" -I "$x/test_uvcheck.py"
+"$p" -I "$x/uvcheck.py" "$pack" "$nq/khronos" "$nq/uv.json"
+"$p" -I "$x/uvcheck.py" "$pack" "$nq/khronos_site" "$nq/uv_site.json"
+```
+
+[uvcheck.py](uvcheck.py) 从活动场景的根节点追到每一次放置和每个图元，再到材质、贴图、采样器、访问器和缓冲区视图。检查三角形计数、UV0 及切线、透明度与混合模式，核对二进制尾段摘要。将每条 `UNUSED_OBJECT` 的 JSON 指针与未贴图图元的 `TEXCOORD_0` 做双向集合比对，拒绝截断、重复或不属于此集合的记录。保留纯色材质的 UV0 可供后续改材质。
+
+| 验收对象 | 文件 | 放置 | 图元 | 有贴图 | 预留 UV0 | 内嵌 PNG |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SJ01 分栋 | 76 | 15,387 | 9,999 | 3,300 | 6,699 | 698 |
+| SJ01 整校 | 1 | 47,557 | 9,026 | 3,145 | 5,881 | 20 |
+| n8 分栋 | 76 | 16,530 | 10,110 | 3,344 | 6,766 | 698 |
+
+分栋按独立文件求和，包含可替换体块，不能加到整校上。SJ01 是 `388764e` 的构建，[更早试装](../notes/glb-01.md)另计。n8 分栋包内的每条信息均匹配上述情况，Khronos 零错误、零警告，未截断。Blender 4.5.16 重开 76 件后缺失为零。局部误差上界最大 0.02454 毫米，回装后 0.10684 毫米。只评价文件往返，未测试 Unity、Unreal Engine。
