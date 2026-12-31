@@ -133,6 +133,46 @@ def obstructions(scene,parts,line):
     return result
 
 
+def signals(scene,src):
+    # These boxes are in the three different boom frames. Distinguish
+    # the lower head from the upper cantilever on the gate-facing pole.
+    from apron_check import hits
+    from traffic_signal import HEADS
+    parts=scene["parts"]
+    found={p["name"] for p in parts}
+    tests=0
+    stems=0
+    for p in parts:
+        if not p["name"].startswith("xuefuShade_plane"):continue
+        k=p["key"]
+        local=src[k+"v"].astype(float)
+        faces=src[k+"f"]
+        stems+=len(p["instances"])
+        for u,v,z,w,scale in p["instances"]:
+            for name,x0,y0,angle,optic,length,digits in HEADS:
+                if "xuefuSignals_"+name not in found:raise ValueError("Missing "+name)
+                if abs(u-x0)>length+7. or abs(v-y0)>length+7.:continue
+                ca,sa=cos(angle),sin(angle)
+                origin=[(u-x0)*ca+(v-y0)*sa,(v-y0)*ca-(u-x0)*sa,z-ENTRY]
+                a,b=cos(w-angle),sin(w-angle)
+                rotation=np.array([[a,b,0.],[-b,a,0.],[0.,0.,1.]])
+                h=optic+(0. if digits else .991)
+                tx=length*.529
+                lx=length if digits else .005
+                boxes=(("boom",(-.235,-.331,h-.257),(length+.307,.263,h+.243)),
+                       ("box",(tx-.687,-.131,h-.569),(tx+.687,.684,h+.585)),
+                       ("head",(lx-.409,-.033,optic-.845),(lx+.409,.745,optic+.839)),
+                       ("gusset",(-.193,-.24,h-.713),(1.448,.247,h+.281)),
+                       ("mast",(-.172,-.172,.231),(.172,.172,h+.654)))
+                tri=(local@rotation*scale+origin)[faces]
+                for part,low,high in boxes:
+                    tests+=1
+                    count=hits(tri,low,high)
+                    if count:raise ValueError(("Branches in signal",name,part,u,v,count))
+    if stems!=33 or tests<15:raise ValueError("Incomplete crown check")
+    return dict(stems=stems,box_tests=tests,intersections=0)
+
+
 def check(folder):
     scene=json.loads((folder/"scene.json").read_text())
     path=folder/"meshes.npz"
@@ -140,6 +180,7 @@ def check(folder):
         parts=read(scene,src)
         report,road,line=section(scene,parts)
         report.update(paint=roadpaint(parts,road),cars=wheels(scene,src,road),
+                      signals=signals(scene,src),
                       clearances=obstructions(scene,parts,line),sha256=sha256(path.read_bytes()).hexdigest())
         return report
 

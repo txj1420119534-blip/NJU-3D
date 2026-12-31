@@ -1,9 +1,9 @@
 """Planted separators and the footway on the far side of Xuefu Road."""
-from math import ceil,pi
+from math import ceil,pi,cos,sin
 from random import Random
 from shapely import box,union_all
 
-from arbor import spray,topiary
+from arbor import add,direction,spray,topiary
 from ribbons import cover
 from xuefu import GAPS,SOUTH
 import traffic_signal
@@ -96,20 +96,67 @@ def evergreen(c,s):
         c.instance(t,x,y,s.z(x,y)+.202,i*2.399,.537+(i%5)*.069)
 
 
+def plane(p,seed,shade):
+    """Model the high upright forks in the two stations, with smaller twigs.
+
+    Broad white lower stem, three pollarded scaffold branches and a higher
+    secondary leader. The crown does not hang to the boom at the red light.
+    """
+    from court_tree import stem,blend,spray_mass
+    r=Random(seed)
+    outer=Random(seed+117)
+    fork=(r.uniform(-.352,.33),r.uniform(-.213,.271),r.uniform(2.294,3.011))
+    root=r.uniform(.219,.262)
+    stem(p,r,True,root,fork)
+    initial=r.uniform(-.271,.241)
+    # Separate local seeds keep the overall crown stable as leaves change.
+    for j in range(4):
+        a=initial+j*2*pi/3+r.uniform(-.208,.187)
+        radial=1. if j<3 else .167
+        height=r.uniform(10.163,11.783) if j<3 else r.uniform(12.341,13.089)
+        knots=[(fork[0],fork[1],fork[2]-.11)]
+        for offset,h in ((1.,fork[2]+1.039),(1.741,5.096),(1.927,6.763),
+                         (2.194,8.293),(1.861,9.428),(1.659,height)):
+            b=a+r.uniform(-.159,.189)
+            knots.append((fork[0]+offset*cos(b)*radial+r.uniform(-.223,.213),
+                          fork[1]+offset*sin(b)*radial+r.uniform(-.206,.153),h))
+        # The central leader goes higher at the same branching intervals.
+        if j==3:
+            for n in range(1,6):
+                x,y,h=knots[n]
+                knots[n]=(x,y,h+.38*n)
+        # The central tips were high against the southern window. Keep
+        # the clearance below the canopy and shorten the top internodes.
+        for n,(x,y,h) in enumerate(knots):
+            if h>8.45:knots[n]=(x,y,8.45+(h-8.45)*(.623 if seed==922 else .841))
+        radii=(.149,.129,.109,.087,.063,.046,.018)
+        for i,(u,v) in enumerate(zip(knots,knots[1:])):
+            colour=r.choice(("trunk_chalk","trunk_grey","trunk_lime","trunk_ash"))
+            p.tube(u,v,radii[i],colour,10-i,end=radii[i+1])
+            p.oval(*v,radii[i+1]*1.12,radii[i+1]*1.17,radii[i+1]*1.45,colour,8,4)
+        for n in range(20):
+            i=2+n//5
+            t=(n%5+.34)/5.
+            start=blend(knots[i],knots[i+1],t)
+            az=(n*2.39996+a+r.uniform(-.32,.32))
+            spread=(.92+n/32 if n<10 else 1.27)*r.uniform(.85,1.19)
+            z=max(6.718,start[2]+r.uniform(.567,1.839))
+            end=(start[0]+cos(az)*spread,start[1]+sin(az)*spread,z)
+            knee=add(blend(start,end,.54),direction(az+.94,.472),r.uniform(.17,.319))
+            p.tube(start,knee,.052,"trunk_grey",7,end=.04)
+            level=max(1,min(3,round(1.08+(z-6.)*.216+sin(a)*.34)))
+            spray_mass(p,r,outer,knee,end,az,True,shade,level)
+
+
 def broadleaf(c,s):
-    from north_wood import high
     r=Random(4614)
+    # Crown envelope fitted to 1-01 back. Keep the lower stem positions.
+    canopy={-21.443:.836,-16.128:.912,-3.524:.913,1.304:.869,
+            4.783:.885,16.218:.913,22.339:.867}
     library=[]
     for i in range(3):
         p=c.part(GREEN,"plane"+str(i))
-        high(p,Random(921+i),(1,4,2)[i],(.752,.824,.718)[i])
-        # Lower forks and rounded pollarded crowns. Preserve the flared
-        # trunk foot and a broad overhead band in the road's direction.
-        top=max(z for x,y,z in p.vertices)
-        for j,(x,y,z) in enumerate(p.vertices):
-            w=max(0.,min(1.,(z-1.12)/3.24))
-            h=z if z<=1.12 else 1.12+(z-1.12)*(13.848-1.12)/(top-1.12)
-            p.vertices[j]=(x*(.891-.122*w),y*(.891-.183*w),float(h))
+        plane(p,921+i,(1,0,4)[i])
         library.append(p)
     for near,row in ((False,FAR),(True,SHADE)):
         for i,x in enumerate(row):
@@ -117,6 +164,11 @@ def broadleaf(c,s):
             z=s.z(x,y)+.198
             angle=r.uniform(-.361,.42)+pi*(i%2)
             scale=r.uniform(.85,1.034) if not near else r.uniform(.864,.956)
+            scale=canopy.get(x,scale)
+            # Align the high open forks with the east and south booms.
+            # The surveyed stem positions do not depend on crown radius.
+            if x==49.519:angle,scale=-.27,1.
+            if x==-9.492:angle,scale=.9643,1.08
             c.instance(library[(i+int(near))%3],x,y,z,angle,scale)
             c.obstacle(GREEN,x,y,.51,.51,z-.081,3.822)
 
