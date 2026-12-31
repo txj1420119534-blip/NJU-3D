@@ -1,0 +1,654 @@
+{
+  "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "proof": "5701157b7a833072482a0256844f1b9edebc81e461765afbd7b3ca977dbeacf1",
+  "previous": "b4a2ce85e527d1c37071e8a373e378d40f56ea428ede840f9a302f887cd19d94",
+  "viewer": "7ad80d998430117da9be675ac60bbb95813527c2b6652bc360dd16d6d9013ee6",
+  "bytes": 131098874,
+  "glass": {
+    "previous": "b4a2ce85e527d1c37071e8a373e378d40f56ea428ede840f9a302f887cd19d94",
+    "viewer": "7ad80d998430117da9be675ac60bbb95813527c2b6652bc360dd16d6d9013ee6",
+    "bytes": 131098874,
+    "original": "415d1656a46dcb89ceb64c989aff566172111d2d08554fe8fb840ba21f5e362e",
+    "packed": "3c89504de70671890c810eb0327c0b9d26ceffcdd15e0863dbe8ea8d8a65f3a0",
+    "component": "ridge_high",
+    "solid": 69,
+    "changed_vertices": 8,
+    "levels": [
+      5964,
+      5144,
+      3124,
+      1760,
+      768,
+      240
+    ],
+    "old_slices": [
+      [
+        0,
+        [
+          17424,
+          14964,
+          9000,
+          5064,
+          2148,
+          612
+        ]
+      ],
+      [
+        34848,
+        [
+          468,
+          468,
+          372,
+          216,
+          156,
+          108
+        ]
+      ]
+    ],
+    "new_slices": [
+      [
+        0,
+        [
+          17388,
+          14928,
+          8964,
+          5028,
+          2136,
+          600
+        ]
+      ],
+      [
+        34776,
+        [
+          504,
+          504,
+          408,
+          252,
+          168,
+          120
+        ]
+      ]
+    ],
+    "script": "6fd8442d69055a4d8f0b84a56fbd04ebd278329516f955c7e39e7c97b6dc3590"
+  },
+  "cameras": {
+    "twin763": {
+      "title": "南雍楼 · 四层两座横桥",
+      "eye": [
+        21.556730608989575,
+        -34.80508370487627,
+        15.439000211558984
+      ],
+      "yaw": 1.014953801185614,
+      "pitch": -0.078,
+      "rate": 1,
+      "step": 763,
+      "metres": 102.15627615062759,
+      "rides": 1,
+      "gl": 0,
+      "software": true
+    },
+    "twin991": {
+      "title": "南雍楼 · 四层两座横桥",
+      "eye": [
+        26.289025751433655,
+        -14.07298930016933,
+        15.42000015788313
+      ],
+      "yaw": -0.6421789630460104,
+      "pitch": -0.078,
+      "rate": 1,
+      "step": 991,
+      "metres": 132.78704866331992,
+      "rides": 1,
+      "gl": 0,
+      "software": true
+    },
+    "twin1483": {
+      "title": "南雍楼 · 四层两座横桥",
+      "eye": [
+        57.47456203929623,
+        -63.26455252747863,
+        15.42000015788313
+      ],
+      "yaw": -3.6974351791990756,
+      "pitch": -0.078,
+      "rate": 1,
+      "step": 1483,
+      "metres": 197.00983307900762,
+      "rides": 1,
+      "gl": 0,
+      "software": true
+    },
+    "twin1925": {
+      "title": "南雍楼 · 四层两座横桥",
+      "eye": [
+        89.36699931487638,
+        -113.61614121056866,
+        15.42000015788313
+      ],
+      "yaw": -3.7655094245928127,
+      "pitch": -0.078,
+      "rate": 1,
+      "step": 1925,
+      "metres": 256.6274379824784,
+      "rides": 1,
+      "gl": 0,
+      "software": true
+    },
+    "twin2345": {
+      "title": "南雍楼 · 四层两座横桥",
+      "eye": [
+        59.10495757170294,
+        -95.25238514966009,
+        15.439000211558984
+      ],
+      "yaw": -2.126638852404179,
+      "pitch": -0.078,
+      "rate": 1,
+      "step": 2345,
+      "metres": 311.0157524301858,
+      "rides": 1,
+      "gl": 0,
+      "software": true
+    },
+    "topwalk441": {
+      "title": "南雍楼 · 五层窗带与二层花园",
+      "eye": [
+        26.014036685738247,
+        -14.052129230770621,
+        19.68999972267215
+      ],
+      "yaw": -6.947012940349849,
+      "pitch": -0.078,
+      "rate": 1,
+      "step": 441,
+      "metres": 58.94391319815967,
+      "rides": 1,
+      "gl": 0,
+      "software": true
+    },
+    "topwalk976": {
+      "title": "南雍楼 · 五层窗带与二层花园",
+      "eye": [
+        60.54683602048185,
+        -68.34313777335606,
+        19.68999972267215
+      ],
+      "yaw": -9.980620486378662,
+      "pitch": -0.078,
+      "rate": 1,
+      "step": 976,
+      "metres": 128.92878549760528,
+      "rides": 1,
+      "gl": 0,
+      "software": true
+    },
+    "topwalk1374": {
+      "title": "南雍楼 · 五层窗带与二层花园",
+      "eye": [
+        89.19540916743617,
+        -113.72272836411656,
+        19.68999972267215
+      ],
+      "yaw": -10.031539946488754,
+      "pitch": -0.078,
+      "rate": 1,
+      "step": 1374,
+      "metres": 182.6033920034667,
+      "rides": 1,
+      "gl": 0,
+      "software": true
+    },
+    "topwalk2669": {
+      "title": "南雍楼 · 五层窗带与二层花园",
+      "eye": [
+        75.05488981288548,
+        -109.3718562222902,
+        7.065000020040135
+      ],
+      "yaw": -8.409824159583765,
+      "pitch": -0.078,
+      "rate": 1,
+      "step": 2669,
+      "metres": 354.18406453128216,
+      "rides": 2,
+      "gl": 0,
+      "software": true
+    }
+  },
+  "devices": {
+    "desktop": {
+      "before": "3d8601b2565fcbdddb8e7d10e45aa9633837afaf75a8f02974b888390841737b",
+      "after": "8b131a9f25852848061a77e9c1cf87f385dd3c0381356e312832261eaa4f1bde",
+      "browser": "156.0.8078.79",
+      "scores": {
+        "twin763": {
+          "before": "f9a8aac29a6a1d7bf8392db613fc42bb2b6ef8711c95fc479fee7f003bfd4f4e",
+          "after": "f9a8aac29a6a1d7bf8392db613fc42bb2b6ef8711c95fc479fee7f003bfd4f4e",
+          "triangles": [
+            1299050,
+            1299050
+          ],
+          "pixels": 829440,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        },
+        "twin991": {
+          "before": "3b4f946e62a0c32019716aafe408b891fee7f1666a7125584a335ae1cd0076de",
+          "after": "b4ec6aa95516aefcd110de22da4f1c8a276e4f01d2dbb1c3f6e4c71f6c017fdb",
+          "triangles": [
+            1032630,
+            1570413
+          ],
+          "pixels": 829440,
+          "changed": 485745,
+          "edge": [],
+          "peak": 112,
+          "mean": 25.390402
+        },
+        "twin1483": {
+          "before": "7aadec6f3b17cf88aa896196d80a75520a80c404ecaf930844bb2a118230883d",
+          "after": "7aadec6f3b17cf88aa896196d80a75520a80c404ecaf930844bb2a118230883d",
+          "triangles": [
+            1713918,
+            1713918
+          ],
+          "pixels": 829440,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        },
+        "twin1925": {
+          "before": "51a344367ab63835b1fd37ba6f37be486720a2bee77e2ef7fe62efc9c5550ba9",
+          "after": "51a344367ab63835b1fd37ba6f37be486720a2bee77e2ef7fe62efc9c5550ba9",
+          "triangles": [
+            1311836,
+            1311836
+          ],
+          "pixels": 829440,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        },
+        "twin2345": {
+          "before": "5bb5d89608b4a351b4efd0ad88336163d803823363ffdb91a131ed9b0d16cfc2",
+          "after": "5bb5d89608b4a351b4efd0ad88336163d803823363ffdb91a131ed9b0d16cfc2",
+          "triangles": [
+            2044706,
+            2044706
+          ],
+          "pixels": 829440,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        },
+        "topwalk441": {
+          "before": "5d21eb1a1c015b3c3e02fbc28f61fc70a2a29a697373e32437fccd8619bc5d24",
+          "after": "355cb02b95d3e8fbe4b616470128c8f86b6f297ed84a226f196173a26e794642",
+          "triangles": [
+            1038174,
+            1569017
+          ],
+          "pixels": 829440,
+          "changed": 465892,
+          "edge": [],
+          "peak": 111,
+          "mean": 25.395755
+        },
+        "topwalk976": {
+          "before": "c52c097d09d7d9e29ca7db25f44550f00d6a1b2db03b170958e4c790273816c4",
+          "after": "ac23e306e4507582ef4bb88adb0313d3252aee4d26e88ebb77023a5df4853934",
+          "triangles": [
+            1731954,
+            1731954
+          ],
+          "pixels": 829440,
+          "changed": 4,
+          "edge": [
+            {
+              "x": 849,
+              "y": 22,
+              "a": [
+                73,
+                80,
+                86
+              ],
+              "b": [
+                76,
+                82,
+                89
+              ]
+            },
+            {
+              "x": 850,
+              "y": 22,
+              "a": [
+                73,
+                79,
+                86
+              ],
+              "b": [
+                75,
+                82,
+                88
+              ]
+            },
+            {
+              "x": 1115,
+              "y": 22,
+              "a": [
+                140,
+                174,
+                199
+              ],
+              "b": [
+                141,
+                175,
+                200
+              ]
+            },
+            {
+              "x": 1116,
+              "y": 22,
+              "a": [
+                141,
+                175,
+                201
+              ],
+              "b": [
+                142,
+                176,
+                201
+              ]
+            }
+          ],
+          "peak": 3,
+          "mean": 8e-06
+        },
+        "topwalk1374": {
+          "before": "191a9624b47208e9006b2cd823a0a10e5f920df0e4c8f534ec7e6809bc52912d",
+          "after": "30d379b4efccf4a6d8e13c49557cac2bf73ad8d2f0e44f82af43b07331706eaf",
+          "triangles": [
+            1288340,
+            1288340
+          ],
+          "pixels": 829440,
+          "changed": 4,
+          "edge": [
+            {
+              "x": 849,
+              "y": 22,
+              "a": [
+                115,
+                147,
+                173
+              ],
+              "b": [
+                118,
+                149,
+                174
+              ]
+            },
+            {
+              "x": 850,
+              "y": 22,
+              "a": [
+                114,
+                146,
+                171
+              ],
+              "b": [
+                117,
+                148,
+                172
+              ]
+            },
+            {
+              "x": 1115,
+              "y": 22,
+              "a": [
+                50,
+                67,
+                80
+              ],
+              "b": [
+                54,
+                70,
+                83
+              ]
+            },
+            {
+              "x": 1116,
+              "y": 22,
+              "a": [
+                51,
+                68,
+                81
+              ],
+              "b": [
+                54,
+                71,
+                83
+              ]
+            }
+          ],
+          "peak": 4,
+          "mean": 1.2e-05
+        },
+        "topwalk2669": {
+          "before": "49add4c206754cc08b21ea6e0b1d4a0c070df692697d7eb504d384e7b0b0450a",
+          "after": "6c821b72bb57623254e139bbc90ced51a4b65392294ed903bacfe21ca80e9510",
+          "triangles": [
+            2011447,
+            2011447
+          ],
+          "pixels": 829440,
+          "changed": 4,
+          "edge": [
+            {
+              "x": 849,
+              "y": 22,
+              "a": [
+                92,
+                110,
+                122
+              ],
+              "b": [
+                94,
+                112,
+                124
+              ]
+            },
+            {
+              "x": 850,
+              "y": 22,
+              "a": [
+                91,
+                109,
+                121
+              ],
+              "b": [
+                94,
+                111,
+                123
+              ]
+            },
+            {
+              "x": 1115,
+              "y": 22,
+              "a": [
+                85,
+                88,
+                94
+              ],
+              "b": [
+                87,
+                90,
+                96
+              ]
+            },
+            {
+              "x": 1116,
+              "y": 22,
+              "a": [
+                85,
+                88,
+                95
+              ],
+              "b": [
+                88,
+                91,
+                97
+              ]
+            }
+          ],
+          "peak": 3,
+          "mean": 1.1e-05
+        }
+      }
+    },
+    "touch": {
+      "before": "eb6ca3811f8cb0e7a934a18ab9355f8140caaf45c56119e65b7f43129ce53e04",
+      "after": "e403e1d035c1781392be84c9b87197f4fa5f780716469982b6c3fbe857b6aa0d",
+      "browser": "156.0.8078.79",
+      "scores": {
+        "twin763": {
+          "before": "032b986736035fb298400f7a4de2ec34c4497bb03aa6dac945b5580b1ff00576",
+          "after": "032b986736035fb298400f7a4de2ec34c4497bb03aa6dac945b5580b1ff00576",
+          "triangles": [
+            1067322,
+            1067322
+          ],
+          "pixels": 317070,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        },
+        "twin991": {
+          "before": "0bb393d8d16665760fb407ebbe091e25a8c6f6be81224bfb00725d3233184585",
+          "after": "206f2aa61d1a88514134f176cbb7f7bc5d8bd54caaa9b1d817f861e08041b518",
+          "triangles": [
+            976972,
+            1263855
+          ],
+          "pixels": 317070,
+          "changed": 136901,
+          "edge": [],
+          "peak": 133,
+          "mean": 17.448048
+        },
+        "twin1483": {
+          "before": "d1154c6c1b71b0a3b7b0acaa029b3deb47e19521ebcae7f42c093975b7f55e65",
+          "after": "d1154c6c1b71b0a3b7b0acaa029b3deb47e19521ebcae7f42c093975b7f55e65",
+          "triangles": [
+            1580741,
+            1580741
+          ],
+          "pixels": 317070,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        },
+        "twin1925": {
+          "before": "96f1a88768edf50e2fc89037c061f802c44f55537b03e4aae83fb77f3d8edcbd",
+          "after": "96f1a88768edf50e2fc89037c061f802c44f55537b03e4aae83fb77f3d8edcbd",
+          "triangles": [
+            1007446,
+            1007446
+          ],
+          "pixels": 317070,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        },
+        "twin2345": {
+          "before": "5a4301e168263d84498e483622f49522bac5803df1da0295f3abe5e784f02585",
+          "after": "5a4301e168263d84498e483622f49522bac5803df1da0295f3abe5e784f02585",
+          "triangles": [
+            1542444,
+            1542444
+          ],
+          "pixels": 317070,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        },
+        "topwalk441": {
+          "before": "f98ffe8c48691ec826d22d7f58986b92d3c29cc8946c82cdb421aadd2fb534bc",
+          "after": "de6fb22b283ead30b438dcf060d80de58aadd24f37005b216e6321c1d7c7bdf9",
+          "triangles": [
+            973326,
+            1254004
+          ],
+          "pixels": 317070,
+          "changed": 133099,
+          "edge": [],
+          "peak": 134,
+          "mean": 17.701822
+        },
+        "topwalk976": {
+          "before": "19198e6adb5fab691a0117c9c49be91dc4eea08f0671ad75420363c458682da3",
+          "after": "19198e6adb5fab691a0117c9c49be91dc4eea08f0671ad75420363c458682da3",
+          "triangles": [
+            1558908,
+            1558908
+          ],
+          "pixels": 317070,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        },
+        "topwalk1374": {
+          "before": "426aaee28befbb06beee7405fcd28ccc40126e74577797da0441f65326a31d60",
+          "after": "426aaee28befbb06beee7405fcd28ccc40126e74577797da0441f65326a31d60",
+          "triangles": [
+            1012190,
+            1012190
+          ],
+          "pixels": 317070,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        },
+        "topwalk2669": {
+          "before": "f226ad83cd4567925e39b7b3c9f3e3a9d8fb33531495eb1c20a6e99f0915f86f",
+          "after": "f226ad83cd4567925e39b7b3c9f3e3a9d8fb33531495eb1c20a6e99f0915f86f",
+          "triangles": [
+            1703704,
+            1703704
+          ],
+          "pixels": 317070,
+          "changed": 0,
+          "edge": [],
+          "peak": 0,
+          "mean": 0.0
+        }
+      }
+    }
+  },
+  "scripts": {
+    "high_receipt.py": "ea133560ff8567ed6f9ea492a0131cc98c155740ea092a1cefaff438c1a5d431",
+    "high_browser.js": "1513dcf2ff596bc63be7864b9c769b7ec72125c75bc8dac118ec54d1d1a18cad"
+  },
+  "plate": {
+    "file": "North-Window.jpg",
+    "sha256": "fef6d48a76487448683804eaf18ed2505fd4e6ea6b2df0eb5c7d1d7ffc3d3a84",
+    "bytes": 290662,
+    "size": [
+      1576,
+      1238
+    ]
+  }
+}
