@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const crypto=require('node:crypto');
 const path=require('node:path');
 const {gunzipSync}=require('node:zlib');
-const {grounds}=require('./view.js');
+const {grounds,unpackMesh}=require('./view.js');
 
 const [file,out]=process.argv.slice(2);
 if(!file||!out)throw new Error("node navigate.cjs Guide.html report.json");
@@ -18,11 +18,15 @@ const metadata=Buffer.from(html.slice(k,html.indexOf('</script>',k)),'base64');
 const raw=gunzipSync(metadata,{maxOutputLength:512*1024*1024});
 const size=raw.readUInt32LE(0);
 const scene=JSON.parse(raw.toString('utf8',4,4+size));
-const base=grounds(scene,raw.buffer,raw.byteOffset+((size+7)&~3));
+const offset=(size+7)&~3;
+unpackMesh(scene,raw.buffer,raw.byteOffset+offset);
+const bodyHash=crypto.createHash('sha256').update(raw.subarray(offset)).digest('hex');
+if(scene.meshCodec&&scene.bodySha256!==bodyHash)throw new Error('Mesh byte recovery failed');
+const base=grounds(scene,raw.buffer,raw.byteOffset+offset);
 const gap=.05;
 const tolerance=.205; // Same envelope as the independent mesh support test.
 const report={sha256:crypto.createHash('sha256').update(html).digest('hex'),
-  tolerance_m:tolerance,interval_m:gap,samples:0,paths:[],issues:[]};
+  body_sha256:bodyHash,tolerance_m:tolerance,interval_m:gap,samples:0,paths:[],issues:[]};
 
 function check(key,rows,previous){
  let max=0,invalid=0,n=0,near,first,levels=0,step=0;

@@ -26,6 +26,34 @@ function inside(pt,ring){
  }
  return hit;
 }
+// Restore the original bytes in place. Keep only the current field as
+// scratch storage, including for a scene containing millions of corners.
+function unpackMesh(scene,buffer,offset){
+ if(scene.meshCodec===undefined)return;
+ if(scene.meshCodec!=='delta-columns-le-v1')throw new Error('场景编码不受支持');
+ let last=0;
+ function field(at,n,cols,word){
+  const len=n*cols*word;
+  if(!(word===2||word===4)||!Number.isSafeInteger(len)||n<=0||at<last||at%word||offset+at+len>buffer.byteLength)
+   throw new Error('场景网格数据不完整');
+  const src=new Uint8Array(buffer,offset+at,len).slice();
+  const dst=word===2?new Uint16Array(buffer,offset+at,n*cols):new Uint32Array(buffer,offset+at,n*cols);
+  for(let c=0;c<cols;c++){
+   let v=0,k=c*word*n;
+   for(let j=c;j<n*cols;j+=cols,k++){
+    let d=src[k]|(src[k+n]<<8);
+    if(word===4)d|=(src[k+2*n]<<16)|(src[k+3*n]<<24);
+    dst[j]=v+d;
+    v=dst[j];
+   }
+  }
+  last=at+len;
+ }
+ for(const m of scene.mesh){
+  field(m.v,m.nv,4,2);
+  field(m.i,m.ni+(m.nlo||0)+(m.nwide||0),1,m.word);
+ }
+}
 async function decode(){
  const encoded=el('data').textContent.trim();el('data').remove();
  let bytes;
@@ -37,7 +65,10 @@ async function decode(){
  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
  const buffer=await new Response(stream).arrayBuffer();
  const length=new DataView(buffer).getUint32(0,true);
- return [JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,length))),buffer,(length+7)&~3];
+ const scene=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,length)));
+ const offset=(length+7)&~3;
+ unpackMesh(scene,buffer,offset);
+ return [scene,buffer,offset];
 }
 const vertex=`#version 300 es
 precision highp float;
@@ -1472,5 +1503,5 @@ async function main(){
  }
  go(home);loop(performance.now());el('loading').hidden=true;
 }
-if(typeof document==='undefined'&&typeof module!=='undefined')module.exports={grounds};
+if(typeof document==='undefined'&&typeof module!=='undefined')module.exports={grounds,unpackMesh};
 else main().catch(e=>{console.error(e);el('loading').querySelector('strong').textContent='场景加载失败';el('loading').querySelector('em').textContent=e.message;});

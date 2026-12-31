@@ -17,6 +17,7 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pack import STYLES
+from mesh_bytes import restore
 from elevation_layers import FACADES,shown
 
 
@@ -28,7 +29,9 @@ def payload(file):
     stop=data.index(b'</script>',start)
     block=gzip.decompress(base64.b64decode(data[start:stop],validate=True))
     size=struct.unpack_from("<I",block)[0]
-    return json.loads(block[4:4+size]),memoryview(block)[(size+7)&~3:],hashlib.sha256(data).hexdigest()
+    scene=json.loads(block[4:4+size])
+    body=restore(memoryview(block)[(size+7)&~3:],scene)
+    return scene,body,hashlib.sha256(data).hexdigest()
 
 
 def check(model,file):
