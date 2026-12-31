@@ -1,0 +1,26 @@
+{
+ "archive": "6b0491464ccb8d0792ee51344e047b66e78f4978592741a7e55fbef820002fb3",
+ "bytes": 1297453,
+ "files": {
+  "caps.json": "0ab1797bfa4d71e1cbf0ecf334de79f67b8c96599c6629aea7005f708e6d883c",
+  "cap_study.py": "6805f8f7525eb49ea0d67fec703e3aa246df96afcc22275495966781a3b65262",
+  "NOTICE.txt": "328cc29fd71ffcd25367de741b431cb215c5810f598c582221f6384c42c70538",
+  "README.md": "be3c200c2ddf358703544685d9bbbb12233d5e5a49ca08d3ad1ebc954c854943",
+  "SOURCE.sha256": "d5ccbb1162536a5f5d2c2f992e62b84a7f76f515c8f4e6142aad1cc0d57b97b8",
+  "SHA256SUMS": "30396dcb06dc4cf4d81218c94d049f22d80467dff22d0544734a7836da19deb4"
+ },
+ "source": "7305a8e3f45d495c6ffc9050f98a3aab5fee8fe430fe61e59858c20abf489472",
+ "patch": "0ab1797bfa4d71e1cbf0ecf334de79f67b8c96599c6629aea7005f708e6d883c",
+ "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+ "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+ "blender": "4.5.16 LTS",
+ "reopened": 304,
+ "reconstructed": "07d5c553a479e4799753a4a56f8986683efa0500c9a78898794feba7c65ecec6",
+ "reconstructed_bytes": 269947141,
+ "report": "7746e5daaa0b4ed50338c8ab7e0d9d53ff544d3c9f321723205e397b02acbbdd",
+ "cameras": [
+  "SouthAir",
+  "PuAir",
+  "BambooShade"
+ ]
+}

@@ -75,3 +75,23 @@ combined="$h/qa/$(basename "$u")-soffit.json"
 这次保存后 Cloud 进程中断，原文件仍在。验收用 `cap_study.py` 追加 `--recheck` 和已保存副本的 SHA-256。它在内存中从原工程重算修改，再只读打开已保存副本，比较面号、材质、UV、几何、相机和原工程标识，并重复核对文件哈希。副本为 259,791,760 字节。三图验收后可用约 3,750 MiB，保留中断记录及原件。
 
 另有一批整校实渲在完成部分镜头后停止。[续拍](../atlas/continuation.py)先核对有序前缀，另起目录仅渲染剩余镜头。装配前检查原件、续拍和逐张来源。已用完整六图组拆分回组，六张逐一一致，18 组错误排列、内容或来源均被拒绝。只有已写完整渲染记录且顺序吻合的中断批次可用此方法。原图若在保存后、写记录前中断，保留待核查。
+
+## N8 整校研究副本复建包
+
+N8 在 H 版之后增修北侧出入口、庭院和城市背景。请按整校原件选包，两个版本的面号不通用。已用 N8 原始工程和 [补充包](../atlas/render_kit.md) 在独立临时目录生成副本。Blender 4.5.16 LTS 保存后重开，核对 304 个对象的裁切、材质、几何、UV，另核对上节三处相机。合计 32,462 个重叠面配对，23,776 个源面，89,904 个替换三角形。此处验证了生成和回读。上节三组图是 H 版的同机位实渲，两版均未做实地测量或 Unity、UE 验收。
+
+[回读记录](../evidence/cycles-kit-n8.json)中的 `source` 是必须保留的 N8 主文件哈希。`reconstructed` 标识此次临时复验文件，二进制保存可能因环境不同而变化。保留原件、补充包、日志和检查结果，副本由二者重新生成。原工程全程只读。补充包 1,297,453 字节，重建出的副本 269,947,141 字节。此次回读子进程峰值 3,808,060 KiB，检查结束时卷余约 3,697 MiB。同输入重打包逐字节一致，20 个内容、缺件、重复、成员类型或目录异常样本均被拒绝。
+
+从仓库根目录执行。设 `n` 为按 [复建说明](../REBUILD.md) 生成的 N8 装配目录，含 `site` 和 `blend/Suzhou.blend`。`u` 设为全新的构建目录。`p` 使用 GIS 环境，`b` 使用带 bpy 的解释器。若已取得和回读记录完全一致的压缩包及原件，可按[包内步骤](../atlas/render_kit.md)直接复建副本。下方用于自行提取重叠面并验证交付包。
+
+```bash
+z=campuses/suzhou
+mkdir "$u"
+"$p" -I "$z/atlas/overlaps.py" "$n/site" "$n/blend/Suzhou.blend" "$u/top.json" --finishes
+"$p" -I "$z/atlas/underside.py" "$n/site" "$u/top.json" "$u/trim.json"
+"$p" -I "$z/atlas/render_kit.py" "$n" "$u/trim.json" "$u/Suzhou-Cycles.zip"
+"$p" -I "$z/atlas/render_kit_test.py" "$n" "$u/trim.json" "$u/Suzhou-Cycles.zip"
+"$p" -I "$z/atlas/render_kit.py" "$n" "$u/trim.json" "$u/Suzhou-Cycles.zip" --exercise "$u/read" --bpy "$b"
+```
+
+与上节相同，优先复拍竹院廊下、朴园和科研区。已看 N8 白天版的这三处及门岗、东门、图书馆内庭。白天版从原整校读取，未使用本节的研究副本。
