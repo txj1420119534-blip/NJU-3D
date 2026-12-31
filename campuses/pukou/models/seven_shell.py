@@ -270,8 +270,14 @@ def recess(c,wall,light,line,edge,a,d,ground=STEP,panes=None,skip=False,upper_on
 def back(c):
     with room(c,"supply","rear_frames","rear_bands","rear_edge") as (p,f,k,t):
         for j,(a,d) in enumerate(zip(NE,NE[1:])):
-            pitch={0:1,3:4,4:2,6:8,7:4}.get(j)
-            recess(c,p,f,k,t,a,d,STEP if j<4 else REAR,pitch,j in (1,2),j>=7)
+            if j==6:
+                with facade(a,d,t) as n:coping(t,n)
+                import seven_service
+                seven_service.build(c)
+                seven_service.views(c)
+                continue
+            pitch={0:1,3:4,4:2,7:4}.get(j)
+            recess(c,p,f,k,t,a,d,STEP if j<4 else REAR,pitch,j in (1,2),j>=4)
         for j,(a,d) in enumerate(zip(WEST,WEST[1:])):
             recess(c,p,f,k,t,a,d,REAR if j==0 else STEP,None,j in (1,3),j<=2)
         # The east end turns through a full half circle. Stand a

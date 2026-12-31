@@ -349,6 +349,59 @@ def north_return(root,scene):
                 root_depth_m=np.round([min(delta),max(delta)],6).tolist())
 
 
+def rear_service(root,scene,mesh):
+    """Read the two light openings back from the mesh, including the
+    sorter split between panes. Compare curtain corners in both windows.
+    """
+    import seven_east_fit as ef
+    import seven_east as e
+    panels=np.vstack([v for k,v in mesh.items()
+                      if k.startswith("service_lights_") and k.endswith("_glazing")])
+    vertices=np.unique(panels.reshape(-1,3),axis=0)
+    t,d=e.local(*b.uv(*vertices[:,:2].T))
+    near=t<7.
+    order=np.lexsort((t[near],vertices[near,2]))
+    glass=vertices[near][order]
+    if len(glass)!=8:raise ValueError("Paired rear lights")
+    # The glass is offset .0245 inward from each opening edge.
+    a,pitch,w,lo,hi=e.PAIR
+    model=np.vstack([ef.world(k,z,e.BAY-.11) for z in (lo+.0245,hi-.0245)
+                     for j in (a,a+pitch) for k in (j+.0245,j+w-.0245)])
+    delta=np.linalg.norm(model-glass,axis=1)
+    if delta.max()>.00012:raise ValueError(("Rear glazing",delta.max()))
+    offsets=[]
+    shift=np.array([.0245,-.0245,.0245,-.0245])
+    for i in (45,46):
+        p,face,n,x,y,s=ef.CROPS[i]
+        cam=camera_matrix(p,face,((n*.5-x)*s,(n*.5-y)*s,n*.5*s))
+        for k,row in enumerate([ef.SILL[i],ef.TOP[i]]):
+            uv=glass[4*k:4*k+4].copy()
+            uv[:,2]+=.0245*(1 if k else -1)
+            uv[:,:2]+=np.array([b.world(.0,.0)])-np.stack(b.world(e.C*shift,e.S*shift),axis=1)
+            image=project(cam,uv)
+            offsets.extend([image[j]-px for j,px in enumerate(row[:4]) if px is not None])
+    # Test the complete backs of all nine first-floor counter modules,
+    # transformed from their individual meshes, against the nominal plane.
+    back={}
+    with np.load(root/"meshes.npz",allow_pickle=False) as src:
+        for p in scene["parts"]:
+            if p["group"]!=KEY or not p["name"].startswith(KEY+"_upper_hatch"):continue
+            vertices=src[p["key"]+"v"].astype(float)
+            for x,y,z,angle,scale in p["instances"]:
+                a=scale*np.cos(angle)
+                j=scale*np.sin(angle)
+                xy=vertices[:,:2]@[[a,j],[-j,a]]+[x,y]
+                _,d=e.local(*b.uv(*xy.T))
+                back[x,y]=min(back.get((x,y),np.inf),-float(d.max()))
+    depth=list(back.values())
+    if len(depth)!=9 or min(depth)<.263:raise ValueError(("Counter clearance",depth))
+    return dict(lights=len(glass)//4,projection_m=round(float(np.mean(e.local(
+        *b.uv(*glass[:,:2].T))[1])),6),corner_error_mm=round(float(delta.max()*1.e3),5),
+        image_points=len(offsets),image_rms_px=round(float(np.mean(np.square(offsets))**.5),5),
+        image_peak_px=round(float(np.max(np.linalg.norm(offsets,axis=1))),5),
+        hatches=len(depth),inside_wall_plane_m=round(min(depth),6))
+
+
 def main(root):
     source=root/"scene.json"
     scene=json.loads(source.read_bytes())
@@ -360,7 +413,7 @@ def main(root):
     return dict(scene_sha256=sha256(source.read_bytes()).hexdigest(),
                 triangles_sha256=digest.hexdigest(),control=measure(mesh),roof=roof(mesh),fan=fan(mesh),lobby=lobby(mesh),
                 interiors=interiors(root,scene,mesh),plant=plant(root,scene,mesh),
-                north=north_return(root,scene))
+                north=north_return(root,scene),east=rear_service(root,scene,mesh))
 
 
 if __name__=="__main__":

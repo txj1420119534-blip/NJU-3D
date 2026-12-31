@@ -81,7 +81,8 @@ def counter(c,upper):
     scale=.884 if not upper else .974
     v=SERVE[upper]
     count=10 if not upper else 9
-    a=4.741 if not upper else 7.189
+    # Keep the backs of the upper hatches inside the sloping wall.
+    a=4.741 if not upper else 8.322
     pitch=kit.MODULE*scale
     d=a+count*pitch
     tag="upper" if upper else "lower"
