@@ -16,7 +16,7 @@ check(Number.isInteger(factor)&&factor>=1&&factor<=4,'I/O scale 1..4');
 
 async function inspect(){
   check(/^(chunks|file|loopback)$/.test(open),'choose file, loopback or chunks');
-  check(/^(basic|desktop|mobile|film|detail|optics|paving-touch|(indoor|entrance|ambient|guide|links|study|arrival|lift|library|report|meal17|floor|ridge|westroom|bamboo|stonepool|labs|sport|bay)(-touch)?)$/.test(part),'unknown test');
+  check(/^(basic|desktop|mobile|film|detail|optics|paving-touch|(indoor|entrance|ambient|guide|links|study|landings|arrival|lift|library|report|meal17|floor|ridge|westroom|bamboo|stonepool|labs|sport|bay)(-touch)?)$/.test(part),'unknown test');
   const entrance=part==='entrance'||part==='entrance-touch';
   const indoor=part==='indoor'||part==='indoor-touch';
   const guided=part==='guide'||part==='guide-touch';
@@ -101,6 +101,8 @@ async function inspect(){
     if(part==='ambient'||part==='ambient-touch')
       await require('./ambient-views.test.js')({mobile,page,log,sample,check,out});
     if(part==='paving-touch')await require('./paving.test.js')({page,log,sample,check,out});
+    if(part==='landings'||part==='landings-touch')
+      await require('./landings.test.js')({mobile,page,log,sample,check,out});
     if(part==='study'||part==='study-touch')
       await require('./study.test.js')({mobile,page,log,sample,check});
     if(part==='arrival'||part==='arrival-touch'){

@@ -1,0 +1,2151 @@
+{
+ "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+ "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+ "html": "3bdfd2a66022d062cce48d189f83b5b7a55c78a5c1f36bf09ea72a08360470df",
+ "browser": "156.0.8078.79",
+ "reports": {
+  "landings": "aa2a04c849db18832b2679ea2bcdfc06751a4fee8733bc562b3c2ed7f79f4e3e",
+  "landings-touch": "d38a326adff4798211d91b0979749bf6e3a15c81ca80f8b3c27a070a539f3b3b"
+ },
+ "visits": 272,
+ "selections": 20,
+ "tries": 2176,
+ "exits": [
+  [
+   6,
+   1
+  ],
+  [
+   8,
+   135
+  ]
+ ],
+ "max_adjust_m": 0.11308968375432293,
+ "floor_probes": {
+  "origin": {
+   "samples": 68,
+   "side_m": 0.4,
+   "above_m": 0.5,
+   "level_error_m": 1.2000000000345068e-06
+  },
+  "edge": {
+   "samples": 272,
+   "side_m": 0.29906306,
+   "above_m": 0.5,
+   "level_error_m": 1.2000000000345068e-06
+  },
+  "stride": {
+   "samples": 1086,
+   "side_m": 0.34147549,
+   "above_m": 0.5,
+   "level_error_m": 1.2000000000345068e-06
+  }
+ },
+ "casts": 88412,
+ "stations": [
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "report/B2",
+   "floor": "B2",
+   "label": "报告厅 · B2 层电梯厅",
+   "eye": [
+    59.15482959029438,
+    -107.45276095635342,
+    -6.404910316245677
+   ],
+   "seat": "report_service",
+   "adjust": -3.1624567675692106e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "ReportWing",
+   "floor": "B2",
+   "label": "舞台侧廊",
+   "eye": [
+    62.197991204446296,
+    -127.48469237571865,
+    -6.404910316245677
+   ],
+   "seat": "report_service",
+   "adjust": 0.11308968375432293,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "ParkGrid",
+   "floor": "车库",
+   "label": "柱网与车位",
+   "eye": [
+    8.2895795310952,
+    -82.88235382877133,
+    -4.533712112308235
+   ],
+   "seat": "garage_shell",
+   "adjust": 0.006287887691764915,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "ParkEast",
+   "floor": "车库",
+   "label": "柱脚和分带",
+   "eye": [
+    62.95737347137012,
+    -50.31567893397067,
+    -4.533712112308235
+   ],
+   "seat": "garage_shell",
+   "adjust": 0.02228788769176493,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "well/B1",
+   "floor": "下沉",
+   "label": "下沉庭院 · B1 层电梯厅",
+   "eye": [
+    58.50844276080992,
+    -65.15637287100186,
+    -3.2799999172096275
+   ],
+   "seat": "hall_floor",
+   "adjust": 8.279037277958423e-08,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "report/B1",
+   "floor": "B1",
+   "label": "报告厅 · B1 层电梯厅",
+   "eye": [
+    59.15482959029438,
+    -107.45276095635342,
+    -2.472563916351734
+   ],
+   "seat": "report_entry",
+   "adjust": 8.364826609152942e-08,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "ReportRear",
+   "floor": "B1",
+   "label": "从后排望舞台",
+   "eye": [
+    62.58099826213221,
+    -108.40295790021139,
+    -2.472563916351734
+   ],
+   "seat": "report_entry",
+   "adjust": 0.04743608364826635,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "west/1",
+   "floor": "1 层",
+   "label": "西廊 · 1 层电梯厅",
+   "eye": [
+    7.414474181285081,
+    -49.68788959711467,
+    1.63
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 0,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "north/1",
+   "floor": "1 层",
+   "label": "东侧北翼 · 1 层电梯厅",
+   "eye": [
+    54.385069217865684,
+    -41.68928334917689,
+    1.63
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 0,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "south/1",
+   "floor": "1 层",
+   "label": "东侧南翼 · 1 层电梯厅",
+   "eye": [
+    78.19832782982822,
+    -80.02524054708432,
+    1.63
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 0,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "report/1",
+   "floor": "1 层",
+   "label": "报告厅 · 1 层电梯厅",
+   "eye": [
+    59.15482959029438,
+    -107.45276095635342,
+    1.63
+   ],
+   "seat": "hall_floor",
+   "adjust": 0,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "well/1",
+   "floor": "1 层",
+   "label": "下沉庭院 · 1 层电梯厅",
+   "eye": [
+    58.50844276080992,
+    -65.15637287100186,
+    1.6320000001234256
+   ],
+   "seat": "well_landing",
+   "adjust": 0.0020000001234256656,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "Foyer",
+   "floor": "1 层",
+   "label": "入口序列",
+   "eye": [
+    -0.9497865167634071,
+    1.5290211158039755,
+    1.6449999998779545
+   ],
+   "seat": "hall_floor",
+   "adjust": 0.07499999987795442,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "BambooInside",
+   "floor": "1 层",
+   "label": "从中厅出院",
+   "eye": [
+    11.950590746986535,
+    -71.6248382113219,
+    1.6440000006311488
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": -0.0019999993688510007,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "ReportScreen",
+   "floor": "1 层",
+   "label": "屏风",
+   "eye": [
+    57.53061475665276,
+    -93.10126350228339,
+    1.63
+   ],
+   "seat": "hall_floor",
+   "adjust": 0.0029999999999998916,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "west/2",
+   "floor": "2 层",
+   "label": "西廊 · 2 层电梯厅",
+   "eye": [
+    7.414474181285081,
+    -49.68788959711467,
+    6.8800000746307495
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 7.463074958025118e-08,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "north/2",
+   "floor": "2 层",
+   "label": "东侧北翼 · 2 层电梯厅",
+   "eye": [
+    54.385069217865684,
+    -41.68928334917689,
+    6.8800000746307495
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 7.463074958025118e-08,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "south/2",
+   "floor": "2 层",
+   "label": "东侧南翼 · 2 层电梯厅",
+   "eye": [
+    78.19832782982822,
+    -80.02524054708432,
+    6.8800000746307495
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 7.463074958025118e-08,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "Study",
+   "floor": "2 层",
+   "label": "北端概念教室",
+   "eye": [
+    21.36149684653507,
+    -5.260318666722782,
+    6.8800000746307495
+   ],
+   "seat": "north_room",
+   "adjust": -0.009999925369250207,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "LabBoard",
+   "floor": "2 层",
+   "label": "从讲台看两组排桌",
+   "eye": [
+    96.92283164127609,
+    -110.05721216093403,
+    6.888999899282611
+   ],
+   "seat": "lab_wall",
+   "adjust": -0.024000100717389117,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "west/3",
+   "floor": "3 层",
+   "label": "西廊 · 3 层电梯厅",
+   "eye": [
+    7.414474181285081,
+    -49.68788959711467,
+    11.150000593094106
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 5.930941053833294e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "north/3",
+   "floor": "3 层",
+   "label": "东侧北翼 · 3 层电梯厅",
+   "eye": [
+    54.385069217865684,
+    -41.68928334917689,
+    11.150000593094106
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 5.930941053833294e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "south/3",
+   "floor": "3 层",
+   "label": "东侧南翼 · 3 层电梯厅",
+   "eye": [
+    78.19832782982822,
+    -80.02524054708432,
+    11.150000593094106
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 5.930941053833294e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "ArcLook",
+   "floor": "3 层",
+   "label": "顶层向下",
+   "eye": [
+    47.741353090233055,
+    -57.317656137648314,
+    11.150000593094106
+   ],
+   "seat": "atrium_stair",
+   "adjust": -0.005999406905894844,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "west/4",
+   "floor": "4 层",
+   "label": "西廊 · 4 层电梯厅",
+   "eye": [
+    7.414474181285081,
+    -49.68788959711467,
+    15.42000015788313
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 1.5788313056930292e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "north/4",
+   "floor": "4 层",
+   "label": "东侧北翼 · 4 层电梯厅",
+   "eye": [
+    54.385069217865684,
+    -41.68928334917689,
+    15.42000015788313
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 1.5788313056930292e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "south/4",
+   "floor": "4 层",
+   "label": "东侧南翼 · 4 层电梯厅",
+   "eye": [
+    78.19832782982822,
+    -80.02524054708432,
+    15.42000015788313
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 1.5788313056930292e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "LinkNorth",
+   "floor": "4 层",
+   "label": "回望西廊",
+   "eye": [
+    27.024735909804363,
+    -31.149517636800255,
+    15.439000211558984
+   ],
+   "seat": "ridge_links",
+   "adjust": -0.003999788441015895,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "LinkSouth",
+   "floor": "4 层",
+   "label": "西廊往东",
+   "eye": [
+    52.367675078486286,
+    -99.82588645674069,
+    15.439000211558984
+   ],
+   "seat": "ridge_links",
+   "adjust": 0.019000211558983793,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "west/5",
+   "floor": "5 层",
+   "label": "西廊 · 5 层电梯厅",
+   "eye": [
+    7.414474181285081,
+    -49.68788959711467,
+    19.68999972267215
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": -2.773278460210804e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "north/5",
+   "floor": "5 层",
+   "label": "东侧北翼 · 5 层电梯厅",
+   "eye": [
+    54.385069217865684,
+    -41.68928334917689,
+    19.68999972267215
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": -2.773278460210804e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "south/5",
+   "floor": "5 层",
+   "label": "东侧南翼 · 5 层电梯厅",
+   "eye": [
+    78.19832782982822,
+    -80.02524054708432,
+    19.68999972267215
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": -2.773278460210804e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": false,
+   "id": "SpineNorth",
+   "floor": "5 层",
+   "label": "北侧端景",
+   "eye": [
+    34.44510117753216,
+    -28.176528687359138,
+    19.68999972267215
+   ],
+   "seat": "ridge_high",
+   "adjust": 0.005999722672150654,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": false,
+   "id": "TianshuRead",
+   "floor": "1 层",
+   "label": "共享阅览空间",
+   "eye": [
+    -40.6951652523058,
+    14.381933982866224,
+    1.6609999999340372
+   ],
+   "seat": "tianshu",
+   "adjust": 0.0009999999340372934,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": false,
+   "id": "TianshuStair",
+   "floor": "1 层",
+   "label": "回旋梯",
+   "eye": [
+    -43.20504999342899,
+    8.30232226941964,
+    1.6609999999340372
+   ],
+   "seat": "tianshu",
+   "adjust": -0.009000000065962716,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": false,
+   "id": "GardenName",
+   "floor": "1 层",
+   "label": "首片砖墙题名",
+   "eye": [
+    -49.73935729930546,
+    39.93563493237622,
+    1.6479999994810164
+   ],
+   "seat": "east_arcade",
+   "adjust": -0.03200000051898358,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": false,
+   "id": "GardenDoor",
+   "floor": "2 层",
+   "label": "南侧阅览室通往连桥",
+   "eye": [
+    -60.246386340356096,
+    10.108162935398017,
+    6.840000112209108
+   ],
+   "seat": "tianshu",
+   "adjust": 0.026000112209107584,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": false,
+   "id": "GardenBridge",
+   "floor": "2 层",
+   "label": "从廊桥走进北阅览室",
+   "eye": [
+    -71.34082455652235,
+    30.97435754935841,
+    6.840000112209108
+   ],
+   "seat": "gate_garden",
+   "adjust": 0.030000112209108032,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": false,
+   "id": "GardenRail",
+   "floor": "2 层",
+   "label": "廊桥向东",
+   "eye": [
+    -64.55726622180448,
+    23.158070622723763,
+    6.840000112209108
+   ],
+   "seat": "gate_garden",
+   "adjust": 0.030000112209108032,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": false,
+   "id": "TianshuHall",
+   "floor": "3 层",
+   "label": "折窗高厅",
+   "eye": [
+    -42.136477002598724,
+    15.640949645384989,
+    12.520000498128255
+   ],
+   "seat": "tianshu",
+   "adjust": -0.009999501871742922,
+   "exits": 8
+  },
+  {
+   "asset": "wenzheng",
+   "free": false,
+   "id": "Wenzheng",
+   "floor": "1 层",
+   "label": "廊下",
+   "eye": [
+    -74.90724743356115,
+    84.94199657370461,
+    1.667999999318289
+   ],
+   "seat": "wenzheng",
+   "adjust": 0.017999999318289217,
+   "exits": 8
+  },
+  {
+   "asset": "wenzheng",
+   "free": false,
+   "id": "WenzhengHall",
+   "floor": "1 层",
+   "label": "内廊",
+   "eye": [
+    -78.92304695955448,
+    93.98428357241416,
+    1.667999999318289
+   ],
+   "seat": "wenzheng",
+   "adjust": 0.0029999993182890927,
+   "exits": 8
+  },
+  {
+   "asset": "wenzheng",
+   "free": false,
+   "id": "二层长廊西端",
+   "floor": "2 层",
+   "label": "二层长廊西端",
+   "eye": [
+    -81.40989493184804,
+    92.41597647152497,
+    6.24999995123414
+   ],
+   "seat": "wenzheng",
+   "adjust": -4.876585979474157e-08,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "library/1",
+   "floor": "1 层",
+   "label": "南厅 · 1 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    1.6909999999797523
+   ],
+   "seat": "library_levels",
+   "adjust": -2.0247574450404926e-11,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "stacks/1",
+   "floor": "1 层",
+   "label": "北厅 · 1 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    1.6909999999797523
+   ],
+   "seat": "library_levels",
+   "adjust": -2.0247574450404926e-11,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "LibraryFoyer",
+   "floor": "1 层",
+   "label": "接待与导览",
+   "eye": [
+    -558.7835515172351,
+    -523.8596681070112,
+    1.6909999999797523
+   ],
+   "seat": "library_levels",
+   "adjust": -2.024774098385862e-11,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "LibraryLight",
+   "floor": "1 层",
+   "label": "天井",
+   "eye": [
+    -561.1675103219752,
+    -506.9984157983213,
+    1.6909999999797523
+   ],
+   "seat": "library_levels",
+   "adjust": -2.024774098385862e-11,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "library/2",
+   "floor": "2 层",
+   "label": "南厅 · 2 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    6.566999740705543
+   ],
+   "seat": "library_levels",
+   "adjust": -2.592944570167788e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "stacks/2",
+   "floor": "2 层",
+   "label": "北厅 · 2 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    6.566999740705543
+   ],
+   "seat": "library_levels",
+   "adjust": -2.592944570167788e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "library/3",
+   "floor": "3 层",
+   "label": "南厅 · 3 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    11.421000252940143
+   ],
+   "seat": "library_levels",
+   "adjust": 2.529401417206145e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "stacks/3",
+   "floor": "3 层",
+   "label": "北厅 · 3 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    11.421000252940143
+   ],
+   "seat": "library_levels",
+   "adjust": 2.529401417206145e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "library/4",
+   "floor": "4 层",
+   "label": "南厅 · 4 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    16.293900205721474
+   ],
+   "seat": "library_levels",
+   "adjust": 2.0572147541031427e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "stacks/4",
+   "floor": "4 层",
+   "label": "北厅 · 4 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    16.293900205721474
+   ],
+   "seat": "library_levels",
+   "adjust": 2.0572147541031427e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "LibraryLanding",
+   "floor": "4 层",
+   "label": "借阅层",
+   "eye": [
+    -539.5019228285104,
+    -520.6448530096606,
+    16.293900205721474
+   ],
+   "seat": "library_levels",
+   "adjust": -9.979427852613298e-05,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "library/5",
+   "floor": "5 层",
+   "label": "南厅 · 5 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    21.13847984633044
+   ],
+   "seat": "library_levels",
+   "adjust": -1.536695570791835e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "stacks/5",
+   "floor": "5 层",
+   "label": "北厅 · 5 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    21.13847984633044
+   ],
+   "seat": "library_levels",
+   "adjust": -1.536695570791835e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "LibraryRead",
+   "floor": "5 层",
+   "label": "南窗阅览区",
+   "eye": [
+    -540.3762061141621,
+    -524.9913488093168,
+    21.13847984633044
+   ],
+   "seat": "library_levels",
+   "adjust": -0.0005201536695587095,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "library/6",
+   "floor": "6 层",
+   "label": "南厅 · 6 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    25.98305948693941
+   ],
+   "seat": "library_levels",
+   "adjust": -5.130605877923244e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "stacks/6",
+   "floor": "6 层",
+   "label": "北厅 · 6 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    25.98305948693941
+   ],
+   "seat": "library_levels",
+   "adjust": -5.130605877923244e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "library/7",
+   "floor": "7 层",
+   "label": "南厅 · 7 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    30.827639127548377
+   ],
+   "seat": "library_levels",
+   "adjust": -8.724516220581791e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "stacks/7",
+   "floor": "7 层",
+   "label": "北厅 · 7 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    30.827639127548377
+   ],
+   "seat": "library_levels",
+   "adjust": -8.724516220581791e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "library/8",
+   "floor": "8 层",
+   "label": "南厅 · 8 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    35.67222067550596
+   ],
+   "seat": "library_levels",
+   "adjust": 6.755059587248979e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": false,
+   "id": "stacks/8",
+   "floor": "8 层",
+   "label": "北厅 · 8 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    35.67222067550596
+   ],
+   "seat": "library_levels",
+   "adjust": 6.755059587248979e-07,
+   "exits": 8
+  },
+  {
+   "asset": "canteen_17",
+   "free": false,
+   "id": "seventeen/1",
+   "floor": "1 层",
+   "label": "十七食堂北厅 · 1 层电梯厅",
+   "eye": [
+    -131.82084655087306,
+    265.4956429533768,
+    1.6989999969771048
+   ],
+   "seat": "canteen_17",
+   "adjust": -3.022895045390328e-09,
+   "exits": 8
+  },
+  {
+   "asset": "canteen_17",
+   "free": false,
+   "id": "MealHall",
+   "floor": "1 层",
+   "label": "南厅门口向内",
+   "eye": [
+    -97.62990963027036,
+    220.9037731956354,
+    1.6989999969771048
+   ],
+   "seat": "canteen_17",
+   "adjust": -3.022894989879177e-09,
+   "exits": 8
+  },
+  {
+   "asset": "canteen_17",
+   "free": false,
+   "id": "seventeen/2",
+   "floor": "2 层",
+   "label": "十七食堂北厅 · 2 层电梯厅",
+   "eye": [
+    -131.82084655087306,
+    265.4956429533768,
+    5.676199722681946
+   ],
+   "seat": "canteen_17_deck",
+   "adjust": -2.773180538540032e-07,
+   "exits": 8
+  },
+  {
+   "asset": "canteen_17",
+   "free": false,
+   "id": "MealTruss",
+   "floor": "2 层",
+   "label": "二层坡顶餐厅",
+   "eye": [
+    -106.30825771233701,
+    248.6829004419419,
+    5.676199722681946
+   ],
+   "seat": "canteen_17_deck",
+   "adjust": -2.773180538540032e-07,
+   "exits": 8
+  },
+  {
+   "asset": "canteen_17",
+   "free": false,
+   "id": "MealUpper",
+   "floor": "2 层",
+   "label": "北厅长窗",
+   "eye": [
+    -132.23535339534345,
+    284.267461833706,
+    5.676199722681946
+   ],
+   "seat": "canteen_17_deck",
+   "adjust": -2.773180538540032e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "report/B2",
+   "floor": "B2",
+   "label": "报告厅 · B2 层电梯厅",
+   "eye": [
+    59.15482959029438,
+    -107.45276095635342,
+    -6.404910316245677
+   ],
+   "seat": "report_service",
+   "adjust": -3.1624567675692106e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "ReportWing",
+   "floor": "B2",
+   "label": "舞台侧廊",
+   "eye": [
+    62.197991204446296,
+    -127.48469237571865,
+    -6.404910316245677
+   ],
+   "seat": "report_service",
+   "adjust": 0.11308968375432293,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "ParkGrid",
+   "floor": "车库",
+   "label": "柱网与车位",
+   "eye": [
+    8.2895795310952,
+    -82.88235382877133,
+    -4.533712112308235
+   ],
+   "seat": "garage_shell",
+   "adjust": 0.006287887691764915,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "ParkEast",
+   "floor": "车库",
+   "label": "柱脚和分带",
+   "eye": [
+    62.95737347137012,
+    -50.31567893397067,
+    -4.533712112308235
+   ],
+   "seat": "garage_shell",
+   "adjust": 0.02228788769176493,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "well/B1",
+   "floor": "下沉",
+   "label": "下沉庭院 · B1 层电梯厅",
+   "eye": [
+    58.50844276080992,
+    -65.15637287100186,
+    -3.2799999172096275
+   ],
+   "seat": "hall_floor",
+   "adjust": 8.279037277958423e-08,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "report/B1",
+   "floor": "B1",
+   "label": "报告厅 · B1 层电梯厅",
+   "eye": [
+    59.15482959029438,
+    -107.45276095635342,
+    -2.472563916351734
+   ],
+   "seat": "report_entry",
+   "adjust": 8.364826609152942e-08,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "ReportRear",
+   "floor": "B1",
+   "label": "从后排望舞台",
+   "eye": [
+    62.58099826213221,
+    -108.40295790021139,
+    -2.472563916351734
+   ],
+   "seat": "report_entry",
+   "adjust": 0.04743608364826635,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "west/1",
+   "floor": "1 层",
+   "label": "西廊 · 1 层电梯厅",
+   "eye": [
+    7.414474181285081,
+    -49.68788959711467,
+    1.63
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 0,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "north/1",
+   "floor": "1 层",
+   "label": "东侧北翼 · 1 层电梯厅",
+   "eye": [
+    54.385069217865684,
+    -41.68928334917689,
+    1.63
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 0,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "south/1",
+   "floor": "1 层",
+   "label": "东侧南翼 · 1 层电梯厅",
+   "eye": [
+    78.19832782982822,
+    -80.02524054708432,
+    1.63
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 0,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "report/1",
+   "floor": "1 层",
+   "label": "报告厅 · 1 层电梯厅",
+   "eye": [
+    59.15482959029438,
+    -107.45276095635342,
+    1.63
+   ],
+   "seat": "hall_floor",
+   "adjust": 0,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "well/1",
+   "floor": "1 层",
+   "label": "下沉庭院 · 1 层电梯厅",
+   "eye": [
+    58.50844276080992,
+    -65.15637287100186,
+    1.6320000001234256
+   ],
+   "seat": "well_landing",
+   "adjust": 0.0020000001234256656,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "Foyer",
+   "floor": "1 层",
+   "label": "入口序列",
+   "eye": [
+    -0.9497865167634071,
+    1.5290211158039755,
+    1.6449999998779545
+   ],
+   "seat": "hall_floor",
+   "adjust": 0.07499999987795442,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "BambooInside",
+   "floor": "1 层",
+   "label": "从中厅出院",
+   "eye": [
+    11.950590746986535,
+    -71.6248382113219,
+    1.6440000006311488
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": -0.0019999993688510007,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "ReportScreen",
+   "floor": "1 层",
+   "label": "屏风",
+   "eye": [
+    57.53061475665276,
+    -93.10126350228339,
+    1.63
+   ],
+   "seat": "hall_floor",
+   "adjust": 0.0029999999999998916,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "west/2",
+   "floor": "2 层",
+   "label": "西廊 · 2 层电梯厅",
+   "eye": [
+    7.414474181285081,
+    -49.68788959711467,
+    6.8800000746307495
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 7.463074958025118e-08,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "north/2",
+   "floor": "2 层",
+   "label": "东侧北翼 · 2 层电梯厅",
+   "eye": [
+    54.385069217865684,
+    -41.68928334917689,
+    6.8800000746307495
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 7.463074958025118e-08,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "south/2",
+   "floor": "2 层",
+   "label": "东侧南翼 · 2 层电梯厅",
+   "eye": [
+    78.19832782982822,
+    -80.02524054708432,
+    6.8800000746307495
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 7.463074958025118e-08,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "Study",
+   "floor": "2 层",
+   "label": "北端概念教室",
+   "eye": [
+    21.36149684653507,
+    -5.260318666722782,
+    6.8800000746307495
+   ],
+   "seat": "north_room",
+   "adjust": -0.009999925369250207,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "LabBoard",
+   "floor": "2 层",
+   "label": "从讲台看两组排桌",
+   "eye": [
+    96.92283164127609,
+    -110.05721216093403,
+    6.888999899282611
+   ],
+   "seat": "lab_wall",
+   "adjust": -0.024000100717389117,
+   "exits": 6
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "west/3",
+   "floor": "3 层",
+   "label": "西廊 · 3 层电梯厅",
+   "eye": [
+    7.414474181285081,
+    -49.68788959711467,
+    11.150000593094106
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 5.930941053833294e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "north/3",
+   "floor": "3 层",
+   "label": "东侧北翼 · 3 层电梯厅",
+   "eye": [
+    54.385069217865684,
+    -41.68928334917689,
+    11.150000593094106
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 5.930941053833294e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "south/3",
+   "floor": "3 层",
+   "label": "东侧南翼 · 3 层电梯厅",
+   "eye": [
+    78.19832782982822,
+    -80.02524054708432,
+    11.150000593094106
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 5.930941053833294e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "ArcLook",
+   "floor": "3 层",
+   "label": "顶层向下",
+   "eye": [
+    47.741353090233055,
+    -57.317656137648314,
+    11.150000593094106
+   ],
+   "seat": "atrium_stair",
+   "adjust": -0.005999406905894844,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "west/4",
+   "floor": "4 层",
+   "label": "西廊 · 4 层电梯厅",
+   "eye": [
+    7.414474181285081,
+    -49.68788959711467,
+    15.42000015788313
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 1.5788313056930292e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "north/4",
+   "floor": "4 层",
+   "label": "东侧北翼 · 4 层电梯厅",
+   "eye": [
+    54.385069217865684,
+    -41.68928334917689,
+    15.42000015788313
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 1.5788313056930292e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "south/4",
+   "floor": "4 层",
+   "label": "东侧南翼 · 4 层电梯厅",
+   "eye": [
+    78.19832782982822,
+    -80.02524054708432,
+    15.42000015788313
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": 1.5788313056930292e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "LinkNorth",
+   "floor": "4 层",
+   "label": "回望西廊",
+   "eye": [
+    27.024735909804363,
+    -31.149517636800255,
+    15.439000211558984
+   ],
+   "seat": "ridge_links",
+   "adjust": -0.003999788441015895,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "LinkSouth",
+   "floor": "4 层",
+   "label": "西廊往东",
+   "eye": [
+    52.367675078486286,
+    -99.82588645674069,
+    15.439000211558984
+   ],
+   "seat": "ridge_links",
+   "adjust": 0.019000211558983793,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "west/5",
+   "floor": "5 层",
+   "label": "西廊 · 5 层电梯厅",
+   "eye": [
+    7.414474181285081,
+    -49.68788959711467,
+    19.68999972267215
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": -2.773278460210804e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "north/5",
+   "floor": "5 层",
+   "label": "东侧北翼 · 5 层电梯厅",
+   "eye": [
+    54.385069217865684,
+    -41.68928334917689,
+    19.68999972267215
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": -2.773278460210804e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "south/5",
+   "floor": "5 层",
+   "label": "东侧南翼 · 5 层电梯厅",
+   "eye": [
+    78.19832782982822,
+    -80.02524054708432,
+    19.68999972267215
+   ],
+   "seat": "nanyong_slabs",
+   "adjust": -2.773278460210804e-07,
+   "exits": 8
+  },
+  {
+   "asset": "nanyong",
+   "free": true,
+   "id": "SpineNorth",
+   "floor": "5 层",
+   "label": "北侧端景",
+   "eye": [
+    34.44510117753216,
+    -28.176528687359138,
+    19.68999972267215
+   ],
+   "seat": "ridge_high",
+   "adjust": 0.005999722672150654,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": true,
+   "id": "TianshuRead",
+   "floor": "1 层",
+   "label": "共享阅览空间",
+   "eye": [
+    -40.6951652523058,
+    14.381933982866224,
+    1.6609999999340372
+   ],
+   "seat": "tianshu",
+   "adjust": 0.0009999999340372934,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": true,
+   "id": "TianshuStair",
+   "floor": "1 层",
+   "label": "回旋梯",
+   "eye": [
+    -43.20504999342899,
+    8.30232226941964,
+    1.6609999999340372
+   ],
+   "seat": "tianshu",
+   "adjust": -0.009000000065962716,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": true,
+   "id": "GardenName",
+   "floor": "1 层",
+   "label": "首片砖墙题名",
+   "eye": [
+    -49.73935729930546,
+    39.93563493237622,
+    1.6479999994810164
+   ],
+   "seat": "east_arcade",
+   "adjust": -0.03200000051898358,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": true,
+   "id": "GardenDoor",
+   "floor": "2 层",
+   "label": "南侧阅览室通往连桥",
+   "eye": [
+    -60.246386340356096,
+    10.108162935398017,
+    6.840000112209108
+   ],
+   "seat": "tianshu",
+   "adjust": 0.026000112209107584,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": true,
+   "id": "GardenBridge",
+   "floor": "2 层",
+   "label": "从廊桥走进北阅览室",
+   "eye": [
+    -71.34082455652235,
+    30.97435754935841,
+    6.840000112209108
+   ],
+   "seat": "gate_garden",
+   "adjust": 0.030000112209108032,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": true,
+   "id": "GardenRail",
+   "floor": "2 层",
+   "label": "廊桥向东",
+   "eye": [
+    -64.55726622180448,
+    23.158070622723763,
+    6.840000112209108
+   ],
+   "seat": "gate_garden",
+   "adjust": 0.030000112209108032,
+   "exits": 8
+  },
+  {
+   "asset": "tianshu",
+   "free": true,
+   "id": "TianshuHall",
+   "floor": "3 层",
+   "label": "折窗高厅",
+   "eye": [
+    -42.136477002598724,
+    15.640949645384989,
+    12.520000498128255
+   ],
+   "seat": "tianshu",
+   "adjust": -0.009999501871742922,
+   "exits": 8
+  },
+  {
+   "asset": "wenzheng",
+   "free": true,
+   "id": "Wenzheng",
+   "floor": "1 层",
+   "label": "廊下",
+   "eye": [
+    -74.90724743356115,
+    84.94199657370461,
+    1.667999999318289
+   ],
+   "seat": "wenzheng",
+   "adjust": 0.017999999318289217,
+   "exits": 8
+  },
+  {
+   "asset": "wenzheng",
+   "free": true,
+   "id": "WenzhengHall",
+   "floor": "1 层",
+   "label": "内廊",
+   "eye": [
+    -78.92304695955448,
+    93.98428357241416,
+    1.667999999318289
+   ],
+   "seat": "wenzheng",
+   "adjust": 0.0029999993182890927,
+   "exits": 8
+  },
+  {
+   "asset": "wenzheng",
+   "free": true,
+   "id": "二层长廊西端",
+   "floor": "2 层",
+   "label": "二层长廊西端",
+   "eye": [
+    -81.40989493184804,
+    92.41597647152497,
+    6.24999995123414
+   ],
+   "seat": "wenzheng",
+   "adjust": -4.876585979474157e-08,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "library/1",
+   "floor": "1 层",
+   "label": "南厅 · 1 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    1.6909999999797523
+   ],
+   "seat": "library_levels",
+   "adjust": -2.0247574450404926e-11,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "stacks/1",
+   "floor": "1 层",
+   "label": "北厅 · 1 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    1.6909999999797523
+   ],
+   "seat": "library_levels",
+   "adjust": -2.0247574450404926e-11,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "LibraryFoyer",
+   "floor": "1 层",
+   "label": "接待与导览",
+   "eye": [
+    -558.7835515172351,
+    -523.8596681070112,
+    1.6909999999797523
+   ],
+   "seat": "library_levels",
+   "adjust": -2.024774098385862e-11,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "LibraryLight",
+   "floor": "1 层",
+   "label": "天井",
+   "eye": [
+    -561.1675103219752,
+    -506.9984157983213,
+    1.6909999999797523
+   ],
+   "seat": "library_levels",
+   "adjust": -2.024774098385862e-11,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "library/2",
+   "floor": "2 层",
+   "label": "南厅 · 2 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    6.566999740705543
+   ],
+   "seat": "library_levels",
+   "adjust": -2.592944570167788e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "stacks/2",
+   "floor": "2 层",
+   "label": "北厅 · 2 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    6.566999740705543
+   ],
+   "seat": "library_levels",
+   "adjust": -2.592944570167788e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "library/3",
+   "floor": "3 层",
+   "label": "南厅 · 3 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    11.421000252940143
+   ],
+   "seat": "library_levels",
+   "adjust": 2.529401417206145e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "stacks/3",
+   "floor": "3 层",
+   "label": "北厅 · 3 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    11.421000252940143
+   ],
+   "seat": "library_levels",
+   "adjust": 2.529401417206145e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "library/4",
+   "floor": "4 层",
+   "label": "南厅 · 4 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    16.293900205721474
+   ],
+   "seat": "library_levels",
+   "adjust": 2.0572147541031427e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "stacks/4",
+   "floor": "4 层",
+   "label": "北厅 · 4 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    16.293900205721474
+   ],
+   "seat": "library_levels",
+   "adjust": 2.0572147541031427e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "LibraryLanding",
+   "floor": "4 层",
+   "label": "借阅层",
+   "eye": [
+    -539.5019228285104,
+    -520.6448530096606,
+    16.293900205721474
+   ],
+   "seat": "library_levels",
+   "adjust": -9.979427852613298e-05,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "library/5",
+   "floor": "5 层",
+   "label": "南厅 · 5 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    21.13847984633044
+   ],
+   "seat": "library_levels",
+   "adjust": -1.536695570791835e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "stacks/5",
+   "floor": "5 层",
+   "label": "北厅 · 5 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    21.13847984633044
+   ],
+   "seat": "library_levels",
+   "adjust": -1.536695570791835e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "LibraryRead",
+   "floor": "5 层",
+   "label": "南窗阅览区",
+   "eye": [
+    -540.3762061141621,
+    -524.9913488093168,
+    21.13847984633044
+   ],
+   "seat": "library_levels",
+   "adjust": -0.0005201536695587095,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "library/6",
+   "floor": "6 层",
+   "label": "南厅 · 6 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    25.98305948693941
+   ],
+   "seat": "library_levels",
+   "adjust": -5.130605877923244e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "stacks/6",
+   "floor": "6 层",
+   "label": "北厅 · 6 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    25.98305948693941
+   ],
+   "seat": "library_levels",
+   "adjust": -5.130605877923244e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "library/7",
+   "floor": "7 层",
+   "label": "南厅 · 7 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    30.827639127548377
+   ],
+   "seat": "library_levels",
+   "adjust": -8.724516220581791e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "stacks/7",
+   "floor": "7 层",
+   "label": "北厅 · 7 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    30.827639127548377
+   ],
+   "seat": "library_levels",
+   "adjust": -8.724516220581791e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "library/8",
+   "floor": "8 层",
+   "label": "南厅 · 8 层电梯厅",
+   "eye": [
+    -573.6285688983713,
+    -508.03430631166003,
+    35.67222067550596
+   ],
+   "seat": "library_levels",
+   "adjust": 6.755059587248979e-07,
+   "exits": 8
+  },
+  {
+   "asset": "library",
+   "free": true,
+   "id": "stacks/8",
+   "floor": "8 层",
+   "label": "北厅 · 8 层电梯厅",
+   "eye": [
+    -573.2676702907296,
+    -492.81458462580105,
+    35.67222067550596
+   ],
+   "seat": "library_levels",
+   "adjust": 6.755059587248979e-07,
+   "exits": 8
+  },
+  {
+   "asset": "canteen_17",
+   "free": true,
+   "id": "seventeen/1",
+   "floor": "1 层",
+   "label": "十七食堂北厅 · 1 层电梯厅",
+   "eye": [
+    -131.82084655087306,
+    265.4956429533768,
+    1.6989999969771048
+   ],
+   "seat": "canteen_17",
+   "adjust": -3.022895045390328e-09,
+   "exits": 8
+  },
+  {
+   "asset": "canteen_17",
+   "free": true,
+   "id": "MealHall",
+   "floor": "1 层",
+   "label": "南厅门口向内",
+   "eye": [
+    -97.62990963027036,
+    220.9037731956354,
+    1.6989999969771048
+   ],
+   "seat": "canteen_17",
+   "adjust": -3.022894989879177e-09,
+   "exits": 8
+  },
+  {
+   "asset": "canteen_17",
+   "free": true,
+   "id": "seventeen/2",
+   "floor": "2 层",
+   "label": "十七食堂北厅 · 2 层电梯厅",
+   "eye": [
+    -131.82084655087306,
+    265.4956429533768,
+    5.676199722681946
+   ],
+   "seat": "canteen_17_deck",
+   "adjust": -2.773180538540032e-07,
+   "exits": 8
+  },
+  {
+   "asset": "canteen_17",
+   "free": true,
+   "id": "MealTruss",
+   "floor": "2 层",
+   "label": "二层坡顶餐厅",
+   "eye": [
+    -106.30825771233701,
+    248.6829004419419,
+    5.676199722681946
+   ],
+   "seat": "canteen_17_deck",
+   "adjust": -2.773180538540032e-07,
+   "exits": 8
+  },
+  {
+   "asset": "canteen_17",
+   "free": true,
+   "id": "MealUpper",
+   "floor": "2 层",
+   "label": "北厅长窗",
+   "eye": [
+    -132.23535339534345,
+    284.267461833706,
+    5.676199722681946
+   ],
+   "seat": "canteen_17_deck",
+   "adjust": -2.773180538540032e-07,
+   "exits": 8
+  }
+ ],
+ "travel": {
+  "mesh": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "attempts": 1088,
+  "rejects": [
+   {
+    "key": "nanyong",
+    "id": "LabBoard",
+    "free": true,
+    "direction": 4,
+    "floor": "lab_wall",
+    "at": [
+     96.6828316412761,
+     -110.05721216093403,
+     5.258999899282611
+    ],
+    "stopped": [
+     96.7628316412761,
+     -110.05721216093403,
+     6.888999899282611
+    ],
+    "forward": 0.1599999999999966,
+    "faces": [
+     [
+      "lab_display",
+      0.3359697228414008
+     ],
+     [
+      "lab_plot",
+      0.37457176891271954
+     ]
+    ]
+   },
+   {
+    "key": "nanyong",
+    "id": "LabBoard",
+    "free": true,
+    "direction": 5,
+    "floor": "lab_wall",
+    "at": [
+     96.75312601379132,
+     -110.2269177884188,
+     5.258999899282611
+    ],
+    "stopped": [
+     96.80969455628623,
+     -110.22691778841882,
+     6.888999899282611
+    ],
+    "forward": 0.20396078054373148,
+    "faces": [
+     [
+      "lab_display",
+      0.3412959291425069
+     ]
+    ]
+   }
+  ],
+  "contacts": "ccced230bf978ae9556c4bbd630af6afe3a1d552c4100ca3a578a25624ce545e"
+ },
+ "inputs": {
+  "layout.txt": "8ea02e3ab9af23769592f13caef85b4816a29753b77d7b455f0dc3df3f3f4c49",
+  "eyes.txt": "93b3ceec3f764513644706044d14a45dc3937eac5cceec890ed8969573ac1ca3",
+  "surfaces.csv": "7e8481f09eae65780f34810a9fe798c358a560c81ba82d86dba29c0c6d897cc1"
+ }
+}

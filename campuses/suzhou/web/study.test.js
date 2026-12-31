@@ -85,7 +85,8 @@ module.exports=async({mobile,page,log,sample,check})=>{
       try{
         for(const asset of meta.studies){
           for(const row of asset.landings||[]){
-            const item={key:asset.key,name:row.ref||row.lift+'/'+row.storey,walk:[],dx:[]};
+            const item={key:asset.key,name:row.ref||(row.lift?row.lift+'/'+row.storey:row.title),
+                        walk:[],dx:[]};
             for(const mode of [false,true]){
               surface.stepFree=mode;
               const p=study.probe(row);
