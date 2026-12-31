@@ -21,6 +21,7 @@ Run from the repository root, using a prepared Xianlin film directory.
   bash campuses/xianlin/film/scope/run.sh proof TOUR CUT PORTABLE [proof.py options]
 Each cut holds its own cameras, score, macro stage, output and SHA-256 manifest.
 Keep both directories. Choose a fresh CUT when the edit or quality changes.
+Set SCOPE_RUSHES to keep completed render segments in a separate persistent directory.
 Set SCOPE_STREET=1 for the Jinda Road close-up geometry at prepare time.
 Set SCOPE_BOOKS=1 for curved bindings in the library.
 Set SCOPE_GARDEN=1 for close-up pines and lacquer in the lake garden.
@@ -139,6 +140,9 @@ case $mode in
         "${py[@]}" "$here/stills.py" "$tour" "$edit" "$cut/$mode" --mode "$look" --engine "$engine" --geometry "$stage" "$@"
         ;;
     render)
+        # Keep only compressed segments, logs and receipts on a persistent
+        # volume. encode.py compares the plan before reusing any segment.
+        rushes=${SCOPE_RUSHES:-$cut/picture}
         samples=()
         if cmp -s -- "$cut/plan.json" "$here/sequence.json";then
             samples=(--double Stroke Steel Canal)
@@ -146,7 +150,7 @@ case $mode in
         # The renderer can run for days. Pass it the process so that an
         # edit of this launcher cannot change what Bash reads on return.
         exec "${py[@]}" "$src/encode.py" "$stage" "$maps/layers.xl" "$maps/look.xl" "$cache/fill.xl" \
-            "$edit/cut.xl" "$edit/cut.json" "$cut/picture" --engine "$bin/print" --plume "$maps/spray.xl" \
+            "$edit/cut.xl" "$edit/cut.json" "$rushes" --engine "$bin/print" --plume "$maps/spray.xl" \
             --width 2048 --height 858 --threads "$OMP_NUM_THREADS" --chunk 129 --overlap 8 \
             --deep --spp 4 --crf 14 "${samples[@]}" --sound "$song/master.wav" --dest "$cut/Scope.mp4" "$@"
         ;;

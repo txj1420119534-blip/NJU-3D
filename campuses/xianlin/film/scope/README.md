@@ -287,6 +287,23 @@ rolls=("$cut" "$after" "$wet" "$sunset")
 - 输入与输出均为 BT.709 有限范围，合片会重新编码。输出与各卷一样有 `publish/` 下的 10 位及播放版本、中文字幕和校验记录。播放版与 10 位合片的差异见 `metrics.json`。结合 `screen/` 中的实际画面，放大检查车轮、金色笔画和花瓣有没有重影。修改任一输入或制作参数时另选一个新目录。
 - [小样校验](calibrate.py)实际交换两段影片的位置，检查分数秒寻帧、画面的顺序和 Y、Cb、Cr 三平面的漂移。此处裸视频管道两侧都需声明色彩参数。只标记输出时，某些 FFmpeg 版本会对本应保持的码值再次转换。
 
+### 把完成的片段留在工作区
+
+内存盘重启后会清空。长片可在第一次渲染前给 `SCOPE_RUSHES` 指定持久工作区内的独立目录。例如已准备好 `movie`、`fresh` 和下文的 `finish.xl`，可按下面的方法试第一段再继续。
+
+```bash
+mkdir -p private/xianlin
+vault=$(mktemp -d private/xianlin/rainbreak-XXXXXX)
+take=(bash "$fx/run.sh" render "$movie" "$fresh" --width 1280 --height 536
+      --chunk 64 --spp 6 --adaptive --materials "$run/finish.xl")
+SCOPE_RUSHES="$vault" "${take[@]}" --select 0
+SCOPE_RUSHES="$vault" "${take[@]}"
+```
+
+每次续渲都用原目录与相同配置。将 `vault` 的实际路径和完整命令记在任务交接中。跨进程可重用已写出 MP4 与校验记录的片段，未完成的片段需要重算。几何、摄影数据、渲染程序、材质和采样等输入与 `plan.json` 不匹配时，改用新目录。不要在两个进程中同时写入同一片段。
+
+这个选项只改变分段目录。仍须保存可复建的源工程，另行核验并归档 `publish/` 中的成片、字幕和母版。工作区外部备份仍有必要。不要把私有题字版、缓存或分段文件推到公开仓库。
+
 ### 直接重拍 31 镜
 
 更换材质、镜头近景或布光时，可以直接从三维场景重新拍摄《雨过仙林》。这种方式只需四卷的摄影数据，无需先渲染四套 MP4。四卷均须先用同一版漫游的 `prepare` 建好，保留各自的 `edit/cut.json` 和 `edit/cut.xl`。源卷依次为《仙林一日》《下课以后》《太阳雨》《最后一束光》。
