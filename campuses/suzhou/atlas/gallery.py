@@ -178,10 +178,16 @@ def render(root,bpy,group,jobs):
         series(root,which,source)
 
 
-def series(root,which,source,subset=None,study=None,receipt=None):
+def series(root,which,source,subset=None,study=None,receipt=None,*,trial=None):
     batch=SETS[which]
     folder=root/'cycles'/which
     rows=[json.loads(s) for s in (folder/'renders.jsonl').read_text().splitlines()]
+    tail={}
+    continuation=trial or folder/'continued.json'
+    if continuation.is_file():
+        from continuation import verified
+        extra,tail=verified(root,which,batch.names(),rows,continuation)
+        rows+=extra
     if subset:
         rows=[s for s in rows if s['view'] in subset]
     fields=[f for f in batch.frames if not subset or f[0] in subset]
@@ -190,6 +196,9 @@ def series(root,which,source,subset=None,study=None,receipt=None):
     for row,(name,title,note) in zip(rows,fields,strict=True):
         where=folder
         provenance={}
+        if name in tail:
+            where=folder/tail[name]
+            provenance.update(continuation=tail[name],resumed=digest(continuation))
         if receipt and name in receipt['images']:
             correction=receipt['images'][name]
             require(row==correction['original'],'original capture changed')
@@ -248,7 +257,8 @@ def assemble(root,out,subset=None,study=None):
     for f in frames:
         name=f['camera']
         where=study if 'source_study' in f else root/'cycles'
-        photo=where/f['batch']/(name+'.png')
+        branch='' if 'source_study' in f else f.get('continuation','')
+        photo=where/f['batch']/branch/(name+'.png')
         require(digest(photo)==f['png_sha256'] and not photo.is_symlink(),photo)
         with Image.open(photo) as png:im=png.convert('RGB')
         dst=name+'.jpg'

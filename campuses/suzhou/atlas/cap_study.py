@@ -168,10 +168,17 @@ def camera_gates(objects,names):
     return gates
 
 
-def study(src,patch_path,out,report):
+def study(src,patch_path,out,report,recheck=None):
     data=json.loads(patch_path.read_text())
     require(data['version']=='SZ01-Cycles-caps/1' and digest(src)==data['project'],'source version')
-    require(out.suffix=='.blend' and not out.exists() and not report.exists(),out)
+    require(out.suffix=='.blend' and not report.exists() and not out.is_symlink(),out)
+    if recheck is None:
+        require(not out.exists(),out)
+    else:
+        # A previous job may have finished saving but not reading back.
+        # Rebuild every edit from the original in memory. Open the saved
+        # copy read-only, with exactly the same checks as an initial save.
+        require(out.is_file() and not out.samefile(src) and digest(out)==recheck,out)
     opt=dict(load_ui=False,use_scripts=False)
     bpy.ops.wm.open_mainfile(filepath=str(src.resolve()),**opt)
     scene=bpy.context.scene
@@ -185,8 +192,10 @@ def study(src,patch_path,out,report):
     stats=data['stats']
     require(sum(v['trimmed'] for v in checks.values())==stats['source_faces'] and
             sum(v['added'] for v in checks.values())==stats['new_triangles'],'patch count')
-    save(out,report)
+    if recheck is None:save(out,report)
     bpy.ops.wm.open_mainfile(filepath=str(out.resolve()),**opt)
+    require(bpy.context.scene.get('caps_source_sha256')==data['project'] and
+            bpy.context.scene.get('caps_patch_sha256')==digest(patch_path),'study identity')
     count=verify(bpy.context.scene.objects,checks)
     reread=camera_gates(bpy.context.scene.objects,names)
     for k,gate in cameras.items():
@@ -200,6 +209,9 @@ def study(src,patch_path,out,report):
     record=dict(source=data['project'],model=data['model'],scene=data['scene'],
                 patch=digest(patch_path),project=digest(out),blender=bpy.app.version_string,
                 reopened=count,stats=stats,objects=checks,cameras=cameras,readback=reread)
+    if recheck is not None:
+        require(record['project']==recheck,'saved study changed during inspection')
+        record['rechecked']=recheck
     with report.open('x',encoding='utf8') as f:json.dump(record,f,indent=1,allow_nan=False)
     print('verified alternative',record['project'],count,flush=True)
 
@@ -210,5 +222,6 @@ if __name__=='__main__':
     p.add_argument('patch',type=Path)
     p.add_argument('out',type=Path)
     p.add_argument('report',type=Path)
+    p.add_argument('--recheck',metavar='SHA256',help='Read a preserved save after an interruption')
     args=p.parse_args()
-    study(args.source,args.patch,args.out,args.report)
+    study(args.source,args.patch,args.out,args.report,args.recheck)

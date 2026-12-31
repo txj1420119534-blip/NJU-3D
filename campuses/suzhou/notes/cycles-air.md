@@ -51,3 +51,27 @@ bash tools/storage.sh --list
 ```
 
 本次修订工程 259,782,109 字节，补片表 11,328,713 字节。4 核、16 GiB，重开及编辑约 92 秒，两幅实渲约 586、507 秒。构建前一次容量检查可用 11,669 MiB，复查 build 19,368 MiB，可用 11,003 MiB，超过累计提示值，检查退出 1。没有清理旧制品。GitHub 仅存本校区代码、小图和记录。工程和逐像素原图在当前 Cloud，未作可靠外部归档。下一处检查西二院竹庭廊板底和两端柱头。
+
+## 竹院廊板与两组鸟瞰的联合复验
+
+![西二院两端的廊板下表面，同一机位的原片与修订副本](../evidence/cycles-BambooShade.jpg)
+
+从廊下仰拍时，两端柱脚下各有一条边界过直的黑影。网格回查到竹院主体的 3350、6814 号面和窗框的 15 个朝下底面。它们都与 6922 号通廊底面同在 Z = 5.074 m。[追加裁切](../atlas/underside.py)仅处理这 17 个面，保留廊板，在实体外侧保留外露的铝框截面，按朝下法向重新三角化。共去除 0.90420 m² 重复覆盖，增加 12 个三角面。与上节合计，修订副本重开后复验 305 个对象、22,744 个裁切源面和 87,302 个替换三角面。修边最大变动 0.125 mm 以内，原网格保存在工程中。
+
+同日重新渲染 H 的 `BambooShade`，1280 × 720，10 样本、Cycles CPU、相机与照明不变。目视核对左端、右端和中段。近黑像素 2,547 → 1,940，588 个由近黑恢复至至少 16，反向零个。叶丛、门内和透视深处仍有暗部。两幅鸟瞰的局部比较图与本页前两张逐字节相同。[三组数据](../evidence/cycles-soffit.json)含源片、复拍和抽查窗口。三幅均以研究副本进入装配测试。这里的亮度差用于诊断渲染，不能据此确定实景材料反射率。
+
+新建研究副本时，保留上节 `--finishes` 的结果作输入。从该行之后改用以下命令，`u` 应是新的目录。
+
+```bash
+combined="$h/qa/$(basename "$u")-soffit.json"
+"$p" -I "$z/atlas/underside.py" "$h/site" "$patch" "$combined"
+"$b" -I "$z/atlas/cap_study.py" "$h/blend/Suzhou.blend" "$combined" "$u/Suzhou-Cycles.blend" "$u/study.json"
+"$b" -I "$z/campus/render.py" "$u/Suzhou-Cycles.blend" "$u/courts" BambooShade -w 1280 --height 720 -s 10 -j 2
+"$b" -I "$z/campus/render.py" "$u/Suzhou-Cycles.blend" "$u/air" PuAir SouthAir -w 1344 -s 10 -j 2
+"$p" -I "$z/atlas/trimcheck.py" "$h" "$combined" "$u"
+"$p" -I "$z/atlas/gallery.py" "$h" --assemble "$u/check" --study "$u" --subset PuAir SouthAir BambooShade
+```
+
+这次保存后 Cloud 进程中断，原文件仍在。验收用 `cap_study.py` 追加 `--recheck` 和已保存副本的 SHA-256。它在内存中从原工程重算修改，再只读打开已保存副本，比较面号、材质、UV、几何、相机和原工程标识，并重复核对文件哈希。副本为 259,791,760 字节。三图验收后可用约 3,750 MiB，保留中断记录及原件。
+
+另有一批整校实渲在完成部分镜头后停止。[续拍](../atlas/continuation.py)先核对有序前缀，另起目录仅渲染剩余镜头。装配前检查原件、续拍和逐张来源。已用完整六图组拆分回组，六张逐一一致，18 组错误排列、内容或来源均被拒绝。只有已写完整渲染记录且顺序吻合的中断批次可用此方法。原图若在保存后、写记录前中断，保留待核查。
