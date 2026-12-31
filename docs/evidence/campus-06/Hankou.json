@@ -1,0 +1,14 @@
+{
+  "file": "Hankou.html",
+  "sha256": "5d2345895cb4ba05ce3f3307b90535ed68e08beaa518a5524e28d16d5e9217d3",
+  "bytes": 2335671,
+  "glb": "Bench.glb",
+  "model": "9fbbc5c02bc1b5ebb803a9a04a63adc4eaea5fde3f6fe42a44b55c2f7a78d79e",
+  "control": "123699586ea5ee99c16d601e0c639e605624902dfcff0ce2ef6bbeafb67a4912",
+  "texture_size": 512,
+  "samples": 12,
+  "angles": [
+    "f4966debfa3af02e8969e4b0adc31cb48101346abb429c50308fd7e4588bc5eb",
+    "a01d42bb3be508625d718fbf3460c47bab9cae50f8b60da3e91fca7d2bc9bfc3"
+  ]
+}

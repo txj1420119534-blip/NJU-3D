@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ebe9df">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>檐下的光 · 南京大学鼓楼校区</title>
+<style>
+:root{--ink:#223931;--line:#c7c8bc;--sub:#617067;--clay:#a04930;--paper:#f6f5ed;--gold:#e7c69b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.55 system-ui,"Noto Sans CJK SC",sans-serif}
+h1,h2,p{margin:0}
+h1,h2,.song{font:500 32px/1.3 "Noto Serif CJK SC","Songti SC",serif;letter-spacing:.08em}
+h1{font-size:clamp(24px,2.25vw,37px);white-space:nowrap}
+h2{font-size:22px}
+button,a,output,input{font:inherit;color:inherit}
+button,input{cursor:pointer;touch-action:manipulation}
+button{background:none;border:0;padding:0}
+button:disabled,input:disabled{cursor:default;opacity:.44}
+input{accent-color:var(--clay);margin:0}
+button:hover:not(:disabled),a:hover{color:var(--clay)}
+:focus-visible{outline:2px solid #b7754b;outline-offset:2px}
+button{transition:color .16s,background .16s,border-color .16s}
+a{text-underline-offset:.26em}
+main{width:min(1780px,100%);padding:0 clamp(16px,3.6vw,68px) 18px;margin:auto}
+.flex,header,footer,.title,.tools,.pair,.count,label,.top,.railcap{display:flex;align-items:center}
+header,footer,.count,label,.railcap,.top,.between{justify-content:space-between}
+header{padding:clamp(16px,2.4vh,32px) 0;gap:10px}
+.title{gap:18px}
+.site{border-left:1px solid var(--line);padding:1px 0 1px 18px;line-height:1.53;letter-spacing:.15em;font-size:13px}
+.site small{display:block;font-size:11px;letter-spacing:.09em;color:var(--sub)}
+.emblem{color:var(--clay);width:46px;height:50px}
+.mono,output,.count{font:12px/1.5 ui-monospace,"DejaVu Sans Mono",monospace;font-variant-numeric:tabular-nums}
+header .mono{color:var(--sub);font-size:11px;letter-spacing:.085em}
+.action{display:flex;align-items:center;gap:18px}
+.act{border:1px solid var(--ink);border-radius:3px;display:inline-flex;align-items:center;justify-content:center;min-height:39px;gap:8px;padding:7px 15px;white-space:nowrap}
+.act.primary{color:#fff;background:var(--ink)}
+.act:hover:not(:disabled){border-color:var(--clay)}
+.act.primary:hover:not(:disabled){background:var(--clay);color:white}
+svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) clamp(275px,23vw,353px);border-block:1px solid var(--line);gap:clamp(25px,2.45vw,46px);padding:22px 0 20px}
+.left{min-width:0}
+#frame{position:relative;height:clamp(398px,min(46.8vw,100svh - 345px),930px);overflow:hidden;isolation:isolate;background:#c9cacc;border-radius:2px}
+#scene,#still,#still img,#stillcut{width:100%;height:100%;position:absolute;inset:0;display:block;pointer-events:none}
+#still img{object-fit:contain;background:#222d2a}
+#surface{position:absolute;inset:0;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;outline-offset:-2px}
+#surface:active{cursor:grabbing}
+#surface.sliding{cursor:ew-resize}
+#bar{position:absolute;inset:0 auto 0 50%;width:1.5px;background:white;box-shadow:0 0 4px #0f201b88;z-index:2;transform:translateX(-50%);cursor:ew-resize;outline-offset:3px}
+#bar:after{content:'';position:absolute;inset:0 -18px}
+#bar span{position:absolute;left:1px;top:54%;transform:translate(-50%,-50%);font:24px Georgia,serif;letter-spacing:.065em;border-radius:50%;width:39px;height:39px;border:1px solid #fff;display:grid;place-items:center;background:#18201c85;color:white}
+#frame .top{pointer-events:none;position:absolute;inset:17px 16px auto;z-index:3}
+.pair{padding:3px;gap:2px;border:1px solid #d2d4cb;border-radius:4px}
+.pair button{flex:1;border-radius:2px;font-size:13px;padding:7px 8px;min-height:35px;white-space:nowrap}
+.pair button[aria-pressed=true]{background:var(--ink);color:white}
+.pair button[aria-pressed=true]:hover{color:white;background:#37534a}
+#mode,.tools{background:#fffffaf0;border:0;pointer-events:auto;border-radius:4px;box-shadow:0 1px 6px #152d2012}
+#mode button{padding:6px 11px;min-height:32px}
+.tools{gap:3px;padding:3px}
+.tools button{display:grid;place-items:center;width:34px;height:32px;border-radius:2px}
+.tools button:hover{background:#eeeade}
+#caption{pointer-events:none;position:absolute;inset:auto 17px 15px;display:flex;align-items:center;justify-content:space-between;gap:7px}
+#caption span{padding:4px 10px;color:#faf8f1;letter-spacing:.06em;background:#152823b8;border-radius:2px;font-size:12px}
+#hint{color:var(--sub);font-size:12px}
+.railcap{gap:10px;padding:18px 0 10px}
+#number{color:var(--clay);padding-right:12px;white-space:nowrap}
+#angle{font-size:16px;font-weight:500;letter-spacing:.09em}
+#source{font-size:12px;display:flex;gap:16px;align-items:center}
+#switch{font-size:13px;letter-spacing:.035em;border-bottom:1px solid var(--clay);color:var(--clay);white-space:nowrap}
+#proofs{grid-column:1/-1;min-width:0}
+.prints{display:grid;gap:8px;margin:14px 0}
+.prints div{position:relative;overflow:hidden;height:clamp(118px,16vh,182px);background:#d0d1c7}
+.prints span{position:absolute;bottom:8px;left:10px;font-size:12px;color:white;background:#13201ac4;padding:3px 9px;border-radius:2px}
+.prints img{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:auto}
+#floorNote label{display:inline-flex;gap:8px}
+#method{line-height:1.8;color:var(--sub);font-size:13px}
+#rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,.96vw,16px)}
+#rail button{display:block;min-width:0;text-align:left;color:var(--sub)}
+#rail img{width:100%;height:clamp(59px,9.8vh,133px);display:block;object-fit:cover;background:#dcdbd4;border-radius:2px}
+#rail button[aria-current=true]{color:var(--ink);font-weight:600}
+#rail button[aria-current=true] img{outline:2px solid var(--clay);outline-offset:-2px}
+#rail button:hover img{outline:2px solid #ce9672;outline-offset:-2px}
+#rail .name{display:flex;align-items:center;margin:7px 0 0;gap:10px;white-space:nowrap}
+#rail .mono{font-size:11px;color:var(--sub)}
+#rail [aria-current=true] .mono{color:var(--clay)}
+aside{display:flex;flex-direction:column}
+.count{color:var(--clay);letter-spacing:.11em;margin-bottom:9px}
+#note{min-height:49px;margin:9px 0 16px;color:var(--sub);line-height:1.7;font-size:13px}
+.section{border-top:1px solid var(--line);padding:16px 0 18px}
+.head{letter-spacing:.12em;font-size:15px;font-weight:550}
+.section .mono{color:var(--sub)}
+#reset{font-size:13px;text-decoration:underline;text-underline-offset:4px}
+#light{margin:13px 0 8px}
+label{font-size:13px;margin:13px 0 2px}
+output{color:var(--clay)}
+input[type=range]{display:block;width:100%;height:18px;cursor:ew-resize}
+#detail{margin-top:16px}
+.detailcap{font-size:12px;color:var(--sub);min-height:36px;margin:10px 0 0}
+#extras{margin-top:auto}
+#extras .act{width:100%;padding:8px}
+#saveNote{font-size:11px;text-align:center;color:var(--sub);margin-top:6px}
+#loading,#lost{position:absolute;inset:0;display:grid;place-items:center;background:#e1e2d8;z-index:4;letter-spacing:.1em}
+#lost{background:#172820dc;color:#fff}
+#fallback{padding:8px 0;font-size:13px;line-height:1.7;color:var(--sub)}
+footer{gap:10px 26px;flex-wrap:wrap;font-size:12px;color:var(--sub);padding:14px 0 6px}
+details{font-size:13px;color:var(--sub);max-width:84ch;padding:5px 0 12px}
+summary{cursor:pointer;color:var(--ink)}
+details p{margin:11px 0 0;line-height:1.8}
+#frame:fullscreen,#frame.full{height:100dvh;width:100vw}
+#frame.full{position:fixed;inset:0;z-index:5}
+body.wide{overflow:hidden}
+body.wide #caption{bottom:20px}
+body.wide #wideTag{display:block}
+#wideTag{display:none;position:absolute;bottom:13px;left:50%;transform:translateX(-50%);background:#10251fea;z-index:3;padding:4px;color:#fff;border-radius:4px;white-space:nowrap}
+#wideTag button{min-width:38px;min-height:36px;padding-inline:6px}
+#wideTag span{padding:0 14px;color:var(--gold)}
+#wideTag button:hover{color:var(--gold)}
+[hidden]{display:none!important}
+@media(max-width:1120px){
+ header .mono,#hint{display:none}
+ .panel{gap:22px;grid-template-columns:minmax(0,1fr) 262px}
+ .section{padding-block:14px}
+ #rail .name{gap:6px;font-size:13px}
+}
+@media(max-width:934px){
+ .prints{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel{grid-template-columns:100%;padding-top:13px;gap:20px}
+ .title{gap:11px}
+ .site{padding-left:12px;font-size:12px}
+ .action{gap:9px}
+ #frame{height:clamp(275px,56vw,534px)}
+ aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;padding:0}
+ aside .subject,#extras{grid-column:1/-1}
+ #note{min-height:0;margin:8px 0 12px}
+ .section{padding-block:13px}
+ #rail img{height:clamp(56px,11vw,93px)}
+ #angle{font-size:15px}
+ .railcap{padding:13px 0 9px}
+ #extras .act{width:auto}
+ #saveNote{display:inline-block;margin-left:12px}
+ .count{display:none}
+ h2{font-size:20px}
+}
+@media(max-width:630px){
+ .prints{grid-template-columns:minmax(0,1fr)}
+ main{padding-inline:14px}
+ .emblem{width:32px;height:41px}
+ header{padding:12px 0}
+ .title{gap:8px}
+ .site{display:none}
+ #frame .top{inset:10px 9px auto}
+ #mode button{padding-inline:9px;font-size:12px;min-height:30px}
+ .tools button{height:30px;width:30px}
+ #caption{inset:auto 10px 10px}
+ #caption span{font-size:11px;padding:4px 7px}
+ #export{font-size:13px;min-height:34px;padding:5px 10px}
+ #rail .mono{display:none}
+ #rail .name{justify-content:center;margin-top:6px;font-size:12px}
+ #rail{gap:6px}
+ #rail img{height:clamp(44px,11.8vw,70px)}
+ #title{font-size:18px}
+ #frame{height:clamp(237px,73vw,412px)}
+ .panel{gap:17px;padding-top:12px}
+ aside{grid-template-columns:minmax(0,1fr);gap:0}
+ .section{padding:12px 0}
+ .head{font-size:14px}
+ .detailcap{min-height:0}
+ #saveNote{margin:6px 0 0;display:block}
+ #extras .act{width:100%}
+ body.wide #caption{display:none}
+ #bar span{width:33px;height:33px;font-size:21px}
+ #number{padding-right:8px}
+ footer{line-height:1.8}
+}
+@media(max-width:379px){
+ .emblem{display:none}
+ #mode button{padding-inline:6px}
+ .tools button{width:27px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="title">
+    <svg class="emblem" viewBox="0 0 58 56" aria-hidden="true">
+     <path d="M3 45H55 M7 41V21H15 M11 41V26H15 M15 41V14H43V41 M20 41V21H38V41 M8 14H50 M12 10H46 M43 21H51V41 M43 26H47V41 M3 20H15 M43 20H55 M28 10V3"/>
+     <path d="M13 49H45 M20 17H38"/>
+    </svg>
+    <h1>檐下的光</h1>
+    <div class="site">南京大学 · 鼓楼校区<small>汉口路校门　/　材质查看</small></div>
+  </div>
+  <div class="action"><span class="mono">GULOU　/　06</span>
+    <button class="act primary" id="export" disabled><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H7L9 4H15L17 7H21V20H3Z"/><circle cx="12" cy="13" r="4"/></svg>保存画面</button>
+  </div>
+</header>
+<div class="panel">
+ <section class="left" aria-label="校门材质试验">
+  <div id="frame">
+   <canvas id="scene" aria-label="可转动视角的汉口路校门"></canvas>
+   <div id="still" hidden><img id="poster" alt="新版材质实渲"><div id="stillcut"><img id="film" alt="原版材质实渲"></div></div>
+   <div id="surface" tabindex="0" aria-label="拖动旋转，按住 Shift 拖动平移，滚轮缩放">
+    <div id="bar" role="slider" tabindex="0" aria-label="原版所占比例" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" hidden><span aria-hidden="true">‹ ›</span></div>
+   </div>
+   <div class="top">
+    <div class="pair" id="mode" aria-label="新旧版本">
+      <button data-mode="old" aria-pressed="false">原版</button><button data-mode="pair" aria-pressed="false">对照</button><button data-mode="new" aria-pressed="true">新版</button>
+    </div>
+    <div class="tools">
+      <button id="fit" title="回到预设机位" aria-label="回到预设机位"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M9 4H4V9M4 15V20H9M15 20H20V15M20 9V4H15"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button id="full" title="进入或退出全屏" aria-label="切换全屏"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 4H10M4 4V10M20 20H14M20 20V14M14 10L20 4V10M20 4H14M10 14L4 20V14M4 20H10"/></svg></button>
+    </div>
+   </div>
+   <div id="caption"><span id="status" role="status">载入模型</span><span id="scale"></span></div>
+   <div id="wideTag"><button id="back" aria-label="上一处">←</button><span id="wideName"></span><button id="next" aria-label="下一处">→</button><button id="quit">退出</button></div>
+   <div id="loading">正在展开模型…</div><div id="lost" hidden>图形设备中断，请重新打开本页。</div>
+  </div>
+  <div class="railcap">
+    <div><span class="mono" id="number">01 / 05</span><span id="angle">整座校门</span></div>
+    <span id="source"><span id="hint">拖动旋转　·　滚轮缩放　·　按住 Shift 拖动平移</span><button id="switch" hidden>看 Cycles 实渲</button></span>
+  </div>
+  <nav id="rail" aria-label="观察位置"></nav>
+  <p id="fallback" hidden>当前浏览器未能启用实时查看。这里显示五组 Cycles 定机位照片，仍可拖动对照。</p>
+ </section>
+ <aside>
+  <div class="subject" aria-live="polite">
+   <div class="count"><span>HANKOU ROAD</span><span id="type">PBR</span></div>
+   <h2 id="title">汉口路入口</h2>
+   <p id="note">抹灰和石材的交界，在斜光下最清楚。</p>
+  </div>
+  <div class="section" id="lighting">
+   <div class="flex between"><span class="head">日光</span><button id="reset">全部复原</button></div>
+   <div class="pair" id="light">
+    <button data-light="0" aria-pressed="true">晨光</button><button data-light="1" aria-pressed="false">正午</button><button data-light="2" aria-pressed="false">斜阳</button>
+   </div>
+   <label for="azi">左右方位<output id="azival" for="azi"></output></label>
+   <input id="azi" type="range" min="-88" max="88" value="-37">
+   <label for="alt">太阳高度<output id="altval" for="alt"></output></label>
+   <input id="alt" type="range" min="5" max="78" value="11">
+  </div>
+  <div class="section" id="proofs" hidden>
+    <div class="flex between"><span class="head">同位细节</span><span class="mono" id="proofLens"></span></div>
+    <div class="prints">
+      <div><img id="originalInset" alt="原版画面中央"><span>原版</span></div>
+      <div><img id="newInset" alt="新版画面中央"><span>新版</span></div>
+    </div>
+    <p id="method"></p>
+  </div>
+  <div class="section" id="coating">
+   <div class="flex between"><span class="head">新版材质</span><span id="tile" class="mono"></span></div>
+   <label for="depth">纹理起伏<output id="depthval" for="depth"></output></label>
+   <input id="depth" type="range" min="0" max="200" step="5" value="100">
+   <label for="rough">粗糙度<output id="roughval" for="rough"></output></label>
+   <input id="rough" type="range" min="25" max="145" step="5" value="100">
+   <div class="pair" id="detail" aria-label="材质通道">
+    <button data-pass="0" aria-pressed="true">合成</button><button data-pass="1" aria-pressed="false">底色</button><button data-pass="2" aria-pressed="false">法线</button><button data-pass="3" aria-pressed="false">粗糙</button>
+   </div>
+   <p id="explain" class="detailcap">用同一束光比较两版。调整幅度只作用于新版的贴图材质。</p>
+  </div>
+  <div id="extras">
+   <button class="act" id="model" disabled><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 3V16M7 11L12 16L17 11M4 16V20H20V16"/></svg><span>保存新版 GLB</span></button>
+   <p id="saveNote">包含贴图和调过的材质，保留校园坐标</p>
+  </div>
+ </aside>
+</div>
+<footer>
+ <span id="foot">44,200 个三角面　/　24 种材质　/　米制</span>
+ <span>鼓楼校区 · 第六稿　　<span class="mono">NJU–3D</span></span>
+</footer>
+<details><summary>如何查看、保存和核对</summary>
+ <p>拖动校门旋转，双指或滚轮缩放。右键、双指平移或按住 Shift 拖动可改变观察中心。点击取景缩略图，或用左右键换景。按 1–5 直达机位，按 0 恢复该位置，F 切换全屏。分界线获得焦点时左右键可以移动分界线。</p>
+ <p>切换「原版」「新版」可看整幅。对照模式左边是基础 GLB 的表面，右边是新贴图材质。两边共用三角面、法线方向基准和光源。法线通道显示世界空间方向。粗糙度越高越亮。画面为实时着色，灯光为示意。缩略图来自独立的 Cycles 实渲。这里仅展示校门、标线和附属物。合成视图在路面边缘以外延铺了摄影棚地面。可以在这个面板中关闭，导出模型也不含棚面。</p>
+ <p id="floorNote"><label><input id="floor" type="checkbox" checked> 延展摄影棚地面</label></p>
+ <p>「看 Cycles 实渲」切换到五对固定视角的照片，侧栏展示照片中央的原尺寸细节。回到实时三维时保留材质与灯光设置，镜头回到预设位置。</p>
+ <p>保存画面会输出 PNG，保留当前通道和分屏比例，无按钮与文字。GLB 仅保存新版模型、贴图和实时三维中所作的两项材质调整。查看角度、日光和显示通道不写入模型。在材质复原时保存即可取出本页嵌入的原始文件。没有联网请求，点击来源链接除外。</p>
+ <p>石料、金属色、磨损和标线为推定。纹理参考 <a href="https://polyhaven.com/license" target="_blank" rel="noreferrer">Poly Haven CC0</a> 的 granular_concrete（Dario Barresi、Michael Jenkins）、asphalt_07（Charlotte Baglioni）和 grey_plaster（Rob Tuytel）。底图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>，ODbL 1.0。</p>
+</details>
+</main>
+<script>
+'use strict'
+const DATA=/*BENCH*/;
+
+const $=id=>document.getElementById(id),canvas=$('scene'),zone=$('surface'),frame=$('frame')
+const rad=Math.PI/180,clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
+const add=(x,y)=>x.map((k,j)=>k+y[j]),mul=(x,f)=>x.map(k=>k*f)
+const sub=(x,y)=>add(x,mul(y,-1)),dot=(x,y)=>x.reduce((s,k,i)=>s+k*y[i],0)
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+const unit=x=>mul(x,1/Math.max(1e-9,Math.hypot(...x)))
+const serial=n=>String(n).padStart(2,'0')
+const product=(a,b)=>Array.from({length:16},(_,i)=>{
+ let x=0
+ for(let j=0;j<4;j++)x+=a[i%4+j*4]*b[(i&12)+j]
+ return x
+})
+function look(eye,at){
+ const z=unit(sub(eye,at)),x=unit(cross([0,1,0],z)),y=cross(z,x)
+ return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]
+}
+function project(aspect,lens,near=.037,far=160){
+ let f=2*lens/36*Math.min(1,aspect/1.42),q=1/(near-far)
+ return [f,0,0,0,0,f*aspect,0,0,0,0,(far+near)*q,-1,0,0,2*far*near*q,0]
+}
+const ortho=(r,n=.05,f=100)=>[1/r,0,0,0,0,1/r,0,0,0,0,2/(n-f),0,0,0,(f+n)/(n-f),1]
+const translation=t=>[1,0,0,0,0,1,0,0,0,0,1,0,...t,1]
+const lights=[[-37,11],[8,65],[54,18]]
+let doc,model,bin,engine,rendered=false,active=0,pass=0,mode='new',divider=.5
+let renderer,priorMode='new'
+let lens=31,center=[0,4,0],distance=26,orbit=.29,lift=-.1,version=0
+let pending=false,selected=null
+const val=id=>Number($(id).value)
+function illumination(){
+ const a=val('azi')*rad,h=val('alt')*rad
+ return [Math.sin(a)*Math.cos(h),Math.sin(h),Math.cos(a)*Math.cos(h)]
+}
+function eye(){
+ return add(center,mul([Math.sin(orbit)*Math.cos(lift),Math.sin(lift),Math.cos(orbit)*Math.cos(lift)],distance))
+}
+function frameAt(index){
+ const item=DATA.stations[index],m=item.matrix
+ // Convert Blender ENU into the glTF axes. Work around the gate pivot
+ // to keep the shadow calculation accurate for millimetre-scale paint.
+ const pos=sub([m[0][3],m[2][3],-m[1][3]],doc.nodes[0].translation)
+ const dir=unit([-m[0][2],-m[2][2],m[1][2]])
+ distance=[27.7,8.53,3.15,3.57,2.27][index]
+ center=add(pos,mul(dir,distance))
+ orbit=Math.atan2(-dir[0],-dir[2]);lift=Math.asin(-dir[1])
+ lens=item.lens
+}
+
+const objectVS=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec2 tex0;
+layout(location=3) in vec4 tangent;
+uniform mat4 view,model;
+out vec3 world,N,T;
+out vec2 coord;
+out float hand;
+void main(){
+ vec4 point=model*vec4(position,1.);
+ mat3 linear=mat3(model);
+ world=point.xyz;
+ N=transpose(inverse(linear))*normal;
+ T=linear*tangent.xyz;
+ hand=tangent.w;
+ coord=tex0;
+ gl_Position=view*point;
+}`
+const shadowFS=`#version 300 es
+precision highp float;
+void main(){}`
+const objectFS=`#version 300 es
+precision highp float;
+precision highp sampler2DShadow;
+in vec3 world,N,T;
+in vec2 coord;
+in float hand;
+uniform vec3 eye,sun,shade,emission,base;
+uniform vec2 params,prior,relief;
+uniform float edge;
+uniform int layer;
+uniform bool mapped,matFloor;
+uniform sampler2D colourMap,normalMap,orm;
+uniform highp sampler2D eyeDepth;
+uniform mat4 observer;
+uniform vec2 aperture;
+uniform vec2 depthAB;
+uniform sampler2DShadow depthSheet;
+uniform mat4 light;
+uniform vec2 shadow;
+out vec4 frag;
+float sat(float x){return clamp(x,0.,1.);}
+float power(float x){float x2=x*x;return x2*x2*x;}
+vec3 tone(vec3 x){
+ x=max(x,vec3(0.));
+ vec3 v=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);
+ return pow(clamp(v,0.,1.),vec3(.45454545));
+}
+float visibility(vec3 n,float nl){
+ vec3 c=(light*vec4(world+n*shadow.y*(.48+.61*(1.-nl)),1.)).xyz*.5+.5;
+ if(any(lessThan(c,vec3(0.)))||any(greaterThan(c,vec3(1.))))return 1.;
+ float sum=0.;
+ float offset=.0000075+.002*shadow.y*(1.-nl);
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+    sum+=texture(depthSheet,vec3(c.xy+vec2(i,j)*shadow.x*.855,c.z-offset));
+ }
+ return sum/9.;
+}
+// Approximate the missing skylight very close to a return or a raised
+// letter. Reconstruct neighbouring positions in metres, in the same
+// camera as the beauty pass. Ignore distant silhouettes and small slopes.
+float shelter(vec3 n){
+ vec3 center=(observer*vec4(world,1.)).xyz;
+ vec3 normal=mat3(observer)*n;
+ vec2 size=vec2(textureSize(eyeDepth,0));
+ float radius=clamp(-.047*center.z,.066,.95);
+ float texel=-2.*center.z/(aperture.x*size.x);
+ float reach=clamp(radius/texel,5.,72.);
+ vec2 turn=vec2(.964,.266);
+ float total=0.;
+ for(int i=0;i<12;++i){
+    float q=(float(i)+1.)/12.;
+    vec2 ij=floor(gl_FragCoord.xy+turn*max(2.,reach*q*q));
+    turn=mat2(-.73737,.67549,-.67549,-.73737)*turn;
+    if(any(lessThan(ij,vec2(0.)))||any(greaterThanEqual(ij,size)))continue;
+    float z=texelFetch(eyeDepth,ivec2(ij),0).r;
+    if(z>.999999)continue;
+    float depth=depthAB.y/(2.*z-1.+depthAB.x);
+    vec3 d=vec3(((ij+.5)/size*2.-1.)/aperture,-1.)*depth-center;
+    float len=max(.00008,length(d));
+    float weight=1.-smoothstep(.12,1.18,len/radius);
+    total+=weight*max(0.,(dot(d,normal)-.27*texel)/len-.061);
+ }
+ return max(.37,1.-.169*total);
+}
+void main(){
+ bool priorSide=gl_FragCoord.x<edge;
+ vec3 col=priorSide?base:shade;
+ vec2 rm=priorSide?prior:params;
+ vec3 face=normalize(cross(dFdx(world),dFdy(world)));
+ vec3 n=mapped?normalize(N)*(gl_FrontFacing?1.:-1.):face;
+ vec3 geometric=n;
+ float ao=1.;
+ if(mapped){
+    vec3 t=normalize(T-n*dot(n,T));
+    vec3 b=normalize(cross(n,t))*hand;
+    // All fragments read derivatives on either side of the split.
+    vec3 bump=texture(normalMap,coord).xyz*2.-1.;
+    vec3 p=texture(orm,coord).rgb;
+    vec3 dye=texture(colourMap,coord).rgb;
+    if(!priorSide){
+      col*=dye;
+      ao=mix(1.,p.r,relief.y);
+      rm*=p.gb;
+      n=normalize(n*max(.08,bump.z)+relief.x*(bump.x*t+bump.y*b));
+    }
+ }
+ float rough=clamp(rm.x,.072,1.),metal=sat(rm.y);
+ if(layer==1){frag=vec4(pow(col,vec3(1./2.2)),1.);return;}
+ if(layer==2){frag=vec4(n*.5+.5,1.);return;}
+ if(layer==3){frag=vec4(vec3(rough),1.);return;}
+ vec3 v=normalize(eye-world),h=normalize(sun+v);
+ float nv=max(.013,dot(n,v)),nl=max(0.,dot(n,sun));
+ float vh=sat(dot(v,h)),nh=sat(dot(n,h));
+ float r2=rough*rough,r4=r2*r2,d=nh*nh*(r4-1.)+1.;
+ float D=r4/(3.14159265*d*d);
+ float k=(1.+rough)*(1.+rough)*.125;
+ float G=1./(4.*(nv*(1.-k)+k)*(nl*(1.-k)+k));
+ vec3 f0=mix(vec3(.039),col,metal);
+ vec3 F=mix(f0,vec3(1.),power(1.-vh));
+ vec3 spec=D*G*F;
+ vec3 diffuse=col*(1.-F)*(1.-metal)*.318309886;
+ float warm=1.-smoothstep(.09,.78,sun.y);
+ vec3 key=mix(vec3(.98,.98,1.),vec3(1.,.795,.575),warm);
+ vec3 direct=(diffuse+spec)*key*(3.31*nl*visibility(geometric,nl));
+ vec3 sky=mix(vec3(.17,.135,.107),vec3(.34,.469,.636),n.y*.5+.5);
+ vec3 bounce=(sky*col*(1.-metal)+col*vec3(.075,.055,.045))*ao;
+ vec3 r=reflect(-v,n);
+ vec3 soft=mix(vec3(.205,.146,.095),vec3(.6,.795,1.08),smoothstep(-.13,.5,r.y));
+ float rim=smoothstep(-.04,.095,r.y)*(1.-smoothstep(.095,.26,r.y));
+ soft+=vec3(.81,.73,.566)*rim*(1.-rough);
+ float broad=pow(max(0.,dot(sun,r)),mix(42.,3.,rough));
+ soft+=vec3(2.7,2.19,1.5)*broad*(1.-rough*.86);
+ vec3 ambient=mix(f0,max(f0,vec3(1.-rough)),power(1.-sat(nv)))*soft*(1.-rough*.59)*ao;
+ float openSky=matFloor?1.:shelter(geometric);
+ vec3 lit=(direct*mix(.77,1.,openSky)+(bounce+ambient)*openSky+emission)*.765;
+ vec3 c=tone(lit);
+ if(matFloor){
+   float haze=smoothstep(22.,78.,length(world.xz));
+   c=mix(c,mix(vec3(.844,.862,.882),vec3(.924,.871,.798),warm),haze);
+ }
+ frag=vec4(c,1.);
+}`
+const skyVS=`#version 300 es
+precision highp float;
+out vec2 uv;
+void main(){
+ uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+ gl_Position=vec4(2.*uv-1.,1.,1.);
+}`
+const skyFS=`#version 300 es
+precision highp float;
+in vec2 uv;
+uniform vec3 sun;
+uniform float axis;
+uniform int layer;
+out vec4 frag;
+void main(){
+ float p=smoothstep(.025,.98,uv.y);
+ float hot=1.-smoothstep(.06,.65,sun.y);
+ vec3 warm=mix(vec3(.864,.89,.903),vec3(.951,.893,.798),hot);
+ vec3 cold=mix(vec3(.467,.656,.806),vec3(.624,.728,.782),hot);
+ float f=1.-smoothstep(.01,.72,distance(uv,vec2(.5+.52*sin(asin(sun.x)-axis),.67)));
+ vec3 sky=mix(warm,cold,p*.9)+vec3(.096,.076,.04)*f;
+ if(layer!=0)sky=vec3(.15,.18,.18);
+ frag=vec4(sky,1.);
+}`
+
+async function pipeline(gl){
+ function make(v,f){
+  const program=gl.createProgram()
+  function attach(type,source){
+   const shader=gl.createShader(type)
+   gl.shaderSource(shader,source);gl.compileShader(shader)
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+   gl.attachShader(program,shader);gl.deleteShader(shader)
+  }
+  attach(gl.VERTEX_SHADER,v);attach(gl.FRAGMENT_SHADER,f)
+  gl.linkProgram(program)
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+  const p={program}
+  for(let i=0;i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);i++){
+    const name=gl.getActiveUniform(program,i).name
+    p[name]=gl.getUniformLocation(program,name)
+  }
+  return p
+ }
+ const scene=make(objectVS,objectFS),depth=make(objectVS,shadowFS),sky=make(skyVS,skyFS)
+ const buffer=gl.createBuffer(),pieces=[],images=[]
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,bin,gl.STATIC_DRAW)
+ // WebGL2 maintains distinct data and index binding targets.
+ const el=gl.createBuffer()
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,el);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,bin,gl.STATIC_DRAW)
+ let triangles=0
+ for(const n of doc.nodes.slice(1)){
+  const xform=n.matrix||translation(n.translation||[0,0,0])
+  for(const q of doc.meshes[n.mesh].primitives){
+   const vao=gl.createVertexArray()
+   gl.bindVertexArray(vao);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,el)
+   for(const [k,name] of ['POSITION','NORMAL','TEXCOORD_0','TANGENT'].entries()){
+    if(q.attributes[name]===undefined)continue
+    const info=doc.accessors[q.attributes[name]],ref=doc.bufferViews[info.bufferView]
+    gl.enableVertexAttribArray(k)
+    gl.vertexAttribPointer(k,Number(info.type.slice(3)),gl.FLOAT,false,ref.byteStride||0,(ref.byteOffset||0)+(info.byteOffset||0))
+   }
+   const a=doc.accessors[q.indices],m=doc.materials[q.material],p=m.pbrMetallicRoughness
+   pieces.push({vao,m,p,xform,prior:DATA.control[q.material],n:a.count,type:a.componentType,
+               offset:(doc.bufferViews[a.bufferView].byteOffset||0)+(a.byteOffset||0),mapped:!!m.normalTexture})
+   triangles+=a.count/3
+  }
+ }
+ if(triangles!==44200)throw Error('Unexpected geometry')
+ // Separate photographic ground, just below the lowest approach point.
+ // Use the same projection and colour as the apron in both versions.
+ const road=pieces.find(p=>p.m.extras.label==='gulou_mat_apron_wet_04')
+ const vao=gl.createVertexArray(),tiles=road.m.extras.metresPerTile
+ const deck={...road,vao,studio:true}
+ const plane=[[-112,-112],[-112,112],[112,-112],[112,112]].flatMap(
+   ([x,z])=>[x,-.46,z,0,1,0,x/tiles,z/tiles,1,0,0,-1])
+ gl.bindVertexArray(vao)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(plane),gl.STATIC_DRAW)
+ for(const [k,[num,offset]] of [[3,0],[3,12],[2,24],[4,32]].entries()){
+    gl.enableVertexAttribArray(k)
+    gl.vertexAttribPointer(k,num,gl.FLOAT,false,48,offset)
+ }
+ gl.bindVertexArray(null)
+ for(const im of doc.images){
+  const ref=doc.bufferViews[im.bufferView],at=ref.byteOffset||0
+  const url=URL.createObjectURL(new Blob([bin.subarray(at,at+ref.byteLength)],{type:im.mimeType}))
+  const pic=new Image()
+  try{
+   pic.src=url;await pic.decode()
+   if(pic.width!==DATA.size||pic.height!==DATA.size)throw Error('Unexpected texture dimensions')
+   const texture=gl.createTexture()
+   gl.bindTexture(gl.TEXTURE_2D,texture)
+   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE)
+   gl.texImage2D(gl.TEXTURE_2D,0,im.name.endsWith('Albedo')?gl.SRGB8_ALPHA8:gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,pic)
+   gl.generateMipmap(gl.TEXTURE_2D)
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+   const ext=gl.getExtension('EXT_texture_filter_anisotropic')
+   if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+   images.push(texture)
+  }finally{URL.revokeObjectURL(url)}
+ }
+ const size=Math.min(window.innerWidth<650?1024:2048,gl.getParameter(gl.MAX_TEXTURE_SIZE))
+ const map=gl.createTexture(),target=gl.createFramebuffer()
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,map)
+ gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL)
+ for(const k of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR)
+ for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE)
+ gl.bindFramebuffer(gl.FRAMEBUFFER,target)
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,map,0)
+ gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Shadow buffer')
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+ const M=(loc,data)=>gl.uniformMatrix4fv(loc,false,data)
+ const sample=(slot,tex)=>{
+   gl.activeTexture(gl.TEXTURE0+slot)
+   gl.bindTexture(gl.TEXTURE_2D,images[tex===undefined?slot:doc.textures[tex].source])
+ }
+ gl.useProgram(scene.program)
+ for(const [i,loc] of [scene.colourMap,scene.normalMap,scene.orm,scene.depthSheet].entries())gl.uniform1i(loc,i)
+ gl.depthFunc(gl.LEQUAL)
+ const angles=gl.createFramebuffer(),imageZ=gl.createTexture()
+ gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,imageZ)
+ for(const k of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST)
+ gl.uniform1i(scene.eyeDepth,4)
+ let last='',current='',pw=0,ph=0
+ function draw(){
+  const w=canvas.width,h=canvas.height,sun=illumination(),pos=eye()
+  const r=clamp(distance*23/lens,3.8,32),light=product(ortho(r),look(add(center,mul(sun,49)),center))
+  const key=[r,...center,...sun].join()
+  if(last!==key){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,size,size)
+   gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT)
+   gl.useProgram(depth.program);M(depth.view,light)
+   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.,1.25)
+   for(const item of pieces){
+    // The road and the photographic extension represent one receiver.
+    // Do not let the clipped edge project a second, floating kerb.
+    if(item.m===road.m)continue
+    gl.bindVertexArray(item.vao);M(depth.model,item.xform)
+    gl.drawElements(gl.TRIANGLES,item.n,item.type,item.offset)
+   }
+   gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+   last=key
+  }
+  const modelView=look(pos,center),projection=project(w/h,lens),vp=product(projection,modelView)
+  const capture=[w,h,...vp].join()
+  if(pass===0&&current!==capture){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,angles)
+    if(w!==pw||h!==ph){
+      gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,imageZ)
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null)
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,imageZ,0)
+      gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Eye depth')
+      pw=w;ph=h
+    }
+    gl.enable(gl.DEPTH_TEST);gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT)
+    gl.useProgram(depth.program);M(depth.view,vp)
+    for(const item of pieces){
+      gl.bindVertexArray(item.vao);M(depth.model,item.xform)
+      gl.drawElements(gl.TRIANGLES,item.n,item.type,item.offset)
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+    current=capture
+  }
+  gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT)
+  gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);gl.useProgram(sky.program)
+  gl.uniform3fv(sky.sun,sun);gl.uniform1i(sky.layer,pass);gl.uniform1f(sky.axis,orbit)
+  gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)
+  gl.useProgram(scene.program);M(scene.view,vp);M(scene.observer,modelView)
+  gl.uniform2f(scene.aperture,projection[0],projection[5])
+  gl.uniform2f(scene.depthAB,projection[10],projection[14])
+  M(scene.light,light)
+  gl.uniform2f(scene.shadow,1/size,2*r/size)
+  gl.uniform3fv(scene.sun,sun);gl.uniform3fv(scene.eye,pos)
+  gl.uniform1f(scene.edge,split()*w);gl.uniform1i(scene.layer,pass)
+  const rough=val('rough')*.01,height=val('depth')*.01
+  // Use valid complete sampler bindings even on the first untextured draw.
+  for(let i=0;i<3;i++)sample(i)
+  const floor=$('floor').checked&&pass===0&&pos[1]>-.4
+  for(const item of floor?[deck,...pieces]:pieces){
+   const {m,p,prior,mapped}=item
+   gl.bindVertexArray(item.vao);M(scene.model,item.xform)
+   gl.uniform1i(scene.matFloor,!!item.studio)
+   gl.uniform3fv(scene.emission,m.emissiveFactor||[0,0,0])
+   gl.uniform3f(scene.base,...prior.slice(0,3));gl.uniform2f(scene.prior,...prior.slice(3))
+   gl.uniform3f(scene.shade,...p.baseColorFactor.slice(0,3))
+   gl.uniform2f(scene.params,Math.min(1,p.roughnessFactor*(mapped?rough:1)),p.metallicFactor)
+   gl.uniform1i(scene.mapped,mapped)
+   if(mapped){
+    gl.uniform2f(scene.relief,m.normalTexture.scale*height,m.occlusionTexture.strength)
+    sample(0,p.baseColorTexture.index);sample(1,m.normalTexture.index);sample(2,p.metallicRoughnessTexture.index)
+   }
+   if(item.studio)gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
+   else gl.drawElements(gl.TRIANGLES,item.n,item.type,item.offset)
+  }
+  gl.bindVertexArray(null)
+  if(!rendered&&gl.getError()!==gl.NO_ERROR)throw Error('WebGL draw')
+  canvas.dataset.faces=String(triangles)
+  canvas.dataset.draw=String(1+Number(canvas.dataset.draw||0))
+  rendered=true
+ }
+ return draw
+}
+function split(){return mode==='old'?1:mode==='new'?0:divider}
+function splitAt(x){
+ divider=clamp(x,.035,.965)
+ update()
+}
+function update(){
+ const cut=split()
+ $('bar').hidden=mode!=='pair';$('bar').style.left=100*cut+'%'
+ $('bar').setAttribute('aria-valuenow',Math.round(cut*100))
+ $('stillcut').style.clipPath='inset(0 '+(100*(1-cut))+'% 0 0)'
+ const lighting=[val('azi'),val('alt')]
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
+ for(const b of document.querySelectorAll('[data-light]'))b.setAttribute('aria-pressed',lights[b.dataset.light].join()===lighting.join())
+ for(const b of document.querySelectorAll('[data-pass]'))b.setAttribute('aria-pressed',Number(b.dataset.pass)===pass)
+ for(const k of ['azi','alt','depth','rough'])$(k+'val').textContent=val(k)+(k==='azi'||k==='alt'?'°':'%')
+ $('status').textContent=(mode==='pair'?'左原版　右新版':mode==='old'?'原版':'新版')+'　·　'+(engine?['合成','底色','世界法线','粗糙度'][pass]:'Cycles')
+ $('scale').textContent=engine?distance.toFixed(1)+' m　/　'+lens.toFixed(0)+' mm':'定帧'
+ $('explain').textContent=['用同一束光比较两版。调整幅度只作用于新版的贴图材质。','底色不含灯光、反射与阴影。','世界空间中的表面朝向。拖动起伏滑块，观察细小凹凸。','越亮越粗糙，越暗越光滑。'][pass]
+ $('model').querySelector('span').textContent=val('depth')===100&&val('rough')===100?'保存新版 GLB':'保存调整后的 GLB'
+ if(engine&&!pending){
+  pending=true
+  requestAnimationFrame(()=>{pending=false;if(engine)engine()})
+ }
+}
+function fit(){
+ if(doc)frameAt(active)
+ update()
+}
+async function screen(i,move){
+ const token=++version
+ active=(i+DATA.stations.length)%DATA.stations.length
+ const s=DATA.stations[active]
+ $('number').textContent=serial(active+1)+' / 05'
+ $('title').textContent=s.title;$('angle').textContent=s.short;$('wideName').textContent=s.short
+ $('note').textContent=engine?s.note:'在主画面中左右拖动分界线，比较同一机位的两版材质。'
+ Array.from($('rail').children).forEach((button,j)=>button.setAttribute('aria-current',j===active))
+ if(move){
+  try{history.replaceState(null,'','#'+(active+1))}catch{}
+  if(frame.getBoundingClientRect().top<0)frame.scrollIntoView({block:'start'})
+ }
+ if(!engine){
+  $('film').src=s.old;$('poster').src=s.new
+  $('proofLens').textContent=s.lens+' mm　/　1:1'
+  $('originalInset').src=s.old;$('newInset').src=s.new
+  try{await Promise.all(['film','poster','originalInset','newInset'].map(k=>$(k).decode()))}
+  catch(err){if(version===token)throw err}
+  if(token!==version)return
+  $('method').textContent='取画面正中区域。Cycles 以每像素 '+DATA.samples+' 次采样渲染。这里取自 '+$('poster').naturalWidth+' × '+$('poster').naturalHeight+' 的照片，使用固定斜光，不随实时调节变化。'
+ }
+ fit()
+ frame.dataset.id=s.id
+}
+function resize(){
+ const w=frame.clientWidth,h=frame.clientHeight
+ const scale=Math.min(devicePixelRatio||1,2,Math.sqrt(2359296/(w*h)))
+ canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale))
+ update()
+}
+function restore(){
+ ;['azi','alt','depth','rough'].forEach(k=>{$(k).value=$(k).defaultValue})
+ $('floor').checked=true
+ pass=0;divider=.5;mode='new';fit()
+}
+
+function save(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a')
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function glb(){
+ const rough=val('rough')*.01,depth=val('depth')*.01
+ if(rough===1&&depth===1)return save(new Blob([model],{type:'model/gltf-binary'}),DATA.file)
+ const copy=JSON.parse(JSON.stringify(doc))
+ for(const s of copy.materials)if(s.normalTexture){
+  s.normalTexture.scale*=depth
+  const p=s.pbrMetallicRoughness
+  p.roughnessFactor=Math.min(1,p.roughnessFactor*rough)
+ }
+ copy.asset.extras.bench={input:DATA.sha256,roughnessFactorMultiplier:rough,normalScaleMultiplier:depth}
+ const json=new TextEncoder().encode(JSON.stringify(copy))
+ const padded=new Uint8Array((json.length+3)&~3);padded.fill(32);padded.set(json)
+ const header=new DataView(new ArrayBuffer(20)),tail=new DataView(new ArrayBuffer(8))
+ const size=28+padded.length+bin.length
+ ;[0x46546c67,2,size,padded.byteLength,0x4e4f534a].forEach((v,i)=>header.setUint32(4*i,v,true))
+ tail.setUint32(0,bin.length,true);tail.setUint32(4,0x004e4942,true)
+ save(new Blob([header,padded,tail,bin],{type:'model/gltf-binary'}),'Gulou-Hankou-'+DATA.size+'-D'+val('depth')+'-R'+val('rough')+'.glb')
+}
+function saveFrame(){
+ const s=DATA.stations[active]
+ const k=document.createElement('canvas')
+ if(engine){
+  engine()
+  k.width=canvas.width;k.height=canvas.height
+  k.getContext('2d').drawImage(canvas,0,0)
+ }else{
+  k.width=$('film').naturalWidth;k.height=$('film').naturalHeight
+  const c=k.getContext('2d')
+  c.drawImage($('poster'),0,0)
+  c.beginPath();c.rect(0,0,k.width*split(),k.height);c.clip()
+  c.drawImage($('film'),0,0)
+ }
+ const name='Hankou-'+s.id+'-'+mode+'-'+(engine?pass:'Cycles')+'.png'
+ k.toBlob(b=>save(b,name),'image/png')
+}
+const fingers=new Map()
+let gesture=null
+function spread(){
+ const [a,b]=[...fingers.values()]
+ return [(a[0]+b[0])*.5,(a[1]+b[1])*.5,Math.hypot(a[0]-b[0],a[1]-b[1])]
+}
+function drag(dx,dy){
+ const v=unit(sub(eye(),center)),x=unit(cross([0,1,0],v)),y=cross(v,x)
+ const coef=distance*36/(lens*frame.clientWidth*Math.min(1,frame.clientWidth/frame.clientHeight/1.42))
+ center=add(center,mul(add(mul(x,-dx),mul(y,dy)),coef))
+ center=center.map((p,j)=>clamp(p,j===1?-.5:-33,j===1?19:33))
+}
+function stop(e){
+ fingers.delete(e.pointerId);zone.classList.remove('sliding')
+ if(fingers.size===0)gesture=null
+ else if(gesture?.kind==='pinch')gesture={kind:'pan'}
+}
+for(const k of ['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(k,stop)
+zone.oncontextmenu=e=>e.preventDefault()
+zone.onpointerdown=e=>{
+ if(fingers.size>=2)return
+ const x=e.clientX,y=e.clientY
+ zone.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[x,y])
+ if(fingers.size===2){gesture={kind:'pinch',prev:spread()};return}
+ const r=zone.getBoundingClientRect()
+ if(mode==='pair'&&(!engine||Math.abs(x-r.left-r.width*divider)<25)){
+  gesture={kind:'split'};zone.classList.add('sliding');splitAt((x-r.left)/r.width)
+ }else gesture={kind:e.button===2||e.shiftKey?'pan':'turn'}
+}
+function zoom(k){distance=clamp(distance*k,.28,73)}
+zone.onpointermove=e=>{
+ const old=fingers.get(e.pointerId)
+ if(!old||!gesture)return
+ const x=e.clientX,y=e.clientY
+ fingers.set(e.pointerId,[x,y])
+ if(gesture.kind==='split'){
+  const box=zone.getBoundingClientRect()
+  splitAt((e.clientX-box.left)/box.width)
+ }else if(engine){
+  const dx=x-old[0],dy=y-old[1]
+  if(gesture.kind==='pan')drag(dx,dy)
+  else if(gesture.kind==='turn'){
+   orbit-=dx*.006;lift=clamp(lift+dy*.005,-1.39,1.44)
+  }else if(gesture.kind==='pinch'){
+   const a=gesture.prev,b=spread()
+   zoom(a[2]/Math.max(1,b[2]));drag(b[0]-a[0],b[1]-a[1]);gesture.prev=b
+  }
+  update()
+ }
+}
+zone.addEventListener('wheel',e=>{
+ if(!engine||e.ctrlKey||e.metaKey)return
+ e.preventDefault();zoom(Math.exp(clamp(e.deltaY*.001,-.5,.5)));update()
+},{passive:false})
+zone.ondblclick=fit
+function wide(){
+ const full=document.fullscreenElement===frame||frame.classList.contains('full')
+ document.body.classList.toggle('wide',full);requestAnimationFrame(resize)
+ if(full)$('quit').focus({preventScroll:true})
+ else $('full').focus({preventScroll:true})
+}
+async function toggle(){
+ if(document.fullscreenElement===frame)await document.exitFullscreen()
+ else if(frame.classList.contains('full'))frame.classList.remove('full')
+ else{try{await frame.requestFullscreen()}catch{frame.classList.add('full')}}
+ wide()
+}
+$('export').onclick=saveFrame;$('model').onclick=glb
+$('floor').onchange=update
+$('fit').onclick=fit;$('reset').onclick=restore
+$('full').onclick=$('quit').onclick=toggle
+$('next').onclick=()=>screen(active+1,true)
+$('back').onclick=()=>screen(active-1,true)
+document.addEventListener('fullscreenchange',wide)
+$('bar').onkeydown=e=>{
+ const step=e.shiftKey?.1:.02
+ const positions={Home:.035,End:.965,ArrowLeft:divider-step,ArrowRight:divider+step}
+ if(Object.hasOwn(positions,e.key)){
+  e.preventDefault();e.stopPropagation();splitAt(positions[e.key])
+ }
+}
+window.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target.closest('input'))return
+ const k=e.key.toLowerCase()
+ if(k==='arrowright')screen(active+1,true)
+ else if(k==='arrowleft')screen(active-1,true)
+ else if(k==='0')fit()
+ else if(k==='f'||(k==='escape'&&frame.classList.contains('full')))toggle()
+ else if(/^[1-5]$/.test(k))screen(Number(k)-1,true)
+ else return
+ e.preventDefault()
+})
+for(const key of ['azi','alt','depth','rough'])$(key).oninput=()=>{
+ if((key==='rough'||key==='depth')&&mode==='old')mode='pair'
+ update()
+}
+for(const btn of document.querySelectorAll('[data-light]'))btn.onclick=()=>{
+ const p=lights[btn.dataset.light]
+ $('azi').value=p[0];$('alt').value=p[1];update()
+}
+for(const btn of document.querySelectorAll('[data-mode]'))btn.onclick=()=>{mode=btn.dataset.mode;update()}
+for(const btn of document.querySelectorAll('[data-pass]'))btn.onclick=()=>{pass=Number(btn.dataset.pass);update()}
+DATA.stations.forEach((s,i)=>{
+ const b=document.createElement('button'),pic=new Image(),wrap=document.createElement('div'),num=document.createElement('span')
+ pic.src=s.thumb;pic.alt=''
+ wrap.className='name';num.className='mono';num.textContent=serial(i+1)
+ wrap.append(num,s.short);b.append(pic,wrap)
+ b.onclick=()=>screen(i,true)
+ $('rail').append(b)
+})
+function route(){return /^#[1-5]$/.test(location.hash)?Number(location.hash.slice(1))-1:0}
+window.addEventListener('hashchange',()=>screen(route(),false))
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('lost').hidden=false;engine=null})
+async function unbox(){
+ const raw=atob(DATA.asset);DATA.asset=''
+ const data=new Uint8Array(raw.length)
+ for(let i=0;i<data.length;i++)data[i]=raw.charCodeAt(i)
+ if(DATA.compressed){
+  if(!window.DecompressionStream)return false
+  const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate'))
+  model=new Uint8Array(await new Response(stream).arrayBuffer())
+ }else model=data
+ const h=new DataView(model.buffer)
+ const u=i=>h.getUint32(i,true)
+ if(model.length!==DATA.bytes||u(0)!==0x46546c67||u(4)!==2||u(8)!==model.length||u(16)!==0x4e4f534a)throw Error('GLB header')
+ const a=20+u(12)
+ if(u(a+4)!==0x004e4942||a+8+u(a)!==model.length)throw Error('GLB payload')
+ doc=JSON.parse(new TextDecoder().decode(model.subarray(20,a)))
+ bin=model.subarray(a+8)
+ $('model').disabled=false
+ return true
+}
+function showControls(){
+ const live=!!engine
+ frame.dataset.engine=live?'webgl2':'cycles'
+ $('type').textContent=live?'PBR':'CYCLES'
+ $('switch').hidden=!renderer
+ $('switch').textContent=live?'看 Cycles 实渲':'回到实时三维'
+ $('fallback').hidden=!!renderer
+ $('proofs').hidden=$('still').hidden=live
+ canvas.hidden=$('fit').hidden=$('hint').hidden=$('floorNote').hidden=!live
+ $('lighting').hidden=$('coating').hidden=!live
+ $('saveNote').textContent=live?'包含贴图和调过的材质，保留校园坐标':'保存三维模型，沿用实时查看时的材质设置'
+}
+$('switch').onclick=async()=>{
+ if(engine){priorMode=mode;engine=null;mode='pair'}
+ else{engine=renderer;mode=priorMode}
+ showControls()
+ resize()
+ await screen(active,false)
+}
+async function start(){
+ const available=await unbox()
+ if(available){
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true})
+  if(gl){
+    try{engine=await pipeline(gl)}
+    catch(error){console.warn('Using Cycles photographs',error)}
+  }
+ }
+ renderer=engine
+ const live=!!engine
+ showControls()
+ $('tile').textContent=DATA.size+' × '+DATA.size
+ $('extras').hidden=!available
+ $('export').disabled=false
+ if(!live)mode='pair'
+ resize()
+ await screen(route(),false)
+ if(live)engine()
+ $('loading').hidden=true
+ new ResizeObserver(resize).observe(frame)
+ document.body.dataset.ready='yes'
+}
+start().catch(error=>{
+ console.error(error)
+ $('loading').textContent='模型无法载入，请检查文件是否完整。'
+})
+</script>
+</body>
+</html>

@@ -1,5 +1,9 @@
 # 檐下的光 · 汉口路校门
 
+[下载交互查看器](../../../docs/evidence/campus-06/Hankou.html) · [文件校验](../../../docs/evidence/campus-06/Hankou.json)
+
+下载 HTML 到本地，用近期版本的浏览器打开。右下角可以保存新版 GLB。改动后的粗糙度与法线强度会随模型一起保存，按「全部复原」再导出可取得网页原来携带的模型。选「看 Cycles 实渲」看独立的五对固定照片。
+
 [校名对照](../../../docs/evidence/campus-06/LettersAB.jpg) · [校名近景原幅](../../../docs/evidence/campus-06/Hankou-Letters.jpg) · [路面与黄线](hankou-06.md) · [整校取景](patina-06.md)
 
 ![左列基础材质，右列加入贴图。依次为横梁、门柱、金属字侧面、路桩与全景。](../../../docs/evidence/campus-06/GateArt.jpg)
@@ -56,3 +60,32 @@ light=(--rake --samples 12 --width 1024 --threads 3 --views Letters Red Step Gol
 ~~~
 
 五对照片在两条影片同时渲染时用三个线程约 17 分钟。本次构建区磁盘余量仅约 62 MiB。大件保留于当前实例的共享内存，工作区交付目录以链接指向它们。仓库只收源码、说明与精选实渲。校园底图 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · ODbL 1.0。
+
+## 实时查看
+
+桌面上拖转校门、按住 Shift 平移、滚轮拉近。手机可单指转动、双指缩放或平移。对照时拖动中间的细线，左边显示原有材质参数，右边显示新版。两边共用模型、投影、阴影和着色程序。太阳方位和高度是相对展示方向的参数，没有换算成真太阳时。贴图起伏改变法线强度，保留顶点位置。粗糙度乘数作用在材质因子上，上限为 1。底色、世界空间法线和粗糙度三个通道可以逐项核对。
+
+实时着色以 WebGL 2 读取 GLB 中的三角面、枢轴与嵌入图片。先求阴影深度和观察方向的深度，再估计凸字边缘、飞檐和墙角对天空光的遮挡。屏幕外的遮挡与反射仍是近似。光照预设是检视用的棚拍条件。合成视图在路面网格下另铺了一块接景地面，可在下方操作说明中关闭。它不投影、不参与面数统计、通道导出或 GLB 保存。小图、照片模式和无 WebGL 时的备用画面使用 Cycles 实渲，保留实物件的几何边界。
+
+选中「对照」后保存画面，可得到没有网页文字和拖动手柄的 PNG。静态模式保存的是内嵌照片按分界线重新拼合的 PNG，照片已经过 JPEG 编码。网页不联网取模型或图像。浏览版的三维数据使用浏览器自带的 DecompressionStream 解压，缺少相关功能时仍可看照片。
+
+| 独立 HTML | 贴图边长 | 每幅对照照片 | 网页字节数 |
+| --- | ---: | --- | ---: |
+| Hankou.html | 512 px | 640 × 360 | 2,335,671 |
+| Gulou-Hankou-Light.html | 1,024 px | 1,024 × 576 | 14,111,696 |
+
+浏览版用 Bench.glb，4,243,040 字节。12 张图缩小再编码。复查所有节点、网格、材质、访问器和顶点数据均与完整版一致。完整版用本篇上方的 Gulou-Hankou-PBR.glb。拍摄输出沿用上一节的 before、after 目录。
+
+~~~bash
+"$py" -I "$s/lightbox6.py" "$asset.glb" "$out/Bench.glb" --reduce
+node "$s/validate6.cjs" "$out/Bench.glb" "$out/Bench.validator.json"
+options=(--control "$src.glb" --proofs "$out/before" "$out/after")
+"$py" -I "$s/lightbox6.py" "$out/Bench.glb" "$out/Hankou.html" "${options[@]}"
+"$py" -I "$s/lightbox6.py" "$asset.glb" "$out/Gulou-Hankou-Light.html" "${options[@]}"
+node "$s/lightboxcheck6.cjs" "$out/Hankou.html" "$out/desktop" desktop
+node "$s/validate6.cjs" "$out/desktop/Edit.glb" "$out/desktop/Edit.validator.json"
+~~~
+
+实测时让 Chromium 的离线夹具只响应一次网页请求，载入文件原字节。以 1440 × 916 检查两版的换景、分界线、角度、日光、表面设置、通道、全屏、照片切换及导出。另在 390 × 844 和 320 × 695 视口模拟触摸操作浏览版，关闭 WebGL 后复核五对照片和 PNG 保存。受本机策略限制，未直接从 file:// 启动测试，也未在实体手机上测试。
+
+从两版网页原样保存的 GLB 分别与嵌入资源的 SHA-256 相同。将起伏改为 200%、粗糙度改为 25%，逐个对照调整后的材质。19 个贴图材质的参数均按预期改变，其他材质、模型节点、网格定义与二进制区段保持不变。两份新 GLB 均经 Khronos 校验，四项计数为零。以上只确认到文件层，导入其他引擎后仍要检查法线方向、粗糙度和环境光。

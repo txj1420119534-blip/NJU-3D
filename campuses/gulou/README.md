@@ -2,6 +2,8 @@
 
 ## 鼓楼校区第六稿 · 梧桐深处
 
+[檐下的光 · 汉口路校门](../../docs/evidence/campus-06/Hankou.html)可下载后离线打开。把分界线移到金字旁边，换一束光，比较横梁的抹灰、红字反光和铺地颗粒。支持转动视角、保存模型，或切到五组 Cycles 实渲。[模型、摄影与验证](notes/plaster-06.md)。
+
 [十四组材质对照 · 离线查看](../../docs/evidence/campus-06/Surface.html) · [材质升级与复建](notes/patina-06.md) · [灰砖和爬山虎同机位对照](../../docs/evidence/campus-06/Surface-Garden.jpg) · [十二种 Cycles 材质样品](../../docs/evidence/campus-06/Surface-12.jpg)
 
 [第六稿建模与复建入口](notes/campus-06.md)收录 131 栋建筑的分级、坐标、校准依据和各个增补工程的使用顺序。从四、五稿复建时，可先在新目录运行 `bash campuses/gulou/campus6/rebuild6.sh "$V4" "$V5" "$NEW" blocks`，核对图书馆入口、双梯楼与楼梯净高。
