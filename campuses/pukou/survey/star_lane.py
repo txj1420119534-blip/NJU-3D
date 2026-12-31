@@ -138,8 +138,9 @@ def finish(c):
 
 def replace(group,x,y):
     if group in {"grove","copse","garden","lighting"}:
-        return ((-7.<x<15.7 and -83.23<y< -37.06) or
-                (15.7<=x<=39.5 and -84.2<y< -37.06))
+        return ((-7.<x<15.7 and -96.<y< -37.06) or
+                (15.7<=x<=40. and -84.2<y< -37.06) or
+                (group=="garden" and 20.53<x<23. and -101.7<y<=-84.2))
     return group=="cars" and -16.<x<19. and -89.<y< -39.
 
 

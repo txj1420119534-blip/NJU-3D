@@ -369,5 +369,7 @@ COLORS.update(verge_east="a69a8e",verge_west="b1a699",verge_joint="766c61",
               verge_slab0="c5bbb0",verge_slab1="b8afa3")
 COLORS.update(verge_brick0="968c80",verge_brick1="9d9385",verge_brick2="9a8f81",
               verge_brick3="a39785",verge_brick4="8c8377",verge_band="bcb9ac")
+for j,swatch in enumerate(("382e2c","4b3530","603f35","76473d","985047")):
+    COLORS[f"leafplum_{j}"]=swatch
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

@@ -99,6 +99,37 @@ for(const {key,first,count} of scene.walking.shots){
 }
 if(!follow.checked||follow.checked!==scene.walking.frames.length)
  throw new Error('Route frame count '+JSON.stringify(follow));
+if(scene.metadata.star_crossing){
+ const {axis,walk,cross,wedge}=scene.metadata.star_crossing;
+ if(axis.length!==2||walk.length<5||wedge.length<4)throw new Error('Missing connection across grass');
+ // Independent transfers across the brick walk and the cross-strip.
+ // Read the current DEM directly, before the analytic height offsets.
+ const q=scene.grid;
+ const z=new Int16Array(raw.buffer,raw.byteOffset+offset+q.offset,q.width*q.height);
+ const floor=(x,y)=>{
+  const u=(x-q.x)/q.step,v=(y-q.y)/q.step;
+  const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*q.width+i;
+  return (a>=b ? z[k]*(1-a)+z[k+1]*(a-b)+z[k+q.width+1]*b :
+        z[k]*(1-b)+z[k+q.width]*(b-a)+z[k+q.width+1]*a)/(q.scale||100);
+ };
+ for(const [name,[x,y],[u,v],lift] of [
+    ['StarBand',...axis,.094],['StarBricks',[-13.35,-35.31],[23.96,-35.31],.124],
+    ['StarWedge',[-12.,-39.54],[-12.,-38.028],null]]){
+  const rows=[];
+  for(let j=1;j<128;j++){
+   const t=j/128,e=x+(u-x)*t,n=y+(v-y)*t;
+   const h=lift??(.073+.044*(n-cross[2]+1.548)/1.56);
+   rows.push([e,n,1.66+floor(e,n)+h]);
+  }
+  check(name,rows);
+  const result=report.paths.at(-1);
+  if(result.max_eye_offset_m>.003)throw new Error('Deck alignment '+JSON.stringify(result));
+ }
+ for(const [x,y] of [[-3.948,-89.5],[9.076,-89.5],[-.298,-103.124],[19.717,-63.024],
+                    [2.903,-96.542],[17.699,-58.591],[-4.614,-57.429]]){
+  if(base.valid(x,y))throw new Error('Missing star garden barrier '+[x,y]);
+ }
+}
 if(scene.metadata.vine_walk){
  const {axis,inset,border,floor,foot,width,centre,lamp}=scene.metadata.vine_walk;
  if(axis.length!==23||inset.length!==axis.length||width<2.3||border.length<32)

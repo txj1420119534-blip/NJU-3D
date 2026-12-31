@@ -1453,6 +1453,16 @@ function grounds(scene,buffer,offset){
     }
    }
   }
+  const verge=scene.metadata.star_crossing;
+  if(verge&&y> -100&&y< -16.56&&x> -20&&x<28){
+   const [west,east,bottom,top]=verge.cross;
+   if(x>=west&&x<=east&&y>=bottom&&y<=top)return terrain+verge.brick;
+   if(y>top&&x>=-17.235&&x<=24.749)
+    return flights[0][5]+.012*smooth(y,-17.1,-19);
+   if(y>=bottom-verge.taper&&y<bottom&&inside([x,y],verge.wedge))
+    return terrain+verge.west+.002+.044*(y-bottom+verge.taper)/(verge.taper+verge.end);
+   if(y< -92&&inside([x,y],verge.walk))return terrain+verge.toe;
+  }
   if(Number.isFinite(groveFloor))return groveFloor;
   if(x< -238&&x>-438&&y>-285&&y<-104)h=western(x,y,h,previous);
   if(eighth&&x> -459&&x< -408&&y> -33&&y< -13)h=refectory(x,y,h,previous);

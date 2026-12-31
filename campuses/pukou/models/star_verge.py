@@ -216,6 +216,8 @@ def crossing(s,road):
     foot=bottom-a.TAPER
     end=bottom+a.TAPER_END
     taper=road.intersection(box(west,foot,-7.45,end))
+    c.star_crossing=dict(cross=a.CROSS,brick=a.BRICK,taper=a.TAPER,end=a.TAPER_END,
+                         wedge=list(taper.exterior.coords),west=a.WEST_Z)
     def approach(xy,z):return z+.044*(xy[:,1]-foot)/(end-foot)
     cover(s,bed,taper,"verge_west",a.WEST_Z+.002,adjust=approach)
     # About 110 x 205 mm, in running bond. Fit complete columns against
