@@ -33,3 +33,26 @@ node "$p/viewer/navigate.cjs" "$out/Guide.html" "$out/nav.json"
 - 原来软件渲染从高于 52 m 的视角排除第三级细节，连同 `land_marks` 一起排除。现在让路标和路面在静止的同一机位一起显示。仅改查看器细节分类。校外背景开关同时控制新增的 `southScreen`，不影响近处路面、行道树和碰撞。
 - 看了前后两个相同格网坐标的鸟瞰窗口，西侧过街与关掉背景的西侧过街，东侧过街、街对面望门楼、按键出发与停止、两个方向的暂停与接管。模型中西口由本地 (−42.77, −436.16) 走到对面人行道，行进约 32 m 后停下。西、东路线暂停和 G 接管时读数分别保持为 E −7.9、N −466.7 和 E 29.9、N −465.8，显示精度 0.1 m。过街路线仅作虚拟体验。
 - 实测入口 `python campuses/pukou/viewer/smoke.py "$guide" "$out" --street`，需要 Playwright 和 Chromium，输入须为可信的本机生成物。导航复查 57 条轨迹、23,230 个位置，异常数为 0。测试包约 11.24 MB，Cloud `build/pukou/run-P47-pavement-c/` 保留约 3 MiB 日志和截图，全盘约余 2,473 MiB。本次未测试真机 GPU、移动浏览器或游戏引擎。下一步在完整整校和其他路口复查。
+
+## P45 B–C · 原文件无损还原
+
+12 月 31 日 UTC。可先用 `python -I campuses/pukou/bundle/check.py` 跑小样。正式打包要求同目录的整校原始 Blender、分组源文件、交换文件与完整回读记录。先按上文导出，再跑 `exchange.py verify --all`。使用一个有足够空间的临时目录，打包时会完整还原一遍。
+
+```bash
+p=campuses/pukou
+.venv/bin/python -I "$p/bundle/pack.py" "$model" "$out/Pukou-models.zip" --scratch "$temp"
+```
+
+接收端须核对发布文件的 SHA-256，只运行可信包。用含 NumPy 的 64 位 Python，在压缩包所在目录执行以下两种命令之一。目标目录必须尚未创建，父目录须存在。普通 ZIP 查看器可直接看说明、署名、清单和回读记录。要还原二进制模型请用脚本，预留 5 GiB 盘及数 GiB 内存。实测 Python 3.12.14、NumPy 2.5.5、Linux。无需 Blender 参与解压。
+
+```bash
+python -I Pukou-models.zip Pukou
+python -I /path/to/campuses/pukou/bundle/restore.py Pukou --archive Pukou-models.zip
+```
+
+末尾加 `--main-only` 只取整校 `Pukou.blend` 和 `exchange/Pukou.glb` 以及随包文档。完整还原还含 `exchange/source/` 和 `exchange/individual/`。成功后检查 `model-hashes.json`。还原报错请保留现场，换新目录重试。
+
+- [打包](../bundle/pack.py)依据原始文件的 Blender 4.5 数据块和 glTF 索引复用重复片段。逐字节比较通过的面角、UV 和顶点才用坐标映射。法线保留原二进制值。从 [还原](../bundle/restore.py) 得到的数据须逐文件符合原导出哈希。发布包另核对一遍实际写出的文件。任何一步失败都不能当成交付。试验不量化，不合并源资产，也不改原件。
+- B 沿用 A 的 4 m 整校输入。231 个模型文件共 3,269,417,612 B，其中分组 Blender 96 个，分组 GLB 133 个，后者含会堂的额外 LOD。测试归档 177,037,251 B，约占原文件的 5.42%，封包 251.72 秒，231 个文件全部通过还原校验。B 尚未包含 C 新增的五份文档和独立命令入口。
+- C 从 `6313b32` 的 8 m 轴线场景构建，27 组中选 6 组测试交换。12 个模型文件共 258,176,127 B，完整测试包 20,179,613 B。经命令入口解压、核对写盘内容。再从源码只取两份主文件共 229,668,880 B，逐字节与原件相同。已有目标目录被拒绝。独立[小样测试](../bundle/check.py)覆盖三种位宽、浮点正负零、法线、跨文件引用、越界路径、内容不符及截断和多余字节，四组均通过。
+- B、C 的导出和还原工件只用于内存盘试验。Cloud 的 `build/pukou/run-P45-repack-b` 和 `build/pukou/run-P45-zipapp-c` 仅存日志、哈希等约 208 KiB，全盘余约 2,465 MiB。复看 P46 J 前后两对取景与四个门区视角，封包本身不产生新画面。未测其他操作系统及游戏引擎。下一步在交付版整校上复跑含独立入口的全量流程。
