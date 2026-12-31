@@ -27,6 +27,9 @@ def source(o):
                  rig=o.stage/'rig.json',emulsion=o.stage/'film.bin',lighting=o.stage/'front.light',
                  track=src,check=o.cut/'sweep.json',rider=o.rider,route=o.route,leaves=o.leaves)
     data={k:sha(p) for k,p in records.items()}
+    if getattr(o,'surface',None) or os.environ.get('NJU_SURFACE6'):
+        from stockcheck6 import identify
+        identify(o.exe,data,getattr(o,'surface',None))
     os.environ.pop('NJU_PAINT6',None)
     if getattr(o,'paint',None):
         from stripe6 import setup
@@ -128,4 +131,5 @@ if __name__=='__main__':
     p.add_argument('--only',nargs='+')
     p.add_argument('--frames',nargs='+',type=int)
     p.add_argument('--paint',type=Path)
+    p.add_argument('--surface',type=Path,help='Optional matched surface.bin')
     main(p.parse_args())

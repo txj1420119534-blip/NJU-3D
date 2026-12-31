@@ -153,13 +153,18 @@ def main():
     p.add_argument('--passes',type=int,default=4)
     p.add_argument('--width',type=int,default=640)
     p.add_argument('--keys',nargs='+',type=int)
+    p.add_argument('--surface',type=Path,help='Optional matched surface.bin')
     o=p.parse_args()
     w,h=o.width,o.width*3//4
     if w%16 or not 320<=w<=3840 or not 1<=o.passes<=16:
         p.error('Width must be divisible by 16. Use one through sixteen samples')
     doc,book=sources(o)
+    bank=o.surface or os.environ.get('NJU_SURFACE6')
     for k in list(os.environ):
         if k.startswith('NJU_'):os.environ.pop(k)
+    if bank:
+        from stockcheck6 import identify
+        identify(o.renderer,book,bank)
     cmd=[o.renderer.resolve(),o.stage,o.maps,o.field,o.light,o.lawn,o.cut/'camera.txt',
          o.even/'glazing.txt',str(w),str(h),str(o.passes)]
     if o.mode=='survey':return survey(o,doc,book,cmd)

@@ -2,6 +2,8 @@
 
 ## 鼓楼校区第六稿 · 梧桐深处
 
+[十四组材质对照 · 离线查看](../../docs/evidence/campus-06/Surface.html) · [材质升级与复建](notes/patina-06.md) · [灰砖和爬山虎同机位对照](../../docs/evidence/campus-06/Surface-Garden.jpg) · [十二种 Cycles 材质样品](../../docs/evidence/campus-06/Surface-12.jpg)
+
 [第六稿建模与复建入口](notes/campus-06.md)收录 131 栋建筑的分级、坐标、校准依据和各个增补工程的使用顺序。从四、五稿复建时，可先在新目录运行 `bash campuses/gulou/campus6/rebuild6.sh "$V4" "$V5" "$NEW" blocks`，核对图书馆入口、双梯楼与楼梯净高。
 
 [4 分 04.5 秒全片](../../docs/evidence/campus-06/Gulou.mp4) · [同步机位图](../../docs/evidence/campus-06/Screen.html) · [地点字幕](../../docs/evidence/campus-06/Gulou.zh.srt) · [30 张剧照](../../docs/evidence/campus-06/Gulou-Prints.html) · [五、六稿同机位比较](../../docs/evidence/campus-06/Gulou-06-Compare.html)

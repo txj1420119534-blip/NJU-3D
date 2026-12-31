@@ -113,8 +113,10 @@ def assemble(o):
     checks=dict(track=edit['hash'],check=sha(o.cut/'sweep.json'),geometry=sweep['geometry_sha256'],
                 rider=edit['rider'],leaves=edit['leaves'],route=edit['route'],rig=edit['rig'])
     if any(source[k]!=v for k,v in checks.items()):raise ValueError('Camera or motion input')
-    for i,(_,meta) in enumerate(clips):
+    from stockcheck6 import checklog as check_surface
+    for i,(clip,meta) in enumerate(clips):
         r=meta['source']
+        check_surface(clip.parent/meta['log'],r['inputs'])
         if (r['inputs']!=(source if i else opening) or r['settings']['passes']<3 or r['shutter_degrees']!=136
             or r['settings']['size']!=[WIDTH,HEIGHT] or meta['field_sha256']!=source['field']):
             raise ValueError('Mixed rolls')

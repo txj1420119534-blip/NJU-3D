@@ -6,8 +6,10 @@ const {createHash}=require('node:crypto')
 const {chromium}=require('playwright')
 const [src,out]=process.argv.slice(2)
 const record=JSON.parse(fs.readFileSync(src.replace(/\.html$/,'.json'),'utf8'))
+const material=record.stock, count=material?14:7, last=count-1
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex')
-const url='https://gulou.invalid/Light.html'
+const local=process.argv.includes('--from-file')
+const url=local?require('node:url').pathToFileURL(src).href:'https://gulou.invalid/Light.html'
 const issues=[],profiles=[]
 const wait=90000
 
@@ -19,7 +21,14 @@ async function run(browser,tag,width,height){
   page.setDefaultTimeout(wait)
   page.on('pageerror',e=>issues.push(e.message.slice(0,200)))
   page.on('console',m=>{if(m.type()==='error')issues.push(m.text().slice(0,200))})
-  await page.route('**/*',async r=>{
+  // Optional on workstations where direct file previews are available.
+  // The default serves exactly the supplied file through an offline fixture.
+  if(local)page.on('request',req=>{
+    const target=req.url().split('#')[0]
+    if(target===url)proof.requests++
+    else issues.push(target.slice(0,100))
+  })
+  else await page.route('**/*',async r=>{
     const target=r.request().url().split('#')[0]
     if(target!==url){issues.push(target.slice(0,100));return r.abort()}
     proof.requests++
@@ -66,7 +75,8 @@ async function run(browser,tag,width,height){
     assert.equal(await d.failure(),null)
     assert.equal(fs.statSync(disk).size,p.bytes)
     assert.equal(hash(disk),p.sha256)
-    assert(d.suggestedFilename().endsWith('-'+which+'.webp'))
+    const suffix=material?(which==='day'?'old':'finish')+'.'+material.extension:which+'.webp'
+    assert(d.suggestedFilename().endsWith('-'+suffix))
     proof.downloads++
   }
   async function drag(x1,y1,x2,y2){
@@ -77,15 +87,22 @@ async function run(browser,tag,width,height){
     await move(x2,y2,9)
     await page.mouse.up()
   }
-  await page.goto(url+(isMobile?'#2':''),{waitUntil:'domcontentloaded'})
-  await ready(isMobile?1:0)
-  assert.equal(await loc('#rail button').count(),7)
+  const startId=isMobile?(material?last:1):0
+  await page.goto(url+(isMobile?'#'+(startId+1):''),{waitUntil:'domcontentloaded'})
+  await ready(startId)
+  assert.equal(await loc('#rail button').count(),count)
   assert.equal(await mode(),'split')
   assert.equal(await dial(),42)
   await shot('arrival')
   await click('summary')
   assert(await loc('details').evaluate(el=>el.open))
-  assert.equal(await loc('details a').count(),2)
+  assert.equal(await loc('details a').count(),material?7:2)
+  if(material){
+    assert.equal(await loc('#sun').textContent(),'原版')
+    assert.equal(await loc('#wet').textContent(),'新版')
+    assert.equal(await loc('h1').textContent(),'砖石与叶脉')
+    assert.equal(await loc('#edition').textContent(),material.edition)
+  }
   await click('summary')
   await loc('#gate').evaluate(el=>el.scrollIntoView({block:'center'}))
   if(!isMobile){
@@ -107,15 +124,15 @@ async function run(browser,tag,width,height){
     // Arrows on the focused divider move its handle. Elsewhere they
     // cycle the photos, including the wrap from first to last.
     await loc('#reset').focus()
-    await key('ArrowLeft');await ready(6)
+    await key('ArrowLeft');await ready(last)
     await key('ArrowRight');await ready(0)
   }else{
     const area=await box('#gate')
     await page.touchscreen.tap(area.x+area.width*.63,area.y+area.height*.46)
     assert(Math.abs(await dial()-63)<=1)
   }
-  for(let i=0;i<7;i++){
-    if(isMobile)await click('#rail button:nth-child('+(i+1)+')')
+  for(let i=0;i<count;i++){
+    if(isMobile||i>=9)await click('#rail button:nth-child('+(i+1)+')')
     else await key(String(i+1))
     await ready(i)
     const view=await box('#gate')
@@ -123,14 +140,23 @@ async function run(browser,tag,width,height){
     if(!isMobile){
       for(const which of ['day','night'])await save(i,which)
     }
-    if(!isMobile||i===0||i===5)await shot('pair'+(i+1))
+    if((!isMobile&&(!material||i%4===0))||i===0||i===5)await shot('pair'+(i+1))
     proof.photos.push(record.plates[i].title)
   }
   for(const name of ['night','day','split']){
     await click('[data-mode='+name+']');assert.equal(await mode(),name)
   }
+  if(material){
+    for(const [k,n] of [['#twice',2],['#pixel',1]]){
+      await click(k);await ready(last)
+      const native=await box('#night')
+      assert(Math.abs(native.width-n*record.width)<.1)
+      assert.equal(await loc(k).getAttribute('aria-pressed'),'true')
+    }
+    await click('#reset')
+  }
   const start=await box('#night')
-  await click('#detail');await ready(6)
+  await click('#detail');await ready(last)
   const a=await box('#night')
   assert(a.width>=start.width*1.99)
   const detail=await box('#gate')
@@ -140,7 +166,7 @@ async function run(browser,tag,width,height){
     await drag(.24,.63,.33,.56)
     const b=await box('#night')
     assert(b.x>a.x+20)
-    await ready(6)
+    await ready(last)
     await key('0')
   }else await click('#reset')
   assert(await loc('#minus').isDisabled())
@@ -149,19 +175,19 @@ async function run(browser,tag,width,height){
   await click('#expand')
   await loc('#exit').waitFor({state:'visible'})
   await click('#next');await ready(0)
-  await click('#prev');await ready(6)
+  await click('#prev');await ready(last)
   for(const name of ['night','day','split']){
     await click('#cycle');assert.equal(await mode(),name)
   }
   await shot('wide')
   await click('#inspect')
   assert.equal(await loc('#gate').getAttribute('data-zoom'),'yes')
-  await ready(6)
+  await ready(last)
   await shot('enlarge')
   await click('#inspect')
   await click('#exit')
   await loc('#exit').waitFor({state:'hidden'})
-  await ready(6)
+  await ready(last)
   assert.equal(proof.requests,1)
   console.log(tag,proof.photos.length,'pairs',proof.downloads,'saved and verified')
   profiles.push(proof)
@@ -172,7 +198,7 @@ async function main(){
   assert.equal(record.file,path.basename(src))
   assert.equal(fs.statSync(src).size,record.bytes)
   assert.equal(hash(src),record.sha256)
-  assert.equal(record.plates.length,7)
+  assert.equal(record.plates.length,count)
   fs.mkdirSync(out)
   const b=await chromium.launch({headless:true,executablePath:process.env.CHROME||'/usr/bin/chromium',
       timeout:wait,args:['--disable-background-networking','--disable-breakpad','--disable-dev-shm-usage','--disable-webgl']})

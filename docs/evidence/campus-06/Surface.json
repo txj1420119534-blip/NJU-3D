@@ -1,0 +1,575 @@
+{
+  "file": "Surface.html",
+  "bytes": 2736472,
+  "sha256": "8e3540f924aadc0913704728231924cce583e240103b20c7de9d830a5072ec4c",
+  "width": 1024,
+  "plates": [
+    {
+      "title": "北大楼的爬山虎",
+      "key": "sprig",
+      "frame": 45,
+      "lens": [
+        7.16537233,
+        -13.95030685,
+        4.82311551,
+        35.74327198,
+        5.99647217,
+        63.0,
+        3.1645019,
+        2.68
+      ],
+      "clock": 1.875,
+      "mean_absolute_rgb": 11.933249473571777,
+      "changed_fraction": 0.8247748480902778,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "0dcaee078c6ceb760d3d0e4bec2d96687db261c6d0f810d223d25b89883b1a99",
+        "bytes": 81094,
+        "side": "old",
+        "original": "44f93f7758ae6a8091207ec49b0c309482ec8c67115674f0f81804896a07b1c2",
+        "pixels": "a1b9ed605d6b4598d5311734992454141e6f85de545b5c006b77665bc84b8258"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "4c3b10e82b0dff08263a06957aed9f8ce7b1828309a23bb53a8d76ee005a4a91",
+        "bytes": 79004,
+        "side": "finish",
+        "original": "ce3f3339b7586e9dc96e6cce7bce11791ca1a48297146917c82c5ee68a0d804a",
+        "pixels": "390d7f3b1879532bb38fca1f2d7cdb7d1094a18435b47116a871e3d36395b3fe"
+      }
+    },
+    {
+      "title": "北大楼塔尖",
+      "key": "star",
+      "frame": 135,
+      "lens": [
+        3.51199364,
+        -24.36241534,
+        29.44122247,
+        7.66576735,
+        -0.75477082,
+        35.72,
+        14.71262774,
+        1.7
+      ],
+      "clock": 5.625,
+      "mean_absolute_rgb": 3.2858223915100098,
+      "changed_fraction": 0.27933134856047453,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "2918365d7d0396346de54838461074652c11c857f86432df0afd741f8c18fba7",
+        "bytes": 71110,
+        "side": "old",
+        "original": "e54611aed4c0b2321b8ed2fae224c603e9f1c6db4314c035de4d79c615e88186",
+        "pixels": "4001202c059b75d2409ee20f273a9155f610caa95d63ade9da9c2284935f179f"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "6eec1b20b1fb7a1f092c664b4909eee027c47fff7a8825bb3ff59e4d9d265419",
+        "bytes": 72104,
+        "side": "finish",
+        "original": "239290ef822962bbd4050e8def8a19bbfec61aef77b3c79839b9ab859ce7de72",
+        "pixels": "783a25d2082f699c4146fe108061a7f0cc802a2c53997e69d10357a10acdb283"
+      }
+    },
+    {
+      "title": "北大楼南面",
+      "key": "north",
+      "frame": 246,
+      "lens": [
+        4.80846624,
+        -57.57581487,
+        5.16400667,
+        4.20234225,
+        12.11383095,
+        18.89,
+        49.90097918,
+        3.2
+      ],
+      "clock": 10.25,
+      "mean_absolute_rgb": 2.615180015563965,
+      "changed_fraction": 0.3623165554470486,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "938a798369ef58c85e017a6261b3e664b016658d12a423a000a9515a727b3c8c",
+        "bytes": 104388,
+        "side": "old",
+        "original": "fc6288c0d48a9457b94d2dd542635a9bb63f18fb428c008ba4ff1d1a85a75c41",
+        "pixels": "42008033ad80c2841d1a67d0ba0eb722158563670e9a77189664f9c36586ad3f"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "3ff0f09eedb91933af9e6c7086722f0a5105731f9b96207cd8d15ee8215b5835",
+        "bytes": 103100,
+        "side": "finish",
+        "original": "75d102992acc559e0ad94c90834c8f96bfbedc5fdc884fe5ab3e23b550e86b4a",
+        "pixels": "c3947158780cc3168f4b358bedd945106031182f8eb5e275f50d85cc24161da8"
+      }
+    },
+    {
+      "title": "汉口路校门",
+      "key": "gate",
+      "frame": 489,
+      "lens": [
+        -22.86356102,
+        -364.45357966,
+        -7.96909665,
+        21.4981157,
+        6.22348759,
+        24.782,
+        21.11199785,
+        2.79
+      ],
+      "clock": 20.375,
+      "mean_absolute_rgb": 8.13528060913086,
+      "changed_fraction": 0.5513424343532987,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "544ba311f948e332f89272d54fea0f10148004cda05595f73553cba4884a8976",
+        "bytes": 93392,
+        "side": "old",
+        "original": "b39f6748a1cd3710ee5f3e7175e05ac0d4b70fdad131a091ec402c55c92bf033",
+        "pixels": "b266d4cf4cc949083f237b140bdd7bc8e18ac84af1742d5d06898acbb1465fa4"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "6e1f85c34adc91eb57c4553a4f4fb58388d8dd80602034993ae8d69c879d15e8",
+        "bytes": 90402,
+        "side": "finish",
+        "original": "694dbea6817c54c0e8021e8014007c4ba3a7acac72891029434301f74347c885",
+        "pixels": "4866c7ff0f72dcff745cf1f5275833da23cf47683de6df9ba48150380dd0235f"
+      }
+    },
+    {
+      "title": "校史博物馆",
+      "key": "museum",
+      "frame": 1107,
+      "lens": [
+        27.13297006,
+        -186.09356605,
+        17.71926566,
+        -170.24851329,
+        -11.79196189,
+        37.683,
+        46.41181253,
+        3.0
+      ],
+      "clock": 46.125,
+      "mean_absolute_rgb": 3.160264492034912,
+      "changed_fraction": 0.33933060257523145,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "6a1406f28c420a2e0d978061457e2a2cf929c1e6803a22b0adda121e87d2ac6b",
+        "bytes": 96798,
+        "side": "old",
+        "original": "98abc6c196d0665110e021af6256c0374bdf1235998a97911c73f157bc553fbe",
+        "pixels": "6aa189e152a422b13f2953cf55222dc0903ab4e2e1d536d2fc3295f782fbcbbd"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "07b547f1dad1b1879e0a744873f65aea17cd7184d372dca31eff77b58b618768",
+        "bytes": 96194,
+        "side": "finish",
+        "original": "d9dc8cc8793d116e5a65f32f8ab56964499816cd22e9f1c9e5f960c035a0f3c6",
+        "pixels": "daa859392de9d56e9a18393ad73e592dc3b415e03f0111a0ea4df76119b0f14b"
+      }
+    },
+    {
+      "title": "校史博物馆木梯",
+      "key": "timber",
+      "frame": 1464,
+      "lens": [
+        31.38521916,
+        -251.48074081,
+        -4.34064616,
+        -162.2647158,
+        3.9409249,
+        19.306,
+        3.57118182,
+        2.48
+      ],
+      "clock": 61.0,
+      "mean_absolute_rgb": 3.7920897006988525,
+      "changed_fraction": 0.3624386257595486,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "5f532020fc11420b2f13cbb7083b47fd1dd1b91c040c8ef9d3bacdacc25f1ef7",
+        "bytes": 39752,
+        "side": "old",
+        "original": "157ce3c71c98f08d02fdc2ee10ae18e3cf63593d825e3cd906fdbc91bb7fcfe1",
+        "pixels": "5ac2eab11c98b1e2d71367dd7c3a171b66610f8215f90f1a5cb562ae895339db"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "5f5da4d096822e6b7e609ac36e0bd01bdd7528f4f1a0f9d4f9a8b52d35bccad5",
+        "bytes": 39964,
+        "side": "finish",
+        "original": "b3a316532026c2be122af481a91d2f4d151a75b83deb1361f0459f3c0d099e94",
+        "pixels": "6bf6600ca0b242a8691f085629bd9b0e84b27decfd8def3a2a7a765be259ece9"
+      }
+    },
+    {
+      "title": "东大楼正立面",
+      "key": "east",
+      "frame": 3285,
+      "lens": [
+        -13.19387901,
+        -49.55880929,
+        5.25634819,
+        -81.8429557,
+        3.83272868,
+        37.796,
+        59.13602058,
+        3.1
+      ],
+      "clock": 136.875,
+      "mean_absolute_rgb": 2.7922401428222656,
+      "changed_fraction": 0.3384585910373264,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "12f95968940d8999bd8032ab61f6561e2a8dfba7f05f29699f704d09f09b21ad",
+        "bytes": 114968,
+        "side": "old",
+        "original": "a363b6f015541d6d5cf2cd7f6731cb62ff2a1ba7cf3983fc90bd835c9a865b6d",
+        "pixels": "d82cbd27b0cd2c2d1e6342bafbbc1837ba9b021957199a23d0bbf54465a3045a"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "277f724d9baaddc7ab2805b28d60397a5b83ac5160d4076f04056b243fc22ba1",
+        "bytes": 113358,
+        "side": "finish",
+        "original": "44060e43f5e1a526fc369ea2bcf91cc257578ddccadfd68bfa1b3be4d2cca3cc",
+        "pixels": "8893e977c72c0800419f5ba94cec368597986feebc6e22467842fc5bf0ca0ee1"
+      }
+    },
+    {
+      "title": "西大楼回廊",
+      "key": "tiles",
+      "frame": 3654,
+      "lens": [
+        -41.70964243,
+        -59.22477395,
+        5.18906773,
+        5.55247301,
+        0.19511699,
+        24.21,
+        12.91582091,
+        2.79
+      ],
+      "clock": 152.25,
+      "mean_absolute_rgb": 2.620091199874878,
+      "changed_fraction": 0.20685605649594907,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "5555d78e5289f71c5b3732e6e67fbc73f63babf42d266b80d68fbff4e628005f",
+        "bytes": 25572,
+        "side": "old",
+        "original": "7d0a724a5687d03547f527619535565428ed9c3e275d3fce8259c523c978709f",
+        "pixels": "218f34f79b460052f386fd51cdf9877a4b3663d3d109599a6aa1766d0c8779fe"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "9b5e00f28e1d550395d24da1733a0d82ea9a8cc78b1dfce894a82c190568a3b6",
+        "bytes": 21690,
+        "side": "finish",
+        "original": "1653971731c0cfe649253b47c9138d196a11903765db2be0485b3bf8f89e7ec7",
+        "pixels": "62a1a2d76c80f48aa07ce71e0d2b9eb793fee10920010d2498df2e2bd1d6fd6b"
+      }
+    },
+    {
+      "title": "大礼堂前",
+      "key": "hall",
+      "frame": 4041,
+      "lens": [
+        16.80398726,
+        -97.777711,
+        -2.86516493,
+        98.64209436,
+        8.87653572,
+        34.348,
+        37.11034364,
+        2.91
+      ],
+      "clock": 168.375,
+      "mean_absolute_rgb": 4.117256164550781,
+      "changed_fraction": 0.4537014431423611,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "01247b81e39227bf00e9eb696d24ea16652425836cf443f10c03a45389cac8bf",
+        "bytes": 95414,
+        "side": "old",
+        "original": "8ff07e2ea21ac5a534e0aaa45becb44073450f9dfa1194f3f37f67c33258d220",
+        "pixels": "595ae94f90555c96708773dae4ee0353364763b3517695baa18ea138b8d961f8"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "0b64e048d89cfffd1cee5eb644e0b7c8e0252ef9b02d586e4c00ea4d5229f672",
+        "bytes": 89588,
+        "side": "finish",
+        "original": "755874a5c9c17b7c70d24eb0fe5dbafd63f2b95701e871e6ca8ff5e582f26078",
+        "pixels": "2bcd1417d08bb3cb8b902d923cd88032795321569eb213d46ac37836e055ac6e"
+      }
+    },
+    {
+      "title": "大礼堂入口",
+      "key": "foyer",
+      "frame": 4143,
+      "lens": [
+        -20.38536233,
+        -103.46603615,
+        -1.21265435,
+        98.34901085,
+        0.70117532,
+        24.8,
+        7.00322887,
+        2.35
+      ],
+      "clock": 172.625,
+      "mean_absolute_rgb": 2.184325933456421,
+      "changed_fraction": 0.17819609465422453,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "aa68cdf15003db9c89d5837d6b78c1c00fd139683301a45f2d2f1c1538fde8b0",
+        "bytes": 31324,
+        "side": "old",
+        "original": "86ff479368ba98123426a9061b0782cd243724b09d30886787e7da0847501260",
+        "pixels": "ced4e108d5950093b2e22d3f8df0f2407d0968e4f85fab07bb088e575d6e8486"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "b465a411f7ee6588c07729b6586714f4aeb73dac885bee7c1181007017a60d93",
+        "bytes": 29596,
+        "side": "finish",
+        "original": "e034a5a62f1a2171955254cbee299a0b9b6303e4c57eec2187ce15cf4401379d",
+        "pixels": "d9ccd5520b666c39d7e8df8f25100c39d05fbe142d8f290e9cdad90fe87060ca"
+      }
+    },
+    {
+      "title": "北大楼奠基石",
+      "key": "date",
+      "frame": 4530,
+      "lens": [
+        -30.17407406,
+        -16.47346536,
+        0.96760014,
+        -9.04194067,
+        -2.41650476,
+        38.78,
+        1.83694383,
+        3.42
+      ],
+      "clock": 188.75,
+      "mean_absolute_rgb": 6.6083502769470215,
+      "changed_fraction": 0.5322531240957754,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "13641df02b084e7242fe11920d0c3cab5824826af53b9383f03854cc0bd73c0d",
+        "bytes": 52590,
+        "side": "old",
+        "original": "6bdf468a924008a5a6b7b9b763a93c3dc488ad3cb1bf6284e3c45d8ceee3ce78",
+        "pixels": "5ed67c9b9770a9737df60c28fee3788107d445da2dd40b806fb6878ea7610c53"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "24b7ad1aba289bf6a3507fb5dceb44766c7fca0232803e4590c5423d1a62e155",
+        "bytes": 67962,
+        "side": "finish",
+        "original": "316d4e65bd77271e873e8f3300183f3f5fa7807e4a6ee16dec22597eaa371775",
+        "pixels": "d60466b7b29491e9a621b207053e56d257235d101c49467d43f8cd69690ba814"
+      }
+    },
+    {
+      "title": "北大楼南门",
+      "key": "threshold",
+      "frame": 4926,
+      "lens": [
+        2.54464665,
+        -16.58820079,
+        1.60601607,
+        7.89074425,
+        8.56568861,
+        20.11522209,
+        6.81753053,
+        2.712
+      ],
+      "clock": 205.25,
+      "mean_absolute_rgb": 5.850523948669434,
+      "changed_fraction": 0.5413660120081019,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "cc30802d6d30c5d348fa5da2eae8685c651dd338bd53f3de7101fff2d91290d8",
+        "bytes": 86110,
+        "side": "old",
+        "original": "eb31680f01ef6ee20eb2bb0a35262bacce0d910fb97aae7ab536572243a59a58",
+        "pixels": "e78f7ca42b659a21a27ece56c2387dd34e8a3e254218e68fb885be023533aaf6"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "2a1f11570e7956ac7d1ff6ff7062915058caa4f56a6814f87826795cee2f4a4a",
+        "bytes": 89578,
+        "side": "finish",
+        "original": "1fbf9de601fd7822b89391dfb1d1458e93866b1aa1d631e531e73328575b0d89",
+        "pixels": "83dc5c62c0ae3910db52009de1cc87956f051b46d72ca221c8b0724568dad16f"
+      }
+    },
+    {
+      "title": "北大楼走廊",
+      "key": "corridor",
+      "frame": 5325,
+      "lens": [
+        -8.8204768,
+        -2.26490647,
+        2.64329458,
+        -77.71273271,
+        -1.13666491,
+        23.763,
+        8.89866909,
+        2.5
+      ],
+      "clock": 221.875,
+      "mean_absolute_rgb": 3.645639657974243,
+      "changed_fraction": 0.43709366409866895,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "f29a7e886eaf3b690919969234e338fe75ad8e81d87bb106e7289ad2dad7fef9",
+        "bytes": 37990,
+        "side": "old",
+        "original": "deb0a93cecc822c75ae324eee685d23be523ae5dac9787ad7e231d6132c6d74a",
+        "pixels": "ef57e13511dccb2fc123c07a019e6fa39f20114e4099a7e5abafe714a83d98a9"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "0c5589abfe7facbcd3066a5bc2085334ca62de2ec69a3a28ff00cad7c33e6830",
+        "bytes": 38956,
+        "side": "finish",
+        "original": "155e55fd26bc9f485005404e812f698ef57e41d5c2b9e879cd15269a18770941",
+        "pixels": "7f81c3ebd4f684b205ba0324924d3413a66e0b3e1a45c004e99bdc7ed684a921"
+      }
+    },
+    {
+      "title": "北大楼阅览室",
+      "key": "reading",
+      "frame": 5427,
+      "lens": [
+        4.49533061,
+        3.14521226,
+        2.66145638,
+        62.48302621,
+        -2.23241242,
+        22.42,
+        3.18003232,
+        2.05
+      ],
+      "clock": 226.125,
+      "mean_absolute_rgb": 5.800346851348877,
+      "changed_fraction": 0.4990793863932292,
+      "day": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "6b591daec60e6a07eaa72e76ecb2ff7f6dea636a7f46d200562e39432fc6a30b",
+        "bytes": 49574,
+        "side": "old",
+        "original": "3c749e4358eb5af67d5a4a21fb92ecab8f1aa107e9dde79a57268999197d657f",
+        "pixels": "a6c2344446253c2144d54af8df9c4d54eb492590b8dbf4305f1e68fa50f46071"
+      },
+      "night": {
+        "width": 1024,
+        "height": 432,
+        "sha256": "aef952141e7fdd1454032f9b55781bfc2b7fe547c70b87d4b9ce6fa9a14855d1",
+        "bytes": 47224,
+        "side": "finish",
+        "original": "4d5349d8ad331460aa37377ccd2ba553081475ace0f4a2e42a1fe63889870939",
+        "pixels": "fe2dc2298ed4004d1361aa019f63cd14ff2a7aca82b0048a9d2c21eb531cbff3"
+      }
+    }
+  ],
+  "stock": {
+    "extension": "webp",
+    "samples": 10,
+    "edition": "1024 × 432 · WebP 浏览版",
+    "credits": [
+      {
+        "zh": "旧砖",
+        "authors": [
+          "Amal Kumar"
+        ],
+        "source": "https://polyhaven.com/a/brick_wall_08"
+      },
+      {
+        "zh": "沥青",
+        "authors": [
+          "Charlotte Baglioni"
+        ],
+        "source": "https://polyhaven.com/a/asphalt_07"
+      },
+      {
+        "zh": "悬铃木树皮",
+        "authors": [
+          "Dimitrios Savva"
+        ],
+        "source": "https://polyhaven.com/a/bark_platanus"
+      },
+      {
+        "zh": "细纹木",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "source": "https://polyhaven.com/a/fine_grained_wood"
+      },
+      {
+        "zh": "混凝土",
+        "authors": [
+          "Dario Barresi",
+          "Michael Jenkins"
+        ],
+        "source": "https://polyhaven.com/a/granular_concrete"
+      },
+      {
+        "zh": "灰色抹灰",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "source": "https://polyhaven.com/a/grey_plaster"
+      }
+    ]
+  },
+  "evidence": "227de59d33b88bf9b09d6a8e9671d4d12a2b78f537d871acbe579f5b9b741073",
+  "control": "46ddd546788cd6bd1ff63e6749851c228540c0670498d3ce6b30835e605d3f72",
+  "treatment": "5d637bb3f07a9789eb1c0b04e740349dacb6037f2ef2a4b6a3d56b0473616ee3",
+  "bank": "ee29e746ec104b440f7de8de74c5a5a89b07ce522a1183501247ff70c98475c1",
+  "inputs": {
+    "survey.geo": "ae4c54948ac6bf34eaf32a8a8cbb4b91b450543a008aaff089030893520f4ea9",
+    "film.bin": "aaf0ca7d5809020bd4f4505f0f6ad953a72c98582ef49d8e44c462171e5fdf5f",
+    "maps.bin": "3572b90d8eb1c7c0c2b872d525736515d7a3d03b63023004aa8385d112337d95",
+    "sight06H.field": "e0a9a7ee7e9d7547e2ab5a6d1bf25cfaffb503ef81f7e6bcdfb5223bf85950b9",
+    "front.light": "d582d45f8c3231b1583636f51ab1b205f6488d2639132f701fc822f60c6294b9"
+  },
+  "camera": "4c7c7426963e6ec2cb913919aadc321d9da6488d2e1b51f7508c40fb51998ee2",
+  "edit": "6c5811da7ac878824f39ac99fbb41a24bd21fd720ee1266f2c0486471de6c91b"
+}

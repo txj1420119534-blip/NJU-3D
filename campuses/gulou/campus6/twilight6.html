@@ -125,6 +125,29 @@ body.full{overflow:hidden}
  #caption, #optics{display:none}
  .controls{margin-bottom:5px}
 }
+.proof{--bg:#161818;--fg:#f0ecdf;--line:#43453f;--amber:#f6c276;--muted:#b8b9af}
+.proof #field{background:#090b0b;height:clamp(250px,min(40vw,100svh - 366px),950px)}
+.proof .controls{margin-bottom:8px}
+.proof .controls button,.proof .controls a,.proof .ctl{background:#2a2e2d}
+.proof .controls button[aria-pressed=true]{background:#f2c078;color:#1d2322}
+.proof .controls button:hover,.proof .controls a:hover,.proof .ctl:hover{background:#4d504b;color:white}
+.proof #rail{gap:7px;padding-block:9px}
+.proof #rail img{height:clamp(55px,7.9svh,97px)}
+.proof #rail button[aria-current=true] .name{color:#ffda93}
+.proof #optics,.proof #serial{font-variant-numeric:tabular-nums}
+.proof #field:fullscreen,.proof #field.immersive{height:100dvh}
+@media(max-width:1200px){.proof #hint{display:none}}
+@media(max-width:810px){
+ .proof #field{height:clamp(178px,min(57svh,60vw),465px)}
+ .proof #rail{grid-template-columns:repeat(4,1fr);gap:5px}
+ .proof #rail img{height:clamp(49px,13vw,87px)}
+ .proof .controls .buttons:nth-child(2){flex:1}
+ .proof .controls .buttons:nth-child(2) button{flex:auto;padding-inline:5px}
+ .proof #files a{flex:1}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .proof #field{height:calc(100svh - 178px);min-height:130px}
+}
 </style>
 <main>
 <header>
@@ -160,7 +183,7 @@ body.full{overflow:hidden}
   </div>
   <div class="buttons">
     <button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button>
-    <button id="detail">看细部</button><button id="reset">全幅</button>
+    <button id="detail">看细部</button><button id="pixel" hidden>1:1</button><button id="twice" hidden>2×</button><button id="reset">全幅</button>
   </div>
   <span id="hint">拖竖线对照 · 放大后拖动画面 · 方向键换景</span>
   <div class="buttons" id="files">
@@ -190,6 +213,47 @@ const gate=$('gate'),field=$('field'),grip=$('grip');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const serial=n=>String(n).padStart(2,'0');
 const points=new Map();
+// The material proof shares all gestures and camera controls with the
+// summer pair reader, including simultaneous pan/zoom of both plates.
+const stock=portfolio.stock, labels=stock?['原版','新版']:['日景','暮色'];
+if(stock){
+  document.body.classList.add('proof');
+  document.querySelector('h1').textContent='砖石与叶脉';
+  document.querySelector('.label').textContent='06 / MATERIAL STUDIES';
+  field.setAttribute('aria-label','鼓楼校区材质试片');
+  grip.setAttribute('aria-label','原版所占宽度');
+  $('rail').setAttribute('aria-label','十四组同机位试片');
+  $('cycle').title='切换材质版本';
+  $('failure').textContent='无法读取试片，请在浏览器中打开完整文件。';
+  for(const k of ['pixel','twice'])$(k).hidden=false;
+  for(const [i,k] of ['day','night'].entries()){
+    $(i?'wet':'sun').textContent=labels[i];
+    document.querySelector('[data-mode='+k+']').textContent=labels[i];
+    $(k[0]+'File').textContent='存'+labels[i];
+  }
+  document.querySelector('footer span').textContent='同机位、同照明 · 每像素 '+stock.samples+' 次采样 · 仅更换表面着色与接触阴影';
+  const details=document.querySelector('details');
+  details.replaceChildren();
+  function line(kind,text){
+    const a=document.createElement(kind);
+    a.textContent=text;details.append(a);return a;
+  }
+  line('summary','看图方法、测试范围和材质来源');
+  line('p','拖动分界线。放大后，拖动画面平移，拖动竖线继续对照。双击、双指或滚轮可缩放。「看细部」转到建议观察点。1:1 和 2× 分别将一个图像像素显示为一个或两个 CSS 像素。');
+  line('p','左右键换景，1–9 直达前九张。竖线获得焦点时，左右键微调，按住 Shift 可加大步幅。D 看原版，N 看新版，S 恢复对照，F 切换全屏，0 回到全幅。');
+  line('p','从长片摄影机轨道取十四个镜头的中间帧，用同一份场景分别实渲。未取用成片截帧。室内陈设和表面材料含推定。外景采集的通用纹理仅作参照，叶脉为程序绘制。这里没有现场材质实测。');
+  line('p',stock.extension==='jpg'?'保存得到原始 2048 × 864 JPEG 试片。':'本页是缩小的浏览版，保存得到本页分辨率的 WebP。');
+  line('p','图像已内置。下列链接仅在点击时联网。');
+  function link(row,label,url){
+    const a=document.createElement('a');a.textContent=label;a.href=url;
+    a.target='_blank';a.rel='noopener noreferrer';row.append(a);
+  }
+  link(line('p','Poly Haven　'),'CC0 授权','https://polyhaven.com/license');
+  for(const src of stock.credits){
+    const row=line('p',src.authors.join('、')+'　');
+    link(row,src.zh,src.source);
+  }
+}
 let active=0,r=.42,last=.42,z=1,cx=.5,cy=.5,fw=0,fh=0,vw=0,vh=0,drag=null,revision=0;
 function display(t){
   r=clamp(t,0,1);
@@ -199,11 +263,11 @@ function display(t){
   grip.hidden=!part;
   grip.style.left=(100*r)+'%';
   grip.setAttribute('aria-valuenow',Math.round(r*100));
-  grip.setAttribute('aria-valuetext',Math.round(r*100)+'% 日景');
+  grip.setAttribute('aria-valuetext',Math.round(r*100)+'% '+labels[0]);
   $('sun').hidden=vw*r<104;
   $('wet').hidden=vw*(1-r)<104;
   const mode=r===0?'night':r===1?'day':'split';
-  $('cycle').textContent=({split:'暮色',night:'日景',day:'对照'})[mode];
+  $('cycle').textContent=({split:labels[1],night:labels[0],day:'对照'})[mode];
   for(const btn of document.querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',btn.dataset.mode===mode);
 }
 function draw(){
@@ -222,15 +286,20 @@ function draw(){
   }
   gate.dataset.zoom=z>1?'yes':'no';
   $('minus').disabled=z<=1.001;
-  $('plus').disabled=z>=7.999;
+  $('plus').disabled=z>=limit()-.001;
   $('inspect').textContent=z>1?'−':'＋';
   $('inspect').setAttribute('aria-label',z>1?'显示全幅':'查看细部');
   display(r);
   const q=all[active];
-  $('optics').textContent=q.w+' × '+q.h+'   /   '+q.focal.toFixed(1)+' mm';
+  $('optics').textContent=(stock?'F'+String(q.frame).padStart(4,'0')+'  /  ':'')+q.w+' × '+q.h+'   /   '+q.focal.toFixed(1)+' mm';
+  if(stock){
+    for(const [id,k] of [['pixel',1],['twice',2]]){
+      $(id).setAttribute('aria-pressed',Math.abs(fw*z-q.w*k)<.1);
+    }
+  }
 }
 function layout(){
-  const item=all[active],k=Math.min(field.clientWidth/item.w,field.clientHeight/item.h);
+  const item=all[active],k=Math.min(field.clientWidth/item.w,field.clientHeight/item.h,stock?1:Infinity);
   fw=item.w*k;fh=item.h*k;
   draw();
 }
@@ -243,8 +312,9 @@ function local(x,y){
   const b=gate.getBoundingClientRect();
   return [(x-b.left)/b.width,(y-b.top)/b.height];
 }
+function limit(){return stock&&fw?Math.max(8,2*all[active].w/fw):8}
 function magnify(next,x=.5,y=.5){
-  const k=clamp(next,1,8);
+  const k=clamp(next,1,limit());
   cx+=(x-.5)*vw/fw*(1/z-1/k);cy+=(y-.5)*vh/fh*(1/z-1/k);
   z=k;draw();
 }
@@ -262,12 +332,13 @@ function choose(i,update=true){
   $('title').textContent=p.title;$('caption').textContent=p.note;
   $('subject').textContent=serial(active+1)+' · '+p.short;
   $('serial').textContent=serial(active+1)+' / '+serial(all.length);
-  document.title=p.title+' · 暮色到北园';
-  for(const [name,label] of [['day','日景'],['night','暮色']]){
+  document.title=p.title+' · '+(stock?'砖石与叶脉':'暮色到北园');
+  for(const [name,label] of [['day',labels[0]],['night',labels[1]]]){
     const pic=$(name);
     pic.alt=p.title+' · '+label;pic.src=p[name];
     const a=$(name[0]+'File');
-    a.href=p[name];a.download='NJU-'+p.key+'-'+name+'.webp';
+    const suffix=stock?((name==='day'?'old':'finish')+'.'+stock.extension):name+'.webp';
+    a.href=p[name];a.download='NJU-'+p.key+'-'+suffix;
   }
   Array.from($('rail').children).forEach((btn,j)=>btn.setAttribute('aria-current',j===active));
   if(update&&location.hash!=='#'+(active+1)){
@@ -290,7 +361,9 @@ all.forEach((p,i)=>{
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
   display(b.dataset.mode==='split'?clamp(last,.1,.9):b.dataset.mode==='day'?1:0);reveal();
 };
-$('edition').textContent=({3840:'3840 像素原幅',1536:'1536 像素浏览版',768:'768 像素试拍'})[portfolio.width]+' · WebP';
+$('edition').textContent=stock?stock.edition:({3840:'3840 像素原幅',1536:'1536 像素浏览版',768:'768 像素试拍'})[portfolio.width]+' · WebP';
+$('pixel').onclick=()=>{magnify(all[active].w/fw);reveal()};
+$('twice').onclick=()=>{magnify(2*all[active].w/fw);reveal()};
 $('plus').onclick=()=>{magnify(z*1.65);reveal()};
 $('minus').onclick=()=>{magnify(z/1.65);reveal()};
 $('detail').onclick=detail;$('reset').onclick=()=>{magnify(1);reveal()};
@@ -376,11 +449,14 @@ window.addEventListener('keydown',e=>{
   else if(k==='n')display(0);
   else if(k==='s')display(last);
   else if(k===' ')display(r===0?1:0);
-  else if(/^[1-7]$/.test(k))choose(Number(k)-1);
+  else if(/^[1-9]$/.test(k)&&Number(k)<=all.length)choose(Number(k)-1);
   else return;
   e.preventDefault();
 });
-function go(){choose(/^#[1-7]$/.test(location.hash)?Number(location.hash.slice(1))-1:0,false)}
+function go(){
+  const n=Number(location.hash.slice(1));
+  choose(Number.isInteger(n)&&n>0&&n<=all.length?n-1:0,false);
+}
 new ResizeObserver(layout).observe(field);
 window.addEventListener('hashchange',go);
 go();
