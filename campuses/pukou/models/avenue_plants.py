@@ -163,7 +163,7 @@ def belt(c,kit,site=None):
                 p.cyl(dx,dy,h-.172,1.158,.291,"stone",18)
                 p.cyl(dx,dy,h+.107,1.041,.041,"turf2",18)
                 tree(dx,dy,h+.133,1,True,1.06 if side>0 else .981)
-                c.obstacle(key,dx,dy,1.983,1.983,g.Z+h-.168,.311,g.ANGLE)
+                c.obstacle(key,*g.world(dx,dy),1.983,1.983,g.Z+h-.168,.311,g.ANGLE)
         # The western verge in front of the Xiping court has no matching
         # pair of dormitory entrances. Leave the junction itself unobstructed.
         for j in range(14):

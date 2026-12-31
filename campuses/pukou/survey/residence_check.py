@@ -94,6 +94,34 @@ def rows(centres):
     return round(float(gap),4)
 
 
+def tree_pits(barriers,stone,centres):
+    # Four low rings in front of 20 and 23. Mesh positions and the walk
+    # barriers must agree after applying the rotation of Jinling Avenue.
+    boxes=np.array([b[1:] for b in barriers if b[0]=="jinling" and
+                    abs(b[3]-1.983)<.001 and abs(b[4]-1.983)<.001])
+    if boxes.shape!=(4,7):raise ValueError(("Tree-pit barriers",boxes.shape))
+    xy=frame(boxes[:,[0,1,4]])
+    reached=set()
+    gaps=[]
+    for i,u in ((20,17.115),(23,17.419)):
+        for v in (-9.835,9.835):
+            target=r.centre(i,u,v)
+            ring=stone[np.linalg.norm(stone[:,:2]-target,axis=1)<1.2]
+            if len(ring)!=36:raise ValueError(("Missing stone ring",i,v,len(ring)))
+            center=ring[:,:2].mean(axis=0)
+            if np.max(abs(np.linalg.norm(ring[:,:2]-center,axis=1)-1.158))>.0001:
+                raise ValueError(("Ring radius",i,v))
+            j=int(np.argmin(np.linalg.norm(xy[:,:2]-center,axis=1)))
+            dz=xy[j,2]-ring[:,2].min()
+            tree=np.min(np.linalg.norm(centres[:,:2]-center,axis=1))
+            gap=np.linalg.norm(xy[j,:2]-center)
+            if max(gap,tree,abs(dz-.004),abs(boxes[j,5]-.311))>.0001 or j in reached:
+                raise ValueError(("Tree-pit alignment",i,v,gap,tree,dz))
+            reached.add(j)
+            gaps.append(gap)
+    return dict(rings=len(reached),maximum_offset_mm=round(1000*float(max(gaps)),4))
+
+
 def check(model):
     path=model/"scene.json"
     scene=json.loads(path.read_text())
@@ -105,6 +133,7 @@ def check(model):
     homes={f"home{i}":i for i in range(16,26)}
     ground=[]
     roots=[]
+    stone=None
     with np.load(model/"meshes.npz",allow_pickle=False) as source:
         for asset,i in homes.items():
             stats=counts[asset]=dict(triangles=0)
@@ -165,6 +194,9 @@ def check(model):
             if p["group"]!="jinling":continue
             inst=p["instances"]
             key=p["name"]
+            if key=="jinling_walk_verges":
+                f=source[k+"f"][source[k+"m"]==material["stone"]]
+                stone=frame(source[k+"v"][np.unique(f)])
             stats=counts.setdefault("jinling",dict(triangles=0))
             stats["triangles"]+=len(source[k+"f"])*max(1,len(inst))
             if key.startswith(("jinling_fir","jinling_canopy")):
@@ -177,6 +209,8 @@ def check(model):
         j=np.argmax(bottom-support)
         raise ValueError(f"Unsupported tree {centres[j]}, bottom {bottom[j]} above {support[j]}")
     counts["jinling"]["xiping_axis_to_tree_m"]=rows(centres)
+    if stone is None:raise ValueError("Missing Jinling verge")
+    counts["jinling"]["tree_pits"]=tree_pits(scene["barriers"],stone,centres)
     counts["jinling"].update(trees=len(roots),min_root_depth_m=round(float(min(support-bottom)),5))
     report["triangles"]=sum(p["triangles"] for p in counts.values())
     return report
