@@ -246,5 +246,10 @@ COLORS.update(scholar_cast="624f47",scholar_rim="715f54",scholar_oxide="453933",
 
 COLORS.update(signal_go="31e3a1",signal_stop="ff3634",signal_idle="2c3034")
 
+COLORS.update(bath_render="e3dbca",ridge_glaze="713d3b",charcoal_felt="4f5051",
+              bath_shade="bec4ba",bath_card="9bc5d9",barber="9985fc",barber_dark="534584",bath_runoff="cfc5b3",
+              under_eave="b7b3a8",wet_bay="9e998c",bath_fence="448f8c",
+              worn_cream="d9cfbc")
+
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

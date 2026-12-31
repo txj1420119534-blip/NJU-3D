@@ -56,13 +56,14 @@ N=len(SEED)
 
 
 def points(q):
+    from bath import POST
     w,e,n,s,h,j,u,v,x,y,z,a,b,lo,top,floor=q[:16]
     return dict(anw=(q[16],n,q[17]),nw=(w,n,h),sw=(w,s,h),se=(e,s,h),ne=(e,n,h),
                 w1=(w,n-j,h),w2=(w,s+j,h),e2=(e,s+j,h),e1=(e,n-j,h),
                 tnw=(u,x,z),tne=(v,x,z),tse=(v,y,z),tsw=(u,y,z),
                 bsw=(e+.138,a,lo),bnw=(e+.138,b,lo),
                 bse=(e+.138,a,top),bne=(e+.138,b,top),
-                centre0=(e,(a+b)/2.-.208,lo),centre1=(e,(a+b)/2.+.208,lo),
+                centre0=(e,(a+b)/2.-POST,lo),centre1=(e,(a+b)/2.+POST,lo),
                 s0=(e,a,floor),s1=(e,b,floor))
 
 
@@ -170,12 +171,80 @@ def notice():
                 new_m=gaps(line),lane_m=gaps(LineString(bath.TRACE)),crossing_m=join)
 
 
+def frontage():
+    """Unfit rays, including coordinates left out of the entrance solution."""
+    import bath
+    from platform_fit import backproject
+    east=np.array([(489,696),(648,732),(489,486),(648,420)])
+    skyline=np.array([(318,275),(431,284),(538,296),(645,301),(752,316),
+                      (647,326),(646,277)])
+    cam,d,v=rig(bath.dimensions(),4)
+    xyz=backproject(cam,d,v,east/.77,0,bath.E)
+    cam,d,v=rig(bath.dimensions(),3)
+    lights=backproject(cam,d,v,skyline/.91,0,bath.E)
+    # Northern return has only a single reliable ground ray. Report
+    # both intersections to show why the absolute depth is tentative.
+    rays=np.array([[197.6,308.]])/.81
+    where=[backproject(bath.EYE,"right",(320.,)*3,rays,0,x)[0] for x in (bath.E,bath.SERVICE[0])]
+    return dict(shop=xyz.round(3).tolist(),lights=lights.round(3).tolist(),
+                far_corner=np.round(where,3).tolist())
+
+
+def court():
+    """Solve the dark service room separately from the high north return."""
+    import bath
+    front=camera_matrix(bath.EYE,"right",(320.,)*3)
+    air=camera_matrix(*rig(bath.dimensions(),0))
+    side=camera_matrix(*rig(bath.dimensions(),1))
+    plan=np.array([(84,176),(130,9),(283,50),(235,211)])+[708,0]
+    flank=np.array([(137,188),(207,154)])/.91
+    # There are two similar roof lines in shadow. Hold the NE end in
+    # the western oblique and the ground view out of the adjustment.
+    def corners(q):
+        w,e,n,s,z=q
+        return np.array([[w,s,z],[w,n,z],[e,n,z],[e,s,z]])
+    def cost(q):
+        pts=corners(q)
+        return np.r_[(project(air,pts)-plan).ravel(),
+                     project(side,pts)[1]-flank[0]]
+    result=least_squares(cost,[-407.,-403.,-63.,-68.,9.48])
+    if not result.success:raise ValueError("Unstable service block")
+    pts=corners(result.x)
+    # Ground pixel at the far edge of the AC ledge. Its extent away
+    # from the roof edge is not known. No scale from this point.
+    return dict(room=result.x.round(3).tolist(),rms_px=round(float(np.mean(result.fun**2)**.5),4),
+                held_oblique_px=(project(side,pts)[2]-flank[1]).round(3).tolist(),
+                held_street_px=(project(front,pts)[2]-[381.,258.]).round(3).tolist())
+
+
+def fence():
+    """Centres of the nearest post caps in three cube faces.
+
+    The east-west offset is provisional. With one station it remains
+    correlated with the inferred pier pitch and cap height.
+    """
+    import bath
+    from platform_fit import backproject
+    marks={"front":(.96,[(7,85,280),(6,169,278),(4,219,287),(2,245,292)]),
+           "left":(.71,[(10,68,216),(9,211,199),(8,363,201)]),
+           "back":(.71,[(11,405,227)])}
+    points={}
+    for side,(scale,uv) in marks.items():
+        a=np.array(uv)
+        where=backproject(bath.EYE,side,(320.,)*3,a[:,1:]/scale,0,bath.TOE)
+        piers=np.asarray(bath.PIERS)[a[:,0]]
+        xyz=np.c_[np.full(len(uv),bath.TOE),piers]
+        err=project(camera_matrix(bath.EYE,side,(320.,)*3),xyz)-a[:,1:]/scale
+        points[side]=dict(yz_m=where[:,1:].round(4).tolist(),difference_px=err.round(3).tolist())
+    return points
+
+
 def report():
     import bath
     fixed,local=solve()
     if np.max(np.abs(fixed-bath.dimensions()))>.0001:
         raise ValueError("Review station or dimensions")
-    return dict(selected="fixed",fixed=stats(fixed),experimental=stats(local),junction=notice())
+    return dict(selected="fixed",fixed=stats(fixed),experimental=stats(local),junction=notice(),frontage=frontage(),court=court(),fence=fence())
 
 
 if __name__=="__main__":

@@ -767,6 +767,23 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)*.01+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const bath=scene.metadata.bath;
+  if(bath&&x> -405&&x< -388&&y> -116&&y< -22){
+   const {court:[east,south,north,pass,top],stairs,traces,width,road}=bath;
+   if(x>=east&&x<=pass&&y>=south&&y<=north){
+    for(const flight of Object.values(stairs)){
+     for(const [a,b,lo,hi,z] of flight)if(x>=a&&x<=b&&y>=lo&&y<=hi)return z;
+    }
+    const [x0,x1,y0,y1,datum]=bath.landing;
+    if(x<=x1&&y>=y0&&y<=y1)return datum+smooth(x,x0,x1)*(h+top-.073-datum);
+    if(x<pass-width*.5)return h+top-.073;
+   }
+   for(let j=1;j<traces.length;j++){
+    const [a,b]=traces[j-1],[c,d]=traces[j];
+    const f=smooth(((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2),0,1);
+    if(Math.hypot(x-a-(c-a)*f,y-b-(d-b)*f)<=width*.5)return h+road-.073;
+   }
+  }
   const clinic=scene.metadata.clinic;
   if(clinic&&x<-600&&y>70&&y<114){
    const {paving:[left,end,road,apron,lo,hi],step:[toe,run,risers,sill,stoop,front,lip],
@@ -1415,7 +1432,7 @@ async function main(){
  const places={substation:'PalmStation',lixing:'LixingPorch',bagua:'EighthFront',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
                lion:'StoneFront',lionVerge:'StoneRise',lionGarden:'StoneCorner',noticeGallery:'NoticeRow',noticeGarden:'NoticeLane',
                bendScreen:'BendFace',bendGrove:'BendEast',bendParking:'BendHigh',
-               clinic:'ClinicEntry',scholar:'ScholarYard',porterEast:'SouthLedge',porterWest:'SouthPorch',
+               bath:'BathQueue',clinic:'ClinicEntry',scholar:'ScholarYard',porterEast:'SouthLedge',porterWest:'SouthPorch',
                northCourt:'PolyApproach',northWorks:'PolyYard',
                home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',

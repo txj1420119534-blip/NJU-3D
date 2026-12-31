@@ -73,6 +73,9 @@ def build(c,s):
             "VR 3-09 / 2-10",(-391.33,-82.75),"photographic estimate")
     notice(c,s)
     turn(c,s)
+    import bath_plant
+    bath_plant.build(c,s)
+
 
 def turn(c,s):
     """Street edge by the case and the last shaded bend under the crowns."""

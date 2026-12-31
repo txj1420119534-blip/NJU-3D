@@ -43,6 +43,7 @@ import arcade
 import kongzi
 import gate_house
 import clinic
+import bath
 import crosswalk
 import meadow
 import hill
@@ -109,6 +110,7 @@ WALKS=[
    (7.51,27.1),(7.49,33.1),(7.5,42.31)]),
  *gate_house.walks(),
  *clinic.walks(),
+ *bath.walks(),
  *crosswalk.walks(),
  ("StageWalk","科学会堂登台与回望 · 推定",1.106,[
    (7.5,42.31),(7.5,45.73),(7.5,50.32),(7.5,54.73),
@@ -343,6 +345,7 @@ def terrain(root,scene):
         x,y,_=v[0];step=v[1,0]-x
         return dict(x=float(x),y=float(y),step=float(step),z=v[:,2].reshape((-1,len(np.unique(v[:,0])))),
                     student=scene["metadata"].get("student_walk"),
+                    bath=scene["metadata"].get("bath"),
                     notice=scene["metadata"].get("notice_gallery"),
                     turn=(scene["metadata"].get("banks") or {}).get("turn"))
 
@@ -353,6 +356,7 @@ def elevation(grid,key,x,y):
     base=terrain_height(grid,x,y)+.073
     if key in gate_house.KEYS:return gate_house.level(x,y,base)
     if key in clinic.KEYS:return clinic.level(x,y,base)
+    if key in bath.KEYS:return bath.level(grid["bath"],x,y,base)
     if key in crosswalk.KEYS:return crosswalk.level(x,y,base)
     if key=="StonePosters":return gallery_site.level(x,y,base,grid["notice"])
     if key=="TwinLanding":return bend_site.level(x,y,base)
@@ -448,6 +452,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
     for key,title,speed,control in WALKS:
         if only and only!=key:continue
         if key in clinic.KEYS and not scene["metadata"].get("clinic"):continue
+        if key in bath.KEYS and not grid["bath"]:continue
         if key in crosswalk.KEYS and not scene["metadata"].get("crosswalk"):continue
         if key=="OctagonAscent" and not scene["metadata"].get("octagon"):continue
         if key=="LectureLoop" and (not scene["metadata"].get("auditorium109") or
@@ -504,7 +509,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             d=speed*(np.maximum(local-ease,0)+ease*.5*(x-np.sin(np.pi*x)/np.pi))
             s=np.where(time<duration/2,d,length[-1]-d)
         if key in ("CourtNorth","YuPortal","YuLab","ResidenceGarden",
-                   "ResidenceWest","ResidenceCross","ResidenceStudy"):
+                   "ResidenceWest","ResidenceCross","ResidenceStudy","BathThreshold","BathSalon"):
             # Slow the final four metres as we step onto the landing.
             # Retiming the same arc preserves both feet on the last step.
             t=np.arange(len(s))/fps+.25*np.maximum(0.,s-length[-1]+4.13)**2
@@ -587,6 +592,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 u-=15.77*blend(x,17.,37.7)
             if key in crosswalk.KEYS:u,v,h=crosswalk.gaze(x,y,z,u,v,h,blend)
             if key in clinic.KEYS:u,v,h=clinic.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key in bath.KEYS:u,v,h=bath.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in gate_house.KEYS[:2]:
                 lead=1.831
                 ahead=min(n-1,j+round(fps*lead))
@@ -830,14 +836,14 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in ("GymWalk","GymWing"):
                 x,y=pos[j]
                 u,v=vault.place(u,v)
-            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS) else 22.
+            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS) else 22.
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,lens)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop","OctagonAscent") or key.startswith(("Clinic","Gate","Stone","Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank")):
+        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop","OctagonAscent") or key.startswith(("Bath","Clinic","Gate","Stone","Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

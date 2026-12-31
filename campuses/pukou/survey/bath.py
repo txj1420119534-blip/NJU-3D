@@ -68,6 +68,11 @@ def centre(y):
     return float(np.interp(y,b,a))
 
 
+def opening():
+    from shapely import LineString
+    return LineString([(-390.949,-17.94),*TRACE[:2]]).buffer(.5*WIDTH+.108)
+
+
 def grade(s):
     # Bound the shoulder on the dormitory side. At 4 m retain the two
     # eastern grid lines supporting n4, w5 and the tested side entries.
@@ -178,3 +183,119 @@ def divide(s,ring,openings):
 # then sill, head and LED crown heights above these mounting points.
 BOARD=(-398.323068,-114.417349,-392.118014,-120.523369,6.943506,-.061432,
        .815456,2.756704,3.871739)
+
+# Secondary readings on the east wall. SI units after intersection
+# of the ground rays with the fitted plane, see bath_fit.frontage().
+BARBER=(-73.50,-70.648,6.029,9.091)
+SERVICE=(-398.225,-66.153,14.43)
+AUX=(-407.62,-403.091,-63.131,-68.063,9.659)
+LIGHTS=(-93.095,-90.413,-87.308,-84.198,-81.084,-77.973,-74.86,-71.736)
+HATCH=(-93.82,-92.025)
+DOOR=(A+B)/2.
+POST=.208
+SHOP=(BARBER[0]+BARBER[1])/2.
+
+# Face position, wall opening, sill, depth of top landing, number of
+# risers and run of one tread. Runs are estimates, not access advice.
+STEPS={
+    "showers":(A-.22,B+.22,SILL,.756,3,.321),
+    "salon":(BARBER[0]-.153,BARBER[1]+.154,BARBER[2],.592,3,.309),
+    "hatch":(HATCH[0]-.109,HATCH[1]+.129,6.028,.449,2,.286),
+}
+APRON=.085
+LANDING=5.699
+PITCH=(E+1.691,E+3.032,A-.228,B+.228)
+
+
+def steps(which,z):
+    low,high,top,landing,count,run=STEPS[which]
+    x=E+landing+(count-1)*run
+    foot=LANDING if which=="showers" else z(x,(low+high)/2.)+APRON
+    rows=[]
+    for k in range(count):
+        surface=foot+(top-foot)*(k+1)/count
+        boundary=E if k==count-1 else x-run
+        rows.append((boundary,x,low,high,surface))
+        x=boundary
+    return rows
+
+# Centrelines and estimates of the coping above the entrance datum.
+# Working values for the first six spans, see bath_fit.fence().
+PIERS=((-96.005,8.483),(-91.698,8.362),(-87.766,8.254),(-84.493,8.212),
+       (-81.171,8.142),(-78.357,8.079),(-75.468,8.022),(-71.375,7.682),
+       (-67.32,7.578),(-63.752,7.576),(-60.271,7.211),(-56.969,6.856),
+       (-53.281,6.491),(-49.54,6.277),(-45.678,5.987),(-41.92,5.776))
+
+KEYS=("BathPass","BathReturn","BathThreshold","BathSalon")
+
+
+def metadata(s):
+    return dict(stairs={k:steps(k,s.z) for k in STEPS},
+                traces=[list(q) for q in TRACE],width=WIDTH,road=LEVEL,
+                court=[E,S-.433,-68.36,X,APRON],landing=[*PITCH,LANDING])
+
+
+def level(data,x,y,base):
+    if S-.433<=y<=-68.36 and E<=x<=X:
+        for rows in data["stairs"].values():
+            for x0,x1,y0,y1,z in rows:
+                if x0<=x<=x1 and y0<=y<=y1:return z
+        x0,x1,y0,y1=PITCH
+        if x<=x1 and y0<=y<=y1:
+            a=min(1.,max(0.,(x-x0)/(x1-x0)))
+            return LANDING+a*(base+APRON-.073-LANDING)
+        if x<=centre(y)-WIDTH*.5:return base+APRON-.073
+    if y< -109.76:return base+.094-.073
+    return base+LEVEL-.073
+
+
+def walks():
+    import verge
+    from shapely import Point
+    p=verge.axis()
+    station=p.project(Point(*TAIL[0]))
+    start=[p.interpolate(station+t).coords[0] for t in (24.,21.,18.,14.,10.,7.,4.14,2.034)]
+    nose=[(-402.42,-114.708),(-402.307,-113.586)]
+    outside=[(-391.141,-64.424),(-391.227,-69.597),(-391.491,-75.54),
+             (-391.905,-78.995),(-392.788,-80.896),(-393.92,-81.24)]
+    y=DOOR+1.521
+    gate=outside+[(-394.548,y),(-394.933,y),(E+.809,y),(E+.613,y)]
+    booth=[(-391.236,-63.101),(-391.488,-66.197),(-391.682,-69.121),(-392.631,-71.093),
+           (-393.914,-71.958),(-394.747,SHOP),(-395.123,SHOP),(E+.775,SHOP),(E+.417,SHOP)]
+    north=[(-390.948,-19.614),(-390.966,-14.577),(-390.786,-10.682),(-390.548,-7.357)]
+    return [(KEYS[0],"五舍西 · 经生活巷上育英路",1.454,list(TRACE)),
+            (KEYS[1],"育英路 · 绕双联宣传栏下行望力行馆",1.486,start+nose+list(TRACE[-2::-1])+north),
+            (KEYS[2],"浴室 · 走到北侧玻璃门外",1.112,gate),
+            (KEYS[3],"生活巷 · 经砖格门面到店前",1.02,booth)]
+
+
+def gaze(key,x,y,z,u,v,h,distance,blend):
+    if key==KEYS[0]:
+        # Glance at the barber pole, then the pale sign. Keep the long
+        # axial sight line towards the bend for the last twenty metres.
+        t=blend(y,-49.,-64.)*blend(y,-76.,-67.)*.557
+        u+=(E-u)*t
+        v+=(-73.64-v)*t
+        h+=(8.678-h)*t
+        r=blend(y,-65.74,-77.53)*blend(y,-85.,-78.)*.598
+        u+=(E-u)*r
+        v+=(DOOR-v)*r
+        h+=(9.584-h)*r
+        h-=.315*blend(y,-91.,-98.)
+    elif key==KEYS[1]:
+        t=blend(distance,0.,5.716)*blend(distance,22.3,12.6)*.724
+        u+=(-395.39-u)*t
+        v+=(-117.234-v)*t
+        h+=(9.167-h)*t
+        h-=.378*blend(distance,25.,32.315)
+    else:
+        t=blend(x,-392.22,-395.041)
+        u+=(E-u)*(1.-t)
+        if key==KEYS[2]:
+            v+=(DOOR-v)*(1.-t)
+            h+=(9.381-h)*(1.-t)
+        else:
+            v+=(SHOP-v)*(1.-t)
+            h+=(8.713-h)*(1.-t)
+        h-=(.897 if key==KEYS[2] else .368)*t
+    return u,v,h

@@ -45,8 +45,9 @@ def dorms(c,s):
 def food(c,s):
     from refectory import refectory
     refectory(c,s)
-    import bath_lane
+    import bath_lane,bath_body
     bath_lane.build(c,s)
+    bath_body.build(c,s)
     # The previous dining hall has an approximate footprint. No current tenant inferred.
     key=c.group("diningOld","原七食堂地段 · 生活服务",ref="w89782127 · VR 2-18 · 2024 guide",xy=(-446,-139),confidence="historical")
     wing(c,key,-448,-124,4.28,39,24,2,"office",h=4.6,mat="sand")

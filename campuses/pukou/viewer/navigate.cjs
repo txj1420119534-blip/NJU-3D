@@ -60,6 +60,20 @@ function check(key,rows,previous){
 for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count));
 }
+if(scene.metadata.bath){
+ const {stairs}=scene.metadata.bath;
+ for(const [key,flight] of Object.entries(stairs)){
+  const [,toe,lo,hi]=flight[0];
+  for(const f of [.245,.5,.755]){
+   const y=lo+(hi-lo)*f;
+   const start=toe+.465;
+   const path=[[start,y,base.height(start,y)+1.66],
+     ...flight.map(([a,b,,,z],i)=>[i===flight.length-1?Math.max(a+.309,(a+b)*.5):(a+b)*.5,y,z+1.66])];
+   check('Bath/'+key+'/up/'+f,path);
+   check('Bath/'+key+'/down/'+f,[...path].reverse());
+  }
+ }
+}
 if(scene.metadata.clinic){
  const {step:[toe,run,n,sill,stoop],paving:[,,,apron],slope:[left,right,top,end],
         hall:[entry,,door,gap]}=scene.metadata.clinic;

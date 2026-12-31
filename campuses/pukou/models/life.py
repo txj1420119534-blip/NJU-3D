@@ -174,6 +174,9 @@ def populate(c,s):
             if lane["name"]=="育英路" and u.x<-258.:continue
             if lane["name"]=="育英路" and -209.<u.x<-160. and j%2==0:continue
             if lane["name"]=="孔子路" and -366.24<u.x<-229.:continue
+            # Keep the centre of the old Dining Hall 8 apron free.
+            # palm_street already builds the white cantilever to the east.
+            if lane["name"]=="宿舍环道" and -398.<u.x<-389.3 and -22.2<u.y<-6.3:continue
             a=atan2(u.y-v.y,u.x-v.x)+pi*.5*(-1)**j
             r=lane["width"]/2+.79
             spawn(poles[1],u.x+cos(a)*r,u.y+sin(a)*r,a+pi)

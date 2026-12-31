@@ -31,6 +31,9 @@ def build(c,s):
            (("siyuan",-1,5.),("siyuan",0,5.),("e2",0,3.42),("n4",0,4.193),
             ("w5",-1,4.195),("n6",0,4.212))]
     edge=all_.buffer(.161).difference(all_).difference(sh.union_all(exits))
+    if getattr(c,"gables",False):
+        import bath
+        edge=edge.difference(bath.opening())
     edge=edge.difference(student_entries.entries().buffer(.171))
     if c.stadium:
         import eight_lane
