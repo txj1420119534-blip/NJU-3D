@@ -155,6 +155,9 @@ def style(label):
     if label in ("tile_grey","tile_cream","tile_brown","service_duct"):return "wall"
     if label=="gilt":return "alloy"
     if label=="weatherboard":return "wall"
+    # The skew strips carry modelled joints. Use the subtle mineral
+    # grain without a second square paving grid in the native renderer.
+    if label.startswith("flame_"):return "wall"
     if label.startswith(("checker_","flamed_")):return "paver"
     if label in {"cast_oxide","fresh_cast","wax_cast","rim_jet"}:return "alloy"
     if label in {"warm_grain","brown_speck"}:return "wall"
@@ -266,6 +269,8 @@ COLORS.update(seven_face="e5dbbd",seven_return="d8caa6",seven_band="bf674b",
 COLORS.update(canvas0="428c83",canvas1="61a498",canvas2="79b2ab",canvas3="92c6b9")
 
 COLORS.update(service_blue="7aa6bc",service_edge="628aa1")
+COLORS.update(flame_seam="746b5b",flame_light="c9bfae",flame_bed="bfb49e",
+              flame_warm="c2b196",flame_gray="bcb6a9")
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

@@ -94,6 +94,94 @@ def vantage(c,s,surface):
 
 def build(c,s):
     surface=pavement(c,s)
+    tile_beds(c)
     edge(c)
+    shade(c,s)
     threshold(c)
     vantage(c,s,surface)
+
+
+def tile_beds(c):
+    """Drive all the relief, including the fan around the bend, from
+    the exported triangle planes. The light strips are low stone boards.
+    They do not introduce additional steps on the path.
+    """
+    data=c.seven["terrace"]
+    tri=np.asarray(data["points"])[data["index"]]
+    faces=sh.polygons(tri[:,:,:2])
+    tree=sh.STRtree(faces)
+    A=tri[:,0]
+    N=np.cross(tri[:,1]-A,tri[:,2]-A)
+    def clipped(p,shape,mat,dz,sides=False):
+        idx=tree.query(shape,predicate="intersects")
+        patches,a=sh.get_parts(sh.intersection(faces[idx],shape),return_index=True)
+        ok=sh.area(patches)>1.e-7
+        local,i=sh.get_parts(sh.constrained_delaunay_triangles(patches[ok]),return_index=True)
+        if not len(local):return
+        xy=sh.get_coordinates(sh.orient_polygons(local)).reshape(-1,4,2)[:,:3]
+        xy=xy.astype("f4").astype(float)
+        # Collapse slivers created at the boundary, before doing any
+        # indexed or edge work. Use the position on the actual plane.
+        l=xy[:,1]-xy[:,0]
+        r=xy[:,2]-xy[:,0]
+        keep=(l[:,0]*r[:,1]-l[:,1]*r[:,0])>1.2e-7
+        k=idx[a[ok][i[keep]]]
+        pts,unique,back=np.unique(xy[keep].reshape(-1,2),axis=0,return_index=True,
+                                  return_inverse=True)
+        f=back.reshape(-1,3)
+        h=k[unique//3]
+        z=A[h,2]-((pts-A[h,:2])*N[h,:2]).sum(axis=1)/N[h,2]
+        xyz=np.c_[pts,z+dz]
+        if sides:
+            pairs=f[:,[0,1,1,2,2,0]].reshape(-1,2)
+            _,ix,n=np.unique(np.sort(pairs,axis=1),axis=0,return_index=True,return_counts=True)
+            edges=pairs[ix[n==1]]
+            rim,order=np.unique(edges,return_inverse=True)
+            i,j=edges.T
+            a,b1=order.reshape(-1,2).T+len(xyz)
+            xyz=np.vstack([xyz,xyz[rim]-[.0,.0,dz+.003]])
+            f=np.vstack([f,np.c_[i,a,b1],np.c_[i,b1,j]])
+        p.add(xyz.tolist(),f.tolist(),mat)
+    q=c.part(KEY,"rear_joints")
+    p=c.part(KEY,"rear_stones")
+    for group,course in enumerate(e.TILES):
+        rows=list(e.courses(course))
+        shape=sh.union_all(rows)
+        clipped(q,shape,"flame_seam" if group<2 else "flame_bed",.0023)
+        for i,ring in enumerate(rows):
+            colour=("flame_light","flame_bed","flame_gray","flame_warm","flame_bed")
+            tone=colour[(i*3+group)%len(colour)]
+            if group==2:tone="flame_gray" if i!=11 else "flame_light"
+            clipped(p,ring.buffer(-(.038 if group<2 else .016),join_style="mitre"),
+                    tone,.0071,True)
+
+
+def shade(c,s):
+    from math import tau
+    from random import Random
+    from rowtree import tree
+    from landscape import hedge
+    rng=Random(520412)
+    # Reuse the two existing tree meshes. The narrow, upright crowns
+    # on the low bank need a shorter horizontal reach at the windows.
+    slender=c.part(KEY,"rear_evergreen")
+    tree(slender,Random(523971),3,False)
+    slender.vertices[:]=[(x*.713,n*.713,z*1.044) for x,n,z in slender.vertices]
+    laurel=c.part(KEY,"laurel")
+    wide=c.part(KEY,"street_tree")
+    for i,(t,d,q) in enumerate(e.SHADE):
+        if i in (5,31,32,33):p=slender
+        else:p=wide if i in (0,4,9,12,16,19,21,24,26,30) else laurel
+        x,n=e.world(t,d)
+        z=s.z(x,n)
+        c.instance(p,x,n,z-.081,rng.random()*tau,q)
+        c.obstacle(KEY,x,n,.471*q,.471*q,z-.356,3.356*q)
+    bush=c.part(KEY,"rear_shrubs")
+    hedge(bush,Random(52711),"hedge2")
+    for a,d in [((8.564,10.85),(17.88,10.707)),((19.88,11.19),(27.2,11.83)),
+                ((27.613,12.085),(31.27,14.652)),((-4.427,11.266),(-4.441,14.927)),
+                ((-9.766,5.41),(-9.574,8.324)),((6.019,12.67),(7.48,17.95)),
+                ((-10.845,-.607),(-15.215,-2.776))]:
+        for t,h in np.linspace(a,d,ceil(np.linalg.norm(np.subtract(a,d))/.931)+1):
+            x,n=e.world(t+rng.uniform(-.165,.165),h+rng.uniform(-.166,.166))
+            c.instance(bush,x,n,s.z(x,n)-.143,rng.random()*tau,rng.uniform(.436,.758))

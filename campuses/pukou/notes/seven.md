@@ -218,3 +218,12 @@ node "$p/viewer/navigate.cjs" "$model/Guide.html" "$out/nav.json"
 .venv/bin/python -I "$p/survey/bath_crossing.py" "$model" "$out/bend.json"
 .venv/bin/python -I "$p/survey/bath_check.py" "$model" "$out/steps.json"
 ```
+
+## P52 I–K · 林下条石与树荫
+
+2026-12-31 UTC。[同机位对看](../evidence/P52-court.jpg)从上到下为 B / H 蓝门、C / J2 弯道、I / J2 人眼。三组均来自三维场景。屋后照片局部有遮挡。用 H 的 19 点布置三条带，补插各段每块的端点，转角、数量、树位、树种、侧缘收头和缝宽是估值。深缝没有认作另一级踏步。每片按院内三角面相交裁切，分底面和带侧壁的浅石。共 23 + 28 + 22 块含被路边裁短的部分。底面高 2.3 mm，浅石高 7.1 mm，分别回读 432、958 个顶面重心，最大数值差约 0.00045 mm。网页自由走沿基面，未叠加 7.1 mm 细节。
+
+I 的通用铺装材质又划出了斜缝，J 修订配色和噪声，修正括号后为 J2。按 2-17、3-12 和 3-13 的树冠空隙，加 34 个行道树与常绿树实例和七段矮灌。名义干缘至路边和院边分别至少约 1.61、1.16 m，本组中心最小间距约 3.26 m，逐株回读入土 81 mm。J2 高处视角落到树内。K 把 D7BackAir 移至枝下院内上空，能见后檐和天窗。保留 sevenPassage 俯向比照冠幅。
+
+- I 看过门、弯道、条石、栏杆、贴墙视角。J2 看过 sevenDoor、GateStep、Passage、Pavement，D7BackDoor、BackSide、BackAir、NEnd、Bend、Pavers、Doorstep、Rail、NJoin、TPlane 和两条线各五帧。K 再看两张俯图、门、侧后、高处、弯道、条石、贴墙及两线各三帧。
+- K 四米地形分区 11 组 284 件、719,225 源三角面、展开 4,616,941 面。实体 20 线 25,054 处，网页 103 项 60,644 处无报告项。SevenBend 实体最大单步采样跃差 7.1 mm。I–K 目录共约 2.8 MiB，文件系统余约 2,317 MiB。尚未重测整校、引擎或交换。下一步随整校复查校区西北侧和宿舍环道。

@@ -25,6 +25,7 @@ import bath
 PLATES=("diningOld_ground_floor","diningOld_service_floor")
 DECK=y.KEY+"_rear_apron"
 PAVING=(DECK,y.KEY+"_upper_slab","land_tracks")
+FINISH=(y.KEY+"_rear_joints",y.KEY+"_rear_stones")
 FLOOR=(*PAVING,"land_marks",y.KEY+"_staff_step","diningOld_staff_entry")
 
 
@@ -33,7 +34,7 @@ def read(root,scene):
     with np.load(root/"meshes.npz",allow_pickle=False) as src:
         for m in scene["parts"]:
             name=m["name"]
-            if name not in (*FLOOR,*PLATES,"land_terrain"):continue
+            if name not in (*FLOOR,*FINISH,*PLATES,"land_terrain"):continue
             k=m["key"]
             if m["instances"]:raise ValueError(("Not in world coordinates",name))
             tri=src[k+"v"].astype(float)[src[k+"f"]]
@@ -189,13 +190,66 @@ def joints(mesh):
                 old_axis_min_m=round(float(old.min()),4),current_axis_min_m=round(float(now.min()),4))
 
 
+def tiles(mesh):
+    # Test all top-face centroids against the sloping base. A tile
+    # draped on the terrain instead of the TIN here would be buried.
+    layers=[]
+    for k,relief in zip(FINISH,(.0023,.0071)):
+        m=mesh[k]
+        n=np.cross(m[:,1]-m[:,0],m[:,2]-m[:,0])
+        if np.min(np.linalg.norm(n,axis=1))<1.e-9:raise ValueError(("Thin face",k))
+        top=m[n[:,2]>1.e-8]
+        mids=top.mean(axis=1)
+        dz=mids[:,2]-profile(mesh[DECK],mids[:,:2],False)
+        error=np.abs(dz-relief)
+        if not np.isfinite(error).all() or error.max()>.00012:
+            raise ValueError(("Relief",k,error.max(),mids[error.argmax()]))
+        layers.append(dict(triangles=len(top),relief_m=relief,
+                           error_mm=round(float(error.max()*1000.),6)))
+    # Some of the last few boards disappear at the road edge.
+    counts=[]
+    for group in e.TILES:
+        cells=[q.intersection(e.edge()) for q in e.courses(group)]
+        xy=np.array([q.representative_point().coords[0] for q in cells if q.area>.063])
+        v=profile(mesh[FINISH[1]],xy,False)
+        if not np.isfinite(v).all():raise ValueError(("Missing stone",xy[v.argmin()]))
+        counts.append(len(xy))
+    return dict(bands=counts,planes=layers)
+
+
+def grove(mesh,scene):
+    from scipy.spatial.distance import cdist
+    matrices=[]
+    for m in scene["parts"]:
+        if m["name"] in (y.KEY+"_rear_evergreen",y.KEY+"_street_tree",y.KEY+"_laurel"):
+            matrices.extend(m["instances"])
+    data=np.asarray(matrices)
+    xy=np.array([e.world(a,d) for a,d,_ in e.SHADE])
+    hit=cdist(xy,data[:,:2])
+    if hit.min(axis=1).max()>.001:raise ValueError("Tree positions")
+    x,n,z,angle,scale=data[hit.argmin(axis=1)].T
+    floor=profile(mesh["land_terrain"],np.c_[x,n],False)
+    cover=floor-z
+    if not np.isfinite(cover).all() or np.max(abs(cover-.081))>.001:raise ValueError(("Root",cover))
+    p=sh.points(x,n)
+    road=sh.distance(p,verge.axis())-3.069-.236*scale
+    edge=sh.distance(p,e.edge())-.236*scale
+    distance=cdist(xy,xy)
+    np.fill_diagonal(distance,np.inf)
+    if min(road.min(),edge.min())<.67 or distance.min()<2.73:
+        raise ValueError(("Trees",road.min(),edge.min(),distance.min()))
+    return dict(trees=len(xy),road_m=round(float(road.min()),4),
+                apron_m=round(float(edge.min()),4),centres_m=round(float(distance.min()),4),
+                planting_m=np.round([cover.min(),cover.max()],5).tolist())
+
+
 def check(root,nav):
     source=root/"scene.json"
     scene=json.loads(source.read_bytes())
     mesh=read(root,scene)
     return dict(source_sha256=sha256(source.read_bytes()).hexdigest(),
                 plates=plane(mesh),yard=yard(mesh,scene,nav),approach=approach(mesh,scene),
-                joints=joints(mesh))
+                joints=joints(mesh),tiles=tiles(mesh),trees=grove(mesh,scene))
 
 
 if __name__=="__main__":
