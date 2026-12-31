@@ -1,0 +1,512 @@
+{
+ "workset": {
+  "input": {
+   "campus.json": "2f40a9fe866da3baced332353870b8e82b4be4502dd668d297802b8205892c5f",
+   "mesh.bin": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b"
+  },
+  "mesh": "2d85de4488bb103521517a21e41b4c4b08c4318f61b987b6c139bc3cb914fd28",
+  "catalogue": "42729052ffa0140eaf09e75d768608466348836d8f3f064a60dbc67c5e544a58",
+  "summary": {
+   "parts": 47,
+   "polygons": 1051050,
+   "instances": 924,
+   "unique_triangles": 526423,
+   "triangles": 2027493
+  },
+  "changed": {
+   "east_forecourt": [
+    "ba7a91cb650885646038dcac9fae3c5a6b4a429bcee627e5e319524790d7c786",
+    "779e4f14d14ca461c302e399194d7059feaaf57bdeadef5c1d6e3c6f9cc5e449"
+   ],
+   "court_letters": [
+    "124cbd042e3e1b742411bb4e84be4793f866fb4556029487501550b572714b27",
+    "fb615e0300404988ab9c06c01586fe06e0f62a9d1509605127e7c6beb6c1e7e2"
+   ],
+   "east_arcade": [
+    "ef93b85c43ff7a63abcbf963795da6d18a0226ac13af0f40fd35cf95924031e5",
+    "67b1e1348e344ad87b2d7484a96c52dd2540b2e3db6fafb6f234c7946f4925c8"
+   ],
+   "tianshu": [
+    "430ab23b39481f32582f1dcc3557f2b737591f64860b66cfb0d5524e8cdaf1ca",
+    "a0ff2f3fa57f17428972dffeddf85b44812e7f40fc960a1738c75d51ab4ad015"
+   ],
+   "wenzheng": [
+    "f9725620a0aafcfed1d661db8c9d983848c0d949cb2996f3f9699d0184eadbfd",
+    "6a3a3548a90f799d2d7e5eb9d466b35fc41bc9418e3c60022ec62c9d8292be84"
+   ],
+   "wenzheng_bays": [
+    "7f2e398318883e70e7d014707887e0bc1b0405a785f11e832574f32931d09417",
+    "863c8cc352d7224c3f631e6a23c63cf997d93a6ba3a1da3108b155cfaec5450a"
+   ],
+   "wenzheng_study": [
+    "95f65b93f39ceb6b53b9c094d9ae912fb6bb3d9fcbd1a1410796a7310b678036",
+    "3faf41039a90d9848d4f5b4f5918172b7372d3239e76586aadcbce7856d33b3a"
+   ]
+  },
+  "added": {
+   "porch_tiles": "8c18b401c1d1c7c45f8bab5f750060339994e05797968999a48eddccfebf016f",
+   "wenzheng_tiles": "5d5e8958eab55caf47ce79c4d5babe4df34b309646fd0e84e267385bb097ce85",
+   "return_one": "28f006db30c35625eaf67edc4935b338f55cf6b27ef14e85ae13459fe492a437",
+   "return_two": "4e4e234ba0d76302fe43029d77efb765a47f48e325f425a8258a4cd428695253",
+   "return_three": "9c2b1738492082c91db130ab1f3225acd8b8ab7270adea897d5d95c1fa6a4aab",
+   "porch_brush": "255dd243863d03933b0be23294729a204bde82ae73633919d6540d214429e28b",
+   "porch_lime": "23c592cc9288affa2c09dc406e348a56657a783bbf1c1d5c0ab2267291345fcf",
+   "porch_azalea": "e3e1a47a5913a6e4508cec9afa7aca86d4b9cab9fc3e504a57631a00e9d64b3e",
+   "porch_grass": "967053c217ec99294f9d1b26c6670248669e6b4d5ab1e417e9d82180141cef58"
+  },
+  "plants": {},
+  "preserved": 31,
+  "preserved_sha256": "b6481800f2b340c0fa2a2c169d7e04898e7f44270867dcbda093347380db4c3f",
+  "preview": true
+ },
+ "params": {
+  "levels_m": [
+   0.038,
+   4.62,
+   9.425
+  ],
+  "piers_y_m": [
+   69.95,
+   74.39,
+   78.83,
+   83.27000000000001,
+   87.71000000000001,
+   92.15,
+   96.59,
+   104.23359340960646,
+   108.22742358365915
+  ],
+  "clear_m": 9.560479325917568,
+  "trim_m": 0.7402455683040813,
+  "pool": [
+   17.85638678498122,
+   37.620000000000005,
+   26.072313157115293,
+   76.38
+  ],
+  "revised": [
+   "east_arcade",
+   "east_forecourt",
+   "court_letters",
+   "wenzheng",
+   "wenzheng_bays",
+   "wenzheng_study",
+   "tianshu"
+  ],
+  "brick": {
+   "porch_tiles": {
+    "tiles": 1216,
+    "copies": 16,
+    "courses": 76,
+    "width_m": 1.435794305397693,
+    "depth_m": 1.054,
+    "pitch_m": 0.415,
+    "joint_m": 0.008,
+    "low_m": 0.7572455683040813,
+    "high_m": 9.517479325917568
+   },
+   "wenzheng_tiles": {
+    "tiles": 1064,
+    "copies": 12,
+    "courses": 76,
+    "width_m": 0.587,
+    "depth_m": 1.38,
+    "pitch_m": 0.415,
+    "joint_m": 0.008,
+    "low_m": 0.7572455683040813,
+    "high_m": 9.517479325917568
+   },
+   "return_one": {
+    "tiles": 1008,
+    "copies": 6,
+    "courses": 72,
+    "width_m": 0.9002953914600788,
+    "depth_m": 1.5012416525038745,
+    "pitch_m": 0.415,
+    "joint_m": 0.008,
+    "low_m": 0.6354324269363578,
+    "high_m": 8.912178290956962
+   },
+   "return_two": {
+    "tiles": 864,
+    "copies": 6,
+    "courses": 72,
+    "width_m": 0.9002953914600788,
+    "depth_m": 1.226476819895624,
+    "pitch_m": 0.415,
+    "joint_m": 0.008,
+    "low_m": 0.6354324269363578,
+    "high_m": 8.912178290956962
+   },
+   "return_three": {
+    "tiles": 1092,
+    "copies": 6,
+    "courses": 78,
+    "width_m": 0.9002953914600788,
+    "depth_m": 1.5174786858053395,
+    "pitch_m": 0.415,
+    "joint_m": 0.008,
+    "low_m": 0.6354324269363578,
+    "high_m": 9.578479325917568
+   }
+  },
+  "measure": "estimated",
+  "blade_m": [
+   -28.092398841544178,
+   63.98827504248838,
+   -26.352556834151653,
+   66.81256954031313,
+   -24.307679709544185,
+   69.54100269674242,
+   0.9002953914600788,
+   0.6234324269363578,
+   74.14143875415844,
+   8.926178290956962
+  ],
+  "beds": {
+   "porch_brush": 319,
+   "porch_lime": 210,
+   "porch_azalea": 52,
+   "porch_grass": 259
+  },
+  "hedge_rows": [
+   "shrub_0_close",
+   "shrub_1_close",
+   "shrub_2_close",
+   "shrub_3_close"
+  ]
+ },
+ "model": {
+  "EastA18": {
+   "gate": [
+    1080,
+    1399
+   ],
+   "dimension": 1,
+   "all": {
+    "n": 34,
+    "rms_px": 1.4584,
+    "max_px": 3.97406
+   },
+   "fitted": {
+    "n": 21,
+    "rms_px": 1.4808,
+    "max_px": 3.97406
+   },
+   "withheld": {
+    "n": 13,
+    "rms_px": 1.4215,
+    "max_px": 2.48727
+   },
+   "visible_withheld": {
+    "n": 13,
+    "rms_px": 1.4215,
+    "max_px": 2.48727
+   },
+   "blocked": 0
+  },
+  "PorchF81": {
+   "gate": [
+    1440,
+    810
+   ],
+   "dimension": 2,
+   "all": {
+    "n": 21,
+    "rms_px": 1.8785,
+    "max_px": 3.70974
+   },
+   "fitted": {
+    "n": 18,
+    "rms_px": 1.6707,
+    "max_px": 2.75409
+   },
+   "withheld": {
+    "n": 3,
+    "rms_px": 2.8203,
+    "max_px": 3.70974
+   },
+   "visible_withheld": {
+    "n": 3,
+    "rms_px": 2.8203,
+    "max_px": 3.70974
+   },
+   "blocked": 0
+  },
+  "PorchF814": {
+   "gate": [
+    1440,
+    810
+   ],
+   "dimension": 2,
+   "all": {
+    "n": 17,
+    "rms_px": 2.3323,
+    "max_px": 6.21176
+   },
+   "fitted": {
+    "n": 13,
+    "rms_px": 2.0489,
+    "max_px": 6.21176
+   },
+   "withheld": {
+    "n": 4,
+    "rms_px": 3.0783,
+    "max_px": 4.32554
+   },
+   "visible_withheld": {
+    "n": 4,
+    "rms_px": 3.0783,
+    "max_px": 4.32554
+   },
+   "blocked": 0
+  },
+  "PorchF818": {
+   "gate": [
+    1440,
+    810
+   ],
+   "dimension": 2,
+   "all": {
+    "n": 19,
+    "rms_px": 3.9127,
+    "max_px": 10.20708
+   },
+   "fitted": {
+    "n": 15,
+    "rms_px": 2.2476,
+    "max_px": 3.93803
+   },
+   "withheld": {
+    "n": 4,
+    "rms_px": 7.3331,
+    "max_px": 10.20708
+   },
+   "visible_withheld": {
+    "n": 4,
+    "rms_px": 7.3331,
+    "max_px": 10.20708
+   },
+   "blocked": 0
+  },
+  "NorthF79": {
+   "gate": [
+    1920,
+    1080
+   ],
+   "dimension": 2,
+   "all": {
+    "n": 32,
+    "rms_px": 13.8896,
+    "max_px": 44.06861
+   },
+   "fitted": {
+    "n": 17,
+    "rms_px": 4.8633,
+    "max_px": 11.18806
+   },
+   "withheld": {
+    "n": 15,
+    "rms_px": 19.6152,
+    "max_px": 44.06861
+   },
+   "visible_withheld": {
+    "n": 9,
+    "rms_px": 20.128,
+    "max_px": 44.06861
+   },
+   "blocked": 12
+  }
+ },
+ "occluded": {
+  "EastA18": [],
+  "PorchF81": [],
+  "PorchF814": [],
+  "PorchF818": [],
+  "NorthF79": [
+   [
+    "head.0",
+    "east_arcade",
+    0.284
+   ],
+   [
+    "head.1",
+    "east_arcade",
+    0.744
+   ],
+   [
+    "head.2",
+    "east_arcade",
+    0.811
+   ],
+   [
+    "head.3",
+    "east_arcade",
+    0.878
+   ],
+   [
+    "head.4",
+    "east_arcade",
+    0.946
+   ],
+   [
+    "head.5",
+    "east_arcade",
+    1.014
+   ],
+   [
+    "head.6",
+    "east_arcade",
+    1.082
+   ],
+   [
+    "head.7",
+    "east_arcade",
+    1.2
+   ],
+   [
+    "head.8",
+    "east_arcade",
+    1.262
+   ],
+   [
+    "other.head.0",
+    "east_arcade",
+    0.214
+   ],
+   [
+    "pleat_base",
+    "tianshu_fins",
+    0.102
+   ],
+   [
+    "foot_east",
+    "wenzheng",
+    0.613
+   ]
+  ]
+ },
+ "ideal": {
+  "train": 21,
+  "train_px": 0.7828,
+  "withheld": 13,
+  "withheld_px": 1.3202
+ },
+ "water": {
+  "z_m": 0.108,
+  "hit_m": [
+   25.967,
+   57.361,
+   0.108
+  ],
+  "observed_y_px": 615.0,
+  "reflection_y_px": 614.749,
+  "difference_px": -0.251
+ },
+ "original_views": {
+  "before": {
+   "G14": {
+    "rms_px": 2.512,
+    "largest_px": 3.831,
+    "blocked": 0
+   },
+   "A17": {
+    "rms_px": 6.494,
+    "largest_px": 10.935,
+    "blocked": 0
+   }
+  },
+  "site": {
+   "G14": {
+    "rms_px": 3.027,
+    "largest_px": 6.485,
+    "blocked": 0
+   },
+   "A17": {
+    "rms_px": 6.494,
+    "largest_px": 10.935,
+    "blocked": 0
+   }
+  }
+ },
+ "walk": {
+  "cases": 70,
+  "stopped": 24,
+  "step_free_cases": 17
+ },
+ "pairs": {
+  "EastA18": {
+   "size": [
+    742,
+    961
+   ],
+   "spp": 6,
+   "rgb_sha256": [
+    "58907773f2623bd6edeb65bcdfe7c3a57a5c439aad31c52605ef6505977383f1",
+    "b69891883fb81bf33b7dc2785bed2f9d7afdbbbce9e17629bc22f5ba418a4bf6"
+   ],
+   "gate": "add8fbff3bc33ecb48cc183b01dafe413a8c387255de85abb6c1cbf415e20acf"
+  },
+  "PorchF81": {
+   "size": [
+    742,
+    417
+   ],
+   "spp": 6,
+   "rgb_sha256": [
+    "221038626fb6bbc991c7800eb39ca19afd1a57dc01ddb6f7e98ea0bbb2349478",
+    "7b2a69743fb01cacc0b6923cf132d1f7da28436afed5372a2f542e7025ab5157"
+   ],
+   "gate": "e9b8e80c0559dd9cf29a1ed67b34be9e0fc8a9abff971809f349f60058b89d69"
+  },
+  "PorchF818": {
+   "size": [
+    742,
+    417
+   ],
+   "spp": 6,
+   "rgb_sha256": [
+    "235be5850b439ef320dbbf962170d7647cb86109bd2dfe07d23c3b7d23a18dd1",
+    "18448ea1f52b8459b263093d0a80d15675953006177f72d5a6c0d508a9c2b3c6"
+   ],
+   "gate": "e9b8e80c0559dd9cf29a1ed67b34be9e0fc8a9abff971809f349f60058b89d69"
+  },
+  "PorchCorner": {
+   "size": [
+    742,
+    417
+   ],
+   "spp": 6,
+   "rgb_sha256": [
+    "58d9f46e6436a864e97d621ad1f37ee3158e9f4c2e05976cd14ef84ab973c14a",
+    "0314192ed554357f2faa256b5b401340559571256700dedade186e1a8626d08e"
+   ],
+   "gate": "e9b8e80c0559dd9cf29a1ed67b34be9e0fc8a9abff971809f349f60058b89d69"
+  },
+  "PorchDoor": {
+   "size": [
+    742,
+    417
+   ],
+   "spp": 6,
+   "rgb_sha256": [
+    "d7270a902a2a8dea60b5c2d927efc4f61467a493f688e3cca15a007391c35847",
+    "809a1dc1cd3e7a41bbbfa7e518ad763ecfdcb5297d517767fd0502d655e3eec3"
+   ],
+   "gate": "e9b8e80c0559dd9cf29a1ed67b34be9e0fc8a9abff971809f349f60058b89d69"
+  },
+  "PorchAbove": {
+   "size": [
+    742,
+    417
+   ],
+   "spp": 6,
+   "rgb_sha256": [
+    "f5cb8ff6914fad4314991d930e0d68138bc49c78b7b9ab5e958e239e4689b139",
+    "8030e6454678a560ad51362ce7840ae97621a0cf546a2bace59e4578700d388f"
+   ],
+   "gate": "e9b8e80c0559dd9cf29a1ed67b34be9e0fc8a9abff971809f349f60058b89d69"
+  }
+ },
+ "preview": "0b2cc19ce87d7b88045bf6797bc50c345fc8565c93a0c00ac9147309e8aa1d30"
+}

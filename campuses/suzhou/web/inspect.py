@@ -13,7 +13,7 @@ from ridge import height,trail
 from dining import CENTRE,DEG
 
 
-def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None):
+def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None,porch=None):
     keys={p['key'] for p in parts}
     def track(key,points,stop=False,contact=None):
         poses=[]
@@ -170,7 +170,7 @@ def tests(cameras,walk=None,parts=(),trails=None,marsh=None,river=None):
         cases.extend(lawn_cases(track))
     if 'ForumPhoto' in cameras:
         from forum import cases as forum_cases
-        cases.extend(forum_cases(track))
+        cases.extend(forum_cases(track,porch))
     if 'RenPhoto' in cameras:
         from renwalk import cases as housing_cases
         cases.extend(housing_cases(track))
@@ -356,10 +356,17 @@ def main(args):
     meta,raw=pack_assets(args.model,contacts_only=True)
     props=json.loads((args.model/'campus.json').read_text())['meta']
     suites=tests(meta['cameras'],props.get('lookout_walk'),meta['parts'],
-                 props.get('south_hill'),props.get('kuixing'),props.get('jiu'))
+                 props.get('south_hill'),props.get('kuixing'),props.get('jiu'),props.get('porch'))
     index={t['key']:t for t in suites}
     if len(index)!=len(suites):
         raise ValueError('Non-unique route keys')
+    if getattr(args,'porch',False):
+        if 'porch' not in props or args.keys:raise ValueError('expected porch site and no key filter')
+        suites=[t for t in suites if t['key'].startswith(
+            ('wenzheng_', 'colonnade', 'gate_', 'brick_pier', 'tianshu_', 'mirror_pool',
+             'porch_turn', 'porch_through', 'porch_edge', 'porch_wing', 'porch_upper',
+             'porch_column_', 'porch_glass_', 'porch_bank_', 'porch_step_',
+             'arrival_09', 'arrival_10', 'arrival_44'))]
     if args.keys:
         if len(set(args.keys))!=len(args.keys):
             raise ValueError('Duplicate keys requested')
@@ -383,4 +390,5 @@ if __name__=='__main__':
     ap.add_argument('--report',type=Path)
     ap.add_argument('--keys',nargs='+',help='Run named cases only, e.g. during clearance studies')
     ap.add_argument('--explore',action='store_true')
+    ap.add_argument('--porch',action='store_true',help='Check the north entrance workset only')
     main(ap.parse_args())

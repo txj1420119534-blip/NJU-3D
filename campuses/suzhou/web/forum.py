@@ -5,7 +5,7 @@ from wenzheng import CORES, FLOORS
 from ren_frame import CANOPY
 
 
-def cases(track):
+def cases(track,porch=None):
     out=[]
     def both(key,chain):
         out.append(track(key,chain))
@@ -31,12 +31,41 @@ def cases(track):
     out.append(track('wenzheng_door_column',[(.12,107.,-.13),(.12,115.21,-.13)],True))
     both('wenzheng_hall',[(-21.,121.5,.038),(27.8,121.5,.038)])
     out.append(track('wenzheng_pier',[(-23.1,111.76,.038),(-23.1,107.,.038)],True))
+    levels=porch['levels_m'][:-1] if porch else FLOORS[:-1]
     for i,x in enumerate(CORES):
-        route=[(.22,121.46,FLOORS[0])]
-        for z,h in zip(FLOORS,FLOORS[1:3]):
+        route=[(.22,121.46,levels[0])]
+        for z,h in zip(levels,levels[1:]):
             mid=(z+h)*.5
             route.extend([(x-.89,121.46,z),(x-.89,125.,z),(x-.89,129.65,mid),(x-.89,130.61,mid),
                           (x+.89,130.61,mid),(x+.89,129.65,mid),(x+.89,125.,h),(x+.89,121.46,h)])
-        route.append((.22,121.46,FLOORS[2]))
+        route.append((.22,121.46,levels[-1]))
         both('wenzheng_stair_'+str(i),route)
+    if porch:
+        def level(key,chain):
+            both('porch_'+key,chain)
+            for name,path in [(key,chain),(key+'_back',chain[::-1])]:
+                out.append(dict(track('porch_'+name+'_roll',path),stepFree=True))
+        level('turn',[(-19.84,57.,.018),(-19.84,111.54,.038),
+                      (2.84,111.54,.038),(2.84,121.46,.038)])
+        level('through',[(2.84,101.,-.01),(2.84,109.,.038),
+                         (2.84,133.,.038),(2.84,138.,-.13)])
+        level('edge',[(15.31,43.,.006),(15.31,76.13,.006),(15.31,80.,.006)])
+        level('wing',[(-30.14,100.86,.012),(-19.84,100.86,.012),
+                      (-19.84,111.54,.038),(-3.14,111.54,.038)])
+        level('upper',[(-20.39,121.46,levels[-1]),(26.7,121.46,levels[-1])])
+        for j,y in enumerate(porch['piers_y_m']):
+            out.append(track('porch_column_'+str(j+1),[(-19.7,y,.012),(-15.41,y,0.)],
+                             True,(-18.39,y,.44)))
+        for key,x,y,X,Y in [('window',7.733,111.2,7.733,116.89),
+                            ('inside',-19.46,80.28,-26.35,80.28)]:
+            out.append(track('porch_glass_'+key,[(x,y,.038),(X,Y,.038)],True))
+        west,y,east,Y=porch['pool']
+        for k,x,dx in [('west',west,-1),('east',east,1)]:
+            out.append(track('porch_bank_'+k,[(x+dx*2.,48.,.006),(x-dx*1.1,48.,.006)],
+                             True,(x,48.,.63)))
+        for i,x in enumerate(CORES):
+            for start,sgn in [(levels[0],-1.),(levels[1],1.)]:
+                a,b=x+sgn*.89,125.
+                out.append(dict(track('porch_step_'+str(i)+'_'+('up' if sgn<0 else 'down'),
+                         [(a,b-2.18,start),(a,b+1.59,start)],True,(a,b,.46)),stepFree=True))
     return out
