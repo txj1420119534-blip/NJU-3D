@@ -1,0 +1,176 @@
+{
+  "model": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+  "scene": "2f40a9fe866da3baced332353870b8e82b4be4502dd668d297802b8205892c5f",
+  "sha256": "213caaf16b7f92bf458e2ddd02a3398f3f2cdc628c7d7f9bc9d32a1c235c0bfc",
+  "bytes": 124624028,
+  "motion": {
+    "manual": {
+      "checks": 182,
+      "calls": 910,
+      "rides": 910,
+      "ticks": 222512,
+      "peak_error_m": 1.5306977019236001e-06,
+      "peak_step_ms": 540,
+      "shafts": 8,
+      "profiles": 5,
+      "boarding": 12
+    },
+    "draws": {
+      "triangles": 332013736,
+      "kept": 289920840,
+      "calls": 242216,
+      "retained": 222056,
+      "instances": 1606343,
+      "mirrors": 118,
+      "reflected": 114,
+      "frames": 280
+    },
+    "webgl": {
+      "pairs": 20,
+      "pixels": 5929910,
+      "changed": 0
+    },
+    "recall": {
+      "desktop": {
+        "browser": "156.0.8078.79",
+        "calls": 4,
+        "moments": 36,
+        "retained": 9,
+        "pixels": 1691676,
+        "changed": 0
+      },
+      "touch": {
+        "browser": "156.0.8078.79",
+        "calls": 4,
+        "moments": 36,
+        "retained": 6,
+        "pixels": 616716,
+        "changed": 0
+      }
+    }
+  },
+  "layout_cases": 38,
+  "captures": 270,
+  "interrupted": {},
+  "utc": "2026-12-31",
+  "evidence_sha256": "a17e07deeb5ab190ea9e8a51e780e4f3d8b621e9c9ff3d4500904f7293fdb105",
+  "browser": "156.0.8078.79",
+  "protocol": "loopback",
+  "captures_by_test": {
+    "desktop": 5,
+    "mobile": 6,
+    "detail": 5,
+    "optics": 6,
+    "film": 4,
+    "arrival": 5,
+    "arrival-touch": 5,
+    "floor": 4,
+    "floor-touch": 4,
+    "lift": 5,
+    "lift-touch": 5,
+    "library": 5,
+    "library-touch": 5,
+    "report": 9,
+    "report-touch": 9,
+    "meal17": 8,
+    "meal17-touch": 8,
+    "ridge": 7,
+    "ridge-touch": 7,
+    "westroom": 6,
+    "westroom-touch": 6,
+    "bamboo": 5,
+    "bamboo-touch": 5,
+    "stonepool": 4,
+    "stonepool-touch": 4,
+    "labs": 6,
+    "labs-touch": 6,
+    "sport": 10,
+    "sport-touch": 9,
+    "bay": 6,
+    "bay-touch": 6,
+    "study": 26,
+    "study-touch": 27,
+    "links": 5,
+    "links-touch": 5,
+    "guide": 5,
+    "guide-touch": 5,
+    "indoor": 6,
+    "indoor-touch": 6
+  },
+  "parsed": {
+    "links": {
+      "primary": 52,
+      "map": 59,
+      "walk": 59,
+      "host": 4,
+      "nearby": 3,
+      "asset": 380,
+      "shot": 59,
+      "frame": 6330,
+      "view": 1406,
+      "invalid": 16
+    },
+    "links-touch": {
+      "primary": 52,
+      "map": 59,
+      "walk": 59,
+      "host": 4,
+      "nearby": 3,
+      "asset": 380,
+      "shot": 59,
+      "frame": 6330,
+      "view": 1406,
+      "invalid": 16
+    }
+  },
+  "live": {
+    "lift": {
+      "occupied": 21,
+      "occupied_reused": 0,
+      "empty": 27,
+      "empty_reused": 18
+    },
+    "lift-touch": {
+      "occupied": 21,
+      "occupied_reused": 0,
+      "empty": 173,
+      "empty_reused": 160
+    },
+    "library": {
+      "occupied": 36,
+      "occupied_reused": 0,
+      "empty": 56,
+      "empty_reused": 45
+    },
+    "library-touch": {
+      "occupied": 80,
+      "occupied_reused": 0,
+      "empty": 568,
+      "empty_reused": 552
+    },
+    "report": {
+      "occupied": 24,
+      "occupied_reused": 0,
+      "empty": 18,
+      "empty_reused": 7
+    },
+    "report-touch": {
+      "occupied": 34,
+      "occupied_reused": 0,
+      "empty": 27,
+      "empty_reused": 10
+    },
+    "meal17": {
+      "occupied": 13,
+      "occupied_reused": 0,
+      "empty": 11,
+      "empty_reused": 2
+    },
+    "meal17-touch": {
+      "occupied": 37,
+      "occupied_reused": 0,
+      "empty": 24,
+      "empty_reused": 0
+    }
+  }
+}

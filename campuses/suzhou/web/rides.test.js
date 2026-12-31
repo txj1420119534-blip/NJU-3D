@@ -13,7 +13,7 @@ module.exports=async function observe(page){
       const j=lifts.job;
       if(j&&j!==previous){
         row={key:j.car.spec.key,from:j.from,to:j.to,passenger:j.passenger,
-             stages:[],direction:[],heights:[],frames:0};
+             stages:[],direction:[],heights:[],frames:0,retained:0};
         data.rides.push(row);
       }
       if(j){
@@ -26,6 +26,7 @@ module.exports=async function observe(page){
         }
         if(sign!==undefined&&!row.direction.includes(sign))row.direction.push(sign);
         row.frames++;
+        if(renderer.retained)row.retained++;
       }else if(Math.hypot(position[0]-camera.eye[0],position[1]-camera.eye[1])>1e-5){
         data.walking++;
       }
@@ -45,6 +46,7 @@ module.exports.verify=function(data,report,check){
   for(const [i,v] of data.rides.entries()){
     const sign=Math.sign(v.to-v.from);
     check(v.passenger===ids[i]&&v.frames>=3,'live ride order');
+    check(!v.passenger||!v.retained,'passenger image reused');
     check(v.stages.join(' ')===(sign>0?'关门 上行 开门':'关门 下行 开门'),'door sequence');
     check(v.direction.includes(sign),'live indicator');
     const delta=v.heights[2]-v.heights[0];

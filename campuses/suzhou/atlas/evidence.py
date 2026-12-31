@@ -154,6 +154,7 @@ def walking_ui(report,model):
         for j in manual['rides']:
             d=j['to']-j['from']
             require(d and (1 if d>0 else -1) in j['direction'] and j['frames']>=3 and
+                    0<=j['retained']<j['frames'] and (not j['passenger'] or not j['retained']) and
                     j['stages']==['关门','上行' if d>0 else '下行','开门'] and
                     abs(j['heights'][2]-j['heights'][0]-(d if j['passenger'] else 0.))<.001,part)
         return dict(manual=manual)
@@ -198,6 +199,42 @@ def handover(r,model,bundle,source):
                 ((p['riding'] and p['at']=='4' and origin[2]<=end[2]) or
                  (not p['riding'] and p['at']=='1' and origin==end)),p)
     return dict(cases=len(rows),max_error_m=max(p['error_m'] for p in rows))
+
+
+def recalls(r,model,bundle,folders):
+    """Only unchanged empty-car frames may reuse the previous drawing."""
+    station={'LiftLobby','LibraryLift','ReportStation','MealCab'}
+    evidence={}
+    for name in folders:
+        doc=r.read(name+'/result')
+        mode=doc['mode']
+        require(mode in ('desktop','touch') and mode not in evidence and
+                doc['html']==bundle and doc['model']==model and doc['ok'] and doc['software']
+                and not doc['outside'] and not doc['errors'] and len(doc['rows'])==4 and
+                {v['name'] for v in doc['rows']}==station,('recall',name))
+        retained=pixels=0
+        for row in doc['rows']:
+            frames=row['log']
+            times=[f['ms'] for f in frames]
+            require(len(frames)==9 and times[0]==0 and times==sorted(set(times)) and
+                    not frames[0]['retained'] and not frames[-1]['retained'] and
+                    frames[-1]['phase']=='停站' and
+                    any(f['phase']=='开门' and f['moved'] and not f['retained'] for f in frames),
+                    (mode,row['name'],'empty call'))
+            if row['name'] in ('LiftLobby','LibraryLift'):
+                require(any(f['retained'] for f in frames),('empty call never retained',row['name']))
+            for f in frames:
+                require(not f['different'] and min(f['w'],f['h'])>0,(mode,row['name']))
+                if f['retained']:
+                    require(not f['moved'],(mode,row['name'],'changed on reuse'))
+                    pixels+=f['w']*f['h']
+                    retained+=1
+        require(pixels==doc['pixels']>0 and retained==doc['retained'] and
+                doc['changed']==0,('missing readback',name))
+        evidence[mode]=dict(browser=doc['browser'],calls=len(station),moments=len(station)*9,
+                            retained=retained,pixels=pixels,changed=0)
+    require(len(evidence)==2,'empty calls require both viewports')
+    return evidence
 
 
 def stopping(r,site,model,bundle,args):
@@ -265,7 +302,8 @@ def stopping(r,site,model,bundle,args):
     require(len(checked)==len(set(checked)) and
             {(k,t,m) for k in required for t in (True,False) for m in (True,False)}<=set(checked),
             'incomplete pixel pairs')
-    return dict(manual=checks,draws=stats,webgl=dict(pairs=len(checked),pixels=pixels,changed=0))
+    return dict(manual=checks,draws=stats,webgl=dict(pairs=len(checked),pixels=pixels,changed=0),
+                recall=recalls(r,model,bundle,args.recall))
 
 
 def browser(r,site,args):
@@ -278,9 +316,22 @@ def browser(r,site,args):
     for v in ('arrival','floor','lift','library','report','meal17','ridge','westroom',
               'bamboo','stonepool','labs','sport','bay','study','links','guide','indoor'):
         tests.extend([v,v+'-touch'])
+    retries={}
     for key in dict.fromkeys(tests+args.add):
         folder=args.links if key in ('links','links-touch','film') else args.browser
         report=r.read(folder+'/'+key+'/proof')
+        for candidate in args.retry:
+            if report.get('ok'):break
+            # Keep the original interruption in the audit trail. Only a
+            # complete repeat of exactly the same interaction can replace it.
+            require(report['part']==key and report['sha256']==bundle,key)
+            retries.setdefault(key,[]).append(dict(directory=folder,
+                screens=[s['name'] for s in report['screens']],manual=report.get('manual'),
+                issues=report['issues'],network=report['network']))
+            previous=report
+            folder=candidate
+            report=r.read(folder+'/'+key+'/proof')
+            require(all(report[f]==previous[f] for f in ('part','sha256','browser','open')),key)
         require(report['ok'] and report['part']==key and report['sha256']==bundle,key)
         require(not report['issues'] and not report['network'] and report['screens'],key)
         if key.startswith('links'):
@@ -303,6 +354,7 @@ def browser(r,site,args):
     require(len(sizes)==38 and len({(s['width'],s['height']) for s in sizes})==19 and
             all(not s['problems'] and s['width']==s['viewport'][0] for s in sizes),'layout')
     return dict(sha256=bundle,bytes=html.stat().st_size,tests=suite,layout_cases=len(sizes),
+                interrupted=retries,retry_directories=args.retry,
                 transfer=handover(r,model,bundle,args.transfer),
                 motion=stopping(r,site,model,bundle,args),
                 captures=sum(len(q['screens']) for q in suite.values()))
@@ -344,10 +396,13 @@ if __name__=='__main__':
     ap.add_argument('--html',type=Path)
     ap.add_argument('--links',default='routes')
     ap.add_argument('--browser',default='browser')
+    ap.add_argument('--retry',action='append',default=[],
+                    help='Directory with complete repeats of interrupted interactions, in order')
     ap.add_argument('--transfer',default='transfer')
     ap.add_argument('--live',default='live')
     ap.add_argument('--draws',default='draws')
     ap.add_argument('--masks',nargs='+',default=['mask','mask-touch'])
+    ap.add_argument('--recall',nargs=2,default=['recall-desktop','recall-touch'])
     ap.add_argument('--add',nargs='+',default=[])
     ap.add_argument('--cut',default='cut_01')
     a=ap.parse_args()

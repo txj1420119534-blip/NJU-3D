@@ -15,7 +15,7 @@ const meta=JSON.parse(block('data'));
 const data=gunzipSync(Buffer.from(block('buffer'),'base64'));
 assert.equal(data.length,meta.bytes);
 const raw=data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength);
-const names=['reflection.js','sectors.js','cover.js','draw.js','walk.js','lifts.js','path.js','levelwalk.js'];
+const names=['reflection.js','sectors.js','cover.js','recall.js','draw.js','walk.js','lifts.js','path.js','levelwalk.js'];
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const scripts=names.map(name=>{
   const code=read(name);assert(bytes.includes(code),'different script '+name);

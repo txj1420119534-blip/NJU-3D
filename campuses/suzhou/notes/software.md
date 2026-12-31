@@ -36,13 +36,32 @@
 
 8 部电梯共 182 种有向楼层组合。按五种刷新间隔各跑呼梯及乘梯一次，含 135 秒后台停顿，合计 910 次呼梯、910 次乘梯、222,512 次更新。按实际面材标高进厢，途中不重新吸附。与轿厢接触面最大数值差约 0.00153 毫米。另验四处入口三种步幅及 24 种从引导行程接管的情形。以上数值用于核对程序内部运动，不代表楼层实测精度。
 
+## 在厅外召回空厢
+
+12 月 31 日复测。前版在图书馆和南雍楼的桌面流程中分别乘至 8 层、4 层并出厢，但回召空厢时超出等待限制。保留原来的两份中断日志。新版本只在软件绘制、无阴影、手动召回空厢时比较上次提交的输入。[复用检查](../web/recall.js)将主视野和反射视野里的轿厢、门扇及显示器逐项比较，同时核对机位、焦距、分辨率、精度档、遮挡和反射配置。看得见的门扇开始移动就恢复绘制，呼梯时钟、碰撞和按钮照常更新。载人全程重绘。
+
+[实测记录](../evidence/landing.json)对应独立 HTML 的 SHA-256 `213caaf16b7f92bf458e2ddd02a3398f3f2cdc628c7d7f9bc9d32a1c235c0bfc`，共 124,624,028 字节。
+
+| 核对项 | 桌面 | 模拟触控 |
+| --- | ---: | ---: |
+| 四处厅门各九个指定时刻 | 36 | 36 |
+| 其中满足复用条件 | 9 | 6 |
+| 与强制重绘核对的复用画面像素 | 1,691,676 | 616,716 |
+| 逐像素差异 | 0 | 0 |
+
+另外连续操作两套视口各四处电梯。载人状态 266 次提交全部重新绘制，空厢状态 904 次中保留 794 次。这项观测会随负载变化。完整浏览器回归用时约 63 分钟，36 组操作加 3 组链接和播放检查全部通过，270 张截图逐一回读文件，布局另验 38 组。每个视口的 8,352 个有效链接及 16 个无效链接为解析检查，实际打开的深链每个视口 5 个。两次回归使用相同的超时条件。
+
+![图书馆一层入厢、八层到站、返回一层机位召回、南雍楼剖面和图书馆内景](../evidence/landing.jpg)
+
+已看图书馆 1 层、厢内、8 层、出口、回召，南雍楼回召、北桥、悬梯、平剖切换，报告厅门前与坡道，泳池、体育馆、太湖，以及两种视口的楼层返回与地图。操作及链接检查两目录约 67.55 MB，整机存储尚余约 12.55 GB。浏览器采用本机回环地址，未验受管浏览器文件协议、物理触屏、Unity 或 UE。北入口几何试算不在此版内，合入前另验。
+
 ## 复测
 
 在仓库根目录设 `z=campuses/suzhou`，`p=.venv/bin/python`，`h` 指向本轮校区构建根。选择新的输出目录 `q`。测试依赖原有 Node、Playwright 和本机 Chromium。较慢的电脑建议串行运行。校区碰撞数据由 [guide/run.sh](../guide/run.sh) 得到。
 
 ```bash
 export CHROME=/usr/bin/chromium
-v="$h/walkable/Suzhou.html"
+v="$h/landing/Suzhou.html"
 mkdir "$q"
 "$p" -I "$z/web/pack.py" "$h/site" "$v" --guide "$z/guide/pathways.json"
 node "$z/web/live.test.js" "$v" "$q/live.json"
@@ -54,6 +73,8 @@ frames=(ReportStation/open ReportStation/car MealCab/car WaterShift LinkA19)
 node "$z/web/cover.test.js" "$v" "$q/mask" both "${frames[@]}"
 node "$z/web/cover.test.js" "$v" "$q/mask-touch" both-touch "${frames[@]}"
 "$p" -I "$z/web/covercheck.py" "$v" "$q/mask" "$q/mask-touch" "$q/occlusion.json"
+node "$z/web/recall.test.js" "$v" "$q/recall-desktop" desktop
+node "$z/web/recall.test.js" "$v" "$q/recall-touch" touch
 for which in report report-touch meal17 meal17-touch lift lift-touch library library-touch
 do
   node "$z/web/headless.js" "$v" "$q/$which" "$which" loopback

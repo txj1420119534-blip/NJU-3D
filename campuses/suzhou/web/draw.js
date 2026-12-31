@@ -476,19 +476,29 @@ class Renderer{
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     this.cache={focus,span,mat:basis.mat};
   }
-  draw(camera,low=false){
+  draw(camera,low=false,job=null){
     const gl=this.gl,canvas=this.canvas;
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const budget=this.soft?578000:2190000;
     const base=Math.min(window.devicePixelRatio||1,1.59,Math.sqrt(budget/(w*h)));
     const ratio=base*(low?(this.soft?.57:.70):1);
     const width=Math.max(2,Math.round(w*ratio)),height=Math.max(2,Math.round(h*ratio));
-    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+    if(canvas.width!==width||canvas.height!==height){
+      canvas.width=width;canvas.height=height;this.landing=null;
+    }
     const view=frameBasis(camera,width/height);
     view.displayWidth=Math.max(2,Math.round(w*base));
     if(this.shadows)this.setShadow(camera,view);
     const mirror=this.mirror;
     const plane=mirror.choose(view);
+    this.retained=false;
+    if(job&&!job.passenger&&this.soft&&!this.shadows&&!view.ortho){
+      if(this.landing?.job!==job)this.landing=new LandingImage(job,this.groups);
+      if(this.landing.same(this,camera,view,width,height,plane)){
+        this.retained=true;
+        return view;
+      }
+    }else this.landing=null;
     const cover=this.coverage(camera,view,width);
     mirror.last=null;
     if(plane&&(!cover||!this.receivers||hasMirrorReceiver(this.receivers,cover,plane,cover.planes))

@@ -335,7 +335,8 @@ function tick(now){
   const low=lower&&(now<idle||playing||keys.size>0||!!freeRide||guide?.running);
   liftControls();
   if(dirty||(!low&&renderer.coarse)){
-    renderer.draw(camera,low);renderer.coarse=low;guide?.submitted();
+    renderer.draw(camera,low,freeRide&&!guide?.running?lifts.job:null);
+    renderer.coarse=low;guide?.submitted();
     $('north').querySelector('svg').style.transform='rotate('+(-yaw/angle)+'deg)';
     drawMini();
     dirty=false;
