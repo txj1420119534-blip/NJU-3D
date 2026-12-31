@@ -13,6 +13,7 @@
 #include "scope/dew.hpp"
 #include "scope/bronze.hpp"
 #include "scope/shore.hpp"
+#include "scope/coatings.hpp"
 
 struct Sample {
     V colour;
@@ -49,9 +50,12 @@ inline V tile(V p,float footprint,V n){
 struct Surface {
     V albedo,normal;
     float rough;
+    V grain{};
+    float oxide=0,foil=0,ribs=0;
 };
 struct Transport {
     Stage stage;
+    patina::Library scans;
     Daylight sun;
     StreetLights lanterns;
     bool photographic=false;
@@ -94,7 +98,7 @@ struct Transport {
         }
         return unit(n);
     }
-    Surface finish(const Ray& hit,const Material& mat,V p,V n,float width)const{
+    template<bool pigmentOnly=false> Surface finish(const Ray& hit,const Material& mat,V p,V n,float width)const{
         Surface out{mat.albedo,n,mat.rough};
         u32 seed=hit.instance;
         float u=abs(n.x)>.7f?p.y:p.x;
@@ -193,6 +197,7 @@ struct Transport {
                 scope::chase(mat,p,n,width,out);
             if(hit.proto->lacquer)
                 scope::lacquer(mat,p,n,width,out);
+            if(scans.enabled())patina::finish<pigmentOnly>(scans,hit,mat,anchor,n,width,sun.lens.indoor(),out);
         }
         return out;
     }
@@ -212,7 +217,7 @@ struct Transport {
             if(distance)*distance=t;
             V n=h.normal();
             if(dot(n,d)>0)n=-n;
-            V albedo=finish(h,m,p,n,width+t*footprint*1.41f).albedo;
+            V albedo=finish<true>(h,m,p,n,width+t*footprint*1.41f).albedo;
             V fill=sun.dome*(.718f+.282f*n.z);
             if(t<72.f&&p.z<26.6f&&abs(p.x)<95.f&&p.y>-28.f&&p.y<93.f)
                 fill=cache.indirect(sun,p,n);
@@ -240,6 +245,9 @@ struct Transport {
     V evaluate(const Ray& h,const Material& mat,V p,V d,V n,V geometric,float len,V key,u32 seq)const{
         float width=footprint*len;
         Surface surface=finish(h,mat,p,n,width);
+        using Role=patina::Role;
+        bool coated=photographic&&scans.enabled();
+        Role type=coated?(h.ornament()?Role::Bronze:scans.role(h)):Role::Keep;
         n=surface.normal;
         V alb=surface.albedo;
         float fg=sat(-dot(d,n));
@@ -301,6 +309,7 @@ struct Transport {
             result+=alb*(mat.emission*sun.electric*(sun.lens.indoor()?1.26f:1.f));
         }
         if(leaf){
+            if(coated)return patina::scatter(h,surface,ambient,direct,key,d,width,scope::raining(sun.lens));
             if(photographic&&scope::raining(sun.lens)){
                 V leafColour=scope::foliage(direct,ambient,alb,key,d,n,slope,surface.rough);
                 V glint=direct*(.154f*highlight(n,d,.201f));
@@ -311,6 +320,8 @@ struct Transport {
         }
         if(photographic&&mat.kind==Aggregate)
             return scope::hammer(ambient,direct,scope::mineral(alb,p,width),key,d,n,scope::tabletNormal());
+        if(coated&&(type==Role::Bronze||type==Role::Louvres||type==Role::Brushed))
+            return patina::coat(*this,type,surface,mat,result,ambient,direct,origin,d,key,geometric,len,width,seq);
         if(photographic&&mat.kind==Gold&&len<74.f)
             return scope::gilding(*this,ambient,direct,alb,origin,d,n,geometric,surface.rough,width,seq,h.ornament());
         V reflected=reflect(d,n);
@@ -333,6 +344,7 @@ struct Transport {
                    stage.material(roof).kind!=Leaf)
                     amount*=.212f;
             }
+            if(type==Role::Bitumen)amount=patina::wetRoad(amount,p,width);
             if(amount>.054f){
                 float blur=.021f+(1.f-amount)*.155f;
                 V normal=unit(mix(n,geometric,.157f+.604f*amount));
@@ -340,6 +352,15 @@ struct Transport {
                     normal=unit(mix(n,V{0,0,1},.372f+.576f*amount));
                     normal=scope::rain::ripple(p,normal,sun.lens.time,width,.346f*amount,&stage);
                     blur=.0061f+.082f*sq(1.f-amount);
+                }
+                if(type==Role::Bitumen){
+                    // Shallow pools break up at the toe, allowing the actual road
+                    // relief to interrupt the reflection along the waterline.
+                    float bare=sq(1.f-amount);
+                    float bed=noise(p.x*2.379f,p.y*2.81f);
+                    V tilt{bed-.5f,noise(p.y*3.33f,p.x*2.62f)-.5f,0.f};
+                    normal=unit(mix(normal,n,.293f*bare)+tilt*(.009f+.027f*bare));
+                    blur+=.032f*bare;
                 }
                 V ray=unit(reflect(d,normal)+V{rand01(seq+1101)-.5f,rand01(seq+465)-.5f,
                                            rand01(seq+711)-.5f}*blur);
@@ -349,6 +370,9 @@ struct Transport {
                 result=mix(result,water,amount);
             }
         }
+        if(coated&&!h.proto->covers&&!h.proto->bindings&&(type==Role::Wood||type==Role::Lacquer||
+            type==Role::Terrazzo||type==Role::Linoleum)&&len<64.f)
+            return patina::coat(*this,type,surface,mat,result,ambient,direct,origin,d,key,geometric,len,width,seq);
         if(photographic&&h.proto->lacquer&&len<78.f&&scope::painted(mat))
             return scope::coat(*this,result,direct,origin,d,n,geometric,rough,width,glint,seq);
         if(photographic&&h.proto->covers){
@@ -357,6 +381,15 @@ struct Transport {
             float sheen=.029f+.057f*glint+.134f*sat((.493f-rough)*4.81f);
             V side=unit(h.ref->basis.normal({1,0,0}));
             float facing=sat(dot(side,n));
+            if(coated){
+                float thread=(.019f+.051f*sq(1.f-fg))*(.43f+.57f*facing);
+                // A broad reflected glint catches the rolled spines, with
+                // no dependence on which dry cloth happened to be smoother.
+                float stripe=sq(smooth(1.f-abs(reflected.z-.31f)*1.31f));
+                float sideLight=.69f+.31f*facing;
+                V foil=V{.977f,.681f,.232f}*(surface.foil*sideLight*(.38f+.943f*stripe));
+                return result+ambient*(white*thread+foil);
+            }
             return result+ambient*(sheen*(.51f+.49f*facing));
         }
         if(photographic&&h.proto->bindings){
@@ -372,6 +405,8 @@ struct Transport {
                 result+=lanterns.occupancy(h,p,geometric,len)*(1.96f*sun.twilight);
             V image=len<311.f?reflection(origin,reflected,.085f,width):sky(reflected,.183f);
             if(photographic){
+                if(coated)return patina::finishGlass(alb,result,direct,image,ambient,glint,surface.oxide,
+                            surface.rough,highlight(n,d,.138f+surface.rough));
                 // Opaque proxies away from the central halls. Keep the darker
                 // inner face and let reflections build at grazing angles.
                 float edge=.265f+.657f*glint;
@@ -447,6 +482,7 @@ struct Transport {
             if(h.instance>=stage.refs.size())reactive=.858f;
             if(m.kind==Pond&&ng.z>.4f){
                 V normal=wave(p,t,p.x<46.f||p.z<-2.062f);
+                if(scans.enabled())normal=patina::capillary(normal,p,t*footprint,sun.lens.time);
                 float close=0.f;
                 if(photographic&&scope::raining(sun.lens)){
                     close=1.f-smooth((t-8.f)/8.f);
@@ -464,10 +500,15 @@ struct Transport {
                 if(fountain.active)
                     image=fountain.integrate(origin,unit(r),limit,image,opacity,rand01(seed+10913u));
                 float fresnel=photographic?.048f+.921f*power5(1-v):.104f+.863f*power5(1-v);
+                if(scans.enabled())fresnel=patina::water(v);
                 float spec=sq(max(0.f,dot(r,sun.sun)));
                 V back=V{.014f,.053f,.051f}*(.636f+.493f*noise(.083f*p.x,.049f*p.y));
                 back=back*(sun.dome*2.24f+white*.183f);
                 if(photographic)back=back*V{1.18f,.911f,.92f};
+                if(scans.enabled()){
+                    float cloud=noise(.91f*p.x+sun.lens.time*.091f,.742f*p.y-sun.lens.time*.046f);
+                    back=back*mix(V{.697f,.794f,.929f},V{1.211f,1.18f,.983f},cloud);
+                }
                 V shine=sun.solar;
                 if(close>0.f){
                     // The cover above the water darkens the diffuse return
@@ -486,19 +527,38 @@ struct Transport {
                 return {accumulated+uptake*sun.mist(colour,p,d,t),depth,.481f};
             }
             if(m.kind==Sheet&&pass<12){
+                float residue=0.f,blur=.056f;
+                if(scans.enabled()&&!panes){
+                    patina::Glazing window(h,p,n,t*footprint);
+                    n=window.normal;residue=window.residue;blur=window.rough;
+                }
                 float fresnel=power5(1.f-sat(-dot(d,n)));
                 if(!panes){
                     V reflected=reflect(d,n);
                     float strength=m.transmission>.88f?.065f:.184f;
-                    V reflectionColour=reflection(p+ng*.003f,reflected,.056f,footprint*t);
+                    V reflectionColour=reflection(p+ng*.003f,reflected,blur,footprint*t);
                     float r=strength+(.751f-strength)*fresnel;
+                    if(scans.enabled()){
+                        float clear=m.transmission>.88f?.053f:.117f;
+                        r=patina::fresnel(-dot(n,d),clear)*.95f;
+                        reflectionColour=reflectionColour*V{.91f,.984f,1.018f};
+                        float loss=.038f*residue;
+                        accumulated+=uptake*sun.dome*loss;
+                        uptake*=1.f-loss;
+                    }
                     accumulated+=uptake*reflectionColour*r;
                     uptake*=1-r;
                 }
                 if(panes%2==0){
                     float a=std::sqrt(m.transmission);
                     accumulated+=uptake*m.albedo*sun.dome*((1.f-a)*.753f);
-                    uptake=uptake*V{.979f,.99f,.997f}*a;
+                    V absorption={.979f,.99f,.997f};
+                    if(scans.enabled()){
+                        float opticalPath=1.f/sqrtf(.563f+.437f*sq(dot(n,d)));
+                        V tint={.962f,.994f,.989f};
+                        absorption=white+(tint-white)*opticalPath;
+                    }
+                    uptake=uptake*absorption*a;
                 }
                 ++panes;reactive=max(reactive,.153f);
                 continue;

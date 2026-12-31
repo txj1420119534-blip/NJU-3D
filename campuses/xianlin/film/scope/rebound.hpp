@@ -28,7 +28,7 @@ template<class Scene> inline V bounce(const Scene& t,V ambient,V p,V ray,V key,f
     V pos=p+ray*dist;
     V n=q.plane();
     if(dot(n,ray)>.0f)n=-n;
-    auto s=t.finish(q,m,pos,n,width+.008f*dist);
+    auto s=t.template finish<true>(q,m,pos,n,width+.008f*dist);
     V lambert=clamp(s.albedo,.015f,.845f);
     float tilt=max(0.f,dot(n,key));
     V incident=day.dome*(.491f+.301f*n.z);

@@ -135,6 +135,9 @@ template<class Surface> inline void binding(const Ray& h,const Material& m,V n,f
         float fleck=1.f-.117f*ink-.064f*wear+.172f*grain;
         cloth=mix(cloth,V{.823f,.762f,.677f}*fleck,card);
     }
+    // Preserve the fractional stamping mask before a cloth, leather or
+    // varnish layer changes the substrate reflectance.
+    s.foil=foil;
     s.albedo=cloth;
     V across=unit(h.ref->basis.normal({0,1,0}));
     V tip=n+across*(.111f*grain+(.123f*fold+.071f*tooling)*(u<.5f?-1.f:1.f));

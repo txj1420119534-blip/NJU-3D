@@ -13,6 +13,38 @@ struct Exposure:Result {
     Air air;
     Iris iris;
     vector<uint16_t> deep;
+    bool adaptive=false;
+    vector<float> dispersion;
+    vector<uint16_t> budget;
+
+    // Exposure counts depend only on a *previous* exposure. Stopping on
+    // the current samples biases highlights towards black. Assign a full
+    // shutter and independent spatial/aperture sequences even at 4 spp.
+    void allocate(int cap,bool blend){
+        dispersion.resize(w*h);
+        budget.resize(w*h);
+        if(!blend||cap<5){
+            std::fill(budget.begin(),budget.end(),cap);
+            return;
+        }
+        long long rays=0;
+        #pragma omp parallel for reduction(+:rays) schedule(static)
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            int k=y*w+x;
+            // A small dilation protects a moving highlight or leaf.
+            float energy=dispersion[k],around=0.f;
+            for(int j=max(0,y-1);j<=min(h-1,y+1);++j)
+                for(int i=max(0,x-1);i<=min(w-1,x+1);++i)
+                    around=max(around,dispersion[j*w+i]);
+            float demand=.48f*energy+.52f*around;
+            int low=max(4,(cap+2)/3);
+            int mid=(cap+low+1)/2;
+            int count=demand<.119f?low:demand<.243f?mid:cap;
+            budget[k]=count;
+            rays+=count;
+        }
+        fprintf(stderr,"Exposure %.3f / %d rays per pixel\n",rays/double(w*h),cap);
+    }
     vector<V> linear; // Optional pre-display taps for single exposures.
     void init(const std::string& path,int ww,int hh){
         setup(path,ww,hh);iris.setup(w,h);deep.resize(w*h*3);
@@ -51,6 +83,7 @@ struct Exposure:Result {
         t.fountain.animate(f.show(),f.time);
         t.stage.breeze(f.time);
         air.trace(t,w,h);
+        if(adaptive)allocate(spp,blend);
         #pragma omp parallel for schedule(dynamic,2)
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){
             int i=y*w+x;
@@ -61,15 +94,16 @@ struct Exposure:Result {
             float rx=rand01(base),ry=rand01(base+53),rot=rand01(base+3217);
             // Spatial strata slide independently per pixel. A fixed diagonal
             // grid would alias the thin vertical fins of Du Xia Library.
-            for(int pass=0;pass<spp;pass++){
+            const int count=adaptive?budget[i]:spp;
+            for(int pass=0;pass<count;pass++){
                 u32 seed=hash(base+u32(pass)*84061u);
-                float a=fract(rx+(pass+.5f)/spp)-.5f;
+                float a=fract(rx+(pass+.5f)/count)-.5f;
                 float b=fract(ry+radical(pass+1,2))-.5f;
                 float s=u+a*pixel,q=v+b*pixel;
                 V d=f.direction(s,q),eye=f.eye;
                 // A 180-degree shutter centred on this frame. Never interpolate
                 // across cuts. Actors and wind use the shutter midpoint.
-                float dt=.5f*((pass+rand01(seed+898u))/spp-.5f);
+                float dt=.5f*((pass+rand01(seed+898u))/count-.5f);
                 const Frame& side=dt<0?previous:next;
                 eye=mix(eye,side.eye,abs(dt));
                 d=unit(mix(d,side.direction(s,q),abs(dt)));
@@ -89,15 +123,16 @@ struct Exposure:Result {
                 second+=sq(luminance(signal));
             }
             V central=f.direction(u,v);
-            V c=air.light(total/float(spp),t.sun,x,y,central,z);
+            V c=air.light(total/float(count),t.sun,x,y,central,z);
             float falloff=1.f/(1.f+.614f*(sq(u)+sq(v)));
             iris.radius[i]=radius;
-            float avg=luminance(total)/spp;
+            float avg=luminance(total)/count;
             // A noisy estimate of relative standard error, with a soft black
             // floor. The error controls how much the reconstruction filter
             // may interpolate across the original sample.
-            float variance=max(0.f,second/spp-avg*avg);
-            iris.error[i]=sqrtf(variance/max(1,spp-1))/(avg+.021f);
+            float variance=max(0.f,second/count-avg*avg);
+            iris.error[i]=sqrtf(variance/max(1,count-1))/(avg+.021f);
+            if(adaptive)dispersion[i]=iris.error[i]*sqrtf(float(count));
             raw[i]={c*(t.sun.ev*falloff),z,reactive,norm};
         }
 #ifdef XL_STILL_OIDN

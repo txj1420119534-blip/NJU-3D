@@ -141,6 +141,8 @@ def plates(a):
     cache = root / 'scene/cache'
     maps = root / 'resources'
     travel = a.mode == 'travel'
+    if getattr(a, 'materials', None) and travel:
+        raise ValueError('Metric finishes require the Scope renderer')
     if a.linear and travel:
         raise ValueError('The travel renderer cannot expose a linear negative')
     geom = cache / 'stage.xl' if travel else a.geometry
@@ -162,6 +164,13 @@ def plates(a):
         frames=log,
         stage=digest(geom),
     )
+    if not travel:
+        # Equal cameras alone do not guarantee equal illumination or a
+        # common finishing transform. Retain only content digests.
+        evidence['resources'] = {
+            path.name: digest(path)
+            for path in (maps / 'layers.xl', maps / 'look.xl', cache / 'fill.xl', maps / 'spray.xl')
+        }
     cmd = [
         binary.resolve(),
         geom,
@@ -181,6 +190,9 @@ def plates(a):
     if a.linear:
         cmd.insert(1, '--linear')
         evidence['look'] = digest(maps / 'look.xl')
+    if getattr(a, 'materials', None):
+        evidence['materials'] = digest(a.materials)
+        cmd[1:1] = ['--materials', a.materials]
     depth = 8 if travel else 16
     form = 'rgb24' if travel else 'rgb48le'
     image = 'rgb24' if travel else 'rgb48be'
@@ -245,6 +257,7 @@ if __name__ == '__main__':
         parser.add_argument(arg, type=Path)
     parser.add_argument('--engine', type=Path)
     parser.add_argument('--geometry', type=Path)
+    parser.add_argument('--materials', type=Path, help='Optional metric surface bank for Scope')
     parser.add_argument('--mode', choices=['travel', 'scope'], default='scope')
     parser.add_argument('--width', type=int, default=1536)
     parser.add_argument('--samples', type=int, default=12)

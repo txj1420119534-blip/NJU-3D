@@ -45,6 +45,42 @@ maps=build/xianlin/scans
 
 GLB 的基础层是 metallic-roughness。清漆、绒光和各向异性另用 glTF 扩展描述。支持程度、着色模型和高光强度取决于导入器。重新挂样时只平移导入的几何，使用相同相机与灯具。对照两套 PNG，尤其要检查窄高光和重复边界。通过此测试只说明样板可在 Blender 和 glTF 之间交换。它没有给校园自动展开光照 UV、制作 LOD 或验证 Unity 与 UE5。
 
+## 给摄影镜头换材质
+
+使用[仙林摄影流程](../film/scope/README.md#从工程开始)里的漫游工程 `movie`，配合上文的 `kit`、`maps` 和 `run`。下面先建一个[《光落仙林》](../film/scope/README.md#光落仙林)的新剪辑。如果已完成同样的 prepare，直接从材质缓存开始。
+
+```bash
+fx=campuses/xianlin/film/scope
+gold="$run/film-glint"
+SCOPE_BOOKS=1 SCOPE_CRANE=1 SCOPE_DEW=1 SCOPE_CANOPY=1 \
+  SCOPE_STREET=1 SCOPE_GARDEN=1 bash "$fx/run.sh" prepare "$movie" "$gold" "$fx/glint.json"
+.venv/bin/python -I "$kit/layers.py" "$maps" \
+  --stage "$movie/scene/cache/stage.json" --output "$run/finish.xl"
+bash "$fx/silver.sh" "$movie" "$run/filter"
+for pass in A B; do
+    settings=()
+    if [[ $pass == B ]]; then settings+=(--materials "$run/finish.xl"); fi
+    .venv/bin/python -I "$fx/stills.py" "$movie" "$gold/edit" "$run/$pass" \
+      --engine "$run/filter/silver" --geometry "$gold/close.xl" \
+      --width 1280 --samples 12 --frames 30 90 150 210 336 "${settings[@]}"
+done
+.venv/bin/python -I "$kit/compare.py" "$run/Compare.html" --pair "$run/A" "$run/B"
+```
+
+- A 与 B 都用电影相机。原有的 `run.sh control` 使用漫游相机，保留给另一种对照。比较页会检验分镜、相机记录、几何、画幅、采样、渲染程序、灯光与定色资源和图片哈希。对照旧程序产生的档案时显式加上 `--historical`，页面会标明差异。多次给出 `--pair` 可合并不同镜头。每页只用一版材质。网页内嵌原像素尺寸的 8 位预览，16 位原图留在各输出目录。
+- 材质缓存依赖当前剪辑使用的材质表。脚本先复现近景版的玻璃参数再绑定每个槽位。渲染器拒绝表项变化的缓存。默认边长 2048，13 组扫描的缓存约 555 MiB。试拍可选 `--edge 1024`。新剪辑或更换贴图后重新生成。不要混用带题字和无题字的工程。
+- 石材沿实际构件计算雨痕与收边，尽量保留现有凿面和灰缝。木纹跟随板件长边。书背采用自身参数和烫金遮罩，莲叶与花瓣沿叶脉和瓣纹透光。铜绿、漆层磨损和玻璃轻微挠曲都是视觉估计，未经现场反射率或光谱测量。
+- 影片先用新目录和小尺寸测试。把同一 `--materials "$run/finish.xl"` 传给 `bash "$fx/run.sh" render "$movie" "$gold"`。可选 `--adaptive` 用上一帧的亮度波动给下一次曝光分配采样，上限由 `--spp` 或 `--shot-spp` 决定。切镜后重新采样，不共用上一镜的画面。更换材质、分辨率或采样策略须独立建片，避免混剪。给连续帧、封装与网页留出空间，保留通过验收的母版。
+
+
+在渲染长镜头前，可以用独立的小程序检查缓存错配保护、跨边采样、各级缩图与斜射方向。只读材质缓存，依赖同一套 Embree 4 头文件和运行库。不要加 `-ffast-math`，否则编译器可能移除有限值检查。
+
+```bash
+g++ -std=c++17 -O2 -Wall -fopenmp -I"$movie/compiler/bin/includes/usr/include" \
+  "$kit/probe.cpp" -l:libembree4.so.4 -o "$run/probe"
+"$run/probe" "$run/finish.xl"
+```
+
 ## 来源
 
 [Poly Haven](https://polyhaven.com/license) 的参考材质采用 CC0 1.0。清单逐项列出作者、原始链接、物理范围、通道、校验值和均值。色彩按 sRGB 解码，其余图为数据。参考扫描来自不同地点，不能据此认定现场使用了某一牌号的石材、金属或皮革。公开演示保留[底图与高程署名](../survey/NOTICE.txt)，原始贴图、外部照片、题字输入和含受限内容的工作副本留在本地。

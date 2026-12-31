@@ -76,6 +76,10 @@ def encode(a, job, folder):
     render = [str(a.engine.resolve()), str(a.stage), str(a.maps), str(a.grade), str(a.light), str(a.movie),
               str(a.width), str(a.height), str(job['render_from']), str(job['stop']),
               '1', str(job.get('spp', a.spp)), str(int(a.temporal))]
+    if getattr(a, 'materials', None):
+        render[1:1] = ['--materials', str(a.materials)]
+    if getattr(a, 'adaptive', False):
+        render.insert(1, '--adaptive')
     if a.plume:
         render.append(str(a.plume))
     # Convert full-range AgX display RGB to limited-range BT.709 once.
@@ -171,6 +175,7 @@ def main():
         p.add_argument(arg, type=Path)
     p.add_argument('--engine', type=Path, required=True)
     p.add_argument('--plume',type=Path)
+    p.add_argument('--materials',type=Path, help='Optional metric surface bank for Scope')
     p.add_argument('--sound',type=Path)
     p.add_argument('--dest',type=Path)
     for name, default in dict(width=1920, height=1080, spp=2, crf=15, threads=4, chunk=192,
@@ -178,6 +183,8 @@ def main():
         p.add_argument('--'+name, type=int, default=default)
     p.add_argument('--deep',action='store_true',default=argparse.SUPPRESS,
                    help='Receive RGB48LE from the scope renderer and encode a 10-bit H.264 master')
+    p.add_argument('--adaptive', action='store_true', default=argparse.SUPPRESS,
+                   help='Budget Scope rays from the previous frame, resetting at cuts')
     p.add_argument('--temporal', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--double', nargs='+', default=[], metavar='SHOT[=SECONDS]',
                    help='Use twice the samples on selected shots or on their first chunks')
@@ -190,6 +197,10 @@ def main():
     manifest = json.loads(a.manifest.read_text())
     if (manifest.get('format')=='RGB48LE') != getattr(a,'deep',False):
         p.error('The scope manifest requires --deep and the matching 16-bit renderer')
+    if getattr(a, 'adaptive', False) and not (getattr(a, 'deep', False) and a.temporal):
+        p.error('Adaptive exposure requires temporal Scope rendering')
+    if a.materials and not getattr(a, 'deep', False):
+        p.error('Metric finishes require the Scope renderer')
     if getattr(a, 'deep', False):
         # H.264 4:2:0 requires an even raster. Round the height to its nearest
         # even integer, e.g. 1536 x 643.5 becomes 1536 x 644.
