@@ -1,0 +1,9 @@
+#current:has(#title[data-walk-label]){
+  max-width:min(414px,calc(100vw - 2 * var(--side) - 54px));
+}
+@media(max-width:426px){
+  #current:has(#title[data-walk-label]){
+    gap:8px;
+    padding-inline:10px;
+  }
+}
