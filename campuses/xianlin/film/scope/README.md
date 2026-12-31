@@ -243,6 +243,17 @@ rolls=("$cut" "$after" "$wet" "$sunset")
 - 输入与输出均为 BT.709 有限范围，合片会重新编码。输出与各卷一样有 `publish/` 下的 10 位及播放版本、中文字幕和校验记录。播放版与 10 位合片的差异见 `metrics.json`。结合 `screen/` 中的实际画面，放大检查车轮、金色笔画和花瓣有没有重影。修改任一输入或制作参数时另选一个新目录。
 - [小样校验](calibrate.py)实际交换两段影片的位置，检查分数秒寻帧、画面的顺序和 Y、Cb、Cr 三平面的漂移。此处裸视频管道两侧都需声明色彩参数。只标记输出时，某些 FFmpeg 版本会对本应保持的码值再次转换。
 
+### 31 镜同机位对照
+
+为四卷分别拍摄上文的 `control` 和 `stills`，使用相同尺寸和采样数。默认每镜取一帧。若自行指定 `--frames`，每卷要覆盖合片中实际使用的镜头并落在入出点之间。合片使用每段中间时刻最近的一组。四卷中有同名的镜头，脚本还会核对来源卷、剪辑摘要和裁切后的帧号。
+
+```bash
+.venv/bin/python -I "$fx/contacts.py" "$feature" "$feature/Proof.html" "${rolls[@]}"
+.venv/bin/python -I "$fx/contacts.py" "$feature" "$feature/Show.html" "${rolls[@]}" --film
+```
+
+两种对照页都可使用前面的 `--pickup` 和 `--prints`。片中抽掉的停顿不会改变剧照的相机和演员采样时刻。网速或内存受限时，单独使用第一份页面和播放版 MP4 即可。整片页面将影片编码放进 HTML，体积明显更大。
+
 ## 本机出图
 
 `Scope.blend`、`Xianlin.blend`、`libraries.json` 与 `Libraries/` 保持同级。打开 `Scope.blend`，在 `NJU · Xianlin / Scope` 的视频序列编辑器中查看全片、章节标记和嵌入音轨。每个编号场景可单独调灯、调焦点和合成，帧号沿用原漫游时间线。例如全片第 531 帧对应门厅镜头的源帧 4704。编辑时留存原件，用同级副本保存。
