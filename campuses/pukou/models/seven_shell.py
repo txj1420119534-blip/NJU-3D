@@ -248,15 +248,17 @@ def straight(c):
         barrier(c,a,SOUTH,LEVEL,CEILING,.243,.121)
 
 
-def recess(c,wall,light,line,edge,a,d,ground=STEP,panes=None,skip=False):
+def recess(c,wall,light,line,edge,a,d,ground=STEP,panes=None,skip=False,upper_only=False):
     with facade(a,d,wall,light,line,edge) as n:
         slots=[]
         pitch=n/(panes if panes else max(1,round(n/3.616)))
         if n>1.607 and not skip:
+            rows=[(SILL,HEAD)]
+            if not upper_only:rows.append((max(ground+.716,GSILL),GHEAD))
             width=min(2.217,pitch-.614)
             for i in range(round(n/pitch)):
                 x=(i+.5)*pitch
-                for lo,hi in ((SILL,HEAD),(max(ground+.716,GSILL),GHEAD)):
+                for lo,hi in rows:
                     slots.append((x-width*.5,x+width*.5,lo,hi))
                     window(light,x,(lo+hi)*.5,width,hi-lo,4 if width>2. else 3)
         breaks(wall,0.,n,ground,CEILING,slots)
@@ -269,9 +271,9 @@ def back(c):
     with room(c,"supply","rear_frames","rear_bands","rear_edge") as (p,f,k,t):
         for j,(a,d) in enumerate(zip(NE,NE[1:])):
             pitch={0:1,3:4,4:2,6:8,7:4}.get(j)
-            recess(c,p,f,k,t,a,d,STEP if j<4 else REAR,pitch,j in (1,2))
+            recess(c,p,f,k,t,a,d,STEP if j<4 else REAR,pitch,j in (1,2),j>=7)
         for j,(a,d) in enumerate(zip(WEST,WEST[1:])):
-            recess(c,p,f,k,t,a,d,REAR if j==0 else STEP,None,j in (1,3))
+            recess(c,p,f,k,t,a,d,REAR if j==0 else STEP,None,j in (1,3),j<=2)
         # The east end turns through a full half circle. Stand a
         # continuous two-storey vertical window in its outmost sector.
         for j,(a,d) in enumerate(zip(EAST,EAST[1:])):

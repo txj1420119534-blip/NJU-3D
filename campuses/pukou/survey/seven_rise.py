@@ -180,6 +180,8 @@ def gaze(key,x,y,z,u,v,h,blend):
 
 def within(x,y):
     """Replace illustrative trees, lamps and cars inside the observed yards."""
+    import seven_yard
+    if seven_yard.within(x,y):return True
     if -479.3<x<-411.5 and -205.1<y<-101.9:return True
     if -414.<x<-385.7 and -195.<y<-122.:return True
     if -386.6<x<-374. and -164.13<y<-127. and -416.2<x+.65*(y+150.)<-382.69:return True

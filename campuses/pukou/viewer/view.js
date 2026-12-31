@@ -771,10 +771,15 @@ function grounds(scene,buffer,offset){
   // either floor plate. At a landing the incoming level disambiguates
   // the lower passage and the upper balcony directly over it.
   const seven=scene.metadata.seven;
-  if(seven&&x> -481&&x< -411&&y> -195&&y< -102){
+  if(seven&&x> -499&&x< -411&&y> -195&&y< -65){
    const {frame:[ox,oy,co,si],plates:[ground,deck],corner:[lip,toe,rise,go,width,end],
     arc:[cx,cy,inner,outer,wall,lo,turn,hi],levels:[foot,step,upper,rear],flight}=seven;
    const u=-(x-ox)*co-(y-oy)*si,v=-(x-ox)*si+(y-oy)*co;
+   if(seven.courts){
+    const {west,levels:[yard],entrances,finish}=seven.courts;
+    if(inside([u,v],west))return yard;
+    if(entrances.some(r=>inside([u,v],r)))return yard+smooth(u,west[5][0],finish)*(h+.025-yard);
+   }
    const angle=Math.atan2(u-cx,cy-v)*180/Math.PI,r=Math.hypot(u-cx,cy-v);
    const high=previous>upper-.39;
    if(angle>=lo-1e-6&&angle<=hi&&r>=inner&&r<=outer){
@@ -794,6 +799,7 @@ function grounds(scene,buffer,offset){
     return foot+rise*(1+Math.min(2,Math.floor((t-toe)/go)));
    }
    if(inside([u,v],ground))return v>45.015?rear:step;
+   if(seven.courts&&inside([u,v],seven.courts.public))return h+.019;
    if(u>=-12.2&&u<=49.5&&v<21.)return h+.019;
   }
   const climb=scene.metadata.seven_rise;

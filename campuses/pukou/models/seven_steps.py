@@ -231,3 +231,5 @@ def build(c,s):
     seven_bank.build(c,s)
     cameras(c,s)
     c.seven_rise=r.metadata()
+    import seven_court
+    seven_court.build(c,s)
