@@ -40,9 +40,11 @@ import refectory_east
 import crown
 import northeast
 import meridian
+import star_lane
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    **star_lane.windows(),
     **meridian.windows(),
     **avenue_register.windows(),
     **jinling_green.windows(),
