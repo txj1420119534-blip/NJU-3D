@@ -89,3 +89,42 @@ done
 | n6 | [座阶、家具、行人、镜池小牌](../notes/figure-audit.md) | ba0f37e8b30b | 8d97842df595 |
 
 n6 有 1,129 个网格原型，48,700 个放置，8,978,467 个源三角面。展开为 103,183,068 个三角面。用 [web/README.md](../web/README.md#复查入口行程)为新整校重新生成引导图和 HTML。旧的碰撞流、边表、相机验证记录与交换包不可作为新版的验收。
+
+## 远景与完整装配
+
+接上节的 n6。最终选择 n8，[三期近岸、五期东南住区、A09、G08](../notes/horizon.md)。坐标框架和镜头均保持不变。n7 只作对照，如需复核用相同 n6 输入，去掉 `--town` 并指定另一空目录。两个版本互不依赖。
+
+```bash
+n8=$units/n8
+"$p" -I "$z/porch/horizon.py" "$n6/site" "$n8" --town
+ns=$n8/site
+sha256sum "$ns"/{mesh.bin,campus.json}
+"$p" -I "$z/campus/check.py" "$ns" --report "$n8/result.json"
+```
+
+| 文件 | SHA-256 |
+| --- | --- |
+| mesh.bin | `21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53` |
+| campus.json | `b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9` |
+
+共有 1,132 个网格原型，48,703 次放置，9,085,086 个源三角形，展开 103,289,687 个。保留两区 59 个编号、1,436 台命名相机和 6,330 帧的摄影机位姿。重新生成浏览、交换、实渲时都要用 `$ns`。保留原始场景以供成对复查。
+
+### 远景配对复建
+
+与[影片程序](../film/compile.sh)和[像素取点](../atlas/picking.md)共用 Embree 4。以下的 `ray`、`pick` 分别是编译好的 `preview.cpp` 和 `pick.cpp` 可执行文件路径。核查用的摄影机文本与双边模型 SHA 一同写入新目录。需要同一文件系统以便硬链接只读网格。
+
+```bash
+nq=$n8/qa
+mkdir "$nq"
+"$p" -I "$z/porch/ridgeline.py" "$n6/site" "$ns" "$pick" "$nq/profile"
+for variant in now pre; do
+  base="$ns"
+  if test "$variant" = pre; then base="$n6/site"; fi
+  "$p" -I "$z/porch/skyviews.py" "$base" "$nq/$variant-crest" "$ray" LinkG08 LeftG08 RightG08 -w 1452 --height 968 -s 9 -j 1
+  "$p" -I "$z/porch/skyviews.py" "$base" "$nq/$variant-hill" "$ray" AboveA09 SightA09 -w 1350 --height 610 -s 9 -j 1
+  "$p" -I "$z/porch/skyviews.py" "$base" "$nq/$variant-outer" "$ray" EastBank CanalRows RidgeToday SouthBend -w 1122 --height 748 -s 6 -j 1
+done
+"$p" -I "$z/porch/skyproof.py" "$n6/site" "$ns" "$nq" "$nq/profile/report.json" "$nq/proof"
+```
+
+三幅对照图板分别为 [入口](../evidence/skyline.jpg)、[历史视线](../evidence/sky-gates.jpg)和[两岸](../evidence/sky-houses.jpg)。旧机位的墙面在两次试渲中没有显著变化，属于预期遮挡。报告另含原像素变化数及阈值 16 的变化数。
