@@ -41,9 +41,11 @@ import crown
 import northeast
 import meridian
 import star_lane
+import humanities
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    **humanities.windows(),
     **star_lane.windows(),
     **meridian.windows(),
     **avenue_register.windows(),
