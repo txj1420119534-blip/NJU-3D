@@ -40,6 +40,8 @@ FACADES={
     **{"Poly"+k:("northCourt",()) for k in ("Front","Back","Side","Left")},
     **{"PolyStore"+k:("northWorks",()) for k in ("Front","Back")},
     **{k:("yuhui",("apron","grooves","planting","yard_accents","yu_willow","yu_elm",
+                   "parkGrove0","parkGrove1","parkLight","parkCycle0","parkCycle1","parkCycle2",
+                   "parkPalm0","parkPalm1","parkStone","parkBelt0","parkBelt1",
                    "yu_palm","yu_cycle0","yu_cycle1",*(f"shrub{j}" for j in range(10))))
        for k in ("YuhuiOrtho","YuhuiBackOrtho","YuhuiNorthOrtho","YuhuiSouthOrtho")},
     **{k:("siyuan",("parking","paving","court"))

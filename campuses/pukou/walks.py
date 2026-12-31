@@ -23,6 +23,7 @@ import plaza
 import lecture_site
 import octagon
 import yu
+import yu_drive
 import dining
 import residence
 import xiping
@@ -341,6 +342,7 @@ WALKS=[
    (165.863,2.388),(162.541,3.288),(157.751,3.63),(154.473,3.453),(151.883,2.845),
    (149.526,1.91),(147.98,1.434),(146.16,1.336),(142.501,1.245),(138.24,1.154),
    (135.458,1.009),(129.775,.91),(122.13,.71),(113.609,.821),(104.36,.79),(89.866,.72)]),
+ *yu_drive.walks(),
  ("YuShade","玉辉楼 · 西端架空区",1.187,[
    (104.194,1.541),(109.874,1.739),(115.512,3.211),(119.321,6.328),
    (121.193,9.168),(121.557,11.31),(122.069,13.692),(123.957,14.807),
@@ -387,6 +389,8 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key in ("YuPark","YuParkBack"):
+        return yu_drive.ground(base-.073,x,y)
     if key in humanities.KEYS:return humanities.level(x,y,base-.073)
     if key in end_path.KEYS:return end_path.level(grid["end_path"],x,y,base-.073)
     if key in yun_steps.KEYS:return yun_steps.level(grid["yun"],x,y,base-.073)
@@ -556,6 +560,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if (key in crown_walk.KEYS or key=="HallLoading") and not scene["metadata"].get("hall_walk"):continue
         if key in northeast.KEYS and not scene["metadata"].get("hall_grove"):continue
         if key in humanities.KEYS and not scene["metadata"].get("humanities"):continue
+        if key in {"YuPark","YuParkBack"} and not scene["metadata"].get("yu_turn"):continue
         if key in trail.KEYS and grid["hill_paths"] is None:continue
         if key in clinic.KEYS and not scene["metadata"].get("clinic"):continue
         if key in bath.KEYS and not grid["bath"]:continue

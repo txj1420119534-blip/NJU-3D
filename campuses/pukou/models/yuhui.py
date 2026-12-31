@@ -814,7 +814,8 @@ def grounds(c,walls):
         for x,y,k in ((111.752,14.977,9),(113.936,18.278,8),(112.142,21.451,7),
                       (115.169,22.2,4),(116.71,28.91,5),(111.11,27.621,9)):
             bush(x,y,plane,k)
-        for x,y in ((124.81,EDGE-3.812),(128.046,EDGE-4.141),(133.477,EDGE-5.47),
+        import yu_drive
+        for x,y in ((124.81,EDGE-3.812),(128.046,EDGE-4.141),(129.661,EDGE-5.47),
                     (112.731,13.058),(114.163,12.572)):
             walls.repeat(p,"yu_palm",(x,y,plane,x),palm,Random(678))
             wall(c,x-.249,x+.249,y-.248,y+.249,plane-.153,plane+3.04)
@@ -824,7 +825,7 @@ def grounds(c,walls):
         for x,y in ((108.71,EDGE-3.276),(129.361,EDGE-9.87),(111.293,ABOVE+5.237)):
             walls.repeat(p,"yu_elm",(x,y,plane,x),canopy,Random(20774),0)
             wall(c,x-.256,x+.254,y-.26,y+.252,plane-.223,plane+4.573)
-        for j in (*range(8),*range(16,27)):
+        for j in (*range(8),*range(16,24)):
             bush(98.86+j*1.345,EDGE-1.676,plane,7 if j%4 else 3)
         # Short rail, paired refuse containers and the bent arm of the
         # approach light occupy the gap in the hedge at the path edge.
@@ -841,8 +842,19 @@ def grounds(c,walls):
                 f.box(-4.746+k,0.,.731,.408,.531,.117,"slate")
         wall(c,111.187,118.902,EDGE-.324,EDGE-.204,plane-.134,plane+1.045)
         wall(c,109.812,110.772,EDGE-.532,EDGE+.034,plane-.024,plane+.819)
-        for j in range(8):
-            bush(SOUTH-.57+j*6.329,OUTER-4.241,plane,8 if j%3 else 5)
+        for j,(x,y) in enumerate(yu_drive.SHADE):
+            scale=(.727,.792,.829,.754,.711,.815,.764,.795)[j]
+            tree=c.part(KEY,"parkGrove"+str(j%2),1)
+            if not tree.vertices:
+                from materials import MAT
+                canopy(tree,Random(1471+j%2),j%2)
+                # Narrower at the tips, with a heavier drooping skirt.
+                tree.vertices=[(u*(.914+.117*sin(v*1.46)-max(0.,w-6.)*.086),
+                                v*(.823+.092*sin(u*2.07)),w*.994-.092*abs(v))
+                               for u,v,w in tree.vertices]
+                tree.materials=[MAT["bark"] if a==MAT["whitewash"] else a for a in tree.materials]
+            c.instance(tree,*p.pos(x,y,plane),x+s.ANGLE,scale)
+            wall(c,x-.252,x+.253,y-.241,y+.251,plane-.126,4.548)
         for j in range(3):
             bush(111.771+j*3.912,ABOVE+6.571,plane,7+j%2)
         with f.at(109.83,EDGE-.743,plane):
@@ -881,7 +893,15 @@ def yuhui(c):
 
 
 def cameras(c):
+    import yu_drive
+    foot=yu_drive.ROAD-s.Z+1.66
     for key,title,eye,target,lens in (
+        ("YuSouthRamp","玉辉楼 · 架空区向南下坡",(134.12,-3.644,CARPET+1.66),
+         (134.12,-21.13,foot-.517),19.639),
+        ("YuCycleRow","玉辉楼 · 自行车停放带向西",(171.724,-45.54,foot),
+         (148.25,-45.54,foot+.108),18.965),
+        ("YuSouthWing","玉辉楼 · 从草坪回望南翼",(161.67,-50.891,foot),
+         (164.064,-26.618,6.875),17.12),
         ("Yuhui","玉辉楼 · 大道东望",(86.992,-.115,-.45),(136.56,1.217,5.276),19.78),
         ("YuLetters","玉辉楼 · 西端题字",(90.937,22.853,-.383),(119.226,18.961,9.916),17.94),
         ("YuPortal","玉辉楼 · 两级入口",(126.477,1.588,CARPET+1.66),(141.073,1.06,3.318),18.654),

@@ -11,7 +11,20 @@ def windows():
     b=p.campus(p.AIR)
     c=p.campus(p.EYE)
     d=yu.campus(yu.ROAD)
+    yard=yu.campus(yu.PARK)
+    # Separate exposures. 1-14 is a winter view at the T junction.
+    tee=(.737334,308.524604,-2.341512,-.195289,1.246285,.4522)
     return {
+        "AislePark":("1-05","f",yard,1584,0,576,1584,872),
+        "AisleLawn":("1-05","f",yard,2112,320,1024,1536,960),
+        "AisleBack":("1-05","l",yard,1280,0,424,1280,782),
+        **{"AisleT"+k.upper():("1-14",k,tee,1280,0,256,1280,792) for k in "frbl"},
+        "AisleFork":("model","b",yu.campus((136.,33.9,1.33,1.4,-6.,0.)),
+                     1280,0,280,1280,720),
+        "AisleRow":("model","f",yu.campus((135.23,46.12,2.883,24.,2.2,0.)),
+                    1280,0,280,1280,720),
+        "AisleWestbound":("model","l",yu.campus((160.61,45.98,-.367,2.,-2.8,0.)),
+                          1280,0,280,1280,720),
         "AisleFromRoad":("1-04","f",d,1312,0,256,1312,1056),
         "AisleToYu":("1-04","b",d,1312,0,256,1312,1056),
         "AisleNorth":("1-04","r",d,1312,0,256,1312,1056),

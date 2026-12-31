@@ -70,9 +70,15 @@ RAMBLE=((-168.89,-369.11),(-165.48,-364.779),(-162.095,-358.148),
         (-161.134,-351.846),(-162.37,-344.95),(-161.307,-337.634),
         (-159.27,-333.003),(-154.916,-329.548),(-149.261,-326.32))
 BACK=LineString(RAMBLE)
-CROSS=((-183.49,-322.52),(-149.81,-319.109),(-117.91,-317.312),
+SEED_CROSS=((-183.49,-322.52),(-149.81,-319.109),(-117.91,-317.312),
        (-89.78,-316.712),(-53.267,-316.987),(-27.689,-318.221),
        (-4.03,-320.908),(114.,-325.))
+# 1-14 front and left, 1 back. The lane ends in a T rather than
+# running through the trees east of Central Avenue. Keep the western
+# part fixed and ease the approach between the two beds. The old
+# reservation above keeps the distant nursery's spacing unchanged.
+CROSS=(*SEED_CROSS[:4],(-62.76,-313.57),(-38.688,-311.41),
+       (-23.806,-310.145),(-.71,-309.443))
 LIMITS=(-172.,-383.,-18.,-322.425)
 PATCH=box(*LIMITS)
 EDGE=SHORE.buffer(.325,quad_segs=1)

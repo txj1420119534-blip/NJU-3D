@@ -879,6 +879,7 @@ function grounds(scene,buffer,offset){
  }
  const woodCells=triangles(scene.metadata.wood_steps);
  const yardCells=triangles(scene.metadata.supply_yard);
+ const turnCells=triangles(scene.metadata.yu_floor);
  function surface(map,x,y){
   const faces=map.get(bin(cell(x),cell(y)));
   if(!faces)return;
@@ -1513,11 +1514,19 @@ function grounds(scene,buffer,offset){
    const level=atriumLevel(x,y,previous);
    if(level!==undefined)return level;
   }
-  if(scene.metadata.yu&&x>7&&x<113&&y>-281&&y<-202){
+  if(scene.metadata.yu_floor&&x>38&&x<123&&y>-328&&y<-277){
+   h=surface(turnCells,x,y)??h;
+  }
+  if(scene.metadata.yu&&x>7&&x<113&&y>-287&&y<-202){
    const [tx,ty,tz,az,patches]=scene.metadata.yu;
    const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
    for(const [l,r,b,t,a,d,h0,h1] of patches){
     if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp((u-a)/(d-a),0,1);
+   }
+   // Earlier turn previews carry the profile without the surface mesh.
+   if(!scene.metadata.yu_floor&&scene.metadata.yu_turn){
+    const [l,r,b,t,h0,h1]=scene.metadata.yu_turn;
+    if(l<=u&&u<=r&&b<=v&&v<=t)h=h0+(h1-h0)*(v-b)/(t-b);
    }
   }
   if(scene.metadata.dining&&x>-655&&x<-550&&y>-191&&y<-99){

@@ -99,6 +99,25 @@ for(const {key,first,count} of scene.walking.shots){
 }
 if(!follow.checked||follow.checked!==scene.walking.frames.length)
  throw new Error('Route frame count '+JSON.stringify(follow));
+if(scene.metadata.yu_turn){
+ const [tx,ty,tz,az]=scene.metadata.yu,[l,r,b,t,h0,h1]=scene.metadata.yu_turn;
+ const c=Math.cos(az),s=Math.sin(az);
+ const test=report.turn={profiles:0,peak_m:0};
+ for(const offset of [-1.6,-.8,0,.8,1.6]){
+  const u=(l+r)*.5+offset;
+  const run=Array.from({length:89},(_,i)=>{
+   const w=(.5+i)/89,v=b+w*(t-b);
+   return [tx+c*u-s*v,ty+s*u+c*v,h0+(h1-h0)*w+1.66];
+  });
+  for(const way of ["up","down"]){
+   const k="YuPark/"+offset+"/"+way;
+   check(k,way==="up"?run:[...run].reverse());
+   const error=report.paths.at(-1).max_eye_offset_m;
+   if(error>.001)throw new Error("Yu ramp "+k+" "+error);
+   test.peak_m=Math.max(test.peak_m,error);test.profiles++;
+  }
+ }
+}
 if(scene.metadata.humanities){
  const {origin:[tx,ty,az],door:[dx,dy],levels:[yard,sill],edge:[first,east],
         ramp:[high,low,y],heads:[,,,front,recess],access:[ds,de],court:[,r,b]}=scene.metadata.humanities;

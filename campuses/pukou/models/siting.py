@@ -127,8 +127,9 @@ class Limits:
             if -84.<u<-.27 and -32.91<v<1.1 and group in ("cars","lighting"):return "siyuan_apron"
             if -65.<u<-12.27 and -2.1<v<32.18:return "siyuan_steps"
             if -109.48<u<17.94 and 9.58<v<61.96:return "siyuan_rooms"
-        if self.yuhui and 2.<x<114. and -307.<y<-168.:
+        if self.yuhui and 2.<x<119. and -325.<y<-168.:
             u,v=yu.local(x,y)
+            if 122.-pad<u<201.+pad and -49.77-pad<v<-25.:return "yuhui_drive"
             if 92.-pad<u<196.+pad and -31.-pad<v<98.+pad:
                 return "yuhui_courts"
         if self.dining and -662.<x<-548. and -192.<y<-101.:

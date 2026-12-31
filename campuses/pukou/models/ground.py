@@ -207,6 +207,9 @@ class Site:
         if getattr(c,"northeast",False):
             northeast.grade(self)
             star_lane.grade(self)
+            # The bicycle hardstand in 1-05 spans the abrupt change
+            # in the old 30 m grid. Ease the drop south of the road.
+            level(42.,110.,-322.,-284.,-3.55,10.)
             import humanities
             # Keep the two entrances level. No change on the axis beyond
             # x=-16. The last two grid intervals blend into the lawn.
@@ -265,6 +268,8 @@ class Site:
         # and soil variations in the surface shader instead of 4 m squares.
         import meadow
         color[meadow.grass(tx,ty)]=MAT["turf1"]
+        if getattr(self.c,"northeast",False):
+            color[(tx>12.)&(tx<119.)&(ty<-273.)&(ty>-384.)]=MAT["turf1"]
         if getattr(self.c,"gables",False):
             color[(tx>-433.)&(tx<-357.)&(ty>-9.)&(ty<83.)]=MAT["turf1"]
         outside=~contains_xy(self.boundary,tx,ty)
@@ -375,16 +380,23 @@ class Site:
         if record:
             self.c.lanes.append({"name":name,"width":width,"points":flush(coords)})
             self.routes.append(route)
-        if (getattr(self.c,"northeast",False) and name=="南段步道"
-                and coords[0][0]<0.):
+        if getattr(self.c,"northeast",False) and name=="孔子路" and coords[0][0]>-184.:
+            # 1-14 right: the verge opposite the turn is unbroken.
+            # Retain the former reservation for the seeded nursery.
+            import minghu
+            coords=minghu.CROSS
+        if getattr(self.c,"northeast",False) and name=="南段步道":
             # 1-14 left. At the west corner the short path finishes on
             # Kongzi Road. Beyond it the plaza bed reaches the car bays.
             # Keep only the nursery reservation to avoid resampling the
             # rest of the campus when changing this junction.
             import minghu
             x=coords[0][0]
-            end=LineString(minghu.CROSS).intersection(LineString([(x,-363.),(x,-308.)]))
-            coords=(coords[0],(x,end.y))
+            if x<0.:
+                end=LineString(minghu.CROSS).intersection(LineString([(x,-363.),(x,-308.)]))
+                coords=(coords[0],(x,end.y))
+            else:
+                coords=(coords[0],(x,-335.1),(14.43,-333.81),(13.48,-332.81),(10.82,-332.214))
             self.c.lanes[-1]["points"]=flush(coords)
         if getattr(self.c,"northeast",False) and name==star_lane.LINK:
             # The western approach ends in a shared brick crossing.
@@ -540,7 +552,7 @@ class Site:
         east=((-183.49,-322.52),(-4.03,-326.53),(114,-325))
         if getattr(self.c,"minghu",False) or getattr(self.c,"northeast",False):
             import minghu
-            east=minghu.CROSS
+            east=minghu.SEED_CROSS
         import kongzi
         from ribbons import lane
         for route in (kongzi.WEST,east):
@@ -551,7 +563,10 @@ class Site:
         # The transverse junction lies on the campus side of both gatehouses.
         # Keep the avenue clear of continuous curb strips across the forecourt.
         south_cross=box(-33.2,-393.,33.2,-380.)
-        self.road("东环路",gate_house.EAST_ROAD,5.4,offset=.063,openings=south_cross)
+        east_open=south_cross
+        if getattr(self.c,"northeast",False):
+            east_open=south_cross.union(box(114.,-323.98,119.,-317.42))
+        self.road("东环路",gate_house.EAST_ROAD,5.4,offset=.063,openings=east_open)
         self.road("翠坪路",gate_house.WEST_ROAD,7.4,offset=.083,openings=south_cross)
         if not getattr(self.c,"minghu",False):
             self.road("明湖小径",[(-152,-326),(-112,-332),(-74,-332),(-33,-345),(-21,-365)],2.52,"walk",False,offset=.084)

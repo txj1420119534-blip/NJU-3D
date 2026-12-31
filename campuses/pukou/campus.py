@@ -13,6 +13,7 @@ from service import EXITS
 import crown
 import northeast
 import star_lane
+import yu_drive
 from aster import X as SX,Y as SY,Z as SZ,TIP,COLLAR,RINGS,LAWN,DRONE,EYE_HALF
 import vault
 import fields
@@ -365,6 +366,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         star_verge.cars(c,terrain)
         import star_green
         star_green.build(c,terrain)
+        import park_turn
+        park_turn.build(c,terrain)
     if layout=="campus":
         from siting import place
         northeast.finalise(c,terrain)
@@ -437,6 +440,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "wood_steps":getattr(c,"wood_steps",None),
               "crosswalk":getattr(c,"crosswalk",None),
               "yu":yu.META if not partial else None,
+              "yu_turn":yu_drive.META if not partial else None,
+              "yu_floor":getattr(c,"yu_floor",None),
               "dining":dining.META if layout in ("campus","blocks") else None,
               "supply":refectory_east.PROFILES if layout in ("campus","blocks") else None,
               "supply_yard":getattr(c,"supply_yard",None),
