@@ -1,9 +1,14 @@
-// A step-free itinerary is a sequence of measured ground positions and
-// elevator commands. Board and leave through the actual threshold. Only
-// the first point is snapped. All moves use the ordinary level-access mode.
+// All itineraries snap only the first point. Elevator and level journeys
+// always require step-free mode. A separate set of marked stair itineraries
+// uses the ordinary walker, with no elevator events or automatic level snaps.
 class FloorJourney{
   constructor(spec,surface,bank){
-    if(!surface.stepFree||bank.job)throw Error('无法开始无台阶行程');
+    if(bank.job)throw Error('请到站后再选择带路');
+    if(spec.stairs){
+      if(surface.stepFree||spec.events.length||!(spec.levels?.length>=2)||
+         spec.profile?.length!==spec.route.length||spec.route.some(p=>!Array.isArray(p)))
+        throw Error('该行程需走楼梯');
+    }else if(!surface.stepFree)throw Error('无法开始无台阶行程');
     this.spec=spec;this.surface=surface;this.bank=bank;
     this.at=0;this.travelled=0;this.budget=0;this.wait=0;
     this.rides=0;this.calls=0;this.maxStep=0;this.count=0;
@@ -118,7 +123,7 @@ class FloorJourney{
       const x=this.start[0]+f*(point[0]-this.start[0]),y=this.start[1]+f*(point[1]-this.start[1]);
       const p=this.eye,n=this.surface.move(p,x-p[0],y-p[1]);
       const dz=Math.abs(n[2]-p[2]);
-      if(Math.hypot(n[0]-x,n[1]-y)>.002||dz>.02601){
+      if(Math.hypot(n[0]-x,n[1]-y)>.002||dz>(this.spec.stairs ? .181 : .02601)){
         this.error='前方有高差或遮挡';return;
       }
       this.budget-=this.stride;

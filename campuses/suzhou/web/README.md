@@ -222,3 +222,52 @@ done
 node -e "$(cat "$z"/web/{reflection,sectors,cover,draw,walk,lifts,levelwalk,test_stream,transfer.test}.js)" \
   "$r/Suzhou.html" "$r/transfer.json" < "$r/guide/contacts.bin"
 ```
+
+## 天枢楼和文正楼的七条入口行程
+
+完成[入口回装](../porch/README.md)后，「地点 → 带路」在原来八条乘梯行程之外提供下列行程。每个起点均已放在指定楼层。四条同层行程只检查该段的无台阶状态。从别处能否无台阶抵达起点仍须另查。后面三条行程需要实际登阶，开启无台阶模式时可以预览，无法出发。结束行程、暂停后接手或切回自由行走时恢复先前模式。
+
+| 地址片段 | 位置 | 经过楼层 | 水平投影 m |
+| --- | --- | --- | ---: |
+| `#indoor/bridge` | 天枢楼南阅览室、玻璃连桥、北阅览室 | 2 | 83.5 |
+| `#indoor/highhall` | 天枢楼折窗高厅 | 3 | 52.0 |
+| `#indoor/canopy` | 沿山路、西侧树池和穿堂 | 1 | 42.5 |
+| `#indoor/upper` | 文正楼二层长廊 | 2 | 47.1 |
+| `#indoor/spiral` | 天枢楼南回旋梯、连桥、北回旋梯 | 1 → 2 → 1 | 179.8 |
+| `#indoor/folds` | 天枢楼两部回旋梯与高厅 | 1 → 2 → 3 → 2 → 1 | 188.4 |
+| `#indoor/return` | 文正楼两端楼梯与长廊 | 1 → 2 → 1 | 102.3 |
+
+「剖切」新增两栋建筑的 5 张水平切片、10 个步行落点。上层只显示在对应高度可以进入的落点。行走小地图在楼梯上按高度选择最接近的楼层，角标表示终点层。楼梯上沿行进方向调节俯仰。相机遵循实际步行求解的眼高，参考线上的高度只决定预览楼层与俯仰方向。
+
+### 复查入口行程
+
+沿用同一实例的编译工具。`s` 指新整校的 `site`，`q` 指本次独立检查目录，`z=campuses/suzhou`。按 [guide/run.sh](../guide/run.sh) 编译 `height`。用 [porch/routes.py](../porch/routes.py) 生成匹配的 `pathways.json`，在 `guide/network.py verify` 之前接入，随后同样逐向核查 102 条连接，再检查 59 × 58 组起终点。四处途经点有调整，分别为 8↔9、9↔10、9↔36、11↔44。不要给旧场景替换文件摘要冒充复检。
+
+```bash
+p=.venv/bin/python
+d="$q/links"
+out="$q/entrance"
+"$p" -I "$z/web/levelcheck.py" "$d/contacts.bin" "$out" --entry "$s" --layout "$d/layout.txt"
+OMP_NUM_THREADS=1 "$d/height" "$s/mesh.bin" "$d/layout.txt" < "$out/samples.txt" > "$out/verify.csv"
+"$p" -I "$z/web/entryproof.py" prepare "$s" "$out"
+OMP_NUM_THREADS=1 "$d/height" "$s/mesh.bin" "$d/layout.txt" < "$out/dense.txt" > "$out/dense.csv"
+"$p" -I "$z/web/entryproof.py" report "$s" "$out"
+"$p" -I "$z/web/pack.py" "$s" "$q/Suzhou.html" --guide "$d/direct1/pathways.json"
+for which in entrance entrance-touch
+do
+  node "$z/web/headless.js" "$q/Suzhou.html" "$q/$which" "$which" loopback
+done
+```
+
+[路线来源](entry_walk.py)为入口现有自由步行用例。文正楼首层加了一段绕行避开读者。每跑 14 级的梯段原来恰被分为 35 步，每五步会出现一次正压踏鼻的射线，故把共线的引导点向低侧平移 26 mm。踏鼻与层高保持不变。[加密检查](entryproof.py)保留每一个真实步幅端点，再按不大于 10 mm 的三维间距沿段内插。两种速度逐站比对后，共用同一份加密射线检查。水平距离保留至毫米以便核对程序。实地精度沿用入口资料中的限制。
+
+### 2026-12-31 首次复测记录
+
+先在座椅初调版（网格 `f8ac58ea7f8d`）跑完上述七条。每个速度检查 5,336 步，平面合计 695.613 m，三维眼位折线合计 717.246 m。加密至 74,744 个点，共投射 4,634,128 条射线。侧向至 0.40 m 和上方至 0.50 m 范围内未检出阻挡。眼位下方距支撑面 1.486 至 1.776 m。559 个人物中最近的轴心距 0.649 m。人体轴心距不能代替与具体物件的表面距离。
+
+过道版（网格 `ba0f37e8b30b`）另打包整校 HTML，共 129,857,458 字节，SHA-256 为 `61edebbd73f803b2acf2b7b6a94d435a6c643daf6f96c5e25db50cac2fa4f6bd`。在本机 HTTP 的 Chromium 156 / SwiftShader 分别按以下方式操作，未发生页面外联、脚本或 WebGL 报错。
+
+- 桌面 1152 × 720 从二层连桥地址打开，检查无台阶约束，实走文正楼两端楼梯 771 步、102.284 m。
+- 触屏仿真 390 × 813 从同一地址打开，检查相同约束，实走天枢楼折窗与回旋梯 1,498 步、188.430 m。
+- 每端核对七条路线的 URL、楼层顺序、平面绘制及十个步行点。目视各九张实测截图，含连桥、禁用状态、路线预览、暂停、抵达，以及文正楼与天枢楼各一对二层剖切图和切入后的视野。初测中楼梯上的角标沿用无台阶字样，已更正，测试同时断言两种角标。浏览器中完整走完的仅为上面两条。
+- 本机 4 核、16 GiB 内存，后台并行渲染，桌面与触屏两组串行测试约 25 分钟。尚未用真机、Unity 或 UE 复核。下一次合装按其实际网格重新检查，并回归原有乘梯与自由行走。

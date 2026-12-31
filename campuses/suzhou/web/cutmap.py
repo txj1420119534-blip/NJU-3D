@@ -73,13 +73,17 @@ def strokes(cuts):
 
 def floors(data,streams,catalogue):
     parts={p['key']:p for p in data['parts']}
+    blocks=set(BLOCKS)
+    if data['meta'].get('porch',{}).get('garden'):
+        from entry_walk import inventory
+        blocks.update(inventory(data))
     movers=set()
     for car in data['meta']['lifts']:
         movers.update([car['car'],*car['leaves']])
         for pair in car['doors']:movers.update(pair)
     plans={}
     for row in catalogue:
-        if row['key'] not in BLOCKS:continue
+        if row['key'] not in blocks:continue
         values=list(row.get('below',[]))+[(str(i)+'F',z) for i,z in enumerate(row['levels'],1)]
         cuts=[[] for _ in values]
         tiles=[[] for _ in values]
@@ -106,7 +110,7 @@ def floors(data,streams,catalogue):
             if not a:raise ValueError((row['key'],name,'empty slice'))
             result.append(dict(label=name,z=z+row['anchor'][2],lines=a,fill=area_rings(tiles_at)))
         plans[row['key']]=result
-    if set(plans)!=set(BLOCKS):raise ValueError('Review floor plans')
+    if set(plans)!=blocks:raise ValueError('Review floor plans')
     return dict(cut=CUT,cm=True,buildings=plans)
 
 

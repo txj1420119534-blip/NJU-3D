@@ -252,7 +252,7 @@ function drawMini(force=false){
   }
   if(guide?.indoor?.active){
     guide.indoor.draw(c,guide.trip.spec,true);
-    $('pos').textContent='无台阶 · '+guide.trip.label;
+    $('pos').textContent=(guide.trip.spec.stairs?'需走楼梯':'无台阶')+' · '+guide.trip.label;
     return;
   }
   c.drawImage(baseMap,0,0);

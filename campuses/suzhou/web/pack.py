@@ -229,6 +229,9 @@ def generate(args):
             from cutmap import floors
             meta['indoor']=circuits(meta)
             data3d,get=read_model(args.model)
+            if data3d['meta'].get('porch',{}).get('garden'):
+                from entry_walk import itineraries
+                meta['indoor'].extend(itineraries(data3d))
             meta['cutmap']=floors(data3d,get,meta['studies'])
             print('ground network',len(data['stops']),'stops',len(data['edges']),'links',
                   hashlib.sha256(guide.read_bytes()).hexdigest())

@@ -34,6 +34,33 @@ def stops(data,row):
     meta=data['meta']
     lifts={q['key']:q for q in meta['lifts']}
     key=row['key']
+    if key in ('tianshu','wenzheng') and data['meta'].get('porch',{}).get('garden'):
+        from entry_walk import inventory
+        levels=inventory(data)
+        if key not in levels:return
+        X,Y,Z,a=row['anchor']
+        row['levels']=[h-Z for h in levels[key]]
+        points=[]
+        targets={
+            'tianshu':('TianshuRead','TianshuStair','GardenName','GardenDoor',
+                       'GardenBridge','GardenRail','TianshuHall'),
+            'wenzheng':('Wenzheng','WenzhengHall')}
+        for k in targets[key]:
+            cam=data['cameras'][k]
+            x,y,z=cam['eye']
+            z-=1.63
+            label=cam['label'].replace(' | ',' · ').split(' · ')[-1]
+            points.append(dict(title=label,ref=k,xyz=[x,y,z],target=cam['target'],
+                               local=[(x-X)*cos(a)+(y-Y)*sin(a),(y-Y)*cos(a)-(x-X)*sin(a),z-Z]))
+        if key=='wenzheng':
+            from geometry import wing
+            x,y=wing(-20.39,121.46)
+            z=levels[key][1]
+            points.append(dict(title='二层长廊西端',xyz=[x,y,z],
+                               target=[*wing(-9.,121.46),z+1.29],
+                               local=[(x-X)*cos(a)+(y-Y)*sin(a),(y-Y)*cos(a)-(x-X)*sin(a),z-Z]))
+        row['landings']=points
+        return
     groups={'nanyong':('west','north','south','report','well'),
             'library':('library','stacks'),'canteen_17':('seventeen',)}
     if key not in groups:

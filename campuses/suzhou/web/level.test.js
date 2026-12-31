@@ -20,6 +20,13 @@ update(true);
 let failed=0;
 for(const rate of [1,8]){
   for(const [index,spec] of items.entries()){
+    if(spec.building){
+      surface.stepFree=!!spec.stairs;
+      let rejected=false;
+      try{new FloorJourney(spec,surface,bank);}catch(error){rejected=true;}
+      ok(rejected,'unexpected mode accepted');
+    }
+    surface.stepFree=!spec.stairs;
     const run=new FloorJourney(spec,surface,bank);
     let frames=0,displays=0,largest=0;
     const id=(rate===8?1000:0)+index+1;
@@ -66,7 +73,8 @@ for(const rate of [1,8]){
       record.issue=detail;
       console.error('blocked',JSON.stringify(detail));bank.leaveScene();
     }else{
-      equal(run.rides,spec.events.length);ok(!bank.job&&drift<.004&&largest<.001&&run.maxStep<=.02601);
+      equal(run.rides,spec.events.length);
+      ok(!bank.job&&drift<.004&&largest<.001&&run.maxStep<=(spec.stairs ? .181 : .02601));
     }
     results.push(record);
   }

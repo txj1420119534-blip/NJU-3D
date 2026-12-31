@@ -8,6 +8,7 @@ class IndoorSections{
     if(!doc.cm||!doc.buildings.nanyong)throw Error('缺少平面切片');
   }
   key(spec){
+    if(spec.building)return spec.building;
     if(spec.key==='reading'||spec.key==='platforms')return 'library';
     return spec.key==='canteen'?'canteen_17':'nanyong';
   }

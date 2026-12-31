@@ -37,11 +37,21 @@ def partition(meta,layout,target):
         print(len(moving),*moving,sep='\n',file=f)
 
 
-def run(source,target,trace,layout=None):
+def run(source,target,trace,layout=None,entry=None):
     with source.open('rb') as inp:
         length=int.from_bytes(inp.read(4),'little')
         meta=json.loads(inp.read(length))['meta']
-        items=circuits(meta)
+        if entry:
+            from entry_walk import itineraries
+            import hashlib
+            with (entry/'mesh.bin').open('rb') as f:
+                if hashlib.file_digest(f,'sha256').hexdigest()!=meta['model']:
+                    raise ValueError('entry and contacts differ')
+            items=itineraries(json.loads((entry/'campus.json').read_text()))
+            if len(items)!=7:
+                raise ValueError('requires the complete entrance')
+        else:
+            items=circuits(meta)
         target.mkdir()
         program=target/'routes.json'
         with program.open('x') as f:
@@ -64,5 +74,6 @@ if __name__=='__main__':
     p.add_argument('target',type=Path)
     p.add_argument('--trace',action='store_true')
     p.add_argument('--layout',type=Path,help='Film layout.txt. Write partition and lift poses for inside.cpp')
+    p.add_argument('--entry',type=Path,help='Exercise entrance journeys separately from the eight lift programmes')
     args=p.parse_args()
-    run(args.contacts,args.target,args.trace,args.layout)
+    run(args.contacts,args.target,args.trace,args.layout,args.entry)

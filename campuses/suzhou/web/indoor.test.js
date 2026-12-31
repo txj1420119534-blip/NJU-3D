@@ -12,7 +12,8 @@ module.exports=async({mobile,page,log,sample,check})=>{
   check(begin.active&&!begin.running&&begin.inside&&begin.stepFree&&begin.key==='lift','did not enter');
   const links=await page.evaluate(()=>{
     const bad=['#indoor/other','#indoor/__proto__','#indoor/../lift','#indoor/lift?x=1','#indoor/%63ourts'];
-    return meta.indoor.length===8&&meta.indoor.every(t=>catalogueDestination('#indoor/'+t.key,meta).key===t.key)
+    const size=meta.cutmap.buildings.tianshu?15:8;
+    return meta.indoor.length===size&&meta.indoor.every(t=>catalogueDestination('#indoor/'+t.key,meta).key===t.key)
       &&bad.every(s=>!catalogueDestination(s,meta));
   });
   check(links,'programme links');
@@ -41,9 +42,9 @@ module.exports=async({mobile,page,log,sample,check})=>{
       }
       if(Math.abs(length-p.metres)>.001)throw Error('incomplete guide map');
     }
-    return {floors,rides};
+    return {floors,rides,rooms:meta.indoor.filter(p=>p.building).length};
   });
-  check(log.sections.floors.length===19&&log.sections.rides===34,'missing floor plan');
+  check(log.sections.floors.length===(log.sections.rooms?24:19)&&log.sections.rides===34,'missing floor plan');
   await sample('landing');
   await hit('#places');await hit('#guideTab');
   await page.selectOption('#walkKind','courts');

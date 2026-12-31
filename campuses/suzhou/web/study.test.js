@@ -44,7 +44,8 @@ module.exports=async({mobile,page,log,sample,check})=>{
       painter.prepare(study.asset);
       return stats;
     });
-    check(log.review.length===76&&log.review.reduce((n,a)=>n+a.instances,0)===15387,
+    const count=await page.evaluate(()=>meta.cutmap?.buildings.tianshu?16530:15387);
+    check(log.review.length===76&&log.review.reduce((n,a)=>n+a.instances,0)===count,
       'missing asset selection');
   }
   const mode=s=>press('[data-cut='+s+']');

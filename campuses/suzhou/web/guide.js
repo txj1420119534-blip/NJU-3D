@@ -115,7 +115,9 @@ class WalkingGuide{
     const interior=this.indoor?.active;
     if(interior){
       $('remaining').textContent=this.trip.label;
-      $('remaining').title=this.trip.spec.title+' · '+this.trip.rides+' / '+this.trip.spec.events.length;
+      const spec=this.trip.spec;
+      $('remaining').title=spec.title+' · '+(spec.building?spec.levels.join(' → ')+' 层':
+        this.trip.rides+' / '+spec.events.length);
     }else{
       const d=Math.max(0,Math.ceil(this.plan.metres-this.trip.travelled));
       const label=number(this.plan.ids[this.leg]);
