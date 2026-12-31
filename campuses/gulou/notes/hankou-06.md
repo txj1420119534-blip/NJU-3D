@@ -1,5 +1,7 @@
 # 汉口路校门的标线
 
+外墙、门楣、文字和路面的新材质见[校门近景验证](plaster-06.md)。本篇先查几何，保留原始表面以便复验。
+
 从[骑行镜头](lane-06.md)入口的 4K 试拍中，能看到斑马线下不该有的一截深色。把相机降到路桩下沿，白色的条带像一块块薄板，离开了路面。黄线也有同样的问题。下图左列为原高，右列为落到路面后的两处实渲。两种高度分别用 Blender 4.5.16 LTS 的 Cycles CPU、同一机位、同一盏日光拍摄，768 × 432，每像素 8 次采样，发布图只做缩小和拼接。
 
 ![汉口路，靠近伸缩门的白线和沿着路桩的黄线](../../../docs/evidence/campus-06/zebra.jpg)
@@ -35,11 +37,12 @@ s=campuses/gulou/campus6
 py=.venv/bin/python
 bpy=.venv-bpy/bin/python
 "$py" -I "$s/crosskit6.py" "$src" "$out/Gulou-Gate.glb"
+node "$s/validate6.cjs" "$out/Gulou-Gate.glb" "$out/Gulou-Gate.validator.json"
 "$bpy" -I "$s/crossblender6.py" "$out/Gulou-Gate.glb" "$out/Gulou-Gate.blend" \
   --rush "$out/check" --width 768 --samples 8
 ~~~
 
-以上资料仅来自本项目的三维模型。道路底图来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，适用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。
+第二步需要 Node 能找到 Khronos 的 gltf-validator 模块。可通过 NODE_PATH 指向已有的 node_modules。以上资料仅来自本项目的三维模型。道路底图来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，适用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。
 
 ## 摄影机复验
 

@@ -69,11 +69,11 @@ def camera(sc,name,pos,target,lens):
     return obj
 
 
-def setup(o):
+def setup(o,prepare=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     proof=json.loads(o.glb.with_suffix('.validator.json').read_text())
     if proof['issues']['numErrors'] or proof['issues']['numWarnings']:raise ValueError('Validate the GLB first')
-    bpy.ops.import_scene.gltf(filepath=str(o.glb),merge_vertices=False,import_pack_images=False)
+    bpy.ops.import_scene.gltf(filepath=str(o.glb),merge_vertices=False,import_pack_images=bool(prepare))
     sc=bpy.context.scene
     sc.name='Gulou VI | Hankou Road'
     sc.unit_settings.system='METRIC'
@@ -116,6 +116,7 @@ def setup(o):
     bpy.context.view_layer.update()
     values,_=survey(sc)
     sc['paint_centres']=values['centroids']
+    if prepare:prepare(sc)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(o.out),compress=True)
     return values
