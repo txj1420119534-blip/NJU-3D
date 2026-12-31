@@ -80,6 +80,15 @@ def envelope(c):
             rim=rim.difference(exit_)
         roof.prism(face,z-.119,cap-.046,skin)
         roof.prism(rim,cap-.046,cap,"porcelain")
+        if name=="north":
+            # Keep the warm street frontage at 3-08. Above the garden
+            # in 2-17 b and 3-05 l the return is off-white.
+            from materials import MAT
+            for item in (p,roof):
+                for i,tri in enumerate(item.faces):
+                    if item.materials[i]!=MAT[s.NORTH_WALL]:continue
+                    if min(item.vertices[k][0] for k in tri)>s.NOTCH-.36:
+                        item.materials[i]=MAT["clinic_fascia"]
     def area(x0,x1,y0,y1,top):
         c.obstacle(s.KEY,(x0+x1)*.5,(y0+y1)*.5,x1-x0,y1-y0,s.BASE,top-s.BASE)
     area(s.WEST,s.RETURN,s.SOUTH,s.BACK,s.TOP)
@@ -102,7 +111,7 @@ def vents(c):
     p.box(-603.96,77.75,15.83,1.71,1.117,1.721,"clad")
     for j in range(8):
         p.box(-603.08,77.76,15.43+j*.129,.066,.824,.046,"rail")
-    for x in (-598.83,-586.1,-575.74):
+    for x in (-598.83,-591.13,-580.22):
         for z in (4.,7.446,10.682):
             p.box(x,s.NS-.097,z,.179,.227,.081,"ash1")
         p.tube((x,s.NS-.118,2.73),(x,s.NS-.118,s.LOW+.26),.064,"ash1",9)

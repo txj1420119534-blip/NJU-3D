@@ -132,4 +132,7 @@ def specimens():
         plant("winter",x,y,r0.uniform(5.285,10.875),2.082,1.472)
     if sh.Point(*a.CORNER[:2]).distance(cuts)<1.47:raise ValueError("Corner tree")
     rows.append(("winter",*a.CORNER))
-    return rows
+    # Exclude candidates only *after* generating all the old poses.
+    # This preserves the measured groups above the clinic.
+    import vine_walk
+    return [row for row in rows if not vine_walk.renew(row[1],row[2])]

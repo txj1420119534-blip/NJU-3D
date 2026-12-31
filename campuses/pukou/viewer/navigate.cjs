@@ -63,6 +63,48 @@ for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count),
        (key==="SevenFanDown"||key==="SevenLanterns")?scene.walking.frames[first][2]-1.66:undefined);
 }
+if(scene.metadata.vine_walk){
+ const {axis,inset,border,floor,foot,width,centre,lamp}=scene.metadata.vine_walk;
+ if(axis.length!==23||inset.length!==axis.length||width<2.3||border.length<32)
+  throw new Error("Invalid garden survey");
+ // Test the corridor between the two rows of posts in both directions.
+ // Offsets are from the mitred centre line. The interpolated paths in
+ // the shot list have a different curvature around each inner corner.
+ for(const offset of [-.308,-.167,0,.167,.308]){
+  const path=axis.map(([x,y],i)=>[x+inset[i][0]*offset,y+inset[i][1]*offset,floor+.009+1.66]);
+  check('Vine/east/'+offset,path);
+  check('Vine/west/'+offset,path.reverse());
+ }
+ const occupied=[...foot,centre,lamp];
+ for(const [x,y] of occupied){
+  if(base.valid(x,y))throw new Error('Missing vine stop '+x+','+y);
+ }
+ const [east,span,toe,run,rise,end]=scene.metadata.vine_walk.flight;
+ if(span<2.3||run<.295||run>.38||rise<.12||rise>.17||end-toe<2.19)
+   throw new Error('Invalid north wing steps');
+ for(const delta of [-.88,-.65,0,.65,.88]){
+   const x=east+delta,rows=[];
+   for(let t=-.212;t<end-toe-.35;t+=.028){
+     const z=scene.metadata.vine_walk.apron+1.66+rise*Math.max(0,Math.min(4,Math.ceil(t/run)));
+     rows.push([x,toe+t,z]);
+   }
+   // Also probe both sides of each riser and its exact top edge.
+   for(let i=0;i<4;i++){
+     const y=toe+i*run;
+     for(const d of [-.0001,0,.0001]){
+       const expected=scene.metadata.vine_walk.apron+rise*(i+Number(d>=0));
+       if(!base.valid(x,y+d)||Math.abs(base.height(x,y+d)-expected)>1e-6)
+         throw new Error('Step edge '+[x,y,d,expected,base.height(x,y+d)]);
+     }
+   }
+   check('Vine/up/'+delta,rows);
+   check('Vine/down/'+delta,rows.reverse());
+   for(const p of report.paths.slice(-2))
+     if(p.ground_changes_over_90mm!==4||p.max_eye_offset_m>.001||p.max_ground_change_m>.17)
+       throw new Error('Check northern landing '+p.key);
+ }
+ report.vine_walk={bays:axis.length-1,blocked_centres:occupied.length,risers:4,edge_samples:60};
+}
 if(scene.metadata.hill_paths){
  const {origin:[x,y,z,a],slabs,stops}=scene.metadata.hill_paths;
  const xy=(u,v)=>[x+Math.cos(a)*u-Math.sin(a)*v,y+Math.sin(a)*u+Math.cos(a)*v];

@@ -66,6 +66,21 @@ HIGHER=14.861
 BASE=2.38
 WALL="ivory"
 NORTH_WALL="clinic_plaster"
+# Rear threshold and its small landing. Proportions inferred from
+# 3-13 and 2-17; neither view resolves individual nosings.
+SIDE=-578.63
+SIDE_Z=3.256
+SIDE_RUN=.34
+SIDE_LANDING=1.314
+SIDE_TOE=NS-SIDE_LANDING-3*SIDE_RUN
+SIDE_WIDTH=2.41
+SIDE_RISE=(SIDE_Z-ROAD)/4
+
+
+def rear_level(x,y):
+    if SIDE_TOE<=y<=NS and abs(x-SIDE)<SIDE_WIDTH/2:
+        return ROAD+sum(y>=SIDE_TOE+j*SIDE_RUN for j in range(4))*SIDE_RISE
+    return ROAD
 
 
 def apron(x):

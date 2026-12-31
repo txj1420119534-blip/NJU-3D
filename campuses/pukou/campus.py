@@ -320,6 +320,9 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         hill_edge.build(c,terrain)
         hill_floor.build(c,terrain)
         trail.cameras(c)
+        import pergola,vine_walk
+        pergola.build(c,terrain)
+        c.vine_walk=vine_walk.metadata()
     if layout=="campus":
         from features import gardens
         from landscape import plants
@@ -396,6 +399,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "bend_steps":getattr(terrain,"bend_steps",None),
               "porters":getattr(c,"porters",None),
               "clinic":getattr(c,"clinic",None),
+              "vine_walk":getattr(c,"vine_walk",None),
               "bath":getattr(c,"bath",None),
               "seven_rise":getattr(c,"seven_rise",None),
               "seven":getattr(c,"seven",None),

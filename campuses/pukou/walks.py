@@ -26,6 +26,7 @@ import xiping
 import west_routes
 import rear_lane
 import trail
+import vine_walk
 import lake_routes
 import xinghu
 import minghu
@@ -242,6 +243,7 @@ WALKS=[
  *west_routes.WALKS,
  *rear_lane.WALKS,
  *trail.WALKS,
+ *vine_walk.WALKS,
  *lake_routes.WALKS,
  *ming_walks.WALKS,
  ("ResidenceCross","宿舍区 · 从西圆厅经金陵大道进入东圆厅",1.086,
@@ -457,6 +459,7 @@ def elevation(grid,key,x,y):
     if key in ("BookWalk","LibraryClass"):
         _,v=siyuan.local(x,y)
         return siyuan.Z+siyuan.rise(v)+.012*ramp(v,siyuan.DOOR-.28,siyuan.DOOR+.14)
+    if key in vine_walk.KEYS:return vine_walk.level(key,x,y,base)
     if key in trail.KEYS:return trail.level(grid["hill_paths"],x,y,base-.073)
     if key in rear_lane.KEYS:return rear_lane.level(x,y,base-.073)
     if key=="BambooWalk":return base+.05
@@ -486,6 +489,7 @@ def elevation(grid,key,x,y):
 
 LONG_TURNS={
     "TrailCircuit":.836,
+    "VineWard":1.121,"VineDown":1.1,"Vine21":1.054,"VineBack":1.081,"VineBed":.924,
     "XipingFence":1.117,"XipingLane":.797,
     "LectureLoop":1.131,"GableLane":.885,"MeadowWalk":.947,"MeadowStone":.918,
     "MeadowEast":.836,"ClinicGarden":.882,"HallLoading":.644,"GymWalk":.353,
@@ -528,6 +532,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if key in end_path.KEYS and grid["end_path"] is None:continue
         if key in yun_steps.KEYS and grid["yun"] is None:continue
         if key in ridge_steps.KEYS and grid["wood"] is None:continue
+        if key in vine_walk.KEYS and not scene["metadata"].get("vine_walk"):continue
         if key in trail.KEYS and grid["hill_paths"] is None:continue
         if key in clinic.KEYS and not scene["metadata"].get("clinic"):continue
         if key in bath.KEYS and not grid["bath"]:continue
@@ -594,7 +599,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             s=np.where(time<duration/2,d,length[-1]-d)
         if key in ("CourtNorth","YuPortal","YuLab","ResidenceGarden",
                    "ResidenceWest","ResidenceCross","ResidenceStudy","BathThreshold","BathSalon",
-                   "JinlingExit","JinlingWest","JinlingPorch","Jinling25Way"):
+                   "JinlingExit","JinlingWest","JinlingPorch","Jinling25Way","VineWard"):
             # Slow the final four metres as we step onto the landing.
             # Retiming the same arc preserves both feet on the last step.
             t=np.arange(len(s))/fps+.25*np.maximum(0.,s-length[-1]+4.13)**2
@@ -893,6 +898,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key.startswith(("West","Xiping")):u,v,h=west_routes.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Xinghu"):u,v,h=lake_routes.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Minghu"):u,v,h=ming_walks.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key in vine_walk.KEYS:u,v,h=vine_walk.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in trail.KEYS:u,v,h=trail.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in rear_lane.KEYS:u,v,h=rear_lane.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="BambooWalk":h-=.65
@@ -955,7 +961,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in ("GymWalk","GymWing"):
                 x,y=pos[j]
                 u,v=vault.place(u,v)
-            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS,*ridge_steps.KEYS,*rear_lane.KEYS,*trail.KEYS) else 22.
+            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS,*ridge_steps.KEYS,*rear_lane.KEYS,*trail.KEYS,*vine_walk.KEYS) else 22.
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,lens)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.

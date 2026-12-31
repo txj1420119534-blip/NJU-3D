@@ -100,16 +100,45 @@ def court(c,t):
         w=1.365 if j==8 else 1.946
         t.light(x,s.NS,8.648,0,w,1.387,"pane1",True,.28,hood=j==7)
         if j!=7:
-            t.light(x,s.NS,4.569,0,w,1.934,"pane2",True,.461)
+            # Shortened or blind return at the east end behind the tree.
+            if j!=8:t.light(x,s.NS,4.569,0,w,1.934,"pane2",True,.461)
         else:
             t.light(x,s.NS,3.256,0,1.831,2.957,"pane0",True,.5,hood=True)
-        if j in (1,3,4,5,6):
+        if j==1:
             t.fan(x+.138,s.NS,7.415,0)
             t.fan(x-.068,s.NS,3.415,0)
+    # In 3-13 f the four upper units sit in two pairs. The first
+    # pair straddles a pipe, the second is between sash centres.
+    for x in (-591.91,-589.99,-584.65,-583.173):
+        t.fan(x,s.NS,7.464,0)
+    for x in (-593.927,-591.18):
+        t.fan(x,s.NS,3.51,0)
+    # 2-17 b, between the entrance and the narrowest opening.
+    # The extra unit and the short top hood are only seen in profile.
+    t.fan(-576.463,s.NS,4.337,0)
     p=c.part(s.KEY,"inner_wall",1)
-    p.box(-578.63,s.NS-.485,2.901,2.421,1.003,.714,"aggregate")
-    for j in range(3):
-        p.box(-578.63,s.NS-1.845+j*.34,2.664+.081*j,2.411,.348,.324+.162*j,"stair")
+    p.box(-578.63,s.NS-.552,10.205,2.142,.108,.154,"tile_cream")
+    p.box(-578.63,s.NS-.6,10.132,2.107,.053,.133,"culm_winter")
+    p=c.part(s.KEY,"side_flight")
+    a,b=s.SIDE-s.SIDE_WIDTH/2,s.SIDE+s.SIDE_WIDTH/2
+    for j in range(4):
+        y=s.SIDE_TOE+j*s.SIDE_RUN
+        end=s.SIDE_TOE+(j+1)*s.SIDE_RUN if j<3 else s.NS
+        z=s.ROAD+(j+1)*s.SIDE_RISE
+        p.block(a,b,y,end,s.BASE,z-.018,"aggregate")
+        p.block(a,b,y,end,z-.018,z,"stair")
+        for dy in (.035,.062):
+            p.box(s.SIDE,y+dy,z,2.401,.008,.003,"stone")
+    p=c.part(s.KEY,"side_pulls",1)
+    for step in (-1,1):
+        x=s.SIDE+step*.124
+        u=s.NS-.25
+        p.box(s.SIDE+step*.459,s.NS-.136,s.SIDE_Z+.131,.823,.023,.187,"metal")
+        for z in (s.SIDE_Z+.83,s.SIDE_Z+1.318):
+            p.tube((x,u,z),(x,s.NS-.08,z),.02,"metal",8)
+        p.tube((x,u,s.SIDE_Z+.798),(x,u,s.SIDE_Z+1.358),.025,"brushed",9)
+    # Second hood over the entrance itself.
+    p.box(s.SIDE,s.NS-.555,6.354,2.046,.109,.141,"tile_cream")
     # South wing. Omit the last window where the tower meets the ward.
     for j,x in enumerate((-576.84,-579.96,-583.75,-586.64,-590.63,-593.544,-597.48,-600.432,-603.593)):
         for k,z in enumerate((4.141,8.057,11.923)):

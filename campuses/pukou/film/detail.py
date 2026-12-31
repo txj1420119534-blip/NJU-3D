@@ -34,6 +34,7 @@ import jinling_green
 import service_green
 import rear
 import glade
+import vine_walk
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
@@ -42,6 +43,8 @@ WINDOWS={
     **service_green.windows(),
     **rear.windows(),
     **glade.windows(),
+    **vine_walk.windows(),
+    **vine_walk.service_windows(),
     **gate_house.windows(),
     **clinic.windows(),
     **bath.windows(),

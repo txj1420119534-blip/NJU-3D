@@ -197,6 +197,8 @@ class Site:
             rear_lane.grade(self)
             import trail
             trail.grade(self)
+            import vine_walk
+            vine_walk.grade(self,level)
         self.root=c.group("land","地形、湖岸与道路","terrain","GLO-30 · OSM · 2024 map",
                           (-300,-50),"graded")
         self.p=c.part(self.root,"tracks")

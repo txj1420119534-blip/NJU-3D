@@ -20,6 +20,7 @@ import service_green
 import rear_lane
 import trail
 import glade
+import vine_walk
 import bath
 import seven_rise
 import yun_trees
@@ -43,6 +44,7 @@ class Limits:
         self.yuhui=any(b[0]=="yuhui" for b in barriers)
         self.dining=any(b[0]=="dining15" for b in barriers)
         self.xiping=any(b[0]=="xiping" for b in barriers)
+        self.gallery=any(b[0]==vine_walk.KEY for b in barriers)
         self.clinic=any(b[0]=="clinic" for b in barriers)
         self.yun=any(b[0]=="yunAvenue" for b in barriers)
         self.mast=any(b[0]==wood_pole.KEY for b in barriers)
@@ -63,6 +65,7 @@ class Limits:
         x,y,z,a,scale=instance
         if self.mast and wood_pole.within(x,y):
             return wood_pole.KEY
+        if self.gallery and vine_walk.renew(x,y):return vine_walk.KEY
         if self.clinic and (-650.31<x<-566.422 and 57.96<y<114.317):
             return "clinic"
         if self.yun and end_path.within(x,y):
@@ -209,6 +212,7 @@ def place(c,s):
                     (limits.bath and bath.within(x,y)) or
                     (limits.seven and seven_rise.within(x,y)) or
                     (limits.yun and (yun_trees.within(x,y) or end_path.within(x,y))) or
+                    (limits.gallery and vine_walk.renew(x,y)) or
                     (limits.clinic and -650.31<x<-566.422 and 57.96<y<114.317) or
                     (screen and frontscreen.replace(x,y)) or
                     (hillside and eight_lane.planted(x,y)) or

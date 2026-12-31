@@ -1128,6 +1128,27 @@ function grounds(scene,buffer,offset){
     if(Math.hypot(x-a-(c-a)*f,y-b-(d-b)*f)<=width*.5)return h+road-.073;
    }
   }
+  const vines=scene.metadata.vine_walk;
+  if(vines&&vines.flight&&x>-580.17&&x<-577.1&&y>87.33&&y<97.42){
+    const [centre,width,toe,run,rise,end]=vines.flight;
+    if(Math.abs(x-centre)<width*.5&&y<=end){
+      // Compare in site coordinates. Subtraction and division at the
+      // exact upper edge can otherwise round below the third tread.
+      if(y>=toe)return vines.apron+rise*(1+Number(y>=toe+run)
+        +Number(y>=toe+2*run)+Number(y>=toe+3*run));
+      return vines.apron;
+    }
+  }
+  if(vines&&x>-572.75&&x<-550.5&&y>=52&&y<=111.689){
+    if(inside([x,y],vines.border))return vines.floor+.009;
+    if(x<-568.53){
+      const mid=y<73.935 ? -570.906+.343*(y-52)/21.935 : -570.563+.862*(y-73.935)/37.753;
+      if(Math.abs(x-mid)<1.68)return vines.apron;
+    }
+    if(x>=-568.537&&x<=-551.688&&y>=97.71&&y<110.749)return vines.apron-.008;
+    if(x<-565.98&&((y>55.74&&y<58.76)||(y>92.87&&y<95.83)))return vines.apron+.006;
+    if(x>-568.95&&y<110.5)return terrain;
+  }
   const clinic=scene.metadata.clinic;
   if(clinic&&x<-600&&y>70&&y<114){
    const {paving:[left,end,road,apron,lo,hi],step:[toe,run,risers,sill,stoop,front,lip],
@@ -1852,7 +1873,7 @@ async function main(){
  const places={substation:'PalmStation',lixing:'LixingPorch',bagua:'EighthFront',westmarket:'TwinOuter',twin:'TwinSteps',yuying:'TwinBikes',
                lion:'StoneFront',lionVerge:'StoneRise',lionGarden:'StoneCorner',noticeGallery:'NoticeRow',noticeGarden:'NoticeLane',
                bendScreen:'BendFace',bendGrove:'BendEast',bendParking:'BendHigh',
-               bath:'BathQueue',clinic:'ClinicEntry',scholar:'ScholarYard',porterEast:'SouthLedge',porterWest:'SouthPorch',
+               vineWalk:'VineFirst',vineCourt:'VineOpen',bath:'BathQueue',clinic:'ClinicEntry',scholar:'ScholarYard',porterEast:'SouthLedge',porterWest:'SouthPorch',
                northCourt:'PolyApproach',northWorks:'PolyYard',
                home12:'OrchardTwelve',home13:'OrchardRun',home14:'OrchardCourt',
                lobby13:'OrchardStep',lobby14:'OrchardDoor',hill:'HillsideSteps',verge:'HillsideCrest',

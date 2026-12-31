@@ -1,5 +1,5 @@
 """West approach and the service path behind the Pukou clinic."""
-from math import pi
+from math import pi,sin
 from random import Random
 
 from shapely import box,LineString,Point,union_all
@@ -82,7 +82,12 @@ def planting(c,s):
     for j in range(19):
         put(shrub,-646.118+j*.722,109.844,r.uniform(.803,1.156),r.uniform(0,6))
     for j in range(12):
-        put(shrub,-565.725+.184*j,91.04+.334*j,r.uniform(1.21,2.016),r.uniform(0,6))
+        scale,yaw=r.uniform(1.21,2.016),r.uniform(0,6)
+        if getattr(c,"minghu",False):
+            # The estimated shrub mass at the north end is inside the
+            # return of the gallery. Keep the walk and both ends open.
+            put(shrub,-567.28+.614*j,90.79+.318*sin(j),scale*.802,yaw)
+        else:put(shrub,-565.725+.184*j,91.04+.334*j,scale,yaw)
 
 
 def build(c,s):
