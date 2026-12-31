@@ -1,6 +1,6 @@
 // Verify the two reading buildings on the packaged offline page. Travel via
 // the same menu, playback controls, section stops and fragment parser.
-module.exports=async({mobile,page,log,sample,check})=>{
+module.exports=async({mobile,page,log,sample,check,factor=1})=>{
   const hit=q=>mobile?page.tap(q):page.click(q);
   const planner=async()=>{await hit('#places');await hit('#guideTab');};
   const state=()=>page.evaluate(()=>{
@@ -82,7 +82,7 @@ module.exports=async({mobile,page,log,sample,check})=>{
   if(!(await state()).visible)await hit('#toggleMap');
   for(let i=0;i<3;i++)await hit('#pace');
   await page.waitForFunction(z=>guide.trip.eye[2]>=z&&!guide.trip.error,mobile?12.51:6.24,
-                             {timeout:660000});
+                             {timeout:660000*factor});
   await hit('#walkPlay');
   const middle=await state();
   check(middle.active&&middle.inside&&!middle.running&&!middle.free&&!middle.job&&
@@ -91,7 +91,7 @@ module.exports=async({mobile,page,log,sample,check})=>{
   check(middle.visible&&/^需走楼梯 · 余 [0-9]+ m$/.test(middle.position),'mislabelled stairs');
   check((await state()).step===middle.step,'advanced during pause');
   await hit('#walkPlay');
-  await page.waitForFunction(()=>!guide.active,undefined,{timeout:1200000});
+  await page.waitForFunction(()=>!guide.active,undefined,{timeout:1200000*factor});
   const stop=await state();
   check(stop.done&&!stop.error&&!stop.job&&!stop.free&&!stop.rides&&!stop.gl&&
         Math.abs(stop.eye[2]-1.63-(mobile?.018:.038))<.001,'stair arrival');

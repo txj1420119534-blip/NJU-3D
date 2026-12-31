@@ -99,7 +99,13 @@ module.exports=async({mobile,page,log,sample,check})=>{
       return ans;
     });
     console.log('stations',log.stations.length,'blocked',JSON.stringify(log.stations.filter(q=>q.walk.includes(null))));
-    check(log.stations.length===58&&!log.stations.some(q=>q.walk.includes(null)),'invalid walking target');
+    const expected={library:20,nanyong:33,canteen_17:5};
+    if(await page.evaluate(()=>!!meta.cutmap?.buildings.tianshu))
+      Object.assign(expected,{tianshu:7,wenzheng:3});
+    for(const [asset,n] of Object.entries(expected))
+      check(log.stations.filter(row=>row.key===asset).length===n,asset+' pins');
+    check(log.stations.length===Object.values(expected).reduce((x,y)=>x+y,0)&&
+          !log.stations.some(q=>q.walk.includes(null)),'invalid walking target');
   }
   await press('#studyPins button.lift:visible >> nth=0');
   const lobby=await sample('landing');

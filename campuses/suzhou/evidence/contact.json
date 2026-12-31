@@ -1,0 +1,459 @@
+{
+ "sha256": "3bdfd2a66022d062cce48d189f83b5b7a55c78a5c1f36bf09ea72a08360470df",
+ "ambient": {
+  "ambient": {
+   "sha256": "32dc2de1f6b22d17be92d58686d68f8620af7ca92b2a6b94fbada26573b7628d",
+   "browser": "156.0.8078.79",
+   "rows": [
+    {
+     "name": "TianshuRead",
+     "steady": true,
+     "covered": true,
+     "readback": "PNG",
+     "triangles": 1993846,
+     "pixels": 578162,
+     "mean": 2.4920316451104396,
+     "peak": 93,
+     "dark": 133579,
+     "light": 0,
+     "changed": 224594,
+     "images": [
+      {
+       "file": "TianshuRead-0.png",
+       "sha256": "5556674b96f799d6ed8a4147358a48ca6e639520ce36e950bdedd195b141e709"
+      },
+      {
+       "file": "TianshuRead-1.png",
+       "sha256": "c06fd3ac9bd428160cb293080de2790e27bba5267e0401d5b5729f524dde1bf2"
+      }
+     ]
+    },
+    {
+     "name": "WenzhengHall",
+     "steady": true,
+     "covered": true,
+     "readback": "PNG",
+     "triangles": 709179,
+     "pixels": 578162,
+     "mean": 1.5093560858950879,
+     "peak": 95.33333333333333,
+     "dark": 67662,
+     "light": 0,
+     "changed": 117661,
+     "images": [
+      {
+       "file": "WenzhengHall-0.png",
+       "sha256": "c4560c0688097305b4b0e4f108016e90c236272bcec46a71983d936e71fd6b82"
+      },
+      {
+       "file": "WenzhengHall-1.png",
+       "sha256": "5b4b97d084feac0be55684d56f5196fece4eeb5fa7b575e324c381cdf328dbf2"
+      }
+     ]
+    },
+    {
+     "name": "ArcSeats",
+     "steady": true,
+     "covered": true,
+     "readback": "PNG",
+     "triangles": 1674336,
+     "pixels": 578162,
+     "mean": 3.374137352507435,
+     "peak": 92.66666666666667,
+     "dark": 158191,
+     "light": 0,
+     "changed": 258031,
+     "images": [
+      {
+       "file": "ArcSeats-0.png",
+       "sha256": "73cc4725866f6d56abb96b45984207d7a839a07c5e816a5883302a75953d2b78"
+      },
+      {
+       "file": "ArcSeats-1.png",
+       "sha256": "7d99dd1516b28183be6dcbdb6984d79ccfd3358ec5f46e009f5165a99c34edb6"
+      }
+     ]
+    },
+    {
+     "name": "TierTurn",
+     "steady": true,
+     "covered": true,
+     "readback": "PNG",
+     "triangles": 1747362,
+     "pixels": 578162,
+     "mean": 2.8984413826354576,
+     "peak": 95,
+     "dark": 136247,
+     "light": 0,
+     "changed": 212979,
+     "images": [
+      {
+       "file": "TierTurn-0.png",
+       "sha256": "9110be7d4426a262df9139a1a9d122db34474482e616df1bf727ae6cf7e3e655"
+      },
+      {
+       "file": "TierTurn-1.png",
+       "sha256": "e65daeb252db3b36b2c72f23bc7eb1fd504bb01807f99b51b68516d1240f179f"
+      }
+     ]
+    },
+    {
+     "name": "BambooShade",
+     "steady": true,
+     "covered": true,
+     "readback": "PNG",
+     "triangles": 1944088,
+     "pixels": 578162,
+     "mean": 5.334214862500874,
+     "peak": 85.66666666666667,
+     "dark": 295378,
+     "light": 0,
+     "changed": 382899,
+     "images": [
+      {
+       "file": "BambooShade-0.png",
+       "sha256": "b9dcae0329b8161bb706ab4a99c0540c23062791f9d055baecce5f524e1d5b8f"
+      },
+      {
+       "file": "BambooShade-1.png",
+       "sha256": "af684a34d3d5038b22242bd570738e15ae261a96648bf57160fb1a96989bae6a"
+      }
+     ]
+    },
+    {
+     "name": "PondG14",
+     "steady": true,
+     "covered": true,
+     "readback": "PNG",
+     "triangles": 1856977,
+     "pixels": 578162,
+     "mean": 0.25182676596986286,
+     "peak": 57,
+     "dark": 15660,
+     "light": 0,
+     "changed": 35916,
+     "images": [
+      {
+       "file": "PondG14-0.png",
+       "sha256": "03700987364088712da23225989463064afed169d34508b9c38abd52918218be"
+      },
+      {
+       "file": "PondG14-1.png",
+       "sha256": "f9b84054c188dc933e046e7e09eada5add62f44b93c76a5ef2274f1ec242ec2f"
+      }
+     ]
+    },
+    {
+     "name": "CourtG15",
+     "steady": true,
+     "covered": true,
+     "readback": "PNG",
+     "triangles": 2015980,
+     "pixels": 578162,
+     "mean": 1.1139104034277878,
+     "peak": 47,
+     "dark": 75497,
+     "light": 0,
+     "changed": 124383,
+     "images": [
+      {
+       "file": "CourtG15-0.png",
+       "sha256": "443417a571201066d2ac9965b30cd71c70eaef76728c350c2b9eae87df1109ab"
+      },
+      {
+       "file": "CourtG15-1.png",
+       "sha256": "f3b2d549735fecf801005027971fd97cab666e272a730ba4472cb04898b319df"
+      }
+     ]
+    },
+    {
+     "name": "HallFace",
+     "steady": true,
+     "covered": false,
+     "readback": "PNG",
+     "triangles": 2895150,
+     "pixels": 578162,
+     "mean": 0,
+     "peak": 0,
+     "dark": 0,
+     "light": 0,
+     "changed": 0,
+     "images": [
+      {
+       "file": "HallFace-0.png",
+       "sha256": "e383abee48a0db4155e6b1cdaaeb0c2c4487c92744c951cdcead89ab40592854"
+      },
+      {
+       "file": "HallFace-1.png",
+       "sha256": "e383abee48a0db4155e6b1cdaaeb0c2c4487c92744c951cdcead89ab40592854"
+      }
+     ]
+    },
+    {
+     "name": "All",
+     "steady": true,
+     "covered": false,
+     "readback": "PNG",
+     "triangles": 998783,
+     "pixels": 578162,
+     "mean": 0,
+     "peak": 0,
+     "dark": 0,
+     "light": 0,
+     "changed": 0,
+     "images": [
+      {
+       "file": "All-0.png",
+       "sha256": "7a2d1319e899dcdf36882e7edaae559563247ea2eb607ab3882f1b26701e3c53"
+      },
+      {
+       "file": "All-1.png",
+       "sha256": "7a2d1319e899dcdf36882e7edaae559563247ea2eb607ab3882f1b26701e3c53"
+      }
+     ]
+    },
+    {
+     "name": "TianshuRead",
+     "steady": false,
+     "covered": false,
+     "readback": "GPU",
+     "triangles": 799419,
+     "pixels": 187964,
+     "mean": 0,
+     "peak": 0,
+     "dark": 0,
+     "light": 0,
+     "changed": 0,
+     "images": []
+    }
+   ]
+  },
+  "ambient-touch": {
+   "sha256": "69a5d05388d1f0733337db5439b9531c3b344c575196e3338912a2f68528d3ce",
+   "browser": "156.0.8078.79",
+   "rows": [
+    {
+     "name": "TianshuStair",
+     "steady": true,
+     "covered": true,
+     "readback": "PNG",
+     "triangles": 1363360,
+     "pixels": 317070,
+     "mean": 2.6657436317954883,
+     "peak": 53.333333333333336,
+     "dark": 66757,
+     "light": 0,
+     "changed": 109363,
+     "images": [
+      {
+       "file": "TianshuStair-0.png",
+       "sha256": "ce8e805759fb8987e16b10ea3a3307a2a46f1d944fbd569225b4a18c6a3429f2"
+      },
+      {
+       "file": "TianshuStair-1.png",
+       "sha256": "436351faa6e3eabdb62fc41b9818d071e8f6979da286bba8248567a016935a4f"
+      }
+     ]
+    },
+    {
+     "name": "GateInside",
+     "steady": true,
+     "covered": true,
+     "readback": "PNG",
+     "triangles": 673138,
+     "pixels": 317070,
+     "mean": 0.5318836008873062,
+     "peak": 71.66666666666667,
+     "dark": 12055,
+     "light": 0,
+     "changed": 20362,
+     "images": [
+      {
+       "file": "GateInside-0.png",
+       "sha256": "be63560700accb0b6bba039808d514b96a125ff9231ab3b6a458ecd2197d8206"
+      },
+      {
+       "file": "GateInside-1.png",
+       "sha256": "0cc388f996a0a2391728842b5ee54cbf934d6788a9bea55321edc2b7623a49f7"
+      }
+     ]
+    },
+    {
+     "name": "ArcSeats",
+     "steady": true,
+     "covered": true,
+     "readback": "PNG",
+     "triangles": 1418433,
+     "pixels": 317070,
+     "mean": 2.6231999243067734,
+     "peak": 87.33333333333333,
+     "dark": 62931,
+     "light": 0,
+     "changed": 114348,
+     "images": [
+      {
+       "file": "ArcSeats-0.png",
+       "sha256": "76d9543133604abd67be88d209bca41d4ad580d3bbfaf45ed9ac55e39044fe9e"
+      },
+      {
+       "file": "ArcSeats-1.png",
+       "sha256": "bae7cb8c424767cc75d13313f6e4532172e8bc5e6f0adb6a7430f7f975999ddc"
+      }
+     ]
+    },
+    {
+     "name": "HallFace",
+     "steady": true,
+     "covered": false,
+     "readback": "PNG",
+     "triangles": 656403,
+     "pixels": 317070,
+     "mean": 0,
+     "peak": 0,
+     "dark": 0,
+     "light": 0,
+     "changed": 0,
+     "images": [
+      {
+       "file": "HallFace-0.png",
+       "sha256": "88e592f61b51bedbd64829bc392490e960ea94106eb0c4c26a9a770fdf8ae404"
+      },
+      {
+       "file": "HallFace-1.png",
+       "sha256": "88e592f61b51bedbd64829bc392490e960ea94106eb0c4c26a9a770fdf8ae404"
+      }
+     ]
+    },
+    {
+     "name": "All",
+     "steady": true,
+     "covered": false,
+     "readback": "PNG",
+     "triangles": 1128150,
+     "pixels": 317070,
+     "mean": 0,
+     "peak": 0,
+     "dark": 0,
+     "light": 0,
+     "changed": 0,
+     "images": [
+      {
+       "file": "All-0.png",
+       "sha256": "0c604cd7f1045de77e69b003fbb5ad7c8273239f3d13f1a9fa4ae1e5eae2b75d"
+      },
+      {
+       "file": "All-1.png",
+       "sha256": "0c604cd7f1045de77e69b003fbb5ad7c8273239f3d13f1a9fa4ae1e5eae2b75d"
+      }
+     ]
+    },
+    {
+     "name": "TianshuStair",
+     "steady": false,
+     "covered": false,
+     "readback": "GPU",
+     "triangles": 458130,
+     "pixels": 102786,
+     "mean": 0,
+     "peak": 0,
+     "dark": 0,
+     "light": 0,
+     "changed": 0,
+     "images": []
+    }
+   ]
+  }
+ },
+ "near": {
+  "pixels": 4998344,
+  "changed": 1600536,
+  "dark": 1023957,
+  "light": 0
+ },
+ "paving": {
+  "sha256": "4d37dd1dba7c1acf7b33f3c69cfdeb87909a02f7e90ba9a9a5abea4c654478ac",
+  "browser": "156.0.8078.79",
+  "roi": [
+   284,
+   449,
+   62,
+   34
+  ],
+  "scale": 8,
+  "reference": "e23f33035f2bbeaa5cb58429e6365b9309fd6feeafc619f77f3059011c7f1064",
+  "error": 1.6653345369377348e-16,
+  "rows": [
+   {
+    "n": 0,
+    "input": "1b2ef44ad1abb6379d52862f0abe353ff4339840bdf548bc21ba73caf40ab0e8",
+    "image": "8ab52cdf920f168425e27eea978d83df1a7f3d249ab7367a9259200122e05b96",
+    "errors": {
+     "mean": 6.235131048387097,
+     "rms": 17.222141780975317,
+     "peak": 125.70833333333333,
+     "spikes": 42,
+     "n": 6324
+    }
+   },
+   {
+    "n": 4,
+    "input": "c444b9585e0b9ddbb3ea18aab368139e12725952c6f06c4fb563bb4519f0793a",
+    "image": "4a6f4b67aacae69f33173eebdf45d43ee146fea0197ecf355664b1b1119324e3",
+    "errors": {
+     "mean": 4.680621442125237,
+     "rms": 8.229911416001011,
+     "peak": 31.15625,
+     "spikes": 0,
+     "n": 6324
+    }
+   }
+  ]
+ },
+ "board": "74a351142415eb756329f30dcd6e0cede158faac9a16789e19ae7b4c7179f7a1",
+ "crops": [
+  {
+   "camera": "WenzhengHall",
+   "roi": [
+    66,
+    184,
+    660,
+    330
+   ],
+   "mean": 2.0882093663911845,
+   "dark": 35279
+  },
+  {
+   "camera": "TianshuRead",
+   "roi": [
+    0,
+    255,
+    660,
+    330
+   ],
+   "mean": 2.6090189776553414,
+   "dark": 48091
+  },
+  {
+   "camera": "ArcSeats",
+   "roi": [
+    180,
+    264,
+    660,
+    330
+   ],
+   "mean": 5.857861952861953,
+   "dark": 100739
+  },
+  {
+   "camera": "BambooShade",
+   "roi": [
+    15,
+    263,
+    660,
+    330
+   ],
+   "mean": 5.97363024181206,
+   "dark": 120294
+  }
+ ]
+}

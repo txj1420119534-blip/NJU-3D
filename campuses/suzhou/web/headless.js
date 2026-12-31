@@ -9,10 +9,14 @@ const path=require("node:path");
 
 const [source,out,part="desktop",open="chunks"]=process.argv.slice(2);
 const check=(ok,what)=>{if(!ok)throw new Error(what);};
+// Rendering and the independent GLB audit can share a CPU-only worker.
+// Extend Playwright I/O deadlines only. Keep scene times and checks intact.
+const factor=Number(process.env.SUZHOU_IO_FACTOR||1);
+check(Number.isInteger(factor)&&factor>=1&&factor<=4,'I/O scale 1..4');
 
 async function inspect(){
   check(/^(chunks|file|loopback)$/.test(open),'choose file, loopback or chunks');
-  check(/^(basic|desktop|mobile|film|detail|optics|(indoor|entrance|guide|links|study|arrival|lift|library|report|meal17|floor|ridge|westroom|bamboo|stonepool|labs|sport|bay)(-touch)?)$/.test(part),'unknown test');
+  check(/^(basic|desktop|mobile|film|detail|optics|paving-touch|(indoor|entrance|ambient|guide|links|study|arrival|lift|library|report|meal17|floor|ridge|westroom|bamboo|stonepool|labs|sport|bay)(-touch)?)$/.test(part),'unknown test');
   const entrance=part==='entrance'||part==='entrance-touch';
   const indoor=part==='indoor'||part==='indoor-touch';
   const guided=part==='guide'||part==='guide-touch';
@@ -46,14 +50,14 @@ async function inspect(){
     const page=await browser.newPage({viewport:mobile?{width:390,height:813}:{width:1152,height:720},
                                       isMobile:mobile,hasTouch:mobile,offline:!server,serviceWorkers:"block"});
     if(server)await page.route('**/*',route=>route.request().url()===url?route.continue():route.abort());
-    page.setDefaultTimeout(53000);
+    page.setDefaultTimeout(53000*factor);
     page.on('pageerror',err=>{log.issues.push(err.message);console.error(err.message);});
     page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==url)log.network.push(r.url());});
     page.on('console',m=>{if(m.type()==='error'){log.issues.push(m.text());console.error(m.text());}});
     if(open==='file'||server){
       if(!server)url=pathToFileURL(path.resolve(source)).href;
       const initial=entrance?'#indoor/bridge':indoor?'#indoor/lift':guided?'#journey/08/44':linked?(mobile?'#asset/nanyong/cross':'#walk/08'):'';
-      const response=await page.goto(url+initial,{waitUntil:"domcontentloaded",timeout:75000});
+      const response=await page.goto(url+initial,{waitUntil:"domcontentloaded",timeout:75000*factor});
       if(server)check(response?.status()===200,'failed to load local HTML');
       check(page.url()===url+initial,'standalone page changed location');
     }else{
@@ -65,12 +69,12 @@ async function inspect(){
       }
       await page.evaluate(()=>document.close());
     }
-    await page.waitForFunction(()=>document.documentElement.dataset.ready,undefined,{timeout:75000});
+    await page.waitForFunction(()=>document.documentElement.dataset.ready,undefined,{timeout:75000*factor});
     console.log('document initialized',stamp());
     const done=await page.evaluate(()=>[document.documentElement.dataset.ready,document.getElementById('state').textContent]);
     check(done[0]==='yes',done[1]);log.load=stamp();
     const sample=async name=>{
-      await page.waitForFunction(()=>!redraw,undefined,{timeout:48000});
+      await page.waitForFunction(()=>!redraw,undefined,{timeout:48000*factor});
       const data=await page.evaluate(()=>({
         mode,eye:camera.eye,active,title:document.getElementById("title").textContent,frame,
         panel:(lifts.job?.car??lifts.nearby(camera.eye)?.car)?.display?.label,
@@ -80,7 +84,7 @@ async function inspect(){
       if(['mobile','desktop'].includes(part)&&['start','entry'].includes(name)){
         data.visibility=await page.evaluate(require('./silhouette.js'));
       }
-      await page.screenshot({path:path.join(out,name+'.png'),timeout:40000});
+      await page.screenshot({path:path.join(out,name+'.png'),timeout:40000*factor});
       log.screens.push({name,...data,seconds:stamp()});
       console.log(name,data.mode,data.title,data.triangles,stamp());
       return data;
@@ -91,9 +95,12 @@ async function inspect(){
     }
     if(['basic','mobile','desktop'].includes(part))await sample('start');
     if(linked)await require('./links.test.js')({mobile,page,log,sample,check});
-    if(guided)await require('./guide.test.js')({mobile,page,log,sample,check});
-    if(indoor)await require('./indoor.test.js')({mobile,page,log,sample,check});
-    if(entrance)await require('./entrance.test.js')({mobile,page,log,sample,check});
+    if(guided)await require('./guide.test.js')({mobile,page,log,sample,check,factor});
+    if(indoor)await require('./indoor.test.js')({mobile,page,log,sample,check,factor});
+    if(entrance)await require('./entrance.test.js')({mobile,page,log,sample,check,factor});
+    if(part==='ambient'||part==='ambient-touch')
+      await require('./ambient-views.test.js')({mobile,page,log,sample,check,out});
+    if(part==='paving-touch')await require('./paving.test.js')({page,log,sample,check,out});
     if(part==='study'||part==='study-touch')
       await require('./study.test.js')({mobile,page,log,sample,check});
     if(part==='arrival'||part==='arrival-touch'){
@@ -186,7 +193,7 @@ async function inspect(){
         }else await page.keyboard.down(key);
         try{
           await page.waitForFunction(enter?()=>lifts.nearby(camera.eye)?.inside:
-            ()=>lifts.nearby(camera.eye)?.outside,undefined,{timeout:60000});
+            ()=>lifts.nearby(camera.eye)?.outside,undefined,{timeout:60000*factor});
         }finally{
           if(mobile)await page.mouse.up();else await page.keyboard.up(key);
         }
@@ -225,7 +232,7 @@ async function inspect(){
         else await page.keyboard.press(String(index+1));
         await page.waitForFunction(()=>lifts.job?.car.display?.direction===1&&lifts.job.car.display.floor>0);
         log.riding=await page.evaluate(()=>[lifts.job.car.display.label,lifts.job.car.display.direction,camera.eye[2]]);
-        await page.screenshot({path:path.join(out,'riding.png'),timeout:40000});
+        await page.screenshot({path:path.join(out,'riding.png'),timeout:40000*factor});
         await page.waitForFunction(i=>!lifts.job&&lifts.nearby(camera.eye)?.floor===i,index);
         const b=await sample(library?'eight':meal?'two':'four');
         check(b.panel===String(index+1),'arrival display');

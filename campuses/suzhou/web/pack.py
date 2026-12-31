@@ -245,7 +245,7 @@ def generate(args):
     template=(BASE/'index.html').read_text()
     blocks={'CSS':(BASE/'style.css').read_text(),'DATA':terse(meta).replace('</','<\\/'),
             'RENDER':'\n'.join((BASE/f).read_text() for f in (
-                'reflection.js','sectors.js','cover.js','recall.js','draw.js')),
+                'reflection.js','sectors.js','cover.js','recall.js','ambient.js','draw.js')),
             'STEP':'\n'.join((BASE/f).read_text() for f in ('walk.js','lifts.js','path.js','levelwalk.js')),
             'APP':'\n'.join((BASE/f).read_text() for f in (
                 'planes.js','study.js','links.js','floorplan.js','levelui.js','guide.js','app.js')),

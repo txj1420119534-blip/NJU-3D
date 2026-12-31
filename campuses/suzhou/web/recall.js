@@ -16,7 +16,7 @@ class LandingImage{
     if(!this.valid)return false;
     const current=[w,h,view.displayWidth,view.sx,view.sy,view.ox,view.oy,view.ortho,
       ...view.e,...view.f,...view.r,...view.u,view.near,view.far,
-      renderer.occlusion,renderer.detailed,renderer.mirror.enabled,plane?.z,plane?.kind];
+      renderer.occlusion,renderer.detailed,renderer.mirror.enabled,view.contacts,plane?.z,plane?.kind];
     // Include even a mirror that *might* be submitted. Its culling mask
     // could change if the moving cab or a door enters the reflected view.
     const mirror=plane&&reflectedBasis(view,plane.z);

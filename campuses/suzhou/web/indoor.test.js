@@ -1,5 +1,5 @@
 // Use real input on the assembled page, including a pause in a moving lift.
-module.exports=async({mobile,page,log,sample,check})=>{
+module.exports=async({mobile,page,log,sample,check,factor=1})=>{
   const hit=q=>mobile?page.tap(q):page.click(q);
   const state=()=>page.evaluate(()=>({
     active:guide.active,running:guide.running,inside:guide.indoor.active,stepFree:surface.stepFree,
@@ -56,7 +56,7 @@ module.exports=async({mobile,page,log,sample,check})=>{
   if(mobile)await hit('#toggleMap');
   for(let n=0;n<3;n++)await hit('#pace');
   await hit('#walkPlay');
-  await page.waitForFunction(()=>lifts.job?.passenger&&lifts.job.phase==='上行',undefined,{timeout:150000});
+  await page.waitForFunction(()=>lifts.job?.passenger&&lifts.job.phase==='上行',undefined,{timeout:150000*factor});
   if(mobile)await hit('#walkPlay');
   else await page.keyboard.press('Space');
   const cabin=await state();
@@ -64,7 +64,7 @@ module.exports=async({mobile,page,log,sample,check})=>{
   await sample('moving');
   check(cabin.eye[2]===(await state()).eye[2],'paused car moved');
   await hit('#walkPlay');
-  await page.waitForFunction(()=>!guide.active,undefined,{timeout:200000});
+  await page.waitForFunction(()=>!guide.active,undefined,{timeout:200000*factor});
   const arrived=await state();
   check(!arrived.stepFree&&!arrived.error&&!arrived.job&&!arrived.gl&&arrived.at===3&&
         arrived.rides===1&&Math.abs(arrived.eye[2]-1.63-13.79)<.002,'fourth floor');

@@ -336,6 +336,11 @@ function tick(now){
   liftControls();
   if(dirty||(!low&&renderer.coarse)){
     renderer.draw(camera,low,freeRide&&!guide?.running?lifts.job:null);
+    if(renderer.contact.failed){
+      $('contacts').setAttribute('aria-pressed','false');
+      $('contacts').disabled=true;
+      $('contacts').title='此设备无法提供接触阴影，已恢复直接绘制';
+    }
     renderer.coarse=low;guide?.submitted();
     $('north').querySelector('svg').style.transform='rotate('+(-yaw/angle)+'deg)';
     drawMini();
@@ -470,6 +475,14 @@ function bind(){
     $('shade').setAttribute('aria-pressed',String(renderer.shadows));invalidate(false);
   };
   $('performance').setAttribute('aria-pressed',String(lower));
+  $('contacts').onclick=()=>{
+    const c=renderer.contact;
+    if(c.failed)return;
+    c.active=!c.active;
+    $('contacts').setAttribute('aria-pressed',String(c.active));
+    if(!c.active)c.dispose();
+    invalidate(false);
+  };
   $('performance').onclick=()=>{
     lower=!lower;$('performance').setAttribute('aria-pressed',String(lower));invalidate(false);
   };

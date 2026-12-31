@@ -1,5 +1,5 @@
 // Validate real gestures, navigation handover and the model-bound trip.
-module.exports=async({mobile,page,log,sample,check})=>{
+module.exports=async({mobile,page,log,sample,check,factor=1})=>{
   const hit=q=>mobile?page.tap(q):page.click(q);
   const state=()=>page.evaluate(()=>({
     playing,mode,selected:selected?.id,active:guide.active,running:guide.running,
@@ -61,7 +61,7 @@ module.exports=async({mobile,page,log,sample,check})=>{
   await choose(24,43);await hit('#goWalk');
   const startTime=Date.now();
   try{
-    await page.waitForFunction(()=>!guide.active,undefined,{timeout:115000});
+    await page.waitForFunction(()=>!guide.active,undefined,{timeout:115000*factor});
   }catch(error){
     console.error('unfinished walk',await state());throw error;
   }

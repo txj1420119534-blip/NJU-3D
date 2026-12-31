@@ -361,6 +361,11 @@ class Renderer{
     const gl=canvas.getContext('webgl2',{antialias:!this.soft,alpha:false,powerPreference:'high-performance'});
     if(!gl)throw new Error('此设备没有可用的 WebGL 2。请使用支持硬件加速的浏览器。');
     this.gl=gl;this.canvas=canvas;
+    this.contact=new ContactPass(gl,gl.getParameter(gl.SAMPLES));
+    // A software canvas stays single-sampled during motion. Only opt in
+    // to multi-sample offscreen rendering for detailed, stationary views.
+    this.detailAA=this.soft&&[gl.RGBA8,gl.DEPTH_COMPONENT24].every(fmt=>
+      gl.getInternalformatParameter(gl.RENDERBUFFER,fmt,gl.SAMPLES)?.includes(4));
     this.styles=[];this.setStyle(!this.soft);this.sky=shaderPipeline(gl,skyVert,skyFrag);
     this.depth=shaderPipeline(gl,layout+'void main(){gl_Position=vp*vec4(world(),1.);}',
                              '#version 300 es\nprecision mediump float;void main(){}');
@@ -392,6 +397,13 @@ class Renderer{
     if(!this.styles[id])this.styles[id]=shaderPipeline(this.gl,vert,detailed?frag:lightFrag);
     this.main=this.styles[id];
     this.detailed=detailed;
+    if(this.detailAA){
+      const samples=detailed?4:0;
+      if(this.contact.samples!==samples){
+        this.contact.dispose();
+        this.contact.samples=samples;
+      }
+    }
   }
   coverage(cam,view,pixels,clip=-Infinity){
     if(!this.occlusion||view.ortho||view.e[2]>64)return null;
@@ -488,6 +500,8 @@ class Renderer{
     }
     const view=frameBasis(camera,width/height);
     view.displayWidth=Math.max(2,Math.round(w*base));
+    const contact=this.contact;
+    view.contacts=contact.active&&!low&&!view.ortho&&view.e[2]<75;
     if(this.shadows)this.setShadow(camera,view);
     const mirror=this.mirror;
     const plane=mirror.choose(view);
@@ -510,7 +524,10 @@ class Renderer{
       mirror.last={z,kind,triangles:n,width:mirror.width,height:mirror.height};
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     }
+    contact.applied=false;
+    const gathered=view.contacts&&contact.begin(width,height);
     this.last=this.pass(camera,view,width,height,mirror.last?.z,false,cover);
+    if(gathered)contact.finish(view);
     return view;
   }
   pass(camera,view,width,height,z,mirrorPass,cover){
