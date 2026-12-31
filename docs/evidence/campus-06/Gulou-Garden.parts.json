@@ -1,0 +1,139 @@
+{
+  "edition": "Gulou VI | 鼓楼 · 砖石与秋草",
+  "main": "Gulou-Garden.blend",
+  "version": "4.5.16 LTS",
+  "base_sha256": "42f557349e2aee112fd4a38982e5945fd75c46a089e245cedc8afeeefda58c08",
+  "objects": 4475,
+  "markers": {
+    "1": "sprig",
+    "2": "star",
+    "3": "north",
+    "4": "gate",
+    "5": "museum",
+    "6": "timber",
+    "7": "east",
+    "8": "tiles",
+    "9": "hall",
+    "10": "foyer",
+    "11": "date",
+    "12": "threshold",
+    "13": "corridor",
+    "14": "reading",
+    "15": "portrait",
+    "16": "ground",
+    "17": "return",
+    "18": "passage",
+    "19": "gable",
+    "20": "fold",
+    "21": "cap",
+    "22": "courses",
+    "23": "spirelet",
+    "24": "approach",
+    "25": "base",
+    "26": "seam",
+    "27": "moss",
+    "28": "turn",
+    "29": "autumn",
+    "30": "stair",
+    "31": "back",
+    "32": "eastend"
+  },
+  "files": {
+    "Gulou-1919.blend": {
+      "bytes": 28020812,
+      "sha256": "1dd0d486e059eb36be04b7eac72b48fda7f8a1d72a7b9f8824baf59dbc148084",
+      "source": "Gulou-1919.blend"
+    },
+    "Gulou-Atelier.blend": {
+      "bytes": 10783630,
+      "sha256": "1c7f1b4fa2521f2827483b58c035694c3da8493b774d8d6d1534306928ca1cf7",
+      "source": "Gulou-Atelier.blend"
+    },
+    "Gulou-Crown.blend": {
+      "bytes": 5402964,
+      "sha256": "4619347b09613557139930944b66dbff2505ba8efe081e2c818b5d3c22f12e80",
+      "source": "Gulou-Crown.blend"
+    },
+    "Gulou-Finishes.blend": {
+      "bytes": 21281371,
+      "sha256": "7ba2137218b824681bb6f57c8e2c1bf0da75c204b2344c014518791bdc19d396",
+      "source": "Gulou-Finishes.blend"
+    },
+    "Gulou-Footing.blend": {
+      "bytes": 1353563,
+      "sha256": "997763fe5664280af6559b5729ea303b22b9f9d53f77a97a071c90a312b4d7dd",
+      "source": "Gulou-Footing.blend"
+    },
+    "Gulou-Garden.blend": {
+      "bytes": 200259,
+      "sha256": "c19a1f20ef2e2140ec4fa5e0ba1adefbf4e29c2d18e9b67dece91e415f1a0e6b",
+      "source": "Gulou-Garden.blend"
+    },
+    "Gulou-Reunion.blend": {
+      "bytes": 150690,
+      "sha256": "bf40a10fc9debaf467e28d0de1a6cf43bb02d8348008bef6183bcecbdfd171a0",
+      "source": "Gulou-Reunion.blend"
+    },
+    "campus.blend": {
+      "bytes": 216231928,
+      "sha256": "ef25c22c9bb1d0e66a1a46b0ef9025a8d00f7f1428dfab93a121d82600daa7b4",
+      "source": "Gulou-06-Blender.zip"
+    },
+    "context.blend": {
+      "bytes": 10787571,
+      "sha256": "22ac0dcdec43f88c3e0f7ed23eda6ae1c1049bdca774be74a7083691ee824cc4",
+      "source": "Gulou-06-Blender.zip"
+    },
+    "district.blend": {
+      "bytes": 32931044,
+      "sha256": "604ef31734fd8fac4e91fa9199d91cebaa520ada8f4fa00e509be509d7a12449",
+      "source": "Gulou-06-Blender.zip"
+    },
+    "east.blend": {
+      "bytes": 43076611,
+      "sha256": "63ee793e386336b18c28f704121a8c0144ed7e00623b95fe1c6a03d0ee43494a",
+      "source": "Gulou-06-Blender.zip"
+    },
+    "hall.blend": {
+      "bytes": 39663900,
+      "sha256": "d36bf921f6d9a23eb799183f123da31065191fe7ac9862b9d3c8e42b90652a0c",
+      "source": "Gulou-06-Blender.zip"
+    },
+    "museum.blend": {
+      "bytes": 72732955,
+      "sha256": "a4c1e57f1937034b10cab0793a76d160212d6cf3831eb32a3ba0d487a04b95c2",
+      "source": "Gulou-06-Blender.zip"
+    },
+    "north.blend": {
+      "bytes": 201197119,
+      "sha256": "703eb7b9f44f138ca7c47ed5f7b669cf6eeeb90b35e1242a342ab56ebf23edd7",
+      "source": "Gulou-06-Blender.zip"
+    },
+    "public.blend": {
+      "bytes": 24316810,
+      "sha256": "20375e6b60201bc54299fb80a51750639a2eab8d31f45758dccf92f7607f26fc",
+      "source": "Gulou-06-Blender.zip"
+    },
+    "quads.blend": {
+      "bytes": 29612042,
+      "sha256": "6bf2a50d9afa182e90d9f99ce343b247c3a9d401ed59092c3cef186037aaea2a",
+      "source": "Gulou-06-Blender.zip"
+    },
+    "street.blend": {
+      "bytes": 93788645,
+      "sha256": "991b8b55f856ec25a3a233a324b9705def600dc189bd34747ff456f4a252ddb4",
+      "source": "Gulou-06-Blender.zip"
+    },
+    "west.blend": {
+      "bytes": 51558543,
+      "sha256": "8540b7c5fb76201b5dc4f1622125353f09c95454c0c9c762840351ce0d6978f8",
+      "source": "Gulou-06-Blender.zip"
+    }
+  },
+  "bytes": 883090457,
+  "extra_bytes": 67193289,
+  "license": [
+    "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+    "Poly Haven CC0 · https://polyhaven.com/license"
+  ]
+}

@@ -39,7 +39,7 @@ def member(name):
     return name.startswith(ROOF) or name==HIGH
 
 
-def geometry(ob):
+def geometry(ob,pose=None):
     data=ob.data
     h=hashlib.sha256()
     for items,key,dtype,n in [(data.vertices,'co','<f4',3),(data.loops,'vertex_index','<u4',1),
@@ -47,7 +47,7 @@ def geometry(ob):
         a=np.empty(n*len(items),dtype)
         items.foreach_get(key,a)
         h.update(a)
-    h.update(np.ascontiguousarray(ob.matrix_world,dtype='<f4'))
+    h.update(np.ascontiguousarray(ob.matrix_world if pose is None else pose,dtype='<f4'))
     return h.hexdigest()
 
 
