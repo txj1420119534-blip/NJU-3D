@@ -57,9 +57,9 @@ def paths(mesh,scene):
     gates=[]
     full=top(mesh)
     floor=paved(mesh)
-    for v,span in zip(y.XISHAN,(1.479,1.877)):
+    for v,span in [(y.WEST_V,1.479)]:
         d=np.linspace(-span,span,31)
-        u=np.arange(53.811,62.05,.029)
+        u=np.arange(53.811,64.45,.029)
         xy=plane(*np.meshgrid(u,d+v))
         cover=profile(floor,xy,False)
         crest=profile(full,xy,False)
@@ -73,7 +73,7 @@ def paths(mesh,scene):
                           peak_change_m=round(float(delta.max()),6),
                           range_m=np.round([z.min(),z.max()],6).tolist()))
     views={}
-    for tag in ("WestGate","Low","Supply","Behind","Corner","Notch","NOut","NNotch"):
+    for tag in ("WestGate","Low","Supply","Behind","Corner","Notch","NOut","NNotch","WestRise","NGrass"):
         x,n,z=scene["cameras"]["D7"+tag]["eye"]
         q=profile(floor,np.array([[x,n]]),False)[0]
         if not np.isfinite(q) or abs(q+1.66-z)>.027:
@@ -102,7 +102,33 @@ def yards(mesh,instances):
                 apron_samples=len(z),minimum_terrain_clearance_m=round(float(margin.min()),6))
 
 
-def check(root):
+def street(mesh,navigation):
+    # Include the small screw caps on the physical modules.
+    full=np.vstack([mesh["land_tracks"],mesh[KEY+"slow"]])
+    v,half,h,w=y.BUMP
+    a,d=np.meshgrid(np.linspace(-w+.041,w-.041,133),v+np.linspace(-half,half,71))
+    pts=plane(y.center(d)+a,d)
+    track=profile(mesh["land_tracks"],pts,False)
+    rise=profile(full,pts,False)-track
+    error=abs(rise-y.hump(d).ravel())
+    if not np.isfinite(error).all() or error.max()>.0038:
+        i=error.argmax()
+        raise ValueError(("Speed hump",b.uv(*pts[i]),rise[i],error[i]))
+    result=dict(road_probes=len(pts),peak_m=round(float(rise.max()),6),
+                max_hump_error_mm=round(float(error.max()*1000.),5))
+    if navigation:
+        source=json.loads(navigation.read_bytes())
+        cloud=np.asarray(source["sevenBump"])
+        support=profile(full,cloud[:,:2],False)
+        delta=abs(cloud[:,2]-support)
+        if len(cloud)!=441 or not np.isfinite(delta).all() or delta.max()>.0018:
+            raise ValueError(("Web ground",len(cloud),delta.max(),cloud[delta.argmax()]))
+        result.update(web_probes=len(cloud),web_ground_error_mm=round(float(delta.max()*1000.),5),
+                      guide_sha256=source["sha256"])
+    return result
+
+
+def check(root,navigation=None):
     source=root/"scene.json"
     scene=json.loads(source.read_bytes())
     mesh,instances=read(root,scene)
@@ -111,14 +137,16 @@ def check(root):
         h.update(k.encode())
         h.update(tri.astype("<f4").tobytes())
     return dict(scene_sha256=sha256(source.read_bytes()).hexdigest(),
-                local_sha256=h.hexdigest(),paths=paths(mesh,scene),supports=yards(mesh,instances))
+                local_sha256=h.hexdigest(),paths=paths(mesh,scene),supports=yards(mesh,instances),
+                street=street(mesh,navigation))
 
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("root",type=Path)
     ap.add_argument("out",type=Path)
+    ap.add_argument("--nav",type=Path)
     args=ap.parse_args()
-    result=check(args.root)
+    result=check(args.root,args.nav)
     dump(args.out,result)
     print(result)

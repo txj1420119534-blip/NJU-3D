@@ -92,9 +92,20 @@ def check(model,file):
         if not np.array_equal(meshes.pop(name),m):raise ValueError("Changed index "+name)
         checked+=len(m)
         wide+=int(np.count_nonzero(m>255))
+    walking_grid=None
     with np.load(model/"meshes.npz",allow_pickle=False) as data:
         for p in src["parts"]:
             key,name,group=p["key"],p["name"],p["group"]
+            if name=="land_terrain":
+                grid=guide["grid"]
+                count=grid["width"]*grid["height"]
+                scale=grid.get("scale",100)
+                source=data[key+"v"][:src["metadata"].get("terrain_nodes"),2].astype(float)
+                if len(source)!=count or scale<1:raise ValueError("Wrong terrain footprint")
+                values=np.frombuffer(buf,dtype="<i2",count=count,offset=grid["offset"])
+                dz=float(np.max(abs(source-values/scale)))
+                if not np.isfinite(dz) or dz>.500001/scale:raise ValueError("Grid height drift")
+                walking_grid=dict(nodes=count,unit_m=1./scale,peak_mm=round(1.e3*dz,6))
             if name=="fences_wall" or group=="copse":continue
             m=data[key+"m"]
             if group=="grove":
@@ -115,7 +126,7 @@ def check(model,file):
          (m["group"] in ("copse","grove") or m.get("plant"))}
     if set(meshes)!=far:raise ValueError("Unexpected auxiliary layer")
     if checked+sum(map(len,meshes.values()))!=hist.sum():raise ValueError("Face count mismatch")
-    return dict(html_sha256=sha,palette=len(palette),batches=len(guide["mesh"]),elevations=len(views),
+    return dict(html_sha256=sha,walking_grid=walking_grid,palette=len(palette),batches=len(guide["mesh"]),elevations=len(views),
                 total_faces=int(hist.sum()),source_compared=checked,auxiliary_trees=len(far),
                 lod_batches=subsets,lod_faces=reduced,placed_proxies=plants,
                 indices_over_255=wide,face_counts={q["name"]:int(hist[i]) for i,q in enumerate(src["materials"])})

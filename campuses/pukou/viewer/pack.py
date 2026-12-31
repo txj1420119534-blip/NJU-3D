@@ -92,8 +92,14 @@ def web_scene(root,shots,walks,*,plain=False):
                 # navigation grid precedes the buried wall footings.
                 dem=v[:scene["metadata"].get("terrain_nodes")]
                 x,y,h=dem[0];step=float(dem[1,0]-x);nx=len(np.unique(dem[:,0]))
-                grid=dict(x=float(x),y=float(y),step=step,width=nx,height=len(dem)//nx,
-                          offset=append(np.rint(dem[:,2]*100).astype("<i2")))
+                # 0.5 mm in this local datum. Retain signed shorts and
+                # choose a coarser unit for scenes above the present ridge.
+                heights=dem[:,2].astype(float)
+                peak=float(np.max(abs(heights)))
+                if not np.isfinite(peak) or peak>32767:raise ValueError("Invalid walking elevations")
+                scale=max(k for k in (1,10,100,500,1000,2000) if peak*k<=32767.)
+                grid=dict(x=float(x),y=float(y),step=step,width=nx,height=len(dem)//nx,scale=scale,
+                          offset=append(np.rint(heights*scale).astype("<i2")))
             if key=="xinghu_slopes":
                 # The retaining wall rises above the DEM. Use the same
                 # upward triangles as the visible bank for free walking.

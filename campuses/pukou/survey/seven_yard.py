@@ -16,10 +16,9 @@ PAVE=.092
 RD=.098
 BAYS=b.FOOT+.009
 WEST_V=49.462
-NORTH_V=93.874
 RAMP_V=35.144
 SEAM=55.891
-XISHAN=(WEST_V,NORTH_V)
+END=60.719
 
 
 def ease(x,a,d):
@@ -88,54 +87,85 @@ def gate(axis,width,lo=53.351,hi=63.628):
                                       (hi,axis+width/2),(hi,axis-width/2))])
 
 
+def roadline():
+    from sentry_site import HILLSIDE
+    return np.stack(b.uv(*np.asarray(HILLSIDE).T),axis=1)
+
+
+LINE=roadline()
+FIRST,LAST=-14.,114.09
+BUMP=(29.076,.187,.051,3.157)
+CURVE=((0.,1.),(.346,.893),(.708,.583),(.976,.111),(1.,0.))
+
+
+def center(v):
+    u=np.interp(v,LINE[:,1],LINE[:,0])
+    return u
+
+
+def hump(v):
+    mid,half,h,_=BUMP
+    return np.interp(np.abs((v-mid)/half),*zip(*CURVE))*h
+
+
+def strip():
+    return shape(((53.,-17.814),(73.,-17.814),(73.,119.),(53.,119.)))
+
+
 def breaks():
-    return sh.union_all([gate(WEST_V,5.814),gate(NORTH_V,5.982)])
+    # The white curb continues along the grass at the north end. The
+    # small pad beside it is not another approach to the car park.
+    import verge
+    return sh.union_all([gate(WEST_V,7.463),verge.axis().buffer(3.27),
+                         sh.LineString(verge.OLD_ROAD).buffer(3.22)])
 
 
 # Between the west gate, the narrow slot behind the main kitchen roof
 # and the marked parking spaces on the north side. Signed local metres.
 APRON=((26.623,68.871),(41.295,69.497),(41.295,44.424),(42.584,44.424),
-       (42.584,RAMP_V),(SEAM,RAMP_V),(SEAM,96.662),
-       (45.613,96.662),(42.895,99.817),(41.556,102.808),
+       (42.584,RAMP_V),(SEAM,RAMP_V),(SEAM,90.738),
+       (45.851,90.738),(45.244,94.577),(44.677,100.241),(41.556,102.808),
        (37.251,100.818),(26.623,92.126))
 LOW_WALL=((42.136,31.127),(50.591,30.896),(50.735,32.325),(55.833,32.592),
           (SEAM,RAMP_V),(42.591,RAMP_V),(42.591,34.453),(42.136,34.453))
-WEST_IN=((SEAM,46.773),(57.41,46.694),(58.688,45.954),(60.121,45.418),
-         (60.108,53.202),(58.586,52.974),(57.113,52.227),(SEAM,52.175))
-NORTH_IN=((SEAM,91.138),(57.813,91.138),(58.975,90.378),(60.114,89.873),
-          (60.063,97.315),(58.544,97.114),(57.314,96.662),(SEAM,96.662))
+WEST_IN=((SEAM,46.765),(58.417,46.639),(59.879,46.482),(60.411,46.242),
+         (60.852,45.603),(61.791,45.603),(61.78,53.342),(60.813,53.342),
+         (60.177,52.638),(59.45,52.317),(58.614,52.191),(SEAM,52.137))
+HYDRANT=((57.24,90.273),(60.046,90.135),(60.05,92.849),(57.076,93.245))
 PUBLIC=((31.711,3.28),(44.17,9.51),(49.765,8.02),(49.765,-2.094),
         (51.417,-.719),(51.623,13.782),(51.398,27.518),(50.305,32.185),
         (40.709,32.552),(36.044,30.089),(34.933,8.126))
-GATES=(WEST_IN,NORTH_IN)
-ROUTE=("SevenDelivery","SevenAlley","SevenCars")
+GATES=(WEST_IN,)
+ROUTE=("SevenDelivery","SevenAlley","SevenCars","SevenWest")
 _HIGH=sh.Polygon(APRON)
 
 
 def metadata():
     return dict(west=APRON,public=PUBLIC,levels=[DRIVE_Z,BAYS],entrances=GATES,
-                finish=58.369)
+                finish=END,lane=LINE.tolist(),band=(FIRST,LAST),bump=BUMP,curve=CURVE)
 
 
 def level(x,y,z):
     u,v=b.uv(x,y)
     if sh.contains_xy(_HIGH,u,v):return DRIVE_Z
-    if SEAM-.001<=u and (45.<v<54. or 89.<v<98.):
-        k=np.clip((u-SEAM)/(58.369-SEAM),0.,1.)
+    if FIRST<v<LAST and abs(u-center(v))<3.36:
+        return z+RD+(hump(v) if abs(u-center(v))<BUMP[3] else .0)
+    if SEAM-.001<=u and 45.<v<54.:
+        k=np.clip((u-SEAM)/(END-SEAM),0.,1.)
         return DRIVE_Z+k*(z+RD-DRIVE_Z)
     return z+(PAVE if u<56.875 else RD)
 
 
 def walks():
-    deliveries=[(61.762,58.074),(61.717,54.41),(61.589,51.925),(61.365,50.97),
-                (60.713,50.111),(59.73,49.629),(58.742,49.552),(56.94,49.515),
+    deliveries=[(62.746,58.074),(62.698,54.41),(62.493,52.294),(62.11,51.16),
+                (61.101,50.145),(59.98,49.629),(58.742,49.552),(56.94,49.515),
                 (54.43,49.498),(52.237,49.681),(49.237,50.54),(48.111,52.673),
                 (47.742,56.848),(47.685,60.714),(47.636,65.371),(47.529,68.692)]
-    alley=[(61.349,87.442),(61.318,91.405),(60.934,92.735),(60.48,93.424),
-           (58.918,93.742),(57.653,93.809),(55.245,93.787),(52.529,93.547),
-           (48.925,93.087),(45.746,92.34),(42.717,91.232),(39.682,89.998),
-           (37.776,89.356),(36.007,89.257),(33.468,89.589),(30.341,89.51),
+    alley=[(43.208,98.337),(43.371,96.146),(43.739,94.25),(43.619,93.251),
+           (42.799,92.052),(41.12,91.321),(39.389,90.293),(37.776,89.356),
+           (36.007,89.257),(33.468,89.589),(30.341,89.51),
            (28.783,89.307),(27.308,88.837)]
+    ridge=[(center(v)-1.517,v) for v in np.linspace(-9.863,107.125,40)]
     car=[(24.041,-11.739),(27.351,-9.343),(32.427,-6.043),(36.342,-2.868),
          (38.871,.971),(40.876,4.887),(42.228,10.349),(43.062,14.627),
          (43.353,19.468),(43.517,25.135),(43.47,28.352)]
@@ -143,7 +173,8 @@ def walks():
             for key,(title,pace,pts) in zip(ROUTE,[
                 ("西山路转入上院",1.223,deliveries),
                 ("从北巷到折角附房",1.209,alley),
-                ("低院绕弧梯至挡墙",1.217,car)])]
+                ("低院绕弧梯至挡墙",1.217,car),
+                ("西山路 · 过减速带至北弯",1.304,ridge)])]
 
 
 def gaze(key,x,y,z,a,d,h,blend):
@@ -152,12 +183,17 @@ def gaze(key,x,y,z,a,d,h,blend):
         k=blend(v,50.,56.)*blend(u,56.,50.)*.747
         target=(46.735+5.263*blend(v,63.268,69.),70.493,11.657)
     elif key==ROUTE[1]:
-        k=blend(u,50.,44.)*.914
+        k=blend(v,99.51,94.693)*.914
         t=blend(u,41.07,33.63)
         target=(39.515-10.836*t,86.365-4.323*t,10.791+1.145*t)
-    else:
+    elif key==ROUTE[2]:
         k=blend(v,4.,10.)*.824
         t=blend(v,13.,26.)
         target=(37.138+2.8*t,19.357+14.81*t,7.591+1.173*t)
+    else:
+        # Face along the street. Briefly pan left towards the blue
+        # canopy and then glance through the iron gate.
+        k=.215*blend(v,-6.,9.)*blend(v,28.,15.)+.279*blend(v,24.,36.)*blend(v,51.,44.)
+        target=(48.7,v+8.7,8.892+blend(v,16.,33.)*1.08)
     tx,ty=b.world(*target[:2])
     return a+k*(tx-a),d+k*(ty-d),h+k*(target[2]-h)

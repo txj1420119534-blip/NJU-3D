@@ -81,12 +81,28 @@ if(scene.metadata.seven){
  // from this room, even with another floor at exactly the same plan location.
  for(const key of ["Glazing","Entry","Displays","Foot","Turn","Shade","Atrium","Window",
                    "Tables","Aisle","Lightwell","Ring","Queue","WestGate","Low","Supply","Behind",
-                   "Corner","Notch","NOut","NNotch"]){
+                   "Corner","Notch","NOut","NNotch","WestRise","NGrass"]){
   const view=scene.cameras["D7"+key];
   if(view)check("D7/spawn/"+key,[view.eye],view.eye[2]-1.66);
  }
- for(const key of ['SevenDelivery','SevenAlley','SevenCars']){
+ for(const key of ['SevenDelivery','SevenAlley','SevenCars','SevenWest']){
   if(route[key])check('D7/return/'+key,[...route[key]].reverse());
+ }
+ if(scene.metadata.seven.courts?.bump){
+  // Compare the manual ground (before camera smoothing) to the mesh.
+  const {lane,bump:[centre,half,,wide]}=scene.metadata.seven.courts;
+  const probes=[];
+  for(let i=0;i<=48;i++){
+   const v=centre+half*(i-24)/20;
+   const j=lane.findIndex(p=>p[1]>=v);
+   const [a,m]=lane[j-1],[b,n]=lane[j];
+   const u=a+(b-a)*(v-m)/(n-m);
+   for(let k=-4;k<=4;k++){
+    const [px,py]=pt(u+k*wide*.236,v,0.);
+    probes.push([px,py,base.height(px,py)]);
+   }
+  }
+  report.sevenBump=probes;
  }
  for(const radius of [inner+.596,(inner+outer)/2,outer-.596]){
   const where=(t,h)=>{

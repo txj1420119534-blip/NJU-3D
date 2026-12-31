@@ -322,7 +322,12 @@ class Site:
             if name=="宿舍环道南段":
                 from bath import feather
                 adjust=feather
-            cover(self,p,top,mat,offset,adjust=adjust)
+            if name=="西山路":
+                import seven_yard
+                strip=seven_yard.strip()
+                cover(self,p,top.intersection(strip),"asphalt",offset)
+                cover(self,p,top.difference(strip),mat,offset)
+            else:cover(self,p,top,mat,offset,adjust=adjust)
             if curb:
                 rim=top.difference(route.buffer(width*.5-.24))
                 if openings is not None:rim=rim.difference(openings)
@@ -492,9 +497,10 @@ class Site:
             self.road("宿舍环道",bath.old_ring(ring),7.3,offset=.083,openings=openings)
         end=LineString([(-493,-322),(-490,-198),(-489,-44),(-487,108),(-489,252)])
         links=lixing.junctions().union(palm.openings()) if getattr(self.c,"gables",False) else None
-        if getattr(self.c,"stadium",False):
+        if getattr(self.c,"gables",False):
             import sentry_site
             end=LineString(sentry_site.WAY)
+        if getattr(self.c,"stadium",False):
             import bays
             bell=bays.turn().buffer(.242)
             west=west.union(bell)

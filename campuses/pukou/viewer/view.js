@@ -765,7 +765,7 @@ function grounds(scene,buffer,offset){
   const u=clamp((x-q.x)/q.step,0,q.width-1.001),v=clamp((y-q.y)/q.step,0,q.height-1.001);
   const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*q.width+i;
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
-    heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)*.01+.073;
+    heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)/(q.scale||100)+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
   // Former seventh canteen. Follow the polar flight before considering
   // either floor plate. At a landing the incoming level disambiguates
@@ -778,6 +778,24 @@ function grounds(scene,buffer,offset){
    if(seven.courts){
     const {west,levels:[yard],entrances,finish}=seven.courts;
     if(inside([u,v],west))return yard;
+    if(seven.courts.lane){
+     const {lane,band:[from,to],bump:[mid,half,up,width],curve}=seven.courts;
+     if(v>=from&&v<=to){
+      const j=lane.findIndex(p=>p[1]>=v);
+      const [l,a]=lane[j-1],[r,b]=lane[j];
+      const dist=Math.abs(u-(l+(r-l)*smooth(v,a,b)));
+      if(dist<3.36){
+       let rise=0;
+       const f=Math.abs((v-mid)/half);
+       if(f<1&&dist<width){
+        const k=curve.findIndex(row=>row[0]>f);
+        const [lo,h0]=curve[k-1],[hi,h1]=curve[k];
+        rise=up*(h0+smooth(f,lo,hi)*(h1-h0));
+       }
+       return h+.025+rise;
+      }
+     }
+    }
     if(entrances.some(r=>inside([u,v],r)))return yard+smooth(u,west[5][0],finish)*(h+.025-yard);
    }
    const angle=Math.atan2(u-cx,cy-v)*180/Math.PI,r=Math.hypot(u-cx,cy-v);

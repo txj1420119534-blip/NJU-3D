@@ -30,7 +30,7 @@ def levels(c,s):
         slab(p,y.APRON,Z-.146,Z,"concrete")
     def meet(xy,h):
         u,v=b.uv(*xy.T)
-        k=np.clip((u-y.SEAM)/(58.369-y.SEAM),.0,1.)
+        k=np.clip((u-y.SEAM)/(y.END-y.SEAM),.0,1.)
         return Z+k*(h-Z)
     q=c.part(KEY,"drives")
     for gate in y.GATES:
@@ -129,16 +129,118 @@ def cars(c,s):
             if i<5:stripe((u,v),(u+1.948,v+1.59))
 
 
+def paving(c,s):
+    from shapely import LineString,Point
+    from shapely.ops import substring
+    stripe=c.part(KEY,"center_line")
+    points=[b.world(*q) for q in y.LINE]
+    line=LineString(points)
+    for j in range(-6,14):
+        t=line.project(Point(*b.world(y.center(y.BUMP[0]),y.BUMP[0])))+j*6.037
+        segment=substring(line,t+.517,t+3.113).buffer(.057,cap_style="flat")
+        cover(s,stripe,segment,"yellow",y.RD+.0037,skirt=False)
+    # Separate transverse modules, measured centre and estimated crown.
+    p=c.part(KEY,"slow")
+    mid,half,h,w=y.BUMP
+    bands=np.linspace(-w,w,22)
+    path=sorted({t*side for t,k in y.CURVE for side in (-1.,1.)})
+    def here(d,t,deep=False):
+        v=mid+t*half
+        x,n=b.world(y.center(v)+d,v)
+        return x,n,s.z(x,n)+y.RD+(-.019 if deep else y.hump(v))
+    for j,(a,d) in enumerate(zip(bands,bands[1:])):
+        tone="yellow" if j%2 else "tread"
+        for lo,hi in zip(path,path[1:]):
+            p.panel([here(d,lo),here(a,lo),here(a,hi),here(d,hi)],tone)
+            if j==0:
+                p.panel([here(a,lo,True),here(a,hi,True),here(a,hi),here(a,lo)],tone)
+            if j==len(bands)-2:
+                p.panel([here(d,hi,True),here(d,lo,True),here(d,lo),here(d,hi)],tone)
+        for offset in (-.095,.095):
+            x,n,z=here(.5*(a+d)+offset,0.)
+            p.cyl(x,n,z-.002,.014,.003,"rail",6)
+    # Small pale square beside the north wall, flush to grass. The red
+    # point next to it may be a hydrant. Keep it clear of the white edge.
+    pad=c.part(KEY,"utility_pad")
+    cover(s,pad,y.shape(y.HYDRANT),"concrete",.059)
+    x,n=b.world(59.548,90.962)
+    z=s.z(x,n)+.059
+    pad.cyl(x,n,z-.01,.152,.127,"gunmetal",10)
+    pad.cyl(x,n,z+.101,.103,.592,"poppy",10)
+    pad.cyl(x,n,z+.597,.138,.055,"metal",10)
+    pad.oval(x,n,z+.697,.125,.121,.105,"poppy",10)
+    pad.tube((x,n-.191,z+.414),(x,n+.199,z+.414),.067,"red",9)
+    c.obstacle(KEY,x,n,.291,.372,z-.021,.871)
+
+
+def trees(c,s):
+    from rowtree import tree,screen
+    from math import tau
+    from random import Random
+    rng=Random(517166)
+    maple=c.part(KEY,"street_tree")
+    tree(maple,Random(517013),1)
+    # A lighter, taller line than the full summer canopy in the east court.
+    maple.vertices[:]=[(x*.794,n*.794,z*1.064) for x,n,z in maple.vertices]
+    laurel=c.part(KEY,"laurel")
+    tree(laurel,Random(517421),0,False)
+    culms=c.part(KEY,"bamboo")
+    screen(culms,Random(517931),4)
+    def seed(p,u,v,q):
+        x,n=b.world(u,v)
+        z=s.z(x,n)
+        c.instance(p,x,n,z-.081,rng.random()*tau,q)
+        thick=(.469 if p!=culms else 1.276)*q
+        c.obstacle(KEY,x,n,thick,thick,z-.263,3.421*q)
+    # The whitewashed trunks are the references. Interpolate through
+    # the hidden gaps with the same median centre distance.
+    east=[(-12.644,-4.881),(-7.469,-5.071),(-2.522,-4.881),(2.781,-4.766),
+          (7.747,-4.95),(12.572,-4.771),(17.022,-4.53),(22.251,-4.713),
+          (27.337,-4.791),(32.331,-4.823),(37.486,-4.886),(42.58,-4.612),
+          (57.557,-4.818),(63.56,-4.804),(68.497,-4.598),(73.497,-4.738),
+          (78.02,-5.011),(82.324,-5.119),(88.057,-4.891),(108.402,-4.946)]
+    for v,d in east:seed(maple,y.center(v)+d,v,rng.uniform(.933,1.207))
+    west=[-12.541,-7.136,-2.355,2.639,7.479,12.574,17.619,22.538,
+          27.612,32.312,37.224,41.783,46.326,51.133,56.324,61.443,
+          66.609,71.956,76.996,81.712,86.571,91.073,96.277,101.303,106.519]
+    for v in west:
+        seed(maple,y.center(v)+rng.uniform(4.614,5.319),v,rng.uniform(.934,1.253))
+    # Green shoulder below the ascending road. Leave a gap above the
+    # planted trough and follow the ground rather than the car court.
+    for v in (-12.911,-7.384,-1.604,4.183,10.318,16.824,23.664,29.147):
+        seed(laurel,rng.uniform(53.057,54.537),v,rng.uniform(.96,1.308))
+    for u,v,size in [(46.908,99.771,1.288),(49.517,103.391,1.136),
+                     (54.796,106.208,1.21),(41.601,105.625,1.177),
+                     (36.907,103.479,1.288)]:
+        seed(laurel,u,v,size)
+    # Bamboo bank opposite. Individual clusters, not billboard cards.
+    for i in range(2):
+        for v in np.arange(-14.+i*2.304,108.,4.733):
+            u=y.center(v)+8.616+i*3.989+rng.uniform(-.611,.545)
+            seed(culms,u,v+rng.uniform(-.426,.491),rng.uniform(1.276,1.79))
+    from life import lamp
+    light=c.part(KEY,"post")
+    lamp(light,True)
+    for v in (-3.234,21.171,45.125,70.874,94.82):
+        u=y.center(v)-4.114
+        x,n=b.world(u,v)
+        z=s.z(x,n)
+        c.instance(light,x,n,z,b.YAW+pi,.949)
+        c.obstacle(KEY,x,n,.347,.347,z-.08,5.431)
+
+
 def cameras(c,s):
     def cam(name,title,u,v,tu,tv,h,lens=22.):
         x,n=b.world(u,v)
         z=y.level(x,n,s.z(x,n))
         c.camera(name,title,(x,n,z+1.66),(*b.world(tu,tv),h),lens)
-    cam("D7WestGate","西山路 · 铁门向上院",61.497,49.685,42.935,47.218,9.746,25.)
+    cam("D7WestGate","西山路 · 铁门向上院",63.264,49.685,42.935,47.218,9.746,25.)
     cam("D7Low","低院 · 弧梯与挡墙",42.532,12.846,40.713,30.477,7.368,24.)
     cam("D7Supply","原七食堂 · 沿上院望南",48.456,56.595,45.853,36.891,10.432)
-    cam("D7Behind","北巷 · 入口向附房",54.323,94.279,42.141,87.58,10.761)
+    cam("D7Behind","北巷 · 入口向附房",43.722,96.443,42.141,87.58,10.761)
     cam("D7Corner","北巷 · 主屋折角",31.396,89.097,38.189,83.03,10.856)
+    cam("D7WestRise","西山路 · 黄黑减速带",62.834,23.467,62.312,46.171,9.335,24.)
+    cam("D7NGrass","西山路 · 北侧路缘",62.512,100.132,53.51,90.91,9.616)
     cam("D7Notch","上院 · 北端夹角",53.843,66.713,51.86,73.838,10.363)
 
 
@@ -148,5 +250,7 @@ def build(c,s):
     divider(c)
     gate(c)
     cars(c,s)
+    paving(c,s)
+    trees(c,s)
     cameras(c,s)
     c.seven["courts"]=y.metadata()
