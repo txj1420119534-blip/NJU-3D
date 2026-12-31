@@ -173,6 +173,50 @@ def signals(scene,src):
     return dict(stems=stems,box_tests=tests,intersections=0)
 
 
+def screen(scene,src,parts):
+    from crosswalk import WALK_Y
+    from frontscreen import KEY,MAPPED,replace
+    from district import context
+    from screen_fit import fit
+    shape=next(g for w,_,g in context() if w==MAPPED)
+    ring=np.asarray(shape.exterior.coords[:-1])
+    east=fit()["eave"]["xyz_m"]
+    space=[]
+    roots=[]
+    result={}
+    items={p["name"]:p for p in scene["parts"]}
+    for item in items.values():
+        name=item["name"]
+        if item["group"] in ("copse","garden","grove"):
+            for x0,y0,*_ in item["instances"]:
+                if replace(x0,y0):raise ValueError(("Old planting on street",name,x0,y0))
+        if item["group"]!=KEY and name!="city_mapped":continue
+        v=src[item["key"]+"v"].astype(float)
+        if name=="city_mapped":
+            # Surveyed corner of the footprint cannot be part of a second
+            # mass in the regional layer.
+            if np.min(np.linalg.norm(v[:,:2]-ring[6],axis=1))<.003:
+                raise ValueError("Repeated background mass")
+            continue
+        for u,y,z,w,k in item["instances"] or [(0.,0.,0.,0.,1.)]:
+            edge=y+k*np.max(sin(w)*v[:,0]+cos(w)*v[:,1])
+            space.append(WALK_Y-2.148-edge)
+            if item["instances"]:roots.append((u,y,z))
+        if name==KEY+"_east":
+            result["eave_delta_m"]=round(float(np.linalg.norm(v-east,axis=1).min()),4)
+        if name==KEY+"_mapped":
+            error=np.linalg.norm(v[:,None,:2]-ring[None,:,:],axis=2)
+            result["outline_mm"]=round(float(error.min(0).max())*1000.,5)
+    roots=np.array(roots)
+    h=profile(parts["land_terrain"][0],roots[:,:2],False)
+    result.update(instances=len(roots),footway_clearance_m=round(float(min(space)),4),
+                  grade_error_mm=round(float(abs(roots[:,2]-h).max())*1000.,5))
+    if not (len(roots)==168 and min(space)>1.12 and result["outline_mm"]<.07 and
+            result["eave_delta_m"]<.25 and result["grade_error_mm"]<.13):
+        raise ValueError(("South background",result))
+    return result
+
+
 def check(folder):
     scene=json.loads((folder/"scene.json").read_text())
     path=folder/"meshes.npz"
@@ -180,7 +224,7 @@ def check(folder):
         parts=read(scene,src)
         report,road,line=section(scene,parts)
         report.update(paint=roadpaint(parts,road),cars=wheels(scene,src,road),
-                      signals=signals(scene,src),
+                      signals=signals(scene,src),screen=screen(scene,src,parts),
                       clearances=obstructions(scene,parts,line),sha256=sha256(path.read_bytes()).hexdigest())
         return report
 

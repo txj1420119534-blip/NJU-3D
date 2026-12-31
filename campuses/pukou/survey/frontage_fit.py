@@ -67,9 +67,9 @@ PAIRS=[
  ("west.far","left",(306,401),(248,91))]
 
 
-def stereo(a=s.A,b=s.B):
+def stereo(a=s.A,b=s.B,pairs=PAIRS):
     rows={}
-    for key,face,qa,qb in PAIRS:
+    for key,face,qa,qb in pairs:
         back=face=="back"
         if not back:
             qb=np.array(qb)/.68+(1024 if face=="right" else 0,1024)

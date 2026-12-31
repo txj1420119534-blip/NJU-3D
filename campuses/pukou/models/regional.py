@@ -169,6 +169,7 @@ def bounds(field,g,high):
 
 
 def mapped(c,s,field,items,p,r,block,stats):
+    import frontscreen
     # Never square off the outlines of the mapped housing or manufacturing blocks.
     for w,t,g in items:
         b=t["building"]
@@ -182,6 +183,11 @@ def mapped(c,s,field,items,p,r,block,stats):
         if t.get("height","").replace(".","").isdigit():
             h=float(t["height"])
         x,y,base,lo,top=bounds(field,g,h)
+        if w==frontscreen.MAPPED and frontscreen.KEY in c.groups:
+            # This outline now lives in the independent opposite frontage.
+            # Keep the same preceding random draws for all later parcels.
+            stats["opposite_gate"]+=1
+            continue
         p.prism(g,lo-.3,top,m)
         if top-base<6:continue
         close=hypot(x+302,y)<1460

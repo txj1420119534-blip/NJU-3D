@@ -174,6 +174,7 @@ def broadleaf(c,s):
 
 
 def build(c,s):
+    import frontscreen
     c.crosswalk=guide()
     c.group(STONE,"学府路 · 过街和种植岛","road","VR 1-01 / 1-12",(0.,SOUTH),
             "Kerb heights and crossing gaps estimated")
@@ -183,3 +184,4 @@ def build(c,s):
     evergreen(c,s)
     broadleaf(c,s)
     traffic_signal.build(c,s)
+    frontscreen.build(c,s)
