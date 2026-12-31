@@ -23,7 +23,7 @@ def cladding(c,key):
         mid=(x0+x1)*.5
         width=x1-x0
         shell.block(x0,x1,-OFFSET+.075,.08,SOFFIT+.03,HEIGHT-.102,"cool")
-        fa.box(mid,-OFFSET+.072,(HEIGHT+SOFFIT)*.5,width,.069,HEIGHT-SOFFIT-.072,"weatherbar")
+        fa.box(mid,-OFFSET+.072,(HEIGHT+SOFFIT)*.5,width-.008,.069,HEIGHT-SOFFIT-.072,"weatherbar")
         # Panelling in 4 lifts, around a narrow inverted channel between
         # them. Side returns in 1-18_f are distinctly visible.
         for j in range(16):
@@ -47,7 +47,7 @@ def cladding(c,key):
                               .02,OFFSET-.025,.205,"cool")
         fa.box(mid,-OFFSET+.034,HEIGHT-.045,width+.04,.27,.09,"brushed")
         fa.box(mid,-OFFSET+.045,SOFFIT+.008,width+.045,.168,.059,"rail")
-        fa.box(mid,-OFFSET*.49,SOFFIT+.018,width,OFFSET,.057,"weatherbar")
+        fa.box(mid,-OFFSET*.49,SOFFIT+.018,width-.014,OFFSET,.057,"weatherbar")
         # The two opaque side bands of glass differ from the open atrium.
         fa.box(mid,.01,1.216,width,.182,2.426,"slate")
         for i in range(count):
@@ -133,7 +133,7 @@ def foyer(c,key):
         for h in (.061,1.22,2.27):
             mullions.box(s*bay*3.5,-.119,h,5*bay,.082,.062,"brushed")
         mullions.box(s*bay*.997,.636,2.352,.244,1.222,.081,"rail")
-        inside.box(s*5.31,1.013,.008,4.566,1.731,.016,"tread")
+        inside.box(s*5.31,1.013,.009,4.566,1.731,.014,"tread")
     inside.box(0,1.03,.009,2.43,1.73,.018,"charcoal")
     fa.box(0,0,2.294,2.72,.155,.11,"brushed")
     glass.wall(0,-.025,2.426,2.689,.264,"curtain")
@@ -158,7 +158,7 @@ def foyer(c,key):
 
 def cheek(p,x,w,a,b,z0,z1):
     """Solid stone coping, sloped along Y, with a shadow rebate below."""
-    for level,thick,span,m in ((-.151,.254,w-.055,"stone"),(.009,.087,w,"marble_warm")):
+    for level,thick,span,m in ((-.151,.16,w-.055,"stone"),(.009,.087,w,"marble_warm")):
         v=[(x+u*span*.5,y,z+level+k*thick)
            for k in (0,1) for u,y,z in ((-1,a,z0),(1,a,z0),(1,b,z1),(-1,b,z1))]
         p.add(v,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],m)
@@ -198,7 +198,7 @@ def paving(f,xmin,xmax,ymin,ymax,z,columns,rows,accents,seed):
     g=Random(seed)
     dx=(xmax-xmin)/columns
     dy=(ymax-ymin)/rows
-    f.block(xmin,xmax,ymin,ymax,z-.032,z-.0038,"smoke")
+    f.block(xmin+.002,xmax-.002,ymin,ymax,z-.032,z-.0038,"smoke")
     for i in range(columns):
         x=xmin+(i+.5)*dx
         for j in range(rows):
@@ -249,9 +249,9 @@ def terrace(c,key):
         flight(c,key,f,joints,spec)
     lower_end=LOWER[2]+LOWER[3]*LOWER[4]
     upper_end=UPPER[2]+UPPER[3]*UPPER[4]
-    f.block(-11.365,10.875,lower_end-.022,UPPER[2]+.027,GROUND-.16,LANDING-.029,"plaza")
+    f.block(-11.365,10.875,lower_end-.022,UPPER[2]+.027,GROUND-.173,LANDING-.029,"plaza")
     paving(joints,-11.365,10.875,lower_end,UPPER[2],LANDING,37,11,{3,12,22,31},117)
-    f.block(-17.28,31.57,upper_end-.031,.012,GROUND-.19,0,"plaza")
+    f.block(-17.28,31.57,upper_end,0.,GROUND-.19,0,"plaza")
     for i in range(73):
         joints.top(-16.96+i*.657,upper_end*.5,.003,.012,-upper_end,"weatherbar")
     for i in range(1,6):
@@ -307,11 +307,7 @@ def terrace(c,key):
 
 
 def service(c,key):
-    """Close the gap between inferred side doors and the ground.
-
-    Positions are inferred and deliberately kept distinct from the two
-    measured front flights. No opening into the seating rake is claimed.
-    """
+    """The two north exit flights and the new lateral connections."""
     from math import atan2
     from details import stairs
     from service import EXITS
@@ -321,7 +317,7 @@ def service(c,key):
         yaw=atan2(i,-j)
         length=n*d+l
         rise=(top-z)/n
-        stop=.545 if j else .351
+        stop=.545
         c.obstacle(key,u+i*stop*.5,v+j*stop*.5,w,stop,top,2.69,yaw)
         with structure.at(u,v,0,yaw),details.at(u,v,0,yaw):
             p=structure
@@ -331,21 +327,25 @@ def service(c,key):
             p.box(0,-.181,GROUND*.5,w+.21,.311,-GROUND+.015,"slate")
             rail=details
             for side in (-1,1):
-                x=side*(w*.5+.089)
-                p.box(x,-l*.5,GROUND*.5+.073,.193,l,-GROUND+.146,"stone")
+                x=side*(w*.5+.097)
+                # Local +X points west. Leave a clear turn from the side.
+                outer=side*(u-8.1)<0
+                if not outer:
+                    p.box(x,-l*.5,GROUND*.5+.073,.191,l,-GROUND+.146,"stone")
                 for k in range(n):
                     y=-length+k*d
                     p.block(x-.094,x+.094,y,y+d,GROUND-.14,z+(k+1)*rise+.102,"stone")
                     if k%2==0 or k==n-1:
                         rail.cyl(x,y+d*.5,z+(k+1)*rise+.063,.028,.909,"rail",8)
-                rail.cyl(x,-.404,top+.123,.028,.881,"rail",8)
+                if not outer:rail.cyl(x,-.404,top+.123,.028,.881,"rail",8)
                 for h,r,m in ((.478,.016,"chrome"),(.721,.016,"chrome"),(.957,.044,"brushed")):
                     a=(x,-length+.04,z+h+rise*.65)
                     b=(x,-l-d*.5,top+h)
                     rail.tube(a,b,r,m,9)
-                    rail.tube(b,(x,-.328,top+h),r,m,9)
-                c.obstacle(key,u+x*(-j)+i*length*.5,v+x*i+j*length*.5,.19,
-                           length,GROUND,-GROUND+1.,yaw)
+                    if not outer:rail.tube(b,(x,-.328,top+h),r,m,9)
+                end=length-l if outer else length
+                t=length-end*.5
+                c.obstacle(key,u-x*j+i*t,v+x*i+j*t,.19,end,GROUND,-GROUND+1.,yaw)
             rail.box(0,-.58,top+.008,2.439,.621,.016,"charcoal")
             for k in range(n):
                 y=-length+k*d
@@ -356,23 +356,8 @@ def service(c,key):
             p.box(0,-length-1.462,z-.111,w+.393,2.956,.222,"stair")
             for a in (-1,0,1):
                 rail.top(a*w/3,-length-1.478,z+.001,.009,2.925,"seam")
-    # Two paved walks return behind the hall and meet the north lane.
-    # Pull the eastern path inwards at the northeast guardhouse. A straight
-    # line from door to lane used to cross the western wall of the booth.
-    for centers in (((-27.17,-8.344),(-27.17,92.966)),
-                    ((43.36,-8.344),(43.36,76.31),(40.09,83.57),(40.09,92.966))):
-        for (x,y),(u,v) in zip(centers,centers[1:]):
-            structure.prism([(x-1.802,y),(x+1.802,y),(u+1.802,v),(u-1.802,v)],
-                            -2.818,-2.596,"walk")
-            for side in (-1,1):
-                ox=side*1.767
-                details.girder((x+ox,y),(u+ox,v),-2.712,-2.576,.102,"edge")
-            count=round((v-y)/1.51)
-            for k in range(count):
-                f=(k+.39)/count
-                details.top(x+f*(u-x),y+f*(v-y),-2.595,3.445,.014,"seam")
+    import hall_deck
+    hall_deck.build(c,key)
     structure.box(6.49,92.007,-2.706,70.76,3.328,.227,"walk")
     for k in range(46):
         details.top(-27.76+k*1.512,92.007,-2.591, .014,3.312,"seam")
-    # The loading vestibule and its apron cannot be walked through.
-    c.obstacle(key,8.1,85.26,10.28,5.55,GROUND,3.024)

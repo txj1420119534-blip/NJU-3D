@@ -712,6 +712,45 @@ for(const [k,[i,j,x,y,w,l,n,d,b,h]] of (scene.metadata.service_exits||[]).entrie
   check('Exit'+k+'/'+a,points);
  }
 }
+if(scene.metadata.hall_walk){
+ const {gallery,axis,opening,sides,steps,inner,stairs}=scene.metadata.hall_walk;
+ const [south,north,going,count,lift]=steps;
+ const [width,run,n,level,...doors]=stairs;
+ if(doors.length!==2||scene.metadata.service_exits.length!==2)
+  throw new Error('Check the raised service doors');
+ const probe=(key,rows)=>{
+  check(key,rows);
+  check(key+'/reverse',rows.slice().reverse());
+ };
+ for(const [d,wall] of sides){
+  for(const toe of [south,north]){
+   const dir=toe===south?1:-1;
+   for(const offset of [-.14,0,.14]){
+    const eye=(j,h)=>[wall+d*axis+offset,toe+dir*j*going,h+1.66];
+    const pts=[eye(-2,0),eye(-.5,0)];
+    for(let j=1;j<=count;j++)pts.push(eye(j-.5,j*lift));
+    pts.push(eye(count+2,count*lift));
+    probe('Gallery/'+[d,toe,offset].join('/'),pts);
+   }
+   for(const sign of [-1,1]){
+    if(base.valid(wall+d*(axis+sign*opening*.5),toe+dir*going*3))
+     throw new Error('Missing side of gallery stair');
+   }
+  }
+  for(const y of doors){
+   if(base.valid(wall+d*.106,y))throw new Error('Missing closed door');
+   for(const f of [-.3,0,.3]){
+    const eye=(v,h)=>[wall+d*v,y+width*f,h+1.66];
+    const pts=[eye(inner+.64,level),eye(inner+run*.5,level)];
+    for(let j=1;j<=n;j++)pts.push(eye(inner-run*(j-.5),level*(1-j/n)));
+    pts.push(eye(axis,0));
+    probe('GalleryDoor/'+[d,y,f].join('/'),pts);
+   }
+  }
+  if(base.valid(wall+d*gallery,39.41))throw new Error('Missing side rail');
+ }
+ probe('Gallery/Terrace',[[-18.,-2.23,1.66],[.2,-1.77,1.66],[34.892,-2.26,1.66]]);
+}
 if(scene.metadata.lixing){
  const d=scene.metadata.lixing;
  const [ox,oy,angle]=d.origin,c=Math.cos(angle),s=Math.sin(angle);

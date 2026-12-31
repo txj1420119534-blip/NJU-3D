@@ -1,6 +1,6 @@
 """Central Avenue, its split levels, science auditorium, gate and star."""
 from math import sin,cos,pi,tau,radians
-from details import handrail,canopy,sign,gridded,glass_wall
+from details import handrail,sign
 
 from aster import Y as STAR, Z as STAR_Z
 from monument import star
@@ -25,78 +25,21 @@ def axis_level(y):
 
 def hall(c):
     """51 m silver-clad, offset glazed entry bay, two broad flights."""
-    key=c.group("hall","科学会堂 · 周亦卿楼",ref="w89782174 · VR 1-18 · NJU 421611",xy=(8.4,40))
+    key=c.group("hall","科学会堂 · 周亦卿楼",ref="w89782174 · VR 1-18/1-07/1-09/3-05/3-12/3-13 · NJU 421611",xy=(8.4,40))
     p=c.part(key,"shell")
     # The foyer and auditorium have real openings. Backstage is a coarse estimate.
     p.block(-17.2,33.4,0,82.6,-3.32,-2.74,"slate")
     p.block(-17.2,33.4,0,16,-3.12,-.04,"slate")
-    p.block(-17.2,-12.88,16,82.6,-3.12,-.04,"slate")
-    p.block(27.86,33.4,16,82.6,-3.12,-.04,"slate")
-    p.block(-17.2,33.4,74,82.6,-3.12,-.04,"slate")
-    p.block(-17.2,-16.8,0,82.6,-.04,13.23,"clad")
-    p.block(33,33.4,0,82.6,-.04,13.23,"clad")
-    p.block(-17.2,33.4,82.2,82.6,-.04,13.23,"cool")
-    p.block(-17.2,33.4,0,82.6,12.98,13.195,"cool")
-    p.block(-17.36,33.56,-.12,82.78,13.187,13.390,"metal")
-    p.block(-6.6,21.5,11,69,13.32,16.55,"slate")
-    p.block(-6.8,21.7,10.8,69.2,16.52,16.77,"cool")
-    gridded(p,7.45,10.77,15.22,28.1,2.87,4,20)
-    for x in (-14,25):
-        p.box(x,58,14.128,4,11,1.535,"metal")
-        for j in range(6):p.box(x,53+j*1.8,14.957,3.7,.17,.18,"slate")
+    p.block(-17.2,-12.88,16,82.596,-3.12,-.04,"slate")
+    p.block(27.86,33.4,16,82.596,-3.12,-.04,"slate")
+    p.block(-17.2,33.4,74,82.596,-3.12,-.04,"slate")
     from auditorium import cladding,foyer,terrace,service
+    import hall_roof,hall_wings,hall_back
     cladding(c,key)
-    fa=c.part(key,"panelwork")
-    # Roof panels and a raised central block visible in 1-07_l. Rear service
-    # doors/vents are a plausible fit-out, isolated from the measured front.
-    rear=c.part(key,"service")
-    with rear.at(8.1,82.73,0,pi):
-        gridded(rear,0,-.02,7.98,50.66,10.79,15,39,"clad",size=.026)
-        rear.box(0,-.032,1.31,50.67,.47,2.58,"slate")
-        for i in (-1,1):
-            rear.box(i*18.91,-.234,1.29,4.06,.214,2.7,"iron")
-            for j in (-1,1):
-                rear.box(i*18.91+j*.884,-.37,1.22,1.722,.163,2.39,"metal")
-                rear.box(i*18.91+j*.079,-.518,1.18,.044,.04,.614,"rail")
-                for h in (.897,1.46):
-                    rear.box(i*18.91+j*.079,-.479,h,.038,.081,.035,"rail")
-            canopy(rear,i*18.91,-1.48,2.74,5.44,2.62,"stone",6)
-            for j in range(3):
-                u=i*(7.32+j*3.62)
-                rear.wall(u,-.064,10.32,2.49,1.36,"dark")
-                for k in range(7):rear.box(u,-.136,9.69+.197*k,2.53,.13,.058,"rail")
-            rear.box(i*22.09,-.127,7.6,.34,.26,10.4,"stone")
-            rear.cyl(i*22.09,-.312,0,.111,12.34,"rail",10)
-            rear.box(i*12.03,-.381,.93,1.24,.39,1.63,"cool")
-        rear.box(0,-.452,1.93,8.17,.45,4.26,"iron")
-        rear.box(0,-.72,1.95,7.77,.26,4.13,"slate")
-        for k in range(19):rear.box(0,-.91,.136+k*.207,7.73,.08,.064,"rail")
-        rear.box(0,-2.53,-1.38,10.23,5.52,2.72,"stone")
-    for j in range(18):
-        x=-15.12+j*2.64
-        rear.box(x,5.8,13.449,2.44,9.02,.127,"cool" if j%4 else "slate")
-        for k in range(8):rear.box(x,2.06+k*1.03,13.523,2.38,.026,.038,"metal")
-    for side in (-1,1):
-        rear.box(7.44+14.32*side,40.28,16.93,.19,58.52,.414,"clad")
-        rear.box(7.44,40.26+29.26*side,16.95,28.61,.18,.394,"clad")
-        for j in range(4):
-            y=17.33+j*9.4
-            rear.box(8.11+20.14*side,y,13.807,4.61,6.02,.86,"cool")
-            rear.box(8.11+20.14*side,y,14.308,4.73,6.14,.159,"slate")
-            for k in range(8):rear.box(8.11+20.14*side,y-2.59+k*.74,14.421,4.54,.067,.125,"rail")
-    for side,x in [(-1,-17.28),(1,33.48)]:
-        with fa.at(x,41.3,0,side*pi/2):
-            fa.box(0,-.023,1.31,82.44,.34,2.6,"cool")
-            for j in range(3):
-                y=(j-1)*23.61
-                fa.box(y,-.181,9.11,6.21,.31,2.34,"slate")
-                for v in range(12):fa.box(y,-.387,8.09+v*.183,6.17,.13,.064,"metal")
-                fa.box(y,-.34,10.32,6.32,.54,.154,"stone")
-            gridded(fa,0,0,7.987,82.7,10.76,15,66,"cool")
-            for a in (-34,-14,13,31):
-                fa.box(a,-.14,1.36,4.5,.14,2.8,"dark")
-                glass_wall(fa,a,-.24,0,4.15,2.58,1,4,"reflect")
-                canopy(fa,a,-1.24,2.65,5.45,2.23,n=4)
+    hall_roof.cap(c,key)
+    hall_roof.plant(c,key)
+    hall_wings.build(c,key)
+    hall_back.build(c,key)
     foyer(c,key)
     terrace(c,key)
     service(c,key)
@@ -106,12 +49,12 @@ def hall(c):
     c.obstacle(key,17.37,-.4,31.9,1.1,0,13)
     # A physically open central foyer and an inferred raked auditorium beyond.
     p=c.part(key,"interior",1)
-    p.block(-16.8,33,0,16,-.05,0,"sandstone")
+    p.block(-16.8,33,0,16,-.04,0,"sandstone")
     for j in range(1,7):
-        p.box(8,2.25*j,.006,48,.038,.012,"bronze")
+        p.box(8,2.25*j,.007,48,.038,.01,"bronze")
     for x in (-14,-8,-4,4,8,14,20,26,31):
         for y in (5,13):
-            p.cyl(x,y,0,.31,11.9,"pale",12)
+            p.cyl(x,y,.026,.31,11.874,"pale",12)
             p.cyl(x,y,0,.345,.26,"socle",12)
             p.cyl(x,y,4.3,.34,.12,"brass",12)
     for z in (4.4,8.58):
@@ -124,7 +67,7 @@ def hall(c):
             p.cyl(x,y,11.71,.34,.1,"beam",10)
     for x,w in [(-10.6,12.4),(16.25,33.5)]:
         p.box(x,15.88,6.5,w,.35,13,"timber")
-    p.box(-2.5,15.88,8,4,.35,10,"wood")
+    p.box(-2.45,15.88,8,3.9,.35,10,"wood")
     c.obstacle(key,-10.6,15.88,12.4,.35,0,13)
     c.obstacle(key,16.25,15.88,33.5,.35,0,13)
     # The previous 2.92 m platform hid the lecterns from the front rows.
@@ -143,8 +86,8 @@ def hall(c):
             x=7.5+i*1.13
             p.box(x,y,zz+.4,.91,.79,.29,"seat")
             p.box(x,y-.4,zz+.69,.92,.14,.98,"rust")
-    p.box(7.5,19.21,-.04,39,6.42,.08,"dark")
-    p.block(-12.05,27.05,52.241,59.74,-2.76,-2.16,"wood")
+    p.block(-12,27,16.,22.414,-.08,0.,"dark")
+    p.block(-12.05,27.05,52.246,59.74,-2.76,-2.16,"wood")
     for i in range(13):
         p.box(7.5,19+i*3.1,11.8,39,.31,.08,"beam")
     finish=c.part(key,"finish",1)
@@ -163,14 +106,15 @@ def hall(c):
             finish.box(.13,-.121,1.06,.85,.094,.097,"brass")
     finish.box(-2.45,15.52,3.58,1.84,.17,.52,"teal")
     sign(finish,"会场入口",-2.45,15.38,3.54,.266,"ivory",spacing=1.42)
-    for i in range(2):
-        x=9+i*4.1
-        finish.box(x,12.84,.45,4.05,1.34,.9,"wood")
-        finish.box(x,12.77,.99,4.19,1.57,.14,"stone")
-        finish.box(x,12.01,.37,3.97,.052,.026,"beam")
+    # Keep both terminals inside the clear width between columns.
+    for x in (9.768,12.232):
+        finish.box(x,12.84,.456,2.402,1.34,.888,"wood")
+        finish.box(x,12.77,.968,2.461,1.57,.14,"stone")
+        finish.box(x,12.155,.37,2.323,.043,.026,"beam")
         finish.box(x,12.69,1.42,.82,.104,.52,"ink")
-        finish.cyl(x,12.71,1.07,.045,.32,"iron",6)
-    for i in range(4):finish.box(8.52+i*1.19,12.042,.61,.041,.036,.54,"brass")
+        finish.cyl(x,12.71,1.027,.045,.32,"iron",8)
+        for j in (-1,0,1):
+            finish.box(x+j*.758,12.16,.621,.034,.036,.537,"brass")
     sign(finish,"科学会堂",11.23,15.28,3.89,.87,"gold",spacing=1.52,serif=True)
     for x in (-7,3):
         for y in (4.1,8.2,12.3):
@@ -196,7 +140,7 @@ def hall(c):
         finish.box(7.5,y+.011,z+.027,7.161,.023,.005,"brass")
         for side in (-1,1):
             x=7.5+side*3.641
-            finish.block(x-.074,x+.074,y,y+.302,-2.253,z+.147,"mahogany")
+            finish.block(x-.074,x+.074,y-.003,y+.3,-2.253,z+.147,"mahogany")
             finish.box(x-side*.081,y+.092,z+.059,.018,.114,.052,"beam")
     for side in (-1,1):
         # Keep both edges of the approach and the lecterns in the walk mask.
@@ -220,7 +164,7 @@ def hall(c):
     auditorium(c,key)
     for x in (-14,-8,-4,4,8,14,20,26,31):
         for y in (5,13):c.obstacle(key,x,y,.64,.64,0,11.9)
-    c.obstacle(key,11.02,12.84,8.33,1.6,0,1.05)
+    c.obstacle(key,11.,12.77,4.93,1.57,0,1.68)
     for x in (-12.91,27.95):c.obstacle(key,x,46,.68,58,-3,16)
     for width,mid in ((6.9,-5.09),(7.23,2.99),(7.23,12.01),(6.9,20.15)):
         c.obstacle(key,mid,37.34,width,30.21,-2.4,4)

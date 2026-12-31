@@ -1226,6 +1226,35 @@ function grounds(scene,buffer,offset){
      h=z+(end-z)*smooth(t,l+(n+.5)*d,l+.5*d);
    }
   }
+  const hall=scene.metadata.hall_walk;
+  if(hall&&x>-33&&x<49&&y>=-12.57&&y<93){
+   const {front,cross,back,span,gallery,sides,steps,inner,outer,stairs,bank,turf}=hall;
+   if(x>=-17.28&&x<=31.57&&y>=front&&y<.01)return 0;
+   if(x>=14.457&&x<=31.57&&y>=-12.566&&y<front)return 0;
+   const [toeA,toeB,going,count,lift]=steps;
+   const [width,run,n,level,...doors]=stairs;
+   for(const [d,wall,axis,track] of sides){
+    const v=d*(x-wall);
+    if(v>=15)continue;
+    if(y>=cross&&y<=back&&v>=-Math.abs(wall-axis)-span/2&&v<=gallery)return 0;
+    if(y>=front&&y<0&&v>=(d>0?-1.86:-.05)&&v<=gallery)return 0;
+    if(v>=0&&v<=gallery&&y>=0&&y<cross)
+     return lift*clamp(.5+Math.min(y-toeA,toeB-y)/going,0,count);
+    if(v>gallery&&v<=inner+.5*run&&doors.some(t=>Math.abs(y-t)<width*.5))
+     return level*smooth(v,gallery+.5*run,gallery+(n+.5)*run);
+    if(v<0)continue;
+    for(let k=1;k<track.length;k++){
+     const [a,b,z]=track[k-1],[u,t,w]=track[k];
+     if(y<b||y>t)continue;
+     const f=(y-b)/(t-b),centre=a+(u-a)*f,grade=z+(w-z)*f,half=(outer-inner)*.5;
+     if(Math.abs(v-centre)<=half)return grade;
+     if(y>=track[5][1]&&y<=track[8][1]){
+      if(v<centre-half)return turf+(grade-turf)*smooth(v,0,gallery);
+      if(v<=centre+half+bank)return grade+(turf-grade)*smooth(v,centre+half,centre+half+bank);
+     }
+    }
+   }
+  }
   if(x< -238&&x>-438&&y>-285&&y<-104)h=western(x,y,h,previous);
   if(eighth&&x> -459&&x< -408&&y> -33&&y< -13)h=refectory(x,y,h,previous);
   if(lixing&&x> -430&&x< -391&&y>46&&y<73){
