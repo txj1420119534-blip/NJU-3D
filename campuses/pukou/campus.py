@@ -368,6 +368,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         star_green.build(c,terrain)
         import park_turn
         park_turn.build(c,terrain)
+        import south_grass
+        south_grass.build(c,terrain)
     if layout=="campus":
         from siting import place
         northeast.finalise(c,terrain)

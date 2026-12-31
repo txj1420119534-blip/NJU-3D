@@ -74,3 +74,18 @@ flock "$lock" "$py" -I "$p/film/detail.py" "$cpu" "$model/scene.pk4" "$run/aisle
 "$py" -I "$p/survey/yu_drive_check.py" "$model" "$run/turn.json"
 flock "$lock" python -I "$p/viewer/yu_test.py" "$run/Guide.html" "$run/yu-visit"
 ```
+
+## E · 南草坪的开口
+
+[同机位渲染](../evidence/P76-lawn.jpg)上排的视点位于 1-05，图面为前向 4224 方图按半幅换算后的（320，1024）起 1536 × 960 像素。草地北边有开阔地和两排共享单车，下视图里可见簇状树群、两小株、四处盖板和不同方向的草坪养护纹路。坡脚隐藏在树冠下。[读点](../survey/yu_lawn.py)按原下视 1024 方图的一半记，约束 16 处树冠或灌木和四处盖板。其余 18 个种植点用于表达成片树冠，数量、树高、树种和草纹都可调整。盖板的用途未经确认。
+
+- [树和地面](../models/south_grass.py)独立成组。把原先十余米内下落 1.6 米的局部陡坡改成从道路向南臂分散下落，保留出入口标高。坡度变化后 20 个反算点偏移最多 1.91 米，S 按新坡面重算到分米。若把交会高度加 2 米，落点最多移动 2.34 米。这比模型内部误差大得多。
+- [视线和落地检查](../film/lawn_sight.py)从相同的 1-05 机位朝第二排车位取 216 条视线，目标高度 0.44 和 0.89 米。若目标前超过 1.35 米就击中枝干或叶片，计入前景遮挡。O 为 214 条，R、S 均为 0。这个结果针对相机和模型车位。S 的 34 个种植原点与地形插值相差不到 0.001 毫米，4,202 个草纹三角面质心高出地形 5 或 9 毫米，四个盖板中心高出 62 毫米。
+- 2026-12-31 UTC。4 米整校、四线程三采样。O 补看 Field、Gate、Fence 三个方向，R 另看 Park、Lawn、Back、Westbound、Fork、Row、TR、Pool、Return，发现两株矮树的枝条连成一块。S 缩小低枝后复看 Field、Park、Lawn、Fork、Westbound、Row、Gate、Back。Fence 向东看，校外建筑仍是粗略体量，照片里的红色楼体和高层排列未重建。S 为 178 组、3,937 部件、14,769,415 源三角面、90,494,068 展开面，独立影视网格约 381 MiB。教学楼、玉辉楼和便道检查复跑通过。
+- [离线实走对照](../evidence/P76-lawn-web.jpg)左列为 O，右列为 S。复看第二组 20 张 Chromium 截图，南翼屋顶和自行车带已经可见。第三行是同一路径的实走停点，键盘步进造成小幅位置差异。S 的离线页为 85,018,001 字节，九个停点的脚下高差不到 0.01 毫米，两段导览接管时保持原位。未测 Unity、UE。下一步按路面视图核查车位、接缝和路口行进高度。
+
+```sh
+flock "$lock" "$py" -I "$p/film/lawn_sight.py" "$cpu" "$model" "$run/view.json"
+flock "$lock" "$py" -I "$p/film/detail.py" "$cpu" "$model/scene.pk4" "$run/lawn" \
+  AisleField AislePark AisleLawn AisleFork AisleWestbound AisleRow AisleGate AisleBack --samples 3 --threads 4 --strata
+```

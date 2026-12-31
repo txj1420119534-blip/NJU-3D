@@ -210,6 +210,10 @@ class Site:
             # The bicycle hardstand in 1-05 spans the abrupt change
             # in the old 30 m grid. Ease the drop south of the road.
             level(42.,110.,-322.,-284.,-3.55,10.)
+            # A mown field in 1-05 d. Spread the change of grade over
+            # the open lawn, with no change to the kerb or gate levels.
+            lawn_z=-3.55+(ENTRY+3.55)*ramp((-322.-y)/43.)
+            level(42.,106.,-365.,-316.,lawn_z,12.)
             import humanities
             # Keep the two entrances level. No change on the axis beyond
             # x=-16. The last two grid intervals blend into the lawn.
