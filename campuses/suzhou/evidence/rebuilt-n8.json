@@ -1,0 +1,187 @@
+{
+  "sha256": "c22e7dfaa14849ea383460c2b4e75b31f36b0d9cf7c06b0f9402324e52aa0223",
+  "members": 529,
+  "bytes": 1830834,
+  "data_bytes": 4508928,
+  "source": "9ee2e2ef96635a788e40276d6cfb11dbd3b3a626",
+  "manifest": "3a6d4db78241e796a8d56b2f2b13777ea4e5848be00eb6417d58db9e7272f046",
+  "reproduction": {
+    "schema": "SZ01-rebuild/1",
+    "site": "north8/site",
+    "steps": [
+      {
+        "stage": "H",
+        "files": {
+          "mesh.bin": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+          "campus.json": "2f40a9fe866da3baced332353870b8e82b4be4502dd668d297802b8205892c5f"
+        },
+        "summary": {
+          "parts": 1117,
+          "polygons": 43299050,
+          "instances": 47557,
+          "unique_triangles": 8701429,
+          "triangles": 81022284
+        },
+        "cameras": 1406,
+        "stations": 59,
+        "fps": 24,
+        "motion": 6330,
+        "shots": 59,
+        "origin": "generated",
+        "program": "campus/build.py",
+        "options": [],
+        "seconds": 385.451
+      },
+      {
+        "stage": "N1",
+        "files": {
+          "mesh.bin": "2b3f1579e05109baf59a5cdd9c7f9e109478fc253fdf69dc50de16dd54e95089",
+          "campus.json": "327a8002143cd47c70f4a66de25c934b6928cdeb89b02bd777fc16ef5f966f14",
+          "splice.json": "36fa4f03d45d4cfaff29fcad316aecf34d49695e480a0e72f8b063c80a4630ab"
+        },
+        "summary": {
+          "parts": 1129,
+          "polygons": 44256837,
+          "instances": 48700,
+          "unique_triangles": 8915707,
+          "triangles": 82934956
+        },
+        "cameras": 1436,
+        "stations": 59,
+        "fps": 24,
+        "motion": 6330,
+        "shots": 59,
+        "origin": "generated",
+        "program": "porch/assemble.py",
+        "options": [
+          "--garden"
+        ],
+        "seconds": 40.906
+      },
+      {
+        "stage": "N2",
+        "files": {
+          "mesh.bin": "ce94f88fd93f65215799168f880e1b31e7e05d80fa003d1d5929a3ae77cb9d77",
+          "campus.json": "7a177f9508251ada67dd6906d08b852ad6722986659f7f7e7ac9797f7588ec1c",
+          "splice.json": "56660279aad32fb780b0b35ef44d640c02fcadff291260abe7e9694f9b2115ce"
+        },
+        "summary": {
+          "parts": 1129,
+          "polygons": 56691389,
+          "instances": 48700,
+          "unique_triangles": 8966339,
+          "triangles": 103176404
+        },
+        "cameras": 1436,
+        "stations": 59,
+        "fps": 24,
+        "motion": 6330,
+        "shots": 59,
+        "origin": "generated",
+        "program": "porch/wood.py",
+        "options": [],
+        "seconds": 25.963
+      },
+      {
+        "stage": "N4",
+        "files": {
+          "mesh.bin": "ff008f9c41c9d6a468370ba422eae46a50a1c97d0296c884ab6e2dae7fdd6070",
+          "campus.json": "1eab6875c87c934e03aff712cd9ec593031a446f49a69ca0ff5a4ea832567f0f",
+          "splice.json": "01b2ede8b8b95ef9a3e24e42dc6c58e09fca65b4aa4e35af3aa64bb2fb59c7c5"
+        },
+        "summary": {
+          "parts": 1129,
+          "polygons": 56691389,
+          "instances": 48700,
+          "unique_triangles": 8966339,
+          "triangles": 103176404
+        },
+        "cameras": 1436,
+        "stations": 59,
+        "fps": 24,
+        "motion": 6330,
+        "shots": 59,
+        "origin": "generated",
+        "program": "porch/threshold.py",
+        "options": [
+          "--landing"
+        ],
+        "seconds": 31.426
+      },
+      {
+        "stage": "N6",
+        "files": {
+          "mesh.bin": "ba0f37e8b30be0f9477504786fa261789bf791745ac1a19cd2a865cbd3a2e53d",
+          "campus.json": "8d97842df595da0c9cc3b81f486195d6fe4ae18c2aa31a2db3e6c30eb71c80d4",
+          "splice.json": "3bdf952636734a189097ae4bea1be11e68396aa2dd3182d330184a498c4cab8c"
+        },
+        "summary": {
+          "parts": 1129,
+          "polygons": 56694237,
+          "instances": 48700,
+          "triangles": 103183068,
+          "unique_triangles": 8978467
+        },
+        "cameras": 1436,
+        "stations": 59,
+        "fps": 24,
+        "motion": 6330,
+        "shots": 59,
+        "origin": "generated",
+        "program": "porch/stage.py",
+        "options": [],
+        "seconds": 26.265
+      },
+      {
+        "stage": "N8",
+        "files": {
+          "mesh.bin": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+          "campus.json": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+          "splice.json": "671e6f205080541ec5c37fa1e112307cba3a6ddc23b4aab384fe99e1ec52524f"
+        },
+        "summary": {
+          "parts": 1132,
+          "polygons": 56792540,
+          "instances": 48703,
+          "triangles": 103289687,
+          "unique_triangles": 9085086
+        },
+        "cameras": 1436,
+        "stations": 59,
+        "fps": 24,
+        "motion": 6330,
+        "shots": 59,
+        "origin": "generated",
+        "program": "porch/horizon.py",
+        "options": [
+          "--town"
+        ],
+        "seconds": 57.628
+      }
+    ],
+    "retained_intermediates": false,
+    "geometry": "995ffa033f9a81ed4149bc45a3b9e369b781bed403d50f2eb4795d7b5dd9c1f6",
+    "python": "3.12.14",
+    "entry": "790631fbd6d0eb33b86a5ec5da813e1447acf8092516380b135819932af41f4e"
+  },
+  "assembly": {
+    "stage": "N8",
+    "files": {
+      "mesh.bin": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+      "campus.json": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+      "splice.json": "671e6f205080541ec5c37fa1e112307cba3a6ddc23b4aab384fe99e1ec52524f"
+    },
+    "summary": {
+      "parts": 1132,
+      "polygons": 56792540,
+      "instances": 48703,
+      "triangles": 103289687,
+      "unique_triangles": 9085086
+    },
+    "cameras": 1436,
+    "stations": 59,
+    "fps": 24,
+    "motion": 6330,
+    "shots": 59
+  }
+}

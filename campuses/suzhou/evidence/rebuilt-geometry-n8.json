@@ -1,0 +1,43 @@
+{
+  "summary": {
+    "parts": 1132,
+    "polygons": 56792540,
+    "instances": 48703,
+    "triangles": 103289687,
+    "unique_triangles": 9085086
+  },
+  "buffer_bytes": 198608188,
+  "major_bounds": [
+    [
+      -17800.0,
+      -23200.0,
+      -8.669910430908203
+    ],
+    [
+      22400.0,
+      16500.0,
+      325.3999938964844
+    ]
+  ],
+  "courts": {
+    "west_north": 1.214,
+    "west_mid": 0.51,
+    "west_south": 2.632,
+    "east_north": 0.826,
+    "east_south": 1.29,
+    "ridge_light": 0.408,
+    "east_mid": 0.495
+  },
+  "ridge": {
+    "count": 2088,
+    "min_clearance_d_x": [
+      2.2199738437991083,
+      42.68000000000007,
+      -3.265589657295175
+    ]
+  },
+  "paving": {
+    "stones": 189,
+    "samples": 567
+  }
+}

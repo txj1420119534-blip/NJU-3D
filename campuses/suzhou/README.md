@@ -1,6 +1,6 @@
 # 南京大学苏州校区 · 第一轮
 
-[增订整校复建](REBUILD.md) · [三维图册](atlas/README.md) · [离线沙盘](web/README.md) · [实景和图纸](survey/README.md) · [分栋和交换](exchange/README.md#n8-整校与分栋交付核对)
+[增订整校复建](REBUILD.md) · [空目录验证](notes/rebuilt.md) · [三维图册](atlas/README.md) · [离线沙盘](web/README.md) · [实景和图纸](survey/README.md) · [分栋和交换](exchange/README.md#n8-整校与分栋交付核对)
 
 本轮主工程选用 **N8**。天枢楼、文正楼、东门及周边远景的增订都已并入东西两区完整场景。原版 H 用于[同机位复核](atlas/revisit.md)。两版沿用同一米制坐标框架。查看[七院和屋面花园](notes/levels.md)、[高厅和连桥](notes/entry-floors.md)、[平剖面与 CAD](sections/README.md)、[整校摄影路线](notes/film-02.md)或[原版制作流程](notes/release.md)。
 
