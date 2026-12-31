@@ -60,7 +60,7 @@ def surfaces():
     # the new lane, independent of the axis rotation of the building.
     edge=rect(89.12,96.9,-11.617,53.284).difference(avenue.buffer(-.07))
     edge=edge.difference(front.buffer(.002))
-    outside=rect(-19.354,-14.879,-23.152,45.648)
+    outside=rect(-20.571,-14.879,-23.152,45.648)
     bike=rect(21.093,49.916,-20.49,-16.165)
     pad=union_all([outside,bike]).difference(front)
     path=path.difference(front)
@@ -86,6 +86,11 @@ def paving(s):
     marks=[]
     for i in range(26):
         y=-22.866+2.71*i
-        marks.append(rect(-19.11,-15.614,y,y+.091))
+        marks.append(rect(-20.427,-15.614,y,y+.091))
     marks.append(rect(-15.618,-15.518,-22.872,45.327))
+    stripes=[rect(-11.424,-11.308,-5.842,26.81)]
+    for i in range(7):
+        y=-5.83+i*5.397
+        stripes.append(rect(-11.434,-9.537,y,y+.097))
+    cover(s,s.grades,union_all(stripes).intersection(front),"paint",Z+.005,False)
     cover(s,s.grades,union_all(marks).intersection(pad),"paint",SLAB+.004,False)

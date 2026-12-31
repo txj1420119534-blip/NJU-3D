@@ -144,10 +144,131 @@ def gate_support(model,scene):
     return report
 
 
+def grass_lights(model,scene,rows):
+    """Read the cube faces independently. Retain both inferred feet."""
+    from star_lane_fit import light,intersect,station,terrain,readable
+    from aster import LAWN
+    from star_lane import KEY,parking
+    hill=terrain(model,scene)
+    # Coordinates on 1-03_l after the .53 crop, and on two .55 and .46
+    # crops of 1-08_f. The camera looks slightly down from the latter.
+    ground=(LAWN,"left",np.array((2560-2621,2560-1125,2560))*.53)
+    west=station(h.DRONE,(2799,5911),.55)
+    east=station(h.DRONE,(4661,5639),.46)
+    a=light(hill,ground,[(541,1121),(541,1026)])
+    b=light(hill,west,[(326,693),(326,637)])
+    d=light(hill,east,[(716,762),(714,712)])
+    lamps=np.array(rows[KEY+"_short_light"]["instances"])
+    near=lamps[(lamps[:,1]<-110.) & (lamps[:,1]>-117.)]
+    if len(near)!=2:raise ValueError(("Missing low lights",near))
+    expected=np.array([a["foot"],b["foot"],d["foot"]])
+    error=cdist(expected[:,:2],near[:,:2]).min(axis=1)
+    # Reject accidental replacement by the older full-height post.
+    posts=rows.get("lighting_lamp0",{}).get("instances",[])
+    if any(-6.<x<13. and -118.<y<-111. for x,y,*_ in posts):
+        raise ValueError("Tall post on the west lawn or the eastern footpath")
+    ticks=intersect(hill,west,[(337,48),(242,212),(89,429)],.071)
+    offset=[x-parking(y) for x,y,_ in ticks]
+    return readable(dict(lawn=a,west=b,east=d,street_error_m=error,
+                         foot_disagreement_m=np.linalg.norm(expected[0,:2]-expected[1,:2]),
+                         parking_tick_xyz=ticks,parking_line_offset_m=offset))
+
+
+def street(model,scene):
+    """Read both levels of parking and the isolated elevation layers."""
+    from star_lane_check import place,profile
+    from quad_site import PROFILES
+    import quad_curb
+    import quad_green
+    from elevation_layers import FACADES,shown
+    rows={p["name"]:p for p in scene["parts"]}
+    lanes={p["name"]:p for p in scene["lanes"]}
+    if "lighting_stand" in rows:raise ValueError("Shelter across east recess")
+    for key,(width,axis) in PROFILES.items():
+        item=lanes[key]
+        if abs(item["width"]-width)>.0001 or not np.allclose(item["points"],axis,rtol=0.,atol=.0001):
+            raise ValueError(("Wrong road",key))
+    isolations={}
+    for name in ("QuadFront","QuadBack","QuadWestWall","QuadEnd"):
+        if name not in scene["cameras"]:raise ValueError(("Camera",name))
+        ids=[key for key in rows if shown(key,FACADES[name])]
+        if len(ids)<55 or h.KEY+"_deck" not in ids or any(not k.startswith(h.KEY+"_") for k in ids):
+            raise ValueError(name)
+        isolations[name]=len(ids)
+    with np.load(model/"meshes.npz",allow_pickle=False) as data:
+        def vertices(key):
+            return data[rows[key]["key"]+"v"].astype(float)
+        pads=[]
+        for k in ("land_tracks","land_walkways","land_marks"):
+            t=vertices(k)[data[rows[k]["key"]+"f"]]
+            a,b=t.min(axis=1),t.max(axis=1)
+            pads.extend(t[(b[:,0]>-137.)&(a[:,0]<-14.)&(b[:,1]>-143.)&(a[:,1]<-46.)])
+        road=np.array(pads)
+
+        def contacts(parts):
+            offsets=[]
+            ends=[]
+            for values in parts:
+                low=values[:,2].min()
+                offsets.extend(values[values[:,2]<low+.057])
+                ends.append(len(offsets))
+            probes=np.array(offsets)
+            gap=probes[:,2]-profile(road,probes[:,:2],False)
+            if not np.isfinite(gap).all():
+                raise ValueError(("Unpaved wheel",probes[~np.isfinite(gap)][0]))
+            return np.minimum.reduceat(gap,[0,*ends[:-1]])
+
+        cars=[]
+        bikes=[]
+        for k,p in rows.items():
+            if p["group"] not in (quad_curb.KEY,quad_curb.PARK):continue
+            if k.endswith("_tyre"):
+                mesh=vertices(k)
+                cars.extend(place(mesh,pose) for pose in p["instances"])
+            if k.startswith(quad_curb.KEY+"_cycle") and p["instances"]:
+                mesh=vertices(k)
+                for pose in p["instances"]:
+                    for sign in (-1,1):
+                        wheel=mesh[(sign*mesh[:,1]>.365)&(abs(mesh[:,0])<.08)]
+                        bikes.append(place(wheel,pose))
+        report=dict(views=isolations,lamps=len(rows[quad_curb.KEY+"_glassHead"]["instances"]),
+                    trees=sum(len(v["instances"]) for k,v in rows.items()
+                              if k.startswith(quad_green.KEY+"_shoot")))
+        if (report["lamps"],report["trees"])!=(17,41):
+            raise ValueError(("Street instances",report))
+        # 1-08 left, top-left (4945,4947) before 2.32x enlargement.
+        # The obscured post foot and the lettering do not constrain the
+        # solution. Check the projected bounds of the actual blue faces.
+        from platform_fit import project,camera_matrix
+        key=quad_curb.KEY+"_cycleStand"
+        base=rows[key]["key"]
+        blue=next(i for i,x in enumerate(scene["materials"]) if x["name"]=="blue")
+        ids=data[base+"f"][data[base+"m"]==blue].ravel()
+        screen=project(camera_matrix(h.DRONE,"left",(4224,4224,4224)),vertices(key)[ids])
+        bounds=np.array([screen.min(axis=0),screen.max(axis=0)])
+        read=np.array([[475.,278.],[571.,330.]])/2.32+[4945.,4947.]
+        report["sign_px"]=dict(bounds=bounds.round(3).tolist(),
+                               target=read.round(3).tolist(),
+                               max_error=float(np.abs(bounds-read).max().round(4)))
+        if report["sign_px"]["max_error"]>6.:
+            raise ValueError(("Cycle sign",report["sign_px"]))
+        if "starVerge" in scene["assets"]:report["lawn"]=grass_lights(model,scene,rows)
+        for name,sets,count in (("cars",cars,64),("cycles",bikes,66)):
+            if len(sets)!=count:raise ValueError((name,len(sets)))
+            distance=contacts(sets)
+            idx=np.argmax(abs(distance))
+            if abs(distance[idx])>.012:
+                raise ValueError(("Tyre contact",name,idx,sets[idx].mean(axis=0),distance[idx]))
+            report[name]=dict(wheels=len(sets),min_m=round(float(distance.min()),6),
+                              max_m=round(float(distance.max()),6))
+    return report
+
+
 def check(model):
     scene=json.loads((model/"scene.json").read_text())
     report=dict(ring=ring(model,scene))
     if "land" in scene["assets"]:report["entries"]=gate_support(model,scene)
+    if "quadStreet" in scene["assets"]:report["street"]=street(model,scene)
     return report
 
 

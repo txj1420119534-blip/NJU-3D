@@ -5,7 +5,6 @@ The individual people, vehicles and parking positions are illustrative.
 from random import Random
 from math import sin,cos,pi,tau,atan2,hypot
 from shapely.geometry import LineString
-from details import sign
 import siyuan
 import plaza
 
@@ -151,8 +150,9 @@ def populate(c,s):
     for side in (-1,1):
         for j in (-92,-87,-82,-80,-63,-58,-53,-48,-43,-40):
             spawn(p,(10.47 if side>0 else -4.87) if j<=-77 else (10.62 if side>0 else -5.54),j)
-        # Keep the lit aisle clear along the east edge of the sculpture.
-        for y,west,east in ((-139.3,-2.37,11.02),(-115.8,-4.03,10.37),(-45.3,-5.037,10.78)):
+        # The pair at -115.8 previously placed here are low square lamps
+        # on the planted island (1-08 front), now in star_green.
+        for y,west,east in ((-139.3,-2.37,11.02),(-45.3,-5.037,10.78)):
             spawn(poles[0],west if side<0 else east,y,0)
         for j in range(7):
             spawn(poles[1],side*12.86,-381+j*14.96,0 if side<0 else pi)
@@ -206,16 +206,8 @@ def populate(c,s):
         # yellow dashes in the residential section.
         if -320.<y:continue
         s.strip(p,(-653.3,y),(-653.3,y+6.91),.112,"yellow",.177)
-    p=c.part(street,"stand")
-    with p.at(-24,-100,s.z(-24,-100)+.086,-pi/2):
-        for j in (-3,3):
-            p.box(j,0,1.64,.19,.19,3.31,"rail")
-            p.box(j,-1.71,1.64,.14,.14,3.31,"rail")
-        p.box(0,0,1.61,7.53,.12,1.58,"glass")
-        p.box(0,-.91,3.32,8.46,2.52,.19,"teal")
-        p.box(0,-2.1,2.98,8.47,.17,.66,"teal")
-        sign(p,"校车停靠点",0,-2.22,3.02,.28,"white")
-        p.box(0,-.35,.51,6.3,.43,.13,"wood")
+    # 1-03 left and 1-08 front show a recessed door, hedge and a path
+    # at (-24,-100). Retire the provisional bus shelter at this point.
     rack=[]
     for j,col in enumerate(["yellow","dark","blue","chrome"]):
         p=c.part(cycles,"bike"+str(j))
@@ -243,6 +235,8 @@ def populate(c,s):
                   (-75,-458,-1.57),(51,-459,1.57),(-642,-455,1.57),(-73,-159,1.61),(-631,-154,.21),
                   (29.72,-408.26,-1.49),(-29.79,-408.17,1.514)]:
         sedan=rng.choice(park)
+        # Replaced by west-road vehicles with measured pitch and roll.
+        if (x,y) in ((-15.36,-104),(-13.74,-124)):continue
         # Three cars on the new crossfall have separately grounded tyres.
         if -472.<y<-447. and abs(x)<90.:continue
         spawn(sedan,x,y,a,z=s.z(x,y)+.071 if -409<y<-407 and abs(x)<31 else None)

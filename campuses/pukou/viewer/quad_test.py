@@ -62,7 +62,7 @@ def visit(page,shot,report):
         if abs(v-h.RAMP_Y)>.054 or name=="RampSlope" and not h.YARD<z<h.SILL:
             raise ValueError(("Ramp",u,v,z))
 
-    for name in ("QuadFront","QuadBack","QuadEnd","QuadTurn","QuadInside"):
+    for name in ("QuadFront","QuadBack","QuadEnd","QuadWestWall","QuadTurn","QuadInside"):
         open_view(name)
     for name,query in (("QuadThrough","南门经天井"),("QuadReverse","穿楼至南侧"),
                        ("QuadRampIn","转进院内"),("QuadRear","西停车带")):

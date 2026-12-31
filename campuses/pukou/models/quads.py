@@ -13,11 +13,12 @@ def humanities(c):
     quad_porch.build(c)
     c.glazing(key)
     c.quad=h.metadata()
-    v=h.SPAN*.5
+    v=(h.SPAN+h.PROJECT+h.FIRST)*.5
     u=h.DOOR_X
     eye=h.SILL+1.626
     c.camera("QuadFront","文科综合楼 · 南立面",h.world(u,-28.,5.639),h.world(u,0.,5.639),34,91.)
-    c.camera("QuadEnd","文科综合楼 · 东立面",h.world(95.,v,5.639),h.world(78.,v,5.639),34,52.)
+    c.camera("QuadEnd","文科综合楼 · 东立面",h.world(95.,v,5.639),h.world(78.,v,5.639),34,62.)
+    c.camera("QuadWestWall","文科综合楼 · 西立面",h.world(-23.,v,5.639),h.world(0.,v,5.639),34,62.)
     c.camera("QuadBack","文科综合楼 · 北立面",h.world(u,64.,5.639),h.world(u,40.,5.639),34,91.)
     c.camera("QuadRamp","文科综合楼 · 侧坡",h.world(56.074,-7.832,eye-.416),
              h.world(43.341,-5.501,eye-.226),22)

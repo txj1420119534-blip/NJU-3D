@@ -50,7 +50,9 @@ def south(c):
         for i in (-1,1):
             x0,x1=(L,L+.588) if i<0 else (R-.588,R)
             x=(x0+x1)*.5
-            p.block(x0,x1,S,-.001,down,u,"quad_ash")
+            # The front fascia supplies the outer face. Avoid a second
+            # face across the same tiles on both of the outside corners.
+            p.block(x0,x1,S+.024,-.001,down,u,"quad_ash")
             p.box(x,S*.5,u-.024,.627,-S,.08,"quad_trim")
             for j in range(1,12):
                 q.box(x,S+j*(-S)/12,(down+u)/2,.608,.012,u-down,"quad_grout")

@@ -71,10 +71,11 @@ def joints(s,p,top):
 
 
 def parking(s,p,west):
-    points=[(a.parking(y),y) for y in (-99.84,-95.245,-84.874,-43.951)]
+    points=[(a.parking(y),y) for y in (-116.12,-95.245,-84.874,-43.951)]
     for start,stop in zip(points,points[1:]):
         s.strip(p,start,stop,.117,"paint")
-    for y in (-99.8,-94.39,-89.09,-83.87,-78.581,-73.237,-67.891,-61.889,-55.977,-49.914,-44.006):
+    for y in (-116.061,-110.82,-105.411,-99.8,-94.39,-89.09,-83.87,-78.581,-73.237,
+              -67.891,-61.889,-55.977,-49.914,-44.006):
         x=a.parking(y)
         reach=1.792 if y> -83.28 else 1.498 if y>=-95.245 else 1.231
         s.strip(p,(x+.057,y),(x+reach,y+.051),.098,"paint")
@@ -192,6 +193,10 @@ def cars(c,s):
     from motor import on_slope
     spots=((-70.552,1.009,"car_gray"),(-58.898,.976,"car_green"))
     poses=[(a.parking(y)+shift,y,pi+.04626,colour) for y,shift,colour in spots]
+    # The door remains clear between the first two disc lamps. The
+    # two kerbside silhouettes and the car across the lane are movable.
+    poses.extend([(-15.728,-98.31,.055,"white"),(-15.214,-107.291,.057,"car_gray"),
+                  (a.parking(-119.)+.976,-119.,pi+.066,"white")])
     on_slope(c,a.KEY,s,poses,a.WEST_Z,tall=(0,))
 
 

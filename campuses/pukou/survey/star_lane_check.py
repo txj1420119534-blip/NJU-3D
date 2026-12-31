@@ -133,9 +133,9 @@ def audit(root):
             if not np.isfinite(gap).all() or abs(gap.min())>.009:
                 raise ValueError(("Tyre",instance,gap.min()))
             contact.append(round(float(gap.min()),6))
-        if len(contact)!=8:raise ValueError("Tyre count")
+        if len(contact)!=20:raise ValueError("Tyre count")
         result["wheel_gap_m"]=contact
-        line=sh.LineString([(a.parking(y),y) for y in (-99.84,-95.245,-84.874,-43.951)])
+        line=sh.LineString([(a.parking(y),y) for y in (-116.12,-95.245,-84.874,-43.951)])
         cars=[]
         for k in rows:
             if not k.startswith(a.KEY+"_vehicle_"):continue
@@ -148,7 +148,7 @@ def audit(root):
                 if overlap>.01:raise ValueError(("Car over podium",k,overlap))
                 cars.append(dict(area_m2=round(float(area),5),overlap_m2=round(float(overlap),5),
                                  white_line_m=round(float(edge),5)))
-        if len(cars)!=2:raise ValueError("Parking poses")
+        if len(cars)!=5:raise ValueError("Parking poses")
         result["cars"]=cars
         bases=np.asarray(rows[a.KEY+"_disc"]["instances"])
         if len(bases)!=3 or not np.allclose(bases[:,:2],np.array(a.LIGHTS)[:,:2],atol=.001):
