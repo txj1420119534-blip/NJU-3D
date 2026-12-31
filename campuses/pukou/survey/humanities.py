@@ -134,3 +134,87 @@ TOP_LINE=((-154.116,-52.874),(-137.44,-54.406),WEST_LINE[-1],(-82.164,-55.881),
 SOUTH_LINE=(at(SIDE,LANE),at(4.,LANE),at(83.,LANE),at(94.2,LANE))
 EAST_LINE=((-25.98,-162.873),(-25.761,-135.085),at(82.287,LANE))
 MAIN_GATE=(at(EAST_FIRST,DOOR_Y),at(95.,DOOR_Y))
+
+
+def metadata():
+    return dict(origin=(X,Y,TURN),court=(WEST,EAST,SOUTH,NORTH),
+                door=(DOOR_X,DOOR_Y),levels=(YARD,SILL),edge=(FIRST,EAST_FIRST),
+                stair=(STEP_D,STEP_H,NOSING),ramp=(RAMP_START,RAMP_TOE,RAMP_Y,RAMP_WIDTH),
+                heads=(ENTRY_X,ENTRY_R,-DEEP,-ENTRY_DEPTH,EAST_GATE),
+                width=CORRIDOR,access=(SOUTH_OPEN,EAST_OPEN))
+
+
+def level(x,y,terrain):
+    a,b=inverse(x,y)
+    if WEST<=a<=EAST and SOUTH<=b<=NORTH:return SILL
+    if abs(b-RAMP_Y)<RAMP_WIDTH*.5 and RAMP_START<=a<=RAMP_TOE:
+        return SILL+(YARD-SILL)*(a-RAMP_START)/RAMP_LENGTH
+    if ENTRY_X<=a<=ENTRY_R and -DEEP<=b<-ENTRY_DEPTH:return SILL
+    if SOUTH_LEFT<=a<=SOUTH_RIGHT and -ENTRY_DEPTH<=b<=SOUTH:return SILL
+    if EAST<=a<=EAST_GATE and EAST_LEFT<=b<=EAST_RIGHT:return SILL
+    start=-.5*STEP_D-NOSING
+    if abs(a-DOOR_X)<=4.256 and FIRST+start<=b<=-DEEP:
+        return YARD+STEP_H*min(3.,.5+(b-FIRST+NOSING)/STEP_D)
+    if abs(b-DOOR_Y)<=3.828 and EAST_GATE<=a<=EAST_FIRST-start:
+        return YARD+STEP_H*min(3.,.5+(EAST_FIRST-a+NOSING)/STEP_D)
+    return terrain+.076
+
+def path(key,caption,speed,controls):
+    return key,"文科楼 · "+caption,speed,[at(u,v) for u,v in controls]
+
+
+D=DOOR_X
+E=DOOR_Y
+R=RAMP_Y
+CORNER=((D,8.386),(D,12.731),(D,15.718),(D+.389,18.082),
+        (D+1.277,20.214),(D+2.998,22.537),(D+5.112,24.421),
+        (D+8.493,26.808),(D+12.36,28.572),(D+15.849,29.806),
+        (D+18.124,30.29),(D+20.56,E),(D+24.266,E),(D+26.39,E),
+        (69.142,E),(73.783,E),(77.614,E),(79.926,E),(81.82,E),(85.673,E))
+RAMP=((D,-3.862),(D+.039,-4.821),(D+.343,-5.473),(D+.921,-5.936),
+      (D+1.712,R-.007),(42.48,R),(44.74,R),(46.56,R),(49.62,R),
+      (51.76,R),(52.615,R-.081),(53.062,-6.504),(53.379,-7.081),
+      (53.436,-7.819),(53.45,-9.641),(53.484,-11.74),(53.947,-13.005),
+      (55.026,-13.814),(56.843,LANE),(61.326,LANE),(68.022,LANE))
+WALKS=(
+ path("QuadThrough","南门经天井到东门（室内推定）",1.118,(
+      (D,LANE),(D,-11.457),(D,-9.293),(D,-6.517),(D,-4.492),(D,1.973),
+      *CORNER,(88.961,E),(91.915,E),(94.741,E))),
+ path("QuadReverse","东门穿楼至南侧坡道（室内推定）",1.085,(
+      (94.701,E),(91.835,E),(88.976,E),*reversed(CORNER),
+      (D,5.473),(D,.02),*RAMP)),
+ path("QuadRampIn","侧坡上行转进院内（推定）",.949,(
+      *reversed(RAMP),(D,.087),(D,5.149),(D,10.462),(D,12.58),(D,14.794),
+      (39.188,16.906),(38.36,18.237),(36.372,19.721),(33.266,20.759),
+      (29.417,21.555),(25.366,21.927),(22.328,22.077))),
+ path("QuadRear","西停车带绕北翼至大道",1.461,(
+      (4.,LANE),(-2.317,LANE),(-6.06,LANE),(-8.451,-13.741),
+      (-10.422,-12.753),(-11.897,-10.702),(-12.38,-8.017),(-12.403,-3.126),
+      (-12.33,7.281),(-12.306,18.415),(-12.224,30.311),(-12.184,42.934),
+      (-12.079,48.929),(-11.762,51.272),(-10.543,53.136),(-8.765,54.001),
+      (-5.866,54.227),(1.017,54.184),(18.044,53.946),(34.14,53.722),
+      (53.496,53.454),(71.936,53.191),(83.937,53.03),(91.008,52.916))),
+)
+KEYS={key for key,*_ in WALKS}
+
+
+def view(key,x,y,z,u,v,height,blend):
+    a,b=inverse(x,y)
+    if key=="QuadRear":
+        # Glance toward the two wings from the road. Keep the horizon
+        # stable through the north-west turn and on the grade change.
+        side=blend(b,-7.,8.)*blend(b,43.,28.)
+        back=blend(a,-5.,14.)*blend(a,80.,61.)
+        u+=3.973*side
+        v-=4.766*back
+        height+=3.14*(side+back)
+    if key=="QuadThrough":
+        height+=1.188*blend(b,9.,16.)*blend(a,61.,49.)
+        if a>75.:
+            # Beyond the east door the Star is just to the right.
+            turn=blend(a,75.,92.)
+            v-=2.762*turn
+            height+=1.484*turn
+    if key=="QuadRampIn":
+        height+=.826*blend(b,11.,17.)
+    return u,v,height

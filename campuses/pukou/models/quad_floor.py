@@ -260,6 +260,14 @@ def through(c):
         b=h.DOOR_Y+i*(h.CORRIDOR/2+.093)
         barrier(c,a-.121,a+.121,-h.ENTRY_DEPTH,h.SOUTH,h.BASE,HI)
         barrier(c,h.EAST,h.EAST_GATE,b-.121,b+.121,h.BASE,HI)
+        # Both ends of the two passages have tall stationary side lights.
+        # Keep the sliding doorway clear and block the sheets themselves.
+        for y,w in ((-h.ENTRY_DEPTH,h.SOUTH_OPEN),(h.SOUTH,3.22)):
+            l,r=sorted([h.DOOR_X+i*w/2,a])
+            barrier(c,l,r,y-.086,y+.073,h.BASE,HI)
+        for x,w in ((h.EAST_GATE,h.EAST_OPEN),(h.EAST,3.22)):
+            l,r=sorted([h.DOOR_Y+i*w/2,b])
+            barrier(c,x-.073,x+.086,l,r,h.BASE,HI)
     with local(c,"underCanopy") as p:
         for sign in (-1,1):
             q=h.DOOR_X+sign*h.CORRIDOR*.5

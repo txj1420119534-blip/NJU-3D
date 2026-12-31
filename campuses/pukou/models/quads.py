@@ -12,6 +12,7 @@ def humanities(c):
     quad_floor.build(c)
     quad_porch.build(c)
     c.glazing(key)
+    c.quad=h.metadata()
     v=h.SPAN*.5
     u=h.DOOR_X
     eye=h.SILL+1.626
@@ -26,3 +27,9 @@ def humanities(c):
              h.world(63.,30.747,4.046),21)
     c.camera("QuadTurn","文科综合楼 · 东门望向雕塑",h.world(76.192,h.DOOR_Y-.167,eye),
              h.world(107.,h.DOOR_Y-7.581,eye+.662),19)
+    c.camera("QuadSteps","文科综合楼 · 南门上阶",h.world(u,h.LANE,eye-.435),
+             h.world(u,1.729,eye+.381),18.65)
+    c.camera("QuadIncline","文科综合楼 · 上侧坡",h.world(h.RAMP_TOE+1.084,h.RAMP_Y,eye-.435),
+             h.world(41.,h.RAMP_Y,eye-.025),19.6)
+    c.camera("QuadApproach","文科综合楼 · 东门直道",h.world(92.121,h.DOOR_Y,eye-.435),
+             h.world(h.EAST,h.DOOR_Y,eye+.642),23.)

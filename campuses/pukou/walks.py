@@ -14,6 +14,7 @@ from service import landing
 import aster
 import meridian
 import star_lane
+import humanities
 import vault
 import fields
 import exercise
@@ -323,6 +324,7 @@ WALKS=[
    (-369.27,214.19)]),
  *crown_walk.WALKS,
  *northeast.WALKS,
+ *humanities.WALKS,
  ("HallLoading","会堂北侧登阶 · 推定",1.218,[
    (37.83,93.601),(32.14,93.41),(29.83,93.112),(27.642,92.244),
    (27.03,90.883),(27.01,88.337),(27.01,85.751),(27.01,84.014)]),
@@ -385,6 +387,7 @@ def elevation(grid,key,x,y):
     def ramp(x,a,b):
         return float(np.clip((x-a)/(b-a),0,1))
     base=terrain_height(grid,x,y)+.073
+    if key in humanities.KEYS:return humanities.level(x,y,base-.073)
     if key in end_path.KEYS:return end_path.level(grid["end_path"],x,y,base-.073)
     if key in yun_steps.KEYS:return yun_steps.level(grid["yun"],x,y,base-.073)
     if key in ridge_steps.KEYS:return ridge_steps.level(grid["wood"],x,y,base-.073)
@@ -497,6 +500,7 @@ def elevation(grid,key,x,y):
 
 
 LONG_TURNS={
+    "QuadThrough":.69,"QuadReverse":1.007,"QuadRampIn":.958,"QuadRear":1.113,
     **{k:.88 for k in meal_walk.KEYS},
     **{k:1.036 for k in crown_walk.KEYS},
     **{k:1.455 for k in northeast.KEYS},
@@ -551,6 +555,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if key in meal_walk.KEYS and not scene["metadata"].get("supply"):continue
         if (key in crown_walk.KEYS or key=="HallLoading") and not scene["metadata"].get("hall_walk"):continue
         if key in northeast.KEYS and not scene["metadata"].get("hall_grove"):continue
+        if key in humanities.KEYS and not scene["metadata"].get("humanities"):continue
         if key in trail.KEYS and grid["hill_paths"] is None:continue
         if key in clinic.KEYS and not scene["metadata"].get("clinic"):continue
         if key in bath.KEYS and not grid["bath"]:continue
@@ -567,7 +572,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         # buildings and furnished routes. Do not offer stairs on bare terrain.
         if scene["metadata"]["variant"]=="axis" and not key.startswith((
                 "Avenue","Gate","Star","Hall","Stage","Court","Lecture","Octagon","Rise",
-                "Yu","Book","Library","Stone")):continue
+                "Yu","Book","Library","Stone","Quad")):continue
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
         if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing","Eighth","Palm","Ridge")):continue
         if scene["metadata"]["variant"]=="north" and not key.startswith(("Lixing","Eighth","Palm","Ridge","Bank","Wood")):
@@ -837,6 +842,8 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 u,v,h=crown_walk.view(key,(x,y,z),(u,v),h,blend)
             if key in northeast.KEYS:
                 u,v,h=northeast.view(key,(x,y,z),(u,v),h,blend)
+            if key in humanities.KEYS:
+                u,v,h=humanities.view(key,x,y,z,u,v,h,blend)
             if key.startswith("Residence"):
                 # Keep the stairs in view. Look through the open door
                 # before easing into the turn to a representative room.
@@ -971,7 +978,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in ("GymWalk","GymWing"):
                 x,y=pos[j]
                 u,v=vault.place(u,v)
-            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS,*ridge_steps.KEYS,*rear_lane.KEYS,*trail.KEYS,*vine_walk.KEYS,*meal_walk.KEYS,*crown_walk.KEYS,*northeast.KEYS) else 22.
+            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS,*ridge_steps.KEYS,*rear_lane.KEYS,*trail.KEYS,*vine_walk.KEYS,*meal_walk.KEYS,*crown_walk.KEYS,*northeast.KEYS,*humanities.KEYS) else 22.
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,lens)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.

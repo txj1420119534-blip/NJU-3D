@@ -1453,6 +1453,23 @@ function grounds(scene,buffer,offset){
     }
    }
   }
+  const quad=scene.metadata.humanities;
+  if(quad&&x>-115&&x< -23.5&&y>-124&&y< -61){
+   const {origin:[tx,ty,az],court:[l,r,b,t],door:[dx,dy],levels:[yard,sill],
+          edge:[first,east],stair:[run,rise,lip],ramp:[high,low,p,depth],
+          heads:[left,right,step,entrance,recess],width}=quad;
+   const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
+   if(u>=l&&u<=r&&v>=b&&v<=t)return sill;
+   if(u>=high&&u<=low&&Math.abs(v-p)<depth*.5)return sill+(yard-sill)*smooth(u,high,low);
+   if(u>=left&&u<=right&&v>=step&&v<entrance)return sill;
+   if(Math.abs(u-dx)<width*.5&&v>=entrance&&v<=b)return sill;
+   if(Math.abs(v-dy)<width*.5&&u>=r&&u<=recess)return sill;
+   if(Math.abs(u-dx)<=4.256&&v>=first-lip-run*.5&&v<=step)
+    return yard+rise*clamp(.5+(v-first+lip)/run,0,3);
+   if(Math.abs(v-dy)<=3.828&&u>=recess&&u<=east+lip+run*.5)
+    return yard+rise*clamp(.5+(east-u+lip)/run,0,3);
+   return terrain+.076;
+  }
   const verge=scene.metadata.star_crossing;
   if(verge&&y> -100&&y< -16.56&&x> -20&&x<28){
    const [west,east,bottom,top]=verge.cross;

@@ -99,6 +99,50 @@ for(const {key,first,count} of scene.walking.shots){
 }
 if(!follow.checked||follow.checked!==scene.walking.frames.length)
  throw new Error('Route frame count '+JSON.stringify(follow));
+if(scene.metadata.humanities){
+ const {origin:[tx,ty,az],door:[dx,dy],levels:[yard,sill],edge:[first,east],
+        ramp:[high,low,y],heads:[,,,front,recess],access:[ds,de],court:[,r,b]}=scene.metadata.humanities;
+ const c=Math.cos(az),s=Math.sin(az);
+ const put=(a,b)=>[tx+a*c-b*s,ty+a*s+b*c],point=(a,b,h)=>[...put(a,b),h+1.66];
+ const stats=report.humanities={peak:0,approaches:0,closed:0};
+ // Test against individual stone tops. The live eye interpolates over
+ // the riser, so choose centres of the treads, not the break line.
+ for(const offset of [-.52,0,.52]){
+  for(const [name,place] of [
+   ['South',u=>put(dx+offset,first+u-.019)],
+   ['East',u=>put(east-u+.019,dy+offset)]]){
+   const rows=[-.71,-.35,-.191,.1905,.5715,.9525,1.42,1.751].map((u,j)=>
+    [...place(u),yard+1.66+.145*Math.max(0,Math.min(j-2,3))]);
+   for(const pt of rows){
+    const delta=Math.abs(base.height(...pt.slice(0,2))+1.66-pt[2]);
+    if(delta>.002)throw new Error("Quad riser "+name+" "+pt+" "+delta);
+    stats.peak=Math.max(stats.peak,delta);
+   }
+   check("Quad/"+name+"/"+offset,rows);check("Quad/"+name+"Back/"+offset,rows.reverse());
+   stats.approaches+=2;
+  }
+  const incline=[point(low+.5,y+offset,yard),point(low,y+offset,yard),point(high,y+offset,sill),
+                 point(dx,y+offset,sill)];
+  const long=[point(dx+offset,first+1.631,sill),point(dx+offset,dy,sill),
+              point(east-1.495,dy+offset,sill)];
+  for(const [name,rows] of [["Ramp",incline],["Passage",long]]){
+   for(const reverse of [false,true]){
+    check("Quad/"+name+"/"+offset+"/"+reverse,reverse?rows.reverse():rows);
+    const result=report.paths.at(-1);
+    if(result.max_eye_offset_m>.002)throw new Error("Quad level "+JSON.stringify(result));
+    stats.peak=Math.max(stats.peak,result.max_eye_offset_m);
+    stats.approaches++;
+   }
+  }
+ }
+ for(const i of [-1,1]){
+  for(const q of [[dx+i*(ds/2+.313),front],[dx+i*1.969,b],[recess,dy+i*(de/2+.34)],
+                   [r,dy+i*1.97],[.5*(high+low),y+i*.923],[dx+i*5.948,first+.374]]){
+   if(base.valid(...put(...q)))throw new Error("Quad missing barrier "+q);
+   stats.closed++;
+  }
+ }
+}
 if(scene.metadata.star_crossing){
  const {axis,walk,cross,wedge}=scene.metadata.star_crossing;
  if(axis.length!==2||walk.length<5||wedge.length<4)throw new Error('Missing connection across grass');

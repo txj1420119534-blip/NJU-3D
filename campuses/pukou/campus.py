@@ -451,6 +451,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "banks":exercise.guide(terrain) if exercise.KEY in c.groups else None,
               "star":(SX,SY,SZ,RINGS,EYE_HALF) if not partial else None,
               "star_crossing":getattr(c,"star_crossing",None),
+              "humanities":getattr(c,"quad",None),
               "hall_walk":crown.metadata() if not partial else None,
               "hall_grove":northeast.metadata() if c.northeast else None,
               "markings":painted,"flights":FLIGHTS,"service_exits":EXITS if not partial else [],
