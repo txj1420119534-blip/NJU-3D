@@ -338,6 +338,55 @@ async function inspect(browser,base,viewport,touch){
     await click('#assetNote button:has-text("朴园")');
     assert.equal(hash(page.url()),'#assets/pu/1');
     if(D.north){
+      const garden=D.assets.find(a=>a.key==='west_garden').images.filter(a=>a.group==='水榭近景');
+      if(!preview||garden.length){
+        assert.equal(garden.length,7);
+        await page.locator('#findAsset').fill('west_garden');
+        await page.locator('#findAsset').press('Enter');
+        await click('#assetTabs button:has-text("水榭近景")');
+        assert.match(await page.locator('#assetNote').innerText(),/入口铺地/);
+        for(const photo of garden){
+          await click('#angles button:has-text("'+photo.label+'")');
+          assert.equal(await page.locator('#plate').getAttribute('src'),photo.src);
+          await page.locator('#plate').evaluate(el=>el.decode());
+          assert.match(await page.locator('#plate').getAttribute('alt'),/水榭近景/);
+          const picked=page.locator('#angles button[aria-current]');
+          if(!touch)await picked.hover();
+          assert.equal(await picked.innerText(),photo.label);
+          const ratio=await picked.evaluate(el=>{
+            const ink=getComputedStyle(el);
+            const luminance=rgb=>rgb.match(/[\d.]+/g).slice(0,3).reduce((s,v,i)=>{
+              const c=v/255;
+              return s+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+            },0);
+            const a=luminance(ink.color),b=luminance(ink.backgroundColor);
+            return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+          });
+          assert(ratio>=4.5,'selected angle is illegible');
+          (log['gardenContrast'+suffix]??=[]).push(ratio);
+        }
+        await click('#angles button:has-text("俯视")');
+        if(touch){
+          for(const width of [320,360,480,390]){
+            await page.setViewportSize({width,height:844});
+            const rows=await page.locator('#angles button').evaluateAll(nodes=>{
+              const result={};
+              for(const el of nodes){
+                const b=el.getBoundingClientRect();
+                if(b.right>innerWidth||b.left<0||el.scrollWidth>el.clientWidth+1)
+                  throw Error('cropped angle '+el.innerText);
+                (result[Math.round(b.top)]??=[]).push(el.innerText);
+              }
+              return Object.values(result);
+            });
+            assert.deepEqual(rows,[['六视图','斜视','俯视'],['正面','背面','左面','右面']]);
+            (log.gardenRows??={})[width]=rows;
+          }
+        }
+        await screen('garden');
+        await click('#assetTabs button:has-text("整栋图版")');
+        assert.equal(await page.locator('#plate').getAttribute('src'),'plates/west_garden/plate.jpg');
+      }
       for(const [key,trip] of [['wenzheng','return'],['tianshu','folds']]){
         await page.locator('#findAsset').fill(key);
         await page.locator('#findAsset').press('Enter');

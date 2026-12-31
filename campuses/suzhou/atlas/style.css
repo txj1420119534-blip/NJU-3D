@@ -84,7 +84,7 @@ dt{color:var(--muted);font-size:12px}dd{font-variant-numeric:tabular-nums;line-h
 .sheets{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
 .modebar{gap:6px;flex-wrap:wrap}.sheets .modebar{justify-content:center}
 .modebar a,.modebar button{min-height:36px;padding:5px 12px;background:transparent;font-size:14px;font-weight:500;color:var(--ink);border-color:var(--rule)}
-.modebar [aria-current]{background:var(--ink);color:white;border-color:var(--ink)}
+.modebar :is(button,a)[aria-current]{background:var(--ink);color:white;border-color:var(--ink)}
 .sheets .photo,.views .photo{height:100%;min-height:0;display:block}
 .sheets .photo img,.views .photo img{height:100%;width:100%;object-fit:contain}
 .record{padding-left:clamp(14px,1.8vw,32px);border-left:1px solid var(--rule);overflow:auto;scrollbar-width:thin}
@@ -191,6 +191,12 @@ dialog::backdrop{background:#0a1714c4}
 #arrival,#plate,#picture,#enlarged{color:var(--muted)}
 #plan{outline-offset:-3px}
 @media(max-width:650px){#assetTabs button,#angles button{min-height:36px}}
+@media(max-width:480px){
+  #angles:has(>button:nth-child(7):last-child){
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%
+  }
+  #angles:has(>button:nth-child(7):last-child)>button:first-child{grid-column:span 2}
+}
 
 /* Profile and trace use station distances along the same ground polyline. */
 #between {margin:16px 0 0;border-block:1px solid var(--rule);padding:12px 0 14px}

@@ -560,7 +560,8 @@ function showAngle(i){
     current(action($('angles'),a.images[j].label,()=>goAngle(j)),i===j);
   }
   if(!a.images.length)make($('assetTabs'),'p','独立图版待校对');
-  showPhoto('plateZoom','plate',photo?.src,a.title+'　·　'+(photo?.label||''));
+  const caption=[a.title,group,photo?.label].filter(Boolean);
+  showPhoto('plateZoom','plate',photo?.src,[...new Set(caption)].join('　·　'));
 }
 function goAngle(i){
   showAngle(i);remember();updateZoom();
@@ -589,6 +590,7 @@ function showAsset(i,j){
   note.textContent=isUnit?'下列组团已含此栋或其中一部分。分开编辑后，放回组团前请先移除重叠对象。':
     a.contains.length?'此组团包含下列单栋的几何。需要单独修改时可取出查看。':
     a.key==='nanyong'?'正立面右侧、背立面左侧的小红块是虎丘大道车库口的临时路障。分栋保留了路障和导引牌，路面在整校场景中。':
+    a.key==='west_garden'&&a.images.some(r=>r.group==='水榭近景')?'从「水榭近景」可看桥、石岸与园路。正背面的短横条是远端入口铺地。整栋图版保留了它与园内水面的间距。':
     '正面方向按本栋局部坐标。轴测与分面图移除了其他建筑和树木。';
   if(related.length){
     const siblings=make(note,'span',null,'siblings');

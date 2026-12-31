@@ -246,6 +246,7 @@ def asset_info(root,site,web,scene_hash,files):
     require(len(ids)==76 and all(re.fullmatch(r'suzhou_[a-z0-9_]+',s) for s in ids),'asset ID')
     plates={}
     pairs={}
+    north='horizon' in site['meta']
     if not files.preview:
         verify_exports(root,files,catalog,site)
         for k in ['plates','details']:
@@ -257,7 +258,6 @@ def asset_info(root,site,web,scene_hash,files):
         require(sum(len(p['views']) for p in plates.values())==459,'elevation count')
         detail_doc=read(root/'details/index.json')
         pairs=detail_doc['items']
-        north='horizon' in site['meta']
         required={k for k,a in catalog.items() if a.get('details')}
         require(len(pairs)==(15 if north else 13) and detail_doc['total_pairs']==
                 sum(len(r['cameras']) for r in pairs.values())==(57 if north else 41) and
@@ -289,6 +289,8 @@ def asset_info(root,site,web,scene_hash,files):
         if files.full and not files.preview:
             row.update(blend='Blender/'+a['id']+'.blend',glb='GLB/'+a['id']+'.glb')
         row['images']=asset_images(root,key,a,plates.get(key),pairs.get(key),files)
+        if north and key=='west_garden':
+            row['images'].extend(garden_images(root,a,files))
         result.append(row)
     require(sum(bool(a['alternate_of']) for a in result)==22,'standalone units')
     return result
@@ -316,6 +318,26 @@ def asset_images(root,key,a,plate,pairs,files):
             record('局部对照',f'{number} 分栋','details/'+c['local'],c['local_sha256'])
             record('局部对照',f'{number} 整校','details/'+c['campus'],c['campus_sha256'])
     return images
+
+
+def garden_images(root,asset,files):
+    """Keep the catalogued cameras and add six independent, tighter framings."""
+    folder=root/'qa/gardenfocus2'
+    if files.preview and not (folder/'index.json').is_file():return []
+    sys.path.insert(0,str(BASE/'porch'))
+    from garden_focus import inspect_frames
+    meta=inspect_frames(root,folder)
+    require(meta['id']==asset['id'] and meta['all_m']==asset['bounds_m'] and
+            meta['triangles']==asset['triangles'],'different west garden')
+    files.add(folder/'index.json','proof/garden.json')
+    result=[]
+    for name in ['plate',*meta['views']]:
+        label='六视图' if name=='plate' else ANGLES[name]
+        sha=meta['plate_sha256'] if name=='plate' else meta['views'][name]['sha256']
+        file=name+'.jpg'
+        path=files.add(folder/file,'focus/west_garden/'+file,sha)
+        result.append(dict(group='水榭近景',label=label,src=path))
+    return result
 
 
 def index_data(root,html,files):
