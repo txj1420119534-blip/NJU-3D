@@ -87,9 +87,23 @@ def path(root,scene,fps):
 def audit(root,scene,route):
     conflicts=[]
     source=np.array(route["frames"])
+    barriers=scene["barriers"]
+    # Broad phase per continuous shot. The sum of the padded half-sides
+    # bounds either axis at any yaw. Retain the original order and do the
+    # full rotated-box test on every candidate, including tangencies.
+    if barriers:
+        x,y,w,d,z,h=np.array([b[1:7] for b in barriers],dtype=float).T
+        r=(w+d)*.5+.16+1.e-6
+        left,right,bottom,top=x-r,x+r,y-r,y+r
+        lower,upper=z-.040001,z+h+.040001
     for sh in route["shots"]:
         seg=source[sh["first"]:sh["first"]+sh["count"],:3]
-        for k,x,y,w,d,z,h,a in scene["barriers"]:
+        if not barriers or not len(seg):continue
+        xmin,ymin,zmin=seg.min(axis=0)
+        xmax,ymax,zmax=seg.max(axis=0)
+        keep=(right>=xmin)&(left<=xmax)&(top>=ymin)&(bottom<=ymax)&(upper>=zmin)&(lower<=zmax)
+        for i in np.flatnonzero(keep):
+            k,x,y,w,d,z,h,a=barriers[i]
             u,v,t=(seg-(x,y,z)).T
             c=np.cos(a);s=np.sin(a)
             inside=(np.abs(u*c+v*s)<=w/2+.08)&(np.abs(-u*s+v*c)<=d/2+.08)&(t>=-.04)&(t<=h+.04)
