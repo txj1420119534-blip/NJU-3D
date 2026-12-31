@@ -44,7 +44,7 @@ def tile(p,mat,normal,width,depth,u,v,b,t,offset):
     p.index(p.verts(pts),faces,mat)
 
 
-def shaft(p,w,d,low,high,rng,courses=COURSES):
+def shaft(p,w,d,low,high,rng,courses=COURSES,colours=COLOURS):
     total=0
     step=(high-low)/courses
     for n,width,depth in [((0,-1),w,d),((1,0),d,w),((0,1),w,d),((-1,0),d,w)]:
@@ -59,7 +59,7 @@ def shaft(p,w,d,low,high,rng,courses=COURSES):
             for i,(left,right) in enumerate(zip(joints,joints[1:])):
                 u=left+(.0011 if i==0 else JOINT*.5)
                 v=right-(.0011 if i==len(joints)-2 else JOINT*.5)
-                tile(p,rng.choice(COLOURS),n,width,depth,u,v,a+JOINT/2,
+                tile(p,rng.choice(colours),n,width,depth,u,v,a+JOINT/2,
                      a+step-JOINT/2,rng.uniform(0.,.0017))
                 total+=1
     return total

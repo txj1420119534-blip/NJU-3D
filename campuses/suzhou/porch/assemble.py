@@ -21,6 +21,8 @@ import blades
 import beds
 import bundle
 import screen
+import garden
+import nameplate
 
 NEW=TILES+beds.KEYS
 
@@ -37,7 +39,7 @@ def index(src):
     return out
 
 
-def make(src,read,target,outer):
+def make(src,read,target,outer,yard):
     old=index(src)
     scene=Scene(src['seed'])
     col,water=fit_colonnade(),fit_water()
@@ -51,7 +53,7 @@ def make(src,read,target,outer):
         parts.append(scene.east(key,label,tags=desc['tags'],level=desc['lod']))
     dims=blades.cameras(scene,col)
     shape=bundle.install(scene,col,water) if outer else None
-    arcade(parts[0],read(old[KEYS[0]]),col,dims,shape)
+    arcade(parts[0],read(old[KEYS[0]]),col,dims,shape,yard)
     reflecting_pool(parts[1],read(old[KEYS[1]]),water,shape)
     letters(parts[2],read(old[KEYS[2]]),water)
     wenzheng(*parts[3:6],col)
@@ -66,6 +68,14 @@ def make(src,read,target,outer):
         blade_m=dims.tolist(),beds=beds.place(scene,dims),
         hedge_rows=list(beds.PREVIOUS))
     if outer:scene.meta['porch']['screen_m']=shape.summary()
+    if yard:
+        labels=[old[k]['label'] for k in garden.KEYS]
+        site=scene.meta['porch']
+        site['garden']=garden.place(scene,parts[1],read(old['link_east_inner']),labels)
+        site['revised'].extend(garden.KEYS)
+        site['beds']=garden.undergrowth(scene)
+        nameplate.raised(parts[0],dims)
+        garden.cameras(scene)
     scene.save(target)
     return read_model(target)
 
@@ -90,12 +100,15 @@ def select(p):
                          'link_east_court','link_east_loop','link_east_inner'})
 
 
-def splice(src,a,insert,b,out,local,swap,source_hash,outer):
+def splice(src,a,insert,b,out,local,swap,source_hash,outer,yard):
     updated=index(insert)
     revised=KEYS+screen.KEYS if outer else KEYS
+    if yard:revised+=garden.KEYS
+    new=NEW+garden.ADDED if yard else NEW
+    attached=set(garden.ATTACHED) if yard else set(beds.PREVIOUS)
     if (insert['frame']!=src['frame'] or insert['materials']!=src['materials']
-        or updated.keys()!=set(revised+NEW) or set(src['cameras']) & set(insert['cameras'])
-        or set(NEW).intersection(index(src))):
+        or updated.keys()!=set(revised+new) or set(src['cameras']) & set(insert['cameras'])
+        or set(new).intersection(index(src))):
         raise ValueError('incompatible site')
     out.mkdir(exist_ok=False)
     data=src.copy()
@@ -117,25 +130,46 @@ def splice(src,a,insert,b,out,local,swap,source_hash,outer):
     changed={}
     plants={}
     additions={}
+    slices={}
+
+    def old_records(desc):
+        key=desc['key']
+        v,f,m,t=a(desc)
+        if swap:
+            if key in beds.PREVIOUS:
+                t=beds.move(key,(v,f,m,t))[3]
+            if yard and key in attached:
+                t=garden.positions(key,t)
+        if key in slices:t=t[slices[key]]
+        return v,f,m,t
+
     with (out/'mesh.bin').open('xb') as f:
-        for old in src['parts']+([updated[k] for k in NEW] if swap else []):
+        for old in src['parts']+([updated[k] for k in new] if swap else []):
+            key=old['key']
             extension=outer and old['key'] in {'court_shell','court_dress','court_corner',
                                                 'court_west','court_headers'}
+            if yard and (key in garden.LOCAL or key in garden.ADDED):
+                extension=True
+                if local and key in garden.LOCAL and old['group']=='07_landscape_assets':
+                    selected=garden.local_rows(key,a(old)[3])
+                    if not len(selected):continue
+                    slices[key]=selected
             if local and not select(old) and not extension:
                 continue
-            key=old['key']
-            if key in NEW:
+            if key in new:
                 p=old.copy()
                 payload=record(b,p)
                 additions[key]=sha256(payload).hexdigest()
-            elif swap and key in beds.PREVIOUS:
+            elif swap and key in attached:
                 p=old.copy()
-                before=a(old)
-                after=beds.move(key,before)
+                before=a(old)[3]
+                after=old_records(old)
+                if key in slices:before=before[slices[key]]
+                p['instances']=len(before)
                 payload=b''.join(f.tobytes() for f in after)
-                plants[key]=np.flatnonzero((before[3]!=after[3]).any(1)).tolist()
-                if len(plants[key])!=6:
-                    raise ValueError('hedge shift '+key)
+                plants[key]=np.flatnonzero((before!=after[3]).any(1)).tolist()
+                if not plants[key] or (not yard and len(plants[key])!=6):
+                    raise ValueError('placement revision '+key)
             elif swap and key in updated:
                 p=updated[key].copy()
                 compare(old,a,p,b)
@@ -145,7 +179,8 @@ def splice(src,a,insert,b,out,local,swap,source_hash,outer):
                     raise ValueError('identical replacement '+key)
             else:
                 p=old.copy()
-                payload=record(a,old)
+                if key in slices:p['instances']=len(slices[key])
+                payload=record(old_records,old)
                 preserved.update(payload)
             p['offset']=f.tell()
             f.write(payload)
@@ -153,11 +188,11 @@ def splice(src,a,insert,b,out,local,swap,source_hash,outer):
             rows.append(p)
             counts.update(parts=1,polygons=p['faces']*n,instances=n,
                           unique_triangles=p['triangles'],triangles=p['triangles']*n)
-    if swap and (changed.keys()!=set(revised) or additions.keys()!=set(NEW)):
+    if swap and (changed.keys()!=set(revised) or additions.keys()!=set(new)):
         raise ValueError(changed.keys())
     if not local:
-        if plants.keys()!=set(beds.PREVIOUS):
-            raise ValueError('missing hedge plants')
+        if plants.keys()!=attached:
+            raise ValueError('missing placements')
         extras=sum(updated[k]['instances'] for k in additions)
         for k,delta in [('parts',len(additions)),('instances',extras)]:
             if counts[k]!=src['summary'][k]+delta:
@@ -171,29 +206,29 @@ def splice(src,a,insert,b,out,local,swap,source_hash,outer):
     for p in check['parts']:
         key=p['key']
         use_new=key in changed or key in additions
-        expected=record(b,updated[key]) if use_new else record(a,before[key])
-        if key in plants:
-            expected=b''.join(f.tobytes() for f in beds.move(key,a(before[key])))
+        expected=record(b,updated[key]) if use_new else record(old_records,before[key])
         if record(c,p)!=expected:
             raise ValueError('changed in write '+key)
     info=dict(input=source_hash,mesh=digest(out/'mesh.bin'),catalogue=digest(out/'campus.json'),
               summary=counts,changed=changed,added=additions,
               plants=plants,preserved=len(rows)-len(changed)-len(additions)-len(plants),
               preserved_sha256=preserved.hexdigest(),preview=local)
+    if slices:info['subset']={k:ids.tolist() for k,ids in slices.items()}
     (out/'splice.json').write_text(json.dumps(info,indent=1)+'\n')
     print(out,dict(counts),info['preserved'],info['mesh'],flush=True)
 
 
-def run(site,out,local=False,outer=False):
+def run(site,out,local=False,outer=False,yard=False):
+    outer=outer or yard
     src,a=read_model(site)
     if src['format']!=1 or 'porch' in src['meta'] or 'workset' in src['meta']:
         raise ValueError('requires an original full site')
     base={name:digest(site/name) for name in ('campus.json','mesh.bin')}
     out.mkdir(parents=True,exist_ok=False)
-    insert,b=make(src,a,out/'inserts',outer)
+    insert,b=make(src,a,out/'inserts',outer,yard)
     if local:
-        splice(src,a,insert,b,out/'before',True,False,base,outer)
-    splice(src,a,insert,b,out/'site',local,True,base,outer)
+        splice(src,a,insert,b,out/'before',True,False,base,outer,yard)
+    splice(src,a,insert,b,out/'site',local,True,base,outer,yard)
 
 
 if __name__=='__main__':
@@ -202,5 +237,6 @@ if __name__=='__main__':
     p.add_argument('out',type=Path)
     p.add_argument('--local',action='store_true')
     p.add_argument('--screen',action='store_true',help='Include folded hall and lawn revisions.')
+    p.add_argument('--garden',action='store_true',help='Include --screen and the west garden and street.')
     args=p.parse_args()
-    run(args.input,args.out,args.local,args.screen)
+    run(args.input,args.out,args.local,args.screen,args.garden)

@@ -178,7 +178,7 @@ def blades(p,col,dims):
                 p.box('iron',x,a,high-.007,w-.03,depth-.03,.014)
 
 
-def arcade(p,streams,col,dims,shape=None):
+def arcade(p,streams,col,dims,shape=None,yard=False):
     # south wing, covered passage, west wing, hedge beds and the return all
     # keep their interfaces. Drop only the conjectural transverse roofs and
     # their piers to the east, and rebuild the tall east-facing canopy.
@@ -231,7 +231,11 @@ def arcade(p,streams,col,dims,shape=None):
     for j in range(41,76):
         if m[6*j] in (COLOR['iron'],COLOR['light']):
             boxes[j,:,2]+=h+.032-9.5325
+    if yard:
+        import garden
+        garden.eaves(boxes,m)
     keep_boxes(p,(boxes.reshape(-1,3),f,m,t),select)
+    if yard:garden.shadows(p)
     p.slab('iron',edge-.106,43.39,edge,70.61,dims[9]+.42,col[9]+.168)
     for material,w,z,t in [('roof',5.06,5.03,.38),('pearl',4.86,4.784,.148),
                             ('slate',5.1,5.31,.245)]:

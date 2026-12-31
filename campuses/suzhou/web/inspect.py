@@ -365,7 +365,7 @@ def main(args):
         suites=[t for t in suites if t['key'].startswith(
             ('wenzheng_', 'colonnade', 'gate_', 'brick_pier', 'tianshu_', 'mirror_pool',
              'porch_turn', 'porch_through', 'porch_edge', 'porch_wing', 'porch_upper',
-             'porch_column_', 'porch_glass_', 'porch_bank_', 'porch_step_',
+             'porch_column_', 'porch_glass_', 'porch_bank_', 'porch_step_', 'garden_',
              'arrival_09', 'arrival_10', 'arrival_44'))]
     if args.keys:
         if len(set(args.keys))!=len(args.keys):
