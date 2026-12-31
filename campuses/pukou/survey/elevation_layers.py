@@ -73,7 +73,7 @@ FACADES={
        for k in ("East","West","North","South")},
     **{"Lixing"+k:("lixing",("hedge_*","tussock_*","sapling","beds"))
        for k in ("South","North","Left","Right")},
-    "Dorm25Ortho":("home25",()),
+    **{"Dorm25"+k+"Ortho":("home25",()) for k in ("","N","E","W")},
     **{k:("home23",("street_apron","parking",*(f"rotunda_hedge{j}" for j in range(3)),
                    *(f"student_bike_{col}" for col in ("chrome","teal","car_red","blue"))))
        for k in ("DormOrtho","DormNorthOrtho","DormSouthOrtho","DormRearOrtho")},

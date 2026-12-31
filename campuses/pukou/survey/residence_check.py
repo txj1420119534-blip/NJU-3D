@@ -60,6 +60,40 @@ def entry(i,parts,mats,material):
     return result
 
 
+def rows(centres):
+    """Check each expected root once, including the deliberate P27 gap."""
+    xy=centres[:,:2]
+    occupied=np.zeros(len(xy),dtype=int)
+    def take(x,y,tolerance):
+        match=np.linalg.norm(xy-(x,y),axis=1)<tolerance
+        if np.count_nonzero(match)!=1:raise ValueError(("Tree station",x,y,xy[match]))
+        occupied[match]+=1
+    # Nine lawn panels, two strips and three transverse pairs per panel.
+    for j,(a,b) in enumerate(((-159.697,-139.72),(-117.88,-96.976),(-75.104,-53.616),
+                                (53.385,73.617),(95.716,117.196),(139.313,158.815))):
+        for sign,q in ((1,r.VERGE_E),(-1,r.VERGE_W)):
+            if sign<0 and j<3:continue
+            for y in np.linspace(a+(b-a)/6,b-(b-a)/6,3):
+                for d in (3.15,9.25):take(q+sign*d,y,.89)
+    for i in (20,23):
+        for v in (-9.835,9.835):take(*r.centre(i,17.419 if i==23 else 17.115,v),.001)
+    for y in (48.611+18.93*k for k in range(7)):
+        for x in (-139.71,65.39):take(x,y,.001)
+    # P27 removed station 10 to leave the Xiping entrance clear.
+    for j in (0,1,2,4,5,6,7,8,9,11,12,13):
+        take(-47.471+.563*np.cos(j),-158.02+j*7.915,.001)
+    if np.any(occupied!=1) or len(xy)!=84:raise ValueError("Unmatched avenue roots")
+    # No root in the full throat. Test the returning walking path as
+    # well, since it cuts diagonally across the eastern part of the gap.
+    import shapely as sh
+    from west_routes import WALKS
+    roots=sh.MultiPoint(xy)
+    mouth=sh.box(-51.,-86.4,-44.15,-77.62)
+    gap=roots.distance(sh.LineString(WALKS[0][3][23:28]))
+    if gap<4.5 or roots.distance(mouth)<.33:raise ValueError("Obstructed western access")
+    return round(float(gap),4)
+
+
 def check(model):
     path=model/"scene.json"
     scene=json.loads(path.read_text())
@@ -102,10 +136,19 @@ def check(model):
                 if label=="step_bed":stats["bed"]=solid(label,v,f)
             def amount(*labels):
                 return sum(n for name,n in qty.items() if name.startswith(labels))
-            windows=amount("pair_bay","end_bay","blue_panel")
-            ac=amount("condenser")
-            if (windows,ac)!=((216,72) if i==25 else (96,168)):
-                raise ValueError(f"{asset} modules {windows}, condensers {ac}")
+            if i==25:
+                vent=[qty[f"plant_{j}"] for j in range(3)]
+                windows=amount("south_","north_","strip")
+                ac=2*vent[1]
+                stock=(windows,vent,qty["stair_light"],amount("strip"))
+                if stock!=(192,[24,7,5],12,24):
+                    raise ValueError(("House 25 window or equipment count",stock))
+                stats.update(plant_modules=vent,stair_lights=qty["stair_light"])
+            else:
+                windows=amount("pair_bay","end_bay")
+                ac=amount("condenser")
+                if (windows,ac)!=(96,168):
+                    raise ValueError(f"{asset} modules {windows}, condensers {ac}")
             stats.update(bays=windows,condensers=ac)
             if i in r.PAIRS:
                 stats.update(entry(i,parts,mats,material))
@@ -133,7 +176,7 @@ def check(model):
     if not np.isfinite(support).all() or np.max(bottom-support)>.003:
         j=np.argmax(bottom-support)
         raise ValueError(f"Unsupported tree {centres[j]}, bottom {bottom[j]} above {support[j]}")
-    if len(roots)!=85:raise ValueError("Incomplete avenue tree file")
+    counts["jinling"]["xiping_axis_to_tree_m"]=rows(centres)
     counts["jinling"].update(trees=len(roots),min_root_depth_m=round(float(min(support-bottom)),5))
     report["triangles"]=sum(p["triangles"] for p in counts.values())
     return report

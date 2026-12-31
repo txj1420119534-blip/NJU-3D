@@ -7,7 +7,9 @@ not the centre of the cadastral footprint.
 from math import pi,sin,cos,radians
 import dining as g
 import residence as r
-from residence_wings import wing,endhouse,place
+from residence_wings import wing,place
+from end_wing import endhouse
+import end_house
 from round_halls import lobby
 from masonry import SchoolWalls
 
@@ -23,7 +25,8 @@ def houses(c,site):
         if i==19:src+=" · 2026-09 visit · common rooms schematic"
         if i in (16,17,19,22):src+=" · entrance transferred"
         if i==25:
-            x,y,w,d,*_=r.END25
+            x,y,w,d,*_=end_house.ROOF
+            src+=" · 3-05 / 3-11 · south roof and paired window grid"
             centre=g.world(x-.5*w,y+d*.5)
         else:
             x,y,h,t,cap,w,d=r.wing(i)
@@ -174,5 +177,11 @@ def cameras(c):
         ("DormNorthOrtho","公寓 23 幢 · 北面",(pos[0],223.,pos[2]),78.71),
         ("DormSouthOrtho","公寓 23 幢 · 南面",(pos[0],-12.,pos[2]),78.71)):
         c.camera(key,title,g.world(*eye),g.world(*pos),ortho=w)
-    c.camera("Dorm25Ortho","公寓 25 幢 · 南面",g.world(-93.772,111.,11.725),
-             g.world(-93.772,195.1,11.725),ortho=72.4)
+    a,b,w,d,*_=end_house.ROOF
+    a-=w*.5
+    b+=d*.5
+    centre=g.world(a,b,11.719)
+    for name,title,dx,dy,width in (("","南",0.,-82.,73.83),("N","北",0.,82.,73.83),
+                                   ("W","西",-62.,0.,48.84),("E","东",62.,0.,48.84)):
+        c.camera("Dorm25"+name+"Ortho","公寓 25 幢 · "+title+"面",
+                 g.world(a+dx,b+dy,11.719),centre,ortho=width)

@@ -118,6 +118,11 @@ def belt(c,kit,site=None):
     with place(c,key,"walk_verges",0.,0.) as p,place(c,key,"edging",0.,0.,detail=1) as q:
         def tree(u,v,z,j,mode,scale):
             if site is not None and z<0.:z=float(site.z(*g.world(u,v)))-g.Z
+            # From the 3-04 station directly south of house 25 we see
+            # the tiles and two complete window bands behind tower 24.
+            # Only the tips of the closer conifers enter the lower crop.
+            if mode and -55.<u<-51. and 136.<v<158.:
+                scale=.925 if v<141. else .944 if v<150. else .952
             species="fir" if mode else "canopy"
             k=(2*j+int(abs(v)))%(2 if mode else 4)
             item=species+str(k)
