@@ -1,0 +1,114 @@
+{
+  "source": "3146d41b583bed5ba2401e80f0b98aa3949560f0fa11b399e3c85e9d05af8a0b",
+  "sha256": "bec42ba35740bfafc16e5433797799e015ea9d1d09461f3646ec30477b699301",
+  "bytes": 109111788,
+  "files": 42,
+  "images": 40,
+  "texels": 6815744,
+  "layers": [
+    {
+      "slot": 20,
+      "surface": "gilt",
+      "pixels": 1024,
+      "roughness": [
+        0.215686,
+        0.312461,
+        0.741176
+      ],
+      "worstLinearColour": 0.002751,
+      "worstNormal": 0.003016,
+      "worstDataByte": 0.5
+    },
+    {
+      "slot": 19,
+      "surface": "lacquer",
+      "pixels": 1024,
+      "roughness": [
+        0.286275,
+        0.398761,
+        0.878431
+      ],
+      "worstLinearColour": 0.002986,
+      "worstNormal": 0.003016,
+      "worstDataByte": 0.48
+    },
+    {
+      "slot": 7,
+      "surface": "mineral",
+      "pixels": 1024,
+      "roughness": [
+        0.662745,
+        0.74974,
+        1
+      ],
+      "worstLinearColour": 0.003531,
+      "worstNormal": 0.003914,
+      "worstDataByte": 0.5
+    },
+    {
+      "slot": 5,
+      "surface": "powder",
+      "pixels": 1024,
+      "roughness": [
+        0.356863,
+        0.488945,
+        0.882353
+      ],
+      "worstLinearColour": 0.000526,
+      "worstNormal": 0.000814,
+      "worstDataByte": 0.5
+    },
+    {
+      "slot": 25,
+      "surface": "sleeve",
+      "pixels": 512,
+      "roughness": [
+        0.27451,
+        0.395755,
+        0.607843
+      ],
+      "worstLinearColour": 0.003925,
+      "worstNormal": 0.003914,
+      "worstDataByte": 0.5
+    },
+    {
+      "slot": 24,
+      "surface": "rubber",
+      "pixels": 512,
+      "roughness": [
+        0.6,
+        0.744754,
+        0.956863
+      ],
+      "worstLinearColour": 0.000601,
+      "worstNormal": 0.003906,
+      "worstDataByte": 0.5
+    },
+    {
+      "slot": 13,
+      "surface": "stripe",
+      "pixels": 1024,
+      "roughness": [
+        0.4,
+        0.553809,
+        1
+      ],
+      "worstLinearColour": 0.003441,
+      "worstNormal": 0.003918,
+      "worstDataByte": 0.5
+    },
+    {
+      "slot": 18,
+      "surface": "stripe",
+      "pixels": 1024,
+      "roughness": [
+        0.4,
+        0.553809,
+        1
+      ],
+      "worstLinearColour": 0.003612,
+      "worstNormal": 0.003918,
+      "worstDataByte": 0.5
+    }
+  ]
+}
