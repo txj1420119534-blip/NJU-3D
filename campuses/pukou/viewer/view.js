@@ -1601,6 +1601,26 @@ function mapLayer(scene){
           (oy-(event.clientY-r.top)*canvas.height/r.height)/unit];
  }};
 }
+// A route supplies an actual eye and sightline. Only ordinary orbit
+// views (including the high camera at a map jump) need levelling.
+function walkEntry(ground,eye,target,yaw,pitch,lens,along,fallback){
+ let [x,y]=eye;
+ if(!along&&eye[2]-ground.height(x,y)>14)[x,y]=target;
+ const level=eye[2]-1.66;
+ if(!ground.valid(x,y,level)||eye[2]>385){
+  [x,y]=fallback;yaw=0;along=false;
+ }
+ const h=ground.height(x,y,level)+1.66;
+ // Guide frames interpolate over the edges of the treads. Keep the
+ // guide camera at rest. Ease out the sub-riser difference only
+ // over actual displacement. Collision always uses the physical level.
+ const carry=along&&Math.abs(eye[2]-h)<=.205?eye[2]-h:0;
+ return {eye:[x,y,h+carry],yaw,carry,
+         pitch:along?pitch:clamp(pitch,-.13,.21),lens:along?lens:23};
+}
+function settleEye(carry,travel){
+ return Math.sign(carry)*Math.max(0,Math.abs(carry)-.171*travel);
+}
 async function main(){
  const started=performance.now();
  const [scene,buffer,offset]=await decode();
@@ -1724,17 +1744,15 @@ async function main(){
   const layer=scene.metadata.works;
   if(layer)go(scene.works?layer.comparison:layer.view);
  };
+ let entryOffset=0;
  function walk(){
+  const along=Boolean(trail&&(playing||paused));
   exit();body.span=0;
   if(mode==='orbit'){
-   let [x,y]=body.eye;
-   if(body.eye[2]-ground.height(x,y)>14){[x,y]=look.target;}
-   const level=body.eye[2]-1.66;
-   if(!ground.valid(x,y,level)||body.eye[2]>385){
-    [x,y]=slope?scene.cameras.LixingLower.eye:courtyard?[-241,-375.2]:[2.3,-381.5];look.yaw=0;
-   }
-   body.eye=[x,y,ground.height(x,y,level)+1.66];look.pitch=clamp(look.pitch,-.13,.21);
-   body.lens=23;look.r=18;mode='walk';
+   const start=walkEntry(ground,body.eye,look.target,look.yaw,look.pitch,body.lens,along,
+                         slope?scene.cameras.LixingLower.eye:courtyard?[-241,-375.2]:[2.3,-381.5]);
+   body.eye=start.eye;body.lens=start.lens;entryOffset=start.carry;
+   look.yaw=start.yaw;look.pitch=start.pitch;look.r=18;mode='walk';
   }else{
    mode='orbit';look.r=77;
    look.target=[body.eye[0],body.eye[1],body.eye[2]+.44];
@@ -1747,15 +1765,17 @@ async function main(){
   const dy=forward*Math.cos(look.yaw)-right*Math.sin(look.yaw);
   if(mode==='walk'){
    let [x,y,z]=body.eye;const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.17));
+   z-=entryOffset;
    for(let j=0;j<steps;j++){
-    const a=x+dx/steps,b=y+dy/steps;
+    const ox=x,oy=y,a=x+dx/steps,b=y+dy/steps;
     const pass=(u,v)=>ground.valid(u,v,z-1.66)&&Math.abs(ground.height(u,v,z-1.66)+1.66-z)<.39;
     if(pass(a,b)){x=a;y=b;}
     else if(pass(a,y))x=a;
     else if(pass(x,b))y=b;
     z=ground.height(x,y,z-1.66)+1.66;
+    entryOffset=settleEye(entryOffset,Math.hypot(x-ox,y-oy));
    }
-   body.eye=[x,y,z];
+   body.eye=[x,y,z+entryOffset];
   }else{
    look.target[0]=clamp(look.target[0]+dx,-842,258);
    look.target[1]=clamp(look.target[1]+dy,-500,462);
@@ -1787,7 +1807,8 @@ async function main(){
  function pose(t){
   const frame=t*track.fps,n=Math.floor(frame);
   if(trail&&n>=trail.first+trail.count){
-   const title=trail.title;
+   const title=trail.title,v=track.frames[trail.first+trail.count-1];
+   orient(v.slice(0,3),v.slice(3,6),v[6]);
    walk();status(title,'步行到达    /    可自由环视');return;
   }
   if(n>=track.frames.length){go(home);return;}
@@ -1822,7 +1843,13 @@ async function main(){
   if(e.key==='/'){e.preventDefault();if(!e.repeat)el('guide').click();return;}
   const s=e.key.toLowerCase(),key=keyMap[s]||s;
   if(key===' '){e.preventDefault();if(!e.repeat)play();return;}
-  if(['w','a','s','d','shift','c'].includes(key)){e.preventDefault();exit();press(key);}
+  if(['w','a','s','d','shift','c'].includes(key)){
+   e.preventDefault();
+   if(trail&&(playing||paused)){
+    if(key!=='shift'&&key!=='c')walk();
+   }else exit();
+   press(key);
+  }
   else if(key==='g'&&!e.repeat)walk();else if(key==='r')go(home);else if(key==='escape')exit();
  });
  window.addEventListener('keyup',e=>{const s=e.key.toLowerCase();release(keyMap[s]||s);});
@@ -1967,6 +1994,7 @@ async function main(){
    canvas.dataset.pending='1';
   }else if(!settle&&canvas.dataset.pending==='1'&&paint.complete()){
    if(!canvas.dataset.firstMs)canvas.dataset.firstMs=(performance.now()-started).toFixed(1);
+   canvas.dataset.camera=[...body.eye,...body.direction,body.lens].map(x=>x.toFixed(7)).join(',');
    canvas.dataset.pending='0';
   }
   requestAnimationFrame(loop);
@@ -1974,5 +2002,5 @@ async function main(){
  go(home);loop(performance.now());el('loading').hidden=true;
 }
 if(typeof document==='undefined'&&typeof module!=='undefined')
- module.exports={grounds,unpackMesh,reflectedClip,mirrorWeight,waterCoverage,view,projection,product};
+ module.exports={grounds,unpackMesh,reflectedClip,mirrorWeight,waterCoverage,view,projection,product,walkEntry,settleEye};
 else main().catch(e=>{console.error(e);el('loading').querySelector('strong').textContent='场景加载失败';el('loading').querySelector('em').textContent=e.message;});

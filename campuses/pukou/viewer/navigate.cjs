@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const crypto=require('node:crypto');
 const path=require('node:path');
 const {gunzipSync}=require('node:zlib');
-const {grounds,unpackMesh}=require('./view.js');
+const {grounds,unpackMesh,walkEntry,settleEye}=require('./view.js');
 
 const [file,out]=process.argv.slice(2);
 if(!file||!out)throw new Error("node navigate.cjs Guide.html report.json");
@@ -57,12 +57,46 @@ function check(key,rows,previous){
   console.error(JSON.stringify(result));
  }
 }
+// Transfer with no earlier state at every actual route frame, including
+// the high walkways and stacked interior floors. Test legacy levelling
+// on the same sightlines to quantify discontinuities in the old viewer.
+const follow=report.walk_entries={checked:0,old_limit_hits:0,old_max_jump_deg:0,old_lens_changes:0,
+                                 max_height_delta_m:0,max_carry_m:0};
 for(const {key,first,count} of scene.walking.shots){
  // These tours start upstairs. Keep the floor a person
  // actually starts on, as when resuming manual walking with G.
  check(key,scene.walking.frames.slice(first,first+count),
        (key==="SevenFanDown"||key==="SevenLanterns")?scene.walking.frames[first][2]-1.66:undefined);
+ for(let i=first;i<first+count;i++){
+  const row=scene.walking.frames[i],eye=row.slice(0,3),target=row.slice(3,6);
+  const [a,b,c]=target.map((x,k)=>x-eye[k]);
+  const yaw=Math.atan2(a,b),pitch=Math.atan2(c,Math.hypot(a,b));
+  const entry=walkEntry(base,eye,target,yaw,pitch,row[6],true,[NaN,NaN]);
+  const miss=Math.abs(entry.eye[2]-eye[2]);
+  if(entry.eye[0]!==eye[0]||entry.eye[1]!==eye[1]||!(miss<1e-8)||
+     entry.lens!==row[6]||entry.yaw!==yaw||entry.pitch!==pitch)
+   throw new Error('Walk transfer '+key+' '+i+' '+JSON.stringify({row,entry,miss}));
+  let remainder=entry.carry;
+  if(!(Math.abs(remainder)<=tolerance)||remainder!==settleEye(remainder,0))
+   throw new Error('Step height '+key+' '+i);
+  for(let n=0;n<25&&remainder;n++){
+   const next=settleEye(remainder,.05);
+   if(Math.abs(next)>Math.abs(remainder)||next*remainder<0||Math.abs(next-remainder)>.00856)
+    throw new Error('Step interpolation '+key+' '+i);
+   remainder=next;
+  }
+  if(remainder!==0)throw new Error('Unsettled step '+key+' '+i);
+  follow.checked++;
+  follow.max_carry_m=Math.max(follow.max_carry_m,Math.abs(entry.carry));
+  follow.max_height_delta_m=Math.max(follow.max_height_delta_m,miss);
+  const change=Math.abs(pitch-Math.max(-.13,Math.min(.21,pitch)));
+  if(change>1e-6)follow.old_limit_hits++;
+  if(Math.abs(row[6]-23)>1e-6)follow.old_lens_changes++;
+  follow.old_max_jump_deg=Math.max(follow.old_max_jump_deg,change*180/Math.PI);
+ }
 }
+if(!follow.checked||follow.checked!==scene.walking.frames.length)
+ throw new Error('Route frame count '+JSON.stringify(follow));
 if(scene.metadata.vine_walk){
  const {axis,inset,border,floor,foot,width,centre,lamp}=scene.metadata.vine_walk;
  if(axis.length!==23||inset.length!==axis.length||width<2.3||border.length<32)
