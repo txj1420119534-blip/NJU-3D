@@ -1,40 +1,12 @@
 """Campus precincts west of the teaching spine. Dimensions from the guide
 and mapped footprints, storeys and circulation reconstructed from photographs.
 """
-from math import cos, sin, pi, tau, radians
-from blocks import wing, pitch_roof
-from details import sign
-
-# The four northwestern buildings are located and numbered from the
-# 2024 map alone. 29 and 27 lie west of 28 and 26, respectively.
-RESIDENCE = (
-    # no., x, y, width, depth, floors, source way, absolute plinth
-    (27,-738,166,48,11,5,0,2.92), (26,-676,166,48,11,5,0,2.92),
-    (29,-738,202,48,11,5,0,2.92), (28,-676,202,48,11,5,0,2.92),
-)
+from blocks import pitch_roof
 
 
 def dorms(c,s):
-    for i,x,y,w,d,n,mapped,z in RESIDENCE:
-        origin="w"+str(mapped) if mapped else "2024 guide · approximate location"
-        key=c.group(f"home{i:02}","学生公寓 · "+str(i)+" 幢",ref=origin,xy=(x,y),
-                    confidence="estimate" if mapped else "provisional")
-        height=3.22
-        a=0
-        wing(c,key,x,y,z,w,d,n,"neutral",h=height,mat="porcelain",
-             bay=3.65,roof="flat",sides=(0,2),angle=a)
-        p=c.part(key,"stairwell")
-        for side in (-1,1):
-            with p.at(x,y,z,a),p.at(w*.5*side,0,0,side*pi/2):
-                p.box(0,-.2,height*n/2,4.2,.6,height*n+.39,"sand")
-                for k in range(n):
-                    p.wall(0,-.525,.9+height*k,2.08,1.51,"pane2")
-                    for t in (-1,1):p.wall(t*(d*.42),-.082,1.4+height*k,1.17,1.6,"pane3")
-                if side==(1 if x<-650 else -1):
-                    offset=d*.374
-                    p.box(offset,-.3,10.87,1.71,.69,1.71,"tile")
-                    sign(p,str(i),offset,-.69,10.85,.831,"white",spacing=.62)
-        s.free(x,y,w+6,d+3,a)
+    import yun_body
+    yun_body.build(c,s)
     from jinling import houses
     houses(c,s)
     import four_wings

@@ -135,6 +135,10 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 
 
 def style(label):
+    if label in {"yun_sash","yun_louvre","yun_silver","yun_rail"}:return "alloy"
+    if label in {"yun_deep","yun_green","yun_blue","yun_cloud","yun_frost",
+                 "yun_blind","yun_attic","yun_small","yun_glass"}:return "window"
+    if label.startswith("yun_"):return "wall"
     if label in {"seven_tint","seven_fold","seven_frame"}:return "alloy"
     if label in {"seven_glass","seven_daylight"}:return "window"
     if label.startswith("seven_step") or label in {"seven_stair","seven_floor"}:return "paver"
@@ -271,6 +275,17 @@ COLORS.update(canvas0="428c83",canvas1="61a498",canvas2="79b2ab",canvas3="92c6b9
 COLORS.update(service_blue="7aa6bc",service_edge="628aa1")
 COLORS.update(flame_seam="746b5b",flame_light="c9bfae",flame_bed="bfb49e",
               flame_warm="c2b196",flame_gray="bcb6a9")
+
+COLORS.update(yun_pale="e8e0d2",yun_roof="b93d38",yun_rib="993635",
+              yun_gable="c69679",yun_louvre="aaa69c",yun_sash="a9aba6",
+              yun_well="746a63",yun_attic="4b4846",yun_small="554c46",
+              yun_return="a44e3c",yun_cap="b8af9f",yun_edge="c5b6a0",
+              yun_shade="76665b",yun_base="8c8177",yun_balcony="e3d5bc",
+              yun_room="c6947a",yun_sand="d9b9a4",yun_rail="b8b9ab",
+              yun_deep="414d47",yun_green="66857d",yun_blue="566e73",
+              yun_cloud="879f99",yun_blind="a9b4a5",yun_frost="bac8bb",
+              yun_detail="8c6953",yun_soffit="e2cfb5",yun_concrete="ac9f94",
+              yun_silver="c5c3b9",yun_step="bfb09d",yun_glass="7b8881")
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

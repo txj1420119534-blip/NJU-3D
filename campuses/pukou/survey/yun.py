@@ -89,3 +89,69 @@ def windows():
         ("yunAir",-680.18,124.14,137.65,-38.38,-63.41)):
         result[name]=("model","f",(x,-y,z,heading,elevation,0.),896,0,196,896,504)
     return result
+
+# Reconstructed roof details. Number and pitch visible in 2-06 and 3-04.
+# Heights and depths estimated. Rear terrace hidden in most views.
+BROAD=8.352
+SMALL=1.214
+BACK=5.394
+EAST=-.245
+WEST=-LENGTH+.245
+GARDEN=-SOUTH+.251
+GABLE=1.973
+WELL=1.276
+FINISH=3.095
+HEIGHT=(EAVE-.155-FINISH)/6
+
+
+def openings(number):
+    """Yield roof apertures from west to east in the local roof frame.
+
+    Within each strip u is the local x of the centreline. The 26/28
+    eaves have one small aperture on the east and two on the west.
+    A small dormer meets the tiles about a metre above the eave.
+    """
+    centres=sorted(window(number,k) for k in range(3))
+    spans=[(x-BROAD/2,x+BROAD/2) for x in centres]
+    start=-LENGTH
+    for end,nxt in spans+[(0.,None)]:
+        n=1 if end-start<5.19 else 2
+        step=(end-start)/n
+        for k in range(n):
+            yield start+step*(k+.5),SMALL,1.046,2.256
+        if nxt is None:return
+        yield (end+nxt)/2,BROAD,0.,2.848
+        start=nxt
+
+
+def slope(z):
+    return -SOUTH+z*(SOUTH/DROP)
+
+
+def profile(x):
+    return EAVE+DROP*(1.+x/SOUTH)
+
+
+def facade(number):
+    """South elevation, ordered west to east.
+
+    Each tuple is (left, right) of a paired bay. The outer end bay
+    of the pair has one light and a service stack. The remaining bays
+    have two lights around the service stack. The rhythms are mirrored.
+    """
+    for x,w,z,t in openings(number):
+        if w!=BROAD:continue
+        yield x-w/2,x+w/2
+
+
+def bays(number):
+    edge=WEST
+    for a,b in facade(number):
+        yield edge,a,False
+        yield a,b,True
+        edge=b
+    yield edge,EAST,False
+
+
+def entry(number):
+    return window(number,1)
