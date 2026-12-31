@@ -101,4 +101,4 @@ function writer(g) {
   }
   return {add,pack}
 }
-module.exports={align,concat,utf,unutf,u32be,rgb8,crc32,png,readGate,writer}
+module.exports={align,concat,utf,unutf,u32be,rgb8,crc32,png,readGate,writer,deflateStore}

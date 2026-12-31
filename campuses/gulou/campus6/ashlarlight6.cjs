@@ -80,8 +80,10 @@ function sky(parts,st,res=2304){
   const azi=st.yaw*PI/180,alt=st.pitch*PI/180
   const S=[Math.sin(azi)*Math.cos(alt),Math.sin(alt),Math.cos(azi)*Math.cos(alt)]
   const right=unit(cross([0,1,0],S)),up=unit(cross(S,right))
-  const span=v=>1.207*Math.abs(v[0])+.36*Math.abs(v[1])+.166*Math.abs(v[2])+.016
-  const f=res/span(right),h=Math.ceil(f*span(up)),eye=add(scale(S,2),[0,0,-.0775])
+  const box=st.bounds
+  const span=v=>box?dot(box.size,v.map(Math.abs))+.022:
+    1.207*Math.abs(v[0])+.36*Math.abs(v[1])+.166*Math.abs(v[2])+.016
+  const f=res/span(right),h=Math.ceil(f*span(up)),eye=box?add(scale(S,box.range),box.center):add(scale(S,2),[0,0,-.0775])
   const rig={eye,right,up,w:res,h,f,fwd:scale(S,-1)}
   const depths=pass(project(parts,rig,true),res,h,.5,.5,true)
   const baseX=res*.5-.5-f*dot(eye,right),baseY=h*.5-.5+f*dot(eye,up),z0=dot(eye,S)
@@ -132,10 +134,11 @@ function horizon(front){
   return out
 }
 function sample(map,u,v,out){
-  const {a,o,n,w,h}=map,x=clamp(u*w-.5,0,w-1.000001),y=clamp(v*h-.5,0,h-1.000001)
+  const {a,o,n,w,h}=map,x=map.wrap?(u*w-.5+w)%w:clamp(u*w-.5,0,w-1.000001),y=clamp(v*h-.5,0,h-1.000001)
   const i=x|0,j=y|0,k=(j*w+i)*3,m=k+w*3
   const dx=x-i,dy=y-j,r0=(1-dx)*(1-dy),r1=dx*(1-dy),r2=(1-dx)*dy,r3=dx*dy
-  const value=(b,c)=>b[k+c]*r0+b[k+3+c]*r1+b[m+c]*r2+b[m+3+c]*r3
+  const step=i===w-1?3-w*3:3
+  const value=(b,c)=>b[k+c]*r0+b[k+step+c]*r1+b[m+c]*r2+b[m+step+c]*r3
   out[0]=linear(value(a,0));out[1]=linear(value(a,1));out[2]=linear(value(a,2))
   out[3]=value(o,0)/255;out[4]=value(o,1)/255
   out[5]=value(n,0)/127.5-1;out[6]=value(n,1)/127.5-1;out[7]=value(n,2)/127.5-1
@@ -153,11 +156,15 @@ function film(linear,spp,ev){
 function photograph(models,st,opt={},cache={}){
   const {width:w=512,height:h=256,samples=1,shadow=2560,aperture=0}=opt
   const base=models[0],parts=base.parts
-  if(!cache.occ)cache.occ=horizon(parts[0])
-  const key=[st.yaw,st.pitch,shadow,JSON.stringify(st.leaves)].join('/')
+  if(!cache.occ)cache.occ=st.bounds?new Float32Array(parts[0].p.length/3).fill(1):horizon(parts[0])
+  const key=[st.yaw,st.pitch,shadow,JSON.stringify(st.leaves),JSON.stringify(st.bounds)].join('/')
   if(key!==cache.key){
     cache.light=sky(parts,st,shadow)
     cache.tree=st.leaves?require('./ashlartree6.cjs').canopy(cache.light.S,st.leaves):null
+    if(cache.tree&&st.bounds){
+      const o=st.bounds.shadeOrigin||st.bounds.center,f=cache.tree.shadow
+      cache.tree.shadow=p=>f(sub(p,o))
+    }
     cache.key=key
   }
   const {occ,light:L}=cache

@@ -1,0 +1,696 @@
+{
+  "runtime": "JavaScript CPU, no Blender or engine validation",
+  "source": "platanus.py lower bole",
+  "field": "inferred",
+  "controls": [
+    {
+      "seed": 0,
+      "rise": 3.954467935789931,
+      "patches": 335,
+      "control": {
+        "seed": 0,
+        "rise": 3.954467935789931,
+        "vertices": 162,
+        "triangles": 272,
+        "rings": 9,
+        "arcs": 17,
+        "err": 7.397258627861447e-8,
+        "mindot": 0.6392214304455476,
+        "smallest": 0.0016508066371478947
+      },
+      "studio": {
+        "seed": 0,
+        "rise": 3.954467935789931,
+        "vertices": 23880,
+        "triangles": 47124,
+        "rings": 199,
+        "arcs": 119,
+        "err": 8.352699776281725e-8,
+        "mindot": 0.92818175179059,
+        "smallest": 0.000019652251266322196
+      }
+    },
+    {
+      "seed": 1,
+      "rise": 3.4593810455673113,
+      "patches": 345,
+      "control": {
+        "seed": 1,
+        "rise": 3.4593810455673113,
+        "vertices": 162,
+        "triangles": 272,
+        "rings": 9,
+        "arcs": 17,
+        "err": 7.638786114760876e-8,
+        "mindot": 0.6816094147764027,
+        "smallest": 0.0016508066371478947
+      },
+      "studio": {
+        "seed": 1,
+        "rise": 3.4593810455673113,
+        "vertices": 23880,
+        "triangles": 47124,
+        "rings": 199,
+        "arcs": 119,
+        "err": 8.720306965415148e-8,
+        "mindot": 0.9356680194617131,
+        "smallest": 0.000019652251266322196
+      }
+    },
+    {
+      "seed": 2,
+      "rise": 3.5855120134641774,
+      "patches": 335,
+      "control": {
+        "seed": 2,
+        "rise": 3.5855120134641774,
+        "vertices": 162,
+        "triangles": 272,
+        "rings": 9,
+        "arcs": 17,
+        "err": 7.774591281872745e-8,
+        "mindot": 0.6601164435759227,
+        "smallest": 0.0016508066371478947
+      },
+      "studio": {
+        "seed": 2,
+        "rise": 3.5855120134641774,
+        "vertices": 23880,
+        "triangles": 47124,
+        "rings": 199,
+        "arcs": 119,
+        "err": 8.373297211150543e-8,
+        "mindot": 0.9402386331244164,
+        "smallest": 0.000019652251266322196
+      }
+    },
+    {
+      "seed": 3,
+      "rise": 3.7568851719383947,
+      "patches": 346,
+      "control": {
+        "seed": 3,
+        "rise": 3.7568851719383947,
+        "vertices": 162,
+        "triangles": 272,
+        "rings": 9,
+        "arcs": 17,
+        "err": 6.44748783251714e-8,
+        "mindot": 0.6854878461673439,
+        "smallest": 0.0016508066371478947
+      },
+      "studio": {
+        "seed": 3,
+        "rise": 3.7568851719383947,
+        "vertices": 23880,
+        "triangles": 47124,
+        "rings": 199,
+        "arcs": 119,
+        "err": 8.35429601053761e-8,
+        "mindot": 0.9382651576502885,
+        "smallest": 0.000019652251266322196
+      }
+    },
+    {
+      "seed": 4,
+      "rise": 4.138203793080053,
+      "patches": 343,
+      "control": {
+        "seed": 4,
+        "rise": 4.138203793080053,
+        "vertices": 162,
+        "triangles": 272,
+        "rings": 9,
+        "arcs": 17,
+        "err": 6.950680742079385e-8,
+        "mindot": 0.6781363313183066,
+        "smallest": 0.0016508066371478947
+      },
+      "studio": {
+        "seed": 4,
+        "rise": 4.138203793080053,
+        "vertices": 23880,
+        "triangles": 47124,
+        "rings": 199,
+        "arcs": 119,
+        "err": 8.905848858375975e-8,
+        "mindot": 0.9435681532720391,
+        "smallest": 0.000019652251266322196
+      }
+    },
+    {
+      "seed": 5,
+      "rise": 3.617787458754832,
+      "patches": 359,
+      "control": {
+        "seed": 5,
+        "rise": 3.617787458754832,
+        "vertices": 162,
+        "triangles": 272,
+        "rings": 9,
+        "arcs": 17,
+        "err": 6.685715536747239e-8,
+        "mindot": 0.6787332642654289,
+        "smallest": 0.0016508066371478947
+      },
+      "studio": {
+        "seed": 5,
+        "rise": 3.617787458754832,
+        "vertices": 23880,
+        "triangles": 47124,
+        "rings": 199,
+        "arcs": 119,
+        "err": 8.310787213972048e-8,
+        "mindot": 0.9359289580107748,
+        "smallest": 0.000019652251266322196
+      }
+    },
+    {
+      "seed": 6,
+      "rise": 3.6841465701853586,
+      "patches": 343,
+      "control": {
+        "seed": 6,
+        "rise": 3.6841465701853586,
+        "vertices": 162,
+        "triangles": 272,
+        "rings": 9,
+        "arcs": 17,
+        "err": 7.663600265495063e-8,
+        "mindot": 0.7494405744050607,
+        "smallest": 0.0016508066371478947
+      },
+      "studio": {
+        "seed": 6,
+        "rise": 3.6841465701853586,
+        "vertices": 23880,
+        "triangles": 47124,
+        "rings": 199,
+        "arcs": 119,
+        "err": 9.213395557594595e-8,
+        "mindot": 0.9558433078156094,
+        "smallest": 0.000019652251266322196
+      }
+    },
+    {
+      "seed": 7,
+      "rise": 3.9002176703069105,
+      "patches": 335,
+      "control": {
+        "seed": 7,
+        "rise": 3.9002176703069105,
+        "vertices": 162,
+        "triangles": 272,
+        "rings": 9,
+        "arcs": 17,
+        "err": 7.281456504415473e-8,
+        "mindot": 0.6479170484119138,
+        "smallest": 0.0016508066371478947
+      },
+      "studio": {
+        "seed": 7,
+        "rise": 3.9002176703069105,
+        "vertices": 23880,
+        "triangles": 47124,
+        "rings": 199,
+        "arcs": 119,
+        "err": 8.408447715879674e-8,
+        "mindot": 0.9343993171486874,
+        "smallest": 0.000019652251266322196
+      }
+    }
+  ],
+  "glb": {
+    "bytes": 58351312,
+    "sha256": "630383a437a461a72675175b11743e89304d4a00a09e1b2fe6d2e2f4c0aa5ab4",
+    "seed": 0,
+    "rise": 3.954467935789931,
+    "vertices": 23880,
+    "triangles": 47124,
+    "rings": 199,
+    "arcs": 119,
+    "err": 8.352699776281725e-8,
+    "mindot": 0.92818175179059,
+    "smallest": 0.000019652251266322196,
+    "id": "G06_Platanus",
+    "width": 2048,
+    "height": 3072,
+    "tree": 0,
+    "surface": 60922,
+    "subdiv": 7,
+    "units": "metres",
+    "range": "local trunk only, open below ground and at fork",
+    "source": "campuses/gulou/campus6/platanus.py",
+    "ringHeights": [
+      -0.148,
+      0.081,
+      0.321,
+      0.679,
+      1.214,
+      1.911,
+      2.57,
+      3.419,
+      3.79
+    ],
+    "top": 3.87,
+    "span": 4.08,
+    "N": 17,
+    "uv": "U around bole [0,1] repeat, V down [0,1] clamp. V = (top - ringHeight) / span",
+    "decodeHeight": "Relief16, linear metres = R/65535 * 0.012 - 0.006, no displacement applied",
+    "placement": "X east, Y up, Z south. Plant origin at (0,0,0), no site transform.",
+    "basis": "Authored tangents. Bitangent = cross(N,T) points up. NormalGL green positive up.",
+    "evidence": "Existing parametric control rings. Colour, roughness, relief and chalk weathering are inferred.",
+    "nx": 120,
+    "rows": 199
+  },
+  "kit": {
+    "error": 9.15540402744025e-8,
+    "bytes": 113351535,
+    "files": [
+      "BaseColor_sRGB.png",
+      "UE_ORM.png",
+      "NormalGL.png",
+      "NormalDX.png",
+      "HDRP_Mask.png",
+      "Relief16.png",
+      "manifest.json",
+      "README.txt"
+    ],
+    "sha256": "54c5c2d25ac8e271dad9eb420037e4e7d61f4c63d773508ab6230fb576bf8929"
+  },
+  "insert": {
+    "range": {
+      "lo": [
+        0.045190459306923,
+        0.05101008348075855
+      ],
+      "hi": [
+        0.966513074828157,
+        0.9495698192310336
+      ]
+    },
+    "bytes": 37334264,
+    "sha256": "aec7fb4210371219bb5ee0a8d635e1cd6c61089d37dd49ce26752092326ef9a8"
+  },
+  "shots": {
+    "Platanus-Bole.jpg": {
+      "shots": [
+        {
+          "id": "Chalk",
+          "eye": [
+            -0.071,
+            1.28,
+            1.122
+          ],
+          "at": [
+            -0.075,
+            1.22,
+            0.307
+          ],
+          "lens": 65,
+          "yaw": 54,
+          "pitch": 24,
+          "ev": 0.42,
+          "leaves": {
+            "x": 0.09,
+            "y": 0.016,
+            "angle": 0.67,
+            "level": 0.762,
+            "seed": 73122,
+            "clumps": [
+              [
+                133,
+                337,
+                61,
+                170,
+                11
+              ],
+              [
+                222,
+                232,
+                89,
+                63,
+                9
+              ],
+              [
+                516,
+                220,
+                82,
+                58,
+                7
+              ],
+              [
+                538,
+                539,
+                74,
+                34,
+                14
+              ],
+              [
+                268,
+                535,
+                138,
+                42,
+                5
+              ]
+            ]
+          },
+          "gel": [
+            1.08,
+            0.993,
+            0.802
+          ],
+          "skylight": [
+            0.849,
+            0.972,
+            1.098
+          ],
+          "cosine": true
+        }
+      ],
+      "options": {
+        "width": 1728,
+        "height": 972,
+        "samples": 8,
+        "shadow": 3840,
+        "aperture": 8
+      },
+      "hits": [
+        [
+          13436928,
+          0,
+          0
+        ]
+      ],
+      "bytes": 436630,
+      "sha256": "c74845648aac26bed3f2f55f9b63ca123b6e9e59aa7e7631a2502bb33929e3ff"
+    },
+    "Platanus-Grove.jpg": {
+      "shots": [
+        {
+          "id": "Chalk",
+          "eye": [
+            -0.071,
+            1.28,
+            1.122
+          ],
+          "at": [
+            -0.075,
+            1.22,
+            0.307
+          ],
+          "lens": 65,
+          "yaw": 54,
+          "pitch": 24,
+          "ev": 0.42,
+          "leaves": {
+            "x": 0.09,
+            "y": 0.016,
+            "angle": 0.67,
+            "level": 0.762,
+            "seed": 73122,
+            "clumps": [
+              [
+                133,
+                337,
+                61,
+                170,
+                11
+              ],
+              [
+                222,
+                232,
+                89,
+                63,
+                9
+              ],
+              [
+                516,
+                220,
+                82,
+                58,
+                7
+              ],
+              [
+                538,
+                539,
+                74,
+                34,
+                14
+              ],
+              [
+                268,
+                535,
+                138,
+                42,
+                5
+              ]
+            ]
+          },
+          "gel": [
+            1.08,
+            0.993,
+            0.802
+          ],
+          "skylight": [
+            0.849,
+            0.972,
+            1.098
+          ],
+          "cosine": true
+        },
+        {
+          "id": "Flake",
+          "eye": [
+            0.193,
+            2.119,
+            1.088
+          ],
+          "at": [
+            -0.042,
+            2.097,
+            0.268
+          ],
+          "lens": 71,
+          "yaw": -29,
+          "pitch": 24,
+          "ev": 0.43,
+          "leaves": {
+            "x": 0.058,
+            "y": -0.016,
+            "angle": 0.67,
+            "level": 0.961,
+            "seed": 73122,
+            "clumps": [
+              [
+                133,
+                337,
+                61,
+                170,
+                11
+              ],
+              [
+                222,
+                232,
+                89,
+                63,
+                9
+              ],
+              [
+                516,
+                220,
+                82,
+                58,
+                7
+              ],
+              [
+                538,
+                539,
+                74,
+                34,
+                14
+              ],
+              [
+                268,
+                535,
+                138,
+                42,
+                5
+              ]
+            ]
+          },
+          "gel": [
+            1.08,
+            0.993,
+            0.802
+          ],
+          "skylight": [
+            0.849,
+            0.972,
+            1.098
+          ],
+          "cosine": true
+        },
+        {
+          "id": "Seam",
+          "eye": [
+            1.127,
+            1.632,
+            0.06
+          ],
+          "at": [
+            0.17,
+            1.646,
+            0.051
+          ],
+          "lens": 91,
+          "yaw": 47,
+          "pitch": 31,
+          "ev": 0.3
+        },
+        {
+          "id": "Foot",
+          "eye": [
+            -0.282,
+            0.367,
+            0.989
+          ],
+          "at": [
+            -0.134,
+            0.311,
+            0.33
+          ],
+          "lens": 69,
+          "yaw": -42,
+          "pitch": 24,
+          "ev": 0.63
+        }
+      ],
+      "options": {
+        "width": 704,
+        "height": 352,
+        "samples": 4,
+        "shadow": 2240
+      },
+      "hits": [
+        [
+          991232,
+          0,
+          0
+        ],
+        [
+          991232,
+          0,
+          0
+        ],
+        [
+          991232,
+          0,
+          0
+        ],
+        [
+          991232,
+          0,
+          0
+        ]
+      ],
+      "bytes": 442161,
+      "sha256": "555e86b7ff2f56515c6e162430128f3b8e51b2205aa2dcc7848180c18eda38e5"
+    },
+    "Platanus-Lime.jpg": {
+      "name": "Platanus-Lime.jpg",
+      "sha256": "d614276a076badd028d21e0918c3c7abe92e7bf5cd132582f9c4be9fc9f300b7",
+      "bytes": 767266,
+      "hits": [
+        13436928,
+        0,
+        0
+      ],
+      "options": {
+        "width": 1728,
+        "height": 972,
+        "samples": 8,
+        "shadow": 3840,
+        "aperture": 12
+      },
+      "station": {
+        "id": "Lime",
+        "eye": [
+          -0.071,
+          1.28,
+          1.122
+        ],
+        "at": [
+          -0.075,
+          1.22,
+          0.307
+        ],
+        "lens": 65,
+        "yaw": 54,
+        "pitch": 24,
+        "ev": 0.42,
+        "leaves": {
+          "x": 0.09,
+          "y": 0.016,
+          "angle": 0.67,
+          "level": 0.762,
+          "seed": 73122,
+          "clumps": [
+            [
+              133,
+              337,
+              61,
+              170,
+              11
+            ],
+            [
+              222,
+              232,
+              89,
+              63,
+              9
+            ],
+            [
+              516,
+              220,
+              82,
+              58,
+              7
+            ],
+            [
+              538,
+              539,
+              74,
+              34,
+              14
+            ],
+            [
+              268,
+              535,
+              138,
+              42,
+              5
+            ]
+          ]
+        },
+        "gel": [
+          1.08,
+          0.993,
+          0.802
+        ],
+        "skylight": [
+          0.849,
+          0.972,
+          1.098
+        ],
+        "cosine": true,
+        "focus": 0.802
+      }
+    }
+  },
+  "regression": [
+    157716,
+    true,
+    "d1dfef0341baf210297783475f49cf1f15b10b60f306b09c65e68cd5ef5cd297"
+  ]
+}
