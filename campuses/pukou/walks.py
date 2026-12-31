@@ -471,6 +471,40 @@ def elevation(grid,key,x,y):
     return base
 
 
+LONG_TURNS={
+    "LectureLoop":1.131,"GableLane":.885,"MeadowWalk":.947,"MeadowStone":.918,
+    "MeadowEast":.836,"ClinicGarden":.882,"HallLoading":.644,"GymWalk":.353,
+    "SevenPorch":.737,"EighthUp":.525,"TwinLanding":.657,
+    "HillsideEast":.52,"OctagonAscent":1.411,"SevenLateral":.451,
+}
+
+
+def settle(motion,key,fps):
+    """Ease fast changes of heading over the same section of the path.
+
+    Yaw is unwrapped independently of pitch. Keep the view vector at a
+    fixed horizontal length, so the viewer's linear in-between samples
+    rotate evenly through a turn.
+    """
+    if key not in LONG_TURNS:return
+    eye=motion[:,:3]
+    direction=motion[:,3:6]-eye
+    a,b,h=direction.T
+    yaw=np.unwrap(np.arctan2(a,b))
+    pitch=np.arctan2(h,np.hypot(a,b))
+    raw=yaw
+    yaw=gaussian_filter1d(raw,LONG_TURNS[key]*fps,mode="nearest")
+    if key=="LectureLoop":
+        # A wider filter helps the return to the stage, but lets the
+        # door sweep in too early when entering from the plaza.
+        s=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(eye[:,:2],axis=0),axis=1))]
+        x=np.clip((s-37.)/12.,0.,1.)
+        enter=gaussian_filter1d(raw,.697*fps,mode="nearest")
+        yaw=enter+x*x*(3.-2.*x)*(yaw-enter)
+    pitch=gaussian_filter1d(pitch,min(LONG_TURNS[key],.667)*fps,mode="nearest")
+    motion[:,3:6]=eye+3.*np.c_[np.sin(yaw),np.cos(yaw),np.tan(pitch)]
+
+
 def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
     grid=terrain(root,scene)
     records=[];cuts=[]
@@ -589,6 +623,16 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                     h+=4.591*blend(a,-5.371,-2.318)*blend(a,3.43,-.543)
                 elif a>11.297:
                     h-=.216*blend(a,11.297,14.327)
+                if high and returning and b>.54 and -.36<a<8.77:
+                    # On the final arc, turn from the well to the windowed
+                    # passage before the wall can fill the field of view.
+                    t=blend(a,-.36,2.491)*blend(a,8.77,7.573)
+                    w=blend(a,.737,5.291)
+                    turn=1.458*(1.-w)
+                    tx,ty=octagon.world(a+2.573*cos(turn),b-2.573*sin(turn))
+                    u+=t*(tx-u)
+                    v+=t*(ty-v)
+                    h+=t*(z+.415-.495*w-h)
             if key=="BookWalk":
                 h+=1.07*blend(s[j],-4.,12.)*blend(s[j],32.,18.)
                 h+=.89*blend(s[j],43.,48.)*blend(s[j],59.,52.)
@@ -903,6 +947,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             wide=key in ("StageWalk","TwinCourt","TwinService",*arcade.KEYS)
             yaw=gaussian_filter1d(yaw,(1.025 if wide else .72)*fps,mode="nearest")
             motion[:,3:5]=motion[:,:2]+distance[:,None]*np.c_[np.sin(yaw),np.cos(yaw)]
+        settle(motion,key,fps)
         records[first:]=np.round(motion,5).tolist()
     return dict(fps=fps,frames=records,shots=cuts)
 

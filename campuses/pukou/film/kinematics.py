@@ -17,6 +17,37 @@ def distribution(data,first):
                 median=float(np.median(data)),p95=float(np.percentile(data,95)))
 
 
+def closest(direction):
+    """Squared norm and position of the shortest interpolated direction."""
+    v=direction[:-1]
+    d=np.diff(direction,axis=0)
+    dd=(d*d).sum(axis=1)
+    t=np.zeros(len(dd))
+    np.divide(-(v*d).sum(axis=1),dd,out=t,where=dd>0.)
+    t=t.clip(0.,1.)
+    delta=v+t[:,None]*d
+    return (delta*delta).sum(axis=1),t
+
+
+def between(direction,first,fps):
+    """Exact interval peaks for linear interpolation in viewer.pose().
+
+    For d(t) = a + t(b-a), the angular speed of d/|d| is
+    |a × b| / |d(t)|² radians per interpolation interval. The numerator
+    is constant, so the maximum occurs at the closest point to zero.
+    """
+    minimum,t=closest(direction)
+    if np.any(minimum<1.e-8):
+        raise ValueError("Look target coincides with eye between samples")
+    span,_=closest(direction[:,:2])
+    cross=np.cross(direction[:-1],direction[1:])
+    rate=fps*np.rad2deg(np.linalg.norm(cross,axis=1)/minimum)
+    i=np.argmax(rate)
+    return dict(peak_dps=float(rate[i]),frame=float(first+i+t[i]),
+                minRange_m=float(np.sqrt(min(minimum))),
+                minHorizontalRange_m=float(np.sqrt(min(span))))
+
+
 def measure(document):
     fps=int(document["fps"])
     frames=np.asarray(document["frames"],dtype=np.float64)
@@ -41,6 +72,7 @@ def measure(document):
                            distance3d_m=float(np.sum(speed)/fps),
                            planLength_m=float(np.sum(np.linalg.norm(velocity[:,:2],axis=1))/fps),
                            speed_mps=distribution(speed,first),rotation_dps=distribution(rate,first),
+                           interpolated=between(direction,first,fps),
                            elevationSpeed_mps=distribution(abs(velocity[:,2]),first)))
         cursor+=n
     if cursor!=len(frames):raise ValueError("Unassigned samples")
@@ -61,7 +93,8 @@ def main():
         print(r["key"],"plan metres",round(r["planLength_m"],2),
               "peak m/s",round(r["speed_mps"]["peak"],3),
               "peak °/s",round(r["rotation_dps"]["peak"],3),
-              "frame",r["rotation_dps"]["fromFrame"])
+              "frame",r["rotation_dps"]["fromFrame"],
+              "between °/s",round(r["interpolated"]["peak_dps"],3))
 
 
 if __name__=="__main__":

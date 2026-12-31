@@ -108,7 +108,9 @@ def gaze(key,x,y,z,u,v,h,blend):
             v+=g*(ty-v)
             h+=g*(14.872-h)
     if key==KEYS[5]:
-        q=blend(d,34.4,37.8)*.623
+        # Finish looking at the counter before turning back towards
+        # the south. Keep the look point beyond the next occupied row.
+        q=blend(d,34.4,37.8)*(.623-.411*blend(a,18.,23.64))
         tx,ty=b.world(a,40.827)
         u+=q*(tx-u)
         v+=q*(ty-v)
