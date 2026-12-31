@@ -250,17 +250,23 @@ def facilities(layer,site):
             shafts.put([*item['xy'],z],item['key'],item['label'],name,z,item['clear_width'])
 
 
-def survey(layer,site,study):
+def survey(layer,site,study,version):
+    extended=version=='SZ01-geo/2'
+    extra=' role/s width_px/i height_px/i u_mark/r v_mark/r u_model/r v_model/r' if extended else ''
     marks=layer('observations','L','摄影机至重建目标的模型视线，含被挡点。误差单位为原门幅像素',
-      'camera/s study/s photo/s feature/s part/s fit/i blocked/i px_error/r front_m/r in_front/s')
+      'camera/s study/s photo/s feature/s part/s fit/i blocked/i px_error/r front_m/r in_front/s'+extra)
+    require(study['stats']['observations']==EDITION[version]['observations'],'survey edition')
     for key,cam in study['cameras'].items():
         eye=site['cameras'][key]['eye']
         for group in cam['studies']:
             for r in group['rows']:
                 sight=r['sight']
+                role=group.get('role','fit') if r['fit'] else 'held'
+                require(role in ('fit','reread','held'),'unknown survey role')
+                args=(role,cam['width'],cam['height'],*r['mark'],*r['px']) if extended else ()
                 marks.put([eye,r['world_m']],key,group['id'],cam['code'],r['feature'],
-                          r['part'],r['fit'],sight['blocked'],r['error_px'],sight['foreground_m'],
-                          sight['part'] if sight['blocked'] else None)
+                          r['part'],role=='fit',sight['blocked'],r['error_px'],sight['foreground_m'],
+                          sight['part'] if sight['blocked'] else None,*args)
 
 
 def film(layer,site):
@@ -317,7 +323,7 @@ def export(home,cuts,target,route_dir=None):
     walk=paths(layer,graph,guide,sources['samples'])
     drawings(layer,book)
     facilities(layer,site)
-    survey(layer,site,study)
+    survey(layer,site,study,version)
     film(layer,site)
     db.CommitTransaction()
     info={k:v.close() for k,v in layers.items()}

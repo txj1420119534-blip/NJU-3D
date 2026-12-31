@@ -12,8 +12,10 @@ import numpy as np
 
 # steps exclude one initial station at the head of each directed link
 EDITION={
-    'SZ01-geo/1':dict(drawing='SZ01-cuts/1',sections=16,plans=19,steps=425798),
-    'SZ01-geo/2':dict(drawing='SZ01-cuts/2',sections=24,plans=24,steps=426180)}
+    'SZ01-geo/1':dict(drawing='SZ01-cuts/1',sections=16,plans=19,steps=425798,
+                      observations=311,fit=185,reread=0,held=126,clear_held=101,blocked=72),
+    'SZ01-geo/2':dict(drawing='SZ01-cuts/2',sections=24,plans=24,steps=426180,
+                      observations=498,fit=309,reread=14,held=175,clear_held=137,blocked=116)}
 
 
 def require(ok,note):

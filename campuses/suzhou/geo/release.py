@@ -51,7 +51,8 @@ def bundle(home,project,route_dir=None,cuts=None):
     with ZipFile(files['Suzhou_attachments.zip']) as archivefile:
         require(len(archivefile.namelist())==1 and archivefile.testzip() is None,'project styles')
     require(set(COUNTS)==set(state['layers'])==set(src['layers']),'layer set')
-    counts=dict(COUNTS,sections=edition['sections'],floor_windows=edition['plans'])
+    counts=dict(COUNTS,sections=edition['sections'],floor_windows=edition['plans'],
+                observations=edition['observations'])
     for k,n in counts.items():
         expected=src['layers'][k]
         actual=state['layers'][k]
@@ -59,6 +60,13 @@ def bundle(home,project,route_dir=None,cuts=None):
                 actual['vertices']==expected['vertices'] and
                 actual['z']==(expected['kind'] in ('Z','A','L')),k)
     tests=dict(walk_segments=edition['steps']+204,walk_starts=59,film_frames=6330)
+    if entrance or 'observations' in state['comparisons']:
+        tests['observations']=2*edition['observations']
+        rays=state['comparisons']['observations']
+        require(rays['roles']=={k:edition[k] for k in ('fit','held','reread','blocked','clear_held')}
+                and state['layers']['observations']['vertices']==tests['observations'],'photo rays')
+        if entrance:
+            require(0<=rays['rounded_px_delta']<.008,'reprojected pixels')
     if cuts is not None:
         tests.update(sections=edition['sections']*2,floor_windows=edition['plans']*5)
         records=read(sources['index'])

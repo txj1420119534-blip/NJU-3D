@@ -1,0 +1,39 @@
+{
+ "version": "SZ01-geo/1",
+ "file": "09d7a8cceefa00d1e1ee236875a5989387260b9fa0ba11f2c6f5a45842290c56",
+ "result": {
+  "vertices": 622,
+  "max_m": 2.3138515827917273e-10,
+  "roles": {
+   "fit": 185,
+   "held": 126,
+   "reread": 0,
+   "blocked": 72,
+   "clear_held": 101
+  },
+  "rounded_px_delta": null
+ },
+ "rejected": [
+  "drop",
+  "copy",
+  "double",
+  "swap",
+  "xy",
+  "nan",
+  "z",
+  "missing",
+  "deform",
+  "camera",
+  "study",
+  "photo",
+  "feature",
+  "part",
+  "fit",
+  "blocked",
+  "px_error",
+  "front_m",
+  "in_front",
+  "front_0",
+  "front_1"
+ ]
+}

@@ -205,7 +205,9 @@ def coords(feature):
 
 
 def compare(layers,summary,home,route_dir=None,cuts=None):
-    files=dict(cutcheck.routes(home,route_dir),scene=home/'site/campus.json')
+    from sightcheck import trace
+    files=dict(cutcheck.routes(home,route_dir),scene=home/'site/campus.json',
+               survey=home/'qa/calibration.json')
     if cuts is not None:files['index']=cuts/'index.json'
     for k,file in files.items():require(sha(file)==summary['sources'][k],('source changed',k))
     scene=read(files['scene'])
@@ -238,6 +240,8 @@ def compare(layers,summary,home,route_dir=None,cuts=None):
             peak=max(peak,float(np.linalg.norm(actual-expected,axis=1).max()))
         require(not ref and peak<1e-8,(key,peak))
         stats[key]=dict(vertices=count,max_m=peak)
+    rays=((f.attributeMap(),coords(f)) for f in layers['observations'].getFeatures())
+    stats['observations']=trace(scene,read(files['survey']),summary['version'],rays,origin)
     if cuts is not None:
         def features(key):
             for feature in layers[key].getFeatures():
