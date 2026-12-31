@@ -249,8 +249,10 @@ async function inspect(browser,base,viewport,touch){
     }
     await click('#related');
     assert.equal(hash(page.url()),'#assets/nanyong/1');
+    assert.match(await page.locator('#assetNote').innerText(),/虎丘大道.*路障/);
     assert.equal(await page.locator('#registry button').count(),76);
     await screen('sheet');
+    assert.equal(await page.locator('.record').evaluate(p=>p.scrollTop),0,'cropped asset title');
     await page.locator('#findAsset').fill('pu_jia');
     await page.locator('#findAsset').press('Enter');
     assert.equal(hash(page.url()),'#assets/pu_jia/1');
@@ -281,16 +283,37 @@ async function inspect(browser,base,viewport,touch){
   }finally{await context.close();}
 }
 async function sizes(page,go){
-  for(const [width,height] of [[320,568],[568,320],[390,844],[650,902],[651,923],[768,1024],[980,700],[981,690],[1199,790],[1280,720],[1920,1080]]){
+  for(const [width,height] of [[320,568],[568,320],[390,844],[650,902],[651,923],[768,1024],[980,700],[981,690],[1199,790],[1280,720],[1440,960],[1920,1080]]){
     await page.setViewportSize({width,height});
     for(const id of ['map',...(D.indoor?['inside']:[]),'views','assets','route','read']){
       await go(id);
+      if(id==='assets'){
+        await page.locator('#findAsset').fill('');
+        assert.equal(await page.locator('#registry button').count(),76);
+      }
       const {w,cut}=await page.evaluate(()=>{
         const cut=[];
         for(const v of document.querySelectorAll('button,a,h1,h2')){
           const b=v.getBoundingClientRect();
           if(!b.width||!b.height)continue;
           if(v.scrollWidth-v.clientWidth>2&&v.clientWidth>0)cut.push(v.id||v.textContent.slice(0,33));
+        }
+        const footer=document.querySelector('footer').getBoundingClientRect().top;
+        for(const grid of document.querySelectorAll('.assets,.film,.viewBody')){
+          if(grid.hidden||!grid.offsetWidth||innerWidth<=980)continue;
+          const box=grid.getBoundingClientRect();
+          for(const col of grid.children){
+            const rect=col.getBoundingClientRect();
+            if(rect.bottom>Math.min(box.bottom,footer)+1)cut.push('tall '+col.className);
+          }
+          const photo=grid.querySelector('.photo');
+          if(photo&&(photo.clientHeight<200||photo.getBoundingClientRect().bottom>footer+1))
+            cut.push('outside '+grid.className);
+          if(grid.id==='assets'){
+            const list=document.querySelector('#registry');
+            if(list.clientHeight<180||list.scrollHeight<=list.clientHeight||
+               getComputedStyle(list).overflowY!=='auto')cut.push('registry not scrollable');
+          }
         }
         return {w:document.documentElement.scrollWidth,cut};
       });

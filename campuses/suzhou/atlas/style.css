@@ -117,6 +117,19 @@ dialog::backdrop{background:#0a1714c4}
 #enlarged{max-height:100%;max-width:100%;margin:auto;display:block;object-fit:contain}
 #large.native #enlarged{max-height:none;max-width:none;flex:none}
 #actual{font-size:14px}#original{font-size:14px;font-weight:600}
+/* A registry with 76 choices must scroll inside the column. Grid's
+   automatic minimum would grow the entire row and displace the photo. */
+@media(min-width:981px){
+ .assets,.viewBody,.film{grid-template-rows:minmax(0,1fr)}
+ .assets>*,.film>*,.viewBody>*{min-height:0}
+ .assetList .search,.chapters h3{flex:none}
+ .cinema{overflow:auto;scrollbar-width:thin}
+ .record{overflow-anchor:none}
+ .record .rows{margin:13px 0 9px}
+ .record .rows div{padding-block:5px}
+ .record h3{margin:15px 0 8px}
+ #cuts a{padding-inline:9px}
+}
 @media(min-width:1550px){.spread{grid-template-columns:minmax(0,1.86fr) minmax(408px,1fr)}}
 @media(max-width:1200px){
  .mast{gap:16px}.brand h1{font-size:22px}.brand{gap:10px}nav{gap:20px}

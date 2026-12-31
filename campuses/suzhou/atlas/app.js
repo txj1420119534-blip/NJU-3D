@@ -587,6 +587,7 @@ function showAsset(i,j){
   const related=isUnit?a.alternate_of:a.contains;
   note.textContent=isUnit?'下列组团已含此栋或其中一部分。分开编辑后，放回组团前请先移除重叠对象。':
     a.contains.length?'此组团包含下列单栋的几何。需要单独修改时可取出查看。':
+    a.key==='nanyong'?'正立面右侧、背立面左侧的小红块是虎丘大道车库口的临时路障。分栋保留了路障和导引牌，路面在整校场景中。':
     '正面方向按本栋局部坐标。轴测与分面图移除了其他建筑和树木。';
   if(related.length){
     const siblings=make(note,'span',null,'siblings');
@@ -615,10 +616,10 @@ function showAsset(i,j){
     $('locate').onclick=()=>{placeIndex=k;sectionTo('map');};
   }
   showAngle(j);
+  $('assetStats').parentElement.scrollTop=0;
 }
 function selectAsset(i){
   showAsset(i,0);
-  $('assetStats').parentElement.scrollTop=0;
   remember();updateZoom();
 }
 const pictureButtons=pictures.map((p,i)=>{
