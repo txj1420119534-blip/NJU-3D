@@ -5,7 +5,8 @@ are based on 2-06_r and 2-17_d. Equipment and mountings are representative.
 """
 from math import pi,cos,sin
 from dining import (WALL,HALF,DEPTH,GRILLE,LATTICE,CROWN,CABIN,CAB_HALF,
-                    CAB_LOW,CAB_TOP,SIDE_X,SIDE_Y,SIDE_END,SIDE_Z,BACK_X,BACK_Y,BACK_Z)
+                    CAB_LOW,CAB_TOP,SIDE_X,SIDE_Y,SIDE_END,SIDE_Z)
+from refectory_east import EAST as BACK_X,SPAN as BACK_Y,CROWN as BACK_Z,WEST
 from dining_apron import part
 from dining_front import window,POSTS
 from masonry import roof
@@ -40,9 +41,11 @@ def lattice(p,q):
             for y in (19.986,28.991):
                 p.box(x,y*k,.5*(DECK+SIDE_Z)-.15,.587,.551,SIDE_Z-DECK-.213,"wall")
                 q.box(x,y*k,DECK+.114,.793,.747,.286,"cool")
-    p.block(SIDE_END-.623,SIDE_END,-19.81,19.81,SIDE_Z-.581,SIDE_Z,"stone")
-    for j in (-4,-3,-2,-1,1,2,3,4):
-        p.box(SIDE_END-.318,j*4.516,(SIDE_Z+DECK)/2,.528,.457,SIDE_Z-DECK-.107,"stone")
+    for k in (-1,1):
+        a,b=sorted((k*BACK_Y,k*19.81))
+        p.block(SIDE_END-.623,SIDE_END,a,b,SIDE_Z-.581,SIDE_Z,"stone")
+        for y in (9.843,13.548,18.064):
+            p.box(SIDE_END-.318,k*y,(SIDE_Z+DECK)/2,.528,.457,SIDE_Z-DECK-.107,"stone")
 
 
 def west_room(p,q):
@@ -124,10 +127,14 @@ def services(p,q,walls):
 
 
 def rear_shed(p,q):
-    # Small ochre pump room and three antenna supports are visible on
-    # the eastern edge. No carrier logos or radio function inferred.
-    a=SIDE_END+.339
-    p.block(a,BACK_X,-BACK_Y,BACK_Y,DECK-.274,BACK_Z,"dining_ceramic")
+    # The eastmost .414 m has a real cut for the ribbon window. The
+    # room is seen from opposite directions in 2-06_r and 2-17_d.
+    a=WEST
+    # Seat the raised room behind the parapets and the gallery header.
+    # The return above the eaves meets the ribbon casing exactly.
+    x=DEPTH-.367
+    p.block(a,x,-BACK_Y+.019,BACK_Y-.019,DECK-.274,BACK_Z,"load_red")
+    p.block(x,BACK_X-.414,-BACK_Y,BACK_Y,WALL,BACK_Z,"load_red")
     roof(p,a+.103,BACK_X-.124,-BACK_Y+.124,BACK_Y-.124,BACK_Z+.023)
     for j in (-1,0,1):
         p.box(a-.024,j*6.163,DECK+.801,.097,1.467,1.577,"iron")
@@ -142,7 +149,40 @@ def rear_shed(p,q):
             q.tube((x,y,BACK_Z+.571*h),(x+1.213,y+k*1.141,BACK_Z+.045),.032,"metal",7)
         with q.at(x,y,BACK_Z):
             q.tube((-1.433,.14,.086),(0.,0.,.662*h),.031,"rail",7)
+            for az in (.18,2.2744,4.3688):
+                u,v=1.509*cos(az),1.509*sin(az)
+                q.box(u,v,.157,.376,.318,.237,"concrete")
+                q.tube((u,v,.233),(0.,0.,.767*h),.045,"gunmetal",8)
+                q.tube((u*.476,v*.476,.283),(u,v,.323),.049,"gunmetal",8)
+            for k in range(3):
+                q.cyl(0.,0.,.555+k*1.21,.12,.081,"chrome",9)
+            q.box(-.79,.63,.447,.618,.373,.771,"load_strip")
+            q.box(-.796,.63,.838,.66,.419,.067,"metal")
+            q.tube((-.79,.63,.393),(-1.376,.63,.048),.028,"ink",7)
     q.box(a+.797,0.,BACK_Z+.093,.078,17.357,.114,"smoke")
+
+
+def east_plant(p,q):
+    # 2-17_d shows two sets of transverse white cylinders on pink
+    # metal frames. Do not infer a particular process or manufacturer.
+    for k in range(2):
+        x,y=48.649,22.791+3.518*k
+        p.tube((x-1.914,y,DECK+.877),(x+1.914,y,DECK+.877),.297,"metal",20)
+        for t in (-1,1):
+            q.tube((x+t*1.924,y,DECK+.877),(x+t*1.956,y,DECK+.877),.274,"clad",18)
+        for j in (-1,0,1):
+            u=x+1.628*j
+            p.box(u,y-.885,DECK+.083,.419,2.616,.117,"concrete")
+            q.box(u,y-.048,DECK+.516,.061,.059,.829,"load_rose")
+            q.box(u,y-1.965,DECK+.796,.061,.059,1.391,"load_rose")
+            q.tube((u,y-.171,DECK+1.052),(u,y-1.956,DECK+1.476),.038,"load_rose",7)
+            q.tube((u,y-.138,DECK+.163),(u,y-1.953,DECK+1.312),.033,"load_rose",7)
+        q.box(x,y-1.976,DECK+1.476,3.888,.064,.067,"load_rose")
+        q.box(x,y-1.976,DECK+.796,3.888,.064,.067,"load_rose")
+    for x,y,z in ((48.612,-26.686,1.226),(48.448,-15.473,.941)):
+        p.box(x,y,DECK+.159,1.841,1.375,.281,"concrete")
+        q.box(x,y,DECK+z*.5+.173,1.47,1.114,z,"gunmetal")
+        q.box(x,y,DECK+z+.238,1.615,1.226,.153,"roof_rust")
 
 
 def roofscape(c,walls):
@@ -155,6 +195,7 @@ def roofscape(c,walls):
             q.box(.5*DEPTH,y,WALL+.029,DEPTH,.406,.076,"stone")
         west_room(p,q)
         rear_shed(p,q)
+        east_plant(p,q)
         services(p,q,walls)
     with part(c,"pergola") as p,part(c,"roof_footings",1) as q:
         lattice(p,q)

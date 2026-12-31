@@ -15,6 +15,7 @@ from monument_check import solid,profile
 from plaza_check import sample
 from yu_check import sameplane
 import dining as s
+import meal_check
 
 
 def frame(v):
@@ -49,6 +50,7 @@ def check(model):
     count=0
     loose=[]
     road=[]
+    service_road=[]
     tables=[]
     with np.load(model/"meshes.npz",allow_pickle=False) as data:
         for part in scene["parts"]:
@@ -56,6 +58,7 @@ def check(model):
             # P26 added a full-width Jinling deck above the generic lane.
             if part["name"] in ("land_tracks","land_walkways","land_terrain","jinling_avenue"):
                 t=meal_frame(data[k+"v"])[data[k+"f"]]
+                service_road.append(meal_check.crop(t))
                 lo,hi=t.min(1),t.max(1)
                 road.append(t[(lo[:,0]<s.PEDESTRIAN+.72)&(hi[:,0]>s.PEDESTRIAN-8.)&
                               (lo[:,1]<36)&(hi[:,1]>-36)])
@@ -75,7 +78,8 @@ def check(model):
             v=meal_frame(v)
             parts[label]=v[f]
             mats[label]=data[k+"m"]
-            if label in ("stone_steps","porch","forecourt","delivery"):report[label]=solid(label,v,f)
+            if label in ("stone_steps","porch","forecourt",*meal_check.CLOSED):
+                report[label]=solid(label,v,f)
     report["triangles"]=count
     n,alarms=sameplane(parts,mats)
     if alarms:raise ValueError(alarms[:5])
@@ -101,13 +105,7 @@ def check(model):
         seam=grid([s.PEDESTRIAN-.009,s.PEDESTRIAN+.009],np.linspace(-35.609,35.26,823))
         sample(np.concatenate([*road,parts["forecourt"]]),seam,0.,"Jinling deck seam",.001)
         report["seam_samples"]=len(seam)
-    service=parts["delivery"]
-    service=service[service[:,:,2].max(1)<s.TOP+.01]
-    for j in range(10):
-        for k,dy in enumerate((-.014,.014)):
-            xy=grid(41.36+np.linspace(-2.39,2.39,37),-s.HALF-4.717+.3193*j+dy)
-            sample(service,xy,s.RISE*(j+k),"service step",.001)
-    report["service_tread"]=740
+    report["service_tread"],report["service"]=meal_check.test(scene["metadata"],parts,service_road)
     interior=np.concatenate([*parts.values(),*loose])
     usable=interior[interior[:,:,2].max(1)<s.TOP+.05]
     def floor(xy,label):

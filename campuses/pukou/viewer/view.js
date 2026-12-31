@@ -683,16 +683,31 @@ function grounds(scene,buffer,offset){
  }
  // Index the stair treads, sloping fan, cheeks and western fork.
  // Matching triangles are shared with the sampled camera paths.
- const woodCells=new Map();
- for(const t of scene.metadata.wood_steps||[]){
-  const face=[t.slice(0,3),t.slice(3,6),t.slice(6,9)];
-  const xx=[t[0],t[3],t[6]],yy=[t[1],t[4],t[7]];
-  for(let i=cell(Math.min(...xx));i<=cell(Math.max(...xx));i++)
-   for(let j=cell(Math.min(...yy));j<=cell(Math.max(...yy));j++){
-    const k=bin(i,j);
-    if(!woodCells.has(k))woodCells.set(k,[]);
-    woodCells.get(k).push(face);
-   }
+ function triangles(rows){
+  const map=new Map();
+  for(const t of rows||[]){
+   const face=[t.slice(0,3),t.slice(3,6),t.slice(6,9)];
+   const xx=[t[0],t[3],t[6]],yy=[t[1],t[4],t[7]];
+   for(let i=cell(Math.min(...xx));i<=cell(Math.max(...xx));i++)
+    for(let j=cell(Math.min(...yy));j<=cell(Math.max(...yy));j++){
+     const k=bin(i,j);
+     if(!map.has(k))map.set(k,[]);
+     map.get(k).push(face);
+    }
+  }
+  return map;
+ }
+ const woodCells=triangles(scene.metadata.wood_steps);
+ const yardCells=triangles(scene.metadata.supply_yard);
+ function surface(map,x,y){
+  const faces=map.get(bin(cell(x),cell(y)));
+  if(!faces)return;
+  let z=-Infinity;
+  for(const [a,b,c] of faces){
+   const top=triangle(x,y,a,b,c);
+   if(top!==undefined&&top>z)z=top;
+  }
+  if(z>-Infinity)return z;
  }
  // Precompute sloped deck panels once, including the narrow bends between flights.
  const panels=[];
@@ -994,15 +1009,8 @@ function grounds(scene,buffer,offset){
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)/(q.scale||100)+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
   const terrain=h-.073;
-  const forest=woodCells.get(bin(cell(x),cell(y)));
-  if(forest){
-   let z=-Infinity;
-   for(const [a,b,c] of forest){
-    const top=triangle(x,y,a,b,c);
-    if(top!==undefined&&top>z)z=top;
-   }
-   if(z>-Infinity)return z;
-  }
+  const forest=surface(woodCells,x,y);
+  if(forest!==undefined)return forest;
   const end=scene.metadata.end_path;
   if(end&&x> -759&&x< -647&&y>12&&y<105){
    const {origin:[ox,oy,c,d],flight:[half,toe,go,count,foot,rise],surface,paving}=end;
@@ -1257,11 +1265,25 @@ function grounds(scene,buffer,offset){
     if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp((u-a)/(d-a),0,1);
    }
   }
-  if(scene.metadata.dining&&x>-655&&x<-556&&y>-188&&y<-112){
+  if(scene.metadata.dining&&x>-655&&x<-550&&y>-191&&y<-99){
+   h=surface(yardCells,x,y)??h;
    const [tx,ty,tz,az,patches]=scene.metadata.dining;
    const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
    for(const [l,r,b,t,a,d,h0,h1] of patches){
     if(l<=u&&u<=r&&b<=v&&v<=t)h=tz+h0+(h1-h0)*clamp((u-a)/(d-a),0,1);
+   }
+   for(const [axis,centre,width,toe,run,count,end,foot,top] of scene.metadata.supply||[]){
+    const a=axis?v:u,b=axis?u:v;
+    if(Math.abs(b-centre)>width*.5)continue;
+    if(count){
+     const t=(a-toe)/run+.5;
+     if(t<0||(a-end)*run>0)continue;
+     h=tz+foot+(top-foot)*Math.min(1,t/count);
+    }else{
+     if((a-toe)*(a-end)>0)continue;
+     h=tz+foot+(top-foot)*(a-toe)/(end-toe);
+    }
+    break;
    }
   }
   if(scene.metadata.xiping&&x>-684&&x<-671&&y>-231&&y<-210){

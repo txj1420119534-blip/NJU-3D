@@ -28,7 +28,16 @@ def read_vertex(data,lookup,i,tag,previous):
     wing=r.survey_wing if previous else r.wing
     if i==15:
         label="dining15_"+dict(L="pergola",B="membrane").get(tag[0],"walls")
-        centre=(d.world if previous else d.meal_world)(*b.marker(i,tag))
+        marker=b.marker(i,tag)
+        # Preserve the original P58 rays and readings. Locate the revised
+        # corners in their own physical components when present.
+        if "dining15_gallery_header" in lookup:
+            if tag in ("BN","BS"):
+                import refectory_east as g
+                label="dining15_gallery_header"
+                marker=g.EAST,(g.SPAN if tag=="BN" else -g.SPAN),g.CROWN
+            if tag in ("NE","SE"):label="dining15_east_wings"
+        centre=(d.world if previous else d.meal_world)(*marker)
         limit=.05
     elif i>=22:
         label=f"home{i}_pitched_roof"

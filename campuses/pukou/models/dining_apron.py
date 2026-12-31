@@ -215,9 +215,6 @@ def apron(c,walls):
         for sign in (-1,1):
             l,r=sorted([sign*(JAW+PLANT),sign*(35.648 if sign<0 else 35.302)])
             p.block(TOE,.04,l,r,-.209,0.,"concrete")
-            a,b=sorted((sign*HALF,sign*33.862))
-            p.block(.04,s.DEPTH+2.31,a,b,-.251,0.,"light_walk")
-        p.block(s.DEPTH,58.79,-HALF,HALF,-.313,0.,"concrete")
         manholes(q)
         for k in range(1,6):
             x=TOE-.47-k*3.865

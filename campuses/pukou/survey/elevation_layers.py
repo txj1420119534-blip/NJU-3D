@@ -80,7 +80,8 @@ FACADES={
     **{k:("home23",("street_apron","parking",*(f"rotunda_hedge{j}" for j in range(3)),
                    *(f"student_bike_{col}" for col in ("chrome","teal","car_red","blue"))))
        for k in ("DormOrtho","DormNorthOrtho","DormSouthOrtho","DormRearOrtho")},
-    **{k:("dining15",("forecourt","drains","fork_lamp","cycle_chrome","cycle_blue","cycle_black"))
+    **{k:("dining15",("forecourt","drains","fork_lamp","cycle_*","gate_hedge*","yard_*",
+                     "service_court","grates"))
        for k in ("DiningOrtho","DiningRearOrtho","DiningSouthOrtho","DiningNorthOrtho")},
 }
 

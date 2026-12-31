@@ -135,6 +135,9 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 
 
 def style(label):
+    if label in ("load_sash","load_rose"):return "alloy"
+    if label in ("load_glass","load_frost"):return "window"
+    if label.startswith("load_"):return "wall"
     if label.startswith("bud_"):return "leaf"
     if label.startswith(("hill_soil","hill_moss","hill_mulch")):return "grass"
     if label.startswith("hill_"):return "concrete"
@@ -347,5 +350,8 @@ COLORS.update(sun_bin="e5b829",bin_lid="f4d344",hydrant_red="99213a",hydrant_rub
 COLORS.update(hill_mulch0="745c43",hill_mulch1="806c4d",hill_mulch2="89724e",
               hill_moss0="75703f",hill_moss1="7f8047",hill_moss2="86874d",
               litter0="6d4b2f",litter1="815838",litter2="9e7b4f",litter3="b29368",litter4="c69b62")
+COLORS.update(load_coral="ce5b42",load_red="b44c3b",load_sash="546377",
+              load_frost="95b0c1",load_glass="688393",load_cool="d8d5ca",
+              load_strip="cbc9c0",load_shade="535556",load_rose="d6879a")
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

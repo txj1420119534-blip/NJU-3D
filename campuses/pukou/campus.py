@@ -22,6 +22,7 @@ from quads import humanities
 from yuhui import yuhui,cameras as yuhui_views
 import yu
 import dining
+import refectory_east
 import residence
 import rear_lane
 import trail
@@ -110,6 +111,7 @@ def cameras(c):
     for group in (west_court,south_two,ballpark):group.cameras(c)
     cam("Sport","运动区 · 北望",(-269,76,63),(-331,220,3),29)
     refectory.cameras(c)
+    refectory_east.cameras(c)
     cam("Gym","左涤江运动馆 · 南侧",(-394.55,186.473,1.055),(-394.55,217.68,11.631),16.42)
     cam("SportsEye","环形跑道 · 看台",(-311,148,1.013),(-281,241,5.4),26)
     cam("Pitch","足球场 · 中线",(-284.68,206.34,1.011),(-285,276.34,1.443),24)
@@ -410,6 +412,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "crosswalk":getattr(c,"crosswalk",None),
               "yu":yu.META if not partial else None,
               "dining":dining.META if layout in ("campus","blocks") else None,
+              "supply":refectory_east.PROFILES if layout in ("campus","blocks") else None,
+              "supply_yard":getattr(c,"supply_yard",None),
               "xiping":xiping.META if layout in ("campus","blocks") else None,
               "xinghu":xinghu.META if c.xinghu else None,
               "minghu":dict(minghu.META,season=ming_season) if c.minghu else None,

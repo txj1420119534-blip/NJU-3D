@@ -177,7 +177,7 @@ def lakes(page,shot,report):
         raise RuntimeError("Check the Minghu path")
 
 
-def march(page,key,condition):
+def march(page,key,condition,timeout=102000):
     """Walk until the displayed metric readout reaches a point on the route."""
     page.keyboard.down(key)
     try:
@@ -185,7 +185,7 @@ def march(page,key,condition):
           const text=document.querySelector('#coords').innerText;
           const [e,n,z]=text.match(/-?[0-9]+[.][0-9]+/g).map(Number);
           return """+condition+""";
-        }""",timeout=102000)
+        }""",timeout=timeout)
     except Exception:
         print("Last visible coordinates",page.locator("#coords").inner_text(),flush=True)
         raise

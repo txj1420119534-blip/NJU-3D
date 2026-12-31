@@ -125,9 +125,9 @@ class Limits:
             u,v=yu.local(x,y)
             if 92.-pad<u<196.+pad and -31.-pad<v<98.+pad:
                 return "yuhui_courts"
-        if self.dining and -662.<x<-548. and -192.<y<-109.:
+        if self.dining and -662.<x<-548. and -192.<y<-101.:
             u,v=dining.meal_local(x,y)
-            if dining.PEDESTRIAN-.204-pad<u<58.79+pad and -35.7-pad<v<35.51+pad:
+            if dining.PEDESTRIAN-.204-pad<u<58.79+pad and -39.121-pad<v<46.85+pad:
                 return "dining15"
         if self.xinghu and -642.<x<-495. and -425.<y<-320.:
             u,v=dining.local(x,y)

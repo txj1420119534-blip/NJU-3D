@@ -5,7 +5,7 @@ and the residences. The origin is the west face of the solid end panels,
 midway between them at the forecourt datum. See dining_fit.py.
 """
 from math import atan2,cos,sin,degrees
-from east_grid import DX,DY
+from east_grid import DX,DY,EAST
 
 ANGLE=atan2(2.,281.)
 C,S=cos(ANGLE),sin(ANGLE)
@@ -72,7 +72,12 @@ def patches():
     # Reversed search. The exterior is superseded by the landing and
     # ground floor, then by each walking profile across the nosings.
     bottom,top=TOE-.5*GO,HEAD+.5*GO
-    out=[(PEDESTRIAN,0.,-30.,30.,PEDESTRIAN,0.,0.,0.),
+    # Follow the forecourt to its outer edges. The two short strips
+    # that meet it sit 11 mm higher in dining_garden.beds.
+    a,b=EAST-DX,-5.341-DX
+    out=[(PEDESTRIAN,0.,-35.648,35.302,PEDESTRIAN,0.,0.,0.),
+         (a,b,35.302,40.994,a,b,.011,.011),
+         (a,b,-38.881,-35.648,a,b,.011,.011),
          (HEAD,0.,-JAW,JAW,HEAD,0.,TOP,TOP),
          (0.,DEPTH,-HALF,HALF,0.,DEPTH,TOP,TOP)]
     for l,r in BANDS:out.append((bottom,top,l,r,bottom,top,0.,TOP))

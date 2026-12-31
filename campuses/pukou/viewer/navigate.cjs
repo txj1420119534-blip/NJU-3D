@@ -139,6 +139,56 @@ if(scene.metadata.vine_walk){
  }
  report.vine_walk={bays:axis.length-1,blocked_centres:occupied.length,risers:4,edge_samples:60};
 }
+if(scene.metadata.supply){
+ const [x,y,z,a]=scene.metadata.dining,c=Math.cos(a),s=Math.sin(a);
+ const pt=(u,v,h)=>[x+u*c-v*s,y+v*c+u*s,z+h+1.66];
+ const flights=scene.metadata.supply;
+ if(flights.length!==7)throw new Error('Missing service approaches');
+ let risers=0,edges=0;
+ for(const [i,row] of flights.slice(0,5).entries()){
+  const [axis,centre,width,toe,run,n,end,foot,top]=row;
+  const rise=(top-foot)/n;
+  if(!Number.isInteger(n)||rise<.13||rise>.18||Math.abs(run)<.27||Math.abs(run)>.35)
+   throw new Error('Invalid service stair '+i);
+  risers+=n;
+  const side=width*.5-.553;
+  for(const delta of [-side,-.4*side,0,.4*side,side]){
+   const xy=(t,h)=>axis?pt(centre+delta,toe+t*run,h):pt(toe+t*run,centre+delta,h);
+   let rows=[];
+   for(let j=-Math.ceil(6.5/Math.abs(run));j<10*((end-toe)/run-.482/Math.abs(run));j++){
+    rows.push(xy(j/10,foot+rise*Math.max(0,Math.min(n,Math.ceil(j/10+1e-8)))));
+   }
+   for(let j=0;j<n;j++)for(let offset of [-.014,0,.014]){
+    const t=j+offset/Math.abs(run);
+    const [u,v,h]=xy(t,foot+rise*(t+.5));
+    if(!base.valid(u,v)||Math.abs(base.height(u,v)+1.66-h)>.00002)
+     throw new Error('Service eye at nosing '+[i,j,delta,offset]);
+    edges++;
+   }
+   check('Supply/'+i+'/up/'+delta,rows);
+   check('Supply/'+i+'/down/'+delta,rows.reverse());
+  }
+ }
+ const [,centre,,toe,,,end,foot,top]=flights[5];
+ for(let lane of [-.71,-.349,0,.351,.705]){
+  const rows=[];
+  for(let j=0;j<=300;j++){
+   const t=j/300;
+   rows.push(pt(centre+lane,toe+(end-toe)*t,foot+(top-foot)*t));
+  }
+  rows.push(pt(centre+lane,flights[6][3]+.01,top));
+  check('Supply/slope/up/'+lane,rows);
+  check('Supply/slope/down/'+lane,rows.reverse());
+ }
+ const blocked=[[39.86,-29.37],[51.64,-27.43],[45.12,29.34],[16.2,29.36],
+   [51.62,.47],[54.6,3.07],[54.18,14.83],[54.24,-11.33],[55.25,-4.01],
+   [51.18,38.88],[46.31,38.3],[39.58,30.11],[2.71,33.459],[51.42,29.97]];
+ for(const [u,v] of blocked){
+  const [a,b]=pt(u,v,0);
+  if(base.valid(a,b))throw new Error('Missed dining obstacle '+[u,v]);
+ }
+ report.supply={flights:5,risers,edges,blocked:blocked.length};
+}
 if(scene.metadata.hill_paths){
  const {origin:[x,y,z,a],slabs,stops}=scene.metadata.hill_paths;
  const xy=(u,v)=>[x+Math.cos(a)*u-Math.sin(a)*v,y+Math.sin(a)*u+Math.cos(a)*v];

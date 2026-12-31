@@ -195,6 +195,8 @@ class Site:
         if getattr(c,"minghu",False):
             import rear_lane
             rear_lane.grade(self)
+            import refectory_east
+            refectory_east.grade(self)
             import trail
             trail.grade(self)
             import vine_walk

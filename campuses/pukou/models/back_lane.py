@@ -11,8 +11,9 @@ from ribbons import cover
 
 
 def terrain_cut(s,t):
-    """Excavate only the lightwell. Keep all navigation nodes in order."""
-    hole=a.void()
+    """Cut both drive-side wells before editing the triangle indices."""
+    import refectory_east as meal
+    hole=sh.union_all([a.void(),meal.void()])
     x1,y1,x2,y2=hole.bounds
     n=len(s.X)
     i0,i1=(floor((x-s.X[0])/s.step) for x in (x1,x2))
@@ -79,6 +80,7 @@ def drive(s):
     spur=axis([(a.WELL_X+a.WELL_W*.5,46.55),(a.WELL_X+a.WELL_W*.5,a.WELL_START-.039)])
     toe=spur.buffer(.5*a.WELL_W+.175,cap_style="flat")
     main=main.union(toe).difference(a.void())
+    s.rear_paving=main
     cover(s,s.p,main,"concrete",a.OFFSET)
     # Extend the toe plates into the lanes. The last few centimetres of
     # the lower cheek sit on a foundation, below the wearing surface.
