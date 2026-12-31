@@ -63,6 +63,35 @@ for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count),
        (key==="SevenFanDown"||key==="SevenLanterns")?scene.walking.frames[first][2]-1.66:undefined);
 }
+if(scene.metadata.wood_steps){
+ const {points}=scene.lanes.find(lane=>lane.name==='竹山东阶');
+ const last=points.length-2,foot=4.665,rise=.1667;
+ if(last!==34)throw new Error("Wood flight count "+last);
+ const tests=report.wood_steps={count:last,lines:[]};
+ // Separate from the camera spline. Walk both ways across the centre
+ // and through four sections on either side of the walking strip.
+ for(const d of [-.50,-.25,0,.25,.50]){
+  const line=[];
+  let peak=0;
+  for(let i=0;i<last;i++){
+   const [x,y]=points[i],[u,v]=points[i+1];
+   const length=Math.hypot(u-x,v-y),z=foot+rise*(last-i);
+   for(let j=0;j<32;j++){
+    const a=(j+.5)/32;
+    const q=[x+(u-x)*a-d*(v-y)/length,y+(v-y)*a+d*(u-x)/length];
+    peak=Math.max(peak,Math.abs(base.height(...q)-z));
+    line.push([...q,z+1.66]);
+   }
+  }
+  const [x,y]=points[last],p=points[last-1],t=Math.atan2(y-p[1],x-p[0]);
+  line.push([x+.037*Math.cos(t)-d*Math.sin(t),y+.037*Math.sin(t)+d*Math.cos(t),foot+1.66]);
+  if(peak>.001)throw new Error("Stair support "+d+" "+peak);
+  check('Wood/Down/'+d,line);
+  check('Wood/Up/'+d,[...line].reverse());
+  tests.lines.push({d,peak});
+ }
+ if(base.valid(-524.72,121.34))throw new Error('Missing path lamp');
+}
 if(scene.metadata.end_path){
  const {origin:[x,y,c,d],flight:[half,toe,go,count,foot,rise,stop]}=scene.metadata.end_path;
  const tests=report.end_path={flight:[],closed:[]};

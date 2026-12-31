@@ -95,8 +95,7 @@ def garden():
 
 
 def join():
-    return sh.LineString([(-647.94,142.38),(-642.118,138.831),(-627.826,129.617),
-                          (-619.,121.)])
+    return sh.LineString([(-647.94,142.38),(-642.118,138.831),(-627.826,129.617)])
 
 
 def portal(num):
@@ -142,7 +141,9 @@ def grade(site,ramp):
         z[:]+=(h-z)*ramp((w+b-dist)/b)*beside
     level(north(),2.78+.798*ramp((x+672.)/50.),7.8,8.8)
     level(garden(),2.78+.227*ramp((y-226.)/75.),6.4,10.8)
-    east=sh.LineString([*join().coords,(-583.,123.81)])
+    # Broad low shoulder south of the revised path. Preserve the grade
+    # between the clinic lane and the entrance to the parking bays.
+    east=sh.LineString([*join().coords,(-619.,121.),(-583.,123.81)])
     dist=sh.distance(pts,east)
     apron=ramp((y-113.)/4.)*ramp((-567.-x)/33.)
     # Include the diagonal at (-616,136) in the 8 m preview. The

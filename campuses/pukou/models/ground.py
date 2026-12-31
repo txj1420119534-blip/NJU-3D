@@ -179,6 +179,8 @@ class Site:
             yun_edge.grade(self,ramp)
             import yun_lane
             yun_lane.grade(self,ramp)
+            import ridge_steps
+            ridge_steps.grade(self,ramp)
         self.basin(Point(-130,96).buffer(12).simplify(.35),-2.18,"stage")
         if getattr(c,"xinghu",False):
             from lake_edges import lower_bank
@@ -345,10 +347,6 @@ class Site:
                 from fieldwalk import end
                 return end(self,p,top,openings)
             adjust=None
-            if name=="西环道" and getattr(self.c,"stadium",False):
-                import yun_drive
-                top=top.difference(yun_drive.middle())
-                adjust=yun_drive.tie
             if name=="宿舍环道南段":
                 from bath import feather
                 adjust=feather
@@ -570,14 +568,14 @@ class Site:
             import end_path
             yun_drive.avenue(self,north,tail,entries.union(end_path.gate()))
             north_entrance.avenue(self)
-            trace=[*yun_lane.join().coords,*west_tie]
-            gate=Point(*west_tie[-1]).buffer(5.131).union(yun_drive.middle().buffer(.11))
+            from wood_steps import build as stone_trail
+            stone_trail(self,yun_lane.join(),yun_drive.middle())
         else:
             self.road("金陵大道",[north,(-655,94),(-654,141),(-618,224),(-550,259),*tail],
                       11,offset=.077,openings=entries)
             trace=[(-653.566,142),(-619,121),*west_tie]
             gate=Point(*west_tie[-1]).buffer(5.131) if west is not None else None
-        self.road("西环道",trace,6.1,offset=.067,openings=gate)
+            self.road("西环道",trace,6.1,offset=.067,openings=gate)
         # The utility lane ends at the pump and the flat-roof building.
         self.road("西平北支",[dining.world(-105.14,-34.32),dining.world(-44.1,-34.32)],3.6,
                   "walk",False,offset=.084)

@@ -635,6 +635,19 @@ function grounds(scene,buffer,offset){
   const s=((x-a[0])*q-(y-a[1])*p)/det,t=(u*(y-a[1])-v*(x-a[0]))/det;
   if(s>=-1e-6&&t>=-1e-6&&s+t<=1.000001)return a[2]*(1-s-t)+b[2]*s+c[2]*t;
  }
+ // Index the stair treads, sloping fan, cheeks and western fork.
+ // Matching triangles are shared with the sampled camera paths.
+ const woodCells=new Map();
+ for(const t of scene.metadata.wood_steps||[]){
+  const face=[t.slice(0,3),t.slice(3,6),t.slice(6,9)];
+  const xx=[t[0],t[3],t[6]],yy=[t[1],t[4],t[7]];
+  for(let i=cell(Math.min(...xx));i<=cell(Math.max(...xx));i++)
+   for(let j=cell(Math.min(...yy));j<=cell(Math.max(...yy));j++){
+    const k=bin(i,j);
+    if(!woodCells.has(k))woodCells.set(k,[]);
+    woodCells.get(k).push(face);
+   }
+ }
  // Precompute sloped deck panels once, including the narrow bends between flights.
  const panels=[];
  for(const [rows] of hill?.ridge?.decks||[]){
@@ -901,6 +914,15 @@ function grounds(scene,buffer,offset){
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)/(q.scale||100)+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const forest=woodCells.get(bin(cell(x),cell(y)));
+  if(forest){
+   let z=-Infinity;
+   for(const [a,b,c] of forest){
+    const top=triangle(x,y,a,b,c);
+    if(top!==undefined&&top>z)z=top;
+   }
+   if(z>-Infinity)return z;
+  }
   const end=scene.metadata.end_path;
   if(end&&x> -759&&x< -647&&y>12&&y<105){
    const {origin:[ox,oy,c,d],flight:[half,toe,go,count,foot,rise],surface,paving}=end;

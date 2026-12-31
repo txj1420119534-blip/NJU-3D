@@ -50,6 +50,7 @@ import seven_yard
 import seven_east
 import end_path
 import yun_steps
+import ridge_steps
 import crosswalk
 import meadow
 import hill
@@ -123,6 +124,7 @@ WALKS=[
  *seven_east.walks(),
  *end_path.walks(),
  *yun_steps.walks(),
+ *ridge_steps.walks(),
  *crosswalk.walks(),
  ("StageWalk","科学会堂登台与回望 · 推定",1.106,[
    (7.5,42.31),(7.5,45.73),(7.5,50.32),(7.5,54.73),
@@ -360,6 +362,7 @@ def terrain(root,scene):
                     bath=scene["metadata"].get("bath"),
                     end_path=end_path.prepare(scene["metadata"].get("end_path")),
                     yun=yun_steps.prepare(scene["metadata"].get("yun")),
+                    wood=ridge_steps.prepare(scene["metadata"].get("wood_steps")),
                     terrace=seven_east.prepare((scene["metadata"].get("seven") or {}).get("terrace")),
                     notice=scene["metadata"].get("notice_gallery"),
                     turn=(scene["metadata"].get("banks") or {}).get("turn"))
@@ -371,6 +374,7 @@ def elevation(grid,key,x,y):
     base=terrain_height(grid,x,y)+.073
     if key in end_path.KEYS:return end_path.level(grid["end_path"],x,y,base-.073)
     if key in yun_steps.KEYS:return yun_steps.level(grid["yun"],x,y,base-.073)
+    if key in ridge_steps.KEYS:return ridge_steps.level(grid["wood"],x,y,base-.073)
     if key in gate_house.KEYS:return gate_house.level(x,y,base)
     if key in clinic.KEYS:return clinic.level(x,y,base)
     if key in bath.KEYS:return bath.level(grid["bath"],x,y,base)
@@ -474,6 +478,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
         if only and only!=key:continue
         if key in end_path.KEYS and grid["end_path"] is None:continue
         if key in yun_steps.KEYS and grid["yun"] is None:continue
+        if key in ridge_steps.KEYS and grid["wood"] is None:continue
         if key in clinic.KEYS and not scene["metadata"].get("clinic"):continue
         if key in bath.KEYS and not grid["bath"]:continue
         if key in seven_east.ROUTE and grid["terrace"] is None:continue
@@ -492,7 +497,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                 "Yu","Book","Library","Stone")):continue
         if scene["metadata"]["variant"]=="art" and not key.startswith("Art"):continue
         if scene["metadata"]["variant"]=="gables" and not key.startswith(("Gable","Lixing","Eighth","Palm","Ridge")):continue
-        if scene["metadata"]["variant"]=="north" and not key.startswith(("Lixing","Eighth","Palm","Ridge","Bank")):
+        if scene["metadata"]["variant"]=="north" and not key.startswith(("Lixing","Eighth","Palm","Ridge","Bank","Wood")):
             if "gym" not in scene["assets"] or key not in ("GymWalk","GymWing","HoopsWalk","TrackLap"):continue
         if key.startswith("Ridge") and terraces.KEY not in scene["assets"]:continue
         if key.startswith("Palm") and palm.KEY not in scene["assets"]:continue
@@ -623,6 +628,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in bath.KEYS:u,v,h=bath.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key in end_path.KEYS:u,v,h=end_path.gaze(key,x,y,z,u,v,h,blend)
             if key in yun_steps.KEYS:u,v,h=yun_steps.gaze(key,x,y,z,u,v,h,blend)
+            if key in ridge_steps.KEYS:u,v,h=ridge_steps.gaze(key,x,y,z,u,v,h,blend)
             if key in seven_east.ROUTE:u,v,h=seven_east.gaze(key,x,y,z,u,v,h,blend)
             if key in seven_yard.ROUTE:u,v,h=seven_yard.gaze(key,x,y,z,u,v,h,blend)
             if key in seven_walk.KEYS:u,v,h=seven_walk.gaze(key,x,y,z,u,v,h,blend)
@@ -870,14 +876,14 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in ("GymWalk","GymWing"):
                 x,y=pos[j]
                 u,v=vault.place(u,v)
-            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS) else 22.
+            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS,*ridge_steps.KEYS) else 22.
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,lens)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop","OctagonAscent") or key.startswith(("Jinling","Seven","Bath","Clinic","Gate","Stone","Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank")):
+        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop","OctagonAscent") or key.startswith(("Jinling","Seven","Bath","Clinic","Gate","Stone","Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank","Wood")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

@@ -355,7 +355,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(("Gable","Lixing","Eighth","Palm","Ridge"))}
     if layout=="north":
         extra=("CourtsWest","Gym","Hoops","Oval","Pitch","Bank","Poly","Nets","Xishan",
-               "SportsEye","WingGoal","Bleacher") if north_fields else ()
+               "SportsEye","WingGoal","Bleacher","Wood","Pole") if north_fields else ()
         c.cameras={k:v for k,v in c.cameras.items() if k.startswith(extra+(
             "Lixing","Eighth","Palm","Ridge","Gable7","Gable8","Gable9","Gable10","Gable11","GableTen","GableStep","GableBack","GableRoof"))}
     if layout=="orchard":
@@ -385,7 +385,8 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "seven":getattr(c,"seven",None),
               "yun_water":getattr(terrain,"yun_water",None),
               "yun":getattr(c,"yun",None),
-              "end_path":getattr(c,"end_path",None),
+              "end_path":getattr(c,"end_path",None) if "home25" in c.groups else None,
+              "wood_steps":getattr(c,"wood_steps",None),
               "crosswalk":getattr(c,"crosswalk",None),
               "yu":yu.META if not partial else None,
               "dining":dining.META if layout in ("campus","blocks") else None,
