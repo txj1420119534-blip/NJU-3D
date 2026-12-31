@@ -1,0 +1,63 @@
+{
+  "station": {
+    "id": "Hankou-Aurum",
+    "eye": [
+      -3.81,
+      6.48,
+      4.33
+    ],
+    "target": [
+      -0.9,
+      6.585,
+      1.664
+    ],
+    "lens": 52,
+    "focus": 4.1,
+    "yaw": 56.5,
+    "pitch": 5.2,
+    "ev": -1.6
+  },
+  "options": {
+    "width": 3840,
+    "height": 1620,
+    "raySun": true,
+    "grade": true,
+    "reflection": 64,
+    "spacing": 48,
+    "samples": 8,
+    "aperture": 4.5,
+    "spread": 0.0051,
+    "horizon": 5,
+    "radius": 0.21
+  },
+  "hits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    5682,
+    42758613,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    6557113,
+    349080,
+    71426,
+    0,
+    0,
+    0,
+    24486
+  ],
+  "quality": 94
+}
