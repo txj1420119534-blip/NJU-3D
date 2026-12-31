@@ -22,8 +22,45 @@ inline float streak(float a,float b){
            .13f*noise(a*81.2f,b*2.91f);
 }
 
-// A book's coordinate system follows the radius of the spine. The image
-// scale is tied to its physical width and height, not to a full texture tile.
+// Binding coordinates carry the volume number and the gilding mask.
+// bindery.cover clamps both endpoints of each paperboard to one U,
+// so the stamp stops at the hinge. A fabric weave cannot use that U:
+// it would stretch a single column of texels down the whole board.
+struct CoverUV {
+    float u,v;
+    V across,up;
+};
+
+inline CoverUV jacket(const Ray& hit,V n) {
+    const auto& ray=hit.raw.hit;
+    const auto& mesh=*hit.proto;
+    // The stage reader checks each block of 160 triangles and 84 points.
+    // Four 19-vertex rings and one inset box. Use the straight-sided
+    // ring just above the bevel. The fore-edge has a separate mapping.
+    const V* spine=mesh.rest+(ray.primID/160u)*84u+19;
+    const auto tri=mesh.tri[ray.primID];
+    const auto& m=hit.ref->mat;
+    auto world=[&](V a){return delta(m,a);};
+    V p=mesh.rest[tri.a]*(1.f-ray.u-ray.v)+mesh.rest[tri.b]*ray.u+mesh.rest[tri.c]*ray.v;
+    V x=unit(world(ex)),y=unit(world(ey)),up=unit(world(ez));
+    V q=world(p-spine[1]);
+    unsigned f=ray.primID%160u,edge=(f/2)%19u;
+    if(f>=114)return {dot(q,x),dot(q,y),x,y};
+    if(edge==18)return {dot(q,y),dot(q,up),y,up};
+
+    // Integrate the actual polygonal spine from the left hinge, preserving
+    // arc length on the curved surface and at both joins to the boards.
+    float run=0.f;
+    for(unsigned j=1;j<edge;j++)run+=length(world(spine[j+1]-spine[j]));
+    V a=world(spine[edge+1]-spine[edge]);
+    V tangent=unit(a);
+    if(edge==0)run=-length(a);
+    float s=run+dot(world(p-spine[edge]),tangent);
+    V across=cross(up,n);
+    if(dot(across,tangent)<0.f)across=-across;
+    return {s,dot(q,up),unit(across),up};
+}
+
 template<class Surface> inline void book(const Library& scans,const Ray& hit,V n,float width,Surface& out){
     const UV uv=hit.texcoord();
     if(uv.u<0.f){
@@ -40,8 +77,15 @@ template<class Surface> inline void book(const Library& scans,const Ray& hit,V n
     u32 bay=hash(hit.instance*5173u+327u),volume=hash(bay+u32(uv.u)*657u);
     float lot=rand01(bay),seed=rand01(volume),age=rand01(volume+17);
     auto scan=lot<.24f?Leather:Linen;
-    V x=unit(hit.ref->basis.normal(ey)),up=unit(hit.ref->basis.normal(ez));
-    Grain cloth=scans[scan].sample(seed*.32f+.034f*u,.287f*v+age*.26f,width);
+    CoverUV st=jacket(hit,n);
+    V x=st.across,up=st.up;
+    // A tighter weave than the coarse upholstery source. Reduce the
+    // fibre footprint and widen the pixel filter in the same ratio.
+    float pitch=scan==Leather?1.34f:1.94f;
+    V ray{hit.raw.ray.dir_x,hit.raw.ray.dir_y,hit.raw.ray.dir_z};
+    float stretch=1.f/max(.138f,abs(dot(n,ray)));
+    Grain cloth=scans[scan].sample(seed*.32f+pitch*st.u,pitch*st.v+age*.26f,width*pitch,
+                                   stretch,dot(ray,x),dot(ray,up));
     float w=fade(width,.018f);
     float gold=smooth(out.foil*2.41f);
     float grain=cloth.pore*.45f+cloth.cavity*.35f;
@@ -62,14 +106,14 @@ template<class Surface> inline void book(const Library& scans,const Ray& hit,V n
     float hide=scan==Leather?1.f:0.f;
     V faded=mix(albedo*dye*(.792f+.205f*age+.159f*dust),V{.494f,.329f,.211f},
                 (.096f+.133f*age)*use*wear);
-    float yarn=.209f*(noise(39.3f*u+age,51.37f*v+seed)-.5f)*w;
-    V clothDye=cloth.dye(1.57f,.23f)*(.981f+.47f*grain+yarn);
+    float yarn=.146f*(noise(731.f*st.u+age,282.f*st.v+seed)-.5f)*fade(width,.0023f);
+    V clothDye=cloth.dye(.844f,.271f)*(.999f+.291f*grain+yarn);
     albedo=mix(faded*clothDye,albedo*mix(white,clothDye,.37f),gold);
     float head=band(abs(v-.961f),.0042f,width/.28f);
     float tail=band(abs(v-.036f),.0036f,width/.28f);
     float scored=(head+tail)*smooth(.45f+lot)*w;
     out.albedo=albedo*(shadow*(1.f-.26f*scored));
-    V bump=(x*cloth.x+up*cloth.y)*(.581f-.25f*gold);
+    V bump=(x*cloth.x+up*cloth.y)*(.396f-.237f*gold);
     bump+=x*((u-.5f)*(.13f+.18f*burnish));
     bump+=up*(.1f*scored*(v<.5f?-1.f:1.f));
     out.normal=deflect(n,out.normal,bump*w);
@@ -105,22 +149,25 @@ template<class Surface> inline void gate(const Library& m,Role type,const Materi
     float gate=.61f*run+.26f*bleed+.13f*thread;
     float flood=smooth((gate+.12f*(body-.61f)-.493f)*5.87f);
     float mottling=noise(u*26.21f+v,v*19.79f+bleed*.737f);
-    float skirt=.092f+.551f*sq(flood)+.152f*sq(run);
+    // A sheltered joint bleeds more gradually than an exposed one.
+    // Avoid a continuous hard band directly below the coping.
+    float joint=noise(u*.964f,body*.16f);
+    float skirt=.049f+(.133f+.282f*joint)*sq(flood)+.124f*sq(run);
     float head=smooth(1.256f-(distance+.104f*(mottling-.5f))/skirt);
     // Old wash drains in narrow rivulets. Their edges fray and their
     // intensity decays as they leave the damp stone at the coping.
-    float rinse=sat(.752f+.269f*mottling-.413f*distance+.093f*(thread-.5f));
-    float soak=(face?.231f:1.f)*(.143f+.857f*flood)*head*rinse;
+    float rinse=sat(.736f+.294f*mottling-.731f*distance+.139f*(thread-.5f));
+    float soak=(face?.196f:.571f)*(.143f+.857f*flood)*head*rinse*(.71f+.51f*joint);
     float bloom=smooth((.44f-body-.4f*dirt.pore)*6.78f);
     float pit=sat(-cut.cavity-.47f*cut.pore);
     V baseDye=face?mix(mat.albedo,V{.143f,.171f,.195f},.77f):
-                 mix(mat.albedo,V{.166f,.224f,.264f},.76f);
-    float strength=face?1.14f:1.31f;
+                 mix(mat.albedo,V{.162f,.231f,.263f},.86f);
+    float strength=face?.984f:.872f;
     V pixels=cut.dye(strength,.36f)*dirt.dye(face?.27f:.309f,.18f);
     V stone=baseDye*pixels*(.867f+.213f*body-.387f*pit);
-    stone=mix(stone,stone*V{.237f,.285f,.296f},soak);
+    stone=mix(stone,stone*V{.304f,.351f,.37f},soak);
     stone=mix(stone,V{.059f,.074f,.047f},sat(.589f*base*(.63f+run)));
-    float fleck=(.24f*base+.34f*head+.048f)*bloom;
+    float fleck=(.24f*base+.225f*head+.048f)*bloom;
     stone=mix(stone,V{.463f,.462f,.437f},fleck);
     if(face){
         float lip=1.f-smooth(abs(distance)*35.f);

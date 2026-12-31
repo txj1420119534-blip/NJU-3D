@@ -1,11 +1,63 @@
 // Exercise the film sampler with a generated bank. This test does not
 // require the full geometry, a render, or a copy of the original scans.
 #include "../film/light.hpp"
-#include "../film/scope/texture.hpp"
+#include "../film/scope/finishes.hpp"
 #include <cmath>
 
 namespace {
 using namespace patina;
+
+// Interleaved cloth and gold on one bound volume, in the layout from
+// bindery.cover. Exercise a reflected, rotated and rescaled edition too.
+void books() {
+    float largest=0;
+    int edges=0;
+    for (float width : {.018f,.032f,.057f}) {
+        for(float sx : {1.f, -1.62f}) {
+            V points[84]{};
+            V *rim=points+19;
+            rim[0]={-.204f,0,0};
+            rim[18]={-.204f,width,0};
+            for (int j=1;j<=17;++j) {
+                float angle=float(j-9)*.19634954f;
+                rim[j]={.008f*cosf(angle),width*.5f*(1+sinf(angle)),0};
+            }
+            for(int j=0;j<19;++j)rim[j+19]=rim[j]+ez*.182f;
+            Triangle triangles[160]{};
+            Prototype shape;
+            shape.rest=points;
+            shape.tri=triangles;
+            Matrix t={{0,-.937f,0,144,sx,0,0,-275,0,0,1.32f,8}};
+            Instance copy;
+            copy.set(0,t);
+            Ray h{};
+            h.ref=&copy;h.proto=&shape;
+            float last=-.204f*abs(sx);
+            for (u32 j=0;j<18;++j) {
+                u32 k=38+2*j;
+                triangles[k]={19+j,20+j,39+j};
+                V side=delta(t,rim[j+1]-rim[j]),normal=unit(cross(side,ez));
+                h.raw.hit.primID=k;
+                h.raw.hit.u=0;h.raw.hit.v=0;
+                CoverUV a=jacket(h,normal);
+                h.raw.hit.u=1;
+                CoverUV b=jacket(h,normal);
+                h.raw.hit.u=0;h.raw.hit.v=1;
+                CoverUV c=jacket(h,normal);
+                float expected=last+length(side);
+                for(float e : {a.u-last,b.u-expected,c.u-b.u,c.v-b.v-.182f*1.32f,
+                               dot(a.across,unit(side))-1.f,dot(a.up,ez)-1.f}) {
+                    if(!std::isfinite(e)||abs(e)>1e-6f)throw std::runtime_error("Book cloth seam or scale");
+                    largest=max(largest,abs(e));
+                }
+                last=expected;
+                ++edges;
+            }
+        }
+    }
+    printf("Bindings: %d intervals. Maximum error %.8g\n",edges,double(largest));
+}
+
 
 void verify(const char *path) {
     Stage scene;
@@ -64,6 +116,7 @@ void verify(const char *path) {
 int main(int argc, char **argv) {
     try {
         if (argc != 2) throw std::runtime_error("Supply one finish.xl");
+        books();
         verify(argv[1]);
         return 0;
     } catch (const std::exception &e) {
