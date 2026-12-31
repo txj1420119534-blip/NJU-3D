@@ -29,7 +29,7 @@ def rejects(fn,reason):
 
 
 def make(root):
-    from refine import encode
+    from refine_picks import encode
     from pick import packed,SAMPLE
     root.mkdir()
     views={}

@@ -150,9 +150,12 @@ CHROME=/usr/bin/chromium node "$a/readout.test.js" "$nq/calibration.json"
 
 ```bash
 # 先完成上节的初表。以下命令新建二版，重跑可沿用同一批已核实的 .checked
-"$p" -I "$a/refine.py" "$n8" "$q/pick" "$nq/precise" -j 1
+"$p" -I "$a/refine_picks.py" "$n8" "$q/pick" "$nq/precise" -j 1
 node "$a/precision.test.js" "$nq/precise" "$nq/precision.json"
 "$b" -I "$a/depth_return.py" "$nq/precise" "$nq/picking" "$nq/depth-return.json"
+
+# 核实同一次装配能读取入口行程和 75 台相机的双层取点表
+"$p" -I "$a/import_test.py" "$nq/precise"
 
 # 人工构造相叠表面、空像素和错误记录，单独检验两端
 "$p" -I "$a/refine_test.py" "$nq/small-depth"
@@ -161,3 +164,7 @@ node "$a/refine.test.js" "$nq/small-depth"
 ```
 
 合成样本两端各回读 17,985 个交点。造表和 Blender 读回分别拒绝 3 项、6 项不一致输入。前端拒绝 50 项错误记录。前端数值测试使用 Node，未在这一步模拟浏览器点击。图册装配默认对 n8 优先采用就绪的第二版，亦可显式给出 `--picks "$nq/precise"`。完整重开模型检查时，将上文 `relocate.py` 和 `observations.py --picks` 的取点路径同步改到这一版。
+
+### 与步行模块一起装配
+
+入口行程使用 `guide/refine.py` 的净距筛查函数。第一次把全部双层取点表装入图册时，同名取点脚本先被 Python 找到，入口检查导入失败。取点脚本现名 `atlas/refine_picks.py`，内容 SHA-256 仍为 `4e78b2bbdf89bbbe29da85b190615e42d486f34a15a629b4d9ca65b1e9da5759`。重新装配前后分别核对 75 个视图和编码器的对应关系。[导入检查](import_test.py)在两个独立进程中交换导入顺序，均须从正确的文件取得净距检查及取点编码。再次复跑上述合成样本，两端的交点数和拒绝数相同。
