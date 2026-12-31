@@ -444,6 +444,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "yu":yu.META if not partial else None,
               "yu_turn":yu_drive.META if not partial else None,
               "yu_floor":getattr(c,"yu_floor",None),
+              "avenue_road":getattr(c,"avenue_road",None),
               "dining":dining.META if layout in ("campus","blocks") else None,
               "supply":refectory_east.PROFILES if layout in ("campus","blocks") else None,
               "supply_yard":getattr(c,"supply_yard",None),

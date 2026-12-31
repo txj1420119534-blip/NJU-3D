@@ -141,7 +141,7 @@ def style(label):
     if label.startswith("quad_pane"):return "window"
     if label.startswith("quad_floor"):return "concrete"
     if label.startswith("quad_"):return "wall"
-    if label.startswith("verge_"):return "asphalt"
+    if label.startswith(("verge_","bays_")):return "asphalt"
     if label.startswith("star_"):return "wall"
     if label in ("hall_frame","hall_lead","hall_bronze"):return "alloy"
     if label.startswith("hall_"):return "concrete"
@@ -385,5 +385,9 @@ COLORS.update(quad_ash="bbbbbc",quad_grout="959596",quad_dark="494c50",
               quad_trim="c4c7c5",quad_dry="8c8075",quad_stain="827770")
 for j,swatch in enumerate(("bebfbf","c1c1bf","babab9","bcbdbd","b9bcbe","c0c0c1")):
     COLORS[f"quad_face{j}"]=swatch
+COLORS.update(bays_slab="ada79b",bays_field="aea599",bays_joint="706658",
+              bays_plain="b3a99b",bays_cloud="a79d90",bays_inset="938e85",
+              bays_iron="665346",bays_kerb="aba394",bays_grey="bab5a9",
+              bays_repair="99948d",bays_dry="bdb09e",bays_red="824946")
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

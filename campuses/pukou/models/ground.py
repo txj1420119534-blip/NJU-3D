@@ -210,6 +210,9 @@ class Site:
             # The bicycle hardstand in 1-05 spans the abrupt change
             # in the old 30 m grid. Ease the drop south of the road.
             level(42.,110.,-322.,-284.,-3.55,10.)
+            # Both corners of each ramp cell must use the toe datum.
+            # The 8 m draft can reach west to X=40 at the first turn.
+            level(40.,56.,-300.,-280.,-3.55,4.)
             # A mown field in 1-05 d. Spread the change of grade over
             # the open lawn, with no change to the kerb or gate levels.
             lawn_z=-3.55+(ENTRY+3.55)*ramp((-322.-y)/43.)
@@ -384,11 +387,16 @@ class Site:
         if record:
             self.c.lanes.append({"name":name,"width":width,"points":flush(coords)})
             self.routes.append(route)
+        if getattr(self.c,"northeast",False) and name=="中央大道":
+            import avenue_surface
+            avenue_surface.field(self)
+            return
         if getattr(self.c,"northeast",False) and name=="孔子路" and coords[0][0]>-184.:
             # 1-14 right: the verge opposite the turn is unbroken.
             # Retain the former reservation for the seeded nursery.
             import minghu
             coords=minghu.CROSS
+            openings=box(-36.62,-327.,2.,-298.)
         if getattr(self.c,"northeast",False) and name=="南段步道":
             # 1-14 left. At the west corner the short path finishes on
             # Kongzi Road. Beyond it the plaza bed reaches the car bays.
@@ -397,10 +405,12 @@ class Site:
             import minghu
             x=coords[0][0]
             if x<0.:
+                x=-16.966
                 end=LineString(minghu.CROSS).intersection(LineString([(x,-363.),(x,-308.)]))
-                coords=(coords[0],(x,end.y))
+                coords=((x,-382.67),(x,-322.63),(x,end.y))
             else:
-                coords=(coords[0],(x,-335.1),(14.43,-333.81),(13.48,-332.81),(10.82,-332.214))
+                coords=((17.142,-382.67),(17.142,-335.1),(16.672,-333.81),
+                        (15.722,-332.81),(13.062,-332.214))
             self.c.lanes[-1]["points"]=flush(coords)
         if getattr(self.c,"northeast",False) and name==star_lane.LINK:
             # The western approach ends in a shared brick crossing.
@@ -520,11 +530,13 @@ class Site:
         import xuefu
         xuefu.road(self,frontage())
         self.hard(0,-394,66.4,23,"concrete",.095)
-        self.hard(0,-267,56,46,"concrete",.078)
+        if getattr(self.c,"northeast",False):self.free(0,-267,56,46)
+        else:self.hard(0,-267,56,46,"concrete",.078)
         # The two entrances on the east side use the local grades and
         # paving joints in labcourt.floors rather than a single terrace.
         for s in (-1,1):
             self.road("南段步道",[(s*14.9,-379),(s*14.9,-289)],3.1,"walk",False,offset=.075)
+            if getattr(self.c,"northeast",False):continue
             for y in range(-375,-330,3):
                 self.strip(self.grades,(s*7.64-.69,y),(s*11.91-.69,y),.067,"paint",.122)
             self.strip(self.grades,(s*7.64-.69,-375),(s*7.64-.69,-333),.093,"paint",.117)

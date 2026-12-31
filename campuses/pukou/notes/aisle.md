@@ -89,3 +89,17 @@ flock "$lock" "$py" -I "$p/film/lawn_sight.py" "$cpu" "$model" "$run/view.json"
 flock "$lock" "$py" -I "$p/film/detail.py" "$cpu" "$model/scene.pk4" "$run/lawn" \
   AisleField AislePark AisleLawn AisleFork AisleWestbound AisleRow AisleGate AisleBack --samples 3 --threads 4 --strata
 ```
+
+## F · 从南一门方向过孔子路到教学楼台阶
+
+[道路控制](../survey/avenue_bays.py)沿用 A 段换算关系。下述站号均为校方全景。[校核脚本](../survey/avenue_bays_check.py)保留了南侧两排各 12 个近点、各一个远端检验点，以及北侧纵向车位和丁字口的读点。1 b、f 用 2624 方图去掉前 512 行后的细图。b 在（813，994）起按原尺寸读。f 在（711，1122）起取 644 × 762，缩到 75%。1-14 b 用 640 方图第 283 行起放大 1.5 倍。
+
+- 1 b 面南。西排北端回算 Y 为 −320.53 米，东排 −317.74 米。线距分别约 2.55、2.52 米。远处各延到约 22 格，线距放宽到约 2.57 米。终点与远端检验相差 1.59、2.00 米，末几格数量不确定。1-14 b 可见路面横缝和一截较短的槽。丁字口向西，两侧扩口不等宽。
+- 1 d 和 1-04 各侧面可辨方形补路区、切缝、盖板、格栅。保留约 68.72 平方米的补路区，略去全景拼接留下的圆痕。台阶以南西侧暂取 9 格，东侧 14 格。1 f 朝北西侧分 3 和 2 格，中间留空。共 72 格仅用来表达这些照片中的道路分区，不能作为现行泊位数。
+- [面层](../models/avenue_surface.py)在地形上按三角面裁切，衔接南段中轴、孔子路、低台阶及玉辉楼两段坡。坡脚向内搭接 18 毫米。向导使用路面朝上的三角形。第一版东侧圆盖按平路安放，在低机位只剩半圈。[同机位改前与改后](../evidence/P76-apron.jpg)显示随坡安放的效果。四处圆盖和格栅中心分别高出所在表面 15 和 19 毫米。初测台阶前北端横过路沿时有约 34 毫米高差，短路沿已退到净开口之外。
+- 2026-12-31 UTC。先看 4 米中轴 T 的 Nadir、ToYu、TR、North、Inlet、Grate，再看 U 和整校 V 的 TF、TR、TB、TL、FromRoad、ToYu、North、South、West、Tree、Nadir、East、Pool、Return、Inlet、Grate、Mouth、SouthRow、Parallel。V 另看 Lip、Cut、Low。四线程，整校诊断三采样，局部另用四采样。V 有 178 组、3,941 部件、14,777,777 源面、90,356,554 展开面，影视网格约 381 MiB。474 笔标线均有支撑，1,920 个车位线样本比路面高 3.5995 至 3.6005 毫米。纵向 25,214 点、横过路口 4,779 点、台阶入口 2,981 点，最大相邻升降分别为 1.86、2.20、0.12 毫米。仅表示离散采样和程序内部吻合程度。
+- 8 米草模 W 在玉辉楼坡脚失配。补齐西南角地形插值范围后复测中轴 X（8 米）和 Y（4 米），教学楼、玉辉楼、便道和路面校核通过。X 的路口指引与可见表面最多相差 3.28 毫米。Y 复看 Inlet、FromRoad、North、Park、Row。待补路灯、护栏和道路两侧绿化并复测浏览器。未测 Unity、UE。
+
+```sh
+flock "$lock" "$py" -I "$p/survey/avenue_bays_check.py" "$model" "$run/bays.json"
+```

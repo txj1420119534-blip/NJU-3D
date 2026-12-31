@@ -880,6 +880,7 @@ function grounds(scene,buffer,offset){
  const woodCells=triangles(scene.metadata.wood_steps);
  const yardCells=triangles(scene.metadata.supply_yard);
  const turnCells=triangles(scene.metadata.yu_floor);
+ const avenueCells=triangles(scene.metadata.avenue_road);
  function surface(map,x,y){
   const faces=map.get(bin(cell(x),cell(y)));
   if(!faces)return;
@@ -1513,6 +1514,9 @@ function grounds(scene,buffer,offset){
   if(rotunda&&x>-165&&x<-131&&y>-234&&y<-184){
    const level=atriumLevel(x,y,previous);
    if(level!==undefined)return level;
+  }
+  if(scene.metadata.avenue_road&&x>-37&&x<35&&y>=-382.5&&y<=-192){
+   h=surface(avenueCells,x,y)??h;
   }
   if(scene.metadata.yu_floor&&x>38&&x<123&&y>-328&&y<-277){
    h=surface(turnCells,x,y)??h;

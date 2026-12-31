@@ -16,6 +16,7 @@ import siyuan
 import plaza
 import yu
 import yu_lawn
+import avenue_bays
 import dining
 import service_green
 import rear_lane
@@ -214,10 +215,12 @@ def place(c,s):
         screen=frontscreen.KEY in c.groups and group in {"grove","copse","garden"}
         shoulder=northeast.KEY in c.groups and group in STREET
         park=yu_lawn.KEY in c.groups and group in {"grove","copse","garden"}
+        junction=bool(getattr(c,"avenue_road",None))
         island=star_lane.KEY in c.groups
         def replanted(x,y):
             return ((island and star_lane.replace(group,x,y)) or
                     (park and yu_lawn.within(x,y)) or
+                    (junction and avenue_bays.renew(group,x,y)) or
                     (limits.quad and humanities.within(x,y)) or
                     (shoulder and northeast.renew(x,y)) or
                     (grove and group in ("grove","copse","bamboo","garden","lighting") and grove(x,y)) or

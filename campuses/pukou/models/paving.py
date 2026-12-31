@@ -108,6 +108,7 @@ def curb(c,site):
             for j in range(14):
                 y=-382+j*15.4
                 if x>-20 and -294<y<-238: continue
+                if x>-20 and getattr(c,"northeast",False) and -383.<y<-192.:continue
                 if x<-200 and y>-311.:continue
                 a=x+sign*(4.937 if x<-200 else 11.43)
                 z=site.z(a,y)
@@ -116,6 +117,7 @@ def curb(c,site):
     # Dining Hall 15 service covers now belong to its measured apron.
     # Lines south of Kongzi Road are generated in Site.paths_main.
     # 1_d shows asymmetric ends of two more rows closer to the plaza.
+    if getattr(c,"northeast",False):return
     for side,y0,n in [(-1,-275.38,15),(1,-279.72,14)]:
         a,b=(side*7.086-.67,side*11.914-.67)
         site.strip(p,(a,y0),(a,y0-2.82*n),.086,"paint")

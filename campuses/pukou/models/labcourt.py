@@ -115,10 +115,8 @@ def approach(p,q,left,right,x,y,z1,z2,spacing,drains=False):
             for j in range(6):
                 a=u+(j-2.5)*.072
                 q.box(a,v,z(a)+.021,.042,.576,.01,"weatherbar")
-    else:
-        for t in (.188,.784):
-            k=left+(right-left)*t
-            q.cyl(x+1.46,k,z(x+1.46)+.002,.306,.013,"rail",16)
+    # On the lower approach 1_d shows two covers and a rectangular
+    # grate. Build them with the adjoining slope in avenue_surface.
 
 
 def floors(c):
