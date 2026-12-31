@@ -264,7 +264,7 @@ WALKS=[
  ("DiningReturn","从餐厅经北侧梯段回到金陵大道",1.101,[
    (20.154,-.697),(16.951,-.489),(13.58,-.42),(7.179,-.309),(2.614,-.089),
    (-.67,.031),(-2.26,.117),(-3.192,.482),(-3.64,1.132),(-3.808,2.105),
-   (-3.829,3.873),(-3.835,4.612),(-3.894,5.937),(-4.28,7.12),
+   (-3.717,3.873),(-3.706,4.612),(-3.789,5.937),(-4.28,7.12),
    (-5.087,7.914),(-6.251,8.311),(-8.048,8.383),(-10.681,8.431),
    (-14.691,8.353),(-19.885,8.201),(-23.74,7.849),(-29.705,7.347),(-35.047,6.951)]),
  ("DiningSouth","学生餐厅 · 南侧梯段至门廊",1.041,[
@@ -669,6 +669,11 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key=="LectureLoop":
                 a,b=lecture_site.local(x,y)
                 u,v=pos[min(n-1,j+round(1.56*fps))]
+                # Keep looking through the door until clear of the hinge.
+                wait=blend(a,10.41,8.81)*blend(a,7.29,8.14)*blend(b,-4.37,-5.77)
+                tx,ty,_=lecture_site.world(a-1.411,lecture_site.DOOR)
+                u+=.726*wait*(tx-u)
+                v+=.726*wait*(ty-v)
                 h=elevation(grid,key,u,v)+1.609
                 if a>10:
                     h-=.18
@@ -810,6 +815,11 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
                     u,v=dining.world(a-4.117*sin(yaw),b-4.117*cos(yaw))
                     h-=.681-.524*t
                 elif key=="DiningReturn":
+                    # Follow the glazing until the corner column clears.
+                    wait=blend(b,.37,3.34)*blend(b,6.81,4.361)
+                    tx,ty=dining.world(a+.48,b+3.761)
+                    u+=wait*(tx-u)
+                    v+=wait*(ty-v)
                     h-=.375*blend(a,-1.,-4.)*blend(a,-19.,-11.)
                 elif key=="DiningSouth":
                     h+=1.97*blend(a,-8.,-22.)

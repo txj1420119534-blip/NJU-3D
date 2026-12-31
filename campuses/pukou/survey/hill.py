@@ -228,12 +228,13 @@ def gaze(key,x,y,z,u,v,h,t,blend):
         # Show some tread even during the steeper first flight.
         h-=1.113*blend(t,11.327,5.582)
         u,v,h=shift(blend(x,-307,-298),c.X,c.Y,c.BEAM)
-        yaw=196.+66.*blend(t,27.48,32.61)-118.*blend(t,32.087,38.21)
-        yaw+=26.*blend(t,37.26,40.17)
+        # See through the diagonal between the two shared columns.
+        yaw=196.+66.*blend(t,27.48,32.47)-131.*blend(t,31.76,36.27)
+        yaw+=34.*blend(t,38.27,39.95)
         pitch=1.482-1.836*blend(t,27.,33.6)+.629*blend(t,34.,38.)
         return shift(blend(t,25.7,30.59),*look(yaw,pitch))
     if key=="HillsideEast":
-        yaw=-44.+109.*blend(t,-.26,3.994)-77.*blend(t,3.586,8.3)
+        yaw=-44.+109.*blend(t,1.92,3.99)-77.*blend(t,4.02,8.3)
         u,v,h=shift(blend(t,10.79,7.692),*look(yaw,.117-.436*blend(t,1.75,5.47)))
         # At a nearly level exit an eye-height ray would miss the
         # paving completely, especially above the steeper east slope.
