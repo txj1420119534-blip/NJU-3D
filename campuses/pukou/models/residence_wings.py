@@ -119,14 +119,21 @@ def facade(p,kit,i,length,h,floor,band,wall,face):
     edge=narrow/2+.278
     bay=(length-2*edge)/7.
     with p.at(0. if face<0 else length,face*(r.DEPTH*.5-.777),0.,0. if face<0 else pi):
-        p.block(.008,length-.008,0.,.524,-.16,h,wall)
-        p.block(.002,length-.002,-.092,.526,-.23,floor+.16,"sandstone")
+        raised=(i,face) in ((19,-1),(21,1))
+        if raised:
+            from rear_wing import foundation
+            foundation(p,i,length,bay,edge,band,floor)
+        bottom=(1.103 if i==19 else 1.048) if raised else -.16
+        p.block(.008,length-.008,0.,.524,bottom,h,wall)
+        p.block(.002,length-.002,-.092,.526,bottom-.01 if raised else -.23,floor+.16,
+                "rear_skirting" if raised else "sandstone")
         for j in range(8):
             x=edge+j*bay
             w=narrow if j in (0,7) else wide
             x1,x2=x-w/2,x+w/2
             typ="end" if j in (0,7) else "pair"
-            p.block(x1-.042,x2+.042,-.686,.271,-.111,floor,wall)
+            p.block(x1-.042,x2+.042,-.686,.271,bottom if raised else -.111,floor,
+                    "rear_skirting" if raised else wall)
             if j<7:
                 # A recessed service riser on the less visible return.
                 u=x+.5*(w*.5+bay-(narrow if j==6 else wide)*.5)
@@ -334,7 +341,7 @@ def slope(p,q,a,b,x,y,lo,hi,colour,vents=True):
 
 
 def longroof(p,q,i,length,h,crown,band,wall):
-    e=length-2.779
+    e=length-(.213 if i<22 else 2.779)
     shade="rose_eave" if i<=22 else "muted_eave"
     # The centre spine and the end stair are independent of the tiles.
     p.block(-.007,e+.218,-1.711,1.711,h-.246,crown-.22,wall)
@@ -352,6 +359,11 @@ def longroof(p,q,i,length,h,crown,band,wall):
             with p.at((j+.49)*e/12,sign*1.728,0.,pi if sign==1 else 0.):
                 p.wall(0.,-.017,z+.553,1.126,.17,"shadowline")
                 for k in range(4):p.wall(k*.283-.415,-.022,z+.548,.049,.174,"metal")
+        if i<22:
+            # The east return projects beyond the sleeping rooms.
+            for j in range(1,int(length/3.74)):
+                q.box(j*3.74,sign*.852,crown-.171,.029,1.578,.026,"seam")
+            continue
         # The smaller stair landing has a square return at the far end.
         p.block(e,length+.362,min(.62*sign,u*.879),max(.62*sign,u*.879),h-.366,h+2.443,wall)
         p.box(e+1.597,sign*4.738,h+2.477,3.199,7.338,.154,"membrane")
@@ -365,6 +377,7 @@ def longroof(p,q,i,length,h,crown,band,wall):
         # The dark joints are placed along the narrow drainage valley.
         for j in range(1,int(length/3.74)):
             q.box(j*3.74,sign*.852,crown-.171,.029,1.578,.026,"seam")
+    if i<22:return
     p.block(e+.003,length+.661,-1.42,1.42,h-.074,h+2.585,"white_tile")
     if i==23:
         for j in range(2):
@@ -373,6 +386,11 @@ def longroof(p,q,i,length,h,crown,band,wall):
 
 def endwall(p,q,i,length,h,floor,band,wall):
     f=(h-floor)/6
+    if i>=22:west_return(p,length,h,floor,f,wall,band)
+    gable(p,q,h,floor,f,wall,band)
+
+
+def west_return(p,length,h,floor,f,wall,band):
     with p.at(length,0.,0.,Q):
         p.block(-8.394,8.394,0.,.451,-.238,h,wall)
         p.block(-1.743,1.743,-.603,.324,-.211,h+2.291,"cool_tile")
@@ -391,6 +409,9 @@ def endwall(p,q,i,length,h,floor,band,wall):
             p.cyl(x,-.11,-.13,.072,h+.531,"stone",8)
             for j in range(6):
                 p.cyl(x,-.11,j*f+floor+.694,.092,.076,"rail",8)
+
+
+def gable(p,q,h,floor,f,wall,band):
     with p.at(0.,0.,0.,-Q),q.at(0.,0.,0.,-Q):
         p.block(-8.481,8.481,0.,.361,-.23,h,wall)
         p.box(0.,-.064,(floor-.031)*.5,16.961,.157,floor+.245,"sandstone")
@@ -414,12 +435,14 @@ def wing(c,key,i,site=None):
     floor=(r.GRADE_W+9*r.RISE_W if i>=22 else r.GRADE_E+6*r.RISE_E)
     kit=SchoolWalls(c,key)
     turn=0. if s>0 else pi
-    band="claret_band" if i>=22 else "rose_band"
+    band="claret_band" if i>=22 else "rear_ribbon" if i in (19,21) else "rose_band"
     wall="facade_grey" if i>=22 else "ivory_tile"
     def part(label,n=0):return place(c,key,label,x,y,turn,n)
     with part("sleeping_wings") as p:
         for side in (-1,1):facade(p,kit,i,length,h,floor,band,wall,side)
-        p.block(.107,length-.106,-8.197,8.197,-.186,floor+.054,"sandstone")
+        south=-6.072 if i==19 else -8.197
+        north=6.072 if i==21 else 8.197
+        p.block(.107,length-.106,south,north,-.186,floor+.054,"sandstone")
         p.block(.078,length-.109,-8.415,8.415,h-.318,h+.005,"porcelain")
     with part("end_walls") as p,part("leader",1) as q:
         endwall(p,q,i,length,h,floor,band,wall)
@@ -427,6 +450,9 @@ def wing(c,key,i,site=None):
         drum(p,q,i,h,crown,floor,band,wall)
     with part("pitched_roof") as p,part("battens",1) as q:
         longroof(p,q,i,length,h,crown,band,wall)
+    if i<22:
+        import rear_wing
+        rear_wing.build(c,key,part,kit,i,length,h,crown)
     with part("galleries") as p,part("balustrades",1) as q:
         for t in (-1,1):
             other=i if s*t>0 else i-1

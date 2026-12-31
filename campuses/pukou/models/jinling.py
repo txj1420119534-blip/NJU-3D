@@ -23,6 +23,8 @@ NORTH,SOUTH=173.5,-162.5
 def houses(c,site):
     for i,way in enumerate(WAYS,16):
         src=f"w{way} · 2024 guide · VR 2-03, 2-06, 2-17, 3-02, 3-04, 2-20"
+        if i<=21:
+            src+=" · east stair from 2-11 / 2-12 / 3-10" if i in (18,19,21) else " · rear transferred"
         if i==19:src+=" · 2026-09 visit · common rooms schematic"
         if i in (16,17,19,22):src+=" · entrance transferred"
         if i==25:
@@ -129,6 +131,9 @@ def street(c,site):
 
 
 def backyards(c,site):
+    from ribbons import cover
+    from back_lane import axis
+    approaches=c.part(KEY,"rear_approaches")
     with place(c,KEY,"rear_lanes",0.,0.) as p,place(c,KEY,"courtyard_fences",0.,0.,detail=1) as q:
         for i in r.PAIRS:
             _,x,y,s,*_=r.layout(i)
@@ -138,7 +143,10 @@ def backyards(c,site):
             at=x-s*8.12
             a,b=sorted((back,at))
             for t in (-1,1):
-                p.box((a+b)*.5,y+t*10.79,-.063,b-a,1.479,.083,"light_walk")
+                if s<0 and site is not None:
+                    line=axis([(a,y+t*10.79),(back+.084,y+t*10.79)])
+                    cover(site,approaches,line.buffer(1.479*.5,cap_style="flat"),"light_walk",.067)
+                else:p.box((a+b)*.5,y+t*10.79,-.063,b-a,1.479,.083,"light_walk")
             for j in range(6):
                 u=x-s*(29.986+4.021*j)
                 for t in (-1,1):
@@ -150,14 +158,20 @@ def backyards(c,site):
             for j in range(9):
                 low=y-12.234+j*2.721
                 if j==4:continue
-                q.box(back,low,1.005,.079,.078,2.324,"court_net")
+                def delta(v):
+                    if s>0 or site is None:return 0.
+                    return site.z(*g.world(back,v))-g.Z+.089
+                q.box(back,low,1.005+delta(low),.079,.078,2.324,"court_net")
+                start,end=delta(low),delta(low+2.721)
                 for z in (.278,1.383,1.943):
-                    q.box(back,low+1.36,z,.071,2.726,.06,"court_net")
+                    if s>0:q.box(back,low+1.36,z,.071,2.726,.06,"court_net")
+                    else:q.tube((back,low,z+start),(back,low+2.721,z+end),.037,"court_net",6)
                 for k in range(1,14):
-                    q.box(back,low+.194*k,.992,.029,.032,2.041,"court_net")
+                    v=low+.194*k
+                    q.box(back,v,.992+start+(end-start)*k/14,.029,.032,2.041,"court_net")
             for t in (-1,1):
                 c.obstacle(KEY, *g.world(back,y+t*6.795),.119,10.926,g.Z-.113,2.311,g.ANGLE)
-            p.box(back-s*1.531,y,-.075,2.971,24.723,.109,"concrete")
+            if s>0 or site is None:p.box(back-s*1.531,y,-.075,2.971,24.723,.109,"concrete")
             if site:
                 ax,ay,*_=r.survey_portal(i)
                 u,v=sorted((back,ax-s*8.12))
@@ -165,6 +179,8 @@ def backyards(c,site):
 
 
 def cameras(c):
+    import rear_lane
+    rear_lane.cameras(c)
     # Standalone fixed views, distinct from the measured VR cube rotations.
     # The framed orthos exclude the neighboring wings and movable plantings.
     for key,title,a,b,lens in (

@@ -32,12 +32,14 @@ import plaza
 import avenue_register
 import jinling_green
 import service_green
+import rear
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
     **avenue_register.windows(),
     **jinling_green.windows(),
     **service_green.windows(),
+    **rear.windows(),
     **gate_house.windows(),
     **clinic.windows(),
     **bath.windows(),

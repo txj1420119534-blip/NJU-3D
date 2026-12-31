@@ -135,6 +135,11 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 
 
 def style(label):
+    if label in {"rear_teal","rear_paint","rear_jamb","rear_wire","rear_handle",
+                 "rear_mesh","rear_sash","rear_bead"}:return "alloy"
+    if label in {"rear_haze","rear_pane","rear_vent"}:return "window"
+    if label in {"rear_concrete","rear_stone"}:return "concrete"
+    if label.startswith("rear_"):return "wall"
     if label=="lawn_path":return "paver"
     if label in {"lawn_aluminium","lawn_slat","lawn_strip"}:return "alloy"
     if label.startswith("lawn_"):return "wall"
@@ -308,6 +313,21 @@ COLORS.update(lawn_skirting="d1999a",lawn_plaster="dfded6",lawn_flat="535051",
               lawn_high="c26759",lawn_sky="93acc3",lawn_slat="a1b3ca",
               lawn_strip="8094af",lawn_canvas="427d83",lawn_path="bb906d",
               lawn_aluminium="a7aba7",lawn_coping="bfad98")
+
+COLORS.update(rear_cream="e1ddd5",rear_skirting="ab7278",rear_ribbon="bb8188",
+              rear_cap="b4767e",rear_mortar="935b60",rear_shade="845059",
+              rear_concrete="b1aaa2",rear_tread="978f88",rear_shadow="625e5e",
+              rear_stone="b5ad9e",rear_brow="d2cdbd",rear_damp="b5aea3",
+              rear_rain="968f87",rear_spot="817974",rear_rust="815449",
+              rear_teal="245478",rear_paint="346486",rear_jamb="27485c",
+              rear_wire="5a5955",rear_pane="333845",rear_vent="626675",
+              rear_handle="453136",rear_mesh="3c4347",rear_haze="849199",
+              rear_sash="bcbab6",rear_bead="4a5456",rear_sill="e0daca",
+              rear_hollow="464240",rear_ochre="ac864e",rear_trail="c2b8a5")
+
+for i,col in enumerate(("d5d1c6","cfcabf","c7c3b9","bfbbb2","b5b2aa",
+                        "aba8a1","a19e98","949390","83817f")):
+    COLORS["rear_tint"+str(i)]=col
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

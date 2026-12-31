@@ -120,7 +120,10 @@ def north(s,rest,entries,width,offset,*,continue_to_gate=False):
 def seeds(rows):
     """Give the generic nursery the same sequences as before registration."""
     result=[]
+    import rear_lane
     for row in rows:
+        row=rear_lane.seeds(row)
+        if not row["width"]:continue
         p=row["points"]
         if row["name"]=="金陵大道":
             if tuple(p[-1])==SOUTH:

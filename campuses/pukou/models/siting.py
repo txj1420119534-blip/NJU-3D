@@ -17,6 +17,7 @@ import plaza
 import yu
 import dining
 import service_green
+import rear_lane
 import bath
 import seven_rise
 import yun_trees
@@ -132,6 +133,7 @@ class Limits:
                 return "xiping"
             if -56.-pad<u<-16.+pad and -296.<v<-161.:
                 return "south2"
+        if self.residence and rear_lane.replaces(x,y):return "rear_lane"
         if self.residence and -773.<x<-540. and -318.<y<62.:
             u,v=dining.local(x,y)
             if (-53.-pad<u<-38.9 and -54.<v<49.8 or
@@ -198,6 +200,7 @@ def place(c,s):
         def replanted(x,y):
             return ((grove and group in ("grove","copse","bamboo","garden","lighting") and grove(x,y)) or
                     (limits.xiping and service_green.replace(x,y)) or
+                    (limits.residence and rear_lane.replaces(x,y)) or
                     (limits.bath and bath.within(x,y)) or
                     (limits.seven and seven_rise.within(x,y)) or
                     (limits.yun and (yun_trees.within(x,y) or end_path.within(x,y))) or

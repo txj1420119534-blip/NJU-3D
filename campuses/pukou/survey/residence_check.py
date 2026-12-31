@@ -81,8 +81,11 @@ def rows(centres):
                 for d in (3.15,9.25):take(q+sign*d,y,.89)
     for i in (20,23):
         for v in (-9.835,9.835):take(*r.centre(i,17.419 if i==23 else 17.115,v),.001)
-    for y in (48.611+18.93*k for k in range(7)):
-        for x in (-139.71,65.39):take(x,y,.001)
+    import rear_lane
+    if len(rear_lane.TREES)!=7:raise ValueError("Back lane stations")
+    for j,(x,y) in enumerate(rear_lane.TREES):
+        take(-139.71,48.611+18.93*j,.001)
+        take(x,y,.001)
     # P27 removed station 10 to leave the Xiping entrance clear.
     for j in (0,1,2,4,5,6,7,8,9,11,12,13):
         take(r.VERGE_W-3.321+.563*np.cos(j),-158.02+j*7.915,.001)
@@ -184,7 +187,7 @@ def check(model):
             else:
                 windows=amount("pair_bay","end_bay")
                 ac=amount("condenser")
-                if (windows,ac)!=(96,168):
+                if (windows,ac)!=(96,180 if i<22 else 168):
                     raise ValueError(f"{asset} modules {windows}, condensers {ac}")
             stats.update(bays=windows,condensers=ac)
             if i in r.PAIRS:

@@ -24,6 +24,7 @@ import dining
 import residence
 import xiping
 import west_routes
+import rear_lane
 import lake_routes
 import xinghu
 import minghu
@@ -238,6 +239,7 @@ WALKS=[
    (-535,-57.8),(-534.75,-51),(-534.28,-41),(-534.01,-34),
    (-534,-27),(-534,-19),(-534,-13.75)]),
  *west_routes.WALKS,
+ *rear_lane.WALKS,
  *lake_routes.WALKS,
  *ming_walks.WALKS,
  ("ResidenceCross","宿舍区 · 从西圆厅经金陵大道进入东圆厅",1.086,
@@ -452,6 +454,7 @@ def elevation(grid,key,x,y):
     if key in ("BookWalk","LibraryClass"):
         _,v=siyuan.local(x,y)
         return siyuan.Z+siyuan.rise(v)+.012*ramp(v,siyuan.DOOR-.28,siyuan.DOOR+.14)
+    if key in rear_lane.KEYS:return rear_lane.level(x,y,base-.073)
     if key=="BambooWalk":return base+.05
     if key.startswith("Art"):
         level=atelier.height(x,y)
@@ -562,7 +565,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             control=[yu.world(*point) for point in control]
         if key.startswith("Dining"):
             control=[dining.meal_world(*point) for point in control]
-        if key.startswith(("Residence","West","Xiping","Xinghu")):
+        if key.startswith(("Residence","West","Xiping","Xinghu","Rear")):
             control=[dining.world(*point) for point in control]
         control=np.asarray(control)
         knots=np.r_[0,np.linalg.norm(np.diff(control,axis=0),axis=1).cumsum()]
@@ -884,6 +887,7 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key.startswith(("West","Xiping")):u,v,h=west_routes.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Xinghu"):u,v,h=lake_routes.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key.startswith("Minghu"):u,v,h=ming_walks.gaze(key,x,y,z,u,v,h,s[j],blend)
+            if key in rear_lane.KEYS:u,v,h=rear_lane.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="BambooWalk":h-=.65
             if key.startswith("Art"):u,v,h=atelier.gaze(key,x,y,z,u,v,h,s[j],blend)
             if key=="TwinService":u,v,h=backcourt.gaze(x,y,z,u,v,h,s[j],blend)
@@ -944,14 +948,14 @@ def compose(scene,root,fps=8,*,only=None,pace=None,ease=0.):
             if key in ("GymWalk","GymWing"):
                 x,y=pos[j]
                 u,v=vault.place(u,v)
-            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS,*ridge_steps.KEYS) else 22.
+            lens=19.5 if key in ("GateReturn",*crosswalk.KEYS,*clinic.KEYS,*bath.KEYS,*seven_rise.RISE_KEYS,*seven_walk.KEYS,*seven_yard.ROUTE,*seven_east.ROUTE,*yun_steps.KEYS,*end_path.KEYS,*ridge_steps.KEYS,*rear_lane.KEYS) else 22.
             records.append([round(float(i),5) for i in (x,y,z,u,v,h,lens)])
         # Smooth vertical changes at the foot and head of flights. Leave the
         # measured path in plan intact. Never smooth across distinct walks.
         motion=np.asarray(records[first:])
         for axis,seconds in ((2,.214),(5,.329)):
             motion[:,axis]=gaussian_filter1d(motion[:,axis],seconds*fps,mode="nearest")
-        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop","OctagonAscent") or key.startswith(("Jinling","Seven","Bath","Clinic","Gate","Stone","Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank","Wood")):
+        if key in student_entries.ENTRANCES or key in ("StageWalk","StarWalk","GymWalk","GymWing","LixingLoop","LixingMat","LectureLoop","OctagonAscent") or key.startswith(("Rear","Jinling","Seven","Bath","Clinic","Gate","Stone","Court","Yu","Dining","Residence","West","Xiping","Xinghu","Minghu","Hillside","Twin","Eighth","Palm","Ridge","Bank","Wood")):
             # At a tight return the look-ahead and the back-wall target
             # change rapidly. Ease yaw through the branch cut, retaining
             # eye positions and the complete vertical sight line.

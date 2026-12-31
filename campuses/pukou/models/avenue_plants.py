@@ -238,8 +238,10 @@ def belt(c,kit,site=None):
         for k in range(8):
             y=48.611+18.93*k
             if y>164.:break
-            for x in (-139.71,65.39):
-                tree(x,y,-.08,k,False,rng.uniform(.893,1.05))
+            import rear_lane
+            tree(-139.71,y,-.08,k,False,rng.uniform(.893,1.05))
+            u,v=rear_lane.TREES[k]
+            tree(u,v,-.08,k,False,rng.uniform(.893,1.05),upright=True)
         # Append after all the existing courts to preserve their seeds.
         from dining_garden import crossing
         crossing(c,kit,tree)

@@ -1202,6 +1202,16 @@ function grounds(scene,buffer,offset){
    const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
    if(u>=east-w-.08&&u<=east+.05&&v>=end&&v<toe+2.33)h=tz+base+r*clamp(.5+(toe-v)/t,0,n);
   }
+  if(scene.metadata.rear_lane&&x>-568&&x<-547&&y>-313&&y<14){
+   const {origin:[tx,ty,tz,az],rows,flight:[,depth,go,w]}=scene.metadata.rear_lane;
+   const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
+   for(const [cx,cy,count,rise,foot] of rows){
+    const a=u-cx;
+    if(a<-.01||a>depth+go||Math.abs(v-cy)>w*.5)continue;
+    h=tz+foot+rise*clamp(.5+(depth-a)/go,0,count);
+    break;
+   }
+  }
   if(scene.metadata.residence&&x>-760&&x<-546&&y>-316&&y<61){
    const [tx,ty,tz,az,head,go,theta,back,apron,half,,,splay,entries]=scene.metadata.residence;
    const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;

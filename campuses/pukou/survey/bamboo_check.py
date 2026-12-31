@@ -18,6 +18,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import bamboo_register as b
 import court_register as c
 import dining as d
+import kongzi
 import residence as r
 from platform_fit import project
 from poly_green_check import place
@@ -92,13 +93,20 @@ def clearance(data,lookup,scene):
     axis=sh.LineString(lane["points"][:2])
     half=.5*lane["width"]
     key=lookup["land_tracks"]
-    pts=data[key+"v"][data[key+"f"],:2]
-    selected=sh.distance(sh.points(pts.mean(axis=1)),axis)<half+.05
+    verts=data[key+"v"][:,:2]
+    faces=data[key+"f"]
+    pts=verts[faces]
+    # Select the entire physical strip, including the last narrow sliver
+    # at each DEM seam. Its centroid can lie outside the nominal lane.
+    paving=kongzi.RETURN_WIDTH*.5
+    selected=sh.distance(sh.points(verts),axis)[faces].max(1)<paving+.0005
     track=sh.polygons(pts[selected])
     gap=sh.distance(track,building)
     j=int(np.argmin(gap))
     nearest=sh.shortest_line(building,track[j])
-    if not gap[j]>2.7:raise ValueError(("Kongzi Road",gap[j],nearest))
+    physical=building.distance(axis)-paving
+    if gap[j]<=2.7 or abs(gap[j]-physical)>.0005:
+        raise ValueError(("Kongzi Road",gap[j],physical,nearest))
     key=lookup["jinling_walk_verges"]
     border=sh.polygons(data[key+"v"][data[key+"f"],:2])
     reach={}

@@ -192,6 +192,9 @@ class Site:
         if getattr(c,"minghu",False):
             drain(self)
         support(self)
+        if getattr(c,"minghu",False):
+            import rear_lane
+            rear_lane.grade(self)
         self.root=c.group("land","地形、湖岸与道路","terrain","GLO-30 · OSM · 2024 map",
                           (-300,-50),"graded")
         self.p=c.part(self.root,"tracks")
@@ -274,6 +277,9 @@ class Site:
         if getattr(self.c,"stadium",False) and self.step in (4,8):
             from ovalfield import footing
             footing(self,t)
+        if getattr(self.c,"minghu",False):
+            from back_lane import terrain_cut
+            terrain_cut(self,t)
         self.pools()
 
     def pools(self):
@@ -337,6 +343,19 @@ class Site:
         if record:
             self.c.lanes.append({"name":name,"width":width,"points":flush(coords)})
             self.routes.append(route)
+        if getattr(self.c,"minghu",False) and name=="孔子路" and coords[0][0]<-618.:
+            # The street climbs over the Xing Lake bank. Cut at every
+            # terrain edge to avoid a diagonal across the steep verge.
+            from ribbons import cover
+            import rear_lane as rear
+            import dining as d
+            top=route.buffer(.5*width,cap_style="flat")
+            cover(self,p,top,mat,offset)
+            lip=top.difference(route.buffer(.5*width-.24))
+            east=LineString([d.world(rear.SPINE[0][0],y) for y in (-175.,-161.)])
+            mouth=east.buffer(.5*rear.WIDTH+.42)
+            cover(self,self.grades,lip.difference(mouth),"edge",offset+.029)
+            return
         if getattr(self.c,"gables",False) and name in {
                 "宿舍环道","宿舍环道南段","力行馆北","西山路","西环道","器材区南步道","运动馆西侧",
                 "器材区东步道","器材区北步道","器材区西步道","器材区横道","器材区东北口","运动馆南通道",
@@ -463,7 +482,7 @@ class Site:
         import kongzi
         from ribbons import lane
         for route in (kongzi.WEST,east):
-            self.road("孔子路",route,7.66,"service",record=False,offset=.086)
+            self.road("孔子路",route,kongzi.RETURN_WIDTH,"service",record=False,offset=.086)
         line=LineString([*kongzi.WEST[:-1],*kongzi.axis().coords,*east[1:]])
         lane(self,"孔子路",line,kongzi.WIDTH)
         import gate_house
@@ -590,13 +609,19 @@ class Site:
                   "concrete",False,offset=.086)
         for y in ((-101.2,) if branch else (-101.2,24.11,66.3)):
             self.road("学生公寓通道",[(-752,y),(-651,y)],3.8,"walk",False,offset=.074)
-        for y in (-100.5,24.49,52.):
-            self.road("学生公寓东侧",[(-651,y),(-551,y)],3.8,"walk",False,offset=.074)
+        rear=getattr(self.c,"minghu",False)
+        if rear:
+            from back_lane import drive
+            drive(self)
+        else:
+            for y in (-100.5,24.49,52.):
+                self.road("学生公寓东侧",[(-651,y),(-551,y)],3.8,"walk",False,offset=.074)
         # The centre of a court is interrupted by a porch, and sometimes
         # an annex. Reach the gates via the two outside service roads.
         import residence
         for i in residence.PAIRS:
             x,y,side,*_=residence.survey_portal(i)
+            if rear and side<0:continue
             a,b=(-751.,-755.) if side==1 else (-550.,-556.)
             self.road("学生公寓后门",[(a,dining.world(0.,y)[1]),dining.world(b-dining.X,y)],
                       2.46,"walk",False,offset=.074)
@@ -606,7 +631,7 @@ class Site:
             end_lane.cameras(self.c)
         else:
             self.road("学生公寓西路",[(-751,-117),(-751,64)],4.22,offset=.084)
-        self.road("学生公寓东路",[(-550,-314),(-550,64)],4.4,offset=.083)
+        if not rear:self.road("学生公寓东路",[(-550,-314),(-550,64)],4.4,offset=.083)
         self.road("场外小径",[dining.world(-154.1,-175.6),dining.world(-133.1,-176.8),
                   dining.world(-106.219,-178.736),dining.world(-78.23,-180.839),dining.world(-43.8+jl.shift(-180.54),-180.54)],
                   2.377,"walk",False,offset=.076)

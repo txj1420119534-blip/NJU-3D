@@ -63,6 +63,43 @@ for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count),
        (key==="SevenFanDown"||key==="SevenLanterns")?scene.walking.frames[first][2]-1.66:undefined);
 }
+if(scene.metadata.rear_lane){
+ const {origin:[x,y,z,a],rows,flight:[top,depth,go,width,cap],closed}=scene.metadata.rear_lane;
+ const xy=(u,v)=>[x+Math.cos(a)*u-Math.sin(a)*v,y+Math.sin(a)*u+Math.cos(a)*v];
+ if(rows.length!==6||go<.26||width<2.2)throw new Error('Stair geometry');
+ const stops=[];
+ rows.forEach(([cx,cy,n,rise,foot],i)=>{
+  if(Math.abs(foot+n*rise-top)>.000001||rise>=.18||n!==[9,9,8,8,6,5][i])
+   throw new Error('Invalid rear flight '+i);
+  const r=16+i;
+  for(const dy of [-.94,-.47,0,.47,.94]){
+   const line=Array.from({length:n+1},(_,k)=>[
+    ...xy(cx+depth+(.5-k)*go,cy+dy),z+foot+1.66+rise*k]);
+   line.push([...xy(cx+.411,cy+dy),z+top+1.66]);
+   check('Rear'+r+'/up/'+dy,line);
+   check('Rear'+r+'/down/'+dy,line.reverse());
+  }
+  for(const side of [-1,1]){
+   for(let k=0;k<=n;k++){
+    const pt=xy(cx+depth-(k+.071)*go,cy+.5*side*(width+cap));
+    if(base.valid(...pt))throw new Error('Missing cheek at '+r+' '+pt);
+    stops.push(pt);
+   }
+  }
+  for(const dy of [-.64,0,.64]){
+   const pt=xy(cx-.014,cy+dy);
+   if(base.valid(...pt))throw new Error('Closed steel door '+r);
+   stops.push(pt);
+  }
+ });
+ const [west,w,b,t]=closed;
+ for(const k of [.04,.5,.96])for(const f of [.02,.5,.98]){
+  const pt=xy(west+k*w,b+(t-b)*f);
+  if(base.valid(...pt))throw new Error('Open basement stair');
+  stops.push(pt);
+ }
+ report.rear_lane={flights:rows.length,blocked:stops.length};
+}
 if(scene.metadata.wood_steps){
  const {points}=scene.lanes.find(lane=>lane.name==='竹山东阶');
  const last=points.length-2,foot=4.665,rise=.1667;

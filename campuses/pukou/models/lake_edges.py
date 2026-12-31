@@ -58,6 +58,19 @@ def recess(s):
             h=s.zz[iy,ix]
             over=h@w-cap
             if over<=0:continue
+            # On the coarse preview an 8 m cell can share the carriageway
+            # and the lake. Keep the shoulder and move the hidden terrain
+            # node below the flat bed instead, with a bounded cut.
+            if s.step==8 and over>.00001:
+                u,v=d.local(*((np.array([x0,y0])*s.step)+(s.X[0],s.Y[0])))
+                if 44.<u<101. and v>-193.:
+                    below=w*(h<cap-.03)
+                    if below@w>.07:
+                        change=below*(over/(below@w))
+                        h-=np.clip(change,0.,np.maximum(h-cap+5.95,0.))
+                        s.zz[iy,ix]=h
+                        over=h@w-cap
+                        if over<1.e-10:continue
             # Distribute the correction among high adjacent vertices,
             # weighted by their contribution at the interpolation point.
             pos=np.maximum(0.,h-cap)*w
@@ -104,6 +117,8 @@ def lower_bank(s):
     mask=ramp((7.38-np.abs(v-center))/3.16)*ramp((u+28.9)/4.55)
     mask*=ramp((-7.53-u)/4.2)
     s.zz[region]+=np.minimum(.0,d.Z+h-.126-zz)*mask
+    import rear_lane
+    rear_lane.junction(s)
     recess(s)
     s.reserve.append(Polygon(x.META["basin"]).buffer(5.3))
 
