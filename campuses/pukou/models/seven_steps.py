@@ -233,3 +233,5 @@ def build(c,s):
     c.seven_rise=r.metadata()
     import seven_court
     seven_court.build(c,s)
+    import seven_terrace
+    seven_terrace.build(c,s)

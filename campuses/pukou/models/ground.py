@@ -145,6 +145,8 @@ class Site:
             seven_rise.grade(self)
             import seven_yard
             seven_yard.grade(self)
+            import seven_east
+            seven_east.grade(self)
             if getattr(c,"stadium",False):
                 import poly_site
                 poly_site.grade(self)

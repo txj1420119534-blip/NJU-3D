@@ -53,8 +53,29 @@ def spline(coords,ds=.691):
     return LineString(seg(t)).simplify(.008)
 
 
-@lru_cache(maxsize=2)
-def axis(legacy=False):
+# Leave the 2-10 notice board and the lane junction where they were
+# surveyed. On the other side of the bend, the last pavers in 2-17
+# reach the centre of the old road. A short deviation reconciles the
+# two local registrations under foliage. Shape and magnitude estimated.
+BEND=(75.116,90.566,3.526)
+
+
+def local_bend(line,params=BEND):
+    from shapely.ops import substring
+    start,peak,offset=params
+    stop=line.project(Point(-403.521,-114.738))
+    first=substring(line,0.,start)
+    last=substring(line,stop,line.length)
+    p=np.asarray(substring(line,start,stop).segmentize(.341).coords)
+    t=start+np.r_[.0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
+    w=np.where(t>peak,(stop-t)/(stop-peak),(t-start)/(peak-start))
+    delta=offset*np.sin(w*np.pi*.5)**2
+    middle=LineString(p+delta[:,None]*np.array([.719,.695])).simplify(.004)
+    return LineString([*first.coords,*list(middle.coords)[1:-1],*last.coords])
+
+
+@lru_cache(maxsize=4)
+def axis(legacy=False,*,court=True):
     from shapely.ops import substring
     # Keep the previously checked centennial bend downstream of -17 m.
     base=spline(AHEAD+CENTRE,.325)
@@ -86,7 +107,8 @@ def axis(legacy=False):
     else:
         j=edit.project(close)
         pts.insert(next(i for i,q in enumerate(pts) if edit.project(Point(q))>j),tuple(close.coords[0]))
-    return LineString([*start.coords,*pts[1:-1],*rest.coords])
+    line=LineString([*start.coords,*pts[1:-1],*rest.coords])
+    return local_bend(line) if court else line
 
 
 @lru_cache(maxsize=1)

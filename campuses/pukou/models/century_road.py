@@ -81,7 +81,8 @@ def roads(s):
         from bath import TRACE,WIDTH
         import seven_rise
         border=border.difference(LineString(TRACE).buffer(WIDTH*.5+.31))
-        border=border.difference(seven_rise.lip())
+        import seven_east
+        border=border.difference(seven_rise.lip()).difference(seven_east.lip())
     shoulder=market.difference(market.buffer(-.129)).difference(widening.buffer(1.418))
     shoulder=shoulder.difference(main.buffer(1.934)).difference(ridge.apron())
     shoulder=shoulder.difference(box(-358.41,-149.,-276.51,-124.5))

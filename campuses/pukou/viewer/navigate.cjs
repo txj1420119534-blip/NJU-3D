@@ -70,6 +70,7 @@ if(scene.metadata.seven){
  const route=Object.fromEntries(scene.walking.shots.map(({key,first,count})=>
    [key,scene.walking.frames.slice(first,first+count)]));
  for(const [name,...parts] of [
+    ["D7/terrace","SevenBend","SevenEast"],
     ["D7/lunch","SevenDining","SevenMeals","SevenExit"],
     ["D7/skylights","SevenFan","SevenLanterns","SevenFanDown"]]){
   if(!parts.every(key=>route[key]))continue;
@@ -81,12 +82,25 @@ if(scene.metadata.seven){
  // from this room, even with another floor at exactly the same plan location.
  for(const key of ["Glazing","Entry","Displays","Foot","Turn","Shade","Atrium","Window",
                    "Tables","Aisle","Lightwell","Ring","Queue","WestGate","Low","Supply","Behind",
-                   "Corner","Notch","NOut","NNotch","WestRise","NGrass","Canvas","Van"]){
+                   "Corner","Notch","NOut","NNotch","WestRise","NGrass","Canvas","Van",
+                   "BackDoor","BackLight","BackSide","NEnd","Bend","Pavers","Rail","Doorstep","NJoin","TPlane"]){
   const view=scene.cameras["D7"+key];
   if(view)check("D7/spawn/"+key,[view.eye],view.eye[2]-1.66);
  }
- for(const key of ['SevenDelivery','SevenAlley','SevenCars','SevenWest']){
+ for(const key of ['SevenDelivery','SevenAlley','SevenCars','SevenWest','SevenBend','SevenEast']){
   if(route[key])check('D7/return/'+key,[...route[key]].reverse());
+ }
+ if(route.SevenBend&&route.SevenEast&&route.SevenAlley){
+  const rows=[...route.SevenBend,...route.SevenEast,...[...route.SevenAlley].reverse()];
+  check("D7/bendToAlley",rows);
+  check("D7/alleyToBend",[...rows].reverse());
+ }
+ if(scene.metadata.seven.terrace){
+  const {points,index}=scene.metadata.seven.terrace;
+  report.sevenTerrace=index.map(([a,b,c])=>{
+   const [x,y]=[0,1].map(i=>(points[a][i]+points[b][i]+points[c][i])/3);
+   return [x,y,base.height(x,y)];
+  });
  }
  if(scene.metadata.seven.courts?.bump){
   // Compare the manual ground (before camera smoothing) to the mesh.

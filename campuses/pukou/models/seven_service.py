@@ -76,8 +76,10 @@ def build(c):
             breaks(p,.0,n,REAR,CEILING,[(a1,a2,lo,hi)])
             grating(g,f,a1,a2,lo,hi,1)
             # Short rising return at the darker lower edge.
-            for i in range(11):
-                course(t,i*n/11.-.01,(i+1)*n/11.+.01,8.958-.024*i,.196)
+            v=[(x,y,z+w) for w in (-.098,.098)
+               for x,y,z in ((-.011,-.026,8.964),(n+.01,-.026,8.703),
+                             (n+.01,.012,8.703),(-.011,.012,8.964))]
+            t.add(v,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],LINE)
             course(t,-.012,n+.012,11.858,.189)
         with facade(e.uv(h),e.END,p,g,f,q,k,t) as n:
             slots=[(a-h,d-h,8.947,11.671) for a,d in e.COVERED]
@@ -101,6 +103,7 @@ def build(c):
 
 def views(c):
     def cam(key,title,t,d,z,s,r,h,lens=25.):
+        if key!="D7BackAir":z=float(e.y.yard(e.uv(t,d)[0]))+1.66
         c.camera(key,title,(*e.world(t,d),z),(*e.world(s,r),h),lens)
     cam("D7BackDoor","后场 · 蓝门与窗带",12.788,8.338,9.21,8.362,.175,9.906,22.)
     cam("D7BackLight","后场 · 双窗与斜折",.986,6.414,9.21,5.298,.31,9.891,23.)

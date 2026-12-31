@@ -771,10 +771,20 @@ function grounds(scene,buffer,offset){
   // either floor plate. At a landing the incoming level disambiguates
   // the lower passage and the upper balcony directly over it.
   const seven=scene.metadata.seven;
-  if(seven&&x> -499&&x< -411&&y> -195&&y< -65){
+  if(seven&&x> -499&&x< -408&&y> -195&&y< -65){
    const {frame:[ox,oy,co,si],plates:[ground,deck],corner:[lip,toe,rise,go,width,end],
     arc:[cx,cy,inner,outer,wall,lo,turn,hi],levels:[foot,step,upper,rear],flight}=seven;
    const u=-(x-ox)*co-(y-oy)*si,v=-(x-ox)*si+(y-oy)*co;
+   if(seven.terrace){
+    const {points,index,bounds:[x0,y0,x1,y1]}=seven.terrace;
+    if(x>=x0-.001&&x<=x1+.001&&y>=y0-.001&&y<=y1+.001){
+     for(const [a,b,c] of index){
+      const z=triangle(x,y,points[a],points[b],points[c]);
+      if(z!==undefined)return z;
+     }
+    }
+    if(seven.terrace.road&&inside([x,y],seven.terrace.road))return h-.073+seven.terrace.offset;
+   }
    if(seven.courts){
     const {west,levels:[yard],entrances,finish}=seven.courts;
     if(inside([u,v],west))return yard;
