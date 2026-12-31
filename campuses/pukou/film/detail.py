@@ -42,9 +42,11 @@ import northeast
 import meridian
 import star_lane
 import humanities
+import avenue_cross
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    **avenue_cross.windows(),
     **humanities.windows(),
     **star_lane.windows(),
     **meridian.windows(),
@@ -184,6 +186,9 @@ def run(cpu,source,out,keys,samples,threads,single=False,strata=False):
         if letter=="photo1280":
             if side%16 or len(cam)!=7:raise ValueError("Expected a 16:9 calibrated sensor")
             pose,roll=photo_pose(tag,cam,width=1280)
+        elif letter=="plaza_d":
+            from section import plaza_views
+            pose,roll=plaza_views(tag,cam,("dd",))[0]
         else:
             pose,roll=east_views(tag,cam,[letter*2],None)[0]
         selected.append(((name,*pose[1:]),roll))
