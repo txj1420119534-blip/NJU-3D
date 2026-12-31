@@ -125,8 +125,28 @@ def gather(root):
             view['studies'].append(dict(id=group, name=title, pad_m=pad, fit=study['fit'],
                 other=study['other'], rows=rows))
             totals['groups'] += 1
+    require(len(result) == 10 and totals['groups'] == 13 and totals['observations']==311, totals)
+    if 'horizon' in d['meta']:
+        from entry_marks import recast
+        src = root/'qa/survey.json'
+        extra = recast(root, src, frames)
+        require(not extra.keys() & result.keys(), 'repeated camera')
+        result.update(extra)
+        sources['porch'] = digest(src)
+        for view in extra.values():
+            group, = view['studies']
+            for p in group['rows']:
+                blocked = p['sight']['blocked']
+                totals['observations'] += 1
+                totals[group['role'] if p['fit'] else 'held_out'] += 1
+                totals['blocked' if blocked else 'visible'] += 1
+                if not p['fit'] and not blocked:
+                    totals['visible_held_out'] += 1
+            totals['groups'] += 1
+        require((len(result), totals['groups'], totals['observations'], totals['fit'],
+                 totals['reread'], totals['held_out'], totals['visible_held_out']) ==
+                (16, 19, 498, 309, 14, 175, 137), totals)
     totals['gates'] = len(result)
-    require(totals['gates'] == 10 and totals['groups'] == 13, totals)
     print(dict(totals), 'source marks with repeats kept by study')
     return dict(project=frames['project'], model=frames['model'], scene=frames['scene'],
                 sources=sources, stats=dict(totals), cameras=result)

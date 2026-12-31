@@ -22,6 +22,10 @@ module.exports=async({page,save,click,show,data,log,touch,canvas})=>{
     for(const [i,group] of d.studies.entries()){
       if(i)await click('#gateTabs button:nth-child('+(i+1)+')');
       assert((await text('gateStats')).includes(group.name));
+      if(name==='PondG14'){
+        assert((await text('gateStats')).includes('同图复核'));
+        assert((await text('gateRelated')).includes('14 个旧读点'));
+      }
       if(name==='FieldV127'&&group.rows[0].part==='mountain_screen'){
         assert((await text('gateStats')).includes('后续复用'));
         assert((await text('gateRelated')).includes('坡道拟合'));
@@ -54,6 +58,8 @@ module.exports=async({page,save,click,show,data,log,touch,canvas})=>{
         }
         assert.equal(await text('gateTarget'),rows[at-1].label);
         assert((await text('gateError')).includes(rows[at-1].error_px.toFixed(2)+' px'));
+        if(name==='PondG14')assert((await text('gateError')).includes('同图复核'));
+        if(name==='Passage786'&&check&&clear)assert.equal(count,32);
         if(check&&clear&&name==='FieldV127'&&group.rows[0].part==='mountain_screen'){
           assert.equal(count,1);
           assert((await text('gateError')).includes('复用点'));
@@ -94,6 +100,24 @@ module.exports=async({page,save,click,show,data,log,touch,canvas})=>{
           if(name==='LinkA19'||name==='FieldV127')await save('gate-'+name+'-detail');
           await click('#probeFit');
           assert(await page.isDisabled('#probeFit'));
+          if(rows.some(p=>p.alternatives)){
+            const example=rows.findIndex(p=>p.alternatives);
+            const now=+(await text('gatePos')).split(' / ')[0]-1;
+            const delta=(example+count-now)%count;
+            for(let j=0;j<Math.min(delta,count-delta);j++)
+              await click(delta<count-delta?'#gateNext':'#gatePrev');
+            assert.equal(await text('gatePos'),(example+1)+' / '+count);
+            for(let j=1;j<=rows[example].alternatives.length;j++){
+              const button='#gateCorners button:nth-child('+j+')';
+              await click(button);
+              assert.equal(await page.locator(button).getAttribute('aria-pressed'),'true');
+              assert((await text('gateCorners')).includes('蓝色十字'));
+            }
+            await save('gate-'+name+'-returns');
+            await click('#gateNext');
+            assert(!(await text('gateCorners')).includes('蓝色十字'));
+            await click('#probeFit');
+          }
           if(!touch){
             await canvas.focus();
             const at=+(await text('gatePos')).split(' / ')[0];
@@ -111,9 +135,9 @@ module.exports=async({page,save,click,show,data,log,touch,canvas})=>{
     await page.locator('#probe').waitFor({state:'hidden'});
   }
   if(!data.preview){
-    assert.equal(report.cameras,10);assert.equal(report.groups,13);
-    assert.equal(report.cases,52);assert.equal(report.marks,311);
-    assert.equal(report.held,126);assert.equal(report.clearHeld,101);
+    assert.equal(report.cameras,data.north?16:10);assert.equal(report.groups,data.north?19:13);
+    assert.equal(report.cases,data.north?76:52);assert.equal(report.marks,data.north?498:311);
+    assert.equal(report.held,data.north?175:126);assert.equal(report.clearHeld,data.north?137:101);
   }
   (log.surveys??=[]).push(report);
   console.log('calibration',JSON.stringify(report));

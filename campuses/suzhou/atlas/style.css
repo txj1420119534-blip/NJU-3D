@@ -378,6 +378,11 @@ dialog::backdrop{background:#0a1714c4}
 #gatePos,#gateError{font:600 15px/1.55 var(--mono);color:#254c42}
 #gateError{color:var(--red);font-size:17px}
 #gateSight{margin:3px 0 9px;font-size:14px}
+#gateCorners{padding:8px 0 4px;border-top:1px solid #ccd9ce;font-size:13px;line-height:1.6}
+#gateCorners button{margin:5px 5px 5px 0;min-height:36px;border-radius:4px;padding:3px 7px;
+  font-size:13px;background:#fbfcf9;color:#254c42;border:1px solid #bccfc6}
+#gateCorners button[aria-pressed=true]{background:#145261;border-color:#145261;color:white}
+#gateCorners p{margin:0 0 7px}
 #gateStats{margin:14px 0 10px}
 #gateStats>div{padding:4px 0;border-bottom:1px solid var(--rule)}
 #gateStats strong{font:600 14px/1.5 var(--mono)}
