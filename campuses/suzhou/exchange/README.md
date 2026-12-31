@@ -90,3 +90,25 @@ bash campuses/suzhou/film/compile.sh "$RAY" "$EMBREE_INCLUDE"
 - [投影试验](../survey/optics.py)在不同深度布置 6 块红色校准片，依次测水平、移轴、双向横滚加移轴、单独横滚和复位共 36 个中心。2026-12-29 的 768 × 432 试装中，Blender 4.5.16 相机和 Node 内的网页矩阵与解析值的最大差分别为 0.00025 和 0.00014 像素，Embree 实渲取色块质心为 0.202 像素以内。矩阵试验之外另做浏览器行走与画面复核。这些数字不表示与真实镜头的吻合程度。
 
 [十七食堂](../notes/seventeen-02.md)在通用六机位外追加 `Asset_River`、`Asset_Return` 和 `Asset_Court`。前两个方向互为反向，正对相对局部轴倾斜的长边。南入口保留为资产前方。独立 .blend 和整校 .blend 的 `83_seventeen` 灯组均应有 37 盏。GLB 重新布光需要使用 `--relight`。
+
+## 旋转模式与整栋回装校核
+
+在 Blender 4.5.16 中，原生分栋根对象通常使用 XYZ 欧拉角，glTF 导入器使用四元数。给后者写 `rotation_euler.z` 不会改变生效的旋转。测试取同一份天枢楼 GLB，在原点核过全部子件后挂接局部相机。直接写欧拉角时，`Detail_PorchF818` 的位置偏差约 2.1603 m。回看导入矩阵发现只完成平移。改用米制平移与朝向的完整变换矩阵，不切换根的旋转模式，重新核对相机基向量、焦距及主点。
+
+在 Blender 脚本中，`anchor` 是目录中的四个数，`root` 是刚导入的单体根对象。已有整校文件无需执行此步。
+
+```python
+from math import cos, sin
+from mathutils import Matrix
+import bpy
+
+x, y, z, a = anchor
+c, s = cos(a), sin(a)
+root.matrix_basis = Matrix(((c, -s, 0, x), (s, c, 0, y),
+                            (0,  0, 1, z), (0, 0, 0, 1)))
+bpy.context.view_layer.update()
+```
+
+[回读程序](verify.py)拒绝已移动或已有父对象的根。每栋都将原点状态和回装状态分开核对，即使原 GLB 不带相机。前者的 `max_world_error_bound` 是在当前文件坐标系内的误差上界，后者的 `placed.max_error_bound_m` 相对于整校实例直接计算。在内存中移动根节点、更新场景，逐个读取实际子节点的世界矩阵。用平移误差、线性变换差的谱范数乘以网格半径、局部顶点偏差乘以尺度求和。两次上限均为 0.001 m，结束还原原矩阵，不覆盖源件。本地历史参考件未定址，跳过回装。
+
+用 `.venv-bpy/bin/python -I campuses/suzhou/exchange/test_placement.py` 重跑 XYZ、四元数、轴角共十五组旋转、回装与还原测试，每次另试重复回装，预期拒绝。两组试装的文件往返误差不代表现场测绘精度。[天枢楼与文正楼的新版资产](../porch/README.md)另有灯具实体和局部镜头核查。

@@ -16,6 +16,7 @@ import sys
 import time
 from zipfile import ZipFile
 import bpy
+from mathutils import Matrix
 import numpy as np
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
@@ -194,6 +195,32 @@ def member(src,name):
             yield '/proc/self/fd/'+str(f.fileno()),digest,entry
 
 
+def place_root(root,anchor):
+    """Use one basis assignment for native Euler and imported quaternion roots."""
+    if root.parent or abs(np.asarray(root.matrix_world)-np.eye(4)).max()>1.e-6:
+        raise ValueError(('expected unparented local origin',root.name))
+    x,y,z,theta=anchor
+    c,s=cos(theta),sin(theta)
+    goal=np.array([[c,-s,0,x],[s,c,0,y],[0,0,1,z],[0,0,0,1]],float)
+    root.matrix_basis=Matrix(goal)
+    bpy.context.view_layer.update()
+    delta=np.asarray(root.matrix_world)-goal
+    if np.linalg.norm(delta[:3,3])>.00015 or abs(delta[:3,:3]).max()>1.e-6:
+        raise ValueError(('placement did not take effect',root.name,delta))
+
+
+def pose_bound(obj,pose,summary):
+    x,y,z,w,k=map(float,pose)
+    c=k*cos(w);s=k*sin(w)
+    M=np.array([[c,-s,0,x],[s,c,0,y],[0,0,k,z],[0,0,0,1]],float)
+    q=np.array(obj.matrix_world)-M
+    dt=float(np.linalg.norm(q[:3,3]))
+    # Spectral norm bounds every vertex under the affine difference.
+    error=dt+np.linalg.norm(q[:3,:3],2)*summary['radius']+summary['vertex_delta_m']*k
+    if not np.isfinite(error):raise ValueError(('invalid pose',obj.name))
+    return dt,float(error)
+
+
 def verify(file,asset,data,read,preview=None,*,path=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if path is None:path=str(file.resolve())
@@ -257,6 +284,7 @@ def verify(file,asset,data,read,preview=None,*,path=None):
             raise ValueError(('bad hierarchy',obj.name))
         by_id.setdefault(aid,[]).append(obj)
     total=0; maximum=0.;ex=None;delta_translation=0.;count=0
+    comparison=[]
     for p in data['parts']:
         if ref is not None and p['key'] not in ref:continue
         v,f,m,tr=read(p)
@@ -290,13 +318,9 @@ def verify(file,asset,data,read,preview=None,*,path=None):
             if obj.get('source_index')!=low+j or (asset and obj.parent!=root) or (glb and obj.get('id')!=j):
                 raise ValueError(('building instance',file.name,obj.name))
             if obj.data!=rows[0].data:raise ValueError(('mesh not shared',p['key']))
-            x,y,z,w,k=local_pose(a,anchor)
-            c=k*cos(w);s=k*sin(w)
-            M=np.array([[c,-s,0,x],[s,c,0,y],[0,0,k,z],[0,0,0,1]],float)
-            q=np.array(obj.matrix_world)-M
-            dt=float(np.linalg.norm(q[:3,3]));delta_translation=max(delta_translation,dt)
-            # Spectral norm bounds every vertex under the affine difference.
-            error=dt+np.linalg.norm(q[:3,:3],2)*summary['radius']+summary['vertex_delta_m']*k
+            dt,error=pose_bound(obj,local_pose(a,anchor),summary)
+            delta_translation=max(delta_translation,dt)
+            if asset:comparison.append((obj,tuple(a),summary))
             if error>maximum:maximum=error;ex=obj.name
             count+=1
     if by_id:raise ValueError(('unmatched',list(by_id)[:5]))
@@ -339,19 +363,23 @@ def verify(file,asset,data,read,preview=None,*,path=None):
                 raise ValueError(('local detail rig',file.name,key))
             campus[key]=data['cameras'][c['source_camera']]
         detail=campus_views(scene,dict(cameras=asset['details']))
-        # Move the root in memory exactly as the asset instructions specify.
-        # Do not resave this transformed scene over the local original.
+    placed=None
+    if asset and not asset.get('local_only'):
+        # Check every child in the actual campus frame, even for raw GLBs
+        # that carry no cameras. Restore the basis without saving changes.
         saved=root.matrix_basis.copy()
         try:
-            root.location=anchor[:3]
-            root.rotation_euler[2]=anchor[3]
-            bpy.context.view_layer.update()
-            detail['placed']=campus_views(scene,dict(cameras=campus))
+            place_root(root,anchor)
+            worst,name=max((pose_bound(o,a,m)[1],o.name) for o,a,m in comparison)
+            if worst>.001:raise ValueError(('placed error exceeds 1mm',name,worst))
+            placed=dict(mode=root.rotation_mode,instances=len(comparison),worst_instance=name,
+                        max_error_bound_m=worst)
+            if detail:detail['placed']=campus_views(scene,dict(cameras=campus))
         finally:
             root.matrix_basis=saved
             bpy.context.view_layer.update()
     return dict(filename=file.name,instances=count,meshes=len(summaries),materials=len(bpy.data.materials),
-                detail_cameras=detail,
+                detail_cameras=detail,placed=placed,
                 interior_lights=len(lights),framing=framing,motion=motion,
                 local_attributes=summaries,triangles=total,packed_images=len(media),missing=missing,
                 translation_error=delta_translation,max_world_error_bound=float(maximum),worst_instance=ex)
