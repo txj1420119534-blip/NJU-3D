@@ -315,6 +315,10 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
     if c.minghu:
         import hill_paths
         hill_paths.build(c,terrain)
+        import hill_thicket,hill_edge,hill_floor
+        hill_thicket.build(c,terrain)
+        hill_edge.build(c,terrain)
+        hill_floor.build(c,terrain)
         trail.cameras(c)
     if layout=="campus":
         from features import gardens

@@ -135,7 +135,8 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 
 
 def style(label):
-    if label.startswith("hill_soil"):return "grass"
+    if label.startswith("bud_"):return "leaf"
+    if label.startswith(("hill_soil","hill_moss","hill_mulch")):return "grass"
     if label.startswith("hill_"):return "concrete"
     if label in {"rear_teal","rear_paint","rear_jamb","rear_wire","rear_handle",
                  "rear_mesh","rear_sash","rear_bead"}:return "alloy"
@@ -339,5 +340,12 @@ for i,col in enumerate(("504c48","696967","817c72","969287","595552",
                         "686359","6f6c63","79736a","918777","b2a58e")):
     COLORS["hill_chip"+str(i)]=col
 
+COLORS.update(culm_ash="8d9577",culm_winter="abac92",bud_deep="cb526b",
+              bud_sun="f9b0b5",bud_warm="e68b99",bud_core="ffe3a2")
+COLORS.update(sun_bin="e5b829",bin_lid="f4d344",hydrant_red="99213a",hydrant_ruby="722338",
+              hydrant_rose="ae3049",nickel_band="c7c887")
+COLORS.update(hill_mulch0="745c43",hill_mulch1="806c4d",hill_mulch2="89724e",
+              hill_moss0="75703f",hill_moss1="7f8047",hill_moss2="86874d",
+              litter0="6d4b2f",litter1="815838",litter2="9e7b4f",litter3="b29368",litter4="c69b62")
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

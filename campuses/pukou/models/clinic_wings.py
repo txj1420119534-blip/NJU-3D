@@ -60,6 +60,8 @@ def south(c,t):
     p.block(x0,s.RETURN+.065,s.SOUTH-.14,s.SOUTH+.012,3.135,s.TOP-.149,"glass")
     for x in (x0,s.RETURN-.083):
         trim.box(x,s.SOUTH-.162,9.408,.11,.196,12.578,"brushed")
+    for x in (x0+1.106,x0+2.147):
+        trim.box(x,s.SOUTH-.154,9.408,.038,.045,12.578,"metal")
     for z in (3.28,6.69,10.39,14.19,s.TOP-.201):
         trim.box(s.RETURN-1.61,s.SOUTH-.175,z,3.265,.106,.088,"metal")
     roof_frame(c)
@@ -78,8 +80,16 @@ def east(c,t):
     p.block(s.EAST,s.EAST+.721,73.25,75.53,s.BASE,3.162,"aggregate")
     for z in (4.719,8.459):
         t.light(s.NE,105.467,z,E,1.526,1.634,"pane1",True,.312)
-    # Three indistinct characters at (RETURN,69.15,12.7). Keep that
-    # panel clear until the text can be verified.
+    # 3-10 left, not the lower-resolution aerial view used for the shell.
+    # Caption for the image period only. This asset retains its survey ID.
+    from details import sign
+    words=c.part(s.KEY,"east_inscription")
+    sign(words,"办公楼",s.RETURN+.003,69.271,12.333,.931,"brass",E,
+         spacing=1.513,vertical=True,serif=True,thick=.053)
+    for z in (10.35,14.155):
+        for x,a,b in ((s.RETURN,s.SOUTH,s.STEP),(s.EAST,s.STEP,s.BACK)):
+            p.box(x+.005,(a+b)*.5,z,.013,b-a,.027,"stone")
+        p.box((s.EAST+s.RETURN)*.5,s.STEP-.005,z,s.EAST-s.RETURN,.013,.027,"stone")
     c.obstacle(s.KEY,s.EAST+.823,74.389,1.647,2.281,2.48,.699)
 
 

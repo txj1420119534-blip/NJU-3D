@@ -213,6 +213,7 @@ def steps(c,key,side):
 def banks(c,key,s):
     """Local infill under the stairs in addition to the 4/8 m campus mesh."""
     p=local(c,key,"soil")
+    s.hill_ground={}
     r=Random(279)
     with p.at(d.X,d.Y,d.Z,d.ANGLE):
         for name,rows in s.c.hill_guide["banks"].items():
@@ -222,6 +223,7 @@ def banks(c,key,s):
             # Equal spacing avoids sliver triangles where a grade break
             # falls only millimetres from a regular knot.
             last=None
+            sampled=[]
             for t in np.linspace(x[0],x[-1],stride+1):
                 v,h,w=[np.interp(t,x,q) for q in knots[:,1:].T]
                 points=[]
@@ -237,6 +239,8 @@ def banks(c,key,s):
                         group="hill_soil"+str(r.choices([0,1,2],[2,6,1])[0])
                         p.panel([last[j],points[j],points[j+1],last[j+1]],group)
                 last=points
+                sampled.append(points)
+            s.hill_ground[name]=np.asarray(sampled)
 
 
 def stones(c,key):

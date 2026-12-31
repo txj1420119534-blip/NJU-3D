@@ -31,7 +31,7 @@ CROSS=[d.local(-651.,-100.5),(-21.6,47.094),(8.678,46.817),(51.,46.605),(65.608,
 SPUR=[(48.191,169.201),d.local(-570.906,52.)]
 # Unidentified trees and lamps are omitted where they would occupy the
 # evidence-based cross section. Retain one high-level station per old root.
-TREES=[(69.86,50.38),(70.164,70.571),(70.721,89.117),(70.588,105.791),
+TREES=[(70.923,53.482),(70.164,70.571),(70.721,89.117),(70.588,105.791),
        (70.711,122.864),(70.891,141.231),(71.003,154.428)]
 # Side stair on 19, looking down toward a dark recess under the lowest band.
 # Only the mouth, first portion, and outer cheek are visible.

@@ -33,7 +33,7 @@ import avenue_register
 import jinling_green
 import service_green
 import rear
-import trail
+import glade
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
@@ -41,7 +41,7 @@ WINDOWS={
     **jinling_green.windows(),
     **service_green.windows(),
     **rear.windows(),
-    **trail.windows(),
+    **glade.windows(),
     **gate_house.windows(),
     **clinic.windows(),
     **bath.windows(),
