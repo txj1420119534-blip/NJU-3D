@@ -1,7 +1,8 @@
 """Render fixed sensor windows for checking details against the campus VR.
 
 All coordinates come from the current Pukou survey. No photographs are
-loaded. Raster dimensions are integer pixels of a square 90 degree face.
+loaded. VR raster dimensions are pixels of a square 90 degree face.
+photo1280 uses a calibrated 16:9 photograph (focal length at width 1280).
 """
 from pathlib import Path
 from hashlib import sha256
@@ -13,7 +14,7 @@ import subprocess
 from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from section import court_eye,east_views,gables,lixing,upper,write_cases
+from section import court_eye,east_views,gables,lixing,upper,write_cases,pose as photo_pose
 import fieldgarden
 import octagon
 import lion_site
@@ -38,9 +39,11 @@ import vine_walk
 import refectory_east
 import crown
 import northeast
+import meridian
 
 # Label, station, face, pose, full width, x, y, width, height
 WINDOWS={
+    **meridian.windows(),
     **avenue_register.windows(),
     **jinling_green.windows(),
     **service_green.windows(),
@@ -174,10 +177,15 @@ def run(cpu,source,out,keys,samples,threads,single=False,strata=False):
     frames=[]
     for name in keys:
         tag,letter,cam,side,x,y,w,h=WINDOWS[name]
-        pose,roll=east_views(tag,cam,[letter*2],None)[0]
+        if letter=="photo1280":
+            if side%16 or len(cam)!=7:raise ValueError("Expected a 16:9 calibrated sensor")
+            pose,roll=photo_pose(tag,cam,width=1280)
+        else:
+            pose,roll=east_views(tag,cam,[letter*2],None)[0]
         selected.append(((name,*pose[1:]),roll))
         frames.append(dict(name=name,face=pose[0],side=side,window=[x,y,w,h],
                            camera=list(cam),roll=roll))
+        if letter=="photo1280":frames[-1]["sensor_height"]=side*9//16
     rig=out/"rig.pkv"
     write_cases(source,rig,*zip(*selected),compact=True)
     def save(frame,data):
@@ -190,7 +198,8 @@ def run(cpu,source,out,keys,samples,threads,single=False,strata=False):
         for i,frame in enumerate(frames):
             side=frame["side"]
             x,y,w,h=frame["window"]
-            args=[cpu,source,w,h,samples,threads,i,i+1,24,"--rig",rig,"--window",side,side,x,y]
+            args=[cpu,source,w,h,samples,threads,i,i+1,24,"--rig",rig,
+                  "--window",side,frame.get("sensor_height",side),x,y]
             if strata:args.append("--strata")
             save(frame,subprocess.run(list(map(str,args)),check=True,stdout=subprocess.PIPE).stdout)
     else:
@@ -203,7 +212,8 @@ def run(cpu,source,out,keys,samples,threads,single=False,strata=False):
                 for frame in frames:
                     side=frame["side"]
                     x,y,w,h=frame["window"]
-                    job.stdin.write(f"{w} {h} {side} {side} {x} {y}\n".encode("ascii"))
+                    rows=frame.get("sensor_height",side)
+                    job.stdin.write(f"{w} {h} {side} {rows} {x} {y}\n".encode("ascii"))
                 job.stdin.close()
                 for frame in frames:
                     w,h=frame["window"][2:]
