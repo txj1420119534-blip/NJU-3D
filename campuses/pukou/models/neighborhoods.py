@@ -16,6 +16,8 @@ def dorms(c,s):
     yun_drive.cameras(c,s)
     import yun_shuttle
     yun_shuttle.build(c,s)
+    import yun_huts
+    yun_huts.build(c,s)
 
 
 def food(c,s):

@@ -87,3 +87,17 @@ F 在旧边界整校 4 m 版以同一 `film/detail.py` 三样本逐张看过 yun
 ```
 
 K 已看 yunWalk、yunHut、yunPorch、yunLift、yunEntry、yunCourt、yunLane 和 JinBend、JinWalk、JinCourt、JinShed、JinNursery、JinRise。L / M 连续看过 yunBlue、yunJunction、yunParking、yunShuttle 和 JinBend、JinWalk、YunBus、YunPickUp、YunReturn。P 重看 yunJunction、yunParking、yunPorch、yunShuttle、JinBend、JinCourt、YunPickUp、YunReturn。院路和两车可见，路面接续，缺院口小房、棚、树荫和入口的细部。Cloud 局部测试 `build/pukou/run-P53-{curvature-k,pauses-l,tarmac-m,lanegrid-n,grade-o,join-p}` 共 2.25 MiB，余约 2,301 MiB。P 为 388,734 源三角，求值 630,722 三角。院路裸场 793 步试线无障碍冲突。未验整校、引擎和现地通行。
+
+## P53 Q、S–U · 院口附房、两处西棚、蓝棚
+
+[四座小建筑及陈设](../models/yun_huts.py)各有可独立编辑的组。屋顶和距墙尺寸沿用 K 的相机与[低位读点](../survey/yun_lane_fit.py)。屋面高度是位置解的条件，不能据屋顶读点贴合度反推出层高。
+
+| 对象 | 影像约束 | 采用高程与点到矩形轮廓 RMS | 保留不确定性 |
+| --- | --- | --- | --- |
+| yunHut | 2-17 深色平屋面、粉色墙、浅窗、深雨棚、右侧浅窗下墙 | 6.192 m 时 4 点 0.059 m，地面 2.862 m 时 3 点 0.256 m | 正面分格为估计，背墙无近照，功能未定 |
+| yunBlue | 2-17 树间浅蓝色多边形、26 幢东山墙 | 5.692 m 时 5 点 0.903 m | 西北角投到地面距山墙东北角 8.53 m，按低棚则为 0.75 m。采用单坡薄棚解释。3-13、2-20、2-06、3-04、3-11 受树冠和楼遮挡，未能确认构造。自行车及车架示意可单独隐藏 |
+| yunStore | 3-05 院路西端浅色长屋面 | 5.953 m 时 5 点 0.842 m | 屋顶有遮挡，按单层双坡推定 |
+| yunFieldHouse | 3-05 苗圃西、外路东浅色屋面 | 6.48 m 时 4 点 2.236 m | 四角能见度不同，最大偏差 4.22 m。两处附房的骨架、门窗和室内用途均待核 |
+
+- 沿用 K 的命令复核。T 的 8 m、U 的 4 m 网格，在三处基底按下表面轮廓裁切地形，最小埋深分别 0.400、0.399 m。蓝棚柱脚和落水管共 11 点均与铺地交接。棚下 3 线共 534 个点，最小净高 2.37 m，棚距低处山墙突出构件至少约 0.23 m。11 辆院内小车 44 个轮心正下方接地，车体凸包含后视镜，最小对向空隙约 2.73 m，首尾间至少 1.52 m，到最近四条入户步道中线至少 3.47 m。无实际道路规范或当前停车状况含义。
+- Q 看过 yunHut、yunParking、yunBlue、yunWalk、yunField、yunPorch 及 JinCourt、JinShed、YunOffice、YunRows、YunCover、YunShade、YunTin、YunRoofline。肩高视点看出蓝棚斜撑未接横梁。S 按坡向改连接点，增自行车与架，看前三张和 JinCourt、YunRows、YunCover、YunShade、YunBike、YunTin。U 复核支承、梁和踏脚后再看 yunHut、yunField、yunPorch、JinShed、YunOffice、YunShade、YunBike、YunTin。云端局部实验 `build/pukou/run-P53-{low-q,racks-s,pads-t,gap-u}` 合计约 1.91 MiB，余约 2,299 MiB。U 为 14 组、448,894 源三角、741,430 求值三角。尚缺公寓入口过渡、成排树冠、整校和引擎复验。
