@@ -60,3 +60,32 @@ done
 ```
 
 生成对照图需要 Noto Sans CJK Regular 的 SC 字体。原阶段复用了第六次目录中同一份基准，`record.py --baseline` 会核对基准模型和相机。后续修改需要换目录、重建、重审，不能用本表替代。
+
+## 整校回装至阅览与过道版
+
+从同一次未修改的整校 `site` 开始。目录变量沿用前节，`p=.venv/bin/python`。输入网格 SHA-256 以 `37c0e9ee3c25` 开头。各步输出的 `site` 包含 `mesh.bin`、`campus.json` 与替换清单 `splice.json`。中途的变体不串入正式装配。不要把某个局部试装用作后一步的输入。
+
+```bash
+units=$(mktemp -d build/suzhou/full-XXXXXX)
+n1=$units/n1
+n2=$units/n2
+n4=$units/n4
+n6=$units/n6
+"$p" -I "$z/porch/assemble.py" "$site" "$n1" --garden
+"$p" -I "$z/porch/wood.py" "$n1/site" "$n2"
+"$p" -I "$z/porch/threshold.py" "$n2/site" "$n4" --landing
+"$p" -I "$z/porch/stage.py" "$n4/site" "$n6"
+for i in "$n1" "$n2" "$n4" "$n6"; do
+  sha256sum "$i/site"/{mesh.bin,campus.json}
+  "$p" -I "$z/campus/check.py" "$i/site" --report "$i/result.json"
+done
+```
+
+| 完整场景 | 改动 | 网格摘要前 12 位 | 目录摘要前 12 位 |
+| --- | --- | --- | --- |
+| n1 | [天枢楼高厅](../notes/high-hall.md)、[连桥和西侧树池](../notes/west-garden.md)、文正楼 | 2b3f1579e051 | 327a8002143c |
+| n2 | 树冠与西侧道路指引 | ce94f88fd93f | 7a177f950825 |
+| n4 | 坡脚与两处梯口 | ff008f9c41c9 | 1eab6875c87c |
+| n6 | [座阶、家具、行人、镜池小牌](../notes/figure-audit.md) | ba0f37e8b30b | 8d97842df595 |
+
+n6 有 1,129 个网格原型，48,700 个放置，8,978,467 个源三角面。展开为 103,183,068 个三角面。用 [web/README.md](../web/README.md#复查入口行程)为新整校重新生成引导图和 HTML。旧的碰撞流、边表、相机验证记录与交换包不可作为新版的验收。
