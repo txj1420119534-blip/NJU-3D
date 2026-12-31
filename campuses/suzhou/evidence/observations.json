@@ -1,0 +1,465 @@
+{
+ "project": "fe06c48d9f6ac421d53754a4db03005b61523440780ccd936789435c163f3af1",
+ "scene": "2f40a9fe866da3baced332353870b8e82b4be4502dd668d297802b8205892c5f",
+ "model": "37c0e9ee3c25122fabf761545efb10bc9766256ace99202a8217973ad245c96b",
+ "survey": "cbc30c34d627876293473d9e8df379d3aeac9cc0ae469c4a1d421e3cf3e490b5",
+ "index": "fbd53f6c87f82bd84030381cfb4e5d7135d172369abb7186f5cb9c33c19a862a",
+ "native": "7ac37e8611fdb2e6e81a8b02f9e6218915acde25a43d00c31ef89108265cd4ea",
+ "calibration": {
+  "stats": {
+   "observations": 311,
+   "fit": 185,
+   "blocked": 72,
+   "visible": 239,
+   "held_out": 126,
+   "visible_held_out": 101,
+   "groups": 13,
+   "gates": 10
+  },
+  "by_study": {
+   "LinkA19/linkfit": {
+    "fit": {
+     "count": 6,
+     "blocked": 4,
+     "rms_px": 0.679,
+     "visible_rms_px": 0.607,
+     "max_px": 1.374
+    },
+    "other": {
+     "count": 10,
+     "blocked": 3,
+     "rms_px": 3.167,
+     "visible_rms_px": 0.77,
+     "max_px": 6.573
+    }
+   },
+   "LinkG08/linkfit": {
+    "fit": {
+     "count": 12,
+     "blocked": 7,
+     "rms_px": 5.132,
+     "visible_rms_px": 3.829,
+     "max_px": 9.704
+    },
+    "other": {
+     "count": 15,
+     "blocked": 1,
+     "rms_px": 3.4,
+     "visible_rms_px": 2.328,
+     "max_px": 9.874
+    }
+   },
+   "RoadA12/roadfit": {
+    "fit": {
+     "count": 10,
+     "blocked": 1,
+     "rms_px": 2.566,
+     "visible_rms_px": 2.655,
+     "max_px": 6.306
+    },
+    "other": {
+     "count": 3,
+     "blocked": 2,
+     "rms_px": 8.735,
+     "visible_rms_px": 8.379,
+     "max_px": 10.82
+    }
+   },
+   "RoadA12/poolfit": {
+    "fit": {
+     "count": 1,
+     "blocked": 0,
+     "rms_px": 6.306,
+     "visible_rms_px": 6.306,
+     "max_px": 6.306
+    },
+    "other": {
+     "count": 4,
+     "blocked": 2,
+     "rms_px": 5.917,
+     "visible_rms_px": 3.909,
+     "max_px": 10.3
+    }
+   },
+   "GroveA16/bamboofit": {
+    "fit": {
+     "count": 15,
+     "blocked": 0,
+     "rms_px": 1.55,
+     "visible_rms_px": 1.55,
+     "max_px": 5.471
+    },
+    "other": {
+     "count": 7,
+     "blocked": 2,
+     "rms_px": 1.486,
+     "visible_rms_px": 1.678,
+     "max_px": 2.687
+    }
+   },
+   "PoolA16/poolfit": {
+    "fit": {
+     "count": 9,
+     "blocked": 2,
+     "rms_px": 2.334,
+     "visible_rms_px": 2.471,
+     "max_px": 4.98
+    },
+    "other": {
+     "count": 3,
+     "blocked": 2,
+     "rms_px": 10.203,
+     "visible_rms_px": 17.432,
+     "max_px": 17.432
+    }
+   },
+   "FieldA13/screenfit": {
+    "fit": {
+     "count": 4,
+     "blocked": 1,
+     "rms_px": 8.718,
+     "visible_rms_px": 8.267,
+     "max_px": 9.949
+    },
+    "other": {
+     "count": 1,
+     "blocked": 1,
+     "rms_px": 6.372,
+     "visible_rms_px": null,
+     "max_px": 6.372
+    }
+   },
+   "FieldA13/canopyfit": {
+    "fit": {
+     "count": 19,
+     "blocked": 10,
+     "rms_px": 2.992,
+     "visible_rms_px": 2.138,
+     "max_px": 9.378
+    },
+    "other": {
+     "count": 12,
+     "blocked": 4,
+     "rms_px": 6.622,
+     "visible_rms_px": 6.14,
+     "max_px": 14.674
+    }
+   },
+   "FieldV127/screenfit": {
+    "fit": {
+     "count": 3,
+     "blocked": 1,
+     "rms_px": 6.225,
+     "visible_rms_px": 7.336,
+     "max_px": 9.665
+    },
+    "other": {
+     "count": 2,
+     "blocked": 1,
+     "rms_px": 18.73,
+     "visible_rms_px": 23.338,
+     "max_px": 23.338
+    }
+   },
+   "FieldV127/canopyfit": {
+    "fit": {
+     "count": 14,
+     "blocked": 8,
+     "rms_px": 7.435,
+     "visible_rms_px": 6.341,
+     "max_px": 18.281
+    },
+    "other": {
+     "count": 10,
+     "blocked": 7,
+     "rms_px": 9.117,
+     "visible_rms_px": 12.437,
+     "max_px": 20.726
+    }
+   },
+   "CourtA14/riverfit": {
+    "fit": {
+     "count": 30,
+     "blocked": 6,
+     "rms_px": 2.442,
+     "visible_rms_px": 2.158,
+     "max_px": 6.368
+    },
+    "other": {
+     "count": 17,
+     "blocked": 0,
+     "rms_px": 1.222,
+     "visible_rms_px": 1.222,
+     "max_px": 1.877
+    }
+   },
+   "CourtG15/riverfit": {
+    "fit": {
+     "count": 32,
+     "blocked": 6,
+     "rms_px": 1.887,
+     "visible_rms_px": 1.832,
+     "max_px": 4.788
+    },
+    "other": {
+     "count": 21,
+     "blocked": 0,
+     "rms_px": 1.366,
+     "visible_rms_px": 1.366,
+     "max_px": 2.198
+    }
+   },
+   "CourtG08/riverfit": {
+    "fit": {
+     "count": 30,
+     "blocked": 1,
+     "rms_px": 2.608,
+     "visible_rms_px": 2.487,
+     "max_px": 5.095
+    },
+    "other": {
+     "count": 21,
+     "blocked": 0,
+     "rms_px": 2.511,
+     "visible_rms_px": 2.511,
+     "max_px": 3.686
+    }
+   }
+  },
+  "published_visible_over_12_px": {
+   "FieldV127/screenfit/lower": 23.338,
+   "FieldV127/canopyfit/coping21": 12.622,
+   "FieldV127/canopyfit/cheek24": 20.726,
+   "PoolA16/poolfit/corner_flashing": 17.432
+  },
+  "screen_profiles": {
+   "A13": {
+    "rows": [
+     {
+      "y": 424.0,
+      "marked": 98.2,
+      "u": 107.188,
+      "dx_px": 8.988,
+      "sight": {
+       "distance_m": 95.031,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 437.0,
+      "marked": 98.4,
+      "u": 107.188,
+      "dx_px": 8.788,
+      "sight": {
+       "distance_m": 94.672,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 459.0,
+      "marked": 98.3,
+      "u": 107.189,
+      "dx_px": 8.889,
+      "sight": {
+       "distance_m": 94.17,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 473.0,
+      "marked": 98.5,
+      "u": 107.189,
+      "dx_px": 8.689,
+      "sight": {
+       "distance_m": 93.92,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     }
+    ],
+    "visible": 4,
+    "horizontal_rms_px": 8.839
+   },
+   "V127": {
+    "rows": [
+     {
+      "y": 480.76,
+      "marked": 316.97,
+      "u": 306.802,
+      "dx_px": -10.168,
+      "sight": {
+       "distance_m": 144.979,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 505.28,
+      "marked": 317.19,
+      "u": 305.285,
+      "dx_px": -11.908,
+      "sight": {
+       "distance_m": 144.636,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 517.91,
+      "marked": 317.42,
+      "u": 304.503,
+      "dx_px": -12.913,
+      "sight": {
+       "distance_m": 144.478,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     },
+     {
+      "y": 550.61,
+      "marked": 317.56,
+      "u": 302.48,
+      "dx_px": -15.084,
+      "sight": {
+       "distance_m": 144.13,
+       "foreground_m": 0.0,
+       "part": null,
+       "blocked": false
+      }
+     }
+    ],
+    "visible": 4,
+    "horizontal_rms_px": 12.644
+   }
+  },
+  "reused_by_slopefit": {
+   "V127": [
+    "upper",
+    "lower"
+   ]
+  },
+  "same_rounded_points_px": {
+   "FieldV127": {
+    "upper": {
+     "dx_px": -12.54080935675023,
+     "dy_px": 0.18797051414424004,
+     "distance_px": 12.54221799509727
+    },
+    "lower": {
+     "dx_px": -16.87768677504829,
+     "dy_px": -16.13194675205591,
+     "distance_px": 23.347291425084133
+    }
+   },
+   "LaneV127": {
+    "upper": {
+     "dx_px": -12.638174572326704,
+     "dy_px": -0.6747499502348546,
+     "distance_px": 12.656174146081714
+    },
+    "lower": {
+     "dx_px": -16.910075813675178,
+     "dy_px": -16.98144261314792,
+     "distance_px": 23.964975636288017
+    }
+   }
+  }
+ },
+ "blender": {
+  "audit": {
+   "cameras": 56,
+   "meshes": 477,
+   "instances": 758,
+   "samples": 5777,
+   "secondary": 2809,
+   "diagonals": 1,
+   "native_over_limit": 1,
+   "screen_px": {
+    "worst": "LibraryRead",
+    "value": 0.050498646470050396
+   },
+   "surface_m": {
+    "worst": "SouthAir",
+    "value": 0.0007890026226043678
+   },
+   "compressed_m": {
+    "worst": "SouthAir",
+    "value": 0.13034269174601906
+   },
+   "near_m": {
+    "worst": "CourtSouth",
+    "value": 0.07487500495612444
+   },
+   "diagonal_m": {
+    "worst": "GroveA16",
+    "value": 0.012770483256137881
+   },
+   "native_m": {
+    "worst": "GroveA16",
+    "value": 0.012771475006094877
+   },
+   "native_quantised_m": {
+    "worst": "CourtSouth",
+    "value": 0.07487500495612444
+   },
+   "diagnostics": {
+    "bvh_over_limit": 67,
+    "bvh_m": 0.06305938261170324,
+    "worst": {
+     "camera": "RidgeAbove",
+     "mesh": "suzhou_bld_ridge_high_01_lod0",
+     "position": [
+      61.962506,
+      -77.522437,
+      17.713059
+     ],
+     "face": 1481,
+     "refined_m": 8.543522927761876e-06,
+     "limit_m": 0.0034087800000238934
+    },
+    "native_over_limit": [
+     {
+      "camera": "GroveA16",
+      "mesh": "suzhou_bld_bamboo_leaves_01_lod1",
+      "position": [
+       -0.880153,
+       -78.136921,
+       0.48903
+      ],
+      "face": 45099,
+      "quantised_face": 45099,
+      "saved_ac_m": 1.8352383007053172e-06,
+      "saved_bd_m": 0.012771475006094877,
+      "displacement_m": 0.012770483256137881,
+      "limit_m": 0.003029122724242708,
+      "quantised_ac_m": 2.0431144189826655e-05,
+      "quantised_bd_m": 0.012757625771375198,
+      "quantised_limit_m": 0.0033547329914926536
+     }
+    ]
+   }
+  },
+  "errors": {
+   "before_save_m": 6.103515625e-05,
+   "readback_m": 6.103515625e-05,
+   "edited_in_memory_m": 6.103515625e-05
+  },
+  "input_sha256": [
+   "f3844d0aa3349280d8fe14f5b45d1e82490a5026a6bbc0dd3743130964f6f0f7",
+   "060f456ae84766a783f7271f6b3070e28cf3f98e26640f304d55abf3dd89730f",
+   "99c183869abd439b4a71d5c3a10803e42504837c2265cd1d09fd744850d79da8",
+   "1e5576b2eb66890a02c5357173d7801167d40bd259d5b0b3eaad48139e57ba03"
+  ],
+  "saved": "1638e68e296c140d32c37a44d7e0a163e1eebe9f3f8ad2edc86e117b656f2623"
+ }
+}

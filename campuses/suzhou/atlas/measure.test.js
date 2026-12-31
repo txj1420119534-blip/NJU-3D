@@ -169,6 +169,7 @@ async function test(browser,touch,viewport,url){
       await page.keyboard.press('Escape');
     }else await click('#probeExit');
     await page.locator('#probe').waitFor({state:'hidden'});
+    await require('./calibration.test.js')({page,save,click,show,data,log,touch,canvas});
   }finally{await context.close();}
 }
 async function run(){

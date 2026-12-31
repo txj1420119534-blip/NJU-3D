@@ -214,6 +214,11 @@
       <div class="stepper"><button id="probePlus" aria-label="放大实渲">＋</button><button id="probeMinus" aria-label="缩小实渲">−</button><button id="probeFit">全图</button></div>
     </div>
     <div class="probeSide">
+      <div class="modebar" id="gateMode" hidden aria-label="实渲复核">
+        <button id="pickMode" aria-pressed="true">识别量距</button>
+        <button id="photoMode" aria-pressed="false">实景校准</button>
+      </div>
+      <div id="measureSide">
       <div id="probeNotice" role="status">正在准备构件和坐标…</div>
       <div class="probeOptions">
         <label><input id="probeGlass" type="checkbox">跳过玻璃与网屏</label>
@@ -232,6 +237,31 @@
       </div>
       <p class="meterHint">点图取 A、B 两点，再点重测。拖动平移，滚轮或双指缩放。A 为红色，B 为绿色。</p>
       <p class="meterHint">坐标单位为米，X 东、Y 北、Z 上。取原图像素中心射线遇到的首个表面。跳过玻璃、镀膜与网屏可量取背后的表面。反射像和天空不可量取。远景薄层可能重合，边缘也可能点中前景。估算模型仅供比较。</p>
+      </div>
+      <div id="surveySide" hidden>
+        <div id="gateTabs" class="modebar" aria-label="本机位的观测组"></div>
+        <div id="gateLegend"><span><i></i>图上读数</span><span><i></i>模型投影</span><span><i></i>前景遮挡</span></div>
+        <div class="gateFilters">
+          <label><input type="checkbox" id="onlyCheck">只看初次留出</label>
+          <label><input type="checkbox" id="onlyClear">只看无遮挡</label>
+        </div>
+        <div id="gateReadout" role="status">
+          <div class="gateNav">
+            <button id="gatePrev" aria-label="上一个观测点">←</button>
+            <output id="gatePos"></output>
+            <button id="gateNext" aria-label="下一个观测点">→</button>
+          </div>
+          <h3 id="gateTarget"></h3>
+          <div id="gateError"></div>
+          <p id="gateSight"></p>
+          <button id="gateZoom">放大查看</button>
+        </div>
+        <div id="gateStats"></div>
+        <p id="gateLens" class="meterHint"></p>
+        <p id="gateRelated" class="meterHint"></p>
+        <p class="meterHint">点击标记或用方向键查看。误差按来源图幅的像素计。初次留出点未参与本组的第一轮拟合，后续复用会单独标明。遮挡按模型视线判断。</p>
+        <a id="gateSource" class="textlink" target="_blank" rel="noreferrer noopener"></a>
+      </div>
       <a id="probeView" class="textlink" href="Suzhou.html">在沙盘打开此机位 ↗</a>
     </div>
   </div>

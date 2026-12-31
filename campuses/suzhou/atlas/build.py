@@ -198,6 +198,30 @@ def measurements(root,folder,files,data,gallery,site):
     if not files.preview:require(info.keys()==source['frames'].keys(),'incomplete measurement maps')
     files.add(folder/'index.json','proof/measures/index.json')
     data.update(surfaces=rows,measures=info,streams=planes)
+    survey=root/'qa/calibration.json'
+    if files.preview and not survey.exists():return
+    marks=read(survey)
+    require(all(marks[k]==source[k] for k in ('project','model','scene')),'survey and renders disagree')
+    require(len(marks['cameras'])==10 and marks['stats']['observations']==311,'photo gates')
+    data['calibration']={k:r for k,r in marks['cameras'].items() if k in info}
+    if not files.preview:
+        from observations import observations
+        require(marks['cameras'].keys()<=info.keys(),'missing surveyed images')
+        native=root/'qa/relocation.json'
+        report=read(native)
+        require(all(report[k]==source[k] for k in ('project','model','scene')) and
+                report['index']==digest(folder/'index.json') and
+                report['calibration']['source']==digest(survey) and
+                report['calibration']['maximum_px']<.15 and
+                report['audit']['samples']==sum(v['matches'] for v in info.values()) and
+                report['audit']['cameras']==len(info) and
+                report['audit']['screen_px']['value']<.35 and
+                max(report[k] for k in ('before_save_m','readback_m','edited_in_memory_m'))<.002,
+                'camera and marker readback')
+        files.add(native,'proof/relocation.json')
+        files.write('proof/observations.json',encode(observations(root,folder))+'\n')
+    files.add(survey,'proof/calibration.json')
+    if files.full:files.add(HERE/'relocate.py','Blender/relocate.py')
 
 
 def proof(root,files,data):
@@ -262,7 +286,8 @@ def page(data):
            'PLANES':'\n'.join('<script type="application/octet-stream" id="depth-'+k+'">'+v+
                                 '</script>' for k,v in planes.items()),
            'APP':'\n'.join(p.read_text() for p in (BASE/'web/path.js',BASE/'web/floorplan.js',
-                                                     HERE/'floors.js',HERE/'measure.js',HERE/'app.js'))}
+                                                     HERE/'floors.js',HERE/'calibration.js',
+                                                     HERE/'measure.js',HERE/'app.js'))}
     for key,value in slots.items():
         placeholder='@@'+key+'@@'
         require(html.count(placeholder)==1,key)
@@ -291,6 +316,9 @@ def stage(args):
                      dict(href=link+'/notes',label='专题记录 ↗')]
     links=[('Suzhou.html','交互沙盘'),('Suzhou.mp4','摄影路线'),('starts/positions.csv','站位与标点'),
            ('Blender/Suzhou.blend','Blender 整校工程'),('GLB/Suzhou.glb','GLB 整校模型'),
+           ('Blender/relocate.py','Blender 取点回读工具'),
+           ('proof/relocation.json','Blender 机位与取点复验'),('proof/calibration.json','实景机位与遮挡'),
+           ('proof/observations.json','照片分组与两种镜头估计'),
            ('Blender/catalog.json','分栋坐标与组合关系'),('Suzhou-Source.zip','苏州源码和数据'),
            ('proof/mobility.json','步行测试摘要'),('proof/final-exchange.json','资产回读摘要'),
            ('proof/final-survey.json','模型与控制量复核'),('proof/final-browser.json','桌面与触屏仿真'),

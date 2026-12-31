@@ -637,6 +637,7 @@ function showPicture(i){
   $('pictureNote').textContent=p.note;
   $('viewCamera').hidden=!p.camera;
   $('measurePicture').hidden=!D.measures?.[p.camera];
+  $('measurePicture').textContent=D.calibration?.[p.camera]?'量距与校准':'识别与量距';
   set($('viewCamera'),{href:p.camera?scene('view/'+p.camera):null});
   showPhoto('pictureZoom','picture',p.src,p.title);
   choices($('pictures'),pictureButtons[i]);

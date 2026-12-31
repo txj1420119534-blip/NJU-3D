@@ -62,6 +62,7 @@ class SurfaceDialog{
     this.lookup=new Map(data.assets.map(v=>[v.key,v]));
     const $=k=>document.getElementById(k);
     this.$=$;this.box=$('probe');this.canvas=$('sampling');
+    this.gates=new GateOverlay(this);
     this.pointers=new Map();
     this.canvas.addEventListener('pointerdown',e=>this.press(e));
     this.canvas.addEventListener('pointermove',e=>this.move(e));
@@ -94,6 +95,7 @@ class SurfaceDialog{
     const $=this.$;
     const k=p.camera,v=this.data.measures[k],id=++this.epoch;
     this.keyName=k;
+    this.gates.reset(this.data.calibration?.[k]);
     this.view=null;this.image=image;this.taps=[];this.cursor=null;this.mask=null;
     delete this.box.dataset.ready;
     this.pointers.clear();
@@ -120,6 +122,7 @@ class SurfaceDialog{
       if(this.epoch!==id||!this.box.open)return;
       if(image.naturalWidth!==v.width||image.naturalHeight!==v.height)throw Error('照片尺寸与取点数据不一致');
       this.view=view;
+      this.gates.ready();
       this.targets(v.visible);
       this.center();this.select();
       this.box.dataset.ready=k;
@@ -209,7 +212,8 @@ class SurfaceDialog{
     if(!this.pointers.delete(e.pointerId))return;
     if(this.view&&e.type==='pointerup'&&this.tap){
       const [x,y]=this.toGate(this.pos(e));
-      this.pick(Math.floor(x),Math.floor(y));
+      if(this.gates.active)this.gates.hit(x,y);
+      else this.pick(Math.floor(x),Math.floor(y));
     }
     this.tap=null;
   }
@@ -219,6 +223,13 @@ class SurfaceDialog{
     const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(!plus&&!dir&&e.key!=='Enter'&&e.key!=='0')return;
     e.preventDefault();e.stopPropagation();
+    if(this.gates.active){
+      if(plus)this.zoom(e.key==='-'?1/1.7:1.7);
+      else if(e.key==='0')this.center();
+      else if(e.key==='Enter')this.gates.focus();
+      else this.gates.step(dir[0]||dir[1]);
+      return;
+    }
     const [w,h]=[this.view.w,this.view.h];
     if(!this.cursor)this.cursor=[Math.floor(this.u),Math.floor(this.v)];
     if(plus)this.zoom(e.key==='-'?1/1.7:1.7,this.toStage(...this.cursor));
@@ -362,6 +373,10 @@ class SurfaceDialog{
     g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
     g.imageSmoothingEnabled=k<2;
     g.drawImage(img,ox,oy,X*k,Y*k);
+    if(this.gates.active){
+      this.gates.paint(g,ox,oy,k);
+      return;
+    }
     if(this.mask&&$('probeInk').checked){
       g.imageSmoothingEnabled=false;
       g.drawImage(this.mask,ox,oy,X*k,Y*k);

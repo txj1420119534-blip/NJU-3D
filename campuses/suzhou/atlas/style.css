@@ -326,3 +326,36 @@ dialog::backdrop{background:#0a1714c4}
  .views>.line .stepper{justify-content:flex-end}
  #measurePicture{font-size:13px;min-height:36px;padding:6px 10px}
 }
+
+/* Source crop and model-camera residuals. */
+#gateMode{margin-bottom:12px}
+#gateMode button,#gateTabs button{min-height:35px;padding:5px 11px;font-size:14px}
+#gateTabs{gap:6px;flex-wrap:wrap;margin-bottom:9px}
+#gateTabs button{font-size:13px;padding:4px 7px}
+#gateLegend,.gateFilters{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:13px}
+#gateLegend span,.gateFilters label{display:inline-flex;align-items:center;gap:5px}
+#gateLegend i{display:inline-block;width:11px;height:11px;border:2px solid #982047;border-radius:50%}
+#gateLegend span:nth-child(2) i{background:#006754;border:0;border-radius:0;width:9px;height:9px;transform:rotate(45deg)}
+#gateLegend span:last-child i{border-color:#5b6065;background:linear-gradient(135deg,transparent 40%,#383d42 40% 59%,transparent 59%)}
+.gateFilters{margin:7px 0 10px}
+.gateFilters label{min-height:32px;cursor:pointer}
+.gateFilters input{width:16px;height:16px;accent-color:var(--red);margin:0}
+#gateReadout{padding:11px 13px;background:#e9efe9;border-radius:5px}
+.gateNav,#gateStats>div{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:14px}
+.gateNav button,#gateZoom{font-size:15px;min-height:32px;min-width:40px;padding:3px 10px;border:1px solid #c8d1c9;border-radius:4px;background:var(--paper)}
+.gateNav button:hover,#gateZoom:hover{border-color:var(--red)}
+#gateReadout h3,#gateStats h3{font-weight:600;margin:9px 0 6px;font-size:15px;line-height:1.5}
+#gatePos,#gateError{font:600 15px/1.55 var(--mono);color:#254c42}
+#gateError{color:var(--red);font-size:17px}
+#gateSight{margin:3px 0 9px;font-size:14px}
+#gateStats{margin:14px 0 10px}
+#gateStats>div{padding:4px 0;border-bottom:1px solid var(--rule)}
+#gateStats strong{font:600 14px/1.5 var(--mono)}
+#surveySide .meterHint{margin:7px 0}
+#gateSource,#probeView{display:block;margin-top:10px}
+@media(max-width:720px){
+ #gateMode,#gateTabs{margin-bottom:7px}
+ .gateFilters{margin:4px 0 6px}
+ #gateReadout{padding:7px 10px}
+ #gateReadout h3{margin:4px 0}
+}
