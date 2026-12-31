@@ -1,5 +1,7 @@
 # 砖石与叶脉 · 鼓楼第六稿材质试片
 
+在 [Blender 材质总装](atelier-06.md)中通过 14 个机位检查实景比例，并在原几何上切换和调节着色。
+
 校门单独做了可交换的贴图和同位复拍。见[汉口路近景](plaster-06.md)。
 
 [下载离线对照页](../../../docs/evidence/campus-06/Surface.html) · [逐张记录](../../../docs/evidence/campus-06/Surface.json) · [西大楼墙角原尺寸](../../../docs/evidence/campus-06/WestPier.jpg)

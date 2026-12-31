@@ -1,0 +1,90 @@
+{
+  "file": "Gulou-Atelier.blend",
+  "sha256": "1c7f1b4fa2521f2827483b58c035694c3da8493b774d8d6d1534306928ca1cf7",
+  "bytes": 10783630,
+  "version": "4.5.16 LTS",
+  "source": "4e306f4638cb8e17b7d11619d581701484caa9a009612b734cb7a04fe3cad93b",
+  "parts": "fe11dee6b16287f5f870003bd5a620fd80087bdb2e070c017e7d2d6ca6f0ff84",
+  "audit": {
+    "libraries": {
+      "campus.blend": 216231928,
+      "context.blend": 10787571,
+      "district.blend": 32931044,
+      "east.blend": 43076611,
+      "Gulou-Finishes.blend": 21281371,
+      "hall.blend": 39663900,
+      "museum.blend": 72732955,
+      "north.blend": 201197119,
+      "public.blend": 24316810,
+      "quads.blend": 29612042,
+      "street.blend": 93788645,
+      "west.blend": 51558543
+    },
+    "slots": {
+      "bark": 6787,
+      "metal": 1705,
+      "stone": 1362,
+      "masonry": 80,
+      "wood": 272,
+      "lime": 115,
+      "tile": 168,
+      "road": 5,
+      "fired": 455,
+      "stripe": 2,
+      "enamel": 5,
+      "blade": 108
+    },
+    "local_materials": 457,
+    "models": 7920,
+    "objects": 10873,
+    "packed": 27,
+    "gate": {
+      "white": {
+        "tests": 84,
+        "range_mm": [
+          0.9923193138092756,
+          3.4259166568517685
+        ]
+      },
+      "yellow": {
+        "tests": 72,
+        "range_mm": [
+          1.8707052804529667,
+          2.1292089950293303
+        ]
+      },
+      "support": 1536,
+      "vertices": 144,
+      "objects": 2892,
+      "paving_objects": 54
+    },
+    "camera_error": [
+      0.0,
+      2.240135726090209e-07,
+      1.4343261725002776e-06,
+      1.091621093962658e-06,
+      1.0681152362579382e-07
+    ]
+  },
+  "bindings": {
+    "slots": {
+      "stone": 1362,
+      "metal": 1705,
+      "lime": 115,
+      "masonry": 80,
+      "tile": 168,
+      "wood": 272,
+      "bark": 6787,
+      "road": 5,
+      "fired": 455,
+      "enamel": 5,
+      "blade": 108,
+      "stripe": 2
+    },
+    "materials": 457,
+    "collection_copies": 209,
+    "object_copies": 9865,
+    "unknown": []
+  },
+  "camera": "4c7c7426963e6ec2cb913919aadc321d9da6488d2e1b51f7508c40fb51998ee2"
+}

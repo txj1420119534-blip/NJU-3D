@@ -1,0 +1,59 @@
+{
+  "libraries": {
+    "campus.blend": 216231928,
+    "context.blend": 10787571,
+    "district.blend": 32931044,
+    "east.blend": 43076611,
+    "hall.blend": 39663900,
+    "museum.blend": 72732955,
+    "north.blend": 201197119,
+    "public.blend": 24316810,
+    "quads.blend": 29612042,
+    "street.blend": 93788645,
+    "west.blend": 51558543
+  },
+  "markers": {},
+  "result": {
+    "white": {
+      "tests": 84,
+      "range_mm": [
+        0.9923193138092756,
+        3.4259166568517685
+      ]
+    },
+    "yellow": {
+      "tests": 72,
+      "range_mm": [
+        1.8707052804529667,
+        2.1292089950293303
+      ]
+    },
+    "support": 1536,
+    "vertices": 144,
+    "objects": 2878,
+    "paving_objects": 54
+  },
+  "sha256": "4e306f4638cb8e17b7d11619d581701484caa9a009612b734cb7a04fe3cad93b",
+  "bytes": 835640,
+  "version": "4.5.16 LTS",
+  "original": {
+    "white": {
+      "tests": 84,
+      "range_mm": [
+        30.99205158650875,
+        33.425647765398026
+      ]
+    },
+    "yellow": {
+      "tests": 72,
+      "range_mm": [
+        14.871194027364254,
+        15.128742903470993
+      ]
+    },
+    "support": 1536,
+    "vertices": 144,
+    "objects": 2878,
+    "paving_objects": 54
+  }
+}
