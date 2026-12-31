@@ -44,3 +44,16 @@
 ## 来源
 
 地图 © OpenStreetMap contributors，ODbL 1.0。相对地形由 Copernicus WorldDEM-30 改编，地表覆盖源于 ESA WorldCover 2021。详见[完整署名、权利说明和免责声明](../../../campuses/xianlin/survey/NOTICE.txt)。视频和网页附有署名。再分发时请一并保留，单独使用上图时也请随附声明。
+
+## 材质试样
+
+[建立 Blender 材质库，烘焙并回读 GLB](../../../campuses/xianlin/finishes/README.md)。以下两图为独立试光，原有六镜短片仍保留原版画面。
+
+![第一排为木饰面、朱漆、铸铜和铝翼片，第二排为石墙、红砖、灰泥和磨石，第三排为书衣、织物、皮面和贴金](Surfaces.jpg)
+
+![拉丝金属、石铺地、细面石、石基和陶板，下面接校名石、柏油、纸、弹性地材和饰面板](Architecture.jpg)
+
+- Blender 4.5.16 LTS，Cycles CPU，8 次采样，AgX。原始尺寸为 1280 × 720 和 1280 × 400。查看右边圆弧上的拉丝高光、磨石里的骨料、铜盐斑、红砖灰缝和皮革毛孔。相同的条形灯照亮每个样板的转折面。
+- 13 套 [Poly Haven 参考扫描](../../../campuses/xianlin/finishes/swatches.json)，CC0 1.0。65 张贴图重开检查通过。两张图和 22 枚资产图标共用一次构建，实测 413 秒，峰值 RSS 1.86 GiB。导出的图片已经目视复核。
+- 首次传输测试用 128 像素贴图。木纹和金属拉丝细节丢失。第二次在 256 像素测试中增加 KHR_materials_clearcoat、KHR_materials_sheen 和 KHR_materials_anisotropy。22 件试样、24,464 个三角形、66 张贴图回读，位置误差为零，最大 UV 分量误差 5.96 × 10⁻⁸，最大法线分量误差 0.000115 以内。两套重拍中石材仍有明显模糊。小图适合检查通道和方向，近摄需继续比较高分辨率烘焙。
+- 这是曲面样板的 Blender 端验证。没有完成校园的全量 UV、碰撞和实时引擎测试。
