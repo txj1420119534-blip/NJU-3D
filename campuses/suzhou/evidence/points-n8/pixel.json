@@ -1,0 +1,125 @@
+{
+ "mode": "loopback",
+ "errors": [],
+ "outside": [],
+ "missing": [],
+ "cases": [
+  {
+   "width": 1440,
+   "height": 925,
+   "touch": false,
+   "dpr": 1,
+   "invalid": 10,
+   "layouts": [
+    {
+     "w": 1440,
+     "h": 925,
+     "overflow": 0,
+     "form": 0,
+     "min": 73,
+     "height": 37
+    },
+    {
+     "w": 800,
+     "h": 650,
+     "overflow": 0,
+     "form": 0,
+     "min": 60,
+     "height": 37
+    },
+    {
+     "w": 1024,
+     "h": 768,
+     "overflow": 0,
+     "form": 0,
+     "min": 60,
+     "height": 37
+    },
+    {
+     "w": 1920,
+     "h": 1080,
+     "overflow": 0,
+     "form": 0,
+     "min": 79,
+     "height": 37
+    },
+    {
+     "w": 1440,
+     "h": 925,
+     "overflow": 0,
+     "form": 0,
+     "min": 73,
+     "height": 37
+    }
+   ],
+   "before": 701.8281524933799,
+   "after": 699.5068954371037,
+   "pair": "6a3e4c350927b8f9bd15095edd2d9b5632bd2f1ac98f0b77fb0c61b2dd398608",
+   "behind": "d032cf61b2160a9a5c17c67b72142940a7c6f567f0a312fd497fe58a8cfc1df6"
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "touch": true,
+   "dpr": 2,
+   "invalid": 10,
+   "layouts": [
+    {
+     "w": 390,
+     "h": 844,
+     "overflow": 0,
+     "form": 0,
+     "min": 77,
+     "height": 37
+    },
+    {
+     "w": 320,
+     "h": 568,
+     "overflow": 0,
+     "form": 0,
+     "min": 60,
+     "height": 37
+    },
+    {
+     "w": 568,
+     "h": 320,
+     "overflow": 0,
+     "form": 0,
+     "min": 37,
+     "height": 37
+    },
+    {
+     "w": 375,
+     "h": 667,
+     "overflow": 0,
+     "form": 0,
+     "min": 73,
+     "height": 37
+    },
+    {
+     "w": 736,
+     "h": 414,
+     "overflow": 0,
+     "form": 0,
+     "min": 47,
+     "height": 37
+    },
+    {
+     "w": 390,
+     "h": 844,
+     "overflow": 0,
+     "form": 0,
+     "min": 77,
+     "height": 37
+    }
+   ],
+   "before": 701.8281524933799,
+   "after": 699.5068954371037,
+   "pair": "6a3e4c350927b8f9bd15095edd2d9b5632bd2f1ac98f0b77fb0c61b2dd398608",
+   "behind": "d032cf61b2160a9a5c17c67b72142940a7c6f567f0a312fd497fe58a8cfc1df6"
+  }
+ ],
+ "sha256": "8773e5e797920353407f68fd9ba82eee26ed3ea0de98d8adc239f2e766cba8f4",
+ "browser": "156.0.8078.79",
+ "ok": true
+}

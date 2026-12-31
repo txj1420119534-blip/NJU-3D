@@ -272,6 +272,29 @@
       </dl>
       <small id="probeLimit" hidden></small>
       <a id="probeFile" class="textlink" download hidden>保存模型取点记录 ↓</a>
+      <details id="pixelEdit" hidden>
+        <summary>按原图像素取点</summary>
+        <form id="pixelForm" novalidate>
+          <div class="pixelRow" role="group" aria-label="要调整的点">
+            <button type="button" id="pixelA" aria-pressed="true">A 点</button>
+            <button type="button" id="pixelB" aria-pressed="false" disabled>B 点</button>
+            <button type="button" id="pixelZoom">放大查看</button>
+          </div>
+          <small id="pixelRange"></small>
+          <div class="pixelRow" id="pixelValues">
+            <label>列<input id="pixelX" inputmode="numeric" autocomplete="off" aria-describedby="pixelRange"></label>
+            <label>行<input id="pixelY" inputmode="numeric" autocomplete="off" aria-describedby="pixelRange"></label>
+            <button type="submit" id="pixelApply">取点</button>
+          </div>
+          <div class="pixelRow" role="group" aria-label="微调一像素并取点">
+            <button type="button" id="pixelLeft" aria-label="向左一个像素">←</button>
+            <button type="button" id="pixelUp" aria-label="向上一个像素">↑</button>
+            <button type="button" id="pixelDown" aria-label="向下一个像素">↓</button>
+            <button type="button" id="pixelRight" aria-label="向右一个像素">→</button>
+          </div>
+          <small id="pixelNote" role="status" aria-live="polite"></small>
+        </form>
+      </details>
       <div id="pickPoints"></div>
       <div id="probeNames" hidden>
         <div class="kicker">从画面中的建筑开始</div>

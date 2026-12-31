@@ -135,6 +135,19 @@ class SurfaceDialog{
     $('probeClear').onclick=()=>{this.taps=[];this.select();};
     $('probeInk').onchange=()=>this.draw();
     $('probeGlass').onchange=()=>this.select();
+    $('pixelForm').onsubmit=e=>{e.preventDefault();this.adjustPixel(0,0);};
+    $('pixelA').onclick=()=>this.showPixel(0);
+    $('pixelB').onclick=()=>this.showPixel(1);
+    $('pixelZoom').onclick=()=>{
+      const pos=this.taps[this.slot];
+      if(!pos||!this.view)return;
+      [this.u,this.v]=pos.map(v=>v+.5);
+      this.mag=Math.min(16,Math.max(this.mag,4/this.baseScale));
+      this.draw();
+    };
+    for(const [key,x,y] of [['Left',-1,0],['Up',0,-1],['Down',0,1],['Right',1,0]]){
+      $('pixel'+key).onclick=()=>this.adjustPixel(x,y);
+    }
     $('probeExit').onclick=()=>this.box.close();
     this.box.onclose=()=>{
       ++this.epoch;
@@ -151,6 +164,9 @@ class SurfaceDialog{
     this.keyName=k;
     this.gates.reset(this.data.calibration?.[k]);
     this.view=null;this.image=image;this.taps=[];this.cursor=null;this.mask=null;
+    this.slot=0;
+    $('pixelEdit').hidden=true;
+    $('pixelEdit').open=false;
     delete this.box.dataset.ready;
     this.pointers.clear();
     $('probeClear').disabled=true;
@@ -308,7 +324,44 @@ class SurfaceDialog{
     }
     if(this.taps.length===2)this.taps=[];
     this.taps.push([x,y]);
+    this.slot=this.taps.length-1;
     this.select();
+  }
+  showPixel(index){
+    const $=this.$,v=this.view;
+    if(!v)return;
+    this.slot=this.taps.length?index:0;
+    const pos=this.taps[this.slot];
+    $('pixelEdit').hidden=false;
+    $('pixelA').setAttribute('aria-pressed',String(!this.slot));
+    $('pixelB').setAttribute('aria-pressed',String(!!this.slot));
+    $('pixelB').disabled=!this.taps.length;
+    $('pixelZoom').disabled=!pos;
+    $('pixelX').value=pos?pos[0]:'';
+    $('pixelY').value=pos?pos[1]:'';
+    $('pixelRange').textContent='左上角为 (0, 0)，列 0–'+(v.w-1)+'，行 0–'+(v.h-1)+'。';
+    $('pixelNote').textContent=pos?'方向键按钮每次移动并重取 1 个像素。':'输入列、行或点击画面取点。';
+    delete $('pixelNote').dataset.error;
+  }
+  adjustPixel(dx,dy){
+    if(!this.view||this.gates.active)return;
+    const $=this.$,note=$('pixelNote');
+    const reject=message=>{
+      note.dataset.error='true';
+      note.textContent=message+'，已保留原记录。';
+    };
+    const input=[$('pixelX').value.trim(),$('pixelY').value.trim()];
+    if(input.some(v=>!/^\d{1,6}$/.test(v)))return reject('请输入非负整数');
+    const x=Number(input[0])+dx,y=Number(input[1])+dy;
+    if(x<0||x>=this.view.w||y<0||y>=this.view.h)return reject('超出原图范围');
+    const pick=this.view.sample(x,y,$('probeGlass').checked);
+    if(!pick)return reject('此像素没有可取的表面');
+    this.taps[this.slot]=[x,y];
+    this.cursor=null;
+    const [a,b]=this.toStage(x,y);
+    if(a<10||b<10||a>2*this.cx-10||b>2*this.cy-10){this.u=x+.5;this.v=y+.5;}
+    this.select();
+    note.textContent=(this.slot?'B':'A')+' ('+x+', '+y+')　'+pick.row.label;
   }
   select(){
     const $=this.$;
@@ -319,6 +372,7 @@ class SurfaceDialog{
     $('probeNotice').textContent=['点击画面，识别建筑或构件','已选 A 点，再选 B 点量距','已量取两点，再点开始新测量'][this.taps.length];
     if(chosen.some(p=>!p))$('probeNotice').textContent='跳过透明层后有点位落在天空。可恢复首个表面。';
     $('probeClear').disabled=!chosen.length;
+    this.showPixel(this.slot);
     $('probeSpan').hidden=!(a&&b);
     $('probeLimit').hidden=!(a&&b);
     if(a&&b){
