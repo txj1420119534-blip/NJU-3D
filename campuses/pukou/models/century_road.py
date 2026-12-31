@@ -33,6 +33,19 @@ def roads(s):
     lane(s,"百年亭西弯道",a,6.11)
     s.reserve[-1]=v.axis(legacy=True).buffer(6.11*.5+1.15)
     lane(s,"十五食堂前",west,6.067)
+    if getattr(s.c,"minghu",False):
+        # On 2-11 the stone trail and pebble fork start in the trees.
+        # The old 6 m link through them was only a map placeholder.
+        # Retain its full sampling line only for deterministic planting.
+        from shapely.ops import substring
+        from shapely.geometry import Point
+        first=substring(west,0.,west.project(Point(-553.869,-194.)))
+        last=substring(west,west.project(Point(-491.822,-195.)),west.length)
+        s.c.lanes[-1].update(points=list(first.coords),rear_seed=(6.067,v.OLD_ROAD))
+        s.routes[-1]=first
+        s.c.lanes.append(dict(name="西山路东侧",width=6.067,
+                              points=list(last.coords),rear_seed=(0.,[])))
+        s.routes.append(last)
     lane(s,"百年亭北径",east,3.124)
     bend=a.buffer(3.069,cap_style="flat")
     # Flare the eastern junction out to the traced road shoulders.
@@ -51,6 +64,11 @@ def roads(s):
                      main]).buffer(2.861).buffer(-2.861)
     side=cross.difference(main).difference(path).buffer(-.016).buffer(.019)
     side=side.intersection(west.buffer(6.88)).simplify(.021)
+    if getattr(s.c,"minghu",False):
+        # Clip within the running lanes at either end, away from the
+        # flared entrances. A small overlap is buried under Xishan Road.
+        from shapely.geometry import box as bounds
+        side=side.difference(bounds(-553.869,-203.,-491.822,-187.))
     # One surface at the southern T, no overlapping faces on the junction.
     trunk=k.axis().buffer(k.WIDTH*.5,cap_style="flat")
     import laneway as l

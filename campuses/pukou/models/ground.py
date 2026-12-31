@@ -195,6 +195,8 @@ class Site:
         if getattr(c,"minghu",False):
             import rear_lane
             rear_lane.grade(self)
+            import trail
+            trail.grade(self)
         self.root=c.group("land","地形、湖岸与道路","terrain","GLO-30 · OSM · 2024 map",
                           (-300,-50),"graded")
         self.p=c.part(self.root,"tracks")
@@ -379,6 +381,12 @@ class Site:
                 strip=seven_yard.strip()
                 cover(self,p,top.intersection(strip),"asphalt",offset)
                 cover(self,p,top.difference(strip),mat,offset)
+                if getattr(self.c,"minghu",False):
+                    import trail
+                    import dining as d
+                    for u,v,w in trail.MOUTHS:
+                        slot=LineString([d.world(u+i,v) for i in (-3.8,2.25)]).buffer(.5*w+.127)
+                        openings=slot if openings is None else openings.union(slot)
             else:cover(self,p,top,mat,offset,adjust=adjust)
             if curb:
                 rim=top.difference(route.buffer(width*.5-.24))
@@ -566,6 +574,9 @@ class Site:
                   offset=.098,openings=west)
         import bamboo_lane
         bamboo_lane.uphill(self)
+        if getattr(self.c,"minghu",False):
+            import trail
+            trail.corridors(self)
         import century_road
         century_road.roads(self)
         from great_lawn import paving

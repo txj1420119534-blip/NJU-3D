@@ -135,6 +135,8 @@ COLORS.update(clinic_plaster="ffe7b3",clinic_fascia="ebe8dc",clinic_brown="765f5
 
 
 def style(label):
+    if label.startswith("hill_soil"):return "grass"
+    if label.startswith("hill_"):return "concrete"
     if label in {"rear_teal","rear_paint","rear_jamb","rear_wire","rear_handle",
                  "rear_mesh","rear_sash","rear_bead"}:return "alloy"
     if label in {"rear_haze","rear_pane","rear_vent"}:return "window"
@@ -328,6 +330,14 @@ COLORS.update(rear_cream="e1ddd5",rear_skirting="ab7278",rear_ribbon="bb8188",
 for i,col in enumerate(("d5d1c6","cfcabf","c7c3b9","bfbbb2","b5b2aa",
                         "aba8a1","a19e98","949390","83817f")):
     COLORS["rear_tint"+str(i)]=col
+
+COLORS.update(hill_grout="b4ac97",hill_grit="9c9788",hill_bed="c6bba2",
+              hill_stone="756d5d",hill_dust="88816f",hill_rim="afa999",
+              hill_sand="9d9284",hill_bank="8e8674",hill_ochre="ab8a63",
+              hill_soil0="846b47",hill_soil1="77613e",hill_soil2="715d3e")
+for i,col in enumerate(("504c48","696967","817c72","969287","595552",
+                        "686359","6f6c63","79736a","918777","b2a58e")):
+    COLORS["hill_chip"+str(i)]=col
 
 MAT = {k:i for i,k in enumerate(COLORS)}
 MATERIALS = [{"name":k,"srgb":col,"style":style(k)} for k,col in COLORS.items()]

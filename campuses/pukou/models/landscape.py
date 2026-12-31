@@ -404,7 +404,7 @@ class Nursery:
             self.shrub(x,y,r.uniform(.52,1.27))
         # Retain a foreground trail opening between bamboo clusters.
         import bamboo_lane
-        for row in (bamboo_lane.RIDGE,bamboo_lane.SEED):
+        for row in (bamboo_lane.OLD,bamboo_lane.SEED):
             line=LineString(row)
             for j in range(1,round(line.length/4)):
                 a=line.interpolate(j*4);b=line.interpolate(j*4-.58)
@@ -464,8 +464,8 @@ class Nursery:
 
     def near_trail(self,plant,x,y,k):
         yaw=self.r.random()*tau
-        # Foreground clearing. The broadleaf at the bend and the eastern
-        # saplings, rather than more culms, frame the right half of 2-11_f.
+        # Retain the planted clearing on the crest. Station 2-11 is now
+        # tied to the steps opposite the eastern end of apartment 18.
         if -533.2<x< -520 and -62.11<y< -40.65:return
         if -541.25<x< -536 and -58.19<y< -51.711:return
         self.use(plant,x,y,self.s.z(x,y),k,yaw)

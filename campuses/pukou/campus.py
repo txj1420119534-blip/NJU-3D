@@ -24,6 +24,7 @@ import yu
 import dining
 import residence
 import rear_lane
+import trail
 import xiping
 import xinghu
 import minghu
@@ -311,6 +312,10 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         precinct(c,terrain)
         plant(Nursery(c,terrain))
         counts=place(c,terrain)
+    if c.minghu:
+        import hill_paths
+        hill_paths.build(c,terrain)
+        trail.cameras(c)
     if layout=="campus":
         from features import gardens
         from landscape import plants
@@ -401,6 +406,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "xinghu":xinghu.META if c.xinghu else None,
               "minghu":dict(minghu.META,season=ming_season) if c.minghu else None,
               "rear_lane":rear_lane.META if c.minghu else None,
+              "hill_paths":getattr(c,"hill_guide",None),
               "residence":residence.META if layout in ("campus","blocks") else None,
               "works":hoarding.views(c) if not partial else None,
               "gym":vault.SPORTS_BASE if "gym" in c.groups else None,

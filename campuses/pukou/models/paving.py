@@ -9,13 +9,16 @@ from shapely import voronoi_polygons, orient_polygons
 def upland(c, site):
     """Drape individual irregular flagstones over the original terrain mesh.
 
-    VR 2-11 gives the visual scale and direction of the first stretch, not
-    the joint layout. X here measures width and Y measures distance uphill.
+    Unobserved ridge continuation. X here measures width and Y measures
+    distance uphill. The registered approach at 2-11 is separate.
     """
     p = c.part("land", "flagstones", 1)
     r = Random(228)
-    line = LineString([(-535,-58), (-534,-34), (-534,-12), (-544,13), (-537,51)])
+    import bamboo_lane
+    line = LineString(bamboo_lane.PAVED)
     banks = [-1,1]
+    def opening(x,y):
+        return -533.66<x< -529.88 and 15.28<y<19.006
     def xy(u,v):
         a = line.interpolate(min(v+.027,line.length))
         b = line.interpolate(max(0,v-.027))
@@ -61,32 +64,28 @@ def upland(c, site):
               r.choice(("granite","smoke","rock","schist","slate","gneiss","schist")))
         skirt = points[1:] + [(x,y,z-.074) for x,y,z in points[1:]]
         p.add(skirt,[(i,n+i,n+(i+1)%n,(i+1)%n) for i in range(n)],"rock")
-    # The pale, pebbled path branches from the left in 2-11_f.
-    site.strip(p,(-541.96,-54.732),(-536.007,-50.53),1.624,"stone",.103,.613)
-    for i in range(1104):
-        k=r.random();a=r.uniform(-.763,.763)
-        x=-541.96+k*5.953-.576*a;y=-54.732+k*4.202+.818*a
-        z=site.z(x,y)
-        p.oval(x,y,z+.107,.054,.039,.011,r.choice(("rock","granite","seam")),5,3)
     for side in banks:
         for j in range(int(line.length/.75)):
             a,b = [xy(side*1.33,v) for v in (j*.75,(j+1)*.75)]
-            if j<26:continue
+            if j<26 or opening(*a[:2]) or opening(*b[:2]):continue
             if j%9 not in (1,5,8):
                 p.tube((*a[:2],a[2]+.084),(*b[:2],b[2]+.084),.036,"rock",5)
             for _ in range(4):
                 x,y,z=xy(side*r.uniform(1.238,1.794),j*.75+r.uniform(0,.698))
+                if opening(x,y):continue
                 p.oval(x,y,z+r.uniform(.035,.094),r.uniform(.071,.143),
                        r.uniform(.105,.288),r.uniform(.048,.132),
                        r.choice(("soil","peat","rock","hedge","reed")),6,3,r,.17)
         # Marker posts and sparse groundcover. Keep the walking width clear.
         for j in range(4):
             x,y,z=xy(side*1.765,j*24.63+4.56+(14.3 if side>0 else 0))
+            if opening(x,y):continue
             p.box(x,y,z+.19,.18,.19,.48,"honey")
             p.box(x,y,z+.438,.19,.2,.06,"sand")
         for j in range(449):
             x,y,z=xy(side*r.uniform(1.41,3.01),r.uniform(.17,line.length))
             a=r.uniform(0,tau);h=r.uniform(.17,.57)
+            if opening(x,y):continue
             if y< -40.4 and x> -536.5:continue
             if -54.86<y< -49.36:continue
             for k in range(4):
@@ -97,7 +96,7 @@ def upland(c, site):
                 p.panel(leaf,r.choice(("reed","leaf1_1","leaf0_1","leaf1_2")))
         for j in range(6):
             x,y,z=xy(side*r.uniform(2.21,3.64),r.uniform(3,line.length-3))
-            if y < -42:continue
+            if y < -42 or opening(x,y):continue
             p.oval(x,y,z+.13,.48,.42,.43,"rock",8,4,r,.28)
 
 

@@ -10,11 +10,19 @@ import struct
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'survey'))
 from lecture_site import world as in109
+from dining import campus
+from rear import EYE
 from PIL import Image,ImageDraw,ImageFont,ImageOps
 
 # Legacy P16 reference rig kept for continuity. Use section.py for newer
 # views with calibrated roll. Source, place, eye, aim, lens (36 mm square).
 # References are read locally only. Do not commit the resulting mixed sheet.
+def hill_station():
+    x,s,z,h,p,_=campus(EYE["2-11"])
+    h,p=radians(h),radians(p)
+    return (x,-s,z),(x+20*cos(p)*sin(h),-s+20*cos(p)*cos(h),z+20*sin(p))
+
+
 CUBES=[
  ("1-01_f","校门 · 学府路",(0,-440,-3.37),(0,-397,-3.37),18),
  ("1-12_f","南一门 · 近景",(0,-416,-3.54),(0,-394,-3.54),18),
@@ -26,7 +34,7 @@ CUBES=[
  ("2-03_f","第十五食堂",(-656,-147,4.33),(-615,-147,4.33),18),
  ("3-03_f","左涤江体育馆",(-387,164,1.19),(-397,213,1.19),18),
  ("3-04_l","学生公寓间连廊",(-647,-61,13.27),(-686,-61,13.27),18),
- ("2-11_f","竹山林道",(-535,-57.8,9.23),(-537,-24,7.81),18),
+ ("2-11_f","竹山西坡 · 18 幢对面",*hill_station(),18),
  ("3-03_f","体育馆 · 向南侧铺地移位",(-400.3,171,1.03),(-399.4,218,1.03),18),
  ("1-02_f","教学楼内院 · 前移至草坪边",(-104,-272,-1.72),(-163,-272,-1.72),18),
  ("1-19_f","图书馆 · 横移至引导线",(-174,-35,-1.19),(-174,0,-1.19),18),

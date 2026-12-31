@@ -954,12 +954,46 @@ function grounds(scene,buffer,offset){
   if(u>=joint)return step(u<link?1:2);
   return z+base*Math.max(0,(u-start)/(joint-start));
  }
+ // Interpolate between the same transverse sections as survey/trail.py.
+ // The stone and stair surfaces win over the underlying coarse contour grid.
+ function hillPath(x,y,h,terrain){
+  const {origin:[tx,ty,tz,az],slabs,banks}=scene.metadata.hill_paths;
+  const c=Math.cos(az),s=Math.sin(az),u=(x-tx)*c+(y-ty)*s,v=(y-ty)*c-(x-tx)*s;
+  const key=v<0?'South':v>121?'North':'Bend';
+  const bank=banks[key];
+  if(u<bank[0][0]-.95||u>bank.at(-1)[0]+.95||Math.abs(bank[0][1]-v)>19)return h;
+  // Along a turn the coordinate is the ratio of the two oriented areas.
+  for(const rows of key==='South'?[slabs.South,slabs.Fork]:[slabs[key]]){
+   for(let i=1;i<rows.length;i++){
+    const a=rows[i-1],b=rows[i];
+    if(a[0]>u+.95)break;
+    if(b[0]<u-.95)continue;
+    const left=(u-a[0])*a[4]-(v-a[1])*a[3],right=(b[0]-u)*b[4]-(b[1]-v)*b[3];
+    if(left<-.000002||right<-.000002||left+right<1e-7)continue;
+    const f=left/(left+right),at=j=>a[j]+f*(b[j]-a[j]);
+    if(Math.hypot(u-at(0),v-at(1))<=Math.hypot(at(3),at(4))+.014)return tz+at(2);
+   }
+  }
+  // The bank falls away from the step foot, not from its top face.
+  for(let i=1;i<bank.length;i++){
+   const a=bank[i-1],b=bank[i];
+   if(u<a[0]||u>b[0])continue;
+   const f=(u-a[0])/(b[0]-a[0]),at=j=>a[j]+f*(b[j]-a[j]);
+   const out=Math.max(0,Math.abs(v-at(1))-at(3)+.052);
+   const fill=tz+at(2)-.063-terrain,run=Math.max(1.16,1.44+1.785*fill);
+   const fade=key==='North'&&u<70 ? Math.min(1,(u-bank[0][0])/.698) :
+    clamp(Math.min(u-bank[0][0],bank.at(-1)[0]-u)/1.189,0,1);
+   return Math.max(h,terrain-.024+fade*(fill+.024)*Math.max(0,1-out/run));
+  }
+  return h;
+ }
  function height(x,y,previous){
   const u=clamp((x-q.x)/q.step,0,q.width-1.001),v=clamp((y-q.y)/q.step,0,q.height-1.001);
   const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*q.width+i;
   let h=(a>=b?heights[k]*(1-a)+heights[k+1]*(a-b)+heights[k+q.width+1]*b:
     heights[k]*(1-b)+heights[k+q.width]*(b-a)+heights[k+q.width+1]*a)/(q.scale||100)+.073;
   const smooth=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const terrain=h-.073;
   const forest=woodCells.get(bin(cell(x),cell(y)));
   if(forest){
    let z=-Infinity;
@@ -1028,7 +1062,10 @@ function grounds(scene,buffer,offset){
         const [lo,h0]=curve[k-1],[hi,h1]=curve[k];
         rise=up*(h0+smooth(f,lo,hi)*(h1-h0));
        }
-       return h+.025+rise;
+       const asphalt=h+.025+rise;
+       // A short lip of the pebble path overlaps the west side of Xishan Rd.
+       if(scene.metadata.hill_paths&&x< -491)return Math.max(asphalt,hillPath(x,y,h,terrain));
+       return asphalt;
       }
      }
     }
@@ -1408,6 +1445,7 @@ function grounds(scene,buffer,offset){
     }
    }
   }
+  if(scene.metadata.hill_paths&&x>-556&&x<-491&&y>-220&&y<29)return hillPath(x,y,h,terrain);
   return h;
  }
  function valid(x,y,previous){

@@ -63,6 +63,56 @@ for(const {key,first,count} of scene.walking.shots){
  check(key,scene.walking.frames.slice(first,first+count),
        (key==="SevenFanDown"||key==="SevenLanterns")?scene.walking.frames[first][2]-1.66:undefined);
 }
+if(scene.metadata.hill_paths){
+ const {origin:[x,y,z,a],slabs,stops}=scene.metadata.hill_paths;
+ const xy=(u,v)=>[x+Math.cos(a)*u-Math.sin(a)*v,y+Math.sin(a)*u+Math.cos(a)*v];
+ const profile={};
+ for(const [name,rows] of Object.entries(slabs)){
+  // Count the 324 mm transitions, independently checking the underlying
+  // analytic profiles before comparing each lane with the free walker.
+  let risers=0,peak=0,worst=0;
+  for(let j=1;j<rows.length;j++){
+   const [u,v,t]=rows[j],[b,c,h]=rows[j-1];
+   if(Math.abs(Math.hypot(u-b,v-c)-.324)<.00001&&t-h>.12){
+    risers++;
+    peak=Math.max(peak,t-h);
+   }
+  }
+  if(risers!==({South:19,North:27}[name]||0)||peak>.2)
+   throw new Error('Unexpected hill profile '+name+' '+risers+' '+peak);
+  // Only the inside 0.6 m are sampled at the pair of stone stops.
+  // A separate transverse test below checks the exact usable gap.
+  const lanes=name==='Fork'?[0]:name==='Bend'?[-.3,0,.3]:[-.387,0,.387];
+  for(const lane of lanes){
+   const line=rows.map(([u,v,t,dx,dy])=>{
+    const k=lane/Math.hypot(dx,dy);
+    const point=xy(u+dx*k,v+dy*k);
+    worst=Math.max(worst,Math.abs(z+t-base.height(...point)));
+    return [...point,z+t+1.66];
+   });
+   check('Trail/'+name+'/up/'+lane,line);
+   check('Trail/'+name+'/down/'+lane,line.reverse());
+  }
+  if(worst>.0004)throw new Error('Hill section mismatch '+name+' '+worst);
+  profile[name]={sections:rows.length,risers,max_rise_m:peak,max_level_error_m:worst};
+ }
+ if(stops.length!==2||stops.some(p=>base.valid(...xy(...p))))
+  throw new Error('Walkable stone stop');
+ const [u,v]=stops[0], [b,c]=stops[1];
+ const span=Math.hypot(u-b,v-c);
+ if(span<1.6||span>1.7||!base.valid(...xy(.5*(u+b),.5*(v+c))))
+  throw new Error('Closed pebble walk');
+ let clear=0,first;
+ for(let j=0;j<=Math.floor(span*100);j++){
+  const f=j*.01/span;
+  if(!base.valid(...xy(u+(b-u)*f,v+(c-v)*f)))continue;
+  if(!clear)first=j;
+  if(first+clear!==j)throw new Error('Split gap at the stone stops');
+  clear++;
+ }
+ if(clear<77||clear>89||first<38||first>43)throw new Error('Stone stop widths '+clear+' '+first);
+ report.hill_paths={profile,stone_centres_m:span,crossing_free_cm:clear};
+}
 if(scene.metadata.rear_lane){
  const {origin:[x,y,z,a],rows,flight:[top,depth,go,width,cap],closed}=scene.metadata.rear_lane;
  const xy=(u,v)=>[x+Math.cos(a)*u-Math.sin(a)*v,y+Math.sin(a)*u+Math.cos(a)*v];

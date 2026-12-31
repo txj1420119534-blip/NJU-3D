@@ -188,6 +188,9 @@ def trees(c,s):
     screen(culms,Random(517931),4)
     def seed(p,u,v,q):
         x,n=b.world(u,v)
+        if p is culms and getattr(c,"minghu",False):
+            import trail
+            x,n=trail.verge(x,n)
         z=s.z(x,n)
         c.instance(p,x,n,z-.081,rng.random()*tau,q)
         thick=(.469 if p!=culms else 1.276)*q
