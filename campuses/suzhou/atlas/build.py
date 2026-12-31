@@ -31,10 +31,12 @@ def relpath(relative):
 
 
 class Files:
-    def __init__(self,directory,preview,full):
+    def __init__(self,directory,preview,full,archive_input=False):
+        require(not archive_input or not(preview or full),'ZIP input is restricted to the visitor edition')
         self.directory=directory
         self.preview=preview
         self.full=full
+        self.archive_input=archive_input
         self.items={}
         self.directory.mkdir(parents=True,exist_ok=False)
 
@@ -56,13 +58,36 @@ class Files:
     def add(self,src,name,expected=None):
         if src.is_symlink() or not src.is_file():raise ValueError(src)
         dst=self.destination(name)
-        # Real copies: editing a delivered project must never change a master.
-        # Only internal, read-only layout checks can use a hard link.
-        if self.preview:
+        # Real copies for delivery. Only the internal layout or ZIP staging
+        # tree can reference rendered media. Never link an editable project.
+        generated=(self.archive_input and not src.resolve().is_relative_to(BASE) and
+                   src.suffix.lower() in {'.mp4','.jpg','.png','.html','.webp'})
+        if self.preview or generated:
             try:os.link(src,dst)
             except OSError:shutil.copyfile(src,dst)
-        else:shutil.copyfile(src,dst)
+        else:
+            with src.open('rb') as source,dst.open('xb') as target:
+                shutil.copyfileobj(source,target,1024*1024)
         return self.take(name,expected)
+
+    def glb_member(self,pack,key,record):
+        # No extractall and no archive-supplied destination. Stream to the
+        # independent editable copy, then compare with the importer receipt.
+        require(self.full and not self.preview and not self.archive_input and
+                re.fullmatch(r'(?:Suzhou|suzhou_[a-z0-9_]+)\.glb',key),'GLB entry')
+        item=pack.getinfo(key)
+        require(item.file_size==record['bytes']>12 and not item.is_dir() and
+                (item.external_attr>>16)&0o170000 in (0,0o100000),'GLB file type or length')
+        name='GLB/'+key
+        dest=self.destination(name)
+        with pack.open(item) as source,dest.open('xb') as target:
+            head=source.read(12)
+            require(head[:8]==b'glTF\x02\0\0\0' and
+                    int.from_bytes(head[8:12],'little')==item.file_size,'glTF 2 header')
+            target.write(head)
+            shutil.copyfileobj(source,target,1024*1024)
+        require(dest.stat().st_size==item.file_size,'GLB short copy')
+        return self.take(name,record['sha256'])
 
     def write(self,name,body):
         with self.destination(name).open('x',encoding='utf8',newline='\n') as f:f.write(body)
@@ -318,7 +343,7 @@ def stage(args):
     root=args.root.resolve()
     html=args.html or root/'Suzhou.html'
     require(not args.preview or not args.full,'a layout check cannot be a full package')
-    files=Files(args.out,args.preview,args.full)
+    files=Files(args.out,args.preview,args.full,args.archive_input)
     data,site=index_data(root,html,files)
     files.add(html,'Suzhou.html')
     feature(root,files,data,args)
@@ -370,6 +395,8 @@ if __name__=='__main__':
     ap.add_argument('--cut',default='cut_01')
     mode=ap.add_mutually_exclusive_group()
     mode.add_argument('--preview',action='store_true',help='Internal layout check. Partial media only.')
+    mode.add_argument('--archive-input',action='store_true',
+                      help='Private, read-only staging for package.py. Deliver only its verified ZIP.')
     mode.add_argument('--full',action='store_true',help='Include all Blender and GLB files and sources.')
     ap.add_argument('--sample',type=int,default=2,help='Verified movie chapters in a layout check')
     args=ap.parse_args()

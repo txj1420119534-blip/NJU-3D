@@ -1,0 +1,2786 @@
+{
+ "assets": 76,
+ "alternates": 22,
+ "files": {
+  "suzhou_bld_office_01.blend": {
+   "bytes": 1586642,
+   "sha256": "e44c347c1c0e0a90c567b35bc8be24ed72c957349ceb8e0701f7ef7b6777af35",
+   "meshes": 13,
+   "instances": 13,
+   "triangles": 89034,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 13,
+    "worst_instance": "suzhou_bld_office_rise_01",
+    "max_error_bound_m": 9.111707897294802e-06
+   }
+  },
+  "suzhou_bld_auditorium_01.blend": {
+   "bytes": 1174223,
+   "sha256": "ee5600ed304fbc510f6e3fa2e11ad5645e550e2d1a459ea2075bacf28988b46a",
+   "meshes": 4,
+   "instances": 4,
+   "triangles": 60996,
+   "bound_m": 6.153307341515006e-07,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 4,
+    "worst_instance": "suzhou_bld_auditorium_01",
+    "max_error_bound_m": 3.997766951281694e-06
+   }
+  },
+  "suzhou_bld_teaching_01.blend": {
+   "bytes": 3192014,
+   "sha256": "6857d4561fec26bbc26ea0772372c55d167f57a569beeb4f1e8212c74cf3ecfb",
+   "meshes": 14,
+   "instances": 384,
+   "triangles": 210808,
+   "bound_m": 3.7094957976662233e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 384,
+    "worst_instance": "suzhou_bld_teaching_tables_01_0033",
+    "max_error_bound_m": 1.5369228113781392e-05
+   }
+  },
+  "suzhou_bld_library_01.blend": {
+   "bytes": 1925171,
+   "sha256": "69b7df93bcc9d1aa59364d3fd43cc7981bc36089bea74f3871e187334abb92b4",
+   "meshes": 51,
+   "instances": 459,
+   "triangles": 598732,
+   "bound_m": 1.277311999827089e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 459,
+    "worst_instance": "suzhou_bld_library_bridges_01",
+    "max_error_bound_m": 5.105189554259721e-06
+   }
+  },
+  "suzhou_bld_service_01.blend": {
+   "bytes": 545481,
+   "sha256": "6ba2afcdb3b04a4237da3ab923303620eb1fbf89acf0b5207d01c58611587366",
+   "meshes": 8,
+   "instances": 33,
+   "triangles": 38960,
+   "bound_m": 9.334173367840199e-07,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 33,
+    "worst_instance": "suzhou_bld_service_roof_01",
+    "max_error_bound_m": 5.984641088718658e-06
+   }
+  },
+  "suzhou_bld_clinic_01.blend": {
+   "bytes": 1119383,
+   "sha256": "7943ea02d908d1764bd83e3c4da240887cffa321e57ebd91e9717d6be4e9e22e",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 51416,
+   "bound_m": 6.477820685146121e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 3,
+    "worst_instance": "suzhou_bld_clinic_annex_01",
+    "max_error_bound_m": 0.00010525204110894467
+   }
+  },
+  "suzhou_bld_east_service_01.blend": {
+   "bytes": 223288,
+   "sha256": "8cfe63d9a11968e887d2c2933d5ff4185697e81e917c965832a6b096cd7438c3",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 4348,
+   "bound_m": 2.547773993038034e-07,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 2,
+    "worst_instance": "suzhou_bld_east_service_01",
+    "max_error_bound_m": 8.356842371767815e-07
+   }
+  },
+  "suzhou_bld_nanyong_01.blend": {
+   "bytes": 29169656,
+   "sha256": "c8bf43063435061b959cd99114d1202b31273d6de41cb1abd394ef6339d60f00",
+   "meshes": 206,
+   "instances": 2764,
+   "triangles": 2034226,
+   "bound_m": 7.810128168205747e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 2764,
+    "worst_instance": "suzhou_bld_lab_station_01_0064",
+    "max_error_bound_m": 1.719502231724963e-05
+   }
+  },
+  "suzhou_bld_tianshu_01.blend": {
+   "bytes": 6685139,
+   "sha256": "70bed397b5708360ace282bd065eb699eb5241b53d52b63d46057b3250684400",
+   "meshes": 20,
+   "instances": 1140,
+   "triangles": 1758544,
+   "bound_m": 1.9609793733503154e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 1140,
+    "worst_instance": "suzhou_prop_porch_grass_01_0322",
+    "max_error_bound_m": 8.560645368243422e-06
+   }
+  },
+  "suzhou_bld_wenzheng_01.blend": {
+   "bytes": 801011,
+   "sha256": "7bf2052caa8b855ddef15ad9a446eb2e4c3dc0c01f810e786aead98bd96e6a7a",
+   "meshes": 4,
+   "instances": 15,
+   "triangles": 278052,
+   "bound_m": 1.730012785757978e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 15,
+    "worst_instance": "suzhou_bld_wenzheng_tiles_01_0011",
+    "max_error_bound_m": 3.950352253177208e-06
+   }
+  },
+  "suzhou_bld_yuanhe_01.blend": {
+   "bytes": 3673397,
+   "sha256": "8bef20e0b88213aa424d08b08fcaa6341745654f582dc4df68bb4448c08d89e9",
+   "meshes": 19,
+   "instances": 88,
+   "triangles": 268292,
+   "bound_m": 1.4993750790859289e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 88,
+    "worst_instance": "suzhou_bld_yuanhe_gallery_01",
+    "max_error_bound_m": 1.0610920330777652e-05
+   }
+  },
+  "suzhou_bld_research_1_01.blend": {
+   "bytes": 1993778,
+   "sha256": "6d6d115ff23ef5d44eca3d639e4d0605380a0e346c703775f9c8a3546510d592",
+   "meshes": 9,
+   "instances": 9,
+   "triangles": 132724,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 9,
+    "worst_instance": "suzhou_bld_quad_front_01",
+    "max_error_bound_m": 3.0123306592358947e-06
+   }
+  },
+  "suzhou_bld_research_2_01.blend": {
+   "bytes": 2382293,
+   "sha256": "66e923e9727cb71b4499cafb3b0c079725e3aacd96e4004174bcd7be95fc0494",
+   "meshes": 9,
+   "instances": 9,
+   "triangles": 150360,
+   "bound_m": 5.6357157384391995e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 9,
+    "worst_instance": "suzhou_bld_two_a_01",
+    "max_error_bound_m": 2.8685077312038465e-05
+   }
+  },
+  "suzhou_bld_research_3_01.blend": {
+   "bytes": 2620955,
+   "sha256": "97f3ec030a7c386bf1acdc28c4f80e26b68c9593aadbae887f3677f11750639e",
+   "meshes": 6,
+   "instances": 6,
+   "triangles": 171324,
+   "bound_m": 3.906273096196784e-07,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 6,
+    "worst_instance": "suzhou_bld_research_3_yard_01",
+    "max_error_bound_m": 5.629005806119148e-06
+   }
+  },
+  "suzhou_bld_research_4_01.blend": {
+   "bytes": 3684136,
+   "sha256": "cb75a80763ca018dd9b77d25044217d039d422dd11e9d39db81b310c41116d67",
+   "meshes": 9,
+   "instances": 9,
+   "triangles": 253408,
+   "bound_m": 3.9541703831928434e-07,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 9,
+    "worst_instance": "suzhou_bld_research_4_yard_01",
+    "max_error_bound_m": 6.6837605679352e-05
+   }
+  },
+  "suzhou_bld_vivarium_01.blend": {
+   "bytes": 583605,
+   "sha256": "662e58347e4e9ba75d395d80211d63347506264db5dc7af095a5fc17be17563d",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 30600,
+   "bound_m": 1.7396166516038798e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 1,
+    "worst_instance": "suzhou_bld_vivarium_01",
+    "max_error_bound_m": 2.5046720446814403e-06
+   }
+  },
+  "suzhou_bld_east_a_01.blend": {
+   "bytes": 356200,
+   "sha256": "943af2377b6a99997242250bcae3bcee5cd067834102cecc342de3ccfa60e34a",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 14400,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 2,
+    "worst_instance": "suzhou_bld_public_17_01",
+    "max_error_bound_m": 9.874318067952048e-06
+   }
+  },
+  "suzhou_bld_east_b_01.blend": {
+   "bytes": 338944,
+   "sha256": "a97f0546f73761e0f0ad206f097f0333a0c5254d5675f939b4e5bdca2598461a",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 13632,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 1,
+    "worst_instance": "suzhou_bld_public_18_01",
+    "max_error_bound_m": 9.7261799490948e-06
+   }
+  },
+  "suzhou_bld_west_a_01.blend": {
+   "bytes": 336430,
+   "sha256": "d892a310a4375ab210fd296883b05d723c8d520225f57b4918802b31e63a128d",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 13392,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 2,
+    "worst_instance": "suzhou_bld_public_19_01",
+    "max_error_bound_m": 8.46006300049272e-06
+   }
+  },
+  "suzhou_bld_west_b_01.blend": {
+   "bytes": 317683,
+   "sha256": "238cb8daedfd1abbd7b75f327a9699bf0835db130778417ea933ad2e4d483000",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 12048,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 1,
+    "worst_instance": "suzhou_bld_public_20_01",
+    "max_error_bound_m": 8.891512676554438e-06
+   }
+  },
+  "suzhou_bld_innovation_01.blend": {
+   "bytes": 6495667,
+   "sha256": "99f07e3f90c869e50e6a8409b751f6d715855edbfb1d70c9262c0c9c54d5152e",
+   "meshes": 21,
+   "instances": 74,
+   "triangles": 499240,
+   "bound_m": 3.878281792527355e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 74,
+    "worst_instance": "suzhou_bld_tech_tables_01_0032",
+    "max_error_bound_m": 3.0617876647503554e-05
+   }
+  },
+  "suzhou_bld_zhi_01.blend": {
+   "bytes": 2293240,
+   "sha256": "1deb4067a7c41bcb5fc0cd5108590d80820c0ddc1d6c089aa7fa7dc3ab3cc6e0",
+   "meshes": 17,
+   "instances": 17,
+   "triangles": 141289,
+   "bound_m": 3.3066943820653556e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 17,
+    "worst_instance": "suzhou_bld_zhi_grove_01",
+    "max_error_bound_m": 1.7110489141328577e-05
+   }
+  },
+  "suzhou_bld_ren_01.blend": {
+   "bytes": 1064420,
+   "sha256": "5eb72a619e8bd5cf0151a245afb1c818d280c8b87c3d1e78df45a2a58441db7a",
+   "meshes": 31,
+   "instances": 898,
+   "triangles": 287779,
+   "bound_m": 6.833196858838377e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 898,
+    "worst_instance": "suzhou_bld_room_23_return_01_0145",
+    "max_error_bound_m": 3.4569108926950685e-05
+   }
+  },
+  "suzhou_bld_yong_01.blend": {
+   "bytes": 627571,
+   "sha256": "053e0ca15fcdfc5e6a9fb19b7b52d6f1b088214514d8ca68372a91bb4dec678f",
+   "meshes": 16,
+   "instances": 640,
+   "triangles": 182544,
+   "bound_m": 2.6918677046759007e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 640,
+    "worst_instance": "suzhou_bld_yong_edges_01",
+    "max_error_bound_m": 4.2489507300134476e-05
+   }
+  },
+  "suzhou_bld_cheng_01.blend": {
+   "bytes": 1318541,
+   "sha256": "0b706f5f198d158e16d5ee382966948e9b6e3e6e8df22cd0b0b006b0cbcf215c",
+   "meshes": 29,
+   "instances": 623,
+   "triangles": 272210,
+   "bound_m": 1.2087384165303792e-05,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 623,
+    "worst_instance": "suzhou_bld_residence_courts_01",
+    "max_error_bound_m": 9.282431764004231e-05
+   }
+  },
+  "suzhou_bld_pu_01.blend": {
+   "bytes": 2803526,
+   "sha256": "f97b8dc35d394bf6347806f54617a6ab2b530c924e678290c8925d884ddc0323",
+   "meshes": 35,
+   "instances": 1078,
+   "triangles": 464720,
+   "bound_m": 7.204805070524235e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 1078,
+    "worst_instance": "suzhou_bld_dorm_26_c_bay_3_01_0017",
+    "max_error_bound_m": 3.169057153977405e-05
+   }
+  },
+  "suzhou_bld_qin_01.blend": {
+   "bytes": 1709299,
+   "sha256": "3139ecb15cd045b353db13506b4fc971027293c84fbca6a37a18f71138b8cd64",
+   "meshes": 43,
+   "instances": 1360,
+   "triangles": 543640,
+   "bound_m": 1.3263472501141884e-05,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 1360,
+    "worst_instance": "suzhou_bld_dorm_27_a_court_01",
+    "max_error_bound_m": 8.525104422122071e-05
+   }
+  },
+  "suzhou_bld_zhen_01.blend": {
+   "bytes": 505349,
+   "sha256": "a427c42271bfd9ac7f3096f63496e0dcb5540c88522528e4bf3efbecbdfc1fba",
+   "meshes": 13,
+   "instances": 551,
+   "triangles": 199856,
+   "bound_m": 2.014037241249651e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 551,
+    "worst_instance": "suzhou_bld_dorm_28_a_01",
+    "max_error_bound_m": 6.5373870221532545e-06
+   }
+  },
+  "suzhou_bld_pool_01.blend": {
+   "bytes": 2687632,
+   "sha256": "5c89f752df135c65b590edf3026731c9acd3c7d5fdf4a0d4a184fcc9a1d9b501",
+   "meshes": 15,
+   "instances": 15,
+   "triangles": 163696,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 15,
+    "worst_instance": "suzhou_bld_pool_court_01",
+    "max_error_bound_m": 4.768495361196239e-06
+   }
+  },
+  "suzhou_bld_gym_01.blend": {
+   "bytes": 6142653,
+   "sha256": "fc8222594984355df0ad2c44aac0b0ee6235bac715144cdba336b9a74a9aad46",
+   "meshes": 36,
+   "instances": 295,
+   "triangles": 408070,
+   "bound_m": 4.976046231647584e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 295,
+    "worst_instance": "suzhou_bld_gym_shuttle_01_0002",
+    "max_error_bound_m": 8.311863628519358e-06
+   }
+  },
+  "suzhou_bld_activities_01.blend": {
+   "bytes": 2646482,
+   "sha256": "838f256613ae2fcee05feca5032bb7e8de3517c30119c4e2b06ae4c7f7426553",
+   "meshes": 21,
+   "instances": 21,
+   "triangles": 134012,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 21,
+    "worst_instance": "suzhou_bld_activities_01",
+    "max_error_bound_m": 1.2899227215850369e-05
+   }
+  },
+  "suzhou_bld_west_sport_01.blend": {
+   "bytes": 3782549,
+   "sha256": "fe8d78b77c54533061df4e7ea6641765cd256b10b0cf5ef707e0de4514d3b39a",
+   "meshes": 25,
+   "instances": 89,
+   "triangles": 240686,
+   "bound_m": 6.910211064036546e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 89,
+    "worst_instance": "suzhou_bld_west_hoops_01_0003",
+    "max_error_bound_m": 2.4034700617364106e-05
+   }
+  },
+  "suzhou_bld_east_sport_01.blend": {
+   "bytes": 1394779,
+   "sha256": "9c34062669396062e9cc23550eff3947625f00e087958537c3c30c48be7cba7d",
+   "meshes": 20,
+   "instances": 299,
+   "triangles": 88081,
+   "bound_m": 8.639316769949345e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 299,
+    "worst_instance": "suzhou_bld_lane_flood_01",
+    "max_error_bound_m": 2.0037464746423533e-05
+   }
+  },
+  "suzhou_bld_community_01.blend": {
+   "bytes": 4399851,
+   "sha256": "bf98b6eddd3973874b270ae89d0797227497f8e1a9bd1c75ae788a2775853602",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 113664,
+   "bound_m": 1.515165355505804e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 3,
+    "worst_instance": "suzhou_bld_community_garden_01",
+    "max_error_bound_m": 3.4321402163223705e-06
+   }
+  },
+  "suzhou_bld_forum_01.blend": {
+   "bytes": 3847881,
+   "sha256": "67bcba371e37b9803e11fdfd0e38c6a2b47f4030ed23ea6e0279b5f14dd8c469",
+   "meshes": 21,
+   "instances": 21,
+   "triangles": 203202,
+   "bound_m": 1.8162753983580012e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 21,
+    "worst_instance": "suzhou_bld_forum_entry_01",
+    "max_error_bound_m": 4.931078116604338e-05
+   }
+  },
+  "suzhou_bld_canteen_17_01.blend": {
+   "bytes": 1844741,
+   "sha256": "f63ccfcf7544b8df927e59de1e416f39c65e904d573a17bc6ac52687a36f6215",
+   "meshes": 34,
+   "instances": 120,
+   "triangles": 255336,
+   "bound_m": 3.4112769053728256e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 120,
+    "worst_instance": "suzhou_bld_canteen_17_01",
+    "max_error_bound_m": 2.5048558871114996e-05
+   }
+  },
+  "suzhou_bld_canteen_18_01.blend": {
+   "bytes": 3044791,
+   "sha256": "e9cdc0cd7598fd68d8adc4470c150430211fdfc14f4744dfee30440a01a9dccd",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 111306,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 2,
+    "worst_instance": "suzhou_bld_canteen_18_01",
+    "max_error_bound_m": 4.9274054142276155e-06
+   }
+  },
+  "suzhou_bld_canteen_19_01.blend": {
+   "bytes": 1842383,
+   "sha256": "133f7d0476feddffa3665a052cd7e0dc21a039cb663c320882511c1ed2bad26d",
+   "meshes": 6,
+   "instances": 198,
+   "triangles": 320788,
+   "bound_m": 1.91558458391767e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 198,
+    "worst_instance": "suzhou_bld_canteen_19_bench_01_0006",
+    "max_error_bound_m": 3.067134227341073e-05
+   }
+  },
+  "suzhou_bld_retail_water_01.blend": {
+   "bytes": 1005713,
+   "sha256": "27c5a7acf60b286e80c0c5ddd8d53ab31b66febc9d5003cf3dbb7071b1061b97",
+   "meshes": 14,
+   "instances": 14,
+   "triangles": 63628,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 14,
+    "worst_instance": "suzhou_bld_retail_water_01",
+    "max_error_bound_m": 1.9960814504739055e-05
+   }
+  },
+  "suzhou_bld_east_gate_01.blend": {
+   "bytes": 1957784,
+   "sha256": "c6031b4a6a88cb442ffebdc8323252e53ee3e5ccfe32d2eb5c16c7e701d62628",
+   "meshes": 9,
+   "instances": 18,
+   "triangles": 118754,
+   "bound_m": 5.799132471245313e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 18,
+    "worst_instance": "suzhou_bld_east_gate_01",
+    "max_error_bound_m": 9.296070719615187e-06
+   }
+  },
+  "suzhou_bld_southeast_gate_01.blend": {
+   "bytes": 197271,
+   "sha256": "e41f32c3709b0e9fb3f1ab59832e0ce15715b9814d8b12cb5a91120aa31e943c",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 3030,
+   "bound_m": 6.810512476831922e-07,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 3,
+    "worst_instance": "suzhou_road_gate_45_walk_01",
+    "max_error_bound_m": 9.97826098623842e-07
+   }
+  },
+  "suzhou_bld_south_gate_01.blend": {
+   "bytes": 244428,
+   "sha256": "8548f11cba33323c26ee65f933570d0c1666584e4a6bd99ae9a6ab3c40febdcb",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 5284,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 1,
+    "worst_instance": "suzhou_prop_gate_46_01",
+    "max_error_bound_m": 3.8498364698304066e-06
+   }
+  },
+  "suzhou_bld_west_gate_01.blend": {
+   "bytes": 398833,
+   "sha256": "efaf1f532dc4ae9f811204f843ea58dc78f0e3bffb6cea6942c468721b4af1fc",
+   "meshes": 5,
+   "instances": 5,
+   "triangles": 10884,
+   "bound_m": 3.881324740615976e-07,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 5,
+    "worst_instance": "suzhou_prop_gate_47_type_01",
+    "max_error_bound_m": 1.9439993812753154e-07
+   }
+  },
+  "suzhou_bld_north_gate_01.blend": {
+   "bytes": 362072,
+   "sha256": "3edb1f29f8a3e1850e9d7d665ce9a5114d54857ffcb5a693a4f783394cf9a0b7",
+   "meshes": 6,
+   "instances": 6,
+   "triangles": 12912,
+   "bound_m": 3.736363487068796e-05,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 6,
+    "worst_instance": "suzhou_prop_gate_48_outer_01",
+    "max_error_bound_m": 0.00010345286697860157
+   }
+  },
+  "suzhou_bld_tram_1_01.blend": {
+   "bytes": 601482,
+   "sha256": "f6c6ee0b330e0c23cd4f7b39a28b4ac8f692ad99356c8a9597628ecc075e2164",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 23632,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 2,
+    "worst_instance": "suzhou_prop_tram_49_01",
+    "max_error_bound_m": 4.6666771226348987e-07
+   }
+  },
+  "suzhou_bld_tram_2_01.blend": {
+   "bytes": 550819,
+   "sha256": "35954398c54dd1acea82d7da29dd331e9bb87dfadf26f11c97dc01bfd1b4e46f",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 21132,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 2,
+    "worst_instance": "suzhou_prop_tram_50_01",
+    "max_error_bound_m": 3.584550078427784e-07
+   }
+  },
+  "suzhou_bld_scholars_01.blend": {
+   "bytes": 7726785,
+   "sha256": "ab55b48735590b0f301addb9f4abd34c1075eaa182a8ca2745d88b5855d17d51",
+   "meshes": 13,
+   "instances": 53,
+   "triangles": 946546,
+   "bound_m": 1.6789471443033783e-05,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 53,
+    "worst_instance": "suzhou_road_scholar_paths_01",
+    "max_error_bound_m": 0.00010024780179047397
+   }
+  },
+  "suzhou_bld_lakeside_01.blend": {
+   "bytes": 1543445,
+   "sha256": "8676c188de5ff92e1df8f28ed6e0a0865a0becd42e5723d1d1eb22b866c0b20e",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 54560,
+   "bound_m": 1.3154039026090922e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 1,
+    "worst_instance": "suzhou_prop_lakeside_01",
+    "max_error_bound_m": 2.718251383870091e-06
+   }
+  },
+  "suzhou_bld_east_garden_01.blend": {
+   "bytes": 3253344,
+   "sha256": "16b9263fc276419b2042ca39c6b757ecde71fa0e0e0fdc5ab9f6f4c5a5d53c23",
+   "meshes": 6,
+   "instances": 6,
+   "triangles": 113310,
+   "bound_m": 3.6041793331736664e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 6,
+    "worst_instance": "suzhou_prop_east_garden_road_01",
+    "max_error_bound_m": 5.6987633172941976e-05
+   }
+  },
+  "suzhou_bld_west_garden_01.blend": {
+   "bytes": 2694222,
+   "sha256": "42043eab4caea9e49554664c226482d2ba1ab20c7745ed7282ec57728c46097b",
+   "meshes": 5,
+   "instances": 5,
+   "triangles": 89014,
+   "bound_m": 1.6302361075671022e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 5,
+    "worst_instance": "suzhou_prop_west_garden_road_01",
+    "max_error_bound_m": 1.4617912872999561e-05
+   }
+  },
+  "suzhou_bld_violet_01.blend": {
+   "bytes": 6889271,
+   "sha256": "aa0d9ec5a39b938985d12c025faa0f4e21d32587583fe1de5331e6098c196f5d",
+   "meshes": 11,
+   "instances": 11,
+   "triangles": 255154,
+   "bound_m": 1.6773801822563138e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 11,
+    "worst_instance": "suzhou_prop_violet_path_01",
+    "max_error_bound_m": 5.994788376490726e-06
+   }
+  },
+  "suzhou_bld_lookout_01.blend": {
+   "bytes": 1443263,
+   "sha256": "c47bcf871739bd510640c86031d688da33f4bcdd78e2c082d5f14ee1eb013850",
+   "meshes": 6,
+   "instances": 6,
+   "triangles": 63316,
+   "bound_m": 1.0833267445589972e-07,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 6,
+    "worst_instance": "suzhou_prop_lookout_01",
+    "max_error_bound_m": 1.4425720655638755e-06
+   }
+  },
+  "suzhou_bld_bank_hall_01.blend": {
+   "bytes": 190183,
+   "sha256": "60f35a710eca22914072d35c8d06c08de44ab262ba191e7cd729ff9313a37729",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 3780,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 1,
+    "worst_instance": "suzhou_bld_bank_hall_01",
+    "max_error_bound_m": 1.0314657719392569e-06
+   }
+  },
+  "suzhou_bld_bank_shed_01.blend": {
+   "bytes": 144273,
+   "sha256": "6d442b83188283fa347c6dc915a12c5227495c967e4eb5e6dc4e2d7675e311b0",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 1176,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 1,
+    "worst_instance": "suzhou_bld_bank_shed_01",
+    "max_error_bound_m": 2.1859682161101534e-07
+   }
+  },
+  "suzhou_bld_zhi_jia_01.blend": {
+   "bytes": 768837,
+   "sha256": "770cdd06790d5178596db396ddd9ca2b79c762a9e873cbe6dc81c973f4c3f0ff",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 40544,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 3,
+    "worst_instance": "suzhou_bld_dorm_22_a_01",
+    "max_error_bound_m": 3.004912126853419e-06
+   }
+  },
+  "suzhou_bld_zhi_yi_01.blend": {
+   "bytes": 769426,
+   "sha256": "d3f96f6e39fd1b3099ed34dac06ebd91ef80c7153c68686ef7c00970c8ac6f11",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 40544,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 3,
+    "worst_instance": "suzhou_bld_dorm_22_b_01",
+    "max_error_bound_m": 3.004912126853419e-06
+   }
+  },
+  "suzhou_bld_zhi_bing_01.blend": {
+   "bytes": 770259,
+   "sha256": "f4d09e43b579be6c224e74a28d88ceb76067555732715b984bc928ce52b95f2d",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 40544,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 3,
+    "worst_instance": "suzhou_bld_dorm_22_c_01",
+    "max_error_bound_m": 3.004912126853419e-06
+   }
+  },
+  "suzhou_bld_ren_jia_01.blend": {
+   "bytes": 283025,
+   "sha256": "9010f3857e5b248de34426c957e9d928be1e04c457c15106ea88b4ecd99c7f53",
+   "meshes": 8,
+   "instances": 145,
+   "triangles": 42164,
+   "bound_m": 1.0272098064588406e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 145,
+    "worst_instance": "suzhou_bld_dorm_23_a_01",
+    "max_error_bound_m": 2.9754901624715134e-06
+   }
+  },
+  "suzhou_bld_ren_yi_01.blend": {
+   "bytes": 300569,
+   "sha256": "baf9ec2e211dce4b4431c48ae3538b93c8e1baca1ba236daf6db6a8cc19ddcbe",
+   "meshes": 9,
+   "instances": 153,
+   "triangles": 44688,
+   "bound_m": 4.696030798134468e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 153,
+    "worst_instance": "suzhou_bld_ren_b_letters_01",
+    "max_error_bound_m": 5.6524123072156175e-06
+   }
+  },
+  "suzhou_bld_ren_bing_01.blend": {
+   "bytes": 286168,
+   "sha256": "c00c2e449f74b70d5fdb2fb3b2c6a03b318fd39c49cffae51cfa7c466b1c43f0",
+   "meshes": 8,
+   "instances": 145,
+   "triangles": 42164,
+   "bound_m": 1.0883312363712967e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 145,
+    "worst_instance": "suzhou_bld_dorm_23_c_01",
+    "max_error_bound_m": 2.976013300505797e-06
+   }
+  },
+  "suzhou_bld_ren_ding_01.blend": {
+   "bytes": 286462,
+   "sha256": "e6caf45c561fa5ed33578d7f255099da2488de0c4389b050ee4166fb3ad9484e",
+   "meshes": 8,
+   "instances": 152,
+   "triangles": 44120,
+   "bound_m": 9.521009798261547e-07,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 152,
+    "worst_instance": "suzhou_bld_dorm_23_d_01",
+    "max_error_bound_m": 3.154894287526145e-06
+   }
+  },
+  "suzhou_bld_ren_wu_01.blend": {
+   "bytes": 285617,
+   "sha256": "0ea74d095763f462bb829616dfe25a2cbfc911ce1137bdbe20e79bcbc2a34841",
+   "meshes": 8,
+   "instances": 145,
+   "triangles": 42164,
+   "bound_m": 1.0590125601462622e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 145,
+    "worst_instance": "suzhou_bld_dorm_23_e_01",
+    "max_error_bound_m": 2.972742342579434e-06
+   }
+  },
+  "suzhou_bld_ren_ji_01.blend": {
+   "bytes": 300639,
+   "sha256": "83b37aa13b75cea75a9d427142090d978748d553c9a3c36159c603ac3d2dee50",
+   "meshes": 9,
+   "instances": 153,
+   "triangles": 44684,
+   "bound_m": 1.364914577080338e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 153,
+    "worst_instance": "suzhou_bld_dorm_23_f_01",
+    "max_error_bound_m": 3.166058852671518e-06
+   }
+  },
+  "suzhou_bld_yong_jia_01.blend": {
+   "bytes": 410792,
+   "sha256": "36c90af7a3da8a312ba8fc0520658ed85c3be6cccbe8f13690b0fd5ecf200468",
+   "meshes": 10,
+   "instances": 214,
+   "triangles": 64908,
+   "bound_m": 1.3975358877610235e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 214,
+    "worst_instance": "suzhou_bld_dorm_24_a_01",
+    "max_error_bound_m": 6.391434035527701e-06
+   }
+  },
+  "suzhou_bld_yong_yi_01.blend": {
+   "bytes": 273267,
+   "sha256": "56a3dacf6e5b5edbf3f394444911e7a5b0181a2c1d629c746a8a5c60b1d7f96c",
+   "meshes": 8,
+   "instances": 212,
+   "triangles": 57212,
+   "bound_m": 1.0083993828240399e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 212,
+    "worst_instance": "suzhou_bld_dorm_24_b_01",
+    "max_error_bound_m": 7.421888097340181e-07
+   }
+  },
+  "suzhou_bld_yong_bing_01.blend": {
+   "bytes": 407050,
+   "sha256": "a26e3132821558afebef9d56c1fc6389eb796204626a5bfaf9a8f8df162f242c",
+   "meshes": 11,
+   "instances": 215,
+   "triangles": 63720,
+   "bound_m": 7.116223098089893e-07,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 215,
+    "worst_instance": "suzhou_bld_dorm_24_c_01",
+    "max_error_bound_m": 3.949216551636923e-06
+   }
+  },
+  "suzhou_bld_zhen_jia_01.blend": {
+   "bytes": 506679,
+   "sha256": "eb85343ae23c25d7f762a155cf5b7928305810288aec48e92a7e6c87dc7509a9",
+   "meshes": 13,
+   "instances": 551,
+   "triangles": 199856,
+   "bound_m": 2.014037241249651e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 551,
+    "worst_instance": "suzhou_bld_dorm_28_a_01",
+    "max_error_bound_m": 6.5373870221532545e-06
+   }
+  },
+  "suzhou_bld_qin_bing_01.blend": {
+   "bytes": 583246,
+   "sha256": "708f25e8cf67f2d6e6997f81834f8bee771a23b63f3da96470faaca0ea04162f",
+   "meshes": 13,
+   "instances": 526,
+   "triangles": 197736,
+   "bound_m": 1.9563797767433573e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 526,
+    "worst_instance": "suzhou_bld_dorm_27_b_bay_7_01_0010",
+    "max_error_bound_m": 7.800346135712869e-06
+   }
+  },
+  "suzhou_bld_qin_yi_01.blend": {
+   "bytes": 511504,
+   "sha256": "3287540f9e55befd4af2fe2b6743630377b59931c9c68a2bb1a5c47adca94171",
+   "meshes": 13,
+   "instances": 426,
+   "triangles": 158848,
+   "bound_m": 1.8049996555191691e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 426,
+    "worst_instance": "suzhou_bld_dorm_27_c_01",
+    "max_error_bound_m": 6.118658004738262e-06
+   }
+  },
+  "suzhou_bld_qin_jia_01.blend": {
+   "bytes": 551494,
+   "sha256": "6e113e5245b710f4803d2e6165e49cb796ad04eea591e9640c220658236e4689",
+   "meshes": 13,
+   "instances": 404,
+   "triangles": 155524,
+   "bound_m": 1.8651407813763399e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 404,
+    "worst_instance": "suzhou_bld_dorm_27_d_01",
+    "max_error_bound_m": 5.910548659712925e-06
+   }
+  },
+  "suzhou_bld_pu_yi_01.blend": {
+   "bytes": 410679,
+   "sha256": "c629d4378ec5424ae2e31fb422cd4447524fecbf3a20c42f5c4374453261669e",
+   "meshes": 13,
+   "instances": 360,
+   "triangles": 134492,
+   "bound_m": 1.915042892510112e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 360,
+    "worst_instance": "suzhou_bld_dorm_26_a_01",
+    "max_error_bound_m": 5.702413227717792e-06
+   }
+  },
+  "suzhou_bld_pu_jia_01.blend": {
+   "bytes": 417366,
+   "sha256": "f0e2b40010388234258c0bb26af5f6ed59a256225c309882b1a227bc06120f5e",
+   "meshes": 13,
+   "instances": 343,
+   "triangles": 129320,
+   "bound_m": 2.111266965009159e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 343,
+    "worst_instance": "suzhou_bld_dorm_26_b_01",
+    "max_error_bound_m": 5.702413227717792e-06
+   }
+  },
+  "suzhou_bld_pu_bing_01.blend": {
+   "bytes": 534864,
+   "sha256": "5e774a422d64b0b3cb102694f566b1a0f7de0e778046ca33a915c00039340d36",
+   "meshes": 13,
+   "instances": 369,
+   "triangles": 142912,
+   "bound_m": 1.9415891972710872e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 369,
+    "worst_instance": "suzhou_bld_dorm_26_c_01",
+    "max_error_bound_m": 5.849065476253748e-06
+   }
+  },
+  "suzhou_bld_cheng_yi_01.blend": {
+   "bytes": 489727,
+   "sha256": "e5521980e760f1c0f99cbec5a38ef2d29411dba4c8b67985576db895006f38df",
+   "meshes": 13,
+   "instances": 297,
+   "triangles": 117464,
+   "bound_m": 1.9917005105155206e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 297,
+    "worst_instance": "suzhou_bld_dorm_25_a_bay_3_01_0023",
+    "max_error_bound_m": 7.872417927369702e-06
+   }
+  },
+  "suzhou_bld_cheng_jia_01.blend": {
+   "bytes": 447630,
+   "sha256": "5bd207bc49da15cd40b6d1660026d311b8c8af71cc16b40123cc2662970426ce",
+   "meshes": 13,
+   "instances": 323,
+   "triangles": 122060,
+   "bound_m": 2.0231735592783146e-06,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 323,
+    "worst_instance": "suzhou_bld_dorm_25_b_01",
+    "max_error_bound_m": 5.660146901863058e-06
+   }
+  },
+  "suzhou_bld_qin_waterside_01.blend": {
+   "bytes": 572018,
+   "sha256": "045fc6732b1efad463bd0175aeb0b3a05718c52453a59aafb055793cf52b531e",
+   "meshes": 4,
+   "instances": 4,
+   "triangles": 31532,
+   "bound_m": 0.0,
+   "packed": 0,
+   "placed": {
+    "mode": "XYZ",
+    "instances": 4,
+    "worst_instance": "suzhou_bld_dorm_27_a_court_01",
+    "max_error_bound_m": 2.4096794870171668e-05
+   }
+  },
+  "Suzhou.blend": {
+   "bytes": 208854249,
+   "sha256": "7305a8e3f45d495c6ffc9050f98a3aab5fee8fe430fe61e59858c20abf489472",
+   "meshes": 1132,
+   "instances": 48703,
+   "triangles": 103289687,
+   "bound_m": 1.699839489161268e-05,
+   "packed": 0
+  },
+  "suzhou_bld_office_01.glb": {
+   "bytes": 8985872,
+   "sha256": "8f134770707b94e525691557bcbbb197971d5b8539a02cb8976ed305171c4571",
+   "meshes": 13,
+   "instances": 13,
+   "triangles": 89034,
+   "bound_m": 0.0,
+   "packed": 16,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 13,
+    "worst_instance": "suzhou_bld_office_rise_01",
+    "max_error_bound_m": 9.111707897294802e-06
+   }
+  },
+  "suzhou_bld_auditorium_01.glb": {
+   "bytes": 6034888,
+   "sha256": "46592dcdd7f9f88bb3abdacee6420db1e8fa47eadea1f67ea2e18c39af9561d8",
+   "meshes": 4,
+   "instances": 4,
+   "triangles": 60996,
+   "bound_m": 6.57490135387972e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 4,
+    "worst_instance": "suzhou_bld_hall_roof_01",
+    "max_error_bound_m": 4.802534156424598e-06
+   }
+  },
+  "suzhou_bld_teaching_01.glb": {
+   "bytes": 14689536,
+   "sha256": "e5f313df970afe1e84b613c810d539bb5e422a0cda6cc0681cc158f859b78b0f",
+   "meshes": 14,
+   "instances": 384,
+   "triangles": 210808,
+   "bound_m": 3.7629593438529014e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 384,
+    "worst_instance": "suzhou_bld_teaching_tables_01_0033",
+    "max_error_bound_m": 1.5591036111679677e-05
+   }
+  },
+  "suzhou_bld_library_01.glb": {
+   "bytes": 10114876,
+   "sha256": "0c11cc7809c077541d64dd0e765911af923a3be630d2b01e5115d2a83832986b",
+   "meshes": 51,
+   "instances": 459,
+   "triangles": 598732,
+   "bound_m": 6.310489228760328e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 459,
+    "worst_instance": "suzhou_bld_library_bridges_01",
+    "max_error_bound_m": 5.105189554259721e-06
+   }
+  },
+  "suzhou_bld_service_01.glb": {
+   "bytes": 3223144,
+   "sha256": "bb3df78328035b7137f9576f632297843cf5233924cb8270a1aa980f4e87a74a",
+   "meshes": 8,
+   "instances": 33,
+   "triangles": 38960,
+   "bound_m": 9.334173367840199e-07,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 33,
+    "worst_instance": "suzhou_bld_service_roof_01",
+    "max_error_bound_m": 5.984641088718658e-06
+   }
+  },
+  "suzhou_bld_clinic_01.glb": {
+   "bytes": 4798604,
+   "sha256": "55c5a8f6d695638300233f98067cc0c4800c5a570cc5877f206e4d78c53c93f4",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 51416,
+   "bound_m": 6.477820685146121e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 3,
+    "worst_instance": "suzhou_bld_clinic_annex_01",
+    "max_error_bound_m": 0.00010525204110894467
+   }
+  },
+  "suzhou_bld_east_service_01.glb": {
+   "bytes": 645652,
+   "sha256": "bb330d1ca72bf03fc6735cdfffde251fe7927b7ab356a78462230847bd79111d",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 4348,
+   "bound_m": 9.787669387982159e-07,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 2,
+    "worst_instance": "suzhou_bld_east_service_01",
+    "max_error_bound_m": 8.356842371767815e-07
+   }
+  },
+  "suzhou_bld_nanyong_01.glb": {
+   "bytes": 117249948,
+   "sha256": "628df17532cf6f416d33b46826d8baefc4edce3e77ec4bfae0ed7e6b0efd6585",
+   "meshes": 206,
+   "instances": 2764,
+   "triangles": 2034226,
+   "bound_m": 7.845498677281737e-06,
+   "packed": 16,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 2764,
+    "worst_instance": "suzhou_bld_lab_shell_01_0084",
+    "max_error_bound_m": 1.7472284602524204e-05
+   }
+  },
+  "suzhou_bld_tianshu_01.glb": {
+   "bytes": 26271820,
+   "sha256": "04842f2af92265c2c832cb3fff6b1d0fa097bfce586f331bce2187009c5c0721",
+   "meshes": 20,
+   "instances": 1140,
+   "triangles": 1758544,
+   "bound_m": 1.9467934209897597e-06,
+   "packed": 14,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 1140,
+    "worst_instance": "suzhou_prop_porch_grass_01_0322",
+    "max_error_bound_m": 8.555231669771752e-06
+   }
+  },
+  "suzhou_bld_wenzheng_01.glb": {
+   "bytes": 4325852,
+   "sha256": "6f86c8e0f02b573d9107f04f53d65fd7b2f075fa82129ec5f7d239a3ef4290f4",
+   "meshes": 4,
+   "instances": 15,
+   "triangles": 278052,
+   "bound_m": 9.16768289692751e-07,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 15,
+    "worst_instance": "suzhou_bld_wenzheng_tiles_01_0011",
+    "max_error_bound_m": 3.950352253177208e-06
+   }
+  },
+  "suzhou_bld_yuanhe_01.glb": {
+   "bytes": 16082056,
+   "sha256": "0114b557f69ee553e4fad3c463a6c7cb715ba666372bc63693d8489e988a6439",
+   "meshes": 19,
+   "instances": 88,
+   "triangles": 268292,
+   "bound_m": 2.860704904387156e-06,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 88,
+    "worst_instance": "suzhou_bld_yuanhe_gallery_01",
+    "max_error_bound_m": 1.0610920330777652e-05
+   }
+  },
+  "suzhou_bld_research_1_01.glb": {
+   "bytes": 10727116,
+   "sha256": "a99443790ebbe6e2edeefeedd794d36fad584f457730013353cc33c805158b67",
+   "meshes": 9,
+   "instances": 9,
+   "triangles": 132724,
+   "bound_m": 0.0,
+   "packed": 8,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 9,
+    "worst_instance": "suzhou_bld_quad_front_01",
+    "max_error_bound_m": 3.028202109757576e-06
+   }
+  },
+  "suzhou_bld_research_2_01.glb": {
+   "bytes": 12059180,
+   "sha256": "eb5c2ff64995c2eaad3f895bd1eb725dadb43dc94cb9d1f8942ad26ea08309c8",
+   "meshes": 9,
+   "instances": 9,
+   "triangles": 150360,
+   "bound_m": 5.6357157384391995e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 9,
+    "worst_instance": "suzhou_bld_two_a_01",
+    "max_error_bound_m": 2.8685077312038465e-05
+   }
+  },
+  "suzhou_bld_research_3_01.glb": {
+   "bytes": 13500520,
+   "sha256": "d8b0aca65632c41c66d70090c7ba864d0a768da30a3591eac7c190f1c316f096",
+   "meshes": 6,
+   "instances": 6,
+   "triangles": 171324,
+   "bound_m": 3.906273096196784e-07,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 6,
+    "worst_instance": "suzhou_bld_research_3_yard_01",
+    "max_error_bound_m": 5.629813427644383e-06
+   }
+  },
+  "suzhou_bld_research_4_01.glb": {
+   "bytes": 19855712,
+   "sha256": "7e9bc23bbf1b4c2f2e3351e10ac84f98efadaeb758ee477bc07fbec43f75b82f",
+   "meshes": 9,
+   "instances": 9,
+   "triangles": 253408,
+   "bound_m": 3.9541703831928434e-07,
+   "packed": 8,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 9,
+    "worst_instance": "suzhou_bld_research_4_yard_01",
+    "max_error_bound_m": 6.68392119447717e-05
+   }
+  },
+  "suzhou_bld_vivarium_01.glb": {
+   "bytes": 2562580,
+   "sha256": "523c8f054ab03f1b360e87aa14204d7e57cc96813ee7d8e38dbcee8a828d4f77",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 30600,
+   "bound_m": 1.7396166516038798e-06,
+   "packed": 4,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 1,
+    "worst_instance": "suzhou_bld_vivarium_01",
+    "max_error_bound_m": 2.5053654015373703e-06
+   }
+  },
+  "suzhou_bld_east_a_01.glb": {
+   "bytes": 1692532,
+   "sha256": "6d9ebd2d163f5ca9a07aa837a0a8ef6ad86f39a1e67a38bf5edb22ba13537b6d",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 14400,
+   "bound_m": 0.0,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 2,
+    "worst_instance": "suzhou_bld_public_17_01",
+    "max_error_bound_m": 9.874318067952048e-06
+   }
+  },
+  "suzhou_bld_east_b_01.glb": {
+   "bytes": 1622540,
+   "sha256": "1b85e619207bb2e508df9ad0ef184126b75eff7710c56c925ba044adff65e70f",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 13632,
+   "bound_m": 0.0,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 1,
+    "worst_instance": "suzhou_bld_public_18_01",
+    "max_error_bound_m": 9.7261799490948e-06
+   }
+  },
+  "suzhou_bld_west_a_01.glb": {
+   "bytes": 1621280,
+   "sha256": "3b1633d1ba59a67c8f74fec1a42fdddbc3facffc897afda650b61d67cc9a068e",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 13392,
+   "bound_m": 0.0,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 2,
+    "worst_instance": "suzhou_bld_public_19_01",
+    "max_error_bound_m": 8.46006300049272e-06
+   }
+  },
+  "suzhou_bld_west_b_01.glb": {
+   "bytes": 1508636,
+   "sha256": "7fc080273bf2beb5d1dff30cb2b40ad40421ff7d8681f43de29be2655026056c",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 12048,
+   "bound_m": 0.0,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 1,
+    "worst_instance": "suzhou_bld_public_20_01",
+    "max_error_bound_m": 8.891512676554438e-06
+   }
+  },
+  "suzhou_bld_innovation_01.glb": {
+   "bytes": 32383048,
+   "sha256": "8bce3aa192862a435ede455aec4703c4ad1fc1bbdb7a732e032dafc6ad2dd090",
+   "meshes": 21,
+   "instances": 74,
+   "triangles": 499240,
+   "bound_m": 8.309052770732145e-06,
+   "packed": 14,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 74,
+    "worst_instance": "suzhou_bld_tech_tables_01_0032",
+    "max_error_bound_m": 3.0617876647503554e-05
+   }
+  },
+  "suzhou_bld_zhi_01.glb": {
+   "bytes": 13724352,
+   "sha256": "1240f2315c8de7b15372c88016386f194c0e501a795f81c8ada0ae14544b0bf1",
+   "meshes": 17,
+   "instances": 17,
+   "triangles": 141289,
+   "bound_m": 3.3066943820653556e-06,
+   "packed": 14,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 17,
+    "worst_instance": "suzhou_bld_zhi_grove_01",
+    "max_error_bound_m": 1.7110489141328577e-05
+   }
+  },
+  "suzhou_bld_ren_01.glb": {
+   "bytes": 7272600,
+   "sha256": "1871e25747c17cd7ee936d7ddca3aa24f0f9876f23d5645d6e4d13de2a08aab3",
+   "meshes": 31,
+   "instances": 898,
+   "triangles": 287779,
+   "bound_m": 9.078502286473058e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 898,
+    "worst_instance": "suzhou_bld_room_23_return_01_0145",
+    "max_error_bound_m": 3.4450407155559915e-05
+   }
+  },
+  "suzhou_bld_yong_01.glb": {
+   "bytes": 3435588,
+   "sha256": "3d08d10fb0fb5f7f57c845a2a0d0ddfa9c48dd43def64bad5320541c18031646",
+   "meshes": 16,
+   "instances": 640,
+   "triangles": 182544,
+   "bound_m": 4.296040649292391e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 640,
+    "worst_instance": "suzhou_bld_yong_edges_01",
+    "max_error_bound_m": 4.2489507300134476e-05
+   }
+  },
+  "suzhou_bld_cheng_01.glb": {
+   "bytes": 6202328,
+   "sha256": "4ff311d1dde18f31c174a8248a56887b48e209289578650703cbec9d567b22d3",
+   "meshes": 29,
+   "instances": 623,
+   "triangles": 272210,
+   "bound_m": 1.2087384165303792e-05,
+   "packed": 8,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 623,
+    "worst_instance": "suzhou_bld_residence_courts_01",
+    "max_error_bound_m": 9.282431764004231e-05
+   }
+  },
+  "suzhou_bld_pu_01.glb": {
+   "bytes": 11222644,
+   "sha256": "011b8c835c9593e2a27ffd6379b05f132e53b3c49adfc965a1d4e88d100f0c45",
+   "meshes": 35,
+   "instances": 1078,
+   "triangles": 464720,
+   "bound_m": 7.34314723453022e-06,
+   "packed": 14,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 1078,
+    "worst_instance": "suzhou_bld_dorm_26_c_bay_3_01_0017",
+    "max_error_bound_m": 3.169057153977405e-05
+   }
+  },
+  "suzhou_bld_qin_01.glb": {
+   "bytes": 9264896,
+   "sha256": "22f4a8590aef9c1c3b210abdfb3c3c7ec4e3cb3c71e8c0850c3bfe8e0b5a04c1",
+   "meshes": 43,
+   "instances": 1360,
+   "triangles": 543640,
+   "bound_m": 1.3263472501141884e-05,
+   "packed": 8,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 1360,
+    "worst_instance": "suzhou_bld_dorm_27_a_court_01",
+    "max_error_bound_m": 8.525104422122071e-05
+   }
+  },
+  "suzhou_bld_zhen_01.glb": {
+   "bytes": 2091584,
+   "sha256": "e79fa2d009f6465108879837c5cb7a8a91f64da7545782d4e55d9dd96c35dee6",
+   "meshes": 13,
+   "instances": 551,
+   "triangles": 199856,
+   "bound_m": 2.036131708989187e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 551,
+    "worst_instance": "suzhou_bld_dorm_28_a_01",
+    "max_error_bound_m": 6.5373870221532545e-06
+   }
+  },
+  "suzhou_bld_pool_01.glb": {
+   "bytes": 12396364,
+   "sha256": "174a47396dcc23e748c8998d04f816a31bcfe75a09bc0e639c0dfeb9d63bd18d",
+   "meshes": 15,
+   "instances": 15,
+   "triangles": 163696,
+   "bound_m": 0.0,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 15,
+    "worst_instance": "suzhou_bld_pool_court_01",
+    "max_error_bound_m": 4.768495361196239e-06
+   }
+  },
+  "suzhou_bld_gym_01.glb": {
+   "bytes": 27257556,
+   "sha256": "169baf9f1cd473d9b42c588f7b29567f7259af90f3cb73618fac7edeae7dac7f",
+   "meshes": 36,
+   "instances": 295,
+   "triangles": 408070,
+   "bound_m": 4.976046231647584e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 295,
+    "worst_instance": "suzhou_bld_gym_shuttle_01_0002",
+    "max_error_bound_m": 8.311863628519358e-06
+   }
+  },
+  "suzhou_bld_activities_01.glb": {
+   "bytes": 10632468,
+   "sha256": "4ab5c63b3b886c427a4ddbeba690ad3e05d614edc44feff51a05681cfb08d523",
+   "meshes": 21,
+   "instances": 21,
+   "triangles": 134012,
+   "bound_m": 0.0,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 21,
+    "worst_instance": "suzhou_bld_activities_01",
+    "max_error_bound_m": 1.2899227215850369e-05
+   }
+  },
+  "suzhou_bld_west_sport_01.glb": {
+   "bytes": 16110256,
+   "sha256": "14ea434c86378f1924507bf0f80a5af6db9141664403a8d08d12f05538b5e7f8",
+   "meshes": 25,
+   "instances": 89,
+   "triangles": 240686,
+   "bound_m": 9.154735433596157e-06,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 89,
+    "worst_instance": "suzhou_bld_west_hoops_01_0003",
+    "max_error_bound_m": 2.4034700617364106e-05
+   }
+  },
+  "suzhou_bld_east_sport_01.glb": {
+   "bytes": 5472048,
+   "sha256": "b20cf010c3c5847615c6662710d3db8b306bdb99c89e89fc14634750edaf1085",
+   "meshes": 20,
+   "instances": 299,
+   "triangles": 88081,
+   "bound_m": 8.752567290843141e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 299,
+    "worst_instance": "suzhou_bld_lane_flood_01",
+    "max_error_bound_m": 2.0037464746423533e-05
+   }
+  },
+  "suzhou_bld_community_01.glb": {
+   "bytes": 9724236,
+   "sha256": "9b0fd43f5ba8fd63d612815cffe7afc23adafde37645a2ae215fff5e6a41726d",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 113664,
+   "bound_m": 1.515165355505804e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 3,
+    "worst_instance": "suzhou_bld_community_garden_01",
+    "max_error_bound_m": 2.847579169903085e-06
+   }
+  },
+  "suzhou_bld_forum_01.glb": {
+   "bytes": 16965816,
+   "sha256": "67e2f4ea01e8e9f4e30d97e0909bd19278c2677b184516922ec6475657c32071",
+   "meshes": 21,
+   "instances": 21,
+   "triangles": 203202,
+   "bound_m": 1.8162753983580012e-06,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 21,
+    "worst_instance": "suzhou_bld_forum_entry_01",
+    "max_error_bound_m": 4.931078116604338e-05
+   }
+  },
+  "suzhou_bld_canteen_17_01.glb": {
+   "bytes": 7392616,
+   "sha256": "3771362e75e45e656715d6c9b4667a6d201f1ed6adaccae6c04cd2985267f8b7",
+   "meshes": 34,
+   "instances": 120,
+   "triangles": 255336,
+   "bound_m": 3.4112769053728256e-06,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 120,
+    "worst_instance": "suzhou_bld_canteen_17_01",
+    "max_error_bound_m": 2.5048558871114996e-05
+   }
+  },
+  "suzhou_bld_canteen_18_01.glb": {
+   "bytes": 9704072,
+   "sha256": "a6603317af9008074122fc58404c921b8ec0be99e99b7a3da3a9bddb580bffb5",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 111306,
+   "bound_m": 0.0,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 2,
+    "worst_instance": "suzhou_bld_canteen_18_01",
+    "max_error_bound_m": 4.088171267739469e-06
+   }
+  },
+  "suzhou_bld_canteen_19_01.glb": {
+   "bytes": 6563892,
+   "sha256": "6fded86d690d5169acec2959f6f5d7592ca1296581f57a887142129130060e3a",
+   "meshes": 6,
+   "instances": 198,
+   "triangles": 320788,
+   "bound_m": 1.91558458391767e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 198,
+    "worst_instance": "suzhou_bld_canteen_19_bench_01_0006",
+    "max_error_bound_m": 3.100058136710988e-05
+   }
+  },
+  "suzhou_bld_retail_water_01.glb": {
+   "bytes": 6502468,
+   "sha256": "35191b7d27d6c01b2aedd4fd4500377aebdf45b7b8d51bca769a3a5aa5fe258a",
+   "meshes": 14,
+   "instances": 14,
+   "triangles": 63628,
+   "bound_m": 0.0,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 14,
+    "worst_instance": "suzhou_bld_retail_water_01",
+    "max_error_bound_m": 1.9960814504739055e-05
+   }
+  },
+  "suzhou_bld_east_gate_01.glb": {
+   "bytes": 5032368,
+   "sha256": "046c874b1db8257eebaa5b4e205b507be2e3d6f8250618bbad2fcbc031677196",
+   "meshes": 9,
+   "instances": 18,
+   "triangles": 118754,
+   "bound_m": 2.726441967477966e-06,
+   "packed": 14,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 18,
+    "worst_instance": "suzhou_bld_east_gate_01",
+    "max_error_bound_m": 9.296070719615187e-06
+   }
+  },
+  "suzhou_bld_southeast_gate_01.glb": {
+   "bytes": 864584,
+   "sha256": "e0ba9ff04b8d5e2706a3065756311fb510785151c30c2c08447b9f81aab8fbb7",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 3030,
+   "bound_m": 4.587367135214948e-07,
+   "packed": 8,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 3,
+    "worst_instance": "suzhou_road_gate_45_walk_01",
+    "max_error_bound_m": 4.4728654688165775e-06
+   }
+  },
+  "suzhou_bld_south_gate_01.glb": {
+   "bytes": 973220,
+   "sha256": "ba45268be290221e8c602bcc94a50081c14a6c391402e59e53d18b1b7f431f63",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 5284,
+   "bound_m": 0.0,
+   "packed": 8,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 1,
+    "worst_instance": "suzhou_prop_gate_46_01",
+    "max_error_bound_m": 3.8498364698304066e-06
+   }
+  },
+  "suzhou_bld_west_gate_01.glb": {
+   "bytes": 1870040,
+   "sha256": "1d5d3711589fe108d47837605e8b7f355ea3532f1922bf55f5a0e2f0c3f681f9",
+   "meshes": 5,
+   "instances": 5,
+   "triangles": 10884,
+   "bound_m": 2.0892583414566056e-07,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 5,
+    "worst_instance": "suzhou_road_gate_47_walk_01",
+    "max_error_bound_m": 1.1476265274732912e-07
+   }
+  },
+  "suzhou_bld_north_gate_01.glb": {
+   "bytes": 1891936,
+   "sha256": "b1f4cabe007bf3065ce20df0bb80e80122572b00dbe291457bfd0e94c758f373",
+   "meshes": 6,
+   "instances": 6,
+   "triangles": 12912,
+   "bound_m": 2.453155799351296e-05,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 6,
+    "worst_instance": "suzhou_prop_gate_48_court_01",
+    "max_error_bound_m": 0.00010683079464094948
+   }
+  },
+  "suzhou_bld_tram_1_01.glb": {
+   "bytes": 1894988,
+   "sha256": "8e7389cfc6f2c5aea52d0eeaa7f58e1aaa8dabc64a38b6782b11c799eccbdd26",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 23632,
+   "bound_m": 0.0,
+   "packed": 4,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 2,
+    "worst_instance": "suzhou_prop_tram_49_01",
+    "max_error_bound_m": 4.6666771226348987e-07
+   }
+  },
+  "suzhou_bld_tram_2_01.glb": {
+   "bytes": 1813388,
+   "sha256": "1e336fb8ed4f540e9771c77c10a6fd2a4c3c3ed9f803486c6f84f15e3a298df1",
+   "meshes": 2,
+   "instances": 2,
+   "triangles": 21132,
+   "bound_m": 0.0,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 2,
+    "worst_instance": "suzhou_prop_tram_50_01",
+    "max_error_bound_m": 3.584550078427784e-07
+   }
+  },
+  "suzhou_bld_scholars_01.glb": {
+   "bytes": 19071300,
+   "sha256": "e3b7f175f01372121c5c734ce2e72c9ee919ef83210309cbafa9671bd8b3510c",
+   "meshes": 13,
+   "instances": 53,
+   "triangles": 946546,
+   "bound_m": 1.7647087885546438e-05,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 53,
+    "worst_instance": "suzhou_road_scholar_paths_01",
+    "max_error_bound_m": 0.00010022360415148889
+   }
+  },
+  "suzhou_bld_lakeside_01.glb": {
+   "bytes": 6609304,
+   "sha256": "7b7d948260f7a34dc7521524dcdd370011dbbe0770a07288ebd3ab9647fe3f39",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 54560,
+   "bound_m": 5.456145297202863e-06,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 1,
+    "worst_instance": "suzhou_prop_lakeside_01",
+    "max_error_bound_m": 7.190501257976112e-06
+   }
+  },
+  "suzhou_bld_east_garden_01.glb": {
+   "bytes": 13050960,
+   "sha256": "a85cdf12931dcb21ddb9a1ead5622a286374a6ca9cb7633300518fd65209e75d",
+   "meshes": 6,
+   "instances": 6,
+   "triangles": 113310,
+   "bound_m": 3.6041793331736664e-06,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 6,
+    "worst_instance": "suzhou_prop_east_garden_road_01",
+    "max_error_bound_m": 5.6987633172941976e-05
+   }
+  },
+  "suzhou_bld_west_garden_01.glb": {
+   "bytes": 10213448,
+   "sha256": "2bcd7672e9c4b9291ea74a214c08f587e41030b2f9d45672c642e5e92a98f396",
+   "meshes": 5,
+   "instances": 5,
+   "triangles": 89014,
+   "bound_m": 1.6302361075671022e-06,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 5,
+    "worst_instance": "suzhou_prop_west_garden_road_01",
+    "max_error_bound_m": 1.4617912872999561e-05
+   }
+  },
+  "suzhou_bld_violet_01.glb": {
+   "bytes": 28683608,
+   "sha256": "4de06f21e86c90c0d1f763aa41ac0b5b47f8473946ac841f3acc70f47fe0b4c9",
+   "meshes": 11,
+   "instances": 11,
+   "triangles": 255154,
+   "bound_m": 1.8555809470645298e-06,
+   "packed": 16,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 11,
+    "worst_instance": "suzhou_prop_violet_path_01",
+    "max_error_bound_m": 5.994788376490726e-06
+   }
+  },
+  "suzhou_bld_lookout_01.glb": {
+   "bytes": 8439616,
+   "sha256": "ab45f5c5b662b27733f1f445534f1137e4f7f3c10741d5e59109b11635e4a987",
+   "meshes": 6,
+   "instances": 6,
+   "triangles": 63316,
+   "bound_m": 4.539851814830348e-14,
+   "packed": 12,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 6,
+    "worst_instance": "suzhou_prop_lookout_01",
+    "max_error_bound_m": 1.4425720655638755e-06
+   }
+  },
+  "suzhou_bld_bank_hall_01.glb": {
+   "bytes": 818880,
+   "sha256": "fffc44d12e143908e27eef4d75be5fae4cf99a41b27ce4f76de87fa0eee4a6e2",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 3780,
+   "bound_m": 0.0,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 1,
+    "worst_instance": "suzhou_bld_bank_hall_01",
+    "max_error_bound_m": 1.0314657719392569e-06
+   }
+  },
+  "suzhou_bld_bank_shed_01.glb": {
+   "bytes": 616760,
+   "sha256": "9b4858717eee5e9e808e371291fb81243b4054592e6820f3ad9194352400122a",
+   "meshes": 1,
+   "instances": 1,
+   "triangles": 1176,
+   "bound_m": 0.0,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 1,
+    "worst_instance": "suzhou_bld_bank_shed_01",
+    "max_error_bound_m": 2.1859682161101534e-07
+   }
+  },
+  "suzhou_bld_zhi_jia_01.glb": {
+   "bytes": 4253016,
+   "sha256": "920bf6de5037002743392198359442d75ab7d95f01b44dfdb09352f0fe2cfb44",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 40544,
+   "bound_m": 0.0,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 3,
+    "worst_instance": "suzhou_bld_dorm_22_a_01",
+    "max_error_bound_m": 3.004912126853419e-06
+   }
+  },
+  "suzhou_bld_zhi_yi_01.glb": {
+   "bytes": 4253012,
+   "sha256": "e792539c81044e34c5c04f1d3b24aa27f6a5c304ac1bac1d28e940a865a545fb",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 40544,
+   "bound_m": 0.0,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 3,
+    "worst_instance": "suzhou_bld_dorm_22_b_01",
+    "max_error_bound_m": 3.004912126853419e-06
+   }
+  },
+  "suzhou_bld_zhi_bing_01.glb": {
+   "bytes": 4253016,
+   "sha256": "2d59cf2109b80b09b26da8adfdf16d24ea8bf82cefdbf6ef0b243410690ae20e",
+   "meshes": 3,
+   "instances": 3,
+   "triangles": 40544,
+   "bound_m": 0.0,
+   "packed": 10,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 3,
+    "worst_instance": "suzhou_bld_dorm_22_c_01",
+    "max_error_bound_m": 3.004912126853419e-06
+   }
+  },
+  "suzhou_bld_ren_jia_01.glb": {
+   "bytes": 1214200,
+   "sha256": "5bc1bee0a33b969ef03b4f656967ba08139f9123a788b0e32b66752e879ee987",
+   "meshes": 8,
+   "instances": 145,
+   "triangles": 42164,
+   "bound_m": 7.935728801425155e-07,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 145,
+    "worst_instance": "suzhou_bld_dorm_23_a_01",
+    "max_error_bound_m": 2.9754901624715134e-06
+   }
+  },
+  "suzhou_bld_ren_yi_01.glb": {
+   "bytes": 1279148,
+   "sha256": "efdf9c3050775f8d849d6f14830af4bef666b953baec7c452fbe34f2f3015532",
+   "meshes": 9,
+   "instances": 153,
+   "triangles": 44688,
+   "bound_m": 8.286336956573333e-07,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 153,
+    "worst_instance": "suzhou_bld_dorm_23_b_01",
+    "max_error_bound_m": 1.1160048317201735e-06
+   }
+  },
+  "suzhou_bld_ren_bing_01.glb": {
+   "bytes": 1214300,
+   "sha256": "959734a36e94c67a5aab05a1b138c5fe0e333ab990877ab7fde8dd045a73abea",
+   "meshes": 8,
+   "instances": 145,
+   "triangles": 42164,
+   "bound_m": 7.935728801425155e-07,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 145,
+    "worst_instance": "suzhou_bld_dorm_23_c_01",
+    "max_error_bound_m": 2.976013300505797e-06
+   }
+  },
+  "suzhou_bld_ren_ding_01.glb": {
+   "bytes": 1246112,
+   "sha256": "5aaf9726f700ab6d72e6426c17f9e15ef553104c7fcf311d2d43ad078489a5b4",
+   "meshes": 8,
+   "instances": 152,
+   "triangles": 44120,
+   "bound_m": 7.275382420103805e-07,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 152,
+    "worst_instance": "suzhou_bld_dorm_23_d_01",
+    "max_error_bound_m": 1.1052309141420687e-06
+   }
+  },
+  "suzhou_bld_ren_wu_01.glb": {
+   "bytes": 1213524,
+   "sha256": "543f11d394b4b7338078cb62ee1a4f686e70ab8ff68678d06080d896f8b755c4",
+   "meshes": 8,
+   "instances": 145,
+   "triangles": 42164,
+   "bound_m": 7.566185592583534e-07,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 145,
+    "worst_instance": "suzhou_bld_dorm_23_e_01",
+    "max_error_bound_m": 2.972742342579434e-06
+   }
+  },
+  "suzhou_bld_ren_ji_01.glb": {
+   "bytes": 1279464,
+   "sha256": "2af42260eef528e1f92e31951304a0dafedc76d61319130a3ebbac6ca4b67c08",
+   "meshes": 9,
+   "instances": 153,
+   "triangles": 44684,
+   "bound_m": 8.734227753160711e-07,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 153,
+    "worst_instance": "suzhou_bld_dorm_23_f_01",
+    "max_error_bound_m": 1.109142114143415e-06
+   }
+  },
+  "suzhou_bld_yong_jia_01.glb": {
+   "bytes": 1830468,
+   "sha256": "0b82895bb7b8cde6ddf1ec15d975401e863fa69bbc4c84a8d16f867ce00868cc",
+   "meshes": 10,
+   "instances": 214,
+   "triangles": 64908,
+   "bound_m": 9.23273632911951e-07,
+   "packed": 8,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 214,
+    "worst_instance": "suzhou_bld_dorm_24_a_01",
+    "max_error_bound_m": 3.478386603079372e-06
+   }
+  },
+  "suzhou_bld_yong_yi_01.glb": {
+   "bytes": 1163140,
+   "sha256": "0f3592e9f391090027397d2f093e44d30bc0c52c4880723a6d43b77e0ee89086",
+   "meshes": 8,
+   "instances": 212,
+   "triangles": 57212,
+   "bound_m": 6.835156447819999e-07,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 212,
+    "worst_instance": "suzhou_bld_dorm_24_b_01",
+    "max_error_bound_m": 7.421888097340181e-07
+   }
+  },
+  "suzhou_bld_yong_bing_01.glb": {
+   "bytes": 1689232,
+   "sha256": "c3e05cafac64596d6f45b0878b2df7029c77f74ce8e56b1855943a6f3a135513",
+   "meshes": 11,
+   "instances": 215,
+   "triangles": 63720,
+   "bound_m": 1.0800784598379955e-06,
+   "packed": 8,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 215,
+    "worst_instance": "suzhou_bld_dorm_24_c_01",
+    "max_error_bound_m": 3.949216551636923e-06
+   }
+  },
+  "suzhou_bld_zhen_jia_01.glb": {
+   "bytes": 2091684,
+   "sha256": "823edd510bb6c1a66b13d45755c2a0ef2ca5b242137a532a3372cf1fea99efb4",
+   "meshes": 13,
+   "instances": 551,
+   "triangles": 199856,
+   "bound_m": 2.036131708989187e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 551,
+    "worst_instance": "suzhou_bld_dorm_28_a_01",
+    "max_error_bound_m": 6.5373870221532545e-06
+   }
+  },
+  "suzhou_bld_qin_bing_01.glb": {
+   "bytes": 2425260,
+   "sha256": "e148de6fe8926686ca6b582734922cfd7622c58eee148efa4b4a09c681d049f4",
+   "meshes": 13,
+   "instances": 526,
+   "triangles": 197736,
+   "bound_m": 2.157845636738053e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 526,
+    "worst_instance": "suzhou_bld_dorm_27_b_bay_7_01_0010",
+    "max_error_bound_m": 7.864593719446104e-06
+   }
+  },
+  "suzhou_bld_qin_yi_01.glb": {
+   "bytes": 2169088,
+   "sha256": "07bebdca8a94cceb66e1d84dcbfbe3e0e4e37662efb0bf94346ea98303a6ff4c",
+   "meshes": 13,
+   "instances": 426,
+   "triangles": 158848,
+   "bound_m": 1.8091399825149325e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 426,
+    "worst_instance": "suzhou_bld_dorm_27_c_01",
+    "max_error_bound_m": 6.118658004738262e-06
+   }
+  },
+  "suzhou_bld_qin_jia_01.glb": {
+   "bytes": 2257788,
+   "sha256": "db04fcb9dfcc635ae5bc1154f416437f845c679030c75a148127602579b2a9b4",
+   "meshes": 13,
+   "instances": 404,
+   "triangles": 155524,
+   "bound_m": 1.8755769356104132e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 404,
+    "worst_instance": "suzhou_bld_dorm_27_d_01",
+    "max_error_bound_m": 5.910548659712925e-06
+   }
+  },
+  "suzhou_bld_pu_yi_01.glb": {
+   "bytes": 1831596,
+   "sha256": "88a53cea3b635454646f23d19e3d8b65dfb3862a0be99ea3fead516b57c468fe",
+   "meshes": 13,
+   "instances": 360,
+   "triangles": 134492,
+   "bound_m": 1.8659905946693542e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 360,
+    "worst_instance": "suzhou_bld_dorm_26_a_01",
+    "max_error_bound_m": 5.702413227717792e-06
+   }
+  },
+  "suzhou_bld_pu_jia_01.glb": {
+   "bytes": 1871088,
+   "sha256": "615168ebf550833fc3149c1a0dedaf1567ee25b195c50e87a98e0f444a8221bd",
+   "meshes": 13,
+   "instances": 343,
+   "triangles": 129320,
+   "bound_m": 2.062214667168401e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 343,
+    "worst_instance": "suzhou_bld_dorm_26_b_01",
+    "max_error_bound_m": 5.702413227717792e-06
+   }
+  },
+  "suzhou_bld_pu_bing_01.glb": {
+   "bytes": 2207548,
+   "sha256": "51e9add6f3a86a91ec76a027c178991e9054285593507ee38b1f69ecbf1beccb",
+   "meshes": 13,
+   "instances": 369,
+   "triangles": 142912,
+   "bound_m": 2.3029915644533754e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 369,
+    "worst_instance": "suzhou_bld_dorm_26_c_01",
+    "max_error_bound_m": 5.849065476253748e-06
+   }
+  },
+  "suzhou_bld_cheng_yi_01.glb": {
+   "bytes": 2031016,
+   "sha256": "9a600dc976bcd340f70176e9c58bd21127075c006b30b4dd2dba534dd57a519e",
+   "meshes": 13,
+   "instances": 297,
+   "triangles": 117464,
+   "bound_m": 2.1242951512564367e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 297,
+    "worst_instance": "suzhou_bld_dorm_25_a_bay_3_01_0023",
+    "max_error_bound_m": 7.866138645293719e-06
+   }
+  },
+  "suzhou_bld_cheng_jia_01.glb": {
+   "bytes": 1905044,
+   "sha256": "82f437d677c8b1e135cc98dc0a136cee1567417f58f5566d29a6a6d4f00ad7bf",
+   "meshes": 13,
+   "instances": 323,
+   "triangles": 122060,
+   "bound_m": 2.162394998074577e-06,
+   "packed": 6,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 323,
+    "worst_instance": "suzhou_bld_dorm_25_b_01",
+    "max_error_bound_m": 5.660146901863058e-06
+   }
+  },
+  "suzhou_bld_qin_waterside_01.glb": {
+   "bytes": 3367872,
+   "sha256": "a98ae58790e315ab2dfce1110a909ffdc6e4bf20ada8ed1d44ff118f94af5186",
+   "meshes": 4,
+   "instances": 4,
+   "triangles": 31532,
+   "bound_m": 0.0,
+   "packed": 8,
+   "placed": {
+    "mode": "QUATERNION",
+    "instances": 4,
+    "worst_instance": "suzhou_bld_dorm_27_a_court_01",
+    "max_error_bound_m": 2.4096794870171668e-05
+   }
+  },
+  "Suzhou.glb": {
+   "bytes": 795236396,
+   "sha256": "a6c5ad9e3f5f90b62c5b71e71eaee4fda15202caf3fc9994e87737a3b07cc0b3",
+   "meshes": 1132,
+   "instances": 48703,
+   "triangles": 103289687,
+   "bound_m": 3.53504339837024e-05,
+   "packed": 20
+  }
+ },
+ "editions": {
+  "blend": {
+   "package": {
+    "file": "Suzhou-Blender.zip",
+    "bytes": 359733244,
+    "sha256": "d785acb4dea28cc25d4b773f95f30e0676a8a37f85bac6070728549ddbfc77df"
+   },
+   "main": {
+    "file": "Suzhou.blend",
+    "bytes": 208854249,
+    "sha256": "7305a8e3f45d495c6ffc9050f98a3aab5fee8fe430fe61e59858c20abf489472"
+   },
+   "readback": {
+    "individual": {
+     "count": 76,
+     "max_bound_mm": 0.03736363487068796,
+     "peak_mib": 623.2265625,
+     "blender": "4.5.16 LTS"
+    },
+    "campus": {
+     "count": 1,
+     "max_bound_mm": 0.01699839489161268,
+     "peak_mib": 2989.83203125,
+     "blender": "4.5.16 LTS"
+    }
+   }
+  },
+  "glb": {
+   "package": {
+    "file": "Suzhou-GLB.zip",
+    "bytes": 488599745,
+    "sha256": "dad0dcf5299172a1d614c195cbd9b3004bd6c73c586afbb306e5d471493e659a"
+   },
+   "main": {
+    "file": "Suzhou.glb",
+    "bytes": 795236396,
+    "sha256": "a6c5ad9e3f5f90b62c5b71e71eaee4fda15202caf3fc9994e87737a3b07cc0b3",
+    "member_of": "Suzhou-GLB.zip"
+   },
+   "readback": {
+    "individual": {
+     "count": 76,
+     "max_bound_mm": 0.02453155799351296,
+     "peak_mib": 901.2421875,
+     "blender": "4.5.16 LTS"
+    },
+    "campus": {
+     "count": 1,
+     "max_bound_mm": 0.0353504339837024,
+     "peak_mib": 4149.171875,
+     "blender": "4.5.16 LTS"
+    }
+   }
+  }
+ },
+ "khronos": {
+  "individual": {
+   "validator": "2.0.0-dev.3.10",
+   "errors": 0,
+   "warnings": 0,
+   "infos": 6766,
+   "hints": 0,
+   "truncated": 0
+  },
+  "campus": {
+   "validator": "2.0.0-dev.3.10",
+   "errors": 0,
+   "warnings": 0,
+   "infos": 5982,
+   "hints": 0,
+   "truncated": 0
+  }
+ },
+ "repeat_test": {
+  "east_gate": {
+   "counts": {
+    "leaf_4_lspec": 5
+   },
+   "triangles": 118754,
+   "views": {
+    "Asset_View": {
+     "mean_rgb": 0.0018698559670781894,
+     "rmse_rgb": 0.05094275816103303,
+     "pixels_over_12": 0
+    },
+    "Asset_Front": {
+     "mean_rgb": 0.002384259259259259,
+     "rmse_rgb": 0.1489071989846865,
+     "pixels_over_12": 5
+    },
+    "Asset_Left": {
+     "mean_rgb": 0.0018569958847736625,
+     "rmse_rgb": 0.07418972453337085,
+     "pixels_over_12": 2
+    },
+    "Detail_GateF42": {
+     "mean_rgb": 0.019030349794238684,
+     "rmse_rgb": 0.31175941050937384,
+     "pixels_over_12": 19
+    },
+    "Detail_GateEye": {
+     "mean_rgb": 0.0035545267489711934,
+     "rmse_rgb": 0.10213764617139019,
+     "pixels_over_12": 1
+    }
+   }
+  },
+  "ren": {
+   "counts": {
+    "room_23_bay_0": 35,
+    "room_23_bay_1": 21,
+    "room_23_bay_2": 112,
+    "room_23_bay_3": 27,
+    "room_23_return": 195,
+    "room_23_fan": 39,
+    "room_23_bay_east_left_red": 54,
+    "room_23_bay_east_left_grey": 66,
+    "room_23_bay_east_right_red": 33,
+    "room_23_bay_east_right_grey": 57,
+    "room_23_east_vent": 30,
+    "room_23_west_return": 210
+   },
+   "triangles": 287779,
+   "views": {
+    "Asset_View": {
+     "mean_rgb": 0.0022170781893004116,
+     "rmse_rgb": 0.17438899802953411,
+     "pixels_over_12": 7
+    },
+    "Asset_Front": {
+     "mean_rgb": 0.00018261316872427984,
+     "rmse_rgb": 0.037985539808825956,
+     "pixels_over_12": 0
+    },
+    "Asset_Left": {
+     "mean_rgb": 7.71604938271605e-06,
+     "rmse_rgb": 0.0035860956909327933,
+     "pixels_over_12": 0
+    }
+   }
+  },
+  "yong": {
+   "counts": {
+    "room_24_bay_0": 44,
+    "room_24_bay_1": 34,
+    "room_24_bay_2": 178,
+    "room_24_bay_3": 44,
+    "room_24_return": 300,
+    "room_24_fan": 30
+   },
+   "triangles": 182544,
+   "views": {
+    "Asset_View": {
+     "mean_rgb": 0.0010931069958847737,
+     "rmse_rgb": 0.10495687925075523,
+     "pixels_over_12": 6
+    },
+    "Asset_Front": {
+     "mean_rgb": 0.00025205761316872427,
+     "rmse_rgb": 0.04438653634891439,
+     "pixels_over_12": 1
+    },
+    "Asset_Left": {
+     "mean_rgb": 0.00047582304526748974,
+     "rmse_rgb": 0.06664737375158558,
+     "pixels_over_12": 1
+    }
+   }
+  },
+  "canteen_17": {
+   "counts": {
+    "canteen_17_table": 53,
+    "canteen_17_booth": 4,
+    "canteen_17_line": 12,
+    "canteen_17_guest_0": 2,
+    "canteen_17_guest_1": 6,
+    "canteen_17_guest_2": 4,
+    "canteen_17_guest_3": 6,
+    "canteen_17_guest_4": 4,
+    "canteen_17_guest_5": 4
+   },
+   "triangles": 255336,
+   "views": {
+    "Asset_View": {
+     "mean_rgb": 0.00018775720164609054,
+     "rmse_rgb": 0.06684005230842202,
+     "pixels_over_12": 1
+    },
+    "Asset_Front": {
+     "mean_rgb": 0.00028292181069958846,
+     "rmse_rgb": 0.04664682117707407,
+     "pixels_over_12": 0
+    },
+    "Asset_Left": {
+     "mean_rgb": 0.0007175925925925926,
+     "rmse_rgb": 0.13363199574976736,
+     "pixels_over_12": 3
+    }
+   }
+  },
+  "tianshu": {
+   "counts": {
+    "porch_tiles": 16,
+    "return_one": 6,
+    "return_two": 6,
+    "return_three": 6,
+    "porch_brush": 355,
+    "porch_lime": 275,
+    "porch_azalea": 89,
+    "porch_grass": 374,
+    "west_bond": 2
+   },
+   "triangles": 1758544,
+   "views": {
+    "Asset_View": {
+     "mean_rgb": 0.003950617283950617,
+     "rmse_rgb": 0.31294104678905915,
+     "pixels_over_12": 17
+    },
+    "Asset_Front": {
+     "mean_rgb": 0.006229423868312757,
+     "rmse_rgb": 0.31877143274993847,
+     "pixels_over_12": 31
+    },
+    "Asset_Left": {
+     "mean_rgb": 0.00011574074074074075,
+     "rmse_rgb": 0.02882293040050626,
+     "pixels_over_12": 0
+    },
+    "Detail_PorchF818": {
+     "mean_rgb": 0.023693415637860083,
+     "rmse_rgb": 0.33867631462878384,
+     "pixels_over_12": 29
+    },
+    "Detail_GardenHole": {
+     "mean_rgb": 0.0007664609053497942,
+     "rmse_rgb": 0.05121969142940493,
+     "pixels_over_12": 1
+    },
+    "Detail_TianshuHall": {
+     "mean_rgb": 7.71604938271605e-06,
+     "rmse_rgb": 0.002777777777777778,
+     "pixels_over_12": 0
+    }
+   }
+  },
+  "wenzheng": {
+   "counts": {
+    "wenzheng_tiles": 12
+   },
+   "triangles": 278052,
+   "views": {
+    "Asset_View": {
+     "mean_rgb": 0.00023405349794238683,
+     "rmse_rgb": 0.04945692726323571,
+     "pixels_over_12": 1
+    },
+    "Asset_Front": {
+     "mean_rgb": 0.00019804526748971193,
+     "rmse_rgb": 0.029615158503184216,
+     "pixels_over_12": 0
+    },
+    "Asset_Left": {
+     "mean_rgb": 2.3148148148148147e-05,
+     "rmse_rgb": 0.009487917375888517,
+     "pixels_over_12": 0
+    },
+    "Detail_PorchDoor": {
+     "mean_rgb": 0.0003215020576131687,
+     "rmse_rgb": 0.09008169588854541,
+     "pixels_over_12": 1
+    },
+    "Detail_Wenzheng": {
+     "mean_rgb": 0.00011059670781893004,
+     "rmse_rgb": 0.03282795907636266,
+     "pixels_over_12": 1
+    }
+   }
+  }
+ },
+ "uv": {
+  "individual": {
+   "primitives": 10110,
+   "materials": 2687,
+   "meshes": 1067,
+   "instances": 16530,
+   "maps": 698,
+   "vertices": 14383329,
+   "unique_triangles": 6995365,
+   "triangles": 14558727,
+   "nodes": 16606,
+   "uv_untextured": 6766,
+   "uv_textured": 3344,
+   "blend_primitives": 256,
+   "views": 20918,
+   "accessors": 43784
+  },
+  "campus": {
+   "primitives": 9177,
+   "materials": 273,
+   "meshes": 1132,
+   "instances": 48703,
+   "maps": 20,
+   "vertices": 18968491,
+   "unique_triangles": 9085086,
+   "triangles": 103289687,
+   "nodes": 48717,
+   "uv_untextured": 5982,
+   "uv_textured": 3195,
+   "blend_primitives": 203,
+   "views": 18374,
+   "accessors": 39903
+  }
+ },
+ "lamps": {
+  "individual": {
+   "tianshu": {
+    "poses": {
+     "count": 10,
+     "off_axis": 3,
+     "ortho": 0,
+     "rolled": 1,
+     "max_eye_m": 4.630754926080196e-06,
+     "max_basis_component": 2.735755233740367e-07,
+     "max_lens_mm_or_scale_m": 7.629394538355427e-07,
+     "max_shift": 7.325831850868436e-10
+    },
+    "count": 86,
+    "corners": 292,
+    "max_error_m": 7.266359795780407e-06,
+    "max_corner_m": 5.796248233896597e-06
+   },
+   "wenzheng": {
+    "poses": {
+     "count": 6,
+     "off_axis": 0,
+     "ortho": 0,
+     "rolled": 0,
+     "max_eye_m": 5.865351023345763e-06,
+     "max_basis_component": 2.3939210791468213e-07,
+     "max_lens_mm_or_scale_m": 7.629394538355427e-07,
+     "max_shift": 0.0
+    },
+    "count": 33,
+    "corners": 124,
+    "max_error_m": 4.821337744369858e-06,
+    "max_corner_m": 6.209862116559074e-06
+   }
+  },
+  "campus": {
+   "tianshu": {
+    "poses": {
+     "count": 10,
+     "off_axis": 3,
+     "ortho": 0,
+     "rolled": 1,
+     "max_eye_m": 3.386312567237347e-06,
+     "max_basis_component": 2.462848318028621e-07,
+     "max_lens_mm_or_scale_m": 7.629394538355427e-07,
+     "max_shift": 7.325831850868436e-10
+    },
+    "count": 86,
+    "corners": 292,
+    "max_error_m": 3.813970951108372e-06,
+    "max_corner_m": 4.7169797630014004e-06
+   },
+   "wenzheng": {
+    "poses": {
+     "count": 6,
+     "off_axis": 0,
+     "ortho": 0,
+     "rolled": 0,
+     "max_eye_m": 5.865351023345763e-06,
+     "max_basis_component": 2.30750560464843e-07,
+     "max_lens_mm_or_scale_m": 7.629394538355427e-07,
+     "max_shift": 0.0
+    },
+    "count": 33,
+    "corners": 124,
+    "max_error_m": 4.543787599810056e-06,
+    "max_corner_m": 6.209862116559074e-06
+   }
+  }
+ },
+ "engines_tested": [
+  "Blender 4.5.16 LTS",
+  "Khronos glTF Validator 2.0.0-dev.3.10"
+ ],
+ "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+ "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+ "inputs": {
+  "blend/checks": "503c1c2fc40a9cfb744f5258117a91ab2c228e6ada32fa8a449bdf2157904841",
+  "blend_site/checks": "af9939a29e6a86edb7977dcbb6c27244c75b03aef6925f2c8f3b2f2045f5b303",
+  "glb/checks": "344dc13a1d75a096cad35bb3d589fdecc96ce86099b81eb87a52ab147f520978",
+  "glb_site/checks": "368d81a1c0dc49984ce6728dde77b45c546cc7a8c80b836556e758ccd8cc8d95",
+  "khronos/summary": "55693d6dd27609d9c82722463452b0cb05874b34eb4ad346650a39f4c7804773",
+  "khronos_site/summary": "28fe1411a1e21d9c9023e1c2c3cd728c2f37c4b58f43363937a57a59f29ddf07",
+  "repeats": "1fd9ee52c650b8d0941b3c73d65a45ee00ec159831e8c27b13c7e02263e9a539",
+  "uv": "d620d9d8681e4e9b71a0088f36ed2610532170d9b4d55bab952b2409e5d30b9f",
+  "khronos/suzhou_bld_office_01.glb": "2dd53798e01040612e505b307fb23450399b52e16cbcfa75549d777ffea21bc8",
+  "khronos/suzhou_bld_auditorium_01.glb": "4110dfaf7a4309d9a44367209cfdf065e38b8d938f2993a6547e5072f2f46609",
+  "khronos/suzhou_bld_teaching_01.glb": "ee273c9e0489401f61c5100cf2ae9130a1954351a515c6f77ba736b9c57c2618",
+  "khronos/suzhou_bld_library_01.glb": "f597ed72ef00c0ba29cd98de1bdcf7a6cdbf50de56f9e9cce7a182396e93ca78",
+  "khronos/suzhou_bld_service_01.glb": "50957475bfd653581aa53fa05f3e632c92b3a322dadb0e5364d4b76ce656e31c",
+  "khronos/suzhou_bld_clinic_01.glb": "9dec44a5caf6fc1285b7092911edde5f1af3903b9567314c2fbc583d4a236976",
+  "khronos/suzhou_bld_east_service_01.glb": "bbada4b6604588da25b5aaadd78f5960ec87200f00802d014677c00c3f450356",
+  "khronos/suzhou_bld_nanyong_01.glb": "6ffcf46702b394966300fda0c82fb8f08620160848793a8488d0262c674ed42d",
+  "khronos/suzhou_bld_tianshu_01.glb": "f01a2d89bfd98c96be211f99814f69f3d4082f46098db5941d5bc29082ae30e6",
+  "khronos/suzhou_bld_wenzheng_01.glb": "b2bc1a6a99e1f7bb4f028556ce8631758235060132760150095cb37c4fac0b16",
+  "khronos/suzhou_bld_yuanhe_01.glb": "da9c5d2d0308c2c445cdd453b7a32bacea8f69bfdbf1666c2bbee3649d737a2b",
+  "khronos/suzhou_bld_research_1_01.glb": "f3f8b82473b5350d3eac2e59160de131a0b9d27cc061a794a0b51675d61c8e2d",
+  "khronos/suzhou_bld_research_2_01.glb": "17f3b7efb715d7d62aa0748bcdd4e8f3b10a4e77a78bf9ace679b44357d8ec76",
+  "khronos/suzhou_bld_research_3_01.glb": "00fb3a962e1438b1287455a4c2cb35de0c8523d5b87369fe7d9586d027969908",
+  "khronos/suzhou_bld_research_4_01.glb": "51a3b0856243a74d2c82466ae5e68fb53f12d382e051f3d02cbe21ba601286fd",
+  "khronos/suzhou_bld_vivarium_01.glb": "3c5e631a8be5f443bdfa2c66c0df8a442a3c499229dd59b1989c81b499b14502",
+  "khronos/suzhou_bld_east_a_01.glb": "7e01c70fc4948898ee485cfe5c7a9f571012f6006812742fcbeaf8829fe46f7f",
+  "khronos/suzhou_bld_east_b_01.glb": "9982384b0c2383e700ef53f66815d8ba60802edf808e9471c4f11012dfce2b83",
+  "khronos/suzhou_bld_west_a_01.glb": "b02f0d8f31abbdd511b0615b4e8e4b66356706f80f5b4314468e6e0e52ceb22b",
+  "khronos/suzhou_bld_west_b_01.glb": "b9a427b1c7e483ccf8959b641e46ff47ca097c0e6d02ada0bf8ca500b947db4f",
+  "khronos/suzhou_bld_innovation_01.glb": "8b025dce4ea84c2796147b7ebb41e6eb0fd309f9cef411feb778b3aab92ae0be",
+  "khronos/suzhou_bld_zhi_01.glb": "0959e6042c9a8d38f6c302da26d7d8877b4f5e1bac73d7548a7900495cdb126f",
+  "khronos/suzhou_bld_ren_01.glb": "524999b4f79e0d1ba86c6d4fb3add605471ec2f61a75d6bf7a751f44bc5e8b2e",
+  "khronos/suzhou_bld_yong_01.glb": "77778f062b8d4163d6f50f4e238edc5e7e62ac3ef69e7d7b313db31cf08061cd",
+  "khronos/suzhou_bld_cheng_01.glb": "d044b476f34bfb6a0b0a830d51794ce037d43737d3c8f5f0a28d595abc589884",
+  "khronos/suzhou_bld_pu_01.glb": "9e57f72aab2134d2f71dcf8dca002fa927949026d7888e7bb0f514cbe1839f79",
+  "khronos/suzhou_bld_qin_01.glb": "edcda9c7e1f344de8e1c94574afa0a121392a2d493f4782e014da13999304247",
+  "khronos/suzhou_bld_zhen_01.glb": "61c8dea195dcdc278c836db175ee974aec9a45b01bbae6675333125dfbfee6e9",
+  "khronos/suzhou_bld_pool_01.glb": "641719697b4a2450759653503e01b0d3a94456cc6f9ed132ee4327096bd072dc",
+  "khronos/suzhou_bld_gym_01.glb": "a94feae1873ec085aefa3c1bf7bba271c0214dbede4ad6754a99426a25576798",
+  "khronos/suzhou_bld_activities_01.glb": "fdd05fa0ba958ee97417f914b1f31c57be198b35baf9f1501d93b6ea6307c485",
+  "khronos/suzhou_bld_west_sport_01.glb": "e4b724744182bfb4c2961f55a97068e7c0534e219ee37be06a90a7a62e956b6f",
+  "khronos/suzhou_bld_east_sport_01.glb": "30d300ffc67634a368455e390de44daa32f783fa5a4090f2bcc04dd81e14a776",
+  "khronos/suzhou_bld_community_01.glb": "e53c1cef94a910c606d22276ebcefaeb7cafc6d25386360542d9c4caeea0fd7f",
+  "khronos/suzhou_bld_forum_01.glb": "3ced25e20dcfe309fa552af1e76d6fc6c3627595207d1f4fa5db60edd95e7ec9",
+  "khronos/suzhou_bld_canteen_17_01.glb": "c87334c8abef1836db04f5419dbf64132544335d6500ad89c6115735f09f31b3",
+  "khronos/suzhou_bld_canteen_18_01.glb": "f264aa7c6c045d3fb9ae71bcd561a9ed73730c3667b805c03462cec5d86b4c19",
+  "khronos/suzhou_bld_canteen_19_01.glb": "4af1d1715c99fb7aab91082bd11d43b64f4f2d6f2311a8f5ced8460cddece47b",
+  "khronos/suzhou_bld_retail_water_01.glb": "29ded9cc9abf8487778760e9b211f33b4833dae360fb4c817a3bef5631bb06ea",
+  "khronos/suzhou_bld_east_gate_01.glb": "6b39979ab08c9209d86fd401b8dc85a64c5a07df56c16ffdd3b338110eb48f5f",
+  "khronos/suzhou_bld_southeast_gate_01.glb": "b3ea4546de79c3bc1db4fb8abe3e92bc45cd907335bcd190b471ba554cdcd01d",
+  "khronos/suzhou_bld_south_gate_01.glb": "3250bca23d0ddf7b64a956cabf0681543b85c1ff248f0d249196e603dba30b07",
+  "khronos/suzhou_bld_west_gate_01.glb": "6acd9a8ae942e8e4c3ac9afbd0b5624e5e747a83344e61e7fd49cc31084dc755",
+  "khronos/suzhou_bld_north_gate_01.glb": "c717b538da3e9d428e038b8ca1b5cc4b632ab05abd50f19f2f5bc39b50fa57a5",
+  "khronos/suzhou_bld_tram_1_01.glb": "b686404a15c9259bc42a5b3262706012084aee0f3284213eeb7749108bb78c1c",
+  "khronos/suzhou_bld_tram_2_01.glb": "fcc3a5fe9fe7b3a63266e282753aacc175c6db1d3af8b30f2d6ba04187dd2ea5",
+  "khronos/suzhou_bld_scholars_01.glb": "54e1cd2b65cc6ace86a0ba59d24c4c751794ac5c58db7e661ae0c637e32d0770",
+  "khronos/suzhou_bld_lakeside_01.glb": "4d105384922a474d58348bf75377fda4049f8142aa1da6406d1f0169f2ed711e",
+  "khronos/suzhou_bld_east_garden_01.glb": "29c330265b18c8d19aee5937cb6028ca9ac8ddd27f93632a6d25c17302eaaf50",
+  "khronos/suzhou_bld_west_garden_01.glb": "bf291dacb38295e4e7ce6da1e0952c5131f593cb1f4f90808048beedb5a99034",
+  "khronos/suzhou_bld_violet_01.glb": "5a5b66957e64cbb833dd698cde7eaa44131d2b07065b401b397c619c88bfc4ad",
+  "khronos/suzhou_bld_lookout_01.glb": "e299aaa02777ac06f0843e011e4789aee95dc34452bdb665cb25f34172f85686",
+  "khronos/suzhou_bld_bank_hall_01.glb": "6031dbe42e942c2e112feb0f05666cf174eeacf82a1a6974744f519d12eae2ea",
+  "khronos/suzhou_bld_bank_shed_01.glb": "78ab9d405d419195559b9f77cc015e2b23f8ad5d806cf7c2d6e6899de7787d5f",
+  "khronos/suzhou_bld_zhi_jia_01.glb": "1c524d0aea68f4ea880b4710fac9abb3837390db2e2f3ddbc34a13b47d1643be",
+  "khronos/suzhou_bld_zhi_yi_01.glb": "7bc2c8f6a855e8d6cf28e7e7cd8769f9bf04c568140c52c17fd7435f2bbdb68e",
+  "khronos/suzhou_bld_zhi_bing_01.glb": "67f2e8a1c4a74205d98150e8e8140ed922dfebda4f0316071c1da951f1a4f99a",
+  "khronos/suzhou_bld_ren_jia_01.glb": "f50da820f03eb976869b5a7279c9be881c05e0c4f5f1084ae227ea97c7b2b090",
+  "khronos/suzhou_bld_ren_yi_01.glb": "1e93dc4c83e69204eec956005a6e1c2421794d449944b5aba1ec8558209e887c",
+  "khronos/suzhou_bld_ren_bing_01.glb": "c9f50f8e9c792e91db06097352551ce6b4f25c930f87d6b693fd4c679c57df18",
+  "khronos/suzhou_bld_ren_ding_01.glb": "21d79f0b5a2a96c87ca0f812285c92ca263c6b565065c3796343a8cee93fbca6",
+  "khronos/suzhou_bld_ren_wu_01.glb": "64c29435aa4351c993b9f3aadaae71f02f8da4585595e55fa5d8416c45e07731",
+  "khronos/suzhou_bld_ren_ji_01.glb": "2433c40cbce54b240f68aece7edb9321c15db5cc11f99f354d3b47e963ad1833",
+  "khronos/suzhou_bld_yong_jia_01.glb": "d0f0536574b25ebd3757a7eb825c535d3d9058aa609beff3c85196b9555bb205",
+  "khronos/suzhou_bld_yong_yi_01.glb": "874ab17d5fa5b45cb398e6d63fdcd435367f16be0713463c91824a84be23ef42",
+  "khronos/suzhou_bld_yong_bing_01.glb": "cf8bcb0e573120aa201cd4ff69e2eabf6d3b807b88e9038b4dbc307149ee3624",
+  "khronos/suzhou_bld_zhen_jia_01.glb": "3807b4ec15f93e542d257da5c38ab83b20b6dbf148c5d367db4799731693224e",
+  "khronos/suzhou_bld_qin_bing_01.glb": "62e718cff3788d691180771b5562659d234cf7508727573d3520391a062dfb27",
+  "khronos/suzhou_bld_qin_yi_01.glb": "a110dd9e2dc5de4f2bd2d5420528321858d2b6a9db84bce687257d6121b72e13",
+  "khronos/suzhou_bld_qin_jia_01.glb": "271ae95a4904e5716dcc7e4c58b22738b31e4989fb21cfae74b5102394319263",
+  "khronos/suzhou_bld_pu_yi_01.glb": "9051e4932db04c2be8e61520bdc8cc805ed9402e3c941a5f90758cab56df670d",
+  "khronos/suzhou_bld_pu_jia_01.glb": "75802556fc16ff8c7e4f1ef2525b1efa1ea8f64164cdea3f9f6c9bc81233d285",
+  "khronos/suzhou_bld_pu_bing_01.glb": "9acc4361db8ee76d2cbfe6364ccf080cad078005c9bf42f213b2de18f8a968eb",
+  "khronos/suzhou_bld_cheng_yi_01.glb": "844be0fa51855c9fb94ca572a63c615ee6a62613f9f1035c5372dffc8b836120",
+  "khronos/suzhou_bld_cheng_jia_01.glb": "8c58b11a6d799acd2bea261253418cd39c4740c3fc24ef6155c0f7cea8a2e7e2",
+  "khronos/suzhou_bld_qin_waterside_01.glb": "1c4905f19edbd9cadf95b9d08abd0ed1f6b95b504c2f3a8a5a6871df740e8b9e",
+  "uv_site": "6bc0eaa31f16a7873546f8f017b64bf4daa48e9e0ac0c6f96b6452a6fbef81aa",
+  "khronos_site/Suzhou.glb": "25acc1577f43a218815158db9f0d4353b7dc119f8e52e14b3cf871443d09308a",
+  "lamps3": "c5a9168bb249798b2ea0a8c7672f737428a63dc628bd07dc03d4f6baae2026e1",
+  "lampcheck3": "206a8c004f972d3d492d041d9f417a2e85a86bab4de26164c4a1be1eba8964c7",
+  "lights": "6e47cf42e246255725f63e7ae6e9ae705d86b43fe4eacff33b60ac8538326f57",
+  "lights_site": "ebe5f0a7837f53c117756c715de41256f00316bb2047c46639fbc461f06622c5"
+ }
+}

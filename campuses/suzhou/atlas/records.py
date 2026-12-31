@@ -7,6 +7,7 @@ import json
 import math
 import re
 import sys
+import zipfile
 
 from PIL import Image
 
@@ -192,6 +193,29 @@ def get_plan(root,site,web,scene_hash,files):
     return rows,plan
 
 
+def packed_glbs(root,files,manifest):
+    """Support N8 builds whose verified GLB masters live only in the ZIP."""
+    report=read(root/'qa/final-exchange.json')
+    ref=report['editions']['glb']
+    path=root/'Suzhou-GLB.zip'
+    require(not path.is_symlink() and ref['main'].get('member_of')==path.name and
+            ref['package']==dict(file=path.name,bytes=path.stat().st_size,sha256=digest(path)),
+            'GLB source archive changed')
+    require(report['model']==digest(root/'site/mesh.bin') and
+            report['scene']==digest(root/'site/campus.json'),'GLB source model')
+    with zipfile.ZipFile(path) as pack:
+        entries=pack.namelist()
+        require(len(entries)==len(set(entries)) and
+                {k for k in entries if k.lower().endswith('.glb')}==manifest.keys(),'GLB inventory')
+        for key in ['NOTICE.txt','catalog.json','manifest.json']:
+            require(hashlib.sha256(pack.read(key)).hexdigest()==digest(root/'glb'/key),key)
+        for key,row in manifest.items():
+            receipt=report['files'][key]
+            require(receipt['sha256']==row['sha256'] and not (root/'glb'/key).is_symlink() and
+                    not (root/'glb'/key).exists(),('mixed GLB inputs',key))
+            files.glb_member(pack,key,receipt)
+
+
 def verify_exports(root,files,group,site):
     """Require a real readback for every member. No files selected by glob."""
     names={'Suzhou'}|{v['id'] for v in group.values()}
@@ -207,10 +231,12 @@ def verify_exports(root,files,group,site):
         require({row['filename'] for row in checks}=={n+'.'+ext for n in names} and
                 len(checks)==len(names)==77,ext)
         manifest={row['filename']:row for row in checks}
+        packed=files.full and ext=='glb' and not (root/'glb/Suzhou.glb').exists()
         for name,row in manifest.items():
             require(row['max_world_error_bound']<.001 and not row['missing'],name)
             # A visitor pack carries the reports but not the editable binaries.
-            if files.full:files.add(root/ext/name,directory+'/'+name,row['sha256'])
+            if files.full and not packed:files.add(root/ext/name,directory+'/'+name,row['sha256'])
+        if packed:packed_glbs(root,files,manifest)
         main=manifest['Suzhou.'+ext]
         require(main['instances']==site['summary']['instances'] and
                 main['meshes']==site['summary']['parts'] and
