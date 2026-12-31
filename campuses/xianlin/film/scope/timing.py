@@ -96,15 +96,50 @@ def records(sets, look_hash):
     return result
 
 
-def pack(look, cubes, output, sets):
+def controls(data, row, look_hash, tables):
+    """Accept only a recipe tied to this specific negative and display path."""
+    if (
+        data.get('id') != f'{row["shot"]}-{row["frame"]:06d}'
+        or type(data.get('version')) is not int
+        or data['version'] != 1
+        or data.get('exr') != row['negative']['sha256']
+        or data.get('agx') != look_hash
+        or any(data['luts'][k]['sha256'] != tables[k]['sha256'] for k in ('Day', 'Night'))
+    ):
+        raise ValueError('Select a preset saved from the same EXR, AgX and day/night tables')
+    values = [data[k] for k in ('exposureEV', 'warmth', 'strength', 'night', 'saturation')]
+    for x, lo, hi in zip(values, (-2.5, -1, 0, 0, 0), (2.5, 1, 1, 1, 1.45), strict=True):
+        if type(x) not in (int, float) or not lo <= x <= hi or round(x, 2) != x:
+            raise ValueError('Invalid colour control')
+    return values
+
+
+def pack(look, cubes, output, sets, *, trims=None):
+    frames = records(sets, digest(look))
+    write(look, cubes, output, frames, trims=trims)
+
+
+def write(look, cubes, output, frames, *, prints=None, trims=None):
+    # A Cycles proof stores each beauty.exr beside its camera. Its display
+    # copies live together in a separate folder with the running frame number.
     notes = (BASE.parents[1] / 'survey/NOTICE.txt').read_text(encoding='utf8')
     template = (BASE / 'timing.html').read_text(encoding='utf8')
     first, rest = template.split('<!--TAPES-->')
     before, last = rest.split('__LOOKS__')
     info = json.loads((cubes / 'stock.json').read_bytes())
     look_hash = digest(look)
-    frames = records(sets, look_hash)
     shots = []
+    chosen = []
+    if trims is not None:
+        # Read and bind all presets before creating a large output file.
+        for _, _, row in frames:
+            if row['shot'] not in album.TITLES:
+                raise ValueError('Unknown camera')
+            conf = trims / f'{row["shot"]}-{row["frame"]:06d}.json'
+            if conf.is_symlink() or conf.stat().st_size > 16384:
+                raise ValueError('Use direct, compact camera presets')
+            values = controls(json.loads(conf.read_bytes()), row, look_hash, info['tables'])
+            chosen.append([round(x * 100) for x in values])
     with output.open('x', encoding='utf8') as f:
         f.write(first)
         texture(f, 'AgX', display(look))
@@ -119,7 +154,7 @@ def pack(look, cubes, output, sets):
             cam = row['camera']
             shots.append(
                 dict(
-                    id=row['shot'] + '-' + path.stem,
+                    id=f'{row["shot"]}-{row["frame"]:06d}',
                     title=title,
                     place=place,
                     frame=row['frame'],
@@ -131,12 +166,14 @@ def pack(look, cubes, output, sets):
                     width=w,
                     height=h,
                     hash=row['negative']['sha256'],
-                    preview=album.still(path.parent, row, 16, [w, h]),
+                    preview=album.still(prints or path.parent, row, 16, [w, h]),
                 )
             )
             texture(f, 'shot' + str(i), read_negative(path, (w, h)))
         f.write(before)
         doc = dict(shots=shots, notice=notes, grid=info['size'], agx=look_hash, tables=info['tables'])
+        if chosen:
+            doc['trims'] = chosen
         data = json.dumps(doc, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
         f.write(data.replace('<', r'\u003c'))
         f.write(last)
@@ -148,5 +185,6 @@ if __name__ == '__main__':
     p.add_argument('stock', type=Path, help='Result directory from stock.py')
     p.add_argument('output', type=Path, help='An offline HTML file')
     p.add_argument('stills', nargs='+', type=Path, help='One or more stills.py --linear directories')
+    p.add_argument('--trims', type=Path, help='Directory of saved presets, one per shot and frame')
     a = p.parse_args()
-    pack(a.look, a.stock, a.output, a.stills)
+    pack(a.look, a.stock, a.output, a.stills, trims=a.trims)

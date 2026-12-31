@@ -65,7 +65,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-
 aside{display:flex;flex-direction:column;gap:16px;align-self:start}
 .settings{justify-content:space-between;min-height:40px}h3{font-size:15px;letter-spacing:.12em;font-weight:500}
 #recall,#reset{font-size:13px;color:var(--accent);padding-right:2px}
-#presets{display:grid;grid-template-columns:repeat(4,1fr);font-size:13px;background:#222628;border-radius:4px;padding:3px;margin-top:-2px}
+#presets{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;font-size:13px;background:#222628;border-radius:4px;padding:3px;margin-top:-2px}
 #presets button{padding:6px 0}
 #presets button[aria-pressed=true]{color:#2b2116;background:var(--accent)}
 #dials{display:grid;gap:12px}
@@ -135,6 +135,7 @@ dialog button{font-size:24px;line-height:1}
 <p>先在线性光里调曝光和冷暖，再用 AgX 中高对比度显示。冷暖是相对色偏，未标定色温。调色强度决定日景与夜景查找表对画面的影响。日夜比例只改变高光配色，不会重新打光。最后调整饱和度。</p>
 <p>按空格或点击“对照”，拖动分界线看左侧未经手动调整的 AgX 影像。左右方向键换镜头。每镜分别保留调整，刷新后还原。直方图统计右侧配色下的整张图。</p>
 <p>“导出 PNG”保存当前剧照的 16 位 sRGB 图像（不支持浏览器压缩功能时保存为 8 位预览），含完整画幅。对照线和说明不会进入输出。调色室使用三线性插值，没有追加成片的胶片颗粒、锐化和时间滤波。存参数会生成带底片摘要的 JSON。下次用“读参数”回到同一张底片继续调整。</p>
+<p id="trimHelp" hidden>「定色」是每幅剧照单独选择的版本。点「影片」或「复位」回到默认配色，点「定色」可以随时找回这张照片的调整。</p>
 <p>本页供内部研究。动画、材质与光照按摄影需求设计。带题字图片请在取得相应授权后再公开，保留来源说明。</p>
 <details><summary>地理数据来源与许可</summary><pre id="credits"></pre></details>
 </dialog>
@@ -162,7 +163,13 @@ const looks = {
  '黑白':{ev:10,amount:60,colour:0},
 };
 const base = i=>({ev:0,warmth:0,amount:100,night:Math.round(100*Math.min(1,Math.max(0,shots[i].light-2))),colour:100});
-const controls = shots.map((s,i)=>base(i));
+const selected=programme.trims;
+function grade(i,look){
+ if(look==='定色')return Object.fromEntries(fields.map(([k],j)=>[k,selected[i][j]]));
+ return {...base(i),...looks[look]};
+}
+el('trimHelp').hidden=!selected;
+const controls=shots.map((s,i)=>selected?grade(i,'定色'):base(i));
 let engine=null, current=0, split=false, wake, task;
 const labels=new Map();
 function notice(message){
@@ -342,7 +349,7 @@ function adjust(){
    input.setAttribute('aria-valuetext',out.textContent);
  }
  for(const b of el('presets').children){
-   const test={...base(current),...looks[b.textContent]};
+   const test=grade(current,b.textContent);
    b.setAttribute('aria-pressed',String(Object.keys(test).every(k=>s[k]===test[k])));
    b.disabled=!engine;
  }
@@ -358,10 +365,10 @@ for(const [key,label,lo,hi] of fields){
  input.oninput=()=>{ controls[current][key]=Number(input.value); adjust(); };
  el('dials').append(row);
 }
-for(const [name,look] of Object.entries(looks)){
+for(const name of [...(selected?['定色']:[]),...Object.keys(looks)]){
  const b=document.createElement('button');
  b.textContent=name;
- b.onclick=()=>{controls[current]={...base(current),...look};adjust();};
+ b.onclick=()=>{controls[current]=grade(current,name);adjust();};
  el('presets').append(b);
 }
 function setActive(active){
@@ -476,7 +483,7 @@ el('choose').onchange=async event=>{
    const values=[d.exposureEV,d.warmth,d.strength,d.night,d.saturation],params={};
    fields.forEach(([k,label,lo,hi],j)=>{
      const value=Math.round(values[j]*100);
-     if(!Number.isFinite(values[j])||value<lo||value>hi)throw Error();
+     if(!Number.isFinite(values[j])||value<lo||value>hi||value/100!==values[j])throw Error();
      params[k]=value;
    });
    controls[i]=params;change(i);
