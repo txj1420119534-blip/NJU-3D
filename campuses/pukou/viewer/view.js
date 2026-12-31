@@ -155,6 +155,7 @@ uniform highp usampler2D palette;
 uniform mat4 light;
 uniform sampler2DShadow shadowMap;
 uniform highp sampler2D mirrorMap;
+uniform highp vec4 rooms[21];
 uniform highp vec4 mirror; // elevation, strength, inverse viewport
 float random2(vec2 q){return fract(52.982*fract(dot(q,vec2(.06711056,.00583715))));}
 void main(){
@@ -175,18 +176,22 @@ void main(){
  bool indoors=P.x> -16.75&&P.x<33.&&P.y>.15&&P.y<82.2&&P.z<12.&&P.z>-2.6;
  indoors=indoors||(abs(P.x+160.)<10.42&&abs(P.y+217.)<10.49&&P.z>-3.46&&P.z<6.23);
  if(indoors)col=vec3(mat.rgb)/255.*(.918+.112*N.z)*vec3(1.06,1.,.94);
- vec2 eat=mat2(.99997467,-.007117,.007117,.99997467)*(P.xy+vec2(618.182,147.461));
- if(eat.x> -2.41&&eat.x<26.04&&abs(eat.y)<22.68&&P.z>4.174&&P.z<7.791)
-  col=vec3(mat.rgb)/255.*(.924+.08*N.z)*mix(vec3(1.02,1.01,1.),vec3(1.117,1.062,.95),smoothstep(21.76,23.37,eat.x));
- if(P.z>4.212&&P.z<7.995&&eat.x> -76.55&&eat.x<4.43){
-  bool west=eat.x< -39.;
-  float ux=(eat.x-(west?-69.16697:(eat.y>0.?-2.94765:-2.93701)))*(west?1.:-1.);
-  float uy=west?min(abs(eat.y-128.2075),abs(eat.y-84.54043)):
-                  eat.y>0.?min(abs(eat.y-128.15202),abs(eat.y-84.74356)):
-                            min(abs(eat.y+128.82865),abs(eat.y+86.04647));
-  float dz=P.z-(west?4.88758:4.23919);
-  if(dz>-.024&&dz<3.092&&ux> -7.36&&uy<12.26&&(ux<=.014||ux*ux+uy*uy<21.33))
+ // Three vec4s per room in the same order as film/export.py.
+ for(int i=0;i<7;i++){
+  vec4 frame=rooms[3*i];
+  if(P.z<=frame.z||P.z>=frame.w)continue;
+  vec4 box=rooms[3*i+1],gate=rooms[3*i+2];
+  vec2 d=P.xy-frame.xy;
+  vec2 p=vec2(dot(d,box.xy),dot(d,vec2(-box.y,box.x)));
+  if(p.x<=box.z||p.x>=box.w||p.y<=gate.x||p.y>=gate.y)continue;
+  if(i==0){
+   if(p.x<gate.z&&abs(p.y)>=gate.w)continue;
+   col=vec3(mat.rgb)/255.*(.924+.08*N.z)*mix(vec3(1.02,1.01,1.),vec3(1.117,1.062,.95),smoothstep(21.76,23.37,p.x));
+  }else{
+   if(p.x>gate.z&&dot(p,p)>=gate.w)continue;
    col=vec3(mat.rgb)/255.*(.923+.085*N.z)*vec3(1.044,1.029,.99);
+  }
+  break;
  }
  if(style==4||style==5||style==6||style==3||style==13){
   vec3 refl=reflect(-V,N);
@@ -302,6 +307,7 @@ function renderer(canvas,scene,buffer,offset){
    gl.RGBA_INTEGER,gl.UNSIGNED_BYTE,texels);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+ gl.uniform4fv(gl.getUniformLocation(lit.program,"rooms[0]"),new Float32Array(scene.rooms.flat()));
  gl.uniform1i(lit.palette,1);
  gl.activeTexture(gl.TEXTURE0);
  gl.uniform1i(lit.shadowMap,0);

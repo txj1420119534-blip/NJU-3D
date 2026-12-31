@@ -17,6 +17,7 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pack import STYLES
+from room_light import areas
 from mesh_bytes import restore
 from elevation_layers import FACADES,shown
 
@@ -37,6 +38,8 @@ def payload(file):
 def check(model,file):
     src=json.loads((model/"scene.json").read_text())
     guide,buf,sha=payload(file)
+    rooms=areas(src)
+    if guide.get("rooms")!=rooms:raise ValueError("Interior lighting volumes differ")
     palette=guide["materials"]
     expected=[[*bytes.fromhex(q["srgb"]),STYLES.index(q["style"])] for q in src["materials"]]
     if palette!=expected:raise ValueError("Changed material palette")
@@ -126,7 +129,7 @@ def check(model,file):
          (m["group"] in ("copse","grove") or m.get("plant"))}
     if set(meshes)!=far:raise ValueError("Unexpected auxiliary layer")
     if checked+sum(map(len,meshes.values()))!=hist.sum():raise ValueError("Face count mismatch")
-    return dict(html_sha256=sha,walking_grid=walking_grid,palette=len(palette),batches=len(guide["mesh"]),elevations=len(views),
+    return dict(html_sha256=sha,rooms=sum(q[2]<q[3] for q in rooms),walking_grid=walking_grid,palette=len(palette),batches=len(guide["mesh"]),elevations=len(views),
                 total_faces=int(hist.sum()),source_compared=checked,auxiliary_trees=len(far),
                 lod_batches=subsets,lod_faces=reduced,placed_proxies=plants,
                 indices_over_255=wide,face_counts={q["name"]:int(hist[i]) for i,q in enumerate(src["materials"])})

@@ -91,6 +91,12 @@ GARDEN=7.976
 SPLAY=7.043
 
 
+def ends(i):
+    """Window wall distances to either side of the round entrance."""
+    _,y,s,*_=portal(i)
+    return {side:abs(y-wing(i+(side==s))[1])-.5*DEPTH for side in (-1,1)}
+
+
 def centre(i,u,v,h=None):
     x,y,s,*_=portal(i)
     a,b=x+s*u,y+s*v
@@ -123,7 +129,9 @@ def layout(i,placement=portal):
 
 ENTRIES=[layout(i) for i in PAIRS]
 META=[dining.X,dining.Y,dining.Z,dining.ANGLE,HEAD,GO,THETA,BACK,APRON,HALF,
-      SIDE,GARDEN,SPLAY,ENTRIES,[VERGE_W,VERGE_E]]
+      SIDE,GARDEN,SPLAY,ENTRIES,[VERGE_W,VERGE_E],
+      [[i,-ends(i)[-1]-.40,ends(i)[1]+.40,portal(i)[-1]-LIP+.019,
+        GLASS**2+DOOR**2] for i in PAIRS]]
 
 
 def walk(u,v,entry):

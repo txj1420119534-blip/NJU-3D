@@ -16,6 +16,7 @@ from frame import shapes
 from materials import MAT
 from sun import direction
 from elevation_layers import layers
+from room_light import areas
 import mesh_bytes
 
 STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete","curtain","ceramic","courses"]
@@ -171,7 +172,7 @@ def web_scene(root,shots,walks,*,plain=False):
     boundary=[[round(x,2),round(y,2)] for x,y in outline]
     data=dict(version=1,materials=materials,mesh=meshes,barriers=scene["barriers"],grid=grid,
               assets=scene["assets"],cameras=scene["cameras"],lanes=scene["lanes"],
-              elevations=layers(scene,meshes),
+              elevations=layers(scene,meshes),rooms=areas(scene),
               metadata=scene["metadata"],boundary=boundary,water=water,
               track=json.loads(shots.read_text()),triangles=scene["evaluated_triangles"])
     if walks is None:

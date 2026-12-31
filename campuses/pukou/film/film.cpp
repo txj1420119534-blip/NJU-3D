@@ -114,7 +114,29 @@ struct Placement {
         rtcReleaseGeometry(g);
     }
 };
+// Optional PKL1 trailer. Each row is identical to three vec4 uniforms.
+// Zero rows denote a room absent from this particular district build.
+struct Room {
+    array<float,12> q;
+    bool valid() const {
+        for(float v:q)if(!isfinite(v))return false;
+        if(all_of(q.begin(),q.end(),[](float v){return v==0.f;}))return true;
+        return q[2]<q[3]&&fabsf(q[4]*q[4]+q[5]*q[5]-1.f)<1e-5f&&
+               q[6]<q[7]&&q[8]<q[9]&&q[11]>0.f;
+    }
+    bool contains(V p,bool meal,float &x,float &y) const {
+        if(p.z<=q[2]||p.z>=q[3])return false;
+        float u=q[4]*(p.x-q[0])+q[5]*(p.y-q[1]);
+        float v=q[4]*(p.y-q[1])-q[5]*(p.x-q[0]);
+        if(u<=q[6]||u>=q[7]||v<=q[8]||v>=q[9])return false;
+        if(meal?(u<q[10]&&fabsf(v)>=q[11]):(u>q[10]&&u*u+v*v>=q[11]))return false;
+        x=u;y=v;return true;
+    }
+};
+static_assert(sizeof(Room)==12*sizeof(float));
+
 struct Source {
+    vector<Room> rooms;
     RTCDevice device{};
     RTCScene scene{};
     vector<Material> materials;
@@ -210,7 +232,14 @@ struct Source {
                 for(auto q:instances)placed.emplace_back(k,q);
             }
         }
-        if(f.peek()!=EOF)throw runtime_error("trailing mesh data");
+        if(f.peek()!=EOF){
+            auto desc=read<uint32_t>(f,2);
+            if(memcmp(desc.data(),"PKL1",4)||desc[1]!=7)
+                throw runtime_error("invalid lighting header");
+            rooms=read<Room>(f,desc[1]);
+            for(const auto &room:rooms)if(!room.valid())throw runtime_error("invalid room");
+            if(f.peek()!=EOF)throw runtime_error("trailing mesh data");
+        }
         string config="threads="+to_string(threads);
         device=rtcNewDevice(config.c_str());
         if(!device)throw runtime_error("no Embree device");
@@ -282,6 +311,35 @@ struct Source {
         return materials[material(t.hit)].albedo*lighting;
     }
 
+    // Return -1 outdoors, 0 at the refectory or 1..6 in a lobby.
+    int roomAt(V p,float &x,float &y) const {
+        for(size_t i=0;i<rooms.size();++i)
+            if(rooms[i].contains(p,i==0,x,y))return int(i);
+        return -1;
+    }
+    // Old PKE2 packages before PKL1 stored no room layout. Preserve
+    // their original lighting when replaying archived footage.
+    static int oldRoom(V p,float &x,float &y) {
+        float dx=.99997467f*(p.x+618.182f)+.007117f*(p.y+147.461f);
+        float dy=-.007117f*(p.x+618.182f)+.99997467f*(p.y+147.461f);
+        bool dining=dx> -2.41f&&dx<26.04f&&fabsf(dy)<22.68f&&p.z>4.174f&&p.z<7.791f;
+        bool res=false;
+        float ux=0.f,uy=0.f;
+        if(p.z>4.212f&&p.z<7.995f&&dx>-76.55f&&dx<4.43f){
+            bool west=dx<-39.f;
+            float xx=west?-69.16697f:(dy>0.f?-2.94765f:-2.93701f);
+            float delta=west?4.88758f:4.23919f;
+            ux=(dx-xx)*(west?1.f:-1.f);
+            uy=west?min(fabsf(dy-128.2075f),fabsf(dy-84.54043f)):
+                    dy>0.f?min(fabsf(dy-128.15202f),fabsf(dy-84.74356f)):
+                            min(fabsf(dy+128.82865f),fabsf(dy+86.04647f));
+            res=p.z>delta-.024f&&p.z<delta+3.092f&&ux>-7.36f&&uy<12.26f&&
+                (ux<=.014f||ux*ux+uy*uy<21.33f);
+        }
+        if(dining){x=dx;y=dy;return 0;}
+        if(res){x=ux;y=uy;return 1;}
+        return -1;
+    }
     V trace(V o,V d,float footprint,float t,int passes=0) const {
         RTCRayHit r{};r.ray=ray(o,d,11700);
         r.hit.geomID=RTC_INVALID_GEOMETRY_ID;
@@ -308,25 +366,9 @@ struct Source {
         float bx=.99999713f*(p.x+136.2487f)-.00239581f*(p.y+8.56459f);
         float by=.00239581f*(p.x+136.2487f)+.99999713f*(p.y+8.56459f);
         bool reading=bx> -47.66f&&bx<-.54f&&by>30.26f&&by<61.94f&&p.z>4.43f&&p.z<8.59f;
-        float dx=.99997467f*(p.x+618.182f)+.007117f*(p.y+147.461f);
-        float dy=-.007117f*(p.x+618.182f)+.99997467f*(p.y+147.461f);
-        bool dining=dx> -2.41f&&dx<26.04f&&fabsf(dy)<22.68f&&p.z>4.174f&&p.z<7.791f;
-        // Shared exterior grid, local heights and door centres in
-        // survey/residence.py. Keep diffuse portal light on the indoor
-        // side of the entrance glass, including the two common rooms.
-        bool res=false;
-        float ux=0.f,uy=0.f;
-        if(p.z>4.212f&&p.z<7.995f&&dx>-76.55f&&dx<4.43f){
-            bool west=dx<-39.f;
-            float xx=west?-69.16697f:(dy>0.f?-2.94765f:-2.93701f);
-            float delta=west?4.88758f:4.23919f;
-            ux=(dx-xx)*(west?1.f:-1.f);
-            uy=west?min(fabsf(dy-128.2075f),fabsf(dy-84.54043f)):
-                    dy>0.f?min(fabsf(dy-128.15202f),fabsf(dy-84.74356f)):
-                            min(fabsf(dy+128.82865f),fabsf(dy+86.04647f));
-            res=p.z>delta-.024f&&p.z<delta+3.092f&&ux>-7.36f&&uy<12.26f&&
-                (ux<=.014f||ux*ux+uy*uy<21.33f);
-        }
+        float localX=0.f,localY=0.f;
+        int zone=rooms.empty()?oldRoom(p,localX,localY):roomAt(p,localX,localY);
+        bool dining=zone==0,res=zone>0;
         // Four rotating arms of teaching block III. A diffuse daylight
         // estimate inside the reveal keeps the outdoor faces in sun.
         bool atrium=false,lantern=false;
@@ -448,6 +490,7 @@ struct Source {
                 color=albedo*V{1.031f,1.023f,1.006f}*lanterns;
             }
             if(dining){
+                const float dx=localX,dy=localY;
                 float pass=edge(dx,21.76f,23.37f);
                 float unit=.895f+.068f*n.z+.039f*cosf(dx*1.74533f)*cosf(dy*1.74533f);
                 color=albedo*mix(V{1.013f,1.005f,1.028f},V{1.228f,1.072f,.886f},pass)*unit;
@@ -455,6 +498,7 @@ struct Source {
                     color=color+V{.077f,.072f,.064f}*clip(n.z)*pass;
             }
             if(res){
+                const float ux=localX,uy=localY;
                 float panel=.033f*cosf(ux*1.958f-.99f)*cosf(uy*1.911f);
                 float unit=.836f+.048f*n.z+.061f*edge(ux,-7.f,2.f)+panel;
                 color=albedo*V{1.062f,1.041f,.993f}*unit;
@@ -829,6 +873,17 @@ int main(int argc,char **argv){
             Source source(argv[2],2);
             source.poses(argv[4]);
             Closest{source}.framing();
+            return 0;
+        }
+        if(argc==3&&!strcmp(argv[1],"--rooms")){
+            Source source(argv[2],2);
+            V p;
+            while(cin>>p.x>>p.y>>p.z){
+                float u=0,v=0;
+                int zone=source.roomAt(p,u,v);
+                cout<<zone<<" "<<u<<" "<<v<<"\n";
+            }
+            if(!cin.eof()||!cout)throw runtime_error("invalid lighting sample");
             return 0;
         }
         if(argc==3&&!strcmp(argv[1],"--depth")){

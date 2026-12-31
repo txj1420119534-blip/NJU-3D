@@ -34,8 +34,7 @@ class Rotunda:
         self.roof=self.top+r.portal(i)[-1]
         # Distances to opposite window walls, measured from the door axis.
         # Facing portals share sightlines, so the returns need not be equal.
-        self.ends={side:abs(self.y-r.wing(i+(side==self.s))[1])-.5*r.DEPTH
-                   for side in (-1,1)}
+        self.ends=r.ends(i)
         self.width=.5*(self.ends[1]+self.ends[-1])
         self.middle=.5*(self.ends[1]-self.ends[-1])
         self.low=self.roof-r.LIP

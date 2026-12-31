@@ -3,8 +3,12 @@ from pathlib import Path
 import argparse
 import json
 import struct
+import sys
 
 import numpy as np
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'survey'))
+from room_light import trailer
 
 STYLES=["matte","grass","wall","alloy","glass","window","water","leaf","paver","beam","asphalt","wood","concrete","curtain","ceramic","courses"]
 
@@ -27,6 +31,7 @@ def pack(root,route,path):
             inst=np.array(part["instances"] or [[0,0,0,0,1]],dtype="<f4")
             stream.write(struct.pack("<III",len(positions),len(faces),len(inst)))
             for array in (positions,faces,mats,inst):stream.write(array.tobytes())
+        stream.write(trailer(scene))
     print("Film scene",path.stat().st_size,"bytes",len(frames),"frames",scene["evaluated_triangles"],"triangles")
 
 
