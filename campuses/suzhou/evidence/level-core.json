@@ -1,0 +1,2259 @@
+{
+ "record": {
+  "schema": "SZ01-level/1",
+  "source": "ff776716a7e5807f34f753fa444e899f8c4427c3fa0b9b3d1f2a3bfc2ebc791b",
+  "network": "64dc22ea3d4d58e103e6673fe2dbd91fb757a5312fb3ecb93fd47f2d1ff79457",
+  "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+  "contacts": "ccced230bf978ae9556c4bbd630af6afe3a1d552c4100ca3a578a25624ce545e",
+  "binary": "fe28ca3d34b74c1d6224e5f79f30a6a264aba08ee00cc86e6c679276f6dd7400",
+  "code": {
+   "level_replay.js": "2affacec5355db696b9d0a1b960e373caa98d16bdf2ca53ad01b5000502f0352",
+   "strip.cpp": "1896a8864237f0beefa3808ac8880d50aeecbc620f813f62b809d28c545d3c50",
+   "figures_check.py": "4f2ab2c48249ac4b7b202a5c0b3906b1fe8f159e676038f6214f150d699bf92a",
+   "level.py": "c4395b1ce51f10b9598368feb707b27ec12895a1add9a09e8525624338562a14",
+   "network.py": "6127c6eff851b1f4b5769bfc432b07d23133c39194a4b9e8bcecdb607650c196",
+   "path.js": "10e5e2859113b97751bb9cc50cdb0afbf7764a7f78611c550063dc9097f40bf5",
+   "walk.js": "47375f6a46f630a53f11c9ec35ed839f4d4a414821db423cc006557c774bd5b4",
+   "test_stream.js": "69609b8e28d1922ba9508ef0af9feaca50d71442483cf2eaec38d38fb929c142"
+  }
+ },
+ "links": {
+  "graph": "7d4edf6835d170482091eb2a10ec130f43c7d747efd3d524ed19aaebbac8f25c",
+  "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+  "mode": "links",
+  "samples": "1585c57dfe291463a1d211d147436df53591aff0aa1d427767c2abc714ce92a4",
+  "distances": "1d4fa232b82b6392b03f53d7a64421fb336245d41caa09e5b6ace3161b0fd507",
+  "replay": "383031deceaf4bd05774c25512b10c69b6dbaf3544af3fba6c49e4f51d81bcc8",
+  "layout": "8ea02e3ab9af23769592f13caef85b4816a29753b77d7b455f0dc3df3f3f4c49",
+  "sweep": {
+   "segments": 25582,
+   "prototypes": 1132,
+   "instances": 48703,
+   "triangles": 103289687,
+   "after_instance_cull": 18582827
+  },
+  "radius_m": 0.385,
+  "guard_m": 0.0001,
+  "figure_min_m": 0.4961167882389101,
+  "minimum_m": 0.3967659374035861,
+  "stride_count": 25582,
+  "peak_up_m": 0.024158205230122576,
+  "peak_down_m": 0.024158205230122576,
+  "metres": 2650.0632482061237,
+  "figures": 559,
+  "pairs": 36,
+  "stations": [
+   5,
+   7,
+   9,
+   10,
+   11,
+   14,
+   17,
+   18,
+   19,
+   20,
+   23,
+   24,
+   25,
+   26,
+   28,
+   32,
+   34,
+   35,
+   37,
+   39,
+   41,
+   42,
+   43,
+   44,
+   48,
+   52,
+   54,
+   55
+  ],
+  "rows": [
+   {
+    "a": 5,
+    "b": 32,
+    "ids": [
+     5,
+     32
+    ],
+    "steps": 1481,
+    "metres": 153.57066631022428,
+    "max_up_m": 0.009500000515944462,
+    "max_down_m": 0.010999999813137817,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "oval_west_bank": 1177,
+     "link_sportswalk": 98,
+     "oval_west_jump": 87,
+     "west_field": 109,
+     "oval_west_stripe": 11
+    }
+   },
+   {
+    "a": 7,
+    "b": 24,
+    "ids": [
+     7,
+     24
+    ],
+    "steps": 879,
+    "metres": 91.2092423518618,
+    "max_up_m": 0.006999998853290723,
+    "max_down_m": 0.006999998853290723,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "ren_paths": 13,
+     "link_upper": 821,
+     "yong_edges": 40,
+     "link_upper3": 6
+    }
+   },
+   {
+    "a": 9,
+    "b": 10,
+    "ids": [
+     9,
+     10
+    ],
+    "steps": 579,
+    "metres": 60.06947219832581,
+    "max_up_m": 0.0019256566173213585,
+    "max_down_m": 0.00010507195605624631,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "east_arcade": 544,
+     "wenzheng": 36
+    }
+   },
+   {
+    "a": 9,
+    "b": 44,
+    "ids": [
+     9,
+     44
+    ],
+    "steps": 896,
+    "metres": 92.71223371353516,
+    "max_up_m": 0.019999999837272853,
+    "max_down_m": 0.019999999837272853,
+    "minimum_m": 0.3967659374035861,
+    "hit": [
+     758,
+     "east_gate",
+     0,
+     4251
+    ],
+    "floors": {
+     "east_arcade": 40,
+     "east_forecourt": 429,
+     "link_east_loop": 91,
+     "east_gate": 132,
+     "link_east_main": 205
+    }
+   },
+   {
+    "a": 10,
+    "b": 9,
+    "ids": [
+     10,
+     9
+    ],
+    "steps": 579,
+    "metres": 60.06947219832581,
+    "max_up_m": 0.00010507195605624631,
+    "max_down_m": 0.0019256566173213585,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "wenzheng": 36,
+     "east_arcade": 544
+    }
+   },
+   {
+    "a": 11,
+    "b": 23,
+    "ids": [
+     11,
+     23
+    ],
+    "steps": 1457,
+    "metres": 150.91731804091395,
+    "max_up_m": 0.014500003042964948,
+    "max_down_m": 0.017000001165533574,
+    "minimum_m": 0.4001508758064176,
+    "hit": [
+     1059,
+     "dorm_23_d",
+     0,
+     1137
+    ],
+    "floors": {
+     "yuanhe": 204,
+     "yuanhe_gallery": 354,
+     "link_upper2": 5,
+     "ren_yard": 793,
+     "dorm_23_d": 102
+    }
+   },
+   {
+    "a": 14,
+    "b": 39,
+    "ids": [
+     14,
+     39
+    ],
+    "steps": 968,
+    "metres": 100.36198392760193,
+    "max_up_m": 0.014500001110114624,
+    "max_down_m": 0.014500001110114624,
+    "minimum_m": 0.4249537730497635,
+    "hit": [
+     786,
+     "canteen_19",
+     0,
+     8803
+    ],
+    "floors": {
+     "research_3_yard": 365,
+     "research_3": 284,
+     "link_south": 19,
+     "canteen_19_garden": 117,
+     "canteen_19": 184
+    }
+   },
+   {
+    "a": 17,
+    "b": 18,
+    "ids": [
+     17,
+     18
+    ],
+    "steps": 308,
+    "metres": 31.88620374805254,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.4511339819819378,
+    "hit": [
+     154,
+     "public_17",
+     0,
+     1994
+    ],
+    "floors": {
+     "library_bridges": 140,
+     "public_17": 100,
+     "platform_link_17": 69
+    }
+   },
+   {
+    "a": 18,
+    "b": 17,
+    "ids": [
+     18,
+     17
+    ],
+    "steps": 308,
+    "metres": 31.88620374805254,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.4511339819819378,
+    "hit": [
+     155,
+     "public_17",
+     0,
+     1994
+    ],
+    "floors": {
+     "platform_link_17": 69,
+     "public_17": 100,
+     "library_bridges": 140
+    }
+   },
+   {
+    "a": 19,
+    "b": 20,
+    "ids": [
+     19,
+     20
+    ],
+    "steps": 694,
+    "metres": 72.07784395111364,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "library_bridges": 117,
+     "public_19": 93,
+     "platform_link_19": 379,
+     "public_20": 106
+    }
+   },
+   {
+    "a": 20,
+    "b": 19,
+    "ids": [
+     20,
+     19
+    ],
+    "steps": 694,
+    "metres": 72.07784395111364,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "public_20": 106,
+     "platform_link_19": 379,
+     "public_19": 93,
+     "library_bridges": 117
+    }
+   },
+   {
+    "a": 23,
+    "b": 11,
+    "ids": [
+     23,
+     11
+    ],
+    "steps": 1457,
+    "metres": 150.91731804091395,
+    "max_up_m": 0.017000001165533574,
+    "max_down_m": 0.014500003042964948,
+    "minimum_m": 0.4001508758064176,
+    "hit": [
+     399,
+     "dorm_23_d",
+     0,
+     1137
+    ],
+    "floors": {
+     "ren_yard": 793,
+     "dorm_23_d": 102,
+     "yuanhe_gallery": 354,
+     "link_upper2": 5,
+     "yuanhe": 204
+    }
+   },
+   {
+    "a": 23,
+    "b": 42,
+    "ids": [
+     23,
+     42
+    ],
+    "steps": 232,
+    "metres": 23.94895926390795,
+    "max_up_m": 0.010999999850463293,
+    "max_down_m": 0.010999999850463293,
+    "minimum_m": 0.4120508976953514,
+    "hit": [
+     191,
+     "ren_yard",
+     0,
+     1321
+    ],
+    "floors": {
+     "ren_yard": 233
+    }
+   },
+   {
+    "a": 24,
+    "b": 7,
+    "ids": [
+     24,
+     7
+    ],
+    "steps": 879,
+    "metres": 91.2092423518618,
+    "max_up_m": 0.006999998853290723,
+    "max_down_m": 0.006999998853290723,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_upper": 821,
+     "link_upper3": 6,
+     "yong_edges": 40,
+     "ren_paths": 13
+    }
+   },
+   {
+    "a": 24,
+    "b": 43,
+    "ids": [
+     24,
+     43
+    ],
+    "steps": 41,
+    "metres": 4.171295620550071,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_upper": 42
+    }
+   },
+   {
+    "a": 25,
+    "b": 34,
+    "ids": [
+     25,
+     34
+    ],
+    "steps": 365,
+    "metres": 37.765847389378635,
+    "max_up_m": 0.012000001836074858,
+    "max_down_m": 0.01799999902882199,
+    "minimum_m": 0.4961167882389101,
+    "hit": [
+     215,
+     "person_3",
+     43,
+     1072
+    ],
+    "floors": {
+     "community_gate": 23,
+     "community_garden": 256,
+     "community": 87
+    }
+   },
+   {
+    "a": 26,
+    "b": 41,
+    "ids": [
+     26,
+     41
+    ],
+    "steps": 349,
+    "metres": 36.198378962764906,
+    "max_up_m": 0.009000003233740284,
+    "max_down_m": 0.009000003233740284,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "retail_water": 350
+    }
+   },
+   {
+    "a": 28,
+    "b": 48,
+    "ids": [
+     28,
+     48
+    ],
+    "steps": 811,
+    "metres": 84.13876134888316,
+    "max_up_m": 0.017080879092700174,
+    "max_down_m": 0.016499999910593033,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_dorm": 144,
+     "link_north_gate_link": 592,
+     "link_clinic": 76
+    }
+   },
+   {
+    "a": 32,
+    "b": 5,
+    "ids": [
+     32,
+     5
+    ],
+    "steps": 1481,
+    "metres": 153.57066631022428,
+    "max_up_m": 0.010999999813137817,
+    "max_down_m": 0.009500000515944462,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "west_field": 109,
+     "oval_west_stripe": 11,
+     "oval_west_jump": 87,
+     "oval_west_bank": 1177,
+     "link_sportswalk": 98
+    }
+   },
+   {
+    "a": 32,
+    "b": 41,
+    "ids": [
+     32,
+     41
+    ],
+    "steps": 396,
+    "metres": 40.93656906004099,
+    "max_up_m": 0.024158205230122576,
+    "max_down_m": 0.010999998077750206,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "west_field": 107,
+     "oval_west_stripe": 11,
+     "oval_west_jump": 89,
+     "oval_west_bank": 110,
+     "link_dorm": 38,
+     "retail_water": 42
+    }
+   },
+   {
+    "a": 34,
+    "b": 25,
+    "ids": [
+     34,
+     25
+    ],
+    "steps": 365,
+    "metres": 37.765847389378635,
+    "max_up_m": 0.01799999902882199,
+    "max_down_m": 0.012000001836074858,
+    "minimum_m": 0.4961167882389101,
+    "hit": [
+     151,
+     "person_3",
+     43,
+     1072
+    ],
+    "floors": {
+     "community": 87,
+     "community_garden": 256,
+     "community_gate": 23
+    }
+   },
+   {
+    "a": 35,
+    "b": 55,
+    "ids": [
+     35,
+     55
+    ],
+    "steps": 850,
+    "metres": 88.01646660455134,
+    "max_up_m": 0.012221744958802683,
+    "max_down_m": 0.01300000011782565,
+    "minimum_m": 0.4508115798431618,
+    "hit": [
+     580,
+     "forum_desk",
+     0,
+     328
+    ],
+    "floors": {
+     "forum_link": 669,
+     "west_garden_road": 122,
+     "west_garden_bridge": 60
+    }
+   },
+   {
+    "a": 37,
+    "b": 42,
+    "ids": [
+     37,
+     42
+    ],
+    "steps": 727,
+    "metres": 75.26206897441949,
+    "max_up_m": 0.014500003042964948,
+    "max_down_m": 0.014500003042964948,
+    "minimum_m": 0.4101527031545303,
+    "hit": [
+     377,
+     "ren_yard",
+     0,
+     2704
+    ],
+    "floors": {
+     "ren_yard": 615,
+     "dorm_23_b": 98,
+     "dorm_23_d": 15
+    }
+   },
+   {
+    "a": 39,
+    "b": 14,
+    "ids": [
+     39,
+     14
+    ],
+    "steps": 968,
+    "metres": 100.36198392760193,
+    "max_up_m": 0.014500001110114624,
+    "max_down_m": 0.014500001110114624,
+    "minimum_m": 0.4249537730497635,
+    "hit": [
+     183,
+     "canteen_19",
+     0,
+     8803
+    ],
+    "floors": {
+     "canteen_19": 184,
+     "canteen_19_garden": 117,
+     "link_south": 19,
+     "research_3_yard": 365,
+     "research_3": 284
+    }
+   },
+   {
+    "a": 39,
+    "b": 52,
+    "ids": [
+     39,
+     52
+    ],
+    "steps": 943,
+    "metres": 97.41864027602566,
+    "max_up_m": 0.01700000111591038,
+    "max_down_m": 0.013000000625977837,
+    "minimum_m": 0.3968678366630086,
+    "hit": [
+     215,
+     "canteen_19",
+     0,
+     16921
+    ],
+    "floors": {
+     "canteen_19": 206,
+     "canteen_19_garden": 463,
+     "link_lize_w": 57,
+     "lakeside": 218
+    }
+   },
+   {
+    "a": 41,
+    "b": 26,
+    "ids": [
+     41,
+     26
+    ],
+    "steps": 349,
+    "metres": 36.198378962764906,
+    "max_up_m": 0.009000003233740284,
+    "max_down_m": 0.009000003233740284,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "retail_water": 350
+    }
+   },
+   {
+    "a": 41,
+    "b": 32,
+    "ids": [
+     41,
+     32
+    ],
+    "steps": 396,
+    "metres": 40.93656906004099,
+    "max_up_m": 0.010999998077750206,
+    "max_down_m": 0.024158205230122576,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "retail_water": 42,
+     "link_dorm": 38,
+     "oval_west_bank": 110,
+     "oval_west_jump": 89,
+     "oval_west_stripe": 11,
+     "west_field": 107
+    }
+   },
+   {
+    "a": 42,
+    "b": 23,
+    "ids": [
+     42,
+     23
+    ],
+    "steps": 232,
+    "metres": 23.94895926390795,
+    "max_up_m": 0.010999999850463293,
+    "max_down_m": 0.010999999850463293,
+    "minimum_m": 0.4120508976953514,
+    "hit": [
+     42,
+     "ren_yard",
+     0,
+     1321
+    ],
+    "floors": {
+     "ren_yard": 233
+    }
+   },
+   {
+    "a": 42,
+    "b": 37,
+    "ids": [
+     42,
+     37
+    ],
+    "steps": 727,
+    "metres": 75.26206897441949,
+    "max_up_m": 0.014500003042964948,
+    "max_down_m": 0.014500003042964948,
+    "minimum_m": 0.4101527031545303,
+    "hit": [
+     351,
+     "ren_yard",
+     0,
+     2704
+    ],
+    "floors": {
+     "ren_yard": 615,
+     "dorm_23_d": 15,
+     "dorm_23_b": 98
+    }
+   },
+   {
+    "a": 43,
+    "b": 24,
+    "ids": [
+     43,
+     24
+    ],
+    "steps": 41,
+    "metres": 4.171295620550071,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_upper": 42
+    }
+   },
+   {
+    "a": 44,
+    "b": 9,
+    "ids": [
+     44,
+     9
+    ],
+    "steps": 896,
+    "metres": 92.71223371353516,
+    "max_up_m": 0.019999999837272853,
+    "max_down_m": 0.019999999837272853,
+    "minimum_m": 0.3967659374035861,
+    "hit": [
+     139,
+     "east_gate",
+     0,
+     4251
+    ],
+    "floors": {
+     "link_east_main": 205,
+     "east_gate": 132,
+     "link_east_loop": 91,
+     "east_forecourt": 429,
+     "east_arcade": 40
+    }
+   },
+   {
+    "a": 48,
+    "b": 28,
+    "ids": [
+     48,
+     28
+    ],
+    "steps": 811,
+    "metres": 84.13876134888316,
+    "max_up_m": 0.016499999910593033,
+    "max_down_m": 0.017080879092700174,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_north_gate_link": 592,
+     "link_clinic": 76,
+     "link_dorm": 144
+    }
+   },
+   {
+    "a": 52,
+    "b": 39,
+    "ids": [
+     52,
+     39
+    ],
+    "steps": 943,
+    "metres": 97.41864027602566,
+    "max_up_m": 0.013000000625977837,
+    "max_down_m": 0.01700000111591038,
+    "minimum_m": 0.3968678366630086,
+    "hit": [
+     729,
+     "canteen_19",
+     0,
+     16921
+    ],
+    "floors": {
+     "lakeside": 218,
+     "link_lize_w": 57,
+     "canteen_19_garden": 463,
+     "canteen_19": 206
+    }
+   },
+   {
+    "a": 54,
+    "b": 55,
+    "ids": [
+     54,
+     55
+    ],
+    "steps": 815,
+    "metres": 84.36967236091044,
+    "max_up_m": 0.01300000011782565,
+    "max_down_m": 0.01300000011782565,
+    "minimum_m": 0.4425296537982226,
+    "hit": [
+     771,
+     "west_garden_bridge",
+     0,
+     2544
+    ],
+    "floors": {
+     "east_garden_bridge": 173,
+     "east_garden_road": 247,
+     "forum_link": 214,
+     "west_garden_road": 122,
+     "west_garden_bridge": 60
+    }
+   },
+   {
+    "a": 55,
+    "b": 35,
+    "ids": [
+     55,
+     35
+    ],
+    "steps": 850,
+    "metres": 88.01646660455134,
+    "max_up_m": 0.01300000011782565,
+    "max_down_m": 0.012221744958802683,
+    "minimum_m": 0.4508115798431618,
+    "hit": [
+     271,
+     "forum_desk",
+     0,
+     328
+    ],
+    "floors": {
+     "west_garden_bridge": 60,
+     "west_garden_road": 122,
+     "forum_link": 669
+    }
+   },
+   {
+    "a": 55,
+    "b": 54,
+    "ids": [
+     55,
+     54
+    ],
+    "steps": 815,
+    "metres": 84.36967236091044,
+    "max_up_m": 0.01300000011782565,
+    "max_down_m": 0.01300000011782565,
+    "minimum_m": 0.4425296537982226,
+    "hit": [
+     45,
+     "west_garden_bridge",
+     0,
+     2544
+    ],
+    "floors": {
+     "west_garden_bridge": 60,
+     "west_garden_road": 122,
+     "forum_link": 214,
+     "east_garden_road": 247,
+     "east_garden_bridge": 173
+    }
+   }
+  ]
+ },
+ "matrix": {
+  "graph": "7d4edf6835d170482091eb2a10ec130f43c7d747efd3d524ed19aaebbac8f25c",
+  "model": "21abbf0f33be906699c2361fd79950b6733a307fb2f3c88fc44bf36b3f6b0e53",
+  "scene": "b9fd9f7a58e9f74a1d08035daf5f1b8f41930e329c080605f7cbb7a0c75e03c9",
+  "mode": "matrix",
+  "samples": "60c2f57a55790c993762227bfc8d70ca9dff41f7487066dd8089341dafbe705b",
+  "distances": "51503c8ff932eedf95ffb855fe6ac9026542ea29baf044001176e4bcadb69bc1",
+  "replay": "af44945b88e7d648a176645c95961d51631a3eb37e8e478448aecd827d8790e7",
+  "layout": "8ea02e3ab9af23769592f13caef85b4816a29753b77d7b455f0dc3df3f3f4c49",
+  "sweep": {
+   "segments": 57348,
+   "prototypes": 1132,
+   "instances": 48703,
+   "triangles": 103289687,
+   "after_instance_cull": 23646272
+  },
+  "radius_m": 0.385,
+  "guard_m": 0.0001,
+  "figure_min_m": 0.4961167882389101,
+  "minimum_m": 0.3967659374035861,
+  "stride_count": 57348,
+  "peak_up_m": 0.024158205230122576,
+  "peak_down_m": 0.024158205230122576,
+  "metres": 5939.828161409832,
+  "figures": 559,
+  "pairs": 56,
+  "stations": [
+   5,
+   7,
+   9,
+   10,
+   11,
+   14,
+   17,
+   18,
+   19,
+   20,
+   23,
+   24,
+   25,
+   26,
+   28,
+   32,
+   34,
+   35,
+   37,
+   39,
+   41,
+   42,
+   43,
+   44,
+   48,
+   52,
+   54,
+   55
+  ],
+  "rows": [
+   {
+    "a": 5,
+    "b": 26,
+    "ids": [
+     5,
+     32,
+     41,
+     26
+    ],
+    "steps": 2226,
+    "metres": 230.70561433303018,
+    "max_up_m": 0.024158205230122576,
+    "max_down_m": 0.010999999813137817,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "oval_west_bank": 1287,
+     "link_sportswalk": 98,
+     "oval_west_jump": 176,
+     "west_field": 215,
+     "oval_west_stripe": 22,
+     "link_dorm": 38,
+     "retail_water": 391
+    }
+   },
+   {
+    "a": 5,
+    "b": 32,
+    "ids": [
+     5,
+     32
+    ],
+    "steps": 1481,
+    "metres": 153.57066631022428,
+    "max_up_m": 0.009500000515944462,
+    "max_down_m": 0.010999999813137817,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "oval_west_bank": 1177,
+     "link_sportswalk": 98,
+     "oval_west_jump": 87,
+     "west_field": 109,
+     "oval_west_stripe": 11
+    }
+   },
+   {
+    "a": 5,
+    "b": 41,
+    "ids": [
+     5,
+     32,
+     41
+    ],
+    "steps": 1877,
+    "metres": 194.50723537026528,
+    "max_up_m": 0.024158205230122576,
+    "max_down_m": 0.010999999813137817,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "oval_west_bank": 1287,
+     "link_sportswalk": 98,
+     "oval_west_jump": 176,
+     "west_field": 215,
+     "oval_west_stripe": 22,
+     "link_dorm": 38,
+     "retail_water": 42
+    }
+   },
+   {
+    "a": 7,
+    "b": 24,
+    "ids": [
+     7,
+     24
+    ],
+    "steps": 879,
+    "metres": 91.2092423518618,
+    "max_up_m": 0.006999998853290723,
+    "max_down_m": 0.006999998853290723,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "ren_paths": 13,
+     "link_upper": 821,
+     "yong_edges": 40,
+     "link_upper3": 6
+    }
+   },
+   {
+    "a": 7,
+    "b": 43,
+    "ids": [
+     7,
+     24,
+     43
+    ],
+    "steps": 920,
+    "metres": 95.38053797241187,
+    "max_up_m": 0.006999998853290723,
+    "max_down_m": 0.006999998853290723,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "ren_paths": 13,
+     "link_upper": 862,
+     "yong_edges": 40,
+     "link_upper3": 6
+    }
+   },
+   {
+    "a": 9,
+    "b": 10,
+    "ids": [
+     9,
+     10
+    ],
+    "steps": 579,
+    "metres": 60.06947219832581,
+    "max_up_m": 0.0019256566173213585,
+    "max_down_m": 0.00010507195605624631,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "east_arcade": 544,
+     "wenzheng": 36
+    }
+   },
+   {
+    "a": 9,
+    "b": 44,
+    "ids": [
+     9,
+     44
+    ],
+    "steps": 896,
+    "metres": 92.71223371353516,
+    "max_up_m": 0.019999999837272853,
+    "max_down_m": 0.019999999837272853,
+    "minimum_m": 0.3967659374035861,
+    "hit": [
+     758,
+     "east_gate",
+     0,
+     4251
+    ],
+    "floors": {
+     "east_arcade": 40,
+     "east_forecourt": 429,
+     "link_east_loop": 91,
+     "east_gate": 132,
+     "link_east_main": 205
+    }
+   },
+   {
+    "a": 10,
+    "b": 9,
+    "ids": [
+     10,
+     9
+    ],
+    "steps": 579,
+    "metres": 60.06947219832581,
+    "max_up_m": 0.00010507195605624631,
+    "max_down_m": 0.0019256566173213585,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "wenzheng": 36,
+     "east_arcade": 544
+    }
+   },
+   {
+    "a": 10,
+    "b": 44,
+    "ids": [
+     10,
+     9,
+     44
+    ],
+    "steps": 1475,
+    "metres": 152.78170591186097,
+    "max_up_m": 0.019999999837272853,
+    "max_down_m": 0.019999999837272853,
+    "minimum_m": 0.3967659374035861,
+    "hit": [
+     1337,
+     "east_gate",
+     0,
+     4251
+    ],
+    "floors": {
+     "wenzheng": 36,
+     "east_arcade": 583,
+     "east_forecourt": 429,
+     "link_east_loop": 91,
+     "east_gate": 132,
+     "link_east_main": 205
+    }
+   },
+   {
+    "a": 11,
+    "b": 23,
+    "ids": [
+     11,
+     23
+    ],
+    "steps": 1457,
+    "metres": 150.91731804091395,
+    "max_up_m": 0.014500003042964948,
+    "max_down_m": 0.017000001165533574,
+    "minimum_m": 0.4001508758064176,
+    "hit": [
+     1059,
+     "dorm_23_d",
+     0,
+     1137
+    ],
+    "floors": {
+     "yuanhe": 204,
+     "yuanhe_gallery": 354,
+     "link_upper2": 5,
+     "ren_yard": 793,
+     "dorm_23_d": 102
+    }
+   },
+   {
+    "a": 11,
+    "b": 37,
+    "ids": [
+     11,
+     23,
+     42,
+     37
+    ],
+    "steps": 2416,
+    "metres": 250.12834627924138,
+    "max_up_m": 0.014500003042964948,
+    "max_down_m": 0.017000001165533574,
+    "minimum_m": 0.4001508758064176,
+    "hit": [
+     1059,
+     "dorm_23_d",
+     0,
+     1137
+    ],
+    "floors": {
+     "yuanhe": 204,
+     "yuanhe_gallery": 354,
+     "link_upper2": 5,
+     "ren_yard": 1639,
+     "dorm_23_d": 117,
+     "dorm_23_b": 98
+    }
+   },
+   {
+    "a": 11,
+    "b": 42,
+    "ids": [
+     11,
+     23,
+     42
+    ],
+    "steps": 1689,
+    "metres": 174.8662773048219,
+    "max_up_m": 0.014500003042964948,
+    "max_down_m": 0.017000001165533574,
+    "minimum_m": 0.4001508758064176,
+    "hit": [
+     1059,
+     "dorm_23_d",
+     0,
+     1137
+    ],
+    "floors": {
+     "yuanhe": 204,
+     "yuanhe_gallery": 354,
+     "link_upper2": 5,
+     "ren_yard": 1025,
+     "dorm_23_d": 102
+    }
+   },
+   {
+    "a": 14,
+    "b": 39,
+    "ids": [
+     14,
+     39
+    ],
+    "steps": 968,
+    "metres": 100.36198392760193,
+    "max_up_m": 0.014500001110114624,
+    "max_down_m": 0.014500001110114624,
+    "minimum_m": 0.4249537730497635,
+    "hit": [
+     786,
+     "canteen_19",
+     0,
+     8803
+    ],
+    "floors": {
+     "research_3_yard": 365,
+     "research_3": 284,
+     "link_south": 19,
+     "canteen_19_garden": 117,
+     "canteen_19": 184
+    }
+   },
+   {
+    "a": 14,
+    "b": 52,
+    "ids": [
+     14,
+     39,
+     52
+    ],
+    "steps": 1911,
+    "metres": 197.78062420362758,
+    "max_up_m": 0.01700000111591038,
+    "max_down_m": 0.014500001110114624,
+    "minimum_m": 0.3968678366630086,
+    "hit": [
+     1183,
+     "canteen_19",
+     0,
+     16921
+    ],
+    "floors": {
+     "research_3_yard": 365,
+     "research_3": 284,
+     "link_south": 19,
+     "canteen_19_garden": 580,
+     "canteen_19": 389,
+     "link_lize_w": 57,
+     "lakeside": 218
+    }
+   },
+   {
+    "a": 17,
+    "b": 18,
+    "ids": [
+     17,
+     18
+    ],
+    "steps": 308,
+    "metres": 31.88620374805254,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.4511339819819378,
+    "hit": [
+     154,
+     "public_17",
+     0,
+     1994
+    ],
+    "floors": {
+     "library_bridges": 140,
+     "public_17": 100,
+     "platform_link_17": 69
+    }
+   },
+   {
+    "a": 18,
+    "b": 17,
+    "ids": [
+     18,
+     17
+    ],
+    "steps": 308,
+    "metres": 31.88620374805254,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.4511339819819378,
+    "hit": [
+     155,
+     "public_17",
+     0,
+     1994
+    ],
+    "floors": {
+     "platform_link_17": 69,
+     "public_17": 100,
+     "library_bridges": 140
+    }
+   },
+   {
+    "a": 19,
+    "b": 20,
+    "ids": [
+     19,
+     20
+    ],
+    "steps": 694,
+    "metres": 72.07784395111364,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "library_bridges": 117,
+     "public_19": 93,
+     "platform_link_19": 379,
+     "public_20": 106
+    }
+   },
+   {
+    "a": 20,
+    "b": 19,
+    "ids": [
+     20,
+     19
+    ],
+    "steps": 694,
+    "metres": 72.07784395111364,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "public_20": 106,
+     "platform_link_19": 379,
+     "public_19": 93,
+     "library_bridges": 117
+    }
+   },
+   {
+    "a": 23,
+    "b": 11,
+    "ids": [
+     23,
+     11
+    ],
+    "steps": 1457,
+    "metres": 150.91731804091395,
+    "max_up_m": 0.017000001165533574,
+    "max_down_m": 0.014500003042964948,
+    "minimum_m": 0.4001508758064176,
+    "hit": [
+     399,
+     "dorm_23_d",
+     0,
+     1137
+    ],
+    "floors": {
+     "ren_yard": 793,
+     "dorm_23_d": 102,
+     "yuanhe_gallery": 354,
+     "link_upper2": 5,
+     "yuanhe": 204
+    }
+   },
+   {
+    "a": 23,
+    "b": 37,
+    "ids": [
+     23,
+     42,
+     37
+    ],
+    "steps": 959,
+    "metres": 99.21102823832744,
+    "max_up_m": 0.014500003042964948,
+    "max_down_m": 0.014500003042964948,
+    "minimum_m": 0.4101527031545303,
+    "hit": [
+     583,
+     "ren_yard",
+     0,
+     2704
+    ],
+    "floors": {
+     "ren_yard": 847,
+     "dorm_23_d": 15,
+     "dorm_23_b": 98
+    }
+   },
+   {
+    "a": 23,
+    "b": 42,
+    "ids": [
+     23,
+     42
+    ],
+    "steps": 232,
+    "metres": 23.94895926390795,
+    "max_up_m": 0.010999999850463293,
+    "max_down_m": 0.010999999850463293,
+    "minimum_m": 0.4120508976953514,
+    "hit": [
+     191,
+     "ren_yard",
+     0,
+     1321
+    ],
+    "floors": {
+     "ren_yard": 233
+    }
+   },
+   {
+    "a": 24,
+    "b": 7,
+    "ids": [
+     24,
+     7
+    ],
+    "steps": 879,
+    "metres": 91.2092423518618,
+    "max_up_m": 0.006999998853290723,
+    "max_down_m": 0.006999998853290723,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_upper": 821,
+     "link_upper3": 6,
+     "yong_edges": 40,
+     "ren_paths": 13
+    }
+   },
+   {
+    "a": 24,
+    "b": 43,
+    "ids": [
+     24,
+     43
+    ],
+    "steps": 41,
+    "metres": 4.171295620550071,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_upper": 42
+    }
+   },
+   {
+    "a": 25,
+    "b": 34,
+    "ids": [
+     25,
+     34
+    ],
+    "steps": 365,
+    "metres": 37.765847389378635,
+    "max_up_m": 0.012000001836074858,
+    "max_down_m": 0.01799999902882199,
+    "minimum_m": 0.4961167882389101,
+    "hit": [
+     215,
+     "person_3",
+     43,
+     1072
+    ],
+    "floors": {
+     "community_gate": 23,
+     "community_garden": 256,
+     "community": 87
+    }
+   },
+   {
+    "a": 26,
+    "b": 5,
+    "ids": [
+     26,
+     41,
+     32,
+     5
+    ],
+    "steps": 2226,
+    "metres": 230.70561433303018,
+    "max_up_m": 0.010999999813137817,
+    "max_down_m": 0.024158205230122576,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "retail_water": 391,
+     "link_dorm": 38,
+     "oval_west_bank": 1287,
+     "oval_west_jump": 176,
+     "oval_west_stripe": 22,
+     "west_field": 215,
+     "link_sportswalk": 98
+    }
+   },
+   {
+    "a": 26,
+    "b": 32,
+    "ids": [
+     26,
+     41,
+     32
+    ],
+    "steps": 745,
+    "metres": 77.1349480228059,
+    "max_up_m": 0.010999998077750206,
+    "max_down_m": 0.024158205230122576,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "retail_water": 391,
+     "link_dorm": 38,
+     "oval_west_bank": 110,
+     "oval_west_jump": 89,
+     "oval_west_stripe": 11,
+     "west_field": 107
+    }
+   },
+   {
+    "a": 26,
+    "b": 41,
+    "ids": [
+     26,
+     41
+    ],
+    "steps": 349,
+    "metres": 36.198378962764906,
+    "max_up_m": 0.009000003233740284,
+    "max_down_m": 0.009000003233740284,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "retail_water": 350
+    }
+   },
+   {
+    "a": 28,
+    "b": 48,
+    "ids": [
+     28,
+     48
+    ],
+    "steps": 811,
+    "metres": 84.13876134888316,
+    "max_up_m": 0.017080879092700174,
+    "max_down_m": 0.016499999910593033,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_dorm": 144,
+     "link_north_gate_link": 592,
+     "link_clinic": 76
+    }
+   },
+   {
+    "a": 32,
+    "b": 5,
+    "ids": [
+     32,
+     5
+    ],
+    "steps": 1481,
+    "metres": 153.57066631022428,
+    "max_up_m": 0.010999999813137817,
+    "max_down_m": 0.009500000515944462,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "west_field": 109,
+     "oval_west_stripe": 11,
+     "oval_west_jump": 87,
+     "oval_west_bank": 1177,
+     "link_sportswalk": 98
+    }
+   },
+   {
+    "a": 32,
+    "b": 26,
+    "ids": [
+     32,
+     41,
+     26
+    ],
+    "steps": 745,
+    "metres": 77.1349480228059,
+    "max_up_m": 0.024158205230122576,
+    "max_down_m": 0.010999998077750206,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "west_field": 107,
+     "oval_west_stripe": 11,
+     "oval_west_jump": 89,
+     "oval_west_bank": 110,
+     "link_dorm": 38,
+     "retail_water": 391
+    }
+   },
+   {
+    "a": 32,
+    "b": 41,
+    "ids": [
+     32,
+     41
+    ],
+    "steps": 396,
+    "metres": 40.93656906004099,
+    "max_up_m": 0.024158205230122576,
+    "max_down_m": 0.010999998077750206,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "west_field": 107,
+     "oval_west_stripe": 11,
+     "oval_west_jump": 89,
+     "oval_west_bank": 110,
+     "link_dorm": 38,
+     "retail_water": 42
+    }
+   },
+   {
+    "a": 34,
+    "b": 25,
+    "ids": [
+     34,
+     25
+    ],
+    "steps": 365,
+    "metres": 37.765847389378635,
+    "max_up_m": 0.01799999902882199,
+    "max_down_m": 0.012000001836074858,
+    "minimum_m": 0.4961167882389101,
+    "hit": [
+     151,
+     "person_3",
+     43,
+     1072
+    ],
+    "floors": {
+     "community": 87,
+     "community_garden": 256,
+     "community_gate": 23
+    }
+   },
+   {
+    "a": 35,
+    "b": 54,
+    "ids": [
+     35,
+     55,
+     54
+    ],
+    "steps": 1665,
+    "metres": 172.38613896546178,
+    "max_up_m": 0.01300000011782565,
+    "max_down_m": 0.01300000011782565,
+    "minimum_m": 0.4425296537982226,
+    "hit": [
+     895,
+     "west_garden_bridge",
+     0,
+     2544
+    ],
+    "floors": {
+     "forum_link": 883,
+     "west_garden_road": 244,
+     "west_garden_bridge": 119,
+     "east_garden_road": 247,
+     "east_garden_bridge": 173
+    }
+   },
+   {
+    "a": 35,
+    "b": 55,
+    "ids": [
+     35,
+     55
+    ],
+    "steps": 850,
+    "metres": 88.01646660455134,
+    "max_up_m": 0.012221744958802683,
+    "max_down_m": 0.01300000011782565,
+    "minimum_m": 0.4508115798431618,
+    "hit": [
+     580,
+     "forum_desk",
+     0,
+     328
+    ],
+    "floors": {
+     "forum_link": 669,
+     "west_garden_road": 122,
+     "west_garden_bridge": 60
+    }
+   },
+   {
+    "a": 37,
+    "b": 11,
+    "ids": [
+     37,
+     42,
+     23,
+     11
+    ],
+    "steps": 2416,
+    "metres": 250.12834627924138,
+    "max_up_m": 0.017000001165533574,
+    "max_down_m": 0.014500003042964948,
+    "minimum_m": 0.4001508758064176,
+    "hit": [
+     1358,
+     "dorm_23_d",
+     0,
+     1137
+    ],
+    "floors": {
+     "ren_yard": 1639,
+     "dorm_23_b": 98,
+     "dorm_23_d": 117,
+     "yuanhe_gallery": 354,
+     "link_upper2": 5,
+     "yuanhe": 204
+    }
+   },
+   {
+    "a": 37,
+    "b": 23,
+    "ids": [
+     37,
+     42,
+     23
+    ],
+    "steps": 959,
+    "metres": 99.21102823832744,
+    "max_up_m": 0.014500003042964948,
+    "max_down_m": 0.014500003042964948,
+    "minimum_m": 0.4101527031545303,
+    "hit": [
+     377,
+     "ren_yard",
+     0,
+     2704
+    ],
+    "floors": {
+     "ren_yard": 847,
+     "dorm_23_b": 98,
+     "dorm_23_d": 15
+    }
+   },
+   {
+    "a": 37,
+    "b": 42,
+    "ids": [
+     37,
+     42
+    ],
+    "steps": 727,
+    "metres": 75.26206897441949,
+    "max_up_m": 0.014500003042964948,
+    "max_down_m": 0.014500003042964948,
+    "minimum_m": 0.4101527031545303,
+    "hit": [
+     377,
+     "ren_yard",
+     0,
+     2704
+    ],
+    "floors": {
+     "ren_yard": 615,
+     "dorm_23_b": 98,
+     "dorm_23_d": 15
+    }
+   },
+   {
+    "a": 39,
+    "b": 14,
+    "ids": [
+     39,
+     14
+    ],
+    "steps": 968,
+    "metres": 100.36198392760193,
+    "max_up_m": 0.014500001110114624,
+    "max_down_m": 0.014500001110114624,
+    "minimum_m": 0.4249537730497635,
+    "hit": [
+     183,
+     "canteen_19",
+     0,
+     8803
+    ],
+    "floors": {
+     "canteen_19": 184,
+     "canteen_19_garden": 117,
+     "link_south": 19,
+     "research_3_yard": 365,
+     "research_3": 284
+    }
+   },
+   {
+    "a": 39,
+    "b": 52,
+    "ids": [
+     39,
+     52
+    ],
+    "steps": 943,
+    "metres": 97.41864027602566,
+    "max_up_m": 0.01700000111591038,
+    "max_down_m": 0.013000000625977837,
+    "minimum_m": 0.3968678366630086,
+    "hit": [
+     215,
+     "canteen_19",
+     0,
+     16921
+    ],
+    "floors": {
+     "canteen_19": 206,
+     "canteen_19_garden": 463,
+     "link_lize_w": 57,
+     "lakeside": 218
+    }
+   },
+   {
+    "a": 41,
+    "b": 5,
+    "ids": [
+     41,
+     32,
+     5
+    ],
+    "steps": 1877,
+    "metres": 194.50723537026528,
+    "max_up_m": 0.010999999813137817,
+    "max_down_m": 0.024158205230122576,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "retail_water": 42,
+     "link_dorm": 38,
+     "oval_west_bank": 1287,
+     "oval_west_jump": 176,
+     "oval_west_stripe": 22,
+     "west_field": 215,
+     "link_sportswalk": 98
+    }
+   },
+   {
+    "a": 41,
+    "b": 26,
+    "ids": [
+     41,
+     26
+    ],
+    "steps": 349,
+    "metres": 36.198378962764906,
+    "max_up_m": 0.009000003233740284,
+    "max_down_m": 0.009000003233740284,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "retail_water": 350
+    }
+   },
+   {
+    "a": 41,
+    "b": 32,
+    "ids": [
+     41,
+     32
+    ],
+    "steps": 396,
+    "metres": 40.93656906004099,
+    "max_up_m": 0.010999998077750206,
+    "max_down_m": 0.024158205230122576,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "retail_water": 42,
+     "link_dorm": 38,
+     "oval_west_bank": 110,
+     "oval_west_jump": 89,
+     "oval_west_stripe": 11,
+     "west_field": 107
+    }
+   },
+   {
+    "a": 42,
+    "b": 11,
+    "ids": [
+     42,
+     23,
+     11
+    ],
+    "steps": 1689,
+    "metres": 174.8662773048219,
+    "max_up_m": 0.017000001165533574,
+    "max_down_m": 0.014500003042964948,
+    "minimum_m": 0.4001508758064176,
+    "hit": [
+     631,
+     "dorm_23_d",
+     0,
+     1137
+    ],
+    "floors": {
+     "ren_yard": 1025,
+     "dorm_23_d": 102,
+     "yuanhe_gallery": 354,
+     "link_upper2": 5,
+     "yuanhe": 204
+    }
+   },
+   {
+    "a": 42,
+    "b": 23,
+    "ids": [
+     42,
+     23
+    ],
+    "steps": 232,
+    "metres": 23.94895926390795,
+    "max_up_m": 0.010999999850463293,
+    "max_down_m": 0.010999999850463293,
+    "minimum_m": 0.4120508976953514,
+    "hit": [
+     42,
+     "ren_yard",
+     0,
+     1321
+    ],
+    "floors": {
+     "ren_yard": 233
+    }
+   },
+   {
+    "a": 42,
+    "b": 37,
+    "ids": [
+     42,
+     37
+    ],
+    "steps": 727,
+    "metres": 75.26206897441949,
+    "max_up_m": 0.014500003042964948,
+    "max_down_m": 0.014500003042964948,
+    "minimum_m": 0.4101527031545303,
+    "hit": [
+     351,
+     "ren_yard",
+     0,
+     2704
+    ],
+    "floors": {
+     "ren_yard": 615,
+     "dorm_23_d": 15,
+     "dorm_23_b": 98
+    }
+   },
+   {
+    "a": 43,
+    "b": 7,
+    "ids": [
+     43,
+     24,
+     7
+    ],
+    "steps": 920,
+    "metres": 95.38053797241187,
+    "max_up_m": 0.006999998853290723,
+    "max_down_m": 0.006999998853290723,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_upper": 862,
+     "link_upper3": 6,
+     "yong_edges": 40,
+     "ren_paths": 13
+    }
+   },
+   {
+    "a": 43,
+    "b": 24,
+    "ids": [
+     43,
+     24
+    ],
+    "steps": 41,
+    "metres": 4.171295620550071,
+    "max_up_m": 0,
+    "max_down_m": 0,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_upper": 42
+    }
+   },
+   {
+    "a": 44,
+    "b": 9,
+    "ids": [
+     44,
+     9
+    ],
+    "steps": 896,
+    "metres": 92.71223371353516,
+    "max_up_m": 0.019999999837272853,
+    "max_down_m": 0.019999999837272853,
+    "minimum_m": 0.3967659374035861,
+    "hit": [
+     139,
+     "east_gate",
+     0,
+     4251
+    ],
+    "floors": {
+     "link_east_main": 205,
+     "east_gate": 132,
+     "link_east_loop": 91,
+     "east_forecourt": 429,
+     "east_arcade": 40
+    }
+   },
+   {
+    "a": 44,
+    "b": 10,
+    "ids": [
+     44,
+     9,
+     10
+    ],
+    "steps": 1475,
+    "metres": 152.78170591186097,
+    "max_up_m": 0.019999999837272853,
+    "max_down_m": 0.019999999837272853,
+    "minimum_m": 0.3967659374035861,
+    "hit": [
+     139,
+     "east_gate",
+     0,
+     4251
+    ],
+    "floors": {
+     "link_east_main": 205,
+     "east_gate": 132,
+     "link_east_loop": 91,
+     "east_forecourt": 429,
+     "east_arcade": 583,
+     "wenzheng": 36
+    }
+   },
+   {
+    "a": 48,
+    "b": 28,
+    "ids": [
+     48,
+     28
+    ],
+    "steps": 811,
+    "metres": 84.13876134888316,
+    "max_up_m": 0.016499999910593033,
+    "max_down_m": 0.017080879092700174,
+    "minimum_m": 0.5,
+    "hit": null,
+    "floors": {
+     "link_north_gate_link": 592,
+     "link_clinic": 76,
+     "link_dorm": 144
+    }
+   },
+   {
+    "a": 52,
+    "b": 14,
+    "ids": [
+     52,
+     39,
+     14
+    ],
+    "steps": 1911,
+    "metres": 197.78062420362758,
+    "max_up_m": 0.014500001110114624,
+    "max_down_m": 0.01700000111591038,
+    "minimum_m": 0.3968678366630086,
+    "hit": [
+     729,
+     "canteen_19",
+     0,
+     16921
+    ],
+    "floors": {
+     "lakeside": 218,
+     "link_lize_w": 57,
+     "canteen_19_garden": 580,
+     "canteen_19": 389,
+     "link_south": 19,
+     "research_3_yard": 365,
+     "research_3": 284
+    }
+   },
+   {
+    "a": 52,
+    "b": 39,
+    "ids": [
+     52,
+     39
+    ],
+    "steps": 943,
+    "metres": 97.41864027602566,
+    "max_up_m": 0.013000000625977837,
+    "max_down_m": 0.01700000111591038,
+    "minimum_m": 0.3968678366630086,
+    "hit": [
+     729,
+     "canteen_19",
+     0,
+     16921
+    ],
+    "floors": {
+     "lakeside": 218,
+     "link_lize_w": 57,
+     "canteen_19_garden": 463,
+     "canteen_19": 206
+    }
+   },
+   {
+    "a": 54,
+    "b": 35,
+    "ids": [
+     54,
+     55,
+     35
+    ],
+    "steps": 1665,
+    "metres": 172.38613896546178,
+    "max_up_m": 0.01300000011782565,
+    "max_down_m": 0.01300000011782565,
+    "minimum_m": 0.4425296537982226,
+    "hit": [
+     771,
+     "west_garden_bridge",
+     0,
+     2544
+    ],
+    "floors": {
+     "east_garden_bridge": 173,
+     "east_garden_road": 247,
+     "forum_link": 883,
+     "west_garden_road": 244,
+     "west_garden_bridge": 119
+    }
+   },
+   {
+    "a": 54,
+    "b": 55,
+    "ids": [
+     54,
+     55
+    ],
+    "steps": 815,
+    "metres": 84.36967236091044,
+    "max_up_m": 0.01300000011782565,
+    "max_down_m": 0.01300000011782565,
+    "minimum_m": 0.4425296537982226,
+    "hit": [
+     771,
+     "west_garden_bridge",
+     0,
+     2544
+    ],
+    "floors": {
+     "east_garden_bridge": 173,
+     "east_garden_road": 247,
+     "forum_link": 214,
+     "west_garden_road": 122,
+     "west_garden_bridge": 60
+    }
+   },
+   {
+    "a": 55,
+    "b": 35,
+    "ids": [
+     55,
+     35
+    ],
+    "steps": 850,
+    "metres": 88.01646660455134,
+    "max_up_m": 0.01300000011782565,
+    "max_down_m": 0.012221744958802683,
+    "minimum_m": 0.4508115798431618,
+    "hit": [
+     271,
+     "forum_desk",
+     0,
+     328
+    ],
+    "floors": {
+     "west_garden_bridge": 60,
+     "west_garden_road": 122,
+     "forum_link": 669
+    }
+   },
+   {
+    "a": 55,
+    "b": 54,
+    "ids": [
+     55,
+     54
+    ],
+    "steps": 815,
+    "metres": 84.36967236091044,
+    "max_up_m": 0.01300000011782565,
+    "max_down_m": 0.01300000011782565,
+    "minimum_m": 0.4425296537982226,
+    "hit": [
+     45,
+     "west_garden_bridge",
+     0,
+     2544
+    ],
+    "floors": {
+     "west_garden_bridge": 60,
+     "west_garden_road": 122,
+     "forum_link": 214,
+     "east_garden_road": 247,
+     "east_garden_bridge": 173
+    }
+   }
+  ]
+ }
+}
