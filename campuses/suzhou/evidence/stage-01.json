@@ -1,0 +1,301 @@
+{
+  "utc_day": "2027-01-01",
+  "cloud_only": {
+    "Suzhou-59-Views.zip": {
+      "sha256": "e0af4ca6f2015d92d2c8dea588031ed9f431b80067ed78666d29904fdd108ba4",
+      "bytes": 20641940,
+      "files": 68
+    },
+    "Suzhou-Blender.zip": {
+      "sha256": "d785acb4dea28cc25d4b773f95f30e0676a8a37f85bac6070728549ddbfc77df",
+      "bytes": 359733244,
+      "files": 82
+    },
+    "Suzhou-Cycles.zip": {
+      "sha256": "6b0491464ccb8d0792ee51344e047b66e78f4978592741a7e55fbef820002fb3",
+      "bytes": 1297453,
+      "files": 6
+    },
+    "Suzhou-GIS.zip": {
+      "sha256": "571fc09866756c1c77d8cf7481ffa1b438b394a10e77fc63f111333f46f87271",
+      "bytes": 27377981,
+      "files": 12
+    },
+    "Suzhou-GLB.zip": {
+      "sha256": "dad0dcf5299172a1d614c195cbd9b3004bd6c73c586afbb306e5d471493e659a",
+      "bytes": 488599745,
+      "files": 80
+    },
+    "Suzhou-Rebuild.zip": {
+      "sha256": "c22e7dfaa14849ea383460c2b4e75b31f36b0d9cf7c06b0f9402324e52aa0223",
+      "bytes": 1830834,
+      "files": 529
+    },
+    "Suzhou-Return.zip": {
+      "sha256": "bd8abe0101be711a72cf13b7216414b9374edc866149fa32e6db216731249efd",
+      "bytes": 23258079,
+      "files": 9
+    },
+    "Suzhou-Sections.zip": {
+      "sha256": "4e59421a1537bf363bb6a6ea9e8579f8c3bb08d4868d9ba6b9ddd81cbce23b04",
+      "bytes": 72261678,
+      "files": 113
+    },
+    "highview2/Suzhou-Walk.html": {
+      "sha256": "7ad80d998430117da9be675ac60bbb95813527c2b6652bc360dd16d6d9013ee6",
+      "bytes": 131098874
+    },
+    "sections/output/pdf/Suzhou-Sections.pdf": {
+      "sha256": "90834655a57679e66a5ba38005d799b53c5c0487854603a2ba71dd413cd83f13",
+      "bytes": 41274425
+    },
+    "balcony1/Suzhou-Landing.mp4": {
+      "sha256": "481a1191dd5c425dd2a24085dfc38aebc5bac6185fa38bd13ef8fc8563d05c8a",
+      "bytes": 49267103
+    },
+    "glide1/revised/shot.mp4": {
+      "sha256": "a5c01f1728018bc7523387deb9a062d2e733f5698c70439489b926121dc99398",
+      "bytes": 24507149
+    },
+    "edition1/Suzhou-Edition.pyz": {
+      "sha256": "f1ff0fb82e4bd39c145ff328a67fbac01b44871e87289d001db38c9324ac3628",
+      "bytes": 27811384,
+      "files": 658
+    },
+    "edition-link1/Suzhou-Edition.blend": {
+      "sha256": "36fa25cc01776b6b613980cdd702fc6c49b741d1fba626030bb36c0285a7351a",
+      "bytes": 32096487
+    },
+    "edition-link1/Suzhou.blend": {
+      "sha256": "7305a8e3f45d495c6ffc9050f98a3aab5fee8fe430fe61e59858c20abf489472",
+      "bytes": 208854249
+    },
+    "stage-01/Suzhou-Updates.zip": {
+      "sha256": "b6b7e9b47eb7eefabdf4a9b88c48035716705e0bc0be7edb9e8b0964b88b2230",
+      "bytes": 81304936,
+      "files": 21
+    }
+  },
+  "verified_chapters": {
+    "N8": {
+      "chapters": 49,
+      "frames": 5304,
+      "total": 6330
+    },
+    "H": {
+      "chapters": 42,
+      "frames": 4626,
+      "total": 6330
+    }
+  },
+  "walk_N8": {
+    "journeys": 3422,
+    "steps": 31076076,
+    "metres": 3216679.41733,
+    "longest": {
+      "a": 45,
+      "b": 49,
+      "ids": [
+        45,
+        35,
+        55,
+        54,
+        40,
+        21,
+        33,
+        56,
+        4,
+        15,
+        16,
+        49
+      ],
+      "count": 21636,
+      "metres": 2243.618595,
+      "error": 5.108448659640885e-07
+    },
+    "max_error_m": 5.108448659640885e-07,
+    "outputs_sha256": "e2943da489026fe5da48cd31aee86a22622969dcf8c24fbe06580095fc467b18"
+  },
+  "blender": "4.5.16 LTS",
+  "assembly_23": {
+    "filename": "Suzhou-Edition.blend",
+    "instances": 48688,
+    "meshes": 1138,
+    "materials": 282,
+    "detail_cameras": null,
+    "placed": null,
+    "interior_lights": 852,
+    "framing": {
+      "count": 1436,
+      "off_axis": 152,
+      "ortho": 39,
+      "rolled": 100,
+      "max_eye_m": 5.478647488957174e-05,
+      "max_basis_component": 6.283800504242043e-07,
+      "max_lens_mm_or_scale_m": 2.9510280000977218e-05,
+      "max_shift": 1.1013685874416979e-07
+    },
+    "motion": {
+      "frames": 6330,
+      "chapters": 59,
+      "cuts": 56,
+      "channels": 8,
+      "errors": {
+        "translation_m": 8.228712693242363e-05,
+        "focal_mm": 1.869177154389945e-06,
+        "forward": 6.237226300997989e-07,
+        "right": 8.778753413096752e-07
+      }
+    },
+    "triangles": 104050405,
+    "packed_images": 0,
+    "missing": [],
+    "translation_error": 0.0,
+    "max_world_error_bound": 1.699839489161268e-05,
+    "worst_instance": "suzhou_road_link_south_main_01",
+    "project": "36fa25cc01776b6b613980cdd702fc6c49b741d1fba626030bb36c0285a7351a",
+    "source": {
+      "mesh": "d4252392805bdfada9549ebe1c6d3f3f34daffa9ad6eb201e242fd56a4be2bf9",
+      "scene": "a864ce601d6aa886960a4cc92f9db691b305df47bd7a282bfc23a2530681525e",
+      "bytes": 206350524,
+      "summary": {
+        "parts": 1138,
+        "instances": 48688,
+        "polygons": 57223821,
+        "unique_triangles": 9406990,
+        "triangles": 104050405
+      },
+      "exchange": "e7ca7c72f7d1b34e60152f7273e35fe2cb4edbeafbbd2b9a23a4c380693d04cd"
+    },
+    "scene": "苏州校区 · 整校增订",
+    "library": "7305a8e3f45d495c6ffc9050f98a3aab5fee8fe430fe61e59858c20abf489472",
+    "attributes": "983a935277c1d14301058619bc0bdc14cbc1a7008fda60751f992824353aa3aa",
+    "script": "bec2b818afe9dd99385f4feefbd9673b3afb761bbe00479a90b1c25b64aaef50",
+    "reader": "2b141b74c94846dde717fbbf94520d6da21d84a90820a3158e849db8b7b7f05a"
+  },
+  "parts": {
+    "updates": {
+      "count": 11,
+      "missing": 0,
+      "max_local_m": 7.810128168205747e-06,
+      "max_placed_m": 4.2489507300134476e-05,
+      "check_sha256": "1a19fbd52fe39cbd61973cc1b3d7d093f721069c7ddf9a3b8b1cfbc1def52e95",
+      "files": {
+        "suzhou_bld_nanyong_01.blend": "3de316def55bba60a201c514daf7a776b7418f02e47630763ea894f41297bde6",
+        "suzhou_bld_ren_01.blend": "e134e83415e224230fc64fa5db43a3b3fb90e924f278ece57b801dea56c62eba",
+        "suzhou_bld_yong_01.blend": "0028baae0347ef821b0d1d981851e58e36984d632727f13fd68208e2e8ab207d",
+        "suzhou_bld_gym_01.blend": "17da6f8982569ced0eccebd834b759a3ec64419be618e8a92db74514e60af3f6",
+        "suzhou_bld_east_gate_01.blend": "f3470c0a034a7e13f1ec85e76e29a31172b878b9bc11c0d4ee4771847ed35090",
+        "suzhou_bld_ren_jia_01.blend": "db33a10f67038d036d436fa4f58c31bc16bfe91403300feb9ecacf0c61855117",
+        "suzhou_bld_ren_bing_01.blend": "324092188664d5c540813f07d810d6c82b80932589e18a4f6deba9a3ffd0be43",
+        "suzhou_bld_ren_wu_01.blend": "7db1264dd1542c0b23e5c79038f7bc0d1698f66d332c5dd902adb0e8477b1337",
+        "suzhou_bld_yong_jia_01.blend": "222d48b71db7e4a250b0bb35702ddc88b8395809db402528878eb1f713d0cf14",
+        "suzhou_bld_yong_yi_01.blend": "ef583002d8fc786e7301524135a03221712df915ca3801f4a0b0f6e21c8ba911",
+        "suzhou_bld_yong_bing_01.blend": "45a503a9b4e291f890fe28c52053590cd9fc99751e278bfeb5e8439c82a405db"
+      }
+    },
+    "inherited": {
+      "count": 65,
+      "missing": 0,
+      "max_local_m": 3.736363487068796e-05,
+      "max_placed_m": 0.00010525204110894467,
+      "check_sha256": "00ffbce92806372a3e2dc814eda1be8fdb808fa61a186a8c22830c06cfd77f2f"
+    },
+    "edition22glb": {
+      "count": 76,
+      "missing": 0,
+      "max_local_m": 2.453155799351296e-05,
+      "max_placed_m": 0.00010683079464094948,
+      "check_sha256": "ac45f278bd4ce203f880eb9b8cca229722dbb0894ad710a5849dc38be75671a4"
+    }
+  },
+  "west_screen": {
+    "pins": 1674,
+    "before": {
+      "splits": [
+        {
+          "pins": 414,
+          "corners": 670,
+          "max_x_mm": 31.1319,
+          "max_normal_mm": 28.6969
+        },
+        {
+          "pins": 414,
+          "corners": 670,
+          "max_x_mm": 31.1319,
+          "max_normal_mm": 28.6969
+        }
+      ],
+      "max_plane_mm": 31.1803,
+      "max_signed_mm": 28.6969,
+      "deepest_front_mm": -8.6568
+    },
+    "after": {
+      "splits": [
+        {
+          "pins": 0,
+          "corners": 0,
+          "max_x_mm": -6.0321,
+          "max_normal_mm": -5.5393
+        },
+        {
+          "pins": 0,
+          "corners": 0,
+          "max_x_mm": -6.0321,
+          "max_normal_mm": -5.5393
+        }
+      ],
+      "max_plane_mm": -5.1667,
+      "max_signed_mm": -4.7488,
+      "deepest_front_mm": -10.1454
+    },
+    "moved_vertices": 13376,
+    "max_x_change_mm": 37.2162
+  },
+  "validator_22": {
+    "validator": "2.0.0-dev.3.10",
+    "mode": "individual",
+    "errors": 0,
+    "warnings": 0,
+    "infos": 6950,
+    "hints": 0,
+    "truncated": 0
+  },
+  "uv_22": {
+    "primitives": 10320,
+    "materials": 2705,
+    "meshes": 1072,
+    "instances": 16497,
+    "maps": 698,
+    "vertices": 15032034,
+    "unique_triangles": 7298301,
+    "triangles": 15038327,
+    "nodes": 16573,
+    "uv_untextured": 6950,
+    "uv_textured": 3370,
+    "blend_primitives": 270,
+    "views": 21338,
+    "accessors": 44650
+  },
+  "restoration_22": {
+    "scope": "individual",
+    "archive": "6e3a5a6fa8f80a408075ef4c89c59d1ba9b3bd2c0e42733ebcb04c013a4255bb",
+    "restored": true,
+    "export": "7f73fae42a09e84d011ac03c9f57e9135ff15a291a04be1e3be6d4c93fb08673",
+    "packet": "f1ff0fb82e4bd39c145ff328a67fbac01b44871e87289d001db38c9324ac3628",
+    "base": "dad0dcf5299172a1d614c195cbd9b3004bd6c73c586afbb306e5d471493e659a",
+    "proofs": {
+      "validator": "14313b12aa8d8c2ebe527ddffc64b45bbf9a09c52d90ef4258639bb3fb70ddc2",
+      "uv": "fe636a4cc201d1898cb3e9de2915ade8f045d85ebb248f49d196beafe0411382",
+      "individual": "ac45f278bd4ce203f880eb9b8cca229722dbb0894ad710a5849dc38be75671a4"
+    },
+    "code": {
+      "reopen.py": "2a1377ea5968fd75ce451aedb2805a5f6be8a0b9fd14660d4750b61e2a1b2150",
+      "installed.py": "af8be5fcd495b57ab392012744f01192af4f690e8e78b87770aa9c923e083f2b",
+      "restore.py": "10970380fc16d8c2cbfcef8c4dc02e9e90373a0420f63f0df27964a136a9b540",
+      "khronos.js": "6bbbe419d25e2409091a925989650cbfe9cc0b9a73efbe4a68a08a6d281dc522",
+      "uvcheck.py": "e818969f9fbfdbc13f625d977b827717a385a7c97561dd9abe80d53972ffda0d",
+      "verify.py": "2b141b74c94846dde717fbbf94520d6da21d84a90820a3158e849db8b7b7f05a"
+    }
+  }
+}
