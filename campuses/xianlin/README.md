@@ -10,6 +10,8 @@
 
 [仙林材质工作台](finishes/README.md)可以离开场景单独试光。先对照 22 件弧面样板的反光和纹理，再把材质带回资产。提供 Blender 节点、米制 UV 和带贴图的 GLB 往返检查。
 
+[两镜有声试片](../../docs/evidence/xianlin-cinema-01/Study.mp4) · [日光试拍和翼片抗锯齿](../../docs/evidence/xianlin-cinema-01/README.md#三个日光机位) · [材质版时间线交接](../../docs/evidence/xianlin-cinema-01/README.md#交接范围)
+
 ## 打开工程
 
 从仓库根目录执行。先按[环境交接](../../docs/workflow.md)验证依赖，已完成初始验收的任务可从建模步骤开始。下列命令用独立目录生成公开版、重开检查并输出六张测试图。已有素材缓存时按构建说明离线复用。
