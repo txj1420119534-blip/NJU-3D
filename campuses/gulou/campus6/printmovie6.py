@@ -1,6 +1,6 @@
 """A compact exhibition print with the original audio, PTS and chapter marks.
 
-Use with the verified MP4 and its JSON from edit6.py or excerpt6.py.
+Use with the verified MP4 and its JSON from edit6, excerpt6 or laneprint6.
 Two passes. Both keep the frame rate and place a seek point on every cut.
 """
 from pathlib import Path
@@ -11,6 +11,20 @@ from edit6 import digest,rd,review,FPS,SIZE,CARD
 SCALE=[1024,432]
 
 
+def layout(edit):
+    """Validate the camera gate and credit duration together, not by filename."""
+    size=edit.get('resolution',SIZE)
+    if size==SIZE:return SIZE,SCALE,CARD
+    if size==[3840,1620]:
+        from lane6 import CUTS,FIRST
+        from lanemix6 import STOP,TAIL
+        if (edit['frames']!=STOP or edit.get('clock_start')!=FIRST or edit['fps']!=FPS
+            or [(s['name'],s['title'],s['frames']) for s in edit['shots']]!=CUTS):
+            raise ValueError('4K road edit')
+        return size,[1920,810],TAIL
+    raise ValueError('Unknown film gate')
+
+
 def sound(file):
     return sp.check_output(['ffmpeg','-nostdin','-v','error','-i',file,'-map','0:a:0','-c:a','copy',
                             '-f','hash','-hash','sha256','pipe:1'],text=True).strip()
@@ -19,7 +33,9 @@ def sound(file):
 def cuts(master,take):
     book=rd(master.with_suffix('.json'))
     edit=rd(take/'edit.json')
+    size,_,tail=layout(edit)
     if (book['file']!=master.name or book['sha256']!=digest(master) or
+        [book['video']['width'],book['video']['height']]!=size or
         book['bytes']!=master.stat().st_size or book['cadence']!={'drop_frames':0,'dup_frames':0}):
         raise ValueError('Invalid projection copy')
     tag=book.get('camera',book.get('poses'))
@@ -27,7 +43,7 @@ def cuts(master,take):
     head=book.get('start',0)
     foot=book.get('end',book.get('camera_frames'))
     card=book.get('title_frames',0)
-    if card not in (0,CARD) or foot-head+card!=book['frames']:raise ValueError('Length')
+    if card not in (0,tail) or foot-head+card!=book['frames']:raise ValueError('Length')
     selected=[dict(s,index=i+1) for i,s in enumerate(edit['shots'])
               if head<=s['first'] and s['stop']<=foot]
     if (selected[0]['first']!=head or selected[-1]['stop']!=foot or
@@ -43,9 +59,10 @@ def make(o):
     if o.out.exists() or o.out.with_suffix('.json').exists():raise FileExistsError(o.out)
     report,selected,chapters,keys,head,foot=cuts(o.master,o.take)
     frames=report['frames']
-    review(o.master,frames,chapters,SIZE)
+    size,scale,_=layout(rd(o.take/'edit.json'))
+    review(o.master,frames,chapters,size)
     n=[str(k/FPS) for k in keys]
-    w,h=SCALE
+    w,h=scale
     o.work.mkdir(parents=True,exist_ok=False)
     for phase in [1,2]:
         common=['ffmpeg','-nostdin','-hide_banner','-xerror','-n','-v','error','-stats_period','12',
@@ -65,7 +82,7 @@ def make(o):
         stamp=dict(i.split('=',1) for i in log.read_text().splitlines() if '=' in i)
         if stamp['progress']!='end' or int(stamp['frame'])!=frames or any(
             int(stamp[k]) for k in ('drop_frames','dup_frames')):raise ValueError(stamp)
-    r=review(o.out,frames,chapters,SCALE)
+    r=review(o.out,frames,chapters,scale)
     if r['bytes']>45_000_000:raise ValueError('Exhibition file too large')
     marks=json.loads(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_packets',
             '-show_entries','packet=pts,flags','-of','json',o.out]))['packets']

@@ -19,16 +19,20 @@ from edit6 import rd,digest
 from cadence6 import images,stats
 
 
-def check_blob(page,record,atlas):
+def check_blob(page,record,atlas,restore=False):
     if page.name!=record['file'] or digest(page)!=record['sha256']:
         raise ValueError('Page fingerprint')
-    if digest(atlas)!=record['atlas']['sha256']:raise ValueError('Video fingerprint')
     # The spool is a single JSON object. Read it back from the installed HTML.
     with page.open('rb') as stream:
         line=next(l for l in stream if l.startswith(b'const film='))
     obj=json.loads(line[len(b'const film='):-2])
-    if hashlib.sha256(base64.b64decode(obj.pop('roll'),validate=True)).hexdigest()!=digest(atlas):
+    raw=base64.b64decode(obj.pop('roll'),validate=True)
+    if hashlib.sha256(raw).hexdigest()!=record['atlas']['sha256']:
         raise ValueError('Different video')
+    if restore:
+        if atlas.stat().st_size:raise FileExistsError(atlas)
+        with atlas.open('ab') as f:f.write(raw)
+    if digest(atlas)!=record['atlas']['sha256']:raise ValueError('Video fingerprint')
     for item,shot in zip(obj['shots'],record['shots'],strict=True):
         if item['key']!=shot['key'] or item['name']!=shot['name'] or item['first']!=shot['first']:
             raise ValueError('Changed page edit')
@@ -38,10 +42,10 @@ def check_blob(page,record,atlas):
                 raise ValueError('Different photograph')
 
 
-def compare(o):
+def compare(o,restore=False):
     if o.out.exists():raise FileExistsError(o.out)
     book=rd(o.page.with_suffix('.json'))
-    check_blob(o.page,book,o.atlas)
+    check_blob(o.page,book,o.atlas,restore)
     src,dst,edit,n=matched(o)
     if book['frames']!=n or book['camera']!=edit['hash']:raise ValueError('Edit')
     w,h=512,216
@@ -88,5 +92,11 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     arguments(p)
     p.add_argument('page',type=Path)
-    p.add_argument('atlas',type=Path)
-    compare(p.parse_args())
+    p.add_argument('atlas',type=Path,nargs='?',help='If omitted, read back embedded MP4 in memory on Linux')
+    o=p.parse_args()
+    if o.atlas is None:
+        from duet6 import anonymous
+        with anonymous() as video:
+            o.atlas=video
+            compare(o,restore=True)
+    else:compare(o)

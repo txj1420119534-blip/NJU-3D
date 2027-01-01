@@ -10,8 +10,8 @@ import argparse,json,math,re,subprocess as sp,sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from edit6 import gather,rd,digest,FPS,CARD,SIZE
-from printmovie6 import SCALE,cuts,sound
+from edit6 import gather,rd,digest,FPS
+from printmovie6 import layout,cuts,sound
 
 
 def audio(file):
@@ -25,19 +25,20 @@ def audio(file):
     return dict(lufs=got[0],lra=got[1],true_peak_dbtp=got[2],packets=sound(file))
 
 
-def reference(o,book,parts,end):
+def reference(o,book,parts,end,size,scale,tail):
     cnv='scale=in_color_matrix=bt709:out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p'
     tbase='setsar=1,settb=1/24,setpts=N'
     if o.proxy:
         medium=rd(o.proxy.with_suffix('.json'))
         if (medium['master']!=book['sha256'] or medium['sha256']!=digest(o.proxy) or
             medium['frames']!=book['frames'] or medium['poses']!=book['poses'] or
+            [medium['video']['width'],medium['video']['height']]!=scale or
             sound(o.master)!=sound(o.proxy)):raise ValueError('Viewing copy')
         return (['-threads','1','-i',o.master],
-                '[0:v]'+cnv.replace('scale=',f'scale={SCALE[0]}:{SCALE[1]}:')+','+tbase+'[ref];',
+                '[0:v]'+cnv.replace('scale=',f'scale={scale[0]}:{scale[1]}:')+','+tbase+'[ref];',
                 medium,1,o.proxy)
     if not o.negative or not o.card or book['card']!=digest(o.card):raise ValueError('Card and camera files')
-    selected,edit,n=gather(o.negative,o.take,len(parts))
+    selected,edit,n=gather(o.negative,o.take,len(parts),size=size)
     if n!=end or [m for f,m in selected]!=book['clips'] or edit['hash']!=book['poses']:
         raise ValueError('Original selection changed')
     cat=o.output/'reference.ffconcat'
@@ -48,10 +49,10 @@ def reference(o,book,parts,end):
             f.write(f"file '{path}'\nduration {m['source']['shot']['frames']/FPS:.9f}\n")
     ins=['-threads','1','-f','concat','-safe','0','-i',cat,
          '-threads','1','-loop','1','-framerate','24','-i',o.card]
-    w,h=SIZE
+    w,h=size
     graph=(f'[0:v]{cnv},{tbase},fade=t=out:s={n-10}:n=10[shot];'
-           f'[1:v]trim=end_frame={CARD},scale={w}:{h}:out_color_matrix=bt709:out_range=tv,'
-           f'format=yuv420p,{tbase},fade=t=in:s=0:n=11,fade=t=out:s={CARD-13}:n=12[card];'
+           f'[1:v]trim=end_frame={tail},scale={w}:{h}:out_color_matrix=bt709:out_range=tv,'
+           f'format=yuv420p,{tbase},fade=t=in:s=0:n=11,fade=t=out:s={tail-13}:n=12[card];'
            '[shot][card]concat=n=2:v=1:a=0,settb=1/24,setpts=N[ref];')
     return ins,graph,book,2,o.master
 
@@ -80,9 +81,10 @@ def measure(sim,mse,a,b):
 
 def run(o):
     book,parts,markers,keys,start,end=cuts(o.master,o.take)
-    if start!=0 or book['title_frames']!=CARD:raise ValueError('Expected full edition or prefix with card')
+    size,scale,tail=layout(rd(o.take/'edit.json'))
+    if start!=0 or book['title_frames']!=tail:raise ValueError('Expected full edition or prefix with card')
     o.output.mkdir(exist_ok=False,parents=True)
-    ins,graph,medium,j,release=reference(o,book,parts,end)
+    ins,graph,medium,j,release=reference(o,book,parts,end,size,scale,tail)
     graph+=(f'[ref]split=2[r0][r1];[{j}:v]setsar=1,settb=1/24,setpts=N,split=2[c0][c1];'
             '[c0][r0]ssim=stats_file=ssim.txt:shortest=1:repeatlast=0[sim];'
             '[c1][r1]psnr=stats_file=psnr.txt:shortest=1:repeatlast=0[err]')
@@ -96,7 +98,7 @@ def run(o):
     total=measure(sim,mse,0,len(sim))
     sample=audio(release)
     res=dict(file=release.name,sha256=medium['sha256'],master=book['sha256'],edition=book['poses'],
-         reference='Decoded master, scaled to 1024 x 432' if o.proxy else 'Converted 4:4:4 camera clips and card',
+         reference=f'Decoded master, scaled to {scale[0]} x {scale[1]}' if o.proxy else 'Converted 4:4:4 camera clips and card',
          format='BT.709 8 bit 4:2:0',audio=sample,complete=total,camera=measure(sim,mse,0,end),
          card=measure(sim,mse,end,len(sim)),shots=values,
          review=[x['worst_frame'] for x in sorted(values,key=lambda v:v['worst_ssim'])[:6]])

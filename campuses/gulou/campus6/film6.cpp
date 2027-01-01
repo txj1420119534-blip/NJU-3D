@@ -27,6 +27,9 @@ void plate6(const Gate6& gate,int w,int h,int n){
         #pragma omp parallel for
         for(int j=0;j<w*h;j++){
             V c=light[j].rgb;
+#ifdef NJU_SEPARATE6
+            Separations6::expose(j,c);
+#endif
             hdr[j]=hdr[j]+c*(1.f/max(1.f,max6(c)*.0866f));
         }
         if(i==0||i+1==n||(i+1)%16==0)
@@ -80,7 +83,13 @@ int main(int argc,char** argv){
             const auto& v=sequence.at(f);
             double before=stamp();
             fprintf(stderr,"Plate %d, %.1f mm %.2f m f/%.2f\n",f,v.pose.lens,v.focus,v.aperture);
+#ifdef NJU_SEPARATE6
+            Separations6::enter(f,w*h,spp);
+#endif
             plate6(v,w,h,spp);
+#ifdef NJU_SEPARATE6
+            Separations6::flush(w,h,spp);
+#endif
             fprintf(stderr,"Plate %d: %.3fs\n",f,stamp()-before);
         }
     }

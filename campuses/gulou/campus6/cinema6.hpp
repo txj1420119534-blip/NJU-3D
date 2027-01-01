@@ -13,6 +13,9 @@
 #include "packet6.hpp"
 #include "projection6.hpp"
 #include "rider6.hpp"
+#ifdef NJU_SEPARATE6
+#include "separations6.hpp"
+#endif
 #if defined(NJU_LANE6) && defined(NJU_PATINA6)
 #include "tailoring6.hpp"
 #endif
@@ -383,6 +386,9 @@ struct Frame6{
                 for(int k=0;k<8;k++){
                     auto q=fan.at(k);
                     int i=y*w+x+k;
+#ifdef NJU_SEPARATE6
+                    Separations6::hit(i,q);
+#endif
                     buf[i]=sample(fan.origin[k],fan.dir[k],fan.ax[k],fan.ay[k],
                                   motion?motion+i:nullptr,lag,&q,fan.visible(k));
                 }
@@ -390,7 +396,13 @@ struct Frame6{
             for(;x<w;++x){
                 V o,d;float u,v;
                 ray(x,o,d,u,v);
+#ifdef NJU_SEPARATE6
+                auto q=trace(o,d,FAR06);
+                Separations6::hit(y*w+x,q);
+                buf[y*w+x]=sample(o,d,u,v,motion?motion+y*w+x:nullptr,lag,&q);
+#else
                 buf[y*w+x]=sample(o,d,u,v,motion?motion+y*w+x:nullptr,lag);
+#endif
             }
         }
         #pragma omp parallel for
