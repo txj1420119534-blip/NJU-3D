@@ -1,0 +1,501 @@
+{
+  "campus": "gulou",
+  "branch": "dev/gulou/campus-06",
+  "source": "69aaf1fbc7d9cfdf75ee962297c4ae46abfdbdff",
+  "type": "stage handoff, no large binaries in Git",
+  "receipts": [
+    {
+      "file": "Fanlight-Materials.jpg",
+      "bytes": 654426,
+      "blob": "3bb9bda8251b62e735e1daf59a8f789777380190",
+      "width": 1161,
+      "height": 1199,
+      "sha256": "747e34a435cce0f965bc946c9b36124e863bccf3002956317e6cca4f49398a7b"
+    },
+    {
+      "file": "Ivy-reopen.jpg",
+      "bytes": 88970,
+      "blob": "c6a1cf2953b321a334be1d6206e4547611b6e980",
+      "width": 502,
+      "height": 282,
+      "sha256": "3f873772e40fbc3bb8777479a4d8e49fb3967dfaf58b65b95821d036c2a2f1dd"
+    },
+    {
+      "file": "Fanlight-Check.json",
+      "bytes": 12385,
+      "blob": "c4b8df68e2caa2feaf4b449736d0027d5a9b12ca",
+      "sha256": "28c3576c2480cc6c3645cfb51ea83492f1c212b5dee97b6487a1f4ae7064d9e2"
+    },
+    {
+      "file": "Hankou-Aurum.jpg",
+      "bytes": 987327,
+      "blob": "5f57b336983eebbfdefa3eca9159fa682ba559c7",
+      "width": 3840,
+      "height": 1620,
+      "sha256": "f77995a5c77d4a5e9771d2315aaa0948d48a11686b6ea3db433e0eb2d01cfcff"
+    },
+    {
+      "file": "Grain-Wide.jpg",
+      "bytes": 532008,
+      "blob": "9b23627247f43cb9e43b226b536a610c94eab7db",
+      "width": 1920,
+      "height": 810,
+      "sha256": "062f3c0277020089243a4a4d1d3ef9fb37023bb5520f94c6d7d74a7ed308f4e1"
+    },
+    {
+      "file": "Platanus-Lime.jpg",
+      "bytes": 767266,
+      "blob": "4ffc0a080ff84b612bab38e753324c43eb2b4f6c",
+      "width": 1728,
+      "height": 972,
+      "sha256": "d614276a076badd028d21e0918c3c7abe92e7bf5cd132582f9c4be9fc9f300b7"
+    },
+    {
+      "file": "Grain-motion.mp4",
+      "bytes": 1669081,
+      "blob": "17632ebd28c9767f4ab9cae53259187c969f3f85",
+      "sha256": "fde8ac6069f92fae0bde162936229d17472b91fed4eec8238d45944fab3dc222"
+    },
+    {
+      "file": "Grain-motion.json",
+      "bytes": 5257,
+      "blob": "6c75ca26592899313bdb4d3de368aa10fb6ea465",
+      "sha256": "ab45591ec190522d3b9d1d416c86fcdb940338f9f015b3750e62170011e01e8b"
+    },
+    {
+      "file": "Surface.html",
+      "bytes": 2736472,
+      "blob": "064665a8cab014900deb9808707aff2da7de5f32",
+      "valid": true,
+      "sha256": "8e3540f924aadc0913704728231924cce583e240103b20c7de9d830a5072ec4c"
+    },
+    {
+      "file": "Hankou-Lab.html",
+      "bytes": 3812607,
+      "blob": "278e155cf9184c15c15f208629be52c7cfc8b3f0",
+      "valid": true,
+      "sha256": "ba6fe843c66726f4c9363cd5f31f0d31cc64bda7f52d0e40ef51f2c12aec4d03"
+    },
+    {
+      "file": "Grain.html",
+      "bytes": 3171628,
+      "blob": "ca82eba9641755ffbac335751bb84caeadd6cb44",
+      "valid": true,
+      "sha256": "0a14010a42a409844f37b914b5cdefb33dc54b2cce03540b033fcee8661bc284"
+    },
+    {
+      "file": "Platanus.html",
+      "bytes": 2299356,
+      "blob": "83d400a39cfa5da6c2b81ebc22f0aca2ebffae23",
+      "valid": true,
+      "sha256": "988dad62b046aa73e7c419251d586e50bd37e8f3aeb55e73d45c59b378a085c9"
+    },
+    {
+      "file": "After-Stone.jpg",
+      "bytes": 418590,
+      "blob": "379be60edd09ea645df72b24fd64174360af5d49",
+      "width": 1232,
+      "height": 786,
+      "sha256": "903eb086cbcf1f91175a9866e7da04949da862ad3202c819a5874a9c64426dd5"
+    },
+    {
+      "file": "Gulou-Garden.parts.json",
+      "bytes": 4294,
+      "blob": "0bf3938f10a97d2071529b76029acd8a376993cb",
+      "sha256": "f796687929f5dfba53912071351ccb29832b5015ce88626f584f3ee87745baab"
+    },
+    {
+      "file": "Gulou-Garden.garden.json",
+      "bytes": 28037,
+      "blob": "d88a473cd271793704b3afe44bd409cc0601f225",
+      "sha256": "5a24e0fa5c89afa5ad7deaa93988c0d908f05bccd058ecbf349ab9206253c990"
+    }
+  ],
+  "runtime": {
+    "bpy": "4.5.16 LTS",
+    "node": "v24.22.3 Linux x64",
+    "cycles": "CPU, AgX",
+    "width": 1728,
+    "height": 888,
+    "samples_max": 20,
+    "adaptive_min": 6,
+    "adaptive_threshold": 0.036
+  },
+  "archive": {
+    "file": "Gulou-06-Materials.zip",
+    "bytes": 16712717,
+    "sha256": "df9b943172fc1ee1da62fd4421fe25c5af1c4a09edd02babdeeeef7abbfc3b12",
+    "files": {
+      "打开说明.txt": {
+        "bytes": 2365,
+        "sha256": "de013cc3b44d8f80b35f700daf80011187f9d7d96e8843d87bffdd53be00822d"
+      },
+      "Fanlight.blend": {
+        "bytes": 12742683,
+        "sha256": "be6f6e36409f86bd74cdf237cc8cd85f85bfd80d77f6b0ac801273b8a6665fb1"
+      },
+      "Exposure.blend": {
+        "bytes": 1237339,
+        "sha256": "4045d53c788ee35267077e22a8db8ff6b0318aca5e8b73ac7b3433102793c426"
+      },
+      "Fanlight-Cycles.jpg": {
+        "bytes": 590400,
+        "sha256": "aa4268ff76a5fe18a45fd893c32b734e469503e54a5fb7d89d6946789e303d71"
+      },
+      "Fanlight-Materials.jpg": {
+        "bytes": 654426,
+        "sha256": "747e34a435cce0f965bc946c9b36124e863bccf3002956317e6cca4f49398a7b"
+      },
+      "Grain-motion.mp4": {
+        "bytes": 1669081,
+        "sha256": "fde8ac6069f92fae0bde162936229d17472b91fed4eec8238d45944fab3dc222"
+      },
+      "Grain-motion.json": {
+        "bytes": 5257,
+        "sha256": "ab45591ec190522d3b9d1d416c86fcdb940338f9f015b3750e62170011e01e8b"
+      },
+      "Exposure.grade.json": {
+        "bytes": 1739,
+        "sha256": "0ecadfeeab0ddf1923f98ec42dbe38a9c90dbedbcb05bd81b3539e9d8c36c86f"
+      },
+      "Sources.json": {
+        "bytes": 7690,
+        "sha256": "c883f13ba27486a8e17e64cda2ea09c3bccb011c276b12f9a9608cf7f81f8125"
+      },
+      "Restore/Gulou-Finishes.bindery.json": {
+        "bytes": 3096,
+        "sha256": "199ea6e155fa4a75eb088e7876ee9a9e860300d30192e81a358b765bbe630e65"
+      },
+      "Restore/survey.parts.json": {
+        "bytes": 770301,
+        "sha256": "fe11dee6b16287f5f870003bd5a620fd80087bdb2e070c017e7d2d6ca6f0ff84"
+      },
+      "Restore/Reference/Gulou-Garden.parts.json": {
+        "bytes": 4294,
+        "sha256": "5fb0e0e87e2ac43a9a674b3ac15b1e3b4fd02d60f664bc2bbe2d74520f2ac1c5"
+      },
+      "Restore/Reference/Gulou-Garden.garden.json": {
+        "bytes": 28037,
+        "sha256": "ccdcfabe552ee1582c646d6ff0052ea8c1e9d368571913e66a3bd7ed0a0aaeda"
+      },
+      "Restore/Reference/Fanlight-Check.json": {
+        "bytes": 12385,
+        "sha256": "28c3576c2480cc6c3645cfb51ea83492f1c212b5dee97b6487a1f4ae7064d9e2"
+      }
+    }
+  },
+  "grade": {
+    "source": "868de288f4a5608a82076b89ec85cfa75cf4fe3164c7dcf2a93b6eeba22d6dec",
+    "size": [
+      768,
+      324
+    ],
+    "file": "Exposure.blend",
+    "bytes": 1237339,
+    "sha256": "4045d53c788ee35267077e22a8db8ff6b0318aca5e8b73ac7b3433102793c426",
+    "grade": [
+      {
+        "frame": 1,
+        "name": "原光",
+        "ev": 0,
+        "saturation": 1,
+        "layers": {
+          "base": 0,
+          "masonry": 0,
+          "fired": 0,
+          "stone": 0,
+          "wood": 0,
+          "metal": 0,
+          "pane": 0,
+          "foliage": 0,
+          "blade": 0
+        },
+        "blade_saturation": 1
+      },
+      {
+        "frame": 2,
+        "name": "檐下",
+        "ev": 0.36,
+        "saturation": 0.976,
+        "layers": {
+          "base": 0,
+          "masonry": 0.019999999552965164,
+          "fired": 0.009999999776482582,
+          "stone": -0.3100000023841858,
+          "wood": 0.3799999952316284,
+          "metal": 0.029999999329447746,
+          "pane": -0.09000000357627869,
+          "foliage": -0.029999999329447746,
+          "blade": 0.03999999910593033
+        },
+        "blade_saturation": 0.875
+      },
+      {
+        "frame": 3,
+        "name": "石阶",
+        "ev": 0.04,
+        "saturation": 0.91,
+        "layers": {
+          "base": 0,
+          "masonry": 0,
+          "fired": 0,
+          "stone": 0.20999999344348907,
+          "wood": 0.07000000029802322,
+          "metal": 0.23999999463558197,
+          "pane": 0,
+          "foliage": -0.20999999344348907,
+          "blade": -0.25999999046325684
+        },
+        "blade_saturation": 0.94
+      }
+    ],
+    "images": 10,
+    "space": "Linear Rec.709",
+    "pixels": {
+      "low": 0.0023937225341796875,
+      "high": 1.28125,
+      "above_one": 3089,
+      "max_coverage_error": 0
+    },
+    "version": "4.5.16 LTS"
+  },
+  "portal": {
+    "task": "model",
+    "files": {
+      "Fanlight-512.glb": {
+        "bytes": 35336768,
+        "sha256": "286d67bfb90ecbedb26f0fcd67e5b34549f90f733d31144d4b4256b415961db9"
+      }
+    },
+    "checks": {
+      "checkedBytes": 11796480,
+      "maxAttributeDrift": 0.0000019073486328125,
+      "meshes": 13,
+      "materials": 24,
+      "images": 24
+    },
+    "geometry": {
+      "low": [
+        -17,
+        -0.12800000607967377,
+        -13.640000343322754
+      ],
+      "high": [
+        17,
+        7.46999979019165,
+        7
+      ],
+      "vertices": 356260,
+      "triangles": 171672,
+      "minArea": 8.659342811991093e-7,
+      "normError": 9.8024987238432e-8,
+      "minDot": 0.2829775717608407,
+      "groups": {
+        "Bond": {
+          "bed": 72,
+          "brick": 41912,
+          "sill": 88,
+          "stone": 792
+        },
+        "Frieze": {
+          "sill": 2992,
+          "stone": 44,
+          "base": 44
+        },
+        "Portico": {
+          "stone": 2440,
+          "sill": 3080,
+          "base": 640
+        },
+        "Threshold": {
+          "base": 184,
+          "step": 10296,
+          "stone": 4008,
+          "sill": 2080,
+          "bed": 12
+        },
+        "Transom": {
+          "wood": 7052,
+          "oak": 1328,
+          "rose": 176,
+          "gilt": 576,
+          "glass": 56,
+          "panel": 264
+        },
+        "Wing": {
+          "bed": 3504,
+          "brick": 4392,
+          "ink": 96,
+          "glass": 16,
+          "wood": 1056,
+          "sill": 376,
+          "stone": 192,
+          "base": 24,
+          "step": 12
+        },
+        "Door_E": {
+          "glass": 2,
+          "rose": 1428,
+          "oak": 264,
+          "bronze": 264,
+          "brass": 584,
+          "panel": 88
+        },
+        "Door_W": {
+          "glass": 2,
+          "rose": 1428,
+          "oak": 264,
+          "bronze": 264,
+          "brass": 584,
+          "panel": 88
+        },
+        "Paving": {
+          "stone": 44,
+          "bed": 12,
+          "bronze": 96,
+          "ivory": 3456,
+          "cream": 1356,
+          "jade": 2352,
+          "rose": 816
+        },
+        "Lobby": {
+          "lime": 576,
+          "oak": 24,
+          "jade": 200,
+          "rose": 1424,
+          "ink": 200,
+          "stone": 200,
+          "gilt": 96,
+          "teal": 96,
+          "opal": 48,
+          "wood": 288,
+          "step": 480,
+          "panel": 24
+        },
+        "Coffers": {
+          "wood": 1636,
+          "teal": 192,
+          "gilt": 5000,
+          "ink": 36,
+          "opal": 12,
+          "rose": 24
+        },
+        "Ivy_W": {
+          "stem": 9144,
+          "russet": 1240,
+          "ivy": 11460
+        },
+        "Ivy_E": {
+          "stem": 10536,
+          "ivy": 19400,
+          "russet": 8140
+        }
+      }
+    }
+  },
+  "verify": {
+    "task": "verify",
+    "files": {},
+    "source": "286d67bfb90ecbedb26f0fcd67e5b34549f90f733d31144d4b4256b415961db9",
+    "verification": {
+      "seat": "Plumb",
+      "opt": {
+        "width": 184,
+        "height": 102,
+        "samples": 2,
+        "pair": true,
+        "aoRays": 1
+      },
+      "counts": {
+        "ivy": 4284,
+        "stem": 278,
+        "brick": 5133,
+        "sill": 5190,
+        "bed": 436,
+        "russet": 783,
+        "stone": 9825,
+        "lime": 579,
+        "wood": 2245,
+        "glass": 2233,
+        "oak": 160,
+        "rose": 516,
+        "base": 569,
+        "ink": 160,
+        "gilt": 44,
+        "teal": 30,
+        "bronze": 88,
+        "opal": 187,
+        "brass": 10,
+        "panel": 260,
+        "step": 4203,
+        "cream": 124,
+        "ivory": 175,
+        "jade": 24
+      },
+      "control": "b09ebcf5a0190649f644bb4f69d16e9e2c7439ed307f06cd2973cf42d223882c",
+      "latest": "9c3af39687cc98441b1cee8a1f86f4917c53603675b8717f90f554d9ed1d0578"
+    }
+  },
+  "evidence": {
+    "Garden-Rebuilt.garden.json": {
+      "bytes": 28037,
+      "sha256": "ccdcfabe552ee1582c646d6ff0052ea8c1e9d368571913e66a3bd7ed0a0aaeda"
+    },
+    "Garden-Rebuilt.parts.json": {
+      "bytes": 4294,
+      "sha256": "5fb0e0e87e2ac43a9a674b3ac15b1e3b4fd02d60f664bc2bbe2d74520f2ac1c5"
+    },
+    "Grade-Eaves.png": {
+      "bytes": 431784,
+      "sha256": "b4f825c5a89b28e5d8e0c7f1776263dbe96107533279668f35694ab4691e06cc"
+    },
+    "Fanlight-Transom.png": {
+      "bytes": 391565,
+      "sha256": "898549aef8f23cd04649a3a34edfc90919eda83c6c3a468a6921df292a7bd9e3"
+    },
+    "Fanlight-Ivy.png": {
+      "bytes": 433115,
+      "sha256": "25a64d24d8665de0801b41b97060de6e495498d424082ccd4f499472a9858872"
+    },
+    "Fanlight-Wick.png": {
+      "bytes": 397338,
+      "sha256": "701d5c9474c81710b8efc3e073e139185a961af7e3f0e6445196cbd016318f1e"
+    },
+    "Fanlight-Cycles.jpg": {
+      "bytes": 589924,
+      "sha256": "1e318df25bbb59ccca786ca48ba81e8ce32558708a81ee3c002f9e42bfceec1e"
+    }
+  },
+  "local": {
+    "Gulou-Finishes.blend": {
+      "bytes": 21281371,
+      "sha256": "7ba2137218b824681bb6f57c8e2c1bf0da75c204b2344c014518791bdc19d396"
+    },
+    "Gulou-06-Blender.zip": {
+      "bytes": 829851757,
+      "sha256": "42f557349e2aee112fd4a38982e5945fd75c46a089e245cedc8afeeefda58c08"
+    },
+    "Gulou-Surface.html": {
+      "bytes": 30619660,
+      "sha256": "4ca1e571a49988aead665a979805550697b27c8ca6a517f565c8a8c1dba94616"
+    },
+    "Gulou-Cinema.mp4": {
+      "bytes": 539077222,
+      "sha256": "10910d5040c300e8b987125bdb5e096738f5a63c931090454f3bccd454747410"
+    },
+    "Gulou-06.glb": {
+      "bytes": 361520404,
+      "sha256": "0b4ce979bbccacaee20416b8c804039fbc2adc9efeb0f4056e644becaba9ac00"
+    },
+    "Gulou-1919.jpg": {
+      "bytes": 2724236,
+      "sha256": "d85dd5b6b3fbceaed82e3ad525210e6967bd935dbce1f5da16b6dac6187a0257"
+    }
+  },
+  "temporary": {
+    "file": "Gulou-Garden-32.zip",
+    "bytes": 883077812,
+    "sha256": "2c90dd12f8bd7e09e3402d3a2938fb1085b06d86b349757bfb41d1d64f009631"
+  },
+  "metadata": "Public JPEG/PNG previews omit Blender metadata. Decoded pixels were compared with the private originals."
+}
