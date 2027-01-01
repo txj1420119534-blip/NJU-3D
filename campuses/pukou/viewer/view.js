@@ -881,6 +881,7 @@ function grounds(scene,buffer,offset){
  const yardCells=triangles(scene.metadata.supply_yard);
  const turnCells=triangles(scene.metadata.yu_floor);
  const avenueCells=triangles(scene.metadata.avenue_road);
+ const avenuePaths=triangles(scene.metadata.avenue_paths);
  function surface(map,x,y){
   const faces=map.get(bin(cell(x),cell(y)));
   if(!faces)return;
@@ -1740,6 +1741,10 @@ function grounds(scene,buffer,offset){
   if(ming&&x>=-158&&x< -11&&y>-389.9&&y< -382.5){
    const z=scene.metadata.porters?.base[2];
    if(z!==undefined)return z+(x>=-33.2 ? .095 : .083);
+  }
+  if(scene.metadata.avenue_paths&&x>=-21&&x< -16&&y>=-382.5&&y< -317){
+   const level=surface(avenuePaths,x,y);
+   if(level!==undefined)return level;
   }
   if(ming&&x>=-173&&x< -17&&y>=-384&&y< -317){
    const top=garden(x,y);

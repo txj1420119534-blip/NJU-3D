@@ -58,8 +58,8 @@ def check(root):
             raise ValueError(("Off support",key,dz.min(),dz.max()))
         out[key]=dict(n=len(dz),max_mm=round(float(max(abs(dz))*1000),4))
 
-    lamps=poses(g.HARD+"_paired",10)
-    banners=poses(g.HARD+"_banners",7)
+    lamps=poses(g.HARD+"_paired",len(g.LAMPS))
+    banners=poses(g.HARD+"_banners",sum(v[-1] for v in g.LAMPS))
     allow=np.array([v[-1] for v in g.LAMPS])
     errors("banners",(banners-lamps[allow]).ravel())
     short=poses(g.HARD+"_bow",1)

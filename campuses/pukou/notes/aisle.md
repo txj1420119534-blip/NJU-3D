@@ -119,3 +119,19 @@ flock "$lock" "$py" -I "$p/survey/avenue_bays_check.py" "$model" "$run/bays.json
 flock "$lock" "$py" -I "$p/survey/avenue_posts_check.py" "$model" "$run/posts.json"
 flock "$lock" "$py" -I "$p/survey/atrium_garden_check.py" "$model" "$run/grove.json"
 ```
+
+## H · 明湖边的两条步道
+
+[修正前后](../evidence/P76-paths.jpg)前两行均为同一版整校、同一朝向和相机高度。第三行用东步道原中轴模型和补植后的整校比较。时间为 2027-01-01 UTC，地点在南一门以北、孔子路以南。
+
+- 校方 1-14 r 可从枯枝间分辨内侧树列，1 b 从上方给出绿篱走向。两根灯的侧向估计与俯视落点分别差 2.01 米和 3.365 米。遮住的根部若向上取 0.65 米，后一个俯视落点南北移动约 1.86 米。因此保留[两组读数](../survey/post_observe.py)，季节、树高、开口和间距均作估算。[分区布置](../survey/avenue_posts.py)使用 36 株乔木、24 丛灌木及 7 段共 255 个绿篱实例，树冠与枝干共用网格。调整西侧树位及一处低枝后，CourtEdge 原来连续 5 帧的碰撞排除。实景不支持厘米级定位。
+- 4 米整校 F 的西侧，明湖下沉的地形格点拖低了原有步道，路面局部低于地形 161.9 毫米。中轴局部模型不含这段完整湖岸。F2 在[地形生成](../models/ground.py)时收回步道一侧的降坡范围，湖内一侧保留下沉，按大道纵坡逐三角面铺砖。离线行走优先读取同一批向上的路面三角形。没有移动湖面、改相机或加宽验收阈值。
+- [步道抽查](../survey/avenue_green_check.py)沿中心左右各 0.638 米范围取七条线，纵向间距约 12 厘米。西侧 72.699 米、4,242 点，东侧 54.164 米、3,164 点。分别高出地形及岸坡至少 59.419、75.000 毫米。相邻点最大高差 31.546、20.000 毫米。新植树木低枝在 1.30 米宽走廊内抽查顶点最低净空 2.386 米。这里的中心净距只计新增树篱、杆件与示意车，不能外推到整个路幅。
+- [明湖回归](../survey/ming_check.py)两处水域合计 41,508 个内缩采样点，水面与下方地形最小间距 382 毫米。北步道、岸西便道与平台前场亦分别查过。教学楼梯段、台阶边缘、玉辉楼及两条便道、车位和设施均按原检查重跑。F 看了 Bank、WestPath、Towpath、EastPath、Tree、Pool、North、South、TR、TB。F2 用四线程三采样目视复拍上述十景及 TL、TF、Blue、Rail、Stem、Island、FromRoad、ToYu、Parallel、Nadir。树后灯头仍有局部遮挡，后两段步道的铺装连续。整校影视网格约 388 MiB，离线沙盘约 83.4 MiB。浏览器行走逻辑对湖侧 267 个三角面内部点的高度和通行性检查通过，另在 1,070 条测试路径上抽查 667,070 个位置。未测 Unity、UE。下一次实测优先量孔子路丁字口坡脚和湖侧通行宽度。
+
+```sh
+"$py" -I "$p/survey/avenue_green_check.py" "$model" "$run/beds.json"
+"$py" -I "$p/survey/ming_check.py" "$model" "$run/ming.json"
+flock "$lock" "$py" -I "$p/film/detail.py" "$cpu" "$model/scene.pk4" "$run/aisle" \
+  AisleBank AisleTowpath AisleWestPath AisleEastPath AislePool AisleTree --samples 3 --threads 4 --strata
+```

@@ -43,6 +43,27 @@ def dual(j,a):
                 rms=round(float(np.linalg.norm(error)/np.sqrt(2)),4))
 
 
+def across(terrain):
+    """Independent lamp readings. Keep the different seasonal views separate."""
+    from avenue_cross import windows
+    # 1-14 r. Use the last bright pixels of each pole above the hedge.
+    tee=windows()["AisleTR"][2]
+    side=[]
+    pair=posts.LAMPS[7:9]
+    for xy,(x,*_) in zip(((184,301),(584,298)),pair):
+        uv=np.array([xy])/1.25+[0,96]
+        side.append(backproject(tee,"right",(320.,)*3,uv,0,x)[0])
+    # 1 b. Southern oblique at (476,1109), scale 68%. The obscured feet
+    # introduce a height assumption, so report the shift for +0.65 m.
+    uv=(np.array([(142,418),(288,196)])/0.68+[476,1109])*.5
+    low,high=[av.world(av.on_grade(av.D,uv,lambda x,y:terrain(x,y)+shift))
+              for shift in (0.,.65)]
+    p=np.asarray([v[:2] for v in pair])
+    return dict(tee=np.array(side).round(3).tolist(),oblique=low.round(3).tolist(),
+                higher=high.round(3).tolist(),model=p.tolist(),
+                separation_m=np.linalg.norm(np.array(side)[:,:2]-low[:,:2],axis=1).round(3).tolist())
+
+
 def survey():
     def grade(x,y):
         u,v=yu.local(x,y)

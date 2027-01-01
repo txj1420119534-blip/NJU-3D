@@ -372,6 +372,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
         south_grass.build(c,terrain)
         import avenue_garden
         avenue_garden.substrate(c,terrain)
+        avenue_garden.planting(c,terrain)
         import avenue_fixtures
         avenue_fixtures.build(c,terrain)
     if layout=="campus":
@@ -449,6 +450,7 @@ def main(out,layout,step,lecture,gate_era="review",gym_era="review",west_era="re
               "yu_turn":yu_drive.META if not partial else None,
               "yu_floor":getattr(c,"yu_floor",None),
               "avenue_road":getattr(c,"avenue_road",None),
+              "avenue_paths":getattr(c,"avenue_paths",None),
               "dining":dining.META if layout in ("campus","blocks") else None,
               "supply":refectory_east.PROFILES if layout in ("campus","blocks") else None,
               "supply_yard":getattr(c,"supply_yard",None),

@@ -99,6 +99,22 @@ for(const {key,first,count} of scene.walking.shots){
 }
 if(!follow.checked||follow.checked!==scene.walking.frames.length)
  throw new Error('Route frame count '+JSON.stringify(follow));
+if(scene.metadata.avenue_paths){
+ // Sample inside every triangle of the west path alongside Ming Lake,
+ // including the portion where the old garden overrode the pavement.
+ const test=report.avenue_bank={samples:0,peak_m:0};
+ for(const face of scene.metadata.avenue_paths){
+  for(const weights of [[.33,.33,.34],[.8,.1,.1],[.1,.8,.1],[.1,.1,.8]]){
+   const [x,y,z]=[0,1,2].map(i=>weights.reduce((s,w,j)=>s+w*face[i+3*j],0));
+   if(y< -382.5||y>=-317)continue;
+   const error=Math.abs(base.height(x,y)-z);
+   if(!(error<.0001)||!base.valid(x,y))throw new Error('West footway '+[x,y,z,error]);
+   test.peak_m=Math.max(test.peak_m,error);
+   test.samples++;
+  }
+ }
+ if(!test.samples)throw new Error('Missing west path');
+}
 if(scene.metadata.yu_turn){
  const [tx,ty,tz,az]=scene.metadata.yu,[l,r,b,t,h0,h1]=scene.metadata.yu_turn;
  const c=Math.cos(az),s=Math.sin(az);

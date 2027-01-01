@@ -194,6 +194,13 @@ class Site:
         from lotus_garden import drain,support
         if getattr(c,"minghu",False):
             drain(self)
+            if getattr(c,"northeast",False):
+                # The outer drain buffer reaches the west footway. Seat
+                # its subgrade on the axis and keep the adjacent wet
+                # vertices submerged at the easternmost bend of the lake.
+                level(-20.,-16.,-376.,-324.,line,1.)
+                wet=(x==-24.)&(y>=-364.)&(y<=-332.)&(self.zz< -6.48)
+                self.zz[wet]=np.minimum(self.zz[wet],-6.82)
         support(self)
         if getattr(c,"minghu",False):
             import rear_lane
@@ -414,6 +421,17 @@ class Site:
                         (17.,-333.143),(15.23,-332.581),(13.062,-332.214))
             self.c.lanes[-1]["points"]=flush(coords)
             self.c.lanes[-1]["width"]=width
+            if x<0.:
+                from ribbons import cover
+                def pavement(xy,z):
+                    return np.array([axis_level(y)+offset for x,y in xy])
+                shape=LineString(coords).buffer(.5*width,cap_style="flat")
+                i=len(p.faces)
+                cover(self,p,shape,mat,1.18,adjust=pavement)
+                xyz=np.asarray(p.vertices,dtype="f4")[np.asarray(p.faces[i:])].astype(float)
+                up=np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])[:,2]>1.e-8
+                self.c.avenue_paths=xyz[up].reshape(-1,9).round(6).tolist()
+                return
         if getattr(self.c,"northeast",False) and name==star_lane.LINK:
             # The western approach ends in a shared brick crossing.
             # Leave the old reservation in place until planting ends.
