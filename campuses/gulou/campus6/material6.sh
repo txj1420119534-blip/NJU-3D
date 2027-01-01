@@ -53,6 +53,7 @@ camera(){
 }
 camera film6 film6Control
 camera film6 film6G "${load[@]}"
+camera film6 film6Linear "${load[@]}" -DNJU_SEPARATE6 -DNEGATIVE6_PLATES
 camera lane6 lane6G "${load[@]}"
 camera lane6 lane6EntryG "${load[@]}" -DNJU_STRIPE6
 camera surfaceid6 surfaceid6

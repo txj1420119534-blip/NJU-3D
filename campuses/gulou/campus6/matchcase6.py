@@ -5,6 +5,7 @@ projection. Keep the lamps local, link the six museum collections. In
 Blender frames 229-384 are numbered from 1. No backgrounds or movie textures.
 """
 import sys,json,math,argparse,time
+import os
 from pathlib import Path
 from itertools import product
 import numpy as np
@@ -218,6 +219,16 @@ def settings(sc,o):
 
 def main(o):
     if o.out.exists():raise FileExistsError(o.out)
+    buffers={}
+    if o.buffers:
+        if o.save or not o.load or len(o.buffers)!=len(o.frames) or len(set(o.buffers))!=len(o.frames):
+            raise ValueError('One empty buffer per frame in an existing shot')
+        for n,fd in zip(o.frames,o.buffers):
+            target=Path('/proc/self/fd')/str(fd)
+            if (fd<3 or os.readlink(target)!=f'/memfd:Gulou-frame-{n} (deleted)' or
+                    target.stat().st_size or n in buffers):
+                raise ValueError('Only new anonymous image buffers are accepted')
+            buffers[n]=target
     d=json.loads(o.cue.read_text())
     if (d['aspect']!=[4,3] or d['frames']!=CUT or d['fps']!=24 or
             d['film_gate_mm']!=[36,27] or d['star']!=[1.51,-9.5,27.99]):raise ValueError('Exterior')
@@ -259,10 +270,13 @@ def main(o):
     print('Alignment',stats['alignment_px'],'Margin',stats['path'][-1]['margin'],
           'Distance',stats['length'],'Peak',rss(),flush=True)
     records=[]
+    if buffers:
+        sc.render.use_file_extension=False
+        sc.render.use_overwrite=True
     for n in o.frames:
         if not START<=n<=LAST:raise ValueError('Frame')
         sc.frame_set(n)
-        path=o.out/('F%04d.png'%n)
+        path=buffers[n] if buffers else o.out/('F%04d.png'%n)
         sc.render.filepath=str(path)
         start=time.monotonic()
         bpy.ops.render.render(write_still=True)
@@ -270,6 +284,7 @@ def main(o):
         print('Exposure',records[-1],flush=True)
     stats.update(sha256=sha(o.load or o.save) if o.load or o.save else None,links={o.cabinet.name:a['sha256']},
         cue=sha(o.cue),records=records,width=o.width,samples=o.spp,shutter=o.shutter,ev=o.ev,version=bpy.app.version_string)
+    if buffers:stats['buffer']='PNG / anonymous memory'
     with (o.out/'take.json').open('x') as f:json.dump(stats,f,ensure_ascii=False,indent=2,allow_nan=False)
 
 
@@ -278,6 +293,7 @@ if __name__=='__main__':
     for k in ['cabinet','cue','out']:p.add_argument(k,type=lambda s:Path(s).resolve())
     for k in ['load','save']:p.add_argument('--'+k,type=lambda s:Path(s).resolve())
     p.add_argument('--frames',nargs='+',type=int,default=[])
+    p.add_argument('--buffers',nargs='+',type=int,help='Linux only. Supplied by matchstock6.py.')
     p.add_argument('--width',type=int,default=640)
     p.add_argument('--threads',type=int,default=1)
     p.add_argument('--spp',type=int,default=4)

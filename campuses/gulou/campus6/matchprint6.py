@@ -28,7 +28,7 @@ GATE=('scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_
 COLOR=['-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv']
 
 
-def audit(o):
+def audit(o,buffers=None):
     m=rd(o.score.with_suffix('.json'))
     if (m.get('insert')!=cue(o.parts[0]/'take.json') or m['stream']['duration_ts']!=864000
         or m['hash']!=digest(o.score) or m['edit']!=digest(o.cut/'edit.json')):
@@ -44,7 +44,7 @@ def audit(o):
             raise ValueError('Use the same camera, lens, lights and sampling throughout')
         for rec in take['records']:
             k=rec['frame']
-            file=path/('F%04d.png'%k)
+            file=buffers[k] if buffers else path/('F%04d.png'%k)
             if k in shots or rec['sha256']!=digest(file):raise ValueError(('Plate',k))
             with Image.open(file) as im:
                 if (im.size!=(ref['width'],ref['width']*3//4) or int(im.info['Frame'])!=k
@@ -203,12 +203,12 @@ def contact(path,w,h,work,focus):
     return dict(groups=groups,duplicates=dup,inspected_frames=picks,sheet=digest(work/'contact.jpg'))
 
 
-def release(o):
+def release(o,buffers=None):
     path=o.out
     work=path.with_suffix('.work')
     if path.exists() or path.with_suffix('.json').exists() or path.suffix!='.mp4':
         raise FileExistsError(path)
-    movie,w,h,src,parts=audit(o)
+    movie,w,h,src,parts=audit(o,buffers)
     work.mkdir(parents=True)
     title=lettering(w,h)
     title.save(work/'credit.png')

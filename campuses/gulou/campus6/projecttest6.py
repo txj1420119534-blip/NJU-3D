@@ -10,8 +10,8 @@ import argparse,sys,subprocess as sp,json
 import numpy as np
 from PIL import Image,ImageFont,ImageDraw
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from edit6 import gather,rd,digest,SIZE
-from printmovie6 import SCALE
+from edit6 import gather,rd,digest
+from printmovie6 import layout
 
 
 def fetch(media,idx,dim,degrade,fade=None):
@@ -37,13 +37,15 @@ def inspect(o):
     res=rd(o.record)
     release=rd(o.movie.with_suffix('.json'))
     small=o.master is not None
-    sz=SCALE if small else SIZE
+    size,scale,_=layout(rd(o.take/'edit.json'))
+    sz=scale if small else size
     if (release['sha256']!=digest(o.movie) or res['sha256']!=release['sha256']
+        or [release['video']['width'],release['video']['height']]!=sz
         or res['edition']!=digest(o.take/'camera.txt')):raise ValueError('Different test')
     if small:
         if res['master']!=digest(o.master) or res['master']!=release['master']:raise ValueError('Wrong master')
     else:
-        sel,cut,n=gather(o.negative,o.take,len(res['shots']))
+        sel,cut,n=gather(o.negative,o.take,len(res['shots']),size=size)
         if [r for f,r in sel]!=release['clips']:raise ValueError('Negative changed')
     targets=sorted(res['review'][:o.count])
     if not targets:raise ValueError('No frames')

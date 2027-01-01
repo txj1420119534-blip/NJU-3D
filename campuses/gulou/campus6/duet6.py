@@ -3,12 +3,14 @@
 The upper and lower halves of each video frame share a single presentation
 time. High resolution pairs come directly from the original negatives.
 """
+from contextlib import contextmanager
 from pathlib import Path
 import argparse
 import base64
 import hashlib
 import io
 import json
+import os
 import subprocess as sp
 import sys
 from PIL import Image,ImageCms
@@ -39,15 +41,34 @@ def slate(rolls,path):
     return ['-threads','1','-f','concat','-safe','0','-i',str(path)]
 
 
-def encode(o,src,dst,n,work,path):
+@contextmanager
+def anonymous():
+    """Seekable Linux output for faststart, with no duplicate .mp4 on disk.
+
+    Use only a fresh descriptor owned by this process. FFmpeg and FFprobe
+    reopen this handle separately, including the second faststart pass.
+    """
+    if not hasattr(os,'memfd_create'):
+        raise RuntimeError('Use the normal two-file workflow on this system')
+    with os.fdopen(os.memfd_create('Gulou-paired-print'),'wb') as handle:
+        path=Path('/proc')/str(os.getpid())/'fd'/str(handle.fileno())
+        if not os.path.samestat(path.stat(),os.fstat(handle.fileno())) or path.stat().st_size:
+            raise RuntimeError('Expected a new anonymous buffer')
+        yield path
+
+
+def encode(o,src,dst,n,work,path,*,buffer=None):
     w=o.width;h=w*27//64
     if w%128 or not 512<=w<=1920 or not 10<=o.crf<=28 or o.threads<1:raise ValueError('Atlas settings')
-    if path.exists():raise FileExistsError(path)
+    if buffer is None:
+        if path.exists():raise FileExistsError(path)
+    elif path!=buffer or path.stat().st_size:
+        raise ValueError('Unexpected paired print buffer')
     resize=(f'scale={w}:{h}:in_color_matrix=bt709:out_color_matrix=bt709:in_range=tv:out_range=tv'
              ':flags=lanczos+accurate_rnd+full_chroma_inp,format=yuv420p,setsar=1,settb=1/24,setpts=N')
     stack='[0:v:0]'+resize+'[a];[1:v:0]'+resize+'[b];[a][b]vstack=inputs=2:shortest=1[v]'
     cuts=','.join(str(x[1]['source']['shot']['first']/24) for x in src)
-    command=['ffmpeg','-nostdin','-hide_banner','-n','-xerror','-v','error',
+    command=['ffmpeg','-nostdin','-hide_banner','-n' if buffer is None else '-y','-xerror','-v','error',
              '-filter_complex_threads','1',*slate(src,work/'earlier.txt'),*slate(dst,work/'later.txt'),
              '-filter_complex',stack,'-map','[v]','-an','-sn','-dn','-map_metadata','-1',
              '-r','24','-fps_mode','cfr',
@@ -58,7 +79,7 @@ def encode(o,src,dst,n,work,path):
              '-movflags','+faststart','-video_track_timescale','24000',
              '-metadata','title=骑过中大路 · 同帧材质对照',
              '-metadata','copyright=© OpenStreetMap contributors · https://www.openstreetmap.org/copyright · ODbL 1.0',
-             str(path)]
+             '-f','mp4',str(path)]
     sp.run(command,check=True)
     print('Comparison',path.name,path.stat().st_size,flush=True)
 
@@ -125,7 +146,7 @@ def compress_image(img,w):
 def str64(b):return base64.b64encode(b).decode('ascii')
 
 
-def compose(o):
+def compose(o,buffer=None):
     if o.out.suffix!='.html' or o.out.exists() or o.out.with_suffix('.json').exists():
         raise FileExistsError(o.out)
     if o.plate%128 or not 512<=o.plate<=3840:raise ValueError('Plate size')
@@ -138,11 +159,11 @@ def compose(o):
         if (check['old_sha256']!=digest(file) or check['new_sha256']!=digest(other)
             or check['poses']!=x['source']['poses'] or check['inspection_frame']!=STILLS[j]
             or timing['surface']!=y['source']['inputs']['surface']):raise ValueError('Re-check motion')
-    atlas=o.atlas or o.out.with_suffix('.mp4')
+    atlas=o.atlas or buffer or o.out.with_suffix('.mp4')
     if not o.atlas:
         work=o.out.with_suffix('.work')
         work.mkdir()
-        encode(o,src,dst,n,work,atlas)
+        encode(o,src,dst,n,work,atlas,buffer=buffer)
     record=verify(atlas,n,o.width,src)
     w=record['width'];h=record['height']
     result=dict(atlas=record,audit=digest(o.audit),camera=edit['hash'],bank=timing['surface'],
@@ -197,5 +218,10 @@ if __name__=='__main__':
     p.add_argument('--preset',default='medium')
     p.add_argument('--threads',type=int,default=2)
     p.add_argument('--crf',type=float,default=16)
-    p.add_argument('--atlas',type=Path,help='Reuse an already encoded atlas for this edit')
-    compose(p.parse_args())
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument('--atlas',type=Path,help='Reuse an already encoded atlas for this edit')
+    mode.add_argument('--memory',action='store_true',help='Linux only. Keep the video solely inside the page')
+    o=p.parse_args()
+    if o.memory:
+        with anonymous() as stream:compose(o,stream)
+    else:compose(o)
