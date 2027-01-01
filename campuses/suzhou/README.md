@@ -1,8 +1,10 @@
 # 南京大学苏州校区 · 第一轮
 
+**2027-01-01 阶段交接**　[打开最新整校、沙盘、图纸与短片](STAGE-01.md) · [增订工程与分栋](notes/edition-04.md) · [验收清单](evidence/stage-01.json)
+
 [增订整校复建](REBUILD.md) · [空目录验证](notes/rebuilt.md) · [三维图册](atlas/README.md) · [离线沙盘](web/README.md) · [实景和图纸](survey/README.md) · [分栋和交换](exchange/README.md#n8-整校与分栋交付核对)
 
-本轮主工程选用 **N8**。天枢楼、文正楼、东门及周边远景的增订都已并入东西两区完整场景。原版 H 用于[同机位复核](atlas/revisit.md)。两版沿用同一米制坐标框架。查看[七院和屋面花园](notes/levels.md)、[高厅和连桥](notes/entry-floors.md)、[平剖面与 CAD](sections/README.md)、[整校摄影路线](notes/film-02.md)或[原版制作流程](notes/release.md)。
+本轮整校底版为 **N8**。天枢楼、文正楼、东门及周边远景的增订都已并入东西两区完整场景。原版 H 用于[同机位复核](atlas/revisit.md)。两版沿用同一米制坐标框架。查看[七院和屋面花园](notes/levels.md)、[高厅和连桥](notes/entry-floors.md)、[平剖面与 CAD](sections/README.md)、[整校摄影路线](notes/film-02.md)或[原版制作流程](notes/release.md)。
 
 目标为 2026 年底建成状态。苏州线使用 `dev/suzhou/campus-01`，共同基线 `6a90283e15735c5a9013f92e3f04af9fcc860e15`。只维护此校区。第一批包括两区 59 个编号的[定位、误差、图源和地理数据许可](survey/README.md)，以及东区教学行政综合体的剖面试装。设计依据以[中衡设计平剖面和竣工摄影](https://www.artsgroup.cn/zhonghengdongtai/rewenlianjie/2023-12-29/558.html)为主，另核读校方图册、260825 版校图与两组校方视频。2022 年的虚拟景观地图早于建成，未据此补足实景细节。
 
